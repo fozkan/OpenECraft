@@ -1770,6 +1770,7 @@ Layout space	Layoutbereich	Espace de montage	Espacio de montaje
 Layout spaces	Layoutbereiche	Espaces de montage	Espacios de montaje
 Lead the route through a point here: drag it to route the wire, cable or tube again, keeping its bend radius and clear of everything	Die Verlegung durch einen Punkt hier führen: ziehen, um die Leitung, das Kabel oder den Schlauch neu zu verlegen, mit seinem Biegeradius und frei von allem	Faire passer le tracé par un point ici : faites-le glisser pour reposer le fil, le câble ou le tube, en gardant son rayon de courbure et libre de tout	Llevar el recorrido por un punto aquí: arrástrelo para volver a tender el hilo, cable o tubo, manteniendo su radio de curvatura y libre de todo
 Leader line	Hinweislinie	Ligne de repère	Línea de referencia
+Leave empty to join column and row without a separator (/3.4B)	Leer lassen, um Spalte und Zeile ohne Trennzeichen zu verbinden (/3.4B)	Laisser vide pour joindre colonne et ligne sans séparateur (/3.4B)	Dejar vacío para unir columna y fila sin separador (/3.4B)
 Leave it	Stehen lassen	Le laisser	Dejarlo
 Leave out the ceilings of the rooms and the roofs in the 3D view	Die Decken der Räume und die Dächer in der 3D-Ansicht weglassen	Masquer les plafonds des salles et les toits dans la vue 3D	Omitir los techos de las salas y las cubiertas en la vista 3D
 Leave out the ceilings of the rooms in the 3D view	In der 3D-Ansicht die Decken der Räume weglassen	Dans la vue 3D, omettre les plafonds des salles	En la vista 3D, omitir los techos de las salas
@@ -2951,6 +2952,7 @@ Row distance	Reihenabstand	Distance entre rangées	Distancia entre filas
 Row drawing	Zeilenzeichnung	Dessin de ligne	Dibujo de fila
 Row labels	Zeilenbeschriftung	Repères de lignes	Rótulos de filas
 Row labels also on the right	Zeilenbeschriftung auch rechts	Repères de lignes aussi à droite	Rótulos de filas también a la derecha
+Row separator	Zeilentrennzeichen	Séparateur de ligne	Separador de fila
 Row step	Zeilenabstand	Pas des lignes	Paso de filas
 Rows	Reihen	Rangées	Filas
 Rows of tables behind each other	Reihen von Modultischen hintereinander	Rangées de tables les unes derrière les autres	Filas de mesas una detrás de otra

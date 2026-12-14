@@ -168,9 +168,11 @@ fn the_section_commands_are_typed_and_keep_ids_through_undo() {
 #[test]
 fn set_cross_references_is_a_typed_field_op() {
     let (p, prj) = setup();
-    let args = json!({ "prefix": "#", "row": true, "structure": "always", "interruptions": "star", "contact_image": false });
+    let args = json!({ "prefix": "#", "row": true, "row_separator": "", "structure": "always", "interruptions": "star", "contact_image": false });
     let after = step(&p, &prj, "set_cross_references", args, true, &[]);
-    assert_eq!((after.xref.prefix.as_str(), after.xref.row, after.xref.hide_contact_image), ("#", true, true));
+    assert_eq!((after.xref.prefix.as_str(), after.xref.row, after.xref.row_separator.as_deref(), after.xref.hide_contact_image), ("#", true, Some(""), true));
+    let reset = step(&p, &after, "set_cross_references", json!({ "row_separator": "." }), true, &[]);
+    assert_eq!(reset.xref.row_separator, None);
     assert!(changes(&p, &prj, "set_cross_references", json!({ "prefix": "#" })).contains(Input::Area("xref")));
 }
 
