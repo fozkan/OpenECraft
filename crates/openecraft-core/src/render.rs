@@ -1792,9 +1792,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
         return None;
     }
     let dev = idx.devices.get(&s.tag)?;
-    // A main function without a contact image of its own lists only its contacts.
-    let contacts_only = !matches!(def.func, Func::Main { mirror: true });
-    let rows = contact_rows(prj, page_i, &s.tag, &references::aux_order(prj, &s.tag, &dev.auxs), contacts_only);
+    let rows = contact_rows(prj, page_i, &s.tag, &references::aux_order(prj, &s.tag, &dev.auxs));
     if rows.is_empty() {
         return None;
     }
@@ -1835,18 +1833,14 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
     (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror).x).fold(s.bounds(def).center().x, f32::max)
 }
 
-/// The rows of the contact image of device `tag`: its placed contacts (`auxs`), then the
-/// unused contacts of its parts as reserve.
-fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
+/// The rows of the contact image of device `tag`: its placed contacts (`Func::Aux`),
+/// then the unused contacts of its parts as reserve. Non-contact auxiliary functions
+/// (`Func::Auxiliary`) are not contacts and stay in the tag block's cross references.
+fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc]) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
-        let kind = match def.contact_kind() {
-            Some(kind) => kind,
-            // A second coil that is not the main function is no contact.
-            None if contacts_only || inst.auxiliary => continue,
-            None => ContactKind::No,
-        };
+        let Some(kind) = def.contact_kind() else { continue };
         rows.push(contact_row(kind, &inst.pins, Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id))));
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.

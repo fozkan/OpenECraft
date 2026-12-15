@@ -1358,6 +1358,70 @@ fn other_main_functions_draw_a_contact_image_of_their_contacts_if_the_project_sa
 }
 
 #[test]
+fn non_contact_auxiliary_function_is_not_drawn_in_contact_image() {
+    let mut prj = Project::default();
+    let p2 = prj.new_id();
+    prj.pages.push(Page::new(p2, "2", "", PageKind::Schematic));
+    prj.symbols.push(crate::symlib::UserSymbol {
+        key: "user:breaker_mirror".into(),
+        func: Func::Main { mirror: true },
+        show_tag: true,
+        ..Default::default()
+    });
+    prj.symbols.push(crate::symlib::UserSymbol {
+        key: "user:coil_block".into(),
+        func: Func::Auxiliary,
+        show_tag: true,
+        ..Default::default()
+    });
+    prj.pages[0].symbols.push(SymbolInst {
+        id: 1,
+        sym: "user:breaker_mirror".into(),
+        pos: p(80.0, 120.0),
+        tag: "-Q3".into(),
+        ..Default::default()
+    });
+    prj.pages[1].symbols.push(SymbolInst {
+        id: 2,
+        sym: "user:coil_block".into(),
+        pos: p(140.0, 120.0),
+        tag: "-Q3".into(),
+        pins: vec!["A1".into(), "A2".into(), "C1".into(), "C2".into()],
+        ..Default::default()
+    });
+
+    // A non-contact Func::Auxiliary must not be turned into a synthetic NO contact row.
+    assert!(image_of(&prj, 1).is_none());
+
+    // Its cross reference is still shown in the tag block of the main function.
+    let an = Analysis::build(&prj);
+    let main = &prj.pages[0].symbols[0];
+    let def = prj.symbol(&main.sym).unwrap();
+    let links = symbol_links(&prj, &an.index, 0, &def, main);
+    assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [1]);
+
+    // Adding a real contact draws only the contact in the contact image while keeping
+    // the non-contact Func::Auxiliary link in the tag block.
+    let p3 = prj.new_id();
+    prj.pages.push(Page::new(p3, "3", "", PageKind::Schematic));
+    prj.pages[2].symbols.push(SymbolInst {
+        id: 3,
+        sym: "nc".into(),
+        pos: p(100.0, 100.0),
+        tag: "-Q3".into(),
+        pins: vec!["21".into(), "22".into()],
+        ..Default::default()
+    });
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.rows.len(), 1);
+    assert_eq!((image.rows[0].kind, image.rows[0].left.as_str(), image.rows[0].right.as_str()), (ContactKind::Nc, "21", "22"));
+    let an = Analysis::build(&prj);
+    let links = symbol_links(&prj, &an.index, 0, &def, &prj.pages[0].symbols[0]);
+    let pages: Vec<usize> = links.iter().map(|(_, page)| *page).collect();
+    assert!(pages.contains(&1) && pages.contains(&2), "{pages:?}");
+}
+
+#[test]
 fn the_contact_image_of_a_coil_keeps_wide_designations_clear_of_its_outgoing_wire() {
     // Issue #378: "1 3 5" of a 3-pole main contact ran over the wire leaving A2.
     let mut prj = Project::default();

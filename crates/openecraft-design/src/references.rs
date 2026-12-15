@@ -242,7 +242,8 @@ pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sym
     references(prj, idx, page_i, def, symbol, true)
 }
 
-/// [`of_symbol`]; without `contacts` the main function of a device leaves out its contacts and boxes.
+/// [`of_symbol`]; without `contacts` the main function of a device leaves out its contacts
+/// (which are shown in its contact image), keeping non-contact auxiliary functions, PLC points and boxes.
 fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst, contacts: bool) -> Vec<Reference> {
     let mut refs = Vec::new();
     let mut add = |loc: &Loc| {
@@ -267,9 +268,13 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         }
         Func::Main { .. } => {
             if let Some(device) = device {
-                if contacts { for loc in &aux_order(prj, &symbol.tag, &device.auxs) { add(loc); } }
+                for loc in &aux_order(prj, &symbol.tag, &device.auxs) {
+                    if contacts || !is_contact(prj, loc) {
+                        add(loc);
+                    }
+                }
                 for loc in &device.plc_points { add(loc); }
-                if contacts { for loc in per_type(prj, device.boxes.iter().filter(|l| l.page != page_i)) { add(loc); } }
+                for loc in per_type(prj, device.boxes.iter().filter(|l| l.page != page_i)) { add(loc); }
             }
         }
         Func::Interruption => {
@@ -287,6 +292,15 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         refs.extend(placed.into_iter().map(|loc| Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id }));
     }
     refs
+}
+
+/// Whether the auxiliary symbol at `loc` is a contact drawn in the main function's contact image.
+fn is_contact(prj: &Project, loc: &Loc) -> bool {
+    prj.pages
+        .get(loc.page)
+        .and_then(|p| p.symbols.iter().find(|s| s.id == loc.sym_id))
+        .and_then(|s| prj.symbol(&s.sym))
+        .is_some_and(|d| d.contact_kind().is_some())
 }
 
 pub fn text(refs: &[Reference]) -> String {
