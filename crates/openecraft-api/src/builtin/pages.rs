@@ -154,6 +154,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("explode_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) the parts move apart along")),
             optional("dimension", Kind::Str, tr_const!("Model view: adds a dimension between two points of the model in mm: x1,y1,z1,x2,y2,z2; none: removes all dimensions")),
             optional("lineup", Kind::Bool, tr_const!("Model view: the whole line-up the enclosure is bayed in instead of the enclosure alone")),
+            optional("mounting_face", Kind::Str, tr_const!("Mounting layout: the one face shown alone, larger and with the legend plates of its devices (plate, door, left, right, rear, roof or bottom); all: every face that carries items")),
         ],
         run: set_page,
     },
@@ -619,6 +620,19 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr("Only schematic, overview and graphics pages keep a grid size").to_string());
         }
         ctx.set(id, PropRef::PageGrid, Prop::Num(g))?;
+    }
+    if let Some(t) = a.str("mounting_face") {
+        if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_)) {
+            return Err(tr_fmt!("Page {} is no mounting layout", ctx.project().pages[i].name));
+        }
+        let key = match t.trim().to_ascii_lowercase().as_str() {
+            "" | "all" => String::new(),
+            k => match openecraft_core::panel::Face::from_key(k).filter(|f| openecraft_core::panel::Face::ALL.contains(f)) {
+                Some(f) => f.key().to_string(),
+                None => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", t))),
+            },
+        };
+        ctx.set(id, PropRef::PageMountingFace, Prop::Text(key))?;
     }
     if let Some(plan) = plan_of(ctx.project(), i, a)? {
         ctx.set(id, PropRef::PagePlan, Prop::Plan(Box::new(plan)))?;

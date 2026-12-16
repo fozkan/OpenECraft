@@ -512,6 +512,26 @@ fn report_pages_show_groups_columns_tags_and_continue() {
 }
 
 #[test]
+fn mounting_pages_show_one_face_alone_and_back_all() {
+    use crate::builtin::testing::*;
+    use openecraft_core::model::PageKind;
+    use openecraft_core::panel::Face;
+    let mut s = with_project(demo_project());
+    let id = s.project().unwrap().layout.enclosures[0].id;
+    let pid = s.project_mut().unwrap().new_id();
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(pid, "ML1", "", PageKind::Mounting(id)));
+    run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "mounting_face": "door" })).unwrap();
+    let face = |s: &Session| s.project().unwrap().pages.iter().find(|p| p.name == "ML1").unwrap().mounting_face;
+    assert_eq!(face(&s), Some(Face::Door));
+    assert_eq!(run(&mut s, "get_page", serde_json::json!({ "page": "ML1" })).unwrap()["mounting_face"], "door");
+    assert!(run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "mounting_face": "sideways" })).is_err());
+    let first = s.project().unwrap().pages[0].name.clone();
+    assert!(run(&mut s, "set_page", serde_json::json!({ "page": first, "mounting_face": "door" })).is_err(), "no mounting layout");
+    run(&mut s, "set_page", serde_json::json!({ "page": "ML1", "mounting_face": "all" })).unwrap();
+    assert_eq!(face(&s), None);
+}
+
+#[test]
 fn model_view_pages_take_view_section_explosion_and_dimensions() {
     use crate::builtin::testing::*;
     use openecraft_core::model::{Axis3, PageKind, ViewDir};

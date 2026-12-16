@@ -142,6 +142,7 @@ fn every_page_field_has_a_side() {
         type_key: "engineering",
         plan: "engineering",
         model: "engineering",
+        mounting_face: "engineering",
         report: "engineering",
         symbols: "engineering",
         wires: "engineering",

@@ -692,6 +692,29 @@ fn mounting_pages_show_every_face_with_items() {
     assert!(texts.contains(&"Mounting plate") && texts.contains(&"Roof"), "{texts:?}");
 }
 
+#[test]
+fn a_mounting_page_of_the_door_alone_draws_the_legend_plates() {
+    let mut prj = crate::sample::demo_project();
+    let pi = prj.pages.iter().position(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap();
+    let PageKind::Mounting(id) = prj.pages[pi].kind else { unreachable!() };
+    let e = prj.layout.enclosures.iter_mut().find(|e| e.id == id).unwrap();
+    let lamp = PanelItem { id: 987_655, kind: ItemKind::Device, face: Face::Door, tag: "-P99".into(), x: 300.0, y: 300.0, w: 29.0, h: 29.0, ..Default::default() };
+    e.items.push(lamp);
+    prj.devices.entry("-P99".into()).or_default().values.insert("device.legend".into(), "PUMP|RUNNING".into());
+    let texts = |prj: &Project| {
+        let an = Analysis::build(prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, prj, &an.index, &an, pi, &Opts::default());
+        d.texts.iter().map(|t| t.1.clone()).collect::<Vec<String>>()
+    };
+    // All faces side by side: no plates.
+    assert!(!texts(&prj).iter().any(|t| t == "PUMP"));
+    prj.pages[pi].mounting_face = Some(Face::Door);
+    let alone = texts(&prj);
+    assert!(alone.iter().any(|t| t == "PUMP") && alone.iter().any(|t| t == "RUNNING"), "{alone:?}");
+    assert!(!alone.iter().any(|t| t == "Mounting plate"), "the door alone: {alone:?}");
+}
+
 /// A rail of `n` remote I/O modules, 15 mm wide, in the enclosure +1E62.
 fn rail_of_modules(n: usize) -> Enclosure {
     let items = (0..n)

@@ -1036,6 +1036,11 @@ pub struct Page {
     /// What a model view page shows: direction, section, explosion, dimensions.
     #[serde(default, skip_serializing_if = "ModelView::is_default")]
     pub model: ModelView,
+    /// Mounting layout pages: the one face of the enclosure the page shows alone, at a
+    /// larger scale and with the legend plates of its devices (`device.legend`); none:
+    /// all faces that carry items side by side.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mounting_face: Option<panel::Face>,
     /// Report pages: what part of the report the page shows (report blocks, pages
     /// output from other projects); none: the first rows of the whole report.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1541,6 +1546,7 @@ impl Page {
             type_key: String::new(),
             plan: PlanView::default(),
             model: ModelView::default(),
+            mounting_face: None,
             report: None,
             symbols: Vec::new(),
             wires: Vec::new(),

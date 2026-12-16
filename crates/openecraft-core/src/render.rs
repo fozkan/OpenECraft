@@ -157,7 +157,7 @@ fn draw_page_in(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, pag
             }
             None => draw_missing_report(d, kind, &frame),
         },
-        PageKind::Mounting(id) => draw_mounting_page(d, prj, id, &frame),
+        PageKind::Mounting(id) => draw_mounting_page(d, prj, id, page.mounting_face, &frame),
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
         PageKind::Model(id) => model_view::draw_page(d, prj, id, page, &frame),
         PageKind::InstallationPlan(level) => installation_plan::draw_page(d, prj, an, page, level, &frame, (!opts.hide_ref_drawings).then_some(!opts.screen)),
@@ -3186,7 +3186,112 @@ pub fn drawing_scale(real: (f32, f32), space: (f32, f32)) -> f32 {
         .unwrap_or(needed.ceil())
 }
 
-fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate::frame::PlotFrame) {
+/// Legend plates on a mounting page: text height and line pitch on the page, mm (as
+/// readable as the tags, whatever the scale), the smallest plate (27 x 8 mm, the plate
+/// of a 22 mm command device) and its distance below the device, mm of the enclosure.
+const LEGEND_TEXT: f32 = 1.6;
+const LEGEND_LINE: f32 = 2.2;
+const LEGEND_PLATE: (f32, f32) = (27.0, 8.0);
+const LEGEND_GAP: f32 = 2.0;
+
+/// The legend plates under the devices of a face whose device has a legend plate text
+/// ([`legend_lines`]): a frame at least the size of the plate, its text at the height of
+/// the page.
+fn draw_legend_plates(d: &mut dyn Draw, prj: &Project, e: &Enclosure, face: Face, origin: P, k: f32) {
+    let m = e.face_offset(face);
+    let tf = |x: f32, y: f32| origin + p((x + m.x) * k, (y + m.y) * k);
+    for it in e.items.iter().filter(|i| i.face == face && !i.tag.is_empty()) {
+        let Some(lines) = legend_lines(prj, it) else {
+            continue;
+        };
+        let widest = lines.iter().map(|l| text_width(l, LEGEND_TEXT)).fold(0.0, f32::max) + 2.0;
+        let (w, h) = ((LEGEND_PLATE.0 * k).max(widest), (LEGEND_PLATE.1 * k).max(LEGEND_LINE * lines.len() as f32 + 0.6));
+        let top = tf(it.x + it.w / 2.0, it.y + it.h + LEGEND_GAP);
+        d.rect(top - p(w / 2.0, 0.0), top + p(w / 2.0, h), 0.18, Ink::Frame, false);
+        let first = top.y + (h - LEGEND_LINE * lines.len() as f32) / 2.0 + LEGEND_LINE / 2.0;
+        for (n, l) in lines.iter().enumerate() {
+            d.text(p(top.x, first + n as f32 * LEGEND_LINE), l, LEGEND_TEXT, Anchor::Center, VAnchor::Middle, Ink::Text);
+        }
+    }
+}
+
+/// The part of a face shown when a mounting page shows it alone, in the coordinates of
+/// its view: its devices with room for their legend plates and 40 mm around them, within
+/// the face (accessories such as a handle or a louvre may lie outside); the whole face
+/// when it carries no device.
+fn face_window(prj: &Project, e: &Enclosure, face: Face) -> R {
+    let (vw, vh) = e.view_size(face);
+    let m = e.face_offset(face);
+    let mut r: Option<R> = None;
+    for it in e.items.iter().filter(|i| i.face == face && i.kind == ItemKind::Device) {
+        let below = legend_lines(prj, it).map_or(0.0, |l| LEGEND_GAP + (LEGEND_PLATE.1 * l.len() as f32).max(LEGEND_PLATE.1));
+        let b = R::from_points(p(it.x + m.x, it.y + m.y), p(it.x + m.x + it.w, it.y + m.y + it.h + below));
+        r = Some(r.map_or(b, |mut r| {
+            r.extend(b.min);
+            r.extend(b.max);
+            r
+        }));
+    }
+    let Some(r) = r else {
+        return R::from_points(p(0.0, 0.0), p(vw, vh));
+    };
+    R::from_points(p((r.min.x - 40.0).max(0.0), (r.min.y - 40.0).max(0.0)), p((r.max.x + 40.0).min(vw), (r.max.y + 40.0).min(vh)))
+}
+
+/// Draws only what lies wholly inside `r` (a window onto a larger view).
+struct Window<'a> {
+    d: &'a mut dyn Draw,
+    r: R,
+}
+
+impl Window<'_> {
+    fn holds(&self, q: P) -> bool {
+        q.x >= self.r.min.x - 0.01 && q.x <= self.r.max.x + 0.01 && q.y >= self.r.min.y - 0.01 && q.y <= self.r.max.y + 0.01
+    }
+}
+
+impl Draw for Window<'_> {
+    fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool) {
+        if self.holds(a) && self.holds(b) {
+            self.d.line(a, b, width, ink, dashed);
+        }
+    }
+    fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
+        if pts.iter().all(|q| self.holds(*q)) {
+            self.d.poly(pts, closed, width, ink, fill);
+        }
+    }
+    fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
+        if self.holds(c + p(-r, -r)) && self.holds(c + p(r, r)) {
+            self.d.circle(c, r, width, ink, fill);
+        }
+    }
+    fn text(&mut self, pos: P, text: &str, size: f32, h: Anchor, v: VAnchor, ink: Ink) {
+        if self.holds(pos) {
+            self.d.text(pos, text, size, h, v, ink);
+        }
+    }
+    fn image(&mut self, img: &ImageItem) {
+        if self.holds(img.a) && self.holds(img.b) {
+            self.d.image(img);
+        }
+    }
+    fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
+        self.d.measure(part, text, size)
+    }
+    fn item(&mut self, id: Option<u64>) {
+        self.d.item(id);
+    }
+}
+
+/// The lines of the legend plate text of the device of an item (`device.legend`, lines
+/// separated by `|` or a line break); none: no plate.
+fn legend_lines<'a>(prj: &'a Project, it: &PanelItem) -> Option<Vec<&'a str>> {
+    let text = prj.devices.get(&it.tag)?.values.get("device.legend").filter(|t| !t.trim().is_empty())?;
+    Some(text.split(['|', '\n']).map(str::trim).collect())
+}
+
+fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, only: Option<Face>, frame: &crate::frame::PlotFrame) {
     let Some(e) = prj.layout.enclosures.iter().find(|e| e.id == id) else {
         let msg = tr("Enclosure not found - choose another one in the page properties");
         d.text(frame.area().min + p(15.0, 25.0), msg, 4.0, Anchor::Left, VAnchor::Middle, Ink::Error);
@@ -3196,9 +3301,19 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate::f
     let (x0, y0, x1, y1) = (a.min.x + 25.0, a.min.y + 12.0, a.max.x - 15.0, a.max.y - 22.0);
     // The mounting plate, then every other face that carries items (door, walls, roof,
     // bottom) side by side at one scale.
-    let faces: Vec<Face> = std::iter::once(Face::Plate).chain(Face::ALL.into_iter().chain(panel::plane_faces(e)).filter(|f| *f != Face::Plate && e.items.iter().any(|i| i.face == *f))).collect();
+    // The face the page is set to shows alone.
+    let faces: Vec<Face> = match only {
+        Some(f) => vec![f],
+        None => std::iter::once(Face::Plate).chain(Face::ALL.into_iter().chain(panel::plane_faces(e)).filter(|f| *f != Face::Plate && e.items.iter().any(|i| i.face == *f))).collect(),
+    };
     let gap = e.width * 0.25;
-    let sizes: Vec<(f32, f32)> = faces.iter().map(|f| e.view_size(*f)).collect();
+    // A face alone shows only the part its items take ([`face_window`]): the rest of a
+    // tall door would make its devices and legend plates too small to read.
+    let window = only.map(|f| face_window(prj, e, f));
+    let sizes: Vec<(f32, f32)> = match window {
+        Some(w) => vec![(w.width(), w.height())],
+        None => faces.iter().map(|f| e.view_size(*f)).collect(),
+    };
     let total_w = sizes.iter().map(|s| s.0).sum::<f32>() + gap * (faces.len() - 1) as f32;
     let total_h = sizes.iter().map(|s| s.1).fold(0.0, f32::max);
     // The tags that do not fit their devices are numbered and listed in a legend at the
@@ -3219,7 +3334,7 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate::f
     };
     let views_x1 = x1 - columns as f32 * TAG_LEGEND_COLUMN;
     let k = 1.0 / n;
-    let (w, h) = (e.width * k, e.height * k);
+    let (w, h) = window.map_or((e.width * k, e.height * k), |r| (r.width() * k, r.height() * k));
     let origin = p(x0 + ((views_x1 - x0) - total_w * k) / 2.0, y0 + ((y1 - y0) - total_h * k) / 2.0);
     let tags = PageTags::page(Some(&numbers));
     if !legend.is_empty() && columns > 0 {
@@ -3228,6 +3343,19 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate::f
     let mut x = origin.x;
     for (f, (fw, _)) in faces.iter().zip(&sizes) {
         let o = p(x, origin.y);
+        if let Some(r) = window {
+            // Only what lies wholly inside the window, which is drawn dashed.
+            let (from, to) = (o, o + p(r.width() * k, r.height() * k));
+            let shifted = o - p(r.min.x * k, r.min.y * k);
+            let mut inside = Window { d, r: R::from_points(from, to) };
+            draw_enclosure_tagged(&mut inside, e, *f, false, shifted, k, &BTreeSet::new(), &BTreeSet::new(), prj, &tags);
+            draw_legend_plates(&mut inside, prj, e, *f, shifted, k);
+            for (a, b) in [(from, p(to.x, from.y)), (p(to.x, from.y), to), (to, p(from.x, to.y)), (p(from.x, to.y), from)] {
+                d.line(a, b, 0.25, Ink::Frame, true);
+            }
+            x += (fw + gap) * k;
+            continue;
+        }
         draw_enclosure_tagged(d, e, *f, false, o, k, &BTreeSet::new(), &BTreeSet::new(), prj, &tags);
         if faces.len() > 1 {
             let title = if *f == Face::Door { tr("Door (front view)").to_string() } else { e.face_title(*f) };
@@ -3241,13 +3369,13 @@ fn draw_mounting_page(d: &mut dyn Draw, prj: &Project, id: u64, frame: &crate::f
     for x in [origin.x, origin.x + w] {
         d.line(p(x, bottom - 2.0), p(x, bottom + 2.0), 0.18, Ink::Frame, false);
     }
-    d.text(p(origin.x + w / 2.0, bottom - 1.5), &format!("{:.0}", e.width), 2.5, Anchor::Center, VAnchor::Bottom, Ink::Text);
+    d.text(p(origin.x + w / 2.0, bottom - 1.5), &format!("{:.0}", window.map_or(e.width, |r| r.width())), 2.5, Anchor::Center, VAnchor::Bottom, Ink::Text);
     let left = origin.x - 6.0;
     d.line(p(left, origin.y), p(left, origin.y + h), 0.18, Ink::Frame, false);
     for y in [origin.y, origin.y + h] {
         d.line(p(left - 2.0, y), p(left + 2.0, y), 0.18, Ink::Frame, false);
     }
-    d.text(p(left - 1.5, origin.y + h / 2.0), &format!("{:.0}", e.height), 2.5, Anchor::Right, VAnchor::Middle, Ink::Text);
+    d.text(p(left - 1.5, origin.y + h / 2.0), &format!("{:.0}", window.map_or(e.height, |r| r.height())), 2.5, Anchor::Right, VAnchor::Middle, Ink::Text);
     let caption = format!("{}  {}  -  {:.0} x {:.0} x {:.0} mm  -  {}", e.name, e.part, e.width, e.height, e.depth, tr_fmt!("Scale 1:{}", n));
     d.text(p(x0, a.max.y - 8.0), &caption, 3.0, Anchor::Left, VAnchor::Middle, Ink::Text);
 }
