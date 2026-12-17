@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Stosuje szablon struktury: aspekty stron, jego identyfikatory i kody jego aspektów stron (rodzaje dokumentów)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Zatwierdza użytkownika zarejestrowanego na serwerze artykułów, aby mógł się zalogować (tylko administratorzy)
 Archive file (.oecz)	Plik archiwum (.oecz)
-Author of comments without one (default: the user name)	Autor komentarzy bez autora (domyślnie: nazwa użytkownika)
+Author of comments without one (default: the setting project.identity, else the user name)	Autor komentarzy bez autora (domyślnie: ustawienie project.identity, w przeciwnym razie nazwa użytkownika)
 AutomationML file	Plik AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Przed scaleniem folderu projektu lub projektu dzielonego w git, po git fetch lub po pull, który zatrzymał się na pliku klienta i został przerwany: jeśli druga strona też wzięła numer klienta tej kopii roboczej (dwie kopie, które go wzięły przed jakimkolwiek push), ta kopia bierze nowy numer i przenumerowuje swoje niewypchnięte obiekty (których nie ma baza scalania z podaną rewizją: obiekty wypchnięte tylko do innej gałęzi też są przenumerowywane) wraz ze wszystkimi odwołaniami; zatwierdź zmienione pliki, potem scal (git pull --no-rebase: rebase odtwarza commity sprzed przenumerowania)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Wbudowany obszar roboczy: schematic, panel, wiring, mounting, review, preplanning, simulation lub lighting
@@ -72,6 +72,7 @@ Deletes a user of the parts server (administrators only)	Usuwa użytkownika serw
 Descending order	Kolejność malejąca
 Description (default: the one the workspace has)	Opis (domyślnie: opis obszaru roboczego)
 Description of the copy (default: the one of the workspace)	Opis kopii (domyślnie: opis obszaru roboczego)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Plik słownika zamiast pliku słownika systemowego (OPENECRAFT_DICTIONARY lub dictionary.csv w folderze danych)
 Discard unsaved changes of the open project	Odrzuć niezapisane zmiany otwartego projektu
 Downloads a file of a part from the parts server	Pobiera plik artykułu z serwera artykułów
 Downloads a file version from the vault	Pobiera wersję pliku z magazynu Vault
@@ -169,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Nazwa szablonu (l
 Name of the copy and its file (one project only), without the characters file systems refuse	Nazwa kopii i jej pliku (tylko jeden projekt), bez znaków odrzucanych przez systemy plików
 Name of the importer (default: chosen by the extension)	Nazwa importera (domyślnie: wybierany według rozszerzenia)
 Name of the knowledge vault (default Vault)	Nazwa magazynu Vault (domyślnie Vault)
+Name of the pane	Nazwa panelu
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Nazwa wybieranego systemu; none = litery symboli, bez kontroli
 Name of the template (default: its template name, otherwise the project name)	Nazwa szablonu (domyślnie: jego nazwa szablonu, w przeciwnym razie nazwa projektu)
 Name of the workspace	Nazwa dla obszaru roboczego
@@ -246,6 +248,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor lub Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Odczytuje plik innego systemu (CSV, JSON, listę połączeń KiCad lub dokument FreeCAD) za pomocą konektora i wyświetla listę zmian; z apply są one przejmowane (konflikty tylko z overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Wczytuje ponownie powiązane pliki rysunków referencyjnych: ich rysunek zostaje zastąpiony, położenie i przełączone warstwy pozostają
 Reads the project files and archives of a folder (and its subfolders) into the project database	Wczytuje pliki projektów i archiwa z folderu (i jego podfolderów) do bazy danych projektów
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Wczytuje tłumaczenia z CSV do słownika systemowego wspólnego dla wszystkich projektów: pierwsza kolumna to wiersz źródłowy, po jednej kolumnie na kod języka, rozdzielone średnikami lub tabulatorami
 Reads translations from CSV: first column the source line, one column per language code	Odczytuje tłumaczenia z CSV: pierwsza kolumna to wiersz źródłowy, jedna kolumna na kod języka
 Reference drawing: its id, or its name if no other has it (default: all)	Rysunek referencyjny: jego id lub jego nazwa, jeśli nie ma jej żaden inny (domyślnie: wszystkie)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Usuń wpisy historii starsze niż tyle dni; najnowszy wpis artykułu zostaje (domyślnie: ustawienie serwera)
@@ -286,6 +289,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Wy
 Shows the favorites of the signed in user, optionally adding or removing a part	Wyświetla ulubione zalogowanego użytkownika, opcjonalnie dodając lub usuwając artykuł
 Shows the manifest of a project archive	Wyświetla manifest archiwum projektu
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Wyświetla role, przydziały i usługi katalogowe serwera artykułów, opcjonalnie ustawiając rolę żądań anonimowych (tylko administratorzy)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Pokazuje słownik systemowy wspólny dla wszystkich projektów: jego plik, liczbę wpisów i języki
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Pokazuje, czy użytkownicy mogą sami rejestrować się na serwerze artykułów (jako czytelnicy), opcjonalnie otwierając lub zamykając rejestrację (tylko administratorzy)
 Sign in in the web browser: {}	Zaloguj się w przeglądarce: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Loguje do serwera części za Cloudflare Access w przeglądarce (zarządzany OAuth) i zapisuje logowanie dla tego użytkownika Windows; OpenECraft, wiersz poleceń i MCP z niego korzystają
@@ -319,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projek
 The project is not a project folder or split project	Projekt nie jest ani folderem projektu, ani projektem dzielonym
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozytorium jest płytkie, więc nie da się rozpoznać wypchniętych obiektów: najpierw pobierz historię (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Stan działającej symulacji: urządzenia z napięciem, prądem i mocą, potencjały oraz dotychczasowe zmiany stanu
+The table a pane of a plugin shows of the open project (the panes: plugins)	Tabela, którą panel wtyczki pokazuje dla otwartego projektu (panele: plugins)
 The value; empty removes the value of the level	Wartość; pusta usuwa wartość poziomu
 This command needs a project: --project <file>	To polecenie wymaga projektu: --project <plik>
 This computer keeps no record of its working copies	Ten komputer nie prowadzi rejestru swoich kopii roboczych
@@ -327,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Nieznane polecenie: {}.
 Unknown example {}: see list_examples	Nieznany przykład {}: zobacz list_examples
 Unknown format {}: give oec, oecp or oecz	Nieznany format {}: podaj oec, oecp lub oecz
 Unknown letter code scheme: {}	Nieznany system kodów literowych: {}
+Unknown pane: {}	Nieznany panel: {}
 Unknown plugin: {}	Nieznana wtyczka: {}
 Unknown structure template: {}	Nieznany szablon struktury: {}
 Unknown template {}: give a built-in one ({}) or a project file	Nieznany szablon {}: podaj wbudowany ({}) lub plik projektu

@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Применяет шаблон структуры: аспекты листов, его идентификаторы и коды его аспектов листа (виды документов)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Одобряет пользователя, зарегистрировавшегося на сервере изделий, чтобы он мог войти (только администраторы)
 Archive file (.oecz)	Файл архива (.oecz)
-Author of comments without one (default: the user name)	Автор комментариев без автора (по умолчанию: имя пользователя)
+Author of comments without one (default: the setting project.identity, else the user name)	Автор комментариев без автора (по умолчанию: имя из настройки project.identity, иначе имя пользователя)
 AutomationML file	Файл AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Перед слиянием папки проекта или разделённого проекта в git, после git fetch или после pull, остановившегося на файле клиента и прерванного: если другая сторона тоже взяла номер клиента этой рабочей копии (две копии взяли его до чьего-либо push), эта копия берёт новый номер и перенумеровывает свои неотправленные объекты (которых нет в базе слияния с указанной ревизией: объекты, отправленные только в другую ветку, тоже перенумеровываются) со всеми ссылками на них; сделайте коммит изменённых файлов, затем слияние (git pull --no-rebase: rebase повторяет коммиты, сделанные до перенумерации)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Встроенное рабочее пространство: schematic, panel, wiring, mounting, review, preplanning, simulation или lighting
@@ -72,6 +72,7 @@ Deletes a user of the parts server (administrators only)	Удаляет поль
 Descending order	По убыванию
 Description (default: the one the workspace has)	Описание (по умолчанию: описание рабочего пространства)
 Description of the copy (default: the one of the workspace)	Описание копии (по умолчанию: описание рабочего пространства)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словаря вместо файла системного словаря (OPENECRAFT_DICTIONARY или dictionary.csv в папке данных)
 Discard unsaved changes of the open project	Отменить несохранённые изменения открытого проекта
 Downloads a file of a part from the parts server	Скачивает файл изделия с сервера изделий
 Downloads a file version from the vault	Скачивает версию файла из хранилища
@@ -169,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Имя шабло
 Name of the copy and its file (one project only), without the characters file systems refuse	Имя копии и её файла (только один проект), без символов, которые не принимают файловые системы
 Name of the importer (default: chosen by the extension)	Имя импортёра (по умолчанию: выбирается по расширению)
 Name of the knowledge vault (default Vault)	Имя хранилища (по умолчанию Vault)
+Name of the pane	Имя панели
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Имя выбираемой системы; none = буквы символов, без проверки
 Name of the template (default: its template name, otherwise the project name)	Имя шаблона (по умолчанию: его имя шаблона, иначе имя проекта)
 Name of the workspace	Имя рабочего пространства
@@ -246,6 +248,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor или Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Считывает файл другой системы (CSV, JSON, список цепей KiCad или документ FreeCAD) с помощью коннектора и выводит изменения; с apply они принимаются (конфликты только с overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Заново читает связанные файлы опорных чертежей: их чертёж заменяется, размещение и переключённые слои сохраняются
 Reads the project files and archives of a folder (and its subfolders) into the project database	Считывает файлы проектов и архивы папки (и её вложенных папок) в базу данных проектов
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Считывает переводы из CSV в системный словарь, общий для всех проектов: первый столбец — исходная строка, по одному столбцу на код языка, через точку с запятой или табуляцию
 Reads translations from CSV: first column the source line, one column per language code	Считывает переводы из CSV: первый столбец – исходная строка, по одному столбцу на код языка
 Reference drawing: its id, or its name if no other has it (default: all)	Опорный чертёж: его id или его имя, если его нет у другого (по умолчанию: все)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Удалить записи истории старше этого числа дней; последняя запись изделия остаётся (по умолчанию: настройка сервера)
@@ -286,6 +289,7 @@ Shows the changes of a part on the parts server, or the part as of one change	П
 Shows the favorites of the signed in user, optionally adding or removing a part	Показывает избранное вошедшего пользователя и при необходимости добавляет или удаляет изделие
 Shows the manifest of a project archive	Показывает манифест архива проекта
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показывает роли, назначения и службы каталогов сервера изделий и при необходимости задаёт роль анонимных запросов (только администраторы)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Показывает системный словарь, общий для всех проектов: его файл, число записей и языки
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показывает, могут ли пользователи сами регистрироваться на сервере изделий (как читатели), и при необходимости открывает или закрывает регистрацию (только администраторы)
 Sign in in the web browser: {}	Войдите в веб-браузере: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Выполняет вход на сервер деталей за Cloudflare Access в веб-браузере (управляемый OAuth) и сохраняет вход для этого пользователя Windows; его используют OpenECraft, командная строка и MCP
@@ -319,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	У п�
 The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Репозиторий неглубокий, поэтому отправленные объекты не распознать: сначала загрузите историю (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Состояние запущенной симуляции: устройства с напряжением, током и мощностью, потенциалы и произошедшие изменения состояния
+The table a pane of a plugin shows of the open project (the panes: plugins)	Таблица, которую панель плагина показывает по открытому проекту (панели: plugins)
 The value; empty removes the value of the level	Значение; пустое удаляет значение уровня
 This command needs a project: --project <file>	Этой команде нужен проект: --project <файл>
 This computer keeps no record of its working copies	Этот компьютер не ведёт записи своих рабочих копий
@@ -327,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Неизвестная 
 Unknown example {}: see list_examples	Неизвестный пример {}: см. list_examples
 Unknown format {}: give oec, oecp or oecz	Неизвестный формат {}: укажите oec, oecp или oecz
 Unknown letter code scheme: {}	Неизвестная система буквенных кодов: {}
+Unknown pane: {}	Неизвестная панель: {}
 Unknown plugin: {}	Неизвестный плагин: {}
 Unknown structure template: {}	Неизвестный шаблон структуры: {}
 Unknown template {}: give a built-in one ({}) or a project file	Неизвестный шаблон {}: укажите встроенный ({}) или файл проекта
