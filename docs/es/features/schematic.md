@@ -251,7 +251,8 @@ del símbolo* o *En la parte inferior de la página* fija dónde va; un símbolo
 su propia posición en *Colocación de propiedades*, y arrastrar la imagen de contactos de
 un símbolo seleccionado la coloca a mano (*Restablecer* la devuelve). *Contactos con
 puntos de conexión* dibuja una fila por contacto con sus puntos de conexión y su
-referencia cruzada; *Cruz con referencias cruzadas* dibuja en su lugar la cruz clásica: un
+referencia cruzada, y una fila con su propio símbolo para una función auxiliar que no es un
+contacto (un disparador, un mando motorizado), que la cruz deja al bloque del identificador; *Cruz con referencias cruzadas* dibuja en su lugar la cruz clásica: un
 contacto NA y un contacto NC sobre una línea (los contactos principales a su izquierda, si
 los hay) y debajo las referencias cruzadas de los contactos en sus columnas, un contacto
 conmutado en ambas. Comandos:

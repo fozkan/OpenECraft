@@ -251,7 +251,9 @@ leurs contacts. *Sous le symbole* ou *En bas de la page* règle où elle se trou
 symbole peut avoir son propre emplacement dans *Placement des propriétés*, et faire
 glisser l'image de contacts d'un symbole sélectionné la place manuellement
 (*Réinitialiser* la remet en place). *Contacts avec points de connexion* dessine une
-ligne par contact avec ses points de connexion et son renvoi ; *Croix avec renvois*
+ligne par contact avec ses points de connexion et son renvoi, et une ligne avec son propre
+symbole pour une fonction auxiliaire qui n'est pas un contact (un déclencheur, une commande
+motorisée), que la croix laisse au bloc du repère ; *Croix avec renvois*
 dessine à la place la croix classique : un contact NO et un contact NF au-dessus d'une
 ligne (les contacts principaux à leur gauche, s'il y en a) et, en dessous, les renvois des
 contacts dans leurs colonnes, un contact inverseur dans les deux. Commandes :

@@ -1358,7 +1358,7 @@ fn other_main_functions_draw_a_contact_image_of_their_contacts_if_the_project_sa
 }
 
 #[test]
-fn non_contact_auxiliary_function_is_not_drawn_in_contact_image() {
+fn an_auxiliary_function_that_is_no_contact_has_its_own_symbol_in_the_contact_image() {
     let mut prj = Project::default();
     let p2 = prj.new_id();
     prj.pages.push(Page::new(p2, "2", "", PageKind::Schematic));
@@ -1372,6 +1372,7 @@ fn non_contact_auxiliary_function_is_not_drawn_in_contact_image() {
         key: "user:coil_block".into(),
         func: Func::Auxiliary,
         show_tag: true,
+        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst {
@@ -1390,18 +1391,28 @@ fn non_contact_auxiliary_function_is_not_drawn_in_contact_image() {
         ..Default::default()
     });
 
-    // A non-contact Func::Auxiliary must not be turned into a synthetic NO contact row.
-    assert!(image_of(&prj, 1).is_none());
+    // Drawn small with its own graphics, not as a normally open contact.
+    let image = image_of(&prj, 1).unwrap();
+    assert_eq!(image.rows.len(), 1);
+    assert_eq!((image.rows[0].symbol.as_deref(), image.rows[0].left.as_str(), image.rows[0].right.as_str()), (Some("user:coil_block"), "A1", "A2"));
+    let mut d = Rec::default();
+    draw_contact_image(&mut d, &prj, false, None, &image, Ink::Text);
+    assert!(d.lines.is_empty() && d.circles.len() == 1, "{:?} {:?}", d.lines, d.circles);
+    let (c, r) = d.circles[0];
+    assert!(c.dist(image.origin) < 0.01 && r > 0.5 && r <= 1.31, "{c:?} {r}");
+    assert!(!d.texts.iter().any(|t| t.1 == "M"));
 
-    // Its cross reference is still shown in the tag block of the main function.
-    let an = Analysis::build(&prj);
-    let main = &prj.pages[0].symbols[0];
-    let def = prj.symbol(&main.sym).unwrap();
-    let links = symbol_links(&prj, &an.index, 0, &def, main);
-    assert_eq!(links.iter().map(|(_, page)| *page).collect::<Vec<_>>(), [1]);
+    // Its cross reference is in the contact image and nowhere else.
+    let pages = |prj: &Project| -> Vec<usize> {
+        let an = Analysis::build(prj);
+        let main = &prj.pages[0].symbols[0];
+        let mut pages: Vec<usize> = symbol_links(prj, &an.index, 0, &prj.symbol(&main.sym).unwrap(), main).iter().map(|(_, page)| *page).collect();
+        pages.sort_unstable();
+        pages
+    };
+    assert_eq!(pages(&prj), [1]);
 
-    // Adding a real contact draws only the contact in the contact image while keeping
-    // the non-contact Func::Auxiliary link in the tag block.
+    // A contact and a box with more connection points of the device on a third page.
     let p3 = prj.new_id();
     prj.pages.push(Page::new(p3, "3", "", PageKind::Schematic));
     prj.pages[2].symbols.push(SymbolInst {
@@ -1412,13 +1423,20 @@ fn non_contact_auxiliary_function_is_not_drawn_in_contact_image() {
         pins: vec!["21".into(), "22".into()],
         ..Default::default()
     });
+    let mut kinds: Vec<_> = image_of(&prj, 1).unwrap().rows.into_iter().map(|r| (r.left, r.symbol.is_some())).collect();
+    kinds.sort();
+    assert_eq!(kinds, [("21".to_string(), false), ("A1".to_string(), true)]);
+    assert_eq!(pages(&prj), [1, 2]);
+    // The cross has columns for contacts only: the function is in the tag block instead.
+    prj.xref.contact_image_form = ContactImageForm::Cross;
     let image = image_of(&prj, 1).unwrap();
-    assert_eq!(image.rows.len(), 1);
-    assert_eq!((image.rows[0].kind, image.rows[0].left.as_str(), image.rows[0].right.as_str()), (ContactKind::Nc, "21", "22"));
-    let an = Analysis::build(&prj);
-    let links = symbol_links(&prj, &an.index, 0, &def, &prj.pages[0].symbols[0]);
-    let pages: Vec<usize> = links.iter().map(|(_, page)| *page).collect();
-    assert!(pages.contains(&1) && pages.contains(&2), "{pages:?}");
+    assert_eq!(image.rows.iter().map(|r| (r.kind, r.symbol.is_some())).collect::<Vec<_>>(), [(ContactKind::Nc, false)]);
+    assert_eq!(pages(&prj), [1, 2]);
+    // Further boxes of the device on other pages are in the tag block.
+    let p4 = prj.new_id();
+    prj.pages.push(Page::new(p4, "4", "", PageKind::Schematic));
+    prj.pages[3].symbols.push(SymbolInst { id: 4, sym: "user:breaker_mirror".into(), pos: p(100.0, 100.0), tag: "-Q3".into(), box_role: DeviceBoxRole::Extension, ..Default::default() });
+    assert_eq!(pages(&prj), [1, 2, 3]);
 }
 
 #[test]

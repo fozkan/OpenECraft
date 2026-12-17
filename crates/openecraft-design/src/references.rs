@@ -1,7 +1,7 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
 use crate::index::{DeviceEntry, Index, Loc};
-use crate::model::{Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
+use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
 use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
@@ -243,7 +243,7 @@ pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sym
 }
 
 /// [`of_symbol`]; without `contacts` the main function of a device leaves out its contacts
-/// (which are shown in its contact image), keeping non-contact auxiliary functions, PLC points and boxes.
+/// and the other functions its contact image shows ([`in_contact_image`]), keeping the rest, PLC points and boxes.
 fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst, contacts: bool) -> Vec<Reference> {
     let mut refs = Vec::new();
     let mut add = |loc: &Loc| {
@@ -269,7 +269,7 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
         Func::Main { .. } => {
             if let Some(device) = device {
                 for loc in &aux_order(prj, &symbol.tag, &device.auxs) {
-                    if contacts || !is_contact(prj, loc) {
+                    if contacts || !image_shows(prj, loc) {
                         add(loc);
                     }
                 }
@@ -294,13 +294,17 @@ fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol
     refs
 }
 
-/// Whether the auxiliary symbol at `loc` is a contact drawn in the main function's contact image.
-fn is_contact(prj: &Project, loc: &Loc) -> bool {
-    prj.pages
-        .get(loc.page)
-        .and_then(|p| p.symbols.iter().find(|s| s.id == loc.sym_id))
-        .and_then(|s| prj.symbol(&s.sym))
-        .is_some_and(|d| d.contact_kind().is_some())
+/// Whether the contact image of a main function with one (`mirror`) has a row for the auxiliary function `symbol`: for
+/// each contact, and for a function that is none (a shunt trip, a motor operator) in the form that has room for its own
+/// symbol. The others are in the tag block of the main function.
+pub fn in_contact_image(prj: &Project, def: &SymbolDef, symbol: &SymbolInst) -> bool {
+    let own_symbol = || !symbol.auxiliary && !prj.xref.hide_contact_image && prj.xref.contact_image_form == ContactImageForm::Mirror;
+    def.contact_kind().is_some() || own_symbol()
+}
+
+fn image_shows(prj: &Project, loc: &Loc) -> bool {
+    let symbol = prj.pages.get(loc.page).and_then(|p| p.symbols.iter().find(|s| s.id == loc.sym_id));
+    symbol.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|def| in_contact_image(prj, &def, s)))
 }
 
 pub fn text(refs: &[Reference]) -> String {

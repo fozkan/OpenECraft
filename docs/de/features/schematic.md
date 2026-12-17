@@ -250,7 +250,9 @@ auf der Seite* legt fest, wo er steht; ein Symbol kann in der *Eigenschaftsplatz
 einen eigenen Platz haben, und Ziehen am Kontaktspiegel eines markierten Symbols
 platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). *Kontakte mit
 Anschlusspunkten* zeichnet eine Zeile je Kontakt mit seinen Anschlusspunkten und seinem
-Querverweis; *Kreuz mit Querverweisen* zeichnet stattdessen das klassische Kreuz: ein
+Querverweis und eine Zeile mit dem
+eigenen Symbol für eine Hilfsfunktion, die kein Kontakt ist (ein Arbeitsstromauslöser, ein
+Motorantrieb), die das Kreuz dem Kennzeichenblock überlässt; *Kreuz mit Querverweisen* zeichnet stattdessen das klassische Kreuz: ein
 Schließer und ein Öffner über einer Linie (die Hauptkontakte links davon, wenn es welche
 gibt) und darunter die Querverweise der Kontakte in ihren Spalten, einen Wechsler in
 beiden. Befehle:

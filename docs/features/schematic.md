@@ -220,7 +220,8 @@ functions one too, listing their contacts. *Below the symbol* or *At the bottom 
 page* sets where it goes; a symbol can have its own place in *Property placement*, and
 dragging the contact image of a selected symbol places it by hand (*Reset* puts it back).
 *Contacts with connection points* draws a row per contact with its connection points and
-its cross reference; *Cross with cross references* draws the classic cross instead: a
+its cross reference, and a row with its own symbol for an auxiliary function that is no
+contact (a shunt trip, a motor operator), which the cross leaves to the tag block; *Cross with cross references* draws the classic cross instead: a
 normally open and a normally closed contact above a line (the main contacts left of them,
 if there are any) and the cross references of the contacts below it in their columns, a
 changeover contact in both. Commands:

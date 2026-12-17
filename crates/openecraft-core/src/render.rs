@@ -1726,6 +1726,8 @@ fn arranged_text(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&Arra
 /// contact, cross reference and its page (None = reserve contact).
 pub struct ContactRow {
     pub kind: ContactKind,
+    /// The symbol drawn instead of a contact: the key of that of a function that is none.
+    pub symbol: Option<String>,
     pub left: String,
     pub right: String,
     /// Its cross reference: text, page and symbol.
@@ -1792,7 +1794,9 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
         return None;
     }
     let dev = idx.devices.get(&s.tag)?;
-    let rows = contact_rows(prj, page_i, &s.tag, &references::aux_order(prj, &s.tag, &dev.auxs));
+    // A main function without a contact image of its own lists only its contacts.
+    let contacts_only = !matches!(def.func, Func::Main { mirror: true });
+    let rows = contact_rows(prj, page_i, &s.tag, &references::aux_order(prj, &s.tag, &dev.auxs), contacts_only);
     if rows.is_empty() {
         return None;
     }
@@ -1833,15 +1837,19 @@ fn pins_right(def: &SymbolDef, s: &SymbolInst) -> f32 {
     (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror).x).fold(s.bounds(def).center().x, f32::max)
 }
 
-/// The rows of the contact image of device `tag`: its placed contacts (`Func::Aux`),
-/// then the unused contacts of its parts as reserve. Non-contact auxiliary functions
-/// (`Func::Auxiliary`) are not contacts and stay in the tag block's cross references.
-fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc]) -> Vec<ContactRow> {
+/// The rows of the contact image of device `tag`: its placed contacts and other auxiliary
+/// functions (`auxs`), these with their own symbol, then the unused contacts of its parts
+/// as reserve.
+fn contact_rows(prj: &Project, page_i: usize, tag: &str, auxs: &[Loc], contacts_only: bool) -> Vec<ContactRow> {
     let mut rows = Vec::new();
     for loc in auxs {
         let (Some(def), Some(inst)) = (find_symbol(prj, loc), find_inst(prj, loc)) else { continue };
-        let Some(kind) = def.contact_kind() else { continue };
-        rows.push(contact_row(kind, &inst.pins, Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id))));
+        let reference = Some((loc.reference_from(prj, page_i), loc.page, loc.sym_id));
+        match def.contact_kind() {
+            Some(kind) => rows.push(contact_row(kind, &inst.pins, reference)),
+            None if contacts_only || !references::in_contact_image(prj, &def, inst) => {}
+            None => rows.push(ContactRow { symbol: Some(inst.sym.clone()), ..contact_row(ContactKind::No, &inst.pins, reference) }),
+        }
     }
     // Unused contacts of the assigned parts (function templates) are shown as reserve.
     for f in parts::reserve_functions(prj, None, tag) {
@@ -1872,7 +1880,7 @@ fn contact_row(kind: ContactKind, pins: &[String], reference: Option<(String, us
     } else {
         (pins.first().cloned().unwrap_or_default(), pins.get(1).cloned().unwrap_or_default())
     };
-    ContactRow { kind, left, right, reference }
+    ContactRow { kind, symbol: None, left, right, reference }
 }
 
 /// The contact image in the settings of its arrangement entry (`at`: layer, height and
@@ -1899,7 +1907,10 @@ fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<
             _ => (ink, ink),
         };
         d.layer(layer);
-        mirror_glyph(d, c, row.kind, line_ink);
+        match &row.symbol {
+            Some(key) => own_glyph(d, prj, c, key, line_ink),
+            None => mirror_glyph(d, c, row.kind, line_ink),
+        }
         d.layer(None);
         arranged_text(d, prj, export, at, p(c.x - 3.6, c.y), &row.left, size, Anchor::Right, VAnchor::Middle, text_ink);
         arranged_text(d, prj, export, at, p(c.x + 3.6, c.y), &row.right, size, Anchor::Left, VAnchor::Middle, text_ink);
@@ -1915,6 +1926,24 @@ fn draw_contact_image(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<
             None => arranged_text(d, prj, export, at, p(rx, c.y), "reserve", size * 0.9, Anchor::Left, VAnchor::Middle, Ink::FrameText),
         }
     }
+}
+
+/// The graphics of the symbol `key` lying in the place of a contact of the contact image,
+/// without its texts and pictures; a box for a symbol without other graphics.
+fn own_glyph(d: &mut dyn Draw, prj: &Project, c: P, key: &str, ink: Ink) {
+    const SIZE: P = P { x: 6.0, y: 2.6 };
+    let def = prj.symbol(key);
+    let mut prims: Vec<Prim> = def.iter().flat_map(|def| def.prims.iter()).filter(|prim| !matches!(prim, Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::Image { .. } | Prim::PartPicture { .. })).cloned().collect();
+    let b = crate::symbols::bounds_of(&prims, std::iter::empty());
+    let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
+    let (Some(def), true) = (def, !prims.is_empty() && w.max(h) > 0.0) else {
+        return d.rect(c - p(3.0, 1.0), c + p(3.0, 1.0), 0.18, ink, false);
+    };
+    let rot = u8::from(h > w);
+    let factor = (SIZE.x / w.max(h)).min(SIZE.y / w.min(h).max(0.01)).min(1.0);
+    prims = crate::symlib::scale_def(&SymbolDef { prims, ..SymbolDef::clone(&def) }, factor, key).prims;
+    let at = SymbolInst { pos: c - (b.center() * factor).transform(rot, false), rot, ..Default::default() };
+    draw_prims(d, &prims, &at, ink);
 }
 
 /// Small horizontal contact symbol used in the contact image.
