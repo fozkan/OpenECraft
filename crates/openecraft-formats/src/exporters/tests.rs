@@ -20,6 +20,10 @@ fn every_built_in_export_runs_on_the_demo_project() {
         if e.params.iter().any(|p| p.name == "harness") {
             a.insert("harness".into(), json!("-WH1"));
         }
+        if e.params.iter().any(|p| p.name == "part") {
+            // A catalog part with a front view and a 3D model.
+            a.insert("part".into(), json!("GEN.VLV-42-24DC"));
+        }
         openecraft_core::params::check(&e.params, &a).unwrap();
         let out = (e.run)(&prj, &an, &Args(&a)).unwrap_or_else(|err| panic!("{}: {err}", e.name));
         match out.content {
