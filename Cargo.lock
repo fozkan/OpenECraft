@@ -3689,6 +3689,7 @@ dependencies = [
  "openecraft-i18n",
  "openecraft-integration",
  "openecraft-kicad",
+ "openecraft-pdf",
  "serde",
  "serde_json",
 ]
