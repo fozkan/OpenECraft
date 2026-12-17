@@ -57,6 +57,7 @@ Drag it onto a schematic page to place it, an enclosure also into Enclosures and
 EPLAN numbers	EPLAN-Nummern	Numéros EPLAN	Números EPLAN
 EPLAN product groups	EPLAN-Produktgruppen	Groupes de produits EPLAN	Grupos de productos EPLAN
 Expected result (optional)	Erwartetes Ergebnis (optional)	Résultat attendu (facultatif)	Resultado esperado (opcional)
+Export STEP…	STEP exportieren…	Exporter en STEP…	Exportar STEP…
 FLOOR	BODEN	SOL	SUELO
 Faces	Flächen	Faces	Caras
 Filter (number, type, manufacturer, text …)	Filter (Nummer, Typ, Hersteller, Text …)	Filtre (numéro, type, fabricant, texte …)	Filtro (número, tipo, fabricante, texto …)
@@ -140,7 +141,9 @@ Retake screenshot	Bildschirmfoto neu aufnehmen	Reprendre la capture d'écran	Rep
 Review your report on GitHub and submit it there.	Prüfen Sie Ihren Bericht auf GitHub und senden Sie ihn dort ab.	Vérifiez votre rapport sur GitHub et envoyez-le là-bas.	Revise su informe en GitHub y envíelo allí.
 Rotate 90°:	Um 90° drehen:	Pivoter de 90° :	Girar 90°:
 Save screenshot…	Bildschirmfoto speichern…	Enregistrer la capture d'écran…	Guardar la captura de pantalla…
+Save the 3D model to change it and import it again	Das 3D-Modell speichern, um es zu ändern und wieder zu importieren	Enregistrer le modèle 3D pour le modifier et le réimporter	Guardar el modelo 3D para cambiarlo e importarlo de nuevo
 Save the file	Datei speichern	Enregistrer le fichier	Guardar el archivo
+Save the front view to change it and import it again	Die Frontansicht speichern, um sie zu ändern und wieder zu importieren	Enregistrer la vue de face pour la modifier et la réimporter	Guardar la vista frontal para cambiarla e importarla de nuevo
 Saved Data Portal token removed	Gespeichertes Data-Portal-Token entfernt	Jeton Data Portal enregistré supprimé	Token de Data Portal guardado eliminado
 Saved part {}	Artikel {} gespeichert	Article {} enregistré	Artículo {} guardado
 Saved the library {}	Bibliothek {} gespeichert	Bibliothèque {} enregistrée	Biblioteca {} guardada

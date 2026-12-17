@@ -23,6 +23,7 @@
 3/2 directional valve	3/2-Wegeventil	Distributeur 3/2	Válvula distribuidora 3/2
 3/N/PE AC 400 V 50 Hz, TN-S	3/N/PE AC 400 V 50 Hz, TN-S	3/N/PE CA 400 V 50 Hz, TN-S	3/N/PE CA 400 V 50 Hz, TN-S
 3/N/PE AC 400 V 50 Hz, {}; service fuse {} A	3/N/PE AC 400 V 50 Hz, {}; Hausanschlusssicherung {} A	3/N/PE CA 400 V 50 Hz, {} ; fusible de branchement {} A	3/N/PE CA 400 V 50 Hz, {}; fusible de acometida {} A
+3D model of a part (STEP)	3D-Modell eines Artikels (STEP)	Modèle 3D d'un article (STEP)	Modelo 3D de un artículo (STEP)
 4 · Conveyor with PLC and control cabinet	4 · Förderband mit SPS und Schaltschrank	4 · Convoyeur avec automate et armoire électrique	4 · Transportador con PLC y armario eléctrico
 4/2 directional valve	4/2-Wegeventil	Distributeur 4/2	Válvula direccional 4/2
 5 · Electro-pneumatic press	5 · Elektropneumatische Presse	5 · Presse électropneumatique	5 · Prensa electroneumática
@@ -888,6 +889,7 @@ From end	Vom Ende	Depuis la fin	Desde el final
 From start	Vom Anfang	Depuis le début	Desde el inicio
 From the house connection box, service fuse {} A, {}	Vom Hausanschlusskasten, Hausanschlusssicherung {} A, {}	Depuis le coffret de branchement, fusible de branchement {} A, {}	Desde la caja general de protección, fusible de acometida {} A, {}
 From the supply (%)	Ab Einspeisung (%)	Depuis l'alimentation (%)	Desde la alimentación (%)
+Front view of a part (SVG)	Frontansicht eines Artikels (SVG)	Vue de face d'un article (SVG)	Vista frontal de un artículo (SVG)
 Frozen route of {} is no longer possible and was routed again	Eingefrorene Verlegung von {} ist nicht mehr möglich und wurde neu verlegt	Le tracé figé de {} n'est plus possible et a été re-routé	El recorrido congelado de {} ya no es posible y se ha vuelto a tender
 Full page name (=A1+CAB1&EFS/3)	Vollständiger Seitenname (=A1+CAB1&EFS/3)	Nom complet de la page (=A1+CAB1&EFS/3)	Nombre completo de la página (=A1+CAB1&EFS/3)
 Full tag	Vollständige BMK	Repère complet	Identificador completo
@@ -1471,6 +1473,7 @@ NO contact, on-delay KT (GOST)	Schließer, einschaltverzögert KT (GOST)	Contact
 NO contact, on-delay TLR (JIS)	Schließer, einschaltverzögert TLR (JIS)	Contact NO, temporisé à l'appel TLR (JIS)	Contacto NA, temporizado a la conexión TLR (JIS)
 NO contact, timed closing (NFPA)	Schließer, verzögert schließend (NFPA)	Contact NO, fermeture temporisée (NFPA)	Contacto NA, cierre temporizado (NFPA)
 Nailboard {}	Nagelbrett {}	Plan de clouage {}	Plano de clavos {}
+Name a part number	Geben Sie eine Artikelnummer an	Indiquez une référence d'article	Indique un número de artículo
 Name already used	Name bereits vergeben	Nom déjà utilisé	Nombre ya utilizado
 Name of the system the IDs of the file belong to, e.g. erp (default: csv)	Name des Systems, zu dem die IDs der Datei gehören, z. B. erp (Standard: csv)	Nom du système auquel appartiennent les ID du fichier, p. ex. erp (par défaut : csv)	Nombre del sistema al que pertenecen los ID del archivo, p. ej. erp (por defecto: csv)
 Name written as creator and editor	Als Ersteller und Bearbeiter geschriebener Name	Nom inscrit comme créateur et éditeur	Nombre escrito como creador y editor
@@ -1794,8 +1797,11 @@ Part accessories	Artikelzubehör	Accessoires d'articles	Accesorios de artículos
 Part description	Artikelbeschreibung	Description de l'article	Descripción del artículo
 Part differs	Artikel abweichend	Article différent	Artículo distinto
 Part note	Artikelbemerkung	Remarque sur l'article	Nota del artículo
+Part number of a part of the project or the catalog	Artikelnummer eines Artikels des Projekts oder des Katalogs	Référence d'un article du projet ou du catalogue	Número de un artículo del proyecto o del catálogo
 Part numbers	Artikelnummern	Références d'article	Números de artículo
 Part numbers that differ only in case	Artikelnummern, die sich nur in der Groß-/Kleinschreibung unterscheiden	Numéros d'article qui ne diffèrent que par la casse	Números de artículo que solo difieren en mayúsculas y minúsculas
+Part {} has no 2D model	Artikel {} hat kein 2D-Modell	L'article {} n'a pas de modèle 2D	El artículo {} no tiene modelo 2D
+Part {} has no 3D model	Artikel {} hat kein 3D-Modell	L'article {} n'a pas de modèle 3D	El artículo {} no tiene modelo 3D
 Part {} is {} in the PLM system (used by {})	Artikel {} ist im PLM-System {} (verwendet von {})	L'article {} est {} dans le système PLM (utilisé par {})	El artículo {} está {} en el sistema PLM (usado por {})
 Partial	Teilweise	Partielle	Parcial
 Partition {}	Trennwand {}	Séparation {}	Pared de separación {}
@@ -2871,6 +2877,7 @@ Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido:
 Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw
 Unknown override level: {}	Unbekannte Ebene für Werte: {}	Niveau de valeur inconnu : {}	Nivel de valores desconocido: {}
 Unknown parameter: {} (known: {})	Unbekannter Parameter: {} (bekannt: {})	Paramètre inconnu : {} (connus : {})	Parámetro desconocido: {} (conocidos: {})
+Unknown part {}	Unbekannter Artikel {}	Article inconnu {}	Artículo desconocido {}
 Unknown property {} in the format	Unbekannte Eigenschaft {} im Format	Propriété inconnue {} dans le format	Propiedad desconocida {} en el formato
 Unknown replacement table {} in the format	Unbekannte Ersetzungstabelle {} im Format	Table de remplacement {} inconnue dans le format	Tabla de sustitución {} desconocida en el formato
 Unknown representation type: {}	Unbekannte Darstellungsart: {}	Type de représentation inconnu : {}	Tipo de representación desconocido: {}

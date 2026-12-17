@@ -1,5 +1,6 @@
 //! The built-in exports as registry entries ([`Exporter`]): drawings of the pages
-//! (SVG, HTML, DXF), production and PLC lists, the lighting report, marking and the translation dictionary.
+//! (SVG, HTML, DXF), production and PLC lists, the lighting report, marking, the translation dictionary
+//! and the front view of a part (SVG).
 //! PDF, DWG, the exchange files (AutomationML, KBL, the harness interface, the wire
 //! processing machines, KiCad, FreeCAD) and the panel layout and the harnesses in 3D
 //! (glTF, STEP, IGES, IFC, JT, Parasolid XT, SolidCraft) are entries of the format crates,
@@ -16,6 +17,8 @@ use crate::analysis::Analysis;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
 const PAGE: Param = param("page", Kind::Str, tr_const!("Page name as shown by list_pages"));
+/// The part whose model an export writes.
+pub const PART: Param = param("part", Kind::Str, tr_const!("Part number of a part of the project or the catalog"));
 pub const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (default: all pages)"));
 pub const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
 pub const OUTPUT: Param = optional("output", Kind::Str, tr_const!("Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies"));
@@ -139,8 +142,19 @@ pub fn builtin() -> Vec<Exporter> {
         Ok(Export::Binary(crate::marking::xlsx(&crate::marking::markers(prj, &an.index, &an.connections), &scheme)))
     })
     .exporter_with("device_list", tr_const!("Device list (CSV): tag, ID, description, part"), "csv", false, vec![SYSTEM], text(|prj, _, a| Ok(crate::interchange::device_list_csv(prj, a.str("system").unwrap_or_default()))))
-    .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))));
+    .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))))
+    .exporter_with("part_svg", tr_const!("Front view of a part (SVG)"), "svg", false, vec![PART], text(|prj, _, a| {
+        let part = part_of(prj, a)?;
+        let view = prj.symbol_cache.front_view(part).ok_or_else(|| tr_fmt!("Part {} has no 2D model", part.number))?;
+        Ok(crate::parts::write_svg(&view))
+    }));
     reg.exporters
+}
+
+/// The part named by the argument `part`: of the project, else of the catalog.
+pub fn part_of<'a>(prj: &'a Project, a: &Args) -> Result<&'a crate::parts::Part, String> {
+    let number = a.str("part").map(str::trim).filter(|n| !n.is_empty()).ok_or_else(|| tr("Name a part number"))?;
+    crate::parts::find_part(prj, None, number).ok_or_else(|| tr_fmt!("Unknown part {}", number))
 }
 
 pub mod wire_list;

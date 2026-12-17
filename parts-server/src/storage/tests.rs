@@ -700,7 +700,7 @@ pub(crate) fn dashboard_parts() -> Vec<Part> {
     use openecraft_parts::portal::{Attachment, AttachmentKind};
     use openecraft_parts::{Mesh3d, Model2d};
     let line = openecraft_parts::Prim2d::Line { a: [0.0, 0.0], b: [1.0, 1.0] };
-    let front = Some(Model2d { width: 10.0, height: 20.0, prims: vec![line] }.into());
+    let front = Some(Model2d { width: 10.0, height: 20.0, prims: vec![line], colors: Vec::new() }.into());
     let mesh = Some(Mesh3d { vertices: vec![[0.0; 3]; 3], triangles: vec![[0, 1, 2]], colors: vec![] }.into());
     let file = |kind, size| Attachment { id: format!("{size}"), name: "f".into(), kind, size };
     vec![

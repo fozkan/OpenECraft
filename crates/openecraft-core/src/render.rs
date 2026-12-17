@@ -3188,7 +3188,16 @@ fn draw_model_2d_in(d: &mut dyn Draw, m: &Model2d, it: &PanelItem, tf: &dyn Fn(f
         let point=panel::front_point(it,rotation,at,len,[q[0]/m.width,q[1]/m.height]);tf(point.x,point.y)
     };
     let angle=if it.rotation.is_some() {-(rotation.degrees() as f32)} else {0.};
-    draw_prims_2d_at_angle(d, &m.prims, &map, s * k, 0.15, ink,angle);
+    draw_prims_2d_at_angle(d, &m.prims, &|i| model_ink(m, i, ink), &map, s * k, 0.15, angle);
+}
+
+/// The ink of element `i` of a front view: its own colour where the device is drawn
+/// in the plain line ink, the device's ink otherwise (selected, highlighted, ghosts).
+fn model_ink(m: &Model2d, i: usize, ink: Ink) -> Ink {
+    match m.color(i) {
+        Some(c) if ink == Ink::Line => Ink::Color(c),
+        _ => ink,
+    }
 }
 
 /// The elements of a terminal strip: each part's front view in its cell, a plain
@@ -3209,11 +3218,12 @@ fn draw_strip_2d(d: &mut dyn Draw, prj: &Project, it: &PanelItem, cells: &[panel
 }
 
 pub fn draw_prims_2d(d: &mut dyn Draw, prims: &[Prim2d], map: &dyn Fn([f32; 2]) -> P, s: f32, w: f32, ink: Ink) {
-    draw_prims_2d_at_angle(d,prims,map,s,w,ink,0.);
+    draw_prims_2d_at_angle(d,prims,&|_| ink,map,s,w,0.);
 }
 
-fn draw_prims_2d_at_angle(d: &mut dyn Draw, prims: &[Prim2d], map: &dyn Fn([f32; 2]) -> P, s: f32, w: f32, ink: Ink,angle:f32) {
-    for prim in prims {
+fn draw_prims_2d_at_angle(d: &mut dyn Draw, prims: &[Prim2d], ink_of: &dyn Fn(usize) -> Ink, map: &dyn Fn([f32; 2]) -> P, s: f32, w: f32, angle:f32) {
+    for (i, prim) in prims.iter().enumerate() {
+        let ink = ink_of(i);
         match prim {
             Prim2d::Line { a, b } => d.line(map(*a), map(*b), w, ink, false),
             Prim2d::Rect { min, max, fill } => {

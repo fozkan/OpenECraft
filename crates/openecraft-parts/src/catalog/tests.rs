@@ -48,7 +48,7 @@ fn generated_models_keep_existing_models() {
     let mut p = Part { number: "X.1".into(), group: "Relays, contactors".into(), width: 45.0, height: 57.5, depth: 73.0, ..Default::default() };
     add_generated_models(&mut p);
     assert_eq!(p.model_3d.as_ref().unwrap().size(), [45.0, 57.5, 73.0]);
-    let own = Model2d { width: 1.0, height: 1.0, prims: Vec::new() };
+    let own = Model2d { width: 1.0, height: 1.0, prims: Vec::new(), colors: Vec::new() };
     let mut q = Part { model_2d: Some(own.clone().into()), ..p.clone() };
     q.model_3d = None;
     add_generated_models(&mut q);

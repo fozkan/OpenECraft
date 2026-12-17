@@ -14,6 +14,7 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 mod color;
+mod faceted;
 mod torus;
 
 struct PaintedShell {
@@ -314,8 +315,8 @@ impl<'a> Source<'a> {
     }
 }
 
-fn geometry(table: &Table, id: u64) -> bool {
-    table.manifold_solid_brep.contains_key(&id) || table.shell_based_surface_model.contains_key(&id)
+fn geometry(table: &Table, source: &Source<'_>, id: u64) -> bool {
+    table.manifold_solid_brep.contains_key(&id) || table.shell_based_surface_model.contains_key(&id) || source.is_faceted(id)
 }
 /// Whether the kernel refuses the surface, as its shell conversion does.
 fn refused_surface(table: &Table, id: u64) -> bool {
@@ -429,6 +430,9 @@ struct Reader<'a, 'b> {
     /// The shells of each body and colour, converted once, with their placements.
     bodies: Vec<(Vec<PaintedShell>, Vec<Matrix4>)>,
     converted: HashMap<(u64, Option<[u8; 3]>), usize>,
+    /// The faces of each faceted solid and colour, read once, with their placements.
+    faceted: Vec<(Vec<faceted::Facet>, Vec<Matrix4>)>,
+    read_faceted: HashMap<(u64, Option<[u8; 3]>), usize>,
 }
 impl Reader<'_, '_> {
     fn add(
@@ -439,6 +443,18 @@ impl Reader<'_, '_> {
         default: Option<[u8; 3]>,
     ) -> Result<(), String> {
         let default = self.colors.get(&id).copied().or(default);
+        if self.source.is_faceted(id) {
+            let index = match self.read_faceted.get(&(id, default)) {
+                Some(&index) => index,
+                None => {
+                    self.faceted.push((self.source.facets(id, &self.colors, default)?, Vec::new()));
+                    self.read_faceted.insert((id, default), self.faceted.len() - 1);
+                    self.faceted.len() - 1
+                }
+            };
+            self.faceted[index].1.push(matrix * Matrix4::from_scale(scale));
+            return Ok(());
+        }
         let index = match self.converted.get(&(id, default)) {
             Some(&index) => index,
             None => {
@@ -471,7 +487,7 @@ impl Reader<'_, '_> {
                 .source
                 .shape_items(rep)
                 .into_iter()
-                .filter(|&id| geometry(self.table, id))
+                .filter(|&id| geometry(self.table, self.source, id))
             {
                 self.add(
                     id,
@@ -544,7 +560,7 @@ fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mes
     let owned: HashSet<_> = products
         .values()
         .flat_map(|&rep| source.shape_items(rep))
-        .filter(|&id| geometry(&table, id))
+        .filter(|&id| geometry(&table, &source, id))
         .collect();
     // Validate the complete graph before filtering products: an unreachable cycle
     // must not make part of the model disappear from the result.
@@ -594,6 +610,8 @@ fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mes
         colors: source.colors(),
         bodies: Vec::new(),
         converted: HashMap::new(),
+        faceted: Vec::new(),
+        read_faceted: HashMap::new(),
     };
     for definition in roots {
         reader.visit(definition, Matrix4::identity(), &mut HashSet::new())?;
@@ -603,6 +621,7 @@ fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mes
         .keys()
         .chain(table.shell_based_surface_model.keys())
         .copied()
+        .chain(source.all("FACETED_BREP").map(|(id, _)| id))
         .filter(|id| !owned.contains(id))
         .collect();
     loose.sort_unstable();
@@ -649,6 +668,26 @@ fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mes
                                         builder.triangle(point(0), point(k), point(k + 1))?;
                                     }
                                 }
+                            }
+                        }
+                    }
+                }
+            }
+            for (facets, matrices) in &reader.faceted {
+                for matrix in matrices {
+                    for facet in facets {
+                        let points: Vec<[f32; 3]> = facet
+                            .points
+                            .iter()
+                            .map(|p| {
+                                let q = matrix.transform_point(Point3::new(p[0], p[1], p[2]));
+                                [q.x as f32, q.y as f32, q.z as f32]
+                            })
+                            .collect();
+                        for k in 1..points.len() - 1 {
+                            match facet.color {
+                                Some(color) => builder.painted_triangle(points[0], points[k], points[k + 1], color)?,
+                                None => builder.triangle(points[0], points[k], points[k + 1])?,
                             }
                         }
                     }

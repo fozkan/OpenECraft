@@ -6,7 +6,7 @@ use openecraft_core::exporters::{output, pages, text, with_harnesses, with_layou
 use openecraft_core::ext::{Export, Exporter, Registry};
 use openecraft_core::params::{optional, Args, Kind, Param};
 use openecraft_core::render::{lighting_report, Draw};
-use openecraft_i18n::tr_const;
+use openecraft_i18n::{tr_const, tr_fmt};
 
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
 const PDFA: Param = optional("pdfa", Kind::Bool, tr_const!("PDF/A-3b for archiving (fonts embedded, XMP metadata, sRGB output intent)"));
@@ -60,6 +60,7 @@ const PLACES: &[(&str, &str)] = &[
     ("jt", "ifc"),
     ("parasolid", "jt"),
     ("solidcraft", "parasolid"),
+    ("part_step", "part_svg"),
     ("kicad_netlist", "solidcraft"),
     ("kicad_symbols", "kicad_netlist"),
     ("freecad", "kicad_symbols"),
@@ -159,6 +160,11 @@ fn entries() -> Vec<Exporter> {
         with_layout(prj)?;
         Ok(Export::Binary(crate::export3d::solidcraft(prj)))
     })
+    .exporter_with("part_step", tr_const!("3D model of a part (STEP)"), "stp", false, vec![openecraft_core::exporters::PART, FILE], text(|prj, _, a| {
+        let part = openecraft_core::exporters::part_of(prj, a)?;
+        let mesh = part.model_3d.as_deref().ok_or_else(|| tr_fmt!("Part {} has no 3D model", part.number))?;
+        Ok(crate::export3d::part_step(part, mesh, file_name(a, "part.stp")))
+    }))
     .exporter_with("kicad_netlist", tr_const!("KiCad netlist of the devices and potentials (.net)"), "net", false, vec![], text(|prj, an, _| Ok(openecraft_kicad::kicad::net::export(prj, an))))
     .exporter_with("kicad_symbols", tr_const!("KiCad symbol library (.kicad_sym)"), "kicad_sym", false, vec![ALL_SYMBOLS], text(|prj, _, a| Ok(openecraft_kicad::kicad::sym::export_project(prj, a.flag("all")))))
     .exporter_with("freecad", tr_const!("Panel layout in 3D for FreeCAD (macro)"), "FCMacro", false, vec![], text(|prj, _, _| {

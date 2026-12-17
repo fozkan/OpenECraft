@@ -224,7 +224,7 @@ fn cabinet_front_artwork_and_text_follow_explicit_half_turn() {
     let model=Model2d {width:20.,height:40.,prims:vec![
         Prim2d::Line {a:[3.,7.],b:[5.,11.]},
         Prim2d::Text {pos:[3.,7.],text:"A1".into(),size:2.},
-    ]};
+    ],colors:Vec::new()};
     let item=PanelItem {x:100.,y:200.,w:20.,h:40.,rotation:Some(panel::PanelRotation::Deg180),..Default::default()};
     let mut draw=Rec::default();
     draw_model_2d(&mut draw,&model,&item,&p,1.,Ink::Line);
@@ -844,7 +844,7 @@ fn the_editor_labels_front_views_and_busbar_terminals_as_before() {
     // A device with a front view: on a label too.
     let mut prj = Project::default();
     let e = rail_of_modules(1);
-    let model = Model2d { width: 15.0, height: 100.0, prims: Vec::new() };
+    let model = Model2d { width: 15.0, height: 100.0, prims: Vec::new(), colors: Vec::new() };
     prj.parts.push(crate::model::Part { number: "ADI".into(), model_2d: Some(model.into()), ..Default::default() });
     let mut e2 = e.clone();
     e2.items[0].part = "ADI".into();

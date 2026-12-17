@@ -108,11 +108,13 @@ pub struct EditorState {
     pub point: Option<usize>,
     /// Shown for parts without a 2D front view of their own.
     pub front_view: Option<FrontView>,
+    /// Why the last export of a model failed.
+    pub export_error: Option<String>,
 }
 
 impl Default for EditorState {
     fn default() -> Self {
-        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None }
+        EditorState { tab: PartTab::General, model_scale: 25.4, point: None, front_view: None, export_error: None }
     }
 }
 
@@ -833,7 +835,7 @@ pub fn part_editor(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState, 
             }
         }
         PartTab::Connections => connections_tab(ui, part, &mut state.point, state.front_view.as_ref()),
-        PartTab::Graphics => request = graphics_tab(ui, part, &mut state.model_scale, state.front_view.as_ref()),
+        PartTab::Graphics => request = graphics_tab(ui, part, state),
         PartTab::Portal => portal_tab(ui, part, all_numbers),
     });
     request
@@ -1101,8 +1103,10 @@ fn connection_preview(ui: &mut egui::Ui, part: &Part, front: Option<&Model2d>, p
 }
 
 /// 2D front view and 3D model of a part.
-fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front_view: Option<&FrontView>) -> Option<ModelKind> {
+fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, state: &mut EditorState) -> Option<ModelKind> {
     let mut request = None;
+    let (model_scale, front_view) = (&mut state.model_scale, state.front_view.as_ref());
+    let mut export = None;
     ui.weak(tr("The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth)."));
     ui.add_space(4.0);
     ui.label(RichText::new(tr("2D front view")).strong());
@@ -1117,6 +1121,11 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             };
             if ui.button(tr("Import SVG…")).clicked() {
                 request = Some(ModelKind::Front2d);
+            }
+            if let Some(m) = &front {
+                if ui.button(tr("Export SVG…")).on_hover_text(tr("Save the front view to change it and import it again")).clicked() {
+                    export = Some((format!("{}.svg", part.number), ("SVG", "svg"), openecraft_parts::write_svg(m).into_bytes()));
+                }
             }
             if part.model_2d.is_some() && icons::text_button(ui, Icon::Delete, tr("Remove")).clicked() {
                 part.model_2d = None;
@@ -1144,6 +1153,13 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             }
             if ui.button(tr("Import STL / OBJ / STEP / IGES / IFC / JT…")).clicked() {
                 request = Some(ModelKind::Mesh3d);
+            }
+            if let Some(m) = &part.model_3d {
+                if ui.button(tr("Export STEP…")).on_hover_text(tr("Save the 3D model to change it and import it again")).clicked() {
+                    let name = format!("{}.stp", part.number);
+                    let text = openecraft_formats::export3d::part_step(part, m, &name);
+                    export = Some((name, ("STEP", "stp"), text.into_bytes()));
+                }
             }
             if part.model_3d.is_some() && icons::text_button(ui, Icon::Delete, tr("Remove")).clicked() {
                 part.model_3d = None;
@@ -1230,6 +1246,12 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             }
         });
     }
+    if let Some((name, filter, bytes)) = export {
+        state.export_error = crate::io::FileIo::<ModelKind>::default().save_bytes_as(&name, filter, &bytes).err();
+    }
+    if let Some(e) = &state.export_error {
+        ui.colored_label(Color32::from_rgb(220, 60, 60), e);
+    }
     request
 }
 
@@ -1312,9 +1334,10 @@ pub fn model_2d_preview(ui: &mut egui::Ui, model: Option<&Model2d>, size: egui::
 }
 
 /// Draws the elements of a 2D front view; `map` turns model mm into screen positions.
-fn paint_model_2d(painter: &egui::Painter, m: &Model2d, map: &dyn Fn([f32; 2]) -> Pos2, zoom: f32, line: Stroke) {
-    let ink = line.color;
-    for prim in &m.prims {
+fn paint_model_2d(painter: &egui::Painter, m: &Model2d, map: &dyn Fn([f32; 2]) -> Pos2, zoom: f32, plain: Stroke) {
+    for (i, prim) in m.prims.iter().enumerate() {
+        let line = m.color(i).map_or(plain, |[r, g, b]| Stroke::new(plain.width, egui::Color32::from_rgb(r, g, b)));
+        let ink = line.color;
         match prim {
             Prim2d::Line { a, b } => {
                 painter.line_segment([map(*a), map(*b)], line);

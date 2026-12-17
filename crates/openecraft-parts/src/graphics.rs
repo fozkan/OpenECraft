@@ -28,6 +28,18 @@ pub struct Model2d {
     pub width: f32,
     pub height: f32,
     pub prims: Vec<Prim2d>,
+    /// Colour (red, green, blue) of each element, by its index in `prims`; elements
+    /// without one (black ones, those past the end) have the colour the view gives
+    /// the device.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub colors: Vec<Option<[u8; 3]>>,
+}
+
+impl Model2d {
+    /// The colour of element `i`, if it has one of its own.
+    pub fn color(&self, i: usize) -> Option<[u8; 3]> {
+        self.colors.get(i).copied().flatten()
+    }
 }
 
 /// Triangle mesh of a part.
@@ -644,6 +656,7 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
     let mut groups = vec![Group { map: [sx, 0.0, 0.0, sy, -vx * sx, -vy * sy], fill: paint(&root, "fill"), stroke: paint(&root, "stroke") }];
 
     let mut prims = Vec::new();
+    let mut colors = Vec::new();
     let mut rest = &text[svg_end + 1..];
     while let Some(lt) = rest.find('<') {
         let gt = rest[lt..].find('>').ok_or("unterminated element")? + lt;
@@ -677,6 +690,10 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
             continue;
         }
         let filled = filled && fill.as_deref().is_some_and(&solid);
+        // An element has the colour of what is drawn of it: its fill or its outline
+        // (the fill of a text); black is the ink of the view.
+        let color = if filled || name == "text" { fill.as_deref() } else { stroke.as_deref() }.and_then(css_color).filter(|c| *c != [0, 0, 0]);
+        let before = prims.len();
         let at = |x: f32, y: f32| apply(&m, [x, y]);
         // Lengths along the axes of the element; equal ones at a right angle keep circles round.
         let (scale_x, scale_y) = (m[0].hypot(m[1]), m[2].hypot(m[3]));
@@ -718,13 +735,18 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
             }
             "text" => {
                 let end = after.find("</text>").unwrap_or(0);
-                let content: String = after[..end].split('<').next().unwrap_or("").trim().to_string();
+                let content = after[..end].split('<').next().unwrap_or("").trim();
+                let content = content.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&amp;", "&");
                 let size = a.get("font-size").and_then(|v| length_mm(v)).map(|x| x.0).unwrap_or(3.0) * scale_y;
                 if !content.is_empty() {
                     prims.push(Prim2d::Text { pos: at(num(&a, "x"), num(&a, "y")), text: content, size });
                 }
             }
             _ => {}
+        }
+        if let Some(c) = color.filter(|_| prims.len() > before) {
+            colors.resize(before, None);
+            colors.resize(prims.len(), Some(c));
         }
     }
     if prims.is_empty() {
@@ -746,11 +768,96 @@ pub fn parse_svg_with(text: &str, solid: impl Fn(&str) -> bool) -> Result<Model2
                 }
             }
         }
-        return Ok(Model2d { width, height, prims });
+        return Ok(Model2d { width, height, prims, colors });
     }
     // A drawing without an extent (a single straight line) keeps its page.
     let (width, height) = if mw > 0.0 && mh > 0.0 { (mw, mh) } else { (max[0].max(0.0), max[1].max(0.0)) };
-    Ok(Model2d { width, height, prims })
+    Ok(Model2d { width, height, prims, colors })
+}
+
+/// A paint of SVG as a colour: `#rgb`, `#rrggbb`, `rgb(r, g, b)` (numbers or
+/// percentages) or one of the basic colour names; `None` for `none`, gradients and
+/// other names.
+fn css_color(paint: &str) -> Option<[u8; 3]> {
+    let paint = paint.trim();
+    if let Some(hex) = paint.strip_prefix('#') {
+        let digit = |k: usize, n: usize| u8::from_str_radix(hex.get(k..k + n)?, 16).ok();
+        return match hex.len() {
+            3 => Some([digit(0, 1)? * 17, digit(1, 1)? * 17, digit(2, 1)? * 17]),
+            6 => Some([digit(0, 2)?, digit(2, 2)?, digit(4, 2)?]),
+            _ => None,
+        };
+    }
+    if let Some(args) = paint.strip_prefix("rgb(").and_then(|r| r.strip_suffix(')')) {
+        let parts: Vec<u8> = args
+            .split(',')
+            .map(|v| {
+                let v = v.trim();
+                let x = match v.strip_suffix('%') {
+                    Some(p) => p.trim().parse::<f32>().ok()? * 2.55,
+                    None => v.parse::<f32>().ok()?,
+                };
+                Some(x.round().clamp(0.0, 255.0) as u8)
+            })
+            .collect::<Option<_>>()?;
+        return <[u8; 3]>::try_from(parts).ok();
+    }
+    Some(match paint {
+        "black" => [0, 0, 0],
+        "white" => [255, 255, 255],
+        "red" => [255, 0, 0],
+        "lime" => [0, 255, 0],
+        "green" => [0, 128, 0],
+        "blue" => [0, 0, 255],
+        "yellow" => [255, 255, 0],
+        "orange" => [255, 165, 0],
+        "gray" | "grey" => [128, 128, 128],
+        "silver" => [192, 192, 192],
+        "maroon" => [128, 0, 0],
+        "navy" => [0, 0, 128],
+        "olive" => [128, 128, 0],
+        "purple" => [128, 0, 128],
+        "teal" => [0, 128, 128],
+        "aqua" | "cyan" => [0, 255, 255],
+        "fuchsia" | "magenta" => [255, 0, 255],
+        _ => return None,
+    })
+}
+
+/// A front view as an SVG file in millimetres, in the coordinates of the model: the
+/// elements [`parse_svg`] reads back as they are, with their colours (black
+/// for those without one).
+pub fn write_svg(m: &Model2d) -> String {
+    use std::fmt::Write;
+    let n = |v: f32| {
+        let s = format!("{:.4}", if v.abs() < 5e-5 { 0.0 } else { v });
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    };
+    let pts = |p: &[[f32; 2]]| p.iter().map(|q| format!("{},{}", n(q[0]), n(q[1]))).collect::<Vec<_>>().join(" ");
+    let (w, h) = (n(m.width), n(m.height));
+    let mut out = format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\">\n<g fill=\"none\" stroke=\"#000000\" stroke-width=\"0.25\">\n");
+    for (i, prim) in m.prims.iter().enumerate() {
+        let [r, g, b] = m.color(i).unwrap_or([0, 0, 0]);
+        let color = format!("#{r:02x}{g:02x}{b:02x}");
+        // A filled element is its fill alone, as the views draw it.
+        let paint = |fill: bool| if fill { format!(" fill=\"{color}\" stroke=\"none\"") } else { format!(" stroke=\"{color}\"") };
+        let _ = match prim {
+            Prim2d::Line { a, b } => writeln!(out, "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\"{}/>", n(a[0]), n(a[1]), n(b[0]), n(b[1]), paint(false)),
+            Prim2d::Rect { min, max, fill } => {
+                let (x, y) = (min[0].min(max[0]), min[1].min(max[1]));
+                writeln!(out, "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"{}/>", n(x), n(y), n((max[0] - min[0]).abs()), n((max[1] - min[1]).abs()), paint(*fill))
+            }
+            Prim2d::Circle { c, r, fill } => writeln!(out, "<circle cx=\"{}\" cy=\"{}\" r=\"{}\"{}/>", n(c[0]), n(c[1]), n(*r), paint(*fill)),
+            Prim2d::Polyline { pts: p, closed: true, fill } => writeln!(out, "<polygon points=\"{}\"{}/>", pts(p), paint(*fill)),
+            Prim2d::Polyline { pts: p, .. } => writeln!(out, "<polyline points=\"{}\"{}/>", pts(p), paint(false)),
+            Prim2d::Text { pos, text, size } => {
+                let text = text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+                writeln!(out, "<text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{color}\" stroke=\"none\" dominant-baseline=\"central\" font-family=\"sans-serif\">{text}</text>", n(pos[0]), n(pos[1]), n(*size))
+            }
+        };
+    }
+    out.push_str("</g>\n</svg>\n");
+    out
 }
 
 /// The corners of the box around 2D primitives (a text by its position).

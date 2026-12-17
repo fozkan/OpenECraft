@@ -95,7 +95,7 @@ fn fit(symbol: &UserSymbol, width: f32, height: f32) -> Option<Model2d> {
             })
         })
         .collect();
-    Some(Model2d { width, height, prims })
+    Some(Model2d { width, height, prims, colors: Vec::new() })
 }
 
 #[cfg(test)]

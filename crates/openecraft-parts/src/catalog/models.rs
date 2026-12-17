@@ -310,7 +310,7 @@ fn build(p: &Part) -> Option<(Model2d, Mesh3d, Option<Shaft>, Vec<Nozzle>)> {
         fit(&mut f.m, [w, h, d], &mut []);
         let mut prims = vec![Prim2d::Rect { min: [0.0, 0.0], max: [w, h], fill: false }];
         prims.append(&mut f.prims);
-        return Some((Model2d { width: w, height: h, prims }, f.m, None, Vec::new()));
+        return Some((Model2d { width: w, height: h, prims, colors: Vec::new() }, f.m, None, Vec::new()));
     }
     let kind = kind_of(p)?;
     let mut m = Mesh3d::default();
@@ -1085,7 +1085,7 @@ fn build(p: &Part) -> Option<(Model2d, Mesh3d, Option<Shaft>, Vec<Nozzle>)> {
         let (at, dir) = out(e);
         Nozzle { pin, at, dir }
     });
-    Some((Model2d { width: w, height: h, prims }, m, shaft, nozzles.collect()))
+    Some((Model2d { width: w, height: h, prims, colors: Vec::new() }, m, shaft, nozzles.collect()))
 }
 
 /// A room outlet: the frame flush on the wall and, per gang, what is in it.

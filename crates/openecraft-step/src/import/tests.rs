@@ -207,3 +207,17 @@ fn cyclic_assembly_is_refused_even_beside_a_valid_root() {
     let error = native::read_native(source.as_bytes(), &|_| false).err().unwrap();
     assert!(error.contains("cyclic STEP assembly"), "{error}");
 }
+
+#[test]
+fn the_step_export_of_a_part_reads_back_as_its_model() {
+    let red = [200, 30, 30];
+    let part = openecraft_core::parts::Part { number: "X.1".into(), ..Default::default() };
+    let mut mesh = parse_step(CUBOID_MM.as_bytes()).unwrap();
+    mesh.colors = (0..mesh.triangles.len()).map(|i| if i < 2 { red } else { openecraft_core::parts::UNPAINTED }).collect();
+    let text = openecraft_formats::export3d::part_step(&part, &mesh, "X.1.stp");
+    assert!(text.contains("MANIFOLD_SOLID_BREP('X.1'"), "a solid, not a bag of triangles");
+    assert_eq!(text.matches("=ADVANCED_FACE(").count(), 6, "one face per side of the box");
+    let back = parse_step(text.as_bytes()).unwrap();
+    assert_size(&back, [10.0, 20.0, 30.0]);
+    assert!(back.colors.contains(&red), "the painted side keeps its colour");
+}

@@ -42,7 +42,7 @@ impl Draft {
     }
 
     fn done(self, w: f32) -> (Model2d, Mesh3d) {
-        (Model2d { width: w, height: self.h, prims: self.prims }, self.m3)
+        (Model2d { width: w, height: self.h, prims: self.prims, colors: Vec::new() }, self.m3)
     }
 }
 

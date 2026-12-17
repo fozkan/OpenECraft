@@ -63,7 +63,7 @@ pub use filter::{complete_enclosure, count_value, distinct_counts, distinct_valu
 pub use ifc::parse_ifc;
 pub use link::{check_links, links_from_text, links_to_text, percent_encode, LinkKind, PartLink, MAX_LINKS, MAX_LINK_LEN, MAX_LINK_TITLE_LEN};
 pub use mounting::{cutout_outline, cutouts_text, parse_cutouts, Cutout, DrillingPattern, MountingData, PlacedCutout, RailMount, RestrictedArea, Restriction, ENCLOSURE_FACES, MOUNTING_KEYS};
-pub use graphics::{parse_mesh, parse_obj, parse_stl, parse_svg, parse_svg_with, Mesh3d, MeshBuilder, Model2d, Prim2d, DOOR_PAINT, MAX_TRIANGLES, UNPAINTED};
+pub use graphics::{parse_mesh, parse_obj, parse_stl, parse_svg, parse_svg_with, write_svg, Mesh3d, MeshBuilder, Model2d, Prim2d, DOOR_PAINT, MAX_TRIANGLES, UNPAINTED};
 pub use part::*;
 pub use photometry::{parse_photometry, Photometry};
 pub use shared::Shared;

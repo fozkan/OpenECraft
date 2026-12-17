@@ -70,9 +70,11 @@ fn step_references_only_defined_entities() {
     assert!(text.contains("FILE_SCHEMA(('AUTOMOTIVE_DESIGN"));
     assert_references_defined(&text);
     let solids: usize = scene(&prj).iter().map(|e| e.solids.iter().filter(|s| !s.triangles.is_empty()).count()).sum();
-    assert_eq!(text.matches("=FACETED_BREP(").count(), solids);
-    assert_eq!(text.matches("=STYLED_ITEM(").count(), solids);
-    assert!(text.contains("FACETED_BREP('-K1'"));
+    let bodies = text.matches("=MANIFOLD_SOLID_BREP(").count() + text.matches("=SHELL_BASED_SURFACE_MODEL(").count();
+    assert!(bodies >= solids, "a solid of the scene may be several pieces");
+    assert!(text.matches("=STYLED_ITEM(").count() >= solids);
+    assert!(text.contains("MANIFOLD_SOLID_BREP('-K1'") || text.contains("SHELL_BASED_SURFACE_MODEL('-K1'"));
+    assert!(!text.contains("FACETED_BREP"), "planar B-rep, readable by CAD programs as solids");
 }
 
 #[test]
@@ -238,7 +240,7 @@ fn empty_layouts_export_empty_files() {
     let prj = Project::default();
     let v: serde_json::Value = serde_json::from_str(&gltf(&prj)).unwrap();
     assert_eq!(v["meshes"].as_array().unwrap().len(), 0);
-    assert!(step(&prj, "x.stp").contains("FACETED_BREP_SHAPE_REPRESENTATION"));
+    assert!(step(&prj, "x.stp").contains("ADVANCED_BREP_SHAPE_REPRESENTATION"));
     assert!(!ifc(&prj, "x.ifc").contains("IFCRELCONTAINEDINSPATIALSTRUCTURE"));
     assert_eq!(iges_sections(&iges(&prj, "x.igs")).0.len(), 0);
     assert!(openecraft_jt::parse_jt(&jt(&prj)).is_err());
@@ -338,7 +340,7 @@ fn placed_copper_bars_are_solids_of_the_exports() {
     // Three bars of two stretches and six steps of the bend: four sides each, two ends.
     assert_eq!(copper[0].triangles.len(), 3 * (8 * 4 + 2) * 2);
     let text = step(&prj, "panel.stp");
-    assert!(text.contains("FACETED_BREP('Copper bar L1'"));
+    assert!(text.contains("MANIFOLD_SOLID_BREP('Copper bar L1'"));
     assert_references_defined(&text);
     assert!(ifc(&prj, "panel.ifc").contains("'Copper bar L1'"));
     assert!(gltf(&prj).contains("\"Copper bar L1\""));

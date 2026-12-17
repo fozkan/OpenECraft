@@ -1493,7 +1493,7 @@ fn generated_models(p: &Part) -> Option<(Model2d, Mesh3d)> {
             prims.push(Prim2d::Circle { c: [w / 2.0, h / 2.0], r: w.min(h) * 0.3, fill: true });
         }
     }
-    Some((Model2d { width: w, height: h, prims }, m3))
+    Some((Model2d { width: w, height: h, prims, colors: Vec::new() }, m3))
 }
 
 /// How the conductors of a terminal are clamped.

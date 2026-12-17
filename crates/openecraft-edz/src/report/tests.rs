@@ -49,7 +49,7 @@ fn the_facts_of_a_part_list_what_it_got() {
         serde_json::json!({"function_type": 6, "symbol": {"key": "b"}}).into(),
         serde_json::json!({"source": "Drive_3D.ema", "error": "1 bodies of the 3D macro have no mesh this version reads"}).into(),
     ];
-    let drawn: FrontViews = Box::new(|_| Some(Model2d { width: 90.0, height: 250.0, prims: vec![Prim2d::Line { a: [0.0, 0.0], b: [90.0, 250.0] }] }.into()));
+    let drawn: FrontViews = Box::new(|_| Some(Model2d { width: 90.0, height: 250.0, prims: vec![Prim2d::Line { a: [0.0, 0.0], b: [90.0, 250.0] }], colors: Vec::new() }.into()));
     let facts = PartFacts::of(&part, Kind::Edz, &drawn);
     assert_eq!((facts.number.as_str(), facts.description.as_str()), ("A.1", "Drive"));
     assert_eq!(
@@ -72,7 +72,7 @@ fn the_facts_of_a_part_list_what_it_got() {
     assert_eq!(facts.problems[1].text(), "2 connections of the EPLAN macro are missing in its symbols");
 
     // A front view of its own counts as that; a part without models says so.
-    part.model_2d = Some(Model2d { width: 90.0, height: 250.0, prims: vec![Prim2d::Line { a: [0.0, 0.0], b: [1.0, 1.0] }; 3] }.into());
+    part.model_2d = Some(Model2d { width: 90.0, height: 250.0, prims: vec![Prim2d::Line { a: [0.0, 0.0], b: [1.0, 1.0] }; 3], colors: Vec::new() }.into());
     assert!(PartFacts::of(&part, Kind::Edz, &drawn).items.contains(&Item::FrontView { elements: 3, from_macro: false }));
     let plain = PartFacts::of(&Part { number: "B.1".into(), ..Default::default() }, Kind::Csv, &no_front_views());
     assert_eq!(plain.items, [Item::NoFrontView, Item::NoModel]);

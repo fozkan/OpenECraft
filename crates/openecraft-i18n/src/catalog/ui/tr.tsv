@@ -52,6 +52,7 @@ Drag it onto a schematic page to place it, an enclosure also into Enclosures and
 EPLAN numbers	EPLAN numaraları
 EPLAN product groups	EPLAN ürün grupları
 Expected result (optional)	Beklenen sonuç (isteğe bağlı)
+Export STEP…	STEP dışa aktar…
 FLOOR	ZEMİN
 Faces	Yüzeyler
 Filter (number, type, manufacturer, text …)	Filtre (numara, tip, üretici, metin …)
@@ -130,7 +131,9 @@ Retake screenshot	Ekran görüntüsünü yeniden al
 Review your report on GitHub and submit it there.	Raporunuzu GitHub'da gözden geçirin ve orada gönderin.
 Rotate 90°:	90° döndür:
 Save screenshot…	Ekran görüntüsünü kaydet…
+Save the 3D model to change it and import it again	3D modeli değiştirip yeniden içe aktarmak için kaydet
 Save the file	Dosyayı kaydet
+Save the front view to change it and import it again	Ön görünümü değiştirip yeniden içe aktarmak için kaydet
 Saved part {}	{} parçası kaydedildi
 Saved the library {}	{} kütüphanesi kaydedildi
 Saves the sign-in securely for this Windows user; OpenECraft, the command line and MCP use it. Signing out removes it.	Oturumu bu Windows kullanıcısı için güvenli şekilde kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır. Oturumu kapatmak kaydı siler.

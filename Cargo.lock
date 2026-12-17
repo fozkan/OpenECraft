@@ -4226,6 +4226,7 @@ dependencies = [
  "openecraft-base",
  "openecraft-client",
  "openecraft-fonts",
+ "openecraft-formats",
  "openecraft-i18n",
  "openecraft-jt",
  "openecraft-parts",
