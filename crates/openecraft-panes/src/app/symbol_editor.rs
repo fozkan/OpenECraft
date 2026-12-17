@@ -175,6 +175,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
             let mut copy = symbol_at(prj, index, &key)?.clone();
             copy.name = format!("{} (copy)", copy.name);
             copy.key = symlib::new_key(&prj.symbols, &copy.name);
+            copy.sort_key.clear();
             shown = Some(copy.key.clone());
             prj.symbols.push(copy);
             Ok(())
@@ -215,11 +216,15 @@ pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
 
 /// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
 /// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
-pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+/// In another library it has no place in the manual order yet.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut after: UserSymbol) -> Result<(), String> {
     let prj: &Project = &session.prj;
     let now = symbol_at(prj, index, &after.key)?;
     if same_symbol(now, &after) {
         return Ok(());
+    }
+    if now.library != after.library {
+        after.sort_key.clear();
     }
     let mut symbols = prj.symbols.clone();
     symbols[index] = after;
@@ -299,12 +304,13 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     ui.checkbox(&mut u.show_tag, tr("Show device tag and cross references"));
     ui.collapsing(tr("Default properties"), |ui| {
         let mut changes = Vec::new();
+        let width = ui.available_width().min(280.0);
         for (key, value) in &mut u.default_values {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 let mut next_key = key.clone();
                 let title = properties::valid_key(prj, key).map(|d| d.title_of(key)).unwrap_or_else(|| key.clone());
                 if let Some(key) = super::properties_ui::key_picker(ui, prj, &[ObjectClass::Function, ObjectClass::Terminal, ObjectClass::PlcPoint], true, &title) { next_key = key; }
-                ui.text_edit_multiline(value);
+                ui.add(egui::TextEdit::multiline(value).desired_width(width));
                 if ui.small_button(tr("Delete")).clicked() { next_key.clear(); }
                 if next_key != *key { changes.push((key.clone(), next_key, value.clone())); }
             });
@@ -614,11 +620,12 @@ pub fn part_picture_properties(ui: &mut egui::Ui, source: &mut PictureSource, na
     }
     ui.label(tr("Without picture"));
     let mut choose = false;
-    ui.horizontal(|ui| {
+    ui.vertical(|ui| {
+        ui.set_max_width(160.0);
         if data.is_empty() {
             ui.weak(tr("None"));
         } else {
-            ui.label(name.as_str());
+            ui.add(egui::Label::new(name.as_str()).truncate());
         }
         choose = ui.button(tr("Choose image…")).on_hover_text(tr("Image drawn when the part has no picture")).clicked();
         if !data.is_empty() && ui.small_button(tr("Remove")).clicked() {

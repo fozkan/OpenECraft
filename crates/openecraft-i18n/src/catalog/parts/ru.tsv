@@ -145,7 +145,6 @@ Directory groups	Группы службы каталогов
 Directory {} exists already. Change it?	Служба каталогов {} уже существует. Изменить её?
 Dirt trap	Грязеуловитель
 Discard the changes	Отменить изменения
-Discard the unsaved changes of {}?	Отменить несохранённые изменения {}?
 Discontinued	Снято с производства
 Display device	Устройство индикации
 Document holder	Карман для документации
@@ -310,6 +309,7 @@ No 2D front view: a plain rectangle is drawn	Нет вида спереди 2D: 
 No 3D model: a box of the mounting dimensions is drawn	Нет 3D-модели: рисуется параллелепипед по монтажным размерам
 No devices found	Устройства не найдены
 No ended sessions	Нет завершённых сеансов
+No file for the system dictionary: set {}	Нет файла системного словаря: задайте {}
 No grants: the rights by manufacturer apply	Нет назначений: действуют права по производителю
 No grants: the roles of the users apply	Нет назначений: действуют роли пользователей
 No grants: users have the rights of their role	Нет назначений: у пользователей права их роли

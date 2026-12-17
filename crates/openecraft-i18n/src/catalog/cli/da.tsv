@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Anvender en strukturskabelon: sidernes aspekter, dens betegnelser og koderne for dens sideaspekter (dokumenttyper)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Godkender en bruger, der har registreret sig på artikelserveren, så vedkommende kan logge på (kun administratorer)
 Archive file (.oecz)	Arkivfil (.oecz)
-Author of comments without one (default: the user name)	Forfatter til kommentarer uden forfatter (standard: brugernavnet)
+Author of comments without one (default: the setting project.identity, else the user name)	Forfatter til kommentarer uden forfatter (standard: indstillingen project.identity, ellers brugernavnet)
 AutomationML file	AutomationML-fil
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Før en fletning af en projektmappe eller et opdelt projekt i git, efter git fetch eller efter en pull, der stoppede ved klientfilen og blev afbrudt: hvis den anden side også tog denne arbejdskopis klientnummer (to kopier, der tog det, før nogen pushede), tager kopien et nyt nummer og omnummererer sine ikke-pushede objekter (som fletningsbasen med den angivne revision ikke har: objekter, der kun er pushet til en anden gren, omnummereres også), med alle referencer til dem; commit de ændrede filer, og flet derefter (git pull --no-rebase: en rebase afspiller commits fra før omnummereringen igen)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Indbygget arbejdsområde: schematic, panel, wiring, mounting, review, preplanning, simulation eller lighting
@@ -72,6 +72,7 @@ Deletes a user of the parts server (administrators only)	Sletter en bruger af ar
 Descending order	Faldende rækkefølge
 Description (default: the one the workspace has)	Beskrivelse (standard: arbejdsområdets)
 Description of the copy (default: the one of the workspace)	Kopiens beskrivelse (standard: arbejdsområdets)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordbogsfil i stedet for systemordbogens (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Discard unsaved changes of the open project	Kassér ikke-gemte ændringer i det åbne projekt
 Downloads a file of a part from the parts server	Downloader en fil for en artikel fra artikelserveren
 Downloads a file version from the vault	Downloader en filversion fra vaulten
@@ -169,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Navn på en skabe
 Name of the copy and its file (one project only), without the characters file systems refuse	Navn på kopien og dens fil (kun ét projekt), uden de tegn, som filsystemer afviser
 Name of the importer (default: chosen by the extension)	Importørens navn (standard: vælges efter filendelsen)
 Name of the knowledge vault (default Vault)	Navnet på vaulten (standard Vault)
+Name of the pane	Panelets navn
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Navn på skemaet, der vælges; none = symbolernes bogstaver, ukontrolleret
 Name of the template (default: its template name, otherwise the project name)	Skabelonens navn (standard: dens skabelonnavn, ellers projektnavnet)
 Name of the workspace	Navn på arbejdsområdet
@@ -246,6 +248,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor eller Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Læser en fil fra et andet system (CSV, JSON, en KiCad-netliste eller et FreeCAD-dokument) med en connector og viser ændringerne; med apply overtages de (konflikter kun med overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Læser referencetegningernes tilknyttede filer igen: deres tegning erstattes, placeringen og de skiftede lag bevares
 Reads the project files and archives of a folder (and its subfolders) into the project database	Indlæser projektfilerne og arkiverne i en mappe (og dens undermapper) i projektdatabasen
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Læser oversættelser fra CSV ind i systemordbogen, som alle projekter deler: første kolonne kildelinjen, én kolonne pr. sprogkode, adskilt af semikolon eller tabulatorer
 Reads translations from CSV: first column the source line, one column per language code	Læser oversættelser fra CSV: første kolonne kildelinjen, én kolonne pr. sprogkode
 Reference drawing: its id, or its name if no other has it (default: all)	Referencetegning: dens id, eller dens navn, hvis ingen anden har det (standard: alle)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Fjern historikposter, der er ældre end så mange dage; den nyeste post for en artikel bliver (standard: serverens indstilling)
@@ -286,6 +289,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Vi
 Shows the favorites of the signed in user, optionally adding or removing a part	Viser den påloggede brugers favoritter og tilføjer eller fjerner eventuelt en artikel
 Shows the manifest of a project archive	Viser manifestet for et projektarkiv
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Viser artikelserverens roller, tildelinger og katalogtjenester og angiver eventuelt rollen for anonyme anmodninger (kun administratorer)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Viser systemordbogen, som alle projekter deler: dens fil, antal poster og sprog
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Viser, om brugere selv må registrere sig på artikelserveren (som læsere), og åbner eller lukker eventuelt registreringen (kun administratorer)
 Sign in in the web browser: {}	Log ind i webbrowseren: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Logger ind på artikelserveren bag Cloudflare Access i webbrowseren (administreret OAuth) og gemmer login for denne Windows-bruger; OpenECraft, kommandolinjen og MCP bruger det
@@ -319,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projek
 The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depotet er overfladisk, så de pushede objekter kan ikke afgøres: hent først dets historik (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Tilstanden for den kørende simulering: enheder med spænding, strøm og effekt, potentialer og de hidtidige tilstandsskift
+The table a pane of a plugin shows of the open project (the panes: plugins)	Tabellen, som et panel i et plugin viser for det åbne projekt (panelerne: plugins)
 The value; empty removes the value of the level	Værdien; tom fjerner niveauets værdi
 This command needs a project: --project <file>	Denne kommando kræver et projekt: --project <fil>
 This computer keeps no record of its working copies	Denne computer fører intet register over sine arbejdskopier
@@ -327,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Ukendt kommando: {}. K�
 Unknown example {}: see list_examples	Ukendt eksempel {}: se list_examples
 Unknown format {}: give oec, oecp or oecz	Ukendt format {}: angiv oec, oecp eller oecz
 Unknown letter code scheme: {}	Ukendt skema for bogstavkoder: {}
+Unknown pane: {}	Ukendt panel: {}
 Unknown plugin: {}	Ukendt plugin: {}
 Unknown structure template: {}	Ukendt strukturskabelon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Ukendt skabelon {}: angiv en indbygget ({}) eller en projektfil
