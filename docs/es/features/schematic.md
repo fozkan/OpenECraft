@@ -202,7 +202,7 @@ páginas según ella. Comandos: `define_structure` (aspecto `document`), `set_pa
 Los contactos muestran dónde está su bobina (`/3.4`), las bobinas muestran una
 imagen de contactos con todos los contactos y sus posiciones, y los puntos de
 interrupción remiten a sus homólogos en otras páginas. *Conexiones › Referencias
-cruzadas…* fija el formato (prefijo, separador, fila: `/3.4`, `3-4`, `/3.4.B`), cuándo
+cruzadas…* fija el formato (prefijo, separador, fila, separador de fila: `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), cuándo
 se muestra la estructura de la página de destino (cuando difiere, siempre, nunca), cómo
 se nombra la página de destino (su nombre completo, o solo su número dentro de la sección
 cuando está en la sección de la página de la referencia: `/19.4` en lugar de `/1.4.19.4`

@@ -124,7 +124,7 @@ fn a_tag_has_the_texts_of_its_structure_box_and_a_clashing_tag_is_not_merged() {
     assert!(devices.contains(&"=BX+LC-H1"));
     // The same -H1 in another structure is not merged with it: it keeps no tag.
     assert_eq!(tags(&pages[4]), [""]);
-    assert!(imported.left_out.iter().any(|s| s.starts_with("1 devices have the tag of a device in another structure")), "{:?}", imported.left_out);
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 devices or cables have the tag")), "{:?}", imported.left_out);
     // Unknown letters and no designation give no tag.
     assert_eq!(tags(&pages[2]), ["", ""]);
     // The numbers of the page identifiers never become part of a tag.
@@ -173,6 +173,27 @@ fn the_wires_are_the_automatic_connections_except_across_a_break_point() {
     // A break point is used, so it is not among the markers or records left out.
     let left_out = import_export(EXPORT).unwrap().left_out;
     assert!(!left_out.iter().any(|s| s.contains("connection markers")), "{left_out:?}");
+}
+
+#[test]
+fn a_cable_definition_line_makes_a_cable_of_the_wires_it_crosses() {
+    // A cable line across the wire of page 1, designated -W1 by the export.
+    let text = EXPORT.replace(
+        r#"<P150 P20013="H"/><S40x1201 A762="220/120"/></O17>
+ </O4>"#,
+        r#"<P150 P20013="H"/><S40x1201 A762="220/120"/></O17>
+  <O17 A1="17/20" A1261="0" A1262="4" A1263="0"><P150 P20013="W" P20014="1"/><S31x5 A531="90/180" A532="160/180"/></O17>
+ </O4>"#);
+    let imported = import_export(&text).unwrap();
+    let project = &imported.project;
+    // The cable keeps the designation of the export; the wire it crosses is its core.
+    assert_eq!(project.cables.iter().map(|c| c.tag.as_str()).collect::<Vec<_>>(), ["-W1"]);
+    let cores: Vec<_> = project.pages[0].wires.iter().filter(|w| !w.cable.is_empty()).map(|w| (w.cable.as_str(), w.core.as_str())).collect();
+    assert_eq!(cores, [("-W1", "1")]);
+    assert_eq!(project.pages[0].cable_defs.len(), 1);
+    // The line is no device of its own.
+    assert!(!tags(&project.pages[0]).contains(&"-W1"));
+    assert!(imported.left_out.iter().any(|s| s.starts_with("1 cables are defined by the cable definition lines")), "{:?}", imported.left_out);
 }
 
 #[test]

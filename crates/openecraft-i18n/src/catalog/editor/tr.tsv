@@ -1447,6 +1447,7 @@ Layout properties	Yerleşim özellikleri
 Layout space	Montaj alanı
 Layout spaces	Montaj alanları
 Lead the route through a point here: drag it to route the wire, cable or tube again, keeping its bend radius and clear of everything	Güzergâhı buradaki bir noktadan geçir: teli, kabloyu veya tüpü bükme yarıçapını koruyarak ve her şeyden uzak yeniden döşemek için sürükleyin
+Leave empty to join column and row without a separator (/3.4B)	Sütun ve satırı ayırıcısız birleştirmek için boş bırakın (/3.4B)
 Leave out the ceilings of the rooms and the roofs in the 3D view	3D görünümde odaların tavanlarını ve çatıları gösterme
 Leave out the covers of all cable ducts in the 3D view: the wires in them are seen	3B görünümde tüm kablo kanallarının kapaklarını gösterme: içlerindeki teller görünür
 Leave out the modules of the PV arrays in the 3D view: their rails, roof hooks, mounting bases, earthing and cabling are seen	3D görünümde PV dizilerinin modüllerini gösterme: raylar, çatı kancaları, montaj ayakları, topraklama ve kablolama görünür
@@ -2452,6 +2453,7 @@ Row	Satır
 Row distance	Sıra aralığı
 Row drawing	Satır çizimi
 Row labels	Satır yazıları
+Row separator	Satır ayırıcı
 Rows	Sıralar
 Rows of tables behind each other	Arka arkaya masa sıraları
 Rows of tilted tables on posts in front of what stands in the plant, facing the front; move it to its place	Tesiste duranların önünde, direkler üzerinde öne bakan eğimli masa sıraları; yerine taşıyın

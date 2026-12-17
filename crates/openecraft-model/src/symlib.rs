@@ -14,7 +14,7 @@ use crate::geom::{dist_to_segment, p, P, GRID};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 pub use crate::model::symlib::{order_cmp, UserPin, UserSymbol};
@@ -468,6 +468,16 @@ pub fn usage(prj: &Project, key: &str) -> usize {
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| scale_of(&s.sym).0 == key).count()
 }
 
+/// The key of the user symbol of `prj` that a symbol selected on page `page` is placed
+/// with, if any: the first selected symbol of the page decides, and a placed key with a
+/// scale (`user:di@0.5`) gives the key of its definition. A built-in symbol and a user
+/// symbol that is gone from the project give `None`.
+pub fn selected(prj: &Project, page: usize, selection: &BTreeSet<u64>) -> Option<String> {
+    let s = prj.pages.get(page)?.symbols.iter().find(|s| selection.contains(&s.id))?;
+    let key = scale_of(&s.sym).0;
+    prj.symbols.iter().any(|u| u.key == key).then(|| key.to_string())
+}
+
 /// Adds or replaces symbols of a library file; returns (added, replaced). A library `list` has
 /// keeps its manual order, the new symbols follow by name; a new library brings its own order.
 pub fn merge(list: &mut Vec<UserSymbol>, lib: SymbolLibrary) -> (usize, usize) {
@@ -654,3 +664,6 @@ pub fn next_pin_label(u: &UserSymbol) -> String {
 pub fn snap(q: P, step: f32) -> P {
     p((q.x / step).round() * step, (q.y / step).round() * step)
 }
+
+#[cfg(test)]
+mod tests;

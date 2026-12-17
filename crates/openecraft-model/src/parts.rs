@@ -110,6 +110,7 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     text(&mut old.tech_data, &new.tech_data);
     text(&mut old.picture, &new.picture);
     text(&mut old.eplan_macro, &new.eplan_macro);
+    text(&mut old.licence, &new.licence);
     if new.width > 0.0 && new.height > 0.0 {
         (old.width, old.height, old.depth) = (new.width, new.height, new.depth);
     }

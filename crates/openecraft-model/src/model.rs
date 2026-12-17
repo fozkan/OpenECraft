@@ -2630,9 +2630,13 @@ pub struct CrossRefs {
     pub prefix: String,
     /// Between page and column (default `.`).
     pub separator: String,
-    /// The row follows the column (`/3.4.B`).
+    /// The row follows the column (`/3.4.B`, or `/3.4B` with an empty `row_separator`).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub row: bool,
+    /// Between column and row when [`Self::row`] is set; `None` reuses [`Self::separator`] (`/3.4.B`),
+    /// `Some("")` joins them directly (`/3.4B`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub row_separator: Option<String>,
     #[serde(skip_serializing_if = "is_zero")]
     pub structure: XrefStructure,
     #[serde(skip_serializing_if = "is_zero")]
@@ -2669,6 +2673,7 @@ impl Default for CrossRefs {
             prefix: "/".into(),
             separator: ".".into(),
             row: false,
+            row_separator: None,
             structure: XrefStructure::Different,
             page: XrefPage::Full,
             interruptions: InterruptionMode::All,
@@ -2748,6 +2753,12 @@ fn is_default_interruption_text(text: &String) -> bool {
 impl CrossRefs {
     pub fn is_default(&self) -> bool {
         *self == CrossRefs::default()
+    }
+
+    /// Separator placed between column and row when [`Self::row`] is set: [`Self::row_separator`]
+    /// if chosen, else [`Self::separator`].
+    pub fn effective_row_separator(&self) -> &str {
+        self.row_separator.as_deref().unwrap_or(&self.separator)
     }
 }
 

@@ -47,6 +47,7 @@ mod part;
 pub mod photometry;
 pub mod portal;
 pub mod productgroups;
+pub mod quality;
 mod shared;
 mod text;
 pub mod vec3;

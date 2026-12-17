@@ -31,6 +31,9 @@ pub struct Variant {
     /// Schematic connection metadata, separate from native wire segments.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub connection_markers: Vec<ConnectionMarker>,
+    /// Cable definition lines of a project page; the importer turns them into cables.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cable_lines: Vec<CableLine>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub transfers: Vec<Transfer>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -52,6 +55,23 @@ pub struct ConnectionMarker {
     pub properties: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub designations: Vec<String>,
+}
+
+/// A cable definition line of a project page: the line that makes the wires it
+/// crosses cores of a cable. `cable` is the designation the export gives the cable
+/// (`-W1`), empty when it names none.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CableLine {
+    pub object: String,
+    pub a: P,
+    pub b: P,
+    pub cable: String,
+    /// The parts the cable names ([`part_refs`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<PartRef>,
+    /// Cross-section of its cores (`P20043`) as the export writes it, empty when it names none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub cross_section: String,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -81,6 +101,9 @@ pub struct Device {
     pub tag: String,
     pub position: P,
     pub symbol: UserSymbol,
+    /// The object ID of the function, for a page of a project export.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub object: String,
     /// The parts the device's functions name ([`part_refs`]), each part once.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parts: Vec<PartRef>,
@@ -382,7 +405,13 @@ impl Reader<'_> {
             return;
         }
         if lib == "SPECIAL" && id == "4" && el.child("S31x5").is_some() {
-            self.marker(el, f, "cable definition line");
+            // A cable definition line of a project page becomes a cable of its own;
+            // in a window macro it stays a connection marker.
+            if self.per_function {
+                self.cable_line(el, f);
+            } else {
+                self.marker(el, f, "cable definition line");
+            }
             return;
         }
         if lib == "SPECIAL" && (id != "40" || self.result.function_type == 4) && contact::decode(el, f, id, variant, &mut self.result.symbol) {
@@ -399,6 +428,35 @@ impl Reader<'_> {
             _ => "function master or pin layout unavailable",
         };
         self.unresolved(el, f, reason);
+    }
+
+    /// Whether an `O17` is a cable definition line: a SPECIAL/4 function with a line.
+    fn is_cable_line(&self, el: &Element) -> bool {
+        let lib = el.attribute("A1261").unwrap_or("");
+        let lib = self.libraries.get(lib).copied().unwrap_or(lib);
+        lib == "SPECIAL" && el.attribute("A1262").unwrap_or("") == "4" && el.child("S31x5").is_some()
+    }
+
+    /// A cable definition line of a project page: its `S31x5` line in page
+    /// coordinates (PXF omits zero-valued positions, so a missing attribute is the
+    /// origin). A line without a length stays a connection marker.
+    fn cable_line(&mut self, el: &Element, f: Frame) {
+        let point = |key: &str| match el.child("S31x5").and_then(|s| s.attribute(key)) {
+            Some(s) => xy(s),
+            None => Some(P::default()),
+        };
+        let (a, b) = (point("A531"), point("A532"));
+        let (Some(a), Some(b)) = (a, b) else {
+            self.marker(el, f, "cable definition line");
+            return;
+        };
+        let (a, b) = (f.at(a), f.at(b));
+        if a.same(b) {
+            self.marker(el, f, "cable definition line");
+            return;
+        }
+        let cross_section = el.child("P11").and_then(|p| p.attribute("P20043")).unwrap_or("").trim().to_string();
+        self.result.cable_lines.push(CableLine { object: el.attribute("A1").unwrap_or("").into(), a, b, cable: designation_of(el), parts: part_refs(el), cross_section });
     }
 
     fn marker(&mut self, el: &Element, f: Frame, kind: &str) {
@@ -512,7 +570,16 @@ impl Reader<'_> {
 
     fn walk(&mut self, el: &Element, frame: Frame, depth: usize) -> Result<(), String> {
         if self.split_devices && el.name == "O17" {
-            let tag = if self.per_function { Some(designation_of(el)) } else { device_tag(el).map(str::to_string) };
+            let tag = if self.per_function {
+                // A cable definition line of a page is a cable of that page, not a device
+                // of its own; in a window macro it stays the device it is drawn as.
+                if self.is_cable_line(el) {
+                    return self.object(el, frame, depth);
+                }
+                Some(designation_of(el))
+            } else {
+                device_tag(el).map(str::to_string)
+            };
             if let Some(tag) = tag {
                 let index = if self.per_function { None } else { self.result.devices.iter().position(|m| m.tag == tag) };
                 let mut member = match index {
@@ -525,7 +592,8 @@ impl Reader<'_> {
                             library: "EPLAN".into(),
                             ..Default::default()
                         };
-                        Device { tag, position: frame.local(el).unwrap_or(frame).origin, symbol, parts: Vec::new() }
+                        let object = if self.per_function { el.attribute("A1").unwrap_or_default().to_string() } else { String::new() };
+                        Device { tag, position: frame.local(el).unwrap_or(frame).origin, symbol, object, parts: Vec::new() }
                     }
                 };
                 for part in part_refs(el) {
@@ -844,6 +912,7 @@ pub fn decode_variant(v: &Element, source: &Source, which: Which) -> Result<Vari
             connection_markers: Vec::new(),
             transfers: Vec::new(),
             placeholders: Vec::new(),
+            cable_lines: Vec::new(),
             connections: Connections::default(),
         },
         budget: 250_000,

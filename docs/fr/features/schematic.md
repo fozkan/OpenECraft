@@ -205,7 +205,7 @@ selon elle. Commandes : `define_structure` (aspect `document`),
 Les contacts montrent où se trouve leur bobine (`/3.4`), les bobines montrent une
 image de contacts avec tous les contacts et leurs emplacements, les points d'interruption
 renvoient à leurs homologues sur d'autres pages. *Liaisons › Renvois…* règle le format
-(préfixe, séparateur, ligne : `/3.4`, `3-4`, `/3.4.B`), quand la structure de la page
+(préfixe, séparateur, ligne, séparateur de ligne : `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), quand la structure de la page
 cible est montrée (quand elle diffère, toujours, jamais), comment la page cible est nommée
 (son nom complet, ou seulement son numéro dans la section quand elle est dans la section
 de la page du renvoi : `/19.4` au lieu de `/1.4.19.4` sur la page `1.4.14`), ce à quoi les points d'interruption renvoient (tous les autres

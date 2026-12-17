@@ -204,7 +204,7 @@ Kennzeichnung sortieren* ordnet die Seiten danach. Befehle: `define_structure` (
 Kontakte zeigen, wo ihre Spule ist (`/3.4`), Spulen zeigen einen
 Kontaktspiegel mit allen Kontakten und deren Orten, Unterbrechungspunkte verweisen auf
 ihre Gegenstücke auf anderen Seiten. *Verbindungen › Querverweise…* legt das Format fest
-(Präfix, Trennzeichen, Zeile: `/3.4`, `3-4`, `/3.4.B`), wann die Struktur der Zielseite
+(Präfix, Trennzeichen, Zeile, Zeilentrennzeichen: `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), wann die Struktur der Zielseite
 gezeigt wird (wenn sie abweicht, immer, nie), wie die Zielseite genannt wird (mit vollem
 Namen oder nur mit ihrer Nummer im Abschnitt, wenn sie im Abschnitt der Seite mit dem
 Verweis liegt: `/19.4` statt `/1.4.19.4` auf Seite `1.4.14`), worauf Unterbrechungspunkte verweisen (alle anderen Punkte, Stern vom ersten

@@ -178,7 +178,7 @@ it. Commands: `define_structure` (aspect `document`),
 Contacts show where their coil is (`/3.4`), coils show a
 contact image with all contacts and their locations, interruption points reference their
 counterparts on other pages. *Connections › Cross references…* sets the format (prefix,
-separator, row: `/3.4`, `3-4`, `/3.4.B`), when the structure of the target page is
+separator, row, row separator: `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), when the structure of the target page is
 shown (when it differs, always, never), how the target page is named (its full name,
 or only its number within the section when it is in the section of the page the
 reference is on: `/19.4` instead of `/1.4.19.4` on page `1.4.14`), what interruption points refer to (all other points, star from the first

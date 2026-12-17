@@ -107,6 +107,7 @@ Bend radius of cables as a multiple of the diameter	Çapın katı olarak kablola
 Bend radius of tubes as a multiple of the diameter	Çapın katı olarak tüplerin bükme yarıçapı
 Bend radius of wires as a multiple of the diameter	Çapın katı olarak tellerin bükme yarıçapı
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Segmentler arasındaki bükümler: açı, dik büküm için e, r<yarıçap>, ör. 90; -90 e; 45 r10
+Between column and row when row is shown (default: same as separator; empty string joins them, e.g. /3.4B)	Satır gösterildiğinde sütun ile satır arasında (varsayılan: ayırıcı ile aynı; boş bırakılırsa bitişik yazılır, örn. /3.4B)
 Between page and column (default .)	Sayfa ile sütun arasında (varsayılan .)
 Black on white, as printed in black and white	Siyah beyaz yazdırılmış gibi beyaz üzerine siyah
 Bonding point	Kuşaklama noktası

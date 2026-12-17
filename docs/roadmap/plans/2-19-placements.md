@@ -139,6 +139,9 @@ device, nothing is stored for it.
   types join nets. The tests of the netlist run on the examples with a single-line copy of a motor circuit.
 - **Older versions of the editor** opening a newer file see the further placements as functions of their own. That
   is acceptable for one version and is said in the changelog.
+- **Foreign keys of functions.** The import of EPLAN project exports keeps the object ID of a function (`O17`) as a
+  foreign key of the system `eplan` on the placed symbol, which is the function today. When functions get objects of
+  their own, these keys move to them (#1061).
 
 ## Open questions for the maintainer
 

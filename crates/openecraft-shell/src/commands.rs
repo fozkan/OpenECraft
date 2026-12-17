@@ -268,6 +268,7 @@ pub enum Cmd {
     PropertyDatabase,
     EditFormat,
     SymbolEditor,
+    EditSymbol,
     Forms,
     LibraryItems,
     ReportBlocks,
@@ -981,6 +982,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Property definitions, function definitions, placement schemes and the values of all objects")),
     d(C::EditFormat, "edit_format", tr_const!("Format…"), I::Calculator).tip(tr_const!("Edits the format of a block property as text or as a list of elements")),
     d(C::SymbolEditor, "symbol_editor", tr_const!("Symbol editor"), I::SymbolEditor).tool(ToolPane::SymbolEditor),
+    d(C::EditSymbol, "edit_symbol", tr_const!("Edit symbol"), I::SymbolEditor)
+        .tip(tr_const!("Edits the definition of the symbol the selection is placed with")),
     d(C::Forms, "forms", tr_const!("Forms and frames"), I::Forms).tool(ToolPane::Forms).tip(tr_const!("Title blocks, plot frames and page templates")),
     d(C::LibraryItems, "library_items", tr_const!("Library items"), I::Clock)
         .tool(ToolPane::LibraryItems)
