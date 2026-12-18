@@ -283,12 +283,13 @@ fn plain_export_has_neither_layers_nor_metadata() {
 fn layers_become_optional_content_groups() {
     let mut prj = demo_project();
     prj.pages[0].texts.push(openecraft_core::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
-    let pdf = export(&prj, Options { pdfa: false, layers: true, ..Default::default() });
+    let pdf = plain(&export(&prj, Options { pdfa: false, layers: true, ..Default::default() }));
     assert!(pdf.starts_with("%PDF-1.5\n"));
     assert!(pdf.contains("/OCProperties << /OCGs [") && pdf.contains("/Type /OCG /Name (Notes)"));
     assert!(pdf.contains("/Type /OCG /Name (Wires)"));
     // Every group the content opens is a property of its page, and every BDC has its EMC.
     assert!(pdf.contains("/Properties << /L0 "));
+    assert!(pdf.matches("/OC /L").count() >= 2, "the pages open their groups");
     assert_eq!(pdf.matches("/OC /L").count(), pdf.matches("BDC").count());
     assert_eq!(pdf.matches("BDC").count(), pdf.matches("EMC\n").count());
 }
@@ -297,7 +298,7 @@ fn layers_become_optional_content_groups() {
 fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
     let mut prj = demo_project();
     prj.info.name = "Pumpe & <Co>".into();
-    let pdf = export(&prj, Options { pdfa: true, layers: true, ..Default::default() });
+    let pdf = plain(&export(&prj, Options { pdfa: true, layers: true, ..Default::default() }));
     assert!(pdf.starts_with("%PDF-1.7\n%"));
     assert!(pdf.contains("<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>"));
     assert!(pdf.contains("Pumpe &amp; &lt;Co&gt;"));
@@ -307,7 +308,7 @@ fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
     // No standard font: everything used is embedded.
     assert!(!pdf.contains("/Type1") && !pdf.contains("/Helvetica"));
     assert!(pdf.contains("/FontFile2 "));
-    assert!(!pdf.contains("/F1 "));
+    assert!(!pdf.contains("/F1 ") && pdf.contains(" Tf "), "the texts are set, none in a standard font");
     // Annotations are printed; no device colour space other than RGB and gray.
     assert!(pdf.matches("/Subtype /Link").count() == pdf.matches("/F 4").count());
     assert!(!pdf.contains("DeviceCMYK"));
