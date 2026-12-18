@@ -250,6 +250,8 @@ impl App {
         // Typing a note edits the copy (an open edit, see `open_check_settings`), the clicks become steps.
         let mut settings = self.session.prj.check_settings.clone();
         let s = &mut settings;
+        // The checks switched off and the levels of the check scheme the project uses.
+        let (disabled, levels) = (s.disabled_checks(), s.message_levels());
         let mut step = None;
         ui.scope(|ui| {
             openecraft_ui::ui_kit::toolbar(ui, |ui| {
@@ -262,7 +264,7 @@ impl App {
                 egui::CollapsingHeader::new(RichText::new(tr("Checks")).strong()).default_open(true).show(ui, |ui| {
                     egui::ScrollArea::vertical().id_salt("checks").max_height(240.0).show(ui, |ui| {
                         for (name, title) in &checks {
-                            let mut on = !s.disabled.contains(name);
+                            let mut on = !disabled.contains(name);
                             if ui.add_enabled(commands, egui::Checkbox::new(&mut on, title)).on_hover_text(name).on_disabled_hover_text(plugin_off()).changed() {
                                 step = Some(Step::Check(name.clone(), on));
                             }
@@ -271,9 +273,9 @@ impl App {
                 });
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
-                egui::CollapsingHeader::new(RichText::new(tr_fmt!("Changed message levels ({})", s.levels.len())).strong()).show(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr_fmt!("Changed message levels ({})", levels.len())).strong()).show(ui, |ui| {
                     let mut remove = None;
-                    for (code, level) in &s.levels {
+                    for (code, level) in &levels {
                         ui.horizontal(|ui| {
                             ui.monospace(code);
                             ui.label(level_title(*level));
@@ -285,7 +287,7 @@ impl App {
                     if let Some(c) = remove {
                         step = Some(Step::RemoveLevel(c));
                     }
-                    if s.levels.is_empty() {
+                    if levels.is_empty() {
                         ui.weak(tr("Right click a message in the Messages pane to change its level."));
                     }
                 });

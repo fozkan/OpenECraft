@@ -10,8 +10,6 @@
 (included)	(dahil)
 (no cable highlighted)	(vurgulanan kablo yok)
 (no category)	(kategori yok)
-(no part)	(parça yok)
-(none)	(yok)
 (project default)	(proje varsayılanı)
 (repairable)	(onarılabilir)
 (set, type to replace)	(ayarlı, değiştirmek için yazın)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	Eklentilerin 1 sembolü proje kitaplığına eklendi
 1 window	1 pencere
 1. File › New creates a project (or open the demo from the welcome page).	1. Dosya › Yeni bir proje oluşturur (veya tanıtımı başlangıç sayfasından açın).
+2D and 3D environment	2B ve 3B ortam
 3D macro	3D makro
 3D macro {} inserted	3D makro {} eklendi
 3D macro {} saved	3D makro {} kaydedildi
@@ -202,6 +201,7 @@ Align	Hizala
 Aligned	Hizalı
 Alignment	Hizalama
 All	Tümü
+All bodies	Tüm gövdeler
 All connections take the values of their connection definition points	Tüm bağlantılar, bağlantı tanım noktalarının değerlerini alır
 All devices are numbered already.	Tüm cihazlar zaten numaralandırılmış.
 All devices between these heights (11.2.1); 0 … 0 switches the check off	Tüm cihazlar bu yükseklikler arasında (11.2.1); 0 … 0 kontrolü kapatır
@@ -265,6 +265,8 @@ Archive project…	Projeyi arşivle…
 Arms	Kollar
 Arrange	Düzenle
 Array	Dizi
+Arrow at the end	Sonda ok
+Arrow at the start	Başta ok
 As a click on the page: a switch changes over, a push button is pressed for a moment	Sayfadaki bir tıklama gibi: şalter konum değiştirir, butona kısa süre basılır
 As defined by the check	Kontrolün tanımladığı gibi
 As set all year	Yıl boyunca ayarlandığı gibi
@@ -541,11 +543,13 @@ Close page tab	Sayfa sekmesini kapat
 Close project	Projeyi kapat
 Close shared project	Paylaşılan projeyi kapat
 Closed / filled	Kapalı / dolu
+Closed arrow	Kapalı ok
 Closed curve	Kapalı eğri
 Closed {} on the project server	{} proje sunucusunda kapatıldı
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft'ı kapatır, indirilen güncellemeyi yükler ve yeniden başlatır
 Closes the project, asking to save unsaved changes, and shows the welcome page	Projeyi kapatır, kaydedilmemiş değişiklikleri kaydetmeyi sorar ve başlangıç sayfasını gösterir
 Cloudflare Access: {}	Cloudflare Access: {}
+Coarse	Kaba
 Code step	Kod adımı
 Codes of the classes	Sınıfların kodları
 Codes of the structure management	Yapı yönetiminin kodları
@@ -622,6 +626,7 @@ Control points: {}	Ara noktalar: {}
 Cooling estimate (IEC 60890)	Soğutma tahmini (IEC 60890)
 Coordinate reference system	Koordinat referans sistemi
 Coordinates	Koordinatlar
+Coordinates from the base point of the page	Sayfanın taban noktasından koordinatlar
 Coordinates in grid units	Izgara biriminde koordinatlar
 Copied project folder	Kopyalanmış proje klasörü
 Copied the project to {}	Proje {} konumuna kopyalandı
@@ -651,6 +656,7 @@ Copy…	Kopyala…
 Core designations separated by blanks	Boşlukla ayrılmış damar tanımları
 Core labels placed by hand	Damar etiketleri elle yerleştirildi
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Kesişen teller için 1, 2, 3 … damarları, artı GNYE
+Corner {}	Köşe {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Köşe: dik açılı iki tel; otomatik bağlama açıkken kollarına bakan bağlantı noktaları ona bağlanır
 Correct the element in its field, or switch to the Text tab to drop it.	Öğeyi alanında düzeltin veya atmak için Metin sekmesine geçin.
 Counted as 0 kg, no part: {}	0 kg sayıldı, parçası yok: {}
@@ -979,7 +985,10 @@ Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Düğ
 Enclosures and rooms	Muhafazalar ve odalar
 Enclosures, devices to place and placed devices	Kabinler, yerleştirilecek ve yerleştirilmiş cihazlar
 End	Bitiş
+End angle	Bitiş açısı
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Klemens parçalarının teknik verilerinden klemens stoperleri ve uç kapakları (End bracket, End plate)
+End of the arc	Yayın sonu
+End point	Bitiş noktası
 Enter a user name: other users see it on your locks.	Bir kullanıcı adı girin: diğer kullanıcılar bunu kilitlerinizde görür.
 Enter coordinates	Koordinat gir
 Enter coordinates…	Koordinat gir…
@@ -1060,6 +1069,7 @@ File {}	Dosya {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Diğer sistemlerin dosyaları (CSV, JSON, KiCad, FreeCAD)
 Fill	Doldur
 Filled	Dolu
+Filled arrow	Dolu ok
 Filter connections…	Bağlantıları filtrele…
 Filter…	Filtre…
 Find	Bul
@@ -1070,6 +1080,7 @@ Find and replace in the whole project	Tüm projede bul ve değiştir
 Find results	Arama sonuçları
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Proje parçalarının Vault öğelerini öğe numarasına veya Part Number özelliğine göre bulur ve öğe kimliği, revizyon ve yaşam döngüsü durumundaki değişiklikleri inceleme için gösterir
 Find…	Bul…
+Fine	İnce
 Finish a wire, polyline, polygon or wall	Kablo, çoklu çizgi, çokgen veya duvarı bitir
 Finish or cancel the drawing, then back to selecting	Çizimi bitir veya iptal et, sonra seçime dön
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Proje sunucusundan açılan bir projenin tamamlanan değişiklikleri kendiliğinden sunucuya kaydedilir; süren giriş tamamlanınca kaydedilir. Kilitler korunur. Kaydet (Ctrl+S) yine hemen kaydeder.
@@ -1295,6 +1306,7 @@ Import favorites…	Favorileri içe aktar…
 Import into the parts database	Parça veritabanına içe aktar
 Import library…	Kütüphaneyi içe aktar…
 Import macros…	Makroları içe aktar…
+Import of 3D data	3B veri içe aktarma
 Import page templates…	Sayfa şablonlarını içe aktar…
 Import parts (CSV / JSON)…	Parçaları içe aktar (CSV / JSON)…
 Import parts…	Parçaları içe aktar…
@@ -1349,6 +1361,7 @@ Insert page	Sayfa ekle
 Insert placeholder…	Yer tutucu ekle…
 Insert with	Şununla ekle
 Inserted {}	Eklendi {}
+Inserts a point in the middle of the segment	Segmentin ortasına bir nokta ekler
 Inside temperature	İç sıcaklık
 Inside without cooling	Soğutmasız iç sıcaklık
 Install OpenECraft {}	OpenECraft {} sürümünü yükle
@@ -1405,6 +1418,7 @@ Keep the luminaires on the ceiling	Armatürleri tavanda tut
 Keep this route when recalculating, as long as it is still possible	Yeniden hesaplarken, mümkün olduğu sürece bu güzergâhı koru
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Sayfayı yerinde tutar: çapraz referanslar ve gezginlerden atlamalar hedeflerini ikinci bir sayfada açar
 Kept changes	Saklanan değişiklikler
+Kept in the settings file of the user and used by every project.	Kullanıcının ayar dosyasında tutulur ve her proje tarafından kullanılır.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Kullanıcının ayar dosyasında tutulur. Bir proje kendi geri alma adımı sayısını belirleyebilir; ad ve son projeler bu bilgisayarın ayarlarıdır.
 Key tips of the ribbon	Şeridin erişim tuşları
 Key: {}	Anahtar: {}
@@ -1745,6 +1759,7 @@ Next wire	Sonraki tel
 No PLC cards in the project.	Projede PLC kartı yok.
 No PLC inputs / outputs placed.	Yerleştirilmiş PLC girişi / çıkışı yok.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Aksesuar yok: rakorlar, konnektörler, ekran kelepçeleri … malzeme listesine girer ve kabloya göre kontrol edilir.
+No arrow	Ok yok
 No blind	Güneşlik yok
 No blinds	Güneşlik yok
 No bus systems.	Bus sistemi yok.
@@ -1814,6 +1829,7 @@ None – editing a page or the project data locks it.	Yok – bir sayfayı veya 
 None: it stays dark	Yok: karanlık kalır
 None: no daylight comes into the room	Yok: odaya gün ışığı girmez
 None: the room is calculated empty	Yok: oda boş olarak hesaplanır
+Normal	Normal
 Not a page template file: {}	Sayfa şablonu dosyası değil: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Nokta değil: x y, @dx dy, @uzunluk<açı veya !x y yazın
 Not a symbol library: {}	Sembol kütüphanesi değil: {}
@@ -1869,6 +1885,7 @@ On half of the working plane	Çalışma düzleminin yarısında
 On startup	Başlangıçta
 On the centre line, straight from the luminaires that shine in emergency operation	Orta çizgide, doğrudan acil durum işletiminde yanan armatürlerden
 On the roof, joined to the air-termination conductors; move it to its place	Çatıda, yakalama iletkenlerine bağlı; yerine taşıyın
+One category a line, shown first in this order	Satır başına bir kategori, bu sırayla önce gösterilir
 One format per line: objects equal in all of them share a row	Satır başına bir format: hepsinde eşit olan nesneler bir satırı paylaşır
 One leaf	Tek kanat
 One level down	Bir seviye aşağı
@@ -1882,11 +1899,13 @@ Only messages of the current page	Yalnızca geçerli sayfanın mesajları
 Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfalarda (hiçbiri işaretli değil: tümünde)
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
 Only rows that pass all filters are shown	Yalnızca tüm filtrelerden geçen satırlar gösterilir
+Only the largest body	Yalnızca en büyük gövde
 Only when filled	Yalnızca doluysa
 Only while the messages are of an earlier state and the project as it is now is analysed	Yalnızca mesajlar önceki bir duruma aitken ve projenin şimdiki hali analiz edilmişken
 Open a specific project	Belirli bir proje aç
 Open and save shared projects, lock pages	Paylaşılan projeleri aç ve kaydet, sayfaları kilitle
 Open archive…	Arşiv aç…
+Open arrow	Açık ok
 Open as project	Proje olarak aç
 Open cable ducts	Kablo kanallarını aç
 Open demo project	Demo projeyi aç
@@ -2069,6 +2088,7 @@ Paste	Yapıştır
 Patches of sunlight	Güneş lekeleri
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Plaka üzerinde kablolar, tüpler veya teller için yol: köşelere tıklayın, bitirmek için çift tıklayın veya Enter'a basın
 Path function text	Yol fonksiyon metni
+Paths, categories and backup	Yollar, kategoriler ve yedek
 Pattern	Desen
 Pattern…	Desen…
 Pause	Duraklat
@@ -2140,6 +2160,8 @@ Plugin commands	Eklenti komutları
 Plugin panes	Eklenti panelleri
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Eklentiler komut, kontrol, rapor ve dışa aktarım ekler. Harici eklentiler {} ortam değişkenindeki klasörlerden yüklenir (eklenti başına plugin.json içeren bir alt klasör).
 Plus and minus leads from the modules to the inverter	Modüllerden invertere artı ve eksi kablolar
+Point	Nokta
+Point {}	Nokta {}
 Points	Noktalar
 Points of the centre line	Orta çizginin noktaları
 Polygon	Çokgen
@@ -2250,6 +2272,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Diğer sist
 Readdress card	Kartı yeniden adresle
 Reading the folder…	Klasör okunuyor…
 Reading the parts file	Parça dosyası okunuyor
+Reading the project folder	Proje klasörü okunuyor
 Reading the reference drawing failed: {}	Referans çiziminin okunması başarısız oldu: {}
 Reading the reference drawings	Referans çizimleri okunuyor
 Reading {}	{} okunuyor
@@ -2328,6 +2351,7 @@ Remove {} old marks	{} eski işareti kaldır
 Removes the definitions no page or device uses	Hiçbir sayfanın veya cihazın kullanmadığı tanımları kaldırır
 Removes the mounting plane with everything mounted on it	Montaj düzlemini üzerine monte edilen her şeyle birlikte kaldırır
 Removes the option; its content stays in the project	Seçeneği kaldırır; içeriği projede kalır
+Removes the point	Noktayı kaldırır
 Rename	Yeniden adlandır
 Rename device	Cihazı yeniden adlandır
 Rename devices	Cihazları yeniden adlandır
@@ -2562,6 +2586,7 @@ Section, exploded view and dimensions below belong to view 1.	Aşağıdaki kesit
 Sector	Daire dilimi
 See-through PV modules	Saydam PV modülleri
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	Eşleşme yüzlerinden görünüm; renkler pinlerdeki tellerin ve kablo damarlarının renkleridir.
+Segment table	Segment tablosu
 Segment {}	Segment {}
 Segment {} shares its id with another segment and cannot be changed here	{} segmenti başka bir segmentle aynı kimliğe sahip ve burada değiştirilemez
 Segments	Segmentler
@@ -2767,9 +2792,12 @@ Standoff height	Mesafe tutucu yüksekliği
 Star a command in Plugin commands to pin it here	Buraya sabitlemek için Eklenti komutları içinde bir komutu yıldızla işaretleyin
 Star: the first point refers to all, the others to it	Yıldız: ilk nokta tümüne, diğerleri ona referans verir
 Start again when the page structure changes	Sayfa yapısı değiştiğinde yeniden başla
+Start angle	Başlangıç açısı
 Start at	Başlangıç değeri
 Start byte	Başlangıç baytı
 Start of a move: Keep connections the other way round	Taşıma başlangıcı: Bağlantıları koru tersine
+Start of the arc	Yayın başlangıcı
+Start point	Başlangıç noktası
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Projenin simülasyonunu durağan durumda başlatır, yeniden seçildiğinde sonlandırır; simülasyon çalışırken sayfalar düzenlenemez
 Station	İstasyon
 Stations and racks	İstasyonlar ve raflar
@@ -2908,6 +2936,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	Asistan projeyi değiştirmek istiyor: {}
 The band of 500 mm around the task area, as far as it lies in the room	Görev alanının etrafındaki 500 mm'lik şerit, odanın içinde kaldığı kadarıyla
 The baselines changed meanwhile	Referans sürümler bu arada değişti
+The browser keeps no settings file: the environment keeps the program default.	Tarayıcı ayar dosyası tutmaz: ortam programın varsayılanını korur.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Tarayıcı ayar dosyası tutmaz: ad ve son projeler programın varsayılanını korur; geri alma adımı sayısı projeden veya programın varsayılanından gelir.
 The browser's file system cannot be used	Tarayıcının dosya sistemi kullanılamıyor
 The change request is gone	Değişiklik talebi artık yok
@@ -3395,8 +3424,11 @@ Wrap width (mm)	Kaydırma genişliği (mm)
 Write the file for the other system; later imports detect conflicts against this export	Diğer sistem için dosyayı yaz; sonraki içe aktarımlar bu dışa aktarıma göre çakışmaları algılar
 Writes the program into the project; a running simulation starts at rest with it	Programı projeye yazar; çalışan bir simülasyon bu programla durağan durumda yeniden başlar
 Writes the saved workspaces to a file for another computer	Kaydedilen çalışma alanlarını başka bir bilgisayar için bir dosyaya yazar
+Writing the cache of the project folder	Proje klasörünün önbelleği yazılıyor
 Writing…	Yazıyor…
+X axis	X ekseni
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y axis	Y ekseni
 YYYY-MM-DD	YYYY-AA-GG
 Year	Yıl
 Year of weather of {} read	{} hava durumu yılı okundu
@@ -3408,6 +3440,7 @@ Your unsaved changes of it are taken back	Bu öğedeki kaydedilmemiş değişikl
 Your version of {}	{} tarihli sürümünüz
 Your version taken over: {}. Save to store it on the project server.	Sürümünüz alındı: {}. Proje sunucusunda saklamak için kaydedin.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Proje sunucusundaki sürümle değiştirilen değişikliklerin sizin sürümleriniz. Siz atana kadar burada kalırlar.
+Z axis	Z ekseni
 Zoom	Yakınlaştır
 Zoom in in the 3D view (held)	3B görünümü yakınlaştır (basılı tut)
 Zoom out in the 3D view (held)	3B görünümü uzaklaştır (basılı tut)

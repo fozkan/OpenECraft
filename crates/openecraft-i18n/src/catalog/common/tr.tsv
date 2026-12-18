@@ -1,7 +1,9 @@
 # English<TAB>Türkçe – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(tümü)
 (no entries)	(girdi yok)
+(no part)	(parça yok)
 (no structure)	(yapı yok)
+(none)	(yok)
 (optional)	(isteğe bağlı)
 --json needs a JSON object	--json bir JSON nesnesi gerektirir
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Katalog
 Catalog id	Katalog kimliği
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" düzeylerini ayırır, ör. Motorlar / Yıldız-üçgen
+Centimetre	Santimetre
 Centre point	Merkez
 Centred	Ortalanmış
 Certificates	Sertifikalar
@@ -164,6 +167,7 @@ Daylight factor	Gün ışığı faktörü
 Default value	Varsayılan değer
 Degree of protection	Koruma derecesi
 Delete	Sil
+Density	Yoğunluk
 Deny	Reddet
 Depth	Derinlik
 Descending	Azalan
@@ -289,6 +293,7 @@ Illuminance of the walls	Duvarların aydınlık şiddeti
 Image	Görüntü
 Import	İçe aktar
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML'den (ör. TIA Portal'dan dışa aktarılmış) bir PLC donanım yapılandırmasını içe aktarır: istasyonlar, modüller, adresler, alt ağlar, port bağlantıları ve değişken açıklamaları
+Inch	İnç
 Incomplete	Eksik
 Input	Giriş
 Insert after this page (default: at the end)	Bu sayfadan sonra ekle (varsayılan: sona)
@@ -387,6 +392,8 @@ Measured at the origin	Besleme noktasında ölçüldü
 Median {} %	Medyan {} %
 Medium	Ortam
 Metal carriers meeting at a node are connected	Bir düğümde birleşen metal taşıyıcılar birbirine bağlıdır
+Metre	Metre
+Millimetre	Milimetre
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
 Missing parameter: {}	Eksik parametre: {}
 Missing value for --{}	--{} için değer eksik
@@ -437,6 +444,7 @@ No item with id {}	{} kimlikli öğe yok
 No item {}	{} öğesi yok
 No items to save in {}	{} içinde kaydedilecek öğe yok
 No labeling scheme named {}	{} adlı etiketleme şeması yok
+No layer {}	{} katmanı yok
 No machine {}	{} makinesi yok
 No macro named {}	{} adlı makro yok
 No observer {}	Gözlemci {} yok
@@ -502,7 +510,6 @@ OK	Tamam
 Off	Kapalı
 On	Açık
 Only rows containing this text	Yalnızca bu metni içeren satırlar
-Only the items of this kind, e.g. part, symbol or title_block	Yalnızca bu türdeki öğeler, ör. part, symbol veya title_block
 Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
 Open the dialogs again that were open at exit in the reopened project	Yeniden açılan projede çıkışta açık olan iletişim kutularını yeniden aç
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Önceki sayfa
 Price	Fiyat
 Price unit	Fiyat birimi
 Privacy	Gizlilik
+Problem	Sorun
 Problems	Sorunlar
 Process engineering	Proses mühendisliği
 Product	Ürün
@@ -876,6 +884,7 @@ Unknown parameter: {}	Bilinmeyen parametre: {}
 Unknown part: {}	Bilinmeyen parça: {}
 Unknown property: {}	Bilinmeyen özellik: {}
 Unknown report scheme: {}	Bilinmeyen rapor düzeni: {}
+Unknown report step: {}	Bilinmeyen rapor adımı: {}
 Unknown report: {}	Bilinmeyen rapor: {}
 Unknown scheme: {}	Bilinmeyen şema: {}
 Unknown segment	Bilinmeyen segment

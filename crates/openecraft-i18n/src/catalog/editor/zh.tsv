@@ -10,8 +10,6 @@
 (included)	（已包含）
 (no cable highlighted)	（未突出显示电缆）
 (no category)	(无类别)
-(no part)	（无部件）
-(none)	（无）
 (project default)	（项目默认值）
 (repairable)	（可修复）
 (set, type to replace)	（已设置，输入以替换）
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	已将 1 个插件符号添加到项目库
 1 window	1 扇窗
 1. File › New creates a project (or open the demo from the welcome page).	1. 文件 › 新建创建一个项目（或从开始页打开演示项目）。
+2D and 3D environment	2D 和 3D 环境
 3D macro	3D 宏
 3D macro {} inserted	已插入 3D 宏 {}
 3D macro {} saved	已保存 3D 宏 {}
@@ -1386,6 +1385,7 @@ Keep the luminaires on the ceiling	将灯具保留在天花板上
 Keep this route when recalculating, as long as it is still possible	重新计算时保留此布线（只要仍然可行）
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	保持页不变：交叉引用和导航器中的跳转在第二页中打开其目标
 Kept changes	保留的更改
+Kept in the settings file of the user and used by every project.	保存在用户的设置文件中，所有项目都使用。
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	保存在用户的设置文件中。项目可以设置自己的撤销步数；名称和最近项目是这台计算机的设置。
 Key tips of the ribbon	功能区访问键
 Key: {}	键：{}
@@ -2857,6 +2857,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	助手请求更改项目：{}
 The band of 500 mm around the task area, as far as it lies in the room	任务区周围 500 mm 的带，只计其位于房间内的部分
 The baselines changed meanwhile	基线在此期间已更改
+The browser keeps no settings file: the environment keeps the program default.	浏览器没有设置文件：环境保持程序默认值。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	浏览器不保存设置文件：名称和最近的项目保持程序默认值；撤销步数来自项目或程序默认值。
 The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。

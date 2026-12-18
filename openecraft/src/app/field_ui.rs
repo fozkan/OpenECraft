@@ -495,7 +495,7 @@ impl App {
                             if c.routed() {
                                 ui.label(c.status_text());
                             } else {
-                                ui.colored_label(Color32::from_rgb(220, 80, 60), c.status_text());
+                                ui.colored_label(crate::style::error(), c.status_text());
                             }
                             ui.end_row();
                         }

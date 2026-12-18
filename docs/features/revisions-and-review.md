@@ -39,6 +39,13 @@ revision or another project file: added / removed / changed pages (with the chan
 items), devices, parts, potentials, cables, harnesses, enclosures, terminal strips,
 plugs, PLC cards and settings sections. Selected differences are taken over.
 
+The commands `compare_projects` and `verify_incoming` (command line, MCP, the Plugins tab)
+list the changes object by object, by the id of each object: added, removed, changed and
+moved, with every changed property and its old and new value; a renamed device is changed,
+not removed and added. `verify_incoming` verifies an incoming project against a reference
+(a baseline or another project) without changing either: its changes, the data check, the
+check findings the reference does not have and the violated planning rules.
+
 ## Review: comments and redlining
 
 Comments on a page position with status (open, in

@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Yazılacak alt proje dosyası (.oec)
 Take the changes over (otherwise only a preview)	Değişiklikleri devral (aksi halde yalnızca önizleme)
 Take the rights of the role away instead	Bunun yerine rolün haklarını geri al
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Sayfaları alt proje dosyası olarak dışarı alır; alt proje yeniden eklenene kadar burada kilitli kalırlar
-Takes the checks switched off and the message levels of a check scheme file	Bir kontrol şeması dosyasındaki kapatılan kontrolleri ve mesaj seviyelerini devralır
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Bir kontrol şeması dosyasındaki kapatılan kontrolleri ve mesaj seviyelerini projenin bir kontrol şemasına alır; proje daha sonra bu şemayı kullanır
 Takes the settings a settings scheme file carries	Bir ayar şeması dosyasının içerdiği ayarları devralır
 Target folder id (root for the top folder); default the folder the project was opened from	Hedef klasör kimliği (en üst klasör için root); varsayılan, projenin açıldığı klasör
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Eşleşmesi gereken teknik veriler, ör. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

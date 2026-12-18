@@ -9,7 +9,7 @@
 use crate::archive::Conversion;
 use crate::changes::{ChangeSet, Input};
 use crate::fsys::{self, Fs};
-use crate::model::{Page, Project};
+use crate::model::{Page, Project, FORMAT, NEWEST_FORMAT};
 use crate::storage::{self, folder, Files};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeSet;
@@ -22,7 +22,9 @@ pub mod history;
 pub mod integrity;
 pub mod journal;
 pub mod layout;
+pub mod library_sync;
 pub mod parts_index;
+pub mod replay;
 
 pub use crate::storage::folder::Saved;
 pub use layout::{ProjectFolder, ProjectFolderStore};
@@ -77,6 +79,40 @@ pub fn backup_original(path: &Path, conv: &Conversion, read: Option<&[u8]>) -> R
 /// the bytes of a file as they were read). Refused for a folder at the root of a drive.
 pub fn backup_path(path: &Path, from: u32, read: &[u8]) -> Result<PathBuf, String> {
     if is_folder(path) { layout::backup_path(path, from) } else { Ok(crate::archive::backup_path(path, from, read)) }
+}
+
+/// Whether writing `prj` over a file of the format `from` raises it to the newest format, which
+/// the versions that wrote it cannot open. A file older than [`FORMAT`] was asked about when it
+/// was opened ([`Conversion::converted`]) and does not count.
+pub fn raises(from: u32, prj: &Project) -> bool {
+    (FORMAT..NEWEST_FORMAT).contains(&from) && prj.file_format() == NEWEST_FORMAT
+}
+
+/// The format the project at `path` has on the disk when writing `prj` there raises it
+/// ([`raises`]); none when it does not, or there is no project yet.
+pub fn raised_from(fs: &dyn fsys::FileSystem, path: &Path, prj: &Project) -> Option<u32> {
+    // The disk is read only for a project that needs the newest format.
+    if prj.file_format() != NEWEST_FORMAT {
+        return None;
+    }
+    let from = if layout::is_manifest(path) {
+        layout::format_on_disk(fs, path)?
+    } else {
+        let bytes = fs.read(path).ok()?;
+        if is_split_index(path) { storage::index_format(&bytes)? } else { crate::archive::file_format(&bytes) }
+    };
+    raises(from, prj).then_some(from)
+}
+
+/// Keeps the project at `path`, of the format `from`, as it is on the disk before it is written
+/// over in a newer format, beside it as [`backup_original`] does. Returns the copy.
+pub fn keep_original(path: &Path, from: u32) -> Result<PathBuf, String> {
+    use fsys::FileSystem as _;
+    if is_folder(path) {
+        return layout::keep_original(path, from);
+    }
+    let bytes = fsys::Native.read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    crate::archive::keep_bytes(path, &bytes, from)
 }
 
 /// A project folder or split project: kept as a copy of its folder.

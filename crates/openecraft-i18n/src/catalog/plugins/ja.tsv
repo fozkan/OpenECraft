@@ -17,6 +17,7 @@ A report definition named {} exists already	{} という名前のレポート定
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
+A view definition as JSON instead of view, as define_view takes it; it is not stored	view の代わりの JSON のビュー定義。define_view と同じ形式で、保存されません
 A wire needs at least two points	電線には少なくとも 2 つの点が必要です
 A year without a file, made up of clear, partly cloudy and overcast days	ファイルなしの年。晴れ、薄曇り、曇りの日で構成されます
 A {} has no {}; it takes {}	{} には {} がありません。使えるのは {}
@@ -277,6 +278,7 @@ Deletes a region; the devices in it take the structure of the place around	領�
 Deletes a report definition of the project	プロジェクトのレポート定義を削除します
 Deletes a simulation scenario	シミュレーションのシナリオを削除します
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	プロジェクトの表題欄を削除します。それを選んだページ、ページテンプレート、図枠、ページタイプは既定を使います
+Deletes a view definition of the project	プロジェクトのビュー定義を削除します
 Deletes a wire colour code of the project that no wire or potential uses	どの電線や電位にも使われていないプロジェクトの電線色コードを削除します
 Deletes a work area	作業領域を削除します
 Deletes symbols, wires, texts and shapes	シンボル、電線、テキスト、図形を削除します
@@ -438,6 +440,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	ブスバー加工機のプログラム (切断、パンチ穴、曲げ) を生成します
 Give a device tag or a part number	機器記号または部品番号を指定してください
 Give either a page or a building and a level	ページ、または建物とレベルのどちらかを指定してください
+Give either view or definition	view または definition のどちらか一方を指定してください
 Give only one of {}	{} のうち 1 つだけを指定してください
 Give the latitude and the longitude together	緯度と経度を一緒に指定してください
 Give the latitude and the longitude: the reference point of the plot has none	緯度と経度を指定してください: 敷地の基準点にはありません
@@ -531,6 +534,7 @@ Invalid region type: {}	無効な領域タイプ: {}
 Invalid report definition: {}	無効なレポート定義: {}
 Invalid segment name: {}	無効なセグメント名: {}
 Invalid title block elements: {}	無効な表題欄要素: {}
+Invalid view definition: {}	無効なビュー定義: {}
 It goes back by itself while nothing moves it forward	前進させるものがない間は自動的に戻ります
 Item id	アイテム ID
 Item id of the frame	フレームの要素 ID
@@ -668,6 +672,7 @@ Lists the terminations chosen for wire ends and the kinds there are	電線端末
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	表題欄（組み込みとプロジェクト独自）を要素、プロジェクトの既定、プレースホルダーとともに一覧表示します
 Lists the translation dictionary of the project texts (source line and translations)	プロジェクトテキストの翻訳辞書 (ソース行と翻訳) を一覧表示します
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	照明計算で部屋が持てる用途を、それぞれが求める照度(lx)、均斉度、グレア評価の上限(UGR)とともに一覧にします
+Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	ビュー (組み込み、プラグイン、プロジェクトのナビゲーターとオブジェクトの一覧) を一覧表示します: run_view の名前、タイトル、入力
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	ページに配置されたウィンドウマクロ (マクロボックス) を、マクロ、バリアント、プレースホルダー値、アイテム数とともに一覧表示します
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	シミュレーションで回路が動かすものを一覧表示します: プロジェクトのモーションと流体回路図のシリンダー用に作成されたモーション、それらを動かすデバイスと位置スイッチ
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	照明計算が部屋について把握している内容を一覧にします: 用途、必要照度(lx)、均斉度、作業面、反射率、そして照明器具について部屋の平面図での位置(x、z、mm)、床からの高さ、光束(lm)、電力(W)、配光の出所(file、flux: 光束のみ既知、none)
@@ -723,6 +728,7 @@ Mirror the symbol	シンボルを反転
 Modification time of the linked file, seconds since 1970	リンクされたファイルの更新日時、1970 年からの秒数
 Month of the moment the daylight is shown at, 1 to 12; give it with the day	昼光を表示する時刻の月、1～12。日とともに指定
 Month, 1 to 12; give it with the day	月、1～12。日とともに指定
+Most objects to show (default 200)	表示するオブジェクトの最大数 (既定 200)
 Motions of the simulation	シミュレーションのモーション
 Mounting height above the floor in mm (default: that of the part)	床からの取付高さ mm（既定：部品の値）
 Mounting plane: its name or its number in the cabinet (1 is the first)	取付面: その名前またはエンクロージャー内の番号 (1 が最初)
@@ -777,6 +783,7 @@ Name of the scheme (empty: the selected one)	スキームの名前 (空: 選択�
 Name of the segment	セグメントの名前
 Name of the title block	表題欄の名前
 Name of the title block (with page_type: empty removes the choice)	表題欄の名前（page_type と一緒の場合: 空で選択を削除）
+Name of the view definition	ビュー定義の名前
 Name of the work area	作業領域の名前
 Name or id; the tag for places	名前または ID (配置の場合はタグ)
 Name placed by hand: X offset from the insertion point in mm	手動で配置した名前：挿入点からの X オフセット（mm）
@@ -786,6 +793,7 @@ Name, e.g. the location +M1	名前 (例: 取付場所 +M1)
 Name, parameters, formulas and page conditions of a project template	プロジェクトテンプレートの名前、パラメーター、数式、ページ条件
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	名前: 反時計回りの回転角度。90 は下から上へ読む。オフセットなしで垂直な点に 90 または 270 を指定すると導体に沿って配置し、他の角度はアンカーを中心に回転
 Native macro JSON, or a macro library (JSON) with the macro given by name	ネイティブマクロの JSON、または名前で指定したマクロを含むマクロライブラリ (JSON)
+Navigators and lists of objects as definitions	定義としてのナビゲーターとオブジェクトの一覧
 New corners of the outline in mm	輪郭の新しい角 (mm)
 New device tag	新しいデバイスタグ
 New identifier	新しい識別子
@@ -838,6 +846,7 @@ No standard size of {} holds the layout of {}	{} の標準サイズには {} の
 No text with id {}	ID {} のテキストがありません
 No three wires meet at {} / {} mm: give the direction of the stem	{} / {} mm に3本の接続線が交わっていません：軸の方向を指定してください
 No transformer: set {} first	変圧器がありません: 先に {} を設定してください
+No view definition named {}	{} という名前のビュー定義はありません
 No wire at {} / {} mm	{} / {} mm に電線はありません
 No wire colour code {} in the project	プロジェクトに電線色コード {} はありません
 No work area named {}	{} という名前の作業領域はありません
@@ -859,6 +868,7 @@ Number of copies (default 1)	コピー数 (既定 1)
 Number of cores of the cable (default: 3, three-phase 5)	ケーブルの心線数（既定：3、三相は 5）
 Number of equal bars	同一バーの数
 Number of indexed values (0 = a single value)	インデックス付きの値の数 (0 = 単一値)
+Number of objects of the group to skip (default 0)	グループのオブジェクトをスキップする数 (既定 0)
 Number of rows	行数
 Number of the control point along the route, from 1	ルートに沿った経由点の番号 (1 から)
 Number of the control point along the route, from 1 (all if missing)	ルートに沿った経由点の番号 (1 から、省略時はすべて)
@@ -885,12 +895,14 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	このライブラリ項目の種類のみ (例: plot_frame)。general だけなら General のみ、空の順序ならプロジェクトのリストに戻ります
 Only lines without a translation into this language	この言語への翻訳がない行のみ
 Only list the new tags, change nothing	新しいタグを一覧表示するだけで何も変更しない
-Only meters and generic functions declare pairs of connection points the current passes through	電流が通過する接続ポイントのペアを指定できるのは計測器と汎用機能のみです
+Only meters, generic functions and functions that pass the potential on declare pairs of connection points	接続ポイントのペアを指定できるのは計測器、汎用機能、電位を引き継ぐ機能のみです
 Only schematic, overview and graphics pages keep a grid size	グリッドサイズを保持するのは回路図ページ、概要ページ、図形ページのみです
 Only shows the package, no job is recorded	パッケージを表示するだけで、ジョブは記録しません
 Only shows what would change	変更内容の表示のみ
 Only the area around the items, in the middle	要素の周りの領域のみ、中央に
+Only the items of this kind, e.g. part, symbol or title_block	この種類の項目のみ（例: part、symbol、title_block）
 Only the items whose number starts with these segments, e.g. 1.10	番号がこれらのセグメントで始まる項目のみ。例: 1.10
+Only the objects of this work area	この作業領域のオブジェクトのみ
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	この構造ノードのページのみ (例: =A1、+L1 または =A1+L1)
 Only the pages of this work area (list_structure)	この作業領域のページのみ (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	このレベルからの設定のみ: default、company、workstation、user または project
@@ -1048,6 +1060,7 @@ Project languages, dictionary and translations	プロジェクト言語、辞書
 Project reports	プロジェクトレポート
 Project statistics	プロジェクトの統計
 Project templates	プロジェクトテンプレート
+Project views	プロジェクトのビュー
 Projects of other programs opened as a project: Elektroplanung (.epr), EPLAN project exports (.epj)	プロジェクトとして開く他のプログラムのプロジェクト: Elektroplanung (.epr)、EPLANプロジェクトのエクスポート (.epj)
 Prompts	プロンプト
 Property and function definitions, property values and placement schemes	プロパティ定義と機能定義、プロパティ値、配置スキーム
@@ -1233,6 +1246,7 @@ Shows a setting, the level it resolves from and the value at each level	設定�
 Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	表 (デバイス、接続、端子、ケーブル、プラグ、PLC、ページ、部品) を行とともに表示します。行のキーで変更します
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	端子台を表示します: 端子台の順序の端子 (段、ジャンパー、接続先を含む)、レール上のブロック、ジャンパー
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	ページ上で配線がどのように交差・接続するか、および移動した項目の接続を再配線するかを表示し、指定した値を変更します
+Shows one group of a view: the groups below it with their number of objects and the objects directly in it	ビューの 1 つのグループを表示します: その下のグループとオブジェクトの数、およびグループに直接含まれるオブジェクト
 Shows or changes the machining strategy and which machine makes which face	加工方針と、どの面をどの機械で加工するかを表示または変更します
 Shows or changes the rules of copper bars; lengths in mm	銅バーのルールを表示または変更します。長さは mm
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	盤レイアウトチェックのルールを表示または変更します。値は mm (温度は °C)
@@ -1303,6 +1317,7 @@ Stock bar	定尺バー
 Stock length of rails, ducts and busbars	レール、ダクト、ブスバーの定尺長
 Stock length of the bars	バーの定尺長
 Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	レポート定義をプロジェクトに保存します。その名前のレポートが組み込みのレポートと並びます。同じ名前の定義は置き換えられます
+Stores a view definition in the project: a navigator or list of objects, listed by list_views; a definition of the same name is replaced	ビュー定義をプロジェクトに保存します。list_views で表示されるナビゲーターまたはオブジェクトの一覧です。同じ名前の定義は置き換えられます
 Stores the calibrated factors	補正係数を保存
 Strip along the walls that is no part of the working plane, in mm (default 500)	壁沿いの、作業面に含まれない帯(mm)(初期値 500)
 Structure identifiers, aspects, work areas and letter codes	構造識別子、アスペクト、作業領域、英字コード
@@ -1312,7 +1327,7 @@ Suggest parts	部品を推奨
 Suggests parts for the devices that have none	部品のないデバイスに部品を推奨します
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	電源供給 (電圧、系統接地方式、短絡電流) と導体の布設条件。指定された値を変更します
 Switch checks off, change message levels, accept messages as checked	チェックのオフ、メッセージレベルの変更、メッセージの確認済み承認
-Switches a check on or off (names as shown by list_checks)	チェックをオンまたはオフにします (名前は list_checks の表示どおり)
+Switches a check on or off, sets the level of its messages or its category in the check scheme the project uses (names as shown by list_checks)	チェックをオンまたはオフにし、プロジェクトが使うチェックスキームでそのメッセージレベルまたはカテゴリを設定します (名前は list_checks の表示どおり)
 Switches the project options with a condition by the configurator options	条件付きのプロジェクトオプションをコンフィギュレーターのオプションに従って切り替えます
 Symbol id	シンボル ID
 Symbol ids	シンボル ID
@@ -1374,6 +1389,7 @@ The copies would leave the page	コピーがページの外に出てしまいま
 The counting step must be at least 1	カウントの増分は 1 以上である必要があります
 The cross references (default: shown)	相互参照（既定：表示）
 The cycle time has to be between 1 and 10000 ms	サイクルタイムは 1 から 10000 ms の範囲である必要があります
+The definition as JSON with its name (snake_case) and title: root (device), filter, levels (by: structure, type or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	名前 (snake_case) とタイトルを含む JSON の定義: root (device)、filter、levels (by: structure、type または {\"format\": \"…\"})、leaf (オブジェクトのタイトルの書式)、sorts (format, descending)、columns (header, format, width)、inputs (name, label, of: 検索する書式)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	名前 (snake_case) とタイトルを持つ JSON での定義: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point または cable_core), filter, each, sorts (format, descending) と columns (header, format, width, optional, aggregate, tags, device_links), groups, total、code (list_report_steps のステップ)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	JSON での定義: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point または cable_core), filter, each, sorts (format, descending) と columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	デバイスがレール {} に収まりません
@@ -1383,6 +1399,7 @@ The feedback (CSV with header or JSON)	フィードバック (ヘッダー付き
 The file the new revision was read from, to link instead (default: the linked file stays)	新しい版の読み込み元のファイル、代わりにリンクする場合（既定：リンクされたファイルのまま）
 The first page number must not be negative	最初のページ番号に負の値は指定できません
 The format xlsx needs a path	形式 xlsx にはパスが必要です
+The group to show: its path from an earlier answer (default: the outermost groups)	表示するグループ: 以前の結果の path (既定: 最上位のグループ)
 The items of General are the project's own: edit them where they are	General の項目はプロジェクト自身のものです。その場所で編集してください
 The items would leave the page	要素がページの外に出てしまいます
 The length must not be negative	長さに負の値は指定できません
@@ -1393,6 +1410,7 @@ The luminaires on the ceiling of the room stay and shine with the field; without
 The message text, kept for the list of accepted messages	承認済みメッセージの一覧用に保持するメッセージテキスト
 The name must not be empty	名前は空にできません
 The name of a report definition must be snake_case: {}	レポート定義の名前は snake_case にしてください: {}
+The name of a view definition must be snake_case: {}	ビュー定義の名前は snake_case にしてください: {}
 The name of that file	そのファイルの名前
 The number of copies must be between 1 and 100	コピー数は 1 から 100 の範囲である必要があります
 The number of cores must be from 1 to 60	心線数は 1 から 60 の間でなければなりません
@@ -1422,12 +1440,15 @@ The standard {} is not in the list of {}: {}	規格 {} は {} のリストにあ
 The standard; empty takes the pin back	規格。空なら固定を解除します
 The straight line of a crossing: vertical or horizontal (default vertical)	交差の直線：vertical または horizontal（既定 vertical）
 The text height must be at least 0.5 mm	文字の高さは 0.5 mm 以上である必要があります
+The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	ビューの各入力のテキスト (入力の名前ごと)、例: {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	モーションの時間は 0.01 から 3600 s の範囲である必要があります
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	コーナーの2つの側、縦と横（例：down left。既定：その位置の接続線から、なければ down right）
 The value must be a number	値は数値である必要があります
+The value of the input {} must be a text	入力 {} の値はテキストである必要があります
 The value of {} must be a text, a number or true/false	{} の値はテキスト、数値、または true/false である必要があります
 The value; empty removes the project's value	値。空にするとプロジェクトの値を削除します
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	値はソース言語のテキストです：辞書が翻訳し、missing_words が一覧表示します（テキストプロパティのみ。省略すると再定義でフラグが保持されます）
+The view {} has no group {}	ビュー {} にグループ {} はありません
 The width factor must be from 0.1 to 10	幅係数は 0.1 から 10 の間でなければなりません
 The wire has no length	接続に長さがありません
 The wire that jumps: vertical or horizontal	ジャンプする配線: vertical または horizontal
@@ -1531,6 +1552,7 @@ Unknown table: {}	不明な表: {}
 Unknown termination: {}	不明な端末処理：{}
 Unknown value for per: {} (connection or wire)	per の値が不明です: {}（connection または wire）
 Unknown vertical anchor: {}	不明な垂直アンカー: {}
+Unknown view: {}	不明なビュー: {}
 Unknown way of opening: {}	不明な開き方：{}
 Unknown wire colour {} (IEC 60757: {})	不明な電線色 {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	不明な電線色 {} (IEC 60757: {}; プロジェクト: {})
@@ -1547,6 +1569,7 @@ Variant {} is not one of 1 to 4	種類 {} は 1 から 4 のいずれでもあ�
 Verifies the project against the enabled rule libraries and customer rule sets	有効なルールライブラリと顧客ルールセットに対してプロジェクトを検証します
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	プロジェクトデータ (ID、参照、オプション、サブプロジェクト) を検証してチェックを実行し、必要に応じて修復可能なものを修復します
 Vertical pitch of the pattern in mm	パターンの垂直ピッチ (mm)
+View name as shown by list_views	list_views で表示されるビュー名
 Voltage, e.g. 400 V AC	電圧 (例: 400 V AC)
 What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	そこで行われる作業: list_lighting_uses のキー(office、workshop_fine など)。空: 部屋と同じ
 What it is made of: fabric or slats	素材: fabric または slats
@@ -1627,6 +1650,7 @@ left, center, right, top, middle or bottom	left、center、right、top、middle 
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left、center_x、right、top、center_y、bottom、distribute_x、distribute_y、rail、または pattern
 left, right, above or below in the symbol's own orientation, or auto	シンボル自身の向きでの left, right, above または below, または auto
 left, right, above or below on the page, or auto (default)	ページ上の left, right, above または below, または auto (既定)
+limit must be at least 1 and offset at least 0	limit は 1 以上、offset は 0 以上である必要があります
 main (default), supplementary or functional	main (既定)、supplementary または functional
 mounted, problem or open	mounted、problem または open
 node, segment, place, outline, bond or accessory	node、segment、place、outline、bond または accessory
@@ -1679,6 +1703,7 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} is not a message fingerprint as shown by check (code:hash:item)	{} は check が表示するメッセージのフィンガープリントではありません (code:hash:item)
 {} is not in that section	{} はそのセクションにありません
 {} is the name of a built-in report	{} は組み込みレポートの名前です
+{} is the name of a built-in view	{} は組み込みビューの名前です
 {} is the source language	{} はソース言語です
 {} must be 0 or one of {}	{} は 0 または {} のいずれかである必要があります
 {} must be at least {}	{} は {} 以上である必要があります

@@ -27,7 +27,7 @@ fn templates_drop_what_belongs_to_one_project() {
     let t = as_template(&prj);
     assert!(t.info.id.is_empty(), "the ID belongs to the project");
     assert!(t.wiring_marks.is_empty() && t.check_settings.accepted.is_empty() && t.revisions.is_empty());
-    assert_eq!(t.check_settings.disabled, ["emc"], "settings stay");
+    assert_eq!(t.check_settings.disabled_checks(), ["emc"], "settings stay");
     assert!(t.pages.iter().all(|p| !p.locked));
     let new = from_template(&t, "Line 2", "2026-10-25");
     assert_eq!((new.info.name.as_str(), new.info.date.as_str()), ("Line 2", "2026-10-25"));

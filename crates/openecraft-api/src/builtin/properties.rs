@@ -712,10 +712,13 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         d.scheme = v.into();
     }
+    if let Some(v) = a.value("pass_potential") {
+        d.pass_potential = v.as_bool();
+    }
     // Without `through` the pairs of the base stay or follow the symbol (`functions::follow_through`).
     match a.str("through") {
-        Some(v) if !v.trim().is_empty() && !functions::passes_through(d.kind) => {
-            return Err(tr("Only meters and generic functions declare pairs of connection points the current passes through").into());
+        Some(v) if !v.trim().is_empty() && !d.declares_pairs() => {
+            return Err(tr("Only meters, generic functions and functions that pass the potential on declare pairs of connection points").into());
         }
         Some(v) => d.through = Some(v.into()),
         None => functions::follow_through(&base, &mut d),
@@ -726,9 +729,6 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         d.through = functions::refit_through(&d, &functions::through_points(prj, &d))?;
     } else if a.str("symbol").is_some() || a.str("pins").is_some() {
         d.through = functions::refit_through(&d, &functions::through_points(prj, &d)).unwrap_or(Some(String::new()));
-    }
-    if let Some(v) = a.value("pass_potential") {
-        d.pass_potential = v.as_bool();
     }
     if let Some(v) = a.str("description") {
         d.description = v.into();

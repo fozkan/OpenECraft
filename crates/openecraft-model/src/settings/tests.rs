@@ -422,3 +422,80 @@ fn the_start_settings_are_refused_at_the_project_level() {
         assert!(machine_only(REOPEN_PAGE) && machine_only(REOPEN_DIALOGS) && !machine_only(WARN_MOVED));
     });
 }
+
+#[test]
+fn the_environment_of_the_user_resolves_from_the_levels_of_this_computer() {
+    assert_eq!((handle_size(), key_point_radius(), key_point_time()), (7.0, 10.0, 0.0));
+    assert_eq!(color(SELECTION_COLOR), None);
+    assert!(axis_triad());
+    let levels = Levels { company: values(&[(SELECTION_COLOR, "#102030")]), ..user(&[(HANDLE_SIZE, "12"), (KEY_POINT_RADIUS, "20"), (KEY_POINT_TIME, "1500"), (HIGHLIGHT_COLOR, "#A0b0C0"), (HIDE_AXIS_TRIAD, "true")]) };
+    with_levels(levels, || {
+        assert_eq!((handle_size(), key_point_radius(), key_point_time()), (12.0, 20.0, 1.5));
+        assert_eq!(color(SELECTION_COLOR), Some([0x10, 0x20, 0x30]), "a company colour");
+        assert_eq!(color(HIGHLIGHT_COLOR), Some([0xa0, 0xb0, 0xc0]));
+        assert_eq!(color(NEW_OBJECT_COLOR), None);
+        assert!(!axis_triad());
+    });
+    // A value stored out of range by hand is kept within it.
+    with_levels(user(&[(HANDLE_SIZE, "500")]), || assert_eq!(handle_size(), 30.0));
+}
+
+#[test]
+fn the_environment_takes_colours_and_numbers_in_range_and_no_project_value() {
+    let mut values = Values::new();
+    assert_eq!(set_in(&mut values, "selection_color", "#ff8000"), Ok(SELECTION_COLOR));
+    assert!(set_in(&mut values, SELECTION_COLOR, "orange").is_err());
+    assert!(set_in(&mut values, HIGHLIGHT_COLOR, "#12345").is_err());
+    assert!(set_in(&mut values, HANDLE_SIZE, "2").is_err());
+    assert!(set_in(&mut values, KEY_POINT_TIME, "10000").is_ok());
+    assert_eq!(color_text([255, 128, 0]), "#ff8000");
+    assert_eq!(parse_color(&color_text([1, 2, 3])), Some([1, 2, 3]));
+    let (read, notes) = parse(r#"{"project.new_object_color":"blue","project.handle_size":2}"#, SettingLevel::User).unwrap();
+    assert_eq!(read.get(HANDLE_SIZE).map(String::as_str), Some("3"));
+    assert!(!read.contains_key(NEW_OBJECT_COLOR));
+    assert_eq!(notes.len(), 2, "{notes:?}");
+    let mut prj = Project::default();
+    for key in ENVIRONMENT {
+        assert!(machine_only(key), "{key}");
+        let valid = if COLORS.contains(&key) { "#000000" } else if key == HIDE_AXIS_TRIAD { "true" } else { "10" };
+        assert!(set_in(&mut Values::new(), key, valid).is_ok(), "{key}");
+        assert!(set(&mut prj, key, valid).is_err(), "{key} is refused for the project");
+    }
+}
+
+#[test]
+fn the_paths_the_category_tree_and_the_backup_resolve_from_the_levels_of_this_computer() {
+    assert_eq!((folder(PROJECTS_FOLDER), part_categories(), auto_backup()), (None, String::new(), false));
+    let levels = Levels { company: values(&[(LIBRARIES_FOLDER, "//server/libraries")]), ..user(&[(PROJECTS_FOLDER, " C:/Projects "), (TEMPLATES_FOLDER, " "), (PART_CATEGORIES, "Mechanics;Relays"), (AUTO_BACKUP, "true")]) };
+    with_levels(levels, || {
+        assert_eq!(folder(PROJECTS_FOLDER).as_deref(), Some("C:/Projects"));
+        assert_eq!(folder(TEMPLATES_FOLDER), None, "a blank folder is none");
+        assert_eq!(folder(LIBRARIES_FOLDER).as_deref(), Some("//server/libraries"), "a company folder");
+        assert_eq!(part_categories(), "Mechanics;Relays");
+        assert!(auto_backup());
+    });
+    let mut prj = Project::default();
+    for key in PATHS {
+        assert!(machine_only(key), "{key}");
+        let valid = if key == AUTO_BACKUP { "true" } else { "x" };
+        assert!(set_in(&mut Values::new(), key, valid).is_ok(), "{key}");
+        assert!(set(&mut prj, key, valid).is_err(), "{key} is refused for the project");
+    }
+    assert_eq!(set_in(&mut Values::new(), "part_categories", "Mechanics"), Ok(PART_CATEGORIES));
+}
+
+#[test]
+fn the_import_of_3d_data_resolves_from_the_levels_of_this_computer_and_takes_its_choices() {
+    use openecraft_parts::import3d::{Bodies, ImportOptions, ModelUnit, Tessellation, UpAxis};
+    assert_eq!(import_options(), ImportOptions::default());
+    let levels = Levels { company: values(&[(IMPORT_UNIT, "in")]), ..user(&[(IMPORT_TESSELLATION, "fine"), (IMPORT_BODIES, "largest"), (IMPORT_UP_AXIS, "y")]) };
+    let options = with_levels(levels, import_options);
+    assert_eq!(options, ImportOptions { tessellation: Tessellation::Fine, unit: ModelUnit::Inch, bodies: Bodies::Largest, up: UpAxis::Y });
+    let mut prj = Project::default();
+    for key in IMPORT {
+        assert!(machine_only(key), "{key}");
+        assert!(set(&mut prj, key, def(key).unwrap().choices[0].as_str()).is_err(), "{key} is refused for the project");
+    }
+    assert_eq!(set_in(&mut Values::new(), "import_tessellation", "FINE"), Ok(IMPORT_TESSELLATION));
+    assert!(set_in(&mut Values::new(), IMPORT_UNIT, "ft").is_err(), "a unit that is no choice");
+}

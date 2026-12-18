@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::store::ProjectStore;
 // uses of the module
 
 /// The editor with the demo project open on its second page.
@@ -257,6 +258,8 @@ fn a_project_file_or_folder_dropped_onto_the_window_opens() {
     // A dropped folder opens the project folder in it.
     app.open_dropped(&ctx, vec![dropped(dir.join("folder"))], None);
     app.poll_loaded(&ctx);
+    assert!(app.reading.is_some(), "a project folder is read beside the window");
+    app.finish_reading(&ctx);
     assert_eq!(app.session.prj.info.name, "Dropped folder");
     assert_eq!(app.session.file_name.as_deref(), Some(manifest.display().to_string().as_str()));
 
@@ -765,6 +768,71 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     assert!(app.parts_import.as_ref().unwrap().report.outcome.is_err(), "the report tells the failure");
 }
 
+#[test]
+fn a_folder_opened_in_a_project_window_replaces_that_project_after_the_read() {
+    use crate::projects::MAIN;
+    let dir = std::env::temp_dir().join(format!("openecraft-open-window-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Opened folder".into();
+    let manifest = dir.join("folder").join("Opened.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+
+    let (mut app, ctx) = app();
+    app.own_windows = true;
+    app.session.prj.test_edit().info.company = "Unsaved in the main window".into();
+    app.session.commit(true);
+    let main = app.session.prj.info.name.clone();
+    let mut second = Project::new_default();
+    second.info.name = "Second".into();
+    app.open_project_window(second, None);
+    let n = *app.projects.ids().last().unwrap();
+    app.bring_to_front(n);
+    // File › Open in the window of the second project, which has no unsaved changes.
+    let loaded = Loaded { purpose: Purpose::Project, name: manifest.display().to_string(), bytes: Vec::new(), folder: None, handle: None };
+    app.file_loaded(&ctx, loaded);
+    assert!(app.reading.is_some(), "the folder is read beside the window");
+    // The main window comes to the front while the folder is read.
+    app.bring_to_front(MAIN);
+    app.finish_reading(&ctx);
+    assert_eq!(app.current, n);
+    assert_eq!(app.project_label(n), "Opened folder");
+    assert_eq!(app.project_label(MAIN), format!("{main} *"));
+    app.bring_to_front(MAIN);
+    assert_eq!(app.session.prj.info.company, "Unsaved in the main window", "the main project keeps its changes");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_project_dropped_while_a_folder_is_read_opens_after_it() {
+    let dir = std::env::temp_dir().join(format!("openecraft-drop-reading-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Read folder".into();
+    let manifest = dir.join("folder").join("Read.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+    prj.info.name = "Dropped later".into();
+    let file = dir.join("later.oec");
+    std::fs::write(&file, prj.to_json()).unwrap();
+
+    let (mut app, ctx) = app();
+    app.take_opens(&ctx, vec![dropped(dir.join("folder"))]);
+    assert!(app.reading.is_some(), "the folder is read beside the window");
+    // A project dropped meanwhile waits: the read must not replace it afterwards.
+    let before = app.session.prj.info.name.clone();
+    app.take_opens(&ctx, vec![dropped(file.clone())]);
+    assert_eq!(app.session.prj.info.name, before);
+    assert!(app.reading.is_some());
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.prj.info.name, "Read folder");
+    // The last choice wins.
+    app.take_opens(&ctx, Vec::new());
+    assert_eq!(app.session.prj.info.name, "Dropped later");
+    assert_eq!(app.session.file_name.as_deref(), Some(file.display().to_string().as_str()));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The editor with a project folder on a file system of its own (the browser's private one,
 /// here in memory), as a folder kept in the browser is opened.
 fn app_on_own_file_system() -> (App, egui::Context, openecraft_core::fsys::Fs) {
@@ -855,4 +923,41 @@ fn save_in_the_question_waits_for_the_worker_of_a_folder_kept_in_the_browser() {
     let r = app.discard.after_save(!app.unsaved_projects(false).is_empty(), app.saves_under_way()).expect("the action runs once saved");
     app.perform(&ctx, r);
     assert_eq!(app.session.prj.info.name, openecraft_core::model::Project::new_default().info.name);
+}
+
+/// Save asks before a project file of the format 8 is written in the newest format: Cancel writes
+/// nothing, Upgrade keeps the original beside it first.
+#[test]
+fn saving_in_the_newest_format_asks_and_keeps_the_original() {
+    use openecraft_core::model::{SymbolInst, FORMAT, NEWEST_FORMAT};
+    let dir = std::env::temp_dir().join(format!("openecraft-raise-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("plant.oec");
+    let mut prj = openecraft_core::model::Project::default();
+    prj.normalize();
+    let original = prj.to_json();
+    std::fs::write(&file, &original).unwrap();
+    let (mut app, ctx) = app();
+    app.replace_project(prj, Some(file.display().to_string()));
+    // A main function keeps the other one auxiliary.
+    app.session.prj.test_edit().pages[0].symbols.extend([false, true].map(|auxiliary| SymbolInst { id: 900_001 + u64::from(auxiliary), sym: "coil".into(), tag: "-K1".into(), auxiliary, ..Default::default() }));
+    app.session.commit(true);
+    app.save(&ctx, false);
+    app.save(&ctx, false);
+    assert_eq!(app.raised.len(), 1, "asked once at a time");
+    assert!(app.saves_under_way());
+    let backup = format!("plant.oec.format{FORMAT}.bak");
+    let r = app.raised.remove(0);
+    assert!(r.question.contains(&backup) && r.question.contains(&NEWEST_FORMAT.to_string()), "{}", r.question);
+    assert!(app.session.dirty() && !dir.join(&backup).exists());
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), original);
+    app.agree_raised(&ctx, r);
+    assert!(!app.session.dirty() && app.raised.is_empty());
+    assert_eq!(std::fs::read_to_string(dir.join(&backup)).unwrap(), original);
+    assert_eq!(openecraft_core::archive::file_format(&std::fs::read(&file).unwrap()), NEWEST_FORMAT);
+    // Saved again without a question.
+    app.save(&ctx, false);
+    assert!(app.raised.is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
 }

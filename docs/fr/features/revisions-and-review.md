@@ -45,6 +45,15 @@ modifiées (avec les éléments modifiés), appareils, articles, potentiels, câ
 faisceaux, armoires, borniers, connecteurs, cartes API et sections de paramètres. Les
 différences sélectionnées sont reprises.
 
+Les commandes `compare_projects` et `verify_incoming` (ligne de commande, MCP, l'onglet
+Plugins) listent les modifications objet par objet, par l'identifiant de chaque objet :
+ajoutés, supprimés, modifiés et déplacés, avec chaque propriété modifiée et son ancienne et
+sa nouvelle valeur ; un appareil renommé est modifié, non supprimé et ajouté.
+`verify_incoming` vérifie un projet entrant par rapport à une référence (une référence du
+projet ou un autre projet) sans modifier ni l'un ni l'autre : ses modifications, le
+contrôle des données, les constats des contrôles que la référence n'a pas et les règles de
+planification enfreintes.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en

@@ -53,9 +53,13 @@ und eine Etage in der Projektdatei, die nicht 1 bis 9 ist (sie gilt wie 0 als ke
 Etage; eine, die keine ganze Zahl bis 255 ist, fällt beim Speichern weg).
 Eine Brücke gehört zum Schlüssel einer Klemme und überbrückt genau die Klemmen ihrer
 Schlüssel, auch auf einer Etage über mehrere Blöcke; sie folgt ihrer Klemme auf eine
-andere Etage, es sei denn, ein anderes Symbol behält den alten Schlüssel. Im Fenster
-Klemmenleisten und im Feld *Klemmenetage* bekommt eine Bezeichnung mit Etagen an ihren
-Symbolen die neue Etage am Symbol, jede andere wie bisher durch die Leiste. Umnummerieren
+andere Etage, es sei denn, ein anderes Symbol behält den alten Schlüssel. Im Fenster Klemmenleisten und im Feld *Klemmenetage* bekommt eine Klemme, deren
+Bezeichnung auch eine andere Klemme des Schaltplans hat, die neue Etage an ihrem eigenen
+Symbol, sodass als `3`, `3`, `3` platzierte Klemmen eine nach der anderen die Etagen
+eines Blocks werden (eine weitere Platzierung einer Klemme ist dieselbe Klemme); eine
+Bezeichnung mit Etagen an ihren Symbolen bekommt sie am Symbol der Zeile, jede andere wie
+bisher durch die Leiste. Eine Bezeichnung, die ihre Etage von der Leiste hat, behält sie
+dort: Etage 1 nimmt sie zuerst zurück. Umnummerieren
 und Kopieren eines Blocks halten seine Etagen unter einer Nummer, und die Revisionsliste
 nennt eine geänderte Etage. Eine im Aufbauplan als Ganzes platzierte Leiste nimmt die
 Länge ihrer Blöcke an nach einer Änderung der Etage (`set_terminal`, `set_properties`, `place_symbol`,

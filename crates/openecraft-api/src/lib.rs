@@ -1,5 +1,5 @@
 //! Extension API of OpenECraft. A [`Plugin`] adds commands, checks, reports,
-//! exporters, importers, letter code schemes, prompts for AI assistants and device
+//! exporters, importers, letter code schemes, views, prompts for AI assistants and device
 //! models of the simulation to a [`Registry`]; the front ends (editor, command line, MCP server) take
 //! them from [`Plugins`], so every extension is available everywhere.
 //!

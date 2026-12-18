@@ -4,6 +4,7 @@
 //! the analysis together with them.
 
 pub mod checks;
+pub mod incoming;
 pub mod report_def;
 pub mod reports;
 

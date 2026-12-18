@@ -1,7 +1,9 @@
 # English<TAB>Українська – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(усі)
 (no entries)	(немає записів)
+(no part)	(без виробу)
 (no structure)	(без структури)
+(none)	(немає)
 (optional)	(необов’язково)
 --json needs a JSON object	--json потребує об’єкта JSON
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Каталог
 Catalog id	Ідентифікатор каталогу
 Category	Категорія
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Категорія; \" / \" розділяє її рівні, напр. Двигуни / Зірка-трикутник
+Centimetre	Сантиметр
 Centre point	Центр
 Centred	По центру
 Certificates	Сертифікати
@@ -164,6 +167,7 @@ Daylight factor	Коефіцієнт денного світла
 Default value	Значення за замовчуванням
 Degree of protection	Ступінь захисту
 Delete	Видалити
+Density	Густина
 Deny	Заборонити
 Depth	Глибина
 Descending	За спаданням
@@ -289,6 +293,7 @@ Illuminance of the walls	Освітленість стін
 Image	Зображення
 Import	Імпорт
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Імпортує апаратну конфігурацію ПЛК з AutomationML (напр. експортовану з TIA Portal): станції, модулі, адреси, підмережі, з’єднання портів і коментарі змінних
+Inch	Дюйм
 Incomplete	Не завершено
 Input	Вхід
 Insert after this page (default: at the end)	Вставити після цієї сторінки (за замовчуванням: у кінці)
@@ -387,6 +392,8 @@ Measured at the origin	Виміряно на вводі
 Median {} %	Медіана {} %
 Medium	Середовище
 Metal carriers meeting at a node are connected	Металеві кабельні конструкції, що сходяться у вузлі, з’єднані
+Metre	Метр
+Millimetre	Міліметр
 Minimum digits of the counter (leading zeros)	Мінімальна кількість цифр лічильника (нулі на початку)
 Missing parameter: {}	Відсутній параметр: {}
 Missing value for --{}	Відсутнє значення для --{}
@@ -437,6 +444,7 @@ No item with id {}	Немає елемента з ідентифікатором
 No item {}	Немає елемента {}
 No items to save in {}	Немає елементів для збереження в {}
 No labeling scheme named {}	Немає схеми маркування з назвою {}
+No layer {}	Немає шару {}
 No machine {}	Немає верстата {}
 No macro named {}	Немає макросу з назвою {}
 No observer {}	Немає спостерігача {}
@@ -502,7 +510,6 @@ OK	OK
 Off	Вимк.
 On	Увімк.
 Only rows containing this text	Лише рядки з цим текстом
-Only the items of this kind, e.g. part, symbol or title_block	Лише елементи цього виду, наприклад part, symbol або title_block
 Only web and e-mail addresses (http, https, mailto) are links	Посиланнями можуть бути лише веб- і поштові адреси (http, https, mailto)
 Open the dialogs again that were open at exit in the reopened project	Знову відкривати в знову відкритому проєкті діалоги, відкриті під час виходу
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Попередня сторінка
 Price	Ціна
 Price unit	Одиниця ціни
 Privacy	Конфіденційність
+Problem	Проблема
 Problems	Проблеми
 Process engineering	Технологія процесів
 Product	Виріб
@@ -876,6 +884,7 @@ Unknown parameter: {}	Невідомий параметр: {}
 Unknown part: {}	Невідомий виріб: {}
 Unknown property: {}	Невідома властивість: {}
 Unknown report scheme: {}	Невідома схема звіту: {}
+Unknown report step: {}	Невідомий крок звіту: {}
 Unknown report: {}	Невідомий звіт: {}
 Unknown scheme: {}	Невідома схема: {}
 Unknown segment	Невідомий сегмент

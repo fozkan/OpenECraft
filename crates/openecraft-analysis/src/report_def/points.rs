@@ -4,8 +4,7 @@
 use super::{measured, text_value, DerivedRows, Target};
 use crate::reports::{cable_connections, pin_place, sorted_cables};
 use openecraft_core::format_lang::Value;
-use openecraft_core::index::Index;
-use openecraft_core::model::Project;
+use openecraft_core::model::{natural_cmp, Project};
 use openecraft_core::netlist::{pin_designation, Connection, PinRef};
 use openecraft_core::properties::DerivedKind;
 use openecraft_core::symbols::{Func, PinKind};
@@ -113,27 +112,29 @@ pub(super) fn plug_pins(prj: &Project, conns: &[Connection]) -> DerivedRows {
 }
 
 /// The connection points of the devices (main and auxiliary functions, PLC points; no terminals
-/// and plugs) with their connections; `function` is the name of the symbol as it is shown, `symbol` its key.
-pub(super) fn connection_points(prj: &Project, idx: &Index, conns: &[Connection]) -> DerivedRows {
+/// and plugs) on the analysed pages with their connections; `function` is the name of the symbol as it is shown, `symbol` its key.
+pub(super) fn connection_points(prj: &Project, conns: &[Connection]) -> DerivedRows {
     let mut points = Points::new(DerivedKind::ConnectionPoint, prj, conns);
     let mut of_tag: HashMap<&str, Vec<(usize, usize)>> = HashMap::new();
     for (page, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
-        for (sym, s) in pg.symbols.iter().enumerate() {
+        for (sym, s) in pg.symbols.iter().enumerate().filter(|(_, s)| !s.tag.is_empty()) {
             of_tag.entry(&s.tag).or_default().push((page, sym));
         }
     }
-    for tag in idx.sorted_tags() {
-        for &(page, sym) in of_tag.get(tag.as_str()).into_iter().flatten() {
+    let mut devices: Vec<(&str, Vec<(usize, usize)>)> = of_tag.into_iter().collect();
+    devices.sort_by(|a, b| natural_cmp(a.0, b.0).then(a.0.cmp(b.0)));
+    for (tag, symbols) in devices {
+        for (page, sym) in symbols {
             let s = &prj.pages[page].symbols[sym];
             let symbol = s.sym.as_str();
             let Some(def) = prj.symbol(symbol) else { continue };
-            if matches!(s.func(&def), Func::Terminal | Func::Plug(_) | Func::Overview | Func::Potential | Func::Interruption) {
+            if matches!(s.func(&def), Func::Terminal | Func::Plug(_) | Func::Overview | Func::Potential | Func::Interruption | Func::Junction | Func::Graphic) {
                 continue;
             }
             for pin in 0..def.pins.len() {
                 let at = PinRef { page, sym, pin };
                 let full = pin_designation(prj, at);
-                let point = full.strip_prefix(tag.as_str()).map_or(full.as_str(), |p| p.trim_start_matches(':'));
+                let point = full.strip_prefix(tag).map_or(full.as_str(), |p| p.trim_start_matches(':'));
                 points.push(&[text_value(tag), text_value(point), text_value(tr(def.name)), text_value(symbol)], &[(at, None)]);
             }
         }

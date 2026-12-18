@@ -1,7 +1,9 @@
 # English<TAB>Polski – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(wszystkie)
 (no entries)	(brak wpisów)
+(no part)	(brak artykułu)
 (no structure)	(brak struktury)
+(none)	(brak)
 (optional)	(opcjonalnie)
 --json needs a JSON object	--json wymaga obiektu JSON
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Katalog
 Catalog id	Identyfikator katalogu
 Category	Kategoria
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategoria; \" / \" oddziela jej poziomy, np. Silniki / Gwiazda-trójkąt
+Centimetre	Centymetr
 Centre point	Środek
 Centred	Wyśrodkowane
 Certificates	Certyfikaty
@@ -165,6 +168,7 @@ Daylight factor	Współczynnik światła dziennego
 Default value	Wartość domyślna
 Degree of protection	Stopień ochrony
 Delete	Usuń
+Density	Gęstość
 Deny	Odmów
 Depth	Głębokość
 Descending	Malejąco
@@ -293,6 +297,7 @@ Illuminance of the walls	Natężenie oświetlenia ścian
 Image	Obraz
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importuje konfigurację sprzętową PLC z AutomationML (np. wyeksportowaną z TIA Portal): stacje, moduły, adresy, podsieci, połączenia portów i komentarze zmiennych
+Inch	Cal
 Incomplete	Niekompletne
 Input	Wejście
 Insert after this page (default: at the end)	Wstaw po tej stronie (domyślnie: na końcu)
@@ -391,6 +396,8 @@ Measured at the origin	Zmierzone w złączu
 Median {} %	Mediana {} %
 Medium	Medium
 Metal carriers meeting at a node are connected	Metalowe nośniki kabli stykające się w węźle są połączone
+Metre	Metr
+Millimetre	Milimetr
 Minimum digits of the counter (leading zeros)	Minimalna liczba cyfr licznika (zera wiodące)
 Missing parameter: {}	Brak parametru: {}
 Missing value for --{}	Brak wartości dla --{}
@@ -441,6 +448,7 @@ No item with id {}	Brak elementu o identyfikatorze {}
 No item {}	Brak elementu {}
 No items to save in {}	Brak elementów do zapisania w {}
 No labeling scheme named {}	Brak schematu oznaczania o nazwie {}
+No layer {}	Brak warstwy {}
 No machine {}	Brak maszyny {}
 No macro named {}	Brak makra o nazwie {}
 No observer {}	Brak obserwatora {}
@@ -506,7 +514,6 @@ OK	OK
 Off	Wył.
 On	Wł.
 Only rows containing this text	Tylko wiersze zawierające ten tekst
-Only the items of this kind, e.g. part, symbol or title_block	Tylko elementy tego rodzaju, np. part, symbol lub title_block
 Only web and e-mail addresses (http, https, mailto) are links	Tylko adresy internetowe i e-mail (http, https, mailto) są linkami
 Open the dialogs again that were open at exit in the reopened project	Otwórz ponownie w ponownie otwartym projekcie okna dialogowe otwarte przy zamykaniu
 OpenECraft	OpenECraft
@@ -607,6 +614,7 @@ Previous page	Poprzednia strona
 Price	Cena
 Price unit	Jednostka ceny
 Privacy	Prywatność
+Problem	Problem
 Problems	Problemy
 Process engineering	Inżynieria procesowa
 Product	Produkt
@@ -880,6 +888,7 @@ Unknown parameter: {}	Nieznany parametr: {}
 Unknown part: {}	Nieznany artykuł: {}
 Unknown property: {}	Nieznana właściwość: {}
 Unknown report scheme: {}	Nieznany wzorzec raportu: {}
+Unknown report step: {}	Nieznany krok raportu: {}
 Unknown report: {}	Nieznany raport: {}
 Unknown scheme: {}	Nieznany schemat: {}
 Unknown segment	Nieznany segment

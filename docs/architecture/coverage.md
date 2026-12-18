@@ -381,7 +381,7 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   standard or plugin; queries consult the flags; pages without analysis never enter the net queries.
 - **Built.** Roadmap 2.38: library kind `page_type` (`crates/openecraft-model/src/model/page_types.rs`), `Page::type_key`,
   the commands `list_page_types`, `define_page_type`, `set_page_type`; the netlist, the checks, the reports and the calculations take the pages of an `analysed` type
-  (`Project::analysed`; the page types are part of the query area `Pages`).
+  (`Project::analysed`; the page types are part of the query area `Pages`), the device index what `Project::device_scope` says.
 
 ### AG-21 Working sections, subprojects and scoped rights (ADR)
 

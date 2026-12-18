@@ -1,7 +1,9 @@
 # English<TAB>Română – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(toate)
 (no entries)	(nicio intrare)
+(no part)	(fără articol)
 (no structure)	(fără structură)
+(none)	(niciunul)
 (optional)	(opțional)
 --json needs a JSON object	--json necesită un obiect JSON
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Catalog
 Catalog id	ID catalog
 Category	Categorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categorie; \" / \" îi separă nivelurile, de ex. Motoare / Stea-triunghi
+Centimetre	Centimetru
 Centre point	Centru
 Centred	Centrat
 Certificates	Certificate
@@ -164,6 +167,7 @@ Daylight factor	Factor de lumină naturală
 Default value	Valoare implicită
 Degree of protection	Grad de protecție
 Delete	Ștergere
+Density	Densitate
 Deny	Refuzare
 Depth	Adâncime
 Descending	Descrescător
@@ -289,6 +293,7 @@ Illuminance of the walls	Iluminarea pereților
 Image	Imagine
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importă o configurație hardware PLC din AutomationML (de ex. exportată din TIA Portal): stații, module, adrese, subrețele, conexiuni de porturi și comentarii ale variabilelor
+Inch	Țol
 Incomplete	Incomplet
 Input	Intrare
 Insert after this page (default: at the end)	Inserare după această pagină (implicit: la sfârșit)
@@ -387,6 +392,8 @@ Measured at the origin	Măsurat la origine
 Median {} %	Mediană {} %
 Medium	Mediu
 Metal carriers meeting at a node are connected	Suporturile metalice de cabluri care se întâlnesc într-un nod sunt conectate
+Metre	Metru
+Millimetre	Milimetru
 Minimum digits of the counter (leading zeros)	Numărul minim de cifre al contorului (zerouri la început)
 Missing parameter: {}	Parametru lipsă: {}
 Missing value for --{}	Valoare lipsă pentru --{}
@@ -437,6 +444,7 @@ No item with id {}	Niciun element cu ID-ul {}
 No item {}	Niciun element {}
 No items to save in {}	Niciun element de salvat în {}
 No labeling scheme named {}	Nicio schemă de marcare cu numele {}
+No layer {}	Niciun strat {}
 No machine {}	Nu există mașina {}
 No macro named {}	Niciun macro cu numele {}
 No observer {}	Niciun observator {}
@@ -502,7 +510,6 @@ OK	OK
 Off	Dezactivat
 On	Activat
 Only rows containing this text	Doar rândurile care conțin acest text
-Only the items of this kind, e.g. part, symbol or title_block	Doar elementele de acest tip, de ex. part, symbol sau title_block
 Only web and e-mail addresses (http, https, mailto) are links	Doar adresele web și de e-mail (http, https, mailto) sunt linkuri
 Open the dialogs again that were open at exit in the reopened project	Redeschide în proiectul redeschis dialogurile deschise la ieșire
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Pagina anterioară
 Price	Preț
 Price unit	Unitate de preț
 Privacy	Confidențialitate
+Problem	Problemă
 Problems	Probleme
 Process engineering	Inginerie de proces
 Product	Produs
@@ -876,6 +884,7 @@ Unknown parameter: {}	Parametru necunoscut: {}
 Unknown part: {}	Articol necunoscut: {}
 Unknown property: {}	Proprietate necunoscută: {}
 Unknown report scheme: {}	Schemă de raport necunoscută: {}
+Unknown report step: {}	Pas de raport necunoscut: {}
 Unknown report: {}	Raport necunoscut: {}
 Unknown scheme: {}	Schemă necunoscută: {}
 Unknown segment	Segment necunoscut

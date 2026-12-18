@@ -457,3 +457,31 @@ fn a_full_save_finishes_a_stopped_fold_first() {
     let _ = store.save(&old);
     assert!(!fs.exists(&dir.join(fold::JOURNAL)) && !fs.exists(&dir.join(format!("{page}.tmp"))));
 }
+
+/// A file of the format 8 counts as raised once the project needs the newest format; a project in
+/// that format, an older file (asked about when it was opened) and a missing one do not.
+#[test]
+fn a_project_that_needs_the_newest_format_raises_the_file_it_is_written_over() {
+    let dir = temp_dir("raised");
+    let plain = Project::default();
+    let mut raised = plain.clone();
+    raised.pages[0].symbols.push(crate::model::SymbolInst { id: 900_001, sym: "coil".into(), tag: "-K1".into(), auxiliary: true, ..Default::default() });
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, plain.to_json()).unwrap();
+    let manifest = dir.join("plant").join("plant.oecproj");
+    ProjectFolderStore::create(&manifest, &plain).unwrap();
+    let split = dir.join("split").join("plant.oecp");
+    FolderStore::create(&split, &plain).unwrap();
+    for path in [&file, &manifest, &split] {
+        assert_eq!(raised_from(&fsys::Native, path, &plain), None, "{}", path.display());
+        assert_eq!(raised_from(&fsys::Native, path, &raised), Some(FORMAT), "{}", path.display());
+    }
+    assert_eq!(keep_original(&file, FORMAT).unwrap(), dir.join(format!("plant.oec.format{FORMAT}.bak")));
+    let copy = keep_original(&manifest, FORMAT).unwrap();
+    assert!(copy.ends_with(format!("plant.format{FORMAT}.bak")) && copy.join("project.json").is_file(), "{}", copy.display());
+    std::fs::write(&file, raised.to_json()).unwrap();
+    assert_eq!(raised_from(&fsys::Native, &file, &raised), None, "in the newest format already");
+    assert_eq!(raised_from(&fsys::Native, &dir.join("missing.oec"), &raised), None);
+    assert!(!raises(FORMAT - 1, &raised));
+    let _ = std::fs::remove_dir_all(&dir);
+}

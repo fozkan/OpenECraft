@@ -18,7 +18,7 @@ use std::time::Duration;
 pub const PATH: &str = "/mcp";
 
 /// Longest wait for an answer of the editor (the user may have to allow a change).
-const ANSWER_TIMEOUT: Duration = Duration::from_secs(15 * 60);
+pub const ANSWER_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 
 const MAX_BODY: usize = 16 << 20;
 /// Bounds of one request head, so a client cannot make the editor buffer without end.

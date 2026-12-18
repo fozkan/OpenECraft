@@ -387,11 +387,45 @@ line and through `EditorHost`; done-when 2 for the MCP endpoint. Tests:
 - `EditorHost` lists `library_history` and `sync_library` with a folder and not without, and answers as the
   command line does for the same folder.
 
+As built: the rule is `store::library_sync` (`plan`, `apply`, `sync`, `sync_json`); a side is the library files below
+a folder (`side_of`: a project folder or any folder with `library/`, its items by `library::items_of` of those files)
+with the folder's history, the project's own items taken from the open project. Where each hash is in the other's
+chain the side whose history holds every revision of the other's (by `copy` and `seq`) is the newer one, so that an
+undo of a take, whose source revisions were copied, is "older in the source" as the tests ask; otherwise it is both
+changed. An item without revisions on either side is dated by its file's time only (git's date of the file follows
+with 3.29). A take goes through `storage::library::with_files`: the library kinds of the project (without its pages)
+split into their files, the source's envelope put in place (with the project's ID for an item matched by key) and read
+back with `restore` and `join`, of which only the kinds touched are put into a copy of the project; the front end makes
+it one undo step of typed ops (`engine::diff`: the command line's `edit_typed`, the editor's `edit_copy_as` through
+`Workspace::change`). Every taken item is named in `library_ids`, also by an ID derived from its key, so that the
+front end's `follow_library_ids` keeps the source's ID instead of giving a new key a new one. A row whose key another
+item of the project holds (`held_by`: the source renamed an item to the key of one it removed, or of one the project
+added) is taken by default only when that item's row is, and refused when chosen without it: its file would
+overwrite that item's. The notes are `history::Synced`, left with `Writer::note_sync` before the edit (the editor
+writes its folder within the edit); the copied lines are pending lines of their own, and the take's entry follows the
+source's head too for a decided take (`prev` = [the project's hash, the source's hash]). `take` is a string of
+`<kind>:<key>` names separated by commas (the parameters know no list of texts); an unknown name is refused, and
+`dry_run` lists what would be taken. Name, help and parameters of both tools are `openecraft_api::builtin::library`'s
+`HISTORY` and `SYNC` with the functions both hosts call; the editor's host reaches the folder and the writer through
+`Workspace::folder` and `Workspace::note_sync` rather than fields of `EditorHost`, since the session it works on owns
+both.
+
 **PR 5 (M). Synchronize in the editor.** The command and dialog of section 6 on top of PR 4, desktop only (the
 browser's folders follow 3.30's OPFS); a row *Master data › Synchronize library…* in `docs/user-interface.md` and
 its three translations. Done-when 1 in the editor. Tests: the dialog's model (no UI code) shows the cases of a
 prepared pair of folders, proposes the newer date for diverged items and applies only the chosen ones; the shell
 tests.
+
+As built: the command `sync_library` of the shell (*Master data › Library*, beside *Library items*; enabled where
+the editor has a file system) picks the folder and opens a dialog; its model is `SyncDialog` of
+`openecraft-panes/src/app/library_sync_ui.rs` over `store::library_sync::sides`, `plan` and `apply` (`sides` is the
+part of `sync` that reads both folders, shared now). A row is first chosen when the rule takes it by default or,
+changed on both sides, when the source's date is newer and no other item holds its key; *Proposal* sets the choices
+back. *Synchronize* leaves the notes on the session's writer and makes the take one undo step through `edit_copy`
+(typed ops), as the editor's host does, and folds the session's journal into the folder, so that the notes are
+written with the take; the dialog folds it before it reads the dates too. A plan made before the project changed is made again (the choices of its
+rows kept) and nothing is taken until the user confirms again. The tests run on two project folders in the
+temporary folder, edited through sessions, since the editor's session writes its folder on the disk.
 
 **PR 6 (S). The by-name imports of the front ends follow the rule.** The merge functions stay as they are
 (`forms::merge` in layer 5 and `properties::merge_library` in `openecraft-model` cannot reach `store`). Instead

@@ -1338,6 +1338,46 @@ fn devices_placed_by_format_are_tagged_by_page_column_and_row() {
 }
 
 #[test]
+fn renaming_a_location_keeps_its_counter_and_no_deleted_tag_is_given_again() {
+    // The example of #1062: `=A1-K7` deleted, `=A1` renamed `=PUMP`, a new contactor gets `-K8`.
+    let mut prj = Project::default();
+    // No sync in between: the counter is given before `=A1` has a row.
+    prj.pages[0].function = "A1".into();
+    let coil = prj.symbol("coil").unwrap();
+    for i in 0..7 {
+        let k = new_symbol(&mut prj, 0, &PlaceCtx::default(), &coil, p(40.0 + 20.0 * i as f32, 40.0), 0, false);
+        prj.pages[0].symbols.push(k);
+    }
+    assert_eq!(prj.pages[0].symbols.last().unwrap().tag, "=A1-K7");
+    prj.pages[0].symbols.retain(|s| s.tag != "=A1-K7");
+    rename_level(&mut prj, Aspect::Function, "A1", "PUMP").unwrap();
+    let k = new_symbol(&mut prj, 0, &PlaceCtx::default(), &coil, p(40.0, 120.0), 0, false);
+    assert_eq!(k.tag, "=PUMP-K8");
+}
+
+#[test]
+fn renaming_a_location_onto_one_that_exists_keeps_the_higher_counter() {
+    let mut prj = Project::default();
+    prj.pages[0].function = "A1".into();
+    let id = prj.new_id();
+    let mut b1 = Page::new(id, "2", "", PageKind::Schematic);
+    b1.function = "B1".into();
+    prj.pages.push(b1);
+    let coil = prj.symbol("coil").unwrap();
+    for (page, count) in [(0, 7), (1, 2)] {
+        for i in 0..count {
+            let k = new_symbol(&mut prj, page, &PlaceCtx::default(), &coil, p(40.0 + 20.0 * i as f32, 40.0), 0, false);
+            prj.pages[page].symbols.push(k);
+        }
+    }
+    // `=A1` keeps `-K3` … `-K6`, its counter stands at 8; `=B1` has `-K1` and `-K2`.
+    prj.pages[0].symbols.retain(|s| !["=A1-K1", "=A1-K2", "=A1-K7"].contains(&s.tag.as_str()));
+    rename_level(&mut prj, Aspect::Function, "A1", "B1").unwrap();
+    let k = new_symbol(&mut prj, 1, &PlaceCtx::default(), &coil, p(40.0, 120.0), 0, false);
+    assert_eq!(k.tag, "=B1-K8");
+}
+
+#[test]
 fn placing_by_ops_marks_the_tag_as_given_automatically_and_undo_gives_it_again() {
     let mut prj = Project::default();
     let coil = prj.symbol("coil").unwrap();

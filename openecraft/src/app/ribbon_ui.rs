@@ -8,7 +8,7 @@ pub(crate) use openecraft_panes::app::ribbon_ui::*;
 type PluginGroup = (String, Vec<(String, openecraft_api::Command)>);
 
 /// Where the width of a group of ribbon buttons of plugins is kept, drawn whole or folded; other buttons are measured anew.
-fn button_width_key((title, buttons): &PluginGroup, short: bool, size: u32) -> egui::Id {
+fn button_width_key((title, buttons): &PluginGroup, short: bool, size: [u32; 2]) -> egui::Id {
     let labels: Vec<&str> = buttons.iter().map(|(label, _)| label.as_str()).collect();
     egui::Id::unique(("ribbon_plugin_buttons_width", title.as_str(), labels, short, size))
 }
@@ -54,7 +54,7 @@ impl App {
             ui.add_space(2.0);
             // Every tab is as high as three small buttons and the group titles; groups
             // that do not fit collapse into one button each (no scroll bar).
-            let height = ROW * 3.0 + 14.0 + ui.spacing().item_spacing.y;
+            let height = row(ui) * 3.0 + 14.0 + ui.spacing().item_spacing.y;
             let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width(), height), egui::Sense::hover());
             let mut groups = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::left_to_right(egui::Align::Min)));
             groups.set_clip_rect(rect.intersect(ui.clip_rect()));
@@ -216,7 +216,8 @@ impl App {
         } else {
             Vec::new()
         };
-        let size = egui::TextStyle::Button.resolve(ui.style()).size.to_bits();
+        // Measured anew when the font or the density changes.
+        let size = [egui::TextStyle::Button.resolve(ui.style()).size.to_bits(), row(ui).to_bits()];
         let width_key = |title: &str, short: bool| egui::Id::unique(("ribbon_group_width", tab.key, title.to_string(), short, size));
         let measured = |ui: &egui::Ui, key: egui::Id| ui.data(|d| d.get_temp::<f32>(key));
         let plugins_key = egui::Id::unique(("ribbon_plugin_width", size));
@@ -341,13 +342,15 @@ impl App {
         let longest = title.split_whitespace().map(|w| ui.painter().layout_no_wrap(w.to_string(), font.clone(), ui.visuals().text_color()).size().x).fold(0.0, f32::max);
         let galley = ui.painter().layout(title.to_string(), font, ui.visuals().text_color(), (LARGE_W + 16.0).max(longest + 1.0));
         let w = (galley.size().x + 8.0).max(LARGE_W);
-        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, ROW * 3.0), egui::Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, row(ui) * 3.0), egui::Sense::click());
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, title));
         self.paint_cmd_frame(ui, &resp, rect, on, enabled);
         let color = if enabled { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
-        let icon_rect = egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.min.y + 15.0), egui::Vec2::splat(24.0));
+        // The icon grows with the rows, as those of the small buttons.
+        let k = rect.height() / 66.0;
+        let icon_rect = egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.center().y - 18.0 * k), egui::Vec2::splat(24.0 * k));
         icons::paint(ui.painter(), icon_rect, icon, color);
-        let text_pos = egui::pos2(rect.center().x - galley.size().x / 2.0, rect.min.y + 31.0);
+        let text_pos = egui::pos2(rect.center().x - galley.size().x / 2.0, icon_rect.bottom() + 4.0);
         ui.painter().galley_with_override_text_color(text_pos, galley, color);
         if menu {
             icons::paint(ui.painter(), egui::Rect::from_center_size(egui::pos2(rect.max.x - 6.0, rect.min.y + 6.0), egui::Vec2::splat(8.0)), Icon::ChevronDown, color);
@@ -361,22 +364,23 @@ impl App {
         let font = egui::TextStyle::Button.resolve(ui.style());
         let galley = ui.painter().layout_no_wrap(title.clone(), font, ui.visuals().text_color());
         let menu = def.kind == Kind::Menu;
-        let w = ROW + galley.size().x + 8.0 + if menu { 12.0 } else { 0.0 };
+        let row = row(ui);
+        let w = row + galley.size().x + 8.0 + if menu { 12.0 } else { 0.0 };
         let enabled = self.cmd_enabled(cmd);
-        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, ROW), egui::Sense::click());
+        let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, row), egui::Sense::click());
         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, &title));
         let on = self.cmd_checked(cmd).unwrap_or(false);
         self.paint_cmd_frame(ui, &resp, rect, on, enabled);
         let color = if enabled { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
-        icons::paint(ui.painter(), egui::Rect::from_min_size(rect.min, egui::Vec2::splat(ROW)).shrink(3.5), def.icon, color);
-        let text_pos = egui::pos2(rect.min.x + ROW + 2.0, rect.center().y - galley.size().y / 2.0);
+        icons::paint(ui.painter(), egui::Rect::from_min_size(rect.min, egui::Vec2::splat(row)).shrink(row * 3.5 / 22.0), def.icon, color);
+        let text_pos = egui::pos2(rect.min.x + row + 2.0, rect.center().y - galley.size().y / 2.0);
         ui.painter().galley_with_override_text_color(text_pos, galley, color);
         if menu {
             icons::paint(ui.painter(), egui::Rect::from_center_size(egui::pos2(rect.max.x - 7.0, rect.center().y), egui::Vec2::splat(10.0)), Icon::ChevronDown, color);
         }
         if let Some(c) = tip {
             // Over the icon: the title stays readable.
-            key_tip(ui, rect.min + egui::Vec2::splat(ROW / 2.0), egui::Align2::CENTER_CENTER, c);
+            key_tip(ui, rect.min + egui::Vec2::splat(row / 2.0), egui::Align2::CENTER_CENTER, c);
         }
         self.cmd_response(ui, cmd, resp);
     }
@@ -490,7 +494,7 @@ impl App {
     /// After the fixed group: the favorite and the recently used commands, the ribbon `buttons` of the plugins (each
     /// group with whether it is folded into a menu), and a menu per external plugin. Every command is in the Plugin
     /// commands pane. Returns the width of the groups of `buttons`, and keeps it of each for the next frames.
-    fn plugin_tab(&mut self, ui: &mut egui::Ui, buttons: Vec<(PluginGroup, bool)>, size: u32) -> f32 {
+    fn plugin_tab(&mut self, ui: &mut egui::Ui, buttons: Vec<(PluginGroup, bool)>, size: [u32; 2]) -> f32 {
         let all: Vec<openecraft_api::Command> = self.plugin_groups().into_iter().flat_map(|(_, c)| c).collect();
         let mut start = None;
         let favorites = plugin_commands::pick(&self.plugin_cmds.favorites, &all, |c| &c.name);
@@ -516,8 +520,8 @@ impl App {
                 }
                 let row = ui.horizontal_top(|ui| {
                     if cmds.is_empty() {
-                        ui.allocate_ui_with_layout(egui::vec2(170.0, ROW * 3.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-                            ui.set_min_size(egui::vec2(170.0, ROW * 3.0));
+                        ui.allocate_ui_with_layout(egui::vec2(170.0, row(ui) * 3.0), egui::Layout::top_down(egui::Align::Min), |ui| {
+                            ui.set_min_size(egui::vec2(170.0, row(ui) * 3.0));
                             ui.add(egui::Label::new(RichText::new(tr("Star a command in Plugin commands to pin it here")).weak()).wrap());
                         });
                     }

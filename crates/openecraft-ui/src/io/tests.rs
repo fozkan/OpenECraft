@@ -240,6 +240,15 @@ fn a_job_of_another_project_stops_the_one_running() {
     assert!(jobs.next().is_none(), "then jobs wait again");
 }
 
+#[test]
+fn a_dialog_starts_in_a_default_folder_only_when_it_is_there() {
+    let dir = std::env::temp_dir().display().to_string();
+    assert_eq!(existing_folder(Some(&format!(" {dir} "))), Some(dir.as_str()));
+    assert_eq!(existing_folder(Some("")), None);
+    assert_eq!(existing_folder(Some(&format!("{dir}/openecraft-no-such-folder-{}", std::process::id()))), None);
+    assert_eq!(existing_folder(None), None);
+}
+
 /// The worker of the private file system as `opfs.js` answers, on a disk in memory.
 fn worker(state: &Arc<Mutex<Opfs>>, disk: &dyn FileSystem, data: &[u8]) {
     let batch = mirror::Batch::decode(data).unwrap();

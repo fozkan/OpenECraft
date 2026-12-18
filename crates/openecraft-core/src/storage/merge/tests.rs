@@ -1235,6 +1235,38 @@ fn two_branches_that_change_different_report_definitions_merge_cleanly() {
     assert!(conflicts[0].starts_with("library/general/report_definition/"), "{conflicts:?}");
 }
 
+fn view_definition(name: &str) -> crate::model::forms::ViewDef {
+    crate::model::forms::ViewDef { name: name.into(), root: crate::model::forms::ReportRoot::Device, ..Default::default() }
+}
+
+#[test]
+fn two_branches_that_change_different_view_definitions_merge_cleanly() {
+    let mut base = demo_project();
+    base.forms.view_defs = vec![view_definition("a"), view_definition("b")];
+    base.sync_library_ids(&demo_project());
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    ours.forms.view_defs[0].title = "Ours".into();
+    theirs.forms.view_defs[1].filter = "device.parts".into();
+    // A definition each side adds is a file of its own.
+    ours.forms.view_defs.push(view_definition("ours"));
+    ours.sync_library_ids(&base);
+    theirs.forms.view_defs.push(view_definition("theirs"));
+    theirs.sync_library_ids(&base);
+    let (out, conflicts) = merge_files(&folder_files(&base), &folder_files(&ours), &folder_files(&theirs));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let merged = join_folder(&out).forms.view_defs;
+    let mut names: Vec<&str> = merged.iter().map(|d| d.name.as_str()).collect();
+    names.sort();
+    assert_eq!(names, ["a", "b", "ours", "theirs"]);
+    assert_eq!(merged.iter().find(|d| d.name == "a").unwrap().title, "Ours");
+    assert_eq!(merged.iter().find(|d| d.name == "b").unwrap().filter, "device.parts");
+    // The same definition changed on both sides is a conflict of its file.
+    theirs.forms.view_defs[0].title = "Theirs".into();
+    let (_, conflicts) = merge_files(&folder_files(&base), &folder_files(&ours), &folder_files(&theirs));
+    assert_eq!(conflicts.len(), 1, "{conflicts:?}");
+    assert!(conflicts[0].starts_with("library/general/view_definition/"), "{conflicts:?}");
+}
+
 #[test]
 fn a_branch_of_layout_12_that_added_a_report_definition_merges_with_a_branch_of_their_library_files() {
     let old = crate::storage::library::layout_12_files;

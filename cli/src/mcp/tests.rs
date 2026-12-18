@@ -245,7 +245,7 @@ fn every_file_parameter_is_confined() {
                 continue;
             }
             assert!(
-                PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)),
+                PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)) || TOOL_PATHS.contains(&(tool.name(), name)),
                 "{} --{name} ({}) names a file the MCP server does not confine",
                 tool.name(),
                 p.help
@@ -459,6 +459,28 @@ fn the_git_revision_of_a_clash_is_no_path() {
     anchor(&root, "merge_project_file", args.as_object_mut().unwrap());
     assert_eq!(args["theirs"], json!(root.join("theirs.json").display().to_string()));
     let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_source_of_a_library_sync_stays_in_the_root_folder() {
+    let root = crate::testing::temp_dir("mcp-sync-source");
+    let elsewhere = crate::testing::temp_dir("mcp-sync-elsewhere");
+    let mut s = session();
+    s.mcp_root = Some(root.clone());
+    call_tool(&mut s, "new_project", json!({}));
+    let r = call_tool(&mut s, "sync_library", json!({ "source": elsewhere.display().to_string(), "dry_run": true }));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
+    // A relative source is in the root folder.
+    let mut args = json!({ "source": "Company.oecproj" });
+    anchor(&root, "sync_library", args.as_object_mut().unwrap());
+    assert_eq!(args["source"], json!(root.join("Company.oecproj").display().to_string()));
+    // The source of another tool is no path (the device tag of a power supply).
+    let mut args = json!({ "source": "T1" });
+    anchor(&root, "inspection_report", args.as_object_mut().unwrap());
+    assert_eq!(args["source"], json!("T1"));
+    let _ = std::fs::remove_dir_all(&root);
+    let _ = std::fs::remove_dir_all(&elsewhere);
 }
 
 /// The MCP tool `check` takes the scope and the scheme of a run (roadmap F15.3).

@@ -17,6 +17,7 @@ A report definition named {} exists already	Már létezik {} nevű kimutatásdef
 A segment cannot be moved below itself	Egy szegmens nem helyezhető át önmaga alá
 A segment needs two different nodes	A szakaszhoz két különböző csomópont szükséges
 A standard cannot hold {} yet: only {}	Egy szabvány még nem tartalmazhat {} elemet: csak {}
+A view definition as JSON instead of view, as define_view takes it; it is not stored	Nézetdefiníció JSON-ként a view helyett, ahogy a define_view fogadja; nem kerül mentésre
 A wire needs at least two points	Egy vezetékhez legalább két pont szükséges
 A year without a file, made up of clear, partly cloudy and overcast days	Egy évnyi fájl nélküli időjárás, derült, részben felhős és borult napokból
 A {} has no {}; it takes {}	{}: nincs {}; a következőt fogadja: {}
@@ -280,6 +281,7 @@ Deletes a region; the devices in it take the structure of the place around	Tör�
 Deletes a report definition of the project	Töröl egy kimutatásdefiníciót a projektből
 Deletes a simulation scenario	Töröl egy szimulációs forgatókönyvet
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Törli a projekt egyik szövegmezőjét; az azt választó oldalak, oldalsablonok, rajzkeretek és oldaltípusok az alapértelmezést kapják
+Deletes a view definition of the project	Töröl egy nézetdefiníciót a projektből
 Deletes a wire colour code of the project that no wire or potential uses	Törli a projekt egy érszínkódját, amelyet egyetlen vezeték vagy potenciál sem használ
 Deletes a work area	Töröl egy munkaterületet
 Deletes symbols, wires, texts and shapes	Szimbólumokat, vezetékeket, szövegeket és alakzatokat töröl
@@ -441,6 +443,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Generálja a sínmegmunkáló gép programját: vágások, lyukasztott furatok és hajlítások
 Give a device tag or a part number	Adjon meg készülékjelet vagy cikkszámot
 Give either a page or a building and a level	Adjon meg egy oldalt, vagy egy épületet és egy szintet
+Give either view or definition	Adja meg vagy a view, vagy a definition paramétert
 Give only one of {}	Csak egyet adjon meg ezek közül: {}
 Give the latitude and the longitude together	Adja meg együtt a szélességet és a hosszúságot
 Give the latitude and the longitude: the reference point of the plot has none	Adja meg a szélességet és a hosszúságot: a telek vonatkoztatási pontjának nincs
@@ -535,6 +538,7 @@ Invalid report definition: {}	Érvénytelen jelentésdefiníció: {}
 Invalid segment name: {}	Érvénytelen szegmensnév: {}
 Invalid title block elements: {}	Érvénytelen szövegmező-elemek: {}
 Invalid value for {}: {}	Érvénytelen érték ehhez: {}: {}
+Invalid view definition: {}	Érvénytelen nézetdefiníció: {}
 It goes back by itself while nothing moves it forward	Magától visszatér, amíg semmi sem mozgatja előre
 Item id	Elemazonosító
 Item id of the frame	A keret elemazonosítója
@@ -676,6 +680,7 @@ Lists the terminations chosen for wire ends and the kinds there are	Felsorolja a
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Felsorolja a szövegmezőket (beépített és a projekt saját) elemeikkel, a projekt alapértelmezését és a helyőrzőket
 Lists the translation dictionary of the project texts (source line and translations)	Felsorolja a projektszövegek fordítási szótárát (forrássor és fordítások)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Felsorolja a használatokat, amelyeket egy helyiség a világításszámításhoz kaphat, a megvilágítással (lx), az egyenletességgel és a káprázási érték határával (UGR), amelyet mindegyik kér
+Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Felsorolja a nézeteket (navigátorok és objektumlisták, beépítettek, bővítményeké és a projekté): név a run_view számára, cím és bevitelek
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Felsorolja az oldalakon elhelyezett ablakmakrókat (makródobozokat) a makróval, változattal, helyőrzőértékekkel és az elemek számával
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Felsorolja, mit mozgat az áramkör a szimulációban: a projekt mozgásait és a fluidterv hengereihez létrehozottakat, az őket mozgató készülékekkel és a helyzetkapcsolóikkal
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Felsorolja, mit tud a világításszámítás a helyiségekről: használat, előírt megvilágítás (lx), egyenletesség, munkasík, reflexiós tényezők, és a lámpatestek a helyiség alaprajzán lévő helyükkel (x, z mm-ben), a padló feletti magassággal, fényárammal (lm), teljesítménnyel (W) és a fényeloszlásuk eredetével (file, flux: csak a fényáram ismert, none)
@@ -731,6 +736,7 @@ Mirror the symbol	Szimbólum tükrözése
 Modification time of the linked file, seconds since 1970	A kapcsolt fájl módosítási ideje, másodpercek 1970 óta
 Month of the moment the daylight is shown at, 1 to 12; give it with the day	Az időpont hónapja, amelyben a nappali fényt mutatják, 1–12; a nappal együtt adja meg
 Month, 1 to 12; give it with the day	Hónap, 1–12; a nappal együtt adja meg
+Most objects to show (default 200)	A megjelenített objektumok legnagyobb száma (alapértelmezés: 200)
 Motions of the simulation	A szimuláció mozgásai
 Mounting height above the floor in mm (default: that of the part)	Szerelési magasság a padló felett mm-ben (alapértelmezett: a cikké)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Szerelősík: a neve vagy a száma a szekrényben (1 az első)
@@ -785,6 +791,7 @@ Name of the scheme (empty: the selected one)	A séma neve (üres: a kiválasztot
 Name of the segment	A szegmens neve
 Name of the title block	A szövegmező neve
 Name of the title block (with page_type: empty removes the choice)	A szövegmező neve (page_type esetén: üres törli a választást)
+Name of the view definition	A nézetdefiníció neve
 Name of the work area	A munkaterület neve
 Name or id; the tag for places	Név vagy azonosító; elhelyezéseknél az azonosító
 Name placed by hand: X offset from the insertion point in mm	Kézzel elhelyezett név: X eltolás a beszúrási ponttól mm-ben
@@ -794,6 +801,7 @@ Name, e.g. the location +M1	Név, pl. a +M1 szerelési hely
 Name, parameters, formulas and page conditions of a project template	Egy projektsablon neve, paraméterei, képletei és oldalfeltételei
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Név: elforgatás fokban az óramutató járásával ellentétesen (a 90 alulról felfelé olvasható); eltolás nélkül a 90 vagy 270 függőleges ponton a vezető mentén helyezi el, más szög a horgony körül forgatja
 Native macro JSON, or a macro library (JSON) with the macro given by name	Natív makró JSON-ként, vagy makrókönyvtár (JSON) a névvel megadott makróval
+Navigators and lists of objects as definitions	Navigátorok és objektumlisták definícióként
 New corners of the outline in mm	A körvonal új sarkai mm-ben
 New device tag	Új készülékazonosító
 New identifier	Új azonosító
@@ -846,6 +854,7 @@ No standard size of {} holds the layout of {}	A(z) {} egyik szabványos mérete 
 No text with id {}	Nincs {} azonosítójú szöveg
 No three wires meet at {} / {} mm: give the direction of the stem	A(z) {} / {} mm pontban nem találkozik három vezeték: adja meg a szár irányát
 No transformer: set {} first	Nincs transzformátor: előbb állítsa be ezt: {}
+No view definition named {}	Nincs {} nevű nézetdefiníció
 No wire at {} / {} mm	Nincs vezeték a(z) {} / {} mm helyen
 No wire colour code {} in the project	Nincs {} érszínkód a projektben
 No work area named {}	Nincs {} nevű munkaterület
@@ -867,6 +876,7 @@ Number of copies (default 1)	Másolatok száma (alapértelmezés: 1)
 Number of cores of the cable (default: 3, three-phase 5)	A kábel ereinek száma (alapértelmezett: 3, háromfázisú 5)
 Number of equal bars	Azonos sínek száma
 Number of indexed values (0 = a single value)	Indexelt értékek száma (0 = egyetlen érték)
+Number of objects of the group to skip (default 0)	A csoport kihagyandó objektumainak száma (alapértelmezés: 0)
 Number of rows	Sorok száma
 Number of the control point along the route, from 1	A támpont sorszáma a nyomvonal mentén, 1-től
 Number of the control point along the route, from 1 (all if missing)	A támpont sorszáma a nyomvonal mentén, 1-től (az összes, ha hiányzik)
@@ -893,12 +903,14 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Csak ehhez a könyvtárelem-fajtához (pl. plot_frame): egyedül a general csak a General-t adja neki, az üres sorrend visszaviszi a projekt listájához
 Only lines without a translation into this language	Csak az erre a nyelvre le nem fordított sorok
 Only list the new tags, change nothing	Csak az új azonosítók listázása, semmi nem módosul
-Only meters and generic functions declare pairs of connection points the current passes through	Csak a mérőműszerek és az általános funkciók adhatnak meg csatlakozási pontpárokat, amelyeken át az áram folyik
+Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Csak a mérőműszerek, az általános funkciók és a potenciált továbbadó funkciók adhatnak meg csatlakozási pontpárokat
 Only schematic, overview and graphics pages keep a grid size	Csak a kapcsolási rajz-, áttekintő és grafikus oldalak tartanak meg rácsméretet
 Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbízás nem kerül rögzítésre
 Only shows what would change	Csak megjeleníti, mi változna
 Only the area around the items, in the middle	Csak az elemek körüli terület, középen
+Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only the items whose number starts with these segments, e.g. 1.10	Csak azok az elemek, amelyek száma ezekkel a szegmensekkel kezdődik, pl. 1.10
+Only the objects of this work area	Csak ennek a munkaterületnek az objektumai
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a struktúracsomópontnak az oldalai, pl. =A1, +L1 vagy =A1+L1
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Csak az erről a szintről származó beállítások: default, company, workstation, user vagy project
@@ -1057,6 +1069,7 @@ Project languages, dictionary and translations	Projektnyelvek, szótár és ford
 Project reports	Projektkimutatások
 Project statistics	Projektstatisztika
 Project templates	Projektsablonok
+Project views	Projektnézetek
 Projects of other programs opened as a project: Elektroplanung (.epr), EPLAN project exports (.epj)	Más programok projektjei projektként megnyitva: Elektroplanung (.epr), EPLAN-projektexportok (.epj)
 Prompts	Promptok
 Property and function definitions, property values and placement schemes	Tulajdonság- és funkciódefiníciók, tulajdonságértékek és elhelyezési sémák
@@ -1243,6 +1256,7 @@ Shows a setting, the level it resolves from and the value at each level	Megmutat
 Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Megjelenít egy táblázatot (készülékek, összeköttetések, sorkapcsok, kábelek, dugók, PLC, oldalak vagy alkatrészek) a soraival; egy sor a kulcsa alapján módosítható
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Megjelenít egy sorkapocslécet: a sorkapcsok lécsorrendben szinttel, áthidalással és célokkal, a sínen lévő blokkok és az áthidalások
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Megmutatja, hogyan keresztezik és kapcsolódnak a vezetékek az oldalakon, és hogy az elemek áthelyezése újravezeti-e a kapcsolataikat, és módosítja a megadott értékeket
+Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Egy nézet egy csoportját mutatja: az alatta lévő csoportokat az objektumaik számával és a közvetlenül benne lévő objektumokat
 Shows or changes the machining strategy and which machine makes which face	Megjeleníti vagy módosítja a megmunkálási stratégiát és azt, hogy melyik gép melyik felületet gyártja
 Shows or changes the rules of copper bars; lengths in mm	Megjeleníti vagy módosítja a rézsínekre vonatkozó szabályokat; hosszak mm-ben
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Megjeleníti vagy módosítja a szekrényelrendezési ellenőrzések szabályait; értékek mm-ben (hőmérséklet °C-ban)
@@ -1313,6 +1327,7 @@ Stock bar	Készletrúd
 Stock length of rails, ducts and busbars	Sínek, csatornák és gyűjtősínek szálhossza
 Stock length of the bars	A sínek szálhossza
 Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Elment egy kimutatásdefiníciót a projektben, a nevét viselő kimutatást a beépítettek mellett; az azonos nevű definíciót felülírja
+Stores a view definition in the project: a navigator or list of objects, listed by list_views; a definition of the same name is replaced	Elment egy nézetdefiníciót a projektben: egy navigátort vagy objektumlistát, amelyet a list_views felsorol; az azonos nevű definíciót felülírja
 Stores the calibrated factors	Tárolja a kalibrált tényezőket
 Strip along the walls that is no part of the working plane, in mm (default 500)	A falak mentén futó sáv, amely nem része a munkasíknak, mm-ben (alapérték 500)
 Structure identifiers, aspects, work areas and letter codes	Struktúraazonosítók, aspektusok, munkaterületek és betűkódok
@@ -1322,7 +1337,7 @@ Suggest parts	Alkatrészek javaslása
 Suggests parts for the devices that have none	Alkatrészt javasol azoknak a készülékeknek, amelyeknek nincs
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Betáplálás (feszültség, földelési rendszer, zárlati áramok) és a vezetők fektetési feltételei; módosítja a megadott értékeket
 Switch checks off, change message levels, accept messages as checked	Ellenőrzések kikapcsolása, üzenetszintek módosítása, üzenetek elfogadása ellenőrzöttként
-Switches a check on or off (names as shown by list_checks)	Be- vagy kikapcsol egy ellenőrzést (nevek a list_checks szerint)
+Switches a check on or off, sets the level of its messages or its category in the check scheme the project uses (names as shown by list_checks)	Be- vagy kikapcsol egy ellenőrzést, beállítja üzeneteinek szintjét vagy kategóriáját a projekt által használt ellenőrzési sémában (nevek a list_checks szerint)
 Switches the project options with a condition by the configurator options	A feltétellel rendelkező projektopciókat a konfigurátoropciók szerint kapcsolja
 Symbol id	Szimbólumazonosító
 Symbol ids	Szimbólumazonosítók
@@ -1386,6 +1401,7 @@ The counters this computer kept for the project, by client number	A számítóg�
 The counting step must be at least 1	A számlálási lépésköz legalább 1 legyen
 The cross references (default: shown)	A kereszthivatkozások (alapértelmezés: megjelenítve)
 The cycle time has to be between 1 and 10000 ms	A ciklusidő 1 és 10000 ms között legyen
+The definition as JSON with its name (snake_case) and title: root (device), filter, levels (by: structure, type or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	A definíció JSON-ként a nevével (snake_case) és címével: root (device), filter, levels (by: structure, type vagy {\"format\": \"…\"}), leaf (egy objektum címe formátumként), sorts (format, descending), columns (header, format, width) és inputs (name, label, of: a keresett formátumok)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	A definíció JSON-ként a nevével (snake_case) és címével: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point vagy cable_core), filter, each, sorts (format, descending) és columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a list_report_steps egyik lépése)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	A definíció JSON-ként: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point vagy cable_core), filter, each, sorts (format, descending) és columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	A készülékek nem férnek el a(z) {} sínen
@@ -1395,6 +1411,7 @@ The feedback (CSV with header or JSON)	A visszajelzés (CSV fejléccel vagy JSON
 The file the new revision was read from, to link instead (default: the linked file stays)	A fájl, amelyből az új változatot beolvasták, hogy ezt kapcsolja helyette (alapértelmezés: a kapcsolt fájl marad)
 The first page number must not be negative	Az első oldalszám nem lehet negatív
 The format xlsx needs a path	Az xlsx formátumhoz elérési út szükséges
+The group to show: its path from an earlier answer (default: the outermost groups)	A megjelenítendő csoport: a path értéke egy korábbi válaszból (alapértelmezés: a legkülső csoportok)
 The items of General are the project's own: edit them where they are	A General elemei a projekt sajátjai: ott szerkessze őket, ahol vannak
 The items would leave the page	Az elemek kikerülnének az oldalról
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	A projekt kulcsa a számítógép nyilvántartásában, amely alatt a feladott számokat rögzítik (alapértelmezés: a projekt, amelyhez a számítógép azonosítója tartozik)
@@ -1406,6 +1423,7 @@ The luminaires on the ceiling of the room stay and shine with the field; without
 The message text, kept for the list of accepted messages	Az üzenet szövege, az elfogadott üzenetek listájához megőrizve
 The name must not be empty	A név nem lehet üres
 The name of a report definition must be snake_case: {}	A kimutatásdefiníció nevének snake_case-nek kell lennie: {}
+The name of a view definition must be snake_case: {}	A nézetdefiníció nevének snake_case-nek kell lennie: {}
 The name of that file	Ennek a fájlnak a neve
 The number of copies must be between 1 and 100	A másolatok száma 1 és 100 között legyen
 The number of cores must be from 1 to 60	Az erek száma 1 és 60 között legyen
@@ -1437,12 +1455,15 @@ The standard {} is not in the list of {}: {}	A(z) {} szabvány nincs a(z) {} lis
 The standard; empty takes the pin back	A szabvány; üres esetén megszűnik a rögzítés
 The straight line of a crossing: vertical or horizontal (default vertical)	A kereszteződés egyenes vonala: vertical vagy horizontal (alapértelmezés vertical)
 The text height must be at least 0.5 mm	A szövegmagasságnak legalább 0,5 mm-nek kell lennie
+The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	A nézet egyes beviteleibe írt szöveg a bevitel neve szerint, pl. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	A mozgás ideje 0,01 és 3600 s között legyen
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	A sarok két karja, függőleges és vízszintes, pl. down left (alapértelmezés: az ottani vezetékek szerint, különben down right)
 The value must be a number	Az értéknek számnak kell lennie
+The value of the input {} must be a text	A(z) {} bevitel értékének szövegnek kell lennie
 The value of {} must be a text, a number or true/false	A(z) {} értékének szövegnek, számnak vagy true/false értéknek kell lennie
 The value; empty removes the project's value	Az érték; üresen a projekt értékét eltávolítja
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Az értékek forrásnyelvű szövegek: a szótár lefordítja őket, a missing_words felsorolja őket (csak szöveges tulajdonságok; elhagyva az újradefiniálás megtartja a jelölést)
+The view {} has no group {}	A(z) {} nézetnek nincs {} csoportja
 The width factor must be from 0.1 to 10	A szélességi tényező 0,1 és 10 között legyen
 The wire has no length	A kapcsolatnak nincs hossza
 The wire that jumps: vertical or horizontal	Az átugró vezeték: vertical vagy horizontal
@@ -1546,6 +1567,7 @@ Unknown table: {}	Ismeretlen táblázat: {}
 Unknown termination: {}	Ismeretlen lezárás: {}
 Unknown value for per: {} (connection or wire)	Ismeretlen per érték: {} (connection vagy wire)
 Unknown vertical anchor: {}	Ismeretlen függőleges horgony: {}
+Unknown view: {}	Ismeretlen nézet: {}
 Unknown way of opening: {}	Ismeretlen nyitási mód: {}
 Unknown wire colour {} (IEC 60757: {})	Ismeretlen érszín: {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	Ismeretlen érszín: {} (IEC 60757: {}; projekt: {})
@@ -1562,6 +1584,7 @@ Variant {} is not one of 1 to 4	A(z) {} változat nem 1 és 4 közötti
 Verifies the project against the enabled rule libraries and customer rule sets	Ellenőrzi a projektet az engedélyezett szabálykönyvtárak és ügyfél-szabálykészletek alapján
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Ellenőrzi a projektadatokat (azonosítók, hivatkozások, opciók, alprojektek) és lefuttatja az ellenőrzéseket; igény szerint kijavítja, ami javítható
 Vertical pitch of the pattern in mm	A minta függőleges osztása mm-ben
+View name as shown by list_views	A nézet neve, ahogy a list_views megjeleníti
 Voltage, e.g. 400 V AC	Feszültség, pl. 400 V AC
 What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Amit ott végeznek: a list_lighting_uses egyik kulcsa (office, workshop_fine, …); üres: mint a helyiség
 What it is made of: fabric or slats	Miből készült: fabric vagy slats
@@ -1642,6 +1665,7 @@ left, center, right, top, middle or bottom	left, center, right, top, middle vagy
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail vagy pattern
 left, right, above or below in the symbol's own orientation, or auto	left, right, above vagy below a szimbólum saját tájolásában, vagy auto
 left, right, above or below on the page, or auto (default)	left, right, above vagy below a lapon, vagy auto (alapértelmezett)
+limit must be at least 1 and offset at least 0	A limit legalább 1, az offset legalább 0 legyen
 main (default), supplementary or functional	main (alapértelmezett), supplementary vagy functional
 mounted, problem or open	mounted, problem vagy open
 node, segment, place, outline, bond or accessory	node, segment, place, outline, bond vagy accessory
@@ -1694,6 +1718,7 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} is not a message fingerprint as shown by check (code:hash:item)	A(z) {} nem a check által mutatott üzenet-ujjlenyomat (code:hash:item)
 {} is not in that section	{} nincs abban a szakaszban
 {} is the name of a built-in report	{} egy beépített kimutatás neve
+{} is the name of a built-in view	{} egy beépített nézet neve
 {} is the source language	{} a forrásnyelv
 {} must be 0 or one of {}	A(z) {} értéke 0 vagy a következők egyike legyen: {}
 {} must be at least {}	A(z) {} legalább {} legyen

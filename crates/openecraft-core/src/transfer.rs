@@ -44,6 +44,8 @@ pub struct Copied {
     pub page_types: Vec<String>,
     /// Names of the layers that came along.
     pub layers: Vec<String>,
+    /// Names of the line types that came along with shapes and layers that use them.
+    pub line_types: Vec<String>,
     /// Names of the connection classes that came along with wires of the class.
     pub connection_classes: Vec<String>,
     /// Names of the project options that came along with content of the pages.
@@ -66,7 +68,7 @@ pub struct Copied {
 impl Copied {
     /// How many definitions were copied because the target lacked them.
     pub fn definitions(&self) -> usize {
-        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
+        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.report_defs.len() + self.page_types.len() + self.layers.len() + self.line_types.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
     }
 }
 
@@ -85,13 +87,28 @@ fn clip_for(from: &Project, page_i: usize, sel: &BTreeSet<u64>, to: &Project) ->
     clip
 }
 
-/// Copies the layers of `from` named in `used` that `to` lacks.
+/// Copies the line types of `from` named in `used` that `to` lacks; with an entry of the name
+/// of its own `to` draws the lines in its own.
+fn copy_line_types<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item = &'a String>, copied: &mut Copied) {
+    for name in used.filter(|n| !n.is_empty()) {
+        if crate::graphics::find_line_type(&to.line_types, name).is_some() {
+            continue;
+        }
+        if let Some(t) = from.line_types.iter().find(|t| &t.name == name) {
+            to.line_types.push(t.clone());
+            copied.line_types.push(name.clone());
+        }
+    }
+}
+
+/// Copies the layers of `from` named in `used` that `to` lacks, with their line types.
 fn copy_layers<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item = &'a String>, copied: &mut Copied) {
     for name in used.filter(|n| !n.is_empty()) {
         if to.layers.iter().any(|l| &l.name == name) {
             continue;
         }
         if let Some(layer) = from.layers.iter().find(|l| &l.name == name) {
+            copy_line_types(from, to, std::iter::once(&layer.line_type_name), copied);
             to.layers.push(layer.clone());
             copied.layers.push(name.clone());
         }
@@ -517,6 +534,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
         copy_page_forms(&stage, to, pg, &mut copied);
         copy_page_type(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
+        copy_line_types(&stage, to, pg.graphics().shapes().iter().map(|s| &s.line_type), &mut copied);
         copy_classes(&stage, to, pg.wires.iter().map(|w| &w.class).chain(pg.conn_defs.iter().map(|c| &c.class)), &mut copied);
         let mut page = pg.clone();
         new.clear();
@@ -597,6 +615,7 @@ pub fn copy_objects(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Pro
     check_options(from, sel, to)?;
     let mut copied = Copied::default();
     copy_layers(from, to, clip_layers(&clip), &mut copied);
+    copy_line_types(from, to, clip.shapes.iter().map(|s| &s.line_type), &mut copied);
     copy_classes(from, to, clip.wires.iter().map(|w| &w.class).chain(clip.conn_defs.iter().map(|c| &c.class)), &mut copied);
     let values = clip.symbols.iter().flat_map(|s| s.values.keys()).chain(clip.devices.values().flat_map(|d| d.values.keys())).chain(clip.cables.iter().flat_map(|c| c.values.keys()));
     copy_properties(from, to, values, &mut copied);

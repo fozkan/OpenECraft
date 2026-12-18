@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Kirjoitettava aliprojektitiedosto (.oec)
 Take the changes over (otherwise only a preview)	Ota muutokset käyttöön (muuten vain esikatselu)
 Take the rights of the role away instead	Poista sen sijaan roolin oikeudet
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Irrottaa sivuja aliprojektitiedostoksi; ne pysyvät tässä lukittuina, kunnes aliprojekti liitetään takaisin
-Takes the checks switched off and the message levels of a check scheme file	Ottaa käyttöön tarkistusskeematiedoston käytöstä poistetut tarkistukset ja ilmoitustasot
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Ottaa tarkistusskeematiedoston käytöstä poistetut tarkistukset ja ilmoitustasot projektin tarkistusskeemaan, jota projekti sitten käyttää
 Takes the settings a settings scheme file carries	Ottaa käyttöön asetusskeematiedoston sisältämät asetukset
 Target folder id (root for the top folder); default the folder the project was opened from	Kohdekansion ID (root ylimmälle kansiolle); oletus on kansio, josta projekti avattiin
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Tekniset tiedot, joiden on vastattava, esim. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

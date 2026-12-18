@@ -120,8 +120,11 @@ device, nothing is stored for it.
 
 ### PR 5: Editor and cross-probing (M)
 
-- "Place in another representation" in the context menu and the ribbon. Placements of the selected function are
-  marked in every open view. 1.8 by placement: one test per pair of views.
+In two PRs:
+
+- **5a, probing by function:** placements of the selected function are marked in every open view. 1.8 by placement:
+  one test per pair of views. Where a function has no further placements, the views select what they did before.
+- **5b:** "Place in another representation" in the context menu and the ribbon.
 
 ## Order and parallelism
 

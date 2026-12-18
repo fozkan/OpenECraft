@@ -1,7 +1,9 @@
 # English<TAB>Português – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(todos)
 (no entries)	(sem entradas)
+(no part)	(sem peça)
 (no structure)	(sem estrutura)
+(none)	(nenhum)
 (optional)	(opcional)
 --json needs a JSON object	--json requer um objeto JSON
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categoria; \" / \" separa seus níveis, ex.: Motores / Estrela-triângulo
+Centimetre	Centímetro
 Centre point	Centro
 Centred	Centralizado
 Certificates	Certificados
@@ -164,6 +167,7 @@ Daylight factor	Fator de luz do dia
 Default value	Valor padrão
 Degree of protection	Grau de proteção
 Delete	Excluir
+Density	Densidade
 Deny	Negar
 Depth	Profundidade
 Descending	Decrescente
@@ -289,6 +293,7 @@ Illuminance of the walls	Iluminância das paredes
 Image	Imagem
 Import	Importação
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importa uma configuração de hardware de CLP do AutomationML (por exemplo, exportada do TIA Portal): estações, módulos, endereços, sub-redes, conexões de portas e comentários de variáveis
+Inch	Polegada
 Incomplete	Incompleto
 Input	Entrada
 Insert after this page (default: at the end)	Inserir após esta página (padrão: no final)
@@ -387,6 +392,8 @@ Measured at the origin	Medido na origem
 Median {} %	Mediana {} %
 Medium	Meio
 Metal carriers meeting at a node are connected	Os suportes metálicos que se encontram em um nó estão conectados
+Metre	Metro
+Millimetre	Milímetro
 Minimum digits of the counter (leading zeros)	Mínimo de dígitos do contador (zeros à esquerda)
 Missing parameter: {}	Parâmetro ausente: {}
 Missing value for --{}	Valor ausente para --{}
@@ -437,6 +444,7 @@ No item with id {}	Nenhum item com o ID {}
 No item {}	Nenhum item {}
 No items to save in {}	Nenhum item a salvar em {}
 No labeling scheme named {}	Nenhum esquema de etiquetagem com o nome {}
+No layer {}	Nenhuma camada {}
 No machine {}	Nenhuma máquina {}
 No macro named {}	Nenhuma macro chamada {}
 No observer {}	Nenhum observador {}
@@ -502,7 +510,6 @@ OK	OK
 Off	Desativado
 On	Ativado
 Only rows containing this text	Apenas linhas que contêm este texto
-Only the items of this kind, e.g. part, symbol or title_block	Somente os itens deste tipo, p. ex. part, symbol ou title_block
 Only web and e-mail addresses (http, https, mailto) are links	Somente endereços web e de e-mail (http, https, mailto) são links
 Open the dialogs again that were open at exit in the reopened project	Reabrir no projeto reaberto as caixas de diálogo abertas ao sair
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Página anterior
 Price	Preço
 Price unit	Unidade de preço
 Privacy	Privacidade
+Problem	Problema
 Problems	Problemas
 Process engineering	Engenharia de processos
 Product	Produto
@@ -876,6 +884,7 @@ Unknown parameter: {}	Parâmetro desconhecido: {}
 Unknown part: {}	Peça desconhecida: {}
 Unknown property: {}	Propriedade desconhecida: {}
 Unknown report scheme: {}	Esquema de relatório desconhecido: {}
+Unknown report step: {}	Etapa de relatório desconhecida: {}
 Unknown report: {}	Relatório desconhecido: {}
 Unknown scheme: {}	Esquema desconhecido: {}
 Unknown segment	Segmento desconhecido

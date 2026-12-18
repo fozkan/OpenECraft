@@ -13,12 +13,10 @@ impl App {
         if !self.settings.open {
             self.recording = None;
             self.settings.recording = None;
-            self.flush_general(ctx);
+            self.flush_general(ctx, None);
             return;
         }
-        if self.settings.node != Node::General {
-            self.flush_general(ctx);
-        }
+        self.flush_general(ctx, Some(self.settings.node));
         // One size at first for every node: the close button stays where it is.
         let screen = ctx.content_rect();
         let size = egui::vec2(920.0f32.min(screen.width() - 40.0), 580.0f32.min(screen.height() - 120.0));
@@ -49,7 +47,7 @@ impl App {
                         let btn = egui::Button::selectable(selected, text)
                             .fill(if selected { surf.tab_active_bg } else { egui::Color32::TRANSPARENT })
                             .corner_radius(egui::CornerRadius::same(5))
-                            .min_size(egui::vec2(ui.available_width(), 24.0));
+                            .min_size(egui::vec2(ui.available_width(), crate::style::side_tab(ui.spacing())));
                         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| ui.add_enabled(enabled, btn)).inner
                     };
                     ui.label(RichText::new(tr("Project")).small().strong().weak());
@@ -94,6 +92,9 @@ impl App {
                         Node::Assistant => self.assistant_settings(ui),
                         Node::Updates => self.update_settings(ui),
                         Node::General => self.general_settings(ui),
+                        Node::Environment => self.environment_settings(ui),
+                        Node::Paths => self.paths_settings(ui),
+                        Node::Import => self.import_settings(ui),
                     }
                 });
             });
@@ -358,11 +359,18 @@ impl App {
                 ui.label(tr("Text contrast"));
                 ui.horizontal(|ui| self.cmd_menu(ui, Cmd::TextContrast));
                 ui.end_row();
-                ui.label(tr("Tablet mode"));
-                let mut tablet = self.shell.tablet();
-                if ui.checkbox(&mut tablet, tr(commands::def(Cmd::TabletMode).tip)).changed() {
-                    self.shell.set_tablet(tablet);
-                }
+                ui.label(tr("Density"));
+                ui.vertical(|ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        let now = self.shell.density();
+                        for d in crate::style::Density::ALL {
+                            if ui.selectable_label(now == d, tr(d.title())).clicked() && now != d {
+                                self.shell.set_density(d);
+                            }
+                        }
+                    });
+                    ui.weak(tr("The room given to rows and buttons; touch is the tablet mode for a touch screen at the workbench"));
+                });
                 ui.end_row();
                 ui.label(tr("Ribbon"));
                 ui.checkbox(&mut self.shell.ribbon_minimized, tr("Minimize the ribbon"));
@@ -850,7 +858,7 @@ impl App {
         ui.add_space(4.0);
         let name = |key: &str| tr(settings::def(key).map_or("", |d| d.name.as_str()));
         let outer_level = |key: &str| settings::outer(key).map_or(SettingLevel::Default, |(_, l)| l);
-        let mut write: Option<(&str, String)> = None;
+        let mut write: Vec<(&str, String)> = Vec::new();
         ui_kit::card(ui, |ui| {
             egui::Grid::new("general_settings").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
                 ui.label(name(IDENTITY));
@@ -861,14 +869,14 @@ impl App {
                 }
                 if r.lost_focus() {
                     if let Some(t) = self.settings.identity.take() {
-                        write = Some((IDENTITY, t.trim().to_string()));
+                        write.push((IDENTITY, t.trim().to_string()));
                     }
                 }
                 let level = outer_level(IDENTITY);
                 ui.weak(origin_text(level));
                 if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
                     self.settings.identity = None;
-                    write = Some((IDENTITY, String::new()));
+                    write.push((IDENTITY, String::new()));
                 }
                 ui.end_row();
                 // The values of this computer: the open project may keep its own undo steps.
@@ -887,13 +895,13 @@ impl App {
                     }
                     if r.drag_stopped() || (!r.dragged() && !r.has_focus()) {
                         if let Some((k, n)) = self.settings.counting.take_if(|(k, _)| *k == key) {
-                            write = Some((k, n.to_string()));
+                            write.push((k, n.to_string()));
                         }
                     }
                     let level = outer_level(key);
                     ui.weak(origin_text(level));
                     if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
-                        write = Some((key, String::new()));
+                        write.push((key, String::new()));
                     }
                     ui.end_row();
                 }
@@ -904,6 +912,209 @@ impl App {
         }
         ui.add_space(4.0);
         ui.weak(tr("A name the project server knows (the signed-in user, or a user name typed for it) signs comments, markups, approvals and new revisions, and is the name checked against the approvers. Without one the name above is written; without that, the account name of this computer or the project's creator."));
+        for (key, value) in write {
+            self.write_user_setting(ui.ctx(), key, &value);
+        }
+    }
+
+    /// The 2D and 3D environment of the user (roadmap F27B.9): the size of the grips, the
+    /// key points of the object snap, the colours of the selection, the highlight and new
+    /// objects, the axis triad of the 3D view; kept in the user's settings file and
+    /// applied to every view at once. The browser has none.
+    fn environment_settings(&mut self, ui: &mut egui::Ui) {
+        use openecraft_core::settings::{self, SettingLevel, COLORS, HANDLE_SIZE, HIDE_AXIS_TRIAD, KEY_POINT_RADIUS, KEY_POINT_TIME};
+        let can = openecraft_ui::io::has_file_system();
+        ui.weak(tr("Kept in the settings file of the user and used by every project."));
+        if !can {
+            ui.weak(tr("The browser keeps no settings file: the environment keeps the program default."));
+        }
+        ui.add_space(4.0);
+        let name = |key: &str| tr(settings::def(key).map_or("", |d| d.name.as_str()));
+        let outer_level = |key: &str| settings::outer(key).map_or(SettingLevel::Default, |(_, l)| l);
+        let mut write: Vec<(&str, String)> = Vec::new();
+        egui::Grid::new("environment_settings").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+            let counts = [
+                (HANDLE_SIZE, settings::handle_size() as usize, 3..=30, " px"),
+                (KEY_POINT_RADIUS, settings::key_point_radius() as usize, 2..=50, " px"),
+                (KEY_POINT_TIME, (settings::key_point_time() * 1000.0).round() as usize, 0..=10_000, " ms"),
+            ];
+            for (key, value, range, unit) in counts {
+                ui.label(name(key));
+                // Applied when the editing ends, as on the General page.
+                let mut n = self.settings.counting.filter(|(k, _)| *k == key).map_or(value, |(_, n)| n);
+                let speed = if key == KEY_POINT_TIME { 10.0 } else { 1.0 };
+                let r = ui.add_enabled(can, egui::DragValue::new(&mut n).range(range).speed(speed).suffix(unit).clamp_existing_to_range(false).update_while_editing(false));
+                if r.changed() {
+                    self.settings.counting = Some((key, n));
+                }
+                if r.drag_stopped() || (!r.dragged() && !r.has_focus()) {
+                    if let Some((k, n)) = self.settings.counting.take_if(|(k, _)| *k == key) {
+                        write.push((k, n.to_string()));
+                    }
+                }
+                let level = outer_level(key);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    write.push((key, String::new()));
+                }
+                ui.end_row();
+            }
+            let theme = crate::editor::Palette::theme_colors(ui.visuals().dark_mode);
+            for (key, normal) in COLORS.into_iter().zip(theme) {
+                ui.label(name(key));
+                // Chosen in the picker alone; written when it closes.
+                let mut rgb = self.settings.coloring.filter(|(k, _)| *k == key).map(|(_, c)| c).or_else(|| settings::color(key)).unwrap_or_else(|| { let [r, g, b, _] = normal.to_srgba_unmultiplied(); [r, g, b] });
+                ui.add_enabled_ui(can, |ui| {
+                    if ui.color_edit_button_srgb(&mut rgb).changed() {
+                        self.settings.coloring = Some((key, rgb));
+                    }
+                });
+                if !egui::Popup::is_any_open(ui.ctx()) {
+                    if let Some((k, c)) = self.settings.coloring.take_if(|(k, _)| *k == key) {
+                        write.push((k, settings::color_text(c)));
+                    }
+                }
+                let level = outer_level(key);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    self.settings.coloring.take_if(|(k, _)| *k == key);
+                    write.push((key, String::new()));
+                }
+                ui.end_row();
+            }
+            ui.label(name(HIDE_AXIS_TRIAD));
+            let mut hide = !settings::axis_triad();
+            if ui.add_enabled(can, egui::Checkbox::without_text(&mut hide)).changed() {
+                write.push((HIDE_AXIS_TRIAD, hide.to_string()));
+            }
+            let level = outer_level(HIDE_AXIS_TRIAD);
+            ui.weak(origin_text(level));
+            if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                write.push((HIDE_AXIS_TRIAD, String::new()));
+            }
+            ui.end_row();
+        });
+        ui.add_space(4.0);
+        ui.weak(tr("The grips are those of a selected item in the flat views and the control points of the 3D view; a key point is a point the object snap pulls the pointer onto. The colours paint the page editor, the panel layout and the 3D view; a new object is the preview of what is placed."));
+        for (key, value) in write {
+            self.write_user_setting(ui.ctx(), key, &value);
+        }
+    }
+
+    /// Paths, the category tree and the backup of the user (roadmap F27B.9): the folders
+    /// the dialogs of projects, templates and libraries start in, the categories the part
+    /// browser shows first and whether saving a project file keeps the older one; kept in
+    /// the user's settings file. The browser has none.
+    fn paths_settings(&mut self, ui: &mut egui::Ui) {
+        use openecraft_core::settings::{self, SettingLevel, AUTO_BACKUP, FOLDERS, PART_CATEGORIES};
+        let can = openecraft_ui::io::has_file_system();
+        ui.weak(tr("Kept in the settings file of the user and used by every project."));
+        if !can {
+            ui.weak(tr("The browser keeps no settings file: the paths, the category tree and the backup keep the program default."));
+        }
+        ui.add_space(4.0);
+        let name = |key: &str| tr(settings::def(key).map_or("", |d| d.name.as_str()));
+        let outer_level = |key: &str| settings::outer(key).map_or(SettingLevel::Default, |(_, l)| l);
+        // A click on another control takes the focus from a field in the same frame: the
+        // field's text and the click are both written.
+        let mut write: Vec<(&str, String)> = Vec::new();
+        egui::Grid::new("paths_settings").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+            for key in FOLDERS.into_iter().chain([PART_CATEGORIES]) {
+                ui.label(name(key));
+                // Applied when the field loses the focus, as the name of the General page.
+                let mut text = self.settings.typing.clone().filter(|(k, _)| *k == key).map_or_else(|| settings::outer(key).map(|(v, _)| v).unwrap_or_default(), |(_, t)| t);
+                ui.horizontal(|ui| {
+                    let r = if key == PART_CATEGORIES {
+                        ui.add_enabled(can, egui::TextEdit::multiline(&mut text).desired_width(320.0).desired_rows(4).hint_text(tr("One category a line, shown first in this order")))
+                    } else {
+                        ui.add_enabled(can, egui::TextEdit::singleline(&mut text).desired_width(260.0))
+                    };
+                    if r.changed() {
+                        self.settings.typing = Some((key, text.clone()));
+                    }
+                    if r.lost_focus() {
+                        if let Some((k, t)) = self.settings.typing.take_if(|(k, _)| *k == key) {
+                            write.push((k, t.trim().to_string()));
+                        }
+                    }
+                    if key != PART_CATEGORIES && ui.add_enabled(can, egui::Button::new(tr("Choose"))).clicked() {
+                        if let Some(folder) = openecraft_ui::io::pick_folder() {
+                            self.settings.typing.take_if(|(k, _)| *k == key);
+                            write.push((key, folder));
+                        }
+                    }
+                });
+                let level = outer_level(key);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    self.settings.typing.take_if(|(k, _)| *k == key);
+                    write.push((key, String::new()));
+                }
+                ui.end_row();
+            }
+            ui.label(name(AUTO_BACKUP));
+            let mut backup = settings::auto_backup();
+            if ui.add_enabled(can, egui::Checkbox::without_text(&mut backup)).changed() {
+                write.push((AUTO_BACKUP, backup.to_string()));
+            }
+            let level = outer_level(AUTO_BACKUP);
+            ui.weak(origin_text(level));
+            if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                write.push((AUTO_BACKUP, String::new()));
+            }
+            ui.end_row();
+        });
+        ui.add_space(4.0);
+        ui.weak(tr("Opening and saving projects starts in the folder of projects; project, page and structure templates and title blocks in the folder of templates; parts, macros, symbols, rule sets and property libraries in the folder of libraries. The category tree names top groups, manufacturers, suppliers, product groups or subgroups: the part browser shows them first, in this order. The backup keeps a project file as <file>.bak before it is saved over; project folders and split projects are kept by version control."));
+        for (key, value) in write {
+            self.write_user_setting(ui.ctx(), key, &value);
+        }
+    }
+
+    /// The import of 3D data of the user (roadmap F27B.9): how finely STEP, IGES, Parasolid
+    /// and SolidCraft models are tessellated, the unit of files that name none, the bodies
+    /// kept and the axis that points up; kept in the user's settings file. The browser has
+    /// none.
+    fn import_settings(&mut self, ui: &mut egui::Ui) {
+        use openecraft_core::settings::{self, SettingLevel, IMPORT, IMPORT_BODIES, IMPORT_TESSELLATION, IMPORT_UNIT};
+        let can = openecraft_ui::io::has_file_system();
+        ui.weak(tr("Kept in the settings file of the user and used by every project."));
+        if !can {
+            ui.weak(tr("The browser keeps no settings file: the import keeps the program default."));
+        }
+        ui.add_space(4.0);
+        let options = settings::import_options();
+        let current = |key: &str| match key {
+            IMPORT_TESSELLATION => options.tessellation.key(),
+            IMPORT_UNIT => options.unit.key(),
+            IMPORT_BODIES => options.bodies.key(),
+            _ => options.up.key(),
+        };
+        let mut write: Option<(&str, String)> = None;
+        egui::Grid::new("import_settings").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+            for key in IMPORT {
+                let Some(def) = settings::def(key) else { continue };
+                ui.label(tr(def.name.as_str()));
+                let shown = current(key);
+                ui.add_enabled_ui(can, |ui| {
+                    egui::ComboBox::from_id_salt(("import_settings", key)).selected_text(import_choice_text(shown)).show_ui(ui, |ui| {
+                        for choice in &def.choices {
+                            if ui.selectable_label(choice == shown, import_choice_text(choice)).clicked() && choice != shown {
+                                write = Some((key, choice.clone()));
+                            }
+                        }
+                    });
+                });
+                let level = settings::outer(key).map_or(SettingLevel::Default, |(_, l)| l);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    write = Some((key, String::new()));
+                }
+                ui.end_row();
+            }
+        });
+        ui.add_space(4.0);
+        ui.weak(tr("The tessellation quality sets how finely the curved faces of STEP, IGES, Parasolid and SolidCraft models are divided into triangles; a model that would get too many is divided more coarsely. The unit is that of STEP files without a length unit and of STL and OBJ files. Only the largest body leaves out the parts of a model that do not touch its largest one. The up axis turns a model whose file points another axis up so that it stands on Z. They apply to the 3D models of parts and EDZ archives read from now on."));
         if let Some((key, value)) = write {
             self.write_user_setting(ui.ctx(), key, &value);
         }
@@ -917,13 +1128,28 @@ impl App {
         }
     }
 
-    /// A name typed on the General page and not written yet is written when the page is
-    /// left or the dialog closes.
-    fn flush_general(&mut self, ctx: &egui::Context) {
-        if let Some(t) = self.settings.identity.take() {
-            self.write_user_setting(ctx, openecraft_core::settings::IDENTITY, t.trim());
+    /// A name typed on the General page, a number being dragged, a colour being chosen and a
+    /// folder or the category tree being typed, not
+    /// written yet, are written when their page is left (`shown`: the page shown) or the
+    /// dialog closes (`None`).
+    fn flush_general(&mut self, ctx: &egui::Context, shown: Option<Node>) {
+        use openecraft_core::settings::{ENVIRONMENT, IDENTITY, PATHS, RECENT_PROJECTS, UNDO_STEPS};
+        let on_page = |key: &str| match shown {
+            Some(Node::General) => [IDENTITY, UNDO_STEPS, RECENT_PROJECTS].contains(&key),
+            Some(Node::Environment) => ENVIRONMENT.contains(&key),
+            Some(Node::Paths) => PATHS.contains(&key),
+            _ => false,
+        };
+        if let Some(t) = self.settings.identity.take_if(|_| !on_page(IDENTITY)) {
+            self.write_user_setting(ctx, IDENTITY, t.trim());
         }
-        if let Some((key, n)) = self.settings.counting.take() {
+        if let Some((key, rgb)) = self.settings.coloring.take_if(|(k, _)| !on_page(k)) {
+            self.write_user_setting(ctx, key, &openecraft_core::settings::color_text(rgb));
+        }
+        if let Some((key, t)) = self.settings.typing.take_if(|(k, _)| !on_page(k)) {
+            self.write_user_setting(ctx, key, t.trim());
+        }
+        if let Some((key, n)) = self.settings.counting.take_if(|(k, _)| !on_page(k)) {
             self.write_user_setting(ctx, key, &n.to_string());
         }
     }
@@ -987,6 +1213,25 @@ impl App {
 /// The level a setting's value comes from, as a [`App::setting_row`] names it.
 pub(super) fn origin_text(level: openecraft_core::settings::SettingLevel) -> String {
     tr_fmt!("From: {}", tr(level.title()))
+}
+
+/// The text of a choice of the import of 3D data (the keys of `openecraft_parts::import3d`).
+pub(super) fn import_choice_text(choice: &str) -> &'static str {
+    match choice {
+        "coarse" => tr("Coarse"),
+        "normal" => tr("Normal"),
+        "fine" => tr("Fine"),
+        "mm" => tr("Millimetre"),
+        "cm" => tr("Centimetre"),
+        "m" => tr("Metre"),
+        "in" => tr("Inch"),
+        "all" => tr("All bodies"),
+        "largest" => tr("Only the largest body"),
+        "z" => tr("Z axis"),
+        "y" => tr("Y axis"),
+        "x" => tr("X axis"),
+        _ => "",
+    }
 }
 
 #[cfg(test)]

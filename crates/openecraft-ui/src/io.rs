@@ -51,6 +51,26 @@ pub trait FileKind: Copy + Send + 'static {
     fn writable(self) -> bool {
         false
     }
+
+    /// The folder the dialog opening a file of this kind starts in (a default folder of
+    /// the user); none: where the system's dialog starts.
+    fn start_folder(self) -> Option<String> {
+        None
+    }
+}
+
+/// `folder` if it is a folder there is: a dialog starts in it.
+pub fn existing_folder(folder: Option<&str>) -> Option<&str> {
+    folder.map(str::trim).filter(|f| !f.is_empty() && std::path::Path::new(f).is_dir())
+}
+
+/// A file dialog of the system that starts in `folder` when it is there.
+#[cfg(not(target_arch = "wasm32"))]
+fn dialog(folder: Option<&str>) -> rfd::FileDialog {
+    match existing_folder(folder) {
+        Some(f) => rfd::FileDialog::new().set_directory(f),
+        None => rfd::FileDialog::new(),
+    }
 }
 
 /// A file or folder opened in the browser that the program may write back to
@@ -197,7 +217,7 @@ impl<K: FileKind> FileIo<K> {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn open(&self, _ctx: &egui::Context, purpose: K) {
         let (name, ext) = purpose.filter();
-        let Some(path) = rfd::FileDialog::new()
+        let Some(path) = dialog(purpose.start_folder().as_deref())
             .add_filter(name, ext)
             .pick_file()
         else {
@@ -427,10 +447,19 @@ impl<K> FileIo<K> {
         self.save_bytes_as(suggested, filter, content.as_bytes())
     }
 
+    /// [`FileIo::save_as`] whose dialog starts in `folder` (a default folder of the user).
+    pub fn save_as_in(&self, folder: Option<&str>, suggested: &str, filter: (&str, &str), content: &str) -> Result<Option<String>, String> {
+        self.save_bytes_as_in(folder, suggested, filter, content.as_bytes())
+    }
+
     /// Like [`FileIo::save_as`] for binary content.
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn save_bytes_as(&self, suggested: &str, filter: (&str, &str), content: &[u8]) -> Result<Option<String>, String> {
-        let Some(path) = rfd::FileDialog::new().add_filter(filter.0, &[filter.1]).set_file_name(suggested).save_file()
+        self.save_bytes_as_in(None, suggested, filter, content)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn save_bytes_as_in(&self, folder: Option<&str>, suggested: &str, filter: (&str, &str), content: &[u8]) -> Result<Option<String>, String> {
+        let Some(path) = dialog(folder).add_filter(filter.0, &[filter.1]).set_file_name(suggested).save_file()
         else {
             return Ok(None);
         };
@@ -440,7 +469,7 @@ impl<K> FileIo<K> {
 
     /// In the browser "save as" is a download.
     #[cfg(target_arch = "wasm32")]
-    pub fn save_bytes_as(&self, suggested: &str, filter: (&str, &str), content: &[u8]) -> Result<Option<String>, String> {
+    fn save_bytes_as_in(&self, _folder: Option<&str>, suggested: &str, filter: (&str, &str), content: &[u8]) -> Result<Option<String>, String> {
         download(suggested, mime_type(filter.1), content).map_err(|e| format!("{e:?}"))?;
         Ok(Some(suggested.to_string()))
     }
@@ -448,13 +477,18 @@ impl<K> FileIo<K> {
     /// Asks where to save without writing anything (desktop only): for content that
     /// is more than one file.
     pub fn pick_save(&self, suggested: &str, filter: (&str, &str)) -> Option<String> {
+        self.pick_save_in(None, suggested, filter)
+    }
+
+    /// [`FileIo::pick_save`] whose dialog starts in `folder` (a default folder of the user).
+    pub fn pick_save_in(&self, folder: Option<&str>, suggested: &str, filter: (&str, &str)) -> Option<String> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            rfd::FileDialog::new().add_filter(filter.0, &[filter.1]).set_file_name(suggested).save_file().map(|p| p.display().to_string())
+            dialog(folder).add_filter(filter.0, &[filter.1]).set_file_name(suggested).save_file().map(|p| p.display().to_string())
         }
         #[cfg(target_arch = "wasm32")]
         {
-            let _ = (suggested, filter);
+            let _ = (folder, suggested, filter);
             None
         }
     }

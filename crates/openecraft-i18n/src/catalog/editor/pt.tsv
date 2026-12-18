@@ -10,8 +10,6 @@
 (included)	(incluído)
 (no cable highlighted)	(nenhum cabo realçado)
 (no category)	(sem categoria)
-(no part)	(sem peça)
-(none)	(nenhum)
 (project default)	(padrão do projeto)
 (repairable)	(reparável)
 (set, type to replace)	(definida, digite para substituir)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	1 símbolo dos plug-ins adicionado à biblioteca do projeto
 1 window	1 janela
 1. File › New creates a project (or open the demo from the welcome page).	1. Arquivo › Novo cria um projeto (ou abra a demonstração na página inicial).
+2D and 3D environment	Ambiente 2D e 3D
 3D macro	Macro 3D
 3D macro {} inserted	Macro 3D {} inserida
 3D macro {} saved	Macro 3D {} salva
@@ -202,6 +201,7 @@ Align	Alinhar
 Aligned	Alinhada
 Alignment	Alinhamento
 All	Todos
+All bodies	Todos os corpos
 All connections take the values of their connection definition points	Todas as conexões recebem os valores de seus pontos de definição de conexão
 All devices are numbered already.	Todos os dispositivos já estão numerados.
 All devices between these heights (11.2.1); 0 … 0 switches the check off	Todos os dispositivos entre estas alturas (11.2.1); 0 … 0 desativa a verificação
@@ -265,6 +265,8 @@ Archive project…	Arquivar projeto…
 Arms	Braços
 Arrange	Organizar
 Array	Arranjo
+Arrow at the end	Seta no fim
+Arrow at the start	Seta no início
 As a click on the page: a switch changes over, a push button is pressed for a moment	Como um clique na página: uma chave comuta, um botão é pressionado por um instante
 As defined by the check	Conforme definido pela verificação
 As set all year	Como definido o ano todo
@@ -541,11 +543,13 @@ Close page tab	Fechar guia de página
 Close project	Fechar projeto
 Close shared project	Fechar projeto compartilhado
 Closed / filled	Fechado / preenchido
+Closed arrow	Seta fechada
 Closed curve	Curva fechada
 Closed {} on the project server	{} fechado no servidor de projetos
 Closes OpenECraft, installs the downloaded update and starts it again	Fecha o OpenECraft, instala a atualização baixada e o inicia novamente
 Closes the project, asking to save unsaved changes, and shows the welcome page	Fecha o projeto, perguntando se deseja salvar as alterações não salvas, e mostra a página inicial
 Cloudflare Access: {}	Cloudflare Access: {}
+Coarse	Grossa
 Code step	Etapa de código
 Codes of the classes	Códigos das classes
 Codes of the structure management	Códigos do gerenciamento de estruturas
@@ -622,6 +626,7 @@ Control points: {}	Pontos de passagem: {}
 Cooling estimate (IEC 60890)	Estimativa de refrigeração (IEC 60890)
 Coordinate reference system	Sistema de referência de coordenadas
 Coordinates	Coordenadas
+Coordinates from the base point of the page	Coordenadas a partir do ponto base da página
 Coordinates in grid units	Coordenadas em unidades de grade
 Copied project folder	Pasta de projeto copiada
 Copied the project to {}	Projeto copiado para {}
@@ -651,6 +656,7 @@ Copy…	Copiar…
 Core designations separated by blanks	Designações das veias separadas por espaços
 Core labels placed by hand	Rótulos das veias posicionados manualmente
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Veias 1, 2, 3 … para os fios cruzados, mais GNYE
+Corner {}	Canto {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Canto: dois fios em ângulo reto; com a autoconexão ativa, os pontos de conexão voltados para os seus braços são ligados a ele
 Correct the element in its field, or switch to the Text tab to drop it.	Corrija o elemento no seu campo ou mude para a guia Texto para descartá-lo.
 Counted as 0 kg, no part: {}	Contados como 0 kg, sem peça: {}
@@ -979,7 +985,10 @@ Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Gabin
 Enclosures and rooms	Gabinetes e salas
 Enclosures, devices to place and placed devices	Invólucros, dispositivos a posicionar e dispositivos posicionados
 End	Fim
+End angle	Ângulo final
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Suportes finais e tampas finais a partir dos dados técnicos das peças de borne (End bracket, End plate)
+End of the arc	Fim do arco
+End point	Ponto final
 Enter a user name: other users see it on your locks.	Digite um nome de usuário: os outros usuários o veem em seus bloqueios.
 Enter coordinates	Inserir coordenadas
 Enter coordinates…	Inserir coordenadas…
@@ -1060,6 +1069,7 @@ File {}	Arquivo {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Arquivos de outros sistemas (CSV, JSON, KiCad, FreeCAD)
 Fill	Preencher
 Filled	Preenchido
+Filled arrow	Seta preenchida
 Filter connections…	Filtrar conexões…
 Filter…	Filtrar…
 Find	Localizar
@@ -1070,6 +1080,7 @@ Find and replace in the whole project	Localizar e substituir em todo o projeto
 Find results	Resultados da pesquisa
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Localiza os itens do Vault das peças do projeto pelo número do item ou pela propriedade Part Number e mostra as alterações de ID do item, revisão e estado do ciclo de vida para revisão
 Find…	Localizar…
+Fine	Fina
 Finish a wire, polyline, polygon or wall	Concluir um fio, polilinha, polígono ou parede
 Finish or cancel the drawing, then back to selecting	Concluir ou cancelar o desenho e voltar a selecionar
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	As alterações concluídas de um projeto aberto do servidor de projetos são salvas nele automaticamente; uma entrada em andamento é salva assim que é concluída. Os bloqueios são mantidos. Salvar (Ctrl+S) continua salvando imediatamente.
@@ -1295,6 +1306,7 @@ Import favorites…	Importar favoritos…
 Import into the parts database	Importar para o banco de dados de peças
 Import library…	Importar biblioteca…
 Import macros…	Importar macros…
+Import of 3D data	Importação de dados 3D
 Import page templates…	Importar modelos de página…
 Import parts (CSV / JSON)…	Importar peças (CSV / JSON)…
 Import parts…	Importar peças…
@@ -1349,6 +1361,7 @@ Insert page	Inserir página
 Insert placeholder…	Inserir espaço reservado…
 Insert with	Inserir com
 Inserted {}	Inserido {}
+Inserts a point in the middle of the segment	Insere um ponto no meio do segmento
 Inside temperature	Temperatura interna
 Inside without cooling	Interna sem refrigeração
 Install OpenECraft {}	Instalar o OpenECraft {}
@@ -1405,6 +1418,7 @@ Keep the luminaires on the ceiling	Manter as luminárias no teto
 Keep this route when recalculating, as long as it is still possible	Manter esta rota ao recalcular, enquanto ainda for possível
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Mantém a página onde está: referências cruzadas e saltos dos navegadores abrem o destino em uma segunda página
 Kept changes	Alterações guardadas
+Kept in the settings file of the user and used by every project.	Guardado no arquivo de configurações do usuário e usado por todos os projetos.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Guardadas no arquivo de configurações do usuário. Um projeto pode definir seu próprio número de passos de desfazer; o nome e os projetos recentes são configurações deste computador.
 Key tips of the ribbon	Teclas de acesso da faixa de opções
 Key: {}	Chave: {}
@@ -1744,6 +1758,7 @@ Next wire	Próximo fio
 No PLC cards in the project.	Nenhum cartão de CLP no projeto.
 No PLC inputs / outputs placed.	Nenhuma entrada / saída de CLP posicionada.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Nenhum acessório: prensa-cabos, conectores, braçadeiras de blindagem … entram na lista de materiais e são verificados em relação ao cabo.
+No arrow	Sem seta
 No blind	Sem persiana
 No blinds	Sem persianas
 No bus systems.	Nenhum sistema de barramento.
@@ -1813,6 +1828,7 @@ None – editing a page or the project data locks it.	Nenhum – editar uma pág
 None: it stays dark	Nenhuma: permanece apagada
 None: no daylight comes into the room	Nenhuma: nenhuma luz do dia entra na sala
 None: the room is calculated empty	Nenhuma: a sala é calculada vazia
+Normal	Normal
 Not a page template file: {}	Não é um arquivo de modelos de página: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Não é um ponto: digite x y, @dx dy, @comprimento<ângulo ou !x y
 Not a symbol library: {}	Não é uma biblioteca de símbolos: {}
@@ -1868,6 +1884,7 @@ On half of the working plane	Em metade do plano de trabalho
 On startup	Ao iniciar
 On the centre line, straight from the luminaires that shine in emergency operation	Na linha central, diretamente das luminárias que brilham em operação de emergência
 On the roof, joined to the air-termination conductors; move it to its place	No telhado, ligado aos condutores de captação; mova-o para o seu lugar
+One category a line, shown first in this order	Uma categoria por linha, mostradas primeiro nesta ordem
 One format per line: objects equal in all of them share a row	Um formato por linha: objetos iguais em todos compartilham uma linha
 One leaf	Uma folha
 One level down	Um nível abaixo
@@ -1881,11 +1898,13 @@ Only messages of the current page	Somente mensagens da página atual
 Only on pages of these types (none ticked: on all)	Somente em páginas destes tipos (nenhum marcado: em todas)
 Only parts whose function template provides the device's main function	Apenas peças cujo modelo de função oferece a função principal do dispositivo
 Only rows that pass all filters are shown	Apenas as linhas que passam por todos os filtros são exibidas
+Only the largest body	Somente o maior corpo
 Only when filled	Somente se preenchido
 Only while the messages are of an earlier state and the project as it is now is analysed	Somente enquanto as mensagens forem de um estado anterior e o projeto como está agora estiver analisado
 Open a specific project	Abrir um projeto específico
 Open and save shared projects, lock pages	Abrir e salvar projetos compartilhados, bloquear páginas
 Open archive…	Abrir arquivo compactado…
+Open arrow	Seta aberta
 Open as project	Abrir como projeto
 Open cable ducts	Abrir canaletas
 Open demo project	Abrir projeto de demonstração
@@ -2068,6 +2087,7 @@ Paste	Colar
 Patches of sunlight	Manchas de sol
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Caminho para cabos, tubos ou fios sobre a placa: clique nos cantos, clique duplo ou Enter para concluir
 Path function text	Texto de função do caminho
+Paths, categories and backup	Caminhos, categorias e backup
 Pattern	Padrão
 Pattern…	Padrão…
 Pause	Pausar
@@ -2139,6 +2159,8 @@ Plugin commands	Comandos de plug-in
 Plugin panes	Painéis de plug-in
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Os plug-ins adicionam comandos, verificações, relatórios e exportações. Plug-ins externos são carregados das pastas da variável de ambiente {} (uma subpasta com um plugin.json por plug-in).
 Plus and minus leads from the modules to the inverter	Cabos positivo e negativo dos módulos ao inversor
+Point	Ponto
+Point {}	Ponto {}
 Points	Pontos
 Points of the centre line	Pontos da linha central
 Polygon	Polígono
@@ -2249,6 +2271,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Ler um arqu
 Readdress card	Reendereçar cartão
 Reading the folder…	Lendo a pasta…
 Reading the parts file	Lendo o arquivo de peças
+Reading the project folder	Lendo a pasta do projeto
 Reading the reference drawing failed: {}	Falha ao ler o desenho de referência: {}
 Reading the reference drawings	Lendo os desenhos de referência
 Reading {}	Lendo {}
@@ -2327,6 +2350,7 @@ Remove {} old marks	Remover {} marcas antigas
 Removes the definitions no page or device uses	Remove as definições que nenhuma página ou dispositivo usa
 Removes the mounting plane with everything mounted on it	Remove o plano de montagem com tudo o que está montado nele
 Removes the option; its content stays in the project	Remove a opção; seu conteúdo permanece no projeto
+Removes the point	Remove o ponto
 Rename	Renomear
 Rename device	Renomear dispositivo
 Rename devices	Renomear dispositivos
@@ -2560,6 +2584,7 @@ Section, exploded view and dimensions below belong to view 1.	Corte, vista explo
 Sector	Setor
 See-through PV modules	Módulos FV transparentes
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	Vista das faces de acoplamento; as cores são as dos fios e condutores de cabo nos pinos.
+Segment table	Tabela de segmentos
 Segment {}	Segmento {}
 Segment {} shares its id with another segment and cannot be changed here	O segmento {} tem o mesmo ID de outro segmento e não pode ser alterado aqui
 Segments	Trechos
@@ -2765,9 +2790,12 @@ Standoff height	Altura do espaçador
 Star a command in Plugin commands to pin it here	Marque um comando com a estrela em Comandos de plug-in para fixá-lo aqui
 Star: the first point refers to all, the others to it	Estrela: o primeiro ponto refere-se a todos, os outros a ele
 Start again when the page structure changes	Recomeçar quando a estrutura da página mudar
+Start angle	Ângulo inicial
 Start at	Começar em
 Start byte	Byte inicial
 Start of a move: Keep connections the other way round	Início de um movimento: Manter conexões ao contrário
+Start of the arc	Início do arco
+Start point	Ponto inicial
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Inicia a simulação do projeto em repouso; acionado de novo, encerra-a; enquanto ela está em andamento, as páginas não podem ser editadas
 Station	Estação
 Stations and racks	Estações e racks
@@ -2906,6 +2934,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	O assistente quer alterar o projeto: {}
 The band of 500 mm around the task area, as far as it lies in the room	A faixa de 500 mm ao redor da área de tarefa, na medida em que fica na sala
 The baselines changed meanwhile	As linhas de base mudaram entretanto
+The browser keeps no settings file: the environment keeps the program default.	O navegador não guarda arquivo de configurações: o ambiente mantém o padrão do programa.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	O navegador não guarda arquivo de configurações: o nome e os projetos recentes mantêm o padrão do programa; o número de etapas de desfazer vem do projeto ou do padrão do programa.
 The browser's file system cannot be used	O sistema de arquivos do navegador não pode ser usado
 The change request is gone	A solicitação de alteração não existe mais
@@ -3393,8 +3422,11 @@ Wrap width (mm)	Largura de quebra (mm)
 Write the file for the other system; later imports detect conflicts against this export	Gravar o arquivo para o outro sistema; importações posteriores detectam conflitos em relação a esta exportação
 Writes the program into the project; a running simulation starts at rest with it	Grava o programa no projeto; uma simulação em andamento recomeça em repouso com ele
 Writes the saved workspaces to a file for another computer	Grava os espaços de trabalho salvos em um arquivo para outro computador
+Writing the cache of the project folder	Gravando o cache da pasta do projeto
 Writing…	Escrevendo…
+X axis	Eixo X
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y axis	Eixo Y
 YYYY-MM-DD	AAAA-MM-DD
 Year	Ano
 Year of weather of {} read	Ano de clima de {} lido
@@ -3406,6 +3438,7 @@ Your unsaved changes of it are taken back	Suas alterações não salvas nele sã
 Your version of {}	Sua versão de {}
 Your version taken over: {}. Save to store it on the project server.	Sua versão adotada: {}. Salve para armazená-la no servidor de projetos.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Suas versões de alterações que foram substituídas pela versão do servidor de projetos. Ficam aqui até você descartá-las.
+Z axis	Eixo Z
 Zoom	Zoom
 Zoom in in the 3D view (held)	Aproximar a vista 3D (manter pressionado)
 Zoom out in the 3D view (held)	Afastar a vista 3D (manter pressionado)

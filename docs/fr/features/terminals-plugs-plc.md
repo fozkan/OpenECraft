@@ -53,9 +53,13 @@ vérification signale une désignation avec des étages des deux endroits, un bl
 bornes au même étage et un étage du fichier de projet qui n'est pas de 1 à 9 (il compte comme aucun étage, comme
 0 ; un étage qui n'est pas un nombre entier jusqu'à 255 disparaît à l'enregistrement). Un pont appartient à la clé d'une borne et relie exactement les
 bornes de ses clés, aussi sur un même étage d'un bloc à l'autre ; il suit sa borne vers
-un autre étage, sauf si un autre symbole garde l'ancienne clé. Dans la fenêtre des
-borniers et le champ *Étage de borne*, une désignation avec des étages sur ses symboles
-reçoit le nouvel étage sur le symbole, toute autre par le bornier, comme avant. La
+un autre étage, sauf si un autre symbole garde l'ancienne clé. Dans la fenêtre des borniers et le champ *Étage de borne*, une borne dont une autre
+borne du schéma a aussi la désignation reçoit le nouvel étage sur son propre symbole, de
+sorte que des bornes placées comme `3`, `3`, `3` deviennent une à une les étages d'un
+bloc (un placement supplémentaire d'une borne est la même borne) ; une désignation avec
+des étages sur ses symboles le reçoit sur le symbole de la ligne, toute autre par le
+bornier, comme avant. Une désignation qui tient son étage du bornier le garde là :
+l'étage 1 le reprend d'abord. La
 renumérotation et la copie d'un bloc gardent ses étages sous un même numéro, et la liste
 des révisions nomme un étage modifié. Un bornier placé en entier dans l'implantation
 prend la longueur de ses blocs après un changement d'étage (`set_terminal`, `set_properties`, `place_symbol`,

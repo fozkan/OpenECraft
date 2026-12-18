@@ -25,6 +25,7 @@
 9 · Electrical room	9 · Электрощитовая
 < 10	< 10
 A blind is lowered by 0 to 1 of its window	Жалюзи опущены на долю от 0 до 1 высоты окна
+A column of a view has only a header, a format and a width	У столбца представления есть только заголовок, формат и ширина
 A corner of the region is no finite number	Угол области не является конечным числом
 A corner of the region lies more than {} mm from the origin	Угол области лежит дальше {} мм от начала координат
 A daylight factor lies between 0 and 100 %; 0 takes that of the use	Коэффициент естественной освещённости лежит между 0 и 100 %; 0 берёт значение назначения
@@ -33,6 +34,7 @@ A fabric lets 0 to 1 of the light through, and its openings are at most that	Т�
 A harness or a cable accessory shows a tag other than the name of its device	Жгут или принадлежность кабеля показывает обозначение, отличное от имени своего устройства
 A let line is a variable, not an element	Строка let — это переменная, а не элемент
 A letter code has the letters A to Z only: {}	Буквенный код содержит только буквы от A до Z: {}
+A level, a sort and an input of a view need a format	Уровню, сортировке и полю ввода представления нужен формат
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Предел оценки блескости лежит между 10 и 40; 0 берёт значение назначения
 A luminaire turns in steps of 90°	Светильник поворачивается шагами по 90°
 A name expected at the end of the program	В конце программы ожидается имя
@@ -51,6 +53,7 @@ A room needs at least four walls	Помещению нужны минимум ч
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Сохранение этого проекта было прервано до завершения. Откройте проект один раз в настольной программе, которая завершит сохранение, а затем снова откройте его здесь.
 A section number consists of letters and digits and does not start with 0	Номер раздела состоит из букв и цифр и не начинается с 0
 A section number must not be empty or contain a dot	Номер раздела не может быть пустым или содержать точку
+A segment of the operation journal cannot be read and stays: {}	Сегмент журнала операций не удаётся прочитать, он сохраняется: {}
 A task area is at least 100 mm wide and deep	Рабочая зона имеет ширину и глубину не меньше 100 mm
 A task area lies between the floor and the ceiling at {} mm	Рабочая зона лежит между полом и потолком на {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Трёхфазный двигатель с вращением в обе стороны и взаимно заблокированными контакторами: силовая цепь и цепь управления, рассчитанные по мощности двигателя, по выбору листы отчётов
@@ -60,6 +63,7 @@ A title block needs a name	Основной надписи нужно имя
 A value expected at the end of the program	В конце программы ожидается значение
 A value expected instead of {}	Вместо {} ожидается значение
 A variable needs a name	Переменной нужно имя
+A view cannot list this kind of object yet	Представление пока не может показывать объекты этого вида
 A whole number expected instead of {}	Вместо {} ожидается целое число
 A wire, cable symbol, connection definition or cable definition shows a tag other than the name of its cable	Провод, символ кабеля, определение соединения или определение кабеля показывает обозначение, отличное от имени своего кабеля
 A0 landscape	A0 альбомная
@@ -112,6 +116,7 @@ An option cannot hide all pages	Опция не может скрыть все �
 Analog input module	Модуль аналоговых входов
 Analog output module	Модуль аналоговых выходов
 Analysis	Анализ
+Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Другая программа, в которой открыт проект, имеет в журнале операций изменения, которых ещё нет в файлах: они оставлены ей
 Another section here has this number	Другой раздел здесь уже имеет этот номер
 Antenna outlet	Антенная розетка
 Anticlockwise	Вращение влево
@@ -141,6 +146,7 @@ Auxiliary function: changeover	Вспомогательная функция: п
 Auxiliary function: main contact	Вспомогательная функция: главный контакт
 Auxiliary relay coil R (JIS)	Катушка вспомогательного реле R (JIS)
 Average (lx)	Среднее (lx)
+Axis of imported 3D models that points up	Ось импортированных 3D-моделей, направленная вверх
 B10d	B10d
 Ball valve	Шаровой кран
 Bar	Бар
@@ -169,6 +175,7 @@ Black boxes	«Чёрные ящики»
 Black boxes / PLC boxes	«Чёрные ящики» / блоки ПЛК
 Blackout blind	Затемняющие жалюзи
 Blinds are lowered at {} of the {} windows to the sky	Жалюзи опущены у {} из {} окон, выходящих на небо
+Bodies kept of imported 3D models with several	Сохраняемые тела импортированных 3D-моделей с несколькими телами
 Bonding conductor {} refers to the unknown bonding point {}	Проводник уравнивания потенциалов {} ссылается на неизвестную точку подключения {}
 Bonding conductor {} – {} has no cross-section	У проводника уравнивания потенциалов {} – {} не задано сечение
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Проводник уравнивания потенциалов {} – {} имеет сечение {} мм², требуется не менее {} мм²
@@ -255,9 +262,9 @@ Capacitive sensor, 2-wire	Ёмкостный датчик, 2-проводный
 Capacitive sensor, 3-wire	Ёмкостный датчик, 3-проводный
 Capacitor	Конденсатор
 Capacitor, polarized	Конденсатор, полярный
+Category tree of the part browser	Дерево категорий обозревателя изделий
 Ceiling	Потолок
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Температуры элементов: {} °C (U макс.), {} °C (U средн.), {} °C (U мин.)
-Centimetre	Сантиметр
 Centre horizontally	Центрировать по горизонтали
 Centre vertically	Центрировать по вертикали
 Centrifugal pump	Центробежный насос
@@ -317,6 +324,9 @@ Coils / Relays	Катушки / реле
 Coils and contacts	Катушки и контакты
 Coils, valves, lamps, heaters and motors	Катушки, клапаны, лампы, нагреватели и двигатели
 Collision	Коллизия
+Colour of highlighted objects	Цвет выделенных объектов
+Colour of new objects being placed	Цвет новых объектов при размещении
+Colour of selected objects	Цвет выбранных объектов
 Column Segment is missing	Отсутствует столбец Segment
 Column of the main function	Столбец главной функции
 Column {} cannot be changed	Столбец {} нельзя изменить
@@ -465,6 +475,9 @@ Daylight {} lx with sun, {} lx at the darkest point	Дневной свет {} l
 Daylight {} lx, {} lx at the darkest point	Дневной свет {} lx, {} lx в самой тёмной точке
 Daylight: no window to the sky	Дневной свет: нет окна на небо
 Daylight: the room has no window to the sky, asked for {}	Дневной свет: у помещения нет окна на небо, требуется {}
+Default folder of libraries	Папка библиотек по умолчанию
+Default folder of projects	Папка проектов по умолчанию
+Default folder of templates	Папка шаблонов по умолчанию
 Default {} ({})	По умолчанию {} ({})
 Definition	Определение
 Definition points on no line	Точки определения вне линии
@@ -477,7 +490,6 @@ Delivery date	Дата поставки
 Delta	Треугольник
 Demand (diversity factor {})	Расчётная (коэффициент одновременности {})
 Demand {} A above the usable {} A of the supply	Потребность {} A выше допустимых {} A питания
-Density	Плотность
 Description (since last revision)	Описание (с последней ревизии)
 Description and part	Описание и изделие
 Description of the last revision	Описание последней ревизии
@@ -503,6 +515,8 @@ Device tag {} must start with -, =, + or #	Обозначение {} должн�
 Device {} already exists	Устройство {} уже существует
 Device {} does not exist	Устройство {} не существует
 Devices and connection points	Устройства и точки подключения
+Devices by structure	Устройства по структуре
+Devices by type	Устройства по типу
 Devices should have a part (IEC 60204-1, 17.2: parts list)	Устройствам должно быть назначено изделие (IEC 60204-1, 17.2: перечень элементов)
 Devices without power loss	Устройства без потерь мощности
 Dew point (°C)	Точка росы (°C)
@@ -532,6 +546,7 @@ Disconnector 3-pole, lockable	Разъединитель 3-полюсный, с 
 Disconnector 4-pole	Разъединитель 4-полюсный
 Disconnector 4-pole, lockable	Разъединитель 4-полюсный, с запиранием
 Displacement	Рабочий объём
+Distance at which the pointer snaps to a key point	Расстояние, на котором указатель привязывается к ключевой точке
 Distribution board	Распределительный щит
 Distribution board (IEC 61439)	Распределительный щит (IEC 61439)
 Division by zero in the formula	Деление на ноль в формуле
@@ -846,6 +861,7 @@ Heating element three-phase	Нагревательный элемент трёх
 Heating, ventilation and air conditioning	Отопление, вентиляция и кондиционирование
 Height of the room	Высота помещения
 Hertz	Герц
+Hide the axis triad of the 3D view	Скрыть оси координат 3D-вида
 High-risk task area	Рабочая зона повышенной опасности
 Higher-level product (-)	Вышестоящее изделие (-)
 Higher-level product of the page	Вышестоящий продукт листа
@@ -911,7 +927,6 @@ In engineering	В проектировании
 In production	В производстве
 In the ceiling, along the walls	В потолке, вдоль стен
 In the floor, along the walls	В полу, вдоль стен
-Inch	Дюйм
 Incoming supply	Ввод питания
 Indicator lamp	Сигнальная лампа
 Indicator lamp HL (GB)	Сигнальная лампа HL (GB)
@@ -983,6 +998,7 @@ JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Джоуль
 Jumpers	Перемычки
 Junction box	Распределительная коробка
+Keep a backup of a project file when it is saved	Сохранять резервную копию файла проекта при сохранении
 Keep free	Оставить свободным
 Kelvin	Кельвин
 Key switch NC	Переключатель с ключом, размыкающий контакт
@@ -1147,11 +1163,9 @@ Message levels	Уровни сообщений
 Metal cable carrier	Металлическая кабельная конструкция
 Meter	Счётчик
 Meters, current transformers and drives in the main circuit	Измерительные приборы, трансформаторы тока и приводы в силовой цепи
-Metre	Метр
 Metric horsepower	Лошадиная сила (метрическая)
 Milliampere	Миллиампер
 Millibar	Миллибар
-Millimetre	Миллиметр
 Millisecond	Миллисекунда
 Millivolt	Милливольт
 Minimum	Минимум
@@ -1269,7 +1283,6 @@ No free place for a cable gland on the faces the cable can leave through: make r
 No furniture and no task area {}	Нет мебели и рабочей зоны {}
 No identifying letter for the device tag.	Нет буквенного кода для обозначения устройства.
 No known column in the header row	В строке заголовка нет известных столбцов
-No layer {}	Нет слоя {}
 No level {}	Нет уровня {}
 No light	Нет света
 No luminaire of the room shines	Ни один светильник помещения не светит
@@ -1324,6 +1337,8 @@ Not connected	Не подключён
 Not in the single-line diagram	Нет на однолинейной схеме
 Not of the form the reader takes: {}	Не той формы, которую принимает чтение: {}
 Not reached	Не достигнуто
+Not redone: {} changed {} since the undo	Не повторено: {} изменил {} после отмены
+Not undone: {} changed {} since this step	Не отменено: {} изменил {} после этого шага
 Nothing required	Ничего не требуется
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
@@ -1624,7 +1639,6 @@ Pressure switch NO	Реле давления, замыкающее
 Pressure switch NO (NFPA)	Реле давления, замыкающий контакт (NFPA)
 Primary voltage	Первичное напряжение
 Printed circuit board {}	Печатная плата {}
-Problem	Проблема
 Process component	Технологический компонент
 Process connection	Присоединение к процессу
 Process function	Технологическая функция
@@ -1961,6 +1975,7 @@ Single-pole switching devices in the line conductors	Однополюсные к
 Siren	Сирена
 Site address	Адрес места установки
 Size (mm)	Размер (мм)
+Size of the grips of a selected item	Размер ручек выбранного элемента
 Skipped	Пропущено
 Slats	Ламели
 Slats are above 0 and at most 500 mm wide and apart	Ламели больше 0 и не шире и не дальше друг от друга 500 mm
@@ -2130,6 +2145,7 @@ Terminal {}	Клемма {}
 Terminal, square (CH)	Клемма, квадратная (CH)
 Termination (from)	Оконцевание (от)
 Termination (to)	Оконцевание (до)
+Tessellation quality of imported 3D models	Качество тесселяции импортированных 3D-моделей
 Text file	Текстовый файл
 Texts of further placements dropped, as their functions have others: {}	Тексты дополнительных размещений удалены, так как у их функций другие: {}
 Texts of symbols that show a parameter of the placed symbol	Тексты символов, показывающие параметр размещённого символа
@@ -2187,6 +2203,7 @@ The function shown by {} is not in the project	Функции, показанн�
 The glare from the windows at the seat with the most: DGP {}, {}	Блескость от окон на месте с наибольшим значением: DGP {}, {}
 The illuminance outside is above 0	Освещённость снаружи больше 0
 The index of the project names no file layout: it was not written by OpenECraft	Индекс проекта не указывает структуру файлов: он записан не OpenECraft
+The inputs of a view need names of their own	Полям ввода представления нужны собственные имена
 The item is no frame in an opening of a side wall	Элемент не является рамкой в проёме боковой стенки
 The key {} is no ID of the form client.counter	Ключ {} не является ID вида client.counter
 The key {} is written more than once	Ключ {} записан более одного раза
@@ -2267,6 +2284,7 @@ The symbol has no connection points.	У символа нет точек под�
 The symbol has no name.	У символа нет имени.
 The time of day is 0 to 24 hours	Время суток от 0 до 24 часов
 The time zone is -12 to 14 hours from UTC	Часовой пояс от -12 до 14 часов относительно UTC
+The view {} has no input named {}	В представлении {} нет поля ввода с именем {}
 The wall zone and the distance of the points cannot be negative	Зона у стен и расстояние между точками не могут быть отрицательными
 The weather file has {} of the 8760 hours of a year	В файле погоды {} из 8760 часов года
 The weather file states no latitude and longitude	В файле погоды не указаны широта и долгота
@@ -2303,6 +2321,7 @@ Through-beam transmitter	Излучатель оптического датчи�
 Thyristor	Тиристор
 Tightening torque	Момент затяжки
 Tilted on a flat roof	С наклоном на плоской крыше
+Time a key point stays marked after the pointer left it	Время, в течение которого ключевая точка остаётся отмеченной после ухода указателя
 Time function	Временная функция
 Time range	Диапазон времени
 Time relay coil KT (GB)	Катушка реле времени KT (GB)
@@ -2387,6 +2406,7 @@ UV resistant	Стойкий к УФ
 Unbalance {} %	Несимметрия {} %
 Undervoltage relay	Реле минимального напряжения
 Unexpected {}	Не ожидалось: {}
+Unit of length of imported 3D models that name none	Единица длины импортированных 3D-моделей, в которых она не указана
 Unit of measurement	Единица измерения
 Unit price	Цена за единицу
 Unknown cable {}	Неизвестный кабель {}
@@ -2399,7 +2419,6 @@ Unknown letter-code class: {}	Неизвестный класс буквенно
 Unknown macro	Неизвестный макрос
 Unknown name {} in the formula	Неизвестное имя {} в формуле
 Unknown object: {}	Неизвестный объект: {}
-Unknown report step: {}	Неизвестный шаг отчёта: {}
 Unknown representation type: {}	Неизвестный тип представления: {}
 Unknown revision	Неизвестная ревизия
 Unknown settings level: {}	Неизвестный уровень настроек: {}
@@ -2634,6 +2653,10 @@ yellow	жёлтый
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
+{} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Изменения журнала операций, противоречащие изменениям, внесённым тем временем в файлы: {}; файлы сохраняют свои значения
+{} changes of the operation journal were not in the files yet: they were replayed	Изменения журнала операций, которых ещё не было в файлах, применены повторно: {}
+{} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Изменения журнала операций, которых ещё не было в файлах, применены повторно к файлам, которые тем временем изменила другая программа: {}
+{} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Изменения целых полей в журнале операций нельзя применить повторно, журнал не содержит их значений: {}
 {} differences taken over	Перенесено различий: {}
 {} does not take these values	{} не принимает такие значения
 {} does not take {} and {}	{} не принимает {} и {}
@@ -2737,6 +2760,7 @@ yellow	жёлтый
 {} single part assignments converted to part lists	Отдельных назначений изделий преобразовано в списки изделий: {}
 {} stands outside the plot boundary	{} находится за границей участка
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
+{} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
 {} takes a whole number from {} to {}	{} принимает целое число от {} до {}
 {} takes {} values	{} принимает значений: {}
 {} texts are not translated into {}	Текстов, не переведённых на {1}: {0}
@@ -2800,6 +2824,7 @@ yellow	жёлтый
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: у заземлителя {} нет стен, вдоль которых он проходит: у здания нет помещений и крыш
 {}: earth rod {} stands inside the walls of the building	{}: вертикальный заземлитель {} стоит внутри стен здания
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: ток замыкания {} A на {} не отключается в течение {} s (требуется {} A)
+{}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: определение функции {} не задаёт пар, соответствующих точкам подключения, потенциал останавливается там
 {}: function texts differ in the single-line diagram and the schematic	{}: тексты функций на однолинейной схеме и на схеме различаются
 {}: hole of {} is too close to the cutout of {} on the {}	{}: отверстие {} расположено слишком близко к вырезу {} на {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: отверстие {} на {} находится в зоне, запрещённой для вырезов

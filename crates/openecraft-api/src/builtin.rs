@@ -51,6 +51,7 @@ pub mod structure;
 pub mod tables;
 pub mod templates;
 pub mod terminals;
+pub mod views;
 pub mod wiring;
 mod lifecycle;
 pub mod preplanning;
@@ -103,7 +104,7 @@ const READ: &[&str] = &[
     "integration_status", "preplanning", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
     "fitting_places", "enclosure_weight", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
-    "eval_format", "check_format", "query_property", "library_items", "resolve_library_item",
+    "eval_format", "check_format", "query_property", "library_items", "resolve_library_item", "compare_projects", "verify_incoming",
 ];
 
 /// What the built-in command or tool `name` does: `list_…`, `get_…` and the commands of
@@ -128,7 +129,7 @@ pub fn plugins() -> Vec<Box<dyn Plugin>> {
 /// The built-in plugins of a host: the simulation reads the device models of all
 /// its plugins from `models`.
 pub fn plugins_with(models: simulation::Models) -> Vec<Box<dyn Plugin>> {
-    vec![Box::new(ProjectChecks), Box::new(ProjectReports), Box::new(ProjectExports), Box::new(ProjectImports), Box::new(Statistics), Box::new(PanelChecks), Box::new(PanelManufacturing), Box::new(PartLifecycle), Box::new(buildings::Buildings), Box::new(check_settings::CheckSettings), Box::new(config::Configurator), Box::new(device_boxes::DeviceBoxes), Box::new(devices::Devices), Box::new(drawing::Drawing), Box::new(electrical::Electrical), Box::new(engineering::Engineering), Box::new(field::FieldWiring), Box::new(grid::GridOperator), Box::new(harnesses::Harnesses), Box::new(installation::Installation), Box::new(integration::Integration), Box::new(languages::Languages), Box::new(library::Library), Box::new(lighting::Lighting), Box::new(management::Management), Box::new(numbering::Numbering), Box::new(pages::Pages), Box::new(panel::Panel), Box::new(plc::Plc), Box::new(plugs::Plugs), Box::new(potentials::Potentials), Box::new(preplanning::Preplanning), Box::new(process::Process), Box::new(properties::Properties), Box::new(prompts::Prompts), Box::new(racks::Racks), Box::new(regions::Regions), Box::new(reports::ReportBlocks), Box::new(rooms::Rooms), Box::new(routing::Routing), Box::new(settings::Settings), Box::new(sheets::Sheets), Box::new(simulation::Simulation::new(models)), Box::new(singleline::SingleLine), Box::new(standards::StandardsPlugin), Box::new(structure::Structure), Box::new(tables::Tables), Box::new(templates::Templates), Box::new(terminals::Terminals), Box::new(wiring::Wiring)]
+    vec![Box::new(ProjectChecks), Box::new(ProjectReports), Box::new(ProjectExports), Box::new(ProjectImports), Box::new(Statistics), Box::new(PanelChecks), Box::new(PanelManufacturing), Box::new(PartLifecycle), Box::new(buildings::Buildings), Box::new(check_settings::CheckSettings), Box::new(config::Configurator), Box::new(device_boxes::DeviceBoxes), Box::new(devices::Devices), Box::new(drawing::Drawing), Box::new(electrical::Electrical), Box::new(engineering::Engineering), Box::new(field::FieldWiring), Box::new(grid::GridOperator), Box::new(harnesses::Harnesses), Box::new(installation::Installation), Box::new(integration::Integration), Box::new(languages::Languages), Box::new(library::Library), Box::new(lighting::Lighting), Box::new(management::Management), Box::new(numbering::Numbering), Box::new(pages::Pages), Box::new(panel::Panel), Box::new(plc::Plc), Box::new(plugs::Plugs), Box::new(potentials::Potentials), Box::new(preplanning::Preplanning), Box::new(process::Process), Box::new(properties::Properties), Box::new(prompts::Prompts), Box::new(racks::Racks), Box::new(regions::Regions), Box::new(reports::ReportBlocks), Box::new(rooms::Rooms), Box::new(routing::Routing), Box::new(settings::Settings), Box::new(sheets::Sheets), Box::new(simulation::Simulation::new(models)), Box::new(singleline::SingleLine), Box::new(standards::StandardsPlugin), Box::new(structure::Structure), Box::new(tables::Tables), Box::new(templates::Templates), Box::new(terminals::Terminals), Box::new(views::ProjectViews), Box::new(wiring::Wiring)]
 }
 
 /// The built-in reports of `openecraft_analysis::reports` as a plugin, so that the Reports
@@ -295,7 +296,7 @@ pub const TYPED: &[&str] = &[
     // drawing
     "merge_symbol_definitions", "set_pin_connection_directions", "set_pin_designation_side", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "create_symbol_from_image", "import_eplan_symbol_definitions", "make_macro", "list_symbols", "place_symbol", "place_function", "move_placement", "remove_placement", "set_main_function", "replace_symbol", "place_part", "update_symbol", "place_pin_label", "place_contact_image", "add_wire", "connect", "update_wire",
-    "add_text", "update_text", "add_shape", "update_shape", "move_layer", "move_symbol", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "bring_to_front", "send_to_back", "place_interruption_texts", "copy_items", "delete_items",
+    "add_text", "update_text", "set_shape_arrows", "set_shape_line_type", "get_shape_segments", "set_shape_point", "set_shape_segment", "set_arc_angles", "insert_shape_point", "remove_shape_point", "list_line_types", "set_line_type", "remove_line_type", "set_layer_line_type", "add_shape", "update_shape", "move_layer", "move_symbol", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "bring_to_front", "send_to_back", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "place_definition_point", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
     // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
@@ -305,7 +306,7 @@ pub const TYPED: &[&str] = &[
     "single_line_to_schematic", "schematic_to_single_line", "sync_single_line",
     "set_project_languages", "set_translation", "collect_texts",
     "set_template", "set_template_parameter", "set_template_formula", "remove_template_parameter",
-    "set_check", "set_message_level", "accept_message",
+    "set_check", "set_message_level", "accept_message", "list_check_schemes", "define_check_scheme", "use_check_scheme", "delete_check_scheme",
     "list_settings", "get_setting", "set_setting", "reset_setting",
     "list_standards", "set_standards", "pin_library_item", "copy_library_item", "remove_library_item", "resolve_library_item",
     "set_integration_profile", "list_foreign_keys", "set_foreign_key", "remove_foreign_key", "list_import_schemes", "set_import_scheme", "remove_import_scheme", "list_export_profiles", "set_export_profile", "remove_export_profile", "import_kicad_board", "import_kicad_symbols",
@@ -355,7 +356,7 @@ pub const TYPED: &[&str] = &[
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "generate_meter_cabinet",
     "add_installation_plan_pages", "place_circuit_device", "write_circuit_cables", "set_plan_symbol",
     // management, manufacturing, pages, panel checks
-    "share_link", "list_subprojects", "list_model_options", "check_project_data", "discard_subproject", "define_model_option", "remove_model_option", "assign_model_option", "unassign_model_option", "set_model_option",
+    "share_link", "list_subprojects", "list_model_options", "check_project_data", "compare_projects", "verify_incoming", "discard_subproject", "define_model_option", "remove_model_option", "assign_model_option", "unassign_model_option", "set_model_option",
     "set_accept_properties_from_macros", "apply_model_options", "compress_project", "remove_resolved_state", "set_cnc_machine", "machining_strategy", "add_copper_bar", "remove_copper_bar", "copper_bar_rules",
     "import_enclosure_configuration", "configure_enclosure", "manufacturing_handoff", "production_feedback", "calibrate_machines", "set_page", "set_model_view",
     "cnc_machines", "machining_plan", "cnc_program", "copper_bars", "copper_bar_program", "export_enclosure_configuration", "production_status", "place_copper_bar",
@@ -381,6 +382,8 @@ pub const TYPED: &[&str] = &[
     "list_structure", "list_structure_boxes", "list_type_designations", "list_letter_classes", "list_letter_codes", "trace_wire_routes", "list_connections", "list_nets", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
     "rename_structure", "set_letter_code", "add_structure_box", "update_structure_box", "replace_text", "table_set", "table_replace", "set_termination", "set_ferrules",
     "exchange_connection_ends", "set_connection_point_end",
+    // views
+    "define_view", "delete_view",
     // statistics
     "project_statistics",
 ];

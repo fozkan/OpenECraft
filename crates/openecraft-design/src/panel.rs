@@ -1051,8 +1051,10 @@ pub fn locate<'a>(prj: &'a Project, tag: &str) -> Option<(usize, &'a PanelItem)>
 
 /// Resolve a terminal by its designation, with legacy whole-strip placement as a
 /// fallback. Ambiguous terminal positions never choose an arbitrary footprint; a strip
-/// placed whole more than once resolves to its first placement.
+/// placed whole more than once resolves to its first placement. A further placement is
+/// where its function is.
 pub fn locate_symbol<'a>(prj:&'a Project,s:&crate::model::SymbolInst)->Option<(usize,&'a PanelItem)> {
+    let s = prj.function_of(s);
     if prj.symbol(&s.sym).is_none_or(|d|s.func(&d)!=crate::symbols::Func::Terminal) {
         let all:Vec<_>=prj.layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it)))
             .filter(|(_,it)|it.kind==ItemKind::Device && it.tag==s.tag).collect();

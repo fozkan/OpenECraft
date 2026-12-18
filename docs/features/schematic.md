@@ -408,6 +408,35 @@ display only and does not change what draws on top.
 *Export…* and *Import…* of the Layers pane carry the layers with their settings to
 other projects as a settings scheme (the whole scheme carries them too).
 
+**Arrow ends:** lines, arcs, polylines and open splines take an arrow head at their start
+and at their end (*Arrow at the start* and *Arrow at the end* in their properties: no arrow,
+open, closed or filled arrow; command line / MCP: `set_shape_arrows`). The head grows with
+the line width (2.5 mm long, ten times the width of wider lines), follows a curve and is
+drawn alike on screen and in the PDF, SVG and DXF / DWG export; the line stops at the base
+of a closed or filled head.
+
+**Line types:** besides the built-in solid, dashed, dash-dot, dotted and dash-dot-dot
+lines a project has a **line-type table** (Layers pane, *Line types*; command line / MCP:
+`list_line_types`, `set_line_type`, `remove_line_type`). An entry has a pattern in mm
+(above 0 a stroke, below 0 a gap, 0 a dot, e.g. `6 -1.2 0.4 -1.2`), a pattern length that
+stretches it, a colour index (AutoCAD colour 1 to 255) for the lines without a colour of
+their own, and a projection: anew at every corner or continuous along the whole outline
+(curves always run on). A shape takes a line type and its own pattern length in its
+properties (*Line type*, *Pattern length*; `set_shape_line_type`), a layer in the Layers
+pane (`set_layer_line_type`). The patterns are drawn as strokes, alike on screen and in the
+PDF, SVG and DXF / DWG export. Projects without the table are written as before; older
+versions draw such a line dashed.
+
+**Segment table:** the properties of a line, polyline, polygon, spline, rectangle, circle,
+ellipse, arc or sector list its points with their coordinates (from the base point of the
+page when one is set) and the straight segments between them with their length and angle,
+all typed: a typed length or angle moves the end point of its segment, the middle moves the
+whole shape, a corner of a rectangle keeps the opposite corner. Points of polylines,
+polygons and splines are inserted in the middle of a segment and removed there. Arcs and
+sectors take a typed *Start angle* and *End angle*; angles count counter-clockwise from 0
+pointing right. Command line / MCP: `get_shape_segments`, `set_shape_point`,
+`set_shape_segment`, `set_arc_angles`, `insert_shape_point` and `remove_shape_point`.
+
 A selected item shows **grips** that change its size or shape while dragged, on the
 grid: the corners and edge middles of rectangles, ellipses, structure boxes and device
 boxes, the corners of images (the aspect ratio is kept), the ends and corner points of

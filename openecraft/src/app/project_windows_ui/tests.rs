@@ -288,11 +288,11 @@ fn a_draft_of_the_report_designer_does_not_come_into_another_project() {
     let (mut app, _ctx) = app();
     let n = second(&mut app, "Second");
     app.activate(MAIN);
-    app.report_designer_ui.edit(MAIN, &app.session.prj).draft.title = "Of the first".into();
-    assert!(!app.report_designer_ui.edit(n, &app.session.prj).changed(), "the project of another window has its own");
-    assert!(app.report_designer_ui.edit(MAIN, &app.session.prj).changed());
+    app.report_designer_ui.edit_of(MAIN, &app.session.prj).draft.title = "Of the first".into();
+    assert!(!app.report_designer_ui.edit_of(n, &app.session.prj).changed(), "the project of another window has its own");
+    assert!(app.report_designer_ui.edit_of(MAIN, &app.session.prj).changed());
     app.replace_project(Project::new_default(), None);
-    assert!(!app.report_designer_ui.edit(MAIN, &app.session.prj).changed());
+    assert!(!app.report_designer_ui.edit_of(MAIN, &app.session.prj).changed());
 }
 
 /// The main project is a folder another tab of the browser edits: it is read only, the project

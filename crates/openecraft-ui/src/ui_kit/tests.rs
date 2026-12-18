@@ -69,3 +69,80 @@ fn cards_in_a_row_stand_side_by_side_with_their_contents_below_each_other() {
     assert!(rects[1].top() >= rects[0].bottom(), "below each other: {rects:?}");
     assert!(rects[2].left() >= rects[0].left() + 200.0 && rects[2].left() < rects[0].left() + 240.0, "side by side: {rects:?}");
 }
+
+fn header_rect(dark: bool, density: style::Density) -> egui::Rect {
+    let ctx = egui::Context::default();
+    style::apply(&ctx);
+    ctx.set_visuals(if dark { egui::Visuals::dark() } else { egui::Visuals::light() });
+    style::density(&ctx, density);
+    let mut rect = egui::Rect::NOTHING;
+    for _ in 0..2 {
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            table("t").num_columns(3).show(ui, |ui| {
+                rect = table_header(ui, &["Name", "Pages", ""]);
+                for i in 0..3 {
+                    ui.label(i.to_string());
+                    ui.label("a");
+                    ui.label("b");
+                    ui.end_row();
+                }
+            });
+        })
+        .textures_delta
+        .clear();
+    }
+    rect
+}
+
+#[test]
+fn a_table_header_renders_in_both_themes_as_high_as_a_row() {
+    for dark in [true, false] {
+        let r = header_rect(dark, style::Density::Compact);
+        assert!(r.width() > 0.0, "{r:?}");
+        assert_eq!(r.height(), style::Density::Compact.sizes().interact);
+    }
+}
+
+#[test]
+fn a_table_header_grows_from_compact_to_touch() {
+    let heights: Vec<f32> = style::Density::ALL.iter().map(|&d| header_rect(false, d).height()).collect();
+    assert!(heights.windows(2).all(|w| w[0] < w[1]), "{heights:?}");
+    assert!(heights[2] >= 40.0, "{heights:?}");
+}
+
+#[test]
+fn the_titles_of_a_table_header_are_readable_on_the_header_surface() {
+    for v in [egui::Visuals::dark(), egui::Visuals::light()] {
+        let s = style::tones(&v);
+        assert_ne!(s.header, s.content);
+        assert!(style::contrast(v.strong_text_color(), s.header) >= 4.5);
+    }
+}
+
+#[test]
+fn cards_toolbars_and_toggles_grow_with_the_density() {
+    let heights = |d: style::Density| {
+        let ctx = egui::Context::default();
+        style::apply(&ctx);
+        style::density(&ctx, d);
+        let mut h = [0.0; 3];
+        ctx.run_ui(egui::RawInput::default(), |ui| {
+            h[0] = ui.scope(|ui| card(ui, |ui| ui.label("a"))).response.rect.height();
+            h[1] = ui.scope(|ui| toolbar(ui, |ui| ui.label("a"))).response.rect.height();
+            h[2] = collapse_toggle_rect(ui);
+        })
+        .textures_delta
+        .clear();
+        h
+    };
+    let all = style::Density::ALL.map(heights);
+    for pair in all.windows(2) {
+        assert!(pair[0].iter().zip(&pair[1]).all(|(a, b)| a < b), "{all:?}");
+    }
+}
+
+fn collapse_toggle_rect(ui: &mut Ui) -> f32 {
+    let top = ui.cursor().top();
+    collapse_toggle(ui, ui.make_persistent_id("toggle"), "Default", "", false);
+    ui.cursor().top() - top
+}

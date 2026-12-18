@@ -8,7 +8,7 @@ use super::*;
 /// An entry of the backstage's left column: `selected` is the page shown, `highlighted`
 /// the entry Up and Down moved to (Enter opens it); its access character `key` at the right, if it has one.
 pub fn backstage_entry(ui: &mut egui::Ui, icon: Icon, title: &str, key: Option<char>, selected: bool, highlighted: bool) -> egui::Response {
-    let h = 30.0;
+    let h = crate::style::list_row(ui.spacing());
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), h), egui::Sense::click());
     let enabled = ui.is_enabled();
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, selected, title));
@@ -22,7 +22,7 @@ pub fn backstage_entry(ui: &mut egui::Ui, icon: Icon, title: &str, key: Option<c
         ui.painter().rect_stroke(rect.shrink(1.0), 3.0, v.selection.stroke, egui::StrokeKind::Inside);
     }
     let color = if enabled { v.text_color() } else { v.weak_text_color() };
-    icons::paint(ui.painter(), egui::Rect::from_min_size(rect.min + egui::vec2(8.0, 6.0), egui::Vec2::splat(18.0)), icon, color);
+    icons::paint(ui.painter(), egui::Rect::from_center_size(egui::pos2(rect.min.x + 17.0, rect.center().y), egui::Vec2::splat(18.0)), icon, color);
     let font = egui::TextStyle::Button.resolve(ui.style());
     ui.painter().text(egui::pos2(rect.min.x + 34.0, rect.center().y), egui::Align2::LEFT_CENTER, title, font.clone(), color);
     if let Some(key) = key {
@@ -48,7 +48,7 @@ pub struct Row {
 /// A recent project as a row of File › Open: its name large, where it is below, the day
 /// on the right with the buttons to pin it and to take it from the list.
 pub fn recent_row(ui: &mut egui::Ui, r: &crate::recent::Recent, marked: bool) -> Row {
-    let h = 44.0;
+    let h = crate::style::large_row(ui.spacing());
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), h), egui::Sense::click());
     let name = crate::io::short_name(&r.path);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
@@ -60,17 +60,17 @@ pub fn recent_row(ui: &mut egui::Ui, r: &crate::recent::Recent, marked: bool) ->
         ui.painter().rect_stroke(rect.shrink(1.0), 3.0, v.selection.stroke, egui::StrokeKind::Inside);
     }
     let painter = ui.painter();
-    icons::paint(painter, egui::Rect::from_min_size(rect.min + egui::vec2(8.0, 11.0), egui::Vec2::splat(22.0)), Icon::File, v.selection.stroke.color);
+    icons::paint(painter, egui::Rect::from_center_size(egui::pos2(rect.min.x + 19.0, rect.center().y), egui::Vec2::splat(22.0)), Icon::File, v.selection.stroke.color);
     let text_x = rect.min.x + 40.0;
     let right = rect.max.x - 64.0;
     let body = egui::TextStyle::Body.resolve(ui.style());
     let small = egui::FontId::proportional(body.size - 1.0);
     let title = egui::FontId::proportional(body.size + 2.0);
     let clip = egui::Rect::from_x_y_ranges(text_x..=right - 4.0, rect.y_range());
-    painter.with_clip_rect(clip).text(egui::pos2(text_x, rect.min.y + 13.0), egui::Align2::LEFT_CENTER, name, title, v.strong_text_color());
-    let date = painter.text(egui::pos2(right, rect.min.y + 32.0), egui::Align2::RIGHT_CENTER, &r.date, small.clone(), v.weak_text_color());
+    painter.with_clip_rect(clip).text(egui::pos2(text_x, rect.center().y - 9.0), egui::Align2::LEFT_CENTER, name, title, v.strong_text_color());
+    let date = painter.text(egui::pos2(right, rect.center().y + 10.0), egui::Align2::RIGHT_CENTER, &r.date, small.clone(), v.weak_text_color());
     let path_clip = egui::Rect::from_x_y_ranges(text_x..=date.left() - 12.0, rect.y_range());
-    painter.with_clip_rect(path_clip).text(egui::pos2(text_x, rect.min.y + 32.0), egui::Align2::LEFT_CENTER, &r.path, small, v.weak_text_color());
+    painter.with_clip_rect(path_clip).text(egui::pos2(text_x, rect.center().y + 10.0), egui::Align2::LEFT_CENTER, &r.path, small, v.weak_text_color());
     let mut action = resp.clicked().then_some(RowAction::Open);
     // The buttons are drawn on top: their clicks win over the row's.
     let button = |ui: &mut egui::Ui, x: f32, icon: Icon, tip: &str| {
@@ -109,7 +109,7 @@ pub fn export_icon(e: &openecraft_api::Exporter) -> Icon {
 
 /// An entry of the export page: icon, title and the file type.
 pub fn export_entry(ui: &mut egui::Ui, icon: Icon, title: &str, extension: &str) -> egui::Response {
-    let size = egui::vec2(330.0, 44.0);
+    let size = egui::vec2(330.0, crate::style::large_row(ui.spacing()));
     let (rect, resp) = ui.allocate_exact_size(size, egui::Sense::click());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, title));
     let v = ui.visuals();
@@ -136,3 +136,6 @@ pub fn tile(ui: &mut egui::Ui, icon: Icon, title: &str) -> egui::Response {
     ui.painter().galley(egui::pos2(rect.center().x - galley.size().x / 2.0, rect.min.y + 56.0), galley, v.text_color());
     resp
 }
+
+#[cfg(test)]
+mod tests;

@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Файл підпроєкту для запис�
 Take the changes over (otherwise only a preview)	Перенести зміни (інакше лише попередній перегляд)
 Take the rights of the role away instead	Натомість позбавити прав ролі
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Виносить сторінки у файл підпроєкту; тут вони залишаються заблокованими, доки підпроєкт не буде вставлено знову
-Takes the checks switched off and the message levels of a check scheme file	Переносить вимкнені перевірки та рівні повідомлень із файлу схеми перевірки
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Переносить вимкнені перевірки та рівні повідомлень із файлу схеми перевірки до схеми перевірки проєкту, яку проєкт потім використовує
 Takes the settings a settings scheme file carries	Переносить параметри з файлу схеми параметрів
 Target folder id (root for the top folder); default the folder the project was opened from	Ідентифікатор цільової папки (root для верхньої папки); за замовчуванням – папка, з якої відкрито проєкт
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Технічні дані, які мають збігатися, напр. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

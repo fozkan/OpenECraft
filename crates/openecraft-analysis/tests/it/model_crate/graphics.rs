@@ -457,6 +457,84 @@ fn a_project_with_splines_round_trips_byte_for_byte() {
     assert_eq!(again.file_format(), format, "a spline needs no newer file format");
 }
 
+#[test]
+fn arrow_ends_are_stored_only_when_set_and_an_end_of_a_later_version_is_kept() {
+    let line = Shape { id: 1, b: p(10.0, 0.0), ..Default::default() };
+    assert!(!serde_json::to_string(&line).unwrap().contains("arrow"));
+    let arrows = Shape { start_arrow: LineEnd::Open, end_arrow: LineEnd::Filled, ..line.clone() };
+    let text = serde_json::to_string(&arrows).unwrap();
+    assert!(text.ends_with(r#""start_arrow":"open","end_arrow":"filled"}"#), "{text}");
+    assert_eq!(serde_json::from_str::<Shape>(&text).unwrap(), arrows);
+    let later: Shape = serde_json::from_str(r#"{"id":1,"b":{"x":10.0,"y":0.0},"end_arrow":"dot"}"#).unwrap();
+    assert_eq!(later.end_arrow, LineEnd::Other("dot"));
+    assert!(arrows_of(&later).is_empty(), "drawn without a head");
+    assert!(serde_json::to_string(&later).unwrap().contains(r#""end_arrow":"dot""#));
+    for e in LineEnd::KNOWN {
+        assert_eq!(LineEnd::named(e.name()), e);
+    }
+    // The project of the version before arrows saves as before.
+    let before = Project::from_json(SHAPES_BEFORE_SPLINES).unwrap();
+    assert!(!before.to_json().contains("arrow"));
+}
+
+fn arrows_of(s: &Shape) -> Vec<ArrowHead> {
+    arrows(s, 0.25)
+}
+
+#[test]
+fn arrow_heads_sit_on_the_ends_of_open_shapes_only() {
+    let line = Shape { b: p(10.0, 0.0), start_arrow: LineEnd::Closed, end_arrow: LineEnd::Open, ..Default::default() };
+    let heads = arrows_of(&line);
+    assert_eq!(heads.len(), 2);
+    assert_eq!((heads[0].end, heads[0].tip, heads[0].base), (LineEnd::Closed, p(0.0, 0.0), p(2.5, 0.0)));
+    assert_eq!((heads[1].end, heads[1].tip, heads[1].base), (LineEnd::Open, p(10.0, 0.0), p(7.5, 0.0)));
+    assert!((heads[0].left.dist(heads[0].right) - 2.5 * 2.0 / 3.0).abs() < 1e-4);
+    // Wider lines, longer heads.
+    assert_eq!(arrows(&line, 0.5)[0].base, p(5.0, 0.0));
+    // Closed shapes and sectors take none.
+    for kind in [ShapeKind::Rect, ShapeKind::Circle, ShapeKind::Ellipse, ShapeKind::Polygon] {
+        let s = Shape { kind, pts: vec![p(0.0, 0.0), p(10.0, 0.0), p(10.0, 10.0)], ..line.clone() };
+        assert!(!takes_arrows(&s) && arrows_of(&s).is_empty(), "{kind:?}");
+    }
+    let sector = Shape { kind: ShapeKind::Arc, sweep: 90.0, pie: true, ..line.clone() };
+    assert!(arrows_of(&sector).is_empty());
+    // The area drawn covers the heads.
+    let r = drawn_bounds(&line, 0.25);
+    assert!(r.min.y < -0.8 && r.max.y > 0.8, "{r:?}");
+    assert_eq!(shape_bounds(&line).min.y, 0.0);
+}
+
+#[test]
+fn an_arrow_head_on_a_curve_has_its_base_on_the_curve() {
+    // A quarter circle of radius 10 from (10, 0) counter-clockwise to (0, -10).
+    let arc = Shape { kind: ShapeKind::Arc, b: p(10.0, 0.0), sweep: 90.0, end_arrow: LineEnd::Filled, ..Default::default() };
+    let head = arrows_of(&arc)[0];
+    assert!(head.tip.dist(p(0.0, -10.0)) < 1e-3, "{head:?}");
+    assert!((head.tip.dist(head.base) - 2.5).abs() < 1e-3);
+    assert!((head.base.len() - 10.0).abs() < 0.05, "the base lies on the arc: {head:?}");
+    // The arc drawn beside it stops at the base.
+    let cut = arrow_cut(&arc, 0.25).unwrap();
+    assert_eq!(cut[0], outline(&arc).0[0]);
+    assert!(cut.last().unwrap().dist(head.base) < 1e-4);
+}
+
+#[test]
+fn a_line_too_short_for_its_heads_is_drawn_whole() {
+    let line = Shape { b: p(4.0, 0.0), start_arrow: LineEnd::Filled, end_arrow: LineEnd::Filled, ..Default::default() };
+    assert_eq!(arrow_cut(&line, 0.25), None);
+    let heads = arrows_of(&line);
+    assert_eq!(heads.len(), 2);
+    assert_eq!(heads[1].base, p(1.5, 0.0));
+    // One head on a line shorter than it points along the line.
+    let short = Shape { b: p(1.0, 0.0), end_arrow: LineEnd::Open, ..Default::default() };
+    assert_eq!(arrows_of(&short)[0].base, p(-1.5, 0.0));
+    // A line of one point has none.
+    assert!(arrows_of(&Shape { end_arrow: LineEnd::Open, ..Default::default() }).is_empty());
+    // Long enough, both ends are cut.
+    let long = Shape { b: p(10.0, 0.0), ..line };
+    assert_eq!(arrow_cut(&long, 0.25), Some(vec![p(2.5, 0.0), p(7.5, 0.0)]));
+}
+
 /// Review of #849: a closed spline of equal points had no outline, so it could not be picked.
 #[test]
 fn a_spline_of_equal_points_keeps_a_place_on_the_page() {

@@ -331,7 +331,7 @@ impl PageIndex {
             item(Kind::Dimension, i, graphics::dim_bounds(d).expand(2.5));
         }
         for (i, s) in page.graphics().shapes().iter().enumerate() {
-            item(Kind::Shape, i, graphics::shape_bounds(s));
+            item(Kind::Shape, i, graphics::drawn_bounds(s, render::shape_width(s, graphics::Look::of(prj, &s.layer))));
             if graphics::shown(prj, &s.layer, false) {
                 shape_prims(s, &mut geo);
             }

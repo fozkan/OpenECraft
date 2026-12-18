@@ -54,7 +54,7 @@ fn a_long_designation_gets_a_field_wide_enough() {
     let ctx = egui::Context::default();
     openecraft_shell::style::apply(&ctx);
     for tablet in [false, true] {
-        openecraft_shell::style::touch(&ctx, tablet);
+        openecraft_shell::style::density(&ctx, if tablet { openecraft_shell::style::Density::Touch } else { openecraft_shell::style::Density::Compact });
         let (mut width, mut padding) = (0.0, 0.0);
         ctx.run_ui(egui::RawInput::default(), |ui| {
             let font = egui::TextStyle::Body.resolve(ui.style());

@@ -290,7 +290,7 @@ Subproject file to write (.oec)	書き込むサブプロジェクトファイル
 Take the changes over (otherwise only a preview)	変更を反映 (指定しない場合はプレビューのみ)
 Take the rights of the role away instead	代わりにロールの権限を取り消す
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	ページをサブプロジェクトファイルとして切り出します。サブプロジェクトが再度挿入されるまで、ページはここでロックされます
-Takes the checks switched off and the message levels of a check scheme file	チェックスキームファイルから、オフにしたチェックとメッセージレベルを取り込みます
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	チェックスキームファイルから、オフにしたチェックとメッセージレベルをプロジェクトのチェックスキームに取り込み、プロジェクトはそのスキームを使います
 Takes the settings a settings scheme file carries	設定スキームファイルに含まれる設定を取り込みます
 Target folder id (root for the top folder); default the folder the project was opened from	ターゲットフォルダーの ID (最上位フォルダーは root)。既定はプロジェクトを開いたフォルダー
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	一致する必要がある技術データ (例: {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"})

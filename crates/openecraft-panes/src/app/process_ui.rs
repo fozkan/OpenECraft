@@ -14,7 +14,7 @@ use openecraft_core::model::{Project, ReportId, ReportKind, Wire};
 use openecraft_core::netlist::Net;
 use openecraft_core::process::{self, PctLoop, Status};
 use openecraft_core::symbols::Category;
-use egui::{Color32, RichText};
+use egui::Color32;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Tab {
@@ -45,9 +45,9 @@ pub fn medium_combo(ui: &mut egui::Ui, id: &str, value: &mut Option<Medium>, def
 
 pub fn status_color(s: Status) -> Color32 {
     match s {
-        Status::Planned => Color32::GRAY,
+        Status::Planned => crate::style::neutral(),
         Status::InProgress => crate::style::warning(),
-        Status::Engineered => Color32::from_rgb(50, 170, 80),
+        Status::Engineered => crate::style::ok(),
     }
 }
 
@@ -260,11 +260,8 @@ pub fn hoses_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
         openecraft_ui::ui_kit::card_header(ui, tr("Fluid netlist"));
         let nets = fluid::fluid_nets(&session.prj, &session.analysis.open);
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("fluidnets").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Net"), tr("Hose no."), tr("Line"), tr("Medium"), tr("Nominal size"), tr("Ports")] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
+            openecraft_ui::ui_kit::table("fluidnets").num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
+                openecraft_ui::ui_kit::table_header(ui, &[tr("Net"), tr("Hose no."), tr("Line"), tr("Medium"), tr("Nominal size"), tr("Ports")]);
                 for n in &nets {
                     ui.label(&n.net);
                     ui.label(&n.number);
@@ -295,11 +292,8 @@ pub fn groups_tab(session: &mut Session, ui: &mut egui::Ui, report: &mut Option<
         });
     });
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("fluidgroups").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Group"), tr("Kind"), tr("Description"), tr("Places"), tr("Devices"), tr("Part"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
+        openecraft_ui::ui_kit::table("fluidgroups").num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
+            openecraft_ui::ui_kit::table_header(ui, &[tr("Group"), tr("Kind"), tr("Description"), tr("Places"), tr("Devices"), tr("Part"), ""]);
             let mut fluid = session.prj.fluid.clone();
             for (i, g) in fluid.groups.iter_mut().enumerate() {
                 ui.add(egui::TextEdit::singleline(&mut g.tag).desired_width(60.0));
@@ -347,11 +341,8 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
         })
         .collect();
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("electrofluid").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Fluid device"), tr("Function"), tr("Electrical devices"), tr("Status")] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
+        openecraft_ui::ui_kit::table("electrofluid").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+            openecraft_ui::ui_kit::table_header(ui, &[tr("Fluid device"), tr("Function"), tr("Electrical devices"), tr("Status")]);
             let mut fluid = session.prj.fluid.clone();
             for (tag, function, solenoids, target) in rows {
                 if ui.link(&tag).clicked() {
@@ -374,7 +365,7 @@ pub fn electro_fluid_tab(session: &mut Session, st: &mut ProcessUi, ui: &mut egu
                 } else if !missing.is_empty() {
                     ui.colored_label(crate::style::warning(), tr("Not in the schematic"));
                 } else if !els.is_empty() {
-                    ui.colored_label(Color32::from_rgb(50, 170, 80), tr("Linked"));
+                    ui.colored_label(crate::style::ok(), tr("Linked"));
                 } else {
                     ui.label("");
                 }
@@ -400,11 +391,8 @@ pub fn loops_tab(session: &mut Session, ui: &mut egui::Ui, jump: &mut Option<(us
         });
     });
     egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("pctloops").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("PCT loop"), tr("Description"), tr("Range"), tr("Further devices"), tr("Functions"), tr("Devices"), tr("Status"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
+        openecraft_ui::ui_kit::table("pctloops").num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
+            openecraft_ui::ui_kit::table_header(ui, &[tr("PCT loop"), tr("Description"), tr("Range"), tr("Further devices"), tr("Functions"), tr("Devices"), tr("Status"), ""]);
             let mut defined = session.prj.pct_loops.clone();
             for l in &loops {
                 match defined.iter().position(|d| d.name == l.name) {

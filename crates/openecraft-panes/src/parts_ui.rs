@@ -59,6 +59,11 @@ fn tree_parts<'a>(source: Source, index: Option<&Narrowing>, text: &str, list: &
     }
 }
 
+/// The category tree of the user that orders the part trees (roadmap F27B.9).
+pub fn categories() -> openecraft_parts::CategoryOrder {
+    openecraft_parts::CategoryOrder::parse(&openecraft_core::settings::part_categories())
+}
+
 /// Where a dropped part comes from (project parts, parts database, example catalog,
 /// else the parts server).
 pub fn drop_source(prj: &Project, db: &PartsDb, number: &str) -> DropSource {
@@ -439,7 +444,7 @@ impl PartsUi {
                     let shown = pe::part_filter_narrowed(ui, "mgr", &list.iter().collect::<Vec<_>>(), &mut self.filter, |text| tree_parts(source, index, text, list));
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
                         // Parts are dragged from here onto a schematic page.
-                        pe::part_tree_with(ui, "mgr", &shown, &self.filter, &mut self.selected, true);
+                        pe::part_tree_with(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true);
                     });
                 });
             });
@@ -524,7 +529,7 @@ impl PartsUi {
                     ui.allocate_ui_with_layout(vec2(300.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
                         pe::part_filter(ui, "sel", &shown, &mut self.sel_filter);
                         egui::ScrollArea::vertical().id_salt("seltree").auto_shrink([false, false]).show(ui, |ui| {
-                            if let Some(n) = pe::part_tree(ui, "sel", &shown, &self.sel_filter, &mut self.sel_part) {
+                            if let Some(n) = pe::part_tree(ui, "sel", &shown, &self.sel_filter, &categories(), &mut self.sel_part) {
                                 chosen = Some(n);
                             }
                         });

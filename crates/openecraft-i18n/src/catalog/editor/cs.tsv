@@ -10,8 +10,6 @@
 (included)	(obsaženo)
 (no cable highlighted)	(žádný kabel není zvýrazněn)
 (no category)	(bez kategorie)
-(no part)	(bez artiklu)
-(none)	(žádný)
 (project default)	(výchozí nastavení projektu)
 (repairable)	(opravitelné)
 (set, type to replace)	(nastaven, pište pro nahrazení)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	1 symbol pluginů přidán do knihovny projektu
 1 window	1 okno
 1. File › New creates a project (or open the demo from the welcome page).	1. Soubor › Nový vytvoří projekt (nebo otevřete demo na úvodní stránce).
+2D and 3D environment	Prostředí 2D a 3D
 3D macro	3D makro
 3D macro {} inserted	3D makro {} vloženo
 3D macro {} saved	3D makro {} uloženo
@@ -202,6 +201,7 @@ Align	Zarovnat
 Aligned	Zarovnaná
 Alignment	Zarovnání
 All	Vše
+All bodies	Všechna tělesa
 All connections take the values of their connection definition points	Všechna spojení převezmou hodnoty svých bodů definice spojení
 All devices are numbered already.	Všechny přístroje jsou již očíslovány.
 All devices between these heights (11.2.1); 0 … 0 switches the check off	Všechny přístroje mezi těmito výškami (11.2.1); 0 … 0 kontrolu vypne
@@ -265,6 +265,8 @@ Archive project…	Archivovat projekt…
 Arms	Ramena
 Arrange	Uspořádat
 Array	Pole
+Arrow at the end	Šipka na konci
+Arrow at the start	Šipka na začátku
 As a click on the page: a switch changes over, a push button is pressed for a moment	Jako kliknutí na stránce: spínač se přepne, tlačítko se krátce stiskne
 As defined by the check	Podle definice kontroly
 As set all year	Celoročně podle nastavení
@@ -541,11 +543,13 @@ Close page tab	Zavřít kartu stránky
 Close project	Zavřít projekt
 Close shared project	Zavřít sdílený projekt
 Closed / filled	Uzavřené / vyplněné
+Closed arrow	Uzavřená šipka
 Closed curve	Uzavřená křivka
 Closed {} on the project server	{} na projektovém serveru zavřen
 Closes OpenECraft, installs the downloaded update and starts it again	Zavře OpenECraft, nainstaluje staženou aktualizaci a znovu jej spustí
 Closes the project, asking to save unsaved changes, and shows the welcome page	Zavře projekt, zeptá se na uložení neuložených změn a zobrazí úvodní stránku
 Cloudflare Access: {}	Cloudflare Access: {}
+Coarse	Hrubá
 Code step	Krok kódu
 Codes of the classes	Kódy tříd
 Codes of the structure management	Kódy správy struktury
@@ -622,6 +626,7 @@ Control points: {}	Průchozí body: {}
 Cooling estimate (IEC 60890)	Odhad chlazení (IEC 60890)
 Coordinate reference system	Souřadnicový referenční systém
 Coordinates	Souřadnice
+Coordinates from the base point of the page	Souřadnice od základního bodu stránky
 Coordinates in grid units	Souřadnice v jednotkách mřížky
 Copied project folder	Zkopírovaná složka projektu
 Copied the project to {}	Projekt zkopírován do {}
@@ -651,6 +656,7 @@ Copy…	Kopírovat…
 Core designations separated by blanks	Označení žil oddělená mezerami
 Core labels placed by hand	Popisy žil umístěny ručně
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Žíly 1, 2, 3 … pro překřížené vodiče, plus GNYE
+Corner {}	Roh {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Roh: dva vodiče v pravém úhlu; při zapnutém automatickém spojování se k němu připojí připojovací body naproti jeho ramenům
 Correct the element in its field, or switch to the Text tab to drop it.	Opravte prvek v jeho poli, nebo jej zahoďte přepnutím na kartu Text.
 Counted as 0 kg, no part: {}	Počítáno jako 0 kg, bez dílu: {}
@@ -979,7 +985,10 @@ Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Skř�
 Enclosures and rooms	Rozvaděčové skříně a místnosti
 Enclosures, devices to place and placed devices	Skříně, přístroje k umístění a umístěné přístroje
 End	Konec
+End angle	Koncový úhel
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Koncové příchytky a koncové kryty z technických údajů artiklů svorek (End bracket, End plate)
+End of the arc	Konec oblouku
+End point	Koncový bod
 Enter a user name: other users see it on your locks.	Zadejte uživatelské jméno: ostatní uživatelé je uvidí u vašich zámků.
 Enter coordinates	Zadat souřadnice
 Enter coordinates…	Zadat souřadnice…
@@ -1060,6 +1069,7 @@ File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
 Filled	Vyplněné
+Filled arrow	Vyplněná šipka
 Filter connections…	Filtrovat spojení…
 Filter…	Filtr…
 Find	Najít
@@ -1070,6 +1080,7 @@ Find and replace in the whole project	Najít a nahradit v celém projektu
 Find results	Výsledky hledání
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Najde položky Vault artiklů projektu podle čísla položky nebo vlastnosti Part Number a zobrazí změny ID položky, revize a stavu životního cyklu ke kontrole
 Find…	Najít…
+Fine	Jemná
 Finish a wire, polyline, polygon or wall	Dokončit vodič, lomenou čáru, mnohoúhelník nebo stěnu
 Finish or cancel the drawing, then back to selecting	Dokončit nebo zrušit kreslení, pak zpět k výběru
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Dokončené změny projektu otevřeného z projektového serveru se na něj ukládají samy; probíhající zadávání se uloží, jakmile je dokončeno. Zámky zůstávají. Uložit (Ctrl+S) nadále ukládá ihned.
@@ -1295,6 +1306,7 @@ Import favorites…	Importovat oblíbené…
 Import into the parts database	Importovat do databáze artiklů
 Import library…	Importovat knihovnu…
 Import macros…	Importovat makra…
+Import of 3D data	Import 3D dat
 Import page templates…	Importovat šablony stránek…
 Import parts (CSV / JSON)…	Importovat artikly (CSV / JSON)…
 Import parts…	Importovat artikly…
@@ -1349,6 +1361,7 @@ Insert page	Vložit stránku
 Insert placeholder…	Vložit zástupný symbol…
 Insert with	Vložit s
 Inserted {}	Vloženo {}
+Inserts a point in the middle of the segment	Vloží bod doprostřed segmentu
 Inside temperature	Vnitřní teplota
 Inside without cooling	Uvnitř bez chlazení
 Install OpenECraft {}	Nainstalovat OpenECraft {}
@@ -1405,6 +1418,7 @@ Keep the luminaires on the ceiling	Ponechat svítidla na stropě
 Keep this route when recalculating, as long as it is still possible	Při přepočtu zachovat tuto trasu, dokud je to možné
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Ponechá stránku na místě: křížové odkazy a skoky z navigátorů otevírají cíl na druhé stránce
 Kept changes	Uchované změny
+Kept in the settings file of the user and used by every project.	Uloženo v souboru nastavení uživatele a použito každým projektem.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Uloženo v souboru nastavení uživatele. Projekt může nastavit vlastní počet kroků zpět; jméno a poslední projekty jsou nastavení tohoto počítače.
 Key tips of the ribbon	Přístupové klávesy pásu karet
 Key: {}	Klíč: {}
@@ -1744,6 +1758,7 @@ Next wire	Další vodič
 No PLC cards in the project.	V projektu nejsou žádné karty PLC.
 No PLC inputs / outputs placed.	Nejsou umístěny žádné vstupy / výstupy PLC.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Žádné příslušenství: vývodky, konektory, stínicí svorky … se zahrnou do kusovníku a zkontrolují vůči kabelu.
+No arrow	Bez šipky
 No blind	Bez stínění
 No blinds	Žádné stínění
 No bus systems.	Žádné sběrnicové systémy.
@@ -1813,6 +1828,7 @@ None – editing a page or the project data locks it.	Žádné – úprava strá
 None: it stays dark	Žádný: zůstává tmavé
 None: no daylight comes into the room	Žádné: do místnosti nepřichází žádné denní světlo
 None: the room is calculated empty	Žádný: místnost se počítá prázdná
+Normal	Normální
 Not a page template file: {}	Nejde o soubor šablon stránek: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Není bod: zadejte x y, @dx dy, @délka<úhel nebo !x y
 Not a symbol library: {}	Nejde o knihovnu symbolů: {}
@@ -1868,6 +1884,7 @@ On half of the working plane	Na polovině pracovní roviny
 On startup	Při spuštění
 On the centre line, straight from the luminaires that shine in emergency operation	Na ose, přímo ze svítidel svítících v nouzovém provozu
 On the roof, joined to the air-termination conductors; move it to its place	Na střeše, spojená s jímacím vedením; přesuňte ji na její místo
+One category a line, shown first in this order	Jedna kategorie na řádek, zobrazené jako první v tomto pořadí
 One format per line: objects equal in all of them share a row	Jeden formát na řádek: objekty shodné ve všech sdílejí řádek
 One leaf	Jedno křídlo
 One level down	O úroveň níž
@@ -1881,11 +1898,13 @@ Only messages of the current page	Pouze hlášení aktuální stránky
 Only on pages of these types (none ticked: on all)	Jen na stránkách těchto typů (nic nezaškrtnuto: na všech)
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
 Only rows that pass all filters are shown	Zobrazí se jen řádky, které splňují všechny filtry
+Only the largest body	Jen největší těleso
 Only when filled	Jen když je vyplněno
 Only while the messages are of an earlier state and the project as it is now is analysed	Jen dokud jsou hlášení z dřívějšího stavu a projekt v nynější podobě je analyzován
 Open a specific project	Otevřít určitý projekt
 Open and save shared projects, lock pages	Otevírat a ukládat sdílené projekty, zamykat stránky
 Open archive…	Otevřít archiv…
+Open arrow	Otevřená šipka
 Open as project	Otevřít jako projekt
 Open cable ducts	Otevřít kabelové kanály
 Open demo project	Otevřít ukázkový projekt
@@ -2068,6 +2087,7 @@ Paste	Vložit ze schránky
 Patches of sunlight	Sluneční skvrny
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Trasa pro kabely, trubky nebo vodiče nad deskou: klikněte na rohy, poklikáním nebo Enter ukončíte
 Path function text	Text funkce cesty
+Paths, categories and backup	Cesty, kategorie a záloha
 Pattern	Vzor
 Pattern…	Vzor…
 Pause	Pozastavit
@@ -2139,6 +2159,8 @@ Plugin commands	Příkazy pluginů
 Plugin panes	Panely pluginů
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Pluginy přidávají příkazy, kontroly, výkazy a exporty. Externí pluginy se načítají ze složek v proměnné prostředí {} (jedna podsložka se souborem plugin.json pro každý plugin).
 Plus and minus leads from the modules to the inverter	Kladný a záporný vodič od modulů ke střídači
+Point	Bod
+Point {}	Bod {}
 Points	Body
 Points of the centre line	Body osy
 Polygon	Mnohoúhelník
@@ -2249,6 +2271,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Načíst so
 Readdress card	Přeadresovat kartu
 Reading the folder…	Čtení složky…
 Reading the parts file	Čtení souboru dílů
+Reading the project folder	Čtení složky projektu
 Reading the reference drawing failed: {}	Načtení referenčního výkresu selhalo: {}
 Reading the reference drawings	Načítání referenčních výkresů
 Reading {}	Čtení {}
@@ -2327,6 +2350,7 @@ Remove {} old marks	Odebrat staré značky ({})
 Removes the definitions no page or device uses	Odebere definice, které nepoužívá žádná stránka ani přístroj
 Removes the mounting plane with everything mounted on it	Odebere montážní rovinu se vším, co je na ní namontováno
 Removes the option; its content stays in the project	Odebere volbu; její obsah zůstane v projektu
+Removes the point	Odebere bod
 Rename	Přejmenovat
 Rename device	Přejmenovat přístroj
 Rename devices	Přejmenovat přístroje
@@ -2560,6 +2584,7 @@ Section, exploded view and dimensions below belong to view 1.	Řez, rozložený 
 Sector	Výseč
 See-through PV modules	Průhledné FV moduly
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	Pohled na čelní strany konektorů; barvy jsou barvy vodičů a žil kabelů na pinech.
+Segment table	Tabulka segmentů
 Segment {}	Segment {}
 Segment {} shares its id with another segment and cannot be changed here	Segment {} má stejné ID jako jiný segment a zde jej nelze změnit
 Segments	Úseky
@@ -2765,9 +2790,12 @@ Standoff height	Výška distančních sloupků
 Star a command in Plugin commands to pin it here	Označte příkaz hvězdičkou v Příkazy pluginů a připněte ho sem
 Star: the first point refers to all, the others to it	Hvězda: první bod odkazuje na všechny, ostatní na něj
 Start again when the page structure changes	Začít znovu, když se změní struktura stránky
+Start angle	Počáteční úhel
 Start at	Začít od
 Start byte	Počáteční bajt
 Start of a move: Keep connections the other way round	Začátek přesunu: Zachovat propojení obráceně
+Start of the arc	Začátek oblouku
+Start point	Počáteční bod
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Spustí simulaci projektu v klidu, opětovným použitím ji ukončí; dokud běží, nelze stránky upravovat
 Station	Stanice
 Stations and racks	Stanice a nosné rámy
@@ -2906,6 +2934,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	Asistent chce změnit projekt: {}
 The band of 500 mm around the task area, as far as it lies in the room	Pás 500 mm kolem oblasti zrakového úkolu, pokud leží v místnosti
 The baselines changed meanwhile	Základní verze se mezitím změnily
+The browser keeps no settings file: the environment keeps the program default.	Prohlížeč nemá soubor nastavení: prostředí ponechává výchozí hodnotu programu.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Prohlížeč neuchovává soubor nastavení: jméno a poslední projekty si ponechávají výchozí hodnotu programu; počet kroků zpět pochází z projektu nebo z výchozí hodnoty programu.
 The browser's file system cannot be used	Souborový systém prohlížeče nelze použít
 The change request is gone	Požadavek na změnu už neexistuje
@@ -3393,8 +3422,11 @@ Wrap width (mm)	Šířka zalomení (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapsat soubor pro jiný systém; pozdější importy zjistí konflikty vůči tomuto exportu
 Writes the program into the project; a running simulation starts at rest with it	Zapíše program do projektu; běžící simulace s ním začne znovu v klidu
 Writes the saved workspaces to a file for another computer	Zapíše uložené pracovní prostory do souboru pro jiný počítač
+Writing the cache of the project folder	Zápis mezipaměti složky projektu
 Writing…	Píše…
+X axis	Osa X
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y axis	Osa Y
 YYYY-MM-DD	RRRR-MM-DD
 Year	Rok
 Year of weather of {} read	Meteorologický rok {} načten
@@ -3406,6 +3438,7 @@ Your unsaved changes of it are taken back	Vaše neuložené změny v něm budou 
 Your version of {}	Vaše verze z {}
 Your version taken over: {}. Save to store it on the project server.	Vaše verze převzata: {}. Uložte ji na projektový server.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Vaše verze změn, které byly nahrazeny verzí z projektového serveru. Zůstanou zde, dokud je nezahodíte.
+Z axis	Osa Z
 Zoom	Lupa
 Zoom in in the 3D view (held)	Přiblížit 3D pohled (držet)
 Zoom out in the 3D view (held)	Oddálit 3D pohled (držet)

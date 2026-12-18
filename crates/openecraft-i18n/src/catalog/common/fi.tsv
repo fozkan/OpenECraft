@@ -1,7 +1,9 @@
 # English<TAB>Suomi – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(kaikki)
 (no entries)	(ei merkintöjä)
+(no part)	(ei osaa)
 (no structure)	(ei rakennetta)
+(none)	(ei mitään)
 (optional)	(valinnainen)
 --json needs a JSON object	--json vaatii JSON-objektin
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Luettelo
 Catalog id	Luettelon ID
 Category	Luokka
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Luokka; \" / \" erottaa sen tasot, esim. Moottorit / Tähti-kolmio
+Centimetre	Senttimetri
 Centre point	Keskipiste
 Centred	Keskitetty
 Certificates	Sertifikaatit
@@ -164,6 +167,7 @@ Daylight factor	Päivänvalokerroin
 Default value	Oletusarvo
 Degree of protection	Kotelointiluokka
 Delete	Poista
+Density	Tiheys
 Deny	Estä
 Depth	Syvyys
 Descending	Laskeva
@@ -289,6 +293,7 @@ Illuminance of the walls	Seinien valaistusvoimakkuus
 Image	Kuva
 Import	Tuonti
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Tuo PLC-laitteistokokoonpanon AutomationML-muodosta (esim. TIA Portalista viety): asemat, moduulit, osoitteet, aliverkot, porttiyhteydet ja muuttujien kommentit
+Inch	Tuuma
 Incomplete	Keskeneräinen
 Input	Tulo
 Insert after this page (default: at the end)	Lisää tämän sivun jälkeen (oletus: loppuun)
@@ -387,6 +392,8 @@ Measured at the origin	Mitattu liittymiskohdassa
 Median {} %	Mediaani {} %
 Medium	Väliaine
 Metal carriers meeting at a node are connected	Solmussa kohtaavat metalliset kannattimet on yhdistetty
+Metre	Metri
+Millimetre	Millimetri
 Minimum digits of the counter (leading zeros)	Laskurin vähimmäisnumeromäärä (etunollat)
 Missing parameter: {}	Puuttuva parametri: {}
 Missing value for --{}	Puuttuva arvo valitsimelle --{}
@@ -437,6 +444,7 @@ No item with id {}	Ei kohdetta tunnisteella {}
 No item {}	Ei kohdetta {}
 No items to save in {}	Ei tallennettavia kohteita kohteessa {}
 No labeling scheme named {}	Merkintäskeemaa nimeltä {} ei ole
+No layer {}	Ei tasoa {}
 No machine {}	Konetta {} ei ole
 No macro named {}	Ei makroa nimeltä {}
 No observer {}	Ei tarkkailijaa {}
@@ -502,7 +510,6 @@ OK	OK
 Off	Pois
 On	Päällä
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
-Only the items of this kind, e.g. part, symbol or title_block	Vain tämän lajin kohteet, esim. part, symbol tai title_block
 Only web and e-mail addresses (http, https, mailto) are links	Vain verkko- ja sähköpostiosoitteet (http, https, mailto) ovat linkkejä
 Open the dialogs again that were open at exit in the reopened project	Avaa uudelleen avatussa projektissa lopetettaessa auki olleet valintaikkunat uudelleen
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Edellinen sivu
 Price	Hinta
 Price unit	Hintayksikkö
 Privacy	Tietosuoja
+Problem	Ongelma
 Problems	Ongelmat
 Process engineering	Prosessitekniikka
 Product	Tuote
@@ -877,6 +885,7 @@ Unknown parameter: {}	Tuntematon parametri: {}
 Unknown part: {}	Tuntematon osa: {}
 Unknown property: {}	Tuntematon ominaisuus: {}
 Unknown report scheme: {}	Tuntematon raporttimalli: {}
+Unknown report step: {}	Tuntematon raporttivaihe: {}
 Unknown report: {}	Tuntematon raportti: {}
 Unknown scheme: {}	Tuntematon skeema: {}
 Unknown segment	Tuntematon segmentti

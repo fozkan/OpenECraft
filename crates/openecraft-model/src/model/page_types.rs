@@ -124,25 +124,48 @@ impl PageType {
     }
 }
 
+/// What the devices have on a page: the symbols the device index, the device list and the cross references take from it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeviceScope {
+    /// Every function: the page is analysed.
+    Functions,
+    /// Single-line and overview symbols only: a schematic or overview page that is not analysed.
+    Overviews,
+    Nothing,
+}
+
 impl Project {
+    /// The project's own type of page `page`, if it has one.
+    fn own_page_type(&self, page: &Page) -> Option<&PageType> {
+        let base = key_of(page.kind);
+        let key = if page.type_key.is_empty() { base } else { &page.type_key };
+        self.page_types.iter().find(|t| t.key == key && t.base_key() == base)
+    }
+
     /// The type of page `page`: the project's type its `type_key` names (a type of the project with the key of
     /// a built-in type takes its place), else the built-in type of its kind.
     pub fn page_type(&self, page: &Page) -> Cow<'_, PageType> {
-        let base = key_of(page.kind);
-        let key = if page.type_key.is_empty() { base } else { &page.type_key };
-        if let Some(t) = self.page_types.iter().find(|t| t.key == key && t.base_key() == base) {
-            return Cow::Borrowed(t);
+        match self.own_page_type(page) {
+            Some(t) => Cow::Borrowed(t),
+            None => Cow::Owned(builtin(key_of(page.kind)).expect("every page kind has a built-in type")),
         }
-        Cow::Owned(builtin(base).expect("every page kind has a built-in type"))
     }
 
     /// Whether the placements of `page` enter the net, connection and device queries.
     pub fn analysed(&self, page: &Page) -> bool {
-        // Without types of the project the built-in flags decide: no lookup.
-        if self.page_types.is_empty() && page.type_key.is_empty() {
-            return page.kind == PageKind::Schematic;
+        // Of the built-in types only the schematic is.
+        self.own_page_type(page).map_or(page.kind == PageKind::Schematic, |t| t.analysed)
+    }
+
+    /// What the devices have on `page`.
+    pub fn device_scope(&self, page: &Page) -> DeviceScope {
+        if self.analysed(page) {
+            DeviceScope::Functions
+        } else if matches!(page.kind, PageKind::Schematic | PageKind::Overview) {
+            DeviceScope::Overviews
+        } else {
+            DeviceScope::Nothing
         }
-        self.page_type(page).analysed
     }
 
     /// The types a page of kind `kind` may take: its built-in type and the project's types based on it.

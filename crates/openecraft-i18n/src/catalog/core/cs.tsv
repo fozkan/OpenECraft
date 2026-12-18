@@ -25,6 +25,7 @@
 9 · Electrical room	9 · Elektrická místnost
 < 10	< 10
 A blind is lowered by 0 to 1 of its window	Stínění je spuštěno o 0 až 1 svého okna
+A column of a view has only a header, a format and a width	Sloupec pohledu má jen záhlaví, formát a šířku
 A corner of the region is no finite number	Roh oblasti není konečné číslo
 A corner of the region lies more than {} mm from the origin	Roh oblasti leží dál než {} mm od počátku
 A daylight factor lies between 0 and 100 %; 0 takes that of the use	Činitel denní osvětlenosti leží mezi 0 a 100 %; 0 převezme hodnotu využití
@@ -33,6 +34,7 @@ A fabric lets 0 to 1 of the light through, and its openings are at most that	Tka
 A harness or a cable accessory shows a tag other than the name of its device	Kabelový svazek nebo příslušenství kabelu zobrazuje jiné označení než název svého přístroje
 A let line is a variable, not an element	Řádek let je proměnná, ne prvek
 A letter code has the letters A to Z only: {}	Písmenný kód obsahuje jen písmena A až Z: {}
+A level, a sort and an input of a view need a format	Úroveň, řazení a vstup pohledu potřebují formát
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Mezní hodnota hodnocení oslnění leží mezi 10 a 40; 0 převezme hodnotu využití
 A luminaire turns in steps of 90°	Svítidlo se otáčí po krocích 90°
 A name expected at the end of the program	Na konci programu se očekává název
@@ -51,6 +53,7 @@ A room needs at least four walls	Místnost potřebuje alespoň čtyři stěny
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Ukládání tohoto projektu bylo přerušeno před dokončením. Otevřete projekt jednou v desktopovém programu, který ukládání dokončí, a pak jej otevřete znovu zde.
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
 A section number must not be empty or contain a dot	Číslo oddílu nesmí být prázdné ani obsahovat tečku
+A segment of the operation journal cannot be read and stays: {}	Segment deníku operací nelze přečíst a zůstává zachován: {}
 A task area is at least 100 mm wide and deep	Oblast zrakového úkolu je široká a hluboká alespoň 100 mm
 A task area lies between the floor and the ceiling at {} mm	Oblast zrakového úkolu leží mezi podlahou a stropem ve výšce {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Třífázový motor v obou směrech otáčení se vzájemně blokovanými stykači: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně stránky výkazů
@@ -60,6 +63,7 @@ A title block needs a name	Rohové razítko potřebuje název
 A value expected at the end of the program	Na konci programu se očekává hodnota
 A value expected instead of {}	Místo {} se očekává hodnota
 A variable needs a name	Proměnná potřebuje název
+A view cannot list this kind of object yet	Pohled zatím neumí vypsat tento druh objektu
 A whole number expected instead of {}	Místo {} se očekává celé číslo
 A wire, cable symbol, connection definition or cable definition shows a tag other than the name of its cable	Vodič, symbol kabelu, definice spojení nebo definice kabelu zobrazuje jiné označení než název svého kabelu
 A0 landscape	A0 na šířku
@@ -112,6 +116,7 @@ An option cannot hide all pages	Volba nemůže skrýt všechny stránky
 Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
 Analysis	Analýza
+Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Jiný program, který má projekt otevřený, má v deníku operací změny, které ještě nejsou v souborech: jsou ponechány jemu
 Another section here has this number	Jiný oddíl zde už má toto číslo
 Antenna outlet	Anténní zásuvka
 Anticlockwise	Chod vlevo
@@ -141,6 +146,7 @@ Auxiliary function: changeover	Pomocná funkce: přepínací kontakt
 Auxiliary function: main contact	Pomocná funkce: hlavní kontakt
 Auxiliary relay coil R (JIS)	Cívka pomocného relé R (JIS)
 Average (lx)	Průměr (lx)
+Axis of imported 3D models that points up	Osa importovaných 3D modelů směřující nahoru
 B10d	B10d
 Ball valve	Kulový kohout
 Bar	Bar
@@ -169,6 +175,7 @@ Black boxes	Black boxy
 Black boxes / PLC boxes	Black boxy / boxy PLC
 Blackout blind	Zatemňovací roleta
 Blinds are lowered at {} of the {} windows to the sky	Stínění je spuštěno u {} z {} oken směřujících k obloze
+Bodies kept of imported 3D models with several	Ponechaná tělesa importovaných 3D modelů s více tělesy
 Bonding conductor {} refers to the unknown bonding point {}	Vodič pospojování {} odkazuje na neznámý bod pospojování {}
 Bonding conductor {} – {} has no cross-section	Vodič pospojování {} – {} nemá průřez
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Vodič pospojování {} – {} má {} mm², vyžaduje se alespoň {} mm²
@@ -255,9 +262,9 @@ Capacitive sensor, 2-wire	Kapacitní senzor, 2vodičový
 Capacitive sensor, 3-wire	Kapacitní senzor, 3vodičový
 Capacitor	Kondenzátor
 Capacitor, polarized	Kondenzátor, polarizovaný
+Category tree of the part browser	Strom kategorií prohlížeče artiklů
 Ceiling	Strop
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Teploty článků: {} °C (U max), {} °C (U stř.), {} °C (U min)
-Centimetre	Centimetr
 Centre horizontally	Zarovnat vodorovně na střed
 Centre vertically	Zarovnat svisle na střed
 Centrifugal pump	Odstředivé čerpadlo
@@ -317,6 +324,9 @@ Coils / Relays	Cívky / relé
 Coils and contacts	Cívky a kontakty
 Coils, valves, lamps, heaters and motors	Cívky, ventily, kontrolky, topná tělesa a motory
 Collision	Kolize
+Colour of highlighted objects	Barva zvýrazněných objektů
+Colour of new objects being placed	Barva nových objektů při umísťování
+Colour of selected objects	Barva vybraných objektů
 Column Segment is missing	Chybí sloupec Segment
 Column of the main function	Sloupec hlavní funkce
 Column {} cannot be changed	Sloupec {} nelze změnit
@@ -465,6 +475,9 @@ Daylight {} lx with sun, {} lx at the darkest point	Denní světlo {} lx se slun
 Daylight {} lx, {} lx at the darkest point	Denní světlo {} lx, {} lx v nejtmavším bodě
 Daylight: no window to the sky	Denní světlo: žádné okno k obloze
 Daylight: the room has no window to the sky, asked for {}	Denní světlo: místnost nemá okno k obloze, požadováno {}
+Default folder of libraries	Výchozí složka knihoven
+Default folder of projects	Výchozí složka projektů
+Default folder of templates	Výchozí složka šablon
 Default {} ({})	Výchozí {} ({})
 Definition	Definice
 Definition points on no line	Body definice mimo vedení
@@ -477,7 +490,6 @@ Delivery date	Termín dodání
 Delta	Trojúhelník
 Demand (diversity factor {})	Odběr (součinitel soudobosti {})
 Demand {} A above the usable {} A of the supply	Odběr {} A nad využitelnými {} A napájení
-Density	Hustota
 Description (since last revision)	Popis (od poslední revize)
 Description and part	Popis a artikl
 Description of the last revision	Popis poslední revize
@@ -503,6 +515,8 @@ Device tag {} must start with -, =, + or #	Označení {} musí začínat znakem 
 Device {} already exists	Přístroj {} již existuje
 Device {} does not exist	Přístroj {} neexistuje
 Devices and connection points	Přístroje a přípojné body
+Devices by structure	Přístroje podle struktury
+Devices by type	Přístroje podle typu
 Devices should have a part (IEC 60204-1, 17.2: parts list)	Přístroje by měly mít artikl (IEC 60204-1, 17.2: seznam dílů)
 Devices without power loss	Přístroje bez ztrátového výkonu
 Dew point (°C)	Rosný bod (°C)
@@ -532,6 +546,7 @@ Disconnector 3-pole, lockable	Odpojovač 3pólový, uzamykatelný
 Disconnector 4-pole	Odpojovač 4pólový
 Disconnector 4-pole, lockable	Odpojovač 4pólový, uzamykatelný
 Displacement	Zdvihový objem
+Distance at which the pointer snaps to a key point	Vzdálenost, na kterou se ukazatel přichytí ke klíčovému bodu
 Distribution board	Rozvodnice
 Distribution board (IEC 61439)	Rozvodnice (IEC 61439)
 Division by zero in the formula	Dělení nulou ve vzorci
@@ -846,6 +861,7 @@ Heating element three-phase	Topné těleso třífázové
 Heating, ventilation and air conditioning	Vytápění, větrání a klimatizace
 Height of the room	Výška místnosti
 Hertz	Hertz
+Hide the axis triad of the 3D view	Skrýt osový kříž 3D zobrazení
 High-risk task area	Pracoviště se zvýšeným rizikem
 Higher-level product (-)	Nadřazený produkt (-)
 Higher-level product of the page	Nadřazený produkt stránky
@@ -911,7 +927,6 @@ In engineering	V projektování
 In production	Ve výrobě
 In the ceiling, along the walls	Ve stropě, podél stěn
 In the floor, along the walls	V podlaze, podél stěn
-Inch	Palec
 Incoming supply	Napájecí přívod
 Indicator lamp	Signálka
 Indicator lamp HL (GB)	Signálka HL (GB)
@@ -983,6 +998,7 @@ JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Propojky
 Junction box	Odbočná krabice
+Keep a backup of a project file when it is saved	Při uložení ponechat zálohu souboru projektu
 Keep free	Ponechat volné
 Kelvin	Kelvin
 Key switch NC	Spínač na klíč, rozpínací
@@ -1147,11 +1163,9 @@ Message levels	Úrovně hlášení
 Metal cable carrier	Kovová kabelová nosná konstrukce
 Meter	Měřidlo
 Meters, current transformers and drives in the main circuit	Měřicí přístroje, transformátory proudu a pohony v silovém obvodu
-Metre	Metr
 Metric horsepower	Koňská síla (metrická)
 Milliampere	Miliampér
 Millibar	Milibar
-Millimetre	Milimetr
 Millisecond	Milisekunda
 Millivolt	Milivolt
 Minimum	Minimum
@@ -1269,7 +1283,6 @@ No free place for a cable gland on the faces the cable can leave through: make r
 No furniture and no task area {}	Žádný nábytek ani oblast zrakového úkolu {}
 No identifying letter for the device tag.	Žádné kódové písmeno pro označení přístroje.
 No known column in the header row	V záhlaví není žádný známý sloupec
-No layer {}	Žádná vrstva {}
 No level {}	Žádné podlaží {}
 No light	Žádné světlo
 No luminaire of the room shines	Žádné svítidlo místnosti nesvítí
@@ -1324,6 +1337,8 @@ Not connected	Nepřipojeno
 Not in the single-line diagram	Není v jednopólovém schématu
 Not of the form the reader takes: {}	Nemá tvar, který čtečka přijímá: {}
 Not reached	Nedosaženo
+Not redone: {} changed {} since the undo	Neopakováno: {} od vrácení změnil {}
+Not undone: {} changed {} since this step	Nevráceno: {} od tohoto kroku změnil {}
 Nothing required	Nic nepožadováno
 Number of NC contacts	Počet rozpínacích kontaktů
 Number of NO contacts	Počet spínacích kontaktů
@@ -1624,7 +1639,6 @@ Pressure switch NO	Tlakový spínač spínací
 Pressure switch NO (NFPA)	Tlakový spínač, spínací (NFPA)
 Primary voltage	Primární napětí
 Printed circuit board {}	Deska plošných spojů {}
-Problem	Problém
 Process component	Procesní komponenta
 Process connection	Procesní přípojka
 Process function	Procesní funkce
@@ -1961,6 +1975,7 @@ Single-pole switching devices in the line conductors	Jednopólové spínače ve 
 Siren	Siréna
 Site address	Adresa místa instalace
 Size (mm)	Velikost (mm)
+Size of the grips of a selected item	Velikost úchytů vybraného prvku
 Skipped	Přeskočeno
 Slats	Lamely
 Slats are above 0 and at most 500 mm wide and apart	Lamely jsou široké a od sebe vzdálené více než 0 a nanejvýš 500 mm
@@ -2130,6 +2145,7 @@ Terminal {}	Svorka {}
 Terminal, square (CH)	Svorka, čtvercová (CH)
 Termination (from)	Zakončení (od)
 Termination (to)	Zakončení (do)
+Tessellation quality of imported 3D models	Kvalita teselace importovaných 3D modelů
 Text file	Textový soubor
 Texts of further placements dropped, as their functions have others: {}	Texty dalších umístění zahozeny, protože jejich funkce mají jiné: {}
 Texts of symbols that show a parameter of the placed symbol	Texty symbolů, které zobrazují parametr umístěného symbolu
@@ -2187,6 +2203,7 @@ The function shown by {} is not in the project	Funkce zobrazená symbolem {} nen
 The glare from the windows at the seat with the most: DGP {}, {}	Oslnění od oken na místě s nejvyšší hodnotou: DGP {}, {}
 The illuminance outside is above 0	Venkovní osvětlenost je nad 0
 The index of the project names no file layout: it was not written by OpenECraft	Index projektu neuvádí rozložení souborů: nebyl zapsán aplikací OpenECraft
+The inputs of a view need names of their own	Vstupy pohledu potřebují vlastní názvy
 The item is no frame in an opening of a side wall	Prvek není rámeček v otvoru boční stěny
 The key {} is no ID of the form client.counter	Klíč {} není ID ve tvaru client.counter
 The key {} is written more than once	Klíč {} je zapsán vícekrát
@@ -2267,6 +2284,7 @@ The symbol has no connection points.	Symbol nemá žádné přípojné body.
 The symbol has no name.	Symbol nemá název.
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
+The view {} has no input named {}	Pohled {} nemá vstup s názvem {}
 The wall zone and the distance of the points cannot be negative	Okrajová zóna a vzdálenost bodů nemohou být záporné
 The weather file has {} of the 8760 hours of a year	Soubor počasí má {} z 8760 hodin roku
 The weather file states no latitude and longitude	Soubor počasí neuvádí zeměpisnou šířku a délku
@@ -2303,6 +2321,7 @@ Through-beam transmitter	Vysílač jednocestné závory
 Thyristor	Tyristor
 Tightening torque	Utahovací moment
 Tilted on a flat roof	Skloněně na ploché střeše
+Time a key point stays marked after the pointer left it	Doba, po kterou zůstane klíčový bod označen poté, co jej ukazatel opustil
 Time function	Časová funkce
 Time range	Časový rozsah
 Time relay coil KT (GB)	Cívka časového relé KT (GB)
@@ -2387,6 +2406,7 @@ UV resistant	Odolný proti UV
 Unbalance {} %	Nesymetrie {} %
 Undervoltage relay	Podpěťové relé
 Unexpected {}	Neočekávané: {}
+Unit of length of imported 3D models that name none	Jednotka délky importovaných 3D modelů, které žádnou neuvádějí
 Unit of measurement	Měrná jednotka
 Unit price	Jednotková cena
 Unknown cable {}	Neznámý kabel {}
@@ -2399,7 +2419,6 @@ Unknown letter-code class: {}	Neznámá třída písmenného kódu: {}
 Unknown macro	Neznámé makro
 Unknown name {} in the formula	Neznámý název {} ve vzorci
 Unknown object: {}	Neznámý objekt: {}
-Unknown report step: {}	Neznámý krok výkazu: {}
 Unknown representation type: {}	Neznámý typ zobrazení: {}
 Unknown revision	Neznámá revize
 Unknown settings level: {}	Neznámá úroveň nastavení: {}
@@ -2634,6 +2653,10 @@ yellow	žlutá
 {} cannot be changed	{} nelze změnit
 {} cannot be removed	{} nelze odebrat
 {} cannot be renamed	{} nelze přejmenovat
+{} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Změny deníku operací v rozporu se změnami provedenými mezitím v souborech: {}; soubory si ponechávají své hodnoty
+{} changes of the operation journal were not in the files yet: they were replayed	Změny deníku operací, které ještě nebyly v souborech, byly znovu použity: {}
+{} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Změny deníku operací, které ještě nebyly v souborech, byly znovu použity na soubory, které mezitím změnil jiný program: {}
+{} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Změny celých polí v deníku operací nelze znovu použít, deník neobsahuje jejich hodnoty: {}
 {} differences taken over	Převzato rozdílů: {}
 {} does not take these values	{} tyto hodnoty nepřijímá
 {} does not take {} and {}	{} nepřijímá {} a {}
@@ -2737,6 +2760,7 @@ yellow	žlutá
 {} single part assignments converted to part lists	{} jednotlivých přiřazení artiklů převedeno na seznamy artiklů
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
+{} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
 {} takes a whole number from {} to {}	{} přijímá celé číslo od {} do {}
 {} takes {} values	Počet hodnot, které přijímá {}: {}
 {} texts are not translated into {}	Nepřeložené texty do jazyka {1}: {0}
@@ -2800,6 +2824,7 @@ yellow	žlutá
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: zemnič {} nemá zdi, podél kterých by vedl: budova nemá místnosti ani střechy
 {}: earth rod {} stands inside the walls of the building	{}: tyčový zemnič {} stojí uvnitř zdí budovy
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: poruchový proud {} A na {} neodpojí do {} s (potřeba {} A)
+{}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: definice funkce {} neuvádí žádné páry odpovídající přípojným bodům, potenciál tam končí
 {}: function texts differ in the single-line diagram and the schematic	{}: texty funkcí se v jednopólovém schématu a ve schématu zapojení liší
 {}: hole of {} is too close to the cutout of {} on the {}	{}: otvor {} je příliš blízko výřezu {} na {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: otvor {} na {} leží v oblasti zakázané pro výřezy

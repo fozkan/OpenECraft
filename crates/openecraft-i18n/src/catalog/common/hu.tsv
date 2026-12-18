@@ -1,7 +1,9 @@
 # English<TAB>Magyar – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(összes)
 (no entries)	(nincsenek bejegyzések)
+(no part)	(nincs alkatrész)
 (no structure)	(nincs struktúra)
+(none)	(nincs)
 (optional)	(nem kötelező)
 --json needs a JSON object	A --json JSON-objektumot vár
 2D view	2D nézet
@@ -79,6 +81,7 @@ Catalog	Katalógus
 Catalog id	Katalógusazonosító
 Category	Kategória
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategória; a \" / \" választja el a szintjeit, pl. Motorok / Csillag-delta
+Centimetre	Centiméter
 Centre point	Középpont
 Centred	Középre igazítva
 Certificates	Tanúsítványok
@@ -165,6 +168,7 @@ Daylight factor	Nappali fénytényező
 Default value	Alapértelmezett érték
 Degree of protection	Védettségi fokozat
 Delete	Törlés
+Density	Sűrűség
 Deny	Megtagadás
 Depth	Mélység
 Descending	Csökkenő
@@ -291,6 +295,7 @@ Illuminance of the walls	A falak megvilágítása
 Image	Kép
 Import	Importálás
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	PLC-hardverkonfigurációt importál AutomationML-ből (pl. a TIA Portalból exportálva): állomások, modulok, címek, alhálózatok, portkapcsolatok és változómegjegyzések
+Inch	Hüvelyk
 Incomplete	Hiányos
 Input	Bemenet
 Insert after this page (default: at the end)	Beszúrás ezen oldal után (alapértelmezés: a végére)
@@ -389,6 +394,8 @@ Measured at the origin	A betáplálási ponton mérve
 Median {} %	Medián {} %
 Medium	Közeg
 Metal carriers meeting at a node are connected	Az egy csomópontban találkozó fém kábeltartók össze vannak kötve
+Metre	Méter
+Millimetre	Milliméter
 Minimum digits of the counter (leading zeros)	A számláló minimális számjegyszáma (vezető nullák)
 Missing parameter: {}	Hiányzó paraméter: {}
 Missing value for --{}	Hiányzó érték: --{}
@@ -439,6 +446,7 @@ No item with id {}	Nincs {} azonosítójú elem
 No item {}	Nincs {} elem
 No items to save in {}	Nincs menthető elem itt: {}
 No labeling scheme named {}	Nincs ilyen nevű feliratozási séma: {}
+No layer {}	Nincs {} réteg
 No machine {}	Nincs ilyen gép: {}
 No macro named {}	Nincs {} nevű makró
 No observer {}	Nincs ilyen megfigyelő: {}
@@ -504,7 +512,6 @@ OK	OK
 Off	Ki
 On	Be
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
-Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
 Open the dialogs again that were open at exit in the reopened project	Az újra megnyitott projektben a kilépéskor nyitva lévő párbeszédablakok újbóli megnyitása
 OpenECraft	OpenECraft
@@ -605,6 +612,7 @@ Previous page	Előző oldal
 Price	Ár
 Price unit	Áregység
 Privacy	Adatvédelem
+Problem	Probléma
 Problems	Problémák
 Process engineering	Folyamattechnika
 Product	Termék
@@ -879,6 +887,7 @@ Unknown parameter: {}	Ismeretlen paraméter: {}
 Unknown part: {}	Ismeretlen alkatrész: {}
 Unknown property: {}	Ismeretlen tulajdonság: {}
 Unknown report scheme: {}	Ismeretlen kimutatásséma: {}
+Unknown report step: {}	Ismeretlen kimutatáslépés: {}
 Unknown report: {}	Ismeretlen kimutatás: {}
 Unknown scheme: {}	Ismeretlen séma: {}
 Unknown segment	Ismeretlen szegmens

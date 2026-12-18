@@ -32,12 +32,19 @@ the version of its operation format (`"v"`), so a reader knows which upgrade ste
   Share links, the projects of a server, compared projects, templates and the files importers read are not written
   over and are not asked about. The command line and MCP tools read one without asking
   and ask only before writing it over: `open_project` with `upgrade` agrees, `--project` refuses to write
-  it (`convert_project` upgrades it) and batches of project properties skip it. A project in a newer format than the app is not opened at
+  it without `--upgrade` (`convert_project` upgrades it) and batches of project properties skip it. A project in a newer format than the app is not opened at
   all, locally or on a server: the message names the file format of the project, the version of this app and the
   newest format it opens, and tells the user to update OpenECraft (the table below gives the release that first
   opens a format). The editor, the command line and MCP tools, the project server
   and the merge driver refuse it; a recovery copy of a newer format is not restored at start-up. Unknown fields of
   a newer file therefore never need to be kept.
+- **Upgrade before saving:** a project in format 8 to 10 that comes to hold what only format 11 keeps is asked about
+  before the file or folder is first written in format 11 (`store::raised_from`), with the same backup
+  (`store::keep_original`). No writes nothing: the project stays unsaved, and a project folder takes no changes
+  (`Session::hold_raise`) until the user agrees, at the next Save, or undoes what needs the format. A file the browser
+  writes back to and a folder kept in the browser are asked about without a backup. The command line and MCP tools
+  refuse to write it without `upgrade`. A project the running session saved first is not asked about, nor are the
+  projects of a server, which have no original on the computer.
 - **Git:** the upgrade is a commit of its own ("Upgrade project to format N"), so the diffs of real work stay small.
   Everyone on the team then needs an app that reads format N; the merge driver refuses a file in a format newer
   than its own and tells the user to update the app (it checks `project.format` of the index, `*.oecp` of a split

@@ -290,7 +290,7 @@ Subproject file to write (.oec)	要写入的子项目文件 (.oec)
 Take the changes over (otherwise only a preview)	采用更改（否则仅预览）
 Take the rights of the role away instead	改为收回该角色的权限
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	将页移出为子项目文件；在重新插入子项目之前，这些页在此处保持锁定
-Takes the checks switched off and the message levels of a check scheme file	采用检查方案文件中已关闭的检查和消息级别
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	将检查方案文件中已关闭的检查和消息级别采用到项目的检查方案中，项目随后使用该方案
 Takes the settings a settings scheme file carries	采用设置方案文件中包含的设置
 Target folder id (root for the top folder); default the folder the project was opened from	目标文件夹 ID（root 表示顶层文件夹）；默认为打开项目时所在的文件夹
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	必须匹配的技术数据，例如 {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

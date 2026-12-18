@@ -455,7 +455,7 @@ impl Batch {
             if changes.is_empty() || !write {
                 return Ok((changes, None));
             }
-            refuse_older(&conversion)?;
+            refuse_older(&conversion, &prj)?;
             FolderStore::create(file, &prj)?;
             return Ok((changes, Some(Entry::of(path, &prj, None))));
         }
@@ -483,7 +483,7 @@ impl Batch {
         if changes.is_empty() {
             return Ok((changes, None));
         }
-        refuse_older(&conversion)?;
+        refuse_older(&conversion, &prj)?;
         let out = if archive::is_archive(bytes) {
             let m = archive::manifest(bytes).unwrap_or_default();
             let pdf = pdf.filter(|_| m.files.iter().any(|f| f == "project.pdf"));
@@ -496,9 +496,9 @@ impl Batch {
     }
 }
 
-/// D-R5: a batch never rewrites a project of an older file format in the current one behind the user's back.
-fn refuse_older(conv: &archive::Conversion) -> Result<(), String> {
-    if conv.converted() {
+/// D-R5: a batch never rewrites a project of an older file format in a newer one behind the user's back.
+fn refuse_older(conv: &archive::Conversion, prj: &Project) -> Result<(), String> {
+    if conv.converted() || crate::store::raises(conv.from, prj) {
         return Err(tr_fmt!("The project is in the older file format {}: upgrade it first", conv.from));
     }
     Ok(())

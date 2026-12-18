@@ -228,9 +228,9 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     assert!(!folder_changed("plant/", &changed).contains("plant/pages"), "names below the project folder");
     assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), folder::save_stopped());
     // A project file is written whole, an archive as an archive.
-    let file = WebTarget::File { handle, archive: false };
+    let file = WebTarget::File { handle, archive: false, format: 8 };
     assert!(matches!(file.write(&edited, || Ok(Vec::new())).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));
-    let archive = WebTarget::File { handle, archive: true };
+    let archive = WebTarget::File { handle, archive: true, format: 8 };
     assert!(matches!(archive.write(&edited, || Ok(b"PK".to_vec())).unwrap(), (Write::File(bytes), None) if bytes == b"PK"));
 }
 
@@ -376,6 +376,88 @@ fn a_project_folder_read_to_compare_or_insert_keeps_no_open_cache() {
         open_project(&name, b"").unwrap();
         assert!(cache.is_dir(), "an open to edit writes the open cache");
     });
+}
+
+/// A project folder whose first page has a damaged graphics file (a bad merge), opened.
+fn damaged_folder(name: &str) -> (std::path::PathBuf, Project) {
+    let dir = temp_dir(name);
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &prj).unwrap();
+    std::fs::write(dir.join("plant").join(openecraft_core::storage::graphics::path(prj.pages[0].id)), b"{\"shapes\": [{\"id\": ").unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project;
+    (dir, loaded)
+}
+
+/// Review of PR 9: Save as a project file of a project whose drawing cannot be read fails, never
+/// an empty file reported as saved.
+#[test]
+fn save_as_oec_of_a_drawing_that_cannot_be_read_fails_and_writes_nothing() {
+    let (dir, loaded) = damaged_folder("io-save-damaged");
+    let file = dir.join("Plant.oec");
+    let err = write_project(&FileIo::default(), &file.display().to_string(), &loaded, &mut None, None).unwrap_err();
+    assert!(err.contains(&openecraft_core::storage::graphics::path(loaded.pages[0].id)), "{err}");
+    assert!(!file.exists(), "no file written");
+}
+
+#[test]
+fn a_project_folder_is_read_beside_the_window_and_a_file_at_once() {
+    let dir = temp_dir("io-beside");
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &demo_project()).unwrap();
+    assert!(reads_beside(&manifest.display().to_string()));
+    assert!(!reads_beside(&dir.join("plant.oec").display().to_string()));
+    assert!(!reads_beside("drawing.dxf"));
+}
+
+#[test]
+fn the_auto_backup_keeps_the_older_project_file_when_it_is_saved_over() {
+    use openecraft_core::settings::{with_levels, Levels, AUTO_BACKUP};
+    let dir = temp_dir("io-backup");
+    let io = FileIo::default();
+    let file = dir.join("plant.oec").display().to_string();
+    let backup = format!("{file}.bak");
+    let mut prj = demo_project();
+    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    let first = std::fs::read(&file).unwrap();
+    // Without the setting no backup is kept.
+    prj.info.name = "Second".into();
+    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    assert!(!Path::new(&backup).exists());
+    let second = std::fs::read(&file).unwrap();
+    assert_ne!(first, second);
+    let user = Levels { user: [(AUTO_BACKUP.to_string(), "true".to_string())].into_iter().collect(), ..Levels::default() };
+    with_levels(user, || {
+        prj.info.name = "Third".into();
+        assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+        assert_eq!(std::fs::read(&backup).unwrap(), second, "the file before the save");
+        assert_ne!(std::fs::read(&file).unwrap(), second);
+        // A new file has nothing to keep.
+        assert_eq!(keep_backup(&dir.join("new.oec").display().to_string(), true), Ok(None));
+    });
+    assert_eq!(keep_backup(&file, false), Ok(None));
+}
+
+#[test]
+fn the_dialogs_of_projects_templates_and_libraries_start_in_the_default_folders() {
+    use openecraft_core::settings::{with_levels, Levels, LIBRARIES_FOLDER, PROJECTS_FOLDER, TEMPLATES_FOLDER};
+    let projects = temp_dir("io-projects-folder").display().to_string();
+    let templates = temp_dir("io-templates-folder").display().to_string();
+    assert_eq!(Purpose::Project.start_folder(), None);
+    let user = Levels { user: [(PROJECTS_FOLDER, projects.as_str()), (TEMPLATES_FOLDER, templates.as_str())].into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Levels::default() };
+    with_levels(user, || {
+        for purpose in [Purpose::Project, Purpose::ProjectInWindow, Purpose::Compare, Purpose::Subproject] {
+            assert_eq!(purpose.start_folder().as_deref(), Some(projects.as_str()), "{purpose:?}");
+        }
+        assert_eq!(Purpose::ProjectTemplate.start_folder().as_deref(), Some(templates.as_str()));
+        assert_eq!(Purpose::Forms.start_folder().as_deref(), Some(templates.as_str()));
+        assert_eq!(Purpose::Parts.start_folder(), None, "no folder of libraries is set");
+        assert_eq!(Purpose::Image.start_folder(), None, "a picture has no default folder");
+        assert_eq!(projects_folder().as_deref(), Some(projects.as_str()));
+    });
+    assert_eq!(Purpose::Macros.default_folder(), Some(LIBRARIES_FOLDER));
 }
 
 #[test]

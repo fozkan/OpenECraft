@@ -114,7 +114,7 @@ pub fn condition_edit(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::De
 
 pub fn result_color(ok: bool) -> Color32 {
     if ok {
-        Color32::from_rgb(50, 170, 80)
+        crate::style::ok()
     } else {
         crate::style::error()
     }

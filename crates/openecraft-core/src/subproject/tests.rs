@@ -172,11 +172,12 @@ fn a_subproject_keeps_its_reserved_ids_through_a_project_folder_and_an_archive()
 
 #[test]
 fn a_subproject_of_a_working_copy_reserves_ids_of_client_0() {
-    use crate::objectid::{client_of, counter_of};
+    use crate::objectid::{client_of, given_counter};
     let mut prj = demo_project();
     prj.work_as(&crate::working_copy::Computer::new(|| 1), "p", 4);
     assert_ne!(prj.client, 0);
-    let top = prj.object_ids().into_iter().filter(|id| client_of(*id) == 0).map(counter_of).max().unwrap();
+    // Derived ids (the number points of wires) are not counted.
+    let top = prj.object_ids().into_iter().filter(|id| client_of(*id) == 0).filter_map(given_counter).max().unwrap();
     let ids = select_pages(&prj, &["2".into(), "3".into()], "").unwrap();
     let mut sub = extract(&mut prj, "Drives", "", &ids, "2026-10-01").unwrap();
     // The subproject creates ids of client 0, above those the project holds.

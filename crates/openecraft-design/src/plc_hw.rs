@@ -133,7 +133,7 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
     let mut counts = [(0, 0, 0); 2];
     let mut seen=std::collections::HashSet::new();
-    for s in prj.pages.iter().filter(|p|p.kind==PageKind::Schematic).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {
+    for s in prj.pages.iter().filter(|p|prj.analysed(p)).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {
         if let Some(def) = prj.symbol(&s.sym) {
             if def.has_plc_channels() {
                 for (index,c) in def.plc_channels.iter().enumerate() {

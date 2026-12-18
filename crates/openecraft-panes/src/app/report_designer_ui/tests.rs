@@ -217,6 +217,6 @@ fn what_a_newer_version_wrote_is_shown_by_its_name_and_kept() {
         report_designer_pane(&mut session, &mut st, &plugins, 0, false, ui);
     })
     .drop_without_applying_deltas();
-    let edit = st.edit(0, &session.prj);
+    let edit = st.edit_of(0, &session.prj);
     assert!(!edit.changed() && edit.draft == stored, "drawing changes nothing");
 }

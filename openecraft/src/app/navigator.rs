@@ -138,7 +138,7 @@ impl App {
                     let structured = !by_type && groups.iter().any(|g| !g.0.is_empty());
                     let prj = &self.session.prj;
                     let placing = self.editor.place_tag.clone();
-                    let selected = self.selected_tag();
+                    let selected = self.tree_tag();
                     let scroll = self.scroll_nav;
                     let mut menu: Option<(String, drawing_ui::DeviceAction)> = None;
                     let mut device = |ui: &mut egui::Ui, tag: &String| {

@@ -17,6 +17,7 @@ A report definition named {} exists already	{} adlı bir rapor tanımı zaten va
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
+A view definition as JSON instead of view, as define_view takes it; it is not stored	view yerine JSON olarak bir görünüm tanımı, define_view komutunun aldığı gibi; saklanmaz
 A wire needs at least two points	Bir tel en az iki nokta gerektirir
 A year without a file, made up of clear, partly cloudy and overcast days	Dosyasız bir yıl; açık, parçalı bulutlu ve kapalı günlerden oluşur
 A {} has no {}; it takes {}	{} için {} yok; şunları alır: {}
@@ -281,6 +282,7 @@ Deletes a region; the devices in it take the structure of the place around	Bir b
 Deletes a report definition of the project	Projenin bir rapor tanımını siler
 Deletes a simulation scenario	Bir simülasyon senaryosunu siler
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Projenin bir antedini siler; onu seçen sayfalar, sayfa şablonları, çizim çerçeveleri ve sayfa türleri varsayılanı alır
+Deletes a view definition of the project	Projenin bir görünüm tanımını siler
 Deletes a wire colour code of the project that no wire or potential uses	Hiçbir telin veya potansiyelin kullanmadığı bir proje tel renk kodunu siler
 Deletes a work area	Bir çalışma alanını siler
 Deletes symbols, wires, texts and shapes	Sembolleri, telleri, metinleri ve şekilleri siler
@@ -442,6 +444,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Bara işleme makinesinin programını oluşturur: kesimler, zımbalanmış delikler ve bükümler
 Give a device tag or a part number	Bir cihaz etiketi veya parça numarası girin
 Give either a page or a building and a level	Ya bir sayfa ya da bir bina ve bir seviye verin
+Give either view or definition	view veya definition parametrelerinden yalnızca birini verin
 Give only one of {}	{} içinden yalnızca birini verin
 Give the latitude and the longitude together	Enlemi ve boylamı birlikte verin
 Give the latitude and the longitude: the reference point of the plot has none	Enlemi ve boylamı verin: arsanın referans noktasında yok
@@ -536,6 +539,7 @@ Invalid report definition: {}	Geçersiz rapor tanımı: {}
 Invalid segment name: {}	Geçersiz segment adı: {}
 Invalid title block elements: {}	Geçersiz antet öğeleri: {}
 Invalid value for {}: {}	{} için geçersiz değer: {}
+Invalid view definition: {}	Geçersiz görünüm tanımı: {}
 It goes back by itself while nothing moves it forward	Hiçbir şey ileri hareket ettirmediği sürece kendiliğinden geri döner
 Item id	Öğe kimliği
 Item id of the frame	Çerçevenin öğe kimliği
@@ -677,6 +681,7 @@ Lists the terminations chosen for wire ends and the kinds there are	Tel uçları
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Antetleri (yerleşik ve projeye ait) öğeleriyle, projenin varsayılanını ve yer tutucuları listeler
 Lists the translation dictionary of the project texts (source line and translations)	Proje metinlerinin çeviri sözlüğünü listeler (kaynak satır ve çeviriler)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Bir odanın aydınlatma hesaplaması için sahip olabileceği kullanımları, her birinin istediği aydınlık şiddeti (lx), düzgünlük ve kamaşma değerlendirmesi sınırı (UGR) ile listeler
+Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Görünümleri listeler (yerleşik, eklentilerin ve projenin gezginleri ve nesne listeleri): run_view için ad, başlık ve girişler
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Sayfalara yerleştirilen pencere makrolarını (makro kutuları) makro, varyant, yer tutucu değerleri ve öğe sayısıyla birlikte listeler
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Devrenin simülasyonda hareket ettirdiklerini listeler: projenin hareketleri ve akışkan şemasındaki silindirler için oluşturulanlar, onları hareket ettiren cihazlar ve konum şalterleriyle birlikte
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Aydınlatma hesaplamasının odalar hakkında bildiklerini listeler: kullanım, gerekli aydınlık şiddeti (lx), düzgünlük, çalışma düzlemi, yansıtma oranları ve armatürler; odanın kat planındaki yerleri (x, z mm cinsinden), tabandan yükseklikleri, ışık akısı (lm), güç (W) ve ışık dağılımlarının kaynağı (file, flux: yalnızca ışık akısı biliniyor, none)
@@ -732,6 +737,7 @@ Mirror the symbol	Sembolü yansıt
 Modification time of the linked file, seconds since 1970	İlişkilendirilmiş dosyanın değiştirilme zamanı, 1970'ten beri saniye
 Month of the moment the daylight is shown at, 1 to 12; give it with the day	Gün ışığının gösterildiği anın ayı, 1 ila 12; günle birlikte verin
 Month, 1 to 12; give it with the day	Ay, 1 ila 12; günle birlikte verin
+Most objects to show (default 200)	Gösterilecek en fazla nesne sayısı (varsayılan 200)
 Motions of the simulation	Simülasyonun hareketleri
 Mounting height above the floor in mm (default: that of the part)	Zeminden mm cinsinden montaj yüksekliği (varsayılan: parçanınki)
 Mounting layout: the one face shown alone, larger and with the legend plates of its devices (plate, door, left, right, rear, roof or bottom); all: every face that carries items	Montaj yerleşimi: tek başına, daha büyük ve cihazlarının etiket plakalarıyla gösterilen yüz (plate, door, left, right, rear, roof veya bottom); all: eleman taşıyan tüm yüzler
@@ -787,6 +793,7 @@ Name of the scheme (empty: the selected one)	Düzenin adı (boş: seçili olan)
 Name of the segment	Segmentin adı
 Name of the title block	Antedin adı
 Name of the title block (with page_type: empty removes the choice)	Antedin adı (page_type ile: boş seçimi kaldırır)
+Name of the view definition	Görünüm tanımının adı
 Name of the work area	Çalışma alanının adı
 Name or id; the tag for places	Ad veya kimlik; yerleşimler için etiket
 Name placed by hand: X offset from the insertion point in mm	Elle yerleştirilen ad: ekleme noktasından mm cinsinden X uzaklığı
@@ -796,6 +803,7 @@ Name, e.g. the location +M1	Ad, ör. +M1 konumu
 Name, parameters, formulas and page conditions of a project template	Bir proje şablonunun adı, parametreleri, formülleri ve sayfa koşulları
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Ad: saatin tersi yönde derece cinsinden dönüş (90 aşağıdan yukarı okunur); kaydırma olmadan dikey bir noktada 90 veya 270 metni iletken boyunca yerleştirir, başka bir açı onu çapası etrafında döndürür
 Native macro JSON, or a macro library (JSON) with the macro given by name	JSON biçiminde yerel makro veya makronun adıyla belirtildiği bir makro kütüphanesi (JSON)
+Navigators and lists of objects as definitions	Tanım olarak gezginler ve nesne listeleri
 New corners of the outline in mm	Dış hattın mm cinsinden yeni köşeleri
 New device tag	Yeni cihaz etiketi
 New identifier	Yeni tanımlayıcı
@@ -848,6 +856,7 @@ No standard size of {} holds the layout of {}	{0} standart boyutlarından hiçbi
 No text with id {}	{} kimlikli metin yok
 No three wires meet at {} / {} mm: give the direction of the stem	{} / {} mm'de üç tel birleşmiyor: gövdenin yönünü belirtin
 No transformer: set {} first	Transformatör yok: önce {} ayarlayın
+No view definition named {}	{} adlı görünüm tanımı yok
 No wire at {} / {} mm	{} / {} mm konumunda tel yok
 No wire colour code {} in the project	Projede {} tel renk kodu yok
 No work area named {}	{} adlı çalışma alanı yok
@@ -869,6 +878,7 @@ Number of copies (default 1)	Kopya sayısı (varsayılan 1)
 Number of cores of the cable (default: 3, three-phase 5)	Kablonun damar sayısı (varsayılan: 3, üç fazlı 5)
 Number of equal bars	Aynı baraların sayısı
 Number of indexed values (0 = a single value)	İndeksli değer sayısı (0 = tek bir değer)
+Number of objects of the group to skip (default 0)	Grubun atlanacak nesne sayısı (varsayılan 0)
 Number of rows	Satır sayısı
 Number of the control point along the route, from 1	Güzergâh boyunca ara noktanın numarası, 1'den başlar
 Number of the control point along the route, from 1 (all if missing)	Güzergâh boyunca ara noktanın numarası, 1'den başlar (yoksa tümü)
@@ -895,12 +905,14 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Yalnızca bu kütüphane öğesi türü için (ör. plot_frame): tek başına general ona yalnızca General verir, boş bir sıra onu projenin listesine geri döndürür
 Only lines without a translation into this language	Yalnızca bu dile çevirisi olmayan satırlar
 Only list the new tags, change nothing	Yalnızca yeni etiketleri listele, hiçbir şeyi değiştirme
-Only meters and generic functions declare pairs of connection points the current passes through	Yalnızca ölçü aletleri ve genel işlevler akımın geçtiği bağlantı noktası çiftlerini bildirir
+Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Yalnızca ölçü aletleri, genel işlevler ve potansiyeli ileten işlevler bağlantı noktası çiftlerini bildirir
 Only schematic, overview and graphics pages keep a grid size	Yalnızca şema, genel bakış ve grafik sayfaları bir ızgara boyutu tutar
 Only shows the package, no job is recorded	Yalnızca paketi gösterir, iş emri kaydedilmez
 Only shows what would change	Yalnızca nelerin değişeceğini gösterir
 Only the area around the items, in the middle	Yalnızca öğelerin çevresindeki alan, ortada
+Only the items of this kind, e.g. part, symbol or title_block	Yalnızca bu türdeki öğeler, ör. part, symbol veya title_block
 Only the items whose number starts with these segments, e.g. 1.10	Yalnızca numarası bu segmentlerle başlayan öğeler, ör. 1.10
+Only the objects of this work area	Yalnızca bu çalışma alanının nesneleri
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Yalnızca bu yapı düğümünün sayfaları, ör. =A1, +L1 veya =A1+L1
 Only the pages of this work area (list_structure)	Yalnızca bu çalışma alanının sayfaları (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Yalnızca bu düzeyden gelen ayarlar: default, company, workstation, user veya project
@@ -1060,6 +1072,7 @@ Project languages, dictionary and translations	Proje dilleri, sözlük ve çevir
 Project reports	Proje raporları
 Project statistics	Proje istatistikleri
 Project templates	Proje şablonları
+Project views	Proje görünümleri
 Projects of other programs opened as a project: Elektroplanung (.epr), EPLAN project exports (.epj)	Proje olarak açılan başka programların projeleri: Elektroplanung (.epr), EPLAN proje dışa aktarımları (.epj)
 Prompts	İstemler
 Property and function definitions, property values and placement schemes	Özellik ve fonksiyon tanımları, özellik değerleri ve yerleştirme şemaları
@@ -1246,6 +1259,7 @@ Shows a setting, the level it resolves from and the value at each level	Bir ayar
 Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Bir tabloyu (cihazlar, bağlantılar, klemensler, kablolar, fişler, PLC, sayfalar veya parçalar) satırlarıyla gösterir; bir satırın anahtarı onu değiştirmek için kullanılır
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Bir klemens şeridini gösterir: şerit sırasına göre klemensler kat, köprü ve hedefleriyle, ray üzerindeki bloklar ve köprüler
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Tellerin sayfalarda nasıl kesiştiğini ve birleştiğini ve taşınan öğelerin bağlantılarının yeniden yönlendirilip yönlendirilmediğini gösterir, verilen değerleri değiştirir
+Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Bir görünümün bir grubunu gösterir: altındaki gruplar nesne sayılarıyla ve doğrudan içindeki nesneler
 Shows or changes the machining strategy and which machine makes which face	İşleme stratejisini ve hangi makinenin hangi yüzeyi ürettiğini gösterir veya değiştirir
 Shows or changes the rules of copper bars; lengths in mm	Bakır bara kurallarını gösterir veya değiştirir; uzunluklar mm cinsinden
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Pano yerleşimi kontrollerinin kurallarını gösterir veya değiştirir; değerler mm cinsinden (sıcaklık °C cinsinden)
@@ -1316,6 +1330,7 @@ Stock bar	Stok bara
 Stock length of rails, ducts and busbars	Rayların, kanalların ve baraların stok uzunluğu
 Stock length of the bars	Baraların stok uzunluğu
 Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Projede bir rapor tanımını saklar, yerleşik raporların yanında adını taşıyan bir rapor; aynı adlı tanım değiştirilir
+Stores a view definition in the project: a navigator or list of objects, listed by list_views; a definition of the same name is replaced	Projede bir görünüm tanımını saklar: list_views tarafından listelenen bir gezgin veya nesne listesi; aynı adlı tanım değiştirilir
 Stores the calibrated factors	Kalibre edilmiş faktörleri saklar
 Strip along the walls that is no part of the working plane, in mm (default 500)	Duvarlar boyunca çalışma düzleminin parçası olmayan şerit, mm cinsinden (varsayılan 500)
 Structure identifiers, aspects, work areas and letter codes	Yapı tanımlayıcıları, yönler, çalışma alanları ve harf kodları
@@ -1325,7 +1340,7 @@ Suggest parts	Parça öner
 Suggests parts for the devices that have none	Parçası olmayan cihazlar için parça önerir
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Besleme (gerilim, topraklama sistemi, kısa devre akımları) ve iletkenlerin kurulum koşulları; verilen değerleri değiştirir
 Switch checks off, change message levels, accept messages as checked	Kontrolleri kapatın, mesaj seviyelerini değiştirin, mesajları kontrol edildi olarak kabul edin
-Switches a check on or off (names as shown by list_checks)	Bir kontrolü açar veya kapatır (adlar list_checks tarafından gösterildiği gibi)
+Switches a check on or off, sets the level of its messages or its category in the check scheme the project uses (names as shown by list_checks)	Bir kontrolü açar veya kapatır, projenin kullandığı kontrol şemasında mesajlarının seviyesini veya kategorisini ayarlar (adlar list_checks tarafından gösterildiği gibi)
 Switches the project options with a condition by the configurator options	Koşullu proje seçeneklerini yapılandırıcı seçeneklerine göre değiştirir
 Symbol id	Sembol kimliği
 Symbol ids	Sembol kimlikleri
@@ -1389,6 +1404,7 @@ The counters this computer kept for the project, by client number	Bu bilgisayar�
 The counting step must be at least 1	Sayma adımı en az 1 olmalıdır
 The cross references (default: shown)	Çapraz referanslar (varsayılan: gösterilir)
 The cycle time has to be between 1 and 10000 ms	Çevrim süresi 1 ile 10000 ms arasında olmalıdır
+The definition as JSON with its name (snake_case) and title: root (device), filter, levels (by: structure, type or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Adı (snake_case) ve başlığıyla JSON olarak tanım: root (device), filter, levels (by: structure, type veya {\"format\": \"…\"}), leaf (bir nesnenin biçim olarak başlığı), sorts (format, descending), columns (header, format, width) ve inputs (name, label, of: aranan biçimler)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	JSON olarak tanım, adı (snake_case) ve başlığıyla: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point veya cable_core), filter, each, sorts (format, descending) ve columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (list_report_steps adımı)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	JSON olarak tanım: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point veya cable_core), filter, each, sorts (format, descending) ve columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Cihazlar {} rayına sığmıyor
@@ -1398,6 +1414,7 @@ The feedback (CSV with header or JSON)	Geri bildirim (başlıklı CSV veya JSON)
 The file the new revision was read from, to link instead (default: the linked file stays)	Yeni revizyonun okunduğu dosya, onun yerine ilişkilendirilecek (varsayılan: ilişkilendirilmiş dosya kalır)
 The first page number must not be negative	İlk sayfa numarası negatif olamaz
 The format xlsx needs a path	xlsx formatı için bir yol gerekli
+The group to show: its path from an earlier answer (default: the outermost groups)	Gösterilecek grup: önceki bir yanıttaki path değeri (varsayılan: en dıştaki gruplar)
 The items of General are the project's own: edit them where they are	General öğeleri projenin kendisine aittir: onları bulundukları yerde düzenleyin
 The items would leave the page	Öğeler sayfanın dışına çıkar
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Bırakılan numaraların kaydedildiği, bu bilgisayarın kaydındaki proje anahtarı (varsayılan: bilgisayar kimliğinin ait olduğu proje)
@@ -1409,6 +1426,7 @@ The luminaires on the ceiling of the room stay and shine with the field; without
 The message text, kept for the list of accepted messages	Kabul edilen mesajlar listesi için saklanan mesaj metni
 The name must not be empty	Ad boş olamaz
 The name of a report definition must be snake_case: {}	Bir rapor tanımının adı snake_case olmalıdır: {}
+The name of a view definition must be snake_case: {}	Bir görünüm tanımının adı snake_case olmalıdır: {}
 The name of that file	O dosyanın adı
 The number of copies must be between 1 and 100	Kopya sayısı 1 ile 100 arasında olmalıdır
 The number of cores must be from 1 to 60	Damar sayısı 1 ile 60 arasında olmalıdır
@@ -1440,12 +1458,15 @@ The standard {} is not in the list of {}: {}	{} standardı {} listesinde değil:
 The standard; empty takes the pin back	Standart; boş, sabitlemeyi geri alır
 The straight line of a crossing: vertical or horizontal (default vertical)	Bir kesişmenin düz çizgisi: vertical veya horizontal (varsayılan vertical)
 The text height must be at least 0.5 mm	Metin yüksekliği en az 0,5 mm olmalıdır
+The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Görünümün her girişine yazılan metin, girişin adına göre, ör. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Bir hareketin süresi 0,01 ile 3600 s arasında olmalıdır
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Bir köşenin dikey ve yatay iki kolu, örn. down left (varsayılan: oradaki tellere göre, yoksa down right)
 The value must be a number	Değer bir sayı olmalıdır
+The value of the input {} must be a text	{} girişinin değeri bir metin olmalıdır
 The value of {} must be a text, a number or true/false	{} değeri bir metin, bir sayı veya true/false olmalıdır
 The value; empty removes the project's value	Değer; boş bırakılırsa projenin değeri kaldırılır
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Değerler kaynak dildeki metinlerdir: sözlük bunları çevirir ve missing_words listeler (yalnızca metin özellikleri; belirtilmezse yeniden tanımlama işareti korur)
+The view {} has no group {}	{} görünümünde {} grubu yok
 The width factor must be from 0.1 to 10	Genişlik faktörü 0,1 ile 10 arasında olmalıdır
 The wire has no length	Bağlantının uzunluğu yok
 The wire that jumps: vertical or horizontal	Atlayan tel: vertical veya horizontal
@@ -1549,6 +1570,7 @@ Unknown table: {}	Bilinmeyen tablo: {}
 Unknown termination: {}	Bilinmeyen sonlandırma: {}
 Unknown value for per: {} (connection or wire)	per için bilinmeyen değer: {} (connection veya wire)
 Unknown vertical anchor: {}	Bilinmeyen dikey bağlama noktası: {}
+Unknown view: {}	Bilinmeyen görünüm: {}
 Unknown way of opening: {}	Bilinmeyen açılış şekli: {}
 Unknown wire colour {} (IEC 60757: {})	Bilinmeyen tel rengi {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	Bilinmeyen tel rengi {} (IEC 60757: {}; proje: {})
@@ -1565,6 +1587,7 @@ Variant {} is not one of 1 to 4	{} varyantı 1 ile 4 arasında değil
 Verifies the project against the enabled rule libraries and customer rule sets	Projeyi etkin kural kütüphanelerine ve müşteri kural setlerine göre doğrular
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Proje verilerini (kimlikler, referanslar, seçenekler, alt projeler) doğrular ve kontrolleri çalıştırır; isteğe bağlı olarak onarılabilenleri onarır
 Vertical pitch of the pattern in mm	mm cinsinden desenin dikey aralığı
+View name as shown by list_views	list_views tarafından gösterilen görünüm adı
 Voltage, e.g. 400 V AC	Gerilim, ör. 400 V AC
 What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Orada yapılan iş: list_lighting_uses anahtarı (office, workshop_fine, …); boş: oda gibi
 What it is made of: fabric or slats	Neyden yapıldığı: fabric veya slats
@@ -1645,6 +1668,7 @@ left, center, right, top, middle or bottom	left, center, right, top, middle veya
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail veya pattern
 left, right, above or below in the symbol's own orientation, or auto	sembolün kendi yönünde left, right, above veya below ya da auto
 left, right, above or below on the page, or auto (default)	sayfada left, right, above veya below ya da auto (varsayılan)
+limit must be at least 1 and offset at least 0	limit en az 1, offset en az 0 olmalıdır
 main (default), supplementary or functional	main (varsayılan), supplementary veya functional
 mounted, problem or open	mounted, problem veya open
 node, segment, place, outline, bond or accessory	node, segment, place, outline, bond veya accessory
@@ -1697,6 +1721,7 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} is not a message fingerprint as shown by check (code:hash:item)	{}, check tarafından gösterilen bir mesaj parmak izi değil (code:hash:item)
 {} is not in that section	{} o bölümde değil
 {} is the name of a built-in report	{} yerleşik bir raporun adıdır
+{} is the name of a built-in view	{} yerleşik bir görünümün adıdır
 {} is the source language	{} kaynak dildir
 {} must be 0 or one of {}	{}, 0 veya {} değerlerinden biri olmalıdır
 {} must be at least {}	{} en az {} olmalıdır

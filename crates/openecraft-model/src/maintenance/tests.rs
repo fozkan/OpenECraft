@@ -76,7 +76,7 @@ fn resolved_state_drops_only_orphaned_accepted_messages() {
     prj.check_settings.levels.insert(off.code(), crate::model::checks::Level::Off);
     let ran = vec!["wires".to_string(), "devices".to_string()];
     let ids = resolved_state(&prj, std::slice::from_ref(&live), &ran);
-    assert_eq!(ids, [gone.fingerprint()]);
+    assert_eq!(ids, [gone.finding_key()]);
     assert_eq!(remove_resolved_state(&mut prj, &ids), 1);
     assert_eq!(prj.check_settings.accepted.len(), 3);
 }

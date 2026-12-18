@@ -290,7 +290,7 @@ Subproject file to write (.oec)	쓸 하위 프로젝트 파일(.oec)
 Take the changes over (otherwise only a preview)	변경 내용 적용(그렇지 않으면 미리 보기만)
 Take the rights of the role away instead	대신 역할의 권한 박탈
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	페이지를 하위 프로젝트 파일로 반출합니다. 하위 프로젝트를 다시 삽입할 때까지 여기서는 잠긴 상태로 유지됩니다
-Takes the checks switched off and the message levels of a check scheme file	검사 스키마 파일의 꺼진 검사 및 메시지 수준을 적용합니다
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	검사 스키마 파일의 꺼진 검사 및 메시지 수준을 프로젝트의 검사 스키마에 적용하며, 프로젝트는 이후 그 스키마를 사용합니다
 Takes the settings a settings scheme file carries	설정 스키마 파일에 포함된 설정을 적용합니다
 Target folder id (root for the top folder); default the folder the project was opened from	대상 폴더 ID(최상위 폴더는 root). 기본값은 프로젝트를 연 폴더
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	일치해야 하는 기술 데이터(예: {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"})

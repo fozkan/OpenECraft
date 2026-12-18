@@ -565,7 +565,7 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
                 ui.label(tr("Symbol"));
                 ui.label(prj.symbol(&d.symbol).map(|s| tr(s.name)).unwrap_or(""));
                 ui.end_row();
-                if functions::passes_through(d.kind) {
+                if d.declares_pairs() {
                     ui.label(tr("Current passes through"));
                     through_label(ui, &d);
                     ui.end_row();
@@ -625,9 +625,9 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
             ui.label(tr("Connection points"));
             ui.text_edit_singleline(&mut def.pins).on_hover_text(tr("Designations separated by blanks; empty: those of the symbol"));
             ui.end_row();
-            // Only meters and generic functions pass the current (`functions::passes_through`);
-            // pairs of another kind stay stored, unused, until the kind passes it again.
-            if functions::passes_through(def.kind) {
+            // Pairs of a definition that does not read them (`FunctionDef::declares_pairs`) stay
+            // stored, unused, until its kind does again.
+            if def.declares_pairs() {
                 ui.label(tr("Current passes through"));
                 let points = functions::through_points(prj, &def);
                 ui.horizontal(|ui| through_field(ui, &mut def, &points));

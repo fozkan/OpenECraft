@@ -9,6 +9,7 @@ use crate::builtin::tables::{kind, KIND};
 use crate::params::{self, optional, param, text, Args, Kind, Param};
 use crate::{CheckRun, Effect, Exported, Plugins, RunScope};
 use openecraft_core::analysis::Analysis;
+use openecraft_core::forms::ViewDef;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::{Page, PageKind, Project, ReportKind};
 use openecraft_core::netlist::Netlist;
@@ -89,6 +90,31 @@ pub static TOOLS: &[Tool] = &[
         needs_project: false,
         effect: Effect::Read,
         run: list_report_steps,
+    },
+    Tool {
+        name: "list_views",
+        help: tr_const!("Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs"),
+        params: &[],
+        needs_project: true,
+        effect: Effect::Read,
+        run: list_views,
+    },
+    Tool {
+        name: "run_view",
+        help: tr_const!("Shows one group of a view: the groups below it with their number of objects and the objects directly in it"),
+        // The group is not named path: a path of a tool is a file (`effect_of`).
+        params: &[
+            optional("view", Kind::Str, tr_const!("View name as shown by list_views")),
+            optional("definition", Kind::Str, tr_const!("A view definition as JSON instead of view, as define_view takes it; it is not stored")),
+            optional("inputs", Kind::Object, tr_const!("The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}")),
+            optional("work_area", Kind::Str, tr_const!("Only the objects of this work area")),
+            optional("group", Kind::List, tr_const!("The group to show: its path from an earlier answer (default: the outermost groups)")),
+            optional("offset", Kind::Int, tr_const!("Number of objects of the group to skip (default 0)")),
+            optional("limit", Kind::Int, tr_const!("Most objects to show (default 200)")),
+        ],
+        needs_project: true,
+        effect: Effect::Read,
+        run: run_view,
     },
     Tool {
         name: "report",
@@ -376,7 +402,7 @@ pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value
                 "message": i.message(),
                 "check": i.check,
                 "code": i.code(),
-                "fingerprint": i.fingerprint(),
+                "fingerprint": i.finding_key(),
                 "accepted": i.accepted,
                 "key": i.key(),
                 "args": i.args(),
@@ -403,15 +429,16 @@ pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues:
     let ran = |id: &str| {
         let check = crate::accepted_check(id);
         let code = id.split(':').next().unwrap_or_default();
-        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && !failed.contains(check) && prj.check_settings.levels.get(code) != Some(&Level::Off)
+        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && !failed.contains(check) && prj.check_settings.level(code) != Some(Level::Off)
     };
-    let item = |id: &str| id.rsplit(':').next().and_then(|i| i.parse::<u64>().ok()).filter(|i| *i != 0);
-    let in_scope = |id: &str| match (run.scope(), item(id)) {
-        (RunScope::Project, _) => true,
-        (_, None) => false,
-        (RunScope::Pages(pages), Some(item)) => pages.iter().filter_map(|p| prj.pages.get(*p)).any(|pg| openecraft_core::options::item_ids(pg).contains(&item)),
-        (RunScope::Items(items), Some(item)) => items.iter().any(|(_, id)| *id == item),
-    };
+    let objects = |id: &str| openecraft_core::issue::parse_key(id).map(|(_, _, ids)| ids).unwrap_or_default();
+    let scope = run.object_ids(prj);
+    // Every object in the scope: a run of a part covers a finding by any of its objects, but only one that holds them
+    // all checked every object the finding is about.
+    let in_scope = |id: &str| scope.as_ref().is_none_or(|scope| {
+        let ids = objects(id);
+        !ids.is_empty() && ids.iter().all(|id| scope.contains(id))
+    });
     openecraft_core::checks::stale_accepted(prj, issues).into_iter().filter(|a| ran(&a.id) && in_scope(&a.id)).collect()
 }
 
@@ -532,6 +559,64 @@ fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &m
 /// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
 pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
     s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
+}
+
+fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
+    let prj = need(prj)?;
+    let titled = |title: &crate::Text, name: &str| if title.is_empty() { name.to_string() } else { text(title).to_string() };
+    let view = |v: &ViewDef| {
+        json!({
+            "name": v.name,
+            "title": titled(&v.title, &v.name),
+            "root": v.root,
+            "project": !plugins.views().any(|r| r.name == v.name),
+            "inputs": v.inputs.iter().map(|i| json!({ "name": i.name, "label": titled(&i.label, &i.name) })).collect::<Vec<_>>(),
+        })
+    };
+    Ok(Value::Array(plugins.views_of(prj).iter().map(view).collect()))
+}
+
+fn run_view(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {
+    let prj = &*need(prj)?;
+    let (Ok(offset), Ok(limit @ 1..)) = (usize::try_from(a.int("offset").unwrap_or(0)), usize::try_from(a.int("limit").unwrap_or(200))) else {
+        return Err(tr("limit must be at least 1 and offset at least 0").to_string());
+    };
+    let given = |name: &str| a.str(name).map(str::trim).filter(|v| !v.is_empty());
+    let def = match (given("view"), given("definition")) {
+        (Some(name), None) => plugins.view_of(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown view: {}", name)))?,
+        (None, Some(json)) => crate::builtin::views::definition(json)?,
+        _ => return Err(tr("Give either view or definition").to_string()),
+    };
+    let area = given("work_area").map(|name| prj.structures.work_area(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No work area named {}", name)))).transpose()?;
+    let mut params = openecraft_view::ViewParams { area, ..Default::default() };
+    for (name, value) in a.value("inputs").and_then(Value::as_object).into_iter().flatten() {
+        let typed = value.as_str().ok_or_else(|| tr_fmt!("The value of the input {} must be a text", name))?;
+        params.inputs.insert(name.clone(), typed.to_string());
+    }
+    let idx = openecraft_core::index::Index::build(prj);
+    let found = openecraft_view::rows(prj, &idx, &def)?;
+    let root = openecraft_view::tree(prj, &def, &found, &params)?;
+    let path: Vec<String> = a.value("group").and_then(Value::as_array).into_iter().flatten().map(|k| k.as_str().map_or_else(|| k.to_string(), str::to_string)).collect();
+    let group = root.at(&path).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The view {} has no group {}", def.name, path.join(" / "))))?;
+    let below = |c: &openecraft_view::TreeNode| json!({ "path": path.iter().chain([&c.key]).collect::<Vec<_>>(), "title": c.title, "count": c.count });
+    let row = |&i: &usize| {
+        let r = &found.rows[i];
+        let target = openecraft_view::target(&idx, r);
+        json!({
+            "object": openecraft_core::schema::path::reference(prj, &r.object),
+            "title": openecraft_view::row_title(prj, &def, r, group.structured),
+            "page": target.and_then(|(page, _)| prj.pages.get(page)).map(|p| &p.name),
+            "item": target.map(|(_, id)| id),
+            "cells": openecraft_view::cells(prj, &def, r),
+        })
+    };
+    Ok(json!({
+        "title": group.title,
+        "groups": group.children.iter().map(below).collect::<Vec<_>>(),
+        "rows": group.rows.iter().skip(offset).take(limit).map(row).collect::<Vec<_>>(),
+        "total": group.rows.len(),
+        "error": found.error,
+    }))
 }
 
 fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {

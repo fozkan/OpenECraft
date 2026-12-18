@@ -63,7 +63,7 @@ pub fn symbol_type(prj: &Project, page: usize, sym: &str) -> &'static Representa
     let def = prj.symbol(sym);
     let (category, func) = (def.as_ref().map(|d| d.category), def.as_ref().map(|d| d.func));
     let key = match (&prj.pages[page].kind, category) {
-        (PageKind::Overview, _) => "overview",
+        (PageKind::Overview, _) if !prj.analysed(&prj.pages[page]) => "overview",
         (PageKind::Graphic, _) => "graphics",
         (_, Some(Category::SingleLine)) => "single_line",
         (_, Some(Category::Process)) => "pid",
@@ -102,9 +102,9 @@ pub fn check_place(prj: &Project, function: u64, page: usize, sym: &str, except:
     }
     let shown = || prj.pages.iter().enumerate().flat_map(|(i, p)| p.symbols.iter().map(move |s| (i, s))).filter(|(_, s)| s.id == function || s.function == function);
     let tag = || shown().next().map(|(_, s)| s.tag.clone()).unwrap_or_default();
-    // Nothing evaluates such a symbol on an overview page: the function would be lost.
+    // Nothing evaluates such a symbol on an overview page (unless its type is analysed): the function would be lost.
     let func = prj.symbol(sym).map(|d| d.func);
-    if except == function && except != 0 && prj.pages[page].kind == PageKind::Overview && func != Some(Func::Overview) {
+    if except == function && except != 0 && prj.pages[page].kind == PageKind::Overview && !prj.analysed(&prj.pages[page]) && func != Some(Func::Overview) {
         return Err(tr_fmt!("{}: the function itself cannot be drawn on overview page {}; place it there with place_function", tag(), name));
     }
     if !ty.repeatable {

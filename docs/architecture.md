@@ -9,7 +9,7 @@ is in [architecture-analysis.md](architecture-analysis.md). The architecture the
 
 ```
 openecraft-query (generic engine, no dependencies) ─► openecraft-core (`changes`: input keys of a change)
-openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-canvas (`jobs`), openecraft-session (analysis and checks beside the window)
+openecraft-jobs (cancellable jobs, progress, partial results; no dependencies) ─► openecraft-core (`store::cache`: writes of the open cache), openecraft-canvas (`jobs`), openecraft-session (analysis and checks beside the window)
 openecraft-i18n ──┐
 openecraft-fonts ─┤
 openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / openecraft-edz / openecraft-scan
@@ -22,7 +22,7 @@ openecraft-parts ─┼─► openecraft-jt / openecraft-xt / openecraft-step / 
                            └─► project-server, view, session, ... (no acadrust, no fonts)
                            │                 ▲
 openecraft-client ─► openecraft-ui ──────────┘ (editor, parts-manager)
-openecraft-core ─► openecraft-view (read-only project views) ─► editor, project-server
+openecraft-core ─► openecraft-view (read-only project views, view definitions) ─► openecraft-api, editor, project-server
 openecraft-core ─► openecraft-step (SolidCraft designs), openecraft-edz (ZIP packages)
 openecraft-ui ─► openecraft-shell (commands, ribbon, panes, keys, gestures, colours) ─┐
 openecraft-api ─► openecraft-session (project, undo, analysis) ─────────────────────────┼─► editor, website
@@ -71,7 +71,10 @@ openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for 
   project server's web page both show: the pages grouped by structure, the devices
   grouped by structure with their places, the icons of the page kinds and the
   serializable `ProjectView` the web page reads. The editor's navigator draws them with
-  egui; nothing in it depends on a window.
+  egui; nothing in it depends on a window. It also evaluates view definitions
+  (`forms::ViewDef`: built-in, of plugins, of the project) to rows and trees and holds the
+  built-in ones (`shipped`); `openecraft-api` registers these and runs views for the
+  command line and the MCP server.
 - `openecraft-web` holds what the web pages of the two servers share: `common.js`
   (texts, requests, language, sign-in, the rights of the session), `access.js` (the
   administration of roles, grants, directories and the grants on one scope),
@@ -113,7 +116,8 @@ module they test.
 holds the built-in check registry (`checks::builtin`, the implementations only it uses and
 `run_builtin`), the built-in report registry (`reports::builtin` with the report tables),
 the analysis built with them (`builtin_analysis`, `checked_analysis`) and the exports that
-need an analysis (`page_svg`, `pages_dxf`, `archive`, `verify`). Core code takes the
+need an analysis (`page_svg`, `pages_dxf`, `archive`, `verify`, and `incoming::verify_incoming`, the
+verification of an incoming project against a reference with `compare::changes`). Core code takes the
 analysis and the reports from its callers and never names the built-in registries (a
 convention test enforces it); the tests of core that need them live in the unit tests
 of the moved modules or in `crates/openecraft-analysis/tests/it`, which may use core's
@@ -161,7 +165,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    the project store modules call no `std::fs`, a convention test),
    `ttf` (TrueType reader and
    subsetter for PDF fonts), `params` (typed parameters and
-   `Text`), `table` (report tables), `parallel` (work spread over the threads), `sort_key` (keys of a
+   `Text`), `table` (report tables), `parallel` (work spread over the threads), `phases` (the time an open takes in each of its
+   phases, measured only when a caller asks: plan 3.27 PR 5), `sort_key` (keys of a
    manual order: base-62 texts, a key between two others), `item_number` (structured item numbers of
    library items: segments, compared segment by segment, numerically where both are digits), `format_lang`
    (the format language of block properties: lexer, parser, printer, values with units,
@@ -193,7 +198,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `representation` (roadmap 2.19: the representation types, the type of a symbol on a page, the types active in the project and where a symbol may stand), `potentials`, `functions`, `item_schemes` (roadmap 3.7: the numbering schemes of the kinds of library items, the frozen numbers of the built-in symbols in `item_schemes/symbols.tsv` and the tree of numbered items the Insert center shows), `properties`, `settings` (roadmap 3.23: settings as built-in properties of the project resolved through the program default and the company, workstation and user levels of this computer, which the front ends install at start, then the project), `schema` (the registry of property definitions: by id, full and short name; `model::prop_value` / `model::prop_rows`: the values and the property rows of a project), `block_format` (block properties, with the replacement tables of `block_format::tables`: the project's and the property library's, `Library::project_replacements` / `Library::replacements`: the format of a definition, `model::properties::FormatDef`, bound to property ids when the definition is saved, evaluated through `format_lang` over `schema::path` with one shared step budget, a cycle check and a nesting limit; a rename rewrites only the spans of the renamed name), `props`, `numbering` (device and page
    renumbering), `text` (free texts: lines,
    wrapping, rotation, path function texts), `engine` (owns a project, changes it by
-   transactions of typed operations with a log and per-client undo: the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Update, Move, Reorder over hidden object ids, Device, DeviceId, RenameDevice and PartRow over the device and part tables (a device whose id sits at another tag is one `RenameDevice { id, before, after }`: the id and the row move, undo restores both; the id of a created or deleted device is a `DeviceId`), ForeignKey over the IDs other systems gave the objects (`Project::foreign_keys`, plan 3.22: one key per object and system, kept when the object goes) and SetField over a project field, `PropRef`, `page_ops`); `engine::diff` (`engine/ctx.rs`) finds the typed ops between two states of a project: the objects of the pages by id (created, deleted, reordered, set by property where one exists, else updated whole; a page field without a property updates the page), the device rows by tag, the device ids, the parts by index, the foreign keys key by key (`ForeignKey`, `engine::op::beside_ops`), and every other changed field as one `SetField`; only where ids repeat are the pages, device rows or parts set whole (`TypedOp::is_whole_objects`). `engine::Ctx` is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and records what it did as the ops of `diff`. `engine::CopyOnWrite` (`engine/cow.rs`) is how a view drawn every frame (the page editor, the panel layout) reads the project in place and writes a copy made at its first `write()`, whose `ops()` are the ops of `diff` the host applies as an open edit; a frame that writes nothing copies nothing (`CopyOnWrite::direct` writes in place for a host that owns its project). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must never set the objects whole: `Engine::apply` and `apply_over` panic in debug and test builds when its step does. The fixups that follow a command in `apply_over` and the project an external plugin returns are the ops of `diff` too, so no step holds anything but typed ops (2.3 PR 16 removed `Op::Legacy`, its last pull request `History::track` and `Prj::legacy_mut`); `ops::emit` turns the edits of `ops` into typed ops, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`; `engine::journal` is the line of the operation journal, roadmap 3.26: a transaction with the writer's sequence number, client, session, UTC time, front end and command, its ops as they are except those that hold whole fields (`Op::Rebase`, `TypedOp::is_whole_objects`), which are written as the names of their fields; only a last line without its newline or that is no JSON is torn and ignored, any other line that cannot be read (a newer format, an unknown op) is an error, and the highest number counts every line but a torn one), `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
+   transactions of typed operations with a log and per-client undo: the `Rebase` marker and `Op::Typed` (`engine/object.rs`: `TypedOp` Create, Delete, SetProp, Update, Move, Reorder over hidden object ids, Device, DeviceId, RenameDevice and PartRow over the device and part tables (a device whose id sits at another tag is one `RenameDevice { id, before, after }`: the id and the row move, undo restores both; the id of a created or deleted device is a `DeviceId`), ForeignKey over the IDs other systems gave the objects (`Project::foreign_keys`, plan 3.22: one key per object and system, kept when the object goes) and SetField over a project field, `PropRef`, `page_ops`); `engine::diff` (`engine/ctx.rs`) finds the typed ops between two states of a project: the objects of the pages by id (created, deleted, reordered, set by property where one exists, else updated whole; a page field without a property updates the page), the device rows by tag, the device ids, the parts by index, the foreign keys key by key (`ForeignKey`, `engine::op::beside_ops`), and every other changed field as one `SetField`; only where ids repeat are the pages, device rows or parts set whole (`TypedOp::is_whole_objects`). `engine::Ctx` is what a built-in command works on: `ctx.project()` reads, `ctx.set` / `create` / `delete` make typed ops, `ctx.edit(|p| ..)` runs a core function that takes a `&mut Project` and records what it did as the ops of `diff`. `engine::CopyOnWrite` (`engine/cow.rs`) is how a view drawn every frame (the page editor, the panel layout) reads the project in place and writes a copy made at its first `write()`, whose `ops()` are the ops of `diff` the host applies as an open edit; a frame that writes nothing copies nothing (`CopyOnWrite::direct` writes in place for a host that owns its project). A command registered with `Registry::command_ctx` / a `CtxSpec` table (`builtin::add_ctx_commands`) is run by `Plugins::run_txn` through a `Ctx`, and its ops are the step; one listed in `builtin::TYPED` (one line per area) must never set the objects whole: `Engine::apply` and `apply_over` panic in debug and test builds when its step does. The fixups that follow a command in `apply_over` and the project an external plugin returns are the ops of `diff` too, so no step holds anything but typed ops (2.3 PR 16 removed `Op::Legacy`, its last pull request `History::track` and `Prj::legacy_mut`); `ops::emit` turns the edits of `ops` into typed ops, so `ops` uses `engine` and `engine` uses `geom`; `history` is a thin wrapper over it: `docs/roadmap/plans/2-3-operations.md`; `engine::journal` is the line of the operation journal, roadmap 3.26: a transaction with the writer's sequence number, client, session, UTC time, front end and command, its ops as they are except those that hold whole fields (`Op::Rebase`, `TypedOp::is_whole_objects`), which are written as the names of their fields; only a last line without its newline or that is no JSON is torn and ignored, any other line that cannot be read (a newer format, an unknown op) is an error, and the highest number counts every line but a torn one); `engine::replay` replays a line over a project: an op whose target holds its new value counts as applied, one that holds its old value is applied, a stale one is merged by property (a three-way merge of the values as JSON) or is a conflict that keeps the project value with the op that takes the line's, `changes` (the input keys of the query engine that a transaction changed, from the engine's patches).
 5. Feature logic and page editing: `ops`, `placement_ops` (roadmap 2.19: drawing a function once more, also in the panel layout, moving and removing a placement, choosing the main function of a device, exchanging a symbol), `letter_codes` (the letters of device tags after IEC 81346-2: object classes of devices from their own class, symbol or part, schemes with classes of their own, the letters of new devices, conversion), `routing` (schematic wires: routes, wires that follow a move), `arrange` (align, distribute, multiple copy), `device_boxes` (freely drawn device boxes and their device connection points; `ops` uses it for new points), `grips` (the grips of a selected shape, image, dimension, structure or device box: what dragging one changes; turning shapes, images and texts; `grips::symbol`: the same for the elements of a symbol in the symbol editor), `panel`, `electrical`, `installation` (outlets, switches and lights in the rooms and the final circuits feeding them: cable lengths, voltage drops, spare protective devices), `lighting` (plan 6.5: what the lighting calculation knows of rooms and luminaires: the uses of rooms and the light they ask for, the luminaires of a room with their place and light distribution, the check of these inputs; the calculation: a room as a `scene`, the points of its working plane (`grid`), the light of the luminaires at them point by point (`direct`), the figures of a room (`result`)), `interchange` (imports into the open project, plan 3.22: the records of another system matched by foreign key, then by device tag, listed as a proposal before they are applied; what cannot be matched for sure is listed, never guessed), `fluid`, `plc`,
    `plc_hw`, `field`, `routing3d`, `strips`, `plugs` (the manual order of terminals and plug pins is the list `order` of designations in `StripData` / `PlugData`: `strips::move_before` and `plugs::move_pin` put one before another and write the whole list, a designation not listed takes its place by designation among the listed ones of its kind (the text before the first digit), after them all when its kind is not listed, `model::manual_rank`, so a new terminal or pin writes no order; known limit: two branches that each move a terminal of one strip, or a pin of one plug, conflict in the merge driver at `order`, ours kept; layers and cable cores keep their order by position, the list `Project::layers` (for display only: it does not change what draws on top) and the string `Cable::cores` (the next wire takes the first free core in that order), moved by `graphics::move_layer` and `ops::move_cable_core` with `model::move_in_list`; known limit: layers have no ids, so two branches that each change the layer list conflict on the whole list, and two that each move a core of one cable conflict at `cores`, ours kept; the columns of a labeling scheme keep theirs by position in `Scheme::columns` (`marking::move_column`), the shown columns of a report form in `ReportForm::columns` (`forms::move_report_column`: hidden columns have no stored place, a form that shows all in header order stores no list; the command `move_report_column` reaches the headers of the built-in reports only, so the editor moves a column of a plugin's report inside its whole-form edit, recorded by comparison, until commands can see the report registry), and the favorites of the Insert center and of the plugin commands, stored per user and not in the project, in their lists, all moved through `model::move_before_by`; the symbols of a project library keep theirs by sort key, `UserSymbol::sort_key` (`sort_key::place` keys the library on its first move, then changes only the moved key; symbols without a key follow by name), moved by `SymbolList::move_symbol` and shown in that order by the Insert center; a definition read again keeps its place, one copied or moved to another library or project has none; known limit: two branches that each make the first move in a library conflict at the keys of the symbols they moved, ours kept), `pinout` (connector faces, flat cables), `harness`, `marking`, `forms`,
    `inspection` (the inspection and test report: its data, visual inspection and
@@ -232,8 +237,9 @@ Layers, bottom up (a module may use its own layer and the layers below):
    entries), `exporters` (the built-in exports as `Exporter` entries), `importers` (the
    built-in importers of project files of other programs as `Importer` entries), `ext`
    (the registry kinds), `cross_select` (what a selection on a page is in the panel layout
-   and back: cross-select mode, Show in schematic; `cross_select::placements`: the
-   placements of a device, roadmap 2.19).
+   and back: cross-select mode, Show in schematic; `cross_select::probe`: the function
+   selected in any view, found in the others by its hidden ID and its placements;
+   `cross_select::placements`: the placements of a device, roadmap 2.19).
 7. Output and exchange formats: `render`, `svg`, `dxf`, `dxf_import`,
    `ref_drawing` (reference drawings: a DXF of another trade under a page or a level,
    its embedded copy, its decoded geometry cached per copy, its placement; drawn by
@@ -280,10 +286,10 @@ Layers, bottom up (a module may use its own layer and the layers below):
    the folder of its prefix, `library/general/part/SIE/3RT2015-1BB41.json`)
    for parts, symbols, title blocks, plot frames, report schemes, macros, property arrangements, function and
    property definitions, global replacement tables, page templates, layers, the forms of the report kinds (keyed
-   by their report), rule sets, the plot style table and the dictionary (one item each, keyed `project`), labeling schemes, page types and report definitions, each
-   with its hidden UUIDv7 (`Project::library_ids`), `FOLDER_LAYOUT` 13, the files of `storage::canonical`, with or without library
+   by their report), rule sets, the plot style table and the dictionary (one item each, keyed `project`), labeling schemes, page types, report definitions, check schemes and view definitions, each
+   with its hidden UUIDv7 (`Project::library_ids`), `FOLDER_LAYOUT` 15, the files of `storage::canonical`, with or without library
    files; it saves every committed change, only the files that changed, and packs the
-   folder as an `.oecz` archive of version 8, versions 1 to 7 still read; the files of
+   folder as an `.oecz` archive of version 10, versions 1 to 9 still read; the files of
    a commit take their places as one step of the save journal `store/fold`
    (`.save/fold.json`, flushed before the renames, finished by the next open; a full save
    is not journaled across files yet, unlike the split project's `.oecp-save`);
@@ -294,7 +300,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    journal whose files cannot all be read is not opened), and keeps the lines it cannot
    write in memory; one writer per folder; the session of a project folder feeds it and
    folds it into the files of the pages the transactions touched, `Changeset::touched_in`,
-   writing `journal/seq.json` with them, roadmap 3.26 PR 2);
+   writing `journal/seq.json` with them, roadmap 3.26 PR 2; `store/replay` replays the lines
+   the files lack on opening, through `engine::replay`, roadmap 3.26 PR 3);
    `store/history` writes the
    revision lines of the library items, roadmap 3.13: a save or commit with a `Writer` (one per open
    project, kept by the editor's and the command line's sessions) appends the entries of the item files
@@ -302,7 +309,10 @@ Layers, bottom up (a module may use its own layer and the layers below):
    `history/<client>/<date>-<copy>-<session>.jsonl` under `journal/history.lock`, the working copy's
    ID and number kept in the computer's record (`working_copy::Computer::copies`); `history::library` reads
    the entries back on demand, each item's in the order of their hash chain, with its changed date and
-   whether it was changed outside the history),
+   whether it was changed outside the history; `store/library_sync` is the rule of a library sync from another
+   folder, roadmap 3.13 PR 4: the items matched by ID, else by kind and key, compared by the chains of
+   both histories, so that an older copy or an item one side removed is reported, not taken; a take goes
+   through the library files (`storage::library::with_files`) and leaves its notes on the writer),
    `share` (share links: the project in
    the address of the web editor), `collab`, `projects` (also the project name rules, the
    project of a file dropped onto the window), `project_copy` (copies of a project by scope:
@@ -414,7 +424,8 @@ refer to each other (the registry kinds take an `&Analysis`).
   (`cancel()`, `progress()`, `take_partials()`, `take()` giving an `Outcome`: done, cancelled, or failed by a
   panic). Cancelling is cooperative: the job stops at its next check. A `Runner` is the injected spawn and
   notify (repaint); `Runner::inline()` runs the work at once, the path without threads, with the same results.
-  `Slots` keeps one job per key, so a newer job of the key (a revision) cancels the older one. Analysis on
+  `Slots` keeps one job per key, so a newer job of the key (a revision) cancels the older one; the writes of the
+  open cache of project folders (`openecraft_core::store::cache::Writer`, plan 3.27) are such jobs, one per folder. Analysis on
   workers (1.3) is built on it; jobs on a server are 5.7. A page has one thread, so a job for another instance of
   the module (1.6) cannot be a closure: `openecraft_jobs::remote::{Kind, run}` names it, with a text input and a
   text output (`openecraft_session::worker` has the check).
@@ -582,7 +593,10 @@ on every machine.
 `crates/openecraft-analysis/benches/speed.rs` (no benchmark crate: the median of a few runs of a
 closure) measures opening (read the JSON, build the analysis; and a project folder of the
 project opened as the published builds open it, with the open cache: from its files, which
-writes the cache, from the cache, and saved whole, which writes it again; the benchmark is
+writes the cache, from the cache, a copy with a line drawn on every page from the cache with one page shown, which asserts that the open
+reads no page or graphics file and the page shown one, and prints the memory the open project holds (a
+global allocator that counts only while the project is dropped), and saved whole, which writes it
+again; the benchmark is
 built without a build ID and gives the cache with `store::layout::with_open_cache`), an edit of a symbol with the
 analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end) and
 all built-in checks. Each result has a *target*, the budget above, which is only reported,

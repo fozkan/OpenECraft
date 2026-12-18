@@ -2995,3 +2995,67 @@ fn a_filled_spline_takes_the_points_its_zoom_needs() {
     assert!(far >= 40 && far * 2 < every_half, "{far} of {every_half}");
     assert!(near > far, "finer when zoomed in: {near} {far}");
 }
+
+#[test]
+fn leaving_the_page_forgets_the_key_point_held() {
+    let mut ed = Editor { tool: Tool::Wire, ..Default::default() };
+    let found = Snap { point: p(10., 10.), kind: SnapKind::Endpoint };
+    assert_eq!(crate::env::held_key_point(Some(found), &mut ed.snap_held, 1.0, 3.0), Some(found));
+    ed.snap_found = Some(found);
+    ed.leave_page();
+    assert_eq!((ed.snap_found, ed.snap_held), (None, None));
+    assert_eq!(crate::env::held_key_point(ed.snap_found, &mut ed.snap_held, 1.5, 3.0), None, "no marker of the page before");
+}
+
+#[test]
+fn the_handle_size_of_the_user_sets_how_near_the_grips_take_the_pointer() {
+    use openecraft_core::settings::{with_levels, Levels, HANDLE_SIZE};
+    let mut prj = Project::default();
+    prj.pages[0].graphics_mut().dimensions_mut().push(Dimension { id: 2, a: p(10., 60.), b: p(50., 60.), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 1, a: p(10., 20.), b: p(50., 20.), ..Default::default() });
+    let mut ed = Editor { zoom: 1., ..Default::default() };
+    // 8 px beside the grip and the wire end: beyond the default 5 px, within 9 px of 15 px grips.
+    let (at_grip, at_end) = (p(2., 60.), p(2., 20.));
+    ed.selection.insert(2);
+    assert_eq!(ed.grip_hit(&prj, 0, at_grip), None);
+    ed.selection = [1].into_iter().collect();
+    assert_eq!(ed.wire_end_hit(&prj, 0, at_end), None);
+    let large = Levels { user: [(HANDLE_SIZE.to_string(), "15".to_string())].into_iter().collect(), ..Default::default() };
+    with_levels(large, || {
+        assert_eq!(ed.wire_end_hit(&prj, 0, at_end).map(|(id, a, _)| (id, a)), Some((1, true)));
+        ed.selection = [2].into_iter().collect();
+        assert_eq!(ed.grip_hit(&prj, 0, at_grip), Some((2, Grip::Point(0))));
+    });
+}
+
+#[test]
+fn the_key_point_radius_of_the_user_sets_how_near_the_pointer_snaps() {
+    use openecraft_core::settings::{with_levels, Levels, KEY_POINT_RADIUS};
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 1, a: p(10.3, 20.7), b: p(50.3, 20.7), ..Default::default() });
+    let mut ed = Editor { snap_kinds: SnapKinds::default().toggled(SnapKind::Endpoint), ..Default::default() };
+    // 20 px left of the end of the wire: beyond the default 10 px, within 30 px.
+    let w = p(10.3 - 20.0 / ed.zoom, 20.7);
+    ed.snap_pointer(&prj, 0, 1, w, None);
+    assert_eq!(ed.snap_found, None);
+    let levels = Levels { user: [(KEY_POINT_RADIUS.to_string(), "30".to_string())].into(), ..Default::default() };
+    with_levels(levels, || assert_eq!(ed.snap_pointer(&prj, 0, 1, w, None), p(10.3, 20.7)));
+    assert_eq!(ed.snap_found.map(|s| s.kind), Some(SnapKind::Endpoint));
+}
+
+#[test]
+fn the_colours_of_the_user_paint_the_selection_the_highlight_and_new_objects() {
+    use openecraft_core::settings::{with_levels, Levels, HIGHLIGHT_COLOR, NEW_OBJECT_COLOR, SELECTION_COLOR};
+    let theme = Palette::new(false);
+    let user = [(SELECTION_COLOR, "#00ff00"), (HIGHLIGHT_COLOR, "#0000ff"), (NEW_OBJECT_COLOR, "#ff0000")];
+    let levels = Levels { user: user.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Default::default() };
+    with_levels(levels, || {
+        for dark in [false, true] {
+            let pal = Palette::new(dark);
+            assert_eq!(pal.ink(Ink::Selected), Color32::from_rgb(0, 255, 0));
+            assert_eq!(pal.ink(Ink::Highlight), Color32::from_rgb(0, 0, 255));
+            assert_eq!(pal.ink(Ink::Ghost), Color32::from_rgba_unmultiplied(255, 0, 0, theme.ghost.a()));
+        }
+    });
+    assert_eq!(Palette::new(false).selected, theme.selected, "without a colour of the user: the theme's");
+}

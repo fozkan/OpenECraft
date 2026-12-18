@@ -9,6 +9,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::fluid::Problem;
 use crate::geom::{on_segment_interior, p, P, GRID};
 use crate::index::{DeviceEntry, Index, Loc};
+use crate::model::page_types::DeviceScope;
 use crate::model::*;
 use crate::netlist::Netlist;
 use crate::issue::Severity;
@@ -196,7 +197,7 @@ fn single_line_nets(prj: &Project, page: &Page) -> Vec<Vec<(u64, usize)>> {
 pub fn single_line_links(prj: &Project) -> Vec<(String, String, (usize, u64))> {
     let mut seen = BTreeSet::new();
     let mut v = Vec::new();
-    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, pg)| matches!(pg.kind, PageKind::Schematic | PageKind::Overview)) {
+    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, pg)| prj.device_scope(pg) != DeviceScope::Nothing) {
         let tag_of = |id: u64| page.symbols.iter().find(|s| s.id == id).map(|s| s.tag.clone()).unwrap_or_default();
         for net in single_line_nets(prj, page) {
             for (i, a) in net.iter().enumerate() {
@@ -233,7 +234,7 @@ pub type DevicePin = (String, String);
 pub fn single_line_conductors(prj: &Project) -> Vec<(DevicePin, DevicePin, (usize, u64))> {
     let mut seen = BTreeSet::new();
     let mut v = Vec::new();
-    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, pg)| matches!(pg.kind, PageKind::Schematic | PageKind::Overview)) {
+    for (pi, page) in prj.pages.iter().enumerate().filter(|(_, pg)| prj.device_scope(pg) != DeviceScope::Nothing) {
         for net in single_line_nets(prj, page) {
             // The pins of each symbol on the net, in the order of its designations.
             let mut points: Vec<(&SymbolInst, Vec<usize>)> = Vec::new();

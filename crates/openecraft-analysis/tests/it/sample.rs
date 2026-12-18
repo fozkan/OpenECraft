@@ -225,7 +225,7 @@ fn the_coupling_switch_is_accepted_as_not_selective_to_the_meter_fuses() {
     let (prj, an) = checked("pv_transformer_metering");
     let found: Vec<&openecraft_core::issue::Issue> = an.issues.iter().filter(|i| i.message() == "=MS1+HV-F10 and =NA+HV-Q30 are not selective").collect();
     assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].accepted && found[0].severity == Severity::Warning, "{} {:?}", found[0].fingerprint(), prj.check_settings.accepted);
+    assert!(found[0].accepted && found[0].severity == Severity::Warning, "{} {:?}", found[0].finding_key(), prj.check_settings.accepted);
     // A template: the acceptance holds in every language.
     assert!(matches!(found[0].text, openecraft_core::issue::IssueText::Template { .. }));
     assert_eq!(prj.check_settings.accepted.len(), 1);

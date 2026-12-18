@@ -17,6 +17,11 @@ disjoncteurs, fusibles, interrupteurs différentiels, disjoncteurs-moteurs, rela
 surcharge, interrupteurs principaux et contacts principaux, un compteur par les paires
 que le courant traverse), de sorte que le fil après un disjoncteur reste L1 ; les valeurs
 saisies à la main y sont celles de la dérivation et ne sont pas signalées comme des écarts.
+La définition de fonction dit quels points de connexion forment un pôle (*Courant traversant*) :
+celles intégrées associent `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` et semblables de leur
+symbole, quels que soient les repères du symbole placé ; une définition du projet pour un
+symbole aux autres noms déclare ses propres paires. La vérification signale un appareil de
+protection dont la définition n'a aucune paire correspondante.
 Les propriétés du fil montrent la valeur automatique et d'où elle vient ; les listes de fils,
 le câblage de l'armoire, le remplissage des goulottes, les embouts, les faisceaux et le
 marquage l'utilisent. La vérification signale le GNYE hors des conducteurs de protection

@@ -117,9 +117,10 @@ pub const REGIONS_FORMAT: u32 = 10;
 /// refuse the file. A project without them is still written in
 /// [`REGIONS_FORMAT`], [`STANDARDS_FORMAT`] or [`FORMAT`].
 pub const NEWEST_FORMAT: u32 = 11;
-/// See [`Project::id_floor`]: equal to every other one, so that it is never compared.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct IdFloor(pub u64);
+/// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
+/// counter, and the drawn IDs the source of the pages on disk read after the open.
+#[derive(Clone, Debug, Default)]
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -242,6 +243,9 @@ pub struct Project {
     /// Layers of graphics, texts, dimensions and images (visibility, locking, print).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub layers: Vec<graphics::Layer>,
+    /// The line-type table: line types beside the built-in ones (`graphics::find_line_type`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub line_types: Vec<graphics::LineTypeDef>,
     /// Layers that new graphics, texts, dimensions and images land on.
     #[serde(skip_serializing_if = "graphics::DefaultLayers::is_default")]
     pub default_layers: graphics::DefaultLayers,
@@ -348,7 +352,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, page_types, layers, line_types, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, function_places, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -390,6 +394,7 @@ impl Project {
             page_templates: page_templates.clone(),
             page_types: page_types.clone(),
             layers: layers.clone(),
+            line_types: line_types.clone(),
             default_layers: default_layers.clone(),
             plot_table: plot_table.clone(),
             workflow: workflow.clone(),
@@ -416,7 +421,7 @@ impl Project {
             property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
-            id_floor: *id_floor,
+            id_floor: id_floor.clone(),
             symbol_cache: symbol_cache.clone(),
             function_places: function_places.clone(),
             extra: extra.clone(),
@@ -467,6 +472,7 @@ impl Default for Project {
             page_templates: Vec::new(),
             page_types: Vec::new(),
             layers: Vec::new(),
+            line_types: Vec::new(),
             default_layers: Default::default(),
             plot_table: None,
             workflow: Default::default(),
@@ -3151,15 +3157,21 @@ impl ShapeKind {
         if let Some(k) = Self::KNOWN.into_iter().find(|k| k.name() == name) {
             return k;
         }
-        static OTHER: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
-        let mut other = OTHER.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(n) = other.iter().find(|n| **n == name) {
-            return ShapeKind::Other(n);
-        }
-        let n: &'static str = Box::leak(name.into());
-        other.push(n);
-        ShapeKind::Other(n)
+        ShapeKind::Other(kept_name(name))
     }
+}
+
+/// `name` kept for the life of the program, once each: the names of kinds of a later
+/// version ([`ShapeKind::Other`], [`LineEnd::Other`]).
+fn kept_name(name: &str) -> &'static str {
+    static KEPT: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+    let mut kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(n) = kept.iter().find(|n| **n == name) {
+        return n;
+    }
+    let n: &'static str = Box::leak(name.into());
+    kept.push(n);
+    n
 }
 
 impl Serialize for ShapeKind {
@@ -3175,6 +3187,61 @@ impl<'de> Deserialize<'de> for ShapeKind {
     }
 }
 
+/// What the start or the end of an open shape (line, arc, polyline, open spline) ends
+/// in: nothing or an arrow head (`graphics::arrows`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum LineEnd {
+    #[default]
+    None,
+    /// Two strokes from the tip.
+    Open,
+    /// A triangle drawn as its outline; the line stops at its base.
+    Closed,
+    /// A filled triangle; the line stops at its base.
+    Filled,
+    /// An end of a later version, by its name: read, drawn as none and written back
+    /// unchanged, so a save here keeps it.
+    Other(&'static str),
+}
+
+impl LineEnd {
+    /// The ends this version knows, by the names they are stored with.
+    pub const KNOWN: [LineEnd; 4] = [LineEnd::None, LineEnd::Open, LineEnd::Closed, LineEnd::Filled];
+
+    /// The name the end is stored with and given on the command line.
+    pub fn name(self) -> &'static str {
+        match self {
+            LineEnd::None => "none",
+            LineEnd::Open => "open",
+            LineEnd::Closed => "closed",
+            LineEnd::Filled => "filled",
+            LineEnd::Other(name) => name,
+        }
+    }
+
+    /// The end stored as `name`; [`LineEnd::Other`] for a name this version does not know.
+    pub fn named(name: &str) -> LineEnd {
+        Self::KNOWN.into_iter().find(|k| k.name() == name).unwrap_or_else(|| LineEnd::Other(kept_name(name)))
+    }
+
+    pub fn is_none(&self) -> bool {
+        *self == LineEnd::None
+    }
+}
+
+impl Serialize for LineEnd {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(self.name())
+    }
+}
+
+impl<'de> Deserialize<'de> for LineEnd {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let name = std::borrow::Cow::<'de, str>::deserialize(d)?;
+        Ok(LineEnd::named(&name))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct Shape {
@@ -3187,6 +3254,14 @@ pub struct Shape {
     pub b: P,
     #[serde(skip_serializing_if = "stored_default")]
     pub dashed: bool,
+    /// An entry of the line-type table (`graphics::find_line_type`) that replaces `dashed`
+    /// and the line type of the layer; `dashed` then holds whether older versions draw
+    /// it dashed. Empty = `dashed`, otherwise the line type of the layer.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub line_type: String,
+    /// Length in mm of one pattern of the line type; 0 = the length of the line type.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub pattern_length: f32,
     /// Corner points of polylines and polygons.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pts: Vec<P>,
@@ -3204,6 +3279,13 @@ pub struct Shape {
     /// its points.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub spline: bool,
+    /// Open shapes: the arrow head at the first point of the outline (the start of a
+    /// line, an arc or a polyline); closed shapes draw none.
+    #[serde(default, skip_serializing_if = "LineEnd::is_none")]
+    pub start_arrow: LineEnd,
+    /// Open shapes: the arrow head at the last point of the outline.
+    #[serde(default, skip_serializing_if = "LineEnd::is_none")]
+    pub end_arrow: LineEnd,
     /// Rectangles and ellipses: turned about the middle of `a` – `b` by this many
     /// degrees, counter-clockwise. Other shapes turn their points.
     #[serde(skip_serializing_if = "is_zero")]
@@ -3809,7 +3891,7 @@ impl Project {
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
-        self.next_id = self.next_id.max(self.id_floor.0).max(u64::from(self.client == 0));
+        self.next_id = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
         let id = crate::objectid::make(self.client, self.next_id);
         self.next_id += 1;
         id
@@ -3839,7 +3921,7 @@ impl Project {
         // The pages of a file name their structure identifiers by row: resolved when the whole project is read.
         structure_refs::reading(
             || {
-                serde_json::from_str(text).map_err(|e| {
+                crate::phases::time("parse", || serde_json::from_str(text)).map_err(|e| {
                     let mut de = serde_json::Deserializer::from_str(text);
                     let error = match serde_path_to_error::deserialize::<_, Project>(&mut de) {
                         Err(at) if at.path().iter().next().is_some() => format!("{}: {}", at.path(), e),
@@ -3848,7 +3930,7 @@ impl Project {
                     tr_fmt!("Not a valid project file: {}", error)
                 })
             },
-            Project::resolve_references,
+            |prj: &mut Project| crate::phases::time("resolve", || prj.resolve_references()),
         )
     }
 
@@ -3859,7 +3941,8 @@ impl Project {
     }
 
     /// Content of a project file: the store form, the pages name their structure identifiers by row
-    /// ([`structure_refs`]).
+    /// ([`structure_refs`]). Empty when the drawing of a page on disk cannot be read: a writer of
+    /// a file takes [`Project::checked_json`].
     pub fn to_json(&self) -> String {
         self.checked_json().unwrap_or_default()
     }
@@ -3925,31 +4008,56 @@ impl Project {
         }
     }
 
+    /// Prepares a project read from files for editing: what it derives from them (the format,
+    /// the counter of ids, the ids of devices and properties, the pins of symbols, the part
+    /// assignments and rail mounts of older files) is a pure function of the files and the
+    /// build. Its phases are measured ([`crate::phases`]).
     pub fn normalize(&mut self) {
-        self.standards.normalize_names();
-        self.fix_next_id();
-        self.take_wire_numbers();
-        self.migrate_wire_numbers();
-        // The check `connection_definitions` became `conflicting_definition_points` (plan 2.20, PR 5).
-        let cs = &mut self.check_settings;
-        for name in cs.disabled.iter_mut().filter(|n| *n == "connection_definitions") {
-            *name = "conflicting_definition_points".into();
-        }
-        let renamed = |code: &str| code.strip_prefix("connection_definitions.").map(|rest| format!("conflicting_definition_points.{rest}"));
-        cs.levels = std::mem::take(&mut cs.levels).into_iter().map(|(code, level)| (renamed(&code).unwrap_or(code), level)).collect();
-        for a in &mut cs.accepted {
-            if let Some(id) = renamed(&a.id) {
-                a.id = id;
+        crate::phases::time("normalise", || {
+            self.standards.normalize_names();
+            crate::phases::time("ids", || {
+                self.fix_next_id();
+                self.take_wire_numbers();
+                self.migrate_wire_numbers();
+                // The check `connection_definitions` became `conflicting_definition_points` (plan 2.20, PR 5).
+                let cs = &mut self.check_settings;
+                for name in cs.disabled.iter_mut().filter(|n| *n == "connection_definitions") {
+                    *name = "conflicting_definition_points".into();
+                }
+                let renamed = |code: &str| code.strip_prefix("connection_definitions.").map(|rest| format!("conflicting_definition_points.{rest}"));
+                cs.levels = std::mem::take(&mut cs.levels).into_iter().map(|(code, level)| (renamed(&code).unwrap_or(code), level)).collect();
+                for a in &mut cs.accepted {
+                    if let Some(id) = renamed(&a.id) {
+                        a.id = id;
+                    }
+                }
+                // The checks switched off and the message levels of earlier versions become a check scheme (plan 2.34, PR 4).
+                cs.upgrade();
+                if self.clients.get(0).is_none() {
+                    self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });
+                }
+                self.sync_device_ids();
+                let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
+                self.property_db.assign_ids_above(self.client, floor);
+            });
+            let symbols = crate::phases::time("symbol table", || self.symbol_table());
+            crate::phases::time("pins", || self.normalize_pins(&symbols));
+            crate::phases::time("parts", || {
+                self.migrate_part_assignments();
+                self.refresh_rail_mounts();
+            });
+            if self.pages.is_empty() {
+                let id = self.new_id();
+                self.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
             }
-        }
-        if self.clients.get(0).is_none() {
-            self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });
-        }
-        self.sync_device_ids();
-        let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
-        self.property_db.assign_ids_above(self.client, floor);
-        // Make sure each symbol has a designation for each pin.
-        let symbols = self.symbol_table();
+            // Last: the numbers of older files are on points now, which need the newest format.
+            self.format = self.file_format();
+        })
+    }
+
+    /// Gives each placed symbol a designation for each pin of its symbol in `symbols`, and
+    /// migrates what older files held on a symbol.
+    fn normalize_pins(&mut self, symbols: &crate::symlib::Symbols) {
         for pg in &mut self.pages {
             pg.bind_points();
             for s in &mut pg.symbols {
@@ -3962,14 +4070,24 @@ impl Project {
                 migrate(s);
             }
         }
-        self.migrate_part_assignments();
-        self.refresh_rail_mounts();
-        if self.pages.is_empty() {
-            let id = self.new_id();
-            self.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
+    }
+
+    /// Makes `next_id` larger than the counter of every id of `ids` of this client: ids in use
+    /// that [`Project::fix_next_id`] did not see (the drawn ids of pages put on disk after it).
+    pub fn pass_ids(&mut self, ids: impl IntoIterator<Item = u64>) {
+        let max = ids.into_iter().filter(|id| crate::objectid::client_of(*id) == self.client).map(crate::objectid::counter_of).max();
+        if let Some(max) = max {
+            self.next_id = self.next_id.max(max + 1);
         }
-        // Last: the numbers of older files are on points now, which need the newest format.
-        self.format = self.file_format();
+    }
+
+    /// Takes `ids` (those of the source of the pages on disk) as the drawn IDs of [`IdFloor`]:
+    /// the IDs noted in the ones before stay passed.
+    pub fn share_drawn_ids(&mut self, ids: &page_graphics::DrawnIds) {
+        if !self.id_floor.1.is(ids) {
+            self.next_id = self.next_id.max(self.id_floor.1.floor(self.client));
+            self.id_floor.1 = ids.clone();
+        }
     }
 
     /// Makes `next_id` larger than the counter of every id of this client in use (and,

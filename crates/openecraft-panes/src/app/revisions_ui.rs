@@ -26,11 +26,11 @@ pub struct RevisionsUi {
 
 pub fn status_color(s: Status) -> Color32 {
     match s {
-        Status::Draft => Color32::GRAY,
-        Status::InReview => Color32::from_rgb(70, 130, 220),
+        Status::Draft => crate::style::neutral(),
+        Status::InReview => crate::style::info(),
         Status::Approved => crate::style::ok(),
         Status::Rejected => crate::style::error(),
-        Status::Released => Color32::from_rgb(140, 140, 160),
+        Status::Released => crate::style::lock(),
     }
 }
 
@@ -276,7 +276,7 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
                                         }
                                     }
                                     _ => {
-                                        ui.label(RichText::new(text.trim()).color(Color32::from_rgb(200, 80, 80)));
+                                        ui.label(RichText::new(text.trim()).color(crate::style::error()));
                                     }
                                 }
                             }

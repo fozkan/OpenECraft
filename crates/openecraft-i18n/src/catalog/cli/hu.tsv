@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Írandó alprojektfájl (.oec)
 Take the changes over (otherwise only a preview)	A változások átvétele (különben csak előnézet)
 Take the rights of the role away instead	Ehelyett a szerepkör jogosultságainak visszavonása
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Oldalakat emel ki alprojektfájlként; ezek itt zárolva maradnak, amíg az alprojektet vissza nem illesztik
-Takes the checks switched off and the message levels of a check scheme file	Átveszi egy ellenőrzésiséma-fájl kikapcsolt ellenőrzéseit és üzenetszintjeit
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Átveszi egy ellenőrzésiséma-fájl kikapcsolt ellenőrzéseit és üzenetszintjeit a projekt egy ellenőrzési sémájába, amelyet a projekt ezután használ
 Takes the settings a settings scheme file carries	Átveszi egy beállításséma-fájl beállításait
 Target folder id (root for the top folder); default the folder the project was opened from	A célmappa azonosítója (root a legfelső mappához); alapértelmezés: az a mappa, amelyből a projektet megnyitották
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Műszaki adatok, amelyeknek egyezniük kell, pl. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

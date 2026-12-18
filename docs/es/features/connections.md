@@ -18,6 +18,11 @@ relés de sobrecarga, interruptores principales y contactos principales, un cont
 los pares que atraviesa la corriente), de modo que el hilo después de un interruptor
 automático sigue siendo L1; los valores puestos a mano allí son los de la derivación y
 no se notifican como diferencias.
+La definición de función dice qué puntos de conexión forman un polo (*Corriente pasante*): las
+integradas emparejan `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` y similares de su símbolo,
+sean cuales sean las designaciones del símbolo colocado; una definición del proyecto para un
+símbolo con otros nombres declara sus propios pares. La verificación notifica un aparato de
+protección cuya definición no tiene ningún par que corresponda.
 Las propiedades del hilo muestran el valor automático y de dónde viene; lo usan las listas
 de hilos, el cableado del armario, el llenado de canaletas, las punteras, los mazos y
 el marcado. La comprobación notifica GNYE fuera de los conductores de protección y PE

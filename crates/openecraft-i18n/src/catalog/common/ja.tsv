@@ -1,7 +1,9 @@
 # English<TAB>日本語 – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(すべて)
 (no entries)	(エントリなし)
+(no part)	(部品なし)
 (no structure)	(構造なし)
+(none)	(なし)
 (optional)	(省略可能)
 --json needs a JSON object	--json には JSON オブジェクトが必要です
 3D	3D
@@ -76,6 +78,7 @@ Catalog	カタログ
 Catalog id	カタログ ID
 Category	カテゴリ
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	カテゴリ。\" / \" でレベルを区切ります。例: モーター / スターデルタ
+Centimetre	センチメートル
 Centre point	中心
 Centred	中央
 Certificates	証明書
@@ -161,6 +164,7 @@ Daylight factor	昼光率
 Default value	既定値
 Degree of protection	保護等級
 Delete	削除
+Density	密度
 Deny	拒否
 Depth	奥行き
 Descending	降順
@@ -285,6 +289,7 @@ Illuminance of the walls	壁の照度
 Image	画像
 Import	インポート
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML (例: TIA Portal からエクスポートしたもの) から PLC ハードウェア構成をインポートします: ステーション、モジュール、アドレス、サブネット、ポート接続、タグコメント
+Inch	インチ
 Incomplete	未完了
 Input	入力
 Insert after this page (default: at the end)	このページの後に挿入 (既定: 末尾)
@@ -382,6 +387,8 @@ Measured at the origin	引込口で測定
 Median {} %	中央値 {} %
 Medium	媒体
 Metal carriers meeting at a node are connected	ノードで接する金属製支持材は接続されているとみなす
+Metre	メートル
+Millimetre	ミリメートル
 Minimum digits of the counter (leading zeros)	カウンターの最小桁数 (先頭のゼロ)
 Missing parameter: {}	パラメーターがありません: {}
 Missing value for --{}	--{} の値がありません
@@ -432,6 +439,7 @@ No item with id {}	ID {} のアイテムはありません
 No item {}	アイテム {} はありません
 No items to save in {}	{} に保存するアイテムがありません
 No labeling scheme named {}	{} という名前のラベリングスキームはありません
+No layer {}	レイヤー {} はありません
 No machine {}	機械 {} がありません
 No macro named {}	{} という名前のマクロはありません
 No observer {}	観測者 {} はありません
@@ -497,7 +505,6 @@ OK	OK
 Off	オフ
 On	オン
 Only rows containing this text	このテキストを含む行のみ
-Only the items of this kind, e.g. part, symbol or title_block	この種類の項目のみ（例: part、symbol、title_block）
 Only web and e-mail addresses (http, https, mailto) are links	リンクにできるのは Web アドレスとメールアドレス（http、https、mailto）だけです
 Open the dialogs again that were open at exit in the reopened project	再び開いたプロジェクトで終了時に開いていたダイアログを再び開く
 OpenECraft	OpenECraft
@@ -598,6 +605,7 @@ Previous page	前のページ
 Price	価格
 Price unit	価格単位
 Privacy	プライバシー
+Problem	問題
 Problems	問題
 Process engineering	プロセス工学
 Product	製品
@@ -870,6 +878,7 @@ Unknown parameter: {}	不明なパラメーター: {}
 Unknown part: {}	不明な部品: {}
 Unknown property: {}	不明なプロパティ: {}
 Unknown report scheme: {}	不明なレポートスキーム: {}
+Unknown report step: {}	不明なレポートステップ: {}
 Unknown report: {}	不明なレポート: {}
 Unknown scheme: {}	不明なスキーム: {}
 Unknown segment	不明なセグメント

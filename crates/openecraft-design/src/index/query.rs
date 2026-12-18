@@ -5,7 +5,8 @@
 
 use crate::changes::ChangeSet;
 use super::{DeviceEntry, Index, Loc};
-use crate::model::{Page, PageKind, Project};
+use crate::model::page_types::DeviceScope;
+use crate::model::{Page, Project};
 use crate::properties::device_role;
 use crate::symbols::Func;
 use crate::symlib::Symbols;
@@ -17,12 +18,13 @@ use std::sync::Arc;
 /// missing or repeated (old files). `(0, id)` or `(1, position)`.
 type PageKey = (u32, u64);
 
-/// A page as an input: equal when it is the same copy or has the same content.
-struct PageIn(Arc<Page>);
+/// A page as an input, with what the devices have on it (the types of the project decide):
+/// equal when that is the same and it is the same copy or has the same content.
+struct PageIn(Arc<Page>, DeviceScope);
 
 impl PartialEq for PageIn {
     fn eq(&self, other: &Self) -> bool {
-        Arc::ptr_eq(&self.0, &other.0) || self.0 == other.0
+        self.1 == other.1 && (Arc::ptr_eq(&self.0, &other.0) || self.0 == other.0)
     }
 }
 
@@ -50,24 +52,24 @@ static PROJECT_INDEX: Query<(), Index> = Query { name: "project_index", run: pro
 fn page_index(db: &Db, key: PageKey) -> Result<PageIndex, Error> {
     let page = db.input::<_, PageIn>("page", &key)?;
     let symbols = db.input::<_, SymbolsIn>("symbols", &())?;
-    let page = &page.0;
+    let (page, scope) = (&page.0, page.1);
     let mut idx = PageIndex::default();
     for w in &page.wires {
         if !w.cable.is_empty() {
             idx.cable_cores.entry(w.cable.clone()).or_default().push((w.id, w.core.clone()));
         }
     }
-    if !matches!(page.kind, PageKind::Schematic | PageKind::Overview) {
+    if scope == DeviceScope::Nothing {
         return Ok(idx);
     }
     for s in &page.symbols {
         let Some(def) = symbols.0.get(&s.sym) else { continue };
         let loc = Loc { page: 0, sym_id: s.id, pos: s.pos };
         if s.func(&def) == Func::Interruption {
-            if page.kind == PageKind::Schematic {
+            if scope == DeviceScope::Functions {
                 idx.interruptions.entry(s.interruption_key()).or_default().push(loc);
             }
-        } else if let Some(role) = device_role(page.kind, &def, s) {
+        } else if let Some(role) = device_role(scope, &def, s) {
             idx.devices.entry(s.tag.clone()).or_default().add(role, loc);
         }
     }
@@ -108,7 +110,7 @@ fn project_index(db: &Db, _: ()) -> Result<Index, Error> {
 #[derive(Default, Clone)]
 pub struct IndexDb {
     db: Db,
-    pages: BTreeMap<PageKey, Arc<Page>>,
+    pages: BTreeMap<PageKey, (Arc<Page>, DeviceScope)>,
     /// Pages the last build compared with the ones held.
     compared: usize,
     /// How many times the index was built, for tests that count the work of idle frames.
@@ -139,16 +141,23 @@ impl IndexDb {
             self.db.set_input("symbols", &(), SymbolsIn(prj.symbol_table()), Durability::High);
         }
         for (key, page) in keys.iter().zip(&prj.pages) {
-            if changes.is_some_and(|c| !c.page_may_differ(page.id)) && self.pages.contains_key(key) {
-                continue;
-            }
-            self.compared += 1;
-            if self.pages.get(key).is_some_and(|have| **have == *page) {
-                continue;
-            }
-            let copy = Arc::new(page.clone());
-            self.pages.insert(*key, copy.clone());
-            self.db.set_input("page", key, PageIn(copy), Durability::Low);
+            // The type of a page that did not change may have: its scope is looked at every time.
+            let scope = prj.device_scope(page);
+            let held = self.pages.get(key);
+            let kept = match held {
+                Some(_) if changes.is_some_and(|c| !c.page_may_differ(page.id)) => true,
+                held => {
+                    self.compared += 1;
+                    held.is_some_and(|(have, _)| **have == *page)
+                }
+            };
+            let copy = match held {
+                Some((_, had)) if kept && *had == scope => continue,
+                Some((have, _)) if kept => have.clone(),
+                _ => Arc::new(page.clone()),
+            };
+            self.pages.insert(*key, (copy.clone(), scope));
+            self.db.set_input("page", key, PageIn(copy, scope), Durability::Low);
         }
         self.db.set_input("page_keys", &(), keys, Durability::Low);
         (*self.db.get(&PROJECT_INDEX, ()).expect("the index queries read inputs that are set and are not cancelled")).clone()

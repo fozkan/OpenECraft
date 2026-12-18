@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Soubor podprojektu k zápisu (.oec)
 Take the changes over (otherwise only a preview)	Převzít změny (jinak pouze náhled)
 Take the rights of the role away instead	Místo toho odebrat práva role
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Vyčlení stránky jako soubor podprojektu; zůstanou zde zamčené, dokud se podprojekt znovu nevloží
-Takes the checks switched off and the message levels of a check scheme file	Převezme vypnuté kontroly a úrovně hlášení ze souboru schématu kontroly
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Převezme vypnuté kontroly a úrovně hlášení ze souboru schématu kontroly do schématu kontroly projektu, které pak projekt používá
 Takes the settings a settings scheme file carries	Převezme nastavení obsažená v souboru schématu nastavení
 Target folder id (root for the top folder); default the folder the project was opened from	ID cílové složky (root pro nejvyšší složku); výchozí je složka, ze které byl projekt otevřen
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Technické údaje, které se musí shodovat, např. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

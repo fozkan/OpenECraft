@@ -2,11 +2,12 @@
 //! one item (a part, a symbol, a title block, a plot frame, a macro, a report scheme, a
 //! property arrangement, a function definition, a property definition, a replacement
 //! table, a page template, a layer, the form of a report kind, a rule set, the plot style
-//! table, the dictionary, a labeling scheme, a page type, a report definition) in a minimal envelope (format version, ID, kind, standard, key,
+//! table, the dictionary, a labeling scheme, a page type, a report definition, a check scheme, a view definition) in a minimal envelope (format version, ID, kind, standard, key,
 //! name, the item). The form of a report kind is keyed by its report (`parts_list`); the
 //! plot style table and the dictionary are one item each, keyed `project`; a labeling scheme,
 //! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`); a
-//! report definition is keyed by its name. The
+//! report definition and a view definition are keyed by their names; a check scheme, keyed by its
+//! name, is taken out of the check settings of the index (`check_settings/schemes`). The
 //! file is written by `storage::canonical`, as the split files are: one property per
 //! line, the keys of the item in its own order, so that it is the same bytes under
 //! every save and merges as text. The order of the items
@@ -52,7 +53,8 @@ pub const VERSION: u32 = 1;
 
 /// The version of the library files the index of a project folder names (its field `library`): 1
 /// from folder layout 11, whose labeling schemes are files; 2 from layout 13, whose report
-/// definitions are files; none before. Reading takes a record item
+/// definitions are files; none before. Layout 15 kept 2: no version wrote its view definitions into a
+/// record of a folder. Reading takes a record item
 /// that differs from the file of its key for a conflict only beside an index of the version the kind is
 /// in files from ([`filed_from`]): beside an older one the record is that of an upgrade save that
 /// stopped after the library files, and the files win.
@@ -114,7 +116,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 19] = [
+const KINDS: [Kind; 21] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -134,6 +136,8 @@ const KINDS: [Kind; 19] = [
     Kind { name: "labeling_scheme", source: Source::Whole { file: INDEX, field: "marking/schemes", key: "name" }, read: Some(read::<crate::model::marking::Scheme> as Read), traced: true },
     Kind { name: "page_type", source: Source::Whole { file: INDEX, field: "page_types", key: "key" }, read: Some(read::<crate::model::page_types::PageType> as Read), traced: false },
     Kind { name: "report_definition", source: Source::Whole { file: FORMS, field: "report_defs", key: "name" }, read: Some(read::<crate::model::forms::ReportDef> as Read), traced: false },
+    Kind { name: "check_scheme", source: Source::Whole { file: INDEX, field: "check_settings/schemes", key: "name" }, read: Some(read::<crate::model::checks::CheckScheme> as Read), traced: false },
+    Kind { name: "view_definition", source: Source::Whole { file: FORMS, field: "view_defs", key: "name" }, read: Some(read::<crate::model::forms::ViewDef> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -1027,6 +1031,64 @@ pub fn items_of(files: &Files) -> Result<Items, String> {
         }
     }
     Ok(out)
+}
+
+/// The project with its library files changed by `change` (the files by their path in the
+/// folder, as a project folder writes them: [`extract`]), read back as an open reads them
+/// ([`restore`]) into the kinds `kinds` (names of [`kinds`]) with their IDs; everything else of
+/// `prj` stays as it is. A library sync takes items this way (`store::library_sync`).
+pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&mut Files) -> Result<(), String>) -> Result<Project, String> {
+    // The pages hold no library items: they are left out of the round trip.
+    let bare = Project { pages: Vec::new(), ..prj.clone() };
+    let mut files = crate::storage::split(&bare)?;
+    extract(&mut files)?;
+    let mut library: Files = Files::new();
+    for path in files.keys().filter(|p| is_file(p)).cloned().collect::<Vec<_>>() {
+        library.extend(files.remove_entry(&path));
+    }
+    change(&mut library)?;
+    restore(&mut files, &library)?;
+    let (read, _) = crate::storage::join(&files)?;
+    let mut out = prj.clone();
+    for kind in kinds {
+        take_kind(&mut out, &read, kind);
+    }
+    Ok(out)
+}
+
+/// Puts the items of `kind` and their IDs of `from` into `out`.
+fn take_kind(out: &mut Project, from: &Project, kind: &str) {
+    match kind {
+        "part" => out.parts = from.parts.clone(),
+        "symbol" => out.symbols = from.symbols.clone(),
+        "title_block" => out.forms.title_blocks = from.forms.title_blocks.clone(),
+        "plot_frame" => out.forms.frames = from.forms.frames.clone(),
+        "macro" => out.layout.macros = from.layout.macros.clone(),
+        "report_scheme" => out.forms.schemes = from.forms.schemes.clone(),
+        "property_scheme" => out.property_db.schemes = from.property_db.schemes.clone(),
+        "function_definition" => out.property_db.functions = from.property_db.functions.clone(),
+        "property" => out.property_db.properties = from.property_db.properties.clone(),
+        "table" => out.property_db.replacements = from.property_db.replacements.clone(),
+        "page_template" => out.page_templates = from.page_templates.clone(),
+        "layer" => out.layers = from.layers.clone(),
+        "report_form" => out.forms.reports = from.forms.reports.clone(),
+        "rule_set" => out.electrical.rule_sets = from.electrical.rule_sets.clone(),
+        "plot_style_table" => out.plot_table = from.plot_table.clone(),
+        "dictionary" => out.languages.dictionary = from.languages.dictionary.clone(),
+        "labeling_scheme" => out.marking.schemes = from.marking.schemes.clone(),
+        "page_type" => out.page_types = from.page_types.clone(),
+        "report_definition" => out.forms.report_defs = from.forms.report_defs.clone(),
+        "check_scheme" => out.check_settings.schemes = from.check_settings.schemes.clone(),
+        "view_definition" => out.forms.view_defs = from.forms.view_defs.clone(),
+        _ => {
+            debug_assert!(false, "a library sync does not take the kind {kind}");
+            return;
+        }
+    }
+    match from.library_ids.get(kind) {
+        Some(ids) => _ = out.library_ids.insert(kind.to_string(), ids.clone()),
+        None => _ = out.library_ids.remove(kind),
+    }
 }
 
 /// The files of the project as a folder of layout 8 (split layout 5) held them: the library

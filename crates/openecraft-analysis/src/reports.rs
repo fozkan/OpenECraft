@@ -1095,7 +1095,7 @@ fn connection_list(prj: &Project, conns: &[Connection]) -> Table {
 pub(crate) fn connection_cells(prj: &Project, c: &Connection) -> [String; 10] {
     [
         c.number.clone(),
-        c.net.clone(),
+        c.potential.clone(),
         pin_designation(prj, c.a),
         pin_designation(prj, c.b),
         pin_place(prj, c.a),

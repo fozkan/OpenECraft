@@ -88,8 +88,7 @@ macro_rules! project_fields {
             }
 
             /// The value of the same field of `p` now.
-            #[cfg(test)]
-            fn current(&self, p: &Project) -> FieldValue {
+            pub fn current(&self, p: &Project) -> FieldValue {
                 match self { $(FieldValue::$f(_) => FieldValue::$f(p.$f.clone())),* }
             }
 
@@ -226,6 +225,7 @@ project_fields!(
     page_templates: Vec<page_templates::PageTemplate>,
     page_types: Vec<crate::model::page_types::PageType>,
     layers: Vec<graphics::Layer>,
+    line_types: Vec<graphics::LineTypeDef>,
     plot_table: Option<graphics::PlotTable>,
     default_layers: graphics::DefaultLayers,
     workflow: revision::Workflow,

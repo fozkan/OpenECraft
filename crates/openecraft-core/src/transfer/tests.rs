@@ -114,6 +114,28 @@ fn definitions_the_target_lacks_come_with_the_page() {
 }
 
 #[test]
+fn the_line_types_of_shapes_and_copied_layers_come_with_the_page() {
+    use crate::graphics::LineTypeDef;
+    let (mut src, page) = source();
+    let def = |name: &str, dash: f32| LineTypeDef { name: name.into(), pattern: vec![dash, -1.0], ..Default::default() };
+    src.line_types = vec![def("Of a shape", 3.0), def("Of a layer", 4.0), def("In both", 5.0), def("Not used", 6.0)];
+    let mut layer = Layer::new("Drawn");
+    layer.set_line_type("Of a layer", &src.line_types);
+    src.layers.push(layer);
+    let i = src.pages.iter().position(|pg| pg.id == page).unwrap();
+    for name in ["Of a shape", "In both", "dotted"] {
+        let mut s = Shape { id: src.new_id(), b: p(40.0, 0.0), layer: "Drawn".into(), ..Default::default() };
+        crate::graphics::set_shape_line_type(&mut s, name, &src.line_types);
+        src.pages[i].graphics_mut().shapes_mut().push(s);
+    }
+    let mut to = target();
+    to.line_types = vec![def("In both", 9.0)];
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(r.line_types, ["Of a layer", "Of a shape"]);
+    assert_eq!(to.line_types, [def("In both", 9.0), def("Of a layer", 4.0), def("Of a shape", 3.0)], "the target's own stays");
+}
+
+#[test]
 fn a_frame_a_standard_of_the_source_holds_comes_with_the_page() {
     let (mut src, page) = source();
     let i = src.pages.iter().position(|pg| pg.id == page).unwrap();

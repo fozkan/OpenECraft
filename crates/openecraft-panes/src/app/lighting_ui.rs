@@ -2142,11 +2142,8 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
     let mut route = None;
     openecraft_ui::ui_kit::card(ui, |ui| {
         egui::ScrollArea::both().id_salt("lighting_results").auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("lighting_results").striped(true).num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
-                for title in [tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")] {
-                    ui.label(RichText::new(title).strong());
-                }
-                ui.end_row();
+            openecraft_ui::ui_kit::table("lighting_results").num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
+                openecraft_ui::ui_kit::table_header(ui, &[tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")]);
                 for ri in rooms {
                     let e = &prj.layout.enclosures[ri];
                     let shown = st.results.get(e.id);

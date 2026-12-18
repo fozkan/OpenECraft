@@ -1,7 +1,9 @@
 # English<TAB>简体中文 – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	（全部）
 (no entries)	（无条目）
+(no part)	（无部件）
 (no structure)	（无结构）
+(none)	（无）
 (optional)	（可选）
 --json needs a JSON object	--json 需要一个 JSON 对象
 3D	3D
@@ -161,6 +163,7 @@ Daylight factor	采光系数
 Default value	默认值
 Degree of protection	防护等级
 Delete	删除
+Density	密度
 Deny	拒绝
 Depth	深度
 Descending	降序
@@ -285,6 +288,7 @@ Illuminance of the walls	墙照度
 Image	图像
 Import	导入
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	从 AutomationML（例如从 TIA Portal 导出）导入 PLC 硬件组态：站、模块、地址、子网、端口连接和变量注释
+Inch	英寸
 Incomplete	不完整
 Input	输入
 Insert after this page (default: at the end)	在此页之后插入（默认：在末尾）
@@ -382,6 +386,8 @@ Measured at the origin	在电源进线处测量
 Median {} %	中位数 {} %
 Medium	介质
 Metal carriers meeting at a node are connected	在节点处相交的金属电缆桥架相互连接
+Metre	米
+Millimetre	毫米
 Minimum digits of the counter (leading zeros)	计数器最小位数（前导零）
 Missing parameter: {}	缺少参数：{}
 Missing value for --{}	缺少 --{} 的值
@@ -432,6 +438,7 @@ No item with id {}	没有 ID 为 {} 的元素
 No item {}	没有元素 {}
 No items to save in {}	{} 中没有要保存的元素
 No labeling scheme named {}	没有名为 {} 的标记方案
+No layer {}	没有图层 {}
 No machine {}	机器 {} 不存在
 No macro named {}	没有名为 {} 的宏
 No observer {}	观察者 {} 不存在
@@ -497,7 +504,6 @@ OK	OK
 Off	关
 On	开
 Only rows containing this text	仅包含此文本的行
-Only the items of this kind, e.g. part, symbol or title_block	仅此类型的条目，例如 part、symbol 或 title_block
 Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
 Open the dialogs again that were open at exit in the reopened project	在重新打开的项目中重新打开退出时打开的对话框
 OpenECraft	OpenECraft
@@ -598,6 +604,7 @@ Previous page	上一页
 Price	价格
 Price unit	价格单位
 Privacy	隐私
+Problem	问题
 Problems	问题
 Process engineering	过程工程
 Product	产品
@@ -870,6 +877,7 @@ Unknown parameter: {}	未知参数：{}
 Unknown part: {}	未知部件：{}
 Unknown property: {}	未知属性：{}
 Unknown report scheme: {}	未知报表方案：{}
+Unknown report step: {}	未知报表步骤：{}
 Unknown report: {}	未知报表：{}
 Unknown scheme: {}	未知方案：{}
 Unknown segment	未知规划段

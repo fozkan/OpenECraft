@@ -1,7 +1,9 @@
 # English<TAB>Nederlands – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(alle)
 (no entries)	(geen items)
+(no part)	(geen artikel)
 (no structure)	(geen structuur)
+(none)	(geen)
 (optional)	(optioneel)
 --json needs a JSON object	--json verwacht een JSON-object
 3D	3D
@@ -78,6 +80,7 @@ Catalog	Catalogus
 Catalog id	Catalogus-ID
 Category	Categorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categorie; \" / \" scheidt de niveaus, bijv. Motoren / Ster-driehoek
+Centimetre	Centimeter
 Centre point	Centrum
 Centred	Gecentreerd
 Certificates	Certificaten
@@ -164,6 +167,7 @@ Daylight factor	Daglichtfactor
 Default value	Standaardwaarde
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
+Density	Dichtheid
 Deny	Weigeren
 Depth	Diepte
 Descending	Aflopend
@@ -289,6 +293,7 @@ Illuminance of the walls	Verlichtingssterkte van de wanden
 Image	Afbeelding
 Import	Importeren
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importeert een PLC-hardwareconfiguratie uit AutomationML (bijv. geëxporteerd uit TIA Portal): stations, modules, adressen, subnetten, poortverbindingen en variabelecommentaren
+Inch	Inch
 Incomplete	Onvolledig
 Input	Ingang
 Insert after this page (default: at the end)	Invoegen na deze pagina (standaard: aan het einde)
@@ -387,6 +392,8 @@ Measured at the origin	Gemeten bij de oorsprong
 Median {} %	Mediaan {} %
 Medium	Medium
 Metal carriers meeting at a node are connected	Metalen kabeldragers die bij een knooppunt samenkomen, zijn verbonden
+Metre	Meter
+Millimetre	Millimeter
 Minimum digits of the counter (leading zeros)	Minimumaantal cijfers van de teller (voorloopnullen)
 Missing parameter: {}	Ontbrekende parameter: {}
 Missing value for --{}	Ontbrekende waarde voor --{}
@@ -437,6 +444,7 @@ No item with id {}	Geen element met id {}
 No item {}	Geen element {}
 No items to save in {}	Geen elementen om op te slaan in {}
 No labeling scheme named {}	Geen markeringsschema met de naam {}
+No layer {}	Geen laag {}
 No machine {}	Geen machine {}
 No macro named {}	Geen macro met de naam {}
 No observer {}	Geen waarnemer {}
@@ -502,7 +510,6 @@ OK	OK
 Off	Uit
 On	Aan
 Only rows containing this text	Alleen rijen die deze tekst bevatten
-Only the items of this kind, e.g. part, symbol or title_block	Alleen de items van deze soort, bijv. part, symbol of title_block
 Only web and e-mail addresses (http, https, mailto) are links	Alleen web- en e-mailadressen (http, https, mailto) zijn links
 Open the dialogs again that were open at exit in the reopened project	De dialoogvensters die bij het afsluiten open waren opnieuw openen in het heropende project
 OpenECraft	OpenECraft
@@ -603,6 +610,7 @@ Previous page	Vorige pagina
 Price	Prijs
 Price unit	Prijseenheid
 Privacy	Privacy
+Problem	Probleem
 Problems	Problemen
 Process engineering	Procestechniek
 Product	Product
@@ -875,6 +883,7 @@ Unknown parameter: {}	Onbekende parameter: {}
 Unknown part: {}	Onbekend artikel: {}
 Unknown property: {}	Onbekende eigenschap: {}
 Unknown report scheme: {}	Onbekend rapportschema: {}
+Unknown report step: {}	Onbekende rapportstap: {}
 Unknown report: {}	Onbekend rapport: {}
 Unknown scheme: {}	Onbekend schema: {}
 Unknown segment	Onbekend segment

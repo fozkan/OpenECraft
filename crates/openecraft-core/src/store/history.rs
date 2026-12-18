@@ -56,6 +56,8 @@ pub const DIR: &str = "history";
 pub const LOCK: &str = "journal/history.lock";
 /// The version of the line form (`v`).
 pub const VERSION: u32 = 1;
+/// The command of the entries of a library sync's take ([`Synced`]).
+pub const SYNC_COMMAND: &str = "sync_library";
 /// How long a lock held by another writer is waited for.
 pub const WAIT: Duration = Duration::from_secs(2);
 /// The age after which a lock file counts as left by a killed program.
@@ -254,9 +256,29 @@ pub struct Writer {
     /// The folder of the pending lines: file system, folder, project ID.
     target: Option<(Fs, PathBuf, String)>,
     bound: Option<Bound>,
-    pending: Vec<Line>,
+    /// The lines not written yet; with a line copied from another folder (a sync), the line
+    /// only places it (segment, number) and the copied line is written inside it.
+    pending: Vec<(Line, Option<Box<Line>>)>,
+    /// What the take of a library sync leaves for the entries of the next save ([`Writer::note_sync`]).
+    synced: Vec<Synced>,
     notes: Vec<Note>,
     dropped: usize,
+}
+
+/// What a library sync took of one item, for the line of the save that writes the take
+/// (`store::library_sync`): the entry of the item is written as one of the command
+/// `sync_library`, with the previous hashes `prev` added (the source's for a diverged take),
+/// after the lines of the source's revisions of the item the project's history lacks (`copied`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Synced {
+    pub kind: String,
+    /// The project's ID of the item.
+    pub id: String,
+    /// The hash the take gives the item; none: the take removes it.
+    pub hash: Option<String>,
+    pub prev: Vec<String>,
+    /// The source's lines of the item, each with only its entry (under the project's ID).
+    pub copied: Vec<Line>,
 }
 
 impl Writer {
@@ -278,6 +300,7 @@ impl Writer {
             target: None,
             bound: None,
             pending: Vec::new(),
+            synced: Vec::new(),
             notes: Vec::new(),
             dropped: 0,
         }
@@ -348,6 +371,18 @@ impl Writer {
         self.dropped
     }
 
+    /// Leaves what a library sync takes for the save that writes it, in place of what an
+    /// earlier sync left (none: a take that was not made). Set before the edit of the take:
+    /// the editor writes its folder with the edit.
+    pub fn note_sync(&mut self, synced: Vec<Synced>) {
+        self.synced = synced;
+    }
+
+    /// The notes of a library sync not written yet.
+    pub fn synced(&self) -> &[Synced] {
+        &self.synced
+    }
+
     /// What to tell the user once: a lock taken over, lines given up.
     pub fn take_notes(&mut self) -> Vec<Note> {
         std::mem::take(&mut self.notes)
@@ -389,12 +424,47 @@ impl Writer {
             self.bound = None;
         }
         self.target = Some((fs.clone(), dir.to_path_buf(), project.to_string()));
-        if !entries.is_empty() {
+        // The entries of items a sync took: the source's lines first, then one line of the take.
+        let (mut own, mut taken) = (Vec::new(), Vec::new());
+        for mut e in entries {
+            match self.synced.iter().position(|s| s.kind == e.kind && s.id == e.id) {
+                Some(i) => {
+                    let s = self.synced.remove(i);
+                    for copied in s.copied {
+                        let place = self.line(String::new(), Vec::new());
+                        self.pending.push((place, Some(Box::new(copied))));
+                    }
+                    // Changed again before the save: an edit of its own.
+                    if s.hash != e.hash {
+                        own.push(e);
+                        continue;
+                    }
+                    for p in s.prev {
+                        if !e.prev.contains(&p) {
+                            e.prev.push(p);
+                        }
+                    }
+                    taken.push(e);
+                }
+                None => own.push(e),
+            }
+        }
+        if !own.is_empty() {
             let command = if self.command.is_empty() { "save".to_string() } else { self.command.clone() };
-            let line = Line { v: VERSION, copy: String::new(), seq: 0, client: self.client.to_string(), session: String::new(), time: utc_time((self.now_ms)()), front_end: self.front_end.clone(), author: self.author.clone(), command, library: entries };
-            self.pending.push(line);
+            let line = self.line(command, own);
+            self.pending.push((line, None));
             self.named = false;
         }
+        if !taken.is_empty() {
+            let line = self.line(SYNC_COMMAND.into(), taken);
+            self.pending.push((line, None));
+            self.named = false;
+        }
+    }
+
+    /// A line of this writer not numbered yet.
+    fn line(&self, command: String, library: Vec<Entry>) -> Line {
+        Line { v: VERSION, copy: String::new(), seq: 0, client: self.client.to_string(), session: String::new(), time: utc_time((self.now_ms)()), front_end: self.front_end.clone(), author: self.author.clone(), command, library }
     }
 
     /// Writes the lines still pending into the folder of the last line; those that cannot be
@@ -436,14 +506,18 @@ impl Writer {
             b.session = format!("{}-{name}", b.copy);
             b.head = head;
         }
-        while let Some(line) = self.pending.first_mut() {
+        while let Some((line, copied)) = self.pending.first_mut() {
             if line.seq == 0 {
                 let kept = self.record.get(&b.project, &b.place).filter(|c| c.id == b.copy).map_or(0, |c| c.seq);
                 line.seq = b.seq.max(kept) + 1;
                 line.copy = b.copy.clone();
                 line.session = b.session.clone();
             }
-            let Ok(json) = serde_json::to_string(&*line) else { break };
+            let json = match copied {
+                Some(copied) => serde_json::to_string(&serde_json::json!({ "v": VERSION, "copy": line.copy, "seq": line.seq, "copied": copied })),
+                None => serde_json::to_string(&*line),
+            };
+            let Ok(json) = json else { break };
             let folder = dir.join(DIR).join(&line.client);
             let segment = folder.join(format!("{}-{}.jsonl", line.time.get(..10).unwrap_or_default(), line.session));
             // After a line a crash or a full disk cut off: not glued to it, or both are lost.
@@ -605,6 +679,11 @@ fn branch_name(fs: &dyn FileSystem, dir: &Path) -> String {
 pub struct Revision {
     pub copy: String,
     pub seq: u64,
+    /// The client and session of its line (a sync copies the line with them).
+    #[serde(skip)]
+    pub client: String,
+    #[serde(skip)]
+    pub session: String,
     /// As the line has it ([`parse_time`] reads it).
     pub time: String,
     /// The instant of `time`, milliseconds since 1970 (UTC); none for a time that does not read.
@@ -732,7 +811,7 @@ pub fn library(fs: &dyn FileSystem, dir: &Path) -> LibraryHistory {
                             if !seen.insert((line.copy.clone(), line.seq, e.kind.clone(), e.id.clone())) {
                                 continue;
                             }
-                            let revision = Revision { copy: line.copy.clone(), seq: line.seq, time: line.time.clone(), at, author: line.author.clone(), front_end: line.front_end.clone(), command: line.command.clone(), key: e.key, hash: e.hash, prev: e.prev };
+                            let revision = Revision { copy: line.copy.clone(), seq: line.seq, client: line.client.clone(), session: line.session.clone(), time: line.time.clone(), at, author: line.author.clone(), front_end: line.front_end.clone(), command: line.command.clone(), key: e.key, hash: e.hash, prev: e.prev };
                             found.entry((e.kind, e.id)).or_default().push(revision);
                         }
                     }
@@ -856,6 +935,25 @@ pub fn parse_time(text: &str) -> Option<i64> {
         }
     };
     Some(secs * 1000 + ms - offset * 60_000)
+}
+
+/// The tool `library_history` on the project `prj` and the history of its folder (none: not in
+/// one): the items of `kind`, or of every kind; with `key` (which needs `kind`) the revisions of
+/// that item ([`history_json`]). The same for the command line and the editor's host.
+pub fn answer(history: Option<&LibraryHistory>, prj: &crate::model::Project, kind: Option<&str>, key: Option<&str>) -> Result<serde_json::Value, String> {
+    let kind = kind.filter(|k| !k.is_empty());
+    let key = key.filter(|k| !k.is_empty());
+    let kinds = library::kinds();
+    if let Some(kind) = kind.filter(|k| !kinds.contains(k)) {
+        return Err(tr_fmt!("Unknown kind of library item: {} (kinds: {})", kind, kinds.join(", ")));
+    }
+    let items: Vec<Item> = library::items(prj)?.items.into_iter().filter(|i| kind.is_none_or(|k| i.kind == k)).collect();
+    let select = match (kind, key) {
+        (Some(kind), Some(key)) => Some((kind, key)),
+        (None, Some(_)) => return Err(openecraft_i18n::tr("The key of a library item needs its kind").to_string()),
+        _ => None,
+    };
+    history_json(history, &items, select)
 }
 
 /// The answer of the tool `library_history` for the project's `items` and the history of its

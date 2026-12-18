@@ -305,8 +305,8 @@ fn every_reference_is_linked_where_it_is_drawn() {
         let id = prj.new_id();
         prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
     }
-    for page in 0..5 {
-        prj.pages[page].symbols.push(SymbolInst { id: 100 + page as u64, ..point(0, false) });
+    for (page, id) in prj.pages.iter_mut().zip(100..) {
+        page.symbols.push(SymbolInst { id, ..point(0, false) });
     }
     let def = prj.symbol("intr").unwrap();
     for anchor in [Anchor::Left, Anchor::Center, Anchor::Right] {

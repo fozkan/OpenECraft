@@ -25,6 +25,7 @@
 9 · Electrical room	9 · Sala elétrica
 < 10	< 10
 A blind is lowered by 0 to 1 of its window	Uma persiana é abaixada de 0 a 1 de sua janela
+A column of a view has only a header, a format and a width	Uma coluna de uma vista tem apenas um cabeçalho, um formato e uma largura
 A corner of the region is no finite number	Um canto da região não é um número finito
 A corner of the region lies more than {} mm from the origin	Um canto da região está a mais de {} mm da origem
 A daylight factor lies between 0 and 100 %; 0 takes that of the use	Um fator de luz do dia fica entre 0 e 100 %; 0 adota o do uso
@@ -33,6 +34,7 @@ A fabric lets 0 to 1 of the light through, and its openings are at most that	Um 
 A harness or a cable accessory shows a tag other than the name of its device	Um chicote ou acessório de cabo mostra um identificador diferente do nome do seu dispositivo
 A let line is a variable, not an element	Uma linha let é uma variável, não um elemento
 A letter code has the letters A to Z only: {}	Um código de letras tem apenas as letras de A a Z: {}
+A level, a sort and an input of a view need a format	Um nível, uma ordenação e uma entrada de uma vista precisam de um formato
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Um limite do índice de ofuscamento fica entre 10 e 40; 0 adota o do uso
 A luminaire turns in steps of 90°	Uma luminária gira em passos de 90°
 A name expected at the end of the program	Um nome é esperado no fim do programa
@@ -51,6 +53,7 @@ A room needs at least four walls	Uma sala precisa de pelo menos quatro paredes
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Um salvamento deste projeto foi interrompido antes de terminar. Abra o projeto uma vez no programa de desktop, que conclui o salvamento, e depois abra-o aqui novamente.
 A section number consists of letters and digits and does not start with 0	Um número de seção consiste em letras e dígitos e não começa com 0
 A section number must not be empty or contain a dot	Um número de seção não pode estar vazio nem conter um ponto
+A segment of the operation journal cannot be read and stays: {}	Um segmento do diário de operações não pode ser lido e é mantido: {}
 A task area is at least 100 mm wide and deep	Uma área de tarefa tem pelo menos 100 mm de largura e profundidade
 A task area lies between the floor and the ceiling at {} mm	Uma área de tarefa fica entre o piso e o teto, a {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Um motor trifásico nos dois sentidos de rotação com contatores intertravados: circuito de potência e de comando dimensionados a partir da potência do motor, páginas de relatório opcionais
@@ -60,6 +63,7 @@ A title block needs a name	Um selo precisa de um nome
 A value expected at the end of the program	Um valor é esperado no fim do programa
 A value expected instead of {}	Um valor é esperado em vez de {}
 A variable needs a name	Uma variável precisa de um nome
+A view cannot list this kind of object yet	Uma vista ainda não pode listar este tipo de objeto
 A whole number expected instead of {}	Um número inteiro é esperado em vez de {}
 A wire, cable symbol, connection definition or cable definition shows a tag other than the name of its cable	Um fio, símbolo de cabo, definição de conexão ou definição de cabo mostra um identificador diferente do nome do seu cabo
 A0 landscape	A0 paisagem
@@ -112,6 +116,7 @@ An option cannot hide all pages	Uma opção não pode ocultar todas as páginas
 Analog input module	Módulo de entrada analógica
 Analog output module	Módulo de saída analógica
 Analysis	Análise
+Another program that has the project open has changes in the operation journal that are not in the files yet: they are left to it	Outro programa que tem o projeto aberto tem alterações no diário de operações que ainda não estão nos arquivos: elas ficam a cargo dele
 Another section here has this number	Outra seção aqui já tem este número
 Antenna outlet	Tomada de antena
 Anticlockwise	Sentido anti-horário
@@ -141,6 +146,7 @@ Auxiliary function: changeover	Função auxiliar: contato reversor
 Auxiliary function: main contact	Função auxiliar: contato principal
 Auxiliary relay coil R (JIS)	Bobina de relé auxiliar R (JIS)
 Average (lx)	Média (lx)
+Axis of imported 3D models that points up	Eixo dos modelos 3D importados que aponta para cima
 B10d	B10d
 Ball valve	Válvula de esfera
 Bar	Bar
@@ -169,6 +175,7 @@ Black boxes	Black boxes
 Black boxes / PLC boxes	Black boxes / caixas de CLP
 Blackout blind	Persiana blackout
 Blinds are lowered at {} of the {} windows to the sky	As persianas estão abaixadas em {} das {} janelas voltadas para o céu
+Bodies kept of imported 3D models with several	Corpos mantidos dos modelos 3D importados com vários
 Bonding conductor {} refers to the unknown bonding point {}	O condutor de equipotencialização {} faz referência ao ponto de equipotencialização desconhecido {}
 Bonding conductor {} – {} has no cross-section	O condutor de equipotencialização {} – {} não tem seção transversal
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	O condutor de equipotencialização {} – {} tem {} mm², são necessários pelo menos {} mm²
@@ -255,9 +262,9 @@ Capacitive sensor, 2-wire	Sensor capacitivo, 2 fios
 Capacitive sensor, 3-wire	Sensor capacitivo, 3 fios
 Capacitor	Capacitor
 Capacitor, polarized	Capacitor, polarizado
+Category tree of the part browser	Árvore de categorias do navegador de peças
 Ceiling	Teto
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Temperaturas de célula: {} °C (U máx.), {} °C (U média), {} °C (U mín.)
-Centimetre	Centímetro
 Centre horizontally	Centralizar horizontalmente
 Centre vertically	Centralizar verticalmente
 Centrifugal pump	Bomba centrífuga
@@ -317,6 +324,9 @@ Coils / Relays	Bobinas / relés
 Coils and contacts	Bobinas e contatos
 Coils, valves, lamps, heaters and motors	Bobinas, válvulas, lâmpadas, aquecedores e motores
 Collision	Colisão
+Colour of highlighted objects	Cor dos objetos realçados
+Colour of new objects being placed	Cor dos novos objetos ao posicioná-los
+Colour of selected objects	Cor dos objetos selecionados
 Column Segment is missing	A coluna Segment está ausente
 Column of the main function	Coluna da função principal
 Column {} cannot be changed	A coluna {} não pode ser alterada
@@ -465,6 +475,9 @@ Daylight {} lx with sun, {} lx at the darkest point	Luz do dia {} lx com sol, {}
 Daylight {} lx, {} lx at the darkest point	Luz do dia {} lx, {} lx no ponto mais escuro
 Daylight: no window to the sky	Luz do dia: nenhuma janela para o céu
 Daylight: the room has no window to the sky, asked for {}	Luz do dia: a sala não tem janela para o céu, exigido {}
+Default folder of libraries	Pasta padrão de bibliotecas
+Default folder of projects	Pasta padrão de projetos
+Default folder of templates	Pasta padrão de modelos
 Default {} ({})	Padrão {} ({})
 Definition	Definição
 Definition points on no line	Pontos de definição fora de uma linha
@@ -477,7 +490,6 @@ Delivery date	Data de entrega
 Delta	Triângulo
 Demand (diversity factor {})	Demanda (fator de simultaneidade {})
 Demand {} A above the usable {} A of the supply	Demanda {} A acima dos {} A utilizáveis da alimentação
-Density	Densidade
 Description (since last revision)	Descrição (desde a última revisão)
 Description and part	Descrição e peça
 Description of the last revision	Descrição da última revisão
@@ -503,6 +515,8 @@ Device tag {} must start with -, =, + or #	A identificação {} deve começar co
 Device {} already exists	O dispositivo {} já existe
 Device {} does not exist	O dispositivo {} não existe
 Devices and connection points	Dispositivos e pontos de conexão
+Devices by structure	Dispositivos por estrutura
+Devices by type	Dispositivos por tipo
 Devices should have a part (IEC 60204-1, 17.2: parts list)	Os dispositivos devem ter uma peça (IEC 60204-1, 17.2: lista de peças)
 Devices without power loss	Dispositivos sem perda de potência
 Dew point (°C)	Ponto de orvalho (°C)
@@ -532,6 +546,7 @@ Disconnector 3-pole, lockable	Seccionador tripolar, com cadeado
 Disconnector 4-pole	Seccionador 4 polos
 Disconnector 4-pole, lockable	Seccionador 4 polos, com cadeado
 Displacement	Volume de deslocamento
+Distance at which the pointer snaps to a key point	Distância em que o ponteiro se prende a um ponto-chave
 Distribution board	Quadro de distribuição
 Distribution board (IEC 61439)	Quadro de distribuição (IEC 61439)
 Division by zero in the formula	Divisão por zero na fórmula
@@ -846,6 +861,7 @@ Heating element three-phase	Elemento de aquecimento trifásico
 Heating, ventilation and air conditioning	Aquecimento, ventilação e ar-condicionado
 Height of the room	Altura da sala
 Hertz	Hertz
+Hide the axis triad of the 3D view	Ocultar o triedro de eixos da vista 3D
 High-risk task area	Área de tarefa de alto risco
 Higher-level product (-)	Produto de nível superior (-)
 Higher-level product of the page	Produto de nível superior da página
@@ -911,7 +927,6 @@ In engineering	Em projeto
 In production	Em produção
 In the ceiling, along the walls	No teto, ao longo das paredes
 In the floor, along the walls	No piso, ao longo das paredes
-Inch	Polegada
 Incoming supply	Alimentação de entrada
 Indicator lamp	Lâmpada de sinalização
 Indicator lamp HL (GB)	Sinaleiro HL (GB)
@@ -983,6 +998,7 @@ JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule
 Jumpers	Pontes
 Junction box	Caixa de derivação
+Keep a backup of a project file when it is saved	Manter um backup do arquivo de projeto ao salvá-lo
 Keep free	Manter livre
 Kelvin	Kelvin
 Key switch NC	Chave com fechadura NF
@@ -1147,11 +1163,9 @@ Message levels	Níveis de mensagem
 Metal cable carrier	Suporte metálico de cabos
 Meter	Medidor
 Meters, current transformers and drives in the main circuit	Medidores, transformadores de corrente e acionamentos no circuito de potência
-Metre	Metro
 Metric horsepower	Cavalo-vapor (métrico)
 Milliampere	Miliampère
 Millibar	Milibar
-Millimetre	Milímetro
 Millisecond	Milissegundo
 Millivolt	Milivolt
 Minimum	Mínimo
@@ -1269,7 +1283,6 @@ No free place for a cable gland on the faces the cable can leave through: make r
 No furniture and no task area {}	Nenhuma mobília e nenhuma área de tarefa {}
 No identifying letter for the device tag.	Nenhuma letra de identificação para o identificador de dispositivo.
 No known column in the header row	Nenhuma coluna conhecida na linha de cabeçalho
-No layer {}	Nenhuma camada {}
 No level {}	Nenhum nível {}
 No light	Sem luz
 No luminaire of the room shines	Nenhuma luminária da sala brilha
@@ -1324,6 +1337,8 @@ Not connected	Não conectado
 Not in the single-line diagram	Fora do diagrama unifilar
 Not of the form the reader takes: {}	Não tem a forma que o leitor aceita: {}
 Not reached	Não atingido
+Not redone: {} changed {} since the undo	Não refeito: {} alterou {} desde que foi desfeito
+Not undone: {} changed {} since this step	Não desfeito: {} alterou {} desde esta etapa
 Nothing required	Nada exigido
 Number of NC contacts	Número de contatos NF
 Number of NO contacts	Número de contatos NA
@@ -1624,7 +1639,6 @@ Pressure switch NO	Pressostato NA
 Pressure switch NO (NFPA)	Pressostato NA (NFPA)
 Primary voltage	Tensão primária
 Printed circuit board {}	Placa de circuito impresso {}
-Problem	Problema
 Process component	Componente de processo
 Process connection	Conexão de processo
 Process function	Função de processo
@@ -1961,6 +1975,7 @@ Single-pole switching devices in the line conductors	Dispositivos de manobra uni
 Siren	Sirene
 Site address	Endereço do local de instalação
 Size (mm)	Tamanho (mm)
+Size of the grips of a selected item	Tamanho das alças de um item selecionado
 Skipped	Ignorado
 Slats	Lamelas
 Slats are above 0 and at most 500 mm wide and apart	As lamelas têm mais de 0 e no máximo 500 mm de largura e de distância
@@ -2130,6 +2145,7 @@ Terminal {}	Borne {}
 Terminal, square (CH)	Borne, quadrado (CH)
 Termination (from)	Terminação (de)
 Termination (to)	Terminação (para)
+Tessellation quality of imported 3D models	Qualidade de tesselação dos modelos 3D importados
 Text file	Arquivo de texto
 Texts of further placements dropped, as their functions have others: {}	Textos de posicionamentos adicionais descartados, pois suas funções têm outros: {}
 Texts of symbols that show a parameter of the placed symbol	Textos de símbolos que mostram um parâmetro do símbolo colocado
@@ -2187,6 +2203,7 @@ The function shown by {} is not in the project	A função mostrada por {} não e
 The glare from the windows at the seat with the most: DGP {}, {}	O ofuscamento causado pelas janelas no assento com mais ofuscamento: DGP {}, {}
 The illuminance outside is above 0	A iluminância externa é maior que 0
 The index of the project names no file layout: it was not written by OpenECraft	O índice do projeto não indica nenhuma estrutura de arquivos: ele não foi gravado pelo OpenECraft
+The inputs of a view need names of their own	As entradas de uma vista precisam de nomes próprios
 The item is no frame in an opening of a side wall	O item não é um quadro numa abertura de uma parede lateral
 The key {} is no ID of the form client.counter	A chave {} não é um ID da forma client.counter
 The key {} is written more than once	A chave {} está escrita mais de uma vez
@@ -2267,6 +2284,7 @@ The symbol has no connection points.	O símbolo não tem pontos de conexão.
 The symbol has no name.	O símbolo não tem nome.
 The time of day is 0 to 24 hours	A hora do dia é de 0 a 24 horas
 The time zone is -12 to 14 hours from UTC	O fuso horário é de -12 a 14 horas em relação ao UTC
+The view {} has no input named {}	A vista {} não tem nenhuma entrada chamada {}
 The wall zone and the distance of the points cannot be negative	A zona da parede e a distância dos pontos não podem ser negativas
 The weather file has {} of the 8760 hours of a year	O arquivo de clima tem {} das 8760 horas de um ano
 The weather file states no latitude and longitude	O arquivo de clima não informa latitude nem longitude
@@ -2303,6 +2321,7 @@ Through-beam transmitter	Emissor de barreira
 Thyristor	Tiristor
 Tightening torque	Torque de aperto
 Tilted on a flat roof	Inclinado em telhado plano
+Time a key point stays marked after the pointer left it	Tempo que um ponto-chave fica marcado depois que o ponteiro o deixa
 Time function	Função de tempo
 Time range	Faixa de tempo
 Time relay coil KT (GB)	Bobina de relé temporizador KT (GB)
@@ -2387,6 +2406,7 @@ UV resistant	Resistente a UV
 Unbalance {} %	Desequilíbrio {} %
 Undervoltage relay	Relé de subtensão
 Unexpected {}	Inesperado: {}
+Unit of length of imported 3D models that name none	Unidade de comprimento dos modelos 3D importados que não indicam nenhuma
 Unit of measurement	Unidade de medida
 Unit price	Preço unitário
 Unknown cable {}	Cabo desconhecido {}
@@ -2399,7 +2419,6 @@ Unknown letter-code class: {}	Classe do código de letras desconhecida: {}
 Unknown macro	Macro desconhecida
 Unknown name {} in the formula	Nome desconhecido {} na fórmula
 Unknown object: {}	Objeto desconhecido: {}
-Unknown report step: {}	Etapa de relatório desconhecida: {}
 Unknown representation type: {}	Tipo de representação desconhecido: {}
 Unknown revision	Revisão desconhecida
 Unknown settings level: {}	Nível de configuração desconhecido: {}
@@ -2634,6 +2653,10 @@ yellow	amarelo
 {} cannot be changed	{} não pode ser alterado
 {} cannot be removed	{} não pode ser removido
 {} cannot be renamed	{} não pode ser renomeado
+{} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} alterações do diário de operações entram em conflito com alterações feitas entretanto aos ficheiros: os ficheiros mantêm os seus valores
+{} changes of the operation journal were not in the files yet: they were replayed	{} alterações do diário de operações ainda não estavam nos ficheiros: foram aplicadas de novo
+{} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} alterações do diário de operações ainda não estavam nos ficheiros: foram aplicadas de novo sobre os ficheiros que outro programa alterou entretanto
+{} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} alterações de campos inteiros no diário de operações não podem ser aplicadas de novo: o diário não guarda os seus valores
 {} differences taken over	{} diferenças aplicadas
 {} does not take these values	{} não aceita esses valores
 {} does not take {} and {}	{} não aceita {} e {}
@@ -2737,6 +2760,7 @@ yellow	amarelo
 {} single part assignments converted to part lists	{} atribuições de peça individuais convertidas em listas de peças
 {} stands outside the plot boundary	{} está fora do limite do terreno
 {} symbols, {} wires, {} texts / graphics	{} símbolos, {} fios, {} textos / gráficos
+{} takes a colour written #rrggbb, not {}	{} aceita uma cor escrita #rrggbb, não {}
 {} takes a whole number from {} to {}	{} aceita um número inteiro de {} a {}
 {} takes {} values	{} aceita {} valores
 {} texts are not translated into {}	{} textos não estão traduzidos para {}
@@ -2800,6 +2824,7 @@ yellow	amarelo
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}: o eletrodo de aterramento {} não tem paredes para acompanhar: o edifício não tem ambientes nem telhados
 {}: earth rod {} stands inside the walls of the building	{}: a haste de aterramento {} está dentro das paredes do edifício
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{}: a corrente de falta {} A em {} não secciona em {} s (requer {} A)
+{}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: a definição de função {} não declara pares que correspondam aos pontos de conexão, o potencial para ali
 {}: function texts differ in the single-line diagram and the schematic	{}: os textos de função diferem entre o diagrama unifilar e o esquema elétrico
 {}: hole of {} is too close to the cutout of {} on the {}	{}: o furo de {} está muito próximo do recorte de {} em {}
 {}: hole of {} on the {} lies in a restricted cut-out area	{}: o furo de {} em {} está em uma área restrita para recortes

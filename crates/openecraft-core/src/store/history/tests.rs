@@ -1095,6 +1095,8 @@ fn a_long_history_of_one_item_is_ordered_in_no_time() {
         .map(|n| Revision {
             copy: if n % 2 == 0 { "aaaa0000" } else { "bbbb0000" }.into(),
             seq: n,
+            client: String::new(),
+            session: String::new(),
             time: String::new(),
             at: Some(n as i64 - if n % 2 == 0 { 0 } else { 1_000_000 }),
             author: String::new(),

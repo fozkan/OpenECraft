@@ -350,9 +350,9 @@ impl App {
                                     ui.label("");
                                     ui.end_row();
                                     for (vi, vs) in m.value_sets.iter_mut().enumerate() {
-                                        ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut vs.name));
+                                        ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
                                         for ph in &placeholders {
-                                            ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
+                                            ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
                                         }
                                         if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                                             remove = Some(vi);
@@ -757,7 +757,7 @@ impl App {
                     for (title, of) in fields {
                         let field = of.field(&mut s);
                         ui.label(title);
-                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(field).font(egui::TextStyle::Monospace));
+                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(field).font(egui::TextStyle::Monospace));
                         ui.menu_button("…", |ui| {
                             for (number, description) in &choices {
                                 if ui.button(format!("{number}  {description}")).clicked() {
@@ -875,10 +875,10 @@ impl App {
                     // One cell per widget: a scope (push_id) would put the whole row into
                     // one cell. The ids follow the point, so a row keeps the focus when
                     // its new address sorts it elsewhere.
-                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &points);
+                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, self.session.page, &[], &points);
                     for p in &points {
                         let key = (p.id, p.channel_index);
-                        let probed = shown.plc.contains(&(p.page, p.id));
+                        let probed = shown.plc.contains(&(p.page, p.id, p.channel_index));
                         if ui.selectable_label(probed, &p.card).clicked() {
                             probe = Some(p.clone());
                         }
@@ -889,15 +889,15 @@ impl App {
                         if duplicates.contains_key(&key) {
                             edit = edit.text_color(ui.visuals().error_fg_color);
                         }
-                        let r = ui.add_sized([70.0, 20.0], edit);
+                        let r = ui.add_sized([70.0, ui.spacing().interact_size.y], edit);
                         if let Some(message) = duplicates.get(&key) {
                             r.on_hover_text(message);
                         }
                         ui.label(p.io_kind());
                         let mut symbolic = p.symbolic.clone();
-                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut symbolic).id_salt(("plcsym", key)));
+                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut symbolic).id_salt(("plcsym", key)));
                         let mut text = p.function_text.clone();
-                        ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(&mut text).id_salt(("plctext", key)));
+                        ui.add_sized([200.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut text).id_salt(("plctext", key)));
                         if addr != p.address || text != p.function_text || symbolic != p.symbolic {
                             edits.push((p.clone(), addr, symbolic, text));
                         }

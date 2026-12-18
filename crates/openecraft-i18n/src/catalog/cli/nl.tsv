@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Te schrijven deelprojectbestand (.oec)
 Take the changes over (otherwise only a preview)	Wijzigingen overnemen (anders alleen een voorbeeld)
 Take the rights of the role away instead	In plaats daarvan de rechten van de rol ontnemen
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Splitst pagina's af als deelprojectbestand; ze blijven hier vergrendeld tot het deelproject weer wordt ingevoegd
-Takes the checks switched off and the message levels of a check scheme file	Neemt de uitgeschakelde controles en de meldingsniveaus van een controleschemabestand over
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Neemt de uitgeschakelde controles en de meldingsniveaus van een controleschemabestand over in een controleschema van het project, dat het project daarna gebruikt
 Takes the settings a settings scheme file carries	Neemt de instellingen uit een instellingenschemabestand over
 Target folder id (root for the top folder); default the folder the project was opened from	ID van de doelmap (root voor de bovenste map); standaard de map waaruit het project is geopend
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Technische gegevens die moeten overeenkomen, bijv. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

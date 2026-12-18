@@ -95,6 +95,7 @@ fn fake(log: Arc<Mutex<Vec<Value>>>) -> External {
                     { "message": "hint" },
                     { "message": "page only", "page": 1 },
                     { "message": "no such page", "page": 999 },
+                    { "message": "pair 12", "page": 0, "item": 7, "objects": [3], "discriminator": "pair" },
                 ] }),
                 ("report", _) => json!({ "headers": ["Title"], "rows": [[req["project"]["info"]["name"].clone()]] }),
                 ("export", _) => json!({ "content": "title" }),
@@ -144,6 +145,10 @@ fn external_plugins_answer_json_requests() {
     // A page without item points at the page; a page the project lacks at nothing.
     assert_eq!(issues[2].target, Some((1, 0)));
     assert_eq!(issues[3].target, None);
+    // Further objects and a discriminator make the key: the text does not.
+    assert_eq!((issues[4].object_ids(), issues[4].discriminator.as_deref()), (vec![3, 7], Some("pair")));
+    assert!(issues[4].finding_key().ends_with(":3+7"), "{}", issues[4].finding_key());
+    assert_eq!(issues[4].finding_key(), Issue { text: openecraft_core::issue::IssueText::Plain("pair 13".into()), ..issues[4].clone() }.finding_key());
 
     let table = (p.report("titles").unwrap().run)(&prj, &Analysis::default()).unwrap();
     assert_eq!(table.rows, [["Plant 7"]]);
@@ -541,7 +546,7 @@ fn a_project_a_plugin_answers_with_goes_on_as_the_working_copy_that_was_sent() {
     sent.work_as(&openecraft_core::working_copy::Computer::new(|| 1), "p", 4);
     let given = sent.new_id();
     // The plugin's answer is read like a project file: as client 0.
-    let mut prj = answered_project(&sent, serde_json::from_str(&sent.to_json()).unwrap()).unwrap();
+    let mut prj = answered_project(&sent, serde_json::from_str(&sent.to_json()).unwrap(), true).unwrap();
     assert_eq!((prj.client, &prj.clients), (sent.client, &sent.clients));
     assert_eq!(prj.new_id(), given + 1);
 }
@@ -740,6 +745,45 @@ fn hosts_advertise_cross_section_wire_labels() {
     assert!(PROJECT_FEATURES.contains(&"wire_cross_section_labels"));
 }
 
+/// A plugin with a check of the pages, a check, a report, an export and a command that sets the
+/// description of the second page, each declaring `"graphics": graphics` (none: an old plugin
+/// without the field). Records the requests.
+fn drawing_plugin(graphics: Option<bool>, log: Arc<Mutex<Vec<Value>>>) -> External {
+    let info = Info { id: "drawn".into(), name: Text::Owned("Drawn".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let entry = move |mut e: Value| {
+        if let Some(g) = graphics {
+            e["graphics"] = g.into();
+        }
+        e
+    };
+    External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            log.lock().unwrap().push(req.clone());
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({
+                    "checks": [entry(json!({ "name": "page_check", "reads": ["pages"] })), entry(json!({ "name": "whole_check" }))],
+                    "reports": [entry(json!({ "name": "page_report" }))],
+                    "exporters": [entry(json!({ "name": "page_txt", "extension": "txt" }))],
+                    "commands": [entry(json!({ "name": "describe_second" })), entry(json!({ "name": "draw_second" }))],
+                }),
+                "command" => {
+                    let mut prj = req["project"].clone();
+                    if req["name"] == "draw_second" {
+                        prj["pages"][1]["shapes"] = json!([{ "id": 999_999 }]);
+                    } else {
+                        prj["pages"][1]["description"] = json!("Second");
+                    }
+                    json!({ "result": null, "project": prj })
+                }
+                "check" => json!({ "issues": [{ "message": "seen", "page": 0 }] }),
+                "report" => json!({ "headers": ["Pages"], "rows": [[req["project"]["pages"].as_array().map_or(0, Vec::len).to_string()]] }),
+                _ => json!({ "content": "pages" }),
+            })
+        }),
+    )
+}
+
 /// A plugin whose command fails with the error and code it is given.
 fn refuser() -> External {
     let info = Info { id: "refuser".into(), name: Text::Owned("Refuser".into()), version: "1".into(), description: Text::Owned(String::new()) };
@@ -755,6 +799,261 @@ fn refuser() -> External {
             })
         }),
     )
+}
+
+/// The demo with a line on every page.
+fn drawn() -> Project {
+    let mut prj = demo_project();
+    for i in 0..prj.pages.len() {
+        let id = prj.new_id();
+        prj.pages[i].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    }
+    prj
+}
+
+/// A source of drawings that fails the test on any load.
+struct Panics;
+
+impl openecraft_core::model::page_graphics::GraphicsSource for Panics {
+    fn load(&self, page: u64, _hash: &str) -> Result<(openecraft_core::model::page_graphics::Drawing, String), String> {
+        panic!("the drawing of page {page} was loaded")
+    }
+}
+
+/// Whether the pages of the project of every request that sent one hold drawings.
+fn sent_drawings(log: &Arc<Mutex<Vec<Value>>>) -> Vec<bool> {
+    let log = log.lock().unwrap();
+    log.iter().filter(|r| r.get("project").is_some()).map(|r| r["project"]["pages"].as_array().unwrap().iter().any(|pg| pg.get("shapes").is_some())).collect()
+}
+
+/// Plan 3.27 / 3.3, done-when 4 for an external plugin: its checks, reports and exports that
+/// declare `"graphics": false` get the engineering form, so that no drawing is loaded.
+#[test]
+fn an_external_check_that_needs_no_graphics_loads_no_drawing() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), log.clone()), Origin::External("drawn".into())).unwrap();
+    let prj = drawn();
+    let mut bare = prj.clone();
+    for pg in &mut bare.pages {
+        let summary = pg.graphics().summary();
+        pg.put_on_disk(Arc::new(Panics), "hash".into(), summary);
+    }
+    let mut cache = openecraft_core::analysis::QueryDb::default();
+    let an = cache.analyse(&bare);
+    let page_check = p.checks().find(|c| c.name == "page_check").unwrap().clone();
+    assert_eq!(cache.checks_mut().issues(&page_check, &bare, &an).unwrap()[0].message(), "seen");
+    assert!(!p.check(&bare, &an).is_empty());
+    let table = (p.report("page_report").unwrap().run)(&bare, &an).unwrap();
+    assert_eq!(table.rows[0][0], bare.pages.len().to_string());
+    assert_eq!((p.exporter("page_txt").unwrap().run)(&bare, &an, &Args(&Map::new())).unwrap().text().unwrap(), "pages");
+    assert!(bare.pages.iter().all(|pg| pg.graphics_if_loaded().is_none()));
+    let sent = sent_drawings(&log);
+    assert!(sent.len() >= 4 && sent.iter().all(|d| !d), "the engineering form: {sent:?}");
+    // Loaded drawings are left out too.
+    log.lock().unwrap().clear();
+    p.check(&prj, &an);
+    assert_eq!(sent_drawings(&log), [false, false]);
+}
+
+/// An old plugin without the field gets the whole project, drawings included.
+#[test]
+fn an_old_plugin_without_the_field_gets_the_whole_project() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(None, log.clone()), Origin::External("drawn".into())).unwrap();
+    let prj = drawn();
+    p.check(&prj, &Analysis::default());
+    (p.report("page_report").unwrap().run)(&prj, &Analysis::default()).unwrap();
+    assert_eq!(sent_drawings(&log), [true, true, true]);
+    // `"graphics": false` of the manifest is the default of the plugin's entries; `true` of an entry wins.
+    let dir = std::env::temp_dir().join(format!("openecraft-api-graphics-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": ["x"], "graphics": false }"#).unwrap();
+    assert!(!External::open(&dir).unwrap().graphics);
+    std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": ["x"] }"#).unwrap();
+    assert!(External::open(&dir).unwrap().graphics);
+    std::fs::remove_dir_all(&dir).unwrap();
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    let mut plugin = drawing_plugin(Some(true), log.clone());
+    plugin.graphics = false;
+    p.add(&plugin, Origin::External("drawn".into())).unwrap();
+    p.check(&prj, &Analysis::default());
+    assert_eq!(sent_drawings(&log), [true, true]);
+}
+
+/// `"graphics": false` of the manifest holds for a pane and a report source too, which have no
+/// field of their own, and for the reports the source lists.
+#[test]
+fn the_manifest_without_graphics_holds_for_panes_and_report_sources() {
+    for graphics in [false, true] {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let requests = log.clone();
+        let info = Info { id: "drawn".into(), name: Text::Owned("Drawn".into()), version: "1".into(), description: Text::Owned(String::new()) };
+        let mut plugin = External::new(
+            info,
+            Arc::new(move |req: &Value| {
+                requests.lock().unwrap().push(req.clone());
+                Ok(match req["method"].as_str().unwrap() {
+                    "describe" => json!({ "panes": [{ "name": "page_pane" }], "report_source": true }),
+                    "list_reports" => json!({ "reports": [{ "name": "listed" }] }),
+                    _ => json!({ "headers": ["Pages"], "rows": [] }),
+                })
+            }),
+        );
+        plugin.graphics = graphics;
+        let mut p = Plugins::new(Vec::<String>::new());
+        p.add(&plugin, Origin::External("drawn".into())).unwrap();
+        let prj = drawn();
+        (p.pane("page_pane").unwrap().run)(&prj).unwrap();
+        (p.report_of(&prj, "listed").unwrap().run)(&prj, &Analysis::default()).unwrap();
+        assert_eq!(sent_drawings(&log), [graphics; 3]);
+    }
+}
+
+/// An external command that changes one field of a project folder whose drawings are on disk writes
+/// one page file: a plugin without graphics gets none and its answer keeps them on disk, an old
+/// plugin's answer is compared by the hash of each graphics file.
+#[test]
+fn an_external_command_that_changes_one_field_writes_one_page_file() {
+    use openecraft_core::store::{ProjectFolderStore, ProjectStore};
+    for graphics in [Some(false), None] {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let mut p = Plugins::new(Vec::<String>::new());
+        p.add(&drawing_plugin(graphics, log.clone()), Origin::External("drawn".into())).unwrap();
+        let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+        let manifest = std::path::PathBuf::from("/mem/plugins/plant/Plant.oecproj");
+        let prj = drawn();
+        ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+        let mut store = ProjectFolderStore::open_in(&fs, &manifest).unwrap();
+        let loaded = store.load().unwrap().project;
+        let mut edited = loaded.clone();
+        p.run(p.command("describe_second").unwrap(), &mut edited, &Map::new()).unwrap();
+        assert_eq!(edited.pages[1].description, "Second");
+        assert_eq!(sent_drawings(&log), [graphics.is_none()]);
+        if graphics.is_some() {
+            assert_eq!(store.graphics().loaded(), 0, "no drawing is loaded");
+        }
+        assert!(edited.pages.iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())), "the drawings stay on disk: {graphics:?}");
+        let changes = store.changes(Some(&loaded), &edited, false).unwrap();
+        store.commit(&changes).unwrap();
+        assert_eq!(store.saved().changed, 1, "one page file: {graphics:?}");
+        let reopened = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+        assert!(reopened == edited, "{graphics:?}");
+        assert_eq!(reopened.pages[1].graphics().shapes().len(), 1, "the page keeps its drawing");
+    }
+}
+
+/// A command without graphics is one step of the history that loads no drawing, nor do its undo and redo.
+#[test]
+fn a_command_without_graphics_loads_no_drawing_with_its_undo() {
+    use openecraft_core::history::History;
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    let mut prj = drawn();
+    for pg in &mut prj.pages {
+        let summary = pg.graphics().summary();
+        pg.put_on_disk(Arc::new(Panics), "hash".into(), summary);
+    }
+    let before = prj.clone();
+    let mut h = History::new(&prj);
+    p.run_txn(p.command("describe_second").unwrap(), &mut h, &mut prj, openecraft_core::engine::Origin::Cli, false, &Map::new()).unwrap();
+    assert_eq!((prj.pages[1].description.as_str(), h.undo_steps()), ("Second", 1));
+    let after = prj.clone();
+    h.undo(&mut prj);
+    assert!(prj == before);
+    h.redo(&mut prj);
+    assert!(prj == after);
+}
+
+/// The demo with a line on every page, a revision and a baseline of it and a page parked by an
+/// option that is off, all of whose drawings are on disk in `source` (`None`: held).
+fn drawn_with_snapshots(source: Option<Arc<dyn openecraft_core::model::page_graphics::GraphicsSource>>) -> Project {
+    use openecraft_core::model::options::{Item, ModelOption, Parked};
+    let mut prj = drawn();
+    let mut page = prj.pages.last().unwrap().clone();
+    page.id = prj.new_id();
+    page.name = "Parked".into();
+    prj.model_options.options.push(ModelOption { name: "Off".into(), active: false, parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }], ..Default::default() });
+    if let Some(source) = &source {
+        for pg in prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)) {
+            let summary = pg.graphics().summary();
+            pg.put_on_disk(source.clone(), "hash".into(), summary);
+        }
+    }
+    openecraft_core::revision::create(&mut prj, "A", "", "", "", false);
+    openecraft_core::compare::add_baseline(&mut prj, "B", "", "", "");
+    prj
+}
+
+fn parked_pages(options: &mut openecraft_core::model::options::ModelOptions) -> impl Iterator<Item = &mut openecraft_core::model::Page> {
+    options.options.iter_mut().flat_map(|o| o.parked.iter_mut()).filter_map(|p| match &mut p.item {
+        openecraft_core::model::options::Item::Page(pg) => Some(&mut **pg),
+        _ => None,
+    })
+}
+
+/// The shapes of every page of the project: its pages, the parked ones, those of its revisions and baselines.
+fn all_shapes(prj: &Project) -> Vec<usize> {
+    let mut prj = prj.clone();
+    let mut n: Vec<usize> = prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)).map(|pg| pg.graphics().shapes().len()).collect();
+    n.extend(prj.revisions.iter().flat_map(|r| r.pages.0.iter()).map(|pg| pg.graphics().shapes().len()));
+    n.extend(prj.baselines.iter().flat_map(|b| b.project.0.pages.iter()).map(|pg| pg.graphics().shapes().len()));
+    n
+}
+
+/// Review of PR 10: the pages of revisions and baselines made in the session share the disk cells
+/// of the pages, and pages parked by an option keep theirs: the engineering form loads none.
+#[test]
+fn the_engineering_form_loads_no_drawing_of_revisions_baselines_or_parked_pages() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), log.clone()), Origin::External("drawn".into())).unwrap();
+    let prj = drawn_with_snapshots(Some(Arc::new(Panics)));
+    assert!(!p.check(&prj, &Analysis::default()).is_empty());
+    let mut edited = prj.clone();
+    p.run(p.command("describe_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].description, "Second");
+    let mut expected = prj.clone();
+    expected.pages[1].description = "Second".into();
+    assert!(edited == expected, "the drawings on disk stay there");
+    let sent = &log.lock().unwrap()[1]["project"];
+    assert!(sent["revisions"][0]["pages"][0].get("shapes").is_none() && sent["baselines"][0]["project"]["pages"][0].get("shapes").is_none());
+}
+
+/// Review of PR 10: a command without graphics keeps the drawings of the pages parked by an option
+/// and of those of revisions and baselines, which it was sent without.
+#[test]
+fn a_command_without_graphics_keeps_the_drawings_of_parked_and_snapshot_pages() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    let prj = drawn_with_snapshots(None);
+    let shapes = all_shapes(&prj);
+    assert!(shapes.iter().all(|n| *n == 1));
+    let mut edited = prj.clone();
+    p.run(p.command("describe_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].description, "Second");
+    assert_eq!(all_shapes(&edited), shapes);
+    assert!(edited.model_options == prj.model_options && edited.revisions == prj.revisions && edited.baselines == prj.baselines);
+}
+
+/// Review of PR 10: a command without graphics that answers a drawing for a page it was sent
+/// without one is refused instead of replacing the drawing it never saw.
+#[test]
+fn a_command_without_graphics_that_answers_a_drawing_is_refused() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    let prj = drawn();
+    let mut edited = prj.clone();
+    let e = p.run(p.command("draw_second").unwrap(), &mut edited, &Map::new()).unwrap_err();
+    assert!(e.contains(&prj.pages[1].name), "{e}");
+    assert!(edited == prj, "nothing changed");
+    // A plugin that gets the drawings may change them.
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(None, Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    p.run(p.command("draw_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].graphics().shapes().iter().map(|s| s.id).collect::<Vec<_>>(), [999_999]);
 }
 
 #[test]
@@ -884,10 +1183,10 @@ impl openecraft_core::model::page_graphics::GraphicsSource for Damaged {
 #[test]
 fn a_plugin_is_not_sent_a_project_with_a_drawing_that_cannot_be_read() {
     let mut prj = demo_project();
-    assert!(project_value(&prj).unwrap().is_object());
+    assert!(project_value(&prj, true).unwrap().is_object());
     let summary = prj.pages[0].graphics().summary();
     prj.pages[0].put_on_disk(Arc::new(Damaged), "h".into(), summary);
-    assert!(project_value(&prj).is_err_and(|e| e.contains("damaged")), "it would get null");
+    assert!(project_value(&prj, true).is_err_and(|e| e.contains("damaged")), "it would get null");
 }
 
 #[test]
@@ -993,7 +1292,10 @@ fn a_report_step_of_a_plugin_that_declares_its_reads_gets_only_those_and_keeps_t
                     rows.push(json!(["Parts", req["project"]["parts"].as_array().map_or(0, |p| p.len()).to_string()]));
                     let mut targets = req["targets"].as_array().unwrap().clone();
                     targets.push(Value::Null);
-                    json!({ "headers": req["headers"], "rows": rows, "targets": targets })
+                    // A row may not have more values than the table has columns.
+                    let mut headers = req["headers"].as_array().unwrap().clone();
+                    headers.push(json!("Count"));
+                    json!({ "headers": headers, "rows": rows, "targets": targets })
                 }
                 _ => json!({}),
             })
@@ -1041,4 +1343,43 @@ fn a_report_step_of_a_plugin_that_declares_its_reads_gets_only_those_and_keeps_t
     assert!(!Arc::ptr_eq(&table, &after), "asked again after an edit of the parts it reads");
     assert_eq!(asked.lock().unwrap().len(), 2);
     assert_eq!(after.rows.last().unwrap(), &vec!["Parts".to_string(), prj.parts.len().to_string()]);
+}
+
+/// Plugin that declares the view `cabinets` with `filter`.
+fn viewer(filter: &'static str) -> External {
+    let info = Info { id: "viewer".into(), name: Text::Owned("Viewer".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            assert_eq!(req["method"], "describe", "a view is data only");
+            Ok(json!({ "views": [{
+                "name": "cabinets",
+                "title": "Cabinets",
+                "root": "device",
+                "filter": filter,
+                "levels": [{ "by": "structure" }, { "by": { "format": "device.tag" } }],
+                "inputs": [{ "name": "text", "label": "Search", "of": ["device.tag"] }]
+            }] }))
+        }),
+    )
+}
+
+#[test]
+fn an_external_plugin_declares_a_view() {
+    let mut p = Plugins::default();
+    p.add(&viewer(""), Origin::External("viewer".into())).unwrap();
+    let prj = demo_project();
+    let def = p.view_of(&prj, "cabinets").unwrap();
+    assert_eq!((def.title.as_ref(), def.levels.len(), p.views_of(&prj).len()), ("Cabinets", 2, 1));
+    let idx = openecraft_core::index::Index::build(&prj);
+    let rows = openecraft_view::rows(&prj, &idx, &def).unwrap();
+    assert_eq!((rows.rows.len(), rows.error), (idx.sorted_tags().len(), None));
+}
+
+#[test]
+fn an_external_plugin_with_a_broken_view_is_refused() {
+    let mut p = Plugins::default();
+    let e = p.add(&viewer("device.tag &"), Origin::External("viewer".into())).unwrap_err();
+    assert!(e.contains("viewer") && e.contains("The formula ends too early"), "{e}");
+    assert!(p.list().is_empty() && p.views().next().is_none());
 }

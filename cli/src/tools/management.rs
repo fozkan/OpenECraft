@@ -2,7 +2,7 @@
 //! subprojects, model options, archives, version conversion, verification and reorganisation.
 
 use super::{optional, param, Args, Kind, Tool};
-use crate::session::Session;
+use crate::session::{Session, Upgrade};
 use openecraft_core::archive::{self, ArchiveOptions, ARCHIVE_EXT};
 use openecraft_core::project_copy;
 use openecraft_core::projects::{self, Batch, Database, Entry};
@@ -66,6 +66,7 @@ pub static TOOLS: &[Tool] = &[
             optional("folder", Kind::Str, tr_const!("All project files of a folder")),
             optional("on_error", Kind::Str, tr_const!("What a failed project does to the run: stop (default; the projects after it are skipped) or continue")),
             optional("dry_run", Kind::Bool, tr_const!("Write no project: the changes of the steps are dropped")),
+            super::project::UPGRADE,
             optional("output", Kind::Str, tr_const!("Folder for the log of each project (<project file>.log)")),
         ],
         needs_project: false,
@@ -365,7 +366,7 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
                 run.dry_run = a.flag("dry_run");
                 // A project folder too is written once, after the last step: a step that fails leaves it as it was.
                 run.hold_writes = true;
-                let result = run_on_project(&mut run, file, &steps);
+                let result = run_on_project(&mut run, file, &steps, a.flag("upgrade"));
                 s.give_back(run);
                 if result["ok"] == false {
                     failed += 1;
@@ -416,12 +417,12 @@ fn run_files(folder: &Path) -> Result<Vec<(PathBuf, PathBuf)>, String> {
 /// One project of `run_script`: its result with the answers of the steps and its log (lines for people and
 /// scripts, not translated); a failure names the step (counted from 0, `write` for writing the project back, none
 /// when it did not open) and the code of its error.
-fn run_on_project(run: &mut Session, file: &Path, steps: &[Step]) -> Value {
+fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool) -> Value {
     let (mut answers, mut log) = (Vec::new(), vec![format!("open {}", file.display())]);
     let project = file.file_stem().unwrap_or_default().to_string_lossy().to_string();
     let mut step = Value::Null;
     let mut ran = || -> Result<(), String> {
-        run.open(&file.display().to_string())?;
+        run.open_as(&file.display().to_string(), if upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
         for (i, (name, step_args)) in steps.iter().enumerate() {
             step = json!(i);
             let entry = super::lookup(run, name).ok_or_else(|| tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name))?;
@@ -570,6 +571,9 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     // only when it is written over in place).
     if !is_archive || crate::session::same_file(&output, path) {
         crate::session::backup_original(path, &conv)?;
+        if openecraft_core::store::raises(conv.from, &prj) && crate::session::same_file(&output, path) {
+            openecraft_core::store::keep_original(path, conv.from)?;
+        }
     }
     let by_extension = || output.extension().and_then(|e| e.to_str()).map(str::to_lowercase).unwrap_or_default();
     match format.map(String::from).unwrap_or_else(by_extension).as_str() {
@@ -848,7 +852,7 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|p| p.id == *id)).map(|p| p.name.clone()).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
-    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
+    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "line_types": r.line_types, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
 }
 
 #[cfg(test)]

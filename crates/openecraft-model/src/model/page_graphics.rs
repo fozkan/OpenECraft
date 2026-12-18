@@ -16,7 +16,8 @@ use super::document::Document;
 use super::{Dimension, ImageItem, Page, RefDrawing, Shape};
 use serde::{Deserialize, Serialize};
 use std::cell::{Cell, RefCell};
-use std::sync::{Arc, OnceLock};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
 /// The drawn fields of a page, for reading.
 #[derive(Clone, Copy)]
@@ -162,6 +163,34 @@ pub fn layers_of<'a>(layers: impl Iterator<Item = &'a String>) -> Vec<(String, u
     out
 }
 
+/// The counters above the drawn IDs a source read from graphics files another program changed
+/// after the open, by client: shared by the source, the project of its pages on disk and the
+/// clones of that project, so that [`crate::model::Project::new_id`] never gives one of them,
+/// whenever and through whichever clone the page is loaded.
+#[derive(Clone, Debug, Default)]
+pub struct DrawnIds(Arc<Mutex<BTreeMap<u16, u64>>>);
+
+impl DrawnIds {
+    /// Notes the IDs `ids`, in use from now on.
+    pub fn pass(&self, ids: impl IntoIterator<Item = u64>) {
+        let mut floors = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for id in ids {
+            let floor = floors.entry(crate::objectid::client_of(id)).or_default();
+            *floor = (*floor).max(crate::objectid::counter_of(id) + 1);
+        }
+    }
+
+    /// The counter above every ID of `client` noted.
+    pub fn floor(&self, client: u16) -> u64 {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).get(&client).copied().unwrap_or(0)
+    }
+
+    /// Whether both are the same.
+    pub fn is(&self, other: &DrawnIds) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 /// Where the graphics of pages on disk come from: the folder a project was read from.
 pub trait GraphicsSource: Send + Sync {
     /// Reads the drawing of page `page`, whose graphics file had the hash `hash` when the page
@@ -189,29 +218,66 @@ pub trait GraphicsSource: Send + Sync {
     fn holds(&self, _page: u64, _hash: &str) -> bool {
         true
     }
+
+    /// The cells of the pages on disk it reads that something still holds (pages, undo steps,
+    /// copies): what [`DiskCell::rebind`] moves to another folder after Save as.
+    fn cells(&self) -> Vec<Arc<DiskCell>> {
+        Vec::new()
+    }
+
+    /// `cell` reads another source from now on ([`DiskCell::rebind`]): it leaves the list of [`GraphicsSource::cells`].
+    fn forget(&self, _cell: &DiskCell) {}
 }
 
+/// What [`super::Project::bind_graphics`] asks of a page whose drawing is in memory: the source
+/// and the hash of a file that holds it, and whether it stays loaded; none: it stays as it is.
+pub type Binder<'a> = dyn Fn(&Page) -> Option<(Arc<dyn GraphicsSource>, String, bool)> + 'a;
+
 /// The drawing of a page on disk: its file and, once loaded, its content. Shared by the clones
-/// of the page.
+/// of the page. Its file can change folder ([`DiskCell::rebind`]: Save as), for every clone.
 pub struct DiskCell {
-    source: Arc<dyn GraphicsSource>,
+    bound: RwLock<Bound>,
     page: u64,
-    hash: String,
     summary: Summary,
     state: OnceLock<Result<(Drawing, String), String>>,
+    /// Held while the file is read, by a load and by a read that keeps nothing (a job's export):
+    /// a save loads the cell before it writes the file over ([`DiskCell::load`]), so a read on
+    /// another thread gets the file as it was, never the one written after.
+    reading: std::sync::Mutex<()>,
+}
+
+/// The source that reads the file of a [`DiskCell`] and the hash of the file when the cell was
+/// made or rebound.
+struct Bound {
+    source: Arc<dyn GraphicsSource>,
+    hash: String,
 }
 
 impl std::fmt::Debug for DiskCell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("DiskCell").field("page", &self.page).field("hash", &self.hash).field("loaded", &self.state.get().map(|s| s.is_ok())).finish()
+        f.debug_struct("DiskCell").field("page", &self.page).field("hash", &self.stamp()).field("loaded", &self.state.get().map(|s| s.is_ok())).finish()
     }
 }
 
 impl DiskCell {
     /// The cell of a page put on disk, not loaded ([`GraphicsSource::register`]).
     fn new(source: Arc<dyn GraphicsSource>, page: u64, hash: String, summary: Summary) -> Arc<DiskCell> {
-        let cell = Arc::new(DiskCell { source: source.clone(), page, hash, summary, state: OnceLock::new() });
+        let cell = Arc::new(DiskCell { bound: RwLock::new(Bound { source: source.clone(), hash }), page, summary, state: OnceLock::new(), reading: std::sync::Mutex::new(()) });
         source.register(cell)
+    }
+
+    fn bound(&self) -> std::sync::RwLockReadGuard<'_, Bound> {
+        self.bound.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// The source that reads its file.
+    pub fn source(&self) -> Arc<dyn GraphicsSource> {
+        self.bound().source.clone()
+    }
+
+    /// The hash of the file when the cell was made or rebound.
+    fn stamp(&self) -> String {
+        self.bound().hash.clone()
     }
 
     /// The page whose graphics file it reads (the ID the page had when it was put on disk).
@@ -229,7 +295,53 @@ impl DiskCell {
     }
 
     fn loaded(&self) -> &Result<(Drawing, String), String> {
-        self.state.get_or_init(|| self.source.load(self.page, &self.hash))
+        if let Some(state) = self.state.get() {
+            return state;
+        }
+        let _reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        if self.state.get().is_none() {
+            let _ = self.state.set(self.read_file());
+        }
+        self.state.get().expect("set above")
+    }
+
+    /// Runs `f` with the drawing: the loaded one, else read from the file without keeping it
+    /// (`Page::with_graphics`), while no load reads it ([`DiskCell::reading`]). A file that cannot
+    /// be read marks the cell failed.
+    fn peek<R>(&self, f: impl FnOnce(Result<&Drawing, &str>) -> R) -> R {
+        let reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(state) = self.state.get() {
+            drop(reading);
+            return f(state.as_ref().map(|(drawing, _)| drawing).map_err(String::as_str));
+        }
+        match self.read_file() {
+            Ok((drawing, _)) => {
+                drop(reading);
+                f(Ok(&drawing))
+            }
+            Err(e) => {
+                let _ = self.state.set(Err(e));
+                drop(reading);
+                f(Err(self.failed().unwrap_or_default()))
+            }
+        }
+    }
+
+    /// Reads the drawing from the file without keeping it.
+    pub fn read(&self) -> Result<(Drawing, String), String> {
+        let _reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        match self.state.get() {
+            Some(state) => state.clone(),
+            None => self.read_file(),
+        }
+    }
+
+    fn read_file(&self) -> Result<(Drawing, String), String> {
+        let (source, hash) = {
+            let bound = self.bound();
+            (bound.source.clone(), bound.hash.clone())
+        };
+        source.load(self.page, &hash)
     }
 
     fn drawing(&self) -> Option<&Drawing> {
@@ -238,10 +350,10 @@ impl DiskCell {
 
     /// The hash of the graphics file the drawing is: that of the file read, or the stamp's
     /// while it is not loaded (empty: no file).
-    pub fn file_hash(&self) -> &str {
+    pub fn file_hash(&self) -> String {
         match self.state.get() {
-            Some(Ok((_, hash))) => hash,
-            _ => &self.hash,
+            Some(Ok((_, hash))) => hash.clone(),
+            _ => self.stamp(),
         }
     }
 
@@ -259,18 +371,44 @@ impl DiskCell {
 
     /// Whether `source` reads it.
     pub fn is_of(&self, source: &Arc<dyn GraphicsSource>) -> bool {
-        address(&self.source) == address(source)
+        self.address() == address(source)
+    }
+
+    fn address(&self) -> usize {
+        address(&self.bound().source)
     }
 
     /// The hash the graphics file of drawing `g` would have in this cell's source
     /// ([`GraphicsSource::file_hash`]).
     pub fn hash_of(&self, g: PageGraphics<'_>) -> Option<String> {
-        self.source.file_hash(g)
+        self.source().file_hash(g)
+    }
+
+    /// Reads the drawing from the graphics file of the page in `source` from now on, a file of
+    /// hash `hash` that holds the drawing of this cell (the caller compared them: Save as wrote
+    /// it), for every clone of the page. Refused (false) for a cell whose file could not be read
+    /// and for one loaded from a file of another hash; such a cell keeps what it has.
+    pub fn rebind(self: &Arc<Self>, source: &Arc<dyn GraphicsSource>, hash: &str) -> bool {
+        match self.state.get() {
+            Some(Err(_)) => return false,
+            Some(Ok((_, read))) if read != hash => return false,
+            _ => {}
+        }
+        let old = {
+            let mut bound = self.bound.write().unwrap_or_else(|e| e.into_inner());
+            std::mem::replace(&mut *bound, Bound { source: source.clone(), hash: hash.to_string() }).source
+        };
+        if address(&old) != address(source) {
+            old.forget(self);
+        }
+        // Held elsewhere: registered as it is, never swapped for another cell.
+        let _ = source.register(self.clone());
+        true
     }
 
     /// The same graphics file with the same content: equal without loading.
     fn same_file(&self, other: &DiskCell) -> bool {
-        std::ptr::eq(self, other) || (address(&self.source) == address(&other.source) && self.page == other.page && self.file_hash() == other.file_hash())
+        std::ptr::eq(self, other) || (self.address() == other.address() && self.page == other.page && self.file_hash() == other.file_hash())
     }
 }
 
@@ -502,16 +640,15 @@ impl Page {
     /// (whole-project readers: exports, archives, comparisons). A file that cannot be read marks
     /// the drawing failed, as [`Page::graphics`] does.
     pub fn with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> R {
-        match self.unloaded() {
-            Some(cell) => match cell.source.load(cell.page, &cell.hash) {
-                Ok((drawing, _)) => f(drawing.graphics()),
+        match self.disk.as_deref() {
+            Some(cell) => cell.peek(|read| match read {
+                Ok(drawing) => f(drawing.graphics()),
                 Err(e) => {
-                    note_unreadable(|| self.unreadable(&e));
-                    let _ = cell.state.set(Err(e));
+                    note_unreadable(|| self.unreadable(e));
                     f(self.fields())
                 }
-            },
-            None => f(self.graphics()),
+            }),
+            None => f(self.fields()),
         }
     }
 
@@ -519,21 +656,16 @@ impl Page {
     /// file cannot be read ([`Page::graphics_checked`]), which also fails a [`drawings_read`]
     /// around the call.
     pub fn try_with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> Result<R, String> {
-        if let Some(e) = self.graphics_failed() {
-            note_unreadable(|| self.unreadable(e));
-            return Err(self.unreadable(e));
-        }
-        match self.unloaded() {
-            Some(cell) => match cell.source.load(cell.page, &cell.hash) {
-                Ok((drawing, _)) => Ok(f(drawing.graphics())),
+        match self.disk.as_deref() {
+            Some(cell) => cell.peek(|read| match read {
+                Ok(drawing) => Ok(f(drawing.graphics())),
                 Err(e) => {
-                    let unreadable = self.unreadable(&e);
+                    let unreadable = self.unreadable(e);
                     note_unreadable(|| unreadable.clone());
-                    let _ = cell.state.set(Err(e));
                     Err(unreadable)
                 }
-            },
-            None => Ok(f(self.graphics())),
+            }),
+            None => Ok(f(self.fields())),
         }
     }
 
@@ -587,7 +719,7 @@ impl Page {
         if !self.fields().is_empty() {
             return false;
         }
-        let (source, page, hash, summary) = (cell.source.clone(), cell.page, cell.hash.clone(), cell.summary.clone());
+        let (source, page, hash, summary) = (cell.source(), cell.page, cell.stamp(), cell.summary.clone());
         self.disk = Some(DiskCell::new(source, page, hash, summary));
         true
     }
@@ -601,12 +733,45 @@ impl Page {
     pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>) -> bool {
         let Some(cell) = self.disk.as_deref().filter(|cell| cell.is_of(of)) else { return false };
         let Some(Ok((drawing, hash))) = cell.state.get() else { return false };
-        if !cell.source.holds(cell.page, hash) {
+        let source = cell.source();
+        if !source.holds(cell.page, hash) {
             return false;
         }
-        let (source, hash, summary) = (cell.source.clone(), hash.clone(), drawing.graphics().summary());
-        let page = cell.page;
+        let (hash, summary, page) = (hash.clone(), drawing.graphics().summary(), cell.page);
         self.disk = Some(DiskCell::new(source, page, hash, summary));
+        true
+    }
+
+    /// For a page an external plugin answered with, `sent` the page it was sent as: takes the
+    /// drawing of `sent` as `sent` holds it (on disk stays on disk) when the answer holds none and
+    /// the plugin got the engineering form (`engineering`), or when the drawing answered is the
+    /// graphics file of `sent` by its hash. Loads nothing. Returns whether it took it.
+    pub fn keep_drawing_of(&mut self, sent: &Page, engineering: bool) -> bool {
+        let answered = self.held();
+        let same = (engineering && answered.is_empty())
+            || sent.disk.as_deref().is_some_and(|cell| cell.failed().is_none() && cell.hash_of(answered).is_some_and(|hash| hash == cell.file_hash()));
+        if same {
+            self.set_fields(sent.fields().to_drawing());
+            self.disk = sent.disk.clone();
+        }
+        same
+    }
+
+    /// Puts the drawing the page holds in memory on disk: the graphics file of the page that
+    /// `source` reads, of hash `hash`, which the caller found to hold this drawing (a save wrote
+    /// it). With `keep` the drawing stays loaded in the cell, else it leaves memory. False for a
+    /// page already on disk.
+    pub fn bind_graphics(&mut self, source: Arc<dyn GraphicsSource>, hash: String, keep: bool) -> bool {
+        if self.disk.is_some() {
+            return false;
+        }
+        let drawing = self.fields().to_drawing();
+        self.set_fields(Drawing::default());
+        let cell = DiskCell::new(source, self.id, hash.clone(), drawing.graphics().summary());
+        if keep {
+            let _ = cell.state.set(Ok((drawing, hash)));
+        }
+        self.disk = Some(cell);
         true
     }
 
@@ -625,7 +790,7 @@ impl Page {
     /// ([`graphics_left_on`]).
     pub fn graphics_stay(&self) -> bool {
         let kept = self.disk.as_deref().filter(|cell| !cell.is_loaded() || cell.failed().is_some());
-        kept.is_some_and(|cell| cell.page == self.id && LEFT_ON.with(|f| f.get()) == address(&cell.source))
+        kept.is_some_and(|cell| cell.page == self.id && LEFT_ON.with(|f| f.get()) == cell.address())
     }
 
     /// Whether two pages hold the drawing of the same graphics file, known without loading.
@@ -639,6 +804,14 @@ impl Page {
         if let (Some(a), Some(b)) = (self.disk.as_deref(), other.disk.as_deref()) {
             if a.same_file(b) {
                 return (a.failed().is_none() && b.failed().is_none()) || self.fields() == other.fields();
+            }
+        }
+        // One side on disk and not loaded, the other in memory: by the hash of the file, without loading.
+        for (disk, held) in [(self, other), (other, self)] {
+            if let (Some(cell), None) = (disk.unloaded(), held.unloaded()) {
+                if held.graphics_failed().is_none() && cell.hash_of(held.held()).is_some_and(|h| h == cell.file_hash()) {
+                    return true;
+                }
             }
         }
         self.graphics() == other.graphics()
@@ -740,6 +913,19 @@ impl super::Project {
         self.pages.iter_mut().filter(|pg| !keep(pg.id)).map(|pg| usize::from(pg.unload_graphics(of))).sum()
     }
 
+    /// Puts the drawings the pages hold in memory on disk where `binder` names a file that holds
+    /// them ([`Page::bind_graphics`]: the source, the hash of the file and whether the drawing
+    /// stays loaded); returns how many.
+    pub fn bind_graphics(&mut self, binder: &Binder<'_>) -> usize {
+        let mut bound = 0;
+        for pg in self.pages.iter_mut().filter(|pg| pg.disk.is_none()) {
+            if let Some((source, hash, keep)) = binder(pg) {
+                bound += usize::from(pg.bind_graphics(source, hash, keep));
+            }
+        }
+        bound
+    }
+
     /// [`Page::retry_graphics`] of the page `id`.
     pub fn retry_graphics(&mut self, id: u64) -> bool {
         self.pages.iter_mut().find(|pg| pg.id == id).is_some_and(Page::retry_graphics)
@@ -789,6 +975,127 @@ impl RecentPages {
     pub fn holds(&self, page: u64) -> bool {
         self.pages.contains(&page)
     }
+}
+
+impl super::Project {
+    /// For a project an external plugin answered with, `sent` the project it was sent as:
+    /// [`Page::keep_drawing_of`] of every page, those parked by model options and those of
+    /// revisions and baselines too, matched with the page sent by id (pages and parked pages
+    /// across both, in their order where ids repeat; the pages of a revision or baseline with
+    /// those of the one sent it is paired with ([`pairs`]), only those, and the pages of a new
+    /// one with the pages sent). Revisions and baselines that
+    /// stay as sent share theirs again. Loads nothing. In the engineering form an answered page
+    /// with a drawing of its own whose page was sent without one is an error: the name of the page.
+    pub fn keep_drawings_of(&mut self, sent: &super::Project, engineering: bool) -> Result<(), String> {
+        keep_in(self, sent, &Pool::default(), engineering)
+    }
+}
+
+/// The pages sent by id: in their order where ids repeat.
+#[derive(Default)]
+struct Pool<'a>(std::collections::HashMap<u64, std::collections::VecDeque<&'a Page>>);
+
+impl<'a> Pool<'a> {
+    fn of(pages: impl IntoIterator<Item = &'a Page>) -> Pool<'a> {
+        let mut pool = Pool::default();
+        for pg in pages {
+            pool.0.entry(pg.id).or_default().push_back(pg);
+        }
+        pool
+    }
+
+    fn take(&mut self, id: u64) -> Option<&'a Page> {
+        self.0.get_mut(&id).and_then(|pages| pages.pop_front())
+    }
+
+    fn first(&self, id: u64) -> Option<&'a Page> {
+        self.0.get(&id).and_then(|pages| pages.front().copied())
+    }
+}
+
+/// The pages of a project and those parked by its model options.
+fn live(prj: &super::Project) -> impl Iterator<Item = &Page> {
+    prj.pages.iter().chain(prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
+        super::options::Item::Page(pg) => Some(&**pg),
+        _ => None,
+    }))
+}
+
+fn live_mut(prj: &mut super::Project) -> impl Iterator<Item = &mut Page> {
+    prj.pages.iter_mut().chain(prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
+        super::options::Item::Page(pg) => Some(&mut **pg),
+        _ => None,
+    }))
+}
+
+fn keep_page(pg: &mut Page, sent: Option<&Page>, engineering: bool) -> Result<(), String> {
+    match sent {
+        Some(sent) if !pg.keep_drawing_of(sent, engineering) && engineering => Err(pg.name.clone()),
+        _ => Ok(()),
+    }
+}
+
+/// [`super::Project::keep_drawings_of`] of `prj`, `outer` the pages sent of the project whose
+/// baseline it is (none: the project itself or a baseline that was sent).
+fn keep_in(prj: &mut super::Project, sent: &super::Project, outer: &Pool<'_>, engineering: bool) -> Result<(), String> {
+    let here = Pool::of(live(sent));
+    let mut pool = Pool::of(live(sent));
+    for pg in live_mut(prj) {
+        let id = pg.id;
+        keep_page(pg, pool.take(id).or_else(|| outer.first(id)), engineering)?;
+    }
+    let fallback = |id: u64| here.first(id).or_else(|| outer.first(id));
+    let paired = pairs(prj.revisions.iter().map(|r| r.name.as_str()), sent.revisions.iter().map(|r| r.name.as_str()));
+    for (rev, was) in prj.revisions.iter_mut().zip(paired) {
+        let was = was.map(|i| &sent.revisions[i]);
+        let mut own = Pool::of(was.into_iter().flat_map(|r| r.pages.0.iter()));
+        for pg in Arc::make_mut(&mut rev.pages.0) {
+            let id = pg.id;
+            let from = if was.is_some() { own.take(id) } else { fallback(id) };
+            keep_page(pg, from, engineering)?;
+        }
+        if let Some(was) = was.filter(|was| was.pages == rev.pages) {
+            rev.pages = was.pages.clone();
+        }
+    }
+    let both = Pool::of(live(sent).chain(outer.0.values().flatten().copied()));
+    let paired = pairs(prj.baselines.iter().map(|b| b.name.as_str()), sent.baselines.iter().map(|b| b.name.as_str()));
+    for (b, was) in prj.baselines.iter_mut().zip(paired) {
+        let was = was.map(|i| &sent.baselines[i]);
+        let empty;
+        let (from, around) = match was {
+            Some(w) => (&*w.project.0, &Pool::default()),
+            None => {
+                empty = super::Project::default();
+                (&empty, &both)
+            }
+        };
+        keep_in(Arc::make_mut(&mut b.project.0), from, around, engineering)?;
+        if let Some(was) = was.filter(|was| was.project == b.project) {
+            b.project = was.project.clone();
+        }
+    }
+    Ok(())
+}
+
+/// For every revision or baseline answered, the index of the one sent it stands for: the next
+/// one sent of its name not yet taken, else (renamed) the next one sent not taken by name; none
+/// for one the plugin added. Names repeat, so a name alone does not say which one it is.
+fn pairs<'a>(answered: impl Iterator<Item = &'a str>, sent: impl Iterator<Item = &'a str>) -> Vec<Option<usize>> {
+    let sent: Vec<&str> = sent.collect();
+    let mut taken = vec![false; sent.len()];
+    let mut paired: Vec<Option<usize>> = answered
+        .map(|name| {
+            let i = (0..sent.len()).find(|&i| !taken[i] && sent[i] == name)?;
+            taken[i] = true;
+            Some(i)
+        })
+        .collect();
+    let mut left = (0..sent.len()).filter(|&i| !taken[i]);
+    for p in paired.iter_mut().filter(|p| p.is_none()) {
+        *p = left.next();
+    }
+    paired
 }
 
 #[cfg(test)]

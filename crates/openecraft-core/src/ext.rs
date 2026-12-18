@@ -11,6 +11,7 @@ use crate::params::{Args, Param, Text};
 use crate::analysis::Analysis;
 use crate::charset::{Changed, Charset};
 use crate::issue::Issue;
+use crate::model::forms::ViewDef;
 use crate::report_queries::{Area, Reader};
 use crate::simulation::Model;
 use crate::table::Table;
@@ -215,16 +216,31 @@ impl CheckRun {
         }
     }
 
-    /// The issue lies in the scope: every issue for the whole project, otherwise one
-    /// whose target is on a page or is an object of the scope (an issue without a target
-    /// belongs to no scope).
-    pub fn covers(&self, issue: &Issue) -> bool {
-        match (self.scope(), issue.target) {
-            (RunScope::Project, _) => true,
-            (_, None) => false,
-            (RunScope::Pages(p), Some((page, _))) => p.contains(&page),
-            (RunScope::Items(items), Some(t)) => items.contains(&t),
+    /// The objects of the scope in `prj` as ids: those of its items, or the pages of it and
+    /// every object on them; `None` for the whole project.
+    pub fn object_ids(&self, prj: &Project) -> Option<std::collections::BTreeSet<u64>> {
+        match self.scope() {
+            RunScope::Project => None,
+            RunScope::Pages(p) => Some(p.iter().filter_map(|p| prj.pages.get(*p)).flat_map(|pg| std::iter::once(pg.id).chain(crate::options::item_ids(pg))).collect()),
+            RunScope::Items(items) => Some(items.iter().map(|i| i.1).collect()),
         }
+    }
+
+    /// Which issues of `prj` lie in the scope (roadmap 2.34): every issue for the whole
+    /// project, otherwise one whose target is on a page of the scope or any of whose objects
+    /// ([`Issue::object_ids`]) is in it, so that a finding about objects in and out of the
+    /// scope is in it by each of them. An issue without a target or objects lies in no scope.
+    pub fn covering<'a>(&'a self, prj: &Project) -> impl Fn(&Issue) -> bool + 'a {
+        let ids = self.object_ids(prj);
+        move |issue| match (self.scope(), &ids) {
+            (RunScope::Project, _) | (_, None) => true,
+            (scope, Some(ids)) => matches!((scope, issue.target), (RunScope::Pages(p), Some((page, _))) if p.contains(&page)) || issue.object_ids().iter().any(|id| ids.contains(id)),
+        }
+    }
+
+    /// The issue lies in the scope ([`CheckRun::covering`], which finds the objects of the scope once).
+    pub fn covers(&self, prj: &Project, issue: &Issue) -> bool {
+        self.covering(prj)(issue)
     }
 }
 
@@ -542,6 +558,9 @@ pub struct Registry {
     pub mergers: Vec<Merger>,
     /// Letter codes of device tags a project can choose (`crate::letter_codes`).
     pub letter_schemes: Vec<LetterScheme>,
+    /// Navigators and lists of objects, listed before those of the project by
+    /// `openecraft_api::Plugins::views_of`.
+    pub views: Vec<ViewDef>,
     pub prompts: Vec<Prompt>,
     /// How symbols behave in the simulation (`crate::simulation::models`).
     pub device_models: Vec<Model>,
@@ -743,6 +762,12 @@ impl Registry {
         self
     }
 
+    /// A navigator or list of objects as a definition ([`ViewDef`]).
+    pub fn view(&mut self, def: ViewDef) -> &mut Self {
+        self.views.push(def);
+        self
+    }
+
     /// A prompt for AI assistants ([`Prompt`]).
     pub fn prompt(
         &mut self,
@@ -809,12 +834,13 @@ impl Registry {
         let e = self.exporters.iter().map(|x| ("exporter", x.name.as_str()));
         let i = self.importers.iter().map(|x| ("importer", x.name.as_str())).chain(self.mergers.iter().map(|x| ("merger", x.name.as_str())));
         let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
+        let w = self.views.iter().map(|x| ("view", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));
         let v = self.panes.iter().map(|x| ("pane", x.name.as_str()));
         let h = self.events.iter().map(|x| ("event", x.name.as_str()));
         let s = self.report_steps.iter().map(|x| ("report_step", x.name.as_str()));
-        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(p).chain(m).chain(v).chain(h).chain(s)
+        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(w).chain(p).chain(m).chain(v).chain(h).chain(s)
     }
 }
 

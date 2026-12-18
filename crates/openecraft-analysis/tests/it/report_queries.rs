@@ -1030,6 +1030,9 @@ fn the_connection_list_shows_the_columns_numbered_over_the_project_as_its_functi
     let reports = builtin();
     let k = ReportKind::ConnectionList;
     let mut prj = with_frames();
+    // A schematic page before the others, whose columns those count on over the project.
+    let id = prj.new_id();
+    prj.pages.insert(0, openecraft_core::model::Page::new(id, "0", "", openecraft_core::model::PageKind::Schematic));
     let each = analysis(&prj, &mut QueryDb::default(), &reports).report(&prj, k).unwrap();
     prj.forms.frames.last_mut().unwrap().column_numbering = openecraft_core::frame::ColumnNumbering::Project;
     let an = analysis(&prj, &mut QueryDb::default(), &reports);

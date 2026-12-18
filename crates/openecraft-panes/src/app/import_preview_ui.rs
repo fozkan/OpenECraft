@@ -149,8 +149,8 @@ fn group(a: Action) -> u8 {
 fn action_color(a: Action) -> Color32 {
     match a {
         Action::Add => crate::style::ok(),
-        Action::Change => Color32::from_rgb(70, 130, 220),
-        Action::Unchanged => Color32::GRAY,
+        Action::Change => crate::style::changed(),
+        Action::Unchanged => crate::style::neutral(),
         Action::Ambiguous | Action::Missing => crate::style::warning(),
         Action::Delete => crate::style::error(),
     }

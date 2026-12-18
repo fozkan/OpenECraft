@@ -2,7 +2,9 @@
 '{}' is not an identifying letter	'{}' ist kein Kennbuchstabe	'{}' n'est pas une lettre repère	'{}' no es una letra de código
 (all)	(alle)	(tous)	(todos)
 (no entries)	(keine Einträge)	(aucune entrée)	(sin entradas)
+(no part)	(kein Artikel)	(pas d'article)	(sin pieza)
 (no structure)	(keine Struktur)	(sans structure)	(sin estructura)
+(none)	(keines)	(aucun)	(ninguno)
 (optional)	(optional)	(facultatif)	(opcional)
 --json needs a JSON object	--json erwartet ein JSON-Objekt	--json attend un objet JSON	--json necesita un objeto JSON
 2D view	2D-Ansicht	Vue 2D	Vista 2D
@@ -88,6 +90,7 @@ Catalog	Katalog	Catalogue	Catálogo
 Catalog id	Katalog-ID	Identifiant du catalogue	ID del catálogo
 Category	Kategorie	Catégorie	Categoría
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategorie; \" / \" trennt ihre Ebenen, z. B. Motoren / Stern-Dreieck	Catégorie ; \" / \" sépare ses niveaux, p. ex. Moteurs / Étoile-triangle	Categoría; \" / \" separa sus niveles, p. ej. Motores / Estrella-triángulo
+Centimetre	Zentimeter	Centimètre	Centímetro
 Centre point	Zentrum	Centre	Centro
 Centred	Zentriert	Centré	Centrado
 Certificates	Zertifikate	Certificats	Certificados
@@ -176,6 +179,7 @@ Daylight factor	Tageslichtquotient	Facteur de lumière du jour	Factor de luz diu
 Default value	Vorgabewert	Valeur par défaut	Valor por defecto
 Degree of protection	Schutzart	Indice de protection	Grado de protección
 Delete	Löschen	Supprimer	Eliminar
+Density	Dichte	Densité	Densidad
 Deny	Verweigern	Refuser	Denegar
 Depth	Tiefe	Profondeur	Profundidad
 Descending	Absteigend	Décroissant	Descendente
@@ -316,6 +320,7 @@ Image	Bild	Image	Imagen
 Images	Bilder	Images	Imágenes
 Import	Import	Import	Importación
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importiert eine SPS-Hardwarekonfiguration aus AutomationML (z. B. aus dem TIA Portal exportiert): Stationen, Baugruppen, Adressen, Subnetze, Portverbindungen und Variablenkommentare	Importe une configuration matérielle automate depuis AutomationML (p. ex. exportée de TIA Portal) : stations, modules, adresses, sous-réseaux, liaisons de ports et commentaires de variables	Importa una configuración de hardware PLC desde AutomationML (p. ej. exportada de TIA Portal): estaciones, módulos, direcciones, subredes, conexiones de puertos y comentarios de variables
+Inch	Zoll	Pouce	Pulgada
 Incomplete	Unvollständig	Incomplet	Incompleto
 Infer panel rotation from part dimensions	Drehung aus Artikelabmessungen ableiten	Déduire la rotation des dimensions de l’article	Deducir la rotación de las dimensiones del artículo
 Input	Eingang	Entrée	Entrada
@@ -381,6 +386,7 @@ Limit (%)	Grenzwert (%)	Limite (%)	Límite (%)
 Limit of the glare rating	Grenzwert der Blendungsbewertung	Limite de l'indice d'éblouissement	Límite del índice de deslumbramiento
 Limits	Grenzwerte	Limites	Límites
 Line	Linie	Ligne	Línea
+Line types	Linientypen	Types de trait	Tipos de línea
 Linear motor	Linearmotor	Moteur linéaire	Motor lineal
 Lines	Linien	Lignes	Líneas
 Lines run in the zone	Leitungen verlaufen in der Zone	Les lignes passent dans la zone	Las líneas van por la zona
@@ -424,7 +430,9 @@ Median {} %	Median {} %	Médiane {} %	Mediana {} %
 Medium	Medium	Fluide	Medio
 Metal carriers meeting at a node are connected	Metallische Kabelträger, die sich an einem Knoten treffen, sind verbunden	Les supports métalliques qui se rejoignent à un nœud sont reliés	Los soportes metálicos que se unen en un nodo están conectados
 Method	Verfahren	Méthode	Método
+Metre	Meter	Mètre	Metro
 Midpoint	Mittelpunkt	Milieu	Punto medio
+Millimetre	Millimeter	Millimètre	Milímetro
 Miniature circuit breaker	Leitungsschutzschalter	Disjoncteur divisionnaire	Interruptor magnetotérmico
 Minimum digits of the counter (leading zeros)	Mindestanzahl Stellen des Zählers (führende Nullen)	Nombre minimal de chiffres du compteur (zéros en tête)	Número mínimo de dígitos del contador (ceros a la izquierda)
 Missing parameter: {}	Fehlender Parameter: {}	Paramètre manquant : {}	Falta el parámetro: {}
@@ -484,7 +492,9 @@ No item with id {}	Kein Element mit der ID {}	Aucun élément avec l'ID {}	Ning�
 No item {}	Kein Element {}	Aucun élément {}	Ningún elemento {}
 No items to save in {}	Keine Elemente zum Speichern in {}	Aucun élément à enregistrer dans {}	Ningún elemento que guardar en {}
 No labeling scheme named {}	Kein Beschriftungsschema namens {}	Aucun schéma de repérage nommé {}	No hay ningún esquema de marcado llamado {}
+No layer {}	Keine Ebene {}	Aucun calque {}	No hay capa {}
 No level {} in {}	Keine Ebene {} in {}	Pas de niveau {} dans {}	No hay nivel {} en {}
+No line type {}	Kein Linientyp {}	Aucun type de trait {}	No hay tipo de línea {}
 No machine {}	Keine Maschine {}	Pas de machine {}	No hay máquina {}
 No macro named {}	Kein Makro namens {}	Aucune macro nommée {}	Ninguna macro llamada {}
 No observer {}	Kein Beobachter {}	Aucun observateur {}	Ningún observador {}
@@ -553,7 +563,6 @@ OK	OK	OK	OK
 Off	Aus	Désactivé	Desactivado
 On	Ein	Activé	Activado
 Only rows containing this text	Nur Zeilen mit diesem Text	Seulement les lignes contenant ce texte	Solo filas que contienen este texto
-Only the items of this kind, e.g. part, symbol or title_block	Nur die Elemente dieser Art, z. B. part, symbol oder title_block	Seulement les éléments de ce type, p. ex. part, symbol ou title_block	Solo los elementos de este tipo, p. ej. part, symbol o title_block
 Only web and e-mail addresses (http, https, mailto) are links	Nur Web- und E-Mail-Adressen (http, https, mailto) sind Links	Seules les adresses web et e-mail (http, https, mailto) sont des liens	Solo las direcciones web y de correo (http, https, mailto) son enlaces
 Open the dialogs again that were open at exit in the reopened project	Im wieder geöffneten Projekt die beim Beenden offenen Dialoge wieder öffnen	Rouvrir dans le projet rouvert les boîtes de dialogue ouvertes à la fermeture	Volver a abrir en el proyecto reabierto los diálogos abiertos al salir
 OpenECraft	OpenECraft	OpenECraft	OpenECraft
@@ -658,6 +667,7 @@ Previous page	Vorherige Seite	Page précédente	Página anterior
 Price	Preis	Prix	Precio
 Price unit	Preiseinheit	Unité de prix	Unidad de precio
 Privacy	Datenschutz	Confidentialité	Privacidad
+Problem	Problem	Problème	Problema
 Problems	Probleme	Problèmes	Problemas
 Process engineering	Verfahrenstechnik	Génie des procédés	Ingeniería de procesos
 Product	Produkt	Produit	Producto
@@ -946,6 +956,7 @@ Unknown parameter: {}	Unbekannter Parameter: {}	Paramètre inconnu : {}	Parámet
 Unknown part: {}	Unbekannter Artikel: {}	Article inconnu : {}	Artículo desconocido: {}
 Unknown property: {}	Unbekannte Eigenschaft: {}	Propriété inconnue : {}	Propiedad desconocida: {}
 Unknown report scheme: {}	Unbekanntes Auswertungsschema: {}	Schéma de rapport inconnu : {}	Esquema de informe desconocido: {}
+Unknown report step: {}	Unbekannter Auswertungsschritt: {}	Étape de rapport inconnue : {}	Paso de informe desconocido: {}
 Unknown report: {}	Unbekannte Auswertung: {}	Rapport inconnu : {}	Informe desconocido: {}
 Unknown scheme: {}	Unbekanntes Schema: {}	Schéma inconnu : {}	Esquema desconocido: {}
 Unknown segment	Unbekanntes Segment	Segment inconnu	Segmento desconocido
@@ -992,7 +1003,9 @@ Wires	Leitungen	Fils	Hilos
 Wiring	Verdrahtung	Câblage	Cableado
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Dort wird Arbeit getan, die im Dunkeln gefährlich ist: der Bereich behält im Notbetrieb ein Zehntel seiner Beleuchtungsstärke, mindestens 15 lx	On y fait un travail dangereux dans l'obscurité : la zone garde un dixième de son éclairement, au moins 15 lx, en fonctionnement de secours	Allí se hace un trabajo peligroso a oscuras: el área conserva una décima parte de su iluminancia, al menos 15 lx, en funcionamiento de emergencia
 Working plane	Nutzebene	Plan utile	Plano de trabajo
+X (mm)	X (mm)	X (mm)	X (mm)
 X position in mm (window macros)	X-Position in mm (Fenstermakros)	Position X en mm (macros de fenêtre)	Posición X en mm (macros de ventana)
+Y (mm)	Y (mm)	Y (mm)	Y (mm)
 Y position in mm, downwards (window macros)	Y-Position in mm, nach unten (Fenstermakros)	Position Y en mm, vers le bas (macros de fenêtre)	Posición Y en mm, hacia abajo (macros de ventana)
 Yes	Ja	Oui	Sí
 Zoom in	Vergrößern	Zoom avant	Acercar
@@ -1031,6 +1044,7 @@ yes	ja	oui	sí
 {} cannot be operated by hand	{} lässt sich nicht von Hand betätigen	{} ne peut pas être actionné à la main	{} no se puede accionar a mano
 {} circuits	{} Stromkreise	{} circuits	{} circuitos
 {} does not stand on the floor: choose a part marked for floor mounting	{} steht nicht auf dem Boden: einen für Bodenmontage gekennzeichneten Artikel wählen	{} ne se pose pas au sol : choisissez un article marqué pour le montage au sol	{} no se apoya en el suelo: elija un artículo marcado para montaje en suelo
+{} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} für Rückgängig aufbewahrte Zeichnungen konnten nicht aus dem Ordner gelesen werden, in dem das Projekt zuvor gespeichert war: Behalten Sie diesen Ordner	{} dessins conservés pour l'annulation n'ont pas pu être lus dans le dossier où le projet était enregistré auparavant : conservez ce dossier	No se pudieron leer {} dibujos guardados para deshacer de la carpeta en la que se guardó antes el proyecto: conserve esa carpeta
 {} exists already	{} existiert bereits	{} existe déjà	{} ya existe
 {} exists already: pass overwrite to replace it	{} existiert bereits: overwrite angeben, um sie zu ersetzen	{} existe déjà : passez overwrite pour le remplacer	{} ya existe: indique overwrite para reemplazarlo
 {} is locked and cannot be changed	{} ist gesperrt und kann nicht geändert werden	{} est verrouillé et ne peut pas être modifié	{} está bloqueado y no se puede cambiar

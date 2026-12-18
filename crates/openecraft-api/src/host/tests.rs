@@ -1273,6 +1273,129 @@ fn a_run_on_one_page_evaluates_no_local_check_of_other_pages() {
     assert_eq!(after.len(), whole.len());
 }
 
+/// A global check of duplicate tags: one finding per tag used twice, pointing at the first symbol
+/// and about the second.
+struct Pairs;
+
+impl Plugin for Pairs {
+    fn info(&self) -> Info {
+        Info { id: "pairs".into(), name: Text::Borrowed("Pairs"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.check("pairs", "Pairs", |prj, _| {
+            let symbols: Vec<(usize, &openecraft_core::model::SymbolInst)> = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().map(move |s| (i, s))).collect();
+            Ok(symbols
+                .iter()
+                .enumerate()
+                .filter_map(|(n, (page, s))| symbols[n + 1..].iter().find(|(_, o)| o.tag == s.tag).map(|(_, o)| Issue::plain(Severity::Warning, format!("{} twice", s.tag), Some((*page, s.id))).about([o.id])))
+                .collect())
+        });
+        Ok(())
+    }
+}
+
+/// `-K1` on pages 1 and 2, `-K2` twice on page 3: the ids of the symbols in that order.
+fn pairs() -> (Plugins, openecraft_core::model::Project, [u64; 4]) {
+    let mut p = Plugins::default();
+    p.add(&Pairs, Origin::BuiltIn).unwrap();
+    let mut prj = three_pages();
+    let ids = [0, 1, 2, 2].map(|page| {
+        let id = prj.new_id();
+        let tag = if page == 2 { "-K2" } else { "-K1" };
+        prj.pages[page].symbols.push(openecraft_core::model::SymbolInst { id, sym: "motor3".into(), tag: tag.into(), ..Default::default() });
+        id
+    });
+    (p, prj, ids)
+}
+
+/// Roadmap 2.34: a finding about several objects lies in a scope by every one of them, not only by the one it points
+/// at; a finding about objects all outside the scope does not.
+#[test]
+fn a_finding_of_several_objects_is_in_the_scope_of_each_of_them() {
+    let (p, prj, [k1a, k1b, k2a, k2b]) = pairs();
+    let found = p.check_run(&prj, &Analysis::build(&prj), &CheckRun::default(), &[]);
+    let k1 = found.iter().find(|i| i.message() == "-K1 twice").unwrap();
+    let k2 = found.iter().find(|i| i.message() == "-K2 twice").unwrap();
+    assert_eq!((k1.target, k1.object_ids()), (Some((0, k1a)), vec![k1a, k1b]));
+    let pages = |p: Vec<usize>| CheckRun { scope: crate::RunScope::Pages(p), ..Default::default() };
+    let items = |i: Vec<(usize, u64)>| CheckRun { scope: crate::RunScope::Items(i), ..Default::default() };
+    for (run, holds_k1, holds_k2) in [
+        (pages(vec![0]), true, false),
+        (pages(vec![1]), true, false),
+        (pages(vec![2]), false, true),
+        (items(vec![(0, k1a)]), true, false),
+        (items(vec![(1, k1b)]), true, false),
+        (items(vec![(2, k2b)]), false, true),
+        (items(vec![(2, k2a), (0, k1a)]), true, true),
+    ] {
+        assert_eq!((run.covers(&prj, k1), run.covers(&prj, k2)), (holds_k1, holds_k2), "{:?}", run.scope);
+        let mut messages: Vec<String> = p.check_run(&prj, &Analysis::build(&prj), &run, &[]).iter().map(Issue::message).collect();
+        messages.sort();
+        let expected: Vec<&str> = [("-K1 twice", holds_k1), ("-K2 twice", holds_k2)].into_iter().filter(|(_, held)| *held).map(|(m, _)| m).collect();
+        assert_eq!(messages, expected, "{:?}", run.scope);
+    }
+    let without = Issue::plain(Severity::Warning, "nowhere", None);
+    assert!(!pages(vec![0, 1, 2]).covers(&prj, &without) && CheckRun::default().covers(&prj, &without));
+}
+
+/// Roadmap 2.34: a scoped run finds again what lies in its scope, by the object the finding points at or by another, and
+/// leaves every finding outside it as the run before found it.
+#[test]
+fn a_scoped_run_covers_only_its_scope() {
+    let (p, mut prj, [_, k1b, _, k2b]) = pairs();
+    let before = p.check_run(&prj, &Analysis::build(&prj), &CheckRun::default(), &[]);
+    assert_eq!(before.len(), 2);
+    // Both duplicates fixed, on pages 2 and 3; the run of page 2 sees only the fix of -K1, by its second symbol.
+    for (page, id, tag) in [(1, k1b, "-K3"), (2, k2b, "-K4")] {
+        prj.pages[page].symbols.iter_mut().find(|s| s.id == id).unwrap().tag = tag.into();
+    }
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![1]), ..Default::default() };
+    let after = p.check_run(&prj, &Analysis::build(&prj), &run, &before);
+    let outside: Vec<&Issue> = before.iter().filter(|i| i.message() == "-K2 twice").collect();
+    assert_eq!(after.iter().collect::<Vec<_>>(), outside, "-K1 is gone, -K2 outside the scope stays exactly as it was");
+    let whole = p.check_run(&prj, &Analysis::build(&prj), &CheckRun::default(), &after);
+    assert!(whole.is_empty(), "{whole:?}");
+}
+
+/// A check asked about some pages only keeps its finding on another page about an object of the scope: the run did not
+/// ask it about that page, so it cannot have found it again.
+#[test]
+fn a_finding_of_a_page_not_asked_about_stays() {
+    struct Paged(std::sync::Arc<std::sync::Mutex<Vec<usize>>>);
+    impl Plugin for Paged {
+        fn info(&self) -> Info {
+            Info { id: "paged".into(), name: Text::Borrowed("Paged"), version: "1".into(), description: Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            // On the first page, about the symbol of the second.
+            let on = |prj: &openecraft_core::model::Project, page: usize| match (page, prj.pages[1].symbols.first()) {
+                (0, Some(s)) => vec![Issue::plain(Severity::Warning, "first", Some((0, prj.pages[0].id))).about([s.id])],
+                _ => Vec::new(),
+            };
+            let asked = self.0.clone();
+            reg.check("paged", "Paged", move |prj, _| Ok((0..prj.pages.len()).flat_map(|p| on(prj, p)).collect())).check_pages(move |prj, _, pages| {
+                asked.lock().unwrap().extend_from_slice(pages);
+                Ok(pages.iter().flat_map(|p| on(prj, *p)).collect())
+            });
+            Ok(())
+        }
+    }
+    let asked = std::sync::Arc::default();
+    let mut p = Plugins::default();
+    p.add(&Paged(std::sync::Arc::clone(&asked)), Origin::BuiltIn).unwrap();
+    let mut prj = three_pages();
+    let id = prj.new_id();
+    prj.pages[1].symbols.push(openecraft_core::model::SymbolInst { id, sym: "motor3".into(), tag: "-K1".into(), ..Default::default() });
+    let whole = p.check_run(&prj, &Analysis::build(&prj), &CheckRun::default(), &[]);
+    assert_eq!(whole.len(), 1);
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![1]), ..Default::default() };
+    assert!(run.covers(&prj, &whole[0]), "by its object");
+    let after = p.check_run(&prj, &Analysis::build(&prj), &run, &whole);
+    assert_eq!(*asked.lock().unwrap(), vec![1]);
+    assert_eq!(after, whole);
+}
+
 /// Roadmap F15.3: a completed-only run checks again the accepted messages and nothing else. Of
 /// accepted a (still there), accepted b (fixed), c not accepted (fixed) and d (new), it keeps a,
 /// drops b, leaves c as it was and does not add d; a check without accepted messages does not run.
@@ -1517,4 +1640,37 @@ fn an_export_that_reads_a_drawing_that_cannot_be_read_fails_naming_the_page() {
     let failed = (p.exporter("shapes").unwrap().run)(&prj, &an, &Args(&map)).err().unwrap_or_default();
     assert!(failed.contains(&prj.pages[1].name) && failed.contains("damaged"), "not written without its drawing: {failed}");
     assert!((p.exporter("names").unwrap().run)(&prj, &an, &Args(&map)).is_ok(), "an export that reads no drawing runs");
+}
+
+/// A plugin with the view `mine`.
+struct Viewer(&'static str);
+
+impl Plugin for Viewer {
+    fn info(&self) -> Info {
+        Info { id: self.0.into(), name: Text::Borrowed("Viewer"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.view(ViewDef { name: "mine".into(), title: "Of the plugin".into(), ..Default::default() });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_plugin_view_is_listed_before_those_of_the_project_and_keeps_its_name() {
+    let mut p = Plugins::default();
+    p.add(&Viewer("viewer"), Origin::BuiltIn).unwrap();
+    assert!(p.add(&Viewer("second"), Origin::BuiltIn).unwrap_err().contains("mine"), "the name is taken");
+    let mut prj = Project::default();
+    for (name, title) in [("own", "Own"), ("mine", "Of the project"), ("", "Nameless"), ("own", "Again")] {
+        prj.forms.view_defs.push(ViewDef { name: name.into(), title: title.to_string().into(), ..Default::default() });
+    }
+    let listed = |p: &Plugins| p.views_of(&prj).into_iter().map(|v| v.title.to_string()).collect::<Vec<_>>();
+    assert_eq!(listed(&p), ["Of the plugin", "Own"]);
+    for v in p.views_of(&prj) {
+        assert_eq!(p.view_of(&prj, &v.name), Some(v));
+    }
+    assert_eq!(p.view_of(&prj, ""), None);
+    p.set_enabled("viewer", false);
+    assert_eq!(listed(&p), ["Own", "Of the project"], "a disabled plugin hides no view");
 }

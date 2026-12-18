@@ -10,8 +10,6 @@
 (included)	(tartalmazza)
 (no cable highlighted)	(nincs kiemelt kábel)
 (no category)	(nincs kategória)
-(no part)	(nincs alkatrész)
-(none)	(nincs)
 (project default)	(projekt alapértelmezése)
 (repairable)	(javítható)
 (set, type to replace)	(beállítva, írjon be a cseréhez)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	A bővítmények 1 szimbóluma hozzáadva a projektkönyvtárhoz
 1 window	1 ablak
 1. File › New creates a project (or open the demo from the welcome page).	1. A Fájl › Új létrehoz egy projektet (vagy nyissa meg a bemutatót a kezdőlapon).
+2D and 3D environment	2D és 3D környezet
 3D macro	3D-makró
 3D macro {} inserted	A(z) {} 3D-makró beszúrva
 3D macro {} saved	A(z) {} 3D-makró mentve
@@ -202,6 +201,7 @@ Align	Igazítás
 Aligned	Igazított
 Alignment	Igazítás
 All	Összes
+All bodies	Minden test
 All connections take the values of their connection definition points	Minden összeköttetés átveszi az összeköttetés-definíciós pontjainak értékeit
 All devices are numbered already.	Minden készülék számozva van már.
 All devices between these heights (11.2.1); 0 … 0 switches the check off	Minden készülék e magasságok között (11.2.1); 0 … 0 kikapcsolja az ellenőrzést
@@ -265,6 +265,8 @@ Archive project…	Projekt archiválása…
 Arms	Karok
 Arrange	Elrendezés
 Array	Mező
+Arrow at the end	Nyíl a végén
+Arrow at the start	Nyíl az elején
 As a click on the page: a switch changes over, a push button is pressed for a moment	Mint egy kattintás az oldalon: a kapcsoló átvált, a nyomógomb rövid időre lenyomódik
 As defined by the check	Ahogy az ellenőrzés meghatározza
 As set all year	Egész évben a beállítás szerint
@@ -541,11 +543,13 @@ Close page tab	Oldallap bezárása
 Close project	Projekt bezárása
 Close shared project	Megosztott projekt bezárása
 Closed / filled	Zárt / kitöltött
+Closed arrow	Zárt nyíl
 Closed curve	Zárt görbe
 Closed {} on the project server	{} bezárva a projektszerveren
 Closes OpenECraft, installs the downloaded update and starts it again	Bezárja az OpenECraftot, telepíti a letöltött frissítést, és újraindítja
 Closes the project, asking to save unsaved changes, and shows the welcome page	Bezárja a projektet, megkérdezi, mentse-e a nem mentett módosításokat, és megjeleníti a kezdőlapot
 Cloudflare Access: {}	Cloudflare Access: {}
+Coarse	Durva
 Code step	Kódlépés
 Codes of the classes	Az osztályok kódjai
 Codes of the structure management	A struktúrakezelés kódjai
@@ -622,6 +626,7 @@ Control points: {}	Támpontok: {}
 Cooling estimate (IEC 60890)	Hűtési becslés (IEC 60890)
 Coordinate reference system	Koordináta-rendszer
 Coordinates	Koordináták
+Coordinates from the base point of the page	Koordináták a lap bázispontjától
 Coordinates in grid units	Koordináták rácsegységben
 Copied project folder	Másolt projektmappa
 Copied the project to {}	A projekt átmásolva ide: {}
@@ -651,6 +656,7 @@ Copy…	Másolás…
 Core designations separated by blanks	Érmegnevezések szóközzel elválasztva
 Core labels placed by hand	Kézzel elhelyezett érfeliratok
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	1, 2, 3 … erek a keresztezett vezetékekhez, továbbá GNYE
+Corner {}	{}. sarok
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Sarok: két vezeték derékszögben; bekapcsolt automatikus csatlakoztatással a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Correct the element in its field, or switch to the Text tab to drop it.	Javítsa az elemet a mezőjében, vagy váltson a Szöveg lapra az elvetéséhez.
 Counted as 0 kg, no part: {}	0 kg-mal számolva, alkatrész nélkül: {}
@@ -979,7 +985,10 @@ Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Szekr
 Enclosures and rooms	Szekrények és helyiségek
 Enclosures, devices to place and placed devices	Szekrények, elhelyezendő és elhelyezett készülékek
 End	Vég
+End angle	Végszög
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Végbakok és zárófedelek a sorkapocs-alkatrészek műszaki adataiból (End bracket, End plate)
+End of the arc	Az ív vége
+End point	Végpont
 Enter a user name: other users see it on your locks.	Adjon meg egy felhasználónevet: a többi felhasználó ezt látja az Ön zárolásain.
 Enter coordinates	Koordináták megadása
 Enter coordinates…	Koordináták megadása…
@@ -1060,6 +1069,7 @@ File {}	{} fájl
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Más rendszerek fájljai (CSV, JSON, KiCad, FreeCAD)
 Fill	Kitöltés
 Filled	Kitöltött
+Filled arrow	Kitöltött nyíl
 Filter connections…	Összeköttetések szűrése…
 Filter…	Szűrés…
 Find	Keresés
@@ -1070,6 +1080,7 @@ Find and replace in the whole project	Keresés és csere a teljes projektben
 Find results	Találatok
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Megkeresi a projektalkatrészek Vault-elemeit elemszám vagy Part Number tulajdonság alapján, és áttekintésre megjeleníti a tételazonosító, a revízió és az életciklus-állapot változásait
 Find…	Keresés…
+Fine	Finom
 Finish a wire, polyline, polygon or wall	Vezeték, vonallánc, sokszög vagy fal befejezése
 Finish or cancel the drawing, then back to selecting	A rajzolás befejezése vagy megszakítása, majd vissza a kijelöléshez
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	A projektszerverről megnyitott projekt befejezett módosításai maguktól mentődnek oda; a folyamatban lévő bevitel a befejezése után mentődik. A zárolások megmaradnak. A Mentés (Ctrl+S) továbbra is azonnal ment.
@@ -1295,6 +1306,7 @@ Import favorites…	Kedvencek importálása…
 Import into the parts database	Importálás az alkatrész-adatbázisba
 Import library…	Könyvtár importálása…
 Import macros…	Makrók importálása…
+Import of 3D data	3D-adatok importálása
 Import page templates…	Oldalsablonok importálása…
 Import parts (CSV / JSON)…	Alkatrészek importálása (CSV / JSON)…
 Import parts…	Alkatrészek importálása…
@@ -1349,6 +1361,7 @@ Insert page	Oldal beszúrása
 Insert placeholder…	Helyőrző beszúrása…
 Insert with	Beszúrás ezzel
 Inserted {}	Beillesztve: {}
+Inserts a point in the middle of the segment	Pontot szúr be a szakasz közepére
 Inside temperature	Belső hőmérséklet
 Inside without cooling	Belül hűtés nélkül
 Install OpenECraft {}	OpenECraft {} telepítése
@@ -1405,6 +1418,7 @@ Keep the luminaires on the ceiling	Mennyezeten lévő lámpatestek megtartása
 Keep this route when recalculating, as long as it is still possible	Újraszámításkor e nyomvonal megtartása, amíg lehetséges
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Helyben tartja az oldalt: a kereszthivatkozások és a navigátorokból induló ugrások egy második oldalon nyitják meg a céljukat
 Kept changes	Megőrzött módosítások
+Kept in the settings file of the user and used by every project.	A felhasználó beállításfájljában tárolva, minden projekt használja.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	A felhasználó beállításfájljában tárolva. Egy projekt saját visszavonási lépésszámot adhat meg; a név és a legutóbbi projektek ennek a számítógépnek a beállításai.
 Key tips of the ribbon	A menüszalag gyorsbillentyűi
 Key: {}	Kulcs: {}
@@ -1744,6 +1758,7 @@ Next wire	Következő vezeték
 No PLC cards in the project.	Nincsenek PLC-kártyák a projektben.
 No PLC inputs / outputs placed.	Nincsenek elhelyezett PLC-bemenetek / -kimenetek.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Nincsenek tartozékok: a tömszelencék, csatlakozók, árnyékolásbilincsek … bekerülnek az anyagjegyzékbe, és a kábelhez képest ellenőrzésre kerülnek.
+No arrow	Nincs nyíl
 No blind	Árnyékoló nélkül
 No blinds	Nincs árnyékoló
 No bus systems.	Nincsenek buszrendszerek.
@@ -1813,6 +1828,7 @@ None – editing a page or the project data locks it.	Nincs – egy oldal vagy a
 None: it stays dark	Nincs: sötét marad
 None: no daylight comes into the room	Nincs: nem jut nappali fény a helyiségbe
 None: the room is calculated empty	Nincs: a helyiség üresen számítódik
+Normal	Normál
 Not a page template file: {}	Nem oldalsablonfájl: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Nem pont: írja be: x y, @dx dy, @hossz<szög vagy !x y
 Not a symbol library: {}	Nem szimbólumkönyvtár: {}
@@ -1868,6 +1884,7 @@ On half of the working plane	A munkasík felén
 On startup	Indításkor
 On the centre line, straight from the luminaires that shine in emergency operation	A középvonalon, közvetlenül a biztonsági üzemben világító lámpatestekből
 On the roof, joined to the air-termination conductors; move it to its place	A tetőn, a felfogó vezetőkhöz kötve; helyezze a helyére
+One category a line, shown first in this order	Soronként egy kategória, elsőként ebben a sorrendben
 One format per line: objects equal in all of them share a row	Soronként egy formátum: az összesben egyenlő objektumok egy sort osztanak meg
 One leaf	Egy szárny
 One level down	Egy szinttel lejjebb
@@ -1881,11 +1898,13 @@ Only messages of the current page	Csak az aktuális oldal üzenetei
 Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon (nincs bejelölve: mindegyiken)
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
 Only rows that pass all filters are shown	Csak az összes szűrőnek megfelelő sorok jelennek meg
+Only the largest body	Csak a legnagyobb test
 Only when filled	Csak ha ki van töltve
 Only while the messages are of an earlier state and the project as it is now is analysed	Csak amíg az üzenetek egy korábbi állapotból valók, és a projekt jelenlegi állapota elemezve van
 Open a specific project	Adott projekt megnyitása
 Open and save shared projects, lock pages	Megosztott projektek megnyitása és mentése, oldalak zárolása
 Open archive…	Archívum megnyitása…
+Open arrow	Nyitott nyíl
 Open as project	Megnyitás projektként
 Open cable ducts	Kábelcsatornák megnyitása
 Open demo project	Bemutatóprojekt megnyitása
@@ -2068,6 +2087,7 @@ Paste	Beillesztés
 Patches of sunlight	Napfoltok
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Út kábelek, csövek vagy vezetékek számára a lap fölött: kattintson a sarokpontokra, a befejezéshez kattintson duplán, vagy nyomja meg az Enter billentyűt
 Path function text	Áramút-funkciószöveg
+Paths, categories and backup	Elérési utak, kategóriák és biztonsági másolat
 Pattern	Minta
 Pattern…	Minta…
 Pause	Szünet
@@ -2139,6 +2159,8 @@ Plugin commands	Bővítményparancsok
 Plugin panes	Bővítménypanelek
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	A bővítmények parancsokat, ellenőrzéseket, kimutatásokat és exportokat adnak hozzá. A külső bővítmények betöltése a(z) {} környezeti változóban megadott mappákból történik (bővítményenként egy almappa egy plugin.json fájllal).
 Plus and minus leads from the modules to the inverter	Plusz és mínusz vezeték a moduloktól az inverterig
+Point	Pont
+Point {}	{}. pont
 Points	Pontok
 Points of the centre line	A középvonal pontjai
 Polygon	Sokszög
@@ -2249,6 +2271,7 @@ Read a file of the other system (CSV or JSON) and review the changes	A másik re
 Readdress card	Kártya újracímzése
 Reading the folder…	A mappa olvasása…
 Reading the parts file	Alkatrészfájl beolvasása
+Reading the project folder	A projektmappa olvasása
 Reading the reference drawing failed: {}	A referenciarajz beolvasása nem sikerült: {}
 Reading the reference drawings	Referenciarajzok beolvasása
 Reading {}	{} beolvasása
@@ -2327,6 +2350,7 @@ Remove {} old marks	{} régi jelölés eltávolítása
 Removes the definitions no page or device uses	Eltávolítja azokat a definíciókat, amelyeket egyetlen oldal vagy készülék sem használ
 Removes the mounting plane with everything mounted on it	Eltávolítja a szerelősíkot mindennel, ami rá van szerelve
 Removes the option; its content stays in the project	Eltávolítja az opciót; a tartalma a projektben marad
+Removes the point	Eltávolítja a pontot
 Rename	Átnevezés
 Rename device	Készülék átnevezése
 Rename devices	Készülékek átnevezése
@@ -2560,6 +2584,7 @@ Section, exploded view and dimensions below belong to view 1.	Az alábbi metszet
 Sector	Körcikk
 See-through PV modules	Átlátszó PV modulok
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	A csatlakozó felületek felől nézve; a színek a lábakon lévő vezetékek és kábelerek színei.
+Segment table	Szakasztáblázat
 Segment {}	{} szegmens
 Segment {} shares its id with another segment and cannot be changed here	A(z) {} szegmens azonosítója megegyezik egy másik szegmensével, ezért itt nem módosítható
 Segments	Szakaszok
@@ -2765,9 +2790,12 @@ Standoff height	Távtartó magassága
 Star a command in Plugin commands to pin it here	Jelöljön meg egy parancsot csillaggal a Bővítményparancsok ablakban, hogy ide kerüljön
 Star: the first point refers to all, the others to it	Csillag: az első pont mindegyikre hivatkozik, a többi rá
 Start again when the page structure changes	Újrakezdés, ha az oldalstruktúra megváltozik
+Start angle	Kezdőszög
 Start at	Kezdőérték
 Start byte	Kezdőbájt
 Start of a move: Keep connections the other way round	Mozgatás kezdete: Kapcsolatok megtartása fordítva
+Start of the arc	Az ív kezdete
+Start point	Kezdőpont
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Nyugalmi állapotból elindítja a projekt szimulációját, ismételten pedig befejezi; amíg fut, az oldalak nem szerkeszthetők
 Station	Állomás
 Stations and racks	Állomások és modultartók
@@ -2906,6 +2934,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	Az asszisztens módosítani szeretné a projektet: {}
 The band of 500 mm around the task area, as far as it lies in the room	Az 500 mm-es sáv a látási feladat területe körül, amennyire a helyiségben fekszik
 The baselines changed meanwhile	Az alapállapotok időközben megváltoztak
+The browser keeps no settings file: the environment keeps the program default.	A böngészőnek nincs beállításfájlja: a környezet a program alapértékét tartja meg.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	A böngésző nem tárol beállításfájlt: a név és a legutóbbi projektek a program alapértelmezését tartják meg; a visszavonási lépések száma a projektből vagy a program alapértelmezéséből jön.
 The browser's file system cannot be used	A böngésző fájlrendszere nem használható
 The change request is gone	A módosítási kérelem már nincs meg
@@ -3392,8 +3421,11 @@ Wrap width (mm)	Tördelési szélesség (mm)
 Write the file for the other system; later imports detect conflicts against this export	Fájl írása a másik rendszer számára; a későbbi importok ehhez az exporthoz képest észlelik az ütközéseket
 Writes the program into the project; a running simulation starts at rest with it	A programot a projektbe írja; a futó szimuláció ezzel nyugalmi állapotból indul újra
 Writes the saved workspaces to a file for another computer	A mentett munkaterületeket fájlba írja egy másik számítógéphez
+Writing the cache of the project folder	A projektmappa gyorsítótárának írása
 Writing…	Írás…
+X axis	X tengely
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y axis	Y tengely
 YYYY-MM-DD	ÉÉÉÉ-HH-NN
 Year	Év
 Year of weather of {} read	{} időjárási éve beolvasva
@@ -3405,6 +3437,7 @@ Your unsaved changes of it are taken back	Az ezen végzett, nem mentett változt
 Your version of {}	Az Ön változata ({})
 Your version taken over: {}. Save to store it on the project server.	Az Ön változata átvéve: {}. Mentse a projektszerverre.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Az Ön változatai azokról a módosításokról, amelyeket a projektszerveren lévő változat lecserélt. Itt maradnak, amíg el nem veti őket.
+Z axis	Z tengely
 Zoom	Nagyítás
 Zoom in in the 3D view (held)	Nagyítás a 3D nézetben (nyomva tartva)
 Zoom out in the 3D view (held)	Kicsinyítés a 3D nézetben (nyomva tartva)

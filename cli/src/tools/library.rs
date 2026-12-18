@@ -1,40 +1,39 @@
-//! The history of the library items of a project folder (roadmap 3.13 PR 3): their revisions,
-//! changed dates and what the check of the history finds, read from the folder's `history/`
-//! (`openecraft_core::store::history`). The items with their hashes are the command
-//! `list_library_items` of the plugin `library`.
+//! The history of the library items of a project folder (roadmap 3.13 PR 3) and the sync of
+//! its library from another folder (PR 4): the tools `library_history` and `sync_library`,
+//! defined in `openecraft_api::builtin::library` with the editor's host, which answers alike
+//! (`openecraft_core::store::{history, library_sync}`). The items with their hashes are the
+//! command `list_library_items` of the plugin `library`.
 
-use super::{optional, Args, Kind, Tool};
+use super::{Args, Tool};
 use crate::session::Session;
-use openecraft_core::storage::library;
-use openecraft_core::store::history;
-use openecraft_i18n::{tr, tr_const, tr_fmt};
+use openecraft_api::builtin::library::{HISTORY, SYNC};
 use serde_json::Value;
 
-pub static TOOLS: &[Tool] = &[Tool {
-    name: "library_history",
-    help: tr_const!("Shows the history of the library items of a project folder: every item with its hash, changed date and number of revisions, or with kind and key the revisions of one item (date, author, front end, command, hash and previous hash); items changed outside the history and lines that could not be read are named in notes"),
-    params: &[
-        optional("kind", Kind::Str, tr_const!("Only the items of this kind, e.g. part, symbol or title_block")),
-        optional("key", Kind::Str, tr_const!("The key of one item (with kind): its revisions")),
-    ],
-    needs_project: true,
-    run: library_history,
-}];
+pub static TOOLS: &[Tool] = &[
+    Tool { name: HISTORY.name, help: HISTORY.help, params: HISTORY.params, needs_project: true, run: library_history },
+    Tool { name: SYNC.name, help: SYNC.help, params: SYNC.params, needs_project: true, run: sync_library },
+];
 
 fn library_history(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let kind = a.str("kind").filter(|k| !k.is_empty());
-    let key = a.str("key").filter(|k| !k.is_empty());
-    let kinds = library::kinds();
-    if let Some(kind) = kind.filter(|k| !kinds.contains(k)) {
-        return Err(tr_fmt!("Unknown kind of library item: {} (kinds: {})", kind, kinds.join(", ")));
+    openecraft_api::builtin::library::history(s.project()?, s.library_history().as_ref(), a)
+}
+
+fn sync_library(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let folder = s.folder();
+    let outcome = openecraft_api::builtin::library::sync(&openecraft_core::fsys::Native, s.project()?, folder.as_deref(), a)?;
+    if let Some((next, notes)) = outcome.taken {
+        // The notes before the take: the write of the folder that follows the tool records them.
+        s.writer.note_sync(notes);
+        let made = super::edit_copy(s, SYNC.name, |prj| {
+            *prj = next;
+            Ok(())
+        });
+        if made.is_err() {
+            s.writer.note_sync(Vec::new());
+        }
+        made?;
     }
-    let items: Vec<library::Item> = library::items(s.project()?)?.items.into_iter().filter(|i| kind.is_none_or(|k| i.kind == k)).collect();
-    let select = match (kind, key) {
-        (Some(kind), Some(key)) => Some((kind, key)),
-        (None, Some(_)) => return Err(tr("The key of a library item needs its kind").to_string()),
-        _ => None,
-    };
-    history::history_json(s.library_history().as_ref(), &items, select)
+    Ok(outcome.answer)
 }
 
 #[cfg(test)]

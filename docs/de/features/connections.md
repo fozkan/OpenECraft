@@ -18,6 +18,11 @@ Motorschutzschalter, Überlastrelais, Hauptschalter und Hauptkontakte, ein Zähl
 Anschlusspaare, durch die der Strom fließt), sodass die Leitung hinter einem
 Leitungsschutzschalter weiterhin L1 ist; dort von Hand gesetzte Werte gehören dem Abzweig
 und werden nicht als Abweichung gemeldet.
+Welche Anschlusspunkte einen Pol bilden, sagt die Funktionsdefinition (*Strom fließt durch*):
+die eingebauten paaren `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` und Ähnliche ihres
+Symbols, gleich welche Bezeichnungen das platzierte Symbol hat; eine Definition des Projekts
+für ein Symbol mit anderen Namen gibt eigene Paare an. Die Prüfung meldet ein Schutzgerät,
+dessen Definition kein passendes Paar hat.
 Die Leitungseigenschaften zeigen den automatischen Wert und woher er kommt; die
 Leitungslisten, die Schaltschrankverdrahtung, die Kanalfüllung, die Aderendhülsen, die
 Kabelbäume und die Beschriftung verwenden ihn. Die Prüfung meldet GNYE außerhalb von

@@ -58,6 +58,7 @@ pub mod wires_ui;
 pub mod compare_ui;
 pub mod import_preview_ui;
 pub mod library_items_ui;
+pub mod library_sync_ui;
 pub mod engineering;
 pub mod field_ui;
 pub mod form_layout_ui;
@@ -121,6 +122,10 @@ pub struct ShellState {
     pub ui_scale: f32,
     /// Strength of the text of the user interface (0 the colours of egui, 1 the strongest).
     pub text_contrast: f32,
+    /// The room given to rows and buttons; touch is tablet mode.
+    pub density: openecraft_ui::style::Density,
+    /// Tablet mode as stored before the densities (read once, see `migrate_density`).
+    #[serde(skip_serializing)]
     pub tablet: bool,
     /// Tablet mode for this session only (`--wiring`, `#wiring`), not stored.
     #[serde(skip)]
@@ -216,6 +221,7 @@ impl Default for ShellState {
             ribbon_minimized: false,
             ui_scale: 1.0,
             text_contrast: 0.0,
+            density: openecraft_ui::style::Density::default(),
             tablet: false,
             tablet_once: false,
             dirty: false,
@@ -286,17 +292,33 @@ impl ShellState {
         }
     }
 
-    /// The touch sizes are shown: chosen in the settings or for this session.
-    pub fn tablet(&self) -> bool {
-        self.tablet || self.tablet_once
+    /// The tablet mode stored before the densities becomes the touch density.
+    pub fn migrate_density(&mut self) {
+        if std::mem::take(&mut self.tablet) {
+            self.density = openecraft_ui::style::Density::Touch;
+        }
     }
 
-    /// Switching tablet mode off also ends the one of this session.
+    /// The density shown: the one chosen, touch for a session in tablet mode.
+    pub fn density(&self) -> openecraft_ui::style::Density {
+        if self.tablet_once { openecraft_ui::style::Density::Touch } else { self.density }
+    }
+
+    /// The touch sizes are shown: chosen in the settings or for this session.
+    pub fn tablet(&self) -> bool {
+        self.density() == openecraft_ui::style::Density::Touch
+    }
+
+    /// Tablet mode on is the touch density, off the compact one; off also ends the tablet
+    /// mode of this session.
     pub fn set_tablet(&mut self, on: bool) {
-        self.tablet = on;
-        if !on {
-            self.tablet_once = false;
-        }
+        self.set_density(if on { openecraft_ui::style::Density::Touch } else { openecraft_ui::style::Density::Compact });
+    }
+
+    /// A density chosen ends the tablet mode of this session.
+    pub fn set_density(&mut self, d: openecraft_ui::style::Density) {
+        self.density = d;
+        self.tablet_once = false;
     }
 }
 

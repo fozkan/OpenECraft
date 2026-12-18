@@ -412,7 +412,8 @@ fn a_function_of_the_terminal_category_carries_its_designation() {
     // The placed terminal has its number, the other device none.
     let m = openecraft_core::macros::eplan_window(&list[0]).unwrap();
     let label = |tag: &str| m.clip.symbols.iter().find(|s| s.tag == tag).map(|s| s.label.as_str());
-    assert_eq!((label("-A1"), label("-A2")), (Some("7"), Some("")));
+    // `-A2` draws nothing of its own in this macro, so the window places no symbol for it.
+    assert_eq!((label("-A1"), label("-A2").unwrap_or_default()), (Some("7"), ""));
 }
 
 #[test]

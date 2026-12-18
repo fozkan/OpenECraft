@@ -59,6 +59,54 @@ fn the_check_of_a_project_folder_names_damaged_lines_of_its_history() {
 }
 
 #[test]
+fn sync_library_keeps_the_newer_item_and_takes_it_the_other_way() {
+    let (mut s, dir) = folder_session("library-sync");
+    // A copy of the folder made by hand, edited twice by another session.
+    let copy = dir.parent().unwrap().join("copy");
+    for entry in walk(&dir) {
+        let target = copy.join(entry.strip_prefix(&dir).unwrap());
+        std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+        std::fs::copy(&entry, &target).unwrap();
+    }
+    let manifest = std::fs::read_dir(&copy).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut other = session();
+    other.open(manifest.to_str().unwrap()).unwrap();
+    for name in ["X 1", "X 2"] {
+        other.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
+        other.commit();
+    }
+    // The copy from the original: the older revision is kept and reported.
+    let kept = run(&mut other, "sync_library", json!({ "source": dir.to_str().unwrap() })).unwrap();
+    let row = kept["items"].as_array().unwrap().iter().find(|r| r["key"] == "user:x").unwrap().clone();
+    assert_eq!((row["case"].as_str(), row["taken"].as_bool()), (Some("older_in_source"), Some(false)), "{kept}");
+    // The original from the copy: a dry run changes nothing, the sync takes it as one step.
+    let dry = run(&mut s, "sync_library", json!({ "source": copy.to_str().unwrap(), "dry_run": true })).unwrap();
+    assert_eq!(dry["taken"], 1, "{dry}");
+    assert_eq!(s.project().unwrap().symbols.iter().find(|u| u.key == "user:x").unwrap().name, "X");
+    run(&mut s, "sync_library", json!({ "source": copy.to_str().unwrap() })).unwrap();
+    assert_eq!(s.project().unwrap().symbols.iter().find(|u| u.key == "user:x").unwrap().name, "X 2");
+    let one = run(&mut s, "library_history", json!({ "kind": "symbol", "key": "user:x" })).unwrap();
+    let revisions = one["revisions"].as_array().unwrap();
+    assert_eq!(revisions.iter().filter(|r| r["command"] == "sync_library").count(), 1, "{one}");
+    assert_eq!(revisions.last().unwrap()["command"], "sync_library");
+    assert!(run(&mut s, "undo", json!({})).unwrap() != json!(null));
+    let again = run(&mut s, "sync_library", json!({ "source": copy.to_str().unwrap(), "dry_run": true })).unwrap();
+    assert_eq!(again["items"].as_array().unwrap().iter().find(|r| r["key"] == "user:x").unwrap()["case"], "older_in_source", "{again}");
+}
+
+fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
+    let mut found = Vec::new();
+    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+        if entry.path().is_dir() {
+            found.extend(walk(&entry.path()));
+        } else {
+            found.push(entry.path());
+        }
+    }
+    found
+}
+
+#[test]
 fn an_edit_the_folder_does_not_hold_yet_is_no_change_outside_the_history() {
     let (mut s, _) = folder_session("library-history-unsaved");
     let rename = |s: &mut Session, name: &str| {

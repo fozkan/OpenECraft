@@ -10,8 +10,6 @@
 (included)	(付属)
 (no cable highlighted)	(強調表示されたケーブルなし)
 (no category)	(カテゴリなし)
-(no part)	(部品なし)
-(none)	(なし)
 (project default)	(プロジェクトの既定値)
 (repairable)	(修復可能)
 (set, type to replace)	(設定済み、入力して置き換え)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	プラグインのシンボル 1 個をプロジェクトライブラリに追加しました
 1 window	ウインドウ 1
 1. File › New creates a project (or open the demo from the welcome page).	1. ファイル › 新規でプロジェクトを作成します（またはスタートページからデモを開きます）。
+2D and 3D environment	2D および 3D 環境
 3D macro	3D マクロ
 3D macro {} inserted	3D マクロ {} を挿入しました
 3D macro {} saved	3D マクロ {} を保存しました
@@ -261,6 +260,8 @@ Archive project…	プロジェクトをアーカイブ…
 Arms	側
 Arrange	配置
 Array	アレイ
+Arrow at the end	終点の矢印
+Arrow at the start	始点の矢印
 As a click on the page: a switch changes over, a push button is pressed for a moment	ページ上でのクリックと同じ: スイッチは切り替わり、押しボタンは一瞬押されます
 As defined by the check	チェックの定義どおり
 As set all year	年間を通して設定どおり
@@ -534,6 +535,7 @@ Close page tab	ページタブを閉じる
 Close project	プロジェクトを閉じる
 Close shared project	共有プロジェクトを閉じる
 Closed / filled	閉じた図形 / 塗りつぶし
+Closed arrow	閉じた矢印
 Closed curve	閉じた曲線
 Closed {} on the project server	プロジェクトサーバーで {} を閉じました
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft を閉じ、ダウンロードした更新をインストールして再起動します
@@ -1045,6 +1047,7 @@ File {}	ファイル {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	他のシステムのファイル (CSV、JSON, KiCad, FreeCAD)
 Fill	入力
 Filled	塗りつぶし
+Filled arrow	塗りつぶし矢印
 Filter connections…	接続をフィルター…
 Filter…	フィルター…
 Find	検索
@@ -1385,6 +1388,7 @@ Keep the luminaires on the ceiling	照明器具を天井に残す
 Keep this route when recalculating, as long as it is still possible	再計算時も、可能な限りこのルートを維持します
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	ページをその場に保ちます：相互参照とナビゲーターからのジャンプは対象を2番目のページで開きます
 Kept changes	保管された変更
+Kept in the settings file of the user and used by every project.	ユーザーの設定ファイルに保存され、すべてのプロジェクトで使用されます。
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	ユーザーの設定ファイルに保存されます。プロジェクトは独自の元に戻す手順の数を設定できます。名前と最近のプロジェクトはこのコンピューターの設定です。
 Key tips of the ribbon	リボンのアクセスキー
 Key: {}	キー: {}
@@ -1715,6 +1719,7 @@ Next wire	次の電線
 No PLC cards in the project.	プロジェクトに PLC カードがありません。
 No PLC inputs / outputs placed.	PLC 入力 / 出力が配置されていません。
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	付属品がありません。グランド、コネクター、シールドクランプなどは部品表に含まれ、ケーブルと照合してチェックされます。
+No arrow	矢印なし
 No blind	ブラインドなし
 No blinds	ブラインドなし
 No bus systems.	バスシステムがありません。
@@ -1855,6 +1860,7 @@ Only while the messages are of an earlier state and the project as it is now is 
 Open a specific project	特定のプロジェクトを開く
 Open and save shared projects, lock pages	共有プロジェクトを開いて保存し、ページをロックします
 Open archive…	アーカイブを開く…
+Open arrow	開いた矢印
 Open as project	プロジェクトとして開く
 Open cable ducts	配線ダクトを開く
 Open demo project	デモプロジェクトを開く
@@ -2857,6 +2863,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	アシスタントがプロジェクトを変更しようとしています: {}
 The band of 500 mm around the task area, as far as it lies in the room	作業領域の周囲500 mmの帯で、部屋の中にある範囲
 The baselines changed meanwhile	その間にベースラインが変更されました
+The browser keeps no settings file: the environment keeps the program default.	ブラウザーには設定ファイルがありません。環境はプログラムの既定値のままです。
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	ブラウザーは設定ファイルを保持しません: 名前と最近のプロジェクトはプログラムの既定値のままです。元に戻す回数はプロジェクトまたはプログラムの既定値から取られます。
 The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。

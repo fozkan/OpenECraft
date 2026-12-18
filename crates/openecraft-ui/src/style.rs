@@ -1,6 +1,6 @@
-//! The look of the editor: the colours of states (errors, warnings, locks, success) in a
-//! light and a dark variant with enough contrast against the panel background, and the
-//! spacing of the shell. No widgets.
+//! The look of the editor: the colours of states (errors, warnings, locks, success, work in
+//! progress, changes and neutral ones) in a light and a dark variant with enough contrast
+//! against the panel background, and the spacing of the shell in its densities. No widgets.
 
 use egui::Color32;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,6 +12,12 @@ pub struct StateColors {
     pub warning: Color32,
     pub ok: Color32,
     pub lock: Color32,
+    /// Work in progress (in review, in work).
+    pub info: Color32,
+    /// Something changed or modified (a difference, a value to take over).
+    pub changed: Color32,
+    /// A state that asks for nothing (planned, draft, unchanged, closed).
+    pub neutral: Color32,
     /// Marker of the object snap the pointer is on.
     pub snap: Color32,
 }
@@ -41,6 +47,21 @@ pub fn lock() -> Color32 {
     colors(DARK.load(Ordering::Relaxed)).lock
 }
 
+/// Work in progress.
+pub fn info() -> Color32 {
+    colors(DARK.load(Ordering::Relaxed)).info
+}
+
+/// Something changed.
+pub fn changed() -> Color32 {
+    colors(DARK.load(Ordering::Relaxed)).changed
+}
+
+/// A state that asks for nothing.
+pub fn neutral() -> Color32 {
+    colors(DARK.load(Ordering::Relaxed)).neutral
+}
+
 /// Marker of the object snap the pointer is on.
 pub fn snap() -> Color32 {
     colors(DARK.load(Ordering::Relaxed)).snap
@@ -54,6 +75,9 @@ pub fn colors(dark: bool) -> StateColors {
             warning: Color32::from_rgb(235, 175, 60),
             ok: Color32::from_rgb(110, 200, 130),
             lock: Color32::from_rgb(235, 165, 70),
+            info: Color32::from_rgb(110, 170, 245),
+            changed: Color32::from_rgb(165, 150, 245),
+            neutral: Color32::from_rgb(150, 150, 160),
             snap: Color32::from_rgb(90, 200, 235),
         }
     } else {
@@ -62,6 +86,9 @@ pub fn colors(dark: bool) -> StateColors {
             warning: Color32::from_rgb(150, 95, 0),
             ok: Color32::from_rgb(30, 120, 55),
             lock: Color32::from_rgb(160, 90, 0),
+            info: Color32::from_rgb(25, 95, 180),
+            changed: Color32::from_rgb(100, 70, 190),
+            neutral: Color32::from_rgb(105, 105, 115),
             snap: Color32::from_rgb(0, 105, 150),
         }
     }
@@ -155,9 +182,7 @@ pub fn text_ratio(dark: bool, amount: f32) -> f32 {
 /// Spacing of the shell (applied once at start).
 pub fn apply(ctx: &egui::Context) {
     ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        s.spacing.button_padding = egui::vec2(6.0, 3.0);
-        s.spacing.interact_size.y = 20.0;
+        Density::Compact.apply_to(&mut s.spacing);
         s.spacing.indent = 16.0;
     });
     for theme in [egui::Theme::Light, egui::Theme::Dark] {
@@ -244,30 +269,107 @@ pub fn tones(v: &egui::Visuals) -> Tones {
     }
 }
 
-/// Touch sizes (tablet mode at the workbench): larger buttons and rows, no smaller
-/// than 40 points.
-pub fn touch(ctx: &egui::Context, on: bool) {
-    ctx.all_styles_mut(|s| {
-        if on {
-            s.spacing.interact_size.y = 40.0;
-            s.spacing.button_padding = egui::vec2(12.0, 8.0);
-            s.spacing.item_spacing = egui::vec2(10.0, 8.0);
-        } else {
-            s.spacing.interact_size.y = 20.0;
-            s.spacing.button_padding = egui::vec2(6.0, 3.0);
-            s.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        }
-    });
+/// How much room the shell gives its rows and buttons: compact on the desktop, comfortable
+/// for a larger look, touch for a touch screen (tablet mode at the workbench). Every pane that
+/// takes its sizes from egui's spacing or the widgets of [`crate::ui_kit`] follows it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Density {
+    #[default]
+    Compact,
+    Comfortable,
+    Touch,
 }
 
-/// The smallest side of what is pressed at the workbench (wiring, mounting), with gloves or a thumb.
+/// The sizes of a [`Density`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sizes {
+    /// The least height of a button, a field or a row.
+    pub interact: f32,
+    pub button_padding: egui::Vec2,
+    pub item_spacing: egui::Vec2,
+}
+
+impl Density {
+    pub const ALL: [Density; 3] = [Density::Compact, Density::Comfortable, Density::Touch];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            Density::Compact => openecraft_i18n::tr_const!("Compact (desktop)"),
+            Density::Comfortable => openecraft_i18n::tr_const!("Comfortable"),
+            Density::Touch => openecraft_i18n::tr_const!("Touch (tablet)"),
+        }
+    }
+
+    pub fn sizes(self) -> Sizes {
+        let (interact, button_padding, item_spacing) = match self {
+            Density::Compact => (20.0, egui::vec2(6.0, 3.0), egui::vec2(6.0, 4.0)),
+            Density::Comfortable => (28.0, egui::vec2(9.0, 5.0), egui::vec2(8.0, 6.0)),
+            // What is pressed at the workbench (wiring, mounting), with gloves or a thumb.
+            Density::Touch => (WORKBENCH_TARGET, egui::vec2(12.0, 9.0), egui::vec2(8.0, 8.0)),
+        };
+        Sizes { interact, button_padding, item_spacing }
+    }
+
+    /// The sizes in egui's spacing.
+    pub fn apply_to(self, s: &mut egui::style::Spacing) {
+        let z = self.sizes();
+        s.interact_size.y = z.interact;
+        s.button_padding = z.button_padding;
+        s.item_spacing = z.item_spacing;
+    }
+}
+
+/// Gives every style of the context the sizes of `density`.
+pub fn density(ctx: &egui::Context, density: Density) {
+    ctx.all_styles_mut(|s| density.apply_to(&mut s.spacing));
+}
+
+/// The smallest side of what is pressed at the workbench (wiring, mounting), with gloves or a thumb:
+/// the height of a row in [`Density::Touch`].
 pub const WORKBENCH_TARGET: f32 = 44.0;
 
-/// The sizes of the workbench panes, in tablet mode or not.
+/// The sizes of the workbench panes, in tablet mode or not: those of [`Density::Touch`].
 pub fn workbench(s: &mut egui::style::Spacing) {
-    s.interact_size.y = WORKBENCH_TARGET;
-    s.button_padding = egui::vec2(12.0, 9.0);
-    s.item_spacing = egui::vec2(8.0, 8.0);
+    Density::Touch.apply_to(s);
+}
+
+// The sizes of the shell's own rows and frames, from the spacing of the density (`Density::apply_to`).
+// Each is what it was before the densities at `Density::Compact`.
+
+/// A row of a list with an icon and one line (the entries of File).
+pub fn list_row(s: &egui::style::Spacing) -> f32 {
+    s.interact_size.y + 10.0
+}
+
+/// A row of two lines (a recent project), an entry with a large icon (an export) or a square
+/// preview to pick (a junction).
+pub fn large_row(s: &egui::style::Spacing) -> f32 {
+    s.interact_size.y + 24.0
+}
+
+/// A tab in a list of tabs on the left (the pages of Settings).
+pub fn side_tab(s: &egui::style::Spacing) -> f32 {
+    s.interact_size.y + 4.0
+}
+
+/// One of the three rows of a ribbon tab: the height of a small button.
+pub fn ribbon_row(s: &egui::style::Spacing) -> f32 {
+    s.interact_size.y + 2.0
+}
+
+/// The margin inside a card.
+pub fn card_margin(s: &egui::style::Spacing) -> egui::Margin {
+    margin(s.button_padding + egui::vec2(4.0, 5.0))
+}
+
+/// The margin inside a toolbar.
+pub fn toolbar_margin(s: &egui::style::Spacing) -> egui::Margin {
+    margin(s.button_padding + egui::vec2(2.0, 2.0))
+}
+
+fn margin(v: egui::Vec2) -> egui::Margin {
+    egui::Margin::symmetric(v.x.round() as i8, v.y.round() as i8)
 }
 
 #[cfg(test)]

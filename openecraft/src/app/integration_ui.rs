@@ -2,7 +2,7 @@ use openecraft_ui::icons::{self, Icon};
 use super::App;
 use openecraft_integration::integration::{self, Direction, Field, Preview, Profile, CONNECTORS};
 use crate::io::Purpose;
-use egui::{Color32, RichText};
+use egui::RichText;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeSet;
 pub(crate) use openecraft_panes::app::integration_ui::*;
@@ -147,7 +147,7 @@ impl App {
                     ui.label(format!("{} {}", ch.target.title(), key));
                     ui.label(ch.field.title());
                     ui.label(&ch.old);
-                    ui.label(RichText::new(&ch.new).color(Color32::from_rgb(70, 130, 220)));
+                    ui.label(RichText::new(&ch.new).color(crate::style::changed()));
                     if ch.conflict {
                         ui.colored_label(ui.visuals().warn_fg_color, tr("⚠ conflict"));
                     } else {

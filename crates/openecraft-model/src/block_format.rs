@@ -15,13 +15,14 @@
 use crate::format_lang::{self, Dialect, Elem, Expr, FormatError, Options, Program, Resolve, ResolveError, Seg, Step, Value};
 use crate::model::forms::ReportRoot;
 use crate::model::properties::{Binding, FormatDef, ObjectClass, PropDef, PropId};
-use crate::model::Project;
+use crate::model::{natural_cmp, Project};
 use crate::properties::{self, DerivedKind, Object, PropValue};
 use crate::schema::path::{self, Located, Node};
 use crate::schema::{self, Schema};
 use openecraft_i18n::tr_fmt;
 use openecraft_query::Fnv;
 use std::cell::{Cell, RefCell};
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -764,6 +765,15 @@ pub fn error(prj: &Project, obj: &Object, key: &str) -> Option<String> {
         return None;
     }
     text_of(d, &compute(prj, obj, d, key).value).err()
+}
+
+/// The order of two values in a sort by formats: numbers by value, everything else by its
+/// text in natural order.
+pub fn compare(a: &Value, b: &Value) -> Ordering {
+    match (a.num(), b.num()) {
+        (Ok(x), Ok(y)) => x.total_cmp(&y),
+        _ => natural_cmp(&a.text(), &b.text()),
+    }
 }
 
 // -------------------------------------------------------------------------- reading

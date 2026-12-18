@@ -134,16 +134,16 @@ pub fn harness_pane(session: &mut Session, plugins: &Plugins, st: &mut HarnessUi
                                     if ui.selectable_label(sel, "▶").on_hover_text(tr("Show connectors")).clicked() {
                                         st.sel = Some(session.prj.harnesses[i].tag.clone());
                                     }
-                                    ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut h.tag).font(egui::TextStyle::Monospace))
+                                    ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.tag).font(egui::TextStyle::Monospace))
                                 })
                                 .inner;
                             if tag_edit.lost_focus() {
                                 trim_tag(h);
                             }
-                            ui.add_sized([180.0, 20.0], egui::TextEdit::singleline(&mut h.description));
+                            ui.add_sized([180.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.description));
                             ui.add(egui::DragValue::new(&mut h.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"))
                                 .on_hover_text(tr("Length of wires that are not routed in the panel layout"));
-                            ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut h.part).hint_text(tr("part number")));
+                            ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut h.part).hint_text(tr("part number")));
                             let (n, c, dia) = stats[i];
                             ui.label(n.to_string());
                             ui.label(c.to_string());
@@ -554,7 +554,7 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
                     ui.selectable_value(&mut p.kind, k, k.title());
                 }
             });
-            ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut p.part).hint_text(tr("part number")));
+            ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.part).hint_text(tr("part number")));
             segment_combo(ui, ("hps", i), &mut p.segment, t, true);
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut p.start).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false));
@@ -578,7 +578,7 @@ pub fn protections_section(ui: &mut egui::Ui, h: &mut Harness, t: &Topology, at:
                     ui.selectable_value(&mut f.kind, k, k.title());
                 }
             });
-            ui.add_sized([110.0, 20.0], egui::TextEdit::singleline(&mut f.part).hint_text(tr("part number")));
+            ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.part).hint_text(tr("part number")));
             segment_combo(ui, ("hfs", i), &mut f.segment, t, false);
             ui.add(egui::DragValue::new(&mut f.location).speed(0.01).range(0.0..=1.0).clamp_existing_to_range(false)).on_hover_text(tr("Location along the segment, 0 … 1"));
             let command = by_command(&fixing_ids, i);
@@ -617,9 +617,9 @@ pub fn ends_section(ui: &mut egui::Ui, h: &mut Harness, devices: &[String]) {
             };
             let e = &mut h.ends[i];
             ui.monospace(d);
-            ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut e.terminal).hint_text(tr("from the cross-section")));
-            ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut e.seal));
-            ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut e.cavity_plug));
+            ui.add_sized([120.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.terminal).hint_text(tr("from the cross-section")));
+            ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.seal));
+            ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut e.cavity_plug));
             egui::ComboBox::from_id_salt(("husage", d)).selected_text(if e.usage.is_empty() { "–" } else { e.usage.as_str() }).show_ui(ui, |ui| {
                 ui.selectable_value(&mut e.usage, String::new(), "–");
                 for u in harness::USAGES {

@@ -17,6 +17,11 @@ breakers, fuses, residual current devices, motor protection switches, overload r
 main switches and main contacts by default, a meter through the pairs the current passes
 through), so the wire after a circuit breaker is still L1; values set by hand there are
 the branch's own and are not reported as differences.
+The function definition says which connection points are a pole (*Current passes through*):
+the built-in ones pair `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` and the like of their
+symbol, whatever designations the placed symbol has; a definition of the project for a
+symbol with other names declares its own pairs. The check reports a protective device whose
+definition has no pair that fits.
 The wire properties show
 the automatic value and where it comes from; the wire lists, panel wiring, duct fill,
 ferrules, harnesses and marking use it. The check reports GNYE outside protective

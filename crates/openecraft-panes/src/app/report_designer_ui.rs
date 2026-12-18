@@ -35,7 +35,7 @@ pub struct ReportDesignerUi {
 
 impl ReportDesignerUi {
     /// What is edited in the window `project`, which shows `prj`: its first definition to begin with, else a new one.
-    pub fn edit(&mut self, project: u32, prj: &Project) -> &mut Edit {
+    pub fn edit_of(&mut self, project: u32, prj: &Project) -> &mut Edit {
         self.edits.entry(project).or_insert_with(|| {
             let mut edit = Edit::default();
             edit.load(prj, prj.forms.report_defs.first().map(|d| d.name.as_str()).unwrap_or_default());
@@ -233,7 +233,7 @@ pub fn save(prj: &mut Project, st: &Edit) -> Result<(), String> {
 /// Draws the pane for the window `project`; `view_only`: its project is only viewed here. Gives the page and item of
 /// a preview row the user jumps to.
 pub fn report_designer_pane(session: &mut Session, st: &mut ReportDesignerUi, plugins: &Plugins, project: u32, view_only: bool, ui: &mut egui::Ui) -> Option<(usize, u64)> {
-    let st = st.edit(project, &session.prj);
+    let st = st.edit_of(project, &session.prj);
     st.follow(&session.prj);
     let names: Vec<String> = session.prj.forms.report_defs.iter().map(|d| d.name.clone()).filter(|n| !n.is_empty()).collect();
     ui.horizontal_wrapped(|ui| {

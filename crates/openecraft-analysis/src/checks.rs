@@ -731,6 +731,7 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
             v.push(openecraft_core::issue!(Severity::Warning, Some((pi, w.id)), "Wire refers to unknown connection class {}", w.class));
         }
     }
+    v.extend(check_pole_pairs(prj));
     // Each run of a connection: a value set on a wire reaches only the wires joined to it.
     let mut parts = Vec::new();
     for net in open.nets.iter().filter(|n| !n.fluid && !n.wires.is_empty()) {
@@ -769,6 +770,30 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         let mm2 = openecraft_core::production::cross_section_mm2;
         if p.cross_section_source == Source::Manual && !def.cross_section.is_empty() && mm2(&p.cross_section) != mm2(&def.cross_section) {
             v.push(openecraft_core::issue!(Severity::Warning, at, "{}: cross-section {} differs from the potential definition ({})", def.name, p.cross_section, def.cross_section));
+        }
+    }
+    v
+}
+
+/// Protective and switching devices whose function definition passes the potential on but has no
+/// pair for the connection points of the symbol: the wires after them fall back to the project
+/// default. One issue per definition and symbol, at the first device. Only an assigned definition
+/// can miss them: the symbols of the built-in ones have their pairs. Single-line symbols have no
+/// poles to pair.
+fn check_pole_pairs(prj: &Project) -> Vec<Issue> {
+    use openecraft_core::functions::{of_symbol, passes_potential_by_default, passes_through};
+    use openecraft_core::parts::FnKind;
+    let mut v = Vec::new();
+    let mut seen: BTreeSet<(&str, &str)> = BTreeSet::new();
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
+        for s in pg.symbols.iter().filter(|s| !s.is_placement() && !prj.function_of(s).function_def.is_empty()) {
+            let protective = |k: FnKind| passes_potential_by_default(k) && !passes_through(k) && k != FnKind::CurrentTransformer;
+            let Some(d) = of_symbol(prj, s).filter(|d| protective(d.kind) && d.passes_potential()) else { continue };
+            let Some(def) = prj.symbol(&s.sym).filter(|def| def.pins.len() > 1 && def.category != openecraft_core::symbols::Category::SingleLine) else { continue };
+            let paired = (0..def.pins.len()).any(|pin| openecraft_core::potentials::potential_partner(prj, s, pin).is_some());
+            if !paired && seen.insert((d.key.as_str(), s.sym.as_str())) {
+                v.push(openecraft_core::issue!(Severity::Warning, Some((pi, s.id)), "{}: function definition {} declares no pairs that fit the connection points, the potential stops there", s.tag, d.title()));
+            }
         }
     }
     v

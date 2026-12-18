@@ -17,6 +17,7 @@ A report definition named {} exists already	Определение отчёта 
 A segment cannot be moved below itself	Сегмент нельзя переместить под самого себя
 A segment needs two different nodes	Для участка требуются два разных узла
 A standard cannot hold {} yet: only {}	Стандарт пока не может содержать {}: только {}
+A view definition as JSON instead of view, as define_view takes it; it is not stored	Определение представления в формате JSON вместо view, как его принимает define_view; оно не сохраняется
 A wire needs at least two points	Проводу нужны как минимум две точки
 A year without a file, made up of clear, partly cloudy and overcast days	Год без файла, составленный из ясных, переменно облачных и пасмурных дней
 A {} has no {}; it takes {}	{} не имеет {}; принимает {}
@@ -280,6 +281,7 @@ Deletes a region; the devices in it take the structure of the place around	Уд�
 Deletes a report definition of the project	Удаляет определение отчёта проекта
 Deletes a simulation scenario	Удаляет сценарий симуляции
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Удаляет основную надпись проекта; листы, шаблоны листов, рамки листов и типы листов, выбравшие её, получают надпись по умолчанию
+Deletes a view definition of the project	Удаляет определение представления проекта
 Deletes a wire colour code of the project that no wire or potential uses	Удаляет код цвета провода проекта, который не используется ни одним проводом или потенциалом
 Deletes a work area	Удаляет рабочую область
 Deletes symbols, wires, texts and shapes	Удаляет символы, провода, тексты и графические элементы
@@ -441,6 +443,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Создаёт программу станка для обработки шин: резы, пробитые отверстия и гибы
 Give a device tag or a part number	Укажите обозначение устройства или номер изделия
 Give either a page or a building and a level	Укажите либо страницу, либо здание и уровень
+Give either view or definition	Укажите либо view, либо definition
 Give only one of {}	Укажите только одно из {}
 Give the latitude and the longitude together	Задайте широту и долготу вместе
 Give the latitude and the longitude: the reference point of the plot has none	Задайте широту и долготу: у опорной точки участка их нет
@@ -535,6 +538,7 @@ Invalid report definition: {}	Недопустимое определение о
 Invalid segment name: {}	Недопустимое имя сегмента: {}
 Invalid title block elements: {}	Недопустимые элементы основной надписи: {}
 Invalid value for {}: {}	Недопустимое значение для {}: {}
+Invalid view definition: {}	Недопустимое определение представления: {}
 It goes back by itself while nothing moves it forward	Оно возвращается само, пока ничто не двигает его вперёд
 Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
@@ -676,6 +680,7 @@ Lists the terminations chosen for wire ends and the kinds there are	Перечи
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Перечисляет основные надписи (встроенные и собственные проекта) с их элементами, надпись по умолчанию и заполнители
 Lists the translation dictionary of the project texts (source line and translations)	Выводит словарь переводов текстов проекта (исходная строка и переводы)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Перечисляет назначения, которые помещение может иметь для расчёта освещения, с освещённостью (lx), равномерностью и пределом оценки блескости (UGR), которые требует каждое
+Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Выводит представления (навигаторы и списки объектов, встроенные, из плагинов и из проекта): имя для run_view, заголовок и поля ввода
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Выводит список оконных макросов, размещённых на листах (рамки макросов), с макросом, вариантом, значениями заполнителей и числом элементов
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Выводит список того, что схема перемещает в симуляции: движения проекта и созданные для цилиндров схемы гидропневматики, с устройствами, которые их двигают, и их позиционными выключателями
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Перечисляет, что расчёт освещения знает о помещениях: назначение, требуемую освещённость (lx), равномерность, рабочую плоскость, коэффициенты отражения и светильники с их местом в плане помещения (x, z в mm), высотой над полом, световым потоком (lm), мощностью (W) и источником их светораспределения (file, flux: известен только световой поток, none)
@@ -731,6 +736,7 @@ Mirror the symbol	Отразить символ
 Modification time of the linked file, seconds since 1970	Время изменения связанного файла, секунды с 1970 года
 Month of the moment the daylight is shown at, 1 to 12; give it with the day	Месяц момента, для которого показан дневной свет, от 1 до 12; задайте его вместе с днём
 Month, 1 to 12; give it with the day	Месяц, от 1 до 12; задайте его вместе с днём
+Most objects to show (default 200)	Наибольшее число показываемых объектов (по умолчанию 200)
 Motions of the simulation	Движения симуляции
 Mounting height above the floor in mm (default: that of the part)	Высота монтажа над полом в mm (по умолчанию: из изделия)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Монтажная плоскость: её имя или номер в шкафу (1 — первая)
@@ -785,6 +791,7 @@ Name of the scheme (empty: the selected one)	Имя схемы (пусто: вы
 Name of the segment	Имя сегмента
 Name of the title block	Имя основной надписи
 Name of the title block (with page_type: empty removes the choice)	Имя основной надписи (с page_type: пусто удаляет выбор)
+Name of the view definition	Имя определения представления
 Name of the work area	Имя рабочей области
 Name or id; the tag for places	Имя или идентификатор; для размещений – обозначение
 Name placed by hand: X offset from the insertion point in mm	Имя размещено вручную: смещение по X от точки вставки в мм
@@ -794,6 +801,7 @@ Name, e.g. the location +M1	Имя, например место установк
 Name, parameters, formulas and page conditions of a project template	Имя, параметры, формулы и условия листов шаблона проекта
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Имя: поворот в градусах против часовой стрелки (90 читается снизу вверх); без смещений 90 или 270 у вертикальной точки размещает текст вдоль проводника, другой угол поворачивает его вокруг якоря
 Native macro JSON, or a macro library (JSON) with the macro given by name	Нативный макрос в JSON или библиотека макросов (JSON) с макросом, указанным по имени
+Navigators and lists of objects as definitions	Навигаторы и списки объектов в виде определений
 New corners of the outline in mm	Новые углы контура в мм
 New device tag	Новое обозначение устройства
 New identifier	Новый идентификатор
@@ -846,6 +854,7 @@ No standard size of {} holds the layout of {}	Ни один стандартны
 No text with id {}	Нет текста с идентификатором {}
 No three wires meet at {} / {} mm: give the direction of the stem	В точке {} / {} мм не сходятся три провода: укажите направление ножки
 No transformer: set {} first	Нет трансформатора: сначала задайте {}
+No view definition named {}	Нет определения представления с именем {}
 No wire at {} / {} mm	В точке {} / {} мм нет провода
 No wire colour code {} in the project	В проекте нет кода цвета провода {}
 No work area named {}	Нет рабочей области с именем {}
@@ -867,6 +876,7 @@ Number of copies (default 1)	Число копий (по умолчанию 1)
 Number of cores of the cable (default: 3, three-phase 5)	Число жил кабеля (по умолчанию: 3, трёхфазный 5)
 Number of equal bars	Число одинаковых шин
 Number of indexed values (0 = a single value)	Число индексированных значений (0 = одно значение)
+Number of objects of the group to skip (default 0)	Число пропускаемых объектов группы (по умолчанию 0)
 Number of rows	Число строк
 Number of the control point along the route, from 1	Номер опорной точки вдоль трассы, начиная с 1
 Number of the control point along the route, from 1 (all if missing)	Номер опорной точки вдоль трассы, начиная с 1 (все, если не указан)
@@ -893,12 +903,14 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Только для этого вида элементов библиотеки (напр. plot_frame): только general даёт ему только General, пустой порядок возвращает его к списку проекта
 Only lines without a translation into this language	Только строки без перевода на этот язык
 Only list the new tags, change nothing	Только вывести новые обозначения, ничего не изменять
-Only meters and generic functions declare pairs of connection points the current passes through	Только измерительные приборы и общие функции задают пары точек подключения, через которые проходит ток
+Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Только измерительные приборы, общие функции и функции, передающие потенциал, задают пары точек подключения
 Only schematic, overview and graphics pages keep a grid size	Шаг сетки сохраняют только листы схем, обзорные и графические листы
 Only shows the package, no job is recorded	Только показывает пакет, задание не создаётся
 Only shows what would change	Только показывает, что изменится
 Only the area around the items, in the middle	Только область вокруг элементов, по центру
+Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only the items whose number starts with these segments, e.g. 1.10	Только элементы, номер которых начинается с этих сегментов, например, 1.10
+Only the objects of this work area	Только объекты этой рабочей области
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Только листы этого узла структуры, например =A1, +L1 или =A1+L1
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Только настройки этого уровня: default, company, workstation, user или project
@@ -1057,6 +1069,7 @@ Project languages, dictionary and translations	Языки проекта, сло
 Project reports	Отчёты проекта
 Project statistics	Статистика проекта
 Project templates	Шаблоны проектов
+Project views	Представления проекта
 Projects of other programs opened as a project: Elektroplanung (.epr), EPLAN project exports (.epj)	Проекты других программ, открываемые как проект: Elektroplanung (.epr), экспорты проектов EPLAN (.epj)
 Prompts	Промпты
 Property and function definitions, property values and placement schemes	Определения свойств и функций, значения свойств и схемы размещения
@@ -1243,6 +1256,7 @@ Shows a setting, the level it resolves from and the value at each level	Пока
 Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Показывает таблицу (устройства, соединения, клеммы, кабели, штекеры, ПЛК, листы или изделия) с её строками; ключ строки служит для её изменения
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Показывает клеммную колодку: клеммы в порядке колодки с ярусом, перемычкой и целями, блоки на рейке и перемычки
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Показывает, как провода пересекаются и соединяются на страницах и прокладываются ли соединения перемещённых элементов заново, и изменяет заданные значения
+Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Показывает одну группу представления: группы под ней с числом их объектов и объекты непосредственно в ней
 Shows or changes the machining strategy and which machine makes which face	Показывает или изменяет стратегию обработки и то, какой станок обрабатывает какую поверхность
 Shows or changes the rules of copper bars; lengths in mm	Показывает или изменяет правила для медных шин; длины в мм
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Показывает или изменяет правила проверок компоновки шкафа; значения в мм (температура в °C)
@@ -1313,6 +1327,7 @@ Stock bar	Складская заготовка
 Stock length of rails, ducts and busbars	Складская длина реек, каналов и сборных шин
 Stock length of the bars	Складская длина шин
 Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Сохраняет определение отчёта в проекте, отчёт с его именем рядом со встроенными; определение с тем же именем заменяется
+Stores a view definition in the project: a navigator or list of objects, listed by list_views; a definition of the same name is replaced	Сохраняет определение представления в проекте: навигатор или список объектов, который показывает list_views; определение с тем же именем заменяется
 Stores the calibrated factors	Сохраняет откалиброванные коэффициенты
 Strip along the walls that is no part of the working plane, in mm (default 500)	Полоса вдоль стен, не входящая в рабочую плоскость, в mm (по умолчанию 500)
 Structure identifiers, aspects, work areas and letter codes	Идентификаторы структуры, аспекты, рабочие области и буквенные коды
@@ -1322,7 +1337,7 @@ Suggest parts	Предложить изделия
 Suggests parts for the devices that have none	Предлагает изделия для устройств, у которых их нет
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Питание (напряжение, тип системы заземления, токи короткого замыкания) и условия прокладки проводников; изменяет указанные значения
 Switch checks off, change message levels, accept messages as checked	Отключать проверки, изменять уровни сообщений, принимать сообщения как проверенные
-Switches a check on or off (names as shown by list_checks)	Включает или отключает проверку (имена, как показывает list_checks)
+Switches a check on or off, sets the level of its messages or its category in the check scheme the project uses (names as shown by list_checks)	Включает или отключает проверку, задаёт уровень её сообщений или её категорию в схеме проверки, которую использует проект (имена, как показывает list_checks)
 Switches the project options with a condition by the configurator options	Переключает опции проекта с условием по параметрам конфигуратора
 Symbol id	Идентификатор символа
 Symbol ids	Идентификаторы символов
@@ -1386,6 +1401,7 @@ The counters this computer kept for the project, by client number	Счётчик
 The counting step must be at least 1	Шаг счёта должен быть не меньше 1
 The cross references (default: shown)	Перекрёстные ссылки (по умолчанию: показаны)
 The cycle time has to be between 1 and 10000 ms	Время цикла должно быть от 1 до 10000 ms
+The definition as JSON with its name (snake_case) and title: root (device), filter, levels (by: structure, type or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Определение в формате JSON с именем (snake_case) и заголовком: root (device), filter, levels (by: structure, type или {\"format\": \"…\"}), leaf (заголовок объекта как формат), sorts (format, descending), columns (header, format, width) и inputs (name, label, of: форматы, в которых ведётся поиск)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Определение в формате JSON с именем (snake_case) и заголовком: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point или cable_core), filter, each, sorts (format, descending) и columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (шаг из list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Определение в формате JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point или cable_core), filter, each, sorts (format, descending) и columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Устройства не помещаются на рейку {}
@@ -1395,6 +1411,7 @@ The feedback (CSV with header or JSON)	Обратная связь (CSV со с�
 The file the new revision was read from, to link instead (default: the linked file stays)	Файл, из которого прочитана новая ревизия, для связывания вместо прежнего (по умолчанию: связанный файл остаётся)
 The first page number must not be negative	Первый номер листа не может быть отрицательным
 The format xlsx needs a path	Для формата xlsx требуется путь
+The group to show: its path from an earlier answer (default: the outermost groups)	Показываемая группа: её path из предыдущего ответа (по умолчанию: самые внешние группы)
 The items of General are the project's own: edit them where they are	Элементы General принадлежат самому проекту: редактируйте их там, где они находятся
 The items would leave the page	Элементы вышли бы за пределы листа
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Ключ проекта в записи этого компьютера, под которым отмечаются отданные номера (по умолчанию: проект, которому принадлежит ID компьютера)
@@ -1406,6 +1423,7 @@ The luminaires on the ceiling of the room stay and shine with the field; without
 The message text, kept for the list of accepted messages	Текст сообщения, сохраняемый для списка принятых сообщений
 The name must not be empty	Имя не может быть пустым
 The name of a report definition must be snake_case: {}	Имя определения отчёта должно быть в формате snake_case: {}
+The name of a view definition must be snake_case: {}	Имя определения представления должно быть в формате snake_case: {}
 The name of that file	Имя этого файла
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
@@ -1437,12 +1455,15 @@ The standard {} is not in the list of {}: {}	Стандарта {} нет в с�
 The standard; empty takes the pin back	Стандарт; пусто снимает закрепление
 The straight line of a crossing: vertical or horizontal (default vertical)	Прямая линия пересечения: vertical или horizontal (по умолчанию vertical)
 The text height must be at least 0.5 mm	Высота текста должна быть не меньше 0,5 мм
+The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введённый в каждое поле ввода представления, по имени поля, например {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Время движения должно быть от 0,01 до 3600 s
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Два плеча угла, вертикальное и горизонтальное, например down left (по умолчанию: по проводам в этой точке, иначе down right)
 The value must be a number	Значение должно быть числом
+The value of the input {} must be a text	Значение поля ввода {} должно быть текстом
 The value of {} must be a text, a number or true/false	Значение {} должно быть текстом, числом или true/false
 The value; empty removes the project's value	Значение; пустое удаляет значение проекта
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Значения — тексты на исходном языке: словарь переводит их, а missing_words выводит их (только текстовые свойства; если не указано, переопределение сохраняет признак)
+The view {} has no group {}	В представлении {} нет группы {}
 The width factor must be from 0.1 to 10	Коэффициент ширины должен быть от 0,1 до 10
 The wire has no length	У соединения нет длины
 The wire that jumps: vertical or horizontal	Провод, который перескакивает: vertical или horizontal
@@ -1546,6 +1567,7 @@ Unknown table: {}	Неизвестная таблица: {}
 Unknown termination: {}	Неизвестное оконцевание: {}
 Unknown value for per: {} (connection or wire)	Неизвестное значение per: {} (connection или wire)
 Unknown vertical anchor: {}	Неизвестная вертикальная привязка: {}
+Unknown view: {}	Неизвестное представление: {}
 Unknown way of opening: {}	Неизвестный способ открывания: {}
 Unknown wire colour {} (IEC 60757: {})	Неизвестный цвет провода {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	Неизвестный цвет провода {} (IEC 60757: {}; проект: {})
@@ -1562,6 +1584,7 @@ Variant {} is not one of 1 to 4	Вариант {} не входит в диап�
 Verifies the project against the enabled rule libraries and customer rule sets	Проверяет проект по включённым библиотекам правил и наборам правил заказчика
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Проверяет данные проекта (идентификаторы, ссылки, опции, подпроекты) и выполняет проверки; при необходимости исправляет то, что можно исправить
 Vertical pitch of the pattern in mm	Шаг массива по вертикали в мм
+View name as shown by list_views	Имя представления, как показывает list_views
 Voltage, e.g. 400 V AC	Напряжение, например 400 V AC
 What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Что там делается: ключ из list_lighting_uses (office, workshop_fine, …); пусто: как у помещения
 What it is made of: fabric or slats	Из чего сделаны: ткань или ламели
@@ -1642,6 +1665,7 @@ left, center, right, top, middle or bottom	left, center, right, top, middle ил
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail или pattern
 left, right, above or below in the symbol's own orientation, or auto	left, right, above или below в собственной ориентации символа либо auto
 left, right, above or below on the page, or auto (default)	left, right, above или below на странице либо auto (по умолчанию)
+limit must be at least 1 and offset at least 0	limit должен быть не меньше 1, а offset не меньше 0
 main (default), supplementary or functional	main (по умолчанию), supplementary или functional
 mounted, problem or open	mounted, problem или open
 node, segment, place, outline, bond or accessory	node, segment, place, outline, bond или accessory
@@ -1694,6 +1718,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} is not a message fingerprint as shown by check (code:hash:item)	{} не является отпечатком сообщения, как его показывает check (code:hash:item)
 {} is not in that section	{} не входит в этот раздел
 {} is the name of a built-in report	{} — имя встроенного отчёта
+{} is the name of a built-in view	{} — имя встроенного представления
 {} is the source language	{} – исходный язык
 {} must be 0 or one of {}	{} должно быть 0 или одним из значений {}
 {} must be at least {}	{} должно быть не меньше {}

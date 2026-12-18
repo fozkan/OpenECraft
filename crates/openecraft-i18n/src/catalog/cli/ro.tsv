@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Fișierul de subproiect de scris (.oec)
 Take the changes over (otherwise only a preview)	Preluarea modificărilor (altfel doar previzualizare)
 Take the rights of the role away instead	Retragerea drepturilor rolului în schimb
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Extrage pagini ca fișier de subproiect; acestea rămân blocate aici până când subproiectul este inserat din nou
-Takes the checks switched off and the message levels of a check scheme file	Preia verificările dezactivate și nivelurile de mesaj dintr-un fișier de schemă de verificare
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Preia verificările dezactivate și nivelurile de mesaj dintr-un fișier de schemă de verificare într-o schemă de verificare a proiectului, pe care proiectul o folosește apoi
 Takes the settings a settings scheme file carries	Preia setările conținute într-un fișier de schemă de setări
 Target folder id (root for the top folder); default the folder the project was opened from	ID-ul folderului țintă (root pentru folderul de nivel superior); implicit folderul din care a fost deschis proiectul
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Date tehnice care trebuie să corespundă, de ex. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

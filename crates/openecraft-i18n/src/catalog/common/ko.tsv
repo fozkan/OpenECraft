@@ -1,7 +1,9 @@
 # English<TAB>한국어 – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(모두)
 (no entries)	(항목 없음)
+(no part)	(부품 없음)
 (no structure)	(구조 없음)
+(none)	(없음)
 (optional)	(선택 사항)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
@@ -161,6 +163,7 @@ Daylight factor	주광률
 Default value	기본값
 Degree of protection	보호 등급
 Delete	삭제
+Density	밀도
 Deny	거부
 Depth	깊이
 Descending	내림차순
@@ -285,6 +288,7 @@ Illuminance of the walls	벽의 조도
 Image	이미지
 Import	가져오기
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML(예: TIA Portal에서 내보냄)에서 PLC 하드웨어 구성을 가져옵니다: 스테이션, 모듈, 주소, 서브넷, 포트 연결 및 태그 주석
+Inch	인치
 Incomplete	미완료
 Input	입력
 Insert after this page (default: at the end)	이 페이지 뒤에 삽입(기본값: 끝에)
@@ -382,6 +386,8 @@ Measured at the origin	인입점에서 측정
 Median {} %	중앙값 {} %
 Medium	매체
 Metal carriers meeting at a node are connected	노드에서 만나는 금속 케이블 지지대는 서로 연결됨
+Metre	미터
+Millimetre	밀리미터
 Minimum digits of the counter (leading zeros)	카운터의 최소 자릿수(앞에 0 채움)
 Missing parameter: {}	매개 변수 누락: {}
 Missing value for --{}	--{}의 값 누락
@@ -432,6 +438,7 @@ No item with id {}	ID가 {}인 항목 없음
 No item {}	항목 {} 없음
 No items to save in {}	{}에 저장할 항목이 없습니다
 No labeling scheme named {}	이름이 {}인 라벨링 스키마가 없습니다
+No layer {}	레이어 {} 없음
 No machine {}	기계 {}이(가) 없습니다
 No macro named {}	이름이 {}인 매크로 없음
 No observer {}	관찰자 {} 없음
@@ -497,7 +504,6 @@ OK	OK
 Off	끄기
 On	켜기
 Only rows containing this text	이 텍스트가 포함된 행만
-Only the items of this kind, e.g. part, symbol or title_block	이 종류의 항목만 (예: part, symbol 또는 title_block)
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
 Open the dialogs again that were open at exit in the reopened project	다시 연 프로젝트에서 종료 시 열려 있던 대화 상자 다시 열기
 OpenECraft	OpenECraft
@@ -598,6 +604,7 @@ Previous page	이전 페이지
 Price	가격
 Price unit	가격 단위
 Privacy	개인정보 보호
+Problem	문제
 Problems	문제
 Process engineering	프로세스 엔지니어링
 Product	제품
@@ -870,6 +877,7 @@ Unknown parameter: {}	알 수 없는 매개 변수: {}
 Unknown part: {}	알 수 없는 부품: {}
 Unknown property: {}	알 수 없는 속성: {}
 Unknown report scheme: {}	알 수 없는 보고서 스키마: {}
+Unknown report step: {}	알 수 없는 보고서 단계: {}
 Unknown report: {}	알 수 없는 보고서: {}
 Unknown scheme: {}	알 수 없는 스키마: {}
 Unknown segment	알 수 없는 세그먼트

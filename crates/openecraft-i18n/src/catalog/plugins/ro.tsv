@@ -17,6 +17,7 @@ A report definition named {} exists already	Există deja o definiție de raport 
 A segment cannot be moved below itself	Un segment nu poate fi mutat sub el însuși
 A segment needs two different nodes	Un segment necesită două noduri diferite
 A standard cannot hold {} yet: only {}	Un standard nu poate conține încă {}: doar {}
+A view definition as JSON instead of view, as define_view takes it; it is not stored	O definiție de vizualizare ca JSON în loc de view, așa cum o primește define_view; nu este stocată
 A wire needs at least two points	Un conductor necesită cel puțin două puncte
 A year without a file, made up of clear, partly cloudy and overcast days	Un an fără fișier, alcătuit din zile senine, parțial noroase și înnorate
 A {} has no {}; it takes {}	{} nu are {}; acceptă {}
@@ -280,6 +281,7 @@ Deletes a region; the devices in it take the structure of the place around	Șter
 Deletes a report definition of the project	Șterge o definiție de raport a proiectului
 Deletes a simulation scenario	Șterge un scenariu de simulare
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Șterge un cartuș al proiectului; paginile, șabloanele de pagină, chenarele și tipurile de pagină care l-au ales primesc cartușul implicit
+Deletes a view definition of the project	Șterge o definiție de vizualizare a proiectului
 Deletes a wire colour code of the project that no wire or potential uses	Șterge un cod de culoare a conductorului al proiectului pe care nu îl folosește niciun conductor sau potențial
 Deletes a work area	Șterge o zonă de lucru
 Deletes symbols, wires, texts and shapes	Șterge simboluri, conductoare, texte și forme
@@ -441,6 +443,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Generează programul mașinii de prelucrare a barelor: tăieri, găuri poansonate și îndoiri
 Give a device tag or a part number	Indicați o identificare de aparat sau un număr de articol
 Give either a page or a building and a level	Indicați o pagină sau o clădire și un nivel
+Give either view or definition	Indicați fie view, fie definition
 Give only one of {}	Indicați doar unul dintre {}
 Give the latitude and the longitude together	Indicați latitudinea și longitudinea împreună
 Give the latitude and the longitude: the reference point of the plot has none	Indicați latitudinea și longitudinea: punctul de referință al terenului nu are
@@ -535,6 +538,7 @@ Invalid report definition: {}	Definiție de raport nevalidă: {}
 Invalid segment name: {}	Nume de segment nevalid: {}
 Invalid title block elements: {}	Elemente de cartuș nevalide: {}
 Invalid value for {}: {}	Valoare nevalidă pentru {}: {}
+Invalid view definition: {}	Definiție de vizualizare nevalidă: {}
 It goes back by itself while nothing moves it forward	Ea revine singură cât timp nimic nu o mișcă înainte
 Item id	ID element
 Item id of the frame	Id-ul elementului cadrului
@@ -676,6 +680,7 @@ Lists the terminations chosen for wire ends and the kinds there are	Listează te
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Listează cartușele (încorporate și ale proiectului) cu elementele lor, cartușul implicit și substituenții
 Lists the translation dictionary of the project texts (source line and translations)	Listează dicționarul de traduceri al textelor proiectului (rândul sursă și traducerile)
 Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Listează utilizările pe care le poate avea o încăpere pentru calculul iluminatului, cu iluminarea (lx), uniformitatea și limita indicelui de orbire (UGR) pe care le cere fiecare
+Lists the views (navigators and lists of objects, built-in, of plugins and of the project): name for run_view, title and inputs	Listează vizualizările (navigatoare și liste de obiecte, integrate, ale pluginurilor și ale proiectului): nume pentru run_view, titlu și intrări
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Listează macro-urile de fereastră plasate pe pagini (casete macro) cu macro-ul, varianta, valorile substituenților și numărul de elemente
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Listează ce mișcă circuitul în simulare: mișcările proiectului și cele create pentru cilindrii schemei fluidice, cu dispozitivele care le mișcă și limitatoarele lor de cursă
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Listează ce știe calculul iluminatului despre încăperi: utilizare, iluminare necesară (lx), uniformitate, plan util, factori de reflexie și corpurile de iluminat cu locul lor în planul încăperii (x, z în mm), înălțimea deasupra podelei, flux luminos (lm), putere (W) și proveniența distribuției lor luminoase (file, flux: se cunoaște doar fluxul luminos, none)
@@ -731,6 +736,7 @@ Mirror the symbol	Oglindire simbol
 Modification time of the linked file, seconds since 1970	Ora modificării fișierului legat, secunde de la 1970
 Month of the moment the daylight is shown at, 1 to 12; give it with the day	Luna momentului la care este afișată lumina naturală, de la 1 la 12; indicați-o împreună cu ziua
 Month, 1 to 12; give it with the day	Luna, de la 1 la 12; indicați-o împreună cu ziua
+Most objects to show (default 200)	Numărul maxim de obiecte de afișat (implicit 200)
 Motions of the simulation	Mișcările simulării
 Mounting height above the floor in mm (default: that of the part)	Înălțimea de montaj deasupra pardoselii în mm (implicit: cea a articolului)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Plan de montaj: numele său sau numărul său în dulap (1 este primul)
@@ -785,6 +791,7 @@ Name of the scheme (empty: the selected one)	Numele schemei (gol: cea selectată
 Name of the segment	Numele segmentului
 Name of the title block	Numele cartușului
 Name of the title block (with page_type: empty removes the choice)	Numele cartușului (cu page_type: gol elimină alegerea)
+Name of the view definition	Numele definiției de vizualizare
 Name of the work area	Numele zonei de lucru
 Name or id; the tag for places	Nume sau ID; pentru plasări, identificatorul
 Name placed by hand: X offset from the insertion point in mm	Nume plasat manual: decalaj X față de punctul de inserare în mm
@@ -794,6 +801,7 @@ Name, e.g. the location +M1	Nume, de ex. locul de montare +M1
 Name, parameters, formulas and page conditions of a project template	Numele, parametrii, formulele și condițiile de pagină ale unui șablon de proiect
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Nume: rotire în grade în sens antiorar (90 se citește de jos în sus); fără deplasări, 90 sau 270 pe un punct vertical îl așază de-a lungul conductorului, alt unghi îl rotește în jurul ancorei
 Native macro JSON, or a macro library (JSON) with the macro given by name	Macro nativ în JSON sau o bibliotecă de macro-uri (JSON) cu macro-ul indicat prin nume
+Navigators and lists of objects as definitions	Navigatoare și liste de obiecte ca definiții
 New corners of the outline in mm	Colțurile noi ale conturului în mm
 New device tag	Identificator de dispozitiv nou
 New identifier	Identificator nou
@@ -846,6 +854,7 @@ No standard size of {} holds the layout of {}	Nicio mărime standard a {} nu cup
 No text with id {}	Niciun text cu ID-ul {}
 No three wires meet at {} / {} mm: give the direction of the stem	La {} / {} mm nu se întâlnesc trei fire: indicați direcția tijei
 No transformer: set {} first	Niciun transformator: setați mai întâi {}
+No view definition named {}	Nicio definiție de vizualizare cu numele {}
 No wire at {} / {} mm	Niciun conductor la {} / {} mm
 No wire colour code {} in the project	Niciun cod de culoare a conductorului {} în proiect
 No work area named {}	Nicio zonă de lucru cu numele {}
@@ -867,6 +876,7 @@ Number of copies (default 1)	Număr de copii (implicit 1)
 Number of cores of the cable (default: 3, three-phase 5)	Numărul de fire al cablului (implicit: 3, trifazat 5)
 Number of equal bars	Număr de bare identice
 Number of indexed values (0 = a single value)	Număr de valori indexate (0 = o singură valoare)
+Number of objects of the group to skip (default 0)	Numărul de obiecte ale grupului de omis (implicit 0)
 Number of rows	Număr de rânduri
 Number of the control point along the route, from 1	Numărul punctului de trecere de-a lungul traseului, de la 1
 Number of the control point along the route, from 1 (all if missing)	Numărul punctului de trecere de-a lungul traseului, de la 1 (toate dacă lipsește)
@@ -893,12 +903,14 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Doar pentru acest tip de element de bibliotecă (de ex. plot_frame): general singur îi dă doar General, o ordine goală îl readuce la lista proiectului
 Only lines without a translation into this language	Doar rândurile fără traducere în această limbă
 Only list the new tags, change nothing	Numai listează noii identificatori, nu modifică nimic
-Only meters and generic functions declare pairs of connection points the current passes through	Doar aparatele de măsură și funcțiile generice declară perechi de puncte de conexiune prin care trece curentul
+Only meters, generic functions and functions that pass the potential on declare pairs of connection points	Doar aparatele de măsură, funcțiile generice și funcțiile care transmit potențialul declară perechi de puncte de conexiune
 Only schematic, overview and graphics pages keep a grid size	Doar paginile de schemă, de ansamblu și grafice păstrează o dimensiune a grilei
 Only shows the package, no job is recorded	Afișează numai pachetul, nu se înregistrează nicio comandă de lucru
 Only shows what would change	Afișează numai ce s-ar modifica
 Only the area around the items, in the middle	Doar zona din jurul elementelor, la mijloc
+Only the items of this kind, e.g. part, symbol or title_block	Doar elementele de acest tip, de ex. part, symbol sau title_block
 Only the items whose number starts with these segments, e.g. 1.10	Doar elementele al căror număr începe cu aceste segmente, de ex. 1.10
+Only the objects of this work area	Numai obiectele acestei zone de lucru
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Doar paginile acestui nod de structură, de ex. =A1, +L1 sau =A1+L1
 Only the pages of this work area (list_structure)	Doar paginile acestei zone de lucru (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Doar setările care provin de la acest nivel: default, company, workstation, user sau project
@@ -1057,6 +1069,7 @@ Project languages, dictionary and translations	Limbile proiectului, dicționar �
 Project reports	Rapoarte de proiect
 Project statistics	Statistici proiect
 Project templates	Șabloane de proiect
+Project views	Vizualizările proiectului
 Projects of other programs opened as a project: Elektroplanung (.epr), EPLAN project exports (.epj)	Proiecte ale altor programe deschise ca proiect: Elektroplanung (.epr), exporturi de proiect EPLAN (.epj)
 Prompts	Prompturi
 Property and function definitions, property values and placement schemes	Definiții de proprietăți și de funcții, valori de proprietăți și scheme de plasare
@@ -1243,6 +1256,7 @@ Shows a setting, the level it resolves from and the value at each level	Arată o
 Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Afișează un tabel (dispozitive, conexiuni, borne, cabluri, conectori, PLC, pagini sau articole) cu rândurile lui; cheia unui rând servește la modificarea lui
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Afișează un șir de borne: bornele în ordinea din șir, cu nivel, punte și destinații, blocurile de pe șină și punțile
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Arată cum se încrucișează și se unesc firele pe pagini și dacă mutarea elementelor le retrasează conexiunile și modifică valorile date
+Shows one group of a view: the groups below it with their number of objects and the objects directly in it	Afișează un grup al unei vizualizări: grupurile de sub el cu numărul lor de obiecte și obiectele aflate direct în el
 Shows or changes the machining strategy and which machine makes which face	Afișează sau modifică strategia de prelucrare și ce mașină prelucrează fiecare față
 Shows or changes the rules of copper bars; lengths in mm	Afișează sau modifică regulile pentru barele de cupru; lungimi în mm
 Shows or changes the rules of the panel layout checks; values in mm (temperature in °C)	Afișează sau modifică regulile verificărilor de amplasare; valori în mm (temperatură în °C)
@@ -1313,6 +1327,7 @@ Stock bar	Bară de stoc
 Stock length of rails, ducts and busbars	Lungimea de stoc a șinelor, canalelor și barelor colectoare
 Stock length of the bars	Lungimea de stoc a barelor
 Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Stochează o definiție de raport în proiect, un raport cu numele ei alături de cele integrate; o definiție cu același nume este înlocuită
+Stores a view definition in the project: a navigator or list of objects, listed by list_views; a definition of the same name is replaced	Stochează o definiție de vizualizare în proiect: un navigator sau o listă de obiecte, listată de list_views; o definiție cu același nume este înlocuită
 Stores the calibrated factors	Salvează factorii calibrați
 Strip along the walls that is no part of the working plane, in mm (default 500)	Fâșie de-a lungul pereților care nu face parte din planul util, în mm (implicit 500)
 Structure identifiers, aspects, work areas and letter codes	Identificatori de structură, aspecte, zone de lucru și coduri de litere
@@ -1322,7 +1337,7 @@ Suggest parts	Sugerează articole
 Suggests parts for the devices that have none	Sugerează articole pentru dispozitivele care nu au niciunul
 Supply (voltage, earthing system, short-circuit currents) and installation conditions of the conductors; changes the given values	Alimentarea (tensiune, sistem de legare la pământ, curenți de scurtcircuit) și condițiile de pozare ale conductoarelor; modifică valorile indicate
 Switch checks off, change message levels, accept messages as checked	Dezactivați verificări, modificați nivelurile mesajelor, acceptați mesaje ca verificate
-Switches a check on or off (names as shown by list_checks)	Activează sau dezactivează o verificare (nume așa cum sunt afișate de list_checks)
+Switches a check on or off, sets the level of its messages or its category in the check scheme the project uses (names as shown by list_checks)	Activează sau dezactivează o verificare, setează nivelul mesajelor ei sau categoria ei în schema de verificare pe care o folosește proiectul (nume așa cum sunt afișate de list_checks)
 Switches the project options with a condition by the configurator options	Comută opțiunile de proiect cu condiție conform opțiunilor configuratorului
 Symbol id	ID simbol
 Symbol ids	ID-uri simbol
@@ -1386,6 +1401,7 @@ The counters this computer kept for the project, by client number	Contoarele pă
 The counting step must be at least 1	Pasul de numărare trebuie să fie cel puțin 1
 The cross references (default: shown)	Referințele încrucișate (implicit: afișate)
 The cycle time has to be between 1 and 10000 ms	Timpul de ciclu trebuie să fie între 1 și 10000 ms
+The definition as JSON with its name (snake_case) and title: root (device), filter, levels (by: structure, type or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (device), filter, levels (by: structure, type sau {\"format\": \"…\"}), leaf (titlul unui obiect ca format), sorts (format, descending), columns (header, format, width) și inputs (name, label, of: formatele în care se caută)
 The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point sau cable_core), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (un pas din list_report_steps)
 The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point or cable_core), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definiția ca JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point sau cable_core), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Dispozitivele nu încap pe șina {}
@@ -1395,6 +1411,7 @@ The feedback (CSV with header or JSON)	Confirmarea (CSV cu antet sau JSON)
 The file the new revision was read from, to link instead (default: the linked file stays)	Fișierul din care s-a citit revizia nouă, de legat în loc (implicit: fișierul legat rămâne)
 The first page number must not be negative	Primul număr de pagină nu trebuie să fie negativ
 The format xlsx needs a path	Formatul xlsx necesită o cale
+The group to show: its path from an earlier answer (default: the outermost groups)	Grupul de afișat: valoarea path dintr-un răspuns anterior (implicit: grupurile exterioare)
 The items of General are the project's own: edit them where they are	Elementele din General sunt ale proiectului: editați-le acolo unde sunt
 The items would leave the page	Elementele ar ieși din pagină
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Cheia proiectului în registrul acestui calculator, sub care sunt notate numerele abandonate (implicit: proiectul căruia îi aparține ID-ul calculatorului)
@@ -1406,6 +1423,7 @@ The luminaires on the ceiling of the room stay and shine with the field; without
 The message text, kept for the list of accepted messages	Textul mesajului, păstrat pentru lista mesajelor acceptate
 The name must not be empty	Numele nu poate fi gol
 The name of a report definition must be snake_case: {}	Numele unei definiții de raport trebuie să fie snake_case: {}
+The name of a view definition must be snake_case: {}	Numele unei definiții de vizualizare trebuie să fie snake_case: {}
 The name of that file	Numele acelui fișier
 The number of copies must be between 1 and 100	Numărul de copii trebuie să fie între 1 și 100
 The number of cores must be from 1 to 60	Numărul de fire trebuie să fie între 1 și 60
@@ -1437,12 +1455,15 @@ The standard {} is not in the list of {}: {}	Standardul {} nu este în lista pen
 The standard; empty takes the pin back	Standardul; gol anulează fixarea
 The straight line of a crossing: vertical or horizontal (default vertical)	Linia dreaptă a unei încrucișări: vertical sau horizontal (implicit vertical)
 The text height must be at least 0.5 mm	Înălțimea textului trebuie să fie de cel puțin 0,5 mm
+The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Textul introdus în fiecare intrare a vizualizării, după numele ei, de ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Timpul unei mișcări trebuie să fie între 0,01 și 3600 s
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Cele două brațe ale unui colț, vertical și orizontal, de ex. down left (implicit: după firele de acolo, altfel down right)
 The value must be a number	Valoarea trebuie să fie un număr
+The value of the input {} must be a text	Valoarea intrării {} trebuie să fie un text
 The value of {} must be a text, a number or true/false	Valoarea lui {} trebuie să fie un text, un număr sau true/false
 The value; empty removes the project's value	Valoarea; goală elimină valoarea proiectului
 The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Valorile sunt texte în limba sursă: dicționarul le traduce și missing_words le listează (doar proprietăți text; omis, o redefinire păstrează marcajul)
+The view {} has no group {}	Vizualizarea {} nu are niciun grup {}
 The width factor must be from 0.1 to 10	Factorul de lățime trebuie să fie între 0,1 și 10
 The wire has no length	Conexiunea nu are lungime
 The wire that jumps: vertical or horizontal	Firul care sare: vertical sau horizontal
@@ -1546,6 +1567,7 @@ Unknown table: {}	Tabel necunoscut: {}
 Unknown termination: {}	Terminație necunoscută: {}
 Unknown value for per: {} (connection or wire)	Valoare necunoscută pentru per: {} (connection sau wire)
 Unknown vertical anchor: {}	Ancoră verticală necunoscută: {}
+Unknown view: {}	Vizualizare necunoscută: {}
 Unknown way of opening: {}	Mod de deschidere necunoscut: {}
 Unknown wire colour {} (IEC 60757: {})	Culoare de conductor necunoscută {} (IEC 60757: {})
 Unknown wire colour {} (IEC 60757: {}; project: {})	Culoare de conductor necunoscută {} (IEC 60757: {}; proiect: {})
@@ -1562,6 +1584,7 @@ Variant {} is not one of 1 to 4	Varianta {} nu este una dintre 1 și 4
 Verifies the project against the enabled rule libraries and customer rule sets	Verifică proiectul față de bibliotecile de reguli și seturile de reguli ale clienților activate
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Validează datele proiectului (ID-uri, referințe, opțiuni, subproiecte) și rulează verificările; opțional repară ce se poate repara
 Vertical pitch of the pattern in mm	Pasul vertical al modelului în mm
+View name as shown by list_views	Numele vizualizării, așa cum este afișat de list_views
 Voltage, e.g. 400 V AC	Tensiune, de ex. 400 V AC
 What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Ce se face acolo: o cheie din list_lighting_uses (office, workshop_fine, …); gol: ca încăperea
 What it is made of: fabric or slats	Din ce este făcută: fabric sau slats
@@ -1642,6 +1665,7 @@ left, center, right, top, middle or bottom	left, center, right, top, middle sau 
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail sau pattern
 left, right, above or below in the symbol's own orientation, or auto	left, right, above sau below în orientarea proprie a simbolului, sau auto
 left, right, above or below on the page, or auto (default)	left, right, above sau below pe pagină, sau auto (implicit)
+limit must be at least 1 and offset at least 0	limit trebuie să fie cel puțin 1 și offset cel puțin 0
 main (default), supplementary or functional	main (implicit), supplementary sau functional
 mounted, problem or open	mounted, problem sau open
 node, segment, place, outline, bond or accessory	node, segment, place, outline, bond sau accessory
@@ -1694,6 +1718,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} is not a message fingerprint as shown by check (code:hash:item)	{} nu este o amprentă de mesaj așa cum o afișează check (code:hash:item)
 {} is not in that section	{} nu se află în acea secțiune
 {} is the name of a built-in report	{} este numele unui raport integrat
+{} is the name of a built-in view	{} este numele unei vizualizări integrate
 {} is the source language	{} este limba sursă
 {} must be 0 or one of {}	{} trebuie să fie 0 sau una dintre valorile {}
 {} must be at least {}	{} trebuie să fie cel puțin {}

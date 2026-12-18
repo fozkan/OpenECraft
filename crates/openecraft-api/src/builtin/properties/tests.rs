@@ -903,4 +903,8 @@ fn function_definitions_say_whether_the_potential_continues_through_their_poles(
     assert_eq!(s.project().unwrap().property_db.functions[0].pass_potential, Some(false));
     let d = run(&mut s, "define_function", json!({ "key": "user.cb", "name": "Breaker" })).unwrap();
     assert_eq!(d["pass_potential"], false, "kept by another change");
+    // Its poles: those of its symbol, else its own.
+    assert_eq!((d["through"].as_str(), d["through_inherited"].as_bool()), (Some("1:2"), Some(true)));
+    let d = run(&mut s, "define_function", json!({ "key": "user.cb", "pins": "L1 T1", "through": "L1:T1" })).unwrap();
+    assert_eq!((d["through"].as_str(), d["through_inherited"].as_bool()), (Some("L1:T1"), Some(false)));
 }

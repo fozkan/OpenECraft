@@ -198,6 +198,35 @@ devices get them as they get the built-in ones, from the class set for them (pro
 `device.letter_class`), from a user symbol or from the product group of their part; the
 check reports a device of a class the project does not know.
 
+A **view** is a navigator or list of objects as a definition: the objects of one kind
+(`root`, devices so far) that `filter` keeps, grouped level by level, with a text per
+column. It is data only; the host evaluates it:
+
+```rust
+use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef, ViewLevel};
+
+reg.view(ViewDef {
+    name: "devices_by_location".into(),
+    title: "Devices by location".into(),
+    root: ReportRoot::Device,
+    levels: vec![ViewLevel { by: LevelKey::Format("device.location".into()) }],
+    ..Default::default()
+});
+```
+
+A level groups by the structure (`LevelKey::Structure`, as JSON `{"by": "structure"}`), by
+the type (`{"by": "type"}`) or by the value of a format (`{"by": {"format": "…"}}`); without
+levels the view is a list. `leaf` is the title of an object as a format, `sorts` give the
+order, and each of the `inputs` is a text that keeps the objects where one of its formats
+(`of`) contains it. The built-in plugin `project_views` brings `devices_by_structure` and
+`devices_by_type`; a project keeps views of its own (`forms.view_defs`), which `define_view`
+stores and `delete_view` deletes. `Plugins::views_of(&prj)` lists the views of the plugins,
+then those of the project (`Plugins::view_of` finds one by name); a name already listed is
+left out. `list_views` lists them and `run_view` shows one group of a view: the groups below
+it, each with its `path` and its number of objects, and the objects directly in it (from
+`offset`, at most `limit`). A `path` given as `group` shows that group. An external plugin
+declares them with `views` in its answer to `describe`.
+
 A **device model** tells the simulation what a placed symbol is in the circuit: the
 paths between its connection points (contacts, loads, sources) and what moves its
 device. It is a function from the placed symbol to its `Shape`, `None` for a symbol it
@@ -242,6 +271,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` may also say `"graphics": false`: no entry of the plugin reads the drawings of the pages unless it says otherwise (`graphics` of `describe`, below).
+
 The folders containing plugin folders are given in the environment variable
 `OPENECRAFT_PLUGINS` (separated like `PATH`) for the editor and the command line, or
 with `openecraft-cli --plugins <folder>`. External plugins need processes and are not
@@ -268,9 +299,9 @@ project; using a separate updated CLI does not give an older editor these featur
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}], "ribbon": [{"command", "title", "group"}], "panes": [{"name", "title", "help"}], "symbols": [<user symbol>], "events": ["changed"], "report_source", "report_steps": [{"name", "title", "reads": ["…"]}]}` (`report_source`: the plugin answers `list_reports`; `report_steps`: code steps of report definitions, answered by `report_step`; a host that does not know them ignores them) (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "views": [{"name", "title", "root": "device", "filter", "levels": [{"by"}], "leaf", "sorts": [{"format", "descending"}], "columns": [{"header", "format", "width"}], "inputs": [{"name", "label", "of": ["…"]}]}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}], "ribbon": [{"command", "title", "group"}], "panes": [{"name", "title", "help"}], "symbols": [<user symbol>], "events": ["changed"], "report_source", "report_steps": [{"name", "title", "reads": ["…"]}]}` (`report_source`: the plugin answers `list_reports`; `report_steps`: code steps of report definitions, answered by `report_step`; a host that does not know them ignores them) (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes and views are data only, no request follows; `graphics` of a command, check, report, exporter or prompt is `false` for one that reads no drawing, see below; a view the host cannot evaluate, such as one with a format that does not parse, refuses the plugin) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing. A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>, "objects": [<id>, …], "discriminator"}]}` – `page` / `item` / `objects` / `discriminator` optional; `page` alone points at the page, a page the project does not have at nothing. `objects` names further objects of the message and `discriminator` tells messages about the same objects apart: both make its key, by which an accepted message is found again (without `discriminator` the text tells them apart). A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
 | `{"method": "list_reports", "project"}` | `{"reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}]}` – asked only of a plugin with `"report_source": true`: the reports it offers for this project, each run with `report` like a fixed one; a name a fixed report already has, or one that is not snake_case, is left out, and an error lists none |
 | `{"method": "report_step", "name", "headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths": [1.0], "sum_rows": 1, "not_summed": [<column>], "tag_columns": [<column>], "device_link_columns": [<column>], "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths", "sum_rows", "not_summed", "tag_columns", "device_link_columns"}` – asked only of a plugin with `report_steps`: the table of a report definition that names the step, translated headers, `targets` one per row (`null`: none); the answer is the table shown, read like the answer to `report`; `widths` (relative column widths), `sum_rows` (how many of the last rows are totals, not data), `not_summed` (columns whose value there is no sum), `tag_columns` (columns of device tags) and `device_link_columns` (columns whose tags link to their devices) are optional: left out, those of the request stay when the headers are the same |
@@ -376,6 +407,25 @@ the default is `true`. Only a command with the effect `read` may say so: a plugi
 it for another command is refused when it is loaded, so that no change is lost without a word.
 A plugin in Rust says it with `.without_project()` after `reg.command(…)` and `.effect(Effect::Read)`.
 
+`graphics` of a command, check, report, export or prompt of `describe` is `false` for one that reads no drawing
+(the `document`, `shapes`, `dimensions`, `images` and `ref_drawings` of a page): its requests then get `project`
+in the engineering form, every page without these five fields, also the pages of `revisions` and `baselines` and
+those parked by `model_options`, so that a project folder, which reads the drawing of a page only when it is needed,
+reads none for it. `"graphics": false` in `plugin.json` is the default of every entry of the plugin,
+also of its panes, report steps and report source, which have no `graphics` of their own; without either,
+an entry gets the whole project, as before. A page of the project a command answers with keeps the drawing of the
+page sent with its `id` (parked or not); a page answered under a new `id` is a new page and keeps none, while the page
+of the old `id` is deleted with its drawing. A revision or baseline answered stands for the one sent with its `name`
+(in their order where names repeat), else, when renamed, for the next one sent that no name took; its pages keep the
+drawings of that one's pages only. The pages of a revision or baseline the command adds keep those of the project.
+With `"graphics": false` the command answers its pages without drawings, and a drawing answered for a page sent
+without one is an error, since it would replace a drawing the plugin never saw: every page is sent without one, so
+such a command cannot add a shape, dimension or image to a page that exists, even one with nothing drawn, only to a
+page it adds; a command that draws on existing pages says `"graphics": true` or leaves the field out. Otherwise a
+page keeps the drawing sent where its drawing is that one, compared by the hash of its graphics file, and a drawing
+answered for a page replaces the one sent. A command that changes one field of a page of a project folder writes one
+page file. `API_VERSION` stays the same.
+
 Every built-in command with the effect `change` takes the parameter `start_revision` (`openecraft_api::START_REVISION`, in the
 description of the command): when the change would edit released pages, the host starts the next revision for exactly
 those pages and runs the command again, in the same undo step; without it the command fails with an error that names the
@@ -387,7 +437,8 @@ messages; tool `check`) run a local check with an entry for some pages only on t
 scope, in one call: `Check::on_pages(run)` or `.check_pages(|prj, analysis, pages| …)` after `reg.check(…)`
 give that entry, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` runs a scope.
 Every other check runs whole, and only its issues on the pages or objects of the scope are
-kept; an issue without a page lies in no scope but the whole project.
+kept: an issue lies in the scope by its page or by any of its objects (its item and `objects`);
+an issue without a page or objects lies in no scope but the whole project.
 
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings
@@ -1041,7 +1092,7 @@ The built-in plugin `standards` has the commands `list_standards`, `set_standard
 `list_library_items` (plugin `library`, read only) lists the library items of the project
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
 project folder writes as files of `library/`), each with `kind`, `key`, `id` and `hash`.
-`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`; another name is an error that
+`kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`; another name is an error that
 lists these.
 
 The hash is the BLAKE3 hash, in 64 hex digits, of the item's content in a normal form: the
@@ -1077,7 +1128,7 @@ their own file would have. The addition is backwards compatible; `API_VERSION` i
 
 ### Page types
 
-Every page has a page type, a library item (kind `page_type`) that decides how the page behaves: `list_page_types` lists the built-in types (one per page kind: `schematic`, `cover`, `report`, `mounting`, `drilling`, `overview`, `graphic`, `document`, `installation_plan`, `model_view`) and those of the project with `key`, `name`, `base`, `flags` (`analysed`, `autoconnect`, `report`, `graphic`, `planning`, `topology`), `origin` and `document_kind`. `define_page_type` (`key`, `name`, `base`, `flags`, `remove`) adds or changes a type of the project based on a built-in one (a new type starts with the flags of its base; a type with the key of a built-in one takes its place; a change that the pages of the type could not take is refused); `set_page_type` (`page`, `type`) gives a page a type based on the built-in type of its kind and refuses a graphic type for a page with functions. The netlist takes only the pages of an `analysed` type. The additions are backwards compatible; `API_VERSION` is unchanged.
+Every page has a page type, a library item (kind `page_type`) that decides how the page behaves: `list_page_types` lists the built-in types (one per page kind: `schematic`, `cover`, `report`, `mounting`, `drilling`, `overview`, `graphic`, `document`, `installation_plan`, `model_view`) and those of the project with `key`, `name`, `base`, `flags` (`analysed`, `autoconnect`, `report`, `graphic`, `planning`, `topology`), `origin` and `document_kind`. `define_page_type` (`key`, `name`, `base`, `flags`, `remove`) adds or changes a type of the project based on a built-in one (a new type starts with the flags of its base; a type with the key of a built-in one takes its place; a change that the pages of the type could not take is refused); `set_page_type` (`page`, `type`) gives a page a type based on the built-in type of its kind and refuses a graphic type for a page with functions. The netlist, the device index, the cross references and the numbering take only the pages of an `analysed` type; on other schematic and overview pages only the single-line and overview symbols belong to their devices. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Source and target of connections
 

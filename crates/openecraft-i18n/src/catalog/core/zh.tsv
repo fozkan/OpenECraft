@@ -22,6 +22,7 @@
 9 · Electrical room	9 · 电气室
 < 10	< 10
 A blind is lowered by 0 to 1 of its window	遮阳帘降下其窗户的 0 到 1
+A column of a view has only a header, a format and a width	视图的列只有标题、格式和宽度
 A corner of the region is no finite number	区域的一个角点不是有限数
 A corner of the region lies more than {} mm from the origin	区域的一个角点距原点超过 {} mm
 A daylight factor lies between 0 and 100 %; 0 takes that of the use	采光系数介于 0 和 100 % 之间；0 采用用途的值
@@ -30,6 +31,7 @@ A fabric lets 0 to 1 of the light through, and its openings are at most that	织
 A harness or a cable accessory shows a tag other than the name of its device	线束或电缆附件显示的标识符与其设备名称不同
 A let line is a variable, not an element	let 行是变量，不是元素
 A letter code has the letters A to Z only: {}	字母代码只能包含字母 A 到 Z：{}
+A level, a sort and an input of a view need a format	视图的级别、排序和输入需要格式
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	眩光评级的限值介于 10 和 40 之间；0 采用用途的值
 A luminaire turns in steps of 90°	灯具以 90° 为步长旋转
 A name expected at the end of the program	程序末尾应有一个名称
@@ -55,6 +57,7 @@ A title block needs a name	标题栏需要名称
 A value expected at the end of the program	程序末尾应有一个值
 A value expected instead of {}	此处应为值，而不是 {}
 A variable needs a name	变量需要名称
+A view cannot list this kind of object yet	视图还不能列出此类对象
 A whole number expected instead of {}	此处应为整数，而不是 {}
 A wire, cable symbol, connection definition or cable definition shows a tag other than the name of its cable	导线、电缆符号、连接定义或电缆定义显示的标识符与其电缆名称不同
 A0 landscape	A0 横向
@@ -299,6 +302,9 @@ Coils / Relays	线圈 / 继电器
 Coils and contacts	线圈和触点
 Coils, valves, lamps, heaters and motors	线圈、阀、指示灯、加热器和电机
 Collision	碰撞
+Colour of highlighted objects	突出显示的对象的颜色
+Colour of new objects being placed	正在放置的新对象的颜色
+Colour of selected objects	所选对象的颜色
 Column Segment is missing	缺少 Segment 列
 Column of the main function	主功能的列
 Column {} cannot be changed	列 {} 无法更改
@@ -457,7 +463,6 @@ Delivery date	交货日期
 Delta	三角形
 Demand (diversity factor {})	需求（同时系数 {}）
 Demand {} A above the usable {} A of the supply	需求 {} A 超过电源进线可用的 {} A
-Density	密度
 Description (since last revision)	描述（自上次修订以来）
 Description and part	描述和部件
 Description of the last revision	最新修订的描述
@@ -483,6 +488,8 @@ Device tag {} must start with -, =, + or #	设备标识 {} 必须以 -、=、+ �
 Device {} already exists	设备 {} 已存在
 Device {} does not exist	设备 {} 不存在
 Devices and connection points	设备和连接点
+Devices by structure	按结构列出设备
+Devices by type	按类型列出设备
 Devices should have a part (IEC 60204-1, 17.2: parts list)	设备应有部件（IEC 60204-1, 17.2：部件清单）
 Devices without power loss	没有功率损耗的设备
 Dew point (°C)	露点 (°C)
@@ -512,6 +519,7 @@ Disconnector 3-pole, lockable	隔离开关，3 极，可锁定
 Disconnector 4-pole	隔离开关，4 极
 Disconnector 4-pole, lockable	隔离开关，4 极，可锁定
 Displacement	排量
+Distance at which the pointer snaps to a key point	指针捕捉到关键点的距离
 Distribution board	配电箱
 Distribution board (IEC 61439)	配电柜 (IEC 61439)
 Division by zero in the formula	公式中除以零
@@ -818,6 +826,7 @@ Heating element	加热元件
 Heating element three-phase	三相加热元件
 Heating, ventilation and air conditioning	供暖、通风与空调
 Height of the room	房间高度
+Hide the axis triad of the 3D view	隐藏 3D 视图的坐标轴
 High-risk task area	高风险任务区
 Higher-level product (-)	上级产品 (-)
 Higher-level product of the page	页的上级产品
@@ -883,7 +892,6 @@ In engineering	设计中
 In production	生产中
 In the ceiling, along the walls	顶棚内，沿墙
 In the floor, along the walls	地面内，沿墙
-Inch	英寸
 Incoming supply	进线电源
 Indicator lamp	指示灯
 Indicator lamp HL (GB)	指示灯 HL (GB)
@@ -1096,10 +1104,8 @@ Message levels	消息级别
 Metal cable carrier	金属电缆桥架
 Meter	电表
 Meters, current transformers and drives in the main circuit	主电路中的测量仪表、电流互感器和驱动器
-Metre	米
 Metric horsepower	公制马力
 Milliampere	毫安
-Millimetre	毫米
 Millisecond	毫秒
 Millivolt	毫伏
 Minimum	最小值
@@ -1215,7 +1221,6 @@ No free place for a cable gland on the faces the cable can leave through: make r
 No furniture and no task area {}	没有家具和任务区 {}
 No identifying letter for the device tag.	设备标识符没有标识字母。
 No known column in the header row	标题行中没有已知列
-No layer {}	没有图层 {}
 No level {}	没有楼层 {}
 No light	无光
 No luminaire of the room shines	房间的灯具均不发光
@@ -1264,6 +1269,8 @@ Not connected	未连接
 Not in the single-line diagram	不在单线图中
 Not of the form the reader takes: {}	不是读取器接受的形式：{}
 Not reached	未达到
+Not redone: {} changed {} since the undo	未重做：{} 在撤销之后更改了 {}
+Not undone: {} changed {} since this step	未撤销：{} 在此步骤之后更改了 {}
 Nothing required	无要求
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
@@ -1557,7 +1564,6 @@ Pressure switch NC	压力开关，常闭
 Pressure switch NO	压力开关 常开触点
 Pressure switch NO (NFPA)	压力开关，常开 (NFPA)
 Primary voltage	一次电压
-Problem	问题
 Process component	过程组件
 Process connection	过程连接
 Process function	过程功能
@@ -1893,6 +1899,7 @@ Single-pole switching devices in the line conductors	相线中的单极开关装
 Siren	警报器
 Site address	安装场所地址
 Size (mm)	大小 (mm)
+Size of the grips of a selected item	所选项目的夹点大小
 Skipped	已跳过
 Slats	叶片
 Slats are above 0 and at most 500 mm wide and apart	叶片大于 0，宽度和间距至多 500 mm
@@ -2107,6 +2114,7 @@ The function shown by {} is in an inactive option or outside this subproject	{} 
 The function shown by {} is not in the project	{} 显示的功能不在项目中
 The glare from the windows at the seat with the most: DGP {}, {}	座位最多处的窗户眩光：DGP {}，{}
 The illuminance outside is above 0	室外照度大于 0
+The inputs of a view need names of their own	视图的输入需要各自的名称
 The item is no frame in an opening of a side wall	该项目不是侧壁开口中的框架
 The key {} is no ID of the form client.counter	键 {} 不是 client.counter 形式的 ID
 The key {} is written more than once	键 {} 被写了多次
@@ -2182,6 +2190,7 @@ The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
 The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
 The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
+The view {} has no input named {}	视图 {} 没有名为 {} 的输入
 The wall zone and the distance of the points cannot be negative	墙区和点距不能为负
 The weather file has {} of the 8760 hours of a year	气象文件有一年 8760 小时中的 {} 小时
 The weather file states no latitude and longitude	气象文件没有给出纬度和经度
@@ -2216,6 +2225,7 @@ Through-beam transmitter	对射式发射器
 Thyristor	晶闸管
 Tightening torque	拧紧力矩
 Tilted on a flat roof	平屋顶上倾斜安装
+Time a key point stays marked after the pointer left it	指针离开后关键点保持标记的时间
 Time function	时间功能
 Time range	时间范围
 Time relay coil KT (GB)	时间继电器线圈 KT (GB)
@@ -2311,7 +2321,6 @@ Unknown letter-code class: {}	未知的字母代码类别：{}
 Unknown macro	未知宏
 Unknown name {} in the formula	公式中有未知名称 {}
 Unknown object: {}	未知对象：{}
-Unknown report step: {}	未知报表步骤：{}
 Unknown representation type: {}	未知表示类型：{}
 Unknown revision	未知修订
 Unknown settings level: {}	未知的设置级别：{}
@@ -2643,6 +2652,7 @@ yellow	黄色
 {} single part assignments converted to part lists	已将 {} 个单个部件分配转换为部件列表
 {} stands outside the plot boundary	{} 位于场地边界之外
 {} symbols, {} wires, {} texts / graphics	{} 个符号、{} 条导线、{} 个文本 / 图形
+{} takes a colour written #rrggbb, not {}	{} 接受 #rrggbb 格式的颜色，而不是 {}
 {} takes a whole number from {} to {}	{} 需要从 {} 到 {} 的整数
 {} takes {} values	{} 需要 {} 个值
 {} texts are not translated into {}	{} 个文本未翻译为 {}
@@ -2705,6 +2715,7 @@ yellow	黄色
 {}: earth electrode {} has no walls to run along: the building has no rooms or roofs	{}：接地极 {} 没有可沿着敷设的墙：建筑物没有房间或屋顶
 {}: earth rod {} stands inside the walls of the building	{}：垂直接地极 {} 位于建筑物墙体以内
 {}: fault current {} A at {} does not disconnect within {} s (needs {} A)	{0}：{2} 处的故障电流 {1} A 无法在 {3} s 内切断（需要 {4} A）
+{}: function definition {} declares no pairs that fit the connection points, the potential stops there	{}: 功能定义 {} 没有声明与连接点相符的连接点对，电位在此停止
 {}: function texts differ in the single-line diagram and the schematic	{}：单线图和原理图中的功能文本不同
 {}: hole of {} is too close to the cutout of {} on the {}	{0}：{1} 的孔距离 {3} 上 {2} 的开孔太近
 {}: hole of {} on the {} lies in a restricted cut-out area	{0}：{2} 上 {1} 的孔位于禁止开孔区域内

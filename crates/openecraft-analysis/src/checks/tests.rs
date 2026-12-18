@@ -99,8 +99,8 @@ fn check_schemes_are_exchanged_without_the_accepted_messages() {
     let mut b = openecraft_core::sample::demo_project();
     b.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "y".into(), ..Default::default() });
     apply_scheme(&mut b, &json).unwrap();
-    assert_eq!(b.check_settings.disabled, vec!["cables".to_string()]);
-    assert_eq!(b.check_settings.levels.len(), 1);
+    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
+    assert_eq!(b.check_settings.message_levels().len(), 1);
     assert_eq!(b.check_settings.accepted.len(), 1, "own acceptances stay");
     assert!(apply_scheme(&mut b, "[1, 2]").is_err());
 }
@@ -116,9 +116,9 @@ fn other_json_objects_are_no_check_scheme() {
         let err = apply_scheme(&mut prj, json).unwrap_err();
         assert!(err.contains("Not a check scheme"), "{err}");
     }
-    assert_eq!(prj.check_settings.disabled, vec!["cables".to_string()], "unchanged");
+    assert_eq!(prj.check_settings.disabled_checks(), vec!["cables".to_string()], "unchanged");
     apply_scheme(&mut prj, "{}").unwrap();
-    assert!(prj.check_settings.disabled.is_empty(), "an empty scheme switches every check on");
+    assert!(prj.check_settings.disabled_checks().is_empty(), "an empty scheme switches every check on");
 }
 
 #[test]

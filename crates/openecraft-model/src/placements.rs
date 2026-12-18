@@ -9,7 +9,7 @@
 
 use crate::engine::{Object, Op, PropRef, TypedOp};
 use crate::model::released::Refusal;
-use crate::model::{Page, PageKind, Project, SymbolInst};
+use crate::model::{Page, Project, SymbolInst};
 use crate::model::options::Item;
 use crate::model::panel::{ItemKind, PanelItem};
 use crate::representation;
@@ -243,10 +243,10 @@ pub fn draws_main(prj: &Project, s: &SymbolInst) -> bool {
 }
 
 /// The functions of the device `tag` that carry or could carry its main role, in page order: the symbols of
-/// a main function on schematic pages, without one the auxiliary ones among them, then the functions drawn in
+/// a main function on analysed pages, without one the auxiliary ones among them, then the functions drawn in
 /// single-line and the like.
 pub fn main_candidates(prj: &Project, tag: &str) -> Vec<u64> {
-    let mine = || prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic).flat_map(|(i, p)| p.symbols.iter().map(move |s| (i, s))).filter(|(_, s)| s.tag == tag && !s.is_placement() && s.box_role.is_device());
+    let mine = || prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)).flat_map(|(i, p)| p.symbols.iter().map(move |s| (i, s))).filter(|(_, s)| s.tag == tag && !s.is_placement() && s.box_role.is_device());
     let func = |s: &SymbolInst| prj.symbol(&s.sym).map(|d| s.func(&d));
     let mains: Vec<u64> = mine().filter(|(_, s)| matches!(func(s), Some(Func::Main { .. }))).map(|(_, s)| s.id).collect();
     if !mains.is_empty() {
@@ -375,7 +375,7 @@ pub struct Follow {
 /// that lost its main function or is new (a copy, another tag). Released and protected ones stay as they are.
 fn promoted(prj: &Project, before: &Project) -> BTreeSet<u64> {
     fn open(prj: &Project) -> impl Iterator<Item = (u64, &SymbolInst)> {
-        prj.pages.iter().filter(|p| p.kind == PageKind::Schematic && !p.locked).flat_map(|p| p.symbols.iter().map(move |s| (p.id, s)))
+        prj.pages.iter().filter(|p| prj.analysed(p) && !p.locked).flat_map(|p| p.symbols.iter().map(move |s| (p.id, s)))
     }
     let held = &before.protection.objects;
     let auxiliary = || open(prj).filter(|(page, s)| s.auxiliary && !held.contains_key(page) && !held.contains_key(&s.id) && draws_main(prj, s)).map(|(_, s)| s);

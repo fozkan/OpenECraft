@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Plik podprojektu do zapisania (.oec)
 Take the changes over (otherwise only a preview)	Przejmij zmiany (w przeciwnym razie tylko podgląd)
 Take the rights of the role away instead	Zamiast tego odbierz uprawnienia roli
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Wydziela strony jako plik podprojektu; pozostają one tutaj zablokowane, dopóki podprojekt nie zostanie ponownie wstawiony
-Takes the checks switched off and the message levels of a check scheme file	Przejmuje wyłączone kontrole i poziomy komunikatów z pliku schematu kontroli
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Przejmuje wyłączone kontrole i poziomy komunikatów z pliku schematu kontroli do schematu kontroli projektu, którego projekt następnie używa
 Takes the settings a settings scheme file carries	Przejmuje ustawienia zawarte w pliku schematu ustawień
 Target folder id (root for the top folder); default the folder the project was opened from	Identyfikator folderu docelowego (root dla folderu najwyższego poziomu); domyślnie folder, z którego otwarto projekt
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Dane techniczne, które muszą się zgadzać, np. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

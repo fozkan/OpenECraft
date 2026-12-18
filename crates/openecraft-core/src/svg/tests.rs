@@ -36,6 +36,29 @@ fn a_spline_is_written_as_cubic_curves() {
     assert!(!paths[0].contains("fill=\"none\""), "{paths:?}");
 }
 
+#[test]
+fn arrow_heads_are_written_as_polygons_beside_the_line() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id, a: p(20.0, 20.0), b: p(60.0, 20.0), start_arrow: LineEnd::Open, end_arrow: LineEnd::Filled, ..Default::default() });
+    let svg = page_svg_with(&prj, &crate::analysis::Analysis::build(&prj), 0);
+    assert!(svg.contains("<polyline points=\"22.50,19.17 20.00,20.00 22.50,20.83\" fill=\"none\""), "{svg}");
+    let filled: Vec<&str> = svg.lines().filter(|l| l.starts_with("<polygon points=\"57.50,20.83 60.00,20.00 57.50,19.17\"")).collect();
+    assert_eq!(filled.len(), 2, "the fill and the outline: {svg}");
+    assert!(svg.contains("<line x1=\"20.00\" y1=\"20.00\" x2=\"57.50\" y2=\"20.00\""), "{svg}");
+}
+
+#[test]
+fn a_line_type_of_the_table_is_written_as_its_strokes() {
+    let mut prj = Project::default();
+    prj.line_types.push(crate::graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.0], ..Default::default() });
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id, a: p(20.0, 20.0), b: p(60.0, 20.0), line_type: "Long".into(), dashed: true, ..Default::default() });
+    let svg = page_svg_with(&prj, &crate::analysis::Analysis::build(&prj), 0);
+    assert!(svg.contains("<polyline points=\"20.00,20.00 23.00,20.00\""), "{svg}");
+    assert!(svg.contains("<polyline points=\"56.00,20.00 59.00,20.00\""), "{svg}");
+}
+
 /// The demo with a note on a layer that is not printed on the page of the main function
 /// of a device whose contacts are on other pages, that page and the symbol of the main function.
 fn page_with_cross_references() -> (Project, usize, u64) {

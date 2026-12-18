@@ -42,6 +42,14 @@ añadidas / eliminadas / modificadas (con los elementos modificados), dispositiv
 artículos, potenciales, cables, mazos, envolventes, regleteros, conectores, tarjetas de
 PLC y secciones de ajustes. Las diferencias seleccionadas se adoptan.
 
+Los comandos `compare_projects` y `verify_incoming` (línea de comandos, MCP, la pestaña
+Plugins) enumeran los cambios objeto por objeto, por el ID de cada objeto: añadidos,
+eliminados, cambiados y movidos, con cada propiedad cambiada y su valor antiguo y nuevo; un
+dispositivo renombrado está cambiado, no eliminado y añadido. `verify_incoming` verifica un
+proyecto entrante frente a una referencia (una línea base u otro proyecto) sin cambiar
+ninguno de los dos: sus cambios, la comprobación de datos, los hallazgos de las
+comprobaciones que la referencia no tiene y las reglas de planificación incumplidas.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en

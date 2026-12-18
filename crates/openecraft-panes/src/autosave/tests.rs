@@ -192,7 +192,7 @@ fn a_recovery_copy_that_cannot_be_read_stays_in_the_store_until_the_project_chan
     autosave.save(&session, &PartsDb::default());
     autosave.finish();
     assert_eq!(stored(&store), Some(foreign.clone()));
-    let mut closing = crate::shutdown::Shutdown::start(&mut autosave, &session, &PartsDb::default(), &Default::default(), &ctx);
+    let mut closing = crate::shutdown::Shutdown::start(&mut autosave, &session, &[], &PartsDb::default(), &Default::default(), &ctx);
     while !closing.poll() {
         assert!(closing.error.is_none(), "{:?}", closing.error);
         std::thread::yield_now();
@@ -536,7 +536,7 @@ fn the_project_written_on_closing_wins_over_the_folder_at_the_next_start() {
     autosave.save(&session, &PartsDb::default());
     autosave.poll(&mut session, &mut PartsDb::default());
     edit(&mut session, "closed");
-    let mut closing = crate::shutdown::Shutdown::start(&mut autosave, &session, &PartsDb::default(), &Default::default(), &ctx);
+    let mut closing = crate::shutdown::Shutdown::start(&mut autosave, &session, &[], &PartsDb::default(), &Default::default(), &ctx);
     while !closing.poll() {
         assert!(closing.error.is_none(), "{:?}", closing.error);
         std::thread::yield_now();
@@ -567,7 +567,7 @@ fn a_tab_whose_folder_failed_before_it_was_read_never_outranks_the_folder() {
     edit(&mut start, "scratch");
     failed.save(&start, &PartsDb::default());
     failed.finish();
-    let mut closing = crate::shutdown::Shutdown::start(&mut failed, &start, &PartsDb::default(), &Default::default(), &egui::Context::default());
+    let mut closing = crate::shutdown::Shutdown::start(&mut failed, &start, &[], &PartsDb::default(), &Default::default(), &egui::Context::default());
     while !closing.poll() {
         std::thread::yield_now();
     }
@@ -604,7 +604,7 @@ fn a_save_that_changed_nothing_does_not_outrank_the_edits_of_another_tab() {
     // The second tab's idle saves do not write its copy again either.
     other.save(&theirs, &PartsDb::default());
     other.finish();
-    let mut closing = crate::shutdown::Shutdown::start(&mut owner, &session, &PartsDb::default(), &Default::default(), &ctx);
+    let mut closing = crate::shutdown::Shutdown::start(&mut owner, &session, &[], &PartsDb::default(), &Default::default(), &ctx);
     while !closing.poll() {
         std::thread::yield_now();
     }
@@ -637,7 +637,7 @@ fn an_idle_tab_without_the_lock_does_not_outrank_the_later_edits_of_the_folder()
     // The idle tab saves again and closes.
     other.save(&theirs, &PartsDb::default());
     other.finish();
-    let mut closing = crate::shutdown::Shutdown::start(&mut other, &theirs, &PartsDb::default(), &Default::default(), &egui::Context::default());
+    let mut closing = crate::shutdown::Shutdown::start(&mut other, &theirs, &[], &PartsDb::default(), &Default::default(), &egui::Context::default());
     while !closing.poll() {
         std::thread::yield_now();
     }

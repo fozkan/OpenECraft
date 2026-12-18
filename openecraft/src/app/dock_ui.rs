@@ -346,6 +346,9 @@ impl App {
             }
             T::Compare => {
                 let user = self.user_name();
+                if self.compare_ui.runner.is_none() && openecraft_ui::io::threads() {
+                    self.compare_ui.runner = Some(crate::jobs::runner(ui.ctx()));
+                }
                 let out = super::compare_ui::compare_pane(&mut self.session, &mut self.compare_ui, &user, ui);
                 let ctx = ui.ctx().clone();
                 if out.open_file {

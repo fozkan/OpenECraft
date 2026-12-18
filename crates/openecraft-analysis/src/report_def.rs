@@ -41,8 +41,8 @@ pub fn root_areas(root: &ReportRoot) -> &'static [Area] {
         Some(DerivedKind::Net | DerivedKind::PlcChannel) => &[Area::Netlist],
         Some(DerivedKind::Hose | DerivedKind::Tubing) => &[Area::Open],
         Some(DerivedKind::Loop) => &[Area::Index],
-        Some(DerivedKind::Marker | DerivedKind::ConnectionPoint) => &[Area::Index, Area::Connections],
-        Some(DerivedKind::Connection | DerivedKind::Terminal | DerivedKind::PlugPin | DerivedKind::CableCore) => &[Area::Connections],
+        Some(DerivedKind::Marker) => &[Area::Index, Area::Connections],
+        Some(DerivedKind::Connection | DerivedKind::Terminal | DerivedKind::PlugPin | DerivedKind::ConnectionPoint | DerivedKind::CableCore) => &[Area::Connections],
     }
 }
 
@@ -447,7 +447,7 @@ impl DerivedRows {
             DerivedKind::Connection => Self::connections(prj, rd.connections()),
             DerivedKind::Terminal => points::terminals(prj, rd.connections()),
             DerivedKind::PlugPin => points::plug_pins(prj, rd.connections()),
-            DerivedKind::ConnectionPoint => points::connection_points(prj, rd.index(), rd.connections()),
+            DerivedKind::ConnectionPoint => points::connection_points(prj, rd.connections()),
             DerivedKind::CableCore => points::cores(prj, rd.connections()),
         })
     }
@@ -527,7 +527,7 @@ impl DerivedRows {
             .iter()
             .map(|h| {
                 let c = &h.config;
-                let [number, from, to, medium, size, color, _, page] = crate::reports::hose_cells(prj, h);
+                let [number, from, to, medium, size, color, length_text, page] = crate::reports::hose_cells(prj, h);
                 let values = vec![
                     text_value(&number),
                     text_value(&from),
@@ -547,6 +547,7 @@ impl DerivedRows {
                     text_value(&c.fitting_b),
                     measured(c.pressure, UnitGroup::Pressure, "bar"),
                     h.routed.as_ref().map_or(Value::Empty, |r| Value::Num(r.bends as f64)),
+                    text_value(&length_text),
                 ];
                 (values, Some((h.a.page, prj.pages[h.a.page].symbols[h.a.sym].id)))
             })

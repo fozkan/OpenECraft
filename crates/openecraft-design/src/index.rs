@@ -1,7 +1,8 @@
 //! Device / cross-reference index of a project.
 
 use crate::geom::P;
-use crate::model::{natural_cmp, InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
+use crate::model::page_types::DeviceScope;
+use crate::model::{natural_cmp, InterruptionMode, Project, XrefPage, XrefStructure};
 use crate::properties::{by_place, device_role, DeviceRole};
 use crate::structure;
 use crate::symbols::Func;
@@ -136,19 +137,20 @@ impl Index {
                     idx.cable_cores.entry(w.cable.clone()).or_default().push((pi, w.id, w.core.clone()));
                 }
             }
-            // Overview pages are not evaluated, only their single-line representations
-            // belong to the devices.
-            if !matches!(page.kind, PageKind::Schematic | PageKind::Overview) {
+            // Of a schematic or overview page that is not analysed only the single-line
+            // representations belong to the devices.
+            let scope = prj.device_scope(page);
+            if scope == DeviceScope::Nothing {
                 continue;
             }
             for s in &page.symbols {
                 let Some(def) = prj.symbol(&s.sym) else { continue };
                 let loc = Loc { page: pi, sym_id: s.id, pos: s.pos };
                 if s.func(&def) == Func::Interruption {
-                    if page.kind == PageKind::Schematic {
+                    if scope == DeviceScope::Functions {
                         idx.interruptions.entry(s.interruption_key()).or_default().push(loc);
                     }
-                } else if let Some(role) = device_role(page.kind, &def, s) {
+                } else if let Some(role) = device_role(scope, &def, s) {
                     idx.devices.entry(s.tag.clone()).or_default().add(role, loc);
                 }
             }

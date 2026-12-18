@@ -2018,7 +2018,9 @@ pub fn rename_level(prj: &mut Project, aspect: Aspect, old: &str, new: &str) -> 
     prj.sync_structure_ids();
     prj.rename_level_texts(aspect, &old, &new);
     rename_level_devices(prj, aspect, &old, &new, &plan);
-    prj.structures.rename_rows(aspect, &old, &new);
+    let joined = prj.structures.rename_rows(aspect, &old, &new);
+    // A level renamed onto one that exists brings its counters along: the further of two counts.
+    prj.numbering.join_rows(&joined);
     Ok(plan.count)
 }
 

@@ -221,7 +221,21 @@ pub struct Palette {
 }
 
 impl Palette {
+    /// The colours of the theme with the selection, highlight and new object colours of the
+    /// user (`crate::env`).
     pub fn new(dark: bool) -> Palette {
+        let theme = Palette::theme(dark);
+        Palette { selected: crate::env::selection(theme.selected), highlight: crate::env::highlight(theme.highlight), ghost: crate::env::new_object(theme.ghost), ..theme }
+    }
+
+    /// The selection, highlight and new object colours of the theme, in the order of
+    /// `openecraft_core::settings::COLORS`: what a colour of the user replaces.
+    pub fn theme_colors(dark: bool) -> [Color32; 3] {
+        let t = Palette::theme(dark);
+        [t.selected, t.highlight, t.ghost]
+    }
+
+    fn theme(dark: bool) -> Palette {
         if dark {
             Palette {
                 canvas: Color32::from_rgb(18, 19, 22),
@@ -750,6 +764,9 @@ pub struct Editor {
     pub snap_kinds: SnapKinds,
     /// The object snap the pointer is on: shown as a marker.
     pub snap_found: Option<Snap>,
+    /// The object snap marked last and when (seconds): its marker stays for the display time
+    /// of key points of the user (`crate::env::held_key_point`).
+    snap_held: Option<(Snap, f64)>,
     /// Analysis of the frame shown last: tells when `page_index` is out of date.
     index_analysis: Option<u64>,
     /// The frame shown last while an edit may not be committed yet (pointer down, a
@@ -902,6 +919,7 @@ impl Default for Editor {
             snap_cache: None,
             snap_kinds: SnapKinds::default(),
             snap_found: None,
+            snap_held: None,
             index_analysis: None,
             index_frame: None,
             page_index: Mutex::new(None),
@@ -1194,6 +1212,8 @@ impl Editor {
         self.cancel();
         self.selection.clear();
         self.key_cursor.hide();
+        self.snap_found = None;
+        self.snap_held = None;
     }
 
     fn s2w(&self, rect: Rect, s: Pos2) -> P {
@@ -1240,7 +1260,7 @@ impl Editor {
         if self.tool != Tool::Select {
             return None;
         }
-        let tol = (5.0 / self.zoom).max(0.3);
+        let tol = (crate::env::grip_hit() / self.zoom).max(0.3);
         let ends = prj.pages[page_i].wires.iter().filter(|w| self.selection.contains(&w.id)).flat_map(|w| [(w.id, true, w.a), (w.id, false, w.b)]);
         ends.map(|e| (e.2.dist(q), e)).filter(|(d, _)| *d <= tol).min_by(|x, y| x.0.total_cmp(&y.0)).map(|x| x.1)
     }
@@ -1257,7 +1277,7 @@ impl Editor {
 
     /// The grip of the single selected item under `q` (world).
     fn grip_hit(&self, prj: &Project, page_i: usize, q: P) -> Option<(u64, Grip)> {
-        let tol = (5.0 / self.zoom).max(0.3);
+        let tol = (crate::env::grip_hit() / self.zoom).max(0.3);
         let (id, grips) = self.selected_grips(prj, page_i);
         grips.into_iter().map(|(g, at)| (at.dist(q), g)).filter(|(d, _)| *d <= tol).min_by(|x, y| x.0.total_cmp(&y.0)).map(|(_, g)| (id, g))
     }
@@ -1923,7 +1943,12 @@ impl Editor {
                 }
             }
         }
-        if let Some(found) = self.snap_found.filter(|_| editable) {
+        let now = ui.input(|i| i.time);
+        let marked = crate::env::held_key_point(self.snap_found, &mut self.snap_held, now, openecraft_core::settings::key_point_time());
+        if marked.is_some() && self.snap_found.is_none() {
+            ui.ctx().request_repaint_after(std::time::Duration::from_millis(100));
+        }
+        if let Some(found) = marked.filter(|_| editable) {
             let at = self.w2s(rect, found.point);
             snap_marker(&painter.with_clip_rect(rect), at, found.kind);
             let label = tr(found.kind.name());
@@ -1980,9 +2005,10 @@ impl Editor {
                 painter.galley(at, text, pal.selected);
             }
         }
+        let grip = crate::env::grip_size();
         for (g, q) in self.selected_grips(prj, page_i).1 {
             let on = active == Some(g);
-            let r = Rect::from_center_size(self.w2s(rect, q), vec2(7.0, 7.0) * if on { 1.4 } else { 1.0 });
+            let r = Rect::from_center_size(self.w2s(rect, q), vec2(grip, grip) * if on { 1.4 } else { 1.0 });
             painter.rect_filled(r, 0.0, if on { pal.selected } else { pal.canvas });
             painter.rect_stroke(r, 0.0, Stroke::new(1.5, pal.selected), egui::StrokeKind::Inside);
         }
@@ -1991,7 +2017,7 @@ impl Editor {
             for w in prj.pages[page_i].wires.iter().filter(|w| self.selection.contains(&w.id)) {
                 if w.bend.is_some() { painter.circle_stroke(self.w2s(rect, w.point_at(0.5)), 4.0, Stroke::new(1.5, pal.selected)); }
                 for q in [w.a, w.b] {
-                    let r = Rect::from_center_size(self.w2s(rect, q), vec2(7.0, 7.0));
+                    let r = Rect::from_center_size(self.w2s(rect, q), vec2(grip, grip));
                     painter.rect_filled(r, 0.0, pal.canvas);
                     painter.rect_stroke(r, 0.0, Stroke::new(1.5, pal.selected), egui::StrokeKind::Inside);
                 }
@@ -2728,7 +2754,7 @@ impl Editor {
             return grid_point;
         }
         let from = self.wire_start.or(self.pts.last().copied());
-        match self.page_index(prj, page_i).snap(w, 10.0 / self.zoom, from, self.snap_kinds) {
+        match self.page_index(prj, page_i).snap(w, crate::env::key_point_radius() / self.zoom, from, self.snap_kinds) {
             Some(found) => {
                 self.snap_found = Some(found);
                 found.point

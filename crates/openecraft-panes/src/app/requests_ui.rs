@@ -27,9 +27,9 @@ pub struct RequestsUi {
 pub fn status_color(s: RequestStatus) -> Color32 {
     match s {
         RequestStatus::New => crate::style::lock(),
-        RequestStatus::Accepted | RequestStatus::InWork => Color32::from_rgb(70, 130, 220),
+        RequestStatus::Accepted | RequestStatus::InWork => crate::style::info(),
         RequestStatus::Implemented => crate::style::ok(),
-        RequestStatus::Rejected | RequestStatus::Closed => Color32::GRAY,
+        RequestStatus::Rejected | RequestStatus::Closed => crate::style::neutral(),
     }
 }
 

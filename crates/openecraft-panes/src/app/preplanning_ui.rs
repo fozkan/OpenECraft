@@ -25,7 +25,7 @@ pub struct PreplanningUi {
 
 pub fn state_color(s: State) -> Color32 {
     match s {
-        State::Planned => Color32::GRAY,
+        State::Planned => crate::style::neutral(),
         State::Engineered => crate::style::ok(),
         State::PartDiffers => crate::style::warning(),
     }

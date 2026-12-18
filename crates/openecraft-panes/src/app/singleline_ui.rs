@@ -16,8 +16,8 @@ pub struct SingleLineUi {
 
 pub fn status_color(s: Status) -> Color32 {
     match s {
-        Status::Planned => Color32::GRAY,
-        Status::Engineered => Color32::from_rgb(50, 170, 80),
+        Status::Planned => crate::style::neutral(),
+        Status::Engineered => crate::style::ok(),
         Status::NotInSingleLine => crate::style::warning(),
         Status::Mismatch => crate::style::error(),
     }

@@ -10,8 +10,6 @@
 (included)	(inclus)
 (no cable highlighted)	(niciun cablu evidențiat)
 (no category)	(fără categorie)
-(no part)	(fără articol)
-(none)	(niciunul)
 (project default)	(implicit proiect)
 (repairable)	(reparabil)
 (set, type to replace)	(setată, tastați pentru a înlocui)
@@ -57,6 +55,7 @@
 1 symbol of the plugins added to the project library	1 simbol al pluginurilor adăugat în biblioteca proiectului
 1 window	1 fereastră
 1. File › New creates a project (or open the demo from the welcome page).	1. Fișier › Nou creează un proiect (sau deschideți demonstrația din pagina de start).
+2D and 3D environment	Mediu 2D și 3D
 3D macro	Macro 3D
 3D macro {} inserted	Macro-ul 3D {} a fost inserat
 3D macro {} saved	Macro-ul 3D {} a fost salvat
@@ -202,6 +201,7 @@ Align	Aliniere
 Aligned	Aliniat
 Alignment	Aliniere
 All	Toate
+All bodies	Toate corpurile
 All connections take the values of their connection definition points	Toate conexiunile preiau valorile punctelor lor de definire a conexiunii
 All devices are numbered already.	Toate dispozitivele sunt deja numerotate.
 All devices between these heights (11.2.1); 0 … 0 switches the check off	Toate dispozitivele între aceste înălțimi (11.2.1); 0 … 0 dezactivează verificarea
@@ -265,6 +265,8 @@ Archive project…	Arhivare proiect…
 Arms	Brațe
 Arrange	Aranjare
 Array	Câmp
+Arrow at the end	Săgeată la sfârșit
+Arrow at the start	Săgeată la început
 As a click on the page: a switch changes over, a push button is pressed for a moment	Ca un clic în pagină: un comutator comută, un buton este apăsat scurt
 As defined by the check	Așa cum este definit de verificare
 As set all year	Așa cum sunt setate, tot anul
@@ -541,11 +543,13 @@ Close page tab	Închidere filă de pagină
 Close project	Închidere proiect
 Close shared project	Închidere proiect partajat
 Closed / filled	Închis / umplut
+Closed arrow	Săgeată închisă
 Closed curve	Curbă închisă
 Closed {} on the project server	{} a fost închis pe serverul de proiecte
 Closes OpenECraft, installs the downloaded update and starts it again	Închide OpenECraft, instalează actualizarea descărcată și îl pornește din nou
 Closes the project, asking to save unsaved changes, and shows the welcome page	Închide proiectul, întreabă dacă se salvează modificările nesalvate și afișează pagina de start
 Cloudflare Access: {}	Cloudflare Access: {}
+Coarse	Grosieră
 Code step	Pas de cod
 Codes of the classes	Codurile claselor
 Codes of the structure management	Codurile gestionării structurii
@@ -622,6 +626,7 @@ Control points: {}	Puncte de trecere: {}
 Cooling estimate (IEC 60890)	Estimarea răcirii (IEC 60890)
 Coordinate reference system	Sistem de coordonate de referință
 Coordinates	Coordonate
+Coordinates from the base point of the page	Coordonate de la punctul de bază al paginii
 Coordinates in grid units	Coordonate în unități de grilă
 Copied project folder	Dosar de proiect copiat
 Copied the project to {}	Proiectul a fost copiat în {}
@@ -651,6 +656,7 @@ Copy…	Copiere…
 Core designations separated by blanks	Denumirile firelor, separate prin spații
 Core labels placed by hand	Etichetele firelor plasate manual
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Fire 1, 2, 3 … pentru conductoarele intersectate, plus GNYE
+Corner {}	Colțul {}
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Colț: două fire în unghi drept; cu conectarea automată activă, punctele de conexiune aflate în fața brațelor sale sunt cablate la el
 Correct the element in its field, or switch to the Text tab to drop it.	Corectați elementul în câmpul său sau treceți la fila Text pentru a-l abandona.
 Counted as 0 kg, no part: {}	Socotite 0 kg, fără piesă: {}
@@ -979,7 +985,10 @@ Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Carca
 Enclosures and rooms	Carcase și încăperi
 Enclosures, devices to place and placed devices	Dulapuri, dispozitive de plasat și dispozitive plasate
 End	Sfârșit
+End angle	Unghi de sfârșit
 End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)	Opritoare de capăt și plăci de capăt din datele tehnice ale articolelor de bornă (End bracket, End plate)
+End of the arc	Sfârșitul arcului
+End point	Punct de sfârșit
 Enter a user name: other users see it on your locks.	Introduceți un nume de utilizator: ceilalți utilizatori îl văd la blocările dvs.
 Enter coordinates	Introduceți coordonate
 Enter coordinates…	Introduceți coordonate…
@@ -1060,6 +1069,7 @@ File {}	Fișierul {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Fișiere ale altor sisteme (CSV, JSON, KiCad, FreeCAD)
 Fill	Completare
 Filled	Umplut
+Filled arrow	Săgeată plină
 Filter connections…	Filtrare conexiuni…
 Filter…	Filtru…
 Find	Căutare
@@ -1070,6 +1080,7 @@ Find and replace in the whole project	Găsire și înlocuire în întregul proie
 Find results	Rezultatele căutării
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Găsește elementele Vault ale articolelor proiectului după numărul elementului sau proprietatea Part Number și afișează modificările ID-ului de articol, reviziei și stării ciclului de viață pentru examinare
 Find…	Găsire…
+Fine	Fină
 Finish a wire, polyline, polygon or wall	Terminarea unui fir, unei polilinii, unui poligon sau unui perete
 Finish or cancel the drawing, then back to selecting	Terminarea sau anularea desenului, apoi înapoi la selectare
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Modificările încheiate ale unui proiect deschis de pe serverul de proiecte sunt salvate acolo de la sine; o introducere în curs este salvată după ce se încheie. Blocările se păstrează. Salvare (Ctrl+S) salvează în continuare imediat.
@@ -1295,6 +1306,7 @@ Import favorites…	Import favorite…
 Import into the parts database	Import în baza de date de articole
 Import library…	Import bibliotecă…
 Import macros…	Import macro-uri…
+Import of 3D data	Import de date 3D
 Import page templates…	Import șabloane de pagină…
 Import parts (CSV / JSON)…	Import articole (CSV / JSON)…
 Import parts…	Import articole…
@@ -1349,6 +1361,7 @@ Insert page	Inserare pagină
 Insert placeholder…	Inserare substituent…
 Insert with	Inserare cu
 Inserted {}	Inserat {}
+Inserts a point in the middle of the segment	Inserează un punct la mijlocul segmentului
 Inside temperature	Temperatură interioară
 Inside without cooling	Interior fără răcire
 Install OpenECraft {}	Instalează OpenECraft {}
@@ -1405,6 +1418,7 @@ Keep the luminaires on the ceiling	Păstrare corpuri de iluminat pe tavan
 Keep this route when recalculating, as long as it is still possible	Păstrarea acestui traseu la recalculare, atât timp cât este încă posibil
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Păstrează pagina pe loc: referințele încrucișate și salturile din navigatoare își deschid ținta într-o a doua pagină
 Kept changes	Modificări păstrate
+Kept in the settings file of the user and used by every project.	Păstrat în fișierul de setări al utilizatorului și folosit de fiecare proiect.
 Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer.	Păstrate în fișierul de setări al utilizatorului. Un proiect își poate stabili propriul număr de pași de anulare; numele și proiectele recente sunt setări ale acestui calculator.
 Key tips of the ribbon	Tastele de acces ale panglicii
 Key: {}	Cheie: {}
@@ -1744,6 +1758,7 @@ Next wire	Conductorul următor
 No PLC cards in the project.	Nu există carduri PLC în proiect.
 No PLC inputs / outputs placed.	Nu sunt plasate intrări / ieșiri PLC.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Niciun accesoriu: presetupele, conectorii, clemele de ecran … intră în lista de materiale și sunt verificate în raport cu cablul.
+No arrow	Fără săgeată
 No blind	Fără jaluzea
 No blinds	Fără jaluzele
 No bus systems.	Nu există sisteme de magistrală.
@@ -1813,6 +1828,7 @@ None – editing a page or the project data locks it.	Niciuna – editarea unei 
 None: it stays dark	Niciuna: rămâne stins
 None: no daylight comes into the room	Niciuna: în încăpere nu intră lumină naturală
 None: the room is calculated empty	Niciunul: încăperea este calculată goală
+Normal	Normală
 Not a page template file: {}	Nu este un fișier de șabloane de pagină: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Nu este un punct: tastați x y, @dx dy, @lungime<unghi sau !x y
 Not a symbol library: {}	Nu este o bibliotecă de simboluri: {}
@@ -1868,6 +1884,7 @@ On half of the working plane	Pe jumătate din planul util
 On startup	La pornire
 On the centre line, straight from the luminaires that shine in emergency operation	Pe axă, direct de la corpurile de iluminat care luminează în funcționare de siguranță
 On the roof, joined to the air-termination conductors; move it to its place	Pe acoperiș, legată de conductoarele de captare; mutați-o la locul ei
+One category a line, shown first in this order	O categorie pe linie, afișate primele în această ordine
 One format per line: objects equal in all of them share a row	Un format pe linie: obiectele egale în toate împart un rând
 One leaf	Un canat
 One level down	Un nivel mai jos
@@ -1881,11 +1898,13 @@ Only messages of the current page	Numai mesajele paginii curente
 Only on pages of these types (none ticked: on all)	Doar pe paginile acestor tipuri (niciunul bifat: pe toate)
 Only parts whose function template provides the device's main function	Doar articolele al căror șablon de funcție oferă funcția principală a dispozitivului
 Only rows that pass all filters are shown	Se afișează doar rândurile care trec de toate filtrele
+Only the largest body	Doar cel mai mare corp
 Only when filled	Doar dacă este completat
 Only while the messages are of an earlier state and the project as it is now is analysed	Doar cât timp mesajele sunt dintr-o stare anterioară și proiectul așa cum este acum este analizat
 Open a specific project	Deschide un anumit proiect
 Open and save shared projects, lock pages	Deschiderea și salvarea proiectelor partajate, blocarea paginilor
 Open archive…	Deschidere arhivă…
+Open arrow	Săgeată deschisă
 Open as project	Deschidere ca proiect
 Open cable ducts	Deschide canalele de cabluri
 Open demo project	Deschidere proiect demonstrativ
@@ -2068,6 +2087,7 @@ Paste	Lipire
 Patches of sunlight	Pete de soare
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Cale pentru cabluri, tuburi sau conductoare deasupra plăcii: faceți clic pe colțuri, dublu clic sau Enter pentru a termina
 Path function text	Text de funcție de cale
+Paths, categories and backup	Căi, categorii și copie de rezervă
 Pattern	Model de repetare
 Pattern…	Model de repetare…
 Pause	Pauză
@@ -2139,6 +2159,8 @@ Plugin commands	Comenzi plugin
 Plugin panes	Panouri plugin
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Pluginurile adaugă comenzi, verificări, rapoarte și exporturi. Pluginurile externe sunt încărcate din folderele din variabila de mediu {} (câte un subfolder cu un plugin.json pentru fiecare plugin).
 Plus and minus leads from the modules to the inverter	Cablurile plus și minus de la module la invertor
+Point	Punct
+Point {}	Punctul {}
 Points	Puncte
 Points of the centre line	Punctele axei
 Polygon	Poligon
@@ -2249,6 +2271,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Citiți un 
 Readdress card	Readresare card
 Reading the folder…	Se citește folderul…
 Reading the parts file	Se citește fișierul de piese
+Reading the project folder	Se citește dosarul proiectului
 Reading the reference drawing failed: {}	Citirea desenului de referință a eșuat: {}
 Reading the reference drawings	Se citesc desenele de referință
 Reading {}	Se citește {}
@@ -2327,6 +2350,7 @@ Remove {} old marks	Eliminare {} marcaje vechi
 Removes the definitions no page or device uses	Elimină definițiile pe care nu le folosește nicio pagină și niciun dispozitiv
 Removes the mounting plane with everything mounted on it	Elimină planul de montaj cu tot ce este montat pe el
 Removes the option; its content stays in the project	Elimină opțiunea; conținutul său rămâne în proiect
+Removes the point	Elimină punctul
 Rename	Redenumire
 Rename device	Redenumire dispozitiv
 Rename devices	Redenumire dispozitive
@@ -2560,6 +2584,7 @@ Section, exploded view and dimensions below belong to view 1.	Secțiunea, vedere
 Sector	Sector
 See-through PV modules	Module PV transparente
 Seen on the mating faces; the colours are those of the wires and cable cores at the pins.	Văzut pe fețele de cuplare; culorile sunt cele ale firelor și conductorilor de cablu la pini.
+Segment table	Tabelul segmentelor
 Segment {}	Segmentul {}
 Segment {} shares its id with another segment and cannot be changed here	Segmentul {} are același ID ca alt segment și nu poate fi modificat aici
 Segments	Segmente
@@ -2765,9 +2790,12 @@ Standoff height	Înălțime distanțier
 Star a command in Plugin commands to pin it here	Marcați o comandă cu steaua în Comenzi plugin pentru a o fixa aici
 Star: the first point refers to all, the others to it	Stea: primul punct face referire la toate, celelalte la el
 Start again when the page structure changes	Reîncepere când se schimbă structura paginii
+Start angle	Unghi de început
 Start at	Început la
 Start byte	Octet de start
 Start of a move: Keep connections the other way round	Începutul unei mutări: Păstrează conexiunile invers
+Start of the arc	Începutul arcului
+Start point	Punct de început
 Starts the simulation of the project at rest, again ends it; while it runs the pages cannot be edited	Pornește simularea proiectului din repaus, iar la o nouă apăsare o încheie; cât timp rulează, paginile nu pot fi editate
 Station	Stație
 Stations and racks	Stații și rack-uri
@@ -2906,6 +2934,7 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	Asistentul vrea să modifice proiectul: {}
 The band of 500 mm around the task area, as far as it lies in the room	Banda de 500 mm din jurul zonei de lucru, în măsura în care se află în încăpere
 The baselines changed meanwhile	Versiunile de referință s-au schimbat între timp
+The browser keeps no settings file: the environment keeps the program default.	Browserul nu păstrează un fișier de setări: mediul păstrează valoarea implicită a programului.
 The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default.	Browserul nu păstrează un fișier de setări: numele și proiectele recente păstrează valoarea implicită a programului; numărul de pași de anulare vine din proiect sau din valoarea implicită a programului.
 The browser's file system cannot be used	Sistemul de fișiere al browserului nu poate fi folosit
 The change request is gone	Cererea de modificare nu mai există
@@ -3392,8 +3421,11 @@ Wrap width (mm)	Lățime de rupere a rândurilor (mm)
 Write the file for the other system; later imports detect conflicts against this export	Scrieți fișierul pentru celălalt sistem; importurile ulterioare detectează conflictele față de acest export
 Writes the program into the project; a running simulation starts at rest with it	Scrie programul în proiect; o simulare în curs pornește din nou din repaus cu el
 Writes the saved workspaces to a file for another computer	Scrie spațiile de lucru salvate într-un fișier pentru alt calculator
+Writing the cache of the project folder	Se scrie memoria cache a dosarului proiectului
 Writing…	Se scrie…
+X axis	Axa X
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
+Y axis	Axa Y
 YYYY-MM-DD	AAAA-LL-ZZ
 Year	An
 Year of weather of {} read	Anul meteorologic al lui {} citit
@@ -3405,6 +3437,7 @@ Your unsaved changes of it are taken back	Modificările dvs. nesalvate ale acest
 Your version of {}	Versiunea dvs. din {}
 Your version taken over: {}. Save to store it on the project server.	Versiunea dvs. preluată: {}. Salvați pentru a o stoca pe serverul de proiecte.
 Your versions of changes that were replaced by the version on the project server. They stay here until you discard them.	Versiunile dvs. ale modificărilor înlocuite cu versiunea de pe serverul de proiecte. Rămân aici până le eliminați.
+Z axis	Axa Z
 Zoom	Zoom
 Zoom in in the 3D view (held)	Mărire în vederea 3D (ținut apăsat)
 Zoom out in the 3D view (held)	Micșorare în vederea 3D (ținut apăsat)

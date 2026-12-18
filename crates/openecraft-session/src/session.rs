@@ -7,7 +7,8 @@ use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::parts_index::{Narrowing, PartsIndex};
 use openecraft_core::fsys::Fs;
 use openecraft_core::store::history::Writer;
-use openecraft_core::store::{fold, layout, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{cache, fold, layout, replay, ProjectFolderStore, ProjectStore};
+use openecraft_core::engine::replay::Conflict;
 use openecraft_api::{Check, Plugins, Report, ReportList, Told};
 use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Object, Op, TypedOp};
@@ -24,6 +25,19 @@ use crate::shape;
 use openecraft_jobs::{Ctx, Outcome, Runner, Slots};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+
+/// Whether the project folder may be written in the newest file format when it is in an older one
+/// on the disk ([`Session::raised_from`]).
+#[derive(Default)]
+struct Raise {
+    agreed: bool,
+    /// The folds wait for the answer; a new transaction looks again.
+    held: bool,
+    /// The question is to be asked ([`Session::take_raise`]).
+    ask: bool,
+    /// It was asked: not again for every edit after Cancel.
+    told: bool,
+}
 
 /// The open project: readable through `Deref`, written only by typed ops ([`Session::apply_ops`],
 /// a command, the history). A field of its own, so that a borrow of it leaves the rest of the
@@ -123,6 +137,12 @@ impl Prj {
     /// (`Project::unload_graphics`): no change of the project, which stays equal.
     pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
         self.project.unload_graphics(of, keep)
+    }
+
+    /// Puts the drawings held in memory on disk where `binder` names a file that holds them
+    /// (`Project::bind_graphics`): no change of the project, which stays equal.
+    pub fn bind_graphics(&mut self, binder: &openecraft_core::model::page_graphics::Binder<'_>) -> usize {
+        self.project.bind_graphics(binder)
     }
 
     /// Tries the graphics file of a page that could not be read again (`Page::retry_graphics`): no
@@ -276,6 +296,9 @@ pub struct Session {
     drawings_changed: Vec<String>,
     /// The graphics files read and the time (`clock`) when drawings were last let go.
     drawings_dropped: (usize, u64),
+    /// How many writes to the folder had succeeded when the drawings in memory were last
+    /// compared with its files ([`Session::bind_drawings`]): only a write makes another match.
+    bound_writes: Option<u64>,
     /// The files of the folder were compared with `stored` since it was attached: they are of this
     /// layout and format and name the rows it has (`ProjectStore::pages_stale`; otherwise the first
     /// write writes every file); until then the first write checks.
@@ -291,6 +314,14 @@ pub struct Session {
     journal: Option<Journal>,
     /// The number of the last entry of the history's log handed to the journal.
     journaled: u64,
+    /// The segments of the journal of other sessions replayed on opening the folder: they go
+    /// once a fold holds their lines ([`replay::drop_replayed`]).
+    replayed: Vec<String>,
+    /// The changes of the replay the project kept its own values for, with the ops that take
+    /// the journal's ([`Session::take_replayed`]).
+    replay_conflicts: Vec<Conflict>,
+    /// What the replay did, to show once ([`Session::take_notes`]).
+    replay_notes: Vec<String>,
     /// When the first transaction the files lack and the last transaction were committed
     /// (milliseconds of `clock`).
     unfolded_since: Option<u64>,
@@ -303,9 +334,21 @@ pub struct Session {
     clock: Box<dyn Fn() -> u64 + Send + Sync>,
     /// How many times the project was written to its folder ([`Session::store_writes`]).
     store_writes: u64,
+    /// Whether the folder may be written in the newest file format.
+    raise: Raise,
     save_error: Option<String>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
+    /// When the open cache of the folder was last handed over (milliseconds of
+    /// `uuid::now_ms`): after a commit at most once a minute.
+    cache_written: Option<u64>,
+    /// The folder a commit wrote since its open cache was last handed over: its write is
+    /// handed over by a later commit, when the project goes to another file or is closed,
+    /// or at the close; with the file name of the folder.
+    cache_due: Option<(String, layout::CacheRefresh)>,
+    /// Who writes the open cache of the folder: none, the writer of the process (tests: a
+    /// held one).
+    pub cache_writer: Option<cache::Writer>,
     /// The revision lines of the library items this session's writes of the project folder
     /// make (`store::history`): one writer per open project.
     pub writer: Writer,
@@ -487,6 +530,9 @@ type Routed = Arc<Mutex<Option<Result<QueryDb, ()>>>>;
 /// Where a build in the background starts.
 const STARTED: Progress = Progress { step: Step::Netlists, done: 0, total: 0 };
 
+/// Milliseconds between two writes of the open cache of a project folder after commits.
+const CACHE_EVERY: u64 = 60_000;
+
 struct Built {
     progress: Progress,
     result: Option<Result<(Analysis, QueryDb), ()>>,
@@ -513,6 +559,27 @@ fn work(prj: &mut Project, file_name: Option<&str>, fs: Option<&Fs>) -> Option<(
     }?;
     let registered = prj.work_here(&key);
     Some((key, registered))
+}
+
+/// For a project folder: replays the lines of its journal that its files lack over `prj`,
+/// the project of the files (plan 3.26 PR 3), but those of a program that has the folder
+/// open now ([`journal::is_live`]), which folds them itself. Gives the project of the files (normalised)
+/// when the replay changed `prj`, and what it did; none when the journal holds nothing of
+/// other sessions. A journal that cannot be read is left for the writer, which refuses it too.
+fn replay_journal(fs: &Fs, file_name: Option<&str>, prj: &mut Project) -> Option<(Option<Project>, replay::Replayed)> {
+    let manifest = std::path::Path::new(file_name?);
+    let dir = manifest.parent().filter(|_| layout::is_manifest(manifest) && fs.is_file(manifest))?;
+    let pending = replay::pending(&**fs, dir).ok()?;
+    if pending.is_empty() {
+        // Segments a fold held already, left by a program ended before it dropped them.
+        return (!pending.segments().is_empty() || pending.has_live()).then(|| (None, pending.replay(prj, false)));
+    }
+    // The hash check: files changed since the last fold (a pull, another program) make it a replay over foreign changes.
+    let foreign = ProjectFolderStore::open_in(fs, manifest).ok().and_then(|store| store.changed_since_fold()).is_none_or(|changed| !changed.is_empty());
+    prj.normalize();
+    let base = prj.clone();
+    let replayed = pending.replay(prj, foreign);
+    Some((replayed.report.changed().then_some(base), replayed))
 }
 
 impl Session {
@@ -567,15 +634,23 @@ impl Session {
             folded_rev: None,
             journal: None,
             journaled: 0,
+            replayed: Vec::new(),
+            replay_conflicts: Vec::new(),
+            replay_notes: Vec::new(),
             unfolded_since: None,
             last_edit: 0,
             fold_times: FoldTimes::default(),
             fold_retry: None,
             clock: Box::new(openecraft_core::uuid::now_ms),
             store_writes: 0,
+            bound_writes: None,
+            raise: Raise::default(),
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
+            cache_written: None,
+            cache_due: None,
+            cache_writer: None,
             writer: editor_writer(),
             replaced: true,
             opening: None,
@@ -626,7 +701,8 @@ impl Session {
     /// disk): a project folder there is saved per operation on it ([`Session::attach_store`]).
     /// A file system of its own (the browser's private one) has no record of the computer's
     /// folders, so its folder is never told as a copy. The project before is folded into its
-    /// folder first.
+    /// folder first. A project folder replays the transactions of its journal that its files
+    /// lack ([`replay`]): the next fold writes them.
     pub fn replace_in(&mut self, fs: Option<Fs>, mut prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
         // What the folder of the project before lacks goes there first. The same folder opened
         // again was read without it: it is read once more.
@@ -637,6 +713,7 @@ impl Session {
                 prj = loaded.project;
             }
         }
+        let replayed = replay_journal(&fs.clone().unwrap_or_else(openecraft_core::fsys::native), file_name.as_deref(), &mut prj);
         prj.normalize();
         self.fs = fs;
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
@@ -654,7 +731,10 @@ impl Session {
             writer.wait = std::time::Duration::ZERO;
         }
         self.writer.replace(writer);
-        self.attach_store();
+        // Agreed for the project before.
+        self.raise = Raise::default();
+        // A new project: no drawings of a folder before.
+        self.attach(None);
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
         self.restart_history("replace_project");
@@ -662,6 +742,18 @@ impl Session {
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         self.committed_writes = self.prj.writes();
         self.mark_saved();
+        self.replay_conflicts.clear();
+        if let Some((base, replayed)) = replayed.filter(|_| self.stored.is_some()) {
+            // The files lack the replayed changes: the next fold writes them and drops the segments.
+            if let Some(base) = base {
+                self.stored = Some(base);
+            }
+            self.unfolded_since = Some(0);
+            self.last_edit = 0;
+            self.replay_notes = replayed.notes();
+            self.replay_conflicts = replayed.report.conflicts;
+            self.replayed = replayed.segments;
+        }
         self.replaced = true;
         self.cache_rev = None;
         self.opening = None;
@@ -820,10 +912,18 @@ impl Session {
     /// The journal of the folder starts a new editing session; what the folder before lacked
     /// is not written to it (fold first, as Save and [`Session::replace`] do).
     pub fn attach_store(&mut self) {
+        let from = self.drawings.take();
+        self.attach(from);
+    }
+
+    /// [`Session::attach_store`]; `from`: the folder the project was saved to before (none for a
+    /// new project), whose drawings its undo steps may hold.
+    fn attach(&mut self, from: Option<Arc<layout::FolderGraphics>>) {
         let fs = self.file_system();
-        let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && fs.is_file(f));
-        self.drawings = folder.and_then(|f| self.folder(f).ok()).map(|f| f.graphics());
-        self.stored = folder.map(|_| {
+        let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && fs.is_file(f)).map(std::path::Path::to_path_buf);
+        self.drawings = folder.as_deref().and_then(|f| self.folder(f).ok()).map(|f| f.graphics());
+        self.take_drawings(from.as_ref());
+        self.stored = folder.as_ref().map(|_| {
             let mut base = self.prj.clone();
             // The client number registered on opening is not in the folder yet.
             if let Some((_, true)) = self.working {
@@ -831,7 +931,6 @@ impl Session {
             }
             base
         });
-        let folder = folder.map(std::path::Path::to_path_buf);
         if folder.is_none() {
             // Saved elsewhere (a download in the browser): the folder takes no more steps.
             self.fs = None;
@@ -891,8 +990,97 @@ impl Session {
         self.stored_checked = false;
         self.fold_retry = None;
         self.unfolded_since = None;
+        self.replayed.clear();
         self.unconfirmed = None;
         self.lost = false;
+        self.settle_cache();
+        self.raise = Raise { agreed: self.raise.agreed, ..Raise::default() };
+    }
+
+    /// The format the project's file or folder has on the disk when saving raises it to the newest
+    /// file format, which the user has not agreed to yet ([`openecraft_core::store::raised_from`]).
+    pub fn raised_from(&self) -> Option<u32> {
+        let path = self.file_name.as_deref().filter(|_| !self.raise.agreed)?;
+        openecraft_core::store::raised_from(&*self.file_system(), std::path::Path::new(path), &self.prj)
+    }
+
+    /// The user agreed to the newest file format, or the file is one this session wrote first.
+    pub fn agree_raise(&mut self) {
+        self.raise = Raise { agreed: true, ..Raise::default() };
+    }
+
+    /// The user agreed to the newest file format ([`Session::agree_raise`]).
+    pub fn raise_agreed(&self) -> bool {
+        self.raise.agreed
+    }
+
+    /// Whether the folder waits for an answer about the newest file format, once for each time
+    /// the project comes to need it and each Save.
+    pub fn take_raise(&mut self) -> bool {
+        std::mem::take(&mut self.raise.ask)
+    }
+
+    /// Whether the fold waits: it would raise the folder to the newest file format without the
+    /// user's consent. The changes stay unsaved meanwhile.
+    fn hold_raise(&mut self) -> bool {
+        if self.raise.agreed {
+            return false;
+        }
+        let from = self.stored_at.as_deref().and_then(|m| openecraft_core::store::raised_from(&*self.file_system(), m, self.history.committed()));
+        if from.is_none() {
+            self.raise = Raise::default();
+            return false;
+        }
+        self.raise.held = true;
+        if !std::mem::replace(&mut self.raise.told, true) {
+            self.raise.ask = true;
+        }
+        true
+    }
+
+    /// The drawings of the pages after the project was read from or saved to its file (plan 3.27,
+    /// PR 9): saved into a folder from another (Save as), those on disk are read from the new
+    /// folder's files from now on (`FolderGraphics::adopt`) and those held in memory that its files
+    /// hold go on disk; saved as a file that holds them all (`.oec`, `.oecp`), those on disk are
+    /// loaded, so that the folder they came from may go. Detached from its file, or with a folder
+    /// that cannot be opened, they stay as they are: nothing was saved elsewhere.
+    fn take_drawings(&mut self, from: Option<&Arc<layout::FolderGraphics>>) {
+        match self.drawings.clone() {
+            Some(folder) => {
+                let adopted = folder.adopt(&self.prj, from);
+                self.bind_drawings(&folder);
+                self.note_unread(adopted.failed);
+            }
+            None if self.file_name.as_deref().is_some_and(|f| !layout::is_manifest(std::path::Path::new(f))) => {
+                let held = layout::hold_drawings(&self.prj, from);
+                self.note_unread(held.failed);
+            }
+            None => {}
+        }
+    }
+
+    /// Drawings of undo steps the folder saved to before could not give (Save as): it is still needed.
+    fn note_unread(&mut self, failed: usize) {
+        if failed > 0 {
+            self.drawings_changed.push(openecraft_i18n::tr_fmt!("{} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder", failed));
+        }
+    }
+
+    /// Puts the drawings held in memory that the files of `folder` hold on disk, in the project,
+    /// its history and the copy of the folder alike (so that their pages stay equal without
+    /// loading); those of the pages shown last stay loaded.
+    fn bind_drawings(&mut self, folder: &Arc<layout::FolderGraphics>) {
+        self.bound_writes = Some(self.store_writes);
+        let shown = self.shown_pages.clone();
+        let current = self.prj.pages.get(self.page).map(|pg| pg.id);
+        let also = self.shown_also.clone();
+        let keep = move |page: u64| shown.holds(page) || current == Some(page) || also.contains(&page);
+        let binder = folder.binder(&keep);
+        self.prj.bind_graphics(&binder);
+        self.history.bind_graphics(&binder);
+        if let Some(stored) = &mut self.stored {
+            stored.bind_graphics(&binder);
+        }
     }
 
     /// Like [`Session::attach_store`] for a project restored with unsaved changes: `base`
@@ -903,6 +1091,55 @@ impl Session {
         self.stored = Some(base);
         let folder = self.file_name.as_deref().map(std::path::PathBuf::from).filter(|f| layout::is_manifest(f));
         self.attach_journal(folder);
+    }
+
+    /// The project was attached to its file anew: the commits of another folder before
+    /// (replaced, File › Save as) still reach its cache; those of the same folder, read or
+    /// saved again, are in the cache that read or save writes.
+    fn settle_cache(&mut self) {
+        if self.cache_due.as_ref().is_some_and(|(of, _)| self.file_name.as_deref() != Some(of.as_str())) {
+            self.hand_over_cache();
+        }
+        self.cache_written = None;
+        self.cache_due = None;
+    }
+
+    /// Hands the write of the open cache of the folder (`store::cache`) to the writer of the
+    /// process: the folder as the commits left it, never an edit not written
+    /// (`ProjectFolder::refresh_cache`), at most once a minute ([`CACHE_EVERY`]; a clock set
+    /// back since the last does not hold it back); a commit within the minute is written by
+    /// a later one, when the project goes to another file or is closed
+    /// ([`Session::close_cache`]), or at the close ([`Session::closing_cache_write`]).
+    fn write_open_cache(&mut self, store: &ProjectFolderStore) {
+        let now = openecraft_core::uuid::now_ms();
+        let Some(file) = self.file_name.clone() else { return };
+        self.cache_due = Some((file, store.cache_refresh()));
+        if self.cache_written.is_some_and(|at| now.checked_sub(at).is_some_and(|since| since < CACHE_EVERY)) {
+            return;
+        }
+        self.hand_over_cache();
+        self.cache_written = Some(now);
+    }
+
+    /// The project is closed (its window, the session dropped): the write of the open cache
+    /// its commits left due is handed to the writer.
+    pub fn close_cache(&mut self) {
+        self.hand_over_cache();
+    }
+
+    /// Hands the write of the open cache a commit left due to the writer.
+    fn hand_over_cache(&mut self) {
+        if let Some(write) = self.cache_due.take().and_then(|(_, due)| due.write()) {
+            cache::submit_to(self.cache_writer.as_ref(), write);
+        }
+    }
+
+    /// The write of the open cache of the folder at the close of the project, when a commit
+    /// wrote the folder since its cache was last handed over; none without a folder. Reads
+    /// no file: the folder is the one of the commit. Run it beside the window
+    /// ([`cache::Write::run`]): it is the last, and stops the writes before it.
+    pub fn closing_cache_write(&self) -> Option<cache::Write> {
+        self.cache_due.as_ref()?.1.write()
     }
 
     /// The project is saved per operation: it has a folder.
@@ -1017,6 +1254,8 @@ impl Session {
             }
         }
         self.journaled = last;
+        // An undo may have taken back what needs the newest file format.
+        self.raise.held = false;
         let now = (self.clock)();
         self.unfolded_since.get_or_insert(now);
         self.last_edit = now;
@@ -1029,7 +1268,7 @@ impl Session {
     /// Whether the folder lacks something of the project: changes not folded, or changes the
     /// journal does not have (a project restored with unsaved changes, a client number registered).
     fn unfolded(&self) -> bool {
-        self.stored.is_some() && !self.lost && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
+        self.stored.is_some() && !self.lost && !self.raise.held && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
     }
 
     /// The history state the folder holds, confirmed by its file system or not yet.
@@ -1096,6 +1335,8 @@ impl Session {
             return;
         }
         self.feed_journal();
+        // Save asks again about the newest file format.
+        (self.raise.held, self.raise.told) = (false, false);
         if self.unfolded() {
             self.fold();
         }
@@ -1117,17 +1358,42 @@ impl Session {
         self.journal.as_ref().and_then(Journal::error).map(|e| e.message())
     }
 
+    /// The changes of the journal replayed on opening that conflict with changes made to the
+    /// files meanwhile: the project kept the files' values.
+    pub fn replay_conflicts(&self) -> &[Conflict] {
+        &self.replay_conflicts
+    }
+
+    /// Takes the journal's values of the replay conflicts `picked` (indices of
+    /// [`Session::replay_conflicts`]) as one undo step; the other conflicts keep the files'
+    /// values. The list is empty afterwards. An error, changing nothing, when one of them no
+    /// longer fits the project (it was edited since).
+    pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), EngineError> {
+        let ops: Vec<Op> = picked.iter().filter_map(|&i| self.replay_conflicts.get(i)?.ours.clone()).map(Op::Typed).collect();
+        self.replay_conflicts.clear();
+        if ops.is_empty() {
+            return Ok(());
+        }
+        self.edit_ops(openecraft_core::engine::Origin::Editor, "replay_conflicts", ops)
+    }
+
     /// Writes the files of the transactions since the last fold, with the last folded
     /// sequence number, as one step (`fold`); then the folded segments of the journal go.
     /// shortcut: on the calling thread, only the changed files; a writer thread when a fold is
     /// seen to stop the window (plan 3-1 PR 3)
     fn fold(&mut self) {
+        if self.hold_raise() {
+            return;
+        }
         let (Some(base), Some(manifest)) = (&self.stored, self.stored_at.clone()) else { return };
         // Every line of the transactions folded is in the journal before its number is.
+        let disk = self.file_system();
         let seq = self.journal.as_mut().map(|j| {
             j.new_segment();
             let _ = j.flush();
-            j.seq()
+            // Below the lines of another program that has the folder open: they are not in these files.
+            let floor = manifest.parent().and_then(|dir| journal::live_floor(&*disk, dir, Some((j.client(), j.session()))));
+            floor.map_or(j.seq(), |first| j.seq().min(first - 1))
         });
         // The record of the counter before the files that hold the new ids: without it they are not written.
         let folder = self.keep_counter().and_then(|()| self.folder(&manifest));
@@ -1146,10 +1412,10 @@ impl Session {
                 Some(set) if !stale => store.touched(base, committed, set)?,
                 _ => store.changes(Some(base), committed, stale)?,
             };
-            store.commit_folded(&changes, seq, &retry, Some(writer))
+            store.commit_folded(&changes, seq, &retry, Some(writer)).map(|saved| (store, saved))
         };
         match folder.map_err(fold::Stopped::from).and_then(write) {
-            Ok(saved) => {
+            Ok((store, saved)) => {
                 self.store_writes += 1;
                 self.stored = Some(committed.clone());
                 self.folded_rev = Some(self.history.rev);
@@ -1164,8 +1430,10 @@ impl Session {
                 let fs = self.file_system();
                 self.unconfirmed = Some((self.history.state(), fs.barrier()));
                 self.poll_disk();
+                self.write_open_cache(&store);
                 if let (Some(journal), Some(seq), Some(dir)) = (&self.journal, seq, manifest.parent()) {
                     journal::drop_folded(&*fs, dir, journal.client(), journal.session(), seq);
+                    replay::drop_replayed(&*fs, dir, &std::mem::take(&mut self.replayed), seq);
                 }
             }
             Err(fold::Stopped { error, journaled }) => {
@@ -1403,7 +1671,8 @@ impl Session {
     /// The warnings to show once: devices kept out of structure boxes, edits taken back ([`Session::refused`]), what the
     /// writer of the revision lines has to tell (a lock taken over, lines given up).
     pub fn take_notes(&mut self) -> Vec<String> {
-        let mut notes = std::mem::take(&mut self.structure_kept);
+        let mut notes = std::mem::take(&mut self.replay_notes);
+        notes.append(&mut self.structure_kept);
         notes.append(&mut self.refused);
         notes.append(&mut self.drawings_changed);
         notes.extend(self.writer.take_notes().iter().map(|n| n.message()));
@@ -1489,6 +1758,8 @@ impl Session {
             let kept = openecraft_core::structure_boxes::follow(prj, committed);
             // Definition points follow their wires.
             openecraft_core::conndef::follow(prj, committed, pages);
+            // The accepted messages of what the step deleted go with it.
+            openecraft_core::checks::follow(prj, committed, pages);
             // New cables leaving an enclosure get their cable glands.
             let glands = openecraft_core::routing3d::glands::follow(prj, committed, pages);
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
@@ -1589,6 +1860,11 @@ impl Session {
         }
         if dropped {
             self.drawings_dropped = (read, (self.clock)());
+            // Edited drawings the folder's files hold now (saved) go on disk too: compared again only
+            // after a write, not at every page that leaves the list.
+            if self.bound_writes != Some(self.store_writes) {
+                self.bind_drawings(&drawings);
+            }
             // Only drawings of the folder saved to go: one of another folder (the project was
             // saved as, or the page copied) is not read there again.
             let (shown, of): (_, Arc<dyn GraphicsSource>) = (&self.shown_pages, drawings.clone());

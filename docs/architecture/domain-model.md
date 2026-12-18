@@ -118,7 +118,7 @@ A function has **connection points**. A point is a row with a permanent ID, so t
 | `termination` | standards list | How a conductor ends here (screw, spring, plug and so on) |
 | `max_targets` | int, null | How many connections the point accepts; null for any |
 | `jumper_kinds` | list of text | Jumper kinds the point accepts ([Compound devices](#compound-devices)) |
-| `potential_transfer` | bool | The point passes its potential to the neighbouring point |
+| `potential_transfer` | point | The point of the same function the potential continues to (EPLAN's "Transfer potential to", 1 to 2 on a pole); empty: it ends here. Replaces the pairs (`through`) and the switch (`pass_potential`) of the function definition |
 | `fluid_port_type` | standards list | Kind of port, for `type = fluid` |
 
 **Operations:** `set_property(point, attribute, value)` and `reset_property(point, attribute)` (drops the override), like any property edit.

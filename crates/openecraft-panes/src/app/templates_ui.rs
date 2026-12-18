@@ -124,12 +124,12 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     }
                     ui.end_row();
                     for (i, p) in prj.template.parameters.iter_mut().enumerate() {
-                        ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut p.name));
-                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut p.label));
-                        ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut p.unit));
-                        ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut p.default));
+                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.name));
+                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.label));
+                        ui.add_sized([40.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.unit));
+                        ui.add_sized([90.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut p.default));
                         let mut choices = p.choices.join(", ");
-                        if ui.add_sized([140.0, 20.0], egui::TextEdit::singleline(&mut choices)).changed() {
+                        if ui.add_sized([140.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut choices)).changed() {
                             p.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
                         }
                         ui.checkbox(&mut p.number, "");
@@ -155,10 +155,10 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     }
                     ui.end_row();
                     for (i, f) in prj.template.formulas.iter_mut().enumerate() {
-                        ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut f.name));
-                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut f.label));
-                        ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut f.unit));
-                        ui.add_sized([320.0, 20.0], egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")));
+                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.name));
+                        ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.label));
+                        ui.add_sized([40.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.unit));
+                        ui.add_sized([320.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")));
                         ui.label(defaults.get(&f.name).cloned().unwrap_or_default());
                         if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
                             steps.push(Step::DeleteFormula(i, f.name.clone()));
@@ -180,7 +180,7 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                     for (pg, condition) in session.prj.pages.iter().zip(&mut prj.conditions) {
                         ui.label(&pg.name);
                         ui.label(&pg.description);
-                        ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(condition).hint_text(tr("always")));
+                        ui.add_sized([200.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(condition).hint_text(tr("always")));
                         ui.end_row();
                     }
                 });

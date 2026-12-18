@@ -60,3 +60,13 @@ fn a_place_is_refused_by_its_type() {
     properties::set(&mut prj, &Object::Project, ACTIVE_TYPES, "multi_line").unwrap();
     assert!(check_place(&prj, 100, 2, "cb3", 0).unwrap_err().contains("not active"));
 }
+
+#[test]
+fn a_function_may_stand_on_an_overview_page_of_an_analysed_type() {
+    let mut prj = project();
+    prj.page_types.push(crate::model::page_types::PageType { key: "wired".into(), base: "overview".into(), analysed: true, ..Default::default() });
+    prj.pages[2].type_key = "wired".into();
+    assert_eq!(symbol_type(&prj, 2, "cb3").key, "multi_line");
+    assert_eq!(symbol_type(&prj, 2, "sl_cb").key, "single_line");
+    assert_eq!(check_place(&prj, 100, 2, "cb3", 100).map(|ty| ty.key), Ok("multi_line"));
+}

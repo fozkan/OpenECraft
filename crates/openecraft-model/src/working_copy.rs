@@ -666,8 +666,8 @@ fn renumber_props(json: &mut serde_json::Value, map: &BTreeMap<u32, u32>) {
 }
 
 /// Replaces the ids of `map` where the project keeps one as text: the page ids of the export
-/// baseline ([`BASELINE_PAGE_ID`]), the object a check message accepted was about (the
-/// last part of `Issue::fingerprint`, `code:hash:item`) and the symbols a pre-planned definition
+/// baseline ([`BASELINE_PAGE_ID`]), the objects a check message accepted was about (the
+/// last part of `Issue::finding_key`, `code:hash:items`) and the symbols a pre-planned definition
 /// point connects ([`ConnDef::planned`]).
 fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
     // The protections are keyed by id (roadmap 2.36).
@@ -683,11 +683,7 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
         }
     }
     for accepted in &mut prj.check_settings.accepted {
-        if let Some((head, item)) = accepted.id.rsplit_once(':') {
-            if let Some(id) = new(item) {
-                accepted.id = format!("{head}:{id}");
-            }
-        }
+        accepted.id = crate::issue::renumber_key(&accepted.id, |id| map.get(&id).copied());
     }
     let plan = |c: &mut ConnDef| [&mut c.from, &mut c.to].into_iter().flatten().for_each(|end| end.0 = map.get(&end.0).copied().unwrap_or(end.0));
     let plans = |pages: &[Page]| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));

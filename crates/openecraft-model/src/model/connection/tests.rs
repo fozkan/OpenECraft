@@ -125,8 +125,8 @@ fn the_check_of_contradicting_points_stays_switched_off_under_its_new_name() {
     prj.check_settings.accepted.push(crate::model::checks::Accepted { id: "connection_definitions.0a1b2c:00000001:7".into(), ..Default::default() });
     prj.normalize();
     let cs = &prj.check_settings;
-    assert_eq!(cs.disabled, ["conflicting_definition_points"]);
-    assert_eq!(cs.levels.keys().map(String::as_str).collect::<Vec<_>>(), ["conflicting_definition_points.0a1b2c", "orphan_definition_point.0a1b2c"], "levels and accepted messages go with it");
+    assert_eq!(cs.disabled_checks(), ["conflicting_definition_points"]);
+    assert_eq!(cs.message_levels().keys().map(String::as_str).collect::<Vec<_>>(), ["conflicting_definition_points.0a1b2c", "orphan_definition_point.0a1b2c"], "levels and accepted messages go with it");
     assert_eq!(cs.accepted[0].id, "conflicting_definition_points.0a1b2c:00000001:7");
 }
 

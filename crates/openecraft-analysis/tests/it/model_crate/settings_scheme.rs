@@ -30,7 +30,7 @@ fn settings_go_from_one_project_to_another() {
     assert!(b.wire_colors);
     assert_eq!(b.wire_settings, a.wire_settings);
     assert_eq!(b.marking.wire_material, "SHOP.WIRE");
-    assert_eq!(b.check_settings.disabled, vec!["cables".to_string()]);
+    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
 }
 
 #[test]

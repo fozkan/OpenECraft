@@ -6,7 +6,7 @@
 use crate::device_boxes::with_points;
 use crate::geom::P;
 use crate::model::released::Refusal;
-use crate::model::{PageKind, Project, SymbolInst};
+use crate::model::{Project, SymbolInst};
 use crate::placements::{self, can_be_placement, draws_main, main_candidates, may_be_main};
 use crate::properties::{self, find_symbol};
 use crate::representation;
@@ -68,7 +68,7 @@ pub fn place(prj: &mut Project, id: u64, page: usize, sym: &str, pos: P, rot: u8
     let (at, f, old) = drawn(prj, function)?;
     // The evaluation knows the function by its multi-line symbol.
     let placement = can_be_placement(prj, page, sym);
-    let takes_over = f.func(&old) == Func::Overview && can_be_placement(prj, at, &f.sym) && !placement && def.func.has_tag() && ty.main_allowed && prj.pages[page].kind == PageKind::Schematic;
+    let takes_over = f.func(&old) == Func::Overview && can_be_placement(prj, at, &f.sym) && !placement && def.func.has_tag() && ty.main_allowed && prj.analysed(&prj.pages[page]);
     let mains = if takes_over { main_candidates(prj, &tag) } else { Vec::new() };
     // A function known as auxiliary stays one beside the main function.
     let auxiliary = f.auxiliary && !mains.is_empty() && !mains.contains(&function);
@@ -216,7 +216,7 @@ pub fn set_main(prj: &mut Project, id: u64) -> Result<(u64, Vec<u64>), String> {
         return Err(tr_fmt!("{}: the function is in no representation that can hold the main function", tag));
     }
     let rivals: Vec<(usize, u64, bool)> =
-        prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic).flat_map(|(i, p)| p.symbols.iter().map(move |s| (i, s))).filter(|(_, s)| s.tag == tag && draws_main(prj, s)).map(|(i, s)| (i, s.id, s.auxiliary)).collect();
+        prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)).flat_map(|(i, p)| p.symbols.iter().map(move |s| (i, s))).filter(|(_, s)| s.tag == tag && draws_main(prj, s)).map(|(i, s)| (i, s.id, s.auxiliary)).collect();
     let others: Vec<u64> = rivals.iter().map(|r| r.1).filter(|id| *id != main).collect();
     if main_candidates(prj, &tag) == [main] && !rivals.contains(&(page, main, true)) {
         return Ok((main, others));

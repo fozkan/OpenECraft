@@ -44,6 +44,14 @@ Revision oder einer anderen Projektdatei: hinzugefügte / entfernte / geänderte
 Gehäuse, Klemmenleisten, Stecker, SPS-Karten und Abschnitte der Einstellungen.
 Ausgewählte Unterschiede werden übernommen.
 
+Die Befehle `compare_projects` und `verify_incoming` (Kommandozeile, MCP, die Registerkarte
+Plugins) listen die Änderungen Objekt für Objekt nach der ID jedes Objekts: hinzugefügt,
+entfernt, geändert und verschoben, mit jeder geänderten Eigenschaft und ihrem alten und
+neuen Wert; ein umbenanntes Betriebsmittel ist geändert, nicht entfernt und hinzugefügt.
+`verify_incoming` prüft ein eingehendes Projekt gegen eine Referenz (eine Baseline oder
+ein anderes Projekt), ohne eines der beiden zu ändern: seine Änderungen, die Datenprüfung,
+die Prüfbefunde, die die Referenz nicht hat, und die verletzten Planungsregeln.
+
 ## Kommentierung: Kommentare und Redlining
 
 Kommentare an einer Seitenposition mit Status (offen, in

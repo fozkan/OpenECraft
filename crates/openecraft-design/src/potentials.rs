@@ -253,33 +253,20 @@ pub fn passed_potential(prj: &Project, nl: &Netlist, start: usize) -> Option<Str
 /// The connection point on the other side of the pole of `pin` that the potential continues
 /// through: on a device whose function definition passes it on
 /// ([`crate::functions::FunctionDef::passes_potential`]), the pair the current passes through
-/// of a meter or generic function ([`crate::functions::declared_partner`]), the other end of the
-/// primary of a current transformer, else the other side of a main pole by its designation
-/// ([`pole_partner`]).
+/// of a meter or generic function and the pairs another definition declares itself
+/// ([`crate::functions::pair_partner`]), else the other end of the primary of a current
+/// transformer, else the pole pairs of the built-in definitions ([`crate::functions::builtin_pole`]).
 pub fn potential_partner(prj: &Project, s: &SymbolInst, pin: usize) -> Option<usize> {
-    let pole = crate::functions::primary_partner(s, pin).or_else(|| pole_partner(s, pin));
+    let pole = crate::functions::primary_partner(s, pin).or_else(|| crate::functions::builtin_pole(prj, s, pin));
     // Most connection points are no poles: the definition is looked up only for the others.
-    if pole.is_none() && s.function_def.is_empty() {
+    if pole.is_none() && s.function_def.is_empty() && !s.is_placement() {
         return None;
     }
     let d = crate::functions::of_symbol(prj, s).filter(|d| d.passes_potential())?;
-    if crate::functions::passes_through(d.kind) {
-        return crate::functions::declared_partner(prj, s, pin);
+    if crate::functions::passes_through(d.kind) || d.through.is_some() {
+        return crate::functions::pair_partner(prj, s, d, pin);
     }
     pole
-}
-
-/// The other side of a main pole by its designation: 1 ↔ 2, 3 ↔ 4 … (one digit: two digits
-/// number auxiliary contacts, 13 ↔ 14), N ↔ N'.
-fn pole_partner(s: &SymbolInst, pin: usize) -> Option<usize> {
-    let d = s.pins.get(pin)?.trim();
-    let other = match d.parse::<u32>() {
-        Ok(n @ 1..=9) => (if n % 2 == 1 { n + 1 } else { n - 1 }).to_string(),
-        Ok(_) => return None,
-        Err(_) if d.is_empty() || d == "'" => return None,
-        Err(_) => d.strip_suffix('\'').map_or_else(|| format!("{d}'"), String::from),
-    };
-    (0..s.pins.len()).find(|&j| j != pin && s.pins[j].trim() == other)
 }
 
 /// Colour and cross-section of a connection: set on one of its wires, else from the

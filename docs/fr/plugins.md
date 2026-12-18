@@ -188,6 +188,36 @@ attribuée (propriété `device.letter_class`), par un symbole utilisateur ou pa
 de produits de leur article ; la vérification signale un appareil d'une classe que le
 projet ne connaît pas.
 
+Une **vue** est un navigateur ou une liste d'objets sous forme de définition : les objets
+d'un type (`root`, les appareils pour l'instant) que `filter` garde, groupés niveau par
+niveau, avec un texte par colonne. Elle n'est faite que de données ; l'hôte l'évalue :
+
+```rust
+use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef, ViewLevel};
+
+reg.view(ViewDef {
+    name: "devices_by_location".into(),
+    title: "Devices by location".into(),
+    root: ReportRoot::Device,
+    levels: vec![ViewLevel { by: LevelKey::Format("device.location".into()) }],
+    ..Default::default()
+});
+```
+
+Un niveau groupe selon la structure (`LevelKey::Structure`, en JSON
+`{"by": "structure"}`), selon le type (`{"by": "type"}`) ou selon la valeur d'un format
+(`{"by": {"format": "…"}}`) ; sans niveaux, la vue est une liste. `leaf` est le titre d'un
+objet sous forme de format, `sorts` donnent l'ordre, et chacune des `inputs` est un texte
+qui garde les objets dont l'un de ses formats (`of`) le contient. Le plugin intégré
+`project_views` apporte `devices_by_structure` et `devices_by_type` ; un projet garde ses
+propres vues (`forms.view_defs`), que `define_view` enregistre et que `delete_view`
+supprime. `Plugins::views_of(&prj)` liste les vues des plugins, puis celles du projet
+(`Plugins::view_of` en trouve une par son nom) ; un nom déjà listé est omis. `list_views`
+les liste et `run_view` affiche un groupe d'une vue : les groupes qu'il contient, chacun
+avec son `path` et son nombre d'objets, et les objets directement dedans (à partir de
+`offset`, au plus `limit`). Un `path` donné comme `group` affiche ce groupe. Un plugin
+externe les déclare avec `views` dans sa réponse à `describe`.
+
 Un **modèle d'appareil** dit à la simulation ce qu'est un symbole placé dans le circuit :
 les chemins entre ses points de connexion (contacts, charges, sources) et ce qui actionne
 son appareil. C'est une fonction du symbole placé vers sa `Shape`, `None` pour un symbole
@@ -233,6 +263,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` peut aussi indiquer `"graphics": false` : aucune entrée du plugin ne lit les dessins des pages, sauf si elle indique le contraire (`graphics` de `describe`, plus bas).
+
 Les dossiers contenant des dossiers de plugins sont donnés dans la variable d'environnement
 `OPENECRAFT_PLUGINS` (séparés comme `PATH`) pour l'éditeur et la ligne de commande, ou avec
 `openecraft-cli --plugins <folder>`. Les plugins externes ont besoin de processus et ne sont
@@ -262,9 +294,9 @@ fonctionnalités à un éditeur plus ancien.
 
 | Requête | Réponse |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}], "ribbon": [{"command", "title", "group"}], "panes": [{"name", "title", "help"}], "symbols": [<user symbol>], "events": ["changed"], "report_source", "report_steps": [{"name", "title", "reads": ["…"]}]}` (`report_source` : le plugin répond à `list_reports` ; `report_steps` : étapes de code de définitions de rapport, auxquelles répond `report_step` ; un hôte qui ne les connaît pas les ignore) (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres ne sont que des données, aucune requête ne suit) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "views": [{"name", "title", "root": "device", "filter", "levels": [{"by"}], "leaf", "sorts": [{"format", "descending"}], "columns": [{"header", "format", "width"}], "inputs": [{"name", "label", "of": ["…"]}]}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}], "ribbon": [{"command", "title", "group"}], "panes": [{"name", "title", "help"}], "symbols": [<user symbol>], "events": ["changed"], "report_source", "report_steps": [{"name", "title", "reads": ["…"]}]}` (`report_source` : le plugin répond à `list_reports` ; `report_steps` : étapes de code de définitions de rapport, auxquelles répond `report_step` ; un hôte qui ne les connaît pas les ignore) (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres et les vues ne sont que des données, aucune requête ne suit; `graphics` d'une commande, d'une vérification, d'un rapport, d'un exportateur ou d'un prompt vaut `false` pour un élément qui ne lit aucun dessin, voir plus bas; une vue que l'hôte ne peut pas évaluer, par exemple avec un format incorrect, fait refuser le plugin) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` seulement si la commande l'a modifié |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien. Un contrôle qui déclare `"pages": true` dans `describe` est local et est interrogé avec `"pages": [<page index>, …]` par une exécution sur certaines pages, en une requête : il répond avec les messages de ces pages (l'hôte ne garde que ceux-là) |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>, "objects": [<id>, …], "discriminator"}]}` – `page` / `item` / `objects` / `discriminator` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien. `objects` nomme d'autres objets du message et `discriminator` distingue les messages sur les mêmes objets : tous deux forment sa clé, par laquelle un message accepté est retrouvé (sans `discriminator`, le texte les distingue). Un contrôle qui déclare `"pages": true` dans `describe` est local et est interrogé avec `"pages": [<page index>, …]` par une exécution sur certaines pages, en une requête : il répond avec les messages de ces pages (l'hôte ne garde que ceux-là) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` facultatif, un par ligne (`null` : aucun) : où mène la ligne, un lien sur la page de rapport et dans le PDF ; `item` facultatif, une page que le projet n'a pas ne mène nulle part |
 | `{"method": "list_reports", "project"}` | `{"reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}]}` – demandé seulement à un plugin avec `"report_source": true` : les rapports qu'il offre pour ce projet, chacun exécuté avec `report` comme un rapport fixe ; un nom qu'un rapport fixe porte déjà, ou qui n'est pas en snake_case, est omis, et une erreur n'en liste aucun |
 | `{"method": "report_step", "name", "headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths": [1.0], "sum_rows": 1, "not_summed": [<column>], "tag_columns": [<column>], "device_link_columns": [<column>], "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page", "item"}], "widths", "sum_rows", "not_summed", "tag_columns", "device_link_columns"}` – demandé seulement à un plugin avec `report_steps` : la table d'une définition de rapport qui nomme l'étape, en-têtes traduits, `targets` un par ligne (`null` : aucun) ; la réponse est la table affichée, lue comme la réponse à `report` ; `widths` (largeurs relatives des colonnes), `sum_rows` (combien des dernières lignes sont des totaux et non des données), `not_summed` (colonnes dont la valeur n'y est pas une somme), `tag_columns` (colonnes de repères d'appareil) et `device_link_columns` (colonnes dont les repères mènent à leurs appareils) sont facultatifs : absents, ceux de la requête restent valables si les en-têtes sont les mêmes |
@@ -377,6 +409,27 @@ ensuite abandonné ; la valeur par défaut est `true`. Seule une commande à l'e
 dire : un plugin qui le déclare pour une autre commande est refusé au chargement, afin qu'aucune
 modification ne se perde sans un mot. Un plugin en Rust le dit avec `.without_project()` après `reg.command(…)` et `.effect(Effect::Read)`.
 
+`graphics` d'une commande, d'une vérification, d'un rapport, d'un export ou d'un prompt de `describe` vaut `false`
+pour un élément qui ne lit aucun dessin (`document`, `shapes`, `dimensions`, `images` et `ref_drawings` d'une page) :
+ses requêtes reçoivent alors `project` sous la forme d'ingénierie, chaque page sans ces cinq champs, y compris les
+pages de `revisions` et `baselines` et celles mises de côté par `model_options`, si bien qu'un dossier de projet, qui
+ne lit le dessin d'une page que lorsqu'il en a besoin, n'en lit aucun pour lui. `"graphics": false` dans
+`plugin.json` est la valeur par défaut de chaque entrée du plugin, aussi de ses volets, étapes de rapport et source de
+rapports, qui n'ont pas de `graphics` propre ; sans l'un ni l'autre, une entrée reçoit le projet
+entier, comme avant. Une page du projet par lequel une commande répond garde le dessin de la page envoyée avec son
+`id` (mise de côté ou non) ; une page renvoyée sous un nouvel `id` est une nouvelle page et n'en garde aucun, tandis
+que la page de l'ancien `id` est supprimée avec son dessin. Une révision ou une baseline renvoyée tient lieu de celle
+envoyée avec son `name` (dans leur ordre là où les noms se répètent), sinon, si elle a été renommée, de la suivante
+envoyée qu'aucun nom n'a prise ; ses pages ne gardent que les dessins des pages de celle-ci. Les pages d'une révision
+ou d'une baseline que la commande ajoute gardent ceux du projet. Avec `"graphics": false`, la commande renvoie ses
+pages sans dessins, et un dessin renvoyé pour une page envoyée sans dessin est une erreur, car il remplacerait un
+dessin que le plugin n'a jamais vu : chaque page est envoyée sans dessin, donc une telle commande ne peut ajouter ni
+forme, ni cote, ni image à une page existante, même à une page sans rien de dessiné, seulement à une page qu'elle
+ajoute ; une commande qui dessine sur des pages existantes indique `"graphics": true` ou omet le champ. Sinon une page
+garde le dessin envoyé là où son dessin est celui-ci, comparé par le hash de son fichier graphique, et un dessin
+renvoyé pour une page remplace celui envoyé. Une commande qui modifie un champ d'une page d'un dossier de projet écrit
+un fichier de page. `API_VERSION` reste le même.
+
 Chaque commande intégrée d'effet `change` prend le paramètre `start_revision` (`openecraft_api::START_REVISION`, dans la
 description de la commande) : lorsque la modification changerait des pages libérées, l'hôte démarre la révision suivante
 pour ces pages exactement et relance la commande, dans la même étape d'annulation ; sans lui la commande échoue avec une
@@ -388,7 +441,8 @@ les messages acceptés ; outil `check`) n'exécutent un contrôle local doté d'
 pages de la portée, en un appel : `Check::on_pages(run)` ou `.check_pages(|prj, analysis, pages| …)` après `reg.check(…)`
 donnent cette entrée, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` vérifie une portée.
 Tout autre contrôle s'exécute en entier, et seuls ses messages sur les pages ou objets de la portée sont
-gardés ; un message sans page n'appartient à aucune portée sauf au projet entier.
+gardés : un message est dans la portée par sa page ou par chacun de ses objets (son élément et `objects`) ;
+un message sans page ni objets n'appartient à aucune portée sauf au projet entier.
 
 `describe` est demandé une fois au chargement du plugin ; les contrôles s'exécutent après
 chaque modification du projet dans l'éditeur, ils doivent donc répondre vite. Les paramètres
@@ -1124,7 +1178,7 @@ Le plugin intégré `standards` a les commandes `list_standards`, `set_standards
 `list_library_items` (plugin `library`, en lecture seule) liste les éléments de bibliothèque
 du projet (articles, symboles, cartouches, cadres, macros, schémas de rapports et les autres
 types qu'un dossier de projet écrit comme fichiers de `library/`), chacun avec `kind`, `key`,
-`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition` ; un autre
+`id` et `hash`. `kind` ne liste que les éléments d'un type : `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition` ; un autre
 nom est une erreur qui les énumère.
 
 L'empreinte est le hachage BLAKE3, en 64 chiffres hexadécimaux, du contenu de l'élément sous
@@ -1164,7 +1218,7 @@ change pas.
 
 ### Types de page
 
-Chaque page a un type de page, un élément de bibliothèque (type `page_type`) qui décide du comportement de la page : `list_page_types` liste les types intégrés (un par genre de page : `schematic`, `cover`, `report`, `mounting`, `drilling`, `overview`, `graphic`, `document`, `installation_plan`, `model_view`) et ceux du projet avec `key`, `name`, `base`, `flags` (`analysed`, `autoconnect`, `report`, `graphic`, `planning`, `topology`), `origin` et `document_kind`. `define_page_type` (`key`, `name`, `base`, `flags`, `remove`) ajoute ou modifie un type du projet basé sur un type intégré (un nouveau type commence avec les indicateurs de sa base ; un type portant la clé d'un type intégré prend sa place ; une modification que les pages du type ne pourraient pas prendre est refusée) ; `set_page_type` (`page`, `type`) donne à une page un type basé sur le type intégré de son genre et refuse un type graphique pour une page avec des fonctions. La liste des réseaux ne prend que les pages d'un type `analysed`. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
+Chaque page a un type de page, un élément de bibliothèque (type `page_type`) qui décide du comportement de la page : `list_page_types` liste les types intégrés (un par genre de page : `schematic`, `cover`, `report`, `mounting`, `drilling`, `overview`, `graphic`, `document`, `installation_plan`, `model_view`) et ceux du projet avec `key`, `name`, `base`, `flags` (`analysed`, `autoconnect`, `report`, `graphic`, `planning`, `topology`), `origin` et `document_kind`. `define_page_type` (`key`, `name`, `base`, `flags`, `remove`) ajoute ou modifie un type du projet basé sur un type intégré (un nouveau type commence avec les indicateurs de sa base ; un type portant la clé d'un type intégré prend sa place ; une modification que les pages du type ne pourraient pas prendre est refusée) ; `set_page_type` (`page`, `type`) donne à une page un type basé sur le type intégré de son genre et refuse un type graphique pour une page avec des fonctions. La liste des réseaux, l'index des appareils, les références croisées et la numérotation ne prennent que les pages d'un type `analysed` ; sur les autres pages de schéma et de vue d'ensemble, seuls les symboles unifilaires et de vue d'ensemble appartiennent à leurs appareils. Les ajouts sont rétrocompatibles ; `API_VERSION` ne change pas.
 
 ### Source et cible des connexions
 

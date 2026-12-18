@@ -27,11 +27,15 @@
 //! editor and the command line, two editors) each count from the same number; [`segments`]
 //! keeps the lines of both and lists the numbers of more than one session
 //! ([`Segments::shared`]). Local clients that join the first program are plan 3.26 PR 5.
+//! A session of [`Journal::open`] holds the lock of the operating system on its file
+//! `<client>-<session>.live` in `journal/` while it runs ([`is_live`]): a replay by another
+//! program leaves its lines to it.
 //!
 //! The session of a project folder feeds it (`openecraft-session`) and folds it into the
 //! files ([`crate::store::fold`]): the fold writes the last folded number into [`SEQ_FILE`]
 //! with the files and then drops the folded segments of its session ([`drop_folded`]).
-//! shortcut: no replay of the segments of other sessions and no history yet, plan 3.26 PR 3 and 4
+//! Opening the folder replays the lines after the folded number ([`crate::store::replay`]).
+//! shortcut: no history yet, plan 3.26 PR 4
 
 use crate::engine::journal::{self as lines, Line, LineError};
 use crate::engine::Txn;
@@ -54,6 +58,8 @@ pub const SEGMENT_EXT: &str = "jsonl";
 /// The last folded sequence number, in the folder of the journal. A file of its own: the
 /// integrity record `journal/folded.json` is rewritten by builds that know no number.
 pub const SEQ_FILE: &str = "seq.json";
+/// The extension of the file a running session holds locked ([`live_name`]).
+pub const LIVE_EXT: &str = "live";
 
 /// Where the segments go.
 pub trait Sink: Send + 'static {
@@ -348,13 +354,7 @@ pub fn drop_folded(fs: &dyn FileSystem, project_dir: &Path, client: u16, session
 /// file cannot be read or the number file does not parse: the number is not known then, and
 /// a writer must not start (it would give numbers twice); also when it is `u64::MAX`.
 pub fn last_seq(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<u64> {
-    let path = project_dir.join(DIR).join(SEQ_FILE);
-    let folded = match fs.read(&path) {
-        Ok(bytes) => serde_json::from_slice::<FoldedSeq>(&bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{SEQ_FILE}: {e}")))?.seq,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => 0,
-        Err(e) => return Err(io::Error::new(e.kind(), format!("{SEQ_FILE}: {e}"))),
-    };
-    let mut max = folded;
+    let mut max = folded_seq(fs, project_dir)?;
     for (name, bytes) in segment_files(fs, project_dir)? {
         let bytes = bytes.map_err(|e| io::Error::new(e.kind(), format!("{name}: {e}")))?;
         max = max.max(lines::max_seq(&bytes));
@@ -364,6 +364,17 @@ pub fn last_seq(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<u64> {
         return Err(io::Error::new(io::ErrorKind::InvalidData, format!("{DIR}: sequence number {max}")));
     }
     Ok(max)
+}
+
+/// The last folded sequence number of the journal of `project_dir` ([`SEQ_FILE`]); 0 without
+/// one. An error when the file cannot be read or does not parse.
+pub fn folded_seq(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<u64> {
+    let path = project_dir.join(DIR).join(SEQ_FILE);
+    Ok(match fs.read(&path) {
+        Ok(bytes) => serde_json::from_slice::<FoldedSeq>(&bytes).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{SEQ_FILE}: {e}")))?.seq,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => 0,
+        Err(e) => return Err(io::Error::new(e.kind(), format!("{SEQ_FILE}: {e}"))),
+    })
 }
 
 /// A new name of an editing session: 8 hexadecimal digits of `random`.
@@ -585,6 +596,67 @@ pub struct Journal {
     /// Where a flush is on the disk only once confirmed ([`Sink::durability`]).
     durability: Option<Fs>,
     mode: Mode,
+    /// The lock that tells other programs the session runs ([`is_live`]); none for a journal not of a folder.
+    live: Option<Live>,
+}
+
+/// The lock of the operating system on the file [`live_name`] of a running session, held
+/// while its journal is open; the file goes with the journal.
+struct Live {
+    fs: Fs,
+    path: PathBuf,
+    guard: Option<Box<dyn Send>>,
+}
+
+impl Live {
+    /// Taken in the folder of the journal of `project_dir` (made, never the project folder);
+    /// none when it cannot be.
+    fn take(fs: &Fs, project_dir: &Path, client: u16, session: &str) -> Option<Live> {
+        if !fs.stat(project_dir).is_ok_and(|s| s.is_dir) {
+            return None;
+        }
+        let dir = project_dir.join(DIR);
+        fs.create_dir_all(&dir).ok()?;
+        let path = dir.join(live_name(client, session));
+        let guard = fs.hold(&path).ok()?;
+        Some(Live { fs: fs.clone(), path, guard: Some(guard) })
+    }
+}
+
+impl Drop for Live {
+    fn drop(&mut self) {
+        drop(self.guard.take());
+        _ = self.fs.remove_file(&self.path);
+    }
+}
+
+/// The file a running session of `client` holds locked ([`FileSystem::hold`]), in the folder of the journal.
+pub fn live_name(client: u16, session: &str) -> String {
+    format!("{client}-{session}.{LIVE_EXT}")
+}
+
+/// Whether the segment `name` of the journal of `project_dir` belongs to a session that runs
+/// now: its program holds the lock of [`live_name`]. Its lines are that program's to fold;
+/// the segment of a program that ended or was killed is not live.
+pub fn is_live(fs: &dyn FileSystem, project_dir: &Path, name: &str) -> bool {
+    let (other, client, _, session, _, _) = segment_key(name);
+    !other && fs.is_held(&project_dir.join(DIR).join(live_name(client, &session)))
+}
+
+/// The lowest number above the folded one of the lines of the sessions that run now
+/// ([`is_live`]) but `own` (client and session): a fold records no number at or above it,
+/// or that line would count as folded before its program folded it. None without one.
+pub fn live_floor(fs: &dyn FileSystem, project_dir: &Path, own: Option<(u16, &str)>) -> Option<u64> {
+    let folded = folded_seq(fs, project_dir).unwrap_or(0);
+    let other_live = |name: &str| {
+        let (other, client, _, session, _, _) = segment_key(name);
+        !other && own.is_none_or(|(c, s)| c != client || s != session) && is_live(fs, project_dir, name)
+    };
+    // Only the segments of others are read: a fold asks this every time.
+    let entries = fs.list(&project_dir.join(DIR)).ok()?;
+    let segments = entries.into_iter().filter(|e| !e.stat.is_dir && Path::new(&e.name).extension().is_some_and(|x| x == SEGMENT_EXT) && other_live(&e.name));
+    let first = |bytes: Vec<u8>| lines::lines(&bytes).lines.into_iter().map(|l| l.seq).filter(|&seq| seq > folded).min();
+    segments.filter_map(|e| first(fs.read(&e.path).ok()?)).min()
 }
 
 impl Journal {
@@ -595,7 +667,22 @@ impl Journal {
     /// would give numbers twice.
     pub fn open(fs: Fs, project_dir: &Path, client: u16) -> io::Result<Journal> {
         let after = last_seq(&*fs, project_dir)?;
-        Ok(Journal::start(FolderSink::new(fs, project_dir), client, &new_session(uuid::random()), after, Timing::default()))
+        let session = new_session(uuid::random());
+        // Held before the first line: a segment of the session is never seen without it.
+        let live = Live::take(&fs, project_dir, client, &session);
+        let mut journal = Journal::start(FolderSink::new(fs, project_dir), client, &session, after, Timing::default());
+        journal.live = live;
+        Ok(journal)
+    }
+
+    /// Lets go of the lock that tells other programs the session runs, as the operating
+    /// system does for a program that was killed (tests of a kill keep the journal itself).
+    pub fn release_live(&mut self) {
+        if let Some(mut live) = self.live.take() {
+            // The file stays, as a kill leaves it.
+            drop(live.guard.take());
+            std::mem::forget(live);
+        }
     }
 
     /// [`Journal::open`] written on the caller's thread ([`Journal::inline`]): the browser has no threads.
@@ -611,14 +698,14 @@ impl Journal {
         let (tx, rx) = mpsc::channel();
         let timing = timing.bounded();
         let handle = std::thread::Builder::new().name("journal".into()).spawn(move || run(writer, &rx, timing)).expect("the journal thread starts");
-        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Thread { tx, handle: Some(handle) } }
+        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Thread { tx, handle: Some(handle) }, live: None }
     }
 
     /// A journal written on the caller's thread, each line at once and flushed (no threads, as in the browser).
     pub fn inline(sink: impl Sink, client: u16, session: &str, after: u64) -> Journal {
         let durability = sink.durability();
         let (writer, status) = Journal::writer(Box::new(sink), client, session, after);
-        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Inline(Box::new(writer)) }
+        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Inline(Box::new(writer)), live: None }
     }
 
     /// Takes the time of a transaction that carries none (`Txn::time_ms` 0) from `clock`

@@ -165,7 +165,7 @@ impl PanelUi {
         // last frame) moves instead of the camera.
         if resp.drag_started_by(PointerButton::Primary) && self.control_drag.is_none() {
             let origin = ui.input(|i| i.pointer.press_origin());
-            let near = origin.and_then(|o| self.handles_3d.iter().filter(|(s, ..)| s.distance(o) <= PICK).min_by(|a, b| a.0.distance(o).total_cmp(&b.0.distance(o))));
+            let near = origin.and_then(|o| self.handles_3d.iter().filter(|(s, ..)| s.distance(o) <= super::routing_ui::pick()).min_by(|a, b| a.0.distance(o).total_cmp(&b.0.distance(o))));
             if let (Some((_, h, v, z)), Some(key)) = (near.cloned(), control_key) {
                 self.control_drag = Some(ControlDrag { key, index: h.index, at: h.at, from: h.at, view: Some((v, z)) });
             }
@@ -286,7 +286,9 @@ impl PanelUi {
             self.view_bar(ui, rect);
         }
         let mut view = self.view_cube(ui, rect, resp.id, cam, fitted);
-        view_cube::axes(&painter, rect.left_bottom() + vec2(34.0, -58.0), cam.yaw, cam.pitch, 20.0);
+        if crate::env::axis_triad() {
+            view_cube::axes(&painter, rect.left_bottom() + vec2(34.0, -58.0), cam.yaw, cam.pitch, 20.0);
+        }
         // Double-click: what is selected in the schematic where the user chose it,
         // otherwise the camera turns to what is under the pointer and closes in.
         let focusing = if focusing && self.double_click_other && !self.pick().is_empty() {
@@ -786,7 +788,7 @@ fn draw_ghost(painter: &egui::Painter, prj: &Project, k: usize, it: &panel::Pane
     };
     // One mesh without feathered edges (no seams between its triangles), only the faces
     // turned to the eye (no layers of it over each other).
-    let fill = Color32::from_rgba_unmultiplied(70, 150, 255, 90);
+    let fill = crate::env::new_object(Color32::from_rgba_unmultiplied(70, 150, 255, 90));
     let mut mesh = egui::Mesh::default();
     for t in tris {
         let Some(pts) = t.iter().map(|q| project_view(pose.apply([q[0], e.height - q[1], q[2]])).map(|p| p.0)).collect::<Option<Vec<Pos2>>>() else { continue };

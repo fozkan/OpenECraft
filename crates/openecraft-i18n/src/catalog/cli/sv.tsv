@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Delprojektfil som ska skrivas (.oec)
 Take the changes over (otherwise only a preview)	Överför ändringarna (annars endast förhandsgranskning)
 Take the rights of the role away instead	Ta i stället bort rollens behörigheter
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Lyfter ut sidor som en delprojektfil; de förblir låsta här tills delprojektet infogas igen
-Takes the checks switched off and the message levels of a check scheme file	Överför de avstängda kontrollerna och meddelandenivåerna från en kontrollschemafil
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Överför de avstängda kontrollerna och meddelandenivåerna från en kontrollschemafil till ett kontrollschema i projektet, som projektet sedan använder
 Takes the settings a settings scheme file carries	Överför de inställningar som en inställningsschemafil innehåller
 Target folder id (root for the top folder); default the folder the project was opened from	Målmappens ID (root för den översta mappen); standard är mappen som projektet öppnades från
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Tekniska data som måste matcha, t.ex. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

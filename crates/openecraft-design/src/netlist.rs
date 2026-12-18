@@ -579,8 +579,12 @@ pub struct Connection {
     /// Identity: the two connection points, whichever end is the source
     /// ([`connection_key`]). Parallel cable cores between them have the same key.
     pub key: ConnectionKey,
-    /// Potential (from the netlist with bridged terminals).
+    /// Net (from the netlist with bridged terminals): the name of its potential, else a
+    /// generated one (`N14`).
     pub net: String,
+    /// Potential as shown: [`Connection::net`], or the potential passed on to it through the
+    /// poles of devices ([`crate::potentials::passed_potential`]).
+    pub potential: String,
     /// The source of the connection ([`ends`]).
     pub a: PinRef,
     /// The target of the connection ([`ends`]).
@@ -657,6 +661,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let physical = scoped.as_ref().unwrap_or(net);
             let wires = crate::wirenum::wires_of(prj, physical);
             let props = crate::potentials::props_at(prj, nl, physical, pair);
+            let shown = if props.passed { props.potential } else { potential.clone() };
             let (color,cross_section) = (props.color,props.cross_section);
             let at_pin = |p: PinRef| -> Option<String> {
                 let s = &prj.pages[p.page].symbols[p.sym];
@@ -677,6 +682,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             out.push(Connection {
                 key: connection_key(prj, a, b),
                 net: potential.clone(),
+                potential: shown,
                 a,
                 b,
                 color: color.clone(),
@@ -709,9 +715,11 @@ fn planned(prj: &Project, nl: &Netlist, drawn: &[Connection]) -> Vec<Connection>
         if a == b || !seen.insert(key) {
             continue;
         }
+        let net = nl.pin_net.get(&(from.0, from.1)).map(|&n| nl.nets[n].name.clone()).unwrap_or_default();
         out.push(Connection {
             key,
-            net: nl.pin_net.get(&(from.0, from.1)).map(|&n| nl.nets[n].name.clone()).unwrap_or_default(),
+            potential: net.clone(),
+            net,
             a,
             b,
             color: cd.color.clone(),

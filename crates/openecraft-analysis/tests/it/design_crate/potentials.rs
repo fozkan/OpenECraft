@@ -339,6 +339,28 @@ fn the_potential_continues_through_several_poles_and_main_contacts() {
 }
 
 #[test]
+fn the_potential_continues_through_poles_with_other_designations() {
+    // Issue #1058: L1 / T1 and 1/L1 / 2/T1, given to the placed breaker or drawn on a symbol of
+    // the project.
+    for (a, b) in [("L1", "T1"), ("1/L1", "2/T1")] {
+        let mut prj = Project::new_default();
+        let (_, w2) = branch(&mut prj, "cb1");
+        prj.pages[0].symbols.iter_mut().find(|s| s.tag == "-F3").unwrap().pins = vec![a.into(), b.into()];
+        let p = props(&prj, w2);
+        assert_eq!((p.potential.as_str(), p.passed, p.color.as_str(), p.cross_section.as_str()), ("L1", true, "BK", "2.5 mm²"), "{a} {b}");
+        let mut prj = Project::new_default();
+        let mut own = openecraft_core::symlib::from_def(&prj.symbol("cb1").unwrap(), &prj.symbols);
+        (own.pins[0].label, own.pins[1].label) = (a.into(), b.into());
+        let key = own.key.clone();
+        prj.symbols.push(own);
+        let (_, w2) = branch(&mut prj, &key);
+        assert!(!props(&prj, w2).passed, "a generic function");
+        prj.pages[0].symbols.iter_mut().find(|s| s.tag == "-F3").unwrap().function_def = "fn.cb1".into();
+        assert_eq!(props(&prj, w2).potential, "L1", "{a} {b}");
+    }
+}
+
+#[test]
 fn auxiliary_contacts_and_definitions_that_say_so_do_not_pass_the_potential() {
     let mut prj = Project::new_default();
     let (_, w2) = branch(&mut prj, "no");

@@ -469,6 +469,50 @@ fn a_device_whose_tag_has_spaces_is_renamed() {
 }
 
 #[test]
+fn the_line_type_table_is_one_step_when_the_gesture_ends() {
+    let mut session = session();
+    let start = project(&session);
+    let mut rows = vec![graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.0], ..Default::default() }];
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    rows[0].length = 8.0;
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    let rev = session.history.rev;
+    session.commit(true);
+    assert_eq!(session.history.rev, rev + 1);
+    assert_eq!(session.prj.line_types, rows);
+    session.undo();
+    assert_eq!(project(&session), start);
+}
+
+/// #768 review: a pattern edited in the Layers pane gives the shapes and layers of the line type the look older versions
+/// draw, as `set_line_type` does, so that they keep it when the line type is removed.
+#[test]
+fn a_pattern_edited_in_the_pane_updates_the_look_of_older_versions() {
+    let mut session = session();
+    edit(&mut session, |prj| {
+        prj.line_types.push(graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.5], ..Default::default() });
+        let mut layer = Layer::new("Long lines");
+        layer.set_line_type("Long", &prj.line_types);
+        prj.layers.push(layer);
+        let id = prj.new_id();
+        let mut s = Shape { id, a: openecraft_core::geom::p(20.0, 20.0), b: openecraft_core::geom::p(60.0, 20.0), ..Default::default() };
+        graphics::set_shape_line_type(&mut s, "Long", &prj.line_types);
+        prj.pages[0].graphics_mut().shapes_mut().push(s);
+    });
+    let dashed = |session: &Session| (session.prj.pages[0].graphics().shapes().last().unwrap().dashed, graphics::layer(&session.prj, "Long lines").unwrap().line_type);
+    assert_eq!(dashed(&session), (true, graphics::LineType::Dashed));
+    let mut rows = session.prj.line_types.clone();
+    rows[0].pattern = vec![3.0];
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    session.commit(true);
+    assert_eq!(session.prj.line_types, rows);
+    assert_eq!(dashed(&session), (false, graphics::LineType::Solid));
+    // A length the table refuses changes nothing.
+    rows[0].length = graphics::MAX_PATTERN + 1.0;
+    refused(&mut session, Step::OpenLineTypes(rows));
+}
+
+#[test]
 fn a_region_value_is_one_step_of_update_region_and_checked_by_it() {
     use openecraft_core::model::properties::{ObjectClass, PropDef};
     use openecraft_core::model::region::Region;

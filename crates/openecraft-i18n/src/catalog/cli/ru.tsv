@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Записываемый файл подпрое
 Take the changes over (otherwise only a preview)	Принять изменения (иначе только предварительный просмотр)
 Take the rights of the role away instead	Вместо этого отнять права роли
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Выносит листы в файл подпроекта; здесь они остаются заблокированными, пока подпроект не будет вставлен обратно
-Takes the checks switched off and the message levels of a check scheme file	Принимает отключённые проверки и уровни сообщений из файла схемы проверки
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Принимает отключённые проверки и уровни сообщений из файла схемы проверки в схему проверки проекта, которую проект затем использует
 Takes the settings a settings scheme file carries	Принимает настройки из файла схемы настроек
 Target folder id (root for the top folder); default the folder the project was opened from	ID целевой папки (root для верхней папки); по умолчанию папка, из которой был открыт проект
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Технические данные, которые должны совпадать, например {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

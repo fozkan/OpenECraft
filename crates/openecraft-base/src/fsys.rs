@@ -102,6 +102,14 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
         Ok(Box::new(()))
     }
 
+    /// Whether another holder has the lock of the operating system on the file `path`
+    /// ([`FileSystem::hold`]) now; false for a file that is missing. Asks without waiting
+    /// and makes nothing; a file that cannot be opened counts as held. In memory there is
+    /// no other program, so nothing is held.
+    fn is_held(&self, _path: &Path) -> bool {
+        false
+    }
+
     /// A number no other program using this file system draws, for the line of a
     /// [`Lock`]. The default is the hash seed of the process: random on the desktop; in
     /// the browser std has no entropy and every page draws the same, so a file system
@@ -325,6 +333,13 @@ impl FileSystem for Native {
         let file = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(path)?;
         file.lock()?;
         Ok(Box::new(file))
+    }
+
+    fn is_held(&self, path: &Path) -> bool {
+        match std::fs::File::open(path) {
+            Ok(file) => file.try_lock().is_err(),
+            Err(e) => e.kind() != ErrorKind::NotFound,
+        }
     }
 
     /// A folder as far as the system can: Windows opens none as a file (its renames are

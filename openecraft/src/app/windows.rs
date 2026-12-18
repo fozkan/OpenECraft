@@ -42,6 +42,7 @@ impl App {
     pub(super) fn windows(&mut self, ctx: &egui::Context) {
         self.discard_window(ctx);
         self.upgrade_window(ctx);
+        self.raised_window(ctx);
         self.reconnect_window(ctx);
         self.server_project_window(ctx);
         self.delete_page_window(ctx);
@@ -58,6 +59,7 @@ impl App {
         self.whats_new_window(ctx);
         self.template_windows(ctx);
         self.wizard_window(ctx);
+        self.library_sync_window(ctx);
     }
 
     /// What is done while a project opens (its analysis is built in the background):
@@ -88,6 +90,32 @@ impl App {
         let faded = egui::AreaState::load(&ctx, id).and_then(|a| a.last_became_visible_at).is_some_and(|t| ctx.input(|i| i.time) - t >= f64::from(ctx.global_style().animation_time));
         if faded {
             self.session.opening_shown();
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(50));
+    }
+
+    /// Shown while the project folder `name` is read beside the window
+    /// ([`App::read_folder`]): the window stays responsive. Cancel keeps the open project,
+    /// as a read on a share that stopped answering may never end.
+    pub(super) fn reading_window(&mut self, ui: &mut egui::Ui, name: &str) {
+        let ctx = ui.ctx().clone();
+        self.bare_title_bar(ui);
+        egui::CentralPanel::default().show(ui, |_| {});
+        let mut cancel = false;
+        egui::Area::new(egui::Id::unique("reading_project_folder")).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(&ctx, |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.set_width(420.0);
+                ui.heading(tr("Opening the project"));
+                ui.weak(openecraft_ui::io::short_name(name));
+                ui.add_space(8.0);
+                ui.label(tr("Reading the project folder"));
+                ui.add(egui::ProgressBar::new(0.0).animate(true));
+                ui.add_space(8.0);
+                cancel = ui.button(tr("Cancel")).clicked();
+            })
+        });
+        if cancel {
+            self.cancel_reading(&ctx);
         }
         ctx.request_repaint_after(std::time::Duration::from_millis(50));
     }
@@ -149,15 +177,20 @@ impl App {
                     self.perform(ctx, r);
                 }
             }
-            Some(None) => {
-                self.discard.cancel();
-                // What was read for the cancelled open belongs to no project.
-                self.opened = None;
-                // The start's project is not opened: its page waits no more.
-                self.pending_page = None;
-            }
+            Some(None) => self.discard_cancelled(ctx),
             None => {}
         }
+    }
+
+    /// Cancel in the question about unsaved changes.
+    pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
+        self.discard.cancel();
+        // What was read for the cancelled open belongs to no project.
+        self.opened = None;
+        // The start's project is not opened: its page waits no more.
+        self.pending_page = None;
+        // A close that stopped reading the folder of the last session again: it is read again.
+        self.resume_reopen(ctx);
     }
 
     /// Asks before a project of an older file format is upgraded as it opens (D-R5);
@@ -184,6 +217,43 @@ impl App {
             (Some(true), Some(up)) => self.agree_upgrade(ctx, up),
             (Some(false), Some(up)) => (up.decline)(self),
             _ => {}
+        }
+    }
+
+    /// Asks before a save raises the file or folder of a project to the newest file format
+    /// (D-R5); Cancel leaves the project unsaved.
+    fn raised_window(&mut self, ctx: &egui::Context) {
+        // Its window was closed meanwhile.
+        while self.raised.first().is_some_and(|r| self.session_of(r.project).is_none()) {
+            self.raised.remove(0);
+        }
+        let Some(question) = self.raised.first().map(|r| r.question.clone()) else { return };
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_raised")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(question);
+            ui.label(tr("The project now holds data the older file format cannot keep: connection numbers, planned connections, or further placements or auxiliary functions of a device."));
+            ui.label(tr("Earlier versions of OpenECraft cannot open the upgraded project."));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Upgrade")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(false);
+                }
+            });
+        });
+        match answer {
+            Some(true) => {
+                let r = self.raised.remove(0);
+                self.agree_raised(ctx, r);
+            }
+            Some(false) => {
+                self.raised.remove(0);
+                self.notify_warning(ctx, tr("The project was not saved."));
+            }
+            None => {}
         }
     }
 
@@ -322,7 +392,7 @@ impl App {
                         // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
                         let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
                         let bom = if is_bom { openecraft_integration::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
-                        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
+                        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, self.session.page, &bom, &[]);
                         // `integration::bom` leaves out the rows without a part: count the lines it keeps.
                         let mut line = 0;
                         for (row, target) in table.rows.iter().zip(&table.targets) {

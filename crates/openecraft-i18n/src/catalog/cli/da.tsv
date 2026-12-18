@@ -306,7 +306,7 @@ Subproject file to write (.oec)	Delprojektfil, der skal skrives (.oec)
 Take the changes over (otherwise only a preview)	Overtag ændringerne (ellers kun en forhåndsvisning)
 Take the rights of the role away instead	Fratag i stedet rollens rettigheder
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Udtager sider som en delprojektfil; de forbliver låst her, indtil delprojektet indsættes igen
-Takes the checks switched off and the message levels of a check scheme file	Overtager de kontroller, der er slået fra, og meddelelsesniveauerne fra en kontrolskemafil
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Overtager de kontroller, der er slået fra, og meddelelsesniveauerne fra en kontrolskemafil i et kontrolskema i projektet, som projektet derefter bruger
 Takes the settings a settings scheme file carries	Overtager de indstillinger, som en indstillingsskemafil indeholder
 Target folder id (root for the top folder); default the folder the project was opened from	Målmappens id (root for den øverste mappe); standard er den mappe, projektet blev åbnet fra
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Tekniske data, der skal passe, f.eks. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}

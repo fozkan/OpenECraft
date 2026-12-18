@@ -20,6 +20,8 @@ pub struct Options {
     pub author: Option<String>,
     /// All parameters as one JSON object (`--json '{…}'`).
     pub json: Option<String>,
+    /// `--upgrade`: a project of an older file format may be written over.
+    pub upgrade: bool,
     pub help: bool,
     /// `--version` / `-V`.
     pub version: bool,
@@ -40,9 +42,9 @@ pub fn parse(argv: &[String]) -> Result<Invocation, String> {
 }
 
 /// The options a command may have a parameter of the same name for: `parts_connect
-/// --token`, `vault_download --version`, `import_pdf_comments --author`. No other option gives way to a command, so a
+/// --token`, `vault_download --version`, `import_pdf_comments --author`, `save_project --upgrade`. No other option gives way to a command, so a
 /// plugin command cannot take `--project` or `--lang` away from the command line.
-const SHARED_NAMES: [&str; 3] = ["token", "version", "author"];
+const SHARED_NAMES: [&str; 4] = ["token", "version", "author", "upgrade"];
 
 /// Like [`parse`], for a command whose parameters are `command_params`: after the
 /// command word, `--token` and `--version` are parameters of the command when it has
@@ -52,7 +54,7 @@ const SHARED_NAMES: [&str; 3] = ["token", "version", "author"];
 /// itself (`--version -h` asks for help).
 pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation, String> {
     let mut inv = Invocation::default();
-    let mut words = cli_words(argv, &["help", "version"], &["p"]).into_iter().peekable();
+    let mut words = cli_words(argv, &["help", "version", "upgrade"], &["p"]).into_iter().peekable();
     while let Some(word) = words.next() {
         if inv.command.is_some() {
             if let CliWord::Pair(name, value) = &word {
@@ -90,6 +92,10 @@ pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation,
             }
             "version" => {
                 inv.options.version = true;
+                continue;
+            }
+            "upgrade" => {
+                inv.options.upgrade = value.as_deref() != Some("false");
                 continue;
             }
             "p" | "project" => &mut inv.options.project,

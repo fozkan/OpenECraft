@@ -1,5 +1,5 @@
-//! Cards, chips, toolbars and segmented tabs shared by the panes and dialogs of the editor, the
-//! parts manager and the website, drawn with the tones of [`crate::style`].
+//! Cards, chips, toolbars, segmented tabs and table headers shared by the panes and dialogs of
+//! the editor, the parts manager and the website, drawn with the tones of [`crate::style`].
 
 use egui::{Color32, CornerRadius, Frame, Margin, RichText, Sense, Stroke, StrokeKind, Ui, Vec2};
 use crate::icons::{self, Icon};
@@ -8,14 +8,15 @@ use crate::style::{self, Level};
 /// Elevated tonal card with a 1 px border and calm inner spacing.
 pub fn card<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
     let s = style::tones(ui.visuals());
+    let margin = style::card_margin(ui.spacing());
     Frame::new()
         .fill(s.card)
         .stroke(Stroke::new(1.0, s.card_border))
         .corner_radius(CornerRadius::same(8))
-        .inner_margin(Margin::symmetric(10, 8))
+        .inner_margin(margin)
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
-            // Not below the density of the shell (`style::touch`).
+            // Not below the density of the shell (`style::Density`).
             let gap = ui.spacing().item_spacing.y.max(6.0);
             ui.spacing_mut().item_spacing.y = gap;
             let v = ui.visuals_mut();
@@ -65,9 +66,10 @@ pub fn identity_header<R>(
     let s = style::tones(ui.visuals());
     card(ui, |ui| {
         ui.horizontal(|ui| {
-            let (rect, _) = ui.allocate_exact_size(Vec2::splat(28.0), Sense::hover());
+            let side = ui.spacing().interact_size.y + 8.0;
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(side), Sense::hover());
             ui.painter().rect_filled(rect, CornerRadius::same(6), s.accent_soft);
-            icons::paint(ui.painter(), rect.shrink(6.0), icon, s.accent_fg);
+            icons::paint(ui.painter(), rect.shrink(side * 3.0 / 14.0), icon, s.accent_fg);
             ui.add_space(2.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 1.0;
@@ -198,17 +200,18 @@ pub fn segmented_tabs_with_tips<T: Copy + PartialEq>(
 /// Subtle tonal top toolbar container for list/table panes.
 pub fn toolbar<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
     let s = style::tones(ui.visuals());
+    let margin = style::toolbar_margin(ui.spacing());
     let r = Frame::new()
         .fill(s.card)
         .stroke(Stroke::new(1.0, s.card_border))
         .corner_radius(CornerRadius::same(6))
-        .inner_margin(Margin::symmetric(8, 5))
+        .inner_margin(margin)
         .show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             body(ui)
         })
         .inner;
-    ui.add_space(4.0);
+    ui.add_space(ui.spacing().item_spacing.y);
     r
 }
 
@@ -216,6 +219,37 @@ pub fn toolbar<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
 /// rest of the width. A right-to-left layout of its own would be as high as the space left.
 pub fn row_from_right<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
     ui.horizontal(|ui| ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), body).inner).inner
+}
+
+/// A table as a grid whose first row is a [`table_header`]: that row on the `header` surface,
+/// every other row below it on `row_alt`.
+pub fn table(id_salt: impl std::hash::Hash + std::fmt::Debug) -> egui::Grid {
+    egui::Grid::new(id_salt).with_row_color(|row, style| {
+        let s = style::tones(&style.visuals);
+        match row {
+            0 => Some(s.header),
+            r if r % 2 == 0 => Some(s.row_alt),
+            _ => None,
+        }
+    })
+}
+
+/// The header row of a [`table`], one title per column (empty: none), as high as a row of the
+/// density (`interact_size.y`). Ends the row; returns the rect of its cells.
+pub fn table_header(ui: &mut Ui, titles: &[&str]) -> egui::Rect {
+    let h = ui.spacing().interact_size.y;
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let color = ui.visuals().strong_text_color();
+    let mut row = egui::Rect::NOTHING;
+    for &title in titles {
+        let g = ui.painter().layout_no_wrap(title.to_string(), font.clone(), color);
+        let (rect, resp) = ui.allocate_exact_size(Vec2::new(g.size().x, h.max(g.size().y)), Sense::hover());
+        resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ColumnHeader, true, title));
+        ui.painter().galley(egui::pos2(rect.left(), rect.center().y - g.size().y / 2.0), g, color);
+        row = row.union(rect);
+    }
+    ui.end_row();
+    row
 }
 
 /// Floating dialog frame with a crisp border and soft elevation.
