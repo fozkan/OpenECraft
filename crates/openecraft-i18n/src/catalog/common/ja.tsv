@@ -29,6 +29,10 @@ Add link	リンクを追加
 Add to favorites	お気に入りに追加
 Address	アドレス
 Administrator	管理者
+Align bottom	下揃え
+Align left	左揃え
+Align right	右揃え
+Align top	上揃え
 Aluminium	アルミニウム
 Ambient temperature	周囲温度
 Angle	角度
@@ -79,7 +83,9 @@ Catalog id	カタログ ID
 Category	カテゴリ
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	カテゴリ。\" / \" でレベルを区切ります。例: モーター / スターデルタ
 Centimetre	センチメートル
+Centre horizontally	左右中央揃え
 Centre point	中心
+Centre vertically	上下中央揃え
 Centred	中央
 Certificates	証明書
 Change	変更

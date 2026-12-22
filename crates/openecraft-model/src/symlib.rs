@@ -10,7 +10,7 @@
 //! large as all others.
 
 use openecraft_i18n::{tr, tr_fmt};
-use crate::geom::{dist_to_segment, p, P, GRID};
+use crate::geom::{dist_to_segment, p, P, R, GRID};
 use crate::model::standards::{Standards, GENERAL};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
@@ -748,6 +748,91 @@ pub fn hit(u: &UserSymbol, q: P, tol: f32) -> Option<Hit> {
         .filter(|(_, d)| *d <= tol)
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(i, _)| Hit::Prim(i))
+}
+
+/// The pins and graphics in the window `w`: those inside it, or with `crossing` those it touches
+/// (a window dragged from right to left). Texts and property blocks have no extent and are not taken.
+pub fn within(u: &UserSymbol, w: R, crossing: bool) -> Vec<Hit> {
+    let pins = u.pins.iter().enumerate().filter(|(_, pin)| w.contains(pin.pos)).map(|(i, _)| Hit::Pin(i));
+    let prims = u.prims.iter().enumerate().filter_map(|(i, prim)| {
+        let b = symbols::prim_bounds(prim);
+        if !b.is_valid() {
+            return None;
+        }
+        let taken = if crossing { b.min.x <= w.max.x && b.max.x >= w.min.x && b.min.y <= w.max.y && b.max.y >= w.min.y } else { w.contains_rect(&b) };
+        taken.then_some(Hit::Prim(i))
+    });
+    pins.chain(prims).collect()
+}
+
+/// The extent of a pin or graphic of `u`; `None` for a texts or property block.
+pub fn hit_bounds(u: &UserSymbol, h: Hit) -> Option<R> {
+    let b = match h {
+        Hit::Pin(i) => u.pins.get(i).map(|pin| R::from_points(pin.pos, pin.pos))?,
+        Hit::Prim(i) => u.prims.get(i).map(symbols::prim_bounds)?,
+    };
+    b.is_valid().then_some(b)
+}
+
+/// Moves a pin or graphic of `u` by `d`.
+pub fn translate_hit(u: &mut UserSymbol, h: Hit, d: P) {
+    match h {
+        Hit::Pin(i) if i < u.pins.len() => u.pins[i].pos = u.pins[i].pos + d,
+        Hit::Prim(i) if i < u.prims.len() => translate(&mut u.prims[i], d),
+        _ => {}
+    }
+}
+
+/// The edges and middles a selection is aligned to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Align {
+    Left,
+    Right,
+    Top,
+    Bottom,
+    HCentre,
+    VCentre,
+}
+
+/// Moves the other elements of `group` to the edge or middle of its first element, the reference,
+/// which stays where it is.
+pub fn align(u: &mut UserSymbol, group: &[Hit], how: Align) {
+    let items: Vec<(Hit, R)> = group.iter().filter_map(|&h| hit_bounds(u, h).map(|b| (h, b))).collect();
+    let Some(&(reference, all)) = items.first() else {
+        return;
+    };
+    for (h, b) in items.into_iter().filter(|(h, _)| *h != reference) {
+        let d = match how {
+            Align::Left => p(all.min.x - b.min.x, 0.0),
+            Align::Right => p(all.max.x - b.max.x, 0.0),
+            Align::Top => p(0.0, all.min.y - b.min.y),
+            Align::Bottom => p(0.0, all.max.y - b.max.y),
+            Align::HCentre => p(all.center().x - b.center().x, 0.0),
+            Align::VCentre => p(0.0, all.center().y - b.center().y),
+        };
+        translate_hit(u, h, d);
+    }
+}
+
+/// Spaces the elements of `group` evenly along `x` (or `y`), keeping the outermost two.
+pub fn distribute(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
+    let span = |b: &R| if vertical { (b.min.y, b.max.y) } else { (b.min.x, b.max.x) };
+    let mut items: Vec<(Hit, R)> = group.iter().filter_map(|&h| hit_bounds(u, h).map(|b| (h, b))).collect();
+    if items.len() < 3 {
+        return;
+    }
+    items.sort_by(|a, b| (span(&a.1).0 + span(&a.1).1).total_cmp(&(span(&b.1).0 + span(&b.1).1)));
+    let first = span(&items[0].1).0;
+    let last = span(&items[items.len() - 1].1).1;
+    let sizes: f32 = items.iter().map(|(_, b)| span(b).1 - span(b).0).sum();
+    let gap = (last - first - sizes) / (items.len() - 1) as f32;
+    let mut at = first;
+    for (h, b) in items {
+        let (lo, hi) = span(&b);
+        let d = if vertical { p(0.0, at - lo) } else { p(at - lo, 0.0) };
+        translate_hit(u, h, d);
+        at += hi - lo + gap;
+    }
 }
 
 /// Moves a primitive by `d`.

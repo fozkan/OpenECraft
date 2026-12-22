@@ -105,10 +105,6 @@ Alarm limit H	Limită de alarmă H
 Alarm limit HH	Limită de alarmă HH
 Alarm limit L	Limită de alarmă L
 Alarm limit LL	Limită de alarmă LL
-Align bottom	Aliniere jos
-Align left	Aliniere la stânga
-Align right	Aliniere la dreapta
-Align top	Aliniere sus
 All aspects (with product)	Toate aspectele (cu produs)
 All devices of page {} are in the schematic already	Toate dispozitivele paginii {} sunt deja în schemă
 All symbols of the library instead of those the project uses	Toate simbolurile bibliotecii în locul celor folosite de proiect
@@ -278,8 +274,6 @@ Capacitor, polarized	Condensator, polarizat
 Category tree of the part browser	Arborele de categorii al browserului de piese
 Ceiling	Tavan
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Temperaturile celulelor: {} °C (U max.), {} °C (U medie), {} °C (U min.)
-Centre horizontally	Centrare pe orizontală
-Centre vertically	Centrare pe verticală
 Centrifugal pump	Pompă centrifugă
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Modificat în dosarul proiectului de alt program și, de asemenea, în proiectul deschis: {}{}. Salvați proiectul sub alt nume sau deschideți-l din nou și repetați modificările
 Changed since mounted	Modificat de la montare

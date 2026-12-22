@@ -100,10 +100,6 @@ Alarm limit H	경보 한계 H
 Alarm limit HH	경보 한계 HH
 Alarm limit L	경보 한계 L
 Alarm limit LL	경보 한계 LL
-Align bottom	아래쪽 맞춤
-Align left	왼쪽 맞춤
-Align right	오른쪽 맞춤
-Align top	위쪽 맞춤
 All aspects (with product)	모든 측면(제품 포함)
 All devices of page {} are in the schematic already	{} 페이지의 모든 장치가 이미 회로도에 있습니다
 Ammeter	전류계
@@ -262,8 +258,6 @@ Capacitor	커패시터
 Capacitor, polarized	커패시터, 유극
 Ceiling	천장
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	셀 온도: {} °C (U 최대), {} °C (U 평균), {} °C (U 최소)
-Centre horizontally	가로 가운데 맞춤
-Centre vertically	세로 가운데 맞춤
 Centrifugal pump	원심 펌프
 Changed since mounted	장착 후 변경됨
 Changed since wired	배선 후 변경됨

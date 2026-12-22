@@ -99,10 +99,6 @@ Alarm limit H	报警限值 H
 Alarm limit HH	报警限值 HH
 Alarm limit L	报警限值 L
 Alarm limit LL	报警限值 LL
-Align bottom	底端对齐
-Align left	左对齐
-Align right	右对齐
-Align top	顶端对齐
 All aspects (with product)	所有方面（含产品）
 All devices of page {} are in the schematic already	页 {} 的所有设备都已在原理图中
 Ammeter	电流表
@@ -258,8 +254,6 @@ Capacitive sensor, 3-wire	电容式传感器，3 线制
 Capacitor	电容器
 Capacitor, polarized	电容器，极性
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	电池温度：{} °C（U 最大），{} °C（U 平均），{} °C（U 最小）
-Centre horizontally	水平居中
-Centre vertically	垂直居中
 Centrifugal pump	离心泵
 Changed since mounted	自安装后已更改
 Changed since wired	接线后已更改

@@ -661,23 +661,30 @@ impl SymbolDef {
     }
 }
 
+/// Bounding box of one graphic primitive; empty ([`R::nothing`]) for texts, fields and property blocks.
+pub fn prim_bounds(prim: &Prim) -> R {
+    let mut bounds = R::nothing();
+    match prim {
+        Prim::Line { a, b, .. } => {
+            bounds.extend(*a);
+            bounds.extend(*b);
+        }
+        Prim::Poly { pts, .. } | Prim::Path { pts, .. } => pts.iter().for_each(|q| bounds.extend(*q)),
+        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => corners.iter().for_each(|q| bounds.extend(*q)),
+        Prim::Circle { c, r, .. } => {
+            bounds.extend(p(c.x - r, c.y - r));
+            bounds.extend(p(c.x + r, c.y + r));
+        }
+        Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => {}
+    }
+    bounds
+}
+
 /// Bounding box of a symbol's graphics and pins (texts are not included).
 pub fn bounds_of(prims: &[Prim], pins: impl Iterator<Item = P>) -> R {
     let mut bounds = R::nothing();
     for prim in prims {
-        match prim {
-            Prim::Line { a, b, .. } => {
-                bounds.extend(*a);
-                bounds.extend(*b);
-            }
-            Prim::Poly { pts, .. } | Prim::Path {pts,..} => pts.iter().for_each(|q| bounds.extend(*q)),
-            Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => corners.iter().for_each(|q| bounds.extend(*q)),
-            Prim::Circle { c, r, .. } => {
-                bounds.extend(p(c.x - r, c.y - r));
-                bounds.extend(p(c.x + r, c.y + r));
-            }
-            Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => {}
-        }
+        bounds.union(prim_bounds(prim));
     }
     for q in pins {
         bounds.extend(q);

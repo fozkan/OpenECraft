@@ -29,6 +29,10 @@ Add link	添加链接
 Add to favorites	添加到收藏夹
 Address	地址
 Administrator	管理员
+Align bottom	底端对齐
+Align left	左对齐
+Align right	右对齐
+Align top	顶端对齐
 Aluminium	铝
 Ambient temperature	环境温度
 Angle	角度
@@ -78,7 +82,9 @@ Catalog	目录
 Catalog id	目录 ID
 Category	类别
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	类别；\" / \" 分隔其层级，例如 电机 / 星三角
+Centre horizontally	水平居中
 Centre point	圆心
+Centre vertically	垂直居中
 Centred	居中
 Certificates	证书
 Change	更改

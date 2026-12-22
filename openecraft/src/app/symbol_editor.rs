@@ -186,6 +186,7 @@ impl App {
                                     se.set_tool(t);
                                 }
                             }
+                            ui.checkbox(&mut se.snap, tr("Snap to grid")).on_hover_text(tr("Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement"));
                         });
                         if se.tool == SymTool::Text {
                             ui.horizontal(|ui| {

@@ -29,6 +29,10 @@ Add link	Bağlantı ekle
 Add to favorites	Sık kullanılanlara ekle
 Address	Adres
 Administrator	Yönetici
+Align bottom	Alta hizala
+Align left	Sola hizala
+Align right	Sağa hizala
+Align top	Üste hizala
 Aluminium	Alüminyum
 Ambient temperature	Ortam sıcaklığı
 Angle	Açı
@@ -81,7 +85,9 @@ Catalog id	Katalog kimliği
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" düzeylerini ayırır, ör. Motorlar / Yıldız-üçgen
 Centimetre	Santimetre
+Centre horizontally	Yatay ortala
 Centre point	Merkez
+Centre vertically	Dikey ortala
 Centred	Ortalanmış
 Certificates	Sertifikalar
 Change	Değişiklik

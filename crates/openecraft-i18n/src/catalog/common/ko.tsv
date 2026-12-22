@@ -29,6 +29,10 @@ Add link	링크 추가
 Add to favorites	즐겨찾기에 추가
 Address	주소
 Administrator	관리자
+Align bottom	아래쪽 맞춤
+Align left	왼쪽 맞춤
+Align right	오른쪽 맞춤
+Align top	위쪽 맞춤
 Aluminium	알루미늄
 Ambient temperature	주위 온도
 Angle	각도
@@ -78,7 +82,9 @@ Catalog	카탈로그
 Catalog id	카탈로그 ID
 Category	범주
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	범주. \" / \"로 수준을 구분합니다. 예: 모터 / 스타-델타
+Centre horizontally	가로 가운데 맞춤
 Centre point	중심
+Centre vertically	세로 가운데 맞춤
 Centred	가운데
 Certificates	인증서
 Change	변경

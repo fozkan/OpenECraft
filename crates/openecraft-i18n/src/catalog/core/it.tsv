@@ -105,10 +105,6 @@ Alarm limit H	Limite di allarme H
 Alarm limit HH	Limite di allarme HH
 Alarm limit L	Limite di allarme L
 Alarm limit LL	Limite di allarme LL
-Align bottom	Allinea in basso
-Align left	Allinea a sinistra
-Align right	Allinea a destra
-Align top	Allinea in alto
 All aspects (with product)	Tutti gli aspetti (con prodotto)
 All devices of page {} are in the schematic already	Tutti i dispositivi della pagina {} sono già nello schema
 All symbols of the library instead of those the project uses	Tutti i simboli della libreria invece di quelli usati dal progetto
@@ -278,8 +274,6 @@ Capacitor, polarized	Condensatore, polarizzato
 Category tree of the part browser	Albero delle categorie del browser degli articoli
 Ceiling	Soffitto
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Temperature di cella: {} °C (U max), {} °C (U media), {} °C (U min)
-Centre horizontally	Centra orizzontalmente
-Centre vertically	Centra verticalmente
 Centrifugal pump	Pompa centrifuga
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Modificato nella cartella del progetto da un altro programma e anche nel progetto aperto: {}{}. Salvare il progetto con un altro nome, oppure riaprirlo e ripetere le modifiche
 Changed since mounted	Modificato dopo il montaggio

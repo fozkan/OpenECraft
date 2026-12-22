@@ -29,6 +29,10 @@ Add link	Link toevoegen
 Add to favorites	Toevoegen aan favorieten
 Address	Adres
 Administrator	Beheerder
+Align bottom	Onder uitlijnen
+Align left	Links uitlijnen
+Align right	Rechts uitlijnen
+Align top	Boven uitlijnen
 Aluminium	Aluminium
 Ambient temperature	Omgevingstemperatuur
 Angle	Hoek
@@ -81,7 +85,9 @@ Catalog id	Catalogus-ID
 Category	Categorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categorie; \" / \" scheidt de niveaus, bijv. Motoren / Ster-driehoek
 Centimetre	Centimeter
+Centre horizontally	Horizontaal centreren
 Centre point	Centrum
+Centre vertically	Verticaal centreren
 Centred	Gecentreerd
 Certificates	Certificaten
 Change	Wijziging

@@ -105,10 +105,6 @@ Alarm limit H	Аварийный предел H
 Alarm limit HH	Аварийный предел HH
 Alarm limit L	Аварийный предел L
 Alarm limit LL	Аварийный предел LL
-Align bottom	Выровнять по нижнему краю
-Align left	Выровнять по левому краю
-Align right	Выровнять по правому краю
-Align top	Выровнять по верхнему краю
 All aspects (with product)	Все аспекты (с изделием)
 All devices of page {} are in the schematic already	Все устройства листа {} уже есть на схеме
 All symbols of the library instead of those the project uses	Все символы библиотеки вместо тех, что используются в проекте
@@ -277,8 +273,6 @@ Capacitor, polarized	Конденсатор, полярный
 Category tree of the part browser	Дерево категорий обозревателя изделий
 Ceiling	Потолок
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Температуры элементов: {} °C (U макс.), {} °C (U средн.), {} °C (U мин.)
-Centre horizontally	Центрировать по горизонтали
-Centre vertically	Центрировать по вертикали
 Centrifugal pump	Центробежный насос
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Изменено в папке проекта другой программой, а также в открытом проекте: {}{}. Сохраните проект под другим именем или откройте его заново и повторите изменения
 Changed since mounted	Изменено после монтажа

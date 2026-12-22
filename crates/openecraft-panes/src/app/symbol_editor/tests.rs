@@ -167,3 +167,87 @@ fn what_stays_drawn_with_the_built_in_symbol_is_told() {
     assert!(told.contains(&tr_fmt!("{} on released pages were left as they are", 1)), "{told}");
     assert!(told.contains(&tr_fmt!("{} on pages locked by other users were left as they are", 3)), "{told}");
 }
+
+#[test]
+fn delete_removes_the_whole_group_and_else_the_element_under_the_pointer() {
+    let line = |x: f32| Prim::Line { a: openecraft_core::geom::p(x, 0.0), b: openecraft_core::geom::p(x + 1.0, 0.0), dashed: false };
+    let symbol = || UserSymbol {
+        prims: vec![line(0.0), line(2.0), line(4.0)],
+        pins: vec![UserPin { pos: openecraft_core::geom::p(9.0, 9.0), ..Default::default() }, UserPin { pos: openecraft_core::geom::p(8.0, 8.0), ..Default::default() }],
+        ..Default::default()
+    };
+    let mut u = symbol();
+    let mut se = SymbolEditor { group: vec![Hit::Prim(0), Hit::Prim(2), Hit::Pin(0)], hit: Some(Hit::Prim(0)), ..Default::default() };
+    delete_hit(&mut se, &mut u);
+    assert_eq!(u.prims.len(), 1);
+    assert_eq!(u.prims[0].clone(), line(2.0));
+    assert_eq!(u.pins.len(), 1);
+    assert!(se.group.is_empty() && se.hit.is_none());
+
+    let mut u = symbol();
+    let mut se = SymbolEditor { hit: Some(Hit::Prim(1)), ..Default::default() };
+    delete_hit(&mut se, &mut u);
+    assert_eq!(u.prims.len(), 2);
+    assert_eq!(u.pins.len(), 2);
+}
+
+#[test]
+fn paste_adds_the_copied_elements_centred_on_the_pointer_and_selects_them() {
+    let line = Prim::Line { a: openecraft_core::geom::p(0.0, 0.0), b: openecraft_core::geom::p(2.0, 0.0), dashed: false };
+    let mut u = UserSymbol { prims: vec![line.clone()], ..Default::default() };
+    let mut se = SymbolEditor { clip: Some(UserSymbol { prims: vec![line.clone()], ..Default::default() }), ..Default::default() };
+    paste(&mut se, &mut u, Some(openecraft_core::geom::p(50.0, 50.0)));
+    assert_eq!(u.prims.len(), 2);
+    assert_eq!(se.group, vec![Hit::Prim(1)]);
+    let c = symlib::hit_bounds(&u, Hit::Prim(1)).expect("pasted line").center();
+    assert_eq!((c.x, c.y), (50.0, 50.0));
+    assert_eq!(u.prims[0], line, "the original stays where it was");
+}
+
+#[test]
+fn copy_takes_the_selection_and_nothing_when_it_is_empty() {
+    let line = Prim::Line { a: openecraft_core::geom::p(0.0, 0.0), b: openecraft_core::geom::p(2.0, 0.0), dashed: false };
+    let u = UserSymbol { prims: vec![line.clone(), line], ..Default::default() };
+    let mut se = SymbolEditor::default();
+    copy_selection(&mut se, &u);
+    assert!(se.clip.is_none(), "nothing selected, nothing copied");
+    se.group = vec![Hit::Prim(1)];
+    copy_selection(&mut se, &u);
+    assert_eq!(se.clip.map(|c| c.prims.len()), Some(1));
+}
+
+#[test]
+fn the_snap_check_box_turns_snapping_off_for_the_editor() {
+    let q = openecraft_core::geom::p(1.3, 2.7);
+    let mut se = SymbolEditor::default();
+    assert_eq!(se.snapped(q, 1.0), openecraft_core::geom::p(1.0, 3.0));
+    se.snap = false;
+    assert_eq!(se.snapped(q, 1.0), q);
+}
+
+#[test]
+fn a_group_moves_as_one_and_a_flag_changes_on_every_element_that_has_it() {
+    let line = |x: f32| Prim::Line { a: openecraft_core::geom::p(x, 0.0), b: openecraft_core::geom::p(x + 1.0, 0.0), dashed: false };
+    let mut u = UserSymbol { prims: vec![line(0.0), line(10.0), line(20.0)], pins: vec![UserPin { pos: openecraft_core::geom::p(5.0, 5.0), ..Default::default() }], ..Default::default() };
+    let group = [Hit::Prim(0), Hit::Prim(1), Hit::Pin(0)];
+    translate_group(&mut u, &group, openecraft_core::geom::p(2.0, -1.0));
+    assert_eq!(symlib::hit_bounds(&u, Hit::Prim(0)).map(|b| b.min.x), Some(2.0));
+    assert_eq!(symlib::hit_bounds(&u, Hit::Prim(1)).map(|b| b.min.x), Some(12.0));
+    assert_eq!(u.pins[0].pos, openecraft_core::geom::p(7.0, 4.0));
+    assert_eq!(symlib::hit_bounds(&u, Hit::Prim(2)).map(|b| b.min.x), Some(20.0), "not selected: stays");
+
+    set_flag(&mut u.prims[0], Flag::Dashed, true);
+    assert_eq!(flag_of(&u.prims[0], Flag::Dashed), Some(true));
+    assert_eq!(flag_of(&u.prims[0], Flag::Filled), None, "a line has no fill");
+}
+
+#[test]
+fn length_of_several_lines_is_set_on_each_and_keeps_its_start() {
+    let line = |x: f32, len: f32| Prim::Line { a: openecraft_core::geom::p(x, 0.0), b: openecraft_core::geom::p(x + len, 0.0), dashed: false };
+    let mut u = UserSymbol { prims: vec![line(0.0, 2.0), line(10.0, 5.0)], ..Default::default() };
+    for prim in &mut u.prims {
+        symbol_grips::set_length(prim, 4.0);
+    }
+    assert_eq!(u.prims[0], line(0.0, 4.0));
+    assert_eq!(u.prims[1], line(10.0, 4.0));
+}

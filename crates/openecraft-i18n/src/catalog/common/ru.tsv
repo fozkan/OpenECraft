@@ -29,6 +29,10 @@ Add link	Добавить ссылку
 Add to favorites	Добавить в избранное
 Address	Адрес
 Administrator	Администратор
+Align bottom	Выровнять по нижнему краю
+Align left	Выровнять по левому краю
+Align right	Выровнять по правому краю
+Align top	Выровнять по верхнему краю
 Aluminium	Алюминий
 Ambient temperature	Температура окружающей среды
 Angle	Угол
@@ -81,7 +85,9 @@ Catalog id	ID каталога
 Category	Категория
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Категория; \" / \" разделяет её уровни, например, Двигатели / Звезда-треугольник
 Centimetre	Сантиметр
+Centre horizontally	Центрировать по горизонтали
 Centre point	Центр
+Centre vertically	Центрировать по вертикали
 Centred	По центру
 Certificates	Сертификаты
 Change	Изменение

@@ -1593,6 +1593,7 @@ Graphic	Grafik	Graphique	Gráfico
 Graphic line	Grafische Linie	Ligne graphique	Línea gráfica
 Graphic rectangle	Grafisches Rechteck	Rectangle graphique	Rectángulo gráfico
 Graphical form	Grafisches Formular	Formulaire graphique	Formulario gráfico
+Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement	Grafik rastet auf 0,5 mm ein, Anschlusspunkte auf das 4-mm-Raster; aus: freie Platzierung	Les graphiques s'accrochent au pas de 0,5 mm, les points de connexion à la grille de 4 mm ; désactivé : placement libre	Los gráficos se ajustan a 0,5 mm, los puntos de conexión a la cuadrícula de 4 mm; desactivado: colocación libre
 Greatest distance of the conductor holders on the roof and on the walls	Größter Abstand der Leitungshalter auf dem Dach und an den Wänden	Plus grande distance des supports de conducteur sur le toit et sur les murs	Distancia máxima de los soportes de conductor en el tejado y en los muros
 Greatest distance of the posts along a table	Größter Abstand der Pfosten entlang eines Modultischs	Plus grande distance des pieux le long d'une table	Mayor distancia de los postes a lo largo de una mesa
 Greatest distance of the roof hooks along a rail	Größter Abstand der Dachhaken entlang einer Schiene	Plus grande distance des crochets de toit le long d'un rail	Mayor distancia de los ganchos de tejado a lo largo de un perfil
@@ -3566,6 +3567,7 @@ Smallest cross-section of control circuits	Kleinster Querschnitt von Steuerstrom
 Smallest cross-section of power circuits	Kleinster Querschnitt von Hauptstromkreisen	Section minimale des circuits de puissance	Sección mínima de los circuitos de potencia
 Smallest room	Kleinster Raum	Plus petite pièce	Sala más pequeña
 Smooth curve through the clicked points	Glatte Kurve durch die angeklickten Punkte	Courbe lisse passant par les points cliqués	Curva suave que pasa por los puntos pulsados
+Snap to grid	Raster einrasten	Accrocher à la grille	Ajustar a la cuadrícula
 Snap to the centre of circles, arcs and ellipses	Fängt am Zentrum von Kreisen, Bögen und Ellipsen	S'accroche au centre des cercles, arcs et ellipses	Se ajusta al centro de círculos, arcos y elipses
 Snap to the ends of wires, lines and arcs and to connection points	Fängt an den Enden von Leitungen, Linien und Bögen und an Anschlusspunkten	S'accroche aux extrémités des fils, lignes et arcs et aux points de connexion	Se ajusta a los extremos de cables, líneas y arcos y a los puntos de conexión
 Snap to the middle of wires, lines and arcs	Fängt am Mittelpunkt von Leitungen, Linien und Bögen	S'accroche au milieu des fils, lignes et arcs	Se ajusta al punto medio de cables, líneas y arcos
@@ -4726,6 +4728,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} does not exist	{} existiert nicht	{} n'existe pas	{} no existe
 {} doors	{} Türen	{} portes	{} puertas
 {} down conductors with test joints, {} m of conductors	{} Ableitungen mit Trennstellen, {} m Leitungen	{} conducteurs de descente avec bornes de contrôle, {} m de conducteurs	{} bajantes con puntos de seccionamiento, {} m de conductores
+{} elements selected	{} Elemente ausgewählt	{} éléments sélectionnés	{} elementos seleccionados
 {} entries in {}	{} Einträge in {}	{} entrées dans {}	{} entradas en {}
 {} errors	{} Fehler	{} erreurs	{} errores
 {} errors, 1 warning	{} Fehler, 1 Warnung	{} erreurs, 1 avertissement	{} errores, 1 advertencia

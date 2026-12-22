@@ -29,6 +29,10 @@ Add link	Přidat odkaz
 Add to favorites	Přidat k oblíbeným
 Address	Adresa
 Administrator	Správce
+Align bottom	Zarovnat dolů
+Align left	Zarovnat doleva
+Align right	Zarovnat doprava
+Align top	Zarovnat nahoru
 Aluminium	Hliník
 Ambient temperature	Okolní teplota
 Angle	Úhel
@@ -81,7 +85,9 @@ Catalog id	ID katalogu
 Category	Kategorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategorie; \" / \" odděluje její úrovně, např. Motory / Hvězda-trojúhelník
 Centimetre	Centimetr
+Centre horizontally	Zarovnat vodorovně na střed
 Centre point	Střed
+Centre vertically	Zarovnat svisle na střed
 Centred	Na střed
 Certificates	Certifikáty
 Change	Změna

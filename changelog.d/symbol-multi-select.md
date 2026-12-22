@@ -1,0 +1,2 @@
+- **Symbol editor multi-select:** drag a window on empty canvas to select the pins and graphics it encloses (from right to left, those it touches); Ctrl or Shift click adds or removes one element. A drag moves the whole selection and Delete removes it.
+- **Symbol editor menu:** right-click on the selection (or an element) for copy, paste, delete, align left/right/top/bottom and distribute horizontally/vertically.

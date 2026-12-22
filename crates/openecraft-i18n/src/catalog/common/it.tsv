@@ -29,6 +29,10 @@ Add link	Aggiungi link
 Add to favorites	Aggiungi ai preferiti
 Address	Indirizzo
 Administrator	Amministratore
+Align bottom	Allinea in basso
+Align left	Allinea a sinistra
+Align right	Allinea a destra
+Align top	Allinea in alto
 Aluminium	Alluminio
 Ambient temperature	Temperatura ambiente
 Angle	Angolo
@@ -81,7 +85,9 @@ Catalog id	ID catalogo
 Category	Categoria
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categoria; \" / \" separa i suoi livelli, ad es. Motori / Stella-triangolo
 Centimetre	Centimetro
+Centre horizontally	Centra orizzontalmente
 Centre point	Centro
+Centre vertically	Centra verticalmente
 Centred	Centrato
 Certificates	Certificati
 Change	Modifica

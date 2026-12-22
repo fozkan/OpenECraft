@@ -30,6 +30,10 @@ Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
+Align bottom	Igazítás alulra
+Align left	Igazítás balra
+Align right	Igazítás jobbra
+Align top	Igazítás felülre
 Aluminium	Alumínium
 Ambient temperature	Környezeti hőmérséklet
 Angle	Szög
@@ -82,7 +86,9 @@ Catalog id	Katalógusazonosító
 Category	Kategória
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategória; a \" / \" választja el a szintjeit, pl. Motorok / Csillag-delta
 Centimetre	Centiméter
+Centre horizontally	Vízszintes középre igazítás
 Centre point	Középpont
+Centre vertically	Függőleges középre igazítás
 Centred	Középre igazítva
 Certificates	Tanúsítványok
 Change	Változás

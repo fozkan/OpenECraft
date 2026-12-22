@@ -33,6 +33,10 @@ Add link	Lisää linkki
 Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
+Align bottom	Tasaa alas
+Align left	Tasaa vasemmalle
+Align right	Tasaa oikealle
+Align top	Tasaa ylös
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
 Angle	Kulma
@@ -93,7 +97,9 @@ Catalog id	Luettelon ID
 Category	Luokka
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Luokka; \" / \" erottaa sen tasot, esim. Moottorit / Tähti-kolmio
 Centimetre	Senttimetri
+Centre horizontally	Keskitä vaakasuunnassa
 Centre point	Keskipiste
+Centre vertically	Keskitä pystysuunnassa
 Centred	Keskitetty
 Certificates	Sertifikaatit
 Change	Muutos

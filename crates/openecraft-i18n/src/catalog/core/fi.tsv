@@ -148,10 +148,6 @@ Alarm limit H	Hälytysraja H
 Alarm limit HH	Hälytysraja HH
 Alarm limit L	Hälytysraja L
 Alarm limit LL	Hälytysraja LL
-Align bottom	Tasaa alas
-Align left	Tasaa vasemmalle
-Align right	Tasaa oikealle
-Align top	Tasaa ylös
 All aspects (with product)	Kaikki aspektit (tuotteen kanssa)
 All devices of page {} are in the schematic already	Kaikki sivun {} laitteet ovat jo piirikaaviossa
 All harnesses as KBL files (ZIP)	Kaikki johtosarjat KBL-tiedostoina (ZIP)
@@ -372,8 +368,6 @@ Category tree of the part browser	Osaselaimen luokkapuu
 Ceiling	Katto
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	Kennolämpötilat: {} °C (U maks.), {} °C (U keski), {} °C (U min.)
 Cellar sockets	Kellarin pistorasiat
-Centre horizontally	Keskitä vaakasuunnassa
-Centre vertically	Keskitä pystysuunnassa
 Centrifugal pump	Keskipakopumppu
 Change request {}: {}	Muutospyyntö {}: {}
 Changed in the project folder by another program and also in the open project: {}{}. Save the project under another name, or open it again and repeat the changes	Muutettu projektikansiossa toisella ohjelmalla ja myös avoimessa projektissa: {}{}. Tallenna projekti toisella nimellä tai avaa se uudelleen ja toista muutokset

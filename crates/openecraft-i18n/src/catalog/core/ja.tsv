@@ -100,10 +100,6 @@ Alarm limit H	警報限界 H
 Alarm limit HH	警報限界 HH
 Alarm limit L	警報限界 L
 Alarm limit LL	警報限界 LL
-Align bottom	下揃え
-Align left	左揃え
-Align right	右揃え
-Align top	上揃え
 All aspects (with product)	すべてのアスペクト (製品を含む)
 All devices of page {} are in the schematic already	ページ {} のすべてのデバイスはすでに回路図にあります
 Ammeter	電流計
@@ -261,8 +257,6 @@ Capacitor	コンデンサー
 Capacitor, polarized	有極性コンデンサー
 Ceiling	天井
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	セル温度：{} °C（U 最大）、{} °C（U 平均）、{} °C（U 最小）
-Centre horizontally	左右中央揃え
-Centre vertically	上下中央揃え
 Centrifugal pump	遠心ポンプ
 Changed since mounted	取付後に変更
 Changed since wired	配線後に変更

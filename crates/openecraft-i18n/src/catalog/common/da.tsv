@@ -29,6 +29,10 @@ Add link	Tilføj link
 Add to favorites	Føj til favoritter
 Address	Adresse
 Administrator	Administrator
+Align bottom	Juster nederst
+Align left	Venstrejuster
+Align right	Højrejuster
+Align top	Juster øverst
 Aluminium	Aluminium
 Ambient temperature	Omgivelsestemperatur
 Angle	Vinkel
@@ -81,7 +85,9 @@ Catalog id	Katalog-id
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" adskiller dens niveauer, f.eks. Motorer / Stjerne-trekant
 Centimetre	Centimeter
+Centre horizontally	Centrer vandret
 Centre point	Centrum
+Centre vertically	Centrer lodret
 Centred	Centreret
 Certificates	Certifikater
 Change	Ændring
