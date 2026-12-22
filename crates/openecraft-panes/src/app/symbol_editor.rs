@@ -840,6 +840,27 @@ fn set_flag(prim: &mut Prim, flag: Flag, on: bool) {
     }
 }
 
+/// The length shared by a selection of lines: `None` unless every element is a line.
+fn shared_length(group: &[Hit], u: &UserSymbol) -> Option<f32> {
+    let lengths: Vec<f32> = group.iter().map(|h| match h {
+        Hit::Prim(i) => match u.prims.get(*i) {
+            Some(Prim::Line { a, b, .. }) => Some(a.dist(*b)),
+            _ => None,
+        },
+        Hit::Pin(_) => None,
+    }).collect::<Option<_>>()?;
+    lengths.first().copied()
+}
+
+/// The value of `flag` shared by a selection: `None` unless every element has that flag.
+fn shared_flag(group: &[Hit], u: &UserSymbol, flag: Flag) -> Option<bool> {
+    let values: Option<Vec<bool>> = group.iter().map(|h| match h {
+        Hit::Prim(i) => u.prims.get(*i).and_then(|prim| flag_of(prim, flag)),
+        Hit::Pin(_) => None,
+    }).collect();
+    values?.first().copied()
+}
+
 /// Several elements selected: their common properties only, each change applied to all of them.
 fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
     let group = se.group.clone();
@@ -853,15 +874,8 @@ fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
         let d = egui::Grid::new("commonprops").num_columns(2).show(ui, |ui| point_edit(ui, tr("Position"), &mut at, 0.1)).inner;
         translate_group(u, &group, d);
     }
-    let lengths: Vec<f32> = group.iter().filter_map(|h| match h {
-        Hit::Prim(i) => match u.prims.get(*i) {
-            Some(Prim::Line { a, b, .. }) => Some(a.dist(*b)),
-            _ => None,
-        },
-        Hit::Pin(_) => None,
-    }).collect();
-    if lengths.len() == group.len() && !lengths.is_empty() {
-        let mut l = lengths[0];
+    if let Some(length) = shared_length(&group, u) {
+        let mut l = length;
         ui.label(tr("Length"));
         if ui.add(egui::DragValue::new(&mut l).range(0.01..=1000.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm")).changed() {
             for h in &group {
@@ -875,15 +889,7 @@ fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
         ui.end_row();
     }
     for flag in [Flag::Dashed, Flag::Filled] {
-        let values: Vec<Option<bool>> = group.iter().map(|h| match h {
-            Hit::Prim(i) => u.prims.get(*i).and_then(|prim| flag_of(prim, flag)),
-            Hit::Pin(_) => None,
-        }).collect();
-        if values.iter().any(Option::is_none) {
-            continue;
-        }
-        let first = values[0].unwrap_or(false);
-        let mut on = first;
+        let Some(mut on) = shared_flag(&group, u, flag) else { continue };
         let label = if flag == Flag::Dashed { tr("Dashed") } else { tr("Fill") };
         if ui.checkbox(&mut on, label).changed() {
             for h in &group {
