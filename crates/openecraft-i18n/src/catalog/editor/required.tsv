@@ -350,6 +350,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Beantworten Sie zuerst die offene Frage und ziehen Sie das Projekt dann erneut hierher	Répondez d'abord à la question ouverte, puis déposez de nouveau le projet	Responda primero a la pregunta abierta y suelte de nuevo el proyecto
 Any project file: its settings, forms, structure, potentials and pages start the new project	Jede Projektdatei: ihre Einstellungen, Formulare, Struktur, Potenziale und Seiten beginnen das neue Projekt	Tout fichier projet : ses réglages, formulaires, structure, potentiels et pages démarrent le nouveau projet	Cualquier archivo de proyecto: sus ajustes, formularios, estructura, potenciales y páginas inician el nuevo proyecto
 Appearance	Erscheinungsbild	Apparence	Apariencia
+Append to the open symbol	An das geöffnete Symbol anhängen	Ajouter au symbole ouvert	Añadir al símbolo abierto
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gilt für alle Leitungen dieser Verbindung; die automatische Nummerierung behält manuelle Nummern bei	S'applique à tous les fils de cette liaison ; la numérotation automatique conserve les numéros manuels	Se aplica a todos los hilos de esta conexión; la numeración automática conserva los números manuales
 Applies to report pages, the PDF and the print export.	Gilt für Berichtsseiten, das PDF und den Druckexport.	S'applique aux pages de rapport, au PDF et à l'export d'impression.	Se aplica a las páginas de informe, al PDF y a la exportación para impresión.
 Apply conditions	Bedingungen anwenden	Appliquer les conditions	Aplicar condiciones
@@ -1721,6 +1722,7 @@ Import KiCad board as device…	KiCad-Platine als Betriebsmittel importieren…	
 Import PDF comments…	PDF-Kommentare importieren…	Importer des commentaires PDF…	Importar comentarios PDF…
 Import a file of another system to see what it changes in the project.	Importieren Sie eine Datei eines anderen Systems, um zu sehen, was sie im Projekt ändert.	Importez un fichier d'un autre système pour voir ce qu'il modifie dans le projet.	Importe un archivo de otro sistema para ver qué cambia en el proyecto.
 Import all ({})	Alles importieren ({})	Tout importer ({})	Importar todo ({})
+Import as new symbol	Als neues Symbol importieren	Importer comme nouveau symbole	Importar como símbolo nuevo
 Import changes	Importänderungen	Modifications importées	Cambios importados
 Import check scheme…	Prüfschema importieren…	Importer un schéma de vérification…	Importar un esquema de comprobación…
 Import failed: {}	Import fehlgeschlagen: {}	Échec de l'importation : {}	Error de importación: {}
@@ -2392,6 +2394,7 @@ None: no daylight comes into the room	Keine: es kommt kein Tageslicht in den Rau
 None: not into the schematic	Keins: nicht in den Schaltplan	Aucun : pas dans le schéma	Ninguno: no al esquema
 None: the room is calculated empty	Keine: der Raum wird leer berechnet	Aucun : la salle est calculée vide	Ninguno: la sala se calcula vacía
 Normal	Normal	Normale	Normal
+Not a DXF drawing: {}	Keine DXF-Zeichnung: {}	Pas un dessin DXF : {}	No es un dibujo DXF: {}
 Not a page template file: {}	Keine Seitenvorlagen-Datei: {}	Pas un fichier de modèles de page : {}	No es un archivo de plantillas de página: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Kein Punkt: x y, @dx dy, @Länge<Winkel oder !x y eingeben	Pas un point : saisissez x y, @dx dy, @longueur<angle ou !x y	No es un punto: escriba x y, @dx dy, @longitud<ángulo o !x y
 Not a symbol library: {}	Keine Symbolbibliothek: {}	Ce n'est pas une bibliothèque de symboles : {}	No es una biblioteca de símbolos: {}
@@ -2404,6 +2407,7 @@ Not every setting of the settings files of this computer could be read	Nicht jed
 Not found: {}	Nicht gefunden: {}	Introuvable : {}	No encontrado: {}
 Not imported, as a standard of the project has them: {}	Nicht importiert, da eine Norm des Projekts sie hat: {}	Non importés, car une norme du projet les a : {}	No importados, porque una norma del proyecto los tiene: {}
 Not imported: {}	Nicht importiert: {}	Non importé : {}	No importado: {}
+Not imported: {} objects	Nicht importiert: {} Objekte	Non importé : {} objets	No importados: {} objetos
 Not in the EPLAN master data: {}	Nicht in den EPLAN-Stammdaten: {}	Absent des données de base EPLAN : {}	No está en los datos maestros de EPLAN: {}
 Not in the project parts – synchronize in parts management	Nicht in den Projektartikeln – in der Artikelverwaltung synchronisieren	Absent des articles du projet – synchroniser dans la gestion des articles	No está en los artículos del proyecto – sincroniza en la gestión de artículos
 Not known until the project is checked again	Nicht bekannt, bis das Projekt erneut geprüft wird	Inconnu tant que le projet n'est pas vérifié à nouveau	No se sabe hasta que se compruebe de nuevo el proyecto
@@ -3704,6 +3708,7 @@ Switches to this workspace with its panes at their default places	Wechselt in di
 Switches, push buttons and room thermostats	Schalter, Taster und Raumthermostate	Interrupteurs, boutons-poussoirs et thermostats d'ambiance	Interruptores, pulsadores y termostatos de ambiente
 Symbol editor	Symboleditor	Éditeur de symboles	Editor de símbolos
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol sizes	Symbolgrößen	Tailles des symboles	Tamaños de los símbolos
 Symbol table import failed: {}	Import der Symboltabelle fehlgeschlagen: {}	Échec de l'import de la table de symboles : {}	Error al importar la tabla de símbolos: {}
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbole und Verbindungen dieser Seite werden gezeichnet, aber nicht ausgewertet (keine Betriebsmittel, Verbindungen oder Auswertungen).	Les symboles et liaisons de cette page sont dessinés mais non évalués (ni appareils, ni connexions, ni rapports).	Los símbolos y conexiones de esta página se dibujan pero no se evalúan (sin dispositivos, conexiones ni informes).
@@ -3945,6 +3950,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Das geöffnete Projekt ist eine lokale Wiederherstellungskopie dieses Projekts. Seine Änderungen sind nicht auf dem Projektserver und gehören nicht zur Kopie.	Le projet ouvert est une copie de récupération locale de ce projet. Ses modifications ne sont pas sur le serveur de projets et ne font pas partie de la copie.	El proyecto abierto es una copia de recuperación local de este proyecto. Sus cambios no están en el servidor de proyectos y no forman parte de la copia.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Das geöffnete Projekt ist eine lokale Wiederherstellungskopie. Seine Änderungen sind nicht auf dem Projektserver gespeichert; bevor das gemeinsame Projekt öffnet, entscheiden Sie, ob Sie sie lokal speichern oder verwerfen.	Le projet ouvert est une copie de récupération locale. Ses modifications ne sont pas enregistrées sur le serveur de projets ; avant l'ouverture du projet partagé, vous décidez de les enregistrer en local ou de les abandonner.	El proyecto abierto es una copia de recuperación local. Sus cambios no están guardados en el servidor de proyectos; antes de abrir el proyecto compartido, usted decide si guardarlos localmente o descartarlos.
 The open project keeps its own number of undo steps: {}	Das geöffnete Projekt hat eine eigene Anzahl der Rückgängig-Schritte: {}	Le projet ouvert a son propre nombre d'étapes d'annulation : {}	El proyecto abierto tiene su propio número de pasos de deshacer: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Das geöffnete Symbol enthält Objekte: Zeichnung als neues Symbol importieren oder an das geöffnete Symbol anhängen?	Le symbole ouvert contient des objets : importer le dessin comme nouveau symbole ou l'ajouter au symbole ouvert ?	El símbolo abierto tiene objetos: ¿importar el dibujo como símbolo nuevo o añadirlo al símbolo abierto?
 The page has changed	Die Seite hat sich geändert	La page a changé	La página ha cambiado
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Die Seite wird auf die angehakten Räume ausgerichtet; was nicht passt, wird am Rand abgeschnitten. Keiner angehakt: die ganze Ebene.	La page est centrée sur les pièces cochées ; ce qui ne tient pas est coupé au bord. Aucune cochée : tout le niveau.	La página se centra en las salas marcadas; lo que no cabe se corta en el borde. Ninguna marcada: todo el nivel.
 The page is read only	Die Seite ist schreibgeschützt	La page est en lecture seule	La página es de solo lectura

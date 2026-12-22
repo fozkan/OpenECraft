@@ -630,7 +630,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("dxf", &["analysis", "dxf_header", "frame", "geom", "graphics", "model", "ref_drawing", "render", "symbols", "text", "text_height"]),
     ("dxf_import", &["dxf", "dxf_geometry", "frame", "geom", "model", "ops", "settings", "symbols", "text"]),
     ("ref_drawing", &["document", "dxf_geometry", "frame", "geom", "model", "symbols", "zip"]),
-    ("dxf_geometry", &["geom", "model", "symbols"]),
+    ("dxf_geometry", &["dxf_header", "geom", "model", "symbols"]),
     ("epj", &["cabledef", "frame", "geom", "macros", "model", "ops", "parts", "routing", "structure", "symbols", "symlib"]),
     ("epr", &["frame", "geom", "installation", "model", "panel", "structure", "symbols", "symlib"]),
     ("export3d", &["document", "model", "panel", "parts", "solidcraft"]),

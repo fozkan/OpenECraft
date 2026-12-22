@@ -8,6 +8,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
 pub use crate::symbols::LabelSide;
+pub const MAX_STEPS: usize = 200;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};

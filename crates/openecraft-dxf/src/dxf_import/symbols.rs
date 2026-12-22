@@ -3,7 +3,7 @@
 //! and properties of that symbol, as a mapping says.
 
 use super::*;
-use crate::symbols::{Func, Prim};
+use crate::symbols::Func;
 use crate::model::symlib::UserSymbol;
 use openecraft_i18n::tr_fmt;
 
@@ -84,6 +84,7 @@ pub(super) fn split(d: &Drawing, map: &AttMap) -> (Vec<Entity>, Vec<Insert>) {
         let turns = num(e, 50, 0.0) / 90.0;
         let fits = e[0].1 == "INSERT"
             && d.blocks.contains_key(name)
+            && !openecraft_core::dxf::LOGIC_BLOCKS.contains(&name)
             && !name.starts_with('*')
             && num(e, 41, 1.0) == 1.0
             && num(e, 42, 1.0) == 1.0
@@ -117,20 +118,7 @@ fn definition(d: &Drawing, name: &str, scale: f32) -> UserSymbol {
     let mut geo = Vec::new();
     entities(d, ents, tf, 0, "0", &mut geo, &mut BTreeSet::new());
     let local = |q: P| p(q.x * scale, -q.y * scale);
-    let prims = geo
-        .into_iter()
-        .map(|(_, g)| match g {
-            Geo::Line(a, b, dashed) => Prim::Line { a: local(a), b: local(b), dashed },
-            // shortcut: curves of a block become straight segments without their dashes; a symbol primitive per kind when blocks need them.
-            Geo::Poly(pts, closed, _) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false },
-            Geo::Circle(c, r, _) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None },
-            Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: super::arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false },
-            Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: super::ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false },
-            Geo::Text { pos, text, height, angle, align } => {
-                Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some(-angle).filter(|a| *a != 0.0), color: None }
-            }
-        })
-        .collect();
+    let prims = geo.into_iter().map(|(_, g)| symbol_prim(g, local, scale)).collect();
     let key: String = name.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect();
     UserSymbol {
         key: format!("dxf_{key}"),

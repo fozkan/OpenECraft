@@ -83,6 +83,9 @@ pub struct SymbolEditor {
     pub text: String,
     /// The part picture (symbol key, graphic index) the fallback image being chosen is for.
     pub picture_target: Option<(String, usize)>,
+    /// A DXF drawing waiting for the answer whether it is imported as a new symbol or appended to the open one:
+    /// its file name, the key of the open symbol and its parts.
+    pub dxf_ask: Option<(String, String, Box<openecraft_core::dxf_geometry::SymbolParts>)>,
     /// Pixels per millimetre.
     pub zoom: f32,
     /// Where the symbol origin lies from the middle of the canvas, in pixels.
@@ -260,7 +263,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, dxf_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default() }
     }
 }
 
@@ -432,6 +435,8 @@ pub enum Step {
     /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
     /// on released pages.
     EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64> },
+    /// Appends the graphics, connection points and bridges of a DXF drawing to the symbol `key` (`import_dxf_symbol_append`).
+    Append { key: String, parts: Box<openecraft_core::dxf_geometry::SymbolParts> },
 }
 
 fn gone() -> String {
@@ -481,6 +486,12 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
         Step::Add { command, symbol } => super::edit_copy(session, command, |prj| {
             shown = Some(symbol.key.clone());
             prj.symbols.push(*symbol);
+            Ok(())
+        })?,
+        Step::Append { key, parts } => super::edit_copy(session, "import_dxf_symbol_append", |prj| {
+            let u = prj.symbols.iter_mut().find(|u| u.key == key).ok_or_else(gone)?;
+            parts.append_to(u);
+            shown = Some(key.clone());
             Ok(())
         })?,
         Step::EditBuiltin { key, name, held } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
@@ -1543,6 +1554,9 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             delete_hit(se, u);
         }
         clipboard_events(ui, se, u, ptr);
+        if se.tool == SymTool::Select && ui.input(|i| i.modifiers.command && !i.modifiers.shift && i.key_pressed(Key::A)) && !ui.ctx().egui_wants_keyboard_input() {
+            se.group = symlib::all(u);
+        }
         if ui.input(|i| i.modifiers.shift_only() && i.key_pressed(Key::T)) && !ui.ctx().egui_wants_keyboard_input() {
             se.set_tool(if se.tool == SymTool::TextMode { SymTool::Select } else { SymTool::TextMode });
         }

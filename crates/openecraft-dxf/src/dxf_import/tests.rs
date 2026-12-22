@@ -458,3 +458,14 @@ fn a_text_keeps_the_height_of_its_capitals_through_export_and_import() {
     };
     assert!((height(&prj) - 2.5).abs() < 1e-3, "{}", height(&prj));
 }
+
+#[test]
+fn logic_blocks_are_not_symbols_of_the_page_import() {
+    let blocks = "0 BLOCK\n2 OEC_PIN\n10 0\n20 0\n0 ENDBLK\n0 BLOCK\n2 OEC_BRIDGE\n10 0\n20 0\n0 ENDBLK";
+    let inserts = "0 INSERT\n2 OEC_PIN\n8 OEC_LOGIC\n10 1\n20 1\n0 INSERT\n2 OEC_BRIDGE\n8 OEC_LOGIC\n10 2\n20 2\n0 LINE\n10 0\n20 0\n11 5\n21 0";
+    let mut prj = Project::default();
+    let r = import_page(&mut prj, &dxf("", blocks, inserts), "Old drawing", 0, DxfOptions { fit: false, symbols: None }).unwrap();
+    assert_eq!(r.symbols, 0);
+    assert!(prj.symbols.is_empty());
+    assert_eq!(r.lines, 1, "the ordinary line is still imported");
+}

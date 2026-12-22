@@ -10,6 +10,16 @@ const FONT: &str = "arial.ttf";
 /// mark.
 pub const HIDDEN_LAYER: &str = "OEC_DATA";
 
+/// The layer of the logic objects of a symbol: connection points and bridges (not drawn on a page).
+pub const LOGIC_LAYER: &str = "OEC_LOGIC";
+
+/// The layer of the markers of virtual blocks (their name in a box, yellow).
+pub const VIRTUAL_LAYER: &str = "OEC_VIRTUAL";
+
+/// The layer of the bridges of a symbol: a LINE between the two connection points it links.
+pub const BRIDGE_LAYER: &str = "OEC_BRIDGE";
+
+
 /// DXF header with line types, the text style and the given layers (name, AutoCAD
 /// colour index).
 pub fn header(out: &mut String, layers: &[(String, u8)]) {

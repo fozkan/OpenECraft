@@ -1089,6 +1089,10 @@ impl App {
             }
             Purpose::Macros => self.import_macros(ctx, &loaded.text()),
             Purpose::Symbols if openecraft_kicad::kicad::is_kind(&loaded.text(), "kicad_symbol_lib") => self.import_kicad_symbols(ctx, &loaded),
+            Purpose::Symbols if loaded.name.to_ascii_lowercase().ends_with(".dxf") => {
+                let file = io::short_name(&loaded.name);
+                self.import_dxf_symbol(ctx, file.rsplit_once('.').map_or(file, |x| x.0), &loaded.text());
+            }
             Purpose::Symbols => match openecraft_core::symlib::SymbolLibrary::from_json(&loaded.text()) {
                 Ok(lib) => match step(&mut self.session, "import_symbols", |prj| Ok(openecraft_core::symlib::merge(&mut prj.symbols, lib))) {
                     Ok((added, replaced)) => {

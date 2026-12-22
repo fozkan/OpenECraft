@@ -14,6 +14,9 @@ impl App {
     #[allow(clippy::too_many_lines)]
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
+        if self.symed.dxf_ask.is_some() {
+            self.dxf_import_ask(ctx);
+        }
         let mut action = None;
         let (prj, se): (&openecraft_core::model::Project, _) = (&self.session.prj, &mut self.symed);
         se.shown(ui.ctx(), ui.ctx().cumulative_frame_nr());
@@ -216,9 +219,16 @@ impl App {
         match action {
             Some(Action::Import) => self.io.open(ctx, Purpose::Symbols),
             Some(Action::Export) => {
-                let lib = SymbolLibrary { symbols: self.session.prj.symbols.to_vec() };
-                let json = serde_json::to_string_pretty(&lib).unwrap_or_default();
-                self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
+                let selected = self.symed.sel.as_ref().and_then(|key| self.session.prj.symbols.iter().find(|u| &u.key == key));
+                if let Some(u) = selected {
+                    let name = format!("{}.dxf", u.name);
+                    let dxf = openecraft_core::dxf::symbol_dxf(u);
+                    self.export(ctx, name, (tr("DXF drawing"), "dxf"), dxf);
+                } else {
+                    let lib = SymbolLibrary { symbols: self.session.prj.symbols.to_vec() };
+                    let json = serde_json::to_string_pretty(&lib).unwrap_or_default();
+                    self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
+                }
             }
             Some(Action::Place(key)) => {
                 if let Some((key, name)) = self.session.prj.symbol(&key).map(|def| (def.key, def.name)) {
@@ -277,6 +287,66 @@ impl App {
 
     /// Makes the bitmap `file` the fallback image of the part picture that was selected when the dialog was opened
     /// (`SymbolEditor::picture_target`); a picture gone meanwhile is refused and said.
+    /// Imports a DXF drawing as a new user symbol of the project: its graphics, moved to the origin.
+    pub(super) fn import_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
+        match openecraft_core::dxf_geometry::symbol_parts(text) {
+            Ok(parts) => {
+                if parts.skipped > 0 {
+                    self.notify(ctx, tr_fmt!("Not imported: {} objects", parts.skipped));
+                }
+                let open = self.symed.sel.clone().filter(|key| {
+                    self.session.prj.symbols.iter().any(|u| &u.key == key && (!u.prims.is_empty() || !u.pins.is_empty()))
+                });
+                match open {
+                    Some(key) => self.symed.dxf_ask = Some((name.to_string(), key, Box::new(parts))),
+                    None => self.add_dxf_symbol(ctx, name, parts),
+                }
+            }
+            Err(e) => self.notify_error(ctx, tr_fmt!("Not a DXF drawing: {}", e)),
+        }
+    }
+
+    /// Adds the drawing as a new symbol named after its file, unless its settings name another one.
+    fn add_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, parts: openecraft_core::dxf_geometry::SymbolParts) {
+        let mut symbol = UserSymbol { name: name.to_string(), ..Default::default() };
+        parts.apply_to(&mut symbol);
+        symbol.name = symlib::unique_name(&self.session.prj.symbols, &symbol.library, &symbol.name);
+        let key = symlib::new_key(&self.session.prj.symbols, &symbol.name);
+        symbol.key = key.clone();
+        self.symed.open = true;
+        self.symed.sel = Some(key);
+        self.symbol_step(ctx, Step::Add { command: "import_dxf_symbol", symbol: Box::new(symbol) });
+    }
+
+    /// Asks whether a DXF drawing is imported as a new symbol or appended to the open symbol, which has objects.
+    fn dxf_import_ask(&mut self, ctx: &egui::Context) {
+        let mut choice = None;
+        egui::Modal::new(egui::Id::unique("confirm_dxf_import")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(tr("The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?"));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Import as new symbol")).clicked() {
+                    choice = Some(true);
+                }
+                if ui.button(tr("Append to the open symbol")).clicked() {
+                    choice = Some(false);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    choice = None;
+                    self.symed.dxf_ask = None;
+                }
+            });
+        });
+        let Some(new) = choice else { return };
+        let Some((name, key, parts)) = self.symed.dxf_ask.take() else { return };
+        if new {
+            self.add_dxf_symbol(ctx, &name, *parts);
+        } else {
+            self.symbol_step(ctx, Step::Append { key, parts });
+        }
+    }
+
     pub(super) fn symbol_picture_loaded(&mut self, ctx: &egui::Context, file: openecraft_core::document::Document) {
         let Some((key, prim)) = self.symed.picture_target.take() else {
             return self.notify_error(ctx, tr("The part picture is no longer in the symbol"));

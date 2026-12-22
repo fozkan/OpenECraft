@@ -12,12 +12,14 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{dist_to_segment, p, P, R, GRID};
 use crate::model::standards::{Standards, GENERAL};
+use crate::model::symlib::intern;
+pub use crate::model::symlib::{to_def, translate};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 pub use crate::model::symlib::{order_cmp, UserPin, UserSymbol};
 pub mod ema;
 mod front_view;
@@ -143,52 +145,7 @@ impl SymbolLibrary {
     }
 }
 
-/// Interned copy of a string: user symbols need `&'static str` like the built-in
-/// definitions; equal strings share one allocation, so editing leaks nothing new.
-fn intern(s: &str) -> &'static str {
-    static NAMES: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
-    let mut names = NAMES.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
-    match names.get(s) {
-        Some(n) => n,
-        None => {
-            let n: &'static str = Box::leak(s.to_string().into_boxed_str());
-            names.insert(n);
-            n
-        }
-    }
-}
 
-/// Definition of a user symbol as the editor and the netlist see it.
-pub fn to_def(u: &UserSymbol) -> SymbolDef {
-    SymbolDef {
-        key: intern(&u.key),
-        name: intern(&u.name),
-        category: u.category.unwrap_or(match u.domain {
-            SymbolDomain::Electrical if u.single_line => Category::SingleLine,
-            SymbolDomain::Electrical => Category::User,
-            SymbolDomain::Fluid => Category::Fluid,
-            SymbolDomain::Process => Category::Process,
-        }),
-        library: intern(&u.library),
-        letter: intern(&u.letter),
-        func: u.func,
-        plc_point: u.plc_point.filter(|_| u.func == Func::Plc),
-        plc_channel: u.plc_channel.clone(),
-        plc_channels: u.plc_channels.clone(),
-        prims: u.prims.clone(),
-        pins: u.pins.iter().map(|x| PinDef { pos: x.pos, label: intern(&x.label), internal: x.internal }).collect(),
-        fluid_ports: u.fluid_ports.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, kind)| (*i, *kind)).collect(),
-        pin_directions: u.pin_directions.iter().filter(|(i,_)|**i<u.pins.len()).map(|(i,mask)|(*i,*mask&15)).collect(),
-        pin_label_sides: u.pin_label_sides.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, side)| (*i, *side)).collect(),
-        directed_junction: u.directed_junction && u.func == Func::Junction,
-        bridges: u.bridges.iter().copied().filter(|(a, b)| *a < u.pins.len() && *b < u.pins.len()).collect(),
-        default_label: intern(&u.default_label),
-        auto_number: u.auto_number,
-        show_tag: u.show_tag && u.func.has_tag(),
-        show_pin_labels: u.show_pin_labels,
-        bounds: symbols::bounds_of(&u.prims, u.pins.iter().map(|x| x.pos)),
-    }
-}
 
 fn hash_point(q: P, h: &mut impl Hasher) {
     q.x.to_bits().hash(h);
@@ -695,10 +652,9 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
             text_distance(*pos,text,*size,*anchor,*pos + p(c*d.x-s*d.y,s*d.x+c*d.y))
         }
         Prim::Field { pos, size, anchor, kind, angle } => {
-            let sample = if matches!(kind, FieldKind::Tag | FieldKind::TagName | FieldKind::Product(_)) { "-K1" } else { "1" };
             let (s, c) = angle.unwrap_or_default().to_radians().sin_cos();
             let d = q - *pos;
-            text_distance(*pos, sample, *size, *anchor, *pos + p(c * d.x - s * d.y, s * d.x + c * d.y))
+            text_distance(*pos, field_sample(kind), *size, *anchor, *pos + p(c * d.x - s * d.y, s * d.x + c * d.y))
         }
         Prim::PropertyBlock(block) => {
             let (sin, cos) = block.angle.to_radians().sin_cos();
@@ -708,6 +664,42 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
                 text_distance(pos, "…", block.size, block.anchor, pos + p(cos * delta.x - sin * delta.y, sin * delta.x + cos * delta.y))
             }).fold(f32::INFINITY, f32::min)
         }
+    }
+}
+
+/// The text a field shows in a symbol, where no device gives its value.
+fn field_sample(kind: &FieldKind) -> &'static str {
+    if matches!(kind, FieldKind::Tag | FieldKind::TagName | FieldKind::Product(_)) { "-K1" } else { "1" }
+}
+
+/// The box of a text of `size` at `pos` (its height is the size, its width the letters); the angle is not taken.
+fn text_extent(pos: P, text: &str, size: f32, anchor: Anchor) -> R {
+    let w = text.chars().count().max(1) as f32 * size * crate::text::LETTER;
+    let x0 = match anchor {
+        Anchor::Left => pos.x,
+        Anchor::Center => pos.x - w / 2.0,
+        Anchor::Right => pos.x - w,
+    };
+    R::from_points(p(x0, pos.y - size * 0.6), p(x0 + w, pos.y + size * 0.6))
+}
+
+/// The extent of a graphic, and of a text, field or property block as the box of its texts.
+fn prim_extent(prim: &Prim) -> R {
+    match prim {
+        Prim::Text { pos, text, size, anchor, .. } => text_extent(*pos, text, *size, *anchor),
+        Prim::Field { pos, size, anchor, kind, .. } => text_extent(*pos, field_sample(kind), *size, *anchor),
+        Prim::PropertyBlock(block) => block.rows.iter().enumerate().fold(R::nothing(), |mut b, (i, row)| {
+            let sample = match row {
+                symbols::BlockRow::Property(name) => name.as_str(),
+                symbols::BlockRow::Text(text) => text.as_str(),
+                symbols::BlockRow::Field(kind) => field_sample(kind),
+            };
+            let row = text_extent(block.row_pos(i, block.rows.len()), sample, block.size, block.anchor);
+            b.extend(row.min);
+            b.extend(row.max);
+            b
+        }),
+        _ => symbols::prim_bounds(prim),
     }
 }
 
@@ -751,11 +743,11 @@ pub fn hit(u: &UserSymbol, q: P, tol: f32) -> Option<Hit> {
 }
 
 /// The pins and graphics in the window `w`: those inside it, or with `crossing` those it touches
-/// (a window dragged from right to left). Texts and property blocks have no extent and are not taken.
+/// (a window dragged from right to left). A text, field or property block counts by its box.
 pub fn within(u: &UserSymbol, w: R, crossing: bool) -> Vec<Hit> {
     let pins = u.pins.iter().enumerate().filter(|(_, pin)| w.contains(pin.pos)).map(|(i, _)| Hit::Pin(i));
     let prims = u.prims.iter().enumerate().filter_map(|(i, prim)| {
-        let b = symbols::prim_bounds(prim);
+        let b = prim_extent(prim);
         if !b.is_valid() {
             return None;
         }
@@ -765,11 +757,16 @@ pub fn within(u: &UserSymbol, w: R, crossing: bool) -> Vec<Hit> {
     pins.chain(prims).collect()
 }
 
-/// The extent of a pin or graphic of `u`; `None` for a texts or property block.
+/// Every pin and graphic of `u`, texts included: what Select all takes.
+pub fn all(u: &UserSymbol) -> Vec<Hit> {
+    (0..u.pins.len()).map(Hit::Pin).chain((0..u.prims.len()).map(Hit::Prim)).collect()
+}
+
+/// The extent of a pin or graphic of `u`; `None` when it has none.
 pub fn hit_bounds(u: &UserSymbol, h: Hit) -> Option<R> {
     let b = match h {
         Hit::Pin(i) => u.pins.get(i).map(|pin| R::from_points(pin.pos, pin.pos))?,
-        Hit::Prim(i) => u.prims.get(i).map(symbols::prim_bounds)?,
+        Hit::Prim(i) => u.prims.get(i).map(prim_extent)?,
     };
     b.is_valid().then_some(b)
 }
@@ -835,22 +832,6 @@ pub fn distribute(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
     }
 }
 
-/// Moves a primitive by `d`.
-pub fn translate(prim: &mut Prim, d: P) {
-    match prim {
-        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
-            for q in corners { *q = *q + d; }
-        }
-        Prim::Line { a, b, .. } => {
-            *a = *a + d;
-            *b = *b + d;
-        }
-        Prim::Poly { pts, .. } | Prim::Path {pts,..} => pts.iter_mut().for_each(|q| *q = *q + d),
-        Prim::Circle { c, .. } => *c = *c + d,
-        Prim::Text { pos, .. } | Prim::Field { pos, .. } => *pos = *pos + d,
-        Prim::PropertyBlock(block) => block.pos = block.pos + d,
-    }
-}
 
 /// Removes a pin and fixes the bridges that refer to pins after it.
 pub fn remove_pin(u: &mut UserSymbol, i: usize) {

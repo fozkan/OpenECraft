@@ -1,7 +1,9 @@
 //! Data of `crate::symlib` that the project file holds (see `docs/architecture.md`).
 
 use crate::geom::P;
-use crate::symbols::{Func, LabelSide, Prim, SymbolDomain, PortKind};
+use crate::symbols::{bounds_of, Category, Func, LabelSide, PinDef, Prim, SymbolDef, SymbolDomain, PortKind};
+use std::collections::HashSet;
+use std::sync::{Mutex, OnceLock};
 use openecraft_parts::Shared;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
@@ -251,3 +253,89 @@ impl super::Project {
 
 #[cfg(test)]
 mod tests;
+
+/// The symbol settings with no field of their own (default properties, automatic numbering, PLC data,
+/// origin), written as one JSON value in the PROPERTIES field.
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
+pub struct SymbolProperties {
+    #[serde(default)]
+    pub default_values: std::collections::BTreeMap<String, String>,
+    #[serde(default)]
+    pub auto_number: bool,
+    #[serde(default)]
+    pub plc_point: Option<crate::symbols::PlcPoint>,
+    #[serde(default)]
+    pub plc_channel: Option<crate::symbols::PlcChannel>,
+    #[serde(default)]
+    pub plc_channels: Vec<crate::symbols::PlcChannelDef>,
+    #[serde(default)]
+    pub based_on: String,
+    #[serde(default)]
+    pub ema_revision: Option<String>,
+    #[serde(default)]
+    pub source_data: Option<openecraft_parts::Shared<serde_json::Value>>,
+}
+
+/// Interned copy of a string: user symbols need `&'static str` like the built-in
+/// definitions; equal strings share one allocation, so editing leaks nothing new.
+pub(crate) fn intern(s: &str) -> &'static str {
+    static NAMES: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut names = NAMES.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    match names.get(s) {
+        Some(n) => n,
+        None => {
+            let n: &'static str = Box::leak(s.to_string().into_boxed_str());
+            names.insert(n);
+            n
+        }
+    }
+}
+
+/// Definition of a user symbol as the editor and the netlist see it.
+pub fn to_def(u: &UserSymbol) -> SymbolDef {
+    SymbolDef {
+        key: intern(&u.key),
+        name: intern(&u.name),
+        category: u.category.unwrap_or(match u.domain {
+            SymbolDomain::Electrical if u.single_line => Category::SingleLine,
+            SymbolDomain::Electrical => Category::User,
+            SymbolDomain::Fluid => Category::Fluid,
+            SymbolDomain::Process => Category::Process,
+        }),
+        library: intern(&u.library),
+        letter: intern(&u.letter),
+        func: u.func,
+        plc_point: u.plc_point.filter(|_| u.func == Func::Plc),
+        plc_channel: u.plc_channel.clone(),
+        plc_channels: u.plc_channels.clone(),
+        prims: u.prims.clone(),
+        pins: u.pins.iter().map(|x| PinDef { pos: x.pos, label: intern(&x.label), internal: x.internal }).collect(),
+        fluid_ports: u.fluid_ports.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, kind)| (*i, *kind)).collect(),
+        pin_directions: u.pin_directions.iter().filter(|(i,_)|**i<u.pins.len()).map(|(i,mask)|(*i,*mask&15)).collect(),
+        pin_label_sides: u.pin_label_sides.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, side)| (*i, *side)).collect(),
+        directed_junction: u.directed_junction && u.func == Func::Junction,
+        bridges: u.bridges.iter().copied().filter(|(a, b)| *a < u.pins.len() && *b < u.pins.len()).collect(),
+        default_label: intern(&u.default_label),
+        auto_number: u.auto_number,
+        show_tag: u.show_tag && u.func.has_tag(),
+        show_pin_labels: u.show_pin_labels,
+        bounds: bounds_of(&u.prims, u.pins.iter().map(|x| x.pos)),
+    }
+}
+
+/// Moves a primitive by `d`.
+pub fn translate(prim: &mut Prim, d: P) {
+    match prim {
+        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
+            for q in corners { *q = *q + d; }
+        }
+        Prim::Line { a, b, .. } => {
+            *a = *a + d;
+            *b = *b + d;
+        }
+        Prim::Poly { pts, .. } | Prim::Path {pts,..} => pts.iter_mut().for_each(|q| *q = *q + d),
+        Prim::Circle { c, .. } => *c = *c + d,
+        Prim::Text { pos, .. } | Prim::Field { pos, .. } => *pos = *pos + d,
+        Prim::PropertyBlock(block) => block.pos = block.pos + d,
+    }
+}

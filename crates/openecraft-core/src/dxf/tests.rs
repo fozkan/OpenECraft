@@ -534,3 +534,307 @@ fn junction_dots_are_filled_and_rings_stay_open() {
     let circles = geo.iter().filter(|g| matches!(g.1, crate::dxf_geometry::Geo::Circle(..))).count();
     assert_eq!(circles, frame_circles.len() + frame_donuts.len() + 2 + 1);
 }
+
+#[test]
+fn a_symbol_drawing_reads_back_as_the_same_graphics_pins_and_bridges() {
+    let p = crate::geom::p;
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_round".into(),
+        name: "Round".into(),
+        prims: vec![
+            crate::symbols::Prim::Line { a: p(2.0, 3.0), b: p(8.0, 3.0), dashed: false },
+            crate::symbols::Prim::Circle { c: p(5.0, 9.0), r: 2.0, fill: false, color: None },
+            crate::symbols::Prim::Poly { pts: vec![p(2.0, 12.0), p(8.0, 12.0), p(5.0, 15.0)], closed: true, fill: false },
+        ],
+        pins: vec![
+            crate::symlib::UserPin { pos: p(2.0, 3.0), label: "1".into(), ..Default::default() },
+            crate::symlib::UserPin { pos: p(8.0, 3.0), label: "2".into(), ..Default::default() },
+            crate::symlib::UserPin { pos: p(5.0, 15.0), label: String::new(), ..Default::default() },
+        ],
+        bridges: vec![(0, 1), (1, 2)],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(pairs(&dxf).contains(&(0, "CIRCLE")));
+    assert_eq!(dxf.matches("0\nLINE\n8\nOEC_BRIDGE\n").count(), 2, "one LINE per bridge");
+    assert!(!dxf.contains("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_BRIDGE\n"), "bridges are lines, not blocks");
+    assert!(!dxf.contains(&format!("8\n{}\nLINE", crate::dxf::LOGIC_LAYER)));
+    assert_eq!(dxf.matches("CIRCLE\n8\nOEC_LOGIC").count(), 1, "the pin block draws one circle");
+    let back = crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing");
+    assert_eq!(back.prims.len(), 3, "{:?}", back.prims);
+    assert_eq!(back.pins.iter().map(|pin| pin.pos).collect::<Vec<_>>(), u.pins.iter().map(|pin| pin.pos).collect::<Vec<_>>(), "coordinates come back as exported");
+    assert!(matches!(back.prims[1], crate::symbols::Prim::Circle { r, .. } if (r - 2.0).abs() < 1e-3));
+    let labels: Vec<&str> = back.pins.iter().map(|pin| pin.label.as_str()).collect();
+    assert_eq!(labels, ["1", "2", ""]);
+    let crate::symbols::Prim::Line { a, b, .. } = back.prims[0].clone() else { panic!("first graphic is the line") };
+    assert_eq!((back.pins[0].pos, back.pins[1].pos), (a, b), "pins sit on the ends of the line they bridge");
+    assert_eq!(back.bridges, vec![(0, 1), (1, 2)]);
+}
+
+#[test]
+fn symbol_settings_and_pin_settings_come_back_as_fields() {
+    let p = crate::geom::p;
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_fields".into(),
+        name: "Fuse".into(),
+        letter: "F".into(),
+        show_tag: true,
+        default_label: "SICH".into(),
+        func: crate::symbols::Func::Terminal,
+        pins: vec![
+            crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: true },
+            crate::symlib::UserPin { pos: p(0.0, 5.0), label: "2".into(), ..Default::default() },
+        ],
+        pin_directions: [(0, 2)].into_iter().collect(),
+        pin_label_sides: [(1, crate::symbols::LabelSide::Above)].into_iter().collect(),
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("SHOW_TAG"));
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_fields".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.name, "Fuse");
+    assert_eq!(back.letter, "F");
+    assert!(back.show_tag);
+    assert_eq!(back.default_label, "SICH");
+    assert!(matches!(back.func, crate::symbols::Func::Terminal));
+    assert!(back.pins[0].internal && !back.pins[1].internal);
+    assert_eq!(back.pin_directions.get(&0), Some(&2));
+    assert_eq!(back.pin_label_sides.get(&1), Some(&crate::symbols::LabelSide::Above));
+}
+
+#[test]
+fn a_symbol_imports_at_the_position_it_was_exported_from() {
+    let p = crate::geom::p;
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_place".into(),
+        name: "Place".into(),
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_place".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&symbol_dxf(&u)).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.pins[0].pos, p(0.0, 0.0));
+    let crate::symbols::Prim::Line { a, b, .. } = &back.prims[0] else { panic!("a line") };
+    assert_eq!((*a, *b), (p(0.0, 0.0), p(10.0, 0.0)));
+}
+
+#[test]
+fn a_drawing_with_two_symbol_blocks_is_refused() {
+    let u = crate::model::symlib::UserSymbol { key: "dxf_two".into(), name: "Two".into(), ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let extra = "0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_SYMBOL\n10\n0\n20\n0\n66\n1\n0\nSEQEND\n8\nOEC_LOGIC\n";
+    let two = dxf.replacen("0\nSEQEND\n8\nOEC_LOGIC\n", &format!("0\nSEQEND\n8\nOEC_LOGIC\n{extra}"), 1);
+    assert!(crate::dxf_geometry::symbol_parts(&two).is_err());
+}
+
+#[test]
+fn an_appended_drawing_keeps_the_symbol_and_shifts_its_pins() {
+    let p = crate::geom::p;
+    let mut open = crate::model::symlib::UserSymbol {
+        key: "dxf_open".into(),
+        name: "Open".into(),
+        letter: "K".into(),
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let drawing = crate::model::symlib::UserSymbol {
+        key: "dxf_part".into(),
+        name: "Part".into(),
+        letter: "X".into(),
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(4.0, 0.0), dashed: false }],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "A".into(), ..Default::default() }, crate::symlib::UserPin { pos: p(4.0, 0.0), label: "B".into(), ..Default::default() }],
+        bridges: vec![(0, 1)],
+        ..Default::default()
+    };
+    crate::dxf_geometry::symbol_parts(&symbol_dxf(&drawing)).expect("a DXF drawing").append_to(&mut open);
+    assert_eq!(open.prims.len(), 2);
+    assert_eq!(open.pins.len(), 3);
+    assert_eq!(open.pins[1].pos, p(15.0, 0.0));
+    assert_eq!(open.pins[2].pos, p(19.0, 0.0));
+    assert_eq!(open.bridges, vec![(1, 2)]);
+    assert_eq!(open.letter, "K", "the settings of the open symbol stay");
+}
+
+#[test]
+fn a_second_symbol_block_on_another_layer_is_refused() {
+    let u = crate::model::symlib::UserSymbol { key: "dxf_layer".into(), name: "Layer".into(), ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let extra = "0\nINSERT\n8\n0\n2\nOEC_SYMBOL\n10\n0\n20\n0\n";
+    let two = dxf.replacen("0\nSEQEND\n8\nOEC_LOGIC\n", &format!("{extra}0\nSEQEND\n8\nOEC_LOGIC\n"), 1);
+    assert!(crate::dxf_geometry::symbol_parts(&two).is_err());
+}
+
+#[test]
+fn an_insert_of_an_undefined_block_is_refused() {
+    let u = crate::model::symlib::UserSymbol { key: "dxf_ref".into(), name: "Ref".into(), ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let extra = "0\nINSERT\n8\n0\n2\nNOT_DEFINED\n10\n0\n20\n0\n";
+    let bad = dxf.replacen("0\nSEQEND\n8\nOEC_LOGIC\n", &format!("{extra}0\nSEQEND\n8\nOEC_LOGIC\n"), 1);
+    assert!(crate::dxf_geometry::symbol_parts(&bad).is_err());
+}
+
+#[test]
+fn a_drawing_with_too_many_objects_is_refused() {
+    let u = crate::model::symlib::UserSymbol { key: "dxf_many".into(), name: "Many".into(), ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let line = "0\nLINE\n8\n0\n10\n0\n20\n0\n11\n1\n21\n1\n";
+    let many = line.repeat(crate::dxf_geometry::MAX_OBJECTS + 1);
+    let big = dxf.replacen("0\nSEQEND\n8\nOEC_LOGIC\n", &format!("{many}0\nSEQEND\n8\nOEC_LOGIC\n"), 1);
+    assert!(crate::dxf_geometry::symbol_parts(&big).is_err());
+}
+
+#[test]
+fn an_unsupported_object_of_a_symbol_is_reported_as_skipped() {
+    let u = crate::model::symlib::UserSymbol { key: "dxf_skip".into(), name: "Skip".into(), ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let extra = "0\nHATCH\n8\n0\n";
+    let with = dxf.replacen("0\nSEQEND\n8\nOEC_LOGIC\n", &format!("{extra}0\nSEQEND\n8\nOEC_LOGIC\n"), 1);
+    let parts = crate::dxf_geometry::symbol_parts(&with).expect("a DXF drawing");
+    assert_eq!(parts.skipped, 1);
+}
+
+#[test]
+fn symbol_and_pin_fields_and_marker_text_have_height_one() {
+    let p = crate::geom::p;
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_height".into(),
+        name: "Height".into(),
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(!dxf.contains("40\n2.5000\n"));
+    assert!(dxf.contains("40\n1.0000\n1\n\n2\nNAME\n70\n1\n"));
+    assert!(dxf.contains("40\n1.0000\n1\n\n2\nDESIGNATION\n70\n1\n"), "pin fields");
+    assert!(dxf.contains("40\n1.0000\n1\nSYMBOL\n"), "marker text");
+}
+
+#[test]
+fn the_symbol_block_sits_below_the_objects_and_is_inserted_at_its_centre() {
+    let p = crate::geom::p;
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_block".into(),
+        name: "Block".into(),
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    // The lowest object is at y 0 (DXF y 0): the block's top edge is 10 mm lower; its centre is the insertion point.
+    assert!(dxf.contains("2\nOEC_SYMBOL\n10\n10.5000\n20\n-42.5000\n"), "{dxf}");
+}
+
+#[test]
+fn a_dynamic_text_comes_back_as_a_field_of_its_kind() {
+    use crate::symbols::{Anchor, FieldKind, Prim};
+    let p = crate::geom::p;
+    let field = Prim::Field { kind: FieldKind::Pin(2), pos: p(3.0, 4.0), size: 2.0, anchor: Anchor::Center, angle: Some(90.0) };
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_field".into(),
+        name: "Field".into(),
+        prims: vec![field.clone()],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("2\nOEC_TEXT\n"));
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_field".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.prims, vec![field]);
+}
+
+#[test]
+fn an_attribute_block_comes_back_with_its_rows_and_layout() {
+    use crate::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, Prim, PropertyBlock};
+    let p = crate::geom::p;
+    let block = PropertyBlock {
+        rows: vec![BlockRow::Property("DESIGNATION".into()), BlockRow::Text("Motor".into()), BlockRow::Field(FieldKind::Tag)],
+        pos: p(2.0, -3.0),
+        step: p(0.0, -2.5),
+        size: 1.5,
+        anchor: Anchor::Left,
+        angle: 0.0,
+        align: BlockAlign::Middle,
+        color: Some([10, 20, 30]),
+    };
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_block_rows".into(),
+        name: "Rows".into(),
+        prims: vec![Prim::PropertyBlock(block.clone())],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("2\nOEC_BLOCK\n"));
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_block_rows".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert!(back.prims.contains(&Prim::PropertyBlock(block)), "{:?}", back.prims);
+}
+
+#[test]
+fn logic_blocks_show_a_marker_box_in_their_definition() {
+    let dxf = symbol_dxf(&crate::model::symlib::UserSymbol { key: "dxf_markers".into(), name: "Markers".into(), ..Default::default() });
+    assert!(dxf.contains("\n1\nTEXT\n72\n1\n"), "text block marker");
+    assert!(dxf.contains("\n1\nBLOCK\n72\n1\n"), "attribute block marker");
+}
+
+#[test]
+fn an_image_comes_back_as_an_image_with_its_picture() {
+    use crate::symbols::Prim;
+    let p = crate::geom::p;
+    let data = "QUJD".repeat(120);
+    let corners = [p(0.0, 0.0), p(10.0, 0.0), p(10.0, 5.0), p(0.0, 5.0)];
+    let image = Prim::Image { name: "logo.png".into(), data: data.clone().into(), corners };
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_image".into(),
+        name: "Image".into(),
+        prims: vec![image.clone()],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("2\nOEC_IMAGE\n"));
+    assert_eq!(dxf.matches("logo.png").count(), 1, "only the NAME field, no placeholder text");
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_image".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.prims, vec![image]);
+}
+
+#[test]
+fn a_part_picture_comes_back_with_its_picture_and_source() {
+    use crate::symbols::{PictureSource, Prim};
+    let p = crate::geom::p;
+    let picture = Prim::PartPicture { source: PictureSource::Part(2), corners: [p(0.0, 0.0), p(10.0, 0.0), p(10.0, 5.0), p(0.0, 5.0)], name: "pic.png".into(), data: "QUJD".repeat(120).into() };
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_part_picture".into(),
+        name: "Picture".into(),
+        prims: vec![picture.clone()],
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("2\nOEC_IMAGE\n"));
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_part_picture".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.prims, vec![picture]);
+}
+
+#[test]
+fn default_properties_and_auto_number_come_back() {
+    let mut defaults = std::collections::BTreeMap::new();
+    defaults.insert("Note".to_string(), "check \"wiring\"\nfirst".to_string());
+    defaults.insert("Signal name".to_string(), "K1".to_string());
+    let u = crate::model::symlib::UserSymbol { key: "dxf_defaults".into(), name: "Defaults".into(), default_values: defaults.clone(), auto_number: true, ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_defaults".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.default_values, defaults);
+    assert!(back.auto_number);
+    let u = crate::model::symlib::UserSymbol { key: "dxf_origin".into(), name: "Origin".into(), based_on: "iec/relay".into(), ema_revision: Some("7".into()), ..Default::default() };
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_origin".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&symbol_dxf(&u)).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!((back.based_on.as_str(), back.ema_revision.as_deref()), ("iec/relay", Some("7")));
+}
