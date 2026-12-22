@@ -25,8 +25,7 @@ impl App {
     /// Opens the symbol editor on the user symbol `key`, shown whole.
     pub(super) fn edit_symbol(&mut self, key: String) {
         self.symed.stop_drag();
-        self.symed.sel = Some(key);
-        self.symed.hit = None;
+        self.symed.show_symbol(Some(key));
         self.symed.start = None;
         self.symed.fit_pending = true;
         self.show_pane(Pane::Tool(ToolPane::SymbolEditor));

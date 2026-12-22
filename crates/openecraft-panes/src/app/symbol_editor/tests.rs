@@ -272,3 +272,59 @@ fn the_properties_of_a_selection_are_its_intersection() {
     assert_eq!(shared_length(&[Hit::Prim(0), Hit::Pin(0)], &u), None, "a pin has no length");
     assert_eq!(shared_flag(&[Hit::Prim(3), Hit::Pin(0)], &u, Flag::Dashed), None);
 }
+
+#[test]
+fn pasted_connection_points_get_free_designations_keep_their_settings_and_stay_on_the_grid() {
+    let p = openecraft_core::geom::p;
+    let mut u = UserSymbol {
+        pins: vec![UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: false }, UserPin { pos: p(4.0, 0.0), label: "2".into(), internal: false }],
+        bridges: vec![(0, 1)],
+        ..Default::default()
+    };
+    u.pin_directions.insert(0, 5);
+    u.pin_label_sides.insert(1, LabelSide::Left);
+    let mut se = SymbolEditor { group: vec![Hit::Pin(0), Hit::Pin(1)], hit: Some(Hit::Pin(1)), ..Default::default() };
+    assert!(copy_selection(&mut se, &u));
+    paste(&mut se, &mut u, Some(p(21.0, 9.0)));
+    let labels: Vec<&str> = u.pins.iter().map(|x| x.label.as_str()).collect();
+    assert_eq!(labels, ["1", "2", "3", "4"], "no designation twice");
+    assert_eq!((u.pins[2].pos, u.pins[3].pos), (p(20.0, 8.0), p(24.0, 8.0)), "moved by whole steps of the 4 mm grid");
+    assert_eq!(u.pin_directions.get(&2), Some(&5));
+    assert_eq!(u.pin_label_sides.get(&3), Some(&LabelSide::Left));
+    assert!(u.bridges.contains(&(2, 3)), "{:?}", u.bridges);
+    assert_eq!(se.group, vec![Hit::Pin(2), Hit::Pin(3)]);
+}
+
+#[test]
+fn a_copy_goes_through_the_clipboard_text_and_other_texts_paste_nothing() {
+    let p = openecraft_core::geom::p;
+    let clip = UserSymbol {
+        prims: vec![Prim::Line { a: p(0.0, 0.0), b: p(2.0, 0.0), dashed: true }],
+        pins: vec![UserPin { pos: p(4.0, 4.0), label: "7".into(), internal: false }],
+        ..Default::default()
+    };
+    let back = clip_from_text(&clip_text(&clip)).expect("own text");
+    assert_eq!((back.prims, back.pins), (clip.prims, clip.pins));
+    assert!(clip_from_text("hello").is_none());
+    assert!(clip_from_text("").is_none());
+}
+
+#[test]
+fn another_symbol_starts_without_a_selection_and_lost_elements_leave_it() {
+    let mut se = SymbolEditor { sel: Some("A".into()), group: vec![Hit::Prim(0), Hit::Prim(3), Hit::Pin(0)], hit: Some(Hit::Prim(3)), ..Default::default() };
+    se.show_symbol(Some("A".into()));
+    assert_eq!(se.group.len(), 3, "the same symbol keeps its selection");
+    let line = Prim::Line { a: openecraft_core::geom::p(0.0, 0.0), b: openecraft_core::geom::p(1.0, 0.0), dashed: false };
+    se.keep_valid(&UserSymbol { prims: vec![line], ..Default::default() });
+    assert_eq!((se.group.clone(), se.hit), (vec![Hit::Prim(0)], None), "an undo took the others away");
+    se.show_symbol(Some("B".into()));
+    assert!(se.group.is_empty() && se.hit.is_none());
+}
+
+#[test]
+fn a_group_with_a_connection_point_is_dragged_in_steps_of_their_grid() {
+    let mut se = SymbolEditor { hit: Some(Hit::Prim(0)), ..Default::default() };
+    assert_eq!(drag_step(&se), DRAW_SNAP);
+    se.group = vec![Hit::Prim(0), Hit::Pin(0)];
+    assert_eq!(drag_step(&se), GRID);
+}

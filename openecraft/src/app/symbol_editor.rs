@@ -26,8 +26,7 @@ impl App {
         // A built-in symbol stays selected while the pages use it.
         let builtin_sel = se.sel.as_deref().filter(|k| !prj.symbols.iter().any(|u| &u.key == k) && counts.get(*k).is_some_and(|n| *n > 0)).and_then(builtin_def);
         if builtin_sel.is_none() && se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
-            se.sel = prj.symbols.first().map(|u| u.key.clone());
-            se.hit = None;
+            se.show_symbol(prj.symbols.first().map(|u| u.key.clone()));
         }
         ui.scope(|ui| {
             // The properties sit in a side panel the user resizes (egui remembers its width); the canvas takes the
@@ -35,6 +34,7 @@ impl App {
             let selected = se.sel.as_ref().and_then(|k| prj.symbols.iter().position(|u| &u.key == k));
             let mut edited = selected.map(|si| prj.symbols[si].clone());
             if let (Some(si), Some(u)) = (selected, edited.as_mut()) {
+                se.keep_valid(u);
                 let (min, default, _) = PROPS_WIDTH;
                 let max = props_max(ui.available_width(), ui.spacing().item_spacing.x);
                 let panel = egui::Panel::right("symbol_editor_props").resizable(true).default_size(default).size_range(min..=max).show(ui, |ui| {
@@ -163,8 +163,7 @@ impl App {
                             }
                         }
                         if let Some(k) = pick {
-                            se.sel = Some(k);
-                            se.hit = None;
+                            se.show_symbol(Some(k));
                             se.start = None;
                         }
                         if groups.is_empty() {
@@ -264,8 +263,8 @@ impl App {
         match run_step(&mut self.session, step) {
             Ok((shown, told)) => {
                 match shown {
-                    Some(key) => self.symed.sel = Some(key),
-                    None if removing => (self.symed.sel, self.symed.hit) = (None, None),
+                    Some(key) => self.symed.show_symbol(Some(key)),
+                    None if removing => self.symed.show_symbol(None),
                     None => {}
                 }
                 if let Some(told) = told {

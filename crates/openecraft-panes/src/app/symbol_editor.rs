@@ -365,6 +365,26 @@ impl SymbolEditor {
         self.drag.is_some() || self.grip.is_some() || self.turning.is_some() || self.texts.dragging()
     }
 
+    /// Shows the symbol `key` (none: no symbol); another symbol than the one shown starts without a selection.
+    pub fn show_symbol(&mut self, key: Option<String>) {
+        if self.sel != key {
+            self.hit = None;
+            self.group.clear();
+        }
+        self.sel = key;
+    }
+
+    /// Drops the selected elements `u` no longer has (an undo or another program took them away).
+    pub fn keep_valid(&mut self, u: &UserSymbol) {
+        self.group.retain(|h| match *h {
+            Hit::Pin(i) => i < u.pins.len(),
+            Hit::Prim(i) => i < u.prims.len(),
+        });
+        if self.hit.is_some_and(|h| matches!(h, Hit::Pin(i) if i >= u.pins.len()) || matches!(h, Hit::Prim(i) if i >= u.prims.len())) {
+            self.hit = None;
+        }
+    }
+
     pub fn stop_drag(&mut self) {
         self.drag = None;
         self.window = None;
@@ -389,6 +409,7 @@ impl SymbolEditor {
         if t == SymTool::TextMode && self.tool != t {
             self.texts = Default::default();
             self.hit = None;
+            self.group.clear();
         }
         self.tool = t;
         self.start = None;
@@ -1188,6 +1209,11 @@ fn moved(se: &SymbolEditor) -> Vec<Hit> {
     if se.group.is_empty() { se.hit.into_iter().collect() } else { se.group.clone() }
 }
 
+/// The step a drag moves in: the grid of the connection points when one of them moves along, else the one of graphics.
+fn drag_step(se: &SymbolEditor) -> f32 {
+    if moved(se).iter().any(|h| matches!(h, Hit::Pin(_))) { GRID } else { DRAW_SNAP }
+}
+
 pub fn delete_hit(se: &mut SymbolEditor, u: &mut UserSymbol) {
     let items = if se.group.is_empty() { se.hit.take().into_iter().collect() } else { std::mem::take(&mut se.group) };
     se.hit = None;
@@ -1212,22 +1238,56 @@ pub fn delete_hit(se: &mut SymbolEditor, u: &mut UserSymbol) {
     }
 }
 
-/// The selected elements (the group, else the one under the pointer) as a symbol fragment.
+/// The selected elements (the group, else the one under the pointer) as a symbol fragment: the
+/// connection points keep their directions, label sides, fluid ports and the bridges among them.
 fn fragment(se: &SymbolEditor, u: &UserSymbol) -> UserSymbol {
     let mut out = UserSymbol::default();
+    let mut pins: Vec<usize> = Vec::new();
     for h in moved(se) {
         match h {
-            Hit::Pin(i) => out.pins.extend(u.pins.get(i).cloned()),
+            Hit::Pin(i) if i < u.pins.len() && !pins.contains(&i) => {
+                pins.push(i);
+                out.pins.push(u.pins[i].clone());
+            }
             Hit::Prim(i) => out.prims.extend(u.prims.get(i).cloned()),
+            Hit::Pin(_) => {}
         }
     }
+    let new = |old: &usize| pins.iter().position(|i| i == old);
+    out.fluid_ports = u.fluid_ports.iter().filter_map(|(i, kind)| new(i).map(|n| (n, *kind))).collect();
+    out.pin_directions = u.pin_directions.iter().filter_map(|(i, mask)| new(i).map(|n| (n, *mask))).collect();
+    out.pin_label_sides = u.pin_label_sides.iter().filter_map(|(i, side)| new(i).map(|n| (n, *side))).collect();
+    out.bridges = u.bridges.iter().filter_map(|(a, b)| Some((new(a)?, new(b)?))).collect();
     out
 }
 
-/// Copies the selection (the group, else the element under the pointer) for [`paste`].
-pub fn copy_selection(se: &mut SymbolEditor, u: &UserSymbol) {
-    if !moved(se).is_empty() {
+/// The first line of the clipboard text of copied symbol elements; the elements follow in JSON.
+const CLIP_HEADER: &str = "OpenECraft symbol elements";
+
+/// The copied elements as the text put on the clipboard of the system.
+pub fn clip_text(clip: &UserSymbol) -> String {
+    format!("{CLIP_HEADER}\n{}", serde_json::to_string(clip).unwrap_or_default())
+}
+
+/// The elements of a clipboard text written by [`clip_text`]; `None` for any other text.
+pub fn clip_from_text(text: &str) -> Option<UserSymbol> {
+    serde_json::from_str(text.trim_start().strip_prefix(CLIP_HEADER)?.trim()).ok()
+}
+
+/// Copies the selection (the group, else the element under the pointer) for [`paste`]; gives whether
+/// there was one.
+pub fn copy_selection(se: &mut SymbolEditor, u: &UserSymbol) -> bool {
+    let any = !moved(se).is_empty();
+    if any {
         se.clip = Some(fragment(se, u));
+    }
+    any
+}
+
+/// Puts the copied elements on the clipboard of the system too, where Ctrl+V takes them from.
+fn to_clipboard(ctx: &egui::Context, se: &SymbolEditor) {
+    if let Some(clip) = &se.clip {
+        ctx.copy_text(clip_text(clip));
     }
 }
 
@@ -1238,42 +1298,70 @@ pub fn duplicate_selection(se: &mut SymbolEditor, u: &mut UserSymbol) {
 }
 
 /// Copies the selection and removes it from the symbol: one change of the symbol, so one undo step.
-pub fn cut_selection(se: &mut SymbolEditor, u: &mut UserSymbol) {
-    copy_selection(se, u);
-    if se.clip.is_some() {
+pub fn cut_selection(se: &mut SymbolEditor, u: &mut UserSymbol) -> bool {
+    let any = copy_selection(se, u);
+    if any {
         delete_hit(se, u);
     }
+    any
 }
 
 /// Ctrl+C, Ctrl+X and Ctrl+V of the select tool: copy, cut the selection, paste the copy at the pointer.
-pub fn clipboard_keys(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
+/// egui gives them as events (`Event::Copy`, …), not as keys; a paste takes the elements of the text
+/// on the clipboard, written there by a copy of this or another symbol.
+pub fn clipboard_events(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
     if se.tool != SymTool::Select || ui.ctx().egui_wants_keyboard_input() {
         return;
     }
-    let (copy, cut, paste_key) = ui.input(|i| (i.modifiers.command && i.key_pressed(Key::C), i.modifiers.command && i.key_pressed(Key::X), i.modifiers.command && i.key_pressed(Key::V)));
-    if copy {
-        copy_selection(se, u);
-    }
-    if cut {
-        cut_selection(se, u);
-    }
-    if paste_key {
-        paste(se, u, at);
+    for ev in ui.input(|i| i.events.clone()) {
+        match ev {
+            egui::Event::Copy => {
+                if copy_selection(se, u) {
+                    to_clipboard(ui.ctx(), se);
+                }
+            }
+            egui::Event::Cut => {
+                if cut_selection(se, u) {
+                    to_clipboard(ui.ctx(), se);
+                }
+            }
+            egui::Event::Paste(text) => {
+                if let Some(clip) = clip_from_text(&text) {
+                    se.clip = Some(clip);
+                    paste(se, u, at);
+                }
+            }
+            _ => {}
+        }
     }
 }
 
 /// Appends the copied elements, centred on `at` (else a grid step from their place), and selects them.
+/// A connection point whose designation the symbol has already gets the next free number; with
+/// connection points the copy moves in steps of their grid.
 pub fn paste(se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
     let Some(clip) = se.clip.clone() else { return };
     let (base_prims, base_pins) = (u.prims.len(), u.pins.len());
+    let count = clip.pins.len();
     u.prims.extend(clip.prims);
-    u.pins.extend(clip.pins);
+    for mut pin in clip.pins {
+        if !pin.label.is_empty() && u.pins.iter().any(|x| x.label == pin.label) {
+            pin.label = symlib::next_pin_label(u);
+        }
+        u.pins.push(pin);
+    }
+    let at_base = |i: usize| (i < count).then_some(base_pins + i);
+    u.fluid_ports.extend(clip.fluid_ports.into_iter().filter_map(|(i, kind)| Some((at_base(i)?, kind))));
+    u.pin_directions.extend(clip.pin_directions.into_iter().filter_map(|(i, mask)| Some((at_base(i)?, mask))));
+    u.pin_label_sides.extend(clip.pin_label_sides.into_iter().filter_map(|(i, side)| Some((at_base(i)?, side))));
+    u.bridges.extend(clip.bridges.into_iter().filter_map(|(a, b)| Some((at_base(a)?, at_base(b)?))));
     let all: Vec<Hit> = (base_prims..u.prims.len()).map(Hit::Prim).chain((base_pins..u.pins.len()).map(Hit::Pin)).collect();
+    let step = if count > 0 { GRID } else { DRAW_SNAP };
     let d = match at {
         Some(at) => all.iter().filter_map(|&h| symlib::hit_bounds(u, h)).reduce(|mut a, b| {
             a.union(b);
             a
-        }).map_or(p(0.0, 0.0), |b| at - b.center()),
+        }).map_or(p(0.0, 0.0), |b| se.snapped(at - b.center(), step)),
         None => p(GRID, GRID),
     };
     for &h in &all {
@@ -1287,11 +1375,15 @@ pub fn paste(se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
 fn context_menu(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
     let count = if se.group.is_empty() { usize::from(se.hit.is_some()) } else { se.group.len() };
     if ui.add_enabled(count > 0, egui::Button::new(tr("Copy"))).clicked() {
-        copy_selection(se, u);
+        if copy_selection(se, u) {
+            to_clipboard(ui.ctx(), se);
+        }
         ui.close();
     }
     if ui.add_enabled(count > 0, egui::Button::new(tr("Cut"))).clicked() {
-        cut_selection(se, u);
+        if cut_selection(se, u) {
+            to_clipboard(ui.ctx(), se);
+        }
         ui.close();
     }
     if ui.add_enabled(count > 0, egui::Button::new(tr("Duplicate"))).clicked() {
@@ -1450,7 +1542,7 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         if del && se.tool != SymTool::TextMode && !ui.ctx().egui_wants_keyboard_input() {
             delete_hit(se, u);
         }
-        clipboard_keys(ui, se, u, ptr);
+        clipboard_events(ui, se, u, ptr);
         if ui.input(|i| i.modifiers.shift_only() && i.key_pressed(Key::T)) && !ui.ctx().egui_wants_keyboard_input() {
             se.set_tool(if se.tool == SymTool::TextMode { SymTool::Select } else { SymTool::TextMode });
         }
@@ -1603,8 +1695,7 @@ pub fn select(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, resp: &e
                             if !shift { se.group.clear() }
                         }
                     }
-                    let step = if matches!(se.hit, Some(Hit::Pin(_))) { GRID } else { DRAW_SNAP };
-                    se.drag = se.hit.map(|_| se.snapped(q, step));
+                    se.drag = se.hit.map(|_| se.snapped(q, drag_step(se)));
                 }
             }
         }
@@ -1628,8 +1719,7 @@ pub fn select(ui: &egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, resp: &e
         *end = q;
     }
     if let (Some(last), Some(q)) = (se.drag, resp.interact_pointer_pos().map(to_mm)) {
-        let step = if matches!(se.hit, Some(Hit::Pin(_))) { GRID } else { DRAW_SNAP };
-        let q = se.snapped(q, step);
+        let q = se.snapped(q, drag_step(se));
         let d = q - last;
         if d.x != 0.0 || d.y != 0.0 {
             for h in moved(se) {
