@@ -701,11 +701,11 @@ fn a_kept_page_comes_back_after_the_page_named() {
 fn another_state_of_switched_off_content_comes_back_switched_off() {
     let (mut prj, id) = mixed();
     set_active(&mut prj, "Off", false).unwrap();
-    let symbols = page_of(&prj, id).switched_off_items().iter().filter_map(|s| match &s.item {
+    let mut symbols = page_of(&prj, id).switched_off_items().iter().filter_map(|s| match &s.item {
         Item::Symbol(s) => Some(s.clone()),
         _ => None,
     });
-    let mut symbol = symbols.last().unwrap();
+    let mut symbol = symbols.next_back().unwrap();
     symbol.function_text = "Another state".into();
     prj.model_options.hold(vec![Parked { page: id, index: 0, item: Item::Symbol(symbol), order: Vec::new() }]);
     settle(&mut prj);

@@ -367,7 +367,9 @@ fn finish_staged(fs: &dyn FileSystem, dir: &Path, from: &Path, entry: &Entry, re
 /// place in the step and its path) is whole, and the files that stay as they are. The graphics
 /// of a page stay with its page. When files of the project stay, so do those of the journal
 /// (the folded number, the record of the hashes): its lines are not all in the files.
-fn left_to_do(fs: &dyn FileSystem, dir: &Path, entry: &Entry, staged: impl Fn(usize, &Path) -> PathBuf) -> Result<(Vec<usize>, Vec<usize>, Vec<String>), String> {
+type ToDo = (Vec<usize>, Vec<usize>, Vec<String>);
+
+fn left_to_do(fs: &dyn FileSystem, dir: &Path, entry: &Entry, staged: impl Fn(usize, &Path) -> PathBuf) -> Result<ToDo, String> {
     let of_journal = |rel: &str| rel.strip_prefix(super::journal::DIR).is_some_and(|rest| rest.starts_with('/'));
     let (mut writes, mut kept): (Vec<usize>, Vec<String>) = (Vec::new(), Vec::new());
     for (i, ((rel, new), before)) in entry.write.iter().zip(&entry.blake3).zip(&entry.before).enumerate() {

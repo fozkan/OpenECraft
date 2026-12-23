@@ -157,7 +157,7 @@ impl Cable {
 /// the cores of the connections are read from. Rows of designations the cable lacks are left
 /// out, and those `current` (cable tag, core name, connection) refuses; of a connection carried
 /// by two cores (a finding of `cable_cores`) the first counts.
-pub fn carried<'a>(cables: &'a [Cable], current: impl Fn(&str, &str, ConnectionKey) -> bool) -> std::collections::HashMap<ConnectionKey, (&'a str, &'a str)> {
+pub fn carried(cables: &[Cable], current: impl Fn(&str, &str, ConnectionKey) -> bool) -> std::collections::HashMap<ConnectionKey, (&str, &str)> {
     let mut out = std::collections::HashMap::new();
     for c in cables {
         let names = c.core_list();
