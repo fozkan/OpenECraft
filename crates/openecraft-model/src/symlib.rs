@@ -201,6 +201,14 @@ fn hash_point(q: P, h: &mut impl Hasher) {
     q.y.to_bits().hash(h);
 }
 
+/// A colour and width of its own of a line or polygon. Without them nothing is hashed, so that the
+/// revisions projects were saved with before these existed stay valid ([`legacy_revision`]).
+fn hash_stroke(color: Option<[u8; 3]>, width: f32, h: &mut impl Hasher) {
+    if color.is_some() || width != 0.0 {
+        ("stroke", color, width.to_bits()).hash(h);
+    }
+}
+
 fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
     std::mem::discriminant(prim).hash(h);
     match prim {
@@ -218,13 +226,15 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
         Prim::Line { a, b, dashed, color, width } => {
             hash_point(*a, h);
             hash_point(*b, h);
-            (dashed, color, width.to_bits()).hash(h);
+            dashed.hash(h);
+            hash_stroke(*color, *width, h);
         }
         Prim::Poly { pts, closed, fill, color, width } => {
             for q in pts {
                 hash_point(*q, h);
             }
-            (closed, fill, color, width.to_bits()).hash(h);
+            (closed, fill).hash(h);
+            hash_stroke(*color, *width, h);
         }
         Prim::Circle { c, r, fill, color } => {
             color.hash(h);
