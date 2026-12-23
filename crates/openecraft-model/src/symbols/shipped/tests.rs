@@ -171,7 +171,7 @@ fn distribution_board_devices_tell_protected_from_switched_poles() {
             .prims
             .iter()
             .filter_map(|prim| match prim {
-                Prim::Line { a, b, dashed: false } if a.y == -1.3 && b.y == -2.7 && (b.x - a.x - 1.4).abs() < 1e-4 => Some((a.x + 0.7).round()),
+                Prim::Line { a, b, dashed: false, .. } if a.y == -1.3 && b.y == -2.7 && (b.x - a.x - 1.4).abs() < 1e-4 => Some((a.x + 0.7).round()),
                 _ => None,
             })
             .collect();
@@ -206,7 +206,7 @@ fn distribution_board_devices_tell_protected_from_switched_poles() {
     }
     assert_eq!(labels("swdisc2_turn"), ["1", "3", "2", "4"]);
     assert_eq!(crate::parts::kind_of_symbol("swdisc2_turn"), Some(FnKind::SwitchNo));
-    let turns = |key: &str| builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Line { a, b, dashed: false } if (a.x, a.y, b.x, b.y) == (-5.0, -1.5, -4.0, -1.5)));
+    let turns = |key: &str| builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Line { a, b, dashed: false, .. } if (a.x, a.y, b.x, b.y) == (-5.0, -1.5, -4.0, -1.5)));
     assert!(turns("swdisc2_turn") && turns("swdisc4_turn") && !turns("swdisc4") && !turns("isol4_lock"));
 }
 
@@ -215,7 +215,7 @@ fn push_and_pull_operators_differ() {
     // Pushing: the bracket opens towards the contact (its back at x = -6); pulling:
     // away from it (its back at x = -5).
     let back = |key: &str| {
-        builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Line { a, b, dashed: false } if a.x == -6.0 && b.x == -6.0 && a.y == -1.5 && b.y == 1.5))
+        builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Line { a, b, dashed: false, .. } if a.x == -6.0 && b.x == -6.0 && a.y == -1.5 && b.y == 1.5))
     };
     assert!(back("pb_no") && back("pb_nc") && back("pb_no_m"));
     assert!(!back("pull_no") && !back("pull_nc_m"));

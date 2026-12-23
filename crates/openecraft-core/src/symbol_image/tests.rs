@@ -37,7 +37,7 @@ fn an_svg_drawing_becomes_the_elements_of_the_symbol() {
     assert_eq!(u.name, "module.svg");
     assert!(u.prims.iter().any(|g| matches!(g, Prim::Poly { closed: true, pts, .. } if pts.contains(&p(0., 0.)) && pts.contains(&p(40., 20.)))), "{:?}", u.prims);
     assert!(u.prims.iter().any(|g| matches!(g, Prim::Circle { c, r, .. } if *c == p(10., 10.) && *r == 4.)), "{:?}", u.prims);
-    assert!(u.prims.contains(&Prim::Line { a: p(20., 0.), b: p(20., 20.), dashed: false }), "{:?}", u.prims);
+    assert!(u.prims.contains(&Prim::Line { a: p(20., 0.), b: p(20., 20.), dashed: false, color: None, width: 0.0 }), "{:?}", u.prims);
     // A byte order mark before the drawing is no part of it.
     assert_eq!(symbol(&[], "", "module.svg", format!("\u{feff}{svg}").as_bytes(), 40.0, None, Vec::new()).unwrap().prims, u.prims);
 }

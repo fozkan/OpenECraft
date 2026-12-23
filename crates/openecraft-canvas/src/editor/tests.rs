@@ -81,7 +81,7 @@ fn electrical_items_remain_selectable_inside_page_graphics() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol {
         key: "user:frame".into(), func: Func::Graphic,
-        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: false }],
+        prims: vec![Prim::Line { a: p(0., 0.), b: p(300., 200.), dashed: false, color: None, width: 0.0 }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:frame".into(), ..Default::default() });
@@ -695,7 +695,7 @@ fn designation_of_poles_on_one_point_is_dragged_together() {
     let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
     prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
-        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false }],
+        prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false, color: None, width: 0.0 }],
         pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });

@@ -5,7 +5,7 @@ fn front_artwork_is_fitted_to_the_part_and_invalidated_when_the_source_changes()
     let variant = |kind, x| {
         let symbol = UserSymbol {
             key: format!("user:ema:test:{kind}:0"),
-            prims: vec![Prim::Line { a: p(-8., 20.), b: p(x, 120.), dashed: false }],
+            prims: vec![Prim::Line { a: p(-8., 20.), b: p(x, 120.), dashed: false, color: None, width: 0.0 }],
             ..Default::default()
         };
         Shared::new(serde_json::json!({"function_type":kind,"symbol":symbol}))

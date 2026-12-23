@@ -110,9 +110,9 @@ fn vector(g: &Prim2d, sx: f32, sy: f32) -> Prim {
     let at = |q: [f32; 2]| p(q[0] * sx, q[1] * sy);
     let scale = (sx * sy).sqrt();
     match g {
-        Prim2d::Line { a, b } => Prim::Line { a: at(*a), b: at(*b), dashed: false },
+        Prim2d::Line { a, b } => Prim::Line { a: at(*a), b: at(*b), dashed: false, color: None, width: 0.0 },
         Prim2d::Rect { min, max, fill } => {
-            Prim::Poly { pts: [*min, [max[0], min[1]], *max, [min[0], max[1]]].map(at).to_vec(), closed: true, fill: *fill }
+            Prim::Poly { pts: [*min, [max[0], min[1]], *max, [min[0], max[1]]].map(at).to_vec(), closed: true, fill: *fill, color: None, width: 0.0 }
         }
         // Stretched unevenly a circle is an ellipse.
         Prim2d::Circle { c, r, fill } if (sx - sy).abs() > 1e-4 * sx.max(sy) => {
@@ -122,10 +122,10 @@ fn vector(g: &Prim2d, sx: f32, sy: f32) -> Prim {
                     at([c[0] + r * t.cos(), c[1] + r * t.sin()])
                 })
                 .collect();
-            Prim::Poly { pts, closed: true, fill: *fill }
+            Prim::Poly { pts, closed: true, fill: *fill, color: None, width: 0.0 }
         }
         Prim2d::Circle { c, r, fill } => Prim::Circle { c: at(*c), r: r * scale, fill: *fill, color: None },
-        Prim2d::Polyline { pts, closed, fill } => Prim::Poly { pts: pts.iter().map(|q| at(*q)).collect(), closed: *closed, fill: *fill },
+        Prim2d::Polyline { pts, closed, fill } => Prim::Poly { pts: pts.iter().map(|q| at(*q)).collect(), closed: *closed, fill: *fill, color: None, width: 0.0 },
         Prim2d::Text { pos, text, size } => Prim::Text { pos: at(*pos), text: text.clone(), size: size * scale, anchor: Anchor::Left, angle: None, color: None },
     }
 }

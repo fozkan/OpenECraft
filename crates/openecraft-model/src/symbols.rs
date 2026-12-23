@@ -365,8 +365,9 @@ pub enum Prim {
         #[serde(default, skip_serializing_if = "is_empty_data")]
         data: openecraft_parts::Shared<String>,
     },
-    Line { a: P, b: P, dashed: bool },
-    Poly { pts: Vec<P>, closed: bool, fill: bool },
+    /// `color` none = the normal line colour; `width` 0 = the normal symbol line width (mm).
+    Line { a: P, b: P, dashed: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32 },
+    Poly { pts: Vec<P>, closed: bool, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32 },
     /// Vector path with an explicit stroke from a symbol library.
     Path { pts: Vec<P>, closed: bool, fill: bool, color: Option<[u8;3]>, width: f32, dashed: bool },
     Circle { c: P, r: f32, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]> },
@@ -395,6 +396,10 @@ impl Prim {
             prim => prim,
         }
     }
+}
+
+fn is_zero(v: &f32) -> bool {
+    *v == 0.0
 }
 
 fn is_empty_data(data: &openecraft_parts::Shared<String>) -> bool {

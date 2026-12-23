@@ -291,7 +291,7 @@ fn placeholder_preserves_selected_set_and_escaped_values() {
     assert_eq!(state.variables, ["X", "Y"]);
     assert_eq!(state.sets[0].values, ["left;value", "."]);
     assert_eq!(state.bindings[0].object, "17/2");
-    assert!(!v[0].symbol.prims.contains(&Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false }));
+    assert!(!v[0].symbol.prims.contains(&Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false, color: None, width: 0.0 }));
 }
 
 #[test]
@@ -309,7 +309,7 @@ fn a_potential_point_is_drawn_from_its_definition_without_a_pin() {
     let text = MACRO.replace("<O4><O26>", &format!("<O4><O26>{point}"));
     let glyph = UserSymbol {
         key: "user:eplan-lib:SPECIAL:25:0".into(),
-        prims: vec![Prim::Line { a: p(0., 0.), b: p(0., 4.), dashed: false }],
+        prims: vec![Prim::Line { a: p(0., 0.), b: p(0., 4.), dashed: false, color: None, width: 0.0 }],
         pins: vec![UserPin { pos: p(0., 4.), label: "1".into(), internal: false, ..Default::default() }],
         ..Default::default()
     };
@@ -345,7 +345,7 @@ fn macro_graphics_and_known_contacts_keep_their_relative_positions() {
     assert_eq!(v.len(), 2);
     assert_ne!(v[0].symbol.key, v[1].symbol.key);
     assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "1".into(), internal: false, ..Default::default() }]);
-    assert_eq!(v[0].symbol.prims[0], Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false });
+    assert_eq!(v[0].symbol.prims[0], Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false, color: None, width: 0.0 });
     assert!(v[0].warnings.contains("library SPECIAL/999/1"));
     let mut symbols = Vec::new();
     assert_eq!(install(&mut symbols, &v), 1);
@@ -716,7 +716,7 @@ fn connection_controls_are_preserved_without_becoming_device_terminals() {
 fn omitted_zero_coordinates_are_drawn_inside_embedded_blocks() {
     let v = decode(&MACRO.replace("A531=\"0/0\" ", "").replace("<S31x5", "<S34x5 A621=\"1/1;;2/3\"/><S31x5")).unwrap();
     assert!(matches!(&v[0].symbol.prims[0],Prim::Poly{pts,..} if pts==&[p(3.,1.),p(2.,2.),p(4.,-1.)]));
-    assert_eq!(v[0].symbol.prims[1], Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false });
+    assert_eq!(v[0].symbol.prims[1], Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false, color: None, width: 0.0 });
     let graphics = r#"<S89x5 A1652="3/4"/><S32x5 A556="2/0" A554="1.57"/>"#;
     let v = decode(&MACRO.replace("<S31x5", &format!("{graphics}<S31x5"))).unwrap();
     assert!(matches!(&v[0].symbol.prims[0], Prim::Poly { pts, closed: true, .. } if pts[0] == p(2., 2.)));

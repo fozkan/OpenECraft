@@ -1040,14 +1040,14 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                     }
                 }
                 Prim::PartPicture { source, name, data, .. } => choose = part_picture_properties(ui, source, name, data),
-                Prim::Line { a, b, dashed } => {
+                Prim::Line { a, b, dashed, .. } => {
                     point_edit(ui, tr("Start"), a, 0.1);
                     point_edit(ui, tr("End"), b, 0.1);
                     ui.label(tr("Dashed"));
                     ui.checkbox(dashed, "");
                     ui.end_row();
                 }
-                Prim::Poly { pts, closed, fill } | Prim::Path { pts, closed, fill, .. } => {
+                Prim::Poly { pts, closed, fill, .. } | Prim::Path { pts, closed, fill, .. } => {
                     ui.label(tr("Points"));
                     ui.label(pts.len().to_string());
                     ui.end_row();
@@ -1648,8 +1648,8 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             None => se.start = Some(q),
             Some(a) if !a.same(q) => {
                 let prim = match se.tool {
-                    SymTool::Line => Prim::Line { a, b: q, dashed: false },
-                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false },
+                    SymTool::Line => Prim::Line { a, b: q, dashed: false, color: None, width: 0.0 },
+                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0 },
                     SymTool::PartPicture => {
                         let r = openecraft_core::geom::R::from_points(a, q);
                         let corners = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];

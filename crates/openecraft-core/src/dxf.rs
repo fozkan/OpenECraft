@@ -587,8 +587,8 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
 /// Whether the DXF object drawn for a graphic holds all of it: no condition, fill, line width or colour of its own.
 fn comes_back(prim: &Prim) -> bool {
     match prim {
-        Prim::Line { .. } => true,
-        Prim::Poly { pts, closed, fill } => !fill && pts.len() > usize::from(*closed) + 1,
+        Prim::Line { color, width, .. } => color.is_none() && *width == 0.0,
+        Prim::Poly { pts, closed, fill, color, width } => !fill && color.is_none() && *width == 0.0 && pts.len() > usize::from(*closed) + 1,
         Prim::Circle { fill, color, .. } => !fill && color.is_none(),
         Prim::Text { text, size, angle, color, .. } => {
             // A text turned beyond upright is drawn the other way round, a text without an angle stays horizontal.

@@ -126,7 +126,7 @@ fn outline(pts: Vec<P>, closed: bool, fill: bool, pens: &[Pen], pen: i32) -> Pri
     if width > 0.0 || color.is_some() || dashed {
         Prim::Path { pts, closed, fill, color, width, dashed }
     } else {
-        Prim::Poly { pts, closed, fill }
+        Prim::Poly { pts, closed, fill, color: None, width: 0.0 }
     }
 }
 
@@ -164,7 +164,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
                 out.prims.push(if width > 0.0 || color.is_some() {
                     Prim::Path { pts: vec![at(0), at(1)], closed: false, fill: false, color, width, dashed }
                 } else {
-                    Prim::Line { a: at(0), b: at(1), dashed }
+                    Prim::Line { a: at(0), b: at(1), dashed, color: None, width: 0.0 }
                 });
             }
             kind::CURVE => out.prims.push(outline(bezier(at(0), at(1), at(2), at(3)), false, false, pens, r.pen)),
@@ -209,7 +209,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
             }
             kind::PIN => {
                 if r.pts[0] != r.pts[1] {
-                    out.prims.push(Prim::Line { a: at(0), b: at(1), dashed: false });
+                    out.prims.push(Prim::Line { a: at(0), b: at(1), dashed: false, color: None, width: 0.0 });
                 }
                 out.pins.push(Pin { number: r.pin, pos: at(0), name: text(r.text) });
             }

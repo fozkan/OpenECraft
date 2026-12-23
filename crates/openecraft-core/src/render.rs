@@ -908,10 +908,10 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
             Prim::PropertyBlock(block) => draw_property_block(d, block, s, ink, property, refs, notation),
             // Only the symbol editor draws a symbol with its conditions.
             Prim::When { draw, .. } => draw_prims_resolved(d, std::slice::from_ref(draw), s, ink, (property, refs, pictures, notation), labels),
-            Prim::Line { a, b, dashed } => d.line(tf(*a), tf(*b), SYMBOL_W, ink, *dashed),
-            Prim::Poly { pts, closed, fill } => {
+            Prim::Line { a, b, dashed, color, width } => d.line(tf(*a), tf(*b), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *dashed),
+            Prim::Poly { pts, closed, fill, color, width } => {
                 let v: Vec<P> = pts.iter().map(|q| tf(*q)).collect();
-                d.poly(&v, *closed, SYMBOL_W, ink, *fill);
+                d.poly(&v, *closed, if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *fill);
             }
             Prim::Circle { c, r, fill, color } => d.circle(tf(*c), *r, SYMBOL_W, own(color, ink), *fill),
             Prim::Image { name, data, corners } => {

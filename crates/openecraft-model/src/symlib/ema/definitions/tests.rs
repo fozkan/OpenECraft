@@ -65,7 +65,7 @@ fn the_libraries_are_the_blocks_in_the_order_of_the_table() {
     assert_eq!(lamp.pin_directions.iter().map(|(i, d)| (*i, *d)).collect::<Vec<_>>(), [(0, 1), (1, 4)]);
     // The line and the circle; the property placement is left out.
     assert_eq!(lamp.prims.len(), 2);
-    assert_eq!(lamp.prims[0], Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: false });
+    assert_eq!(lamp.prims[0], Prim::Line { a: p(0., -4.), b: p(0., 4.), dashed: false, color: None, width: 0.0 });
     assert_eq!(defs[1].pins.iter().map(|pin| pin.pos).collect::<Vec<_>>(), [p(-4., 0.), p(4., 0.)]);
     let switch = &defs[2];
     assert_eq!(switch.pins.iter().map(|pin| pin.pos).collect::<Vec<_>>(), [p(0., -2.), p(0., 0.)]);
