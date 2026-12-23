@@ -167,7 +167,8 @@ pub fn draw_deleted_and_clouds(d: &mut dyn Draw, prj: &Project, idx: &Index, an:
             ids.extend(deleted.iter().map(|(id, m)| (*id, m.clone())));
             let mut pick = Pick::new(Some(d), &ids, style.deleted, &deleted);
             let none = crate::netlist::Netlist::default();
-            let alone = Opts { hide_cross_references: true, ..plain(opts) };
+            // The page of the revision is not shown: its drawing is read for the call and not kept.
+            let alone = Opts { hide_cross_references: true, drawing_ready: false, ..plain(opts) };
             draw_sheet(&mut pick, &was, &Index::default(), (&none, &none), 0, &alone);
             let bounds = pick.finish();
             if style.deleted == Deleted::StruckThrough {
@@ -191,11 +192,15 @@ pub fn draw_deleted_and_clouds(d: &mut dyn Draw, prj: &Project, idx: &Index, an:
 
 /// `opts` without the marks of the comparison, the selection and the highlights of the editor.
 fn plain(opts: &Opts) -> Opts {
-    Opts { screen: opts.screen, hide_drawing: opts.hide_drawing, ..Opts::default() }
+    Opts { screen: opts.screen, hide_drawing: opts.hide_drawing, drawing_ready: opts.drawing_ready, ..Opts::default() }
 }
 
 /// The sheet of page `page_i` of `prj` drawn with the connections `nets` (all, open) as `opts` say.
 fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, nets: (&crate::netlist::Netlist, &crate::netlist::Netlist), page_i: usize, opts: &Opts) {
+    if opts.drawing_ready {
+        let g = super::drawing_of(&prj.pages[page_i], opts).filter(|_| !opts.hide_drawing);
+        return super::draw_sheet_drawn(d, prj, idx, nets, page_i, opts, &[], g);
+    }
     prj.pages[page_i].with_graphics(|g| super::draw_sheet_drawn(d, prj, idx, nets, page_i, opts, &[], (!opts.hide_drawing).then_some(g)));
 }
 

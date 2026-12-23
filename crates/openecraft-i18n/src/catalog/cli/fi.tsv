@@ -380,7 +380,6 @@ The file has {} pages	Tiedostossa on {} sivua
 The file name {} cannot name the files of the steps	Tiedostonimeä {} ei voi käyttää vaiheiden tiedostojen nimeämiseen
 The folder has no EPLAN window macros	Kansiossa ei ole EPLAN-ikkunamakroja
 The history of the project folder cannot be written: {}	Projektikansion historiaa ei voi kirjoittaa: {}
-The history segment {} fails its hash chain or cannot be read; project_history lists the details	Historiaosuus {} rikkoo tiivisteketjunsa tai sitä ei voida lukea; project_history näyttää yksityiskohdat
 The open project has unsaved changes: save it first or pass discard	Avoimessa projektissa on tallentamattomia muutoksia: tallenna se ensin tai anna discard
 The part number must not be empty	Osanumero ei saa olla tyhjä
 The parts are meant for the shared parts of OpenECraft: each needs its licence	Osat on tarkoitettu OpenECraftin yhteisiin osiin: jokainen tarvitsee lisenssinsä

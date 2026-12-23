@@ -59,7 +59,8 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 146: `fold_journal` asks the program that hosts a project folder to fold (roadmap 3.26);
     // 147: `replay_conflicts` reads the conflicts of the replay that opening the project folder kept in the session;
     // 148: `take_replayed` takes the journal's values of those conflicts.
-    assert!(all().count() <= 148, "the project commands are plugin commands: {}", all().count());
+    // 149: `clean_history` drops old segments of the history of a project folder on disk (roadmap 3.15).
+    assert!(all().count() <= 149, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]

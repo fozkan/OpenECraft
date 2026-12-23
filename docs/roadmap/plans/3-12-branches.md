@@ -74,6 +74,11 @@ phases 5 and 6. Claimed by lane C in #1244. Cited code is `master` at `063905c57
 - **Only project folders** have branches; none are kept in memory for other projects. `--branch` is left out:
   `OPENECRAFT_MCP_BRANCH` keeps an agent on a branch, without the tools that write project files past it.
 - **`branch_diff`** is called `branch_changes`; the editor has one command, the pane *Project branches*.
+- **The start stays after a merge**, unlike in git, so that an undo of the merge takes nothing from the branch. A branch
+  remembers that it was merged; a second merge, which brings back what the project took back since, is asked about.
+- **A renumbering on one side merges.** What the other side did meanwhile to a renamed device under its old name refuses
+  the merge.
+- **Not built:** the editor's MCP endpoint starts no agent on a new branch.
 - **`setup_git`** takes another program than the running one only on the command line, not from an agent.
 
 ## Steps (each pull request buildable and tested, in the editor, command line and MCP, in four languages)

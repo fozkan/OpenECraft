@@ -630,6 +630,50 @@ fn run_code_takes_a_check_scheme_of_the_project_as_a_name() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// The boundary of `OPENECRAFT_MCP_BRANCH` holds for the calls of a client, not only for the function behind it.
+#[test]
+fn the_calls_of_an_agent_kept_on_a_branch_never_reach_the_project() {
+    let mut s = session();
+    let manifest = crate::testing::temp_dir("mcp-branch").join("plant").join("plant.oecproj");
+    let r = call_tool(&mut s, "new_project", json!({ "demo": true, "path": manifest.to_str().unwrap() }));
+    assert_eq!(r["isError"], false, "{r}");
+    let stored = || crate::session::read_project(&manifest).unwrap().0;
+    let before = stored();
+    s.mcp_branch = Some("agent".into());
+    let r = call_tool(&mut s, "set_page", json!({ "page": before.pages[0].name, "description": "Agent" }));
+    assert_eq!(r["isError"], false, "{r}");
+    assert!(stored() == before, "the edit went to the branch");
+    let branches = openecraft_core::branch::Branches::new(openecraft_core::fsys::native(), manifest.parent().unwrap());
+    assert_eq!(branches.open("agent").unwrap().branch.project().unwrap().pages[0].description, "Agent");
+    for (tool, args) in [
+        ("branch_merge", json!({ "name": "agent" })),
+        ("branch_switch", json!({})),
+        ("branch_discard", json!({ "name": "agent" })),
+        ("run_script", json!({ "steps": [{ "command": "branch_merge", "args": { "name": "agent" } }] })),
+        ("call_tool", json!({ "name": "branch_merge", "arguments": { "name": "agent" } })),
+    ] {
+        // The core tools listed, the others only through `call_tool`; else every tool is called by its name.
+        s.mcp_tools = if tool == "call_tool" { vec!["core".into()] } else { Vec::new() };
+        let r = call_tool(&mut s, tool, args);
+        assert_eq!(r["isError"], true, "{tool}: {r}");
+        assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_BRANCH"), "{tool}: {r}");
+    }
+    assert!(stored() == before && branches.exists("agent"));
+}
+
+#[test]
+fn the_branch_of_an_agent_comes_from_the_variable() {
+    let of = |v: &str| branch_of(Some(v.into()));
+    assert_eq!((of(" agent "), of("agent")), (Some("agent".into()), Some("agent".into())));
+    assert_eq!((of(""), of("  "), branch_of(None)), (None, None, None));
+    // A value that is not UTF-8 is no valid name, but it does not leave the agent on the project.
+    #[cfg(windows)]
+    let broken: std::ffi::OsString = std::os::windows::ffi::OsStringExt::from_wide(&[0x61, 0xD800]);
+    #[cfg(not(windows))]
+    let broken: std::ffi::OsString = std::os::unix::ffi::OsStringExt::from_vec(vec![0x61, 0xFF]);
+    assert!(branch_of(Some(broken)).is_some_and(|b| !openecraft_core::branch::valid_name(&b)));
+}
+
 /// What a stored script calls is known only while it runs: the folder and the tools of the server hold for its commands.
 #[test]
 fn a_stored_script_stays_inside_the_limits_of_the_server() {

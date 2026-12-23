@@ -143,3 +143,37 @@ fn the_form_of_a_command_takes_the_page_and_the_selection() {
     let args = form_args(&params, &prefill(&params, Some("3"), &[12, 14])).unwrap();
     assert_eq!(args["ids"], serde_json::json!([12, 14]));
 }
+
+/// The window opens under the pointer of a user who draws: a click right then allows nothing.
+#[test]
+fn a_click_right_after_the_question_of_a_script_opened_answers_nothing() {
+    fn place(shape: &egui::Shape, text: &str) -> Option<egui::Pos2> {
+        match shape {
+            egui::Shape::Text(t) if t.galley.text() == text => Some(t.visual_bounding_rect().center()),
+            egui::Shape::Vec(all) => all.iter().find_map(|s| place(s, text)),
+            _ => None,
+        }
+    }
+    let script: Script = serde_json::from_value(serde_json::json!({ "name": "tidy", "on": {}, "steps": [] })).unwrap();
+    let ctx = egui::Context::default();
+    let screen_rect = Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 700.0)));
+    let frame = |time: f64, events: Vec<egui::Event>| {
+        let mut answer = None;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect, time: Some(time), events, ..Default::default() }, |ui| answer = trigger_ask_window(&script, &[], ui.ctx()));
+        out.textures_delta.clear();
+        (answer, out.shapes.iter().find_map(|s| place(&s.shape, tr("Let it run"))))
+    };
+    let click = |time: f64, pos: egui::Pos2| {
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        let answers = [frame(time, vec![egui::Event::PointerMoved(pos)]).0, frame(time + 0.02, vec![button(true)]).0, frame(time + 0.04, vec![button(false)]).0];
+        answers.into_iter().flatten().next()
+    };
+    frame(5.0, vec![]);
+    let at = frame(5.1, vec![]).1.expect("the button is drawn");
+    assert_eq!(click(5.2, at), None);
+    assert_eq!(click(5.0 + TRIGGER_ASK_WAIT + 0.1, at), Some(true));
+    // Gone for a frame (another project shown) and back: the wait starts over.
+    ctx.run_ui(egui::RawInput { screen_rect, time: Some(8.0), ..Default::default() }, |_| {}).textures_delta.clear();
+    frame(8.1, vec![]);
+    assert_eq!(click(8.2, at), None);
+}

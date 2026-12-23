@@ -2661,6 +2661,78 @@ fn a_placed_number_label_shows_the_number_of_a_definition_point() {
     assert_eq!(drawn(&prj), ["W7"]);
 }
 
+/// A source whose loads wait for the front end (the browser), with a line on every page.
+#[derive(Default)]
+struct Deferred {
+    loads: std::sync::atomic::AtomicUsize,
+}
+
+impl crate::model::page_graphics::GraphicsSource for Deferred {
+    fn load(&self, _page: u64, hash: &str) -> Result<(crate::model::page_graphics::Drawing, String), String> {
+        self.loads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let shapes = vec![Shape { id: 7, a: p(123., 77.), b: p(150., 77.), ..Default::default() }];
+        Ok((crate::model::page_graphics::Drawing { shapes, ..Default::default() }, hash.to_string()))
+    }
+
+    fn deferred(&self) -> bool {
+        true
+    }
+}
+
+/// Plan 3.27 PR 12: the editor's canvas draws a page whose drawing loads without it and never
+/// waits for the load; an export loads it.
+#[test]
+fn a_drawing_drawn_when_ready_waits_for_no_load() {
+    use crate::model::page_graphics;
+    let source = std::sync::Arc::new(Deferred::default());
+    let mut prj = Project::default();
+    prj.pages[0].put_on_disk(source.clone(), "h".into(), page_graphics::Summary::default());
+    let an = Analysis::build(&prj);
+    let line = (p(123., 77.), p(150., 77.));
+    let ready = Opts { drawing_ready: true, hide_frame: true, ..Default::default() };
+    let mut frame = Rec::default();
+    draw_page(&mut frame, &prj, &an.index, &an, 0, &ready);
+    assert!(!frame.line_positions.contains(&line), "drawn without the drawing");
+    assert_eq!(source.loads.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(page_graphics::load_requested(), 1);
+    let mut next = Rec::default();
+    draw_page(&mut next, &prj, &an.index, &an, 0, &ready);
+    assert!(next.line_positions.contains(&line), "the next frame draws it");
+    // An export of a page on disk loads its drawing.
+    let mut other = Project::default();
+    other.pages[0].put_on_disk(source.clone(), "h".into(), page_graphics::Summary::default());
+    let mut export = Rec::default();
+    draw_page(&mut export, &other, &an.index, &an, 0, &Opts { hide_frame: true, ..Default::default() });
+    assert!(export.line_positions.contains(&line));
+    assert_eq!(source.loads.load(std::sync::atomic::Ordering::SeqCst), 2);
+}
+
+/// The clouds of a revision style draw the sheet once more to find the changed items: in a frame
+/// that does not load the drawing either.
+#[test]
+fn the_revision_clouds_of_a_page_whose_drawing_loads_load_nothing() {
+    use crate::model::revision_style::{Change, RevisionStyle};
+    use std::sync::atomic::Ordering;
+    let mut prj = crate::sample::demo_project();
+    crate::revision::create(&mut prj, "A", "2026-10-20", "NS", "first release", false);
+    prj.pages[1].symbols[0].function_text = "changed".into();
+    let was = prj.clone();
+    let mut style = RevisionStyle::builtin();
+    style.name = "Clouds".into();
+    style.rules.get_mut(&Change::Changed).unwrap().mark.cloud = Some(true);
+    prj.revision_marking.styles.push(style);
+    prj.sync_library_ids(&was);
+    let id = prj.library_id("revision_style", "Clouds");
+    prj.choose_revision_style(&id).unwrap();
+    let an = Analysis::build(&prj);
+    let source = std::sync::Arc::new(Deferred::default());
+    prj.pages[1].put_on_disk(source.clone(), "h".into(), crate::model::page_graphics::Summary::default());
+    draw_page(&mut Rec::default(), &prj, &an.index, &an, 1, &Opts { drawing_ready: true, ..Default::default() });
+    assert_eq!(source.loads.load(Ordering::SeqCst), 0, "the frame loads nothing");
+    draw_page(&mut Rec::default(), &prj, &an.index, &an, 1, &Opts::default());
+    assert!(source.loads.load(Ordering::SeqCst) >= 2, "an export reads it for the page and for the clouds");
+}
+
 /// The lengths of the strokes a recorder took as polylines.
 fn stroke_lengths(draw: &Rec) -> Vec<f32> {
     draw.polys.iter().map(|(q, _, _)| q.windows(2).map(|w| w[0].dist(w[1])).sum::<f32>()).collect()

@@ -118,9 +118,12 @@ Status;Pages;Devices;Revision`) o JSON; la importación actualiza las solicitude
 
 *Ramas del proyecto* (junto a *Comparar y puntos de control*) mantiene los cambios aparte de una carpeta de proyecto hasta que se revisan:
 *Nueva rama* crea una rama del proyecto tal como está, *Mostrar* la edita mientras el proyecto espera sin cambios,
-*Revisar los cambios* lista en la comparación lo que la rama cambió desde su inicio, y *Fusionar* lleva sus cambios al
+*Revisar los cambios* muestra la rama y lista en la comparación lo que cambió desde su inicio, y, de vuelta en el
+proyecto, *Fusionar* lleva sus cambios al
 proyecto como un solo paso de deshacer, con las mismas reglas que el controlador de fusión de git. Donde la rama y el
 proyecto cambiaron el mismo valor, la fusión se detiene y lista los archivos: elija para cada uno *Conservar los del
-proyecto* o *Tomar los de la rama* y vuelva a fusionar. Las ramas se guardan en `branches/` de la carpeta, no en git;
+proyecto* o *Tomar los de la rama* y vuelva a fusionar. Una rama conserva su inicio tras la fusión: fusionarla por
+segunda vez trae de vuelta lo que el proyecto cambió o eliminó desde entonces, por eso se pregunta antes; para seguir
+trabajando, cree una rama nueva. El título y la barra de estado nombran la rama mostrada. Las ramas se guardan en `branches/` de la carpeta, no en git;
 la línea de comandos y MCP tienen las mismas funciones (`branch_create` y las demás), y un agente de IA puede
 mantenerse en una rama propia (`OPENECRAFT_MCP_BRANCH`).

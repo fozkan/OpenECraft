@@ -365,7 +365,7 @@ const VAULT: &str = "it works on Autodesk Vault, which the editor's MCP server d
 pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("new_project", PROJECT_FILES), ("open_project", PROJECT_FILES), ("open_shared_project", PROJECT_FILES), ("import_project", PROJECT_FILES),
     ("new_project_id", PROJECT_FILES), ("convert_project", PROJECT_FILES), ("copy_project", PROJECT_FILES), ("archive_project", PROJECT_FILES),
-    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES), ("fold_journal", PROJECT_FILES), ("setup_git", PROJECT_FILES),
+    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES), ("fold_journal", PROJECT_FILES), ("clean_history", PROJECT_FILES), ("setup_git", PROJECT_FILES),
     ("replay_conflicts", PROJECT_FILES), ("take_replayed", PROJECT_FILES),
     ("branch_*", PROJECT_FILES),
     ("parts_*", PARTS_SERVER), ("vault_*", VAULT),
@@ -435,8 +435,9 @@ pub trait Workspace {
         Err(coded(ErrorKind::Refused, "apply_library_files is not supported by this workspace".to_string()))
     }
 
-    /// Takes back the last step of the undo history: `undo` with whether there was one.
-    fn undo(&mut self) -> Result<Value, String> {
+    /// Takes back the last step of the undo history: `undo` with whether there was one; with
+    /// `rest` what of it no other user changed since.
+    fn undo(&mut self, _rest: bool) -> Result<Value, String> {
         Err(NO_HISTORY.into())
     }
 
@@ -534,7 +535,7 @@ impl<'a> ProjectHost<'a> {
         let a = Args(args);
         let result = match tool.name {
             "undo" | "redo" => {
-                let result = if tool.name == "undo" { self.work.undo() } else { self.work.redo() };
+                let result = if tool.name == "undo" { self.work.undo(a.flag("rest")) } else { self.work.redo() };
                 self.undone |= result.is_ok();
                 result
             }

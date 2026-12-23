@@ -757,6 +757,15 @@ impl Session {
         Ok(())
     }
 
+    /// An agent kept on a branch writes projects only to new files: the one at `path` is another project, or the one the
+    /// branch belongs to.
+    pub fn may_replace(&self, path: &Path) -> Result<(), String> {
+        match self.mcp_branch.as_ref().filter(|_| path.exists()) {
+            Some(branch) => Err(crate::mcp::only_branch(branch)),
+            None => Ok(()),
+        }
+    }
+
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
         if self.dry_run {
@@ -765,10 +774,8 @@ impl Session {
         if let Some(on) = &self.branch {
             return Err(tr_fmt!("The branch {} is saved by itself; switch back to the project to save it", on.branch.branch.name));
         }
-        if let Some(branch) = &self.mcp_branch {
-            if path.map(Path::new).or(self.path.as_deref()).is_some_and(Path::exists) {
-                return Err(crate::mcp::only_branch(branch));
-            }
+        if let Some(path) = path.map(Path::new).or(self.path.as_deref()) {
+            self.may_replace(path)?;
         }
         let saved = self.save_as(path);
         // Not saved elsewhere: the folder this run let go for it is hosted again (or joined).
@@ -1605,9 +1612,18 @@ impl Session {
 
     /// Undoes the last change; false if there is none.
     pub fn undo(&mut self) -> Result<bool, String> {
+        self.undo_step(false)
+    }
+
+    /// [`Session::undo`] of what of the last step no other program or user changed since.
+    pub fn undo_rest(&mut self) -> Result<bool, String> {
+        self.undo_step(true)
+    }
+
+    fn undo_step(&mut self, rest: bool) -> Result<bool, String> {
         let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) else { return Err(no_project()) };
         let can = h.can_undo();
-        let refused = h.undo(prj);
+        let refused = if rest { h.undo_rest(prj) } else { h.undo(prj) };
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
     }

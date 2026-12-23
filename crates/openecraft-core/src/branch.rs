@@ -2,14 +2,18 @@
 //! typed operations. Merging a branch into the project merges as git with the merge driver does
 //! ([`crate::storage::merge::merge_files`] on the split files of the start, the project and the branch), so that both
 //! kinds of branch follow one set of rules. A conflict is a value both sides changed differently; the merge is refused
-//! until a side is taken for each file with conflicts.
+//! until a side is taken for each file with conflicts. Unlike in git the start of a branch stays where it was after a
+//! merge (an undo of the merge takes nothing from the branch), so a second merge brings back what the project changed
+//! since the first: a branch remembers that it was merged, and the front ends ask before they merge it again.
 
 use crate::archive;
 use crate::compare::changes::{changes, ObjectChange};
 use crate::engine::{diff, FieldValue, TypedOp};
-use crate::fsys::Fs;
+use crate::fsys::{self, Fs};
+use crate::model::device_ref::point_tag;
 use crate::model::Project;
 use crate::storage::{self, Files};
+use crate::structure::tag_fields::{visit, Kind};
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -33,14 +37,23 @@ pub struct Branch {
     pub base: Project,
     /// What the branch changed of `base`, applied in order.
     pub ops: Vec<TypedOp>,
+    /// It was merged into the project before ([`Branches::mark_merged`]).
+    pub merged: bool,
     /// The first counter of the ids of the branch ([`IDS`]).
     first_id: u64,
+    /// Tells the branch from another one made later under its name.
+    id: u64,
 }
 
 /// The content of [`IDS_FILE`].
 #[derive(Serialize, Deserialize)]
 struct Ids {
     first: u64,
+    /// 0 for a branch made before branches had one.
+    #[serde(default)]
+    id: u64,
+    #[serde(default)]
+    merged: bool,
 }
 
 /// A value both the project and the branch changed differently: the place in a file of the split project.
@@ -63,7 +76,7 @@ impl Branch {
     /// A new branch `name` of `prj` without changes, whose ids start after the counter `above` (of the branches there
     /// are) too. `prj` has to leave its ids free ([`Branch::leave_ids`]).
     pub fn fork(name: &str, prj: &Project, above: u64) -> Branch {
-        Branch { name: name.to_string(), base: prj.complete().into_owned(), ops: Vec::new(), first_id: prj.peek_id().1.max(above) + IDS }
+        Branch { name: name.to_string(), base: prj.complete().into_owned(), ops: Vec::new(), merged: false, first_id: prj.peek_id().1.max(above) + IDS, id: 0 }
     }
 
     /// The first counter after the ids of the branch.
@@ -161,6 +174,14 @@ impl Branch {
         Ok(merged)
     }
 
+    /// Refuses to merge a branch merged before, unless the user said so.
+    pub fn first_merge(&self) -> Result<(), String> {
+        match self.merged {
+            true => Err(merged_before(&self.name)),
+            false => Ok(()),
+        }
+    }
+
     /// The operations as the lines of [`OPS_FILE`]. An error when they do not read back to the same project (a number
     /// that is not finite): the branch would be lost.
     fn ops_file(&self) -> Result<Vec<u8>, String> {
@@ -187,8 +208,22 @@ impl Branch {
         if archive::not_packed(&base) {
             archive::unpack(&base)?;
         }
-        let ids = serde_json::to_vec(&Ids { first: self.first_id }).map_err(|e| self.unwritable(e))?;
-        Ok(Files::from([(BASE_FILE.to_string(), base.into_bytes()), (OPS_FILE.to_string(), self.ops_file()?), (IDS_FILE.to_string(), ids)]))
+        Ok(Files::from([(BASE_FILE.to_string(), base.into_bytes()), (OPS_FILE.to_string(), self.ops_file()?), (IDS_FILE.to_string(), self.ids_file()?)]))
+    }
+
+    fn ids_file(&self) -> Result<Vec<u8>, String> {
+        serde_json::to_vec(&Ids { first: self.first_id, id: self.id, merged: self.merged }).map_err(|e| self.unwritable(e))
+    }
+
+    /// Refuses a write to the branch in `folder` when it was discarded and made again since it was read: its start is
+    /// another one.
+    fn same_in(&self, fs: &Fs, folder: &Path) -> Result<(), String> {
+        let bytes = fs.read(&folder.join(IDS_FILE)).map_err(|e| self.unwritable(io_error(&e)))?;
+        let ids: Ids = serde_json::from_slice(&bytes).map_err(|e| self.unwritable(e))?;
+        match ids.id == self.id && ids.first == self.first_id {
+            true => Ok(()),
+            false => Err(self.unwritable(tr("another program changed it"))),
+        }
     }
 
     /// Reads a branch stored by [`Branch::to_files`].
@@ -196,12 +231,17 @@ impl Branch {
         let file = |file: &str| files.get(file).map(|b| String::from_utf8_lossy(b)).ok_or_else(|| tr_fmt!("The branch {} cannot be read: {}", name, file));
         let base = archive::unpack(&file(BASE_FILE)?)?;
         let ids: Ids = serde_json::from_str(&file(IDS_FILE)?).map_err(|e| tr_fmt!("The branch {} cannot be read: {}", name, e))?;
-        Ok(Branch { name: name.to_string(), base, ops: read_ops(name, &file(OPS_FILE)?)?, first_id: ids.first })
+        Ok(Branch { name: name.to_string(), base, ops: read_ops(name, &file(OPS_FILE)?)?, merged: ids.merged, first_id: ids.first, id: ids.id })
     }
 }
 
 fn read_ops(name: &str, text: &str) -> Result<Vec<TypedOp>, String> {
     text.lines().filter(|l| !l.trim().is_empty()).map(|l| serde_json::from_str(l).map_err(|e| tr_fmt!("The branch {} cannot be read: {}", name, e))).collect()
+}
+
+/// Why a branch merged before is not merged again without asking.
+pub fn merged_before(name: &str) -> String {
+    tr_fmt!("The branch {} was merged before: merging it again brings back what the project changed or removed since. Make a new branch, or confirm that it is merged again", name)
 }
 
 /// Refuses a merged project whose data has a fault neither side has: an id used twice, two devices of one name, a device
@@ -223,14 +263,27 @@ fn check(base: &Project, main: &Project, head: &Project, merged: &Project) -> Re
     if let Some(id) = twice(merged.object_ids()).difference(&known).next() {
         return Err(tr_fmt!("Id {} is used more than once", id));
     }
-    // A name both sides gave to a device of their own: one of the two would take the data of the other. A device of the
-    // start that one side alone removed and made anew is no such case.
+    // A name both sides gave to a device of their own: one of the two would take the data of the other. A name one side
+    // alone gave to another device is that side's change: the device of the start was removed and made anew, or renamed
+    // (a renumbering). What the other side did meanwhile to a renamed one under the old name would go to the wrong device.
+    let mut moved: [Vec<(&str, &str)>; 2] = Default::default();
     for (tag, id) in main.names.iter() {
         let Some(theirs) = head.names.get(tag).filter(|t| *t != id) else { continue };
         let start = base.names.get(tag);
-        let anew = (start == Some(id) && head.names.tag_of(*id).is_none()) || (start == Some(theirs) && main.names.tag_of(*theirs).is_none());
-        if !anew {
-            return Err(tr_fmt!("The project and the branch each have a device {} of their own: rename one of them, then merge", tag));
+        let (gave, list) = match () {
+            _ if start == Some(id) => (head, 0),
+            _ if start == Some(theirs) => (main, 1),
+            _ => return Err(tr_fmt!("The project and the branch each have a device {} of their own: rename one of them, then merge", tag)),
+        };
+        if let Some(new) = start.and_then(|s| gave.names.tag_of(*s)) {
+            moved[list].push((tag, new));
+        }
+    }
+    for (list, other) in moved.iter().zip([main, head]).filter(|(list, _)| !list.is_empty()) {
+        let (before, after) = (uses(base), uses(other));
+        let row = |p: &Project, tag: &str| (p.devices.get(tag).cloned(), p.strips.get(tag).cloned(), p.plugs.get(tag).cloned(), p.plc_cards.get(tag).cloned());
+        if let Some((tag, new)) = list.iter().find(|(tag, _)| before.get(*tag) != after.get(*tag) || row(base, tag) != row(other, tag)) {
+            return Err(used_by_old_name(tag, new));
         }
     }
     // Pages name a device by its id and follow the new name; its data and the keys of its routes are filed by its tag:
@@ -241,11 +294,30 @@ fn check(base: &Project, main: &Project, head: &Project, merged: &Project) -> Re
             let Some(new) = renamed.names.tag_of(*id).filter(|new| *new != tag.as_str()) else { continue };
             let kept = other.names.get(tag) == Some(id) && !renamed.names.contains_key(tag);
             if kept && (used.contains(tag.as_str()) || merged.devices.contains_key(tag)) {
-                return Err(tr_fmt!("The device {} is called {} on one side and is still used by its old name on the other: rename it there too, then merge", tag, new));
+                return Err(used_by_old_name(tag, new));
             }
         }
     }
     Ok(())
+}
+
+fn used_by_old_name(tag: &str, new: &str) -> String {
+    tr_fmt!("The device {} is called {} on one side and is still used by its old name on the other: rename it there too, then merge", tag, new)
+}
+
+/// What names each device of `p`, by tag: the ids of its symbols and the references to it with their pins.
+fn uses(p: &Project) -> BTreeMap<String, Vec<String>> {
+    let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut add = |tag: &str, what: String| out.entry(tag.to_string()).or_default().push(what);
+    p.pages.iter().flat_map(|pg| &pg.symbols).for_each(|s| add(&s.tag, s.id.to_string()));
+    visit(&mut p.clone(), &mut |kind, text| match kind {
+        Kind::Device | Kind::Place | Kind::Cable => add(text, format!("{kind:?}")),
+        Kind::Pin => add(point_tag(text), text.clone()),
+        Kind::Route => text.trim_start_matches("hose:").split('|').for_each(|end| add(point_tag(end), text.clone())),
+        Kind::Tags | Kind::Designations | Kind::Level(_) | Kind::Entry(_) | Kind::Pattern(_) => {}
+    });
+    out.values_mut().for_each(|v| v.sort());
+    out
 }
 
 /// The conflicts of [`storage::merge::merge_files`] (`<file>: <place>`), sorted.
@@ -293,7 +365,7 @@ pub struct Branches {
 #[derive(Clone, Debug)]
 pub struct Stored {
     pub branch: Branch,
-    path: PathBuf,
+    folder: PathBuf,
     fs: Fs,
     seen: Vec<u8>,
 }
@@ -342,13 +414,13 @@ impl Branches {
         for other in self.names() {
             above = above.max(self.open(&other)?.branch.ids_end());
         }
-        let branch = Branch::fork(name, main, above);
+        let branch = Branch { id: self.fs.nonce(), ..Branch::fork(name, main, above) };
         let mut files = branch.to_files()?;
         self.fs.create_dir_all(&folder).map_err(|e| io_error(&e))?;
         // The start comes last: a branch without it is none.
         let base = files.remove(BASE_FILE).unwrap_or_default();
         for (file, bytes) in files.iter().chain([(&BASE_FILE.to_string(), &base)]) {
-            self.fs.write_atomic(&folder.join(file), bytes).map_err(|e| io_error(&e))?;
+            fsys::write_durable(&*self.fs, &folder.join(file), bytes).map_err(|e| io_error(&e))?;
         }
         branch.leave_ids(main);
         Ok(())
@@ -366,7 +438,15 @@ impl Branches {
             files.insert(file.to_string(), bytes);
         }
         let branch = Branch::from_files(name, &files)?;
-        Ok(Stored { branch, path: folder.join(OPS_FILE), fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default() })
+        Ok(Stored { branch, folder, fs: self.fs.clone(), seen: files.remove(OPS_FILE).unwrap_or_default() })
+    }
+
+    /// Records whether `branch`, as it was read, was merged into the project ([`Branch::first_merge`]).
+    pub fn mark_merged(&self, branch: &Branch, merged: bool) -> Result<(), String> {
+        let folder = self.folder(&branch.name)?;
+        branch.same_in(&self.fs, &folder)?;
+        let ids = Branch { merged, ..branch.clone() }.ids_file()?;
+        fsys::write_durable(&*self.fs, &folder.join(IDS_FILE), &ids).map_err(|e| branch.unwritable(io_error(&e)))
     }
 
     /// Removes the branch `name` with its changes.
@@ -393,10 +473,12 @@ impl Stored {
         if ops == self.seen {
             return Ok(());
         }
-        if self.fs.read(&self.path).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
+        self.branch.same_in(&self.fs, &self.folder)?;
+        let path = self.folder.join(OPS_FILE);
+        if self.fs.read(&path).map_err(|e| self.branch.unwritable(io_error(&e)))? != self.seen {
             return Err(self.branch.unwritable(tr("another program changed it")));
         }
-        self.fs.write_atomic(&self.path, &ops).map_err(|e| self.branch.unwritable(io_error(&e)))?;
+        fsys::write_durable(&*self.fs, &path, &ops).map_err(|e| self.branch.unwritable(io_error(&e)))?;
         self.seen = ops;
         Ok(())
     }

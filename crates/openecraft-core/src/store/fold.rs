@@ -158,7 +158,7 @@ pub fn apply(fs: &dyn FileSystem, dir: &Path, writes: &[(String, Vec<u8>)], remo
             stage: None,
         };
         let json = serde_json::to_vec(&entry).map_err(|e| e.to_string())?;
-        write_durable(fs, &path, &json).map_err(|e| cannot_write(&path, &e))
+        fsys::write_durable(fs, &path, &json).map_err(|e| cannot_write(&path, &e))
     };
     journal().map_err(unstage)?;
     let done = place(fs, dir, writes.iter().map(|(rel, _)| rel.as_str()), removes, retry).and_then(|()| drop_journal(fs, dir, &path, retry));
@@ -499,21 +499,6 @@ fn place_staged(fs: &dyn FileSystem, dir: &Path, from: &Path, entry: &Entry, tod
     }
     for folder in folders {
         flush_folder(fs, &folder);
-    }
-    Ok(())
-}
-
-/// Writes `path` beside its place, flushes it, renames it into place and flushes its folder.
-fn write_durable(fs: &dyn FileSystem, path: &Path, content: &[u8]) -> io::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs.create_dir_all(parent)?;
-    }
-    let tmp = tmp_path(path);
-    fs.write(&tmp, content)?;
-    fs.flush(&tmp)?;
-    fs.rename(&tmp, path)?;
-    if let Some(parent) = path.parent() {
-        flush_folder(fs, parent);
     }
     Ok(())
 }

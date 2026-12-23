@@ -224,3 +224,51 @@ fn outlines_and_fills_are_the_painters() {
         d.circle(p(20.0, 10.0), 0.4, 0.0, Ink::Wire, true);
     });
 }
+
+/// How far a mesh reaches beyond the area from `min` to `max`.
+fn overshoot(m: &Mesh, min: Pos2, max: Pos2) -> f32 {
+    m.vertices.iter().map(|v| (min.x - v.pos.x).max(v.pos.x - max.x).max(min.y - v.pos.y).max(v.pos.y - max.y)).fold(0.0, f32::max)
+}
+
+#[test]
+fn filled_slivers_draw_no_spikes() {
+    // Faces of a 3D model seen edge-on or nearly so (#1566), and one with a repeated point.
+    let faces: [&[P]; 5] = [
+        &[p(10.0, 10.0), p(50.0, 10.0), p(30.0, 10.0)],
+        &[p(10.0, 10.0), p(50.0, 10.06), p(10.0, 10.03)],
+        &[p(10.0, 10.0), p(50.0, 14.0), p(50.0, 14.2), p(10.0, 10.2)],
+        &[p(10.0, 10.0), p(10.0, 10.0), p(50.0, 11.0)],
+        &[p(10.0, 10.0), p(30.0, 40.0), p(50.0, 10.0), p(30.0, 39.0)],
+    ];
+    for pts in faces {
+        let r = R::from_points(p(10.0, 10.0), p(50.0, pts.iter().map(|q| q.y).fold(0.0, f32::max)));
+        for width in [0.0, 0.05] {
+            let draw = |d: &mut dyn Draw| d.poly(pts, true, width, Ink::Color([120, 120, 130]), true);
+            same_as_painter("sliver", &draw);
+            for zoom in [1.0, 3.0, 8.0] {
+                let (min, max) = (pos2(r.min.x * zoom, r.min.y * zoom), pos2(r.max.x * zoom, r.max.y * zoom));
+                for m in [painter_mesh(Pos2::ZERO, zoom, 1.0, false, &draw), scene_mesh(Pos2::ZERO, zoom, 1.0, false, &draw)] {
+                    let over = overshoot(&m, min, max);
+                    assert!(over < 4.0, "{pts:?}, width {width}, zoom {zoom}: {over}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_model_view_page_stays_on_its_sheet() {
+    let mut prj = demo_project();
+    let id = prj.layout.enclosures[0].id;
+    let at = openecraft_core::ops::add_page(&mut prj, PageKind::Model(id), 0);
+    let (idx, an) = (Index::build(&prj), Analysis::build(&prj));
+    for dir in [ViewDir::Front, ViewDir::Left, ViewDir::Top, ViewDir::Iso] {
+        prj.pages[at].model.dir = dir;
+        let draw = |d: &mut dyn Draw| render::draw_page_with_core_labels(d, &prj, &idx, &an, at, &screen(), &[]);
+        let sheet = openecraft_core::frame::of_page(&prj, at).area();
+        for m in [painter_mesh(Pos2::ZERO, 1.0, 1.0, false, &draw), scene_mesh(Pos2::ZERO, 1.0, 1.0, false, &draw)] {
+            let over = overshoot(&m, pos2(sheet.min.x, sheet.min.y), pos2(sheet.max.x, sheet.max.y));
+            assert!(over < 40.0, "{dir:?}: {over}");
+        }
+    }
+}

@@ -48,6 +48,7 @@ pub static TOOLS: &[Tool] = &[
             param("name", Kind::Str, NAME),
             optional("take", Kind::Str, tr_const!("Side per file with conflicts: <file>=ours|theirs, comma separated")),
             optional("dry_run", Kind::Bool, tr_const!("Only lists the conflicts, changes nothing")),
+            optional("again", Kind::Bool, tr_const!("Merges a branch that was merged before: it brings back what the project changed or removed since")),
         ],
         needs_project: true,
         run: branch_merge,
@@ -171,20 +172,28 @@ fn branch_merge(s: &mut Session, a: &Args) -> Result<Value, String> {
     on_project(s)?;
     let name = a.str("name").unwrap_or_default();
     let b = read(s, name)?;
+    if !a.flag("dry_run") && !a.flag("again") {
+        b.first_merge()?;
+    }
     let take = sides(a.str("take").unwrap_or_default())?;
     let conflicts = |list: &[Conflict]| list.iter().map(|c| json!({ "file": c.file, "place": c.place })).collect::<Vec<_>>();
     match b.merge(s.project()?, &take) {
-        Ok(_) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": [] })),
+        Ok(_) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": [], "merged_before": b.merged })),
         Ok(merged) => {
             super::edit_copy(s, "branch_merge", |prj| {
                 *prj = merged;
                 Ok(())
             })?;
+            // A mark that cannot be written fails the tool, which takes the step back (`tools::call`). A branch without
+            // changes brought nothing: what is done on it later is merged without `again`.
+            if !s.dry_run && !b.ops.is_empty() {
+                branches(s)?.mark_merged(&b, true)?;
+            }
             Ok(json!({ "branch": name, "merged": true }))
         }
         // Without a file it is no conflict but why the two cannot be merged.
         Err(list) if list.iter().any(|c| c.file.is_empty()) => Err(list.into_iter().map(|c| c.place).collect::<Vec<_>>().join(", ")),
-        Err(list) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": conflicts(&list) })),
+        Err(list) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": conflicts(&list), "merged_before": b.merged })),
         Err(list) => {
             let places: Vec<String> = list.iter().map(|c| format!("{}: {}", c.file, c.place)).collect();
             Err(tr_fmt!("The branch {} has {} conflicts; take a side per file with --take: {}", name, list.len(), places.join(", ")))

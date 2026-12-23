@@ -8,7 +8,7 @@ use rstar::{RTree, RTreeObject, AABB};
 
 use crate::geom::{dist_to_segment, p, P, R};
 use crate::graphics;
-use crate::model::{Project, ShapeKind};
+use crate::model::{PageGraphics, Project, ShapeKind};
 use crate::render;
 
 /// The kinds of items of a page a hit test looks at.
@@ -285,8 +285,15 @@ const MAX_NEAR: usize = 256;
 const MAX_CROSS: usize = 48;
 
 impl PageIndex {
-    /// Indexes page `page_i` of `prj`.
+    /// Indexes page `page_i` of `prj` (a page on disk loads its drawing).
     pub fn of_page(prj: &Project, page_i: usize) -> PageIndex {
+        PageIndex::of_page_with(prj, page_i, Some(prj.pages[page_i].graphics()))
+    }
+
+    /// [`PageIndex::of_page`] with the drawn fields `drawn` of the page (none: its shapes,
+    /// dimensions and images are left out): what a frame indexes while the drawing loads
+    /// (`Page::graphics_ready`), so that the hover and the snap never load it.
+    pub fn of_page_with(prj: &Project, page_i: usize, drawn: Option<PageGraphics<'_>>) -> PageIndex {
         let page = &prj.pages[page_i];
         let mut items = Vec::new();
         let mut geo = Vec::new();
@@ -327,10 +334,10 @@ impl PageIndex {
                 Some(_) => geo.extend([Prim::Point(w.a), Prim::Point(w.b)]),
             }
         }
-        for (i, d) in page.graphics().dimensions().iter().enumerate() {
+        for (i, d) in drawn.map_or(&[][..], |g| g.dimensions()).iter().enumerate() {
             item(Kind::Dimension, i, graphics::dim_bounds(d).expand(2.5));
         }
-        for (i, s) in page.graphics().shapes().iter().enumerate() {
+        for (i, s) in drawn.map_or(&[][..], |g| g.shapes()).iter().enumerate() {
             item(Kind::Shape, i, graphics::drawn_bounds(s, render::shape_width(s, graphics::Look::of(prj, &s.layer))));
             if graphics::shown(prj, &s.layer, false) {
                 shape_prims(s, &mut geo);
@@ -339,7 +346,7 @@ impl PageIndex {
         for (i, b) in page.structure_boxes.iter().enumerate() {
             item(Kind::StructureBox, i, b.rect());
         }
-        for (i, img) in page.graphics().images().iter().enumerate() {
+        for (i, img) in drawn.map_or(&[][..], |g| g.images()).iter().enumerate() {
             let r = R::from_points(img.a, img.b);
             item(Kind::Image, i, R::from_points(r.center(), r.center()).expand(r.width().hypot(r.height()) / 2.0));
         }

@@ -8,7 +8,7 @@ mod harness;
 mod harness_topology;
 mod index;
 mod index_query;
-mod installation;
+pub(crate) mod installation;
 mod letter_codes;
 mod loads;
 mod macro_boxes;

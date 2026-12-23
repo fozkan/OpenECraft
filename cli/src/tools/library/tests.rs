@@ -298,3 +298,25 @@ fn apply_library_files_needs_a_project_folder() {
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     assert!(run(&mut s, "apply_library_files", json!({})).is_err());
 }
+
+#[test]
+fn clean_history_lists_first_and_drops_the_days_before() {
+    let (mut s, dir) = folder_session("clean-history");
+    s.edit("rename_page", |p| p.pages[0].name = "Renamed".into()).unwrap();
+    s.write_back().unwrap();
+    // The segment of the run as one of an earlier day.
+    let folder = std::fs::read_dir(dir.join("history")).unwrap().flatten().map(|e| e.path()).find(|p| p.is_dir()).unwrap();
+    let is_ops = |p: &std::path::PathBuf| std::fs::read_to_string(p).unwrap().starts_with("{\"history\"");
+    let today = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.path()).find(is_ops).unwrap();
+    std::fs::rename(&today, folder.join("2020-01-02-cli.jsonl")).unwrap();
+    let listed = run(&mut s, "clean_history", json!({ "before": "2020-01-03" })).unwrap();
+    assert_eq!((listed["dry_run"].clone(), listed["segments"].as_array().unwrap().len()), (json!(true), 1), "{listed}");
+    assert!(folder.join("2020-01-02-cli.jsonl").is_file());
+    run(&mut s, "clean_history", json!({ "before": "2020-01-03", "dry_run": false })).unwrap();
+    assert!(!folder.join("2020-01-02-cli.jsonl").exists());
+    let all = run(&mut s, "project_history", json!({})).unwrap();
+    assert_eq!((all["broken"].clone(), all["cleaned_before"].clone()), (json!([]), json!("2020-01-03")));
+    for wrong in ["2999-01-01", "yesterday", "2020-13-01"] {
+        assert!(refused(&mut s, "clean_history", json!({ "before": wrong })).contains(wrong), "{wrong}");
+    }
+}

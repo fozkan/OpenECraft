@@ -605,6 +605,11 @@ impl MirrorFs {
         self.log().failed.clone()
     }
 
+    /// The number of files read from the mirror so far ([`MemoryFs::reads`]).
+    pub fn reads(&self) -> u64 {
+        self.mem.reads()
+    }
+
     /// The number of the last change logged.
     pub fn logged(&self) -> u64 {
         self.log().next - 1

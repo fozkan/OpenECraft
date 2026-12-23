@@ -447,7 +447,7 @@ fn tree_order(items: &[Item]) -> Vec<(usize, u8)> {
 /// below its residual current device), in the order of the schematic. Kind, type,
 /// phases, the residual current device protecting it, function text (else what it
 /// feeds), the rooms of its circuit, the cables leaving the board and where it is drawn.
-pub(super) fn board_overview(prj: &Project, an: &openecraft_core::analysis::Analysis) -> Table {
+pub(super) fn board_overview(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Table {
     use openecraft_core::parts::FnKind as F;
     let mut t = Table::with_widths(&[
         (tr_const!("Distribution board"), 0.7),
@@ -463,7 +463,6 @@ pub(super) fn board_overview(prj: &Project, an: &openecraft_core::analysis::Anal
     ]);
     t.tag_columns = vec![1, 5];
     t.tree_column = Some(1);
-    let (nl, conns) = (&an.netlist, &an.connections);
     let feeds = openecraft_core::electrical::feeds(prj, nl);
     let turned = openecraft_core::sizing::fed_at_even(prj, nl);
     let spare: Vec<String> = openecraft_core::installation::breakers(prj, nl).into_iter().filter(|b| b.spare).map(|b| b.tag).collect();

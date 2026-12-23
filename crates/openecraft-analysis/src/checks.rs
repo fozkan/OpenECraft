@@ -74,17 +74,18 @@ pub fn builtin() -> Vec<Check> {
         reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
         entry("connection_symbols", tr_const!("Connection symbols"), |prj, an| openecraft_core::netlist::junctions::problems(prj, &an.open)),
         entry("cable_definitions", tr_const!("Cable definitions"), |prj, _| openecraft_core::cabledef::problems(prj)),
-        entry("cable_sizing", tr_const!("Cable sizing"), |prj, an| openecraft_core::sizing::problems(prj, &an.netlist, &an.open, &an.connections)),
-        entry("short_circuit", tr_const!("Short circuit and disconnection"), |prj, an| openecraft_core::shortcircuit::problems(prj, &an.netlist, &an.connections)),
+        reading("cable_sizing", tr_const!("Cable sizing"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Open, Area::Connections], |prj, rd| openecraft_core::sizing::problems(prj, rd.netlist(), rd.open(), rd.connections())),
+        reading("short_circuit", tr_const!("Short circuit and disconnection"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections], |prj, rd| openecraft_core::shortcircuit::problems(prj, rd.netlist(), rd.connections())),
         reading("separation", tr_const!("Internal separation"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| openecraft_core::panel::separation::problems(prj, rd.netlist())),
-        entry("assembly_ratings", tr_const!("Assembly ratings (IEC 61439)"), |prj, an| openecraft_core::assembly::problems(prj, &an.netlist, &an.connections)),
-        entry("busbar_ratings", tr_const!("Busbar ratings"), |prj, an| {
-            openecraft_core::shortcircuit::busbar_problems(prj, &an.netlist, &an.connections, &openecraft_core::shortcircuit::busbar_systems(prj, &an.netlist))
+        reading("assembly_ratings", tr_const!("Assembly ratings (IEC 61439)"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections], |prj, rd| openecraft_core::assembly::problems(prj, rd.netlist(), rd.connections())),
+        reading("busbar_ratings", tr_const!("Busbar ratings"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections], |prj, rd| {
+            openecraft_core::shortcircuit::busbar_problems(prj, rd.netlist(), rd.connections(), &openecraft_core::shortcircuit::busbar_systems(prj, rd.netlist()))
         }),
         reading("loads", tr_const!("Loads and power supplies"), &[Area::Pages, Area::Rest, Area::Netlist], |prj, rd| openecraft_core::loads::problems(prj, rd.netlist())),
-        entry("emc", tr_const!("EMC"), |prj, an| openecraft_core::emc::problems(prj, &an.netlist, &an.connections)),
+        reading("emc", tr_const!("EMC"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections], |prj, rd| openecraft_core::emc::problems(prj, rd.netlist(), rd.connections())),
         entry("safety", tr_const!("Safety functions"), |prj, _| openecraft_core::safety::problems(prj)),
-        entry("rule_sets", tr_const!("Rule set verification"), |prj, an| openecraft_core::rules::problems(prj, &an.netlist, &an.connections)),
+        // The project information: rules of the scope Project check it.
+        reading("rule_sets", tr_const!("Rule set verification"), &[Area::Pages, Area::Rest, Area::Info, Area::Netlist, Area::Connections], |prj, rd| openecraft_core::rules::problems(prj, rd.netlist(), rd.connections())),
         reading("fluid_and_process", tr_const!("Fluid power and process"), &[Area::Pages, Area::Rest, Area::Index, Area::Open], |prj, rd| check_fluid_and_process(prj, rd.index(), rd.open())),
         reading("single_line", tr_const!("Single-line / multi-line"), &[Area::Pages, Area::Rest, Area::Index, Area::Netlist], |prj, rd| {
             openecraft_core::singleline::problems(prj, rd.index(), rd.netlist()).into_iter().map(|(severity, message, target)| Issue::plain(severity, message, target)).collect()
@@ -92,15 +93,15 @@ pub fn builtin() -> Vec<Check> {
         entry("wiring_marks", tr_const!("Wiring marks"), |prj, an| check_wiring_marks(prj, &an.wiring)),
         reading("twin_ferrules", tr_const!("Twin ferrules"), &[Area::Layout, Area::Ends], |prj, rd| check_twin_ferrules(prj, rd.ends())),
         entry("ferrule_sizes", tr_const!("Ferrule sizes"), |prj, an| check_ferrule_sizes(prj, &an.ends, &an.wiring)),
-        entry("clamp_wires", tr_const!("Wires at connection points"), |prj, an| check_clamp_wires(prj, &an.connections)),
-        entry("terminal_clamps", tr_const!("Wires at terminal clamps"), |prj, an| check_terminal_clamps(prj, &an.connections, &an.ends)),
+        reading("clamp_wires", tr_const!("Wires at connection points"), &[Area::Pages, Area::Rest, Area::Connections], |prj, rd| check_clamp_wires(prj, rd.connections())),
+        reading("terminal_clamps", tr_const!("Wires at terminal clamps"), &[Area::Pages, Area::Rest, Area::Connections, Area::Ends], |prj, rd| check_terminal_clamps(prj, rd.connections(), rd.ends())),
         Check::declared("mounting_marks", tr_const!("Mounting marks"), |prj| (prj.layout.enclosures.clone(), prj.mounting_marks.clone()), |(enclosures, marks)| check_mounting_marks(&Project { layout: openecraft_core::model::Layout { enclosures: enclosures.clone(), ..Default::default() }, mounting_marks: marks.clone(), ..Project::default() })),
         entry("preplanning", tr_const!("Pre-planning"), |prj, an| openecraft_core::preplanning::issues(prj, &an.index, openecraft_core::settings::max_planning_level(prj))),
         Check::declared("integration", tr_const!("Enterprise integration"), |prj| (prj.integration.clone(), prj.devices.iter().map(|(t, d)| (t.clone(), d.parts.iter().map(|r| r.number.clone()).collect::<Vec<_>>())).collect::<Vec<_>>()), |(integration, devices)| openecraft_integration::integration::problems(&Project { integration: integration.clone(), devices: devices.iter().map(|(t, nums)| (t.clone(), openecraft_core::model::DeviceData { parts: nums.iter().map(|n| openecraft_core::model::PartRef { number: n.clone(), count: 1, total: false, ..Default::default() }).collect(), ..Default::default() })).collect(), ..Project::default() })),
         Check::declared("foreign_keys", tr_const!("Foreign keys"), foreign_keys_without_object, |keys| check_foreign_keys(keys)),
         entry("field_wiring", tr_const!("Field wiring"), |_, an| an.field.issues.clone()),
         entry("buildings", tr_const!("Buildings, levels and shafts"), |prj, _| openecraft_core::panel::buildings::problems(prj)),
-        entry("installation", tr_const!("Installation circuits"), |prj, an| openecraft_core::installation::problems(prj, &an.netlist, &an.connections, Some(&|k: &str| an.routing.routed_length(k)))),
+        reading("installation", tr_const!("Installation circuits"), &[Area::Pages, Area::Rest, Area::Netlist, Area::Connections, Area::Routing], |prj, rd| openecraft_core::installation::problems(prj, rd.netlist(), rd.connections(), Some(&|k: &str| rd.routing().routed_length(k)))),
         reading("knx", tr_const!("KNX bus: individual addresses, lines and bus current"), &[Area::Pages, Area::Rest, Area::Parts], |prj, _| openecraft_core::knx::problems(prj)).explained(tr_const!("Every KNX device needs an individual address of its own (area.line.device), and every line a KNX power supply that gives at least the bus current its devices draw (10 mA where the part data states none). A line segment takes 64 devices. Fix: set the bus address of the device (the command number_knx_addresses numbers a line), add a power supply or a line repeater.")),
         entry("grid_operator", tr_const!("Grid operator rules"), |prj, _| openecraft_core::grid::problems(prj)),
         entry("routing_3d", tr_const!("3D routing"), |_, an| check_routing(&an.routing)),

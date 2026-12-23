@@ -186,6 +186,8 @@ struct Counted {
     damaged: bool,
     /// The files were written with other drawings since.
     stale: bool,
+    /// Loads wait for the front end (the browser).
+    deferred: bool,
     /// It knows the hash of a drawing: "h" for that of `drawn()`.
     hashes: bool,
 }
@@ -201,6 +203,10 @@ impl GraphicsSource for Counted {
 
     fn holds(&self, _page: u64, _hash: &str) -> bool {
         !self.stale
+    }
+
+    fn deferred(&self) -> bool {
+        self.deferred
     }
 
     fn file_hash(&self, g: PageGraphics<'_>) -> Option<String> {
@@ -764,4 +770,34 @@ fn a_journal_line_with_a_page_whose_drawing_cannot_be_read_is_refused() {
     assert!(matches!(&op, TypedOp::Delete { object: Object::Page(_), .. }));
     let txn = Txn::new(ClientId(1), Origin::Cli, "delete_page", 0, vec![Op::Typed(op)]);
     assert!(Line::at(1, 1, "s", &txn, 0).encode().is_err_and(|e| e.contains("damaged")));
+}
+
+/// Plan 3.27 PR 12: in the browser a page shown is drawn without its drawing while it loads;
+/// the front end loads it between frames, once for every request and clone.
+#[test]
+fn a_deferred_source_loads_between_frames_what_drawing_asked_for() {
+    let source = Arc::new(Counted { deferred: true, ..Default::default() });
+    let pg = on_disk(&source);
+    let copy = pg.clone();
+    assert!(!loads_requested());
+    assert_eq!(pg.graphics_ready(), None, "the frame never waits for the load");
+    assert_eq!(copy.graphics_ready(), None);
+    assert_eq!(source.loads(), 0);
+    assert!(loads_requested(), "the front end draws again");
+    assert_eq!(load_requested(), 1, "one load for both clones");
+    assert!(!loads_requested());
+    assert_eq!(pg.graphics_ready(), Some(drawn().graphics()));
+    assert_eq!(copy.graphics_if_loaded(), Some(drawn().graphics()));
+    assert_eq!(source.loads(), 1);
+    // A page dropped before the load is not loaded.
+    let gone = on_disk(&source);
+    assert_eq!(gone.graphics_ready(), None);
+    drop(gone);
+    assert_eq!(load_requested(), 0);
+    assert_eq!(source.loads(), 1);
+    // A source that loads at once (the desktop) loads in `graphics_ready`.
+    let at_once = Arc::new(Counted::default());
+    assert_eq!(on_disk(&at_once).graphics_ready(), Some(drawn().graphics()));
+    assert_eq!(at_once.loads(), 1);
+    assert!(!loads_requested());
 }

@@ -219,6 +219,13 @@ pub trait GraphicsSource: Send + Sync {
         true
     }
 
+    /// Whether its loads wait for the front end, between frames (the browser, plan 3.27 PR 12):
+    /// [`Page::graphics_ready`] of a page not loaded then asks for the load ([`load_requested`])
+    /// instead of making it in the frame.
+    fn deferred(&self) -> bool {
+        false
+    }
+
     /// The cells of the pages on disk it reads that something still holds (pages, undo steps,
     /// copies): what [`DiskCell::rebind`] moves to another folder after Save as.
     fn cells(&self) -> Vec<Arc<DiskCell>> {
@@ -421,6 +428,40 @@ thread_local! {
     static LEFT_ON: Cell<usize> = const { Cell::new(0) };
     /// While [`drawings_read`] runs: the first page whose drawing was read and could not be.
     static UNREADABLE: RefCell<Option<Option<String>>> = const { RefCell::new(None) };
+    /// The drawings [`Page::graphics_ready`] asked for of deferred sources, loaded by
+    /// [`load_requested`] (on the thread that draws).
+    static REQUESTED: RefCell<Vec<std::sync::Weak<DiskCell>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Loads the drawings [`Page::graphics_ready`] asked for on this thread since the last call (of
+/// pages still held and not loaded meanwhile); the front end calls it between frames and draws
+/// them in the next. Returns how many it loaded.
+pub fn load_requested() -> usize {
+    let asked = REQUESTED.with(|r| std::mem::take(&mut *r.borrow_mut()));
+    let mut loaded = 0;
+    for cell in asked.iter().filter_map(std::sync::Weak::upgrade) {
+        if !cell.is_loaded() {
+            cell.load();
+            loaded += 1;
+        }
+    }
+    loaded
+}
+
+/// Whether [`Page::graphics_ready`] asked for a drawing on this thread that [`load_requested`]
+/// has not loaded yet: the front end draws again.
+pub fn loads_requested() -> bool {
+    REQUESTED.with(|r| r.borrow().iter().any(|cell| cell.upgrade().is_some_and(|cell| !cell.is_loaded())))
+}
+
+fn request(cell: &Arc<DiskCell>) {
+    REQUESTED.with(|r| {
+        let mut asked = r.borrow_mut();
+        asked.retain(|c| c.strong_count() > 0);
+        if !asked.iter().any(|c| std::ptr::eq(c.as_ptr(), Arc::as_ptr(cell))) {
+            asked.push(Arc::downgrade(cell));
+        }
+    });
 }
 
 /// Runs `work` (an export) and fails, naming the page, when it read a drawing whose graphics
@@ -586,10 +627,17 @@ impl Page {
     }
 
     /// The drawn fields if they are loaded, else none and a load requested, after which the
-    /// front end repaints: what drawing uses. For now it loads at once (one graphics file; the
-    /// load in the background comes with the browser's file system, plan 3.27 PR 12).
+    /// front end repaints: what drawing uses. A source that loads at once (the desktop) loads
+    /// here (one graphics file); a deferred one (the browser, [`GraphicsSource::deferred`]) is
+    /// asked, and the front end loads between frames ([`load_requested`]).
     pub fn graphics_ready(&self) -> Option<PageGraphics<'_>> {
-        Some(self.graphics())
+        match self.disk.as_ref().filter(|cell| !cell.is_loaded() && cell.source().deferred()) {
+            Some(cell) => {
+                request(cell);
+                None
+            }
+            None => Some(self.graphics()),
+        }
     }
 
     /// The drawn fields if they are loaded, without loading them; none for a page on disk not

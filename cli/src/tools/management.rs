@@ -569,6 +569,7 @@ fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         None => archive::archive_with(prj, &opts, reports)?,
     };
     let path = Path::new(a.req("path"));
+    s.may_replace(path)?;
     write(path, &bytes)?;
     let m = archive::manifest(&bytes)?;
     Ok(json!({ "path": path.display().to_string(), "bytes": bytes.len(), "files": m.files }))
@@ -949,6 +950,7 @@ fn extract_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut edited = prj.clone();
     let sub = subproject::extract(&mut edited, a.req("name"), a.str("description").unwrap_or_default(), &pages, &today())?;
     let path = Path::new(a.req("path"));
+    s.may_replace(path)?;
     let json = sub.checked_json()?;
     // The step first: a refused one (a protected page) writes no file. A file that cannot be written fails the tool,
     // which takes the step back (`tools::call`).

@@ -1,0 +1,1 @@
+- **Model view pages without spikes:** faces of a 3D model seen edge-on no longer shoot lines across the page on screen; the same holds for every other filled area with a very sharp corner (#1566).

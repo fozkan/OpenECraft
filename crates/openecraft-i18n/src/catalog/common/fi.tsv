@@ -940,6 +940,7 @@ The first {} of {} rows	Ensimmäiset {} riviä {} rivistä
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Häikäisyä arvioidaan oletetuilla istumapaikoilla: ruudukossa, istuen, tilan molempia akseleita pitkin katsoen
 The glare rating UGR {} is above its limit of {}	Häikäisyluku UGR {} ylittää rajansa {}
+The history segment {} fails its hash chain or cannot be read; project_history lists the details	Historiaosuus {} rikkoo tiivisteketjunsa tai sitä ei voida lukea; project_history näyttää yksityiskohdat
 The identifier must not be empty	Tunnus ei saa olla tyhjä
 The long side of the modules along the rows	Moduulien pitkä sivu rivien suuntaisesti
 The macro needs a name	Makro tarvitsee nimen

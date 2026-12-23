@@ -49,8 +49,8 @@ cabinet again.
 ## Design decisions
 
 1. **The present records are extended; there is no second network.** The tables `route_node`, `route_segment` and
-   `route_pin` of queries.md are held by `Enclosure::paths`, the ducts, `Field` and the pins named above. Tables beside
-   them would have to be kept equal by every command, import and export, as decided for
+   `route_pin` of queries.md are held by `Enclosure::paths`, the ducts, `Field`, the list of routing rules (decision 8) and
+   what a user fixed above. Tables beside them would have to be kept equal by every command, import and export, as decided for
    [2.26](2-26-layout-space.md#design-decisions).
 2. **Ducts are edges by themselves.** A duct is a `PanelItem` with an ID. Its edge, its nodes and its junctions follow
    from its place and are never stored, so a moved duct cannot disagree with the network. A mounting rail is no edge:
@@ -70,14 +70,47 @@ cabinet again.
 7. **Same result everywhere.** The order of ducts and paths in the record decides between ways of equal length today.
    PR 1 keeps this, so existing projects get the same routes. PR 4 breaks ties by ID for the plant network, as queries.md
    has it, where the search is replaced anyway.
-8. **A pin names stored objects**: ducts, paths and segments by ID, never a derived node. A pin that no longer fits is
-   ignored and reported, and stays in the file until it is removed, so undo and merges lose nothing silently.
-9. **Pins keep their present key until [2.43](../phase-2-object-model.md#2-43).** Control points and frozen routes name a
-   wire by both of its ends, bound to the devices by ID. `ConnectionKey` names it by symbol and pin. Neither tells two
-   parallel wires between the same connection points apart. 2.43 gives connection points IDs, and the pins then move
-   once instead of twice.
-10. **Undo.** Paths, ducts, segments and pins are records changed by commands, one undo step for each command. Nothing
+8. **One ordered list of routing rules** in the project says which way wires take, instead of a pin for a wire beside its
+   control points ([decided on 23 December 2026](https://github.com/nilres/OpenECraft/issues/1518)). See
+   [Routing rules](#routing-rules).
+9. **A rule for one wire keeps the present key until [2.43](../phase-2-object-model.md#2-43).** Control points, frozen
+   routes and rules name a wire by both of its ends, bound to the devices by ID. `ConnectionKey` names it by symbol and pin.
+   Neither tells two parallel wires between the same connection points apart. 2.43 gives connection points IDs, and the
+   keys then move once instead of twice.
+10. **Undo.** Paths, ducts, segments and rules are records changed by commands, one undo step for each command. Nothing
     derived is in the history.
+
+### Routing rules
+
+A rule says what it applies to and which steps to take. Contactor `-K1` is at the top, terminal strip `-X1` at the bottom,
+duct A is the short way and duct B the long one:
+
+```
+1  wire -K1:2 -> -X1:1    through duct B, then point (300, 460) on the plate
+2  potential 24V          avoid duct A
+3  class signal           avoid duct C
+4  all cables             through path "cable entry"
+```
+
+- **Steps.** A step takes a duct or a path, or avoids it; a point on a surface becomes a step later. The steps to take are
+  passed in their order, and the automatic routing lays what is between them. The wire runs in the ducts and counts in
+  their fill.
+- **What a rule applies to**: one wire (PR 3), or a potential, a class, all cables or all wires (general rules). A general
+  rule also holds for wires added later.
+- **The order is the priority.** Rules that do not disagree all apply. Where two disagree, the higher one wins, whichever is
+  the more special: in the example the wire of row 1 would take duct A if row 1 said so, although it carries 24 V. Two rules
+  disagree when one takes what the other avoids, or when no way holds the steps of both.
+- **Hard limits are no rules.** Closed ducts and paths, the classes a path refuses and the bend radius hold for every wire,
+  and no row overrules them.
+- **Objects by ID.** A rule names ducts, paths and devices by ID, so it survives renaming; never a derived node.
+- **A broken step is skipped and reported.** The duct or path is gone, closed, refuses the wire or cannot be reached. The
+  other steps of the rule still hold. The rule stays in the file until it is removed, so undo and merges lose nothing
+  silently.
+- **Data, not a program.** The routing runs again after every edit, within the time of [Speed](#speed). The editor writes
+  a rule on a click; commands and scripts write the same rules.
+- **Control points** load as before. They become steps when the points on surfaces of
+  [#1564](https://github.com/nilres/OpenECraft/issues/1564) are merged. Until then the rule of a wire wins over its control
+  points where the wire has both, and the check says so.
 
 ### How an edit reaches the routes
 
@@ -85,7 +118,8 @@ cabinet again.
 | --- | --- |
 | A path or duct moved, closed, added or deleted | The wiring of its line-up, the fill of the enclosures whose routes changed, the 3D routes of its component; when a first duct gets overfull, the second pass of the other line-ups too |
 | A segment of the plant | The cables of its component of the network (PR 4; today all cables) |
-| A pin | The wiring of the line-up of its connection (with an input of its own, PR 3) |
+| A rule for a wire | The wiring of the line-up of its connection (with an input of its own, PR 3) |
+| A general rule | The wiring of the line-ups with wires it applies to |
 | A connection made, changed or deleted | The wiring of every line-up, as today |
 | Symbols moved or graphics drawn on a page, with the connections equal | Nothing |
 
@@ -99,10 +133,11 @@ cabinet again.
 - **PR 4 can change a tie.** Between two ways of equal length in the plant network the order in the record decides today,
   then the segment ID. The cables on such ways, and the fill there, can then change. The changelog of PR 4 says so.
 - Every project is written in `NEWEST_FORMAT` since 2026.12.22, so 0.1.7 refuses a file with a closed path, a set length or
-  a pin instead of dropping it on a save. A new field needs its line in `docs/architecture/versions.md`.
+  a routing rule instead of dropping it on a save. A new field needs its line in `docs/architecture/versions.md`.
 - The records stay in `data/layout.json` and `data/field.json`. The merge driver merges paths, ducts and segments by `id`
   and field by field, so one branch can close a path that another moves. `RouteControl`, `FrozenRoute` and `RouteDef`
-  have no `id`: two branches that each add one conflict in the whole list. A pin (PR 3) therefore has an `id`.
+  have no `id`: two branches that each add one conflict in the whole list. A routing rule (PR 3) therefore has an `id`. The
+  order of the rules is the order of the list.
 
 ## Speed
 
@@ -137,16 +172,18 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
 - Done when: a wire from the plate to a device on the door runs in the ducts of both, as it does today; a closed duct is
   not used on either, and a path on the door joins two ducts there.
 
-### PR 3: Wires led by hand (M)
+### PR 3: Routing rules for one wire (M)
 
-- A pin for a connection: ducts and paths to pass, in order, and those to avoid, in the manner of `RouteDef` for cables of
-  the plant (which passes nodes; a duct has no stored node). It has an `id`. Commands to set, list and clear it.
-- The pins of a line-up are an input of their own. As a part of `Layout` beside `controls` they would be in the input that
+- The list of rules in `Layout`, each with an `id`, the wire it applies to and its steps: ducts and paths to take, in order,
+  and those to avoid. Commands to set, list, move and remove a rule.
+- The rules of a line-up are an input of their own. As a part of `Layout` beside `controls` they would be in the input that
   every line-up reads.
-- `check_files` accepts a pin whose duct or path is gone (decision 8), as it does for the constraints of 2.26.
-- The check `routing_pins`: a warning for a pin that leads to an object that is gone, closed or not reachable.
-- Done when: a pinned wire takes the longer duct, the fill follows, and deleting that duct lays the wire the short way
-  and reports the pin.
+- `check_files` accepts a rule whose duct or path is gone, as it does for the constraints of 2.26.
+- The check `route_rules` (`routing_rules` is the command for the settings of the 3D routing): a warning for each step that
+  is skipped, with the reason, for a rule whose wire is gone, and for a wire whose control points give way to its rule.
+- Done when: a wire takes the longer duct by a rule, the fill follows, and deleting that duct lays the wire the short way
+  and reports the rule; of two rules that disagree the higher one wins, and moving the other above it changes the way; a
+  wire with control points and a rule follows the rule, and the check reports it.
 
 ### PR 4: One search for the networks (M)
 
@@ -158,11 +195,25 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
 ### PR 5: The network in the editor (M)
 
 - The network drawn in the front view and in the 3D view with its junctions, load and closed ways; the way of a chosen
-  wire marked in it; a wire put onto another way by choosing the duct or path.
+  wire marked in it; a wire put onto another way by choosing the duct or path, which writes a rule.
+- The list of the rules with their order, and at a wire the rule that decided its way.
 - Done when: a harness test draws a path between two ducts and sees the wire in it, then closes it and sees the wire
   leave it.
 
-PR 2 and PR 4 need PR 1 and can be reviewed in either order. PR 3 needs PR 2, PR 5 needs PR 3.
+### Further pull requests
+
+- **General rules** (after PR 3): a rule for a potential, a class, all cables or all wires.
+- **Door crossings** (after PR 2 and the hinge loop of [#1564](https://github.com/nilres/OpenECraft/issues/1564)). Today
+  every wire to a door device crosses the hinge at the height where its own way on the door ends, with a loop of 150 mm
+  (`DOOR_LOOP`). A door leaf gets stored crossings that many wires share, several for each leaf. Each has its height at the
+  hinge, its width, the length of its loop, what it is used for (wires, cables, tubes or any) and the classes it admits. For
+  example, the cables cross at the bottom and the wires at the middle of the same door. A rule can name a crossing like a
+  duct. A door without crossings keeps the present way.
+- **Points as steps** (after PR 3 and #1564): the points on surfaces move into the list of rules, and a wire can mix ducts and
+  points.
+
+PR 2, PR 3 and PR 4 need PR 1 and can be reviewed in any order; until PR 2 a rule reaches the ducts and paths of the mounting
+plate only. PR 5 needs PR 3.
 
 ## What others need from it
 
@@ -201,6 +252,6 @@ Open for the maintainer. The pull requests take the recommended answer.
    also the 3D router. A frozen route stays until it is thawed.
 6. **What does a set length change?** Example: a path is drawn 300 mm long and set to 450 mm. Recommended: the search and
    the length of wires and hoses in ducts count 450 mm; the drawing stays. Cables in 3D count 300 mm until PR 2.
-7. **Do pins wait for 2.43 to change their key?** Example: `-K1` is renamed `-K5` and a wire to it has control points.
+7. **Do rules wait for 2.43 to change their key?** Example: `-K1` is renamed `-K5` and a wire to it has a rule.
    Recommended: yes; the present key follows the rename already. Plan 2.20 names 2.27 as the item that moves them to
    `ConnectionKey`; that would write the files in a new form now and again with 2.43.

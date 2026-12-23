@@ -89,7 +89,7 @@ fn breaker(prj: &mut Project, page: usize, x: f32, tag: &str, text: &str, to: f3
 
 /// The electrical room with three more circuits in the schematic: -F5 a socket outlet
 /// (no part), -F6 a light behind its switch, -F7 a heating element.
-fn with_schematic() -> (Project, usize) {
+pub(crate) fn with_schematic() -> (Project, usize) {
     let (mut prj, ri) = room();
     let page = prj.pages.iter().position(|p| p.function == "SUP" && p.kind == openecraft_core::model::PageKind::Schematic).unwrap();
     breaker(&mut prj, page, 200.0, "=SUP+CAB1-F5", "Kitchen sockets", 180.0);

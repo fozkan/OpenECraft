@@ -229,7 +229,12 @@ pub struct Hosted {
     pub effect: Effect,
 }
 
-pub const UNDO: Hosted = Hosted { name: "undo", help: tr_const!("Undoes the last change"), params: &[], effect: Effect::Change };
+pub const UNDO: Hosted = Hosted {
+    name: "undo",
+    help: tr_const!("Undoes the last change"),
+    params: &[optional("rest", Kind::Bool, tr_const!("When others changed a part of the last change since: undo what they left as it was"))],
+    effect: Effect::Change,
+};
 pub const REDO: Hosted = Hosted { name: "redo", help: tr_const!("Redoes the last undone change"), params: &[], effect: Effect::Change };
 pub const PROJECT_INFO: Hosted = Hosted { name: "project_info", help: tr_const!("Shows the project properties, file, number of pages and devices and the check result"), params: &[], effect: Effect::Read };
 pub const SET_PROJECT_INFO: Hosted = Hosted {

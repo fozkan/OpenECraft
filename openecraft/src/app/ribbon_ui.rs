@@ -139,8 +139,7 @@ impl App {
                 }
                 let room = ui.available_width();
                 if room > 420.0 && !self.closed {
-                    let dirty = if self.session.dirty() { " *" } else { "" };
-                    ui.add(egui::Label::new(RichText::new(format!("{}{}", self.session.prj.info.name, dirty)).weak()).truncate());
+                    ui.add(egui::Label::new(RichText::new(self.project_label(self.current)).weak()).truncate());
                     ui.separator();
                 }
                 let hint = tr_fmt!("Find a command ({})", self.editor.shortcuts.cmd_text(Cmd::CommandSearch));

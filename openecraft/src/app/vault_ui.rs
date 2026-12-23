@@ -110,7 +110,7 @@ impl App {
     fn vault_content(&mut self, what: &What) -> Result<Vec<u8>, String> {
         self.plugins.may_export()?;
         match what {
-            What::Project => self.session.prj.checked_json().map(String::into_bytes),
+            What::Project => self.session.not_shown().and_then(|()| self.session.prj.checked_json()).map(String::into_bytes),
             What::Export(name) => {
                 let e = self.plugins.exporter(name).cloned().ok_or_else(|| tr_fmt!("Unknown format: {}", name))?;
                 let mut extra = Map::new();
@@ -174,6 +174,8 @@ impl App {
         self.with_main(|app| {
             let Some(o) = app.vault.origin.clone() else { return Ok(()) };
             app.plugins.may_export()?;
+            // The next version of the file is the project, not a branch of it.
+            app.session.not_shown()?;
             let data = app.session.prj.checked_json()?.into_bytes();
             app.vault_ui.saving_rev = app.session.history.rev;
             let comment = std::mem::take(&mut app.vault_ui.comment);

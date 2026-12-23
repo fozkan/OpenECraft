@@ -257,6 +257,8 @@ pub enum Origin<'a> {
     /// Not saved yet (new project, demo, example).
     New,
     File(&'a str),
+    /// A branch of a project folder, by name (roadmap 3.12): it is written as it is edited.
+    Branch(&'a str),
     /// Open on the project server; `link` is the state of its connection.
     Server { url: &'a str, name: &'a str, link: Link },
     /// A local copy of a server project: restored from the last session or closed on the server.
@@ -269,6 +271,7 @@ impl Origin<'_> {
         match self {
             Origin::New => tr("New project, not saved yet").to_string(),
             Origin::File(path) => tr_fmt!("Local file: {}", openecraft_ui::io::short_name(path)),
+            Origin::Branch(name) => tr_fmt!("Branch {} of the project folder", name),
             Origin::Server { url, name, link: Link::Online } => tr_fmt!("Project server: {} / Project: {}", url, name),
             Origin::Server { url, name, link: Link::Offline } => tr_fmt!("Project server: {} / Project: {} – connection lost", url, name),
             Origin::Server { url, name, link: Link::Ended } => tr_fmt!("Project server: {} / Project: {} – reconnecting", url, name),
@@ -283,6 +286,7 @@ impl Origin<'_> {
         match self {
             Origin::New => tr("Save locally").to_string(),
             Origin::File(path) => tr_fmt!("Save locally to {}", openecraft_ui::io::short_name(path)),
+            Origin::Branch(name) => tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name),
             Origin::Server { name, link: Link::Online, .. } => tr_fmt!("Save to project server: {}", name),
             Origin::Server { name, link: Link::Offline, .. } => tr_fmt!("Save to project server: {} – the connection is lost, saving tries again", name),
             Origin::Server { name, link: Link::Ended, .. } => tr_fmt!("Save to project server: {} – the project is being opened again first", name),

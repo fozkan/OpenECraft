@@ -7,10 +7,10 @@ the installers, the Docker images, CI and releases.
   of the root `Cargo.toml`, debug assertions kept), `cargo build` / `cargo run` with 0: a
   test run after a debug build compiles the workspace crates once more
 - Speed budgets: `cargo bench -p openecraft-analysis --bench speed` measures open, edit + analysis
-  refresh, drawing and switching a page and the full checks on the generated 1,000-page project and exits
-  with an error over a limit (`-- all` or `-- 5000` adds the 5,000-page one, minutes and several
-  GB of memory); CI's job `bench` runs the 1,000-page one, `bench.yml` both nightly and on the
-  label `bench-5000` (`docs/architecture.md`, "Benchmarks")
+  refresh, drawing and switching a page and the full checks on the generated 500-page project and exits
+  with an error over a limit (`-- 2000`, `-- 5000` or `-- all` for the larger ones, minutes and several
+  GB of memory); CI's job `bench` runs the 500-page one, `bench.yml` the 2,000- and 5,000-page ones
+  nightly and on the label `bench-5000` (`docs/architecture.md`, "Benchmarks")
 - Frame budgets: `cargo bench -p openecraft-canvas --bench frame` measures a frame of the page editor
   (`Editor::ui` and egui's tessellation; pan, zoom, drag and two scales) on a page of the 1,000-page
   project and exits with an error over a limit (`-- 5000`, `-- big`: the page of 100,000 entities,

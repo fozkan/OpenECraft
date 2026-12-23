@@ -17,10 +17,12 @@ as long), so incremental analysis (2.4) and analysis on worker threads (1.3, on 
 other speed work. Checks and reports that still read the whole project are converted in order of their measured
 cost, the most expensive first; until then they run as a background job after an edit, not on the UI thread.
 
-**How the budgets are held.** The benchmark runs in the merge train's gates on the strongest lane computer. Its
-limits start at the measured time plus half and are lowered as work lands (a ratchet), never raised to make a
-change pass; the edit benchmark goes through the operations and their change sets and includes the checks, as an
-edit in the editor does. Memory is measured beside time: on tablets and phones memory, not time, is the limit, and
+**How the budgets are held.** The 500-page benchmark runs on every push (`bench` in `ci.yml`) and in the merge
+train's gates; the 2,000- and 5,000-page ones run nightly (`bench.yml`) and report their times against the budgets
+above in the summary of the run. The limits (`limit_ms` in `crates/openecraft-analysis/benches/speed.rs`) start at the
+time measured on CI plus half (a case not timed there yet keeps a wide margin) and are lowered as work lands (a
+ratchet), never raised to make a change pass; the edit benchmark goes through the operations and their change sets and
+includes the checks, as an edit in the editor does. Memory is measured beside time: on tablets and phones memory, not time, is the limit, and
 pages on demand (3.3, 3.27) keep only the engineering content and the shown pages in memory.
 
 How the canvas meets them, as in a CAD program:

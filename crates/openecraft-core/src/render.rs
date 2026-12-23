@@ -130,8 +130,23 @@ pub struct Opts {
     /// Leave out the drawing of the page (pictures, shapes, dimensions): a page on disk loads
     /// none (what a check draws, plan 3.25: no check reads the graphics).
     pub hide_drawing: bool,
+    /// Draw the drawing of a page (pictures, shapes, dimensions, reference drawings, its
+    /// document) only once it is loaded (`Page::graphics_ready`): while it loads, the page is
+    /// drawn without it and the front end draws again (the editor's canvas, which never waits
+    /// on the disk, plan 3.27 PR 12).
+    pub drawing_ready: bool,
     /// Width in mm no line of an SVG is thinner than (0: that of the lines themselves).
     pub min_line: f32,
+}
+
+/// The drawn fields of `page` as `opts` draws them, kept loaded: loaded at once, or only once
+/// ready ([`Opts::drawing_ready`]).
+fn drawing_of<'a>(page: &'a Page, opts: &Opts) -> Option<PageGraphics<'a>> {
+    if opts.drawing_ready {
+        page.graphics_ready()
+    } else {
+        Some(page.graphics())
+    }
 }
 
 /// Draws a complete page including frame and title block. An export of pages: a drawing on
@@ -139,22 +154,26 @@ pub struct Opts {
 /// exporting every page of a project keeps no drawing in memory that was not there before.
 pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts) {
     let labels = core_labels_with_index(prj, idx, page_i);
-    prj.pages[page_i].with_graphics(|g| crate::frame::with_column_offsets(prj, || draw_page_drawn(d, prj, idx, an, page_i, opts, &labels, g)));
+    if opts.drawing_ready {
+        return draw_page_with_core_labels(d, prj, idx, an, page_i, opts, &labels);
+    }
+    prj.pages[page_i].with_graphics(|g| crate::frame::with_column_offsets(prj, || draw_page_drawn(d, prj, idx, an, page_i, opts, &labels, Some(g))));
 }
 
 /// The editor shares one page layout between drawing, hit testing and dragging. The page shown
-/// keeps its drawing loaded (`Page::graphics`).
+/// keeps its drawing loaded (`Page::graphics`), or is drawn without it while it loads
+/// ([`Opts::drawing_ready`]).
 pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
-    crate::frame::with_column_offsets(prj, || draw_page_drawn(d, prj, idx, an, page_i, opts, labels, prj.pages[page_i].graphics()));
+    crate::frame::with_column_offsets(prj, || draw_page_drawn(d, prj, idx, an, page_i, opts, labels, drawing_of(&prj.pages[page_i], opts)));
 }
 
 /// [`draw_page_with_core_labels`] with the column offsets of the pages computed once and the
-/// drawn fields `g` of the page.
+/// drawn fields `g` of the page (none while they load).
 #[allow(clippy::too_many_arguments)]
-fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel], g: PageGraphics<'_>) {
+fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel], g: Option<PageGraphics<'_>>) {
     let page = &prj.pages[page_i];
     if !opts.hide_ref_drawings {
-        for r in g.ref_drawings() {
+        for r in g.map_or(&[][..], |g| g.ref_drawings()) {
             ref_drawing::draw(d, r, &ref_drawing::Affine::of(r), !opts.screen);
         }
     }
@@ -179,16 +198,16 @@ fn draw_page_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, 
         PageKind::Drilling(id) => drilling::draw_page(d, prj, id, &frame),
         PageKind::Model(id) => model_view::draw_page(d, prj, id, page, &frame),
         PageKind::InstallationPlan(level) => installation_plan::draw_page(d, prj, an, page, level, &frame, (!opts.hide_ref_drawings).then_some(!opts.screen)),
-        PageKind::Document => crate::document::draw(d, &frame, g.document()),
+        PageKind::Document => crate::document::draw(d, &frame, g.and_then(|g| g.document())),
         PageKind::Schematic | PageKind::Overview | PageKind::Graphic => {}
     }
     // The items changed since the last revision as the revision style marks them.
     let marks = if opts.hide_revision_marks { Default::default() } else { revision_marks::item_marks(&prj.revision_style(), an, page_i) };
     if marks.is_empty() {
-        draw_sheet_drawn(d, prj, idx, (&an.netlist, &an.open), page_i, opts, labels, (!opts.hide_drawing).then_some(g));
+        draw_sheet_drawn(d, prj, idx, (&an.netlist, &an.open), page_i, opts, labels, g.filter(|_| !opts.hide_drawing));
     } else {
         let mut marked = revision_marks::Restyled::new(d, &marks, prj);
-        draw_sheet_drawn(&mut marked, prj, idx, (&an.netlist, &an.open), page_i, opts, labels, (!opts.hide_drawing).then_some(g));
+        draw_sheet_drawn(&mut marked, prj, idx, (&an.netlist, &an.open), page_i, opts, labels, g.filter(|_| !opts.hide_drawing));
     }
     if !opts.hide_revision_marks {
         revision_marks::draw_deleted_and_clouds(d, prj, idx, an, page_i, opts);
@@ -218,11 +237,14 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, nets: (&netlist:
     if opts.hide_drawing {
         return draw_sheet_drawn(d, prj, idx, nets, page_i, opts, labels, None);
     }
-    prj.pages[page_i].with_graphics(|g| draw_sheet_drawn(d, prj, idx, nets, page_i, opts, labels, Some(g)))
+    if opts.drawing_ready {
+        return draw_sheet_drawn(d, prj, idx, nets, page_i, opts, labels, drawing_of(&prj.pages[page_i], opts));
+    }
+    prj.pages[page_i].with_graphics(|g| draw_sheet_drawn(d, prj, idx, nets, page_i, opts, labels, Some(g)));
 }
 
 /// [`draw_sheet`] with the drawn fields `g` of the page, none when [`Opts::hide_drawing`] leaves
-/// them out.
+/// them out or while they load.
 #[allow(clippy::too_many_arguments)]
 fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, opts: &Opts, labels: &[CoreLabel], g: Option<PageGraphics<'_>>) {
     let page = &prj.pages[page_i];

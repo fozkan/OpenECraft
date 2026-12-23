@@ -505,7 +505,8 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
   `GraphicsSource::cells`) whose drawing the new folder's
   file holds (same hash, or read once and hashed) reads that file from now on, unloaded; one the new folder lacks
   (an undo step of a deleted page) is loaded, so the old folder may go. Drawings held in memory go on disk where the
-  new files hold them (`binder`). Saved as `.oec` or `.oecp`, the drawings on disk are loaded
+  new files hold them (`binder`). The drawn IDs of a file another program changes in the new folder reach the
+  ID counter of the project as those of the folder it was read from (`FolderGraphics::share_ids`). Saved as `.oec` or `.oecp`, the drawings on disk are loaded
   (`layout::hold_drawings`): the file holds them all; a project detached from its folder keeps them on disk. A read
   that keeps nothing (`with_graphics`, on a job) and the load of a cell before a save writes its file take a lock of
   the cell in turn: the job reads the file as it was. Equality of a page on disk not loaded and one in memory
@@ -515,6 +516,16 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
   that of the released pages computed once per revision) and loads the drawings, for one call, only where they
   differ; the changes of the drawn lists are kept by the hashes of both sides (`revision::Drawn`), so a later
   refresh loads them again only when a side changed.
+- **In the browser (PR 12):** a folder of the browser's private file system is opened, saved and journaled on its
+  mirror (`fsys::mirror::MirrorFs`, plan [3.30](../roadmap/plans/3-30-opfs.md)), whose files carry the times the
+  worker read, so the stamps hold and the open cache serves a reopen there as on the desktop: no page or graphics
+  file is read. The session sets the drawings of a folder on a file system of its own deferred
+  (`FolderGraphics::defer_loads`, `GraphicsSource::deferred`): `graphics_ready()` of a page on disk not loaded then
+  asks for the load and gives none, the editor's canvas draws the page without its drawing (`render::Opts::drawing_ready`;
+  exports, SVG and print still load), and the session loads what was asked for at its next refresh
+  (`page_graphics::load_requested`), the editor drawing again while a load waits (`Session::drawings_wanted`). On the
+  desktop `graphics_ready()` loads at once. The mirror holds the files in memory, so a load reads memory between frames,
+  not the disk; commands, the hit test of a click and the whole-project readers still load at once.
 - **External plugins (PR 10):** an entry of an external plugin that declares `"graphics": false` (its own, or the
   plugin's in `plugin.json`) gets the project in the engineering form (`graphics_apart` around all of it: also the
   pages of revisions and of their projects, which share the cells of the pages they were taken of, and the pages switched off by
@@ -1271,3 +1282,47 @@ times faster than the files convert, before counting the 68,765 reads it saves o
 The MessagePack codec stays behind the feature `msgpack` of `openecraft-core`, off by default, to measure it again
 (`--features msgpack` on the command of `codecs_measured`): its copy of the project's serde code made core's tests
 compile minutes longer.
+
+### Open from the files and from the cache (plan 3.27 PR 6)
+
+The speed benchmark (`cargo bench -p openecraft-analysis --bench speed`, `-- 5000`) writes the benchmark plant as a
+project folder in the temporary folder and opens it as the published builds do (`folder_budgets`). Measured on
+Windows 11 (release, 24 threads, NTFS, 2026-12-14), the median of 3 runs at 1,000 pages and one run at 5,000 (Linux:
+below the table):
+
+| Step | 1,000 pages | 5,000 pages |
+| --- | --- | --- |
+| Open from the files, the cache written at once (`open folder, cache written`) | 8.4 s | 117 s |
+| Open from the files, the write handed to the writer (`open folder from its files`) | 8.1 s | 127 s |
+| Open from the cache, with the index of normalising (`open folder from its cache`) | 188 ms | 966 ms |
+| Open from the cache, one page shown (200 lines on every page, `open from cache, page shown`) | 186 ms | 1,046 ms |
+| Save whole, the cache written (`save folder, cache written`) | 11.9 s | 266 s |
+| Open project from the files / from the cache | 39.2 / 39.3 MB | 202.0 / 202.1 MB |
+| Open project with 200 lines on every page from the files / from the cache, one page shown | 39.2 / 41.8 MB | 202.0 / 214.2 MB |
+
+- The cache opens 43 times faster than the files at 1,000 pages and 130 times at 5,000. Most of the open of the files is
+  reading them from NTFS (68,765 files at 5,000 pages): the same open took about 0.65 s at 1,000 pages on the memory
+  file system ("The open in phases"), 8 s here. The second row is what the editor waits for (its writer runs the write
+  beside the window); at 5,000 pages one run each, so the two open rows differ by noise.
+- The open from the cache at 1,000 pages in phases: read and check the cache 16 ms, list 28 ms, check the stamps 8 ms,
+  decode 18 ms, resolve 23 ms, the index of normalising taken 10 ms (normalising was 58 ms), the store 159 ms; the
+  session then normalises once more (40 ms, 96 ms at 5,000 pages). At 5,000 pages the store took 831 ms (list
+  168 ms, cache 115 ms, decode 97 ms, resolve 97 ms, index 56 ms).
+- Memory is what dropping the open project frees (a counting allocator in the benchmark), without the stamps the
+  process keeps for the folder's saves: about 40 KB a page, the same from the files and from the cache, as both give
+  the same model with the drawings on disk. Of the drawn copy, the open from the cache with one
+  page shown holds 2.6 MB (1,000 pages) and 12 MB (5,000 pages) more than the open of the files: one drawing loaded
+  and what the open from the cache keeps of the drawings on disk; not yet broken down.
+- The CI limits of these steps on 2,000 and 5,000 pages are the time above at 5,000 plus half, times 4 for the four cores
+  of the Linux runners, rounded up (`speed.rs`; the 500 pages of every push have tighter ones, mostly from CI's own times); at 5,000 pages the limit with the cache written is below the one from the files because the two single
+  runs differ by noise. Not measured yet: a folder on a share (SMB).
+- On Linux (ext4, 16 cores, no other build running, 2026-12-23), 1,000 pages, the median of 3 runs of the benchmark: open
+  from the files with the cache written 499 ms, with the write handed on 462 ms, open from the cache 191 ms, one page
+  shown 203 ms, save 520 ms; open project 49.9 MB from the files, 50.1 MB from the cache. The files are the slow part on
+  NTFS only: the cache opens 2.4 times faster than they do here, against 43 times on Windows.
+- Run again on 2026-12-22 after the merge of master, the median of 3 runs at 1,000 pages on the same computer while four other
+  builds ran: from the cache 1.3 s, one page shown 1.7 s, the open project 49.3 MB from the files and 49.4 MB from the
+  cache (51.9 MB with one page shown); the open and save of the files took 586 s, 831 s and 126 s, the disk shared
+  with the builds, so those three are no measurement. An open from the files writes the cache without the index of
+  normalising since master's merge (only a save writes it): the open from the cache after one normalises again
+  (659 ms of the store's 3.3 s under that load) until a save writes the index.

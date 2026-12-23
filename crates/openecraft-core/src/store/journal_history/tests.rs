@@ -413,3 +413,86 @@ fn the_steps_of_a_session_that_runs_now_are_not_undone_by_another() {
     assert_eq!(clients(past(&fs, &dir, 12, ClientId(0))), [ClientId(0), ClientId(0)], "it ended");
     _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A clean-up drops the days before one and the chain of the rest holds, also for a branch made before it.
+#[test]
+fn a_cleaned_history_passes_the_check_and_answers_the_lines_after_the_cut() {
+    let fs = MemoryFs::default();
+    let day = 86_400_000;
+    keep(&fs, dir(), &[line(1, 12, "a1b2", 0), line(2, 14, "c3d4", 1)]).unwrap();
+    keep(&fs, dir(), &[line(3, 12, "e5f6", 2)]).unwrap();
+    // Followed before its last line came: both lengths are known afterwards.
+    keep(&fs, dir(), &[line(4, 12, "a1b2", 3), line(5, 12, "a1b2", day), line(6, 12, "a1b2", 2 * day), line(7, 14, "c3d4", 2 * day + 1)]).unwrap();
+    let library = r#"{"v":1,"copy":"0a0b0c0d","seq":1,"client":"12","session":"0a0b0c0d-s1","time":"2026-12-03T00:00:00.000Z","front_end":"editor","author":"x","command":"save","library":[{"kind":"symbol","id":"s1","key":"user:x","hash":"h1","prev":[]}]}"#;
+    fs.write(&dir().join("history/12/2026-12-03-0a0b0c0d-s1.jsonl"), format!("{library}\n").as_bytes()).unwrap();
+    let names = || read(&fs, dir()).iter().map(Segment::id).collect::<Vec<_>>();
+    let seqs = || ordered(&read(&fs, dir())).iter().map(|l| l.seq).collect::<Vec<_>>();
+    let before = names();
+    let listed = clean(&fs, dir(), "2026-12-05", true).unwrap();
+    assert_eq!((names(), listed.lines, listed.segments.len()), (before, 5, 4), "a dry run changes nothing");
+    assert!(cleaned(&fs, dir(), 12).is_none());
+
+    assert_eq!(clean(&fs, dir(), "2026-12-05", false).unwrap(), listed);
+    assert!(check(&fs, dir()).is_empty(), "{:?}", check(&fs, dir()));
+    assert_eq!(seqs(), [6, 7]);
+    let answer = query(&fs, dir(), &Query::default());
+    assert_eq!((answer["matched"].clone(), answer["cleaned_before"].clone()), (serde_json::json!(2), serde_json::json!("2026-12-05")));
+    assert_eq!((cleaned(&fs, dir(), 12).as_deref(), cleaned(&fs, dir(), 99)), (Some("2026-12-05"), None));
+    let items = super::super::history::library(&fs, dir());
+    assert_eq!((items.damaged, items.items.len()), (0, 1), "the revisions of the library items stay");
+    // Again: nothing is left to drop.
+    assert!(clean(&fs, dir(), "2026-12-05", false).unwrap().segments.is_empty());
+
+    // The next segments follow what the clean-up wrote, and a later clean-up takes its place.
+    keep(&fs, dir(), &[line(8, 12, "a1b2", 3 * day), line(9, 12, "a1b2", 4 * day)]).unwrap();
+    assert!(read(&fs, dir()).iter().any(|s| s.follows.iter().any(|f| f.segment.contains("-cleaned-"))));
+    clean(&fs, dir(), "2026-12-06", false).unwrap();
+    assert!(check(&fs, dir()).is_empty(), "{:?}", check(&fs, dir()));
+    assert_eq!((seqs(), read(&fs, dir()).iter().filter(|s| s.client == "12" && !s.cleaned.is_empty()).count()), (vec![8, 9], 1));
+}
+
+/// Lines of an old day that come after a clean-up (a branch merged later) are dropped by one with an
+/// earlier day: the history stays cleaned as far as the first one reached.
+#[test]
+fn a_clean_up_with_an_earlier_day_keeps_the_later_day_of_the_one_before() {
+    let fs = MemoryFs::default();
+    keep(&fs, dir(), &[line(1, 12, "a1b2", 0)]).unwrap();
+    clean(&fs, dir(), "2026-12-10", false).unwrap();
+    keep(&fs, dir(), &[line(2, 12, "c3d4", 0)]).unwrap();
+    assert_eq!(clean(&fs, dir(), "2026-12-05", false).unwrap().lines, 1);
+    assert_eq!(cleaned(&fs, dir(), 12).as_deref(), Some("2026-12-10"));
+    assert!(check(&fs, dir()).is_empty() && read(&fs, dir()).len() == 1);
+}
+
+/// Dropping segments must neither hide what was wrong with them nor what goes missing after.
+#[test]
+fn a_clean_up_refuses_a_broken_history_and_a_segment_gone_later_is_still_missing() {
+    let fs = MemoryFs::default();
+    let day = 86_400_000;
+    keep(&fs, dir(), &[line(1, 12, "a1b2", 0), line(2, 12, "a1b2", day), line(3, 12, "a1b2", 2 * day)]).unwrap();
+    let first = dir().join(segment_path("12", "2026-12-03", "a1b2"));
+    let original = fs.read(&first).unwrap();
+    fs.write(&first, String::from_utf8(original.clone()).unwrap().replace("P1", "P9").as_bytes()).unwrap();
+    assert!(clean(&fs, dir(), "2026-12-04", false).is_err());
+    assert!(fs.is_file(&first));
+    fs.write(&first, &original).unwrap();
+    clean(&fs, dir(), "2026-12-04", false).unwrap();
+    assert!(check(&fs, dir()).is_empty());
+    let second = segment_path("12", "2026-12-04", "a1b2");
+    fs.remove_file(&dir().join(&second)).unwrap();
+    assert!(matches!(&check(&fs, dir())[..], [Broken::Missing { segment, .. }] if format!("{DIR}/{segment}") == second));
+}
+
+/// A line the journal still holds is written again by the next fold: its segment stays until then.
+#[test]
+fn a_clean_up_keeps_the_segments_the_journal_still_holds_lines_of() {
+    let fs = MemoryFs::default();
+    let lines = [line(1, 12, "a1b2", 0), line(2, 12, "e5f6", 1)];
+    keep(&fs, dir(), &lines).unwrap();
+    fs.create_dir_all(&dir().join(journal::DIR)).unwrap();
+    fs.write(&dir().join(journal::DIR).join(format!("12-a1b2-1.{}", journal::SEGMENT_EXT)), lines[0].encode().unwrap().as_bytes()).unwrap();
+    let done = clean(&fs, dir(), "2026-12-04", false).unwrap();
+    assert_eq!((done.segments, done.waiting), (vec!["12/2026-12-03-e5f6.jsonl".to_string()], vec!["12/2026-12-03-a1b2.jsonl".to_string()]));
+    assert_eq!(keep(&fs, dir(), &lines[..1]).unwrap(), 0);
+    assert!(check(&fs, dir()).is_empty());
+}

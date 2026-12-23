@@ -1,9 +1,11 @@
 name: Bench
 
-# The 1,000- and 5,000-page benchmark projects and the page of 100,000 entities (docs/architecture.md,
-# "Benchmarks"). The
-# 5,000-page project takes minutes and many GB of memory, so it runs nightly, by hand and when
-# a pull request gets the label `bench-5000`; ci.yml runs the 1,000-page one on every push.
+# The 2,000- and 5,000-page benchmark projects and the page of 100,000 entities (docs/architecture/speed.md,
+# roadmap 1.1, decision D-R8). They take minutes and many GB of memory, so they run nightly, by hand and
+# when a pull request gets the label `bench-5000`; ci.yml runs the 500-page one on every push.
+# Each size of the speed benchmark runs in a job of its own, so that a runner lost on 5,000 pages
+# does not lose the 2,000-page results. A size fails only over a CI limit; its times against the
+# budgets of speed.md (`over target`) are reported in the summary of the run.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -15,7 +17,36 @@ permissions:
   contents: read
 
 jobs:
-  bench:
+  speed:
+    if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'bench-5000' }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        pages: [2000, 5000]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.97.0
+      - name: Speed benchmark, ${{ matrix.pages }} pages
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo bench -p openecraft-analysis --bench speed --locked -- ${{ matrix.pages }} | tee speed.txt
+      - name: Summary
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          {
+            echo "### Speed benchmark, ${{ matrix.pages }} pages"
+            echo
+            echo 'target: the budget of docs/architecture/speed.md, reported only; CI limit: fails the run.'
+            echo
+            echo '```'
+            grep -E ' pages |the time' speed.txt || echo 'no results, see the log'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  frame:
     if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'bench-5000' }}
     runs-on: ubuntu-24.04
     steps:
@@ -26,12 +57,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libgtk-3-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
-      - run: cargo bench -p openecraft-analysis --bench speed --locked -- all
       # Frames of the page editor: the 1,000- and 5,000-page projects and the page of 100,000 entities.
-      # This step and the sweep run even when a benchmark before them went over a limit.
-      - if: ${{ !cancelled() }}
-        run: cargo bench -p openecraft-canvas --bench frame --locked -- all
-      # The picture sweep of every page (raster tests), too slow for every push.
+      - run: cargo bench -p openecraft-canvas --bench frame --locked -- all
+      # The picture sweep of every page (raster tests), too slow for every push; it runs even when
+      # the frame benchmark went over a limit.
       - if: ${{ !cancelled() }}
         run: cargo test -p openecraft-canvas --release --locked -- --ignored every_page_draws_the_same_twice the_scene_draws_every_page_as_the_painter
       - uses: actions/upload-artifact@v7

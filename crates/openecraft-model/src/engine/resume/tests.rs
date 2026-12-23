@@ -146,6 +146,29 @@ fn an_undo_of_a_part_of_a_step_takes_the_newest_step() {
     assert_eq!(e.undo_steps(A), 0);
 }
 
+/// A refused undo offers the rest where another client changed only a part of the step.
+#[test]
+fn the_rest_of_a_step_another_client_changed_in_part_is_undone() {
+    let mut prj = project();
+    let (Past::Do(one, _), Past::Do(two, _)) = (rename(&mut prj, A, 1, "a"), rename(&mut prj, A, 2, "b")) else { unreachable!() };
+    let step = Past::Do(Txn { ops: [one.ops, two.ops].concat(), ..one }, who("Ann"));
+    let mut h = History::new(&prj);
+    h.resume([step.clone()]);
+    assert!(!h.can_undo_rest(), "nobody else changed it: undo takes all of it");
+    let other = rename(&mut prj, B, 1, "other");
+    let mut h = History::new(&prj);
+    h.resume([step.clone(), other.clone()]);
+    let mut work = prj.clone();
+    assert!(h.can_undo_rest() && h.undo(&mut work).expect("refused").contains("Undo the rest"));
+    assert_eq!(h.undo_rest(&mut work), None);
+    assert_eq!((names(&work), h.can_undo(), h.can_undo_rest()), (("other", "2"), false, false));
+    // All of it changed: there is no rest.
+    let both = rename(&mut prj, B, 2, "too");
+    let mut h = History::new(&prj);
+    h.resume([step, other, both]);
+    assert!(!h.can_undo_rest() && !h.undo(&mut prj.clone()).expect("refused").contains("Undo the rest"));
+}
+
 #[test]
 fn a_barrier_keeps_the_steps_before_it_done() {
     let mut prj = project();
@@ -168,6 +191,19 @@ fn a_step_that_no_longer_fits_is_dropped_with_a_notice() {
     assert!(notice.contains("no longer holds"), "{notice}");
     assert!(!h.can_undo());
     assert_eq!(work, prj);
+}
+
+/// An agent may ask for the rest where nobody else changed anything: it hears why nothing was undone, too.
+#[test]
+fn undo_the_rest_of_a_step_that_no_longer_fits_gives_the_notice_of_undo() {
+    let mut prj = project();
+    let past = vec![rename(&mut prj, A, 1, "a")];
+    prj.pages[0].name = "1".into();
+    let mut h = History::new(&prj);
+    h.resume(past);
+    let mut work = prj.clone();
+    assert!(h.undo_rest(&mut work).expect("refused").contains("no longer holds"));
+    assert_eq!((h.can_undo(), work), (false, prj));
 }
 
 #[test]

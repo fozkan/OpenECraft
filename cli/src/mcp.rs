@@ -348,7 +348,13 @@ pub(crate) fn only_branch(branch: &str) -> String {
 
 /// The branch from `OPENECRAFT_MCP_BRANCH`, if set.
 pub fn branch_from_env() -> Option<String> {
-    std::env::var("OPENECRAFT_MCP_BRANCH").ok().map(|b| b.trim().to_string()).filter(|b| !b.is_empty())
+    branch_of(std::env::var_os("OPENECRAFT_MCP_BRANCH"))
+}
+
+/// The branch a value of `OPENECRAFT_MCP_BRANCH` names; none for an empty one. One that is not UTF-8 stays a name, which
+/// is none of a branch: a boundary the user asked for fails closed.
+fn branch_of(value: Option<std::ffi::OsString>) -> Option<String> {
+    value.map(|b| b.to_string_lossy().trim().to_string()).filter(|b| !b.is_empty())
 }
 
 /// What the loop of the server hears: a message, the end of the input, or a request of

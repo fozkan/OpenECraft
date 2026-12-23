@@ -149,12 +149,17 @@ impl App {
         if c != Cmd::Save {
             return tr(commands::def(c).tip).to_string();
         }
-        let check_in = self.vault.origin.is_some() && self.vault.signed_in && self.remote.shared.is_none() && self.session.file_name.is_none();
-        if check_in {
+        if self.check_in_on_save().is_some() {
             self.save_title(c)
         } else {
             self.origin().save_tip()
         }
+    }
+
+    /// The file of the Vault Save checks the project in to: a project without a file of its own, not a branch.
+    fn check_in_on_save(&self) -> Option<&crate::vault::Origin> {
+        let s = &self.session;
+        self.vault.origin.as_ref().filter(|_| self.vault.signed_in && self.remote.shared.is_none() && s.file_name.is_none() && s.branch_name().is_none())
     }
 
     /// Title of the save command: where the project goes (file, project server, Vault, download).
@@ -162,10 +167,9 @@ impl App {
         if c != Cmd::Save {
             return tr(commands::def(c).title).to_string();
         }
-        let check_in = self.vault.origin.as_ref().filter(|_| self.vault.signed_in && self.remote.shared.is_none() && self.session.file_name.is_none());
         if self.remote.shared.is_some() {
             tr("Save to project server").to_string()
-        } else if let Some(o) = check_in {
+        } else if let Some(o) = self.check_in_on_save() {
             tr_fmt!("Check in {} to Vault", o.name)
         } else if FileIo::can_save_in_place() || self.kept_in_browser() {
             tr("Save").to_string()
@@ -433,7 +437,7 @@ impl App {
                 (tr("Pages"), prj.pages.len().to_string()),
                 (tr("Devices"), self.session.index.devices.len().to_string()),
                 (tr("Messages"), if !self.session.issues_outdated() { super::errors_warnings(errors, warnings) } else { format!("{} ?", super::errors_warnings(errors, warnings)) }),
-                (tr("File"), self.session.file_name.clone().unwrap_or_else(|| tr("unsaved").to_string())),
+                (tr("File"), self.session.file_name.clone().unwrap_or_else(|| if self.session.branch_name().is_some() { source.clone() } else { tr("unsaved").to_string() })),
                 (tr("Saved to"), source.clone()),
             ] {
                 ui.label(RichText::new(k).strong());

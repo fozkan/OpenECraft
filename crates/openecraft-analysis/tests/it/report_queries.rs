@@ -469,15 +469,41 @@ fn two_blocks_of_one_report_compute_its_table_once() {
 }
 
 /// The reports of the third batch of E3 that declare their reads (`reads_everything.txt`).
-const E3_REPORTS: [ReportKind; 2] = [ReportKind::ElectroFluid, ReportKind::PotentialList];
+const E3_REPORTS: [ReportKind; 19] = [
+    ReportKind::ElectroFluid,
+    ReportKind::PotentialList,
+    ReportKind::Marking,
+    ReportKind::BillOfMaterials,
+    ReportKind::BoardOverview,
+    ReportKind::CableDiagram,
+    ReportKind::CableOverview,
+    ReportKind::Selectivity,
+    ReportKind::AssemblyRatings,
+    ReportKind::TemperatureRise,
+    ReportKind::ShortCircuit,
+    ReportKind::PanelWiring,
+    ReportKind::InstallationCircuits,
+    ReportKind::Inspection,
+    ReportKind::InspectionSummary,
+    ReportKind::InspectionSources,
+    ReportKind::LoadCalculation,
+    ReportKind::PowerSupplyBudget,
+    ReportKind::PlugDiagram,
+];
 
 /// The first example in which the table of `k` has rows.
 fn example_with_rows(k: ReportKind) -> Project {
+    // No example has final circuits of an installation in its schematic.
+    if k == ReportKind::InstallationCircuits {
+        return crate::design_crate::installation::with_schematic().0;
+    }
     let e = openecraft_core::sample::EXAMPLES
         .iter()
         .find(|e| {
             let prj = (e.build)();
-            !analysis(&prj, &mut QueryDb::default(), &builtin()).report(&prj, k).unwrap().rows.is_empty()
+            let table = analysis(&prj, &mut QueryDb::default(), &builtin()).report(&prj, k).unwrap();
+            // The panel wiring needs a routed wire, which names its enclosure.
+            if k == ReportKind::PanelWiring { table.rows.iter().any(|r| !r[0].is_empty()) } else { !table.rows.is_empty() }
         })
         .unwrap_or_else(|| panic!("an example with rows in {k:?}"));
     (e.build)()
@@ -519,6 +545,36 @@ fn edit_own_area(k: ReportKind, prj: &mut Project, table: &openecraft_core::tabl
                 Some(p) => p.voltage = "999 V".into(),
                 None => prj.potentials.push(openecraft_core::model::potentials::PotentialDef { name, voltage: "999 V".into(), ..Default::default() }),
             }
+        }
+        ReportKind::Marking => prj.marking.device_material = "X999".into(),
+        ReportKind::BillOfMaterials => prj.parts.iter_mut().for_each(|p| p.description.push('x')),
+        ReportKind::CableDiagram | ReportKind::CableOverview => prj.cables.iter_mut().for_each(|c| c.tag.push('9')),
+        ReportKind::TemperatureRise => prj.layout.enclosures.iter_mut().for_each(|e| e.name.push('x')),
+        // The parts leave their devices out of the overview.
+        ReportKind::BoardOverview => prj.parts.iter_mut().for_each(|p| p.tech_data.push_str("\nDistribution board overview: Hide")),
+        // The rated current of a circuit is that of the part of its protective device.
+        ReportKind::InstallationCircuits => prj.devices.get_mut(&table.rows[0][1]).unwrap().parts.clear(),
+        // A diversity factor of the project instead of the rated one.
+        ReportKind::LoadCalculation => prj.electrical.diversity = 0.5,
+        // The currents and the capacity come from the parts of the devices.
+        ReportKind::PowerSupplyBudget => prj.devices.values_mut().for_each(|d| d.parts.clear()),
+        ReportKind::PanelWiring => prj.layout.enclosures.iter_mut().for_each(|e| e.name.push('x')),
+        ReportKind::Inspection => assert!(openecraft_core::inspection::set(prj, &table.rows[0][0], openecraft_core::inspection::Field::Remark, "checked twice").unwrap()),
+        ReportKind::InspectionSources => assert!(openecraft_core::inspection::set_source(prj, &table.rows[0][0], openecraft_core::inspection::SourceField::Remark, "checked twice").unwrap()),
+        // The cross references of the pins take the columns of the default frame.
+        ReportKind::PlugDiagram => {
+            let mut frame = openecraft_core::frame::find(prj, openecraft_core::frame::DEFAULT);
+            (frame.name, frame.columns, frame.rows) = ("Plant 3x2".into(), 3, 2);
+            prj.forms.frames.push(frame);
+            prj.forms.default_frame = "Plant 3x2".into();
+            prj.pages.iter_mut().for_each(|pg| pg.frame.clear());
+        }
+        ReportKind::ShortCircuit
+        | ReportKind::Selectivity
+        | ReportKind::AssemblyRatings
+        | ReportKind::InspectionSummary => {
+            let s = &mut prj.electrical.supply;
+            (s.voltage, s.ik_max, s.ik_min) = (s.voltage + 10.0, s.ik_max * 0.5, s.ik_min * 0.5);
         }
         _ => unreachable!(),
     }

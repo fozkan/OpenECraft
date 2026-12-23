@@ -106,7 +106,7 @@ fn a_changed_language_recomputes_the_texts() {
 fn a_check_of_a_plain_function_is_not_asked_and_is_global_unless_said() {
     let mut q = CheckQueries::default();
     let all = openecraft_analysis::checks::builtin();
-    let wrapped = all.iter().find(|c| c.name == "clamp_wires").unwrap();
+    let wrapped = all.iter().find(|c| c.name == "safety").unwrap();
     assert!(matches!(wrapped.reads, Reads::Everything) && q.issues(wrapped, &Project::default(), &Analysis::default()).is_none());
     assert_eq!(wrapped.scope, Scope::Global);
     assert_eq!(declared("climate").scope, Scope::Local);
@@ -205,9 +205,10 @@ fn the_cache_of_the_analysis_keeps_the_declared_checks_through_the_host() {
     let ran = cache.checks_mut().recomputed();
     prj.info.name.push('x');
     assert_eq!(run(&mut cache, &prj), first);
-    // Only the readability reads the project information: texts print it through their
-    // placeholders, so a new name can move a text onto another.
-    assert_eq!(cache.checks_mut().recomputed(), ran + 1, "only the readability ran again");
+    // Only the readability and the rule sets read the project information: texts print it
+    // through their placeholders, so a new name can move a text onto another, and rules of
+    // the scope Project check it.
+    assert_eq!(cache.checks_mut().recomputed(), ran + 2, "only the readability and the rule sets ran again");
     prj.pages[0].description.push('x');
     run(&mut cache, &prj);
     assert!(cache.checks_mut().recomputed() > ran, "the checks that read the pages ran again");

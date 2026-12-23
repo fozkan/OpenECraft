@@ -57,9 +57,10 @@ jobs:
           OPENECRAFT_SKIP_TIMING_TESTS: ${{ startsWith(github.ref, 'refs/tags/') && '1' || '' }}
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-  # Speed limits (docs/architecture.md, "Benchmarks"): fails when open, edit + analysis refresh,
-  # drawing or switching a page or the full checks of the 1,000-page benchmark project, or a frame
-  # of the page editor on it, exceeds its limit. Not in a release (a tag calls this workflow); the 5,000-page project is in bench.yml.
+  # Speed limits (docs/architecture/speed.md, roadmap 1.1, decision D-R8): fails when a case of the
+  # 500-page benchmark project (open, edit + analysis refresh, drawing or switching a page, the full
+  # checks, ...) or a frame of the page editor on the 1,000-page one exceeds its limit. Not in a
+  # release (a tag calls this workflow); the 2,000- and 5,000-page projects are in bench.yml.
   bench:
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-24.04
@@ -71,7 +72,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libgtk-3-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
-      - run: cargo bench -p openecraft-analysis --bench speed --locked
+      - run: cargo bench -p openecraft-analysis --bench speed --locked -- 500
       # A frame of the page editor on a page of the 1,000-page project (crates/openecraft-canvas/benches/frame.rs).
       - run: cargo bench -p openecraft-canvas --bench frame --locked
 

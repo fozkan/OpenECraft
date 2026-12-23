@@ -121,6 +121,11 @@ pub struct Writers {
 }
 
 impl Writers {
+    /// Whether a second client wrote: only then can a write of others be in the way.
+    pub fn shared(&self) -> bool {
+        self.shared
+    }
+
     /// Notes the writes of an applied (or redone) step.
     pub fn record(&mut self, txn: &Txn) {
         self.record_by(txn, None);

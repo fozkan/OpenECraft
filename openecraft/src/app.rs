@@ -1210,6 +1210,8 @@ impl App {
         use crate::startup::Origin;
         if let Some(sh) = &self.remote.shared {
             Origin::Server { url: &self.remote.url, name: &sh.name, link: self.remote.link }
+        } else if let Some(name) = self.session.branch_name() {
+            Origin::Branch(name)
         } else if let Some(f) = &self.session.file_name {
             Origin::File(f)
         } else if let Some(p) = &self.recovery {
@@ -1614,6 +1616,10 @@ impl App {
         let can_commit = !self.input_busy(ctx);
         if self.session.commit(can_commit) {
             // Undo, the title and the status bar show the change at once.
+            ctx.request_repaint();
+        }
+        // A drawing of a page shown loads before the next frame, which draws it (the browser).
+        if self.session.drawings_wanted() {
             ctx.request_repaint();
         }
         if can_commit {

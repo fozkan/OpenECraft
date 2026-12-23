@@ -69,7 +69,8 @@ impl Session {
         self.branches().map(|b| b.names()).unwrap_or_default()
     }
 
-    pub(super) fn not_shown(&self) -> Result<(), String> {
+    /// Refuses what is for the project only while a branch of it is shown.
+    pub fn not_shown(&self) -> Result<(), String> {
         match self.branch_name() {
             Some(name) => Err(tr_fmt!("The branch {} is shown; go back to the project first", name)),
             None => Ok(()),
@@ -203,15 +204,26 @@ impl Session {
     }
 
     /// Merges the branch `name` into the project as one undo step. Conflicts refuse it unless `take` names a side for
-    /// every file with conflicts.
-    pub fn merge_branch(&mut self, name: &str, take: &BTreeMap<String, Side>) -> Result<(), Vec<Conflict>> {
+    /// every file with conflicts; a branch merged before is refused unless `again` (also after an undo of the merge).
+    pub fn merge_branch(&mut self, name: &str, take: &BTreeMap<String, Side>, again: bool) -> Result<(), Vec<Conflict>> {
         let one = |place: String| vec![Conflict { file: String::new(), place }];
         self.not_shown().map_err(one)?;
         // What is still open is a step of its own, not lost.
         self.commit(true);
         let branch = self.read_branch(name).map_err(one)?;
+        if !again {
+            branch.first_merge().map_err(one)?;
+        }
         let merged = branch.merge(&self.prj.project, take)?;
-        self.edit_typed(openecraft_core::engine::Origin::Editor, "branch_merge", |prj| Ok(openecraft_core::engine::diff(prj, &merged))).map_err(one)?;
+        // Marked first: a merge that cannot be marked is not made, one that is refused takes the mark back. A branch
+        // without changes brought nothing: what is done on it later is merged without a question.
+        let branches = self.branches().map_err(one)?;
+        if !branch.ops.is_empty() {
+            branches.mark_merged(&branch, true).map_err(one)?;
+        }
+        self.edit_typed(openecraft_core::engine::Origin::Editor, "branch_merge", |prj| Ok(openecraft_core::engine::diff(prj, &merged)))
+            .inspect_err(|_| _ = branches.mark_merged(&branch, branch.merged))
+            .map_err(one)?;
         branch.leave_ids(&mut self.prj.project);
         Ok(())
     }

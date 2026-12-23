@@ -187,6 +187,25 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
     }
 }
 
+/// Writes `path` beside its place (`<path>.tmp`), flushes it, renames it into place and flushes its folder, made if
+/// missing: after a power cut the file has its old or its new content. A folder that cannot be flushed costs only the
+/// durability of the name.
+pub fn write_durable(fs: &dyn FileSystem, path: &Path, bytes: &[u8]) -> io::Result<()> {
+    if let Some(parent) = path.parent() {
+        fs.create_dir_all(parent)?;
+    }
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = PathBuf::from(tmp);
+    fs.write(&tmp, bytes)?;
+    fs.flush(&tmp)?;
+    fs.rename(&tmp, path)?;
+    if let Some(parent) = path.parent() {
+        let _ = fs.flush(parent);
+    }
+    Ok(())
+}
+
 /// The file a write of `path` changes: the target of a link, followed through links, so
 /// that a save keeps a link a link (a write by a temporary file and a rename would replace
 /// the link).

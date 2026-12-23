@@ -10,7 +10,7 @@
 //! are still drawn by the painter ([`Scene::paint`]) until plan step 3. Not used by the editor
 //! yet.
 
-use crate::editor::{convex, fill_mesh, fingerprint, stroke_runs, EguiDraw, Palette, Runs, Textures};
+use crate::editor::{fill_mesh, fingerprint, stroke_runs, unfit_for_egui, EguiDraw, Palette, Runs, Textures};
 use egui::emath::GuiRounding;
 use egui::epaint::{CircleShape, TessellationOptions, Tessellator};
 use egui::{pos2, vec2, Color32, Mesh, Painter, Pos2, Shape, Stroke, Vec2};
@@ -574,7 +574,7 @@ impl Tess {
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let v: Vec<Pos2> = pts.iter().map(|q| pos2(q.x, q.y)).collect();
         if fill {
-            if pts.len() > 3 && !convex(pts) {
+            if unfit_for_egui(pts) {
                 let mesh = fill_mesh(pts, &v, Color32::WHITE);
                 let from = self.g.indices.len() as u32;
                 let idx = self.g.vertices.len() as u32;
@@ -583,8 +583,8 @@ impl Tess {
                 }
                 self.g.indices.extend(mesh.indices.iter().map(|i| idx + i));
                 self.piece(from);
-                if width > 0.0 && v.len() >= 2 {
-                    self.stroke(&loop_normals(&v), width, ink, None, None);
+                if width > 0.0 {
+                    self.outline(v, true, width, ink);
                 }
             } else if v.len() >= 2 {
                 let mut path = loop_normals(&v);
@@ -599,12 +599,16 @@ impl Tess {
                 }
             }
         } else {
-            match stroke_runs(v, closed) {
-                Runs::Loop(v) => self.stroke(&loop_normals(&v), width, ink, None, None),
-                Runs::Open(runs) => {
-                    for run in runs {
-                        self.stroke(&open_normals(&run), width, ink, Some([0, 0]), None);
-                    }
+            self.outline(v, closed, width, ink);
+        }
+    }
+
+    fn outline(&mut self, v: Vec<Pos2>, closed: bool, width: f32, ink: Ink) {
+        match stroke_runs(v, closed) {
+            Runs::Loop(v) => self.stroke(&loop_normals(&v), width, ink, None, None),
+            Runs::Open(runs) => {
+                for run in runs {
+                    self.stroke(&open_normals(&run), width, ink, Some([0, 0]), None);
                 }
             }
         }

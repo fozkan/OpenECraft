@@ -255,6 +255,14 @@ impl Engine {
         self.take_back(txn.clone(), txn, time_ms)
     }
 
+    /// Whether other clients changed a part of the last step of `client` and left another, which
+    /// [`Engine::undo_rest`] takes back.
+    pub fn can_undo_rest(&self, client: ClientId) -> bool {
+        let Some(txn) = self.next_undo(client).filter(|_| self.writers.shared()) else { return false };
+        let free = |op: &Op| self.writers.op_conflicts(client, op).is_empty();
+        txn.ops.iter().any(free) && !txn.ops.iter().all(free)
+    }
+
     /// Undo the rest (AG-23 step 4): takes back the ops of the last step of `client` that no
     /// other client changed since, as one step; the redo step holds them alone. Like
     /// [`Engine::undo`] when no op was changed; fails, leaving everything as it was, when all were.

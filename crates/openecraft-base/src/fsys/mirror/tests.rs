@@ -762,3 +762,13 @@ fn a_barrier_is_durable_once_the_worker_confirmed_it_and_never_after_a_failure()
     assert!(mirror.durable(mark).unwrap(), "what was confirmed before stays durable");
     assert_eq!(mirror.durable(later).unwrap_err().to_string(), "quota");
 }
+
+#[test]
+fn the_mirror_counts_the_files_read_but_not_those_loaded() {
+    let mirror = MirrorFs::new(1);
+    load(&mirror, vec![(PathBuf::from("/p"), None), (PathBuf::from("/p/a"), Some(b"a".to_vec()))]).unwrap();
+    assert_eq!(mirror.reads(), 0, "a load is no read");
+    assert_eq!(mirror.read(Path::new("/p/a")).unwrap(), b"a");
+    assert!(mirror.read(Path::new("/p/b")).is_err());
+    assert_eq!(mirror.reads(), 1, "a failed read is not counted");
+}

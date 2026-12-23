@@ -284,6 +284,205 @@ fn branches_are_made_once_listed_and_discarded() {
     assert!(fs.list(Path::new("/plant/branches")).unwrap().iter().all(|e| e.name == "b"));
 }
 
+/// Renames -K901 to -Q991 and -K902 to -K901: the name -K901 moves to another device.
+fn renumber(p: &mut Project) {
+    for (from, to) in [("-K901", "-Q991"), ("-K902", "-K901")] {
+        crate::ops::rename_device(p, from, to);
+        p.sync_device_ids();
+    }
+}
+
+/// -K901 and -K902 change their names.
+fn swap(p: &mut Project) {
+    for (from, to) in [("-K901", "-K999"), ("-K902", "-K901"), ("-K999", "-K902")] {
+        crate::ops::rename_device(p, from, to);
+        p.sync_device_ids();
+    }
+}
+
+/// A project with the devices -K901 and -K902 (the ids of their symbols), whose parts are "First" and "Second".
+fn two_devices() -> (Project, [u64; 2]) {
+    let mut main = demo_project();
+    let ids = ["-K901", "-K902"].map(|tag| add(&mut main, 0, tag));
+    for (tag, part) in [("-K901", "First"), ("-K902", "Second")] {
+        main.devices.entry(tag.to_string()).or_default().values.insert("device.part_number".into(), part.into());
+    }
+    main.sync_device_ids();
+    (main, ids)
+}
+
+#[test]
+fn a_renumbering_on_one_side_merges() {
+    for (renames, tags) in [(renumber as fn(&mut Project), ["-Q991", "-K901"]), (swap, ["-K902", "-K901"])] {
+        for by_branch in [true, false] {
+            let (mut main, ids) = two_devices();
+            let mut b = Branch::fork("b", &main, 0);
+            b.leave_ids(&mut main);
+            let mut head = b.head(&main).unwrap();
+            // The other side changes something else, also of a symbol of the devices.
+            let (side, other) = if by_branch { (&mut head, &mut main) } else { (&mut main, &mut head) };
+            renames(side);
+            other.pages[1].description = "Other".into();
+            other.pages[0].symbols.iter_mut().find(|s| s.id == ids[0]).unwrap().pos.x += 40.0;
+            let x = other.pages[0].symbols.iter().find(|s| s.id == ids[0]).unwrap().pos.x;
+            b.record(&head);
+            let merged = b.merge(&main, &BTreeMap::new()).unwrap_or_else(|e| panic!("by the branch {by_branch}: {e:?}"));
+            let symbol = |id: u64| merged.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+            assert_eq!(ids.map(|id| symbol(id).tag.as_str()), tags);
+            assert_eq!((merged.pages[1].description.as_str(), symbol(ids[0]).pos.x), ("Other", x));
+            let side = if by_branch { &head } else { &main };
+            assert_eq!(merged.names, side.names, "every name has the device its side gave it to");
+            assert_eq!(tags.map(|t| merged.devices[t].values["device.part_number"].as_str()), ["First", "Second"]);
+        }
+    }
+}
+
+/// What the other side did under the old name of a renumbered device would go to the device that has the name now.
+#[test]
+fn a_renumbered_device_changed_under_its_old_name_on_the_other_side_refuses_the_merge() {
+    let symbol = |p: &mut Project| _ = add(p, 1, "-K901");
+    let data = |p: &mut Project| _ = p.devices.get_mut("-K901").unwrap().values.insert("device.remark".into(), "Mine".into());
+    for change in [&symbol as &dyn Fn(&mut Project), &data] {
+        for by_branch in [true, false] {
+            let (mut main, _) = two_devices();
+            let mut b = Branch::fork("b", &main, 0);
+            b.leave_ids(&mut main);
+            let mut head = b.head(&main).unwrap();
+            let (side, other) = if by_branch { (&mut head, &mut main) } else { (&mut main, &mut head) };
+            renumber(side);
+            change(other);
+            b.record(&head);
+            let refused = b.merge(&main, &BTreeMap::new()).unwrap_err();
+            let refused = if refused[0].file.is_empty() { refused } else { b.merge(&main, &all(&refused, Side::Ours)).unwrap_err() };
+            assert!(refused[0].place.contains("-K901") && refused[0].place.contains("-Q991"), "{refused:?}");
+        }
+    }
+}
+
+/// The folders of branches made before a branch had an id of its own hold only the first id.
+#[test]
+fn a_branch_stored_without_an_id_of_its_own_opens_and_is_written() {
+    let fs = MemoryFs::shared();
+    let branches = Branches::new(fs.clone(), Path::new("/plant"));
+    let mut main = demo_project();
+    branches.create("b", &mut main).unwrap();
+    let first = branches.open("b").unwrap().branch.first_id;
+    fs.write(Path::new("/plant/branches/b/ids.json"), format!("{{\"first\":{first}}}").as_bytes()).unwrap();
+    let mut stored = branches.open("b").unwrap();
+    assert!(!stored.branch.merged);
+    let mut head = stored.branch.head(&main).unwrap();
+    head.pages[0].description = "Branch".into();
+    stored.write(&head).unwrap();
+    branches.mark_merged(&stored.branch, true).unwrap();
+    let back = branches.open("b").unwrap().branch;
+    assert!(back.merged && back.first_id == first);
+    assert_eq!(back.project().unwrap().pages[0].description, "Branch");
+}
+
+#[test]
+fn a_branch_discarded_and_made_again_is_another_one() {
+    let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
+    // Two programs with the same project: both make the branch with the same counter of ids.
+    let (mut main, mut other) = (demo_project(), demo_project());
+    branches.create("b", &mut main).unwrap();
+    let mut stored = branches.open("b").unwrap();
+    let mut head = stored.branch.head(&main).unwrap();
+    branches.discard("b").unwrap();
+    other.pages[1].symbols[0].pos.x += 30.0;
+    branches.create("b", &mut other).unwrap();
+    head.pages[1].symbols[0].pos.x += 10.0;
+    assert!(stored.write(&head).is_err(), "its operations belong to the start of the branch discarded");
+    assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, other.pages);
+}
+
+/// A file system in memory that lists what it flushes and renames.
+#[derive(Debug, Default)]
+struct Order(MemoryFs, std::sync::Mutex<Vec<String>>);
+
+impl Order {
+    fn note(&self, what: &str, path: &Path) {
+        self.1.lock().unwrap().push(format!("{what} {}", path.file_name().unwrap_or_default().to_string_lossy()));
+    }
+}
+
+impl FileSystem for Order {
+    fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        self.0.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.0.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.0.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
+        self.note("rename", to);
+        self.0.rename(from, to)
+    }
+    fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+        self.0.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+        self.0.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.0.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> std::io::Result<Vec<crate::fsys::Entry>> {
+        self.0.list(dir)
+    }
+    fn stat(&self, path: &Path) -> std::io::Result<crate::fsys::Stat> {
+        self.0.stat(path)
+    }
+    fn flush(&self, path: &Path) -> std::io::Result<()> {
+        self.note("flush", path);
+        self.0.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        self.0.canonicalize(path)
+    }
+}
+
+#[test]
+fn the_files_of_a_branch_are_flushed_before_they_take_their_place() {
+    let fs = Arc::new(Order::default());
+    let branches = Branches::new(fs.clone(), Path::new("/plant"));
+    let mut main = demo_project();
+    branches.create("b", &mut main).unwrap();
+    let mut stored = branches.open("b").unwrap();
+    let mut head = stored.branch.head(&main).unwrap();
+    head.pages[0].description = "Branch".into();
+    stored.write(&head).unwrap();
+    let steps = std::mem::take(&mut *fs.1.lock().unwrap());
+    let file = |f: &str| [format!("flush {f}.tmp"), format!("rename {f}"), "flush b".to_string()];
+    assert_eq!(steps, [IDS_FILE, OPS_FILE, BASE_FILE, OPS_FILE].map(file).concat());
+}
+
+/// The start stays after a merge, so a second one brings back what the project took back since: it needs a yes.
+#[test]
+fn a_branch_remembers_that_it_was_merged() {
+    let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
+    let mut main = demo_project();
+    branches.create("b", &mut main).unwrap();
+    // Open in another program too, whose steps are written after the merge.
+    let mut stored = branches.open("b").unwrap();
+    let b = branches.open("b").unwrap().branch;
+    assert!(b.first_merge().is_ok());
+    branches.mark_merged(&b, true).unwrap();
+    let mut head = stored.branch.head(&main).unwrap();
+    head.pages[0].description = "Branch".into();
+    stored.write(&head).unwrap();
+    let again = branches.open("b").unwrap().branch;
+    assert!(again.merged && again.first_merge().is_err());
+    assert_eq!(again.project().unwrap().pages[0].description, "Branch");
+    branches.mark_merged(&again, false).unwrap();
+    assert!(branches.open("b").unwrap().branch.first_merge().is_ok(), "a merge that failed takes the mark back");
+    branches.discard("b").unwrap();
+    branches.create("b", &mut main).unwrap();
+    assert!(branches.mark_merged(&again, true).is_err(), "another branch of the name");
+    assert!(!branches.open("b").unwrap().branch.merged);
+}
+
 /// The files of the tables by device are named by the id of the device: the conflict names its tag.
 #[test]
 fn a_conflict_in_the_data_of_a_device_names_its_tag() {

@@ -20,6 +20,10 @@ pub struct BranchesUi {
     pub conflicts: Option<(String, Vec<Conflict>, BTreeMap<String, Side>)>,
     /// The branch asked about before it is discarded.
     pub discard: Option<String>,
+    /// The branch merged before that was asked to be merged again.
+    pub again: Option<String>,
+    /// That question was answered with yes: the merge whose conflicts are listed goes on without it.
+    confirmed: bool,
     /// The project folder (its manifest) the conflicts, the question and the list are about.
     of: Option<PathBuf>,
     /// The branches of the folder and when they were read.
@@ -104,12 +108,12 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
                     out.switch = Some(Some(name.clone()));
                 }
             });
-            if ui.button(tr("Review changes")).clicked() {
+            if ui.button(tr("Review changes")).on_hover_text(tr("Shows the branch and compares it with its start; to merge it, go back to the project")).clicked() {
                 out.review = Some(name.clone());
             }
             ui.add_enabled_ui(shown.is_none(), |ui| {
                 if ui.button(tr("Merge")).on_hover_text(tr("Take the branch's changes into the project as one undo step")).clicked() {
-                    merge(session, st, name, BTreeMap::new(), &mut out);
+                    ask_merge(session, st, name, &mut out);
                 }
             });
             ui.add_enabled_ui(!current, |ui| {
@@ -121,19 +125,40 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
         }
     });
     discard(session, st, ui, &mut out);
+    again(session, st, ui, &mut out);
     conflicts(session, st, ui, &mut out);
     out
 }
 
+/// Merges the branch, after a question when it was merged before.
+fn ask_merge(session: &mut Session, st: &mut BranchesUi, name: &str, out: &mut BranchesOut) {
+    (st.again, st.confirmed) = (None, false);
+    if !asked_again(session, st, name) {
+        merge(session, st, name, BTreeMap::new(), out);
+    }
+}
+
+/// Whether the question of a branch merged before is asked now (also by another program, while its conflicts were listed).
+fn asked_again(session: &Session, st: &mut BranchesUi, name: &str) -> bool {
+    let ask = !st.confirmed && session.read_branch(name).is_ok_and(|b| b.merged);
+    if ask {
+        (st.again, st.conflicts) = (Some(name.to_string()), None);
+    }
+    ask
+}
+
 fn merge(session: &mut Session, st: &mut BranchesUi, name: &str, take: BTreeMap<String, Side>, out: &mut BranchesOut) {
-    let merged = session.merge_branch(name, &take);
+    let merged = session.merge_branch(name, &take, st.confirmed);
     show_merged(merged, st, name, take, out);
 }
 
 /// Merges with the sides `take` chosen for the conflicts `list`. Conflicts that came since then are shown first: a side
 /// goes for a whole file.
 fn merge_listed(session: &mut Session, st: &mut BranchesUi, name: &str, list: &[Conflict], take: BTreeMap<String, Side>, out: &mut BranchesOut) {
-    match session.merge_branch(name, &BTreeMap::new()) {
+    if asked_again(session, st, name) {
+        return;
+    }
+    match session.merge_branch(name, &BTreeMap::new(), st.confirmed) {
         Err(now) if now == list => merge(session, st, name, take, out),
         merged => show_merged(merged, st, name, take, out),
     }
@@ -167,6 +192,22 @@ fn discard(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &
         }
         if ui.button(tr("Cancel")).clicked() {
             st.discard = None;
+        }
+    });
+}
+
+/// Asks before a branch is merged a second time: it brings back what the project took back since.
+fn again(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::Ui, out: &mut BranchesOut) {
+    let Some(name) = st.again.clone() else { return };
+    ui.separator();
+    ui.label(RichText::new(openecraft_core::branch::merged_before(&name)).strong());
+    ui.horizontal(|ui| {
+        if ui.button(tr("Merge again")).clicked() {
+            (st.again, st.confirmed) = (None, true);
+            merge(session, st, &name, BTreeMap::new(), out);
+        }
+        if ui.button(tr("Cancel")).clicked() {
+            st.again = None;
         }
     });
 }

@@ -84,10 +84,26 @@ pub fn trigger_to_allow(plugins: &openecraft_api::Plugins, st: &PluginsUi, prj: 
     })
 }
 
+/// How long the buttons of [`trigger_ask_window`] take no click once it opened, in seconds.
+pub const TRIGGER_ASK_WAIT: f64 = 1.0;
+
 /// The window that asks the user to let a stored script run by itself; `changes`: the commands by which it changes the
-/// project. True when allowed, false when not.
+/// project. True when allowed, false when not. It opens by itself while the user draws: its buttons take a click only
+/// after [`TRIGGER_ASK_WAIT`], so that one meant for the drawing answers nothing.
 pub fn trigger_ask_window(script: &Script, changes: &[String], ctx: &egui::Context) -> Option<bool> {
     let mut answer = None;
+    let now = ctx.input(|i| i.time);
+    // When it opened and the last frame it was in: after a frame without it (another project shown) it opens anew.
+    let (id, frame) = (egui::Id::unique(("trigger_ask", ctx.viewport_id(), openecraft_api::trigger_key(script))), ctx.cumulative_frame_nr());
+    let opened = ctx.data_mut(|d| {
+        let opened = d.get_temp::<(f64, u64)>(id).filter(|(_, seen)| seen + 1 >= frame).map_or(now, |(opened, _)| opened);
+        d.insert_temp(id, (opened, frame));
+        opened
+    });
+    let wait = opened + TRIGGER_ASK_WAIT - now;
+    if wait > 0.0 {
+        ctx.request_repaint_after(std::time::Duration::from_secs_f64(wait));
+    }
     egui::Window::new(tr("Let a script run by itself?")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
         ui.set_max_width(460.0);
         ui.label(tr("This project has a stored script that is to run by itself after changes of the project:"));
@@ -102,10 +118,10 @@ pub fn trigger_ask_window(script: &Script, changes: &[String], ctx: &egui::Conte
         }
         ui.label(tr("Allow it only if you trust who wrote it. It then runs from the next change on; this computer remembers it until the script is changed."));
         ui.horizontal(|ui| {
-            if ui.button(tr("Let it run")).clicked() {
+            if ui.add_enabled(wait <= 0.0, egui::Button::new(tr("Let it run"))).clicked() {
                 answer = Some(true);
             }
-            if ui.button(tr("Do not allow")).clicked() {
+            if ui.add_enabled(wait <= 0.0, egui::Button::new(tr("Do not allow"))).clicked() {
                 answer = Some(false);
             }
         });

@@ -403,6 +403,14 @@ impl EguiDraw<'_> {
     fn stroke(&self, width: f32, ink: Ink) -> Stroke {
         Stroke::new((width * self.zoom).max(1.0), self.color(ink))
     }
+    fn outline(&self, v: Vec<Pos2>, closed: bool, st: Stroke) {
+        match stroke_runs(v, closed) {
+            Runs::Loop(v) => {
+                self.painter.add(EShape::closed_line(v, st));
+            }
+            Runs::Open(runs) => self.painter.extend(runs.into_iter().map(|run| EShape::line(run, st))),
+        }
+    }
 }
 
 impl Draw for EguiDraw<'_> {
@@ -432,23 +440,16 @@ impl Draw for EguiDraw<'_> {
         let v: Vec<Pos2> = pts.iter().map(|q| self.w2s(*q)).collect();
         if fill {
             let st = if width > 0.0 { self.stroke(width, ink) } else { Stroke::NONE };
-            if pts.len() > 3 && !convex(pts) {
-                // Fan triangles of the even-odd filled area.
+            if unfit_for_egui(pts) {
                 self.painter.add(EShape::mesh(fill_mesh(pts, &v, self.color(ink))));
                 if width > 0.0 {
-                    self.painter.add(EShape::closed_line(v, st));
+                    self.outline(v, true, st);
                 }
             } else {
                 self.painter.add(EShape::convex_polygon(v, self.color(ink), st));
             }
         } else {
-            let st = self.stroke(width, ink);
-            match stroke_runs(v, closed) {
-                Runs::Loop(v) => {
-                    self.painter.add(EShape::closed_line(v, st));
-                }
-                Runs::Open(runs) => self.painter.extend(runs.into_iter().map(|run| EShape::line(run, st))),
-            }
+            self.outline(v, closed, self.stroke(width, ink));
         }
     }
 
@@ -590,11 +591,32 @@ pub(crate) fn convex(pts: &[P]) -> bool {
     true
 }
 
-/// Ear clipping of a simple polygon (screen points `v`, page points `pts`).
+/// A filled area egui cannot draw as a convex polygon: one that is not convex, or one with a
+/// corner under about 20°, such as a face of a 3D model seen edge-on. egui feathers and
+/// strokes those with miters that grow without limit, as spikes across the page.
+pub(crate) fn unfit_for_egui(pts: &[P]) -> bool {
+    let mut v: Vec<Pos2> = pts.iter().map(|q| pos2(q.x, q.y)).collect();
+    v.dedup();
+    if v.len() > 1 && v[0] == v[v.len() - 1] {
+        v.pop();
+    }
+    let n = v.len();
+    let turn = |i: usize| (v[i] - v[(i + n - 1) % n]).normalized().dot((v[(i + 1) % n] - v[i]).normalized());
+    pts.len() > 3 && !convex(pts) || (0..n).any(|i| turn(i) < -0.94)
+}
+
+/// The triangles of a simple polygon (screen points `v`, page points `pts`): a fan of a
+/// convex one, otherwise by ear clipping.
 pub(crate) fn fill_mesh(pts: &[P], v: &[Pos2], color: Color32) -> egui::Mesh {
     let mut mesh = egui::Mesh::default();
     for q in v {
         mesh.colored_vertex(*q, color);
+    }
+    if convex(pts) {
+        for i in 2..pts.len() as u32 {
+            mesh.add_triangle(0, i - 1, i);
+        }
+        return mesh;
     }
     let area: f32 = (0..pts.len()).map(|i| {
         let (a, b) = (pts[i], pts[(i + 1) % pts.len()]);
@@ -1668,8 +1690,10 @@ impl Editor {
     /// committed yet, the frame), built afresh for every call when no analysis is known.
     fn page_index(&self, prj: &Project, page_i: usize) -> Arc<PageIndex> {
         let page = &prj.pages[page_i];
-        let Some(analysis) = self.index_analysis else { return Arc::new(PageIndex::of_page(prj, page_i)) };
-        let (dimensions, shapes, images) = page.graphics_ready().map_or((0, 0, 0), |g| (g.dimensions().len(), g.shapes().len(), g.images().len()));
+        // While the drawing loads (the browser) its items are left out: the frame never loads it.
+        let drawn = page.graphics_ready();
+        let Some(analysis) = self.index_analysis else { return Arc::new(PageIndex::of_page_with(prj, page_i, drawn)) };
+        let (dimensions, shapes, images) = drawn.map_or((0, 0, 0), |g| (g.dimensions().len(), g.shapes().len(), g.images().len()));
         let key = (
             page.id,
             analysis,
@@ -1680,7 +1704,7 @@ impl Editor {
         match cache.as_ref().filter(|(k, _)| *k == key) {
             Some((_, ix)) => ix.clone(),
             None => {
-                let ix = Arc::new(PageIndex::of_page(prj, page_i));
+                let ix = Arc::new(PageIndex::of_page_with(prj, page_i, drawn));
                 *cache = Some((key, ix.clone()));
                 ix
             }
@@ -2057,6 +2081,8 @@ impl Editor {
             review_selected: self.review_selected,
             screen: true,
             macro_boxes: self.show_macro_boxes,
+            // A page whose drawing loads is drawn without it, never waiting for the disk.
+            drawing_ready: true,
             ..Default::default()
         };
         // Highlight the complete potential of a selected wire.

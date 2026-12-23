@@ -496,6 +496,7 @@ Boundary	Grenze	Limite	Límite
 Bounds	Grenzen	Bornes	Límites
 Box width; the text wraps at it (0: as wide as the text)	Breite des Textkastens; der Text bricht an ihr um (0: so breit wie der Text)	Largeur du cadre ; le texte revient à la ligne à cette largeur (0 : aussi large que le texte)	Ancho del cuadro; el texto se ajusta a él (0: tan ancho como el texto)
 Boxes	Dosen	Boîtes	Cajas
+Branch {} of the project folder	Zweig {} des Projektordners	Branche {} du dossier de projet	Rama {} de la carpeta del proyecto
 Branches of the project folder: changes kept apart, reviewed and merged	Zweige des Projektordners: Änderungen getrennt gehalten, geprüft und zusammengeführt	Branches du dossier de projet : modifications gardées à part, revues et fusionnées	Ramas de la carpeta de proyecto: cambios mantenidos aparte, revisados y fusionados
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Schaltvermögen gegen den Kurzschlussstrom an jedem Schutzorgan des Netzes, Abschaltung beim kleinsten Fehlerstrom am Ende seines Stromkreises, Kurzschlussfestigkeit der Leitungen und Selektivität zum vorgeschalteten Schutzorgan.	Pouvoir de coupure face au courant de court-circuit à chaque appareil de protection du réseau, coupure au courant de défaut minimal en bout de circuit, tenue au court-circuit des câbles et sélectivité avec l'appareil amont.	Poder de corte frente a la corriente de cortocircuito en cada dispositivo de protección de la red, desconexión con la corriente de defecto mínima al final de su circuito, resistencia al cortocircuito de los cables y selectividad con el dispositivo aguas arriba.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brücke: vier Verbindungslinien; die Verbindung kommt an einer Seite an und geht zu den drei anderen, zuerst zur gegenüberliegenden	Pont : quatre fils ; la liaison arrive d'un côté et va vers les trois autres, le côté opposé d'abord	Puente: cuatro cables; la conexión entra por un lado y va a los otros tres, primero al lado opuesto
@@ -2129,6 +2130,7 @@ Media field	Multimediafeld	Champ multimédia	Campo multimedia
 Median illuminance outside	Median der Beleuchtungsstärke im Freien	Médiane de l'éclairement extérieur	Mediana de la iluminancia exterior
 Merge	Zusammenführen	Fusionner	Fusionar
 Merge a symbol library file	Eine Symbolbibliotheksdatei zusammenführen	Fusionner un fichier de bibliothèque de symboles	Combinar un archivo de biblioteca de símbolos
+Merge again	Erneut zusammenführen	Fusionner de nouveau	Fusionar de nuevo
 Merge devices	Betriebsmittel zusammenführen	Fusionner les appareils	Unir equipos
 Merged with the parts already known: {}	Mit bereits bekannten Artikeln zusammengeführt: {}	Fusionnés avec les articles déjà connus : {}	Combinados con los artículos ya conocidos: {}
 Messages ({})	Meldungen ({})	Messages ({})	Mensajes ({})
@@ -3569,6 +3571,7 @@ Shows a second page of the project on the right of the page, with its own zoom; 
 Shows all rooms of the level in the lighting view	Zeigt alle Räume der Etage in der Beleuchtungsansicht	Affiche toutes les salles du niveau dans la vue d'éclairage	Muestra todas las salas del nivel en la vista de iluminación
 Shows it in the other view: the panel layout or the schematic	Zeigt es in der anderen Ansicht: im Schaltschrankaufbau oder im Schaltplan	Le montre dans l'autre vue : l'implantation d'armoire ou le schéma	Lo muestra en la otra vista: el diseño del armario o el esquema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zeigt die 3D-Ansicht des Schaltschrankaufbaus in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben und maximiert werden kann	Affiche la vue 3D de l'implantation d'armoire dans sa propre fenêtre, à déplacer sur un autre écran et à agrandir	Muestra la vista 3D del montaje del armario en una ventana propia, para moverla a otro monitor y maximizarla
+Shows the branch and compares it with its start; to merge it, go back to the project	Zeigt den Zweig und vergleicht ihn mit seinem Beginn; zum Zusammenführen kehren Sie zum Projekt zurück	Affiche la branche et la compare à son début ; pour la fusionner, revenez au projet	Muestra la rama y la compara con su inicio; para fusionarla, vuelva al proyecto
 Shows the differences of your version to the open project; selected ones can be taken over	Zeigt die Unterschiede Ihrer Fassung zum geöffneten Projekt; ausgewählte können übernommen werden	Affiche les différences entre votre version et le projet ouvert ; celles sélectionnées peuvent être reprises	Muestra las diferencias de su versión con el proyecto abierto; las seleccionadas se pueden adoptar
 Shows the escape route in the lighting view	Zeigt den Rettungsweg in der Beleuchtungsansicht	Affiche le chemin d'évacuation dans la vue d'éclairage	Muestra la ruta de evacuación en la vista de iluminación
 Shows the fields the source changes in the item	Zeigt die Felder, die die Quelle im Element ändert	Affiche les champs que la source modifie dans l'élément	Muestra los campos que la fuente cambia en el elemento
@@ -4335,6 +4338,7 @@ Understood	Verstanden	Compris	Entendido
 Undo brings it back.	Rückgängig holt es zurück.	Annuler le rétablit.	Deshacer lo recupera.
 Undo brings the page back.	Rückgängig holt die Seite zurück.	Annuler rétablit la page.	Deshacer recupera la página.
 Undo list	Rückgängig-Liste	Liste d'annulation	Lista de deshacer
+Undo the rest	Rest rückgängig machen	Annuler le reste	Deshacer el resto
 Undo {} steps	{} Schritte rückgängig	Annuler {} étapes	Deshacer {} pasos
 Unexpected answer of the service: {}	Unerwartete Antwort des Dienstes: {}	Réponse inattendue du service : {}	Respuesta inesperada del servicio: {}
 Ungroup	Gruppierung aufheben	Dissocier	Desagrupar
@@ -4466,6 +4470,7 @@ Wheel source	Quelle de la molette	Source de défilement	Origen del desplazamient
 Wheel: zoom · drag: move · click on a room: its floor plan	Mausrad: Zoom · Ziehen: verschieben · Klick auf einen Raum: sein Grundriss	Molette : zoom · glisser : déplacer · clic sur une pièce : son plan	Rueda: zoom · arrastrar: mover · clic en un recinto: su planta
 Wheel: zoom · drag: move · click on a room: its floor plan · drag a corner of the plot boundary	Rad: Zoom · Ziehen: verschieben · Klick auf einen Raum: sein Grundriss · Ecke der Grundstücksgrenze ziehen	Molette : zoom · glisser : déplacer · clic sur une pièce : son plan · glisser un sommet de la limite du terrain	Rueda: zoom · arrastrar: mover · clic en una sala: su plano · arrastrar una esquina del límite de la parcela
 Wheel: zoom · right click: cancel · graphics snap to 0.5 mm, connection points to the 4 mm grid	Mausrad: Zoom · Rechtsklick: abbrechen · Grafik rastet auf 0,5 mm ein, Anschlusspunkte auf das 4-mm-Raster	Molette : zoom · clic droit : annuler · les graphiques s'alignent sur 0,5 mm, les points de connexion sur la grille de 4 mm	Rueda: zoom · clic derecho: cancelar · los gráficos se ajustan a 0,5 mm, los puntos de conexión a la cuadrícula de 4 mm
+When another user changed a part of the last step: takes back what nobody else changed	Wenn ein anderer Benutzer einen Teil des letzten Schritts geändert hat: nimmt zurück, was sonst niemand geändert hat	Quand un autre utilisateur a modifié une partie de la dernière étape : annule ce que personne d'autre n'a modifié	Cuando otro usuario cambió una parte del último paso: deshace lo que nadie más cambió
 When it differs from the page	Wenn sie von der Seite abweicht	Si elle diffère de la page	Si difiere de la página
 Where	Lage	Emplacement	Ubicación
 Where it is on its way; drag to put it there by hand	Wo sie auf ihrem Weg ist; ziehen, um sie von Hand dorthin zu stellen	Où il se trouve sur sa course ; faire glisser pour l'y placer à la main	Dónde está en su recorrido; arrastrar para ponerlo ahí a mano
@@ -4733,6 +4738,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} % of the hours of use	{} % der Nutzungsstunden	{} % des heures d'utilisation	{} % de las horas de uso
 {} (and {} more)	{} (und {} weitere)	{} (et {} autres)	{} (y {} más)
 {} (archive)	{} (Archiv)	{} (archive)	{} (archivo comprimido)
+{} (branch {})	{} (Zweig {})	{} (branche {})	{} (rama {})
 {} (built-in)	{} (eingebaut)	{} (intégré)	{} (integrado)
 {} (class {})	{} (Klasse {})	{} (classe {})	{} (clase {})
 {} (click to copy)	{} (Klicken zum Kopieren)	{} (cliquer pour copier)	{} (clic para copiar)

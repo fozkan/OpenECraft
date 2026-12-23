@@ -356,6 +356,29 @@ symbol table measured nothing and has no index (section 4).
 from the cache at 1,000 and 5,000 pages (limits measured plus half, lowered as work lands); a counting allocator in
 the bench reports the bytes of an open project; storage.md gets the results, also on a share. Done-when 1 and 5.
 
+As built (PR 6): PR 11 had built most of it (the drawn copy opened from its cache with one page shown, the counting
+allocator, the memory of that open); PR 6 adds the open of the files whose cache write is handed to a writer of the
+process (`Writer::held`, dropped: what the editor waits for, its writer running the write beside the window) and the
+memory of the open project from the files and from the cache, for the folder and for the drawn copy. Measured on
+Windows (release, 24 threads, NTFS, 2026-12-14; Linux at 1,000 pages in storage.md), at 1,000 / 5,000 pages: open of the files 8.1 s /
+127 s, from the cache 188 ms / 966 ms (the index of normalising taken), with one page shown 186 ms / 1,046 ms, a save
+with its cache 11.9 s / 266 s; the open project 39 MB / 202 MB either way (storage.md, "Open from the files and from
+the cache"). The open from the cache meets the target of 1 s at 1,000 pages and about at 5,000. The limits of the
+folder steps were the guesses of PR 2 (30 s for the open from the cache at 1,000 pages); they are now the measurement
+plus half, times 4 for the four cores of CI's Linux runners against the 24 threads measured, rounded up: the open from
+the cache 2 s / 8 s (from 30 s / 300 s), with one page shown the same, the open of the files 50 s / 800 s (new), with
+the cache written 60 s / 750 s (from 120 s / 1,200 s), the save 75 s / 1,600 s (from 180 s / 1,800 s). Lowered again
+once CI's bench job has run them on Linux. Not done: the measurement on a share (SMB), left to a follow-up with
+question 4 (compression). By question 9 the memory budget is the measurement plus half, 59 MB / 303 MB of the open
+project; the benchmark prints the memory but does not enforce it.
+The 5,000-page run also showed the existing `open` step (the JSON and the analysis, not the folder) over its limit
+at 414 s against 400 s, and the analysis of the session at 749 s, on a computer short of memory; neither is a step of
+this item.
+Run again after the merge of master (2026-12-22, 1,000 pages, four other builds on the computer): from the cache
+1.3 s and 1.7 s with one page shown, the open project 49.3 / 49.4 MB (master's model grew); the steps that read or
+write every file were slowed by the disk the builds shared (storage.md). The bench's cache is the one an open of the
+files writes, without the index of normalising since master, so that open normalises again.
+
 **PR 7 (L, in parts). `PageGraphics` behind accessors.** The reader list in storage.md (every read and write of the
 five fields by crate and kind: drawing, editing, export, comparison, IDs, and the readers inside the analysis:
 `revision::compare` with `document`, `options::item_ids`); the accessors of section 6, `graphics_ready` included,
@@ -626,6 +649,43 @@ the cache written in the background (PR 4), the clock file of
 `stamps::now` (two changes for the worker per time taken, the file made and removed; the mirror could give `FileSystem::now` without a
 file), and the tests in the web build (a reopen from OPFS that uses the cache, a page shown that loads one
 graphics file without blocking the frame).
+
+**As built (PR 12, the drawings in the browser).** What worked already: the editor's own project folders on OPFS
+(3.30, "As built (slice 3, the editor's project folders)") are read with `ProjectFolder::load` on their mirror, so
+their pages are put on disk with the folder's `FolderGraphics` on the mirror, and the times of the snapshot (#982) let
+the open cache serve a reopen there; `FolderGraphics` reads through any file system. What this part adds:
+`GraphicsSource::deferred` (default false); for a deferred source `Page::graphics_ready` of a page on disk not loaded
+asks for the load (a thread-local list of weak cells, one entry per cell, so clones ask once) and gives none, and
+`page_graphics::load_requested` loads what was asked for (cells still held and not loaded meanwhile),
+`page_graphics::loads_requested` tells whether a load waits. `FolderGraphics::defer_loads` sets it for a folder; the
+session sets it for a folder on a file system of its own (`Session::replace_in` with one: the browser's mirror;
+`folder_drawings`) and clears it otherwise, loads the requested drawings at the start of `refresh` (before
+`keep_shown_drawings`), and `Session::drawings_wanted` makes the editor draw again after a frame that asked (main
+window and the panes of other projects). The canvas drew through `graphics_ready` already (PR 7) except `render`,
+which loaded with `graphics()`: `render::Opts::drawing_ready` (set by the canvas only) draws the drawing, the
+reference drawings and a document page's document only once ready, for the clouds of the revision marks too; SVG, PDF,
+print and page pictures still load, and so does the page of a revision whose deleted items are drawn.
+The spatial index of the hover hit and the snap (`spatial::PageIndex::of_page_with`, the editor's `page_index`)
+indexes the drawn items of what `graphics_ready` gives, so a pointer over the page loads nothing either
+(`editor::tests::the_hover_of_a_page_whose_drawing_loads_loads_nothing`).
+Deviations: the load is not made by the OPFS worker but by the session between frames on the page's thread: the
+mirror holds every file of the folder in memory (3.30), so a load reads memory and parses one drawing outside the
+frame that draws the page, not inside it; a worker that keeps only size and time of a file and fetches its content
+on a load (3.30 "Limits") would answer the same request. The synchronous load of a page on disk in the browser
+(commands, the hit test of a click, exports) is not a debug assertion: it reads the mirror's memory. The cache is
+still written by the writer of `write_caches_beside`, which runs its jobs at once in the browser
+(`openecraft_ui::io::background`), throttled to once a minute after commits, not by the worker. Tests (natively, on
+`MirrorFs`; no headless browser on the machine it was built on): a deferred source loads between frames what drawing
+asked for, once for two clones, nothing for a page dropped, and a source that loads at once still loads in
+`graphics_ready` (`page_graphics`); the canvas's options draw a page without its drawing and load nothing, the next
+frame draws it, an export loads (`render`); a folder of 200 drawn pages on the mirror reopens from the cache reading
+fewer than 20 files and no page or graphics file, and a page shown reads its one graphics file at
+`load_requested`, not in `graphics_ready` (`store::layout::drawn`); in a session on the mirror the page shown is
+drawn without its drawing, `drawings_wanted` is true, and `refresh` reads one graphics file and the next frame draws
+it (`openecraft-session`); `MirrorFs::reads` counts the files read. Left: the cache written and decoded by the OPFS
+worker, a worker that fetches file contents on demand (the mirror's memory), the cache context of the web editor
+checked in a browser (3.30), the clock file of `stamps::now` on the mirror, and the tests in a browser
+(`wasm-bindgen-test` needs a headless browser and Node.js; the wasm build is checked by clippy).
 
 **Conversion.** Neither item changes a project file or raises a layout. `folded.json` gains `"blake3"` (PR 1); a
 build before it reads the SHA-256 hashes as before. The cache is ignored by every older build.

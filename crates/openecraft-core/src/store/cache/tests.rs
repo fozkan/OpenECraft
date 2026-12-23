@@ -567,7 +567,7 @@ fn a_folder_on_the_mirror_of_the_browser_opens_from_the_cache() {
     assert_eq!(opened, Opened::Cache);
     assert!(fs.read(&cache_path()).unwrap() == restamped, "the files are clean");
     assert!(cached.project == from_files(&folder));
-    // A page changed on the mirror is read again, by its new time.
+    // A page changed on the mirror is read again alone (the cache patched), by its new time.
     let page_file = dir().join(sections::page_section(with_document().pages[0].id));
     let text = String::from_utf8(fs.read(&page_file).unwrap()).unwrap().replacen("\"name\": \"", "\"name\": \"Renamed ", 1);
     fs.write(&page_file, text.as_bytes()).unwrap();
@@ -2122,6 +2122,40 @@ fn a_saved_working_copy_opens_with_the_index_as_from_its_files() {
     assert!(loaded.project == files);
     assert_eq!(loaded.project.next_id, files.next_id);
     bound_alike(&loaded.project, &files, "working copy");
+}
+
+/// Plan 3.27 PR 5 with PR 11: the cache of a project whose drawings stay on disk holds the
+/// normalised index, written by a save of the project with its drawings on disk (an open from
+/// the files writes none), and an open from it takes the index and gives the project of the
+/// files, its counter past every drawn ID, the drawings left on disk.
+#[test]
+fn a_project_with_drawings_on_disk_opens_with_the_index_as_from_its_files() {
+    let fs: Fs = MemoryFs::shared();
+    let folder = folder_at(&fs, MANIFEST, &drawn());
+    let files = from_files(&folder);
+    let (read, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Written);
+    assert!(cached_indexes(&fs).is_empty(), "the sections of the files as they stand: no index");
+    folder.save(&read.project).unwrap();
+    let built = indexes::build(&files);
+    assert_eq!(built.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>(), [indexes::NORMALISED.part()]);
+    assert_eq!(cached_indexes(&fs), built, "written by the save");
+    for what in ["open", "save"] {
+        let (loaded, opened, phases) = open_measured(&folder);
+        assert_eq!(opened, Opened::Cache, "{what}");
+        assert!(phases.get("normalise").is_none(), "{what}: {phases}");
+        assert!(loaded.project.pages.iter().all(|pg| pg.graphics_on_disk().is_some() && pg.graphics_if_loaded().is_none()), "{what}: every drawing stays on disk");
+        assert_eq!(loaded.project.next_id, files.next_id, "{what}");
+        bound_alike(&loaded.project, &files, what);
+        assert!(loaded.project == files, "{what}");
+        folder.save(&loaded.project).unwrap();
+        assert_eq!(cached_indexes(&fs), built, "written by the save after the {what}");
+    }
+    // Peeked: the drawings joined, the same index taken.
+    let (peeked, opened) = folder.open_project(false).unwrap();
+    assert_eq!(opened, Opened::Cache);
+    assert_eq!(peeked.project.next_id, files.next_id);
+    assert!(peeked.project == files);
 }
 
 /// The foreign keys of each system are files of their own (split layout 8): commits that change the keys of one

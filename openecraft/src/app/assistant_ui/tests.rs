@@ -68,6 +68,17 @@ fn a_tool_that_changes_the_project_is_one_named_undo_step() {
     assert_eq!(session.prj.pages.last().unwrap().description, "Added by the assistant");
 }
 
+/// Undo stays enabled for the user to read that a clean-up removed the steps; an agent is told that there is none.
+#[test]
+fn an_agent_has_no_step_to_undo_in_a_cleaned_history() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    session.history.set_cleaned(Some("2026-12-05".into()));
+    assert!(session.can_undo());
+    let (info, _) = call(&mut session, &plugins, "project_info", json!({}));
+    assert_eq!(info.unwrap()["can_undo"], json!(false));
+}
+
 #[test]
 fn a_tool_that_fails_changes_nothing() {
     let plugins = Plugins::new(Vec::<String>::new());

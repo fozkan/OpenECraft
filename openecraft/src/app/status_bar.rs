@@ -256,6 +256,7 @@ impl App {
             Origin::Server { name, .. } => (ui.visuals().text_color(), tr_fmt!("{} (project server, revision {})", name, self.remote.shared.as_ref().map_or(0, |s| s.revision))),
             Origin::Recovery(_) => (c.warning, tr("Not the shared project: changes are saved locally until it is opened on the project server again").to_string()),
             Origin::File(path) => (ui.visuals().text_color(), path.to_string()),
+            Origin::Branch(_) => (c.warning, origin.save_tip()),
             Origin::New => (ui.visuals().weak_text_color(), tr("Save asks for a file").to_string()),
         };
         // Whether the changes are on the server, apart from the connection.

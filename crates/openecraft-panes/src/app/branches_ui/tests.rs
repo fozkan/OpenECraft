@@ -62,3 +62,121 @@ fn a_conflict_that_came_after_the_list_is_shown_before_the_merge() {
     assert!(st.conflicts.is_none() && out.errors.is_empty(), "{:?}", out.errors);
     assert_eq!((s.prj.pages[0].description.as_str(), s.prj.pages[1].description.as_str()), ("Branch", "Main"));
 }
+
+fn description(s: &Session) -> &str {
+    &s.prj.pages[0].description
+}
+
+/// The branch `b` with the description "Branch", the project shown.
+fn branched(tag: &str) -> Session {
+    let mut s = folder(tag);
+    s.create_branch("b").unwrap();
+    s.enter_branch("b").unwrap();
+    write(&mut s, 0, "Branch");
+    s.leave_branch().unwrap();
+    s
+}
+
+/// The middles of the texts `text` drawn in `shape`.
+fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
+    match shape {
+        egui::Shape::Text(t) if t.galley.text() == text => at.push(t.pos + t.galley.rect.center().to_vec2()),
+        egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, at)),
+        _ => {}
+    }
+}
+
+/// The pane, drawn and clicked.
+struct Pane {
+    ctx: egui::Context,
+    s: Session,
+    st: BranchesUi,
+}
+
+impl Pane {
+    fn frame(&mut self, events: Vec<egui::Event>, text: &str) -> (BranchesOut, Vec<egui::Pos2>) {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
+        let mut out = BranchesOut::default();
+        let mut full = self.ctx.clone().run_ui(input, |ui| out = branches_pane(&mut self.s, &mut self.st, ui));
+        let mut at = Vec::new();
+        full.shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
+        full.textures_delta.clear();
+        (out, at)
+    }
+
+    /// Clicks the last text `text` of the pane.
+    fn click(&mut self, text: &str) -> BranchesOut {
+        for _ in 0..2 {
+            self.frame(Vec::new(), text);
+        }
+        let pos = *self.frame(Vec::new(), text).1.last().unwrap_or_else(|| panic!("{text} is in the pane"));
+        let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        self.frame(vec![egui::Event::PointerMoved(pos), button(true)], text);
+        self.frame(vec![button(false)], text).0
+    }
+}
+
+fn pane(s: Session) -> Pane {
+    Pane { ctx: egui::Context::default(), s, st: BranchesUi::default() }
+}
+
+#[test]
+fn a_merge_with_conflicts_takes_the_side_chosen_per_file() {
+    let mut s = branched("sides");
+    write(&mut s, 0, "Main");
+    let mut p = pane(s);
+    assert!(p.click("Merge").errors.is_empty());
+    let (name, list, _) = p.st.conflicts.as_ref().expect("the conflicts are listed");
+    assert_eq!((name.as_str(), list.len()), ("b", 1), "{list:?}");
+    assert_eq!(description(&p.s), "Main");
+    p.click("Take the branch's");
+    let out = p.click("Merge");
+    assert!(out.errors.is_empty() && out.notes.len() == 1, "{:?}", out.errors);
+    assert_eq!(description(&p.s), "Branch");
+    assert!(p.st.conflicts.is_none());
+}
+
+#[test]
+fn a_branch_merged_before_is_merged_again_only_after_a_question() {
+    let mut s = branched("again");
+    let main = description(&s).to_string();
+    s.merge_branch("b", &BTreeMap::new(), false).unwrap();
+    write(&mut s, 0, &main);
+    let mut p = pane(s);
+    p.click("Merge");
+    assert_eq!(p.st.again.as_deref(), Some("b"));
+    assert_eq!(description(&p.s), main, "the project keeps what it took back");
+    p.click("Cancel");
+    assert!(p.st.again.is_none());
+    p.click("Merge");
+    p.click("Merge again");
+    assert_eq!(description(&p.s), "Branch");
+}
+
+#[test]
+fn a_branch_is_discarded_after_a_question() {
+    let mut p = pane(branched("discard"));
+    p.click("Discard");
+    assert_eq!((p.st.discard.as_deref(), p.s.branch_names()), (Some("b"), vec!["b".to_string()]));
+    assert_eq!(p.click("Discard").notes.len(), 1);
+    assert!(p.st.discard.is_none() && p.s.branch_names().is_empty());
+}
+
+#[test]
+fn a_branch_another_program_merged_while_its_conflicts_were_listed_is_asked_about() {
+    let mut s = branched("meanwhile");
+    write(&mut s, 0, "Main");
+    let mut p = pane(s);
+    p.click("Merge");
+    let branches = openecraft_core::branch::Branches::new(openecraft_core::fsys::native(), p.s.branches_manifest().unwrap().parent().unwrap());
+    branches.mark_merged(&branches.open("b").unwrap().branch, true).unwrap();
+    p.click("Take the branch's");
+    p.click("Merge");
+    assert_eq!((p.st.again.as_deref(), description(&p.s)), (Some("b"), "Main"));
+    // Confirmed once, the conflicts are decided without another question.
+    p.click("Merge again");
+    p.click("Take the branch's");
+    let out = p.click("Merge");
+    assert!(out.errors.is_empty() && p.st.again.is_none(), "{:?}", out.errors);
+    assert_eq!(description(&p.s), "Branch");
+}

@@ -104,7 +104,7 @@ Front ends take them from the registry and never special-case a built-in one.
 | Function | New | A pure, costed function of the format language ([properties.md](properties.md#block-properties-and-formats)) | `describe`, `call` |
 | Property editor | New | A declarative form (fields, choices, validation) for one property in the editor; a graphical editor is not available to external processes ([E-24-092](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24b-actions.md)) | `describe` |
 | View | New | A view definition, ribbon tab or pane contributed as library items ([queries.md](queries.md#views)) | `describe` |
-| Operation kind | New ([2.47](../roadmap/phase-2-object-model.md#2-47)) | Operations of the plugin's own kinds with their inverse for undo and redo, and their merge and conflict rules | `describe`, `apply`, `invert`, `merge` |
+| Operation kind | New ([2.47](../roadmap/phase-2-object-model.md#2-47)) | Operations of the plugin's own kinds with their inverse for undo and redo, and their merge and conflict rules (planned: the inverse derived from the typed operations and the merge rules declared, so without `invert` and `merge`, [plan](../roadmap/plans/2-47-plugin-operations.md)) | `describe`, `apply`, `invert`, `merge` |
 
 Plugins have the powers of built-in features ([D-R6](../roadmap/decisions.md#d-r6)): their own operation and record
 kinds, undo and redo, merge rules and every hook, in-process and external alike. Until item 2.47 is merged, the engine

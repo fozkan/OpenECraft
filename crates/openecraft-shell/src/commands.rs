@@ -72,6 +72,7 @@ pub enum Cmd {
     SavePageAsTemplate,
     Undo,
     Redo,
+    UndoRest,
     Delete,
     DeleteCompletely,
     Rotate,
@@ -703,6 +704,7 @@ pub static ALL: &[Def] = &[
     d(C::SavePageAsTemplate, "save_page_as_template", tr_const!("Save page as template…"), I::Template),
     d(C::Undo, "undo", tr_const!("Undo"), I::Undo).keys("Ctrl+Z"),
     d(C::Redo, "redo", tr_const!("Redo"), I::Redo).keys("Ctrl+Y|Ctrl+Shift+Z"),
+    d(C::UndoRest, "undo_rest", tr_const!("Undo the rest"), I::Undo).tip(tr_const!("When another user changed a part of the last step: takes back what nobody else changed")),
     d(C::Delete, "delete", tr_const!("Delete"), I::Delete).keys("Delete|Backspace").canvas(),
     d(C::DeleteCompletely, "delete_completely", tr_const!("Delete completely"), I::Delete)
         .keys("Ctrl+Delete")

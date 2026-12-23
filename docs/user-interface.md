@@ -83,7 +83,7 @@ zoom, language, check results and the messages of the session.
 | Trackpad / touch screen | in every 2D and 3D view: pinch zooms, two fingers pan (also together with the pinch); on a touch screen one finger works like the left mouse button. *Settings › Keys and gestures › Wheel and touch*: scrolling *Automatic* (identified trackpads pan, identified mouse wheels zoom); *Wheel source*: *Assume Windows trackpad* (default) treats unknown point-based or fractional-line scrolling as trackpad input, while whole-line and page scrolling zoom; *Strict* treats every unknown source as a mouse wheel; *Zooms (mouse wheel)* or *Pans (trackpad)*, the direction of panning by scrolling inverted, two fingers set to zoom only or pan only, three fingers to their own choice |
 | Moving in 3D | drag: orbit; right / middle or Shift+drag: pan; wheel: zoom at the pointer (on into a room); double-click: look at what was clicked; `W` `A` `S` `D` / arrow keys, `Q` `E`: move (Shift: faster); bar in the view: front, left, right, rear, top, isometric, *Fit* (`Home`) |
 | Pages | `Page Up` / `Page Down`, *Pages* navigator (its context menu also adds a schematic page after the page, renumbers and deletes pages), page switch of the quick access row |
-| Undo / redo | `Ctrl+Z` / `Ctrl+Y`; the undo list of the quick access row undoes several steps |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Y`; the undo list of the quick access row undoes several steps; when another user changed a part of the last step since, undo is refused with the reason and *Home › Edit › Undo the rest* takes back what nobody else changed |
 | Copy / paste | `Ctrl+C` / `Ctrl+X` / `Ctrl+V`, *Home › Cut* / *Copy* / *Paste* |
 
 ## Curved wires on a sheet

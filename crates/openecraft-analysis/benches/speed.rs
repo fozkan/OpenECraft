@@ -1,14 +1,14 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
-//! folder with the open cache, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
+//! folder from its files and from its open cache, with the memory of the open project, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
-//! `sample::bench_project` and fails when one is over its budget; before them an own edit on 500 pages
-//! (with `all` and `scaling` also on 2,000, which fails when its time grows with the project); and the device
+//! `sample::bench_project` and fails when one is over its CI limit; before them an own edit on 500 pages
+//! (with `all`, `2000` and `scaling` also on 2,000, which fails when its time grows with the project); and the device
 //! view on the structured variant of the project (`sample::structured_bench_project`, roadmap 2.41): opened, brought
 //! up to date after an edit and filtered, with the grouping of the navigator today timed beside it.
 //!
-//!     cargo bench -p openecraft-analysis --bench speed               # 1,000 pages
-//!     cargo bench -p openecraft-analysis --bench speed -- all        # 1,000 and 5,000 pages
-//!     cargo bench -p openecraft-analysis --bench speed -- 5000       # one size
+//!     cargo bench -p openecraft-analysis --bench speed               # 500 pages (ci.yml, every push)
+//!     cargo bench -p openecraft-analysis --bench speed -- all        # 500, 2,000 and 5,000 pages
+//!     cargo bench -p openecraft-analysis --bench speed -- 2000       # one size (bench.yml, nightly: 2000, 5000)
 //!     cargo bench -p openecraft-analysis --bench speed -- scaling    # the own edit on 500 and 2,000 pages only
 //!     cargo bench -p openecraft-analysis --bench speed -- block      # the block properties only
 //!     cargo bench -p openecraft-analysis --bench speed -- layout     # the panel layout only
@@ -29,7 +29,7 @@ use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
 use openecraft_jobs::Runner;
 use openecraft_session::session::Session;
-use openecraft_core::sample::{bench_project, structured_bench_project, BENCH_SEED, BENCH_SIZES};
+use openecraft_core::sample::{bench_project, structured_bench_project, BENCH_SEED};
 use openecraft_core::index::Index;
 use openecraft_view::{device_groups_in, structure_tree, ViewParams};
 use openecraft_core::store::cache::{self, Context};
@@ -45,27 +45,39 @@ use std::sync::Arc;
 use std::time::Instant;
 
 /// `target_ms`: the budget of `docs/architecture.md` (None: the document names none); only
-/// reported, as the editor does not reach it yet. `limit_ms`: what CI enforces for 1,000 and
-/// 5,000 pages: the measurement on a CI machine with a wide margin, to be lowered towards the
-/// target as the architecture lands (`docs/architecture.md`).
+/// reported, as the editor does not reach it yet. `limit_ms`: what CI enforces for the
+/// [`SIZES`] (roadmap 1.1, decision D-R8). The 500-page limits are the time measured on a CI
+/// machine ×1.5 (the largest of the nightly runs of 2026-12-07 to 12-10, at 1,000 pages: 500
+/// pages cost no more; at least 1 ms), the others the wide margins from before. Limits are only
+/// ever lowered, to the newly measured time ×1.5 as work lands, never raised to make a change
+/// pass (`docs/architecture/speed.md`); a case without a CI measurement yet keeps its margin.
 struct Budget {
     name: &'static str,
     target_ms: Option<f64>,
-    limit_ms: [f64; 2],
+    limit_ms: [f64; 3],
 }
 
-const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
-const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [120_000.0, 1_200_000.0] };
-const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
-const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
-const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [180_000.0, 1_800_000.0] };
-const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
-const EDIT_PARTS: Budget = Budget { name: "parts edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
-const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
-const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [60_000.0, 400_000.0] };
-const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [5_000.0, 50_000.0] };
-const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1_000.0, 10_000.0] };
-const OWN_EDIT: Budget = Budget { name: "own edit (session commit)", target_ms: Some(10.0), limit_ms: [3.0, 10.0] };
+/// The pages of the benchmark projects: 500 on every push (ci.yml), 2,000 (the typical size) and
+/// 5,000 nightly (bench.yml).
+const SIZES: [usize; 3] = [500, 2000, 5000];
+
+const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [8_500.0, 400_000.0, 400_000.0] };
+// The project folder: 2,000 and 5,000 pages have the limits measured at 5,000 (plan 3.27 PR 6: the time on 24 threads
+// under Windows plus half, times 4 for the four cores of CI's runners, rounded up; `docs/architecture/storage.md`, "Open
+// from the files and from the cache"). The open from the files alone was never timed on CI: on 500 pages it has the limit
+// of the one that writes the cache too, as it does less.
+const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [700.0, 750_000.0, 750_000.0] };
+const FOLDER_FILES: Budget = Budget { name: "open folder from its files", target_ms: None, limit_ms: [700.0, 800_000.0, 800_000.0] };
+const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [300.0, 8_000.0, 8_000.0] };
+const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [2_000.0, 8_000.0, 8_000.0] };
+const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [600.0, 1_600_000.0, 1_600_000.0] };
+const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [850.0, 200_000.0, 200_000.0] };
+const EDIT_PARTS: Budget = Budget { name: "parts edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0, 200_000.0] };
+const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [120.0, 200_000.0, 200_000.0] };
+const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [3_200.0, 400_000.0, 400_000.0] };
+const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [40.0, 50_000.0, 50_000.0] };
+const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1.0, 10_000.0, 10_000.0] };
+const OWN_EDIT: Budget = Budget { name: "own edit (session commit)", target_ms: Some(10.0), limit_ms: [3.0, 10.0, 10.0] };
 /// How many times the time of the own edit may grow for four times the pages: 4 would be in proportion to the project.
 const OWN_EDIT_GROWTH: f64 = 4.5;
 /// Below this time on 2,000 pages the growth is not judged: the median of a tenth of a millisecond is mostly noise.
@@ -73,35 +85,35 @@ const OWN_EDIT_GROWTH_FLOOR_MS: f64 = 1.0;
 /// A device list of [`REIMPORT_ROWS`] rows imported again by the foreign keys of its system, as `import_into` applies
 /// it, and the device list written with those keys (3.22 follow-ups PR 4): the keys found by their index, not by a
 /// search through the system per row. Independent of the size of the benchmark project.
-const REIMPORT: Budget = Budget { name: "re-import 100,000 rows", target_ms: None, limit_ms: [20_000.0, 20_000.0] };
-const EXPORT_KEYS: Budget = Budget { name: "device list with keys", target_ms: None, limit_ms: [20_000.0, 20_000.0] };
+const REIMPORT: Budget = Budget { name: "re-import 100,000 rows", target_ms: None, limit_ms: [20_000.0; 3] };
+const EXPORT_KEYS: Budget = Budget { name: "device list with keys", target_ms: None, limit_ms: [20_000.0; 3] };
 const REIMPORT_ROWS: usize = 100_000;
-const BLOCK_FULL: Budget = Budget { name: "block values, all computed", target_ms: None, limit_ms: [500.0, 500.0] };
-const BLOCK_ONE: Budget = Budget { name: "block values, one read edited", target_ms: None, limit_ms: [200.0, 200.0] };
-const BLOCK_PAGE: Budget = Budget { name: "  a page of them, all edited", target_ms: Some(100.0), limit_ms: [50.0, 50.0] };
-const BLOCK_ALL: Budget = Budget { name: "block values, all reads edited", target_ms: None, limit_ms: [400.0, 400.0] };
-const BLOCK_TABLE_PLAIN: Budget = Budget { name: "devices table, every value computed", target_ms: None, limit_ms: [300.0, 300.0] };
-const BLOCK_TABLE: Budget = Budget { name: "devices table, block values kept", target_ms: None, limit_ms: [300.0, 300.0] };
-const BLOCK_TABLE_EDIT: Budget = Budget { name: "  the same after an edit of one", target_ms: None, limit_ms: [300.0, 300.0] };
+const BLOCK_FULL: Budget = Budget { name: "block values, all computed", target_ms: None, limit_ms: [500.0; 3] };
+const BLOCK_ONE: Budget = Budget { name: "block values, one read edited", target_ms: None, limit_ms: [200.0; 3] };
+const BLOCK_PAGE: Budget = Budget { name: "  a page of them, all edited", target_ms: Some(100.0), limit_ms: [50.0; 3] };
+const BLOCK_ALL: Budget = Budget { name: "block values, all reads edited", target_ms: None, limit_ms: [400.0; 3] };
+const BLOCK_TABLE_PLAIN: Budget = Budget { name: "devices table, every value computed", target_ms: None, limit_ms: [300.0; 3] };
+const BLOCK_TABLE: Budget = Budget { name: "devices table, block values kept", target_ms: None, limit_ms: [300.0; 3] };
+const BLOCK_TABLE_EDIT: Budget = Budget { name: "  the same after an edit of one", target_ms: None, limit_ms: [300.0; 3] };
 const BLOCK_ROWS: usize = 10_000;
 /// The block properties a page shows in [`block_budgets`].
 const BLOCK_PAGE_ROWS: usize = 200;
 /// The mounting points in reach of a dragged device in an enclosure of [`LAYOUT_ITEMS`] items (roadmap 2.26, `docs/architecture/layout-3d.md`).
-const LAYOUT_CANDIDATES: Budget = Budget { name: "mounting points in reach", target_ms: Some(1.0), limit_ms: [1.0, 1.0] };
+const LAYOUT_CANDIDATES: Budget = Budget { name: "mounting points in reach", target_ms: Some(1.0), limit_ms: [1.0, 1.0, 1.0] };
 const LAYOUT_ITEMS: usize = 2_000;
-const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [5_000.0, 50_000.0] };
-const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
-const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
-const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [2_000.0, 20_000.0] };
-const SYNC: Budget = Budget { name: "sync ids (current)", target_ms: None, limit_ms: [1_000.0, 10_000.0] };
-const SYNC_STRUCTURE: Budget = Budget { name: "  of it: structure rows", target_ms: None, limit_ms: [500.0, 5_000.0] };
-const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
-const VIEW_OPEN: Budget = Budget { name: "open device tree", target_ms: Some(100.0), limit_ms: [LIMIT_VIEW_OPEN, 10.0 * LIMIT_VIEW_OPEN] };
-const VIEW_OPEN_TODAY: Budget = Budget { name: "  today: grouping", target_ms: None, limit_ms: [f64::INFINITY, f64::INFINITY] };
-const VIEW_EDIT: Budget = Budget { name: "edit, view updated", target_ms: Some(10.0), limit_ms: [LIMIT_VIEW_EDIT, 10.0 * LIMIT_VIEW_EDIT] };
-const VIEW_FILTER: Budget = Budget { name: "filter keystroke", target_ms: Some(16.0), limit_ms: [LIMIT_VIEW_FILTER, 10.0 * LIMIT_VIEW_FILTER] };
-const VIEW_FILTER_TODAY: Budget = Budget { name: "  today: filtered grouping", target_ms: None, limit_ms: [f64::INFINITY, f64::INFINITY] };
-/// The limits of the device view on 1,000 pages; 5,000 pages get ten times as much.
+const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [80.0, 50_000.0, 50_000.0] };
+const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [10.0, 100.0, 100.0] };
+const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [10.0, 250.0, 250.0] };
+const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_ms: Some(100.0), limit_ms: [70.0, 20_000.0, 20_000.0] };
+const SYNC: Budget = Budget { name: "sync ids (current)", target_ms: None, limit_ms: [25.0, 10_000.0, 10_000.0] };
+const SYNC_STRUCTURE: Budget = Budget { name: "  of it: structure rows", target_ms: None, limit_ms: [3.0, 5_000.0, 5_000.0] };
+const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [2_400.0, 120_000.0, 120_000.0] };
+const VIEW_OPEN: Budget = Budget { name: "open device tree", target_ms: Some(100.0), limit_ms: [LIMIT_VIEW_OPEN, 10.0 * LIMIT_VIEW_OPEN, 10.0 * LIMIT_VIEW_OPEN] };
+const VIEW_OPEN_TODAY: Budget = Budget { name: "  today: grouping", target_ms: None, limit_ms: [f64::INFINITY; 3] };
+const VIEW_EDIT: Budget = Budget { name: "edit, view updated", target_ms: Some(10.0), limit_ms: [LIMIT_VIEW_EDIT, 10.0 * LIMIT_VIEW_EDIT, 10.0 * LIMIT_VIEW_EDIT] };
+const VIEW_FILTER: Budget = Budget { name: "filter keystroke", target_ms: Some(16.0), limit_ms: [LIMIT_VIEW_FILTER, 10.0 * LIMIT_VIEW_FILTER, 10.0 * LIMIT_VIEW_FILTER] };
+const VIEW_FILTER_TODAY: Budget = Budget { name: "  today: filtered grouping", target_ms: None, limit_ms: [f64::INFINITY; 3] };
+/// The limits of the device view on 500 pages; 2,000 and 5,000 pages get ten times as much.
 const LIMIT_VIEW_OPEN: f64 = 2_000.0;
 const LIMIT_VIEW_EDIT: f64 = 500.0;
 const LIMIT_VIEW_FILTER: f64 = 500.0;
@@ -263,6 +275,40 @@ fn open_and_show(manifest: &Path) -> Shown {
     Shown { ms, read_by_open, drawings_read: fs.read().1, loaded, on_disk, held }
 }
 
+/// One open of [`opened`].
+struct Opened {
+    ms: f64,
+    /// The bytes the open project held (freed when it is dropped).
+    held: isize,
+}
+
+/// Opens the folder `manifest` and reads its project: the time and the bytes the project holds.
+fn opened(manifest: &Path) -> Opened {
+    let at = Instant::now();
+    let store = ProjectFolderStore::open(manifest).expect("open");
+    let prj = store.load().expect("load").project;
+    let ms = at.elapsed().as_secs_f64() * 1000.0;
+    Opened { ms, held: freed_by(|| drop((prj, store))) }
+}
+
+/// [`opened`] from the files of the folder `manifest`, its open cache removed, with the cache
+/// write handed to a writer of the process and dropped, as the editor's open hands it to a
+/// job: what the open waits for.
+fn from_files(manifest: &Path) -> Opened {
+    let _ = std::fs::remove_dir_all(manifest.parent().expect("folder").join(cache::DIR));
+    let writer = cache::Writer::held();
+    cache::write_in_background(Some(writer.clone()));
+    let o = opened(manifest);
+    cache::write_in_background(None);
+    assert_eq!(writer.take_held().len(), 1, "an open of the files hands its cache write over");
+    o
+}
+
+/// The bytes the last open project held, in MB.
+fn mb(opens: &[Opened]) -> String {
+    opens.last().map_or("-".into(), |o| format!("{:.1} MB", o.held as f64 / 1e6))
+}
+
 /// A Draw that only counts what it is given.
 #[derive(Default)]
 struct Count(usize);
@@ -345,9 +391,11 @@ fn drawn_folder(dir: &Path, prj: &Project) -> PathBuf {
 }
 
 /// A project folder of `prj` opened and saved the way the published builds do (built with a build ID: with
-/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache,
-/// opened from the cache with one page shown (the drawings loaded and the memory of the open project
-/// printed), and saved whole, which writes it again. The files only, without the analysis.
+/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from its files
+/// with the write handed to a writer of the process (what the editor's open waits for), opened from the
+/// cache (the memory of the open project printed for both), opened from the cache with one page shown
+/// (the drawings loaded and the memory of the open project printed), and saved whole, which writes it
+/// again. The files only, without the analysis.
 fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool {
     let dir = std::env::temp_dir().join(format!("openecraft-speed-{}-{pages}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -361,7 +409,13 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
             open();
         }));
         assert!(cached(), "an open of the files writes the open cache");
-        ok &= report(pages, size, &FOLDER_HIT, median_ms(runs, open));
+        let files: Vec<Opened> = (0..runs).map(|_| from_files(&manifest)).collect();
+        assert!(!cached(), "the write of an open from the files is the writer's");
+        ok &= report(pages, size, &FOLDER_FILES, median(files.iter().map(|o| o.ms).collect()));
+        open();
+        let hits: Vec<Opened> = (0..runs).map(|_| opened(&manifest)).collect();
+        ok &= report(pages, size, &FOLDER_HIT, median(hits.iter().map(|o| o.ms).collect()));
+        println!("{pages:>5} pages    open project from its files {}, from its cache {}", mb(&files), mb(&hits));
         // Done-when 1, 3 and 5 together, on the project with `DRAWN_PER_PAGE` lines drawn on every
         // page (a graphics file each, whose drawn IDs and layers the cache keeps; the benchmark
         // project has none): from the cache, no page or graphics file is
@@ -370,16 +424,18 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
         let drawn_dir = dir.with_extension("drawn");
         let drawn = drawn_folder(&drawn_dir, prj);
         let shown: Vec<Shown> = (0..runs).map(|_| open_and_show(&drawn)).collect();
+        let drawn_files = [from_files(&drawn)];
         let _ = std::fs::remove_dir_all(&drawn_dir);
         ok &= report(pages, size, &FOLDER_SHOW, median(shown.iter().map(|s| s.ms).collect()));
         let last = shown.last().expect("a run");
         println!(
-            "{pages:>5} pages    read by the open: {} page, {} graphics files; drawings loaded {}, on disk {}; open project {:.1} MB",
+            "{pages:>5} pages    read by the open: {} page, {} graphics files; drawings loaded {}, on disk {}; open project {:.1} MB (from its files {})",
             last.read_by_open.0,
             last.read_by_open.1,
             last.loaded,
             last.on_disk,
-            last.held as f64 / 1e6
+            last.held as f64 / 1e6,
+            mb(&drawn_files)
         );
         for s in &shown {
             assert_eq!(s.read_by_open, (0, 0), "an open from the cache reads no page or graphics file");
@@ -691,7 +747,7 @@ fn own_edit_budgets(scaling: bool) -> bool {
 
 fn main() {
     let arg = std::env::args().skip(1).find(|a| !a.starts_with('-')).unwrap_or_default();
-    let sizes: Vec<(usize, usize)> = BENCH_SIZES.iter().copied().enumerate().filter(|(_, n)| arg == "all" || arg.is_empty() && *n == BENCH_SIZES[0] || arg == n.to_string()).collect();
+    let sizes: Vec<(usize, usize)> = SIZES.iter().copied().enumerate().filter(|(_, n)| arg == "all" || arg.is_empty() && *n == SIZES[0] || arg == n.to_string()).collect();
     if arg == "block" {
         std::process::exit(if block_budgets() { 0 } else { 1 });
     }
@@ -699,11 +755,11 @@ fn main() {
         std::process::exit(if layout_budgets() { 0 } else { 1 });
     }
     if sizes.is_empty() && arg != "scaling" {
-        eprintln!("unknown size '{arg}': all, scaling, block, layout, {:?}", BENCH_SIZES);
+        eprintln!("unknown size '{arg}': all, scaling, block, layout, {:?}", SIZES);
         std::process::exit(2);
     }
-    // The 2,000-page project runs nightly (D-R8): with `all`, or alone with `scaling`.
-    let mut ok = own_edit_budgets(arg == "all" || arg == "scaling");
+    // The 2,000-page project runs nightly (D-R8): with `all` or `2000`, or alone with `scaling`.
+    let mut ok = own_edit_budgets(arg == "all" || arg == "2000" || arg == "scaling");
     ok &= reimport_budgets();
     ok &= block_budgets();
     ok &= layout_budgets();

@@ -422,8 +422,8 @@ fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "taken": picked.len(), "kept": all - picked.len() }))
 }
 
-fn undo(s: &mut Session, _: &Args) -> Result<Value, String> {
-    let done = s.undo()?;
+fn undo(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let done = if a.flag("rest") { s.undo_rest()? } else { s.undo()? };
     Ok(json!({ "undone": done, "can_undo": s.can_undo(), "can_redo": s.can_redo() }))
 }
 

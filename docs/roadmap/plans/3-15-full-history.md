@@ -66,6 +66,8 @@ history queries answer on CLI and MCP, and an export carries no history.
    hash of what it replaced, as one step that `check` accepts; undo before the cut is refused with that reason;
    `--dry_run` lists what would go. *Done when:* a cleaned history passes `check`, is smaller, and its queries still
    answer the lines after the cut, in tests.
+   Built: whole days go (a segment is a day), `--dry_run` is the default as in `compress_project`, a history that fails
+   `check` is refused, and the segments of the library items stay (their revisions are a chain of their own).
 5. **Exports without history.** `ArchiveOptions::history` (default true) and `archive_project --no_history`, a check
    box in the editor's archive dialog; `.oecz` archives carry `history/` by default. *Done when:* an archive made
    without history holds no `history/` file and opens, and one made by default holds all of it, in tests.

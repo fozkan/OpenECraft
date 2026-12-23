@@ -125,10 +125,13 @@ numéro est connu.
 
 *Branches du projet* (à côté de *Comparer et points de contrôle*) garde les modifications à part d'un dossier de projet jusqu'à leur revue :
 *Nouvelle branche* crée une branche du projet tel qu'il est, *Afficher* la modifie pendant que le projet attend sans
-changement, *Revoir les modifications* liste dans la comparaison ce que la branche a modifié depuis son début, et
-*Fusionner* reprend ses modifications dans le projet en une seule étape d'annulation, selon les mêmes règles que le
+changement, *Revoir les modifications* affiche la branche et liste dans la comparaison ce qu'elle a modifié depuis
+son début, et, de retour au projet, *Fusionner* reprend ses modifications dans le projet en une seule étape d'annulation, selon les mêmes règles que le
 pilote de fusion de git. Là où la branche et le projet ont modifié la même valeur, la fusion s'arrête et liste les
 fichiers : choisissez pour chacun *Garder ceux du projet* ou *Prendre ceux de la branche*, puis fusionnez de nouveau.
+Une branche garde son début après une fusion : la fusionner une seconde fois ramène ce que le projet a modifié ou
+supprimé depuis, c'est pourquoi une question est posée d'abord ; pour continuer, créez une nouvelle branche. Le titre et
+la barre d'état nomment la branche affichée.
 Les branches sont gardées dans `branches/` du dossier, pas dans git ; la ligne de commande et MCP ont les mêmes
 fonctions (`branch_create` et les autres), et un agent IA peut être gardé sur sa propre branche
 (`OPENECRAFT_MCP_BRANCH`).

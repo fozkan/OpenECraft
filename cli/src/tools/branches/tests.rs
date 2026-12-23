@@ -193,6 +193,18 @@ fn an_agent_kept_on_a_branch_writes_no_project_past_it() {
     for tool in ["run_script", "convert_project", "copy_project", "fmt", "setup_git"] {
         assert!(crate::mcp::keep_on_branch(&mut s, tool).is_err(), "{tool}");
     }
+    // A project of another file stays as it is; a new file is free.
+    let dir = s.folder().unwrap().parent().unwrap().to_path_buf();
+    for (tool, file, mut args) in [("extract_subproject", "other.oec", json!({ "name": "Part", "pages": "2" })), ("archive_project", "other.oecz", json!({}))] {
+        let path = dir.join(file);
+        std::fs::write(&path, "other project").unwrap();
+        args["path"] = path.to_str().unwrap().into();
+        let e = run(&mut s, tool, args.clone()).unwrap_err();
+        assert!(e.contains("OPENECRAFT_MCP_BRANCH"), "{tool}: {e}");
+        assert_eq!(std::fs::read(&path).unwrap(), b"other project", "{tool}");
+        args["path"] = dir.join(format!("new-{file}")).to_str().unwrap().into();
+        run(&mut s, tool, args).unwrap();
+    }
     let manifest = s.path.clone().unwrap().display().to_string();
     let before = s.project().unwrap().clone();
     let e = run(&mut s, "new_project", json!({ "path": manifest, "overwrite": true })).unwrap_err();
@@ -208,4 +220,27 @@ fn who_may_not_edit_the_project_makes_and_removes_no_branch() {
     assert!(run(&mut s, "branch_create", json!({ "name": "b" })).is_err());
     assert!(run(&mut s, "branch_discard", json!({ "name": "a" })).is_err());
     assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["branches"], json!(["a"]));
+}
+
+/// A second merge would bring back what the project took back since the first: it needs to be asked for.
+#[test]
+fn a_branch_merged_before_is_merged_again_only_when_asked() {
+    let (mut s, page) = folder("branch-again");
+    let main = description(&s);
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    // Without changes it brings nothing, so this is no merge to ask about later.
+    run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    let preview = |s: &mut Session| run(s, "branch_merge", json!({ "name": "b", "dry_run": true })).unwrap()["merged_before"].clone();
+    assert_eq!(preview(&mut s), false);
+    run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": main })).unwrap();
+    assert_eq!(preview(&mut s), true);
+    let e = run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap_err();
+    assert!(e.contains("merged before"), "{e}");
+    assert_eq!(description(&s), main, "the project keeps what it took back");
+    run(&mut s, "branch_merge", json!({ "name": "b", "again": true })).unwrap();
+    assert_eq!(description(&s), "Branch");
 }
