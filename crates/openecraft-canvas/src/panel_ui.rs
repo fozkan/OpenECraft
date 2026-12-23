@@ -5083,6 +5083,7 @@ impl PanelUi {
         self.route_menu.is_some() && resp.secondary_clicked()
     }
 
+    #[allow(clippy::too_many_lines)]
     fn select_and_move(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, rect: Rect, an: &Analysis) {
         let gestures = crate::gestures::get(ui.ctx());
         let mods = ui.input(|i| i.modifiers);

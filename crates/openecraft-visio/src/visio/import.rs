@@ -1307,7 +1307,7 @@ fn push_elliptical_arc_to(
     let cx = q0.0 + (by * a2 - ay * b2) / det;
     let cy = q0.1 + (ax * b2 - bx * a2) / det;
     let r = (q0.0 - cx).hypot(q0.1 - cy);
-    if !(1e-9..=MAX_INCHES).contains(&r) {
+    if !r.is_finite() || !(1e-9..=MAX_INCHES).contains(&r) {
         pts.push(tf.apply(p1.0, p1.1));
         return;
     }
