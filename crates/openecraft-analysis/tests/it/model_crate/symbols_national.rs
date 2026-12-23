@@ -79,7 +79,7 @@ fn swiss_terminals_are_the_iec_terminals_drawn_square() {
         assert_eq!(d.prims.len(), base.prims.len(), "{key}");
         assert!(!d.prims.iter().any(|q| matches!(q, Prim::Circle { .. })), "{key} still has a circle");
         let square = d.prims.iter().find_map(|q| match q {
-            Prim::Poly { pts, closed: true, fill: false } if pts.len() == 4 => Some(pts.clone()),
+            Prim::Poly { pts, closed: true, fill: false, .. } if pts.len() == 4 => Some(pts.clone()),
             _ => None,
         });
         let square = square.unwrap_or_else(|| panic!("{key} has no square"));

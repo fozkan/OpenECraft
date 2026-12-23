@@ -637,11 +637,11 @@ pub fn geometry(text: &str) -> Result<Decoded, String> {
 /// symbol, `scale` sizes the circles and texts; curves become polylines.
 pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
     match g {
-        Geo::Line(a, b, dashed) => Prim::Line { a: local(a), b: local(b), dashed },
-        Geo::Poly(pts, closed, _) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false },
+        Geo::Line(a, b, dashed) => Prim::Line { a: local(a), b: local(b), dashed, color: None, width: 0.0 },
+        Geo::Poly(pts, closed, _) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false, color: None, width: 0.0 },
         Geo::Circle(c, r, _) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None },
-        Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false },
-        Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false },
+        Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false, color: None, width: 0.0 },
+        Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false, color: None, width: 0.0 },
         Geo::Text { pos, text, height, angle, align } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color: None },
     }
 }

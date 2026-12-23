@@ -71,8 +71,8 @@ pub fn scale_def(def: &SymbolDef, factor: f32, key: &str) -> SymbolDef {
         .map(|prim| match prim {
             Prim::Image { name, data, corners } => Prim::Image { name: name.clone(), data: data.clone(), corners: corners.map(q) },
             Prim::PartPicture { source, name, data, corners } => Prim::PartPicture { source: *source, name: name.clone(), data: data.clone(), corners: corners.map(q) },
-            Prim::Line { a, b, dashed } => Prim::Line { a: q(*a), b: q(*b), dashed: *dashed },
-            Prim::Poly { pts, closed, fill } => Prim::Poly { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill },
+            Prim::Line { a, b, dashed, color, width } => Prim::Line { a: q(*a), b: q(*b), dashed: *dashed, color: *color, width: *width },
+            Prim::Poly { pts, closed, fill, color, width } => Prim::Poly { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width },
             Prim::Path { pts, closed, fill, color, width, dashed } => {
                 Prim::Path { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width, dashed: *dashed }
             }
@@ -215,16 +215,16 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
             name.hash(h);
             data.as_str().hash(h);
         }
-        Prim::Line { a, b, dashed } => {
+        Prim::Line { a, b, dashed, color, width } => {
             hash_point(*a, h);
             hash_point(*b, h);
-            dashed.hash(h);
+            (dashed, color, width.to_bits()).hash(h);
         }
-        Prim::Poly { pts, closed, fill } => {
+        Prim::Poly { pts, closed, fill, color, width } => {
             for q in pts {
                 hash_point(*q, h);
             }
-            (closed, fill).hash(h);
+            (closed, fill, color, width.to_bits()).hash(h);
         }
         Prim::Circle { c, r, fill, color } => {
             color.hash(h);
@@ -776,7 +776,7 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
             }
         }
         Prim::Line { a, b, .. } => dist_to_segment(q, *a, *b),
-        Prim::Poly { pts, closed, fill } | Prim::Path {pts,closed,fill,..} => {
+        Prim::Poly { pts, closed, fill, .. } | Prim::Path {pts,closed,fill,..} => {
             let mut d = pts.windows(2).map(|s| dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min);
             if *closed && pts.len() > 2 {
                 d = d.min(dist_to_segment(q, pts[pts.len() - 1], pts[0]));

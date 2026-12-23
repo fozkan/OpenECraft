@@ -39,7 +39,7 @@ fn in_frame(c: &[P; 4], q: P, tol: f32) -> bool {
 fn texts(angle: f32) -> Vec<Prim> {
     let turned = (angle != 0.0).then_some(angle);
     vec![
-        Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false },
+        Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color: None, width: 0.0 },
         Prim::Text { pos: p(2.0, -4.0), text: "Wide text WWW\nsecond".into(), size: 2.0, anchor: Anchor::Left, angle: turned, color: None },
         Prim::Field { kind: FieldKind::Tag, pos: p(10.0, 0.0), size: 2.5, anchor: Anchor::Center, angle: turned },
         Prim::Field { kind: FieldKind::FunctionText, pos: p(10.0, 6.0), size: 2.2, anchor: Anchor::Right, angle: turned },

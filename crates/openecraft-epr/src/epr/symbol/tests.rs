@@ -58,15 +58,15 @@ fn records_follow_the_variant_and_the_options() {
     let lines = |d: &Drawn| d.prims.iter().filter(|q| matches!(q, Prim::Line { .. })).count();
     // The line of the connection point and the line without the option.
     assert_eq!(lines(&one), 2);
-    assert!(one.prims.contains(&Prim::Line { a: p(0.0, 1.0), b: p(2.0, 1.0), dashed: false }));
+    assert!(one.prims.contains(&Prim::Line { a: p(0.0, 1.0), b: p(2.0, 1.0), dashed: false, color: None, width: 0.0 }));
     assert!(one.prims.iter().any(|q| matches!(q, Prim::Text { text, anchor: Anchor::Right, .. } if text == "L")));
 
     let three = draw(&sym, 2, 1, 0, &[]);
     assert_eq!(three.pins.iter().map(|q| (q.number, q.pos)).collect::<Vec<_>>(), [(1, p(-7.0, -6.5)), (3, p(7.0, -6.5))]);
-    assert!(three.prims.contains(&Prim::Line { a: p(0.0, 0.0), b: p(2.0, 0.0), dashed: false }));
-    assert!(!three.prims.contains(&Prim::Line { a: p(3.5, -2.5), b: p(10.5, -2.5), dashed: false }));
+    assert!(three.prims.contains(&Prim::Line { a: p(0.0, 0.0), b: p(2.0, 0.0), dashed: false, color: None, width: 0.0 }));
+    assert!(!three.prims.contains(&Prim::Line { a: p(3.5, -2.5), b: p(10.5, -2.5), dashed: false, color: None, width: 0.0 }));
     assert!(three.prims.iter().any(|q| matches!(q, Prim::Text { text, .. } if text == "13")));
-    assert!(draw(&sym, 1, 0, 0, &[]).prims.contains(&Prim::Line { a: p(3.5, -2.5), b: p(10.5, -2.5), dashed: false }));
+    assert!(draw(&sym, 1, 0, 0, &[]).prims.contains(&Prim::Line { a: p(3.5, -2.5), b: p(10.5, -2.5), dashed: false, color: None, width: 0.0 }));
 }
 
 #[test]
@@ -84,11 +84,11 @@ fn shapes_pens_and_texts() {
         record(99, &[(0, 0)], &[]),
     ];
     let d = draw(&symbol(&records, "M\r\n3~\0", "", &[]), 0, 0, 0, &pens);
-    assert_eq!(d.prims[0], Prim::Line { a: p(0.0, 0.0), b: p(1.0, 0.0), dashed: true });
+    assert_eq!(d.prims[0], Prim::Line { a: p(0.0, 0.0), b: p(1.0, 0.0), dashed: true, color: None, width: 0.0 });
     assert_eq!(d.prims[1], Prim::Path { pts: vec![p(0.0, 0.0), p(1.0, 0.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.7, dashed: true });
     assert_eq!(d.prims[2], Prim::Circle { c: p(0.0, 0.0), r: 3.0, fill: true, color: None });
-    assert!(matches!(&d.prims[3], Prim::Poly { pts, closed: true, fill: false } if pts.len() == 48));
-    assert_eq!(d.prims[4], Prim::Poly { pts: vec![p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], closed: true, fill: false });
+    assert!(matches!(&d.prims[3], Prim::Poly { pts, closed: true, fill: false, .. } if pts.len() == 48));
+    assert_eq!(d.prims[4], Prim::Poly { pts: vec![p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], closed: true, fill: false, color: None, width: 0.0 });
     assert!(matches!(&d.prims[5], Prim::Poly { pts, closed: false, .. } if pts.len() == 17 && pts[16] == p(1.0, 0.0)));
     // Two lines share the height of the rectangle.
     let texts: Vec<_> = d.prims.iter().filter_map(|q| if let Prim::Text { pos, text, size, .. } = q { Some((text.as_str(), *pos, *size)) } else { None }).collect();

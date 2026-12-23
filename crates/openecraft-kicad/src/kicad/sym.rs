@@ -104,8 +104,8 @@ fn symbol(out: &mut String, def: &SymbolDef, name: &str) {
     let _ = writeln!(out, "    (symbol {}", quote(&format!("{name}_0_1")));
     for prim in &def.prims {
         match prim {
-            Prim::Line { a, b, dashed } => polyline(out, &[*a, *b], false, false, 0.0, *dashed, None),
-            Prim::Poly { pts, closed, fill } => polyline(out, pts, *closed, *fill, 0.0, false, None),
+            Prim::Line { a, b, dashed, color, width } => polyline(out, &[*a, *b], false, false, *width, *dashed, *color),
+            Prim::Poly { pts, closed, fill, color, width } => polyline(out, pts, *closed, *fill, *width, false, *color),
             Prim::Path { pts, closed, fill, width, dashed, color } => polyline(out, pts, *closed, *fill, *width, *dashed, *color),
             Prim::Circle { c, r, fill: filled, color } => {
                 let _ = writeln!(out, "      (circle (center {}) (radius {}) {} {})", xy(*c), number(r * SCALE), stroke(0.0, false, *color), fill(*filled));
@@ -235,11 +235,11 @@ fn bezier(c: &[P]) -> Vec<P> {
 fn poly(pts: Vec<P>, filled: bool) -> Option<Prim> {
     match pts.len() {
         0 | 1 => None,
-        2 => Some(Prim::Line { a: pts[0], b: pts[1], dashed: false }),
+        2 => Some(Prim::Line { a: pts[0], b: pts[1], dashed: false, color: None, width: 0.0 }),
         _ => {
             let closed = pts[0].dist(pts[pts.len() - 1]) < 1e-3;
             let pts = if closed { pts[..pts.len() - 1].to_vec() } else { pts };
-            Some(Prim::Poly { pts, closed, fill: filled && closed })
+            Some(Prim::Poly { pts, closed, fill: filled && closed, color: None, width: 0.0 })
         }
     }
 }
@@ -277,9 +277,9 @@ fn styled(prim: Prim, dashed: bool, color: Option<[u8; 3]>) -> Prim {
     }
     let path = |pts, closed, fill| Prim::Path { pts, closed, fill, color, width: SYMBOL_W, dashed };
     match prim {
-        Prim::Line { a, b, .. } if color.is_none() => Prim::Line { a, b, dashed },
+        Prim::Line { a, b, width, .. } if color.is_none() => Prim::Line { a, b, dashed, color: None, width },
         Prim::Line { a, b, .. } => path(vec![a, b], false, false),
-        Prim::Poly { pts, closed, fill } => path(pts, closed, fill),
+        Prim::Poly { pts, closed, fill, .. } => path(pts, closed, fill),
         Prim::Circle { c, r, fill, .. } if !dashed => Prim::Circle { c, r, fill, color },
         Prim::Circle { c, r, fill, .. } => {
             let n = SEGMENTS as usize;
@@ -301,13 +301,13 @@ fn graphic(k: f32, g: &Sexpr, notes: &mut BTreeSet<String>) -> Option<Prim> {
         "polyline" => poly(g.child("pts")?.children("xy").filter_map(point).collect(), filled),
         "rectangle" => {
             let (a, b) = (point(g.child("start")?)?, point(g.child("end")?)?);
-            Some(Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: filled })
+            Some(Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: filled, color: None, width: 0.0 })
         }
         "circle" => Some(Prim::Circle { c: point(g.child("center")?)?, r: g.child("radius")?.num(0)? / k, fill: filled, color: None }),
-        "arc" => Some(Prim::Poly { pts: arc(point(g.child("start")?)?, point(g.child("mid")?)?, point(g.child("end")?)?), closed: false, fill: false }),
+        "arc" => Some(Prim::Poly { pts: arc(point(g.child("start")?)?, point(g.child("mid")?)?, point(g.child("end")?)?), closed: false, fill: false, color: None, width: 0.0 }),
         "bezier" => {
             let c: Vec<P> = g.child("pts")?.children("xy").filter_map(point).collect();
-            (c.len() == 4).then(|| Prim::Poly { pts: bezier(&c), closed: false, fill: false })
+            (c.len() == 4).then(|| Prim::Poly { pts: bezier(&c), closed: false, fill: false, color: None, width: 0.0 })
         }
         _ => None,
     }?;
@@ -362,7 +362,7 @@ fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_of
             let (dx, dy) = (angle.to_radians().cos(), angle.to_radians().sin());
             let (pos, end) = (local(k, x, y), local(k, x + dx * length, y + dy * length));
             if length > 0.0 {
-                u.prims.push(Prim::Line { a: pos, b: end, dashed: false });
+                u.prims.push(Prim::Line { a: pos, b: end, dashed: false, color: None, width: 0.0 });
             }
             let name = g.child("name").and_then(|n| n.arg(0)).unwrap_or_default();
             if names_shown && !name.is_empty() && name != "~" {
@@ -384,7 +384,7 @@ fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_of
             let grid = |v: f32| (v / crate::geom::GRID).round() * crate::geom::GRID;
             let at = p(grid(pos.x), grid(pos.y));
             if (at.x - pos.x).abs() > 0.01 || (at.y - pos.y).abs() > 0.01 {
-                u.prims.push(Prim::Line { a: pos, b: at, dashed: false });
+                u.prims.push(Prim::Line { a: pos, b: at, dashed: false, color: None, width: 0.0 });
             }
             // Pins KiCad stacks on one point are one connection point, with the first number.
             if !u.pins.iter().any(|b| b.pos.same(at)) {

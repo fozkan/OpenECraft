@@ -1,14 +1,22 @@
 #![allow(unused_imports)]
 use openecraft_core::routing::*;
 // uses of the module
-use openecraft_core::cabledef;
-use openecraft_core::conndef;
-use openecraft_core::geom::{dist_to_segment, on_segment_interior, p, P, R, GRID};
-use openecraft_core::ops;
-use openecraft_core::symlib::Symbols;
-use openecraft_core::symbols::Func;
-use openecraft_core::model::*;
-use std::cmp::Reverse;
+use openecraft_core::cabledef;
+
+use openecraft_core::conndef;
+
+use openecraft_core::geom::{dist_to_segment, on_segment_interior, p, P, R, GRID};
+
+use openecraft_core::ops;
+
+use openecraft_core::symlib::Symbols;
+
+use openecraft_core::symbols::Func;
+
+use openecraft_core::model::*;
+
+use std::cmp::Reverse;
+
 use std::collections::{BTreeSet, BinaryHeap, HashMap};
 
 /// A three pole main contact with a wire up from each upper and down from each lower
@@ -156,7 +164,7 @@ fn imported_plot_frame_does_not_block_connections_or_routes() {
     prj.symbols.push(openecraft_core::symlib::UserSymbol {
         key: "user:frame".into(),
         func: openecraft_core::symbols::Func::Graphic,
-        prims: vec![openecraft_core::symbols::Prim::Poly { pts: vec![p(0., 0.), p(400., 0.), p(400., 280.), p(0., 280.)], closed: true, fill: false }],
+        prims: vec![openecraft_core::symbols::Prim::Poly { pts: vec![p(0., 0.), p(400., 0.), p(400., 280.), p(0., 280.)], closed: true, fill: false, color: None, width: 0.0 }],
         ..Default::default()
     });
     sym(&mut prj, "user:frame", p(0., 0.));

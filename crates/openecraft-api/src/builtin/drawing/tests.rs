@@ -1252,7 +1252,7 @@ fn imported_symbols_are_scaled_with_their_wires_and_keep_their_texts() {
     let mut s = new_session();
     s.project_mut().unwrap().symbols.push(UserSymbol {
         key: "user:big".into(),
-        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: false }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None }],
+        prims: vec![Prim::Line { a: p(0., -16.), b: p(0., 16.), dashed: false, color: None, width: 0.0 }, Prim::Text { pos: p(4., 0.), text: "BIG".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None }],
         pins: vec![UserPin { pos: p(0., -16.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., 16.), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
@@ -3260,7 +3260,7 @@ fn inputs_of_symbols_are_defined_and_set_by_commands() {
     let mut prj = Project::new_default();
     let page = prj.pages[0].id;
     let pin = |x: f32, label: &str| UserPin { pos: openecraft_core::geom::p(x, -8.0), label: label.into(), ..Default::default() };
-    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: false };
+    let line = symbols::Prim::Line { a: openecraft_core::geom::p(0.0, -8.0), b: openecraft_core::geom::p(0.0, 0.0), dashed: false, color: None, width: 0.0 };
     prj.symbols.push(UserSymbol { key: "user:socket".into(), name: "Socket".into(), letter: "X".into(), func: Func::Main { mirror: false }, prims: vec![line], pins: vec![pin(0.0, "L"), pin(4.0, "D")], ..Default::default() });
     prj.pages[0].symbols.push(SymbolInst { id: 20, sym: "user:socket".into(), tag: "-X1".into(), pos: openecraft_core::geom::p(60.0, 100.0), pins: vec!["L".into(), "D".into()], ..Default::default() });
     prj.fix_next_id();

@@ -76,7 +76,7 @@ fn copies_of_a_symbol_get_names_of_their_own() {
 
 #[test]
 fn a_window_takes_what_it_encloses_and_a_crossing_one_what_it_touches() {
-    let line = |a: (f32, f32), b: (f32, f32)| Prim::Line { a: p(a.0, a.1), b: p(b.0, b.1), dashed: false };
+    let line = |a: (f32, f32), b: (f32, f32)| Prim::Line { a: p(a.0, a.1), b: p(b.0, b.1), dashed: false, color: None, width: 0.0 };
     let u = UserSymbol {
         prims: vec![line((0.0, 0.0), (2.0, 0.0)), line((4.0, 0.0), (9.0, 0.0))],
         pins: vec![UserPin { pos: p(1.0, 1.0), ..Default::default() }, UserPin { pos: p(20.0, 20.0), ..Default::default() }],
@@ -92,7 +92,7 @@ fn a_window_takes_what_it_encloses_and_a_crossing_one_what_it_touches() {
 
 #[test]
 fn align_and_distribute_move_the_group_to_its_outer_edges_and_spacing() {
-    let square = |x: f32, y: f32| Prim::Poly { pts: vec![p(x, y), p(x + 2.0, y), p(x + 2.0, y + 2.0), p(x, y + 2.0)], closed: true, fill: false };
+    let square = |x: f32, y: f32| Prim::Poly { pts: vec![p(x, y), p(x + 2.0, y), p(x + 2.0, y + 2.0), p(x, y + 2.0)], closed: true, fill: false, color: None, width: 0.0 };
     let at = |u: &UserSymbol, i: usize| hit_bounds(u, Hit::Prim(i)).expect("square");
     let group = [Hit::Prim(0), Hit::Prim(1), Hit::Prim(2)];
 
@@ -110,7 +110,7 @@ fn align_and_distribute_move_the_group_to_its_outer_edges_and_spacing() {
 
 #[test]
 fn centre_puts_the_others_on_the_middle_of_the_first_element_which_stays() {
-    let square = |x: f32, y: f32| Prim::Poly { pts: vec![p(x, y), p(x + 2.0, y), p(x + 2.0, y + 2.0), p(x, y + 2.0)], closed: true, fill: false };
+    let square = |x: f32, y: f32| Prim::Poly { pts: vec![p(x, y), p(x + 2.0, y), p(x + 2.0, y + 2.0), p(x, y + 2.0)], closed: true, fill: false, color: None, width: 0.0 };
     let group = [Hit::Prim(0), Hit::Prim(1), Hit::Prim(2)];
     let mut u = UserSymbol { prims: vec![square(0.0, 0.0), square(5.0, 9.0), square(20.0, 3.0)], ..Default::default() };
     align(&mut u, &group, Align::HCentre);
