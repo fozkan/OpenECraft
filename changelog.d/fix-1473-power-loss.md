@@ -1,0 +1,1 @@
+- **One power loss per device:** *Power loss* of a device now shows the value of its parts and can be set for the single device, e.g. for a power supply at half load. The climate calculation, the heat map, the temperature-rise verification and the IEC 61439-1 rule all use this value (#1473). A device placed several times in an enclosure counts once.

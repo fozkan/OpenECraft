@@ -44,6 +44,7 @@ fn symbol_names_are_found_in_library_files() {
     let src = "{\n  \"name\": \"Relay coil\",\n  \"item\": {\"name\" : \"Say \\\"hi\\\" \\u00b0C\", \"key\": \"name\"}\n}";
     assert_eq!(names_in_json(src), ["Relay coil", "Say \"hi\" \u{b0}C"]);
     assert!(names_in_json(r#"[{"alias": "gb_lamp", "key": "lamp"}]"#).is_empty());
+    assert_eq!(names_in_json(r#"{"name": "Socket", "inputs": [{"name": "usb", "kind": "bool"}]}"#), ["Socket"]);
     let used = used_texts(&workspace_root());
     assert!(used.contains_key("Relay / contactor coil"), "the names of the shipped symbol files");
     let gb = used.get("Contactor coil KM (GB)").expect("the names of the aliases");

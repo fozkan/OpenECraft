@@ -1,4 +1,5 @@
 use super::*;
+use crate::model::TextItem;
 use crate::sample::demo_project;
 
 #[test]
@@ -139,4 +140,27 @@ fn finds_the_wire_number_of_a_definition_point() {
     prj.pages[0].conn_defs.push(ConnDef { id: 11, line: 10, t: 0.5, pos: p(60., 40.), number: "W7".into(), ..Default::default() });
     let hits = find(&prj, &Query { kinds: vec![Kind::WireNumber], ..Query::new("W7") });
     assert_eq!(hits.iter().map(|h| (h.item, h.text.as_str())).collect::<Vec<_>>(), [(10, "W7")]);
+}
+
+#[test]
+fn switched_off_content_is_found_on_request_with_its_option() {
+    use crate::options;
+    let mut prj = demo_project();
+    let (text, page) = (prj.new_id(), prj.pages[3].id);
+    prj.pages[2].texts.push(TextItem { id: text, text: "Trace heating".into(), ..Default::default() });
+    prj.pages[3].description = "Heating page".into();
+    options::define(&mut prj, "Heating", "", "").unwrap();
+    options::assign(&mut prj, "Heating", &[text, page]).unwrap();
+    let q = Query::new("heating");
+    assert_eq!(find(&prj, &q).len(), 2);
+    assert!(find_switched_off(&prj, &q).is_empty(), "in effect");
+    let name = prj.pages[2].name.clone();
+    options::set_active(&mut prj, "Heating", false).unwrap();
+    assert!(find(&prj, &q).is_empty());
+    let hits = find_switched_off(&prj, &q);
+    assert_eq!(hits.len(), 2, "{hits:?}");
+    assert!(hits.iter().all(|h| h.option == "Heating"));
+    assert!(hits.iter().any(|h| (h.kind, h.item, &h.page) == (Kind::Text, text, &name)) && hits.iter().any(|h| (h.kind, h.item) == (Kind::Page, 0)));
+    // The name of the page that only holds the text is no hit: the page is in effect.
+    assert!(find_switched_off(&prj, &Query { kinds: vec![Kind::Page], ..Query::new(&name) }).iter().all(|h| h.page != name));
 }

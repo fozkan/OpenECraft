@@ -570,6 +570,10 @@ pub enum ReportRoot {
     TerminalStrip,
     /// The elements of the terminal strips on the rail, as the terminal line-up lists them.
     StripElement,
+    /// The subsystems of the safety functions, each function closing with a row of its own, as the safety functions list them.
+    Safety,
+    /// The rules of the active rule sets with what they checked and what violates them, as the verification lists them.
+    RuleCheck,
     /// The wires, cables and tubes routed in 3D, as the routing list lists them.
     Route,
     /// The bundles of the 3D routing, as the bundle list lists them.
@@ -597,7 +601,7 @@ pub enum ReportRoot {
 impl ReportRoot {
     /// The kinds this version knows, in the order they are offered; a new one is entered here and in
     /// [`ReportRoot::title`].
-    pub const ALL: &'static [ReportRoot] = &[ReportRoot::Page, ReportRoot::Device, ReportRoot::Function, ReportRoot::Cable, ReportRoot::Part, ReportRoot::Net, ReportRoot::PlcChannel, ReportRoot::Hose, ReportRoot::Tubing, ReportRoot::PctLoop, ReportRoot::Marker, ReportRoot::Connection, ReportRoot::Terminal, ReportRoot::PlugPin, ReportRoot::ConnectionPoint, ReportRoot::CableCore, ReportRoot::Route, ReportRoot::Bundle, ReportRoot::FieldCable, ReportRoot::Bonding, ReportRoot::TerminalStrip, ReportRoot::StripElement];
+    pub const ALL: &'static [ReportRoot] = &[ReportRoot::Page, ReportRoot::Device, ReportRoot::Function, ReportRoot::Cable, ReportRoot::Part, ReportRoot::Net, ReportRoot::PlcChannel, ReportRoot::Hose, ReportRoot::Tubing, ReportRoot::PctLoop, ReportRoot::Marker, ReportRoot::Connection, ReportRoot::Terminal, ReportRoot::PlugPin, ReportRoot::ConnectionPoint, ReportRoot::CableCore, ReportRoot::Route, ReportRoot::Bundle, ReportRoot::FieldCable, ReportRoot::Bonding, ReportRoot::TerminalStrip, ReportRoot::StripElement, ReportRoot::Safety, ReportRoot::RuleCheck];
 
     /// The name of the kind as it is shown; that of a newer version as it is stored.
     pub fn title(&self) -> &str {
@@ -620,6 +624,8 @@ impl ReportRoot {
             ReportRoot::CableCore => tr("Cores"),
             ReportRoot::TerminalStrip => tr("Terminal strips"),
             ReportRoot::StripElement => tr("Strip elements"),
+            ReportRoot::Safety => tr("Safety functions"),
+            ReportRoot::RuleCheck => tr("Rule checks"),
             ReportRoot::Route => tr("Wires, cables and tubes"),
             ReportRoot::Bundle => tr("Bundles"),
             ReportRoot::FieldCable => tr("Field cables"),
@@ -648,6 +654,8 @@ impl ReportRoot {
             | ReportRoot::Bonding
             | ReportRoot::TerminalStrip
             | ReportRoot::StripElement
+            | ReportRoot::Safety
+            | ReportRoot::RuleCheck
             | ReportRoot::WireUnit
             | ReportRoot::Issue
             | ReportRoot::Comment
@@ -676,6 +684,8 @@ impl ReportRoot {
             ReportRoot::CableCore => Some(DerivedKind::CableCore),
             ReportRoot::TerminalStrip => Some(DerivedKind::TerminalStrip),
             ReportRoot::StripElement => Some(DerivedKind::StripElement),
+            ReportRoot::Safety => Some(DerivedKind::Safety),
+            ReportRoot::RuleCheck => Some(DerivedKind::RuleCheck),
             ReportRoot::Route => Some(DerivedKind::Route),
             ReportRoot::Bundle => Some(DerivedKind::Bundle),
             ReportRoot::FieldCable => Some(DerivedKind::FieldCable),
@@ -769,6 +779,27 @@ pub struct ViewDef {
     /// Only the header, the format and the width are read.
     pub columns: Vec<ReportColumn>,
     pub inputs: Vec<ViewInput>,
+}
+
+impl ViewDef {
+    /// Its formats: the filter, the levels by a format, the title of a row, the sorts, the
+    /// columns, the formats of the inputs.
+    pub fn formats(&self) -> impl Iterator<Item = &String> {
+        let levels = self.levels.iter().filter_map(|l| match &l.by {
+            LevelKey::Format(f) => Some(f),
+            _ => None,
+        });
+        std::iter::once(&self.filter).chain(levels).chain([&self.leaf]).chain(self.sorts.iter().map(|s| &s.format)).chain(self.columns.iter().map(|c| &c.format)).chain(self.inputs.iter().flat_map(|i| &i.of))
+    }
+
+    /// [`ViewDef::formats`] to change, in the same order.
+    pub fn formats_mut(&mut self) -> impl Iterator<Item = &mut String> {
+        let levels = self.levels.iter_mut().filter_map(|l| match &mut l.by {
+            LevelKey::Format(f) => Some(f),
+            _ => None,
+        });
+        std::iter::once(&mut self.filter).chain(levels).chain([&mut self.leaf]).chain(self.sorts.iter_mut().map(|s| &mut s.format)).chain(self.columns.iter_mut().map(|c| &mut c.format)).chain(self.inputs.iter_mut().flat_map(|i| &mut i.of))
+    }
 }
 
 /// A level of the tree of a [`ViewDef`].

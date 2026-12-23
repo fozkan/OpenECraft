@@ -27,7 +27,8 @@ what you need, or when you resolve a merge conflict of git.
    `bash skill/scripts/validate.sh <project>` or
    `powershell -File skill/scripts/validate.ps1 <project>`, where `<project>` is the
    `.oecproj` file of a project folder or the `.oecp` index of a split project. It runs
-   `check_files` (each problem with its file and line), `fmt --check true` (the files in
+   `check_files` (each problem with its file and line, values the schema of their kind
+   of file does not allow too), `fmt --check true` (the files in
    the form the editor writes) and `check --fail_on error` (the engineering checks). Set
    `OPENECRAFT_CLI` to the program if `openecraft-cli` is not on the path and
    `OPENECRAFT_FAIL_ON=warning` to fail on warnings too.
@@ -65,7 +66,7 @@ maps every file to its schema, so VS Code checks and completes a file while you 
 
 ## Commands
 
-- `check_files`: problems of the files with file and line
+- `check_files`: problems of the files with file and line, values against the schemas too
 - `fmt`: write or check the canonical form
 - `check`: the engineering checks of the project
 - `show_file`: a file with the name of every ID in it

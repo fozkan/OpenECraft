@@ -5,7 +5,7 @@
 //! read from files without rows gets them when it is opened ([`migrate`]).
 
 use crate::model::connection::ConnectionKey;
-use crate::model::Project;
+use crate::model::{Page, Project};
 use crate::netlist::Netlist;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -55,8 +55,15 @@ pub fn migrate(prj: &mut Project) -> bool {
     unsynced && sync(prj)
 }
 
+/// The id, cable and core of the wires and pre-planned points of `page` that name one.
+fn named_on(page: &Page) -> impl Iterator<Item = (u64, &String, &String)> {
+    let wires = page.wires.iter().map(|w| (w.id, &w.cable, &w.core));
+    let planned = page.conn_defs.iter().filter(|cd| cd.planned().is_some()).map(|cd| (cd.id, &cd.cable, &cd.core));
+    wires.chain(planned).filter(|(_, cable, core)| !cable.is_empty() || !core.is_empty())
+}
+
 /// After a change since `before` (one undo step): when it changed the cable or core of a
-/// wire, the rows follow ([`sync`]), and the row of a core no wire names any more is freed.
+/// wire or of a pre-planned point, the rows follow ([`sync`]), and the row of a core none names any more is freed.
 /// `pages`: the change touched these pages only.
 pub fn follow(prj: &mut Project, before: &Project, pages: Option<&[u64]>) {
     if prj.cables.is_empty() {
@@ -66,13 +73,13 @@ pub fn follow(prj: &mut Project, before: &Project, pages: Option<&[u64]>) {
         p.pages
             .iter()
             .filter(|pg| pages.is_none_or(|ids| ids.contains(&pg.id)))
-            .flat_map(|pg| pg.wires.iter().filter(|w| !w.cable.is_empty() || !w.core.is_empty()).map(move |w| (pg.id, w.id, w.cable.clone(), w.core.clone())))
+            .flat_map(|pg| named_on(pg).map(move |(id, cable, core)| (pg.id, id, cable.clone(), core.clone())))
             .collect()
     };
     if assigned(prj) == assigned(before) {
         return;
     }
-    let named = |p: &Project| -> BTreeSet<(String, String)> { p.pages.iter().flat_map(|pg| &pg.wires).filter(|w| !w.core.is_empty()).map(|w| (w.cable.clone(), w.core.clone())).collect() };
+    let named = |p: &Project| -> BTreeSet<(String, String)> { p.pages.iter().flat_map(named_on).filter(|(.., core)| !core.is_empty()).map(|(_, cable, core)| (cable.clone(), core.clone())).collect() };
     let now = named(prj);
     for (tag, core) in named(before).difference(&now) {
         if let Some(row) = prj.cables.iter_mut().filter(|c| c.tag == *tag).flat_map(|c| &mut c.core_rows).find(|r| r.name == *core) {

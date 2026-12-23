@@ -289,6 +289,11 @@ impl Assistant {
         let gen = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
         self.failed = None;
         let (inbox, ctx, current) = (self.inbox.clone(), ctx.clone(), self.generation.clone());
+        if let Some(why) = openecraft_client::encryption::refused(&req.url) {
+            inbox.lock().unwrap().push(Event::Failed(gen, why));
+            ctx.request_repaint();
+            return;
+        }
         ehttp::streaming::fetch(request(req), move |part| {
             if current.load(Ordering::SeqCst) != gen {
                 return ControlFlow::Break(());

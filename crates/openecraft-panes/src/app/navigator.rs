@@ -7,6 +7,8 @@ use super::*;
 pub enum PageAction {
     None,
     Goto(usize),
+    /// Shows the switched-off page of this id in a window.
+    SwitchedOff(u64),
     Properties(usize),
     Lock(openecraft_core::collab::Target, bool),
     Table,

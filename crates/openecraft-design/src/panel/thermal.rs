@@ -131,18 +131,6 @@ impl HeatMap {
     }
 }
 
-/// Power loss of a device from the parts assigned to it, W; `None` without data.
-pub fn device_loss(prj: &Project, tag: &str) -> Option<f32> {
-    let data = prj.devices.get(tag)?;
-    let mut sum = None;
-    for r in &data.parts {
-        if let Some(l) = part_by_number(prj, &r.number).and_then(|p| climate::power_loss(&p)) {
-            *sum.get_or_insert(0.0) += l * r.quantity() as f32;
-        }
-    }
-    sum
-}
-
 /// Rise of the air right above a device of this size (mm) and power loss (W).
 pub fn plume_rise(it: &PanelItem, loss: f32) -> f32 {
     let (w, h, d) = (it.w / 1000.0, it.h / 1000.0, it.d.max(10.0) / 1000.0);
@@ -150,8 +138,14 @@ pub fn plume_rise(it: &PanelItem, loss: f32) -> f32 {
     (AIR_SHARE * loss / (SURFACE_H * surface)).min(PLUME_MAX)
 }
 
+/// Power loss of the devices in an enclosure (W) by tag, of those with data.
+fn losses<'a>(prj: &'a Project, e: &'a Enclosure) -> std::collections::BTreeMap<&'a str, f32> {
+    climate::placed_losses(prj, e).into_iter().filter_map(|d| Some((d.tag, d.loss?.0))).collect()
+}
+
 /// Heat map of the mounting plate of an enclosure.
 pub fn heat_map(prj: &Project, e: &Enclosure) -> HeatMap {
+    let losses = losses(prj, e);
     let c = &e.climate;
     let result = climate::calculate(prj, e);
     let mean = if result.cooling == Cooling::None { result.inside } else { c.inside_max.max(c.ambient_max) };
@@ -159,12 +153,22 @@ pub fn heat_map(prj: &Project, e: &Enclosure) -> HeatMap {
     let k = prj.layout.checks.stratification.clamp(1.0, 2.0);
     let (pw, ph) = e.plate_size();
     let forced = if result.cooling == Cooling::None { 1.0 } else { FORCED };
+    // A device placed several times (a strip and some of its terminals) gives off its heat once,
+    // shared by the size of the placements.
+    let area = |i: &PanelItem| (i.w * i.h).max(1.0);
+    let mut areas = std::collections::BTreeMap::<&str, f32>::new();
+    for i in e.items.iter().filter(|i| i.kind == ItemKind::Device) {
+        *areas.entry(i.tag.as_str()).or_default() += area(i);
+    }
     let sources: Vec<Source> = e
         .items
         .iter()
         .filter(|i| i.kind == ItemKind::Device && i.face == Face::Plate)
         .filter_map(|i| {
-            let loss = device_loss(prj, &i.tag).filter(|l| *l > 0.0)?;
+            let loss = losses.get(i.tag.as_str())? * area(i) / areas[i.tag.as_str()];
+            if loss <= 0.0 {
+                return None;
+            }
             let rect = i.rect();
             Some(Source { id: i.id, loss, rect, rise: plume_rise(i, loss) * forced, ceiling: ceiling(e, &rect) })
         })
@@ -237,6 +241,7 @@ pub struct DeviceTemperature {
 
 /// Temperatures at the devices on the mounting plate.
 pub fn device_temperatures(prj: &Project, e: &Enclosure, map: &HeatMap) -> Vec<DeviceTemperature> {
+    let losses = losses(prj, e);
     let default = Some(prj.layout.checks.device_temperature).filter(|v| *v > 0.0);
     e.items
         .iter()
@@ -245,7 +250,7 @@ pub fn device_temperatures(prj: &Project, e: &Enclosure, map: &HeatMap) -> Vec<D
             let y = i.y + i.h / 2.0;
             let temperature = [0.2, 0.5, 0.8].into_iter().map(|f| map.air(p(i.x + i.w * f, y), i.id)).fold(f32::NEG_INFINITY, f32::max);
             let limit = part_by_number(prj, &i.part).and_then(|p| temperature_limit(&p)).or(default);
-            DeviceTemperature { id: i.id, tag: i.tag.clone(), temperature, limit, loss: device_loss(prj, &i.tag) }
+            DeviceTemperature { id: i.id, tag: i.tag.clone(), temperature, limit, loss: losses.get(i.tag.as_str()).copied() }
         })
         .collect()
 }

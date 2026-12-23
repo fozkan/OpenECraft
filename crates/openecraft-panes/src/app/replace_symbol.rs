@@ -96,7 +96,7 @@ impl Picker {
         let pg = prj.pages.get(page).filter(|_| !ids.is_empty()).ok_or_else(|| tr("Select a placed symbol").to_string())?;
         let placed: Vec<&SymbolInst> = pg.symbols.iter().filter(|s| ids.contains(&s.id)).collect();
         let first = |f: &dyn Fn(&SymbolInst) -> String| Some(f(placed[0])).filter(|v| placed.iter().all(|s| f(s) == *v));
-        let current = first(&|s| symlib::scale_of(&s.sym).0.to_string());
+        let current = first(&|s| symlib::library_key(&s.sym).to_string());
         let counts: Vec<usize> = placed.iter().map(|s| prj.symbol(&s.sym).map_or(0, |d| d.pins.len())).collect();
         let pins = Some(counts[0]).filter(|n| counts.iter().all(|m| m == n));
         let tag = first(&|s| s.tag.clone()).unwrap_or_default();

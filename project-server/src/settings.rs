@@ -3,7 +3,7 @@
 //! keys, see `project-server.example.toml`), the file over the defaults.
 
 use clap::Parser;
-use openecraft_auth::server_config;
+use openecraft_auth::{server_config, tls};
 use openecraft_core::collab::DEFAULT_PORT;
 use openecraft_parts::legal::LegalNotice;
 use serde::Deserialize;
@@ -47,7 +47,23 @@ pub struct Args {
     /// machine; repeatable.
     #[arg(long = "trusted-proxy", value_delimiter = ',')]
     trusted_proxies: Vec<IpAddr>,
+    /// Certificate chain (PEM) for HTTPS, with `--tls-key`; without a TLS option the
+    /// server speaks plain HTTP (behind a reverse proxy that encrypts).
+    #[arg(long, env = "OPENECRAFT_PROJECT_TLS_CERT")]
+    tls_cert: Option<PathBuf>,
+    /// Private key (PEM) of `--tls-cert`.
+    #[arg(long, env = "OPENECRAFT_PROJECT_TLS_KEY")]
+    tls_key: Option<PathBuf>,
+    /// HTTPS with a self-signed certificate, made at the first start and kept in the
+    /// folder `.tls` in the data directory;
+    /// the server prints its fingerprint for the users to compare.
+    #[arg(long, env = "OPENECRAFT_PROJECT_TLS_SELF_SIGNED", num_args = 0..=1, default_missing_value = "true", value_parser = clap::builder::BoolishValueParser::new())]
+    tls_self_signed: Option<bool>,
 }
+
+/// The folder of a self-signed certificate in the data directory: a name no project can
+/// have, whose folder is beside it.
+const TLS_FOLDER: &str = ".tls";
 
 /// The configuration file: the options without `--config`.
 #[derive(Debug, Default, Deserialize)]
@@ -61,6 +77,9 @@ struct File {
     web: Option<bool>,
     base_path: Option<String>,
     trusted_proxies: Vec<IpAddr>,
+    tls_cert: Option<PathBuf>,
+    tls_key: Option<PathBuf>,
+    tls_self_signed: Option<bool>,
     /// The legal notice of the operator (`[legal]`; the variables `OPENECRAFT_LEGAL_…` win).
     legal: LegalNotice,
 }
@@ -83,6 +102,8 @@ pub struct Settings {
     pub trusted_proxies: Vec<IpAddr>,
     /// The legal notice of the operator, shown by the web page.
     pub legal: LegalNotice,
+    /// The certificate of HTTPS; `None`: plain HTTP.
+    pub tls: Option<tls::Source>,
 }
 
 impl Settings {
@@ -100,7 +121,16 @@ impl Settings {
     /// [`Settings::merge`] with the settings that can be wrong checked.
     fn checked(args: Args, file: File) -> Result<Settings, String> {
         let base_path = openecraft_web::base_path::parse(args.base_path.as_deref().or(file.base_path.as_deref()).unwrap_or(""))?;
-        Ok(Settings { base_path, ..Settings::merge(args, file) })
+        let in_file = |p: PathBuf| match &args.config {
+            Some(config) => server_config::relative_to(config, p),
+            None => p,
+        };
+        let cert = args.tls_cert.clone().or(file.tls_cert.clone().map(in_file));
+        let key = args.tls_key.clone().or(file.tls_key.clone().map(in_file));
+        let self_signed = args.tls_self_signed.or(file.tls_self_signed).unwrap_or(false);
+        let settings = Settings::merge(args, file);
+        let tls = tls::Source::from_options(cert, key, self_signed, settings.data.join(TLS_FOLDER))?;
+        Ok(Settings { base_path, tls, ..settings })
     }
 
     fn merge(args: Args, file: File) -> Settings {
@@ -118,6 +148,7 @@ impl Settings {
             base_path: None,
             trusted_proxies: if args.trusted_proxies.is_empty() { file.trusted_proxies } else { args.trusted_proxies },
             legal: file.legal,
+            tls: None,
             data,
             access,
         }

@@ -12,7 +12,7 @@
 //! Which form is written is chosen by thread-local switches, like the writers of
 //! `model::document`: the store form is on only inside [`store_form`] (what writes a
 //! project to disk) and only for the holders of the project's own structure
-//! ([`pages`]: the `pages` field, the parked pages of the options, `report_blocks` and
+//! ([`pages`]: the `pages` field, the switched-off pages, `report_blocks` and
 //! `preplanning`). Everything else,
 //! also a project nested in a project ([`nested`]), keeps the text. Both forms are read
 //! everywhere; ids are resolved at the end of [`Project::read_json`] ([`reading`]).
@@ -507,13 +507,9 @@ pub fn carry_segments(from: &Structures, to: &Structures, segments: &mut [Segmen
     }
 }
 
-/// [`carry`] for the parked pages of the model options of `prj`.
-pub fn carry_parked(from: &Structures, to: &Structures, held: &mut crate::model::options::ModelOptions) {
-    let parked = held.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
-        crate::model::options::Item::Page(pg) => Some(&mut **pg),
-        _ => None,
-    });
-    carry(from, to, parked);
+/// [`carry`] for the switched-off pages of the model options `held`.
+pub fn carry_switched_off(from: &Structures, to: &Structures, held: &mut crate::model::options::ModelOptions) {
+    carry(from, to, held.switched_off_pages_mut());
 }
 
 pub fn page_field(pg: &mut Page, aspect: Aspect) -> &mut String {

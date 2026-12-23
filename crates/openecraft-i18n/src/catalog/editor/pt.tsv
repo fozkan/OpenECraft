@@ -279,6 +279,7 @@ Ask again before this change	Perguntar de novo antes desta alteração
 Ask or tell the assistant… # names a page or device, / a prompt	Pergunte ou peça algo ao assistente… # indica uma página ou um dispositivo, / um prompt
 Ask the AI assistant	Perguntar ao assistente de IA
 Ask the AI assistant about the selection	Perguntar ao assistente de IA sobre a seleção
+Asks before the two devices are joined	Pergunta antes de unir os dois dispositivos
 Aspects of the pages	Aspectos das páginas
 Aspects, identifiers and work areas as a file for other projects	Aspectos, identificadores e áreas de trabalho como arquivo para outros projetos
 Assembly {}	Conjunto {}
@@ -617,7 +618,7 @@ Consecutive addresses from the start byte, in schematic order	Endereços consecu
 Contact image of coils and overload relays	Espelho de contatos de bobinas e relés térmicos
 Contact image placed by hand	Espelho de contatos posicionado manualmente
 Contacts with connection points	Contatos com pontos de conexão
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	O conteúdo de uma opção inativa fica oculto: ele não é desenhado, avaliado, relatado nem exportado.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	O conteúdo de uma opção inativa não é avaliado, relatado nem exportado. Na sua página ele é desenhado esmaecido ou fica oculto (Exibir › Opções desativadas).
 Context	Contexto
 Control point {} added to {}: routing again…	Ponto de passagem {} adicionado a {}: roteando novamente…
 Control point {} of {} moved: routing again…	Ponto de passagem {} de {} movido: roteando novamente…
@@ -798,6 +799,7 @@ Device numbering…	Numeração de dispositivos…
 Device properties	Propriedades do dispositivo
 Device selection	Seleção de dispositivo
 Device tags, separated by commas	Identificadores de dispositivo, separados por vírgulas
+Device {} exists: {} joins it with its functions, parts and places.	O dispositivo {} existe: {} é unido a ele com suas funções, peças e posições.
 Device, terminal, wire and cable markers for marking software	Marcadores de dispositivo, borne, fio e cabo para software de marcação
 Devices ({})	Dispositivos ({})
 Devices are not copied: a device is placed once.	Os dispositivos não são copiados: um dispositivo é posicionado uma única vez.
@@ -920,6 +922,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenha o símbolo maior ou menor; seus textos mantêm o tamanho e os fios conectados acompanham
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Desenha esmaecido o que as opções desativadas mantêm nas páginas; caso contrário, fica oculto; nunca é impresso
 Drilling list (CSV)	Lista de furação (CSV)
 Drilling list of this face (CSV)	Lista de furação desta face (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Padrão de furação da face exibida como DXF, DWG ou CSV
@@ -1314,6 +1317,7 @@ Import workspaces…	Importar espaços de trabalho…
 Imported	Importado
 Imported {}	{} importado
 Imported {} entries of the property library	{} entradas da biblioteca de propriedades importadas
+Imported {} entries of the property library; kept the project's newer revisions of {}	{} entradas da biblioteca de propriedades importadas; mantidas as revisões mais recentes do projeto: {}
 Imported {} into the parts database	{} importado para o banco de dados de peças
 Imported {} macros	{} macros importadas
 Imported {} page templates	{} modelos de página importados
@@ -1593,6 +1597,7 @@ Measured	Medido
 Measures against common cause failure (at least 65 points)	Medidas contra falhas de causa comum (pelo menos 65 pontos)
 Median illuminance outside	Iluminância externa mediana
 Merge a symbol library file	Mesclar um arquivo de biblioteca de símbolos
+Merge devices	Unir dispositivos
 Merged with the parts already known: {}	Mesclados com as peças já conhecidas: {}
 Messages ({})	Mensagens ({})
 Messages of this session	Mensagens desta sessão
@@ -1844,6 +1849,7 @@ Not declared	Não declarada
 Not every setting of the settings files of this computer could be read	Nem todas as configurações dos arquivos de configurações deste computador puderam ser lidas
 Not found: {}	Não encontrado: {}
 Not imported, as a standard of the project has them: {}	Não importados, pois uma norma do projeto os tem: {}
+Not imported, as the project has newer revisions of them: {}	Não importados, pois o projeto tem revisões mais recentes deles: {}
 Not in the project parts – synchronize in parts management	Não está nas peças do projeto – sincronize no gerenciamento de peças
 Not known until the project is checked again	Desconhecido até o projeto ser verificado novamente
 Not led through its control points: see the messages	Não passa pelos seus pontos de passagem: veja as mensagens
@@ -2041,6 +2047,7 @@ Page templates (JSON) from another project	Modelos de página (JSON) de outro pr
 Page tree	Árvore de páginas
 Page {} (deleted)	Página {} (excluída)
 Page {} ({})	Página {} ({})
+Page {} belongs to option {}, which is switched off.	A página {} pertence à opção {}, que está desativada.
 Page {} cannot be told apart by its name, rename it first	A página {} não pode ser distinguida pelo nome, renomeie-a primeiro
 Page {} is locked by {}: nothing can be copied onto it.	A página {} está bloqueada por {}: nada pode ser copiado para ela.
 Page {} is now page {}	A página {} agora é a página {}
@@ -2864,8 +2871,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Abrir ou fechar a porta do armário (os dispositivos da porta e os seus fios movem-se com ela); o ângulo está no menu do clique direito
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Girar os quadros basculantes para fora do armário aberto ou de volta: o que está montado num quadro gira com ele, seus fios até a dobradiça
 Switch off the check \"{}\"	Desativar a verificação \"{}\"
+Switch the option on	Ativar a opção
 Switched off for this installation ({})	Desativado para esta instalação ({})
 Switched off on this computer ({})	Desativado neste computador ({})
+Switched-off option	Opção desativada
+Switched-off options	Opções desativadas
 Switches	Interruptores
 Switches the options with a condition by the configurator options	Comuta as opções com condição de acordo com as opções do configurador
 Switches to this workspace with its panes at their default places	Muda para este espaço de trabalho com os painéis nas posições padrão
@@ -2970,6 +2980,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	A luz do dia das salas ao longo do ano de clima do terreno: a parcela das horas de uso em que ela sozinha atinge a iluminância exigida, as horas escuras e claras demais, as horas de sol e cada hora do ano da sala escolhida
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Os dias da esquerda para a direita, as horas de cada um de baixo para cima, nas cores da iluminância média sobre o plano de trabalho; as linhas marcam as horas de uso
 The definition was changed meanwhile: Save replaces that version	A definição mudou entretanto: Salvar substitui essa versão
+The description and the values of the existing device stay; only missing ones are filled in.	A descrição e os valores do dispositivo existente permanecem; só os que faltam são preenchidos.
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	O equipamento ou a caixa de derivação do circuito de onde vem o cabo do próximo equipamento: o circuito se ramifica ali
 The devices do not fit onto the rail	Os dispositivos não cabem no trilho
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Os dispositivos da simulação com seu estado, tensão e corrente, e os cenários do projeto
@@ -3041,12 +3052,14 @@ The names of the pages follow	Os nomes das páginas acompanham
 The new features of every version of OpenECraft, one page per version	Os novos recursos de cada versão do OpenECraft, uma página por versão
 The new symbol cuts {} wires	O novo símbolo corta {} fios
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	O próximo clique ou ponto digitado torna-se o ponto base desta página: a barra de status mostra as coordenadas relativas a ele e os x y digitados partem dele; !x y digita um ponto da página
+The object belongs to option {}, which is switched off.	O objeto pertence à opção {}, que está desativada.
 The object has changed in the meantime	O objeto foi alterado entretanto
 The open project already has your version	O projeto aberto já tem a sua versão
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	O projeto aberto tem alterações que ainda não foram salvas no servidor de projetos. Você será perguntado se elas devem ser salvas antes; somente as alterações salvas fazem parte da cópia.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	O projeto aberto é uma cópia de recuperação local deste projeto. Suas alterações não estão no servidor de projetos e não fazem parte da cópia.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	O projeto aberto é uma cópia de recuperação local. Suas alterações não estão salvas no servidor de projetos; antes de o projeto compartilhado abrir, você decide se as salva localmente ou as descarta.
 The open project keeps its own number of undo steps: {}	O projeto aberto tem seu próprio número de etapas de desfazer: {}
+The page belongs to a switched-off option – read only	A página pertence a uma opção desativada – somente leitura
 The page has changed	A página foi alterada
 The page keeps this grid size; the other pages use yours	A página mantém este tamanho de grade; as outras páginas usam o seu tamanho de grade geral
 The page name gets the section number	O nome da página recebe o número da seção
@@ -3614,6 +3627,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} às {}, {}
 {} attached to {}	{} acoplado a {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} pertence a uma pasta de projeto. Escolha essa pasta: o navegador pede para ler os arquivos, guarda uma cópia do projeto no seu próprio sistema de arquivos e a abre ali. A pasta no seu computador permanece como está.
+{} belongs to option {}, which is switched off.	{} pertence à opção {}, que está desativada.
 {} bundles, {} branch points	{} feixes, {} pontos de derivação
 {} bundles, {} branch points, {} cable ties	{} feixes, {} pontos de derivação, {} abraçadeiras
 {} bus cables created	{} cabos de barramento criados

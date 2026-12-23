@@ -16,7 +16,7 @@ fn vendor_neutral_part_assignment_uses_the_project_symbol() {
     let mut prj = openecraft_core::model::Project::default();
     prj.symbols.push(openecraft_core::symlib::UserSymbol {
         key: "user:vendor_part".into(),
-        pins: vec![openecraft_core::symlib::UserPin { pos: p(0., 0.), label: "11".into(), internal: false }],
+        pins: vec![openecraft_core::symlib::UserPin { pos: p(0., 0.), label: "11".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
     let part = openecraft_parts::Part { number: "vendor.part".into(), symbol: "user:vendor_part".into(), ..Default::default() };
@@ -310,7 +310,7 @@ fn a_potential_point_is_drawn_from_its_definition_without_a_pin() {
     let glyph = UserSymbol {
         key: "user:eplan-lib:SPECIAL:25:0".into(),
         prims: vec![Prim::Line { a: p(0., 0.), b: p(0., 4.), dashed: false }],
-        pins: vec![UserPin { pos: p(0., 4.), label: "1".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0., 4.), label: "1".into(), internal: false, ..Default::default() }],
         ..Default::default()
     };
     let without = &decode(&text).unwrap()[0];
@@ -344,7 +344,7 @@ fn macro_graphics_and_known_contacts_keep_their_relative_positions() {
     let v = decode(MACRO).unwrap();
     assert_eq!(v.len(), 2);
     assert_ne!(v[0].symbol.key, v[1].symbol.key);
-    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "1".into(), internal: false }]);
+    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "1".into(), internal: false, ..Default::default() }]);
     assert_eq!(v[0].symbol.prims[0], Prim::Line { a: p(2., 2.), b: p(4., -1.), dashed: false });
     assert!(v[0].warnings.contains("library SPECIAL/999/1"));
     let mut symbols = Vec::new();
@@ -465,7 +465,7 @@ fn the_terminals_of_a_strip_a_macro_draws_as_one_symbol_are_not_one_terminal() {
 fn native_master_mapping_keeps_internal_bridges_and_contact_positions() {
     let mapping = UserSymbol {
         key: "user:eplan-lib:SPECIAL:999:1".into(),
-        pins: vec![UserPin { pos: p(-4., 0.), label: "a".into(), internal: false }, UserPin { pos: p(4., 0.), label: "b".into(), internal: false }],
+        pins: vec![UserPin { pos: p(-4., 0.), label: "a".into(), internal: false, ..Default::default() }, UserPin { pos: p(4., 0.), label: "b".into(), internal: false, ..Default::default() }],
         bridges: vec![(0, 1)],
         ..Default::default()
     };
@@ -480,7 +480,7 @@ fn native_master_mapping_keeps_internal_bridges_and_contact_positions() {
 fn explicit_logic_and_mirrored_contacts_use_the_master_direction() {
     let text = MACRO.replace("A1263=\"0\"><S61x183 A1061=\"1\"/>", "A1263=\"7\"><S61x183 A1061=\"0\" A1063=\"1\"><S16x1062 A161=\"1\"/></S61x183>");
     let v = decode(&text).unwrap();
-    assert_eq!(v[0].symbol.pins[0], UserPin { pos: p(4., 8.), label: "1".into(), internal: false });
+    assert_eq!(v[0].symbol.pins[0], UserPin { pos: p(4., 8.), label: "1".into(), internal: false, ..Default::default() });
     let unknown = &v[0].unresolved[0];
     assert_eq!(unknown.master, "SPECIAL/999/1");
     assert_eq!(unknown.designations, ["9"]);
@@ -492,11 +492,11 @@ fn device_connection_points_391_and_392_are_single_pins_named_by_their_plug() {
     // As in Festo's servo drive macros of EPLAN 2025: the plug in A194 or in P11/P20406.
     let up = MACRO.replace(r#"A185="1" A186="24V" A1261="0" A1262="13" A1263="0">"#, r#"A185="5" A186="L1" A194="X9A" A1261="0" A1262="391" A1263="0">"#);
     let v = decode(&up).unwrap();
-    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "X9A.5".into(), internal: false }]);
+    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "X9A.5".into(), internal: false, ..Default::default() }]);
     assert!(v[0].unresolved.iter().all(|u| !u.master.starts_with("SPECIAL/391")), "{:?}", v[0].unresolved);
     let down = MACRO.replace(r#"A185="1" A186="24V" A1261="0" A1262="13" A1263="0"><S61x183 A1061="1"/>"#, r#"A185="1" A186="BR-CH" A194="" A1261="0" A1262="392" A1263="2"><S61x183 A1061="1"/><P11 P20406="X9B"/>"#);
     let v = decode(&down).unwrap();
-    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 12.), label: "X9B.1".into(), internal: false }]);
+    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 12.), label: "X9B.1".into(), internal: false, ..Default::default() }]);
     assert!(v[0].unresolved.iter().all(|u| !u.master.starts_with("SPECIAL/392")), "{:?}", v[0].unresolved);
 }
 
@@ -538,7 +538,7 @@ fn single_connection_points_of_the_iec_library_get_a_pin_at_their_insertion_poin
     };
     for (category, designation) in [("300", "L+"), ("1302", "SH")] {
         let v = decode(&iec(category, designation)).unwrap();
-        assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 8.), label: designation.into(), internal: false }], "{category}");
+        assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 8.), label: designation.into(), internal: false, ..Default::default() }], "{category}");
         assert!(v[0].unresolved.iter().all(|u| !u.master.starts_with("IEC_symbol/352")), "{:?}", v[0].unresolved);
     }
     // Another function of the library keeps its master unknown.
@@ -561,7 +561,7 @@ fn a_two_sided_plug_contact_of_the_iec_library_gets_a_pin_for_its_outer_side() {
         let v = decode(&plug(designation, 2)).unwrap();
         assert_eq!(
             v[0].symbol.pins,
-            [UserPin { pos: p(8., 8.), label: "2:1".into(), internal: false }],
+            [UserPin { pos: p(8., 8.), label: "2:1".into(), internal: false, ..Default::default() }],
             "{designation}"
         );
         assert!(v[0].unresolved.iter().all(|u| !u.master.starts_with("IEC_symbol/238")), "{:?}", v[0].unresolved);
@@ -668,7 +668,7 @@ fn an_eplan_image_becomes_a_picture_of_the_symbol() {
 fn repeated_two_sided_designations_remain_two_independent_endpoints() {
     let text = MACRO.replace("A185=\"1\"", "A185=\"L1;L1\"").replace("A1262=\"13\"", "A1262=\"22\"");
     let v = decode(&text).unwrap();
-    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "L1".into(), internal: false }, UserPin { pos: p(8., 10.), label: "L1".into(), internal: false }]);
+    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "L1".into(), internal: false, ..Default::default() }, UserPin { pos: p(8., 10.), label: "L1".into(), internal: false, ..Default::default() }]);
     assert!(v[0].symbol.bridges.is_empty());
     let v = decode(&text.replace("L1;L1", "A;B")).unwrap();
     assert!(v[0].symbol.pins.is_empty());
@@ -680,7 +680,7 @@ fn a_two_sided_device_connection_point_393_has_both_ends_named_by_its_designatio
     // As the coil connections of Festo's valves: designation `1;`, outer and inner end.
     let text = MACRO.replace(r#"A185="1" A186="24V" A1261="0" A1262="13" A1263="0"><S61x183 A1061="1"/>"#, r#"A185="1;" A186=";" A1261="0" A1262="393" A1263="0" A1381="1302"><S61x183 A1061="1"><S16x1062 A161="1"/><S16x1062 A161="2"/></S61x183>"#);
     let v = decode(&text).unwrap();
-    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "1".into(), internal: false }, UserPin { pos: p(8., 10.), label: "1".into(), internal: false }]);
+    assert_eq!(v[0].symbol.pins, [UserPin { pos: p(8., 4.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(8., 10.), label: "1".into(), internal: false, ..Default::default() }]);
     assert!(v[0].unresolved.iter().all(|u| !u.master.starts_with("SPECIAL/393")), "{:?}", v[0].unresolved);
 }
 
@@ -870,7 +870,7 @@ const SINGLE_LINE: &str = r#"<EplanPxfRoot Name="Breaker" Type="WindowMacro">
 fn two_point_mapping() -> UserSymbol {
     UserSymbol {
         key: "user:eplan-lib:SINGLE:7:0".into(),
-        pins: vec![UserPin { pos: p(0., 4.), label: "a".into(), internal: false }, UserPin { pos: p(0., -4.), label: "b".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0., 4.), label: "a".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., -4.), label: "b".into(), internal: false, ..Default::default() }],
         bridges: vec![(0, 1)],
         ..Default::default()
     }

@@ -277,7 +277,7 @@ fn the_properties_of_a_selection_are_its_intersection() {
 fn pasted_connection_points_get_free_designations_keep_their_settings_and_stay_on_the_grid() {
     let p = openecraft_core::geom::p;
     let mut u = UserSymbol {
-        pins: vec![UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: false }, UserPin { pos: p(4.0, 0.0), label: "2".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(4.0, 0.0), label: "2".into(), internal: false, ..Default::default() }],
         bridges: vec![(0, 1)],
         ..Default::default()
     };
@@ -300,7 +300,7 @@ fn a_copy_goes_through_the_clipboard_text_and_other_texts_paste_nothing() {
     let p = openecraft_core::geom::p;
     let clip = UserSymbol {
         prims: vec![Prim::Line { a: p(0.0, 0.0), b: p(2.0, 0.0), dashed: true }],
-        pins: vec![UserPin { pos: p(4.0, 4.0), label: "7".into(), internal: false }],
+        pins: vec![UserPin { pos: p(4.0, 4.0), label: "7".into(), internal: false, ..Default::default() }],
         ..Default::default()
     };
     let back = clip_from_text(&clip_text(&clip)).expect("own text");

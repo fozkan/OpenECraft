@@ -64,7 +64,7 @@ fn parts_and_variants_are_read() {
     assert_eq!(parts[1].number, "PXC.UT2,5-BU");
     assert_eq!(parts[1].description, "Feed-through terminal, blue");
     assert_eq!(parts[2].description, "Feed-through terminal", "variants take what they do not set from the part");
-    assert!(parts.iter().all(|p| p.variant_of.is_empty()), "every variant is a whole part");
+    assert_eq!((parts[1].variant_of.as_str(), parts[2].variant_of.as_str(), parts[2].variant.as_str()), ("", "PXC.UT2,5-BU", "2"), "the first is the part when none has its number");
     assert!(from_eplan_xml("<partsmanagement/>").is_err());
     // The generic import recognises the format.
     assert_eq!(crate::import(SAMPLE).unwrap().len(), 3);
@@ -459,7 +459,7 @@ fn variants_of_one_part_number_get_numbers_of_their_own() {
     let (first, second) = (&parts[0], &parts[1]);
     assert_eq!((first.variant_of.as_str(), first.description.as_str(), first.voltage.as_str()), ("", "Contactor", "24 V"));
     // Each variant is a whole part: what it shares with the first is its own too.
-    assert_eq!((second.variant_of.as_str(), second.voltage.as_str(), second.description.as_str(), second.manufacturer.as_str(), second.width), ("", "230 V", "Contactor", "ACME", 45.0));
+    assert_eq!((second.variant_of.as_str(), second.voltage.as_str(), second.description.as_str(), second.manufacturer.as_str(), second.width), ("ACME.K1", "230 V", "Contactor", "ACME", 45.0));
     // So the parts database finds it by the text of its part (search, facets, part tree).
     assert!(second.matches_text("acme") && second.matches_text("contactor"));
     assert_eq!(variant_number("ACME.K1", "1"), "ACME.K1");
@@ -507,7 +507,7 @@ fn a_variant_without_a_value_the_first_has_stays_without_it() {
     let second = &parts[1];
     assert_eq!((second.weight, second.depth, second.voltage.as_str()), (0.0, 0.0, ""));
     assert!(second.accessories.is_empty() && second.required_accessories.is_empty(), "no accessories of the first variant");
-    assert!(second.variant_of.is_empty());
+    assert!(second.is_variant() && !parts[0].is_variant());
 }
 
 #[test]
@@ -582,11 +582,11 @@ fn accessories_components_and_variants_survive_the_eplan_round_trip() {
     parts[2].components.push(Component { number: "ACME.K1-V2".into(), quantity: 2.0 });
     let xml = to_eplan_xml(&parts);
     assert!(xml.contains(r#"<accessoryposition partnr="ACME.K1-V3" necessary="0""#), "{xml}");
-    assert!(xml.contains(r#"<assemblyposition partnr="ACME.K1-V2" count="2""#), "{xml}");
+    assert!(xml.contains(r#"<assemblyposition partnr="ACME.K1" variant="2" count="2""#), "{xml}");
     assert!(xml.contains(r#"<assemblyposition partnr="ACME.Q1-V2" count="2" pos="1" />"#), "{xml}");
-    assert!(!xml.contains("<variant"), "every part is a part of its own: {xml}");
+    assert_eq!((xml.matches("<part ").count(), xml.matches("<variant ").count()), (5, 6), "{xml}");
     let back = from_eplan_xml(&xml).unwrap();
-    // The part variant comes back whole: what it took from its base is its own.
+    // The part variant of the older form comes back whole: what it took from its base is its own.
     let k1 = &parts[0];
     let v3 = back.iter().find(|p| p.number == "ACME.K1-V3").unwrap();
     assert_eq!((v3.variant_of.as_str(), v3.description.as_str(), v3.width, v3.voltage.as_str()), ("", k1.description.as_str(), k1.width, "400 V"));
@@ -595,4 +595,26 @@ fn accessories_components_and_variants_survive_the_eplan_round_trip() {
     let want: Vec<_> = parts.iter().map(|p| key(&crate::variant::resolve(p, &|n| by_number.get(n).copied()))).collect();
     let got: Vec<_> = back.iter().map(key).collect();
     assert_eq!(got, want);
+}
+
+/// The variants of a part are one `<part>` again: what one of them lacks is not on the `<part>`, a number the import would
+/// not give is written, and an accessory names the variant as EPLAN does (roadmap 2.22).
+#[test]
+fn part_variants_are_written_as_the_variants_of_one_part() {
+    let part = |number: &str, of: &str, id: &str| Part { number: number.into(), variant_of: of.into(), variant: id.into(), description: "Contactor".into(), ..Default::default() };
+    let mut base = part("ACME.K1", "", "");
+    (base.voltage, base.weight, base.accessories) = ("24 V".into(), 5.0, vec!["ACME.K1-V2".into(), "ACME.CLIP".into()]);
+    // Before its part; id 1 is a further one's.
+    let parts = [part("ACME.K1-V2", "ACME.K1", "2"), base, part("ACME.BLUE", "ACME.K1", "1"), part("ACME.LOST", "ACME.NONE", "2")];
+    let xml = to_eplan_xml(&parts);
+    assert_eq!((xml.matches("<part ").count(), xml.matches("<variant ").count(), xml.matches("en_US@Contactor;").count()), (2, 3, 2), "{xml}");
+    assert!(xml.contains(r#"<variant P_ARTICLE_VARIANT="2" />"#) && xml.contains(r#"<accessoryposition partnr="ACME.K1" variant="2""#), "{xml}");
+    assert!(xml.contains(r#"<variant P_ARTICLE_VARIANT="1" P_ARTICLE_PARTNR="ACME.BLUE" />"#), "{xml}");
+    let back = from_eplan_xml(&xml).unwrap();
+    let find = |n: &str| back.iter().find(|p| p.number == n).unwrap_or_else(|| panic!("{n}: {xml}"));
+    for p in &parts[..3] {
+        let b = find(&p.number);
+        assert_eq!((&b.variant_of, &b.variant, &b.voltage, b.weight, &b.accessories), (&p.variant_of, &p.variant, &p.voltage, p.weight, &p.accessories), "{}", p.number);
+    }
+    assert!(!find("ACME.LOST").is_variant(), "its part is not in the export");
 }

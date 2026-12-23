@@ -252,6 +252,18 @@ fn references_of_the_panel_layout_are_checked() {
 }
 
 #[test]
+fn a_constraint_may_outlive_its_item_but_names_it_by_a_number() {
+    let mut files = demo();
+    let mut layout = read(&files, LAYOUT_FILE);
+    layout["enclosures"][0]["constraints"] = json!([{ "id": 9103, "kind": "fix", "refs": [{ "item": 9104, "point": "origin" }], "at": [0.0, 0.0, 0.0], "driving": true }]);
+    write(&mut files, LAYOUT_FILE, &layout);
+    assert_eq!(of(&run(&files), Problem::MissingObject), Vec::<String>::new());
+    layout["enclosures"][0]["constraints"][0]["refs"][0]["item"] = json!("9104");
+    write(&mut files, LAYOUT_FILE, &layout);
+    assert_eq!(of(&run(&files), Problem::MalformedId).len(), 1);
+}
+
+#[test]
 fn ids_of_a_client_without_its_file_are_named() {
     let mut files = demo();
     let path = file_with(&files, "data/cables/0.");
@@ -545,4 +557,115 @@ fn texts_of_digits_are_no_malformed_ids_where_the_kind_has_text_ids() {
     prj.plc.descriptions.push(crate::model::devdesc::DeviceDescription { id: "2702783".into(), name: "Bus coupler".into(), ..Default::default() });
     let files = split(&prj).unwrap();
     assert_eq!(run(&files), vec![]);
+}
+
+#[test]
+fn values_the_schema_of_their_kind_does_not_allow_are_named_at_their_line() {
+    let page = json!({
+        "$defs": { "id": { "type": "number", "minimum": 1 } },
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "kind": { "enum": ["Schematic", "Cover"] },
+            "date": { "type": "string", "pattern": "^[0-9]{4}$" },
+            "items": { "type": "array", "items": { "anyOf": [{ "type": "number" }, { "type": "object", "properties": { "x": { "type": "number" } }, "additionalProperties": false }] } },
+        },
+        "patternProperties": { "^n[0-9]$": { "type": "boolean" } },
+    });
+    let schemas: BTreeMap<String, Value> = [("page".to_string(), page)].into();
+    let text = "{\n  \"id\": 0,\n  \"kind\": \"Other\",\n  \"date\": \"20x4\",\n  \"items\": [1, { \"x\": \"a\" }, { \"y\": 2 }, \"t\"],\n  \"n1\": 3\n}\n";
+    let mut files = Files::new();
+    files.insert("pages/7.json".into(), text.as_bytes().to_vec());
+    // A file without a kind and one that does not parse are not matched.
+    files.insert("data/notes.txt".into(), b"x".to_vec());
+    files.insert("pages/8.json".into(), b"{".to_vec());
+    let found = schema_findings(&files, &schemas);
+    let lines: Vec<(usize, &str)> = found.iter().map(|f| (f.line, f.message.as_str())).collect();
+    assert!(found.iter().all(|f| f.file == "pages/7.json" && f.problem == Problem::Schema), "{found:?}");
+    for (line, part) in [(1, "lacks the key \"name\""), (2, "\"/id\" is less than 1"), (3, "\"/kind\" is none of the values"), (4, "\"/date\" does not match"), (5, "\"/items/1/x\" is string"), (5, "has the key \"y\""), (5, "\"/items/3\" is string"), (6, "\"/n1\" is integer")] {
+        assert!(lines.iter().any(|(l, m)| *l == line && m.contains(part)), "{part} at {line}: {lines:?}");
+    }
+    assert_eq!(found.len(), 8, "{lines:?}");
+
+    // Every file of the demo, as a split project, matches the schemas learnt from it.
+    let prj = demo_project();
+    let demo: Files = split(&prj).unwrap();
+    let learnt = crate::storage::schema::values(demo.iter().map(|(n, c)| (n.as_str(), c.as_slice())), &prj).unwrap();
+    assert_eq!(schema_findings(&demo, &learnt), vec![]);
+    // A text where the demo's pages hold a number.
+    let mut broken = demo.clone();
+    let name = first_page(&broken);
+    let mut v = read(&broken, &name);
+    v["id"] = json!("x");
+    write(&mut broken, &name, &v);
+    assert!(schema_findings(&broken, &learnt).iter().any(|f| f.file == name && f.message.contains("\"/id\"")), "{:?}", schema_findings(&broken, &learnt));
+}
+
+/// The findings of one file against the schemas learnt from `samples`.
+fn matched(samples: &[(&str, &str)], name: &str, text: &str) -> Vec<Finding> {
+    let schemas = crate::storage::schema::values(samples.iter().map(|(name, text)| (*name, text.as_bytes())), &Project::default()).unwrap();
+    schema_findings(&Files::from([(name.to_string(), text.as_bytes().to_vec())]), &schemas)
+}
+
+#[test]
+fn a_group_file_is_named_by_its_wrong_values_not_as_another_form() {
+    let sample = ("data/cables/0.0-15.json", r#"{"0.3": {"id": 3, "name": "W1", "length": 2}}"#);
+    let found = matched(&[sample], sample.0, r#"{"0.3": {"id": 3, "name": 1, "length": "x"}}"#);
+    assert_eq!(found.len(), 2, "{found:?}");
+    assert!(found.iter().any(|f| f.message.contains("\"/0.3/name\"")) && found.iter().any(|f| f.message.contains("\"/0.3/length\"")), "{found:?}");
+}
+
+#[test]
+fn property_values_are_matched_without_samples() {
+    let name = "data/property_rows/0.0-255.json";
+    let row = |value: &str| format!(r#"{{"0.3": {{"id": 3, "values": {{"0.99999": {value}}}}}}}"#);
+    // A property the registry lacks: any form of a row, also a number that is not finite.
+    for value in [r#"{"text": "x"}"#, r#"{"int": 5}"#, r#"{"group": "power", "quantity": "NaN"}"#] {
+        assert_eq!(matched(&[], name, &row(value)), vec![], "{value}");
+    }
+    let found = matched(&[], name, &row(r#"{"txt": "x"}"#));
+    assert!(found.iter().any(|f| f.message.contains("\"txt\"")), "{found:?}");
+}
+
+#[test]
+fn a_file_of_many_wrong_values_names_the_first_and_how_many_more() {
+    let list: Vec<usize> = (0..150).collect();
+    let found = matched(&[], "data/cables/order.json", &serde_json::to_string(&list).unwrap());
+    assert_eq!(found.len(), MOST + 1);
+    assert!(found.iter().any(|f| f.message.ends_with(": 50")), "{found:?}");
+}
+
+#[test]
+fn the_literal_start_of_a_pattern_is_that_of_every_match() {
+    for (pattern, start) in [("^0\\.346\\[[0-9]+\\]$", "0.346["), ("^[0-9]+$", ""), ("^ab?c", "a"), ("^ab|c", ""), ("ab", ""), ("^a\\d", "a")] {
+        assert_eq!(literal_start(pattern), start, "{pattern}");
+    }
+    assert!(matches("^0\\.346\\[[0-9]+\\]$", "0.346[12]") && !matches("^0\\.346\\[[0-9]+\\]$", "0.3461[12]"));
+}
+
+#[test]
+fn the_matcher_knows_every_keyword_of_the_schemas() {
+    fn keywords(schema: &Value, out: &mut BTreeSet<String>) {
+        for (key, value) in schema.as_object().into_iter().flatten() {
+            out.insert(key.clone());
+            match key.as_str() {
+                "properties" | "patternProperties" | "$defs" => value.as_object().unwrap().values().for_each(|s| keywords(s, out)),
+                "items" | "additionalProperties" | "propertyNames" => keywords(value, out),
+                "anyOf" => value.as_array().unwrap().iter().for_each(|s| keywords(s, out)),
+                _ => {}
+            }
+        }
+    }
+    let demo = split(&demo_project()).unwrap();
+    let schemas = crate::storage::schema::values(demo.iter().map(|(n, c)| (n.as_str(), c.as_slice())), &demo_project()).unwrap();
+    let mut used = BTreeSet::new();
+    schemas.values().for_each(|schema| keywords(schema, &mut used));
+    // Annotations, then what `Match` matches: a new keyword is added there first.
+    let known = [
+        "$schema", "$defs", "title", "description", "deprecated",
+        "$ref", "additionalProperties", "anyOf", "const", "enum", "items", "minProperties", "minimum", "pattern", "patternProperties", "properties", "propertyNames", "required", "type",
+    ];
+    let unknown: Vec<&String> = used.iter().filter(|key| !known.contains(&key.as_str())).collect();
+    assert!(unknown.is_empty(), "{unknown:?}");
 }

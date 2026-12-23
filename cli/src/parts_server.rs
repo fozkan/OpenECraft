@@ -20,7 +20,10 @@ pub struct Http;
 
 impl Transport for Http {
     fn fetch(&self, request: &ehttp::Request) -> ehttp::Result<ehttp::Response> {
-        ehttp::fetch_blocking(request)
+        if let Some(why) = openecraft_client::encryption::refused(&request.url) {
+            return Err(why);
+        }
+        openecraft_client::encryption::checked(ehttp::fetch_blocking(request))
     }
 }
 

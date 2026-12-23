@@ -2,6 +2,7 @@
 
 
 use serde::{Deserialize, Serialize};
+use super::options::Item;
 use super::Project;
 use openecraft_i18n::tr;
 
@@ -167,7 +168,12 @@ impl Project {
     /// The locked pages whose wires or connection definition points refer to the class `name`:
     /// renaming or removing it would change them.
     pub fn class_released(&self, name: &str) -> super::released::Refusal {
-        let uses = |pg: &&super::Page| pg.wires.iter().any(|w| w.class == name) || pg.conn_defs.iter().any(|c| c.class == name);
+        let off = |item: &Item| match item {
+            Item::Wire(w) => w.class == name,
+            Item::ConnDef(c) => c.class == name,
+            _ => false,
+        };
+        let uses = |pg: &&super::Page| pg.wires.iter().any(|w| w.class == name) || pg.conn_defs.iter().any(|c| c.class == name) || pg.switched_off_items().iter().any(|s| off(&s.item));
         super::released::Refusal::of(self, self.pages.iter().filter(uses).map(|pg| pg.id))
     }
 
@@ -183,10 +189,10 @@ impl Project {
     }
 
     /// Gives the wires and connection definition points of class `from` the class `to`
-    /// (none for an empty `to`), locked pages too. Returns the number of wires changed.
+    /// (none for an empty `to`), locked pages and switched-off content too. Returns the number of wires changed.
     pub fn rename_class_references(&mut self, from: &str, to: &str) -> usize {
         let mut n = 0;
-        for pg in &mut self.pages {
+        for pg in self.whole_pages_mut() {
             for w in pg.wires.iter_mut().filter(|w| w.class == from) {
                 w.class = to.to_string();
                 n += 1;
@@ -195,6 +201,14 @@ impl Project {
                 c.class = to.to_string();
             }
         }
+        self.each_switched_off_mut(&mut |item| match item {
+            Item::Wire(w) if w.class == from => {
+                w.class = to.to_string();
+                n += 1;
+            }
+            Item::ConnDef(c) if c.class == from => c.class = to.to_string(),
+            _ => {}
+        });
         n
     }
 

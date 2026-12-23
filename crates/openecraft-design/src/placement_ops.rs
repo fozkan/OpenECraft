@@ -5,6 +5,7 @@
 
 use crate::device_boxes::with_points;
 use crate::geom::P;
+use crate::model::inspection::{SourceResult, TestResult};
 use crate::model::released::Refusal;
 use crate::model::{Project, SymbolInst};
 use crate::placements::{self, can_be_placement, draws_main, main_candidates, may_be_main};
@@ -42,7 +43,7 @@ pub fn drawn(prj: &Project, id: u64) -> Result<(usize, &SymbolInst, SymbolRef), 
 }
 
 /// Refuses an edit of released pages among `pages`.
-fn released(prj: &Project, pages: impl IntoIterator<Item = usize>) -> Result<(), String> {
+pub fn released(prj: &Project, pages: impl IntoIterator<Item = usize>) -> Result<(), String> {
     let refusal = Refusal::of(prj, pages.into_iter().map(|i| prj.pages[i].id));
     if refusal.is_empty() {
         Ok(())
@@ -239,6 +240,136 @@ pub fn retag(prj: &mut Project, id: u64, new: &str) -> Result<bool, String> {
     Ok(true)
 }
 
+/// Whether `tag` is a terminal strip, a plug or a PLC card with data of its own.
+fn has_strip_data(prj: &Project, tag: &str) -> bool {
+    prj.strips.contains_key(tag) || prj.plugs.contains_key(tag) || prj.plc_cards.contains_key(tag)
+}
+
+/// Whether `into` is a device of its own that a rename of `from` would meet.
+pub fn meets_device(prj: &Project, from: &str, into: &str) -> bool {
+    from != into && (prj.all_tags().iter().any(|t| t == into) || prj.unplaced_tags().any(|t| t == into))
+}
+
+/// Why the device `from` cannot join the device `into` ([`merge_device`]), whatever the revision; none: it can, once
+/// the pages of `from` are not released ([`ops::rename_released`]).
+pub fn merge_problem(prj: &Project, from: &str, into: &str) -> Option<String> {
+    if let Some(tag) = [from, into].into_iter().find(|t| prj.cable(t).is_some() || prj.harnesses.iter().any(|h| h.tag == **t)) {
+        return Some(tr_fmt!("{} is a cable or a harness and cannot be merged with a device", tag));
+    }
+    // A device is the head of one PLC station.
+    let head = |tag: &str| prj.plc.stations.iter().any(|s| s.tag == tag);
+    if (has_strip_data(prj, from) && has_strip_data(prj, into)) || (head(from) && head(into)) {
+        return Some(tr_fmt!("{} and {} are both a terminal strip, plug or PLC card and cannot be merged", from, into));
+    }
+    // The results of a circuit or a source are one record, and measured values of two are never mixed.
+    let tested = |tag: &str| prj.inspection.results.iter().any(|r| r.circuit == tag && !untested(r));
+    let measured = |tag: &str| prj.inspection.sources.iter().any(|r| r.device == tag && !unmeasured(r));
+    if (tested(from) && tested(into)) || (measured(from) && measured(into)) {
+        return Some(tr_fmt!("{} and {} both have results in the inspection and test report; clear those of one of them first", from, into));
+    }
+    None
+}
+
+/// Whether every value of the results was cleared.
+fn untested(r: &TestResult) -> bool {
+    *r == TestResult { circuit: r.circuit.clone(), rev: r.rev, ..Default::default() }
+}
+
+/// [`untested`] for the results of a source.
+fn unmeasured(r: &SourceResult) -> bool {
+    *r == SourceResult { device: r.device.clone(), rev: r.rev, ..Default::default() }
+}
+
+/// Joins the device `from` with the device `into` (roadmap 2.17, step E of issue #1132): its functions, panel items and
+/// every reference go to `into`, which keeps its id. The parts of both stay, the main part of `into` stays the main
+/// part. A description or property value of `into` stays; `from` fills the missing ones. What does not fit, such as two
+/// main functions, is left to the checks. The caller asks [`merge_problem`] first.
+pub fn merge_device(prj: &mut Project, from: &str, into: &str) {
+    if from == into {
+        return;
+    }
+    let (source, target) = (properties::Object::Device(from.into()), properties::Object::Device(into.into()));
+    // Parts of either device that are ordered stay in the bill of materials.
+    let excluded = |prj: &Project, tag: &str| prj.device_own(tag, "device.exclude_from_bom").is_some_and(|v| v.eq_ignore_ascii_case("true"));
+    let ordered = [from, into].into_iter().any(|t| !excluded(prj, t) && prj.devices.get(t).is_some_and(|d| !d.parts.is_empty()));
+    if let Some(data) = prj.devices.get(from).cloned() {
+        let row = prj.devices.entry(into.to_string()).or_default();
+        row.parts.extend(data.parts);
+        if row.description.is_empty() {
+            row.description = data.description;
+        }
+        row.extra.fill(data.extra);
+    }
+    for key in properties::own_device_keys(prj, from) {
+        let value = properties::stored(prj, &source, &key).map(|v| v.into_owned());
+        if let Some(value) = value.filter(|_| properties::stored(prj, &target, &key).is_none()) {
+            properties::put(prj, &target, &key, &value);
+        }
+    }
+    if ordered && excluded(prj, into) {
+        properties::put(prj, &target, "device.exclude_from_bom", "");
+    }
+    if let (Some(old), Some(new)) = (prj.device_id(from), prj.device_id(into)) {
+        // Rows of properties this version does not know.
+        let rows: Vec<_> = prj.property_rows.of_object(old).filter(|(p, i, _)| prj.property_rows.get(new, *p, *i).is_none()).map(|(p, i, v)| (p, i, v.clone())).collect();
+        for (prop, index, value) in rows {
+            if !properties::all_defs(prj).any(|d| d.id == prop) {
+                prj.property_rows.set(new, prop, index, Some(value));
+            }
+        }
+        let keys: Vec<(String, String)> = prj.foreign_keys.iter().filter(|k| k.object == old).map(|k| (k.system.to_string(), k.foreign.to_string())).collect();
+        // An object has one key per system: a second one stays at the id that is gone, as that of a deleted device, so
+        // that the next import does not create the device again.
+        for (system, foreign) in keys {
+            if prj.foreign_keys.foreign(&system, new).is_none() {
+                prj.foreign_keys.put(&system, &foreign, Some(new));
+            }
+        }
+        // The links by id: the counterpart of a plug, the device a planned one was refined into.
+        prj.plugs.values_mut().filter(|p| p.mate == Some(old)).for_each(|p| p.mate = Some(new));
+        prj.preplanning.segments.iter_mut().flat_map(|s| &mut s.devices).filter(|d| d.refined == old).for_each(|d| d.refined = new);
+    }
+    // One record of results and one place in the field per device.
+    prj.inspection.results.retain(|r| !(untested(r) && (r.circuit == from || r.circuit == into)));
+    prj.inspection.sources.retain(|r| !(unmeasured(r) && (r.device == from || r.device == into)));
+    if prj.field.places.iter().any(|p| p.tag == into) {
+        prj.field.places.retain(|p| p.tag != from);
+    }
+    // The row is joined: the rename below only moves the references.
+    prj.devices.remove(from);
+    ops::rename_device(prj, from, into);
+    // A list that named both devices names the one device once.
+    let once = |list: &mut Vec<crate::model::device_ref::DeviceText>| {
+        let mut seen = false;
+        list.retain(|t| t.as_str() != into || !std::mem::replace(&mut seen, true));
+    };
+    prj.pct_loops.iter_mut().for_each(|l| once(&mut l.devices));
+    prj.review.requests.iter_mut().for_each(|r| once(&mut r.devices));
+    for s in prj.electrical.safety.iter_mut().flat_map(|x| &mut x.subsystems) {
+        once(&mut s.devices);
+        once(&mut s.channel2);
+    }
+    for g in &mut prj.fluid.groups {
+        once(&mut g.members);
+        if g.tag.as_str() == into {
+            g.members.retain(|m| m.as_str() != into);
+        }
+    }
+    for (valve, devices) in &mut prj.fluid.links {
+        once(devices);
+        if valve.as_str() == into {
+            devices.retain(|d| d.as_str() != into);
+        }
+    }
+    prj.fluid.links.retain(|_, devices| !devices.is_empty());
+    for key in ["device.material_owner", "device.driven_by"] {
+        if prj.device_own(into, key).is_some_and(|v| v == into) {
+            properties::put(prj, &target, key, "");
+        }
+    }
+    prj.settle_part_refs();
+}
+
 fn only_main(tag: &str) -> String {
     tr_fmt!("{}: this is the only placement of the main function; move the role with set_main_function or delete the device with delete_device", tag)
 }
@@ -299,6 +430,7 @@ pub fn set_main(prj: &mut Project, id: u64) -> Result<(u64, Vec<u64>), String> {
 /// Exchanges the symbol of the placement `id` for `key` ([`ops::replace_symbol`]), which has as many connection points.
 pub fn replace_symbol(prj: &mut Project, id: u64, key: &str) -> Result<(), String> {
     let (page, s, old) = drawn(prj, id)?;
+    let key = &crate::symlib::inputs::taken_over(prj, key, &s.sym);
     let new = prj.symbol(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
     if old.pins.len() != new.pins.len() {
         return Err(tr_fmt!("{}: symbol {} has {} connection points, the symbol drawn has {}", s.tag, key, new.pins.len(), old.pins.len()));

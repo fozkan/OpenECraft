@@ -346,7 +346,7 @@ fn texts_mut(clip: &mut Clip) -> Vec<&mut String> {
         v.extend(definition.default_values.values_mut());
         v.extend(definition.pins.iter_mut().map(|pin|&mut pin.label));
         for primitive in &mut definition.prims {
-            match primitive {
+            match primitive.plain_mut() {
                 crate::symbols::Prim::Text {text,..}=>v.push(text),
                 crate::symbols::Prim::PropertyBlock(block)=>{
                     v.extend(block.rows.iter_mut().filter_map(|row|match row {

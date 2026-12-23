@@ -88,6 +88,14 @@ macro_rules! page_objects {
             p.pages.iter().map(|pg| usize::from(pg.id == id) $(+ if drawn(ObjectKind::$V) && !pg.may_hold_drawn(id) { 0 } else { pg.$($get)+.iter().filter(|x| x.id == id).count() })*).sum()
         }
 
+        /// How many objects of the kind of `o` the parent `parent` holds; `None`: no such parent.
+        pub fn list_len(p: &Project, parent: u64, o: &Object) -> Option<usize> {
+            match o {
+                Object::Page(_) => (parent == PROJECT).then_some(p.pages.len()),
+                $(Object::$V(_) => p.pages.iter().find(|x| x.id == parent).map(|pg| pg.$($get)+.len()),)*
+            }
+        }
+
         fn exists(p: &Project, id: u64) -> bool {
             p.pages.iter().any(|pg| pg.id == id $(|| ((!drawn(ObjectKind::$V) || pg.may_hold_drawn(id)) && pg.$($get)+.iter().any(|x| x.id == id)))*)
         }

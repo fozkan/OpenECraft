@@ -223,7 +223,7 @@ impl Scope {
             Scope::Project => &["name", "description", "company", "creator", "date", "revision"],
             Scope::Page => &["name", "description", "function", "location", "kind"],
             Scope::Device => &["tag", "description", "part", "parts", "manufacturer"],
-            Scope::Part => &["number", "type_number", "order_number", "manufacturer", "supplier", "description", "group", "certificates", "voltage", "current", "power", "datasheet"],
+            Scope::Part => &["number", "type_number", "order_number", "manufacturer", "supplier", "description", "group", "certificates", "voltage", "current", "power", "power_loss", "datasheet"],
             Scope::Cable => &["tag", "type", "cores", "cross_section", "length", "part", "shielded", "bus"],
             Scope::Connection => &["potential", "kind", "color", "cross_section", "cable", "number", "from", "to"],
             Scope::Potential => &["name", "kind", "voltage", "color", "cross_section", "description"],

@@ -1,3 +1,4 @@
+use openecraft_core::placement_ops;
 use openecraft_core::ops::{self, ClipExt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
@@ -1178,11 +1179,19 @@ impl App {
         let mut asked = None;
         let mut renamed = None;
         let can_rename = self.plugins.command("rename_device").is_some();
+        let mut merge = false;
         let may_start = self.remote.shared.is_none();
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             ui.label(tr_fmt!("New tag for {}", old));
             let r = ui.text_edit_singleline(&mut new);
-            let (problem, released) = ops::rename_problem_split(&self.session.prj, &old, new.trim());
+            // A device that has the tag already is joined, after the dialog said so: by a click, not by Enter.
+            // A tag the plain rename takes (of a cable that shares it with a device) stays a rename.
+            merge = placement_ops::meets_device(&self.session.prj, &old, new.trim()) && old.trim() == old && ops::rename_problem_split(&self.session.prj, &old, new.trim()).0.is_some();
+            let (problem, released) = if merge {
+                (placement_ops::merge_problem(&self.session.prj, &old, new.trim()), ops::rename_released(&self.session.prj, &old))
+            } else {
+                ops::rename_problem_split(&self.session.prj, &old, new.trim())
+            };
             let offered = released.can_start_revision() && may_start;
             let problem = problem.or_else(|| (!released.is_empty() && !offered).then(|| released.message()));
             if offered {
@@ -1191,12 +1200,16 @@ impl App {
             if let Some(p) = &problem {
                 ui.colored_label(crate::style::error(), p);
             }
+            if merge && problem.is_none() {
+                ui.colored_label(crate::style::warning(), tr_fmt!("Device {} exists: {} joins it with its functions, parts and places.", new.trim(), old));
+                ui.weak(tr("The description and the values of the existing device stay; only missing ones are filled in."));
+            }
             let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             let ok = problem.is_none() && can_rename;
             ui.horizontal(|ui| {
-                let button = ui.add_enabled(ok, egui::Button::new(tr("Rename")));
+                let button = ui.add_enabled(ok, egui::Button::new(if merge { tr("Merge devices") } else { tr("Rename") }));
                 let button = if can_rename { button } else { button.on_disabled_hover_text(tr("The plugin of this command is switched off")) };
-                if (button.clicked() || (enter && ok)) && new.trim() != old {
+                if (button.clicked() || (enter && ok && !merge)) && new.trim() != old {
                     if released.is_empty() {
                         renamed = Some(new.trim().to_string());
                     } else {
@@ -1211,13 +1224,17 @@ impl App {
         });
         // A rename that fails leaves the dialog open with what was typed.
         if let Some(text) = renamed {
-            if !self.drawing_steps(ctx, vec![Step::RenameDevice(old.clone(), text)]).is_empty() {
+            if !self.drawing_steps(ctx, vec![if merge { Step::MergeDevice(old.clone(), text) } else { Step::RenameDevice(old.clone(), text) }]).is_empty() {
                 done = true;
             }
         }
         if let Some((old, new, released)) = asked {
             self.ask_next_revision("rename_device", released, move |prj| {
-                ops::rename_device(prj, &old, &new);
+                if merge {
+                    placement_ops::merge_device(prj, &old, &new);
+                } else {
+                    ops::rename_device(prj, &old, &new);
+                }
                 openecraft_core::netlist::ends::align_routes(prj);
                 Ok(())
             });

@@ -30,6 +30,9 @@ fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     log_file::install_from_env();
     install_computer();
+    if std::env::var("OPENECRAFT_REQUIRE_ENCRYPTION").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "0" | "no" | "off")) {
+        openecraft_client::encryption::set_required(false);
+    }
     for note in openecraft_client::places::install_settings() {
         eprintln!("{note}");
     }

@@ -192,7 +192,7 @@ fn rename_pages(prj: &mut Project, ids: &[u64], old: &str, new: &str) {
         return;
     }
     let (old, new) = (prefix_of(prj, old), prefix_of(prj, new));
-    for pg in prj.pages.iter_mut().filter(|p| ids.contains(&p.section) && !p.locked) {
+    for pg in prj.whole_pages_mut().filter(|p| ids.contains(&p.section) && !p.locked) {
         if let Some(rest) = pg.name.strip_prefix(old.as_str()) {
             pg.name = format!("{new}{rest}");
         }
@@ -472,6 +472,16 @@ pub fn set_page_separator(prj: &mut Project, sep: &str) -> Result<(), &'static s
     }
     for (pg, name) in prj.pages.iter_mut().zip(names) {
         pg.name = name;
+    }
+    // The pages of inactive options take the same form.
+    for pg in prj.model_options.switched_off_pages_mut().filter(|p| !p.locked) {
+        let (Some(old), Some(new)) = (old.get(&pg.section), new.get(&pg.section)) else { continue };
+        if new.starts_with(old.as_str()) && pg.name.starts_with(new.as_str()) {
+            continue;
+        }
+        if let Some(rest) = pg.name.strip_prefix(old.as_str()).filter(|r| !r.is_empty()) {
+            pg.name = format!("{new}{rest}");
+        }
     }
     Ok(())
 }

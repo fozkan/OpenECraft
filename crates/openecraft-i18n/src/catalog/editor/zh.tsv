@@ -271,6 +271,7 @@ Ask again before this change	在此更改前再次询问
 Ask or tell the assistant… # names a page or device, / a prompt	向助手提问或下达任务… # 指定页或设备，/ 指定提示词
 Ask the AI assistant	询问 AI 助手
 Ask the AI assistant about the selection	就所选内容询问 AI 助手
+Asks before the two devices are joined	合并两个设备前先询问
 Aspects of the pages	页的方面
 Aspects, identifiers and work areas as a file for other projects	方面、标识符和工作区，作为文件供其他项目使用
 Assembly {}	组件 {}
@@ -600,7 +601,7 @@ Consecutive addresses from the start byte, in schematic order	从起始字节开
 Contact image of coils and overload relays	线圈和热过载继电器的触点映像
 Contact image placed by hand	手动放置的触点映像
 Contacts with connection points	带连接点的触点
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	未激活选项的内容将被隐藏：不会被绘制、评估、生成报表或导出。
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	未激活选项的内容不会被评估、生成报表或导出。在其页上以淡色绘制或隐藏（视图 › 未激活的选项）。
 Context	上下文
 Control point {} added to {}: routing again…	已添加控制点 {}（{}）：正在重新布线…
 Control point {} of {} moved: routing again…	已移动控制点 {}（{}）：正在重新布线…
@@ -775,6 +776,7 @@ Device numbering…	设备编号…
 Device properties	设备属性
 Device selection	设备选择
 Device tags, separated by commas	设备标识符，以逗号分隔
+Device {} exists: {} joins it with its functions, parts and places.	设备 {} 已存在：{} 将连同其功能、部件和位置并入该设备。
 Device, terminal, wire and cable markers for marking software	用于标记软件的设备、端子、导线和电缆标记
 Devices ({})	设备 ({})
 Devices are not copied: a device is placed once.	不复制设备：一个设备只放置一次。
@@ -895,6 +897,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之下
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	放大或缩小符号；其文字保持大小，连接的导线随之移动
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	以淡色绘制未激活选项在页上的内容，否则将其隐藏；不会打印
 Drilling list (CSV)	钻孔列表 (CSV)
 Drilling list of this face (CSV)	此面的钻孔列表 (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	所示面的钻孔图，格式为 DXF、DWG 或 CSV
@@ -1279,6 +1282,7 @@ Import workspaces…	导入工作区…
 Imported	已导入
 Imported {}	已导入 {}
 Imported {} entries of the property library	已导入属性库的 {} 个条目
+Imported {} entries of the property library; kept the project's newer revisions of {}	已导入属性库的 {} 个条目；保留了项目中较新的修订：{}
 Imported {} into the parts database	已将 {} 导入部件数据库
 Imported {} macros	已导入 {} 个宏
 Imported {} page templates	已导入 {} 个页模板
@@ -1548,6 +1552,7 @@ Measured	测量值
 Measures against common cause failure (at least 65 points)	防止共因失效的措施（至少 65 分）
 Median illuminance outside	室外照度中位数
 Merge a symbol library file	合并符号库文件
+Merge devices	合并设备
 Merged with the parts already known: {}	已与已知部件合并：{}
 Messages ({})	消息 ({})
 Messages of this session	本次会话的消息
@@ -1789,6 +1794,7 @@ Not connected yet: no device, no cable. Choose the protective device of its circ
 Not every setting of the settings files of this computer could be read	这台计算机的设置文件中并非所有设置都能读取
 Not found: {}	未找到：{}
 Not imported, as a standard of the project has them: {}	未导入，因为项目的某个标准已有：{}
+Not imported, as the project has newer revisions of them: {}	未导入，因为项目中已有较新的修订：{}
 Not in the project parts – synchronize in parts management	不在项目部件中 – 请在部件管理中同步
 Not known until the project is checked again	在再次检查项目之前未知
 Not led through its control points: see the messages	未经过其控制点：请查看消息
@@ -1981,6 +1987,7 @@ Page templates (JSON) from another project	来自其他项目的页模板 (JSON)
 Page tree	页树
 Page {} (deleted)	页 {}（已删除）
 Page {} ({})	页 {}（{}）
+Page {} belongs to option {}, which is switched off.	页 {} 属于未激活的选项 {}。
 Page {} cannot be told apart by its name, rename it first	无法按名称区分第{}页，请先重命名
 Page {} is locked by {}: nothing can be copied onto it.	页 {} 已被 {} 锁定：无法向其复制任何内容。
 Page {} is now page {}	页 {} 现在是页 {}
@@ -2774,8 +2781,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	打开或关闭机柜门（门上设备及其导线随之移动）；角度在右键菜单中
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	将旋转框架从打开的机柜中转出或转回：安装在框架上的内容随之转动，其导线到铰链为止
 Switch off the check \"{}\"	关闭检查 \"{}\"
+Switch the option on	激活选项
 Switched off for this installation ({})	已为此安装关闭（{}）
 Switched off on this computer ({})	已在此计算机上关闭（{}）
+Switched-off option	未激活的选项
+Switched-off options	未激活的选项
 Switches	开关
 Switches the options with a condition by the configurator options	根据配置器选项切换带条件的选项
 Switches to this workspace with its panes at their default places	切换到此工作区，并将其窗格恢复到默认位置
@@ -2877,6 +2887,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	房间在场地全年气象下的日光：仅靠日光即达到要求照度的使用小时占比、过暗和过亮的小时数、日照小时数，以及所选房间一年中的每个小时
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	各天从左到右，每天的各小时从下到上，以工作面平均照度的颜色表示；线条标出使用小时
 The definition was changed meanwhile: Save replaces that version	定义在此期间已更改：保存将替换该版本
+The description and the values of the existing device stay; only missing ones are filled in.	保留现有设备的说明和数值；仅添加缺少的内容。
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	下一个设备的电缆所来自的回路设备或接线盒：回路在此分支
 The devices do not fit onto the rail	设备无法放入导轨
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	仿真的设备及其状态、电压和电流，以及项目的场景
@@ -2945,12 +2956,14 @@ The names of the pages follow	页的名称随之改变
 The new features of every version of OpenECraft, one page per version	OpenECraft 每个版本的新功能，每个版本一页
 The new symbol cuts {} wires	新符号切断 {} 条导线
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	下一次单击或输入的点成为本页的基点：状态栏显示相对于它的坐标，输入的 x y 从它开始；!x y 输入页面上的点
+The object belongs to option {}, which is switched off.	该对象属于未激活的选项 {}。
 The object has changed in the meantime	对象在此期间已更改
 The open project already has your version	打开的项目已包含你的版本
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	打开的项目有尚未保存到项目服务器的更改。系统会询问是否先保存；只有已保存的更改才包含在副本中。
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	打开的项目是此项目的本地恢复副本。其更改不在项目服务器上，也不包含在副本中。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	打开的项目是本地恢复副本。其更改未保存在项目服务器上；在打开共享项目之前，由您决定将其保存到本地还是放弃。
 The open project keeps its own number of undo steps: {}	打开的项目有自己的撤销步数：{}
+The page belongs to a switched-off option – read only	该页属于未激活的选项 – 只读
 The page has changed	页面已更改
 The page keeps this grid size; the other pages use yours	此页保留该栅格大小；其他页使用您的栅格大小
 The page name gets the section number	页名称获得分节号
@@ -3499,6 +3512,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} are not projects: drop a project file or folder to open one	{} 都不是项目：拖放项目文件或文件夹即可打开
 {} at {}, {}	{} 于 {}，{}
 {} attached to {}	已将 {} 并接到 {}
+{} belongs to option {}, which is switched off.	{} 属于未激活的选项 {}。
 {} bundles, {} branch points	{} 个线缆束，{} 个分支点
 {} bundles, {} branch points, {} cable ties	{} 个线缆束，{} 个分支点，{} 条扎带
 {} bus cables created	已创建 {} 根总线电缆

@@ -168,6 +168,32 @@ pub fn shipped(k: ReportKind) -> Option<ReportDef> {
                 col(tr_const!("Contents"), "contents", 3.0),
             ],
         ),
+        ReportKind::SafetyFunctions => (
+            ReportRoot::Safety,
+            "",
+            vec![
+                col(tr_const!("Safety function"), "function", 1.0),
+                col(tr_const!("Subsystem"), "subsystem", 0.9),
+                col(tr_const!("Category"), "category", 0.5),
+                col(tr_const!("DCavg (%)"), "dc_text", 0.5),
+                col(tr_const!("MTTFd (years)"), "mttfd_text", 0.6),
+                col(tr_const!("PFHd (1/h)"), "pfh_text", 0.6),
+                col(tr_const!("PL"), "pl", 0.6),
+                col(tr_const!("Required"), "required", 0.6),
+                col(tr_const!("Result"), "result", 0.5),
+            ],
+        ),
+        ReportKind::Verification => (
+            ReportRoot::RuleCheck,
+            "",
+            vec![
+                col(tr_const!("Rule set"), "set", 0.8),
+                col(tr_const!("Rule"), "rule", 2.0),
+                col(tr_const!("Checked"), "checked", 0.5),
+                col(tr_const!("Violations"), "violations", 0.5),
+                col(tr_const!("Items"), "items", 1.6),
+            ],
+        ),
         _ => return None,
     };
     Some(ReportDef { name: k.name().into(), root, filter: filter.into(), columns, ..ReportDef::default() })

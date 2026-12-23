@@ -25,7 +25,8 @@ impl Session {
 
     fn look_at_library(&mut self, origin: Origin, all: bool) -> Option<LibraryFiles> {
         let manifest = self.stored_at.clone()?;
-        if self.stored.is_none() || self.lost || self.has_open_ops() {
+        // A session that follows a host gets the changes of the files from it.
+        if self.stored.is_none() || self.lost || self.follows_host() || self.has_open_ops() {
             return None;
         }
         let fs = self.file_system();

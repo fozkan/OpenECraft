@@ -80,12 +80,14 @@ used, so a large database opens quickly.
   becomes a whole variant when it is opened, and the next change of it puts it into the file
   of the base. The check `variant_cycle` reports such a part that is a variant of itself.
   CSV columns `Variant of` and `Variant`. In EPLAN XML and
-  EDZ files each variant of a part (`<variant>`) becomes a whole part of its own, not a
-  part variant: variant 1 (or the first, when none is 1) keeps the part number, a further
-  one without a part number of its own is numbered `<part number>-V<P_ARTICLE_VARIANT>`
-  (`-V2`, `-V3`, …), and one with its own `P_ARTICLE_PARTNR` keeps that.
-  The EPLAN XML export writes every part as a `<part>` of its own, a part variant whole,
-  with its accessory positions, so that imported parts read back as they were.
+  EDZ files variant 1 of a part (`<variant>`; the first, when none is 1) keeps the part
+  number and is the base part, the others become its variants: one without a part number of
+  its own is numbered `<part number>-V<P_ARTICLE_VARIANT>` (`-V2`, `-V3`, …), and one with
+  its own `P_ARTICLE_PARTNR` keeps that. Parts imported by an older version are grouped when
+  they are imported again.
+  The EPLAN XML export writes a part and its variants as one `<part>` with its `<variant>`s,
+  with their accessory positions, so that imported parts read back as they were; a variant
+  whose base is not in the export is a `<part>` of its own.
 - **Typed mounting data** per part (tab *Mounting*): clearances (top, bottom, left,
   right, front, EMC, service space), mounting holes with thread, door, front and face cutouts
   (several per part, each round or rectangular with its centre from the middle of the
@@ -265,7 +267,7 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   shipped with OpenECraft is merged into that part instead of replacing it (the editor,
   Parts Manager and `parts_import`). The known part is the one of the same number, else
   the one of the same order number from the same manufacturer (or the only part with
-  that order number); it keeps its number, and the files and references of the import
+  that order number; a variant is known by its number only); it keeps its number, and the files and references of the import
   follow it. The import's values win; what it lacks stays, such as the part data
   `Fields`, `Rows` and `Module spaces` of the Striebel & John cabinets and panels. The
   group and subgroup stay, the technical data are merged line by line (the import's

@@ -425,7 +425,9 @@ scale, unit), PNG / JPEG images (also in the PDF and SVG export). **Layers**
 bold / italic, transparency and plot style name; new items land on the default layer of their kind;
 DXF / DWG export per layer. *Move up* and *Move down* change the order of the list (command
 `move_layer`; renaming and deleting are `rename_layer` and `remove_layer`); the order is for
-display only and does not change what draws on top.
+display only and does not change what draws on top. The texts of symbols and wires (device tag,
+placed properties, connection point designations, contact image, wire labels) can be put on a layer in the
+text mode and take its colour, text style, transparency and visibility.
 *Export…* and *Import…* of the Layers pane carry the layers with their settings to
 other projects as a settings scheme (the whole scheme carries them too).
 
@@ -634,7 +636,7 @@ into the page) to place it with tag, address and designations. Command:
 
 Where a device appears, the command `list_placements` lists: its symbols on the pages and
 its items in the panel layout, each with its representation type (`multi_line`,
-`single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`), its position and
+`single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`, `layout_3d`), its position and
 whether its connection points are evaluated (`analysed`); a device placed nowhere has an
 empty list.
 

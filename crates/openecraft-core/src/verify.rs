@@ -61,15 +61,7 @@ fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
 /// Device tags something in the project refers to.
 fn used_tags(prj: &Project) -> BTreeSet<String> {
     let mut tags: BTreeSet<String> = prj.pages.iter().flat_map(|p| p.symbols.iter()).map(|s| s.tag.clone()).collect();
-    for p in prj.model_options.options.iter().flat_map(|o| &o.parked) {
-        match &p.item {
-            Item::Symbol(s) => {
-                tags.insert(s.tag.clone());
-            }
-            Item::Page(pg) => tags.extend(pg.symbols.iter().map(|s| s.tag.clone())),
-            _ => {}
-        }
-    }
+    tags.extend(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.clone()));
     tags.extend(prj.layout.enclosures.iter().flat_map(|e| e.items.iter()).map(|i| i.tag.clone()));
     tags.remove("");
     tags
@@ -137,11 +129,8 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         };
         push(severity, fault.message(&tag), Some((pi, id)), repairable);
     }
-    // Parked pages of model options are written like the pages: they can name a lost row too.
-    for pg in prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
-        crate::model::options::Item::Page(pg) => Some(pg),
-        _ => None,
-    }) {
+    // Switched-off pages are written like the pages: they can name a lost row too.
+    for pg in prj.whole_pages().skip(prj.pages.len()) {
         for id in crate::model::structure_refs::missing_rows(pg) {
             push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again", pg.name, id), None, false);
         }
@@ -200,20 +189,32 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     }
 
     // Options.
+    let off: BTreeSet<u64> = prj.switched_off_ids().into_iter().collect();
     for o in &prj.model_options.options {
         if !o.condition.is_empty() {
             if let Err(e) = prj.configuration.holds(&o.condition) {
                 push(Severity::Error, tr_fmt!("Option {}: {}", o.name, e), None, false);
             }
         }
-        let parked: BTreeSet<u64> = o.parked.iter().map(|p| p.item.id()).collect();
-        let missing = o.members.iter().filter(|id| !parked.contains(id) && !crate::options::in_pages(prj, **id) && !in_parked_page(o, **id)).count();
+        let missing = o.members.iter().filter(|id| !off.contains(id) && !crate::options::in_pages(prj, **id)).count();
         if missing > 0 {
             push(Severity::Warning, tr_fmt!("Option {}: {} assigned objects no longer exist", o.name, missing), None, true);
         }
         if !o.active {
             push(Severity::Info, tr_fmt!("Option {} is inactive: its content is hidden", o.name), None, false);
         }
+    }
+    for (item, page) in prj.lost_content() {
+        let name = match item {
+            Item::Symbol(s) if !s.tag.is_empty() => s.tag.clone(),
+            Item::Page(pg) => pg.name.clone(),
+            item => item.id().to_string(),
+        };
+        let message = match page {
+            0 => tr_fmt!("Option content {} is kept without a page: the project holds another state of it", name),
+            page => tr_fmt!("Option content {} is kept without a page: its page {} no longer exists", name, page),
+        };
+        push(Severity::Warning, message, None, false);
     }
 
     // Subprojects.
@@ -232,10 +233,6 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
 
     let count = |sev| an.issues.iter().filter(|i| i.severity == sev).count();
     Verification { findings: v, check_errors: count(Severity::Error), check_warnings: count(Severity::Warning) }
-}
-
-fn in_parked_page(o: &crate::options::ModelOption, id: u64) -> bool {
-    o.parked.iter().any(|p| matches!(&p.item, Item::Page(pg) if crate::options::item_ids(pg).contains(&id)))
 }
 
 /// Repairs the repairable findings. Returns what was done.
@@ -323,11 +320,12 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     }
 
     let mut members = 0;
+    let off: BTreeSet<u64> = prj.switched_off_ids().into_iter().collect();
     let exists: Vec<BTreeSet<u64>> = prj
         .model_options
         .options
         .iter()
-        .map(|o| o.members.iter().copied().filter(|id| o.parked.iter().any(|p| p.item.id() == *id) || crate::options::in_pages(prj, *id) || in_parked_page(o, *id)).collect())
+        .map(|o| o.members.iter().copied().filter(|id| off.contains(id) || crate::options::in_pages(prj, *id)).collect())
         .collect();
     for (o, keep) in prj.model_options.options.iter_mut().zip(exists) {
         members += o.members.len() - keep.len();

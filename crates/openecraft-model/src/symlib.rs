@@ -12,17 +12,17 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{dist_to_segment, p, P, R, GRID};
 use crate::model::standards::{Standards, GENERAL};
-use crate::model::symlib::intern;
-pub use crate::model::symlib::{to_def, translate};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
-use std::sync::{Arc, Mutex};
-pub use crate::model::symlib::{order_cmp, UserPin, UserSymbol};
+use std::sync::{Arc, Mutex, OnceLock};
+pub use crate::model::symlib::{order_cmp, InputKind, SymbolInput, UserPin, UserSymbol};
+pub use inputs::library_key;
 pub mod ema;
 mod front_view;
+pub mod inputs;
 
 /// The kind of library item of symbols.
 const SYMBOL: &str = "symbol";
@@ -80,6 +80,7 @@ pub fn scale_def(def: &SymbolDef, factor: f32, key: &str) -> SymbolDef {
             Prim::Text { pos, text, size, anchor, angle, color } => Prim::Text { pos: q(*pos), text: text.clone(), size: *size, anchor: *anchor, angle: *angle, color: *color },
             Prim::Field { kind, pos, size, anchor, angle } => Prim::Field { kind: *kind, pos: q(*pos), size: *size, anchor: *anchor, angle: *angle },
             Prim::PropertyBlock(block) => Prim::PropertyBlock(symbols::PropertyBlock { pos: q(block.pos), ..block.clone() }),
+            Prim::When { .. } => prim.clone(), // a definition has none
         })
         .collect();
     let pins: Vec<PinDef> = def.pins.iter().map(|x| PinDef { pos: q(x.pos), ..x.clone() }).collect();
@@ -111,6 +112,7 @@ impl Default for UserSymbol {
             auto_number: false,
             show_tag: true,
             show_pin_labels: true,
+            inputs: Vec::new(),
             prims: Vec::new(),
             pins: Vec::new(),
             fluid_ports: Default::default(),
@@ -145,7 +147,54 @@ impl SymbolLibrary {
     }
 }
 
+/// Interned copy of a string: user symbols need `&'static str` like the built-in
+/// definitions; equal strings share one allocation, so editing leaks nothing new.
+fn intern(s: &str) -> &'static str {
+    static NAMES: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
+    let mut names = NAMES.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    match names.get(s) {
+        Some(n) => n,
+        None => {
+            let n: &'static str = Box::leak(s.to_string().into_boxed_str());
+            names.insert(n);
+            n
+        }
+    }
+}
 
+/// Definition of a user symbol as the editor and the netlist see it; one with inputs as its
+/// defaults draw it.
+pub fn to_def(u: &UserSymbol) -> SymbolDef {
+    let u = &*inputs::resolve(u, &Default::default()).0;
+    SymbolDef {
+        key: intern(&u.key),
+        name: intern(&u.name),
+        category: u.category.unwrap_or(match u.domain {
+            SymbolDomain::Electrical if u.single_line => Category::SingleLine,
+            SymbolDomain::Electrical => Category::User,
+            SymbolDomain::Fluid => Category::Fluid,
+            SymbolDomain::Process => Category::Process,
+        }),
+        library: intern(&u.library),
+        letter: intern(&u.letter),
+        func: u.func,
+        plc_point: u.plc_point.filter(|_| u.func == Func::Plc),
+        plc_channel: u.plc_channel.clone(),
+        plc_channels: u.plc_channels.clone(),
+        prims: u.prims.clone(),
+        pins: u.pins.iter().map(|x| PinDef { pos: x.pos, label: intern(&x.label), internal: x.internal }).collect(),
+        fluid_ports: u.fluid_ports.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, kind)| (*i, *kind)).collect(),
+        pin_directions: u.pin_directions.iter().filter(|(i,_)|**i<u.pins.len()).map(|(i,mask)|(*i,*mask&15)).collect(),
+        pin_label_sides: u.pin_label_sides.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, side)| (*i, *side)).collect(),
+        directed_junction: u.directed_junction && u.func == Func::Junction,
+        bridges: u.bridges.iter().copied().filter(|(a, b)| *a < u.pins.len() && *b < u.pins.len()).collect(),
+        default_label: intern(&u.default_label),
+        auto_number: u.auto_number,
+        show_tag: u.show_tag && u.func.has_tag(),
+        show_pin_labels: u.show_pin_labels,
+        bounds: symbols::bounds_of(&u.prims, u.pins.iter().map(|x| x.pos)),
+    }
+}
 
 fn hash_point(q: P, h: &mut impl Hasher) {
     q.x.to_bits().hash(h);
@@ -208,6 +257,10 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
             hash_point(block.step, h);
             (block.size.to_bits(), std::mem::discriminant(&block.anchor), block.angle.to_bits(), block.align, block.color).hash(h);
         }
+        Prim::When { when, draw } => {
+            when.hash(h);
+            hash_prim(draw, h);
+        }
     }
 }
 
@@ -258,6 +311,7 @@ fn hash_symbols(list: &[UserSymbol], mut h: impl Hasher) -> u64 {
             hash_point(pin.pos, &mut h);
             pin.label.hash(&mut h);
             if pin.internal { true.hash(&mut h); }
+            if !pin.when.is_empty() { ("when", &pin.when).hash(&mut h); }
         }
         u.bridges.hash(&mut h);
         if !u.fluid_ports.is_empty() {
@@ -271,6 +325,7 @@ fn hash_symbols(list: &[UserSymbol], mut h: impl Hasher) -> u64 {
         if let Some(category) = u.category { ("category", format!("{category:?}")).hash(&mut h); }
         if let Some(kind) = u.function_kind { ("function_kind", kind).hash(&mut h); }
         if u.latching { "latching".hash(&mut h); }
+        if !u.inputs.is_empty() { ("inputs", &u.inputs).hash(&mut h); }
     }
     h.finish()
 }
@@ -288,16 +343,87 @@ pub fn front_views() -> FrontViews {
     Box::new(move |part| cache.front_view(part))
 }
 
+/// The user symbols of one state of a project, their definitions by key and what was made from them.
+type Table = (crate::model::symlib::SymbolList, Defs, Arc<Made>);
+
 /// The user symbols of one project by key, rebuilt when the list changes. A
 /// [`Project`] carries one; clones of a project share it until their symbols differ.
 #[derive(Clone, Default)]
-pub struct SymbolCache(Arc<Mutex<Option<(crate::model::symlib::SymbolList, Defs, Scaled)>>>, front_view::FrontCache, Arc<Mutex<Option<Arc<SymbolStandards>>>>);
+pub struct SymbolCache(Arc<Mutex<Option<Table>>>, front_view::FrontCache, Arc<Mutex<Option<Arc<SymbolStandards>>>>);
 
 /// Most scaled symbols kept: dragging a factor looks up a new one in every frame.
 pub const MAX_SCALED: usize = 64;
 
-/// Scaled user symbols by their key, made when they are first looked up.
-type Scaled = Arc<Mutex<HashMap<String, Arc<SymbolDef>>>>;
+/// Most symbols with values of their own kept: a project places far fewer combinations.
+const MAX_VARIANTS: usize = 1024;
+
+/// The user symbols and, by their key, those made of them when they are first looked up.
+#[derive(Default)]
+pub struct Made {
+    list: crate::model::symlib::SymbolList,
+    pub scaled: Mutex<HashMap<String, Arc<SymbolDef>>>,
+    /// Symbols drawn with values of their own ([`inputs`]).
+    variants: Mutex<HashMap<String, Arc<SymbolDef>>>,
+}
+
+impl Made {
+    /// The definition of the key `key` (without a scale) with values; `None` for one without.
+    fn variant(&self, key: &str) -> Option<Arc<SymbolDef>> {
+        let library = library_key(key);
+        if library == key {
+            return None;
+        }
+        let mut variants = self.variants.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(d) = variants.get(key) {
+            return Some(d.clone());
+        }
+        let u = self.list.iter().find(|u| u.key == library)?;
+        let drawn = inputs::resolve(u, &inputs::values_of(key)).0;
+        let def = Arc::new(SymbolDef { key: intern(key), ..to_def(&drawn) });
+        if variants.len() >= MAX_VARIANTS {
+            variants.clear();
+        }
+        variants.insert(key.to_string(), def.clone());
+        Some(def)
+    }
+}
+
+/// The shipped symbol of `key`, a key with values, as `standards` draw it. The shipped symbols are
+/// the same for every project: so are these.
+fn shipped_variant(standards: Option<&SymbolStandards>, key: &str) -> Option<SymbolRef> {
+    type Variants = HashMap<String, Vec<(&'static str, Arc<SymbolDef>)>>;
+    static VARIANTS: OnceLock<Mutex<Variants>> = OnceLock::new();
+    let library = library_key(key);
+    if library == key {
+        return None;
+    }
+    let (standard, def, _) = resolve(standards, library)?;
+    let Some(u) = symbols::source(standard, library) else { return Some(SymbolRef::Builtin(def)) };
+    let mut variants = VARIANTS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, d)) = variants.get(key).and_then(|v| v.iter().find(|(s, _)| *s == standard)) {
+        return Some(SymbolRef::User(d.clone()));
+    }
+    let drawn = inputs::resolve(u, &inputs::values_of(key)).0;
+    let drawn = Arc::new(SymbolDef { key: intern(key), name: def.name, letter: def.letter, category: def.category, ..to_def(&drawn) });
+    if variants.len() >= MAX_VARIANTS {
+        variants.clear();
+    }
+    variants.entry(key.to_string()).or_default().push((standard, drawn.clone()));
+    Some(SymbolRef::User(drawn))
+}
+
+/// The symbol a placed key names as its library has it, with its inputs and conditions: a user
+/// symbol of `prj`, or a shipped one with inputs as the project's standards draw it.
+pub fn library_symbol<'a>(prj: &'a Project, key: &str) -> Option<&'a UserSymbol> {
+    let key = library_key(key);
+    prj.symbols.iter().find(|u| u.key == key).or_else(|| {
+        if !symbols::has_inputs(symbols::alias(key).map_or(key, |(_, key)| key)) {
+            return None;
+        }
+        let (standard, _, _) = resolve(prj.symbol_table().standards.as_deref(), key)?;
+        symbols::source(standard, key)
+    })
+}
 
 impl SymbolCache {
     /// The 2D front view of a part: its own, else the mounting panel drawing of its
@@ -315,9 +441,9 @@ impl SymbolCache {
         let mut cache = self.0.lock().unwrap_or_else(|e| e.into_inner());
         if cache.as_ref().is_none_or(|(have, _, _)| !have.same_snapshot(list)) {
             let defs = list.iter().map(|u| (u.key.clone(), Arc::new(to_def(u)))).collect();
-            *cache = Some((list.clone(), Arc::new(defs), Scaled::default()));
+            *cache = Some((list.clone(), Arc::new(defs), Arc::new(Made { list: list.clone(), ..Made::default() })));
         }
-        Symbols { user: cache.as_ref().map(|(_, defs, _)| defs.clone()), scaled: cache.as_ref().map(|(_, _, s)| s.clone()).unwrap_or_default(), standards }
+        Symbols { user: cache.as_ref().map(|(_, defs, _)| defs.clone()), made: cache.as_ref().map(|(_, _, m)| m.clone()).unwrap_or_default(), standards }
     }
 
     /// The list of standards of `standards` for symbols, kept while it stays the same.
@@ -392,6 +518,7 @@ pub fn resolve(standards: Option<&SymbolStandards>, key: &str) -> Option<(&'stat
     if key.starts_with(PREFIX) {
         return None;
     }
+    let key = library_key(key);
     if let Some(found) = standards.and_then(|s| s.resolve(key)) {
         return Some(found);
     }
@@ -408,7 +535,7 @@ pub fn resolve(standards: Option<&SymbolStandards>, key: &str) -> Option<(&'stat
 #[derive(Clone, Default)]
 pub struct Symbols {
     pub user: Option<Defs>,
-    pub scaled: Scaled,
+    pub made: Arc<Made>,
     /// The project's list of standards for symbols; `None`: without a list.
     pub standards: Option<Arc<SymbolStandards>>,
 }
@@ -433,23 +560,29 @@ impl Symbols {
         if let Some(d) = self.standards.as_deref().and_then(|s| s.resolve(key)) {
             return Some(SymbolRef::Builtin(d.1));
         }
-        if let Some(d) = symbols::builtin(key) {
+        if let Some(d) = symbols::builtin_plain(key) {
             return Some(SymbolRef::Builtin(d));
         }
         if !key.starts_with(PREFIX) {
-            return None;
+            return shipped_variant(self.standards.as_deref(), key);
         }
         let user = self.user.as_ref()?;
         if let Some(d) = user.get(key) {
             return Some(SymbolRef::User(d.clone()));
         }
         let (base, factor) = scale_of(key);
-        let def = user.get(base)?;
-        let mut scaled = self.scaled.lock().unwrap_or_else(|e| e.into_inner());
+        let def = match user.get(base) {
+            Some(d) => d.clone(),
+            None => self.made.variant(base)?,
+        };
+        if base == key {
+            return Some(SymbolRef::User(def));
+        }
+        let mut scaled = self.made.scaled.lock().unwrap_or_else(|e| e.into_inner());
         if scaled.len() >= MAX_SCALED && !scaled.contains_key(key) {
             scaled.clear();
         }
-        let d = scaled.entry(key.to_string()).or_insert_with(|| Arc::new(scale_def(def, factor, key)));
+        let d = scaled.entry(key.to_string()).or_insert_with(|| Arc::new(scale_def(&def, factor, key)));
         Some(SymbolRef::User(d.clone()))
     }
 }
@@ -502,6 +635,10 @@ pub fn new_key(existing: &[UserSymbol], name: &str) -> String {
 /// Editable copy of a built-in (or other) symbol.
 pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
     let name = unique_name(existing, "User", &format!("{} (copy)", def.name));
+    if let Some(source) = symbols::source_of(def) {
+        // One with inputs is copied with them, not as its values draw it.
+        return UserSymbol { key: new_key(existing, &name), based_on: source.key.clone(), name, library: "User".into(), letter: def.letter.into(), category: None, function_kind: None, latching: false, ..source.clone() };
+    }
     UserSymbol {
         key: new_key(existing, &name),
         ema_revision: None,
@@ -523,6 +660,7 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
         plc_point: def.plc_point,
         plc_channel: def.plc_channel.clone(),
         plc_channels: def.plc_channels.clone(),
+        inputs: Vec::new(),
         default_label: def.default_label.into(),
         default_function_text: existing.iter().find(|u| u.key == def.key).map(|u| u.default_function_text.clone()).unwrap_or_default(),
         default_values: existing.iter().find(|u| u.key == def.key).map(|u| u.default_values.clone()).unwrap_or_default(),
@@ -530,7 +668,7 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
         show_tag: def.show_tag,
         show_pin_labels: def.show_pin_labels,
         prims: def.prims.clone(),
-        pins: def.pins.iter().map(|x| UserPin { pos: x.pos, label: x.label.into(), internal: x.internal }).collect(),
+        pins: def.pins.iter().map(|x| UserPin { pos: x.pos, label: x.label.into(), internal: x.internal, when: String::new() }).collect(),
         fluid_ports: def.fluid_ports.clone(),
         pin_directions: def.pin_directions.clone(),
         pin_label_sides: def.pin_label_sides.clone(),
@@ -542,17 +680,22 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
     }
 }
 
+/// The placed symbols, those of inactive options too: they need their definition when the option is active again.
+fn placed(prj: &Project) -> impl Iterator<Item = &crate::model::SymbolInst> {
+    prj.pages.iter().flat_map(|pg| pg.symbols.iter()).chain(prj.switched_off().flat_map(|item| item.symbols()))
+}
+
 /// Number of placed instances of a symbol, at any scale.
 pub fn usage(prj: &Project, key: &str) -> usize {
-    prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| scale_of(&s.sym).0 == key).count()
+    placed(prj).filter(|s| library_key(&s.sym) == key).count()
 }
 
 /// The number of placed instances of every symbol the pages use, at any scale ([`usage`] of all of them in one
 /// pass): the keys of user and built-in symbols alike.
 pub fn usage_counts(prj: &Project) -> HashMap<String, usize> {
     let mut counts = HashMap::new();
-    for s in prj.pages.iter().flat_map(|pg| pg.symbols.iter()) {
-        *counts.entry(scale_of(&s.sym).0.to_string()).or_insert(0) += 1;
+    for s in placed(prj) {
+        *counts.entry(library_key(&s.sym).to_string()).or_insert(0) += 1;
     }
     counts
 }
@@ -563,7 +706,7 @@ pub fn usage_counts(prj: &Project) -> HashMap<String, usize> {
 /// symbol that is gone from the project give `None`.
 pub fn selected(prj: &Project, page: usize, selection: &BTreeSet<u64>) -> Option<String> {
     let s = prj.pages.get(page)?.symbols.iter().find(|s| selection.contains(&s.id))?;
-    let key = scale_of(&s.sym).0;
+    let key = library_key(&s.sym);
     prj.symbols.iter().any(|u| u.key == key).then(|| key.to_string())
 }
 
@@ -613,6 +756,7 @@ pub fn problems(u: &UserSymbol) -> Vec<String> {
     if u.func.has_tag() && u.letter.trim().is_empty() {
         v.push(tr("No identifying letter for the device tag.").into());
     }
+    v.extend(inputs::problems(u));
     v
 }
 
@@ -664,6 +808,7 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
                 text_distance(pos, "…", block.size, block.anchor, pos + p(cos * delta.x - sin * delta.y, sin * delta.x + cos * delta.y))
             }).fold(f32::INFINITY, f32::min)
         }
+        Prim::When { draw, .. } => prim_distance(draw, q),
     }
 }
 
@@ -672,33 +817,36 @@ fn field_sample(kind: &FieldKind) -> &'static str {
     if matches!(kind, FieldKind::Tag | FieldKind::TagName | FieldKind::Product(_)) { "-K1" } else { "1" }
 }
 
-/// The box of a text of `size` at `pos` (its height is the size, its width the letters); the angle is not taken.
-fn text_extent(pos: P, text: &str, size: f32, anchor: Anchor) -> R {
+/// The box around a text of `size` at `pos`, turned by `angle` (its height is the size, its width the letters).
+fn text_extent(pos: P, text: &str, size: f32, anchor: Anchor, angle: f32) -> R {
     let w = text.chars().count().max(1) as f32 * size * crate::text::LETTER;
     let x0 = match anchor {
-        Anchor::Left => pos.x,
-        Anchor::Center => pos.x - w / 2.0,
-        Anchor::Right => pos.x - w,
+        Anchor::Left => 0.0,
+        Anchor::Center => -w / 2.0,
+        Anchor::Right => -w,
     };
-    R::from_points(p(x0, pos.y - size * 0.6), p(x0 + w, pos.y + size * 0.6))
+    let mut b = R::nothing();
+    for corner in R::from_points(p(x0, -size * 0.6), p(x0 + w, size * 0.6)).corners() {
+        b.extend(pos + corner.turned(angle));
+    }
+    b
 }
 
 /// The extent of a graphic, and of a text, field or property block as the box of its texts.
 fn prim_extent(prim: &Prim) -> R {
     match prim {
-        Prim::Text { pos, text, size, anchor, .. } => text_extent(*pos, text, *size, *anchor),
-        Prim::Field { pos, size, anchor, kind, .. } => text_extent(*pos, field_sample(kind), *size, *anchor),
+        Prim::Text { pos, text, size, anchor, angle, .. } => text_extent(*pos, text, *size, *anchor, angle.unwrap_or_default()),
+        Prim::Field { pos, size, anchor, kind, angle } => text_extent(*pos, field_sample(kind), *size, *anchor, angle.unwrap_or_default()),
         Prim::PropertyBlock(block) => block.rows.iter().enumerate().fold(R::nothing(), |mut b, (i, row)| {
             let sample = match row {
                 symbols::BlockRow::Property(name) => name.as_str(),
                 symbols::BlockRow::Text(text) => text.as_str(),
                 symbols::BlockRow::Field(kind) => field_sample(kind),
             };
-            let row = text_extent(block.row_pos(i, block.rows.len()), sample, block.size, block.anchor);
-            b.extend(row.min);
-            b.extend(row.max);
+            b.union(text_extent(block.row_pos(i, block.rows.len()), sample, block.size, block.anchor, block.angle));
             b
         }),
+        Prim::When { draw, .. } => prim_extent(draw),
         _ => symbols::prim_bounds(prim),
     }
 }
@@ -832,6 +980,23 @@ pub fn distribute(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
     }
 }
 
+/// Moves a primitive by `d`.
+pub fn translate(prim: &mut Prim, d: P) {
+    match prim {
+        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
+            for q in corners { *q = *q + d; }
+        }
+        Prim::Line { a, b, .. } => {
+            *a = *a + d;
+            *b = *b + d;
+        }
+        Prim::Poly { pts, .. } | Prim::Path {pts,..} => pts.iter_mut().for_each(|q| *q = *q + d),
+        Prim::Circle { c, .. } => *c = *c + d,
+        Prim::Text { pos, .. } | Prim::Field { pos, .. } => *pos = *pos + d,
+        Prim::PropertyBlock(block) => block.pos = block.pos + d,
+        Prim::When { draw, .. } => translate(draw, d),
+    }
+}
 
 /// Removes a pin and fixes the bridges that refer to pins after it.
 pub fn remove_pin(u: &mut UserSymbol, i: usize) {

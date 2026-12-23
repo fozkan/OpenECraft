@@ -68,9 +68,9 @@ impl Project {
         }
     }
 
-    /// Gives the tag of `plan` and marks it as given automatically.
-    fn allocate_by(&mut self, plan: TagPlan) -> String {
-        let (tag, counter) = self.next_of(plan, &BTreeSet::new());
+    /// Gives the tag of `plan` with the names of `reserved` taken too and marks it as given automatically.
+    fn allocate_by(&mut self, plan: TagPlan, reserved: &BTreeSet<String>) -> String {
+        let (tag, counter) = self.next_of(plan, reserved);
         match counter {
             Some((c, n)) => self.numbering.record(DEVICE, &c.scope(), &tag, Some(n + c.step.max(1))),
             None => self.numbering.record(DEVICE, &tag, &tag, None),
@@ -88,7 +88,7 @@ impl Project {
     /// given automatically.
     pub fn allocate_device_tag(&mut self, at: Option<(usize, P)>, structure: &str, letter: &str) -> String {
         let plan = self.tag_plan(self.device_tags.format_of(letter), at, structure, letter);
-        self.allocate_by(plan)
+        self.allocate_by(plan, &BTreeSet::new())
     }
 
     /// Next free tag of `letter` in `structure` without a place, e.g. `=A1-K3` (counted per structure, as `=A1-K1` and
@@ -105,8 +105,30 @@ impl Project {
 
     /// Gives the tag [`Project::next_tag`] previews, marked as given automatically.
     pub fn allocate_tag(&mut self, structure: &str, letter: &str) -> String {
+        self.allocate_tag_reserved(structure, letter, &BTreeSet::new())
+    }
+
+    /// Takes back the device tags given since `before` that no object has: a paste may give a tag and then rename the
+    /// device. Their numbers are free again.
+    pub fn drop_unused_tags(&mut self, before: Numbering) {
+        let given = self.numbering.given.split_off(before.given.len().min(self.numbering.given.len()));
+        let used: BTreeSet<&str> = self.tags_in_use().collect();
+        let kept: Vec<Given> = given.iter().filter(|g| g.group != DEVICE || used.contains(g.value.as_str())).cloned().collect();
+        if kept.len() == given.len() {
+            self.numbering.given.extend(kept);
+            return;
+        }
+        self.numbering = before;
+        for g in kept {
+            self.numbering.record(&g.group, &g.scope, &g.value, g.next);
+        }
+        self.numbering.key_by_ids(&self.structures);
+    }
+
+    /// Gives the tag [`Project::next_tag_reserved`] previews, marked as given automatically.
+    pub fn allocate_tag_reserved(&mut self, structure: &str, letter: &str, reserved: &BTreeSet<String>) -> String {
         let plan = self.tag_plan(PLAIN, None, structure, letter);
-        self.allocate_by(plan)
+        self.allocate_by(plan, reserved)
     }
 }
 

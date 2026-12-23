@@ -234,6 +234,126 @@ fn a_device_is_fitted_with_a_drilling_pattern_of_its_part() {
 }
 
 #[test]
+fn a_device_snaps_by_a_pair_of_points_onto_a_rail_and_reloads_as_it_was() {
+    use openecraft_core::{archive, storage};
+    let mut prj = Project::default();
+    let rail = |id, y| PanelItem { id, kind: panel::ItemKind::Rail, x: 20.0, y, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
+    let device = PanelItem { id: 903, kind: panel::ItemKind::Device, tag: "-K1".into(), x: 200.0, y: 210.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), items: vec![rail(901, 50.0), rail(902, 250.0), device], ..Default::default() });
+    let mut s = with_project(prj);
+    let read = |s: &mut Session, id: u64| run(s, "list_mounting_points", json!({ "enclosure": "+C1", "id": id })).unwrap()[0].clone();
+    let end = read(&mut s, 902)["receivers"].as_array().unwrap().iter().find(|r| r["key"] == "end").unwrap()["at"].clone();
+    assert_eq!(end, json!([420.0, 267.5, 7.5]));
+    assert!(read(&mut s, 903).get("pair").is_none());
+    // The nearest rail, by the right edge of the device on the right end of the rail.
+    let it = run(&mut s, "mount_panel_item", json!({ "enclosure": "+C1", "id": 903, "handle": "end", "receiver": "end" })).unwrap();
+    assert_eq!((&it["mounted_on"], &it["x"], &it["y"], &it["handle"], &it["receiver"]), (&json!(902), &json!(380.0), &json!(222.5), &json!("end"), &json!("end")));
+    let mounted = read(&mut s, 903);
+    assert_eq!(mounted["handles"].as_array().unwrap().iter().find(|h| h["key"] == "end").unwrap()["at"], end);
+    assert_eq!(mounted["pair"], json!({ "rail": 902, "handle": "end", "receiver": "end", "holds": true }));
+    // As a project folder and as one file.
+    let prj = s.project().unwrap().clone();
+    let (folder, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
+    assert_eq!(folder.layout, prj.layout);
+    let (file, _) = archive::read_project(prj.to_json().as_bytes()).unwrap();
+    assert_eq!(file.layout, prj.layout);
+    // The rail takes the device along; moved along the rail it leaves the point.
+    run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 902, "y": 300 })).unwrap();
+    assert_eq!(read(&mut s, 903)["pair"]["holds"], true);
+    let it = run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 903, "x": 100 })).unwrap();
+    assert_eq!((&it["mounted_on"], &it["handle"]), (&json!(902), &json!("")));
+    // Refused without a change.
+    let before = s.project().unwrap().to_json();
+    for bad in [json!({ "id": 903, "handle": "start", "receiver": "end" }), json!({ "id": 901 }), json!({ "id": 1 }), json!({ "id": 903, "offset": -1 }), json!({ "id": 903, "handle": "top" })] {
+        let mut args = bad.clone();
+        args["enclosure"] = json!("+C1");
+        assert!(run(&mut s, "mount_panel_item", args).is_err(), "{bad}");
+    }
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+#[test]
+fn a_constraint_of_each_kind_reloads_as_it_was_and_is_broken_by_a_move() {
+    use openecraft_core::{archive, storage};
+    let mut prj = Project::default();
+    let device = |id, tag: &str, x| PanelItem { id, kind: panel::ItemKind::Device, tag: tag.into(), x, y: 210.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { id: 900, name: "+C1".into(), items: vec![device(901, "-K1", 100.0), device(902, "-K2", 100.0)], ..Default::default() });
+    let mut s = with_project(prj);
+    let add = |s: &mut Session, extra: Value| {
+        let mut args = json!({ "enclosure": "+C1", "item": 901 });
+        args.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        run(s, "add_constraint", args)
+    };
+    for c in [
+        json!({ "kind": "coincide", "other": 902, "point": "end", "other_point": "end" }),
+        json!({ "kind": "align", "other": 902, "axis": "x" }),
+        json!({ "kind": "distance", "other": 902 }),
+        json!({ "kind": "offset", "other": 902, "axis": "x", "value": 0 }),
+        json!({ "kind": "angle", "other": 902, "value": 360 }),
+        json!({ "kind": "fix" }),
+    ] {
+        let added = add(&mut s, c.clone()).unwrap();
+        assert_eq!((&added["state"], &added["driving"]), (&json!("satisfied"), &json!(true)), "{c}");
+    }
+    let states = |s: &mut Session| -> Vec<String> { run(s, "list_constraints", json!({ "enclosure": "+C1" })).unwrap().as_array().unwrap().iter().map(|c| c["state"].as_str().unwrap().to_string()).collect() };
+    assert_eq!(states(&mut s), ["satisfied"; 6]);
+    // As a project folder and as one file.
+    let prj = s.project().unwrap().clone();
+    assert_eq!(prj.layout.enclosures[0].constraints.len(), 6);
+    let (folder, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
+    assert_eq!(folder.layout, prj.layout);
+    let (file, _) = archive::read_project(prj.to_json().as_bytes()).unwrap();
+    assert_eq!(file.layout, prj.layout);
+    // A move is not stopped; the check reports what it breaks.
+    let found = |s: &Session| s.plugins.check(s.project().unwrap(), &openecraft_core::analysis::Analysis::build(s.project().unwrap())).iter().filter(|i| i.check == "layout_constraints").count();
+    assert_eq!(found(&s), 0);
+    run(&mut s, "set_panel_item", json!({ "enclosure": "+C1", "id": 902, "x": 130 })).unwrap();
+    assert_eq!(states(&mut s), ["broken", "broken", "broken", "broken", "satisfied", "satisfied"]);
+    assert_eq!(found(&s), 4);
+    // The distance takes the new place, the offset only measures.
+    let id = |s: &Session, i: usize| s.project().unwrap().layout.enclosures[0].constraints[i].id;
+    let (distance, offset) = (id(&s, 2), id(&s, 3));
+    assert_eq!(run(&mut s, "edit_constraint", json!({ "enclosure": "+C1", "id": distance, "value": 30 })).unwrap()["state"], "satisfied");
+    let measuring = run(&mut s, "edit_constraint", json!({ "enclosure": "+C1", "id": offset, "driving": false })).unwrap();
+    assert_eq!((&measuring["state"], &measuring["measured"]), (&json!("broken"), &json!(30.0)));
+    assert_eq!(found(&s), 2);
+    run(&mut s, "delete_constraint", json!({ "enclosure": "+C1", "id": distance })).unwrap();
+    assert_eq!(states(&mut s).len(), 5);
+    // Refused without a change.
+    let before = s.project().unwrap().to_json();
+    for bad in [
+        json!({ "kind": "glue", "other": 902 }),
+        json!({ "kind": "coincide" }),
+        json!({ "kind": "coincide", "other": 901, "point": "end" }),
+        json!({ "kind": "coincide", "other": 1 }),
+        json!({ "kind": "coincide", "other": 902, "point": "corner" }),
+        json!({ "kind": "coincide", "other": 902, "value": 5 }),
+        json!({ "kind": "coincide", "other": 902, "axis": "x" }),
+        json!({ "kind": "align", "other": 902 }),
+        json!({ "kind": "offset", "other": 902, "axis": "w" }),
+        json!({ "kind": "distance", "other": 902, "value": -1 }),
+        json!({ "kind": "fix", "other": 902 }),
+    ] {
+        assert!(add(&mut s, bad.clone()).is_err(), "{bad}");
+    }
+    assert!(run(&mut s, "edit_constraint", json!({ "enclosure": "+C1", "id": distance, "value": 30 })).is_err());
+    assert_eq!(s.project().unwrap().to_json(), before);
+}
+
+#[test]
+fn a_device_placed_anew_keeps_its_constraints() {
+    let mut s = demo();
+    let e = s.project().unwrap().layout.enclosures.iter().find(|e| e.items.iter().filter(|i| i.kind == panel::ItemKind::Device && !i.tag.is_empty()).count() > 1).unwrap().clone();
+    let devices: Vec<PanelItem> = e.items.iter().filter(|i| i.kind == panel::ItemKind::Device && !i.tag.is_empty()).take(2).cloned().collect();
+    run(&mut s, "add_constraint", json!({ "enclosure": e.name, "kind": "distance", "item": devices[0].id, "other": devices[1].id })).unwrap();
+    let placed = run(&mut s, "place_cabinet_device", json!({ "enclosure": e.name, "tag": devices[0].tag, "x": 300, "y": 300 })).unwrap();
+    assert_ne!(placed["id"], devices[0].id);
+    let c = run(&mut s, "list_constraints", json!({ "enclosure": e.name })).unwrap()[0].clone();
+    assert_eq!(c["refs"][0]["item"], placed["id"]);
+    assert!(c["measured"].is_number());
+}
+
+#[test]
 fn accessories_items_and_arranging() {
     let mut s = demo();
     let g = run(&mut s, "place_accessory", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25", "face": "bottom", "anchor_x": "center:0", "y": 60 })).unwrap();
@@ -338,6 +458,12 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     let e = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap();
     let (rail, device) = (e.items.iter().find(|i| i.kind == panel::ItemKind::Rail).unwrap().id, e.items.iter().find(|i| i.kind == panel::ItemKind::Device).unwrap().id);
     c.step("copy_panel_items", json!({ "enclosure": "+CAB1", "ids": [rail, device], "x": 10, "y": 20, "face": "door" }));
+    c.step("mount_panel_item", json!({ "enclosure": "+CAB1", "id": device, "rail": rail, "receiver": "center" }));
+    // Constraints.
+    c.step("add_constraint", json!({ "enclosure": "+CAB1", "kind": "distance", "item": rail, "other": device }));
+    let constraint = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().constraints[0].id;
+    c.step("edit_constraint", json!({ "enclosure": "+CAB1", "id": constraint, "value": 5 }));
+    c.step("delete_constraint", json!({ "enclosure": "+CAB1", "id": constraint }));
     // Macros and groups.
     c.step("insert_panel_macro", json!({ "enclosure": "+CAB1", "macro": "Cable entry 5 x M25", "x": 100, "y": 60 }));
     let ids: Vec<u64> = c.prj.layout.enclosures.iter().find(|e| e.name == "+CAB1").unwrap().items.iter().rev().take(5).map(|i| i.id).collect();
@@ -362,6 +488,8 @@ fn the_panel_commands_make_typed_steps_that_undo() {
         ("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })),
         ("list_panel_macros", json!({})),
         ("list_mounting_planes", json!({})),
+        ("list_mounting_points", json!({ "enclosure": "+CAB1" })),
+        ("list_constraints", json!({ "enclosure": "+CAB1" })),
     ];
     c.reads(CTX_COMMANDS, &reads);
     c.covers(CTX_COMMANDS);
@@ -532,4 +660,54 @@ fn saving_or_updating_a_panel_macro_updates_its_placements() {
     assert_eq!(saved["updated"], 2, "{saved}");
     assert_eq!(members(&mut s), [1, 1]);
     assert!(run(&mut s, "update_panel_macro", json!({ "macro": "Nothing" })).unwrap_err().contains("Nothing"));
+}
+
+/// Every terminal gives off its loss once, however and wherever the strip is placed, and a device is placed once (#1477).
+#[test]
+fn terminals_lose_their_power_once_and_a_device_is_placed_once() {
+    let mut s = demo();
+    let part = s.project().unwrap().layout.find_device("-X1").unwrap().1.part.clone();
+    let loss = |s: &mut Session, e: &str| {
+        let mut of = |command: &str, key: &str| run(s, command, json!({})).unwrap().as_array().unwrap().iter().find(|v| v["enclosure"] == e).unwrap()[key].as_f64().unwrap();
+        (of("enclosure_climate", "power_loss_w"), of("temperature_rise", "power_loss_rated_w"))
+    };
+    let without = loss(&mut s, "+CAB1").0;
+    for p in s.project_mut().unwrap().parts.iter_mut().filter(|p| p.number == part) {
+        p.tech_data.push_str("\nPower loss: 1 W");
+    }
+    let three = (without + 3.0, without + 3.0);
+    assert_eq!(loss(&mut s, "+CAB1"), three, "the strip placed as a whole");
+    let terminal = |s: &mut Session, e: &str, t: &str| run(s, "place_panel_device", json!({ "enclosure": e, "tag": "-X1", "terminal": t, "part": part, "width": 5.2, "height": 48.6, "face": "plate", "x": 210, "y": 500 }));
+    terminal(&mut s, "+CAB1", "1").unwrap();
+    assert_eq!(loss(&mut s, "+CAB1"), three, "a terminal of it placed by itself too");
+    // A terminal in another enclosure is lost there.
+    run(&mut s, "add_enclosure", json!({ "name": "+CAB9" })).unwrap();
+    terminal(&mut s, "+CAB9", "2").unwrap();
+    assert_eq!(loss(&mut s, "+CAB1"), (without + 2.0, without + 2.0));
+    assert_eq!(loss(&mut s, "+CAB9"), (1.0, 1.0));
+    // Refused: the terminal again, in any enclosure, and a whole device again.
+    let err = terminal(&mut s, "+CAB1", "2").unwrap_err();
+    assert!(err.contains("-X1:2") && err.contains("+CAB9"), "{err}");
+    for tag in ["-T1", "-X1"] {
+        let err = run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB9", "tag": tag, "width": 40, "height": 125 })).unwrap_err();
+        assert!(err.contains(tag) && err.contains("+CAB1"), "{err}");
+    }
+    // Without the whole strip only the terminals placed count.
+    let whole = s.project().unwrap().layout.enclosures[0].items.iter().find(|i| i.tag == "-X1" && i.terminal.is_empty()).unwrap().id;
+    s.project_mut().unwrap().layout.enclosures[0].items.retain(|i| i.id != whole);
+    assert_eq!(loss(&mut s, "+CAB1"), (without + 1.0, without + 1.0));
+    // An unnumbered terminal block, and terminals of a strip the schematic does not have.
+    run(&mut s, "add_enclosure", json!({ "name": "+CAB8" })).unwrap();
+    run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB8", "tag": "-X1", "part": part, "single_part": true, "width": 5.2, "height": 48.6 })).unwrap();
+    assert_eq!(loss(&mut s, "+CAB8"), (1.0, 1.0));
+    let r = openecraft_core::parts::PartRef { number: part.clone(), ..Default::default() };
+    s.project_mut().unwrap().devices.entry("-X99".into()).or_default().parts.push(r);
+    for t in ["1", "2"] {
+        run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB8", "tag": "-X99", "terminal": t, "part": part, "width": 5.2, "height": 48.6 })).unwrap();
+    }
+    assert_eq!(loss(&mut s, "+CAB8"), (3.0, 3.0));
+    // Footprints without a tag stand for no device: any number of them.
+    for x in [10, 60] {
+        run(&mut s, "place_panel_device", json!({ "enclosure": "+CAB8", "tag": "", "width": 40, "height": 50, "x": x })).unwrap();
+    }
 }

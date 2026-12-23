@@ -312,7 +312,7 @@ fn the_past_of_undo_is_the_history_then_the_journal_it_lacks() {
     let past = past(&fs, dir(), 12, me);
     let who = |author: &str, ms: u64| Who { author: author.into(), time: crate::engine::journal::utc_time(1_796_256_000_000 + ms) };
     let step = |client, name: &str| Txn { client, ..txn(name) };
-    assert_eq!(past, [Past::Do(step(me, "P1"), who("", 0)), Past::Do(step(ClientId(14), "P2"), who("Bob", 1)), Past::Do(step(me, "P3"), who("", 2)), Past::Undo(me, 1)]);
+    assert_eq!(past, [Past::Do(step(me, "P1"), who("", 0)), Past::Do(step(ClientId(14), "P2"), who("Bob", 1)), Past::Do(step(me, "P3"), who("", 2)), Past::Undo(me, step(me, "P4").ops)]);
 }
 
 /// A step of a line of a newer format (devices named by id) is not put on the undo stack as it
@@ -351,8 +351,10 @@ fn a_device_row_of_the_written_version_is_undone_after_a_reopen_and_one_named_by
     let fs = MemoryFs::default();
     let by_id = format!("{}77", crate::model::structure_refs::PENDING_MARK);
     keep(&fs, dir(), &[Line::at(1, 12, "a1b2", &edit(&by_id), 1_796_256_000_000)]).unwrap();
+    // Neither does the redo of such a step.
+    keep(&fs, dir(), &[Line::at(2, 12, "a1b2", &Txn { command: "redo".into(), ..edit(&by_id) }, 1_796_256_000_001)]).unwrap();
     let past = past(&fs, dir(), 12, ClientId(0));
-    assert!(matches!(past.as_slice(), [Past::Barrier]), "{past:?}");
+    assert!(matches!(past.as_slice(), [Past::Barrier, Past::Barrier]), "{past:?}");
 }
 
 #[test]

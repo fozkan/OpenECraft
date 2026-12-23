@@ -113,3 +113,14 @@ descripción, solicitante, origen, prioridad, estado, páginas y dispositivos af
 revisión que la implementa) con comentarios vinculados (*Datos de proyecto › Solicitudes de cambio…*). Intercambio
 con otros sistemas como CSV (`Number;Title;Description;Requester;Origin;Date;Priority;
 Status;Pages;Devices;Revision`) o JSON; la importación actualiza las solicitudes con un número conocido.
+
+## Ramas del proyecto
+
+*Ramas del proyecto* (junto a *Comparar y puntos de control*) mantiene los cambios aparte de una carpeta de proyecto hasta que se revisan:
+*Nueva rama* crea una rama del proyecto tal como está, *Mostrar* la edita mientras el proyecto espera sin cambios,
+*Revisar los cambios* lista en la comparación lo que la rama cambió desde su inicio, y *Fusionar* lleva sus cambios al
+proyecto como un solo paso de deshacer, con las mismas reglas que el controlador de fusión de git. Donde la rama y el
+proyecto cambiaron el mismo valor, la fusión se detiene y lista los archivos: elija para cada uno *Conservar los del
+proyecto* o *Tomar los de la rama* y vuelva a fusionar. Las ramas se guardan en `branches/` de la carpeta, no en git;
+la línea de comandos y MCP tienen las mismas funciones (`branch_create` y las demás), y un agente de IA puede
+mantenerse en una rama propia (`OPENECRAFT_MCP_BRANCH`).

@@ -61,6 +61,16 @@ Klemmenleisten, Nummerierung und Berichten wie die IEC-Klemmen. Eigene Symbole w
 mitgelieferten Symbol kopiert; sie werden im Projekt gespeichert und als
 Bibliotheksdateien ausgetauscht.
 
+Ein Symbol kann **Eingaben** haben: Parameter wie die Anzahl der Steckplätze oder USB, jeweils
+mit einer Art (ja / nein, Zahl, Text), einer Vorgabe und den möglichen Werten. Im Symboleditor
+bekommen Anschlusspunkte und Grafiken eine Bedingung darüber (`usb`, `outlets >= 2`): Sie sind
+da, solange sie gilt, und eine Vorschau zeigt jede Kombination. Die Eigenschaften eines
+platzierten Symbols zeigen seine Eingaben als Felder (Befehl `set_symbol_inputs`). Eine
+Änderung behält Kennzeichen und Leitungen; eine, die einen Anschlusspunkt mit einer Leitung
+entfernen würde, wird abgelehnt und nennt die Leitung. Das Installationssymbol *Steckdose, 1-
+bis 4-fach* zeichnet so einfach bis vierfach mit und ohne USB und IP44. Die Prüfung *Eingaben
+von Symbolen* listet Eingaben ohne Wert.
+
 Die Liste der Normen des Projekts entscheidet, wie die mitgelieferten Symbole gezeichnet
 werden (Befehl `set_standards`, mit `--kind symbol` auch nur für Symbole): mit `ch` vorn
 wird jede Klemme quadratisch gezeichnet, mit `nfpa` erhalten Spulen, Kontakte, Taster,

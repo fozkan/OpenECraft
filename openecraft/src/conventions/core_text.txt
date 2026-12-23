@@ -1,0 +1,23 @@
+# Assignments `x.core = …`, borrows `&mut x.core` and `x.core.clear()` outside tests, per file (checked by openecraft/src/conventions/tests.rs; the counts may only fall).
+# The core a connection runs on is read from the core row of its cable (plan 2.29 PR 3); what is left are the writers of
+# the wire fields the rows are synced from (`line::sync`), until they write the rows themselves.
+crates/openecraft-api/src/builtin/drawing.rs 1
+crates/openecraft-core/src/pinout.rs 2
+crates/openecraft-core/src/sample/building.rs 1
+crates/openecraft-core/src/sample/building/layout.rs 1
+crates/openecraft-core/src/sample/cabinets.rs 1
+crates/openecraft-core/src/sample/connectors.rs 1
+crates/openecraft-core/src/sample/metering.rs 1
+crates/openecraft-core/src/sample/star_delta.rs 1
+crates/openecraft-core/src/store.rs 1
+crates/openecraft-core/src/tables.rs 4
+crates/openecraft-core/src/testkit.rs 2
+crates/openecraft-core/src/text_fields.rs 1
+crates/openecraft-design/src/cabledef.rs 1
+crates/openecraft-design/src/conndef.rs 2
+crates/openecraft-design/src/macros.rs 2
+crates/openecraft-design/src/ops.rs 6
+crates/openecraft-epj/src/epj.rs 1
+crates/openecraft-panes/src/app/properties_panel/steps.rs 2
+openecraft/src/app/drawing_ui.rs 3
+openecraft/src/app/properties_panel.rs 3

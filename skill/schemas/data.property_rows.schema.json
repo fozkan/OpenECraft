@@ -100,18 +100,7 @@
     },
     "values": {
       "additionalProperties": {
-        "properties": {
-          "group": {
-            "type": "string"
-          },
-          "quantity": {
-            "type": "number"
-          },
-          "text": {
-            "type": "string"
-          }
-        },
-        "type": "object"
+        "$ref": "#/$defs/value"
       },
       "patternProperties": {
         "^0\\.346\\[[0-9]+\\]$": {

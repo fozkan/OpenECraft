@@ -620,3 +620,22 @@ fn a_chosen_suggestion_sets_the_text_and_takes_its_new_translations_in_one_step(
     assert_eq!(SymbolFields::shown(&session.prj, find_symbol(&session, page, id)).function_text, "Main motor");
     refused(&mut session, |s| step(s, Step::Suggestion { text: Open::FunctionText { page: GONE, symbols: vec![id], text: "x".into() }, chosen }));
 }
+
+#[test]
+fn the_value_of_a_symbol_input_is_one_step_of_the_command() {
+    use openecraft_core::symlib::{SymbolInput, UserSymbol};
+    let mut session = session();
+    let (page, sid) = symbol_of(&session, "-K1");
+    let mut prj = project(&session);
+    let s = prj.pages[page.index].symbols.iter_mut().find(|s| s.id == sid).unwrap();
+    s.sym = "user:inputs".into();
+    prj.symbols.push(UserSymbol { key: "user:inputs".into(), inputs: vec![SymbolInput { name: "usb".into(), default: Some("false".into()), ..Default::default() }], ..Default::default() });
+    session = Session::new(prj, None);
+    let rev = session.history.rev;
+    step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: Some("true".into()) }).unwrap();
+    assert_eq!(session.history.rev, rev + 1);
+    assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs?usb=true");
+    assert!(step(&mut session, Step::SymbolInput { symbol: sid, name: "gone".into(), value: None }).is_err());
+    step(&mut session, Step::SymbolInput { symbol: sid, name: "usb".into(), value: None }).unwrap();
+    assert_eq!(find_symbol(&session, page, sid).sym, "user:inputs");
+}

@@ -273,6 +273,7 @@ Ask again before this change	この変更の前に再度確認
 Ask or tell the assistant… # names a page or device, / a prompt	アシスタントに質問または依頼… # でページやデバイス、/ でプロンプトを指定
 Ask the AI assistant	AI アシスタントに質問
 Ask the AI assistant about the selection	選択について AI アシスタントに質問
+Asks before the two devices are joined	2 つのデバイスを結合する前に確認します
 Aspects of the pages	ページのアスペクト
 Aspects, identifiers and work areas as a file for other projects	他のプロジェクト用のファイルとしてのアスペクト、識別子、作業領域
 Assembly {}	アセンブリ {}
@@ -603,7 +604,7 @@ Consecutive addresses from the start byte, in schematic order	開始バイトか
 Contact image of coils and overload relays	コイルと熱動形過負荷継電器の接点イメージ
 Contact image placed by hand	手動で配置した接点イメージ
 Contacts with connection points	接続ポイント付きの接点
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	無効なオプションの内容は非表示になり、描画、評価、レポート、エクスポートの対象外になります。
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	無効なオプションの内容は、評価、レポート、エクスポートの対象外になります。ページ上では薄く描画されるか、非表示になります（表示 › 無効なオプション）。
 Context	コンテキスト
 Control point {} added to {}: routing again…	経由点 {}（{}）を追加しました: 再配線中…
 Control point {} of {} moved: routing again…	経由点 {}（{}）を移動しました: 再配線中…
@@ -777,6 +778,7 @@ Device numbering…	デバイスの番号付け…
 Device properties	デバイスのプロパティ
 Device selection	デバイスの選択
 Device tags, separated by commas	デバイスタグ (カンマ区切り)
+Device {} exists: {} joins it with its functions, parts and places.	デバイス {} は存在します：{} は機能、部品、配置とともに結合されます。
 Device, terminal, wire and cable markers for marking software	マーキングソフトウェア用のデバイス、端子、電線、ケーブルのマーカー
 Devices ({})	デバイス ({})
 Devices are not copied: a device is placed once.	デバイスはコピーされません: デバイスは 1 回だけ配置されます。
@@ -897,6 +899,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	選択したシンボル、テキスト、画像、図形を同じ種類の他のものの下に描画します
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	テーブルの代わりに、端子とジャンパーを含む端子台、心線を含むケーブル、または工場向けの銅バーを図として描画します。フォームの列は使用されません
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	シンボルを拡大または縮小します。テキストのサイズは変わらず、接続された電線が追従します
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	無効なオプションの内容をページ上に薄く描画します。オフの場合は非表示になります。印刷はされません
 Drilling list (CSV)	穴あけリスト (CSV)
 Drilling list of this face (CSV)	この面の穴あけリスト (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	表示中の面の穴あけパターンを DXF、DWG、CSV で
@@ -1282,6 +1285,7 @@ Import workspaces…	ワークスペースのインポート…
 Imported	インポート済み
 Imported {}	{} をインポートしました
 Imported {} entries of the property library	プロパティライブラリのエントリを {} 件インポートしました
+Imported {} entries of the property library; kept the project's newer revisions of {}	プロパティライブラリのエントリを {} 件インポートしました。プロジェクトの新しいリビジョンを保持: {}
 Imported {} into the parts database	{} を部品データベースにインポートしました
 Imported {} macros	{} 個のマクロをインポートしました
 Imported {} page templates	{} 個のページテンプレートをインポートしました
@@ -1551,6 +1555,7 @@ Measured	測定値
 Measures against common cause failure (at least 65 points)	共通原因故障に対する対策 (65 ポイント以上)
 Median illuminance outside	屋外の中央値照度
 Merge a symbol library file	シンボルライブラリファイルをマージ
+Merge devices	デバイスを結合
 Merged with the parts already known: {}	既知の部品と統合: {}
 Messages ({})	メッセージ ({})
 Messages of this session	このセッションのメッセージ
@@ -1793,6 +1798,7 @@ Not connected yet: no device, no cable. Choose the protective device of its circ
 Not every setting of the settings files of this computer could be read	このコンピューターの設定ファイルの設定をすべて読み込むことはできませんでした
 Not found: {}	見つかりません: {}
 Not imported, as a standard of the project has them: {}	プロジェクトの規格にあるため、インポートしませんでした: {}
+Not imported, as the project has newer revisions of them: {}	プロジェクトに新しいリビジョンがあるため、インポートしませんでした: {}
 Not in the project parts – synchronize in parts management	プロジェクト部品にありません – 部品管理で同期してください
 Not known until the project is checked again	プロジェクトを再度チェックするまで不明
 Not led through its control points: see the messages	経由点を通っていません: メッセージを確認してください
@@ -1986,6 +1992,7 @@ Page templates (JSON) from another project	別のプロジェクトのページ�
 Page tree	ページツリー
 Page {} (deleted)	ページ {} (削除済み)
 Page {} ({})	ページ {} ({})
+Page {} belongs to option {}, which is switched off.	ページ {} は無効なオプション {} に属しています。
 Page {} cannot be told apart by its name, rename it first	ページ {} は名前で区別できません。先に名前を変更してください
 Page {} is locked by {}: nothing can be copied onto it.	ページ {} は {} によってロックされています。ここには何もコピーできません。
 Page {} is now page {}	ページ {} はページ {} になりました
@@ -2780,8 +2787,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	盤の扉を開閉します（扉の機器とその電線も一緒に動きます）。角度は右クリックのメニューにあります
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	スイングフレームを開いたエンクロージャーから外へ出すか戻します: フレームに取り付けたものは一緒に回り、電線はヒンジまで回ります
 Switch off the check \"{}\"	チェック「{}」をオフにする
+Switch the option on	オプションを有効にする
 Switched off for this installation ({})	このインストールではオフになっています（{}）
 Switched off on this computer ({})	このコンピューターではオフになっています（{}）
+Switched-off option	無効なオプション
+Switched-off options	無効なオプション
 Switches	スイッチ
 Switches the options with a condition by the configurator options	条件付きのオプションをコンフィギュレーターのオプションに従って切り替えます
 Switches to this workspace with its panes at their default places	このワークスペースに切り替え、ペインを既定の位置に戻します
@@ -2883,6 +2893,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	敷地の年間気象に基づく部屋の昼光: 昼光だけで必要照度に達する使用時間の割合、暗すぎる時間と明るすぎる時間、日照時間、そして選んだ部屋の1年の各時間
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	左から右へ日、各日の時間を下から上へ、作業面の平均照度の色で表示。線は使用時間を示します
 The definition was changed meanwhile: Save replaces that version	その間に定義が変更されました。保存するとその版が置き換えられます
+The description and the values of the existing device stay; only missing ones are filled in.	既存のデバイスの説明と値は残り、不足しているものだけが補われます。
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	次の機器のケーブルの接続元となる回路の機器またはジャンクションボックス：回路はそこで分岐します
 The devices do not fit onto the rail	デバイスがレールに収まりません
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	シミュレーションのデバイスとその状態、電圧、電流、およびプロジェクトのシナリオ
@@ -2951,12 +2962,14 @@ The names of the pages follow	ページの名前も変わります
 The new features of every version of OpenECraft, one page per version	OpenECraft の各バージョンの新機能（バージョンごとに 1 ページ）
 The new symbol cuts {} wires	新しいシンボルは {} 本の配線を切断します
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	次のクリックまたは入力した点がこのページの基点になります：ステータスバーはそこからの座標を表示し、入力した x y はそこから始まります。!x y はページ上の点を入力します
+The object belongs to option {}, which is switched off.	このオブジェクトは無効なオプション {} に属しています。
 The object has changed in the meantime	オブジェクトはその間に変更されました
 The open project already has your version	開いているプロジェクトには既にあなたの版があります
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	開いているプロジェクトには、まだプロジェクトサーバーに保存されていない変更があります。先に保存するかどうかを確認します。コピーに含まれるのは保存済みの変更だけです。
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	開いているプロジェクトは、このプロジェクトのローカル復元コピーです。その変更はプロジェクトサーバーになく、コピーにも含まれません。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	開いているプロジェクトはローカル復元コピーです。その変更はプロジェクトサーバーに保存されていません。共有プロジェクトを開く前に、ローカルに保存するか破棄するかを決めます。
 The open project keeps its own number of undo steps: {}	開いているプロジェクトは独自の元に戻す回数を持っています: {}
+The page belongs to a switched-off option – read only	このページは無効なオプションに属しています – 読み取り専用
 The page has changed	ページが変更されました
 The page keeps this grid size; the other pages use yours	このページはこのグリッドサイズを保持し、他のページはあなたのグリッドサイズを使用します
 The page name gets the section number	ページ名にセクション番号が付きます
@@ -3506,6 +3519,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} are not projects: drop a project file or folder to open one	{} はいずれもプロジェクトではありません: プロジェクトファイルまたはフォルダーをドロップすると開きます
 {} at {}, {}	{}、{} 時 {}
 {} attached to {}	{} を {} に連結しました
+{} belongs to option {}, which is switched off.	{} は無効なオプション {} に属しています。
 {} bundles, {} branch points	束 {} 個、分岐点 {} 個
 {} bundles, {} branch points, {} cable ties	束 {} 個、分岐点 {} 個、結束バンド {} 本
 {} bus cables created	{} 本のバスケーブルを作成しました

@@ -1,0 +1,1 @@
+- **Merge two devices:** the command `rename_device` with `merge` joins a device with the one that has the new tag, in one undo step: functions, parts, panel items and references go to it, and its own description and values stay. Without `merge` a rename onto a tag that exists is refused as before (#1481).

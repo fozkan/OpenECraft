@@ -5,6 +5,7 @@
 use super::*;
 use crate::frame;
 use crate::geom::R;
+use crate::graphics::Look;
 use crate::symbols::{Anchor, SymbolDef};
 use crate::text::{est_width, rotate, TextStyle};
 use std::collections::HashMap;
@@ -94,12 +95,12 @@ pub fn wrap(text: &str, size: f32, factor: f32, width: f32, hyphen: bool) -> Vec
 }
 
 /// A text laid out around its anchor point (before it is moved there).
-fn local(pp: &PlacedProp, shown: &str) -> Local {
+fn local(pp: &PlacedProp, own_size: f32, shown: &str) -> Local {
     let factor = pp.text.factor();
     let spacing = line_spacing(pp);
     let fit = &pp.fit;
     let text = if fit.join_lines { shown.replace(['\r', '\n'], " ") } else { shown.to_string() };
-    let mut size = pp.size;
+    let mut size = own_size;
     let mut lines;
     if fit.shrink && (fit.width > 0.0 || fit.height > 0.0) {
         lines = wrap(&text, size, factor, 0.0, false);
@@ -263,7 +264,7 @@ impl Ctx<'_> {
 /// none). `def` is the symbol's drawing (for base points and the leader line).
 pub fn layout(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&SymbolDef>) -> Vec<Option<Placed>> {
     let locals: Vec<Option<Local>> =
-        s.props.iter().map(|pp| (pp.key != crate::properties::CROSS_REFERENCES).then(|| local(pp, &text(prj, page_i, s, pp)))).collect();
+        s.props.iter().map(|pp| (pp.key != crate::properties::CROSS_REFERENCES).then(|| local(pp, Look::of(prj, &pp.text.layer).text_size(pp.size), &text(prj, page_i, s, pp)))).collect();
     let frame = s.props.iter().any(|pp| pp.position.x_from_column || pp.position.y_from_row).then(|| frame::of_page(prj, page_i));
     let column = frame.as_ref().map(|f| f.column_centre(f.column_index(s.pos)));
     let row = frame.as_ref().map(|f| f.row_centre(f.row_index(s.pos)));
@@ -297,6 +298,8 @@ pub fn layout(prj: &Project, page_i: usize, s: &SymbolInst, def: Option<&SymbolD
                 width: pp.text.factor(),
                 font: pp.text.font,
             };
+            // The size is that of the layer already, shrunk to fit.
+            let style = TextStyle { size: l.size, ..Look::of(prj, &pp.text.layer).text_style(style) };
             Some(Placed {
                 index: i,
                 visible: l.visible,

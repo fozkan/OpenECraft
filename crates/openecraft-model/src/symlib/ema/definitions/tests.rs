@@ -61,7 +61,7 @@ fn the_libraries_are_the_blocks_in_the_order_of_the_table() {
     assert_eq!(lamp.name, "Signal lamp (LMP, A)");
     assert_eq!(lamp.library, "LAMPS");
     // Y down, in the order of the connection point indices, with their directions.
-    assert_eq!(lamp.pins, [UserPin { pos: p(0., -4.), label: "1".into(), internal: false }, UserPin { pos: p(0., 4.), label: "2".into(), internal: false }]);
+    assert_eq!(lamp.pins, [UserPin { pos: p(0., -4.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., 4.), label: "2".into(), internal: false, ..Default::default() }]);
     assert_eq!(lamp.pin_directions.iter().map(|(i, d)| (*i, *d)).collect::<Vec<_>>(), [(0, 1), (1, 4)]);
     // The line and the circle; the property placement is left out.
     assert_eq!(lamp.prims.len(), 2);

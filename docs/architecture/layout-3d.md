@@ -17,7 +17,7 @@ The panel layout already holds most of these tables. Item 2.26 extends its recor
 | `layout_spaces` | `Enclosure`: `id`, `name`, `kind` (cabinet, room, assembly) | Its place in the project structure is its name (F16.7); no `view_state` (F16.6); `design_space` comes with F16.12 |
 | `placements_3d` | `PanelItem` | One record for the front view and the 3D view; `representation` follows from `kind` and the part |
 | `parent_id` | `PanelItem::mounted_on` | Support and parent are one: an item without a support belongs to its face |
-| `transform` | `face`, `x`, `y`, `z`, `rotation` | In the frame of the face, not relative to the parent; quarter turns only. The pose with a quaternion is a query, and moving a support writes what it carries |
+| `transform` | `face`, `x`, `y`, `z`, `rotation` | In the frame of the face, not relative to the parent; quarter turns only. The pose with a quaternion is a query ([Poses](#poses)), and moving a support writes what it carries |
 | `length` | `w` or `h`, the longer one | |
 | `mounted_on_id`, `handle_key` | `mounted_on` with `pair` (`handle`, `receiver`) | The receiver is named by its key on the support, not by an ID. No `pair`: anywhere along the rail |
 | `state` | `panel::outside`, computed | Not stored |
@@ -37,6 +37,17 @@ The panel layout already holds most of these tables. Item 2.26 extends its recor
 | Mounting rail | | `line` (anywhere along it), `start`, `center`, `end` |
 
 On a rail that runs down, `start` is the top. The keys are fixed: they are stored in projects.
+
+`panel::pairs::candidate_receivers` gives the mounting points within a reach of a position on the face that a handle can be put on, with the place the device would get. Points come before places on lines, each nearest first: a line is never farther than the points of its own rail, so it would always win.
+
+### Poses
+
+`panel::poses` computes the pose of an item from its record: in its enclosure (`pose`), against its support (`pose_on_support`) and, for an enclosure that stands in a room alone or in a line-up, the pose of the enclosure in the room (`pose_in_room`). `list_placements` gives them with the placement `layout_3d`.
+
+- **Coordinates** are those of the 3D view: x to the right, y up from the bottom of the enclosure, z from the rear wall to the front. Constraints and mounting points keep their own: y down.
+- **The item's own axes** are those of its part's model, from its left bottom rear corner: x to the right, y up, z to the front. A rail, duct or busbar has x along it.
+- **The rotation** is a unit quaternion `[x, y, z, w]` with `w` not negative.
+- **Mirrored faces.** The coordinates of the sides, the rear, the roof and the bottom of a cabinet and of the ceiling of a room are left-handed, and the 3D view draws models left to right the other way round there. A pose cannot mirror: its box, top and front are those drawn, left and right those of the real device.
 
 ## Layout spaces
 
@@ -148,7 +159,7 @@ Constraints are stored from the start and are inert until a solver exists. They 
 | `layout_space_id` | ID | The space |
 | `kind` | enum | `coincide` (a point on a point, a face on a face), `align` (axes or edges parallel or on one line), `distance` (between two references), `offset` (a fixed offset from a reference), `angle`, `fix` ([E-16-194](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md): fix and free rotation exist as mate types too) |
 | `refs` | ordered list of (placement ID, feature ID or face) | The references; arity by kind (two for most, one for `fix`) |
-| `parameters` | JSON | `value` in mm or degrees, `axis`, `flip` |
+| `parameters` | typed columns | `value` in mm (signed for `offset`) or degrees, `axis`, and `at`, the place of a `fix` |
 | `driving` | bool | A driving constraint is to be satisfied; a non-driving one only measures (a dimension) |
 | `state` | enum | `satisfied`, `broken`; a **derived** value given by the query `constraint_state`, never in a file |
 

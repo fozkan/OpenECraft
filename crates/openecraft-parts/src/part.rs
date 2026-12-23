@@ -563,6 +563,7 @@ pub const PLAN_SYMBOLS: &[(&str, &str)] = &[
     ("inst_socket_switched", "Socket outlet with switch"),
     ("inst_socket_ip44", "Socket outlet, splash-proof"),
     ("inst_socket_cee", "CEE socket outlet, three-phase"),
+    ("inst_socket_outlet", "Socket outlet, 1 to 4 outlets"),
     ("inst_switch", "Switch, 1-pole (installation)"),
     ("inst_switch2", "Two-way switch (installation)"),
     ("inst_switch_inter", "Intermediate switch (installation)"),

@@ -326,7 +326,9 @@ cables before them already fill; the selected device shows its connection points
 ## Climate
 
 IEC/TR 60890, in the enclosure properties: power loss of the placed devices from the
-tech data of their parts (`Power loss: 7.5 W`) plus an additional loss, effective
+mounting or tech data of their parts (`Power loss: 7.5 W`), or the *Power loss* set in the
+properties of the single device (e.g. a power supply at half load), every terminal of a strip once, in the
+enclosure it is placed in, plus an additional loss, effective
 surface by installation type (single, in a suite, free-standing, wall mounted, roof
 covered), material (heat transfer coefficient), ambient and allowed inside temperatures
 → inside temperature, filter fan air flow (corrected for the altitude of the site),

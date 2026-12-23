@@ -68,7 +68,7 @@ pub(super) fn decode(el: &Element, f: Frame, id: &str, orientation: &str, target
     }
     for (i, label) in labels.iter().enumerate() {
         let along = if i == 0 { outer } else { -2. };
-        target.pins.push(UserPin { pos: at(along, 0.), label: pin_label(el, label, id == "40"), internal: false });
+        target.pins.push(UserPin { pos: at(along, 0.), label: pin_label(el, label, id == "40"), internal: false, ..Default::default() });
     }
     if !el.all("S53x5").any(|field| matches!(field.attribute("A771"), Some("20039" | "20029")) && field.attribute("A501").is_some()) {
         if let Some(text) = el.attribute("A186").filter(|s| !s.contains(';') && !s.is_empty()) {
@@ -135,7 +135,7 @@ pub(super) fn iec_point(el: &Element, f: Frame, target: &mut UserSymbol) -> bool
         return false;
     }
     target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color: Some([255, 0, 255]) });
-    target.pins.push(UserPin { pos: f.origin, label: pin_label(el, raw.trim(), false), internal: false });
+    target.pins.push(UserPin { pos: f.origin, label: pin_label(el, raw.trim(), false), internal: false, ..Default::default() });
     true
 }
 
@@ -163,6 +163,6 @@ fn iec_plug(el: &Element, f: Frame, target: &mut UserSymbol) -> bool {
     let end = f.at(axis * 4.);
     target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color });
     target.prims.push(Prim::Path { pts: vec![f.at(axis), end], closed: false, fill: false, width: 0.25, color, dashed: false });
-    target.pins.push(UserPin { pos: f.origin, label: pin_label(el, outer, false), internal: false });
+    target.pins.push(UserPin { pos: f.origin, label: pin_label(el, outer, false), internal: false, ..Default::default() });
     true
 }

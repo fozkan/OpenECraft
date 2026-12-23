@@ -5,6 +5,7 @@
 A cable definition needs a start and an end point	O definire de cablu necesită un punct de start și unul final
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	O jaluzea uzuală: screen, roller_blind, blackout, venetian_25 sau louvres_80
 A connection needs two different connection points	O conexiune are nevoie de două puncte de conexiune diferite
+A constraint says how two items of an enclosure lie to each other. Items can be moved off it: nothing follows by itself. Fix: move the items back, change the value of the constraint, or delete it.	O constrângere spune cum stau două elemente ale unui dulap unul față de altul. Elementele pot fi mutate: nimic nu le urmează singur. Remediu: mutați elementele la loc, schimbați valoarea constrângerii sau ștergeți-o.
 A copper bar needs at least one segment	O bară de cupru necesită cel puțin un segment
 A mounting plane cannot be parallel to {}	Un plan de montaj nu poate fi paralel cu {}
 A new formula {} needs its formula	O formulă nouă {} are nevoie de formula sa
@@ -75,6 +76,7 @@ Also remove entries the project no longer uses	Elimină și intrările pe care p
 Also renumber terminal strips, plugs and PLC cards	Renumerotează și șirurile de borne, conectorii și cardurile PLC
 Also renumber wires with a fixed number	Renumerotează și conductoarele cu număr fix
 Also the items of layers that are not printed	Și elementele straturilor care nu se tipăresc
+Also what inactive project options switch off; these hits name their option	Și ceea ce dezactivează opțiunile de proiect inactive; aceste rezultate își indică opțiunea
 Altitude of the site in m	Altitudinea amplasamentului în m
 Ambient temperature of the conductors in °C	Temperatura ambiantă a conductoarelor în °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Un obiect fără o valoare proprie preia valoarea celei mai interioare regiuni care îl conține și are una
@@ -201,6 +203,7 @@ Connection point, e.g. -K1:13, or a device, e.g. -K1 (all its connection points)
 Connector id (required unless removing)	ID conector (obligatoriu, cu excepția eliminării)
 Connects two connection points with wires routed around symbols and other wires	Conectează două puncte de conexiune cu conductoare care ocolesc simbolurile și alte conductoare
 Connects two ports of stations with a network cable; connections already on these ports are replaced	Conectează două porturi ale unor stații cu un cablu de rețea; conexiunile existente pe aceste porturi sunt înlocuite
+Constraints of the panel layout	Constrângerile dispunerii dulapului
 Copies a library item into a standard other than General, as the project resolves it now or from another standard	Copiază un element de bibliotecă într-un standard diferit de General, așa cum îl rezolvă proiectul acum sau dintr-un alt standard
 Copies function texts between the single-line diagram and the schematic where one side is empty	Copiază textele de funcție între schema monofilară și schema multifilară acolo unde una dintre ele este goală
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Copiază elementele de mai multe ori la o distanță fixă cu datele dispozitivelor lor (articole, cabluri, șiruri de borne, carduri PLC); dispozitivele primesc identificatori noi, bornele numere noi
@@ -306,6 +309,7 @@ Device tag, e.g. -K1; missing structure identifiers come from the page or a stru
 Device tag: the accessories that can still be added to its parts	Identificarea aparatului: accesoriile care se mai pot adăuga articolelor sale
 Device tags (text)	Identificatori de dispozitiv (text)
 Device tags of the members in slot order, separated by commas or blanks	Identificatorii de dispozitiv ai membrilor în ordinea locurilor, separați prin virgule sau spații
+Device {} already exists; with merge, {} joins it	Dispozitivul {} există deja; cu merge, {} se unește cu el
 Devices with parts that are phased out or discontinued, and their change to the successors	Dispozitive cu articole în curs de retragere sau scoase din fabricație și trecerea lor la succesori
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Dispozitive, conductoare, potențiale, cabluri, șiruri de borne, PLC, tablou, tehnică fluidică, calcule electrice, structură și traduceri
 Diameter in mm	Diametru în mm
@@ -471,6 +475,7 @@ Greatest distance of the roof hooks along a rail (freestanding: of the posts alo
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Dimensiunea grilei paginii în mm, una dintre dimensiunile grilei editorului (Vizualizare › Dimensiunea grilei), la care editorul se aliniază pe ea (doar pagini de schemă, de ansamblu și grafice); 0: niciuna proprie, se aplică dimensiunea grilei utilizatorului
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	Grupează elemente într-un ansamblu care se selectează și se mută împreună; fără nume, elementele își părăsesc ansamblurile
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupe de generat, caractere joker permise (-X*, -W1); gol: toate
+Handle of the device: start (left or top edge), center (default) or end (right or bottom edge)	Punctul de prindere al aparatului: start (marginea stângă sau de sus), center (implicit) sau end (marginea dreaptă sau de jos)
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Predă programele unei carcase către producție ca o comandă de lucru: manifestul și programele tuturor fețelor și barelor de cupru
 Has a divider between power and signal cables	Are un separator între cablurile de putere și cele de semnal
 Height above the floor in metres	Înălțime deasupra podelei în metri
@@ -521,6 +526,7 @@ Identifier, e.g. A1 or CAB1	Identificator, de ex. A1 sau CAB1
 Ids of interruption points	ID-urile punctelor de întrerupere
 Ids of page items	ID-uri ale elementelor de pagină
 Ids of symbols and connection symbols (default: all symbols of the page)	Id-urile simbolurilor și ale simbolurilor de conexiune (implicit: toate simbolurile paginii)
+Ids of the kept content (default: all of it)	Id-urile conținutului păstrat (implicit: tot)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Iluminarea pe planul util pe care trebuie să o atingă câmpul, în lx; fără: ce cere încăperea
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an, în lx; 0: necunoscută
 Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Iluminarea sub cerul liber și înnorat în lx, peste 0 (implicit 10000)
@@ -558,6 +564,7 @@ Item numbers	Numere de element
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Elementul {} se află în dispunerea tabloului: modificați-l cu set_panel_item sau place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elemente desenate selectate, pe care le arată centre_view (în editor: implicit selecția)
 Its name	Numele său
+Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Unește cu dispozitivul noii etichete dacă există: funcțiile, articolele și datele trec la el (implicit dezactivat)
 Jumper number	Număr de punte
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Păstrează conexiunile (implicit): conductoarele conectate se întind, conductoarele mutate rămân pe punctele de conexiune și conductoarele unde se termină; false le deconectează
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Menținerea gradului de protecție: schimbător de căldură sau agregat de răcire în locul ventilatoarelor cu filtru
@@ -656,6 +663,7 @@ Lists the letter-code classes with the letters of their symbols and their code i
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Listează elementele de bibliotecă ale proiectului cu tip, cheie, ID și hash de conținut; hash-ul se schimbă la fiecare modificare a elementului, inclusiv la redenumire, acolo unde elementul își conține numele
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Listează liniile textelor proiectului fără traducere, pentru fiecare limbă țintă, cu locurile în care apar
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Listează planurile de montaj ale dulapurilor cu fețele, tablele și distanțierele lor
+Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Listează punctele de montaj ale șinelor unui dulap și punctele de prindere ale aparatelor sale, cu locul lor pe față, și perechea prin care este montat fiecare aparat
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Listează schemele de numerotare ale elementelor de bibliotecă: tip, segmente și nivelurile arborelui
 Lists the page templates (built-in and the project's own)	Listează șabloanele de pagină (cele integrate și cele proprii ale proiectului)
 Lists the page types: the built-in ones and those of the project, with their flags	Listează tipurile de pagină: cele încorporate și cele ale proiectului, cu indicatorii lor
@@ -664,7 +672,7 @@ Lists the placement schemes with their properties and the number of symbols usin
 Lists the plot frames (paper format, orientation, columns and rows) and the project default	Listează chenarele (format de hârtie, orientare, coloane și rânduri) și valoarea implicită a proiectului
 Lists the plugs with the number of pins used, the pin count of their parts and the parts	Listează conectorii cu numărul de pini utilizați, numărul de pini ai articolelor lor și articolele
 Lists the potential definitions and the wire default of nets without a defined potential	Listează definițiile de potențial și valoarea implicită a conductoarelor pentru rețelele fără potențial definit
-Lists the project options that show or hide model content	Listează opțiunile de proiect care afișează sau ascund conținut al modelului
+Lists the project options that show or hide model content, each with its pages and page items (content: id, kind and page; without a page: kept content, see restore_lost_content)	Listează opțiunile de proiect care afișează sau ascund conținut al modelului, fiecare cu paginile și obiectele ei de pe pagini (content: id, kind și page; fără page: conținut păstrat, vezi restore_lost_content)
 Lists the prompts of the plugins: tasks for an AI assistant with their parameters	Listează prompturile pluginurilor: sarcini pentru un asistent IA cu parametrii lor
 Lists the properties of an object with their values and where they come from	Listează proprietățile unui obiect cu valorile lor și proveniența acestora
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Listează definițiile de proprietăți (integrate și definite de utilizator) cu clasa de obiect, grupul, tipul și unitatea
@@ -693,7 +701,7 @@ Lists the views (navigators and lists of objects, built-in, of plugins and of th
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Listează macro-urile de fereastră plasate pe pagini (casete macro) cu macro-ul, varianta, valorile substituenților și numărul de elemente
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Listează ce mișcă circuitul în simulare: mișcările proiectului și cele create pentru cilindrii schemei fluidice, cu dispozitivele care le mișcă și limitatoarele lor de cursă
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Listează ce știe calculul iluminatului despre încăperi: utilizare, iluminare necesară (lx), uniformitate, plan util, factori de reflexie și corpurile de iluminat cu locul lor în planul încăperii (x, z în mm), înălțimea deasupra podelei, flux luminos (lm), putere (W) și proveniența distribuției lor luminoase (file, flux: se cunoaște doar fluxul luminos, none)
-Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d …)	Listează unde apare un dispozitiv: simbolurile sale pe pagini și elementele sale în dispunerea tabloului, fiecare cu tipul de reprezentare (multi_line, single_line, overview, panel_2d …)
+Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	Listează unde apare un dispozitiv: simbolurile sale pe pagini și elementele sale în dispunerea tabloului, fiecare cu tipul de reprezentare (multi_line, single_line, overview, panel_2d, layout_3d …)
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Listează unde se potrivește o piesă accesorie într-o carcasă: câmpurile libere ale unui dulap de contoare sau de distribuție (datele piesei Fields și Rows), deschiderile libere din pereții laterali pentru un cadru care unește carcasele (datele piesei Opening și Side openings), fețele carcasei căreia îi este accesoriu, echipamentele la a căror piesă se potrivește
 Load losses of the transformer in W (0: typical)	Pierderile în sarcină ale transformatorului în W (0: tipice)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Consumatorii rețelei, sarcina fiecărui dispozitiv de protecție, necesarul cu factorul de simultaneitate, echilibrul fazelor și bilanțurile surselor de alimentare
@@ -751,7 +759,9 @@ Motions of the simulation	Mișcările simulării
 Mounting height above the floor in mm (default: that of the part)	Înălțimea de montaj deasupra pardoselii în mm (implicit: cea a articolului)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Plan de montaj: numele său sau numărul său în dulap (1 este primul)
 Mounting plate size as width and height; empty object restores the centred plate	Dimensiunea plăcii de montaj ca lățime și înălțime; un obiect gol restabilește placa centrată
+Mounting point of the rail: line (anywhere along it, default), start (left or top end), center or end (right or bottom end)	Punctul de montaj al șinei: line (oriunde, implicit), start (capătul stâng sau de sus), center sau end (capătul drept sau de jos)
 Mounting size must contain a positive width and height	Dimensiunea de montaj trebuie să conțină o lățime și o înălțime pozitive
+Mounts a device on a rail by a pair of points: its handle comes to lie on the mounting point of the rail (list_mounting_points)	Montează un aparat pe o șină printr-o pereche de puncte: punctul său de prindere ajunge pe punctul de montaj al șinei (list_mounting_points)
 Moves a column of a labeling scheme before another column; the order is the one of the exported marking	Mută o coloană a unei scheme de marcare înaintea altei coloane; marcarea exportată urmează această ordine
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Mută un punct de trecere al traseului unui conductor, cablu sau tub; pozarea raportează o eroare acolo unde traseul nu poate trece prin el
 Moves a core of a cable before another core; wires keep their cores	Mută un fir al unui cablu înaintea altui fir; conductoarele își păstrează firele
@@ -793,6 +803,7 @@ Name of the main earthing terminal	Numele bornei principale de împământare
 Name of the motion	Numele mișcării
 Name of the mounting plane	Numele planului de montaj
 Name of the page	Numele paginii
+Name of the page that takes the content	Numele paginii care primește conținutul
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Numele substituentului, de ex. POWER_KW pentru {POWER_KW}: litere, cifre și _
 Name of the prompt	Numele promptului
 Name of the region	Numele regiunii
@@ -850,6 +861,7 @@ No identifier {} in the project	Niciun identificator {} în proiect
 No kind of blind is \"{}\": fabric or slats	Niciun tip de jaluzea nu este \"{}\": fabric sau slats
 No luminaire is item {}	Elementul {} nu este un corp de iluminat
 No motion named {}	Nicio mișcare cu numele {}
+No option content is kept without a page	Niciun conținut de opțiuni nu este păstrat fără pagină
 No page belongs to the structure node {}	Nicio pagină nu aparține nodului de structură {}
 No page item with id {}	Niciun element de pagină cu ID-ul {}
 No page template named {}	Niciun șablon de pagină cu numele {}
@@ -1018,6 +1030,7 @@ Pin designation	Denumirea pinului
 Pin designation to put it before; without it: at the end	Denumirea pinului înaintea căruia să fie plasat; fără: la sfârșit
 Pins a library item at the project's revision: a library sync lists it as pinned and neither replaces nor removes it, also when the source is newer, until it is unpinned	Fixează un element de bibliotecă la revizia proiectului: o sincronizare a bibliotecii îl listează ca fixat și nici nu îl înlocuiește, nici nu îl elimină, chiar dacă sursa este mai nouă, până când fixarea este anulată
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Fixează un element de bibliotecă la un standard din lista tipului său, astfel încât cheia sa să fie rezolvată de acolo, orice ar sta înaintea lui
+Place of the handle on the line in mm from the start of the rail; the place nearest to the device by default	Locul punctului de prindere pe linie în mm de la începutul șinei; implicit locul cel mai apropiat de aparat
 Placed by hand: X offset of its first contact from the insertion point in mm	Plasat manual: decalajul X al primului contact față de punctul de inserare în mm
 Placed by hand: Y offset of its first contact from the insertion point in mm	Plasat manual: decalajul Y al primului contact față de punctul de inserare în mm
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valori de substituenți KEY=valoare; KEY2=valoare (poate folosi {OPTION})
@@ -1107,12 +1120,14 @@ Puts a drawing of another trade, given as DXF text, under a page or a level as a
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Plasează o piesă de mobilier într-o încăpere pentru calculul iluminatului: un paralelipiped care umbrește lumina și o reflectă (desk, shelf, partition, machine), cu dimensiunea tipului său dacă nu se indică alta; list_lighting afișează mobilierul unei încăperi
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Pune o priză, un întrerupător, un corp de iluminat, un element de încălzire, o doză de derivație sau o doză de conectare a aparatului pentru un dispozitiv de protecție într-o încăpere într-un punct al instalației (un corp de iluminat de tavan pe tavan acolo, orice altceva pe cel mai apropiat perete la înălțimea sa de montaj; în afara încăperii pe exteriorul celui mai apropiat perete) și în schemă: un aparat nou pe pagina de instalație a circuitului cu un cablu de la aparatul dinainte sau de la aparatul indicat; fără dispozitiv de protecție doar în încăpere (prize de date și de antenă, detectoare de fum)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Plasează un observator într-o încăpere: o persoană a cărei orbire provocată de corpurile de iluminat este evaluată (UGR), la un loc, cu înălțimea ochilor și o direcție a privirii; o încăpere fără observatori este evaluată la locuri presupuse pe o grilă, care privesc de-a lungul ambelor axe ale încăperii
+Puts content of project options that is kept without a page (check_project_data names it) on a page, a kept page after it; content of an inactive option stays switched off there	Pune pe o pagină conținutul opțiunilor de proiect păstrat fără pagină (îl indică check_project_data), iar o pagină păstrată după aceasta; conținutul unei opțiuni inactive rămâne dezactivat acolo
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Plasează pe tavanul unei încăperi cel mai mic câmp regulat de corpuri de iluminat ale unui articol care atinge iluminarea cerută (vezi estimate_luminaires), în locul corpurilor de iluminat care atârnă acolo; furnizează câmpul și elementele plasate
 Quantity (default 1)	Cantitate (implicit 1)
 Quantity per end (default 1)	Cantitate pe capăt (implicit 1)
 R/X ratio of the supply impedance	Raportul R/X al impedanței rețelei de alimentare
 Rack number	Număr rack
 Rail id (action rail)	ID șină (acțiunea rail)
+Rail id; the nearest rail on the face of the device by default	ID-ul șinei; implicit cea mai apropiată șină de pe fața aparatului
 Rapid traverse, mm/min	Avans rapid, mm/min
 Rated current of the supply in A (0: not limited)	Curentul nominal al alimentării în A (0: nelimitat)
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	Puterea nominală a transformatorului care alimentează rețeaua, în kVA (0: niciunul, curenții de scurtcircuit sunt indicați)
@@ -1431,8 +1446,8 @@ The counting step must be at least 1	Pasul de numărare trebuie să fie cel puț
 The cross references (default: shown)	Referințele încrucișate (implicit: afișate)
 The cycle time has to be between 1 and 10000 ms	Timpul de ciclu trebuie să fie între 1 și 10000 ms
 The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout sau {\"format\": \"…\"}), leaf (titlul unui obiect ca format), sorts (format, descending), columns (header, format, width) și inputs (name, label, of: formatele în care se caută)
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip or strip_element), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip sau strip_element), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (un pas din list_report_steps)
-The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip or strip_element), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definiția ca JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip sau strip_element), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety sau rule_check), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (un pas din list_report_steps)
+The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	Definiția ca JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety sau rule_check), filter, each, sorts (format, descending) și columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	Dispozitivele nu încap pe șina {}
 The drawing as DXF text	Desenul ca text DXF
 The end: from or to	Capătul: from sau to
@@ -1742,6 +1757,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} is a built-in title block; give the title block a new name	{} este un cartuș încorporat; dați cartușului un nume nou
 {} is a room already	{} este deja o încăpere
 {} is a room: use mount_on_wall	{} este o încăpere: folosiți mount_on_wall
+{} is already placed in enclosure {}: change its position with set_panel_item	{} este deja amplasat în dulapul {}: modificați poziția cu set_panel_item
 {} is ambiguous: use #id:pin	{} este ambiguu: folosiți #id:pin
 {} is an enclosure already	{} este deja o carcasă
 {} is no EPLAN variant of part {} and no symbol of the project	{} nu este nici o variantă EPLAN a articolului {}, nici un simbol al proiectului

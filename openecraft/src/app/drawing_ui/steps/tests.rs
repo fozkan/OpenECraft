@@ -218,8 +218,21 @@ fn a_new_cable_and_a_renamed_device_are_one_step_each_and_a_refused_rename_chang
     let (old, other) = (tags[0].clone(), tags[1].clone());
     one_step(&mut session, "rename_device", |s| run(s, Step::RenameDevice(old.clone(), "-Q99".into())));
     assert!(session.prj.all_tags().contains(&"-Q99".to_string()));
-    refused(&mut session, Step::RenameDevice("-Q99".into(), other));
+    refused(&mut session, Step::RenameDevice("-Q99".into(), other.clone()));
     refused(&mut session, Step::RenameDevice("-NOT-THERE".into(), "-Q98".into()));
+    refused(&mut session, Step::MergeDevice("-NOT-THERE".into(), other));
+}
+
+#[test]
+fn two_devices_are_merged_in_one_step() {
+    let mut session = session();
+    let count = |s: &Session, tag: &str| s.prj.pages.iter().flat_map(|p| &p.symbols).filter(|x| x.tag == tag).count();
+    let tags = session.prj.all_tags();
+    let merges = |a: &String, b: &String| openecraft_core::placement_ops::merge_problem(&session.prj, a, b).is_none();
+    let (old, new) = tags.iter().zip(tags.iter().skip(1)).find(|(a, b)| merges(a, b)).map(|(a, b)| (a.clone(), b.clone())).unwrap();
+    let both = count(&session, &old) + count(&session, &new);
+    one_step(&mut session, "rename_device", |s| run(s, Step::MergeDevice(old.clone(), new.clone())));
+    assert_eq!((count(&session, &old), count(&session, &new)), (0, both));
 }
 
 #[test]

@@ -1,17 +1,21 @@
 //! Project options: model content (pages, symbols, wires, texts, graphics …) that
-//! belongs to an option is only part of the project while the option is active. An
-//! inactive option keeps its content parked, so drawing, evaluation, reports and
-//! exports leave it out; activating the option puts the content back where it was.
+//! belongs to an option is only part of the project while the option is active. The content of an
+//! inactive option stays with its page (decision D-AG05), beside the lists of what is in effect:
+//! drawing, evaluation, reports and exports read those lists and leave it out without a test of
+//! their own; activating the option puts it back where it was. [`settle`] is the one filter that
+//! says what is in effect. Whoever renames, renumbers or stores content asks for the switched-off
+//! one too ([`Project::switched_off`], [`Project::whole_pages`]); a conventions test lists who may.
 //! An option may follow a condition on the configurator options.
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::model::*;
-use std::collections::BTreeSet;
-pub use crate::model::options::{Item, ModelOption, ModelOptions, Parked};
+use std::borrow::Cow;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+pub use crate::model::options::{Item, ModelOption, ModelOptions, Parked, SwitchedOff};
 
 impl Default for ModelOption {
     fn default() -> Self {
-        ModelOption { name: String::new(), description: String::new(), condition: String::new(), active: true, members: BTreeSet::new(), parked: Vec::new() }
+        ModelOption { name: String::new(), description: String::new(), condition: String::new(), active: true, members: BTreeSet::new() }
     }
 }
 
@@ -30,11 +34,58 @@ impl Item {
             Item::Junction(x) => x.id,
         }
     }
+
+    /// Its kind, as the commands name it.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Item::Page(_) => "page",
+            Item::Symbol(_) => "symbol",
+            Item::Wire(_) => "wire",
+            Item::Text(_) => "text",
+            Item::Shape(_) => "shape",
+            Item::Dimension(_) => "dimension",
+            Item::Image(_) => "image",
+            Item::ConnDef(_) => "conn_def",
+            Item::CableDef(_) => "cable_def",
+            Item::Junction(_) => "junction",
+        }
+    }
+
+    /// The symbol, or the symbols in effect on the page.
+    pub fn symbols(&self) -> &[SymbolInst] {
+        match self {
+            Item::Symbol(s) => std::slice::from_ref(&**s),
+            Item::Page(pg) => &pg.symbols,
+            _ => &[],
+        }
+    }
+
+    pub fn symbols_mut(&mut self) -> &mut [SymbolInst] {
+        match self {
+            Item::Symbol(s) => std::slice::from_mut(&mut **s),
+            Item::Page(pg) => &mut pg.symbols,
+            _ => &mut [],
+        }
+    }
+
+    /// Is among `off`, the members of options. A point placed for the number of a
+    /// wire goes with its wire.
+    pub fn is_in(&self, off: &BTreeSet<u64>) -> bool {
+        off.contains(&self.id()) || self.numbered_line().is_some_and(|line| off.contains(&line))
+    }
+
+    /// The wire of a point placed for its number.
+    fn numbered_line(&self) -> Option<u64> {
+        match self {
+            Item::ConnDef(c) if c.hidden => Some(c.line),
+            _ => None,
+        }
+    }
 }
 
 impl ModelOptions {
     pub fn is_empty(&self) -> bool {
-        self.options.is_empty()
+        self.options.is_empty() && self.switched_off_pages.is_empty() && self.lost.is_empty()
     }
 
     pub fn get(&self, name: &str) -> Option<&ModelOption> {
@@ -46,22 +97,292 @@ impl ModelOptions {
         self.options.iter().find(|o| o.members.contains(&id))
     }
 
-    /// All ids of the parked content.
-    pub fn ids(&self) -> Vec<u64> {
+    /// Takes content over that is on no page yet, as files of older versions held it in its option:
+    /// [`settle`] puts it on its pages.
+    pub fn hold(&mut self, content: Vec<Parked>) {
+        for p in content {
+            if matches!(p.item, Item::Page(_)) { &mut self.switched_off_pages } else { &mut self.lost }.push(p);
+        }
+    }
+
+    /// The members of the inactive options.
+    pub fn switched_off_members(&self) -> BTreeSet<u64> {
+        self.options.iter().filter(|o| !o.active).flat_map(|o| o.members.iter().copied()).collect()
+    }
+
+    /// The switched-off pages and those among the lost content.
+    pub fn switched_off_pages_mut(&mut self) -> impl Iterator<Item = &mut Page> {
+        self.switched_off_pages.iter_mut().chain(&mut self.lost).filter_map(|p| match &mut p.item {
+            Item::Page(pg) => Some(&mut **pg),
+            _ => None,
+        })
+    }
+}
+
+/// The content of `pages` and `options` that is not in effect: the switched-off pages, the lost
+/// content and the switched-off items of every page. A page stands for what is in effect on it.
+pub(crate) fn switched_off_in<'a>(pages: &'a [Page], options: &'a ModelOptions) -> impl Iterator<Item = &'a Item> {
+    let held = || options.switched_off_pages.iter().chain(&options.lost).map(|p| &p.item);
+    let of_pages = held().filter_map(|item| match item {
+        Item::Page(pg) => Some(&**pg),
+        _ => None,
+    });
+    held().chain(pages.iter().chain(of_pages).flat_map(|pg| &pg.switched_off).map(|s| &s.item))
+}
+
+impl Page {
+    /// The items of the page that belong to inactive options: not in effect, so no reader of the
+    /// page finds them in its lists.
+    pub fn switched_off_items(&self) -> &[SwitchedOff] {
+        &self.switched_off
+    }
+
+    /// Leaves the switched-off items out of a copy of the page to compare it with.
+    pub fn leave_switched_off_out(&mut self) {
+        self.switched_off.clear();
+    }
+
+    /// The page with its switched-off items in its lists and nothing else on it: what a view draws beside
+    /// the page. An export never asks for it.
+    pub fn switched_off_alone(&self) -> Page {
+        let mut pg = self.clone();
+        pg.symbols.clear();
+        pg.wires.clear();
+        pg.texts.clear();
+        pg.conn_defs.clear();
+        pg.cable_defs.clear();
+        pg.junctions.clear();
+        pg.structure_boxes.clear();
+        pg.regions.clear();
+        pg.macro_boxes.clear();
+        pg.graphics_mut().shapes_mut().clear();
+        pg.graphics_mut().dimensions_mut().clear();
+        pg.graphics_mut().images_mut().clear();
+        pg.graphics_mut().ref_drawings_mut().clear();
+        settle_page(&mut pg, &BTreeSet::new());
+        pg
+    }
+
+    /// Puts the switched-off items of the page in effect, as on a copy that is worked on whole; [`settle`]
+    /// switches them off again.
+    pub fn switch_all_on(&mut self) {
+        settle_page(self, &BTreeSet::new());
+    }
+
+    /// Makes the switched-off items of the page those of `other`.
+    pub fn take_switched_off_items(&mut self, other: &Page) {
+        self.switched_off.clone_from(&other.switched_off);
+    }
+
+    /// Fits a page of another project to `options`: what they switch off is off, what they switch on is in
+    /// effect, and switched-off items they do not name or `keep` refuses stay behind.
+    pub fn fit_switched_off(&mut self, options: &ModelOptions, keep: impl Fn(&Item) -> bool) {
+        let named: BTreeSet<u64> = options.options.iter().flat_map(|o| o.members.iter().copied()).collect();
+        self.switched_off.retain(|s| s.item.is_in(&named));
+        settle_page(self, &options.switched_off_members());
+        self.switched_off.retain(|s| keep(&s.item));
+    }
+}
+
+impl Project {
+    /// All content that is not in effect because its option is inactive, lost content included. A page
+    /// stands for what is in effect on it; its switched-off items come by themselves.
+    pub fn switched_off(&self) -> impl Iterator<Item = &Item> {
+        switched_off_in(&self.pages, &self.model_options)
+    }
+
+    /// [`Self::switched_off`] to change it.
+    pub fn each_switched_off_mut(&mut self, f: &mut dyn FnMut(&mut Item)) {
+        for p in self.model_options.switched_off_pages.iter_mut().chain(&mut self.model_options.lost) {
+            f(&mut p.item);
+        }
+        for s in self.whole_pages_mut().flat_map(|pg| &mut pg.switched_off) {
+            f(&mut s.item);
+        }
+    }
+
+    /// The pages of the project and the switched-off ones.
+    pub fn whole_pages(&self) -> impl Iterator<Item = &Page> {
+        let held = self.model_options.switched_off_pages.iter().chain(&self.model_options.lost);
+        self.pages.iter().chain(held.filter_map(|p| match &p.item {
+            Item::Page(pg) => Some(&**pg),
+            _ => None,
+        }))
+    }
+
+    /// [`Self::whole_pages`] to change them.
+    pub fn whole_pages_mut(&mut self) -> impl Iterator<Item = &mut Page> {
+        self.pages.iter_mut().chain(self.model_options.switched_off_pages_mut())
+    }
+
+    /// The switched-off pages with the place each has in the list of pages (it stands before the page of
+    /// that index), in the order of the list.
+    pub fn switched_off_places(&self) -> Vec<(usize, &Page)> {
+        if self.model_options.switched_off_pages.is_empty() {
+            return Vec::new();
+        }
+        let rank: HashMap<u64, usize> = page_order(self, []).into_iter().enumerate().map(|(i, id)| (id, i)).collect();
+        let mut out: Vec<(usize, usize, &Page)> = Vec::new();
+        for p in &self.model_options.switched_off_pages {
+            let Item::Page(pg) = &p.item else { continue };
+            // A file of an older version names only the page before it.
+            match rank.get(&pg.id) {
+                Some(me) => out.push((self.pages.iter().rposition(|x| rank[&x.id] < *me).map_or(0, |i| i + 1), *me, pg)),
+                None => out.push((page_at(self, p, &[]), usize::MAX, pg)),
+            }
+        }
+        out.sort_by_key(|(at, rank, _)| (*at, *rank));
+        out.into_iter().map(|(at, _, pg)| (at, pg)).collect()
+    }
+
+    /// The switched-off page `id` alone in a project like this one, in effect with what is on it, for a
+    /// view that shows it. What belongs to other inactive options stays switched off.
+    pub fn switched_off_page_alone(&self, id: u64) -> Option<Project> {
+        let mut page = self.model_options.switched_off_pages.iter().find_map(|p| match &p.item {
+            Item::Page(pg) if pg.id == id => Some((**pg).clone()),
+            _ => None,
+        })?;
+        settle_page(&mut page, &self.model_options.switched_off_members());
+        let mut out = self.without_pages();
+        out.drop_switched_off_pages();
+        out.revisions.clear();
+        out.pages.push(page);
+        Some(out)
+    }
+
+    /// The inactive option that switches the object `id` off: its own, or that of its page.
+    pub fn switched_off_by(&self, id: u64) -> Option<&ModelOption> {
+        let inactive = |item: &Item| self.model_options.options.iter().find(|o| !o.active && item.is_in(&o.members));
+        let own = self.whole_pages().flat_map(|pg| &pg.switched_off).find(|s| s.item.id() == id);
+        own.and_then(|s| inactive(&s.item)).or_else(|| {
+            self.model_options.switched_off_pages.iter().find(|p| p.item.id() == id || matches!(&p.item, Item::Page(pg) if item_ids(pg).contains(&id))).and_then(|p| inactive(&p.item))
+        })
+    }
+
+    /// Every symbol of the project, those of inactive options too, to change it.
+    pub fn each_symbol_mut(&mut self, f: &mut dyn FnMut(&mut SymbolInst)) {
+        for s in self.whole_pages_mut().flat_map(|pg| &mut pg.symbols) {
+            f(s);
+        }
+        self.each_switched_off_mut(&mut |item| {
+            if let Item::Symbol(s) = item {
+                f(s);
+            }
+        });
+    }
+
+    /// The project with the content of all options on its pages, to tell what something is still used by.
+    /// Lost items are on a page of their own. The project itself when nothing is switched off.
+    pub fn whole_project(&self) -> Cow<'_, Project> {
+        if !self.holds_switched_off() {
+            return Cow::Borrowed(self);
+        }
+        let mut lost = Page::new(0, "", "", PageKind::Schematic);
+        let items = self.lost_content().filter(|(item, _)| !matches!(item, Item::Page(_)));
+        lost.switched_off = items.map(|(item, _)| SwitchedOff { index: 0, item: item.clone() }).collect();
+        let mut out = self.without_pages();
+        out.drop_switched_off_pages();
+        out.pages = self.whole_pages().cloned().chain(std::iter::once(lost)).collect();
+        for pg in &mut out.pages {
+            settle_page(pg, &BTreeSet::new());
+        }
+        Cow::Owned(out)
+    }
+
+    /// The ids of all content that is not in effect.
+    pub fn switched_off_ids(&self) -> Vec<u64> {
         let mut ids = Vec::new();
-        for p in self.options.iter().flat_map(|o| &o.parked) {
-            ids.push(p.item.id());
-            if let Item::Page(pg) = &p.item {
+        for item in self.switched_off() {
+            ids.push(item.id());
+            if let Item::Page(pg) = item {
                 ids.extend(item_ids(pg));
             }
         }
         ids
     }
 
-    /// Parked content on or of the given pages (option names).
-    pub fn parked_on(&self, pages: &BTreeSet<u64>) -> Vec<&str> {
-        let on = |p: &Parked| pages.contains(&p.page) && !matches!(p.item, Item::Page(_)) || pages.contains(&p.item.id());
-        self.options.iter().filter(|o| o.parked.iter().any(on)).map(|o| o.name.as_str()).collect()
+    pub(crate) fn holds_switched_off(&self) -> bool {
+        self.switched_off().next().is_some()
+    }
+
+    /// Switches every option on; the names of those that were off.
+    pub fn switch_all_options_on(&mut self) -> Vec<String> {
+        let mut off = Vec::new();
+        for o in self.model_options.options.iter_mut().filter(|o| !o.active) {
+            o.active = true;
+            off.push(o.name.clone());
+        }
+        settle(self);
+        off
+    }
+
+    /// Runs `f` with the content of all options in effect, each object at its place: for a change of whole
+    /// pages, which then need not look for switched-off content. The options are switched back after it.
+    pub fn with_all_options<R>(&mut self, f: impl FnOnce(&mut Project) -> R) -> R {
+        let off = self.switch_all_options_on();
+        let out = f(self);
+        self.model_options.options.iter_mut().filter(|o| off.contains(&o.name)).for_each(|o| o.active = false);
+        settle(self);
+        out
+    }
+
+    /// What inactive options switch off, in effect on copies of its pages alone in a project like this one,
+    /// to look for something in it. Lost content is not among it.
+    pub fn switched_off_apart(&self) -> Project {
+        let mut out = self.without_pages();
+        out.drop_switched_off_pages();
+        out.pages = self.pages.iter().filter(|pg| !pg.switched_off.is_empty()).map(Page::switched_off_alone).collect();
+        for (_, pg) in self.switched_off_places() {
+            let mut pg = pg.clone();
+            pg.switch_all_on();
+            out.pages.push(pg);
+        }
+        out
+    }
+
+    /// The pages and page items that belong to an option, by id: the kind and the page (none: kept without one).
+    pub fn option_content<'a>(&'a self) -> BTreeMap<u64, (&'static str, Option<&'a Page>)> {
+        let members: BTreeSet<u64> = self.model_options.options.iter().flat_map(|o| o.members.iter().copied()).collect();
+        let mut out = BTreeMap::new();
+        let mut add = |id: u64, kind: &'static str, page: Option<&'a Page>| {
+            if members.contains(&id) {
+                out.insert(id, (kind, page));
+            }
+        };
+        for pg in self.whole_pages() {
+            let page = Some(pg);
+            add(pg.id, "page", page);
+            pg.symbols.iter().for_each(|x| add(x.id, "symbol", page));
+            pg.wires.iter().for_each(|x| add(x.id, "wire", page));
+            pg.texts.iter().for_each(|x| add(x.id, "text", page));
+            // The drawing of a page on disk is read only for what an option names in it.
+            if pg.drawn_ids().iter().any(|id| members.contains(id)) {
+                let g = pg.graphics();
+                g.shapes().iter().for_each(|x| add(x.id, "shape", page));
+                g.dimensions().iter().for_each(|x| add(x.id, "dimension", page));
+                g.images().iter().for_each(|x| add(x.id, "image", page));
+                g.ref_drawings().iter().for_each(|x| add(x.id, "ref_drawing", page));
+            }
+            pg.conn_defs.iter().for_each(|x| add(x.id, "conn_def", page));
+            pg.cable_defs.iter().for_each(|x| add(x.id, "cable_def", page));
+            pg.junctions.iter().for_each(|x| add(x.id, "junction", page));
+            pg.structure_boxes.iter().for_each(|x| add(x.id, "structure_box", page));
+            pg.switched_off.iter().for_each(|s| add(s.item.id(), s.item.kind(), page));
+        }
+        self.model_options.lost.iter().for_each(|p| add(p.item.id(), p.item.kind(), None));
+        out
+    }
+
+    /// Content of options that is on no page, with the id of the page it was on (0: the project
+    /// holds another state of the object).
+    pub fn lost_content(&self) -> impl Iterator<Item = (&Item, u64)> {
+        self.model_options.lost.iter().map(|p| (&p.item, p.page))
+    }
+
+    /// Leaves the switched-off pages and the lost content out of a copy that takes only some pages along.
+    pub fn drop_switched_off_pages(&mut self) {
+        self.model_options.switched_off_pages.clear();
+        self.model_options.lost.clear();
     }
 }
 
@@ -200,14 +521,11 @@ pub fn assign(prj: &mut Project, name: &str, ids: &[u64]) -> Result<usize, Strin
     }
     let ids: BTreeSet<u64> = ids.iter().copied().collect();
     option_mut(prj, name)?.members.extend(ids.iter().copied());
-    if !active {
-        if prj.pages.iter().all(|p| ids.contains(&p.id)) {
-            option_mut(prj, name)?.members.retain(|id| !ids.contains(id));
-            return Err(tr("An option cannot hide all pages").into());
-        }
-        let parked = take(prj, &ids);
-        option_mut(prj, name)?.parked.extend(parked);
+    if !active && prj.pages.iter().all(|p| ids.contains(&p.id)) {
+        option_mut(prj, name)?.members.retain(|id| !ids.contains(id));
+        return Err(tr("An option cannot hide all pages").into());
     }
+    settle(prj);
     Ok(ids.len())
 }
 
@@ -222,21 +540,17 @@ pub fn regions_left_out(n: usize) -> Option<String> {
     (n > 0).then(|| tr_fmt!("{} regions were left out: a region cannot belong to a model option", n))
 }
 
-/// Content no longer belongs to an option; parked content is put back.
+/// Content no longer belongs to an option; switched-off content is in effect again.
 pub fn unassign(prj: &mut Project, ids: &[u64]) -> usize {
     let mut n = 0;
-    let mut back = Vec::new();
     for o in &mut prj.model_options.options {
         for id in ids {
             if o.members.remove(id) {
                 n += 1;
             }
         }
-        let (out, keep): (Vec<Parked>, Vec<Parked>) = std::mem::take(&mut o.parked).into_iter().partition(|p| ids.contains(&p.item.id()) || numbered_line(p).is_some_and(|line| ids.contains(&line)));
-        o.parked = keep;
-        back.extend(out);
     }
-    put_back(prj, back);
+    settle(prj);
     n
 }
 
@@ -247,25 +561,53 @@ pub fn set_active(prj: &mut Project, name: &str, active: bool) -> Result<usize, 
     if o.active == active {
         return Ok(0);
     }
-    if active {
-        let o = option_mut(prj, name)?;
-        o.active = true;
-        let parked = std::mem::take(&mut o.parked);
-        let n = moved(&parked);
-        put_back(prj, parked);
-        Ok(n)
-    } else {
-        let members = o.members.clone();
-        if prj.pages.iter().all(|p| members.contains(&p.id)) {
-            return Err(tr("An option cannot hide all pages").into());
-        }
-        let parked = take(prj, &members);
-        let o = option_mut(prj, name)?;
-        o.active = false;
-        let n = moved(&parked);
-        o.parked = parked;
-        Ok(n)
+    if !active && prj.pages.iter().all(|p| o.members.contains(&p.id)) {
+        return Err(tr("An option cannot hide all pages").into());
     }
+    option_mut(prj, name)?.active = active;
+    Ok(settle(prj))
+}
+
+/// Puts lost content ([`Project::lost_content`]) on the page `page` (id), a lost page after it: the objects
+/// `ids`, or all without any. The number of a wire comes with it. What belongs to an inactive option stays
+/// switched off there. Returns how many objects came back.
+pub fn restore_lost(prj: &mut Project, page: u64, ids: &[u64]) -> Result<usize, String> {
+    let at = prj.pages.iter().position(|pg| pg.id == page).ok_or_else(|| tr_fmt!("No page with id {}", page))?;
+    let target = &prj.pages[at];
+    let wanted: BTreeSet<u64> = ids.iter().copied().collect();
+    if let Some(id) = wanted.iter().find(|id| !prj.model_options.lost.iter().any(|p| p.item.id() == **id)) {
+        return Err(tr_fmt!("No option content is kept without a page under the id {}", id));
+    }
+    let chosen = |p: &Parked| wanted.is_empty() || p.item.is_in(&wanted);
+    if prj.model_options.lost.iter().any(|p| chosen(p) && !matches!(p.item, Item::Page(_))) {
+        if target.locked {
+            return Err(tr_fmt!("Page {} is released: it cannot be changed", target.name));
+        }
+        if !target.kind.is_drawing() {
+            return Err(tr_fmt!("Page {} is no schematic, overview or graphics page: it takes no objects", target.name));
+        }
+    }
+    let (back, stay): (Vec<Parked>, Vec<Parked>) = std::mem::take(&mut prj.model_options.lost).into_iter().partition(chosen);
+    prj.model_options.lost = stay;
+    let n = back.iter().filter(|p| p.item.numbered_line().is_none()).count();
+    let mut next = at + 1;
+    for p in back {
+        match p.item {
+            Item::Page(mut pg) => {
+                // It is another state of a page that is there: a free name, also among other structures.
+                let taken: HashSet<&str> = prj.whole_pages().map(|x| x.name.as_str()).collect();
+                if taken.contains(pg.name.as_str()) {
+                    let free = (2..).map(|k| format!("{}.{k}", pg.name)).find(|n| !taken.contains(n.as_str()));
+                    pg.name = free.unwrap_or_default();
+                }
+                prj.pages.insert(next, *pg);
+                next += 1;
+            }
+            item => prj.pages[at].switched_off.push(SwitchedOff { index: p.index, item }),
+        }
+    }
+    settle(prj);
+    Ok(n)
 }
 
 /// Sets the options with a condition by the configurator options. Returns the
@@ -293,12 +635,11 @@ pub fn in_pages(prj: &Project, id: u64) -> bool {
     prj.pages.iter().any(|p| p.id == id || item_ids(p).contains(&id))
 }
 
-/// The order of all pages: those of the project and the parked ones (also `extra`),
+/// The order of all pages: those of the project and the switched-off ones (also `extra`),
 /// each where its order says when it was taken out.
 fn page_order<'a>(prj: &'a Project, extra: impl IntoIterator<Item = &'a Parked>) -> Vec<u64> {
     let mut order: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();
-    let parked = prj.model_options.options.iter().flat_map(|o| &o.parked).chain(extra);
-    for p in parked.filter(|p| matches!(p.item, Item::Page(_))) {
+    for p in prj.model_options.switched_off_pages.iter().chain(extra) {
         let id = p.item.id();
         let Some(me) = p.order.iter().position(|x| *x == id) else { continue };
         if order.contains(&id) {
@@ -315,7 +656,7 @@ fn page_order<'a>(prj: &'a Project, extra: impl IntoIterator<Item = &'a Parked>)
     order
 }
 
-/// Where a parked page goes back: after the nearest page of the project that comes
+/// Where a switched-off page goes back: after the nearest page of the project that comes
 /// before it (`pending`: pages still to be put back).
 fn page_at(prj: &Project, p: &Parked, pending: &[Parked]) -> usize {
     let id = p.item.id();
@@ -331,137 +672,293 @@ fn page_at(prj: &Project, p: &Parked, pending: &[Parked]) -> usize {
     }
 }
 
-/// A page of the project or one parked by an option.
-fn page_mut(prj: &mut Project, id: u64) -> Option<&mut Page> {
-    let Project { pages, model_options, .. } = prj;
-    pages.iter_mut().find(|x| x.id == id).or_else(|| {
-        model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()).find_map(|q| match &mut q.item {
-            Item::Page(pg) if pg.id == id => Some(&mut **pg),
-            _ => None,
-        })
+/// An object that can be in a list of a page: what [`settle_list`] moves.
+trait Part: Sized {
+    fn wrap(self) -> Item;
+    fn unwrap(item: Item) -> Option<Self>;
+    fn is(item: &Item) -> bool;
+}
+
+macro_rules! parts {
+    ($($variant:ident: $t:ty, $wrap:expr, $unwrap:expr);* $(;)?) => {$(
+        impl Part for $t {
+            fn wrap(self) -> Item {
+                Item::$variant($wrap(self))
+            }
+            fn unwrap(item: Item) -> Option<Self> {
+                match item {
+                    Item::$variant(x) => Some($unwrap(x)),
+                    _ => None,
+                }
+            }
+            fn is(item: &Item) -> bool {
+                matches!(item, Item::$variant(_))
+            }
+        }
+    )*};
+}
+
+parts! {
+    Symbol: SymbolInst, Box::new, |x: Box<SymbolInst>| *x;
+    Wire: Wire, Box::new, |x: Box<Wire>| *x;
+    Text: TextItem, std::convert::identity, std::convert::identity;
+    Shape: Shape, std::convert::identity, std::convert::identity;
+    Dimension: Dimension, std::convert::identity, std::convert::identity;
+    Image: ImageItem, std::convert::identity, std::convert::identity;
+    ConnDef: ConnDef, std::convert::identity, std::convert::identity;
+    CableDef: CableDef, std::convert::identity, std::convert::identity;
+    Junction: Junction, std::convert::identity, std::convert::identity;
+}
+
+/// Moves the objects of one kind between `list` and `held`: those of `off` are in `held`, the
+/// others in `list`, each at its place among all of them. Nothing changes when they are there
+/// already. Returns how many moved, without the points placed for numbers.
+fn settle_list<T: Part>(list: &mut Vec<T>, id: impl Fn(&T) -> (u64, Option<u64>), held: &mut Vec<SwitchedOff>, off: &BTreeSet<u64>) -> usize {
+    let is_off = |x: &T| {
+        let (id, line) = id(x);
+        off.contains(&id) || line.is_some_and(|line| off.contains(&line))
+    };
+    if !list.iter().any(is_off) && !held.iter().any(|h| T::is(&h.item) && !h.item.is_in(off)) {
+        return 0;
+    }
+    let (own, others): (Vec<_>, Vec<_>) = std::mem::take(held).into_iter().partition(|h| T::is(&h.item));
+    *held = others;
+    let mut mine: Vec<(usize, T)> = own.into_iter().filter_map(|h| Some((h.index, T::unwrap(h.item)?))).collect();
+    mine.sort_by_key(|(index, _)| *index);
+    let was_off: HashSet<u64> = mine.iter().map(|(_, x)| id(x).0).collect();
+    for (index, x) in mine {
+        list.insert(index.min(list.len()), x);
+    }
+    let mut moved = 0;
+    for (index, x) in std::mem::take(list).into_iter().enumerate() {
+        let (now, (id, line)) = (is_off(&x), id(&x));
+        moved += usize::from(now != was_off.contains(&id) && line.is_none());
+        if now {
+            held.push(SwitchedOff { index, item: x.wrap() });
+        } else {
+            list.push(x);
+        }
+    }
+    moved
+}
+
+fn settle_page(pg: &mut Page, off: &BTreeSet<u64>) -> usize {
+    let mut held = std::mem::take(&mut pg.switched_off);
+    let mut n = settle_list(&mut pg.symbols, |x| (x.id, None), &mut held, off);
+    n += settle_list(&mut pg.wires, |x| (x.id, None), &mut held, off);
+    n += settle_list(&mut pg.texts, |x| (x.id, None), &mut held, off);
+    // The drawn lists only of a page where one of them changes: a page on disk is not loaded for nothing.
+    let drawn = |h: &SwitchedOff| matches!(h.item, Item::Shape(_) | Item::Dimension(_) | Item::Image(_));
+    if pg.drawn_ids().iter().any(|id| off.contains(id)) || held.iter().any(|h| drawn(h) && !h.item.is_in(off)) {
+        n += settle_list(pg.graphics_mut().shapes_mut(), |x| (x.id, None), &mut held, off);
+        n += settle_list(pg.graphics_mut().dimensions_mut(), |x| (x.id, None), &mut held, off);
+        n += settle_list(pg.graphics_mut().images_mut(), |x| (x.id, None), &mut held, off);
+    }
+    n += settle_list(&mut pg.conn_defs, |x| (x.id, x.hidden.then_some(x.line)), &mut held, off);
+    n += settle_list(&mut pg.cable_defs, |x| (x.id, None), &mut held, off);
+    n += settle_list(&mut pg.junctions, |x| (x.id, None), &mut held, off);
+    // One order whatever was switched first: by kind, then by place.
+    let kind = |item: &Item| match item {
+        Item::Page(_) => 0,
+        Item::Symbol(_) => 1,
+        Item::Wire(_) => 2,
+        Item::Text(_) => 3,
+        Item::Shape(_) => 4,
+        Item::Dimension(_) => 5,
+        Item::Image(_) => 6,
+        Item::ConnDef(_) => 7,
+        Item::CableDef(_) => 8,
+        Item::Junction(_) => 9,
+    };
+    held.sort_by_key(|h| (kind(&h.item), h.index));
+    pg.switched_off = held;
+    n
+}
+
+/// The one filter of the model options: what belongs to an inactive option is switched off, everything
+/// else is in effect, each at its place. Runs when a project is opened, an option is switched or gets
+/// other content, and projects are joined; a second run changes nothing. Content whose page is
+/// gone and a different copy of an object that is there already are kept apart
+/// ([`Project::lost_content`]). Returns how many objects moved, a page with what is on it as one.
+pub fn settle(prj: &mut Project) -> usize {
+    prj.model_options.parked.0 = false;
+    let off = prj.model_options.switched_off_members();
+    if off.is_empty() && !prj.holds_switched_off() {
+        return 0;
+    }
+    place_lost(prj);
+    set_copies_apart(prj);
+    let mut moved: HashSet<u64> = HashSet::new();
+    let (stay, mut back): (Vec<Parked>, Vec<Parked>) = std::mem::take(&mut prj.model_options.switched_off_pages).into_iter().partition(|p| off.contains(&p.item.id()));
+    prj.model_options.switched_off_pages = stay;
+    while !back.is_empty() {
+        let p = back.remove(0);
+        let at = page_at(prj, &p, &back);
+        if let Item::Page(pg) = p.item {
+            moved.insert(pg.id);
+            prj.pages.insert(at, *pg);
+        }
+    }
+    // A project has a page: when joined projects would leave none, all stay.
+    if prj.pages.iter().any(|pg| off.contains(&pg.id)) && !prj.pages.iter().all(|pg| off.contains(&pg.id)) {
+        let order = page_order(prj, []);
+        let mut before = 0;
+        for (index, pg) in std::mem::take(&mut prj.pages).into_iter().enumerate() {
+            let id = pg.id;
+            if off.contains(&id) {
+                moved.insert(id);
+                prj.model_options.switched_off_pages.push(Parked { page: before, index, item: Item::Page(Box::new(pg)), order: order.clone() });
+            } else {
+                prj.pages.push(pg);
+            }
+            before = id;
+        }
+    }
+    let mut n = moved.len();
+    for pg in prj.whole_pages_mut() {
+        let items = settle_page(pg, &off);
+        n += if moved.contains(&pg.id) { 0 } else { items };
+    }
+    n
+}
+
+/// The content part of a change of the options that a version parking content in them wrote (a line of its
+/// journal): what the change parked is switched off here, what it put back is on a page again. Content
+/// the change leaves as it was, this project keeps as it has it. Follow with [`settle`].
+pub(crate) fn follow_parked(prj: &mut Project, before: &ModelOptions, after: &ModelOptions) {
+    let held = |o: &ModelOptions| o.switched_off_pages.iter().chain(&o.lost).cloned().collect::<Vec<Parked>>();
+    let (old, new) = (held(before), held(after));
+    let come: Vec<Parked> = new.iter().filter(|p| !old.contains(p)).cloned().collect();
+    let still: HashSet<u64> = new.iter().map(|p| p.item.id()).collect();
+    let mut gone: HashSet<u64> = old.iter().map(|p| p.item.id()).filter(|id| !still.contains(id) && in_pages(prj, *id)).collect();
+    gone.extend(come.iter().map(|p| p.item.id()));
+    let keep = |p: &Parked| !gone.contains(&p.item.id());
+    prj.model_options.switched_off_pages.retain(keep);
+    prj.model_options.lost.retain(keep);
+    prj.whole_pages_mut().for_each(|pg| pg.switched_off.retain(|s| !gone.contains(&s.item.id())));
+    for p in come {
+        let list = if matches!(p.item, Item::Page(_)) { &mut prj.model_options.switched_off_pages } else { &mut prj.model_options.lost };
+        list.push(p);
+    }
+}
+
+/// Gives the lost items whose page is there (again) to their page.
+fn place_lost(prj: &mut Project) {
+    for p in std::mem::take(&mut prj.model_options.lost) {
+        let home = (p.page != 0 && !matches!(p.item, Item::Page(_))).then(|| prj.whole_pages_mut().find(|pg| pg.id == p.page)).flatten();
+        match home {
+            Some(pg) => pg.switched_off.push(SwitchedOff { index: p.index, item: p.item }),
+            None => prj.model_options.lost.push(p),
+        }
+    }
+}
+
+/// Takes the switched-off copies of objects that are there already out: an equal one goes, a different
+/// one is kept as lost content with an id of its own.
+fn set_copies_apart(prj: &mut Project) {
+    let mut seen: HashSet<u64> = prj.pages.iter().flat_map(|pg| std::iter::once(pg.id).chain(item_ids(pg))).collect();
+    let mut copies: Vec<Item> = Vec::new();
+    for p in std::mem::take(&mut prj.model_options.switched_off_pages) {
+        if seen.contains(&p.item.id()) {
+            copies.push(p.item);
+            continue;
+        }
+        if let Item::Page(pg) = &p.item {
+            seen.insert(pg.id);
+            seen.extend(item_ids(pg));
+        }
+        prj.model_options.switched_off_pages.push(p);
+    }
+    for pg in prj.whole_pages_mut() {
+        pg.switched_off.retain(|s| {
+            let first = seen.insert(s.item.id());
+            if !first {
+                copies.push(s.item.clone());
+            }
+            first
+        });
+    }
+    for mut item in copies {
+        if held_as(prj, item.id()).is_some_and(|held| held == item) {
+            continue;
+        }
+        let before = whole_ids(&item);
+        renew(prj, &mut item);
+        // It belongs to the options of the object it is a copy of.
+        let after = whole_ids(&item);
+        for o in &mut prj.model_options.options {
+            let copied: Vec<u64> = before.iter().zip(&after).filter(|(old, _)| o.members.contains(old)).map(|(_, new)| *new).collect();
+            o.members.extend(copied);
+        }
+        prj.model_options.lost.push(Parked { page: 0, index: 0, item, order: Vec::new() });
+    }
+}
+
+/// The object `id` as a page holds it, in effect or not.
+fn held_as(prj: &Project, id: u64) -> Option<Item> {
+    fn of<T: Part + Clone>(list: &[T], found: impl Fn(&T) -> bool) -> Option<Item> {
+        list.iter().find(|x| found(x)).cloned().map(Part::wrap)
+    }
+    if let Some(pg) = prj.whole_pages().find(|pg| pg.id == id) {
+        return Some(Item::Page(Box::new(pg.clone())));
+    }
+    prj.whole_pages().find_map(|pg| {
+        let drawn = || {
+            let g = pg.drawn_ids().contains(&id).then(|| pg.graphics())?;
+            of(g.shapes(), |x| x.id == id).or_else(|| of(g.dimensions(), |x| x.id == id)).or_else(|| of(g.images(), |x| x.id == id))
+        };
+        of(&pg.symbols, |x| x.id == id)
+            .or_else(|| of(&pg.wires, |x| x.id == id))
+            .or_else(|| of(&pg.texts, |x| x.id == id))
+            .or_else(drawn)
+            .or_else(|| of(&pg.conn_defs, |x| x.id == id))
+            .or_else(|| of(&pg.cable_defs, |x| x.id == id))
+            .or_else(|| of(&pg.junctions, |x| x.id == id))
+            .or_else(|| pg.switched_off.iter().find(|s| s.item.id() == id).map(|s| s.item.clone()))
     })
 }
 
-/// Takes the content of the inactive options out that is in the pages (it came back
-/// with a page of another option).
-fn park_inactive(prj: &mut Project) {
-    for i in 0..prj.model_options.options.len() {
-        let o = &prj.model_options.options[i];
-        if o.active {
-            continue;
-        }
-        let ids: BTreeSet<u64> = o.members.iter().copied().filter(|id| in_pages(prj, *id)).collect();
-        if !ids.is_empty() {
-            let parked = take(prj, &ids);
-            prj.model_options.options[i].parked.extend(parked);
-        }
+/// The id of `item` and those of all that is on it, in the order of the lists of a page with all of it in effect.
+fn whole_ids(item: &Item) -> Vec<u64> {
+    let mut ids = vec![item.id()];
+    if let Item::Page(pg) = item {
+        let mut pg = pg.clone();
+        pg.switch_all_on();
+        ids.extend(item_ids(&pg));
     }
+    ids
 }
 
-/// The wire of a parked point placed for its number, which is parked and put back with it.
-fn numbered_line(p: &Parked) -> Option<u64> {
-    match &p.item {
-        Item::ConnDef(c) if c.hidden => Some(c.line),
-        _ => None,
-    }
-}
-
-/// How many objects `parked` holds, without the points placed for numbers.
-fn moved(parked: &[Parked]) -> usize {
-    parked.iter().filter(|p| numbered_line(p).is_none()).count()
-}
-
-/// Takes the objects out of the pages (whole pages with their content).
-fn take(prj: &mut Project, ids: &BTreeSet<u64>) -> Vec<Parked> {
-    let mut out = Vec::new();
-    let order = page_order(prj, []);
-    let mut before = 0;
-    let mut kept = Vec::new();
-    for (index, pg) in std::mem::take(&mut prj.pages).into_iter().enumerate() {
-        let id = pg.id;
-        if ids.contains(&id) {
-            out.push(Parked { page: before, index, item: Item::Page(Box::new(pg)), order: order.clone() });
-        } else {
-            kept.push(pg);
+/// Gives `item` and what is on it new ids.
+fn renew(prj: &mut Project, item: &mut Item) {
+    match item {
+        Item::Page(pg) => {
+            pg.id = prj.new_id();
+            // In effect while they get them, so that a point keeps its wire whichever of them is off.
+            let off: Vec<u64> = pg.switched_off.iter().map(|s| s.item.id()).collect();
+            pg.switch_all_on();
+            let mut off_now = BTreeSet::new();
+            item_ids_mut(pg, |id| {
+                let old = std::mem::replace(id, prj.new_id());
+                if off.contains(&old) {
+                    off_now.insert(*id);
+                }
+            });
+            settle_page(pg, &off_now);
         }
-        before = id;
+        Item::Symbol(x) => x.id = prj.new_id(),
+        Item::Wire(x) => x.id = prj.new_id(),
+        Item::Text(x) => x.id = prj.new_id(),
+        Item::Shape(x) => x.id = prj.new_id(),
+        Item::Dimension(x) => x.id = prj.new_id(),
+        Item::Image(x) => x.id = prj.new_id(),
+        Item::ConnDef(x) => x.id = prj.new_id(),
+        Item::CableDef(x) => x.id = prj.new_id(),
+        Item::Junction(x) => x.id = prj.new_id(),
     }
-    prj.pages = kept;
-    for pg in &mut prj.pages {
-        let page = pg.id;
-        macro_rules! take_list {
-            ($list:expr, $variant:ident, $wrap:expr) => {
-                let mut i = 0;
-                $list.retain(|x| {
-                    let keep = !ids.contains(&x.id);
-                    if !keep {
-                        out.push(Parked { page, index: i, item: Item::$variant($wrap(x.clone())), order: Vec::new() });
-                    }
-                    i += 1;
-                    keep
-                });
-            };
-        }
-        take_list!(pg.symbols, Symbol, Box::new);
-        take_list!(pg.wires, Wire, Box::new);
-        take_list!(pg.texts, Text, std::convert::identity);
-        // The drawn lists only of a page whose drawing holds one of the ids: a page on disk
-        // is not loaded for nothing.
-        if pg.drawn_ids().iter().any(|id| ids.contains(id)) {
-            take_list!(pg.graphics_mut().shapes_mut(), Shape, std::convert::identity);
-            take_list!(pg.graphics_mut().dimensions_mut(), Dimension, std::convert::identity);
-            take_list!(pg.graphics_mut().images_mut(), Image, std::convert::identity);
-        }
-        // The points placed for the numbers of the wires taken go with them.
-        let mut i = 0;
-        pg.conn_defs.retain(|c| {
-            let keep = !ids.contains(&c.id) && !(c.hidden && ids.contains(&c.line));
-            if !keep {
-                out.push(Parked { page, index: i, item: Item::ConnDef(c.clone()), order: Vec::new() });
-            }
-            i += 1;
-            keep
-        });
-        take_list!(pg.cable_defs, CableDef, std::convert::identity);
-        take_list!(pg.junctions, Junction, std::convert::identity);
-    }
-    out
-}
-
-/// Puts parked content back (pages first, items in the order they were taken out);
-/// items whose page is parked by another option go back into that page, items whose
-/// page no longer exists are dropped. Content of inactive options stays out.
-fn put_back(prj: &mut Project, parked: Vec<Parked>) {
-    let (mut pages, items): (Vec<Parked>, Vec<Parked>) = parked.into_iter().partition(|p| matches!(p.item, Item::Page(_)));
-    while !pages.is_empty() {
-        let p = pages.remove(0);
-        let at = page_at(prj, &p, &pages);
-        let Item::Page(pg) = p.item else { continue };
-        prj.pages.insert(at, *pg);
-    }
-    for p in items {
-        let Some(pg) = page_mut(prj, p.page) else { continue };
-        fn put<T>(list: &mut Vec<T>, index: usize, x: T) {
-            list.insert(index.min(list.len()), x);
-        }
-        match p.item {
-            Item::Page(_) => {}
-            Item::Symbol(x) => put(&mut pg.symbols, p.index, *x),
-            Item::Wire(x) => put(&mut pg.wires, p.index, *x),
-            Item::Text(x) => put(&mut pg.texts, p.index, x),
-            Item::Shape(x) => put(pg.graphics_mut().shapes_mut(), p.index, x),
-            Item::Dimension(x) => put(pg.graphics_mut().dimensions_mut(), p.index, x),
-            Item::Image(x) => put(pg.graphics_mut().images_mut(), p.index, x),
-            Item::ConnDef(x) => put(&mut pg.conn_defs, p.index, x),
-            Item::CableDef(x) => put(&mut pg.cable_defs, p.index, x),
-            Item::Junction(x) => put(&mut pg.junctions, p.index, x),
-        }
-    }
-    park_inactive(prj);
 }
 
 /// Number of members of an option that are pages.
 pub fn page_count(prj: &Project, o: &ModelOption) -> usize {
-    let parked = o.parked.iter().filter(|p| matches!(p.item, Item::Page(_))).count();
-    parked + prj.pages.iter().filter(|p| o.members.contains(&p.id)).count()
+    prj.whole_pages().filter(|pg| o.members.contains(&pg.id)).count()
 }

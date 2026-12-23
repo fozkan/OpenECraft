@@ -562,14 +562,16 @@ fn a_project_with_regions_is_written_in_the_format_that_holds_them() {
     assert!(!conv.converted());
     assert_eq!(back.pages[0].regions.len(), 1);
     assert!(refuse_newer(NEWEST_FORMAT).is_ok() && refuse_newer(NEWEST_FORMAT + 1).is_err());
-    // The region gone, the format before again; a region on a parked page keeps format 10.
+    // The region gone, the format before again; a switched-off page needs the newest one.
     prj.pages[0].regions.clear();
     assert_eq!(prj.file_format(), FORMAT);
     let mut parked = prj.clone();
     let mut page = parked.pages[0].clone();
     page.regions.push(region());
-    parked.model_options.options.push(crate::model::options::ModelOption { name: "Off".into(), parked: vec![crate::model::options::Parked { page: page.id, index: 0, item: crate::model::options::Item::Page(Box::new(page)), order: Vec::new() }], ..Default::default() });
-    assert_eq!(parked.file_format(), REGIONS_FORMAT);
+    parked.model_options.options.push(crate::model::options::ModelOption { name: "Off".into(), ..Default::default() });
+    assert_eq!(parked.file_format(), FORMAT);
+    parked.model_options.hold(vec![crate::model::options::Parked { page: page.id, index: 0, item: crate::model::options::Item::Page(Box::new(page)), order: Vec::new() }]);
+    assert_eq!(parked.file_format(), NEWEST_FORMAT);
     // Standards alone keep format 9, which the builds of that format open and this one reads;
     // with a region besides, format 10.
     let mut standards = prj.clone();
@@ -586,7 +588,7 @@ fn a_project_with_regions_is_written_in_the_format_that_holds_them() {
 #[test]
 fn a_project_with_number_points_or_planned_connections_is_written_in_the_newest_format() {
     use crate::model::connection::PinKey;
-    use crate::model::{compare, options, page_templates::PageTemplate, revision, ConnDef, REGIONS_FORMAT};
+    use crate::model::{compare, page_templates::PageTemplate, revision, ConnDef, REGIONS_FORMAT};
     use std::sync::Arc;
     assert!(DATED_FORMAT > REGIONS_FORMAT && refuse_newer(DATED_FORMAT).is_ok());
     let number = ConnDef { id: 900_001, line: 900_000, t: 0.5, hidden: true, number: "5".into(), ..Default::default() };
@@ -598,17 +600,14 @@ fn a_project_with_number_points_or_planned_connections_is_written_in_the_newest_
     for point in [number, planned] {
         let mut page = plain.pages[0].clone();
         page.conn_defs.push(point.clone());
-        let parked = |item: options::Item| options::ModelOption { name: "Off".into(), parked: vec![options::Parked { page: page.id, index: 0, item, order: Vec::new() }], ..Default::default() };
-        let mut held: Vec<(&str, Project)> = ["page", "parked page", "parked point", "revision", "checkpoint", "page template"].into_iter().map(|at| (at, plain.clone())).collect();
+        let mut held: Vec<(&str, Project)> = ["page", "revision", "checkpoint", "page template"].into_iter().map(|at| (at, plain.clone())).collect();
         held[0].1.pages = vec![page.clone()];
-        held[1].1.model_options.options.push(parked(options::Item::Page(Box::new(page.clone()))));
-        held[2].1.model_options.options.push(parked(options::Item::ConnDef(point.clone())));
-        held[3].1.revisions.push(revision::Revision { name: "A".into(), pages: revision::Snapshot(Arc::new(vec![page.clone()])), ..Default::default() });
+        held[1].1.revisions.push(revision::Revision { name: "A".into(), pages: revision::Snapshot(Arc::new(vec![page.clone()])), ..Default::default() });
         let whole = Arc::new(held[0].1.clone());
-        held[4].1.revisions.push(revision::Revision { name: "B1".into(), state: revision::State::Checkpoint, project: compare::Stored(whole), ..Default::default() });
+        held[2].1.revisions.push(revision::Revision { name: "B1".into(), state: revision::State::Checkpoint, project: compare::Stored(whole), ..Default::default() });
         let mut template = PageTemplate { name: "T".into(), ..Default::default() };
         template.content.conn_defs.push(point);
-        held[5].1.page_templates.push(template);
+        held[3].1.page_templates.push(template);
         for (at, prj) in held {
             assert_eq!(prj.file_format(), DATED_FORMAT, "{at}");
             assert!(prj.to_json().contains(&format!("\"format\": {},", DATED_FORMAT.number())), "{at}");
@@ -620,21 +619,20 @@ fn a_project_with_number_points_or_planned_connections_is_written_in_the_newest_
 /// for a function of its own.
 #[test]
 fn a_project_with_further_placements_is_written_in_the_newest_format() {
-    use crate::model::{options, page_templates::PageTemplate, revision, SymbolInst};
+    use crate::model::{page_templates::PageTemplate, revision, SymbolInst};
     use std::sync::Arc;
     let symbol = SymbolInst { id: 900_001, sym: "coil".into(), tag: "-K1".into(), ..Default::default() };
     let mut plain = Project::default();
     plain.pages[0].symbols.push(symbol.clone());
     assert_eq!(plain.file_format(), FORMAT);
     for symbol in [SymbolInst { id: 900_002, function: 900_001, ..symbol.clone() }, SymbolInst { id: 900_002, auxiliary: true, ..symbol }] {
-        let mut held = vec![("page", plain.clone()), ("parked symbol", plain.clone()), ("revision", plain.clone()), ("page template", plain.clone())];
+        let mut held = vec![("page", plain.clone()), ("revision", plain.clone()), ("page template", plain.clone())];
         held[0].1.pages[0].symbols.push(symbol.clone());
         let pages = held[0].1.pages.clone();
-        held[1].1.model_options.options.push(options::ModelOption { name: "Off".into(), parked: vec![options::Parked { page: pages[0].id, index: 0, item: options::Item::Symbol(Box::new(symbol.clone())), order: Vec::new() }], ..Default::default() });
-        held[2].1.revisions.push(revision::Revision { name: "A".into(), pages: revision::Snapshot(Arc::new(pages)), ..Default::default() });
+        held[1].1.revisions.push(revision::Revision { name: "A".into(), pages: revision::Snapshot(Arc::new(pages)), ..Default::default() });
         let mut template = PageTemplate { name: "T".into(), ..Default::default() };
         template.content.symbols.push(symbol);
-        held[3].1.page_templates.push(template);
+        held[2].1.page_templates.push(template);
         for (at, prj) in held {
             assert_eq!(prj.file_format(), DATED_FORMAT, "{at}");
         }

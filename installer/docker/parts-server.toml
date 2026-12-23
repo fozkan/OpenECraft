@@ -7,3 +7,7 @@ data = "/data/parts-db.sqlite"
 # Users may register themselves as readers (or OPENECRAFT_REGISTRATION=true); without
 # it, administrators switch it on the web page.
 # registration = true
+# HTTPS without a reverse proxy: tls_self_signed = true (kept in the data volume, its
+# fingerprint in the log) or tls_cert / tls_key of your mounted certificate
+# (OPENECRAFT_TLS_CERT, OPENECRAFT_TLS_KEY).
+# tls_self_signed = true

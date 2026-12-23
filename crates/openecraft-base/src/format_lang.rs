@@ -65,6 +65,19 @@ pub fn names(expr: &Expr) -> Vec<String> {
     out
 }
 
+/// The format `source` with the name `from` read as `to`, everything else as it was written; a
+/// text that is no format stays as it is.
+pub fn renamed(source: &str, from: &str, to: &str) -> String {
+    let mut out = source.to_string();
+    for token in lex::lex_with(source, Dialect::Format).unwrap_or_default().iter().rev() {
+        let (before, after) = (source[..token.span.start].trim_end(), source[token.span.end..].trim_start());
+        if matches!(&token.tok, lex::Tok::Name(name) if name == from) && !before.ends_with('.') && !after.starts_with('(') {
+            out.replace_range(token.span.start..token.span.end, to);
+        }
+    }
+    out
+}
+
 /// The depth of a tree, counted without recursion: the levels of the evaluator's own
 /// recursion one evaluation of it nests (at most [`MAX_DEPTH`] for a parsed format).
 pub fn depth(expr: &Expr) -> usize {

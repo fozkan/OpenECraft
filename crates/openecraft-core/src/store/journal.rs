@@ -26,7 +26,9 @@
 //! Limit: one writer per folder is assumed. Two programs that open one folder at once (the
 //! editor and the command line, two editors) each count from the same number; [`segments`]
 //! keeps the lines of both and lists the numbers of more than one session
-//! ([`Segments::shared`]). Local clients that join the first program are plan 3.26 PR 5.
+//! ([`Segments::shared`]). A command line run that finds an editor hosting the folder
+//! joins it and writes no journal ([`crate::store::local`]), and so does a second editor,
+//! which takes over the journal when the host goes ([`Journal::go_on_after`]).
 //! A session of [`Journal::open`] holds the lock of the operating system on its file
 //! `<client>-<session>.live` in `journal/` while it runs ([`is_live`]): a replay by another
 //! program leaves its lines to it.
@@ -360,16 +362,29 @@ pub(crate) fn remove_kept(fs: &dyn FileSystem, project_dir: &Path, folded: &[(St
 }
 
 /// Removes the segments `goes` takes by name whose lines are all above `after`: the user
-/// discarded them, so they are not replayed. A segment with an earlier line or one that
-/// cannot be read in full stays. Returns the names of those that went.
-pub fn discard(fs: &dyn FileSystem, project_dir: &Path, after: u64, goes: impl Fn(&str) -> bool) -> Vec<String> {
-    let Ok(files) = segment_files(fs, project_dir) else { return Vec::new() };
-    let above = |bytes: &[u8]| {
-        let read = lines::lines(bytes);
-        read.error.is_none() && read.lines.iter().all(|l| l.seq > after)
-    };
-    let discarded = files.into_iter().filter(|(name, bytes)| goes(name) && bytes.as_ref().is_ok_and(|b| above(b)));
-    discarded.map(|(name, _)| name).filter(|name| fs.remove_file(&project_dir.join(DIR).join(name)).is_ok()).collect()
+/// discarded them, so they are not replayed. One with lines of other programs (`theirs`) keeps
+/// these alone. A segment with an earlier line or one that cannot be read in full stays.
+/// Returns the names of those that went.
+pub fn discard(fs: &dyn FileSystem, project_dir: &Path, after: u64, goes: impl Fn(&str) -> bool, theirs: impl Fn(&Line) -> bool) -> Vec<String> {
+    let mut gone = Vec::new();
+    for (name, bytes) in segment_files(fs, project_dir).unwrap_or_default() {
+        let Some(bytes) = bytes.ok().filter(|_| goes(&name)) else { continue };
+        let read = lines::lines(&bytes);
+        if read.error.is_some() || read.lines.iter().any(|l| l.seq <= after) {
+            continue;
+        }
+        let path = project_dir.join(DIR).join(&name);
+        match read.lines.iter().filter(|l| theirs(l)).map(Line::encode).collect::<Result<String, String>>() {
+            Ok(left) if left.is_empty() => {
+                if fs.remove_file(&path).is_ok() {
+                    gone.push(name);
+                }
+            }
+            Ok(left) => _ = fs.write_atomic(&path, left.as_bytes()),
+            Err(_) => {}
+        }
+    }
+    gone
 }
 
 /// The highest sequence number of the journal of `project_dir`: of its segments (every line
@@ -877,6 +892,12 @@ impl Journal {
     /// Lines could not be written or flushed: the editor takes no edits until they are.
     pub fn is_read_only(&self) -> bool {
         self.error().is_some()
+    }
+
+    /// Numbers the lines that follow after `seq` too (a takeover: the guests saw numbers of
+    /// the old host up to `seq`, which its journal may have lost). Numbers are skipped, never reused.
+    pub fn go_on_after(&mut self, seq: u64) {
+        self.seq = self.seq.max(seq);
     }
 
     /// The sequence number of the last line recorded.

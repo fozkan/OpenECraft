@@ -962,6 +962,7 @@ Working plane	Çalışma düzlemi
 X position in mm (window macros)	mm cinsinden X konumu (pencere makroları)
 Y position in mm, downwards (window macros)	mm cinsinden Y konumu, aşağı doğru (pencere makroları)
 Yes	Evet
+Yes / no	Evet / hayır
 Zs max (Ω)	Zs maks. (Ω)
 access denied	erişim reddedildi
 approved	onaylandı
@@ -992,6 +993,7 @@ yes	evet
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} içinde zaten bir {} montaj düzlemi var
 {} cannot be operated by hand	{} elle kumanda edilemez
+{} changes of the operation journal were not in the files yet: they were replayed	İşlem günlüğünün dosyalarda henüz olmayan {} değişikliği yeniden uygulandı
 {} circuits	{} devre
 {} does not stand on the floor: choose a part marked for floor mounting	{} zemine konmaz: zemine montaj için işaretlenmiş bir parça seçin
 {} exists already	{} zaten var

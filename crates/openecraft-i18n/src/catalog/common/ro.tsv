@@ -962,6 +962,7 @@ Working plane	Plan util
 X position in mm (window macros)	Poziția X în mm (macro-uri de fereastră)
 Y position in mm, downwards (window macros)	Poziția Y în mm, în jos (macro-uri de fereastră)
 Yes	Da
+Yes / no	Da / nu
 Zs max (Ω)	Zs max (Ω)
 access denied	acces refuzat
 approved	avizat
@@ -992,6 +993,7 @@ yes	da
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} are deja un plan de montaj {}
 {} cannot be operated by hand	{} nu poate fi acționat manual
+{} changes of the operation journal were not in the files yet: they were replayed	{} modificări din jurnalul operațiilor nu erau încă în fișiere: au fost aplicate din nou
 {} circuits	{} circuite
 {} does not stand on the floor: choose a part marked for floor mounting	{} nu stă pe pardoseală: alegeți un articol marcat pentru montaj pe pardoseală
 {} exists already	{} există deja

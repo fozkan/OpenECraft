@@ -505,9 +505,9 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
   refresh loads them again only when a side changed.
 - **External plugins (PR 10):** an entry of an external plugin that declares `"graphics": false` (its own, or the
   plugin's in `plugin.json`) gets the project in the engineering form (`graphics_apart` around all of it: also the
-  pages of revisions and of their projects, which share the cells of the pages they were taken of, and the pages parked by
+  pages of revisions and of their projects, which share the cells of the pages they were taken of, and the pages switched off by
   model options), so nothing is loaded for it. The pages of a command's answer keep the drawing of the page sent
-  with their ID (`Project::keep_drawings_of`, `Page::keep_drawing_of`; pages and parked pages across both, the pages
+  with their ID (`Project::keep_drawings_of`, `Page::keep_drawing_of`; pages and switched-off pages across both, the pages
   of a revision or its project with those of the one sent it stands for, by name in order, a renamed one by place
   among those no name took, and those of a revision the command adds with the pages): one answered without a drawing
   in the engineering form, or with the drawing of the page's graphics file by its hash (`DiskCell::hash_of`), takes
@@ -923,7 +923,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   `take_replayed`), and a project restored with unsaved changes does not replay. Changes the files lack that the user
   discards (they wait for the newest file format, or a fold failed) leave the journal when the project is closed or
   replaced (`Session::discard_unfolded`, `journal::discard`): the lines of the session and those this client replayed,
-  never those of another client.
+  never those of another client, nor the steps of other programs the session had confirmed (PR 5).
   Built (3.26 PR 4): before a fold or a replay drops a segment of `journal/`, its lines go to the history
   (`store::journal_history::keep`), `history/<client>/<date>-<session>.jsonl`, by the client, session and day (UTC) of
   each line, in the order of their numbers; a line at or below the highest number of its segment is there already
@@ -940,6 +940,36 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   line waits. Limits: the newest segment of a branch is covered by the chain only once a later one follows it; a
   new segment reads the headers of all segments of its client; library revisions are no entries of their own yet,
   and nothing shows the history or its check yet (3.15).
+  Built (3.26 PR 5a): the editor's session hosts its project folder for the other programs of the computer
+  (`store::local`): it holds `.lock` (`FileSystem::try_hold`) and names a port on 127.0.0.1 and a key in
+  `.session/local.json`; a request is a line of JSON (`Request::Fold`, `Request::Apply` with a transaction) and so
+  is its answer, which the session gives on its own thread (`Session::serve_clients`, while no edit is open). A run
+  of the command line or MCP that opens the folder asks for the fold, reads the files, and sends each step instead
+  of writing them; the editor applies it as a step of its history from the run's origin, its line naming the
+  author of the run, and flushes its journal before it answers, so the folder has one journal and the run writes no history of its own. A step the editor
+  refuses makes the run read the project again; a host that does not answer leaves the run without writes, and a
+  request it does not take within a minute (`Reply::take`) is withdrawn and never done. A run whose host went
+  writes the folder alone from then on, one whose host opened the folder again joins it anew (another port and
+  key). The editor answers from `App::logic` too (also minimised) and for every session, those of the projects in
+  windows of their own included. The
+  pre-commit hook calls `fold_journal` (`local::fold_before_commit`), which refuses the commit while journal lines
+  wait unfolded. The session flushes and folds when the window loses the focus (`Session::window_focused`).
+  Built (3.26 PR 5b): a second editor that opens the folder follows the first as a guest
+  (`local::guest::Guest`, two threads, so its window never waits): it sends its transactions and takes those the
+  host publishes (`Host::publish`, on the disk before a guest sees them; `Request::Since`, answered by the
+  listener with a wait of up to a second) as changes no undo takes back (`History::rebase`); a refused one, or a
+  gap (another epoch, a change of whole fields, more than 4,096 behind), reads the files again after a fold.
+  When the host goes the guest takes over (`Session::take_over_host`): it hosts the folder and makes its
+  project of the files, the lines the old host left and what it heard from it (also the last edit the host
+  folded and the guest never heard of), numbers its lines after every number it saw (`Journal::go_on_after`)
+  and journals what the old host never confirmed and has no line of; a guest that closes after its host went does
+  so before it leaves; while a program holds the folder and does not say where it listens, the guest writes
+  no file and asks again, and one that closes then leaves its steps in a journal of its own for the next
+  open; a run of the command line whose host was killed replays those lines too before
+  it writes alone. `store::lease` holds the lease of a host on a network share (`.session/<n>.json` made by an
+  exclusive create, heartbeat, the fences `.save/<n>/`), not used yet.
+  Limits: only the editor hosts (a long-lived MCP server or command line run joins, never hosts); the guests on
+  a network share, the hook installed for the user (3.29) and the browser's tabs come later.
 
 ## Speed of the storage layer
 

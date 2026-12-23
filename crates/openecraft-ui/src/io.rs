@@ -24,8 +24,11 @@ pub fn threads() -> bool {
 /// Sends a request and waits for the answer (renewing a sign-in in the background).
 /// The browser cannot wait: there it fails.
 pub fn fetch_blocking(request: &openecraft_client::ehttp::Request) -> openecraft_client::ehttp::Result<openecraft_client::ehttp::Response> {
+    if let Some(why) = openecraft_client::encryption::refused(&request.url) {
+        return Err(why);
+    }
     #[cfg(not(target_arch = "wasm32"))]
-    return openecraft_client::ehttp::fetch_blocking(request);
+    return openecraft_client::encryption::checked(openecraft_client::ehttp::fetch_blocking(request));
     #[cfg(target_arch = "wasm32")]
     {
         let _ = request;

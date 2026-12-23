@@ -141,7 +141,7 @@ pub fn order_pasted(prj: &mut Project, tag: &str, pasted: &BTreeSet<u64>) {
     }
 }
 
-/// Gives the symbols of a copy of the pages (a revision, a parked option) the keys `keys` gave
+/// Gives the symbols of a copy of the pages (a revision) the keys `keys` gave
 /// their symbols; whether one changed.
 pub fn follow(symbols: &mut [SymbolInst], keys: &BTreeMap<u64, String>) -> bool {
     let mut changed = false;

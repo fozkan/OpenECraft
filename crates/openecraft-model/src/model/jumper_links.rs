@@ -165,8 +165,8 @@ pub fn follow(prj: &mut Project, before: &Project, pages: Option<&[u64]>) -> usi
         let all = ids_on(&prj.pages, None);
         gone.retain(|id| !all.contains(id));
     }
-    let parked = parked_ids(prj);
-    gone.retain(|id| !parked.contains(id));
+    let off = switched_off_ids(prj);
+    gone.retain(|id| !off.contains(id));
     if gone.is_empty() {
         return 0;
     }
@@ -199,19 +199,10 @@ pub fn copied(links: &[JumperLink], copied: &BTreeSet<u64>, symbols: &[&SymbolIn
     out
 }
 
-/// The IDs of the symbols parked in the model options (on parked pages or alone): a link to one
+/// The IDs of the symbols of inactive options (on switched-off pages or alone): a link to one
 /// stays and is no loose end.
-pub fn parked_ids(prj: &Project) -> HashSet<u64> {
-    parked_symbols(&prj.model_options).map(|s| s.id).collect()
-}
-
-/// The symbols parked in the model options `options`, page by page.
-pub fn parked_symbols(options: &crate::model::options::ModelOptions) -> impl Iterator<Item = &SymbolInst> {
-    options.options.iter().flat_map(|o| &o.parked).flat_map(|p| match &p.item {
-        crate::model::options::Item::Page(pg) => pg.symbols.iter().collect::<Vec<_>>(),
-        crate::model::options::Item::Symbol(s) => vec![&**s],
-        _ => Vec::new(),
-    })
+pub fn switched_off_ids(prj: &Project) -> HashSet<u64> {
+    prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.id).collect()
 }
 
 /// Drops each link that joins the same two ends as a link before it.

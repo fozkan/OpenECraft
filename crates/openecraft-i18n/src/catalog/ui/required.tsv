@@ -120,9 +120,11 @@ Pan only	Nur verschieben	Déplacer seulement	Solo desplazar
 Pans (trackpad)	Verschiebt (Trackpad)	Déplace (pavé tactile)	Desplaza (panel táctil)
 Parts server: {}	Artikelserver: {}	Serveur d'articles : {}	Servidor de artículos: {}
 Parts this part is assembled from; the bill of materials lists them under it	Artikel, aus denen dieser Artikel zusammengesetzt ist; die Stückliste führt sie darunter auf	Articles dont cet article est composé ; la nomenclature les liste en dessous	Artículos de los que se compone este artículo; la lista de materiales los muestra debajo
+Passwords, tokens and projects cross the network unencrypted to http:// servers. Only for tests and closed lab networks.	Passwörter, Token und Projekte gehen unverschlüsselt über das Netzwerk zu http://-Servern. Nur für Tests und geschlossene Labornetze.	Les mots de passe, jetons et projets traversent le réseau sans chiffrement vers les serveurs http://. Uniquement pour les tests et les réseaux de laboratoire fermés.	Las contraseñas, los tokens y los proyectos cruzan la red sin cifrar hacia servidores http://. Solo para pruebas y redes de laboratorio cerradas.
 Personal access token	Persönliches Zugriffstoken	Jeton d'accès personnel	Token de acceso personal
 Place by clicking into the view	Durch Klick in die Ansicht platzieren	Placer en cliquant dans la vue	Colocar haciendo clic en la vista
 Placing	Platzierung	Placement	Colocación
+Plain http:// goes only to this computer; every other server is reached over https://	Einfaches http:// geht nur an diesen Computer; jeder andere Server wird über https:// erreicht	Le http:// simple ne va qu'à cet ordinateur ; tout autre serveur est joint par https://	El http:// sin cifrar solo va a este equipo; cualquier otro servidor se alcanza por https://
 Plan symbol	Plansymbol	Symbole de plan	Símbolo de plano
 Prices / other	Preise / Sonstiges	Prix / divers	Precios / otros
 Remember sign-in	Anmeldung speichern	Mémoriser la connexion	Recordar el inicio de sesión
@@ -136,6 +138,7 @@ Report copied. Keep it to submit on GitHub when you are online.	Bericht kopiert.
 Report copied. Paste it into the GitHub issue form and submit it there.	Bericht kopiert. Fügen Sie ihn in das GitHub-Formular ein und senden Sie ihn dort ab.	Rapport copié. Collez-le dans le formulaire de ticket GitHub et envoyez-le là-bas.	Informe copiado. Péguelo en el formulario de incidencia de GitHub y envíelo allí.
 Reporting a bug opens GitHub in your browser with the details the form shows; nothing is sent before.	Das Melden eines Fehlers öffnet GitHub in Ihrem Browser mit den Angaben, die das Formular zeigt; vorher wird nichts gesendet.	Signaler un bogue ouvre GitHub dans votre navigateur avec les détails affichés par le formulaire ; rien n'est envoyé auparavant.	Informar de un error abre GitHub en su navegador con los detalles que muestra el formulario; antes no se envía nada.
 Reports are public. A GitHub account is needed to submit them.	Berichte sind öffentlich. Zum Absenden ist ein GitHub-Konto nötig.	Les rapports sont publics. Un compte GitHub est nécessaire pour les envoyer.	Los informes son públicos. Se necesita una cuenta de GitHub para enviarlos.
+Require encryption	Verschlüsselung erzwingen	Exiger le chiffrement	Exigir cifrado
 Restricted areas: {}	Sperrflächen: {}	Zones interdites : {}	Zonas restringidas: {}
 Retake screenshot	Bildschirmfoto neu aufnehmen	Reprendre la capture d'écran	Repetir la captura de pantalla
 Review your report on GitHub and submit it there.	Prüfen Sie Ihren Bericht auf GitHub und senden Sie ihn dort ab.	Vérifiez votre rapport sur GitHub et envoyez-le là-bas.	Revise su informe en GitHub y envíelo allí.

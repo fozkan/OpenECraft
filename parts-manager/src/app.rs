@@ -77,6 +77,8 @@ pub struct ManagerApp {
     logos: Logos,
     /// Show the logos of the catalogs in the list (stored).
     show_logos: bool,
+    /// Require encryption (`openecraft_client::encryption`), under Advanced.
+    require_encryption: bool,
     view: View,
     /// Kind of the next uploaded file (`None`: by file name).
     attach_kind: Option<AttachmentKind>,
@@ -94,6 +96,7 @@ pub struct ManagerApp {
 
 const URL_KEY: &str = "server_url";
 const LOGOS_KEY: &str = "show_logos";
+const ENCRYPTION_KEY: &str = "require_encryption";
 /// Largest logo the server takes.
 const MAX_LOGO: usize = 512 * 1024;
 
@@ -109,6 +112,8 @@ impl ManagerApp {
         if let Some(url) = openecraft_ui::io::site_or_stored(openecraft_ui::io::site_server("partsServer"), stored, &client.url) {
             client.url = url;
         }
+        let require_encryption = cc.storage.and_then(|s| eframe::get_value::<bool>(s, ENCRYPTION_KEY)).unwrap_or(true);
+        openecraft_client::encryption::set_required(require_encryption);
         ManagerApp {
             client,
             session: Session::default(),
@@ -121,6 +126,7 @@ impl ManagerApp {
             zip_target: None,
             logos: Logos::default(),
             show_logos: cc.storage.and_then(|s| eframe::get_value::<bool>(s, LOGOS_KEY)).unwrap_or(true),
+            require_encryption,
             view: View::Parts,
             attach_kind: None,
             user_name: String::new(),
@@ -268,6 +274,7 @@ impl ManagerApp {
             if ui.add_enabled(!self.client.busy(), egui::Button::new(tr("Connect"))).clicked() || enter {
                 self.client.check(&ctx);
             }
+            ui.menu_button(tr("Advanced"), |ui| openecraft_ui::encryption::switch(ui, &mut self.require_encryption));
             ui.separator();
             match self.client.info.clone() {
                 Some(info) => {
@@ -834,6 +841,7 @@ impl eframe::App for ManagerApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, URL_KEY, &self.client.url);
         eframe::set_value(storage, LOGOS_KEY, &self.show_logos);
+        eframe::set_value(storage, ENCRYPTION_KEY, &self.require_encryption);
         eframe::set_value(storage, openecraft_ui::language::STORAGE_KEY, &openecraft_i18n::lang().code());
         eframe::set_value(storage, openecraft_ui::language::STORAGE_KEY, &openecraft_i18n::lang().code());
     }

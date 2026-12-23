@@ -67,7 +67,70 @@ pub fn terminal_at(prj: &Project, page: usize, sym: usize) -> Option<Terminal> {
 /// ([`SymbolInst::sort_key`]), a terminal without one placed by designation among the keyed
 /// ones ([`terminal_order::sort`]), then schematic order.
 pub fn terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
+    if let Some(list) = kept_strip(prj, strip, |k| k.terminals.clone()) {
+        return list;
+    }
     terminals_where(prj, |tag| tag == strip).remove(strip).unwrap_or_default()
+}
+
+/// What the pages say of one strip: whether it is one ([`is_strip`]) and its [`terminals`].
+struct KeptStrip {
+    is_strip: bool,
+    terminals: Vec<Terminal>,
+}
+
+/// Some strips of one project by tag.
+struct StripsOf {
+    project: *const Project,
+    strips: std::collections::HashMap<String, KeptStrip>,
+}
+
+thread_local! {
+    static KEPT_STRIPS: std::cell::RefCell<Option<StripsOf>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Keeps strips while it lives ([`keep_strips`]); it borrows the project, which cannot change meanwhile.
+#[must_use]
+pub struct KeptStrips<'a> {
+    before: Option<StripsOf>,
+    _project: std::marker::PhantomData<&'a Project>,
+}
+
+impl Drop for KeptStrips<'_> {
+    fn drop(&mut self) {
+        let before = self.before.take();
+        KEPT_STRIPS.with(|k| *k.borrow_mut() = before);
+    }
+}
+
+/// What `read` gives of a strip kept for this project ([`keep_strips`]); none when it is not kept.
+fn kept_strip<T>(prj: &Project, tag: &str, read: impl FnOnce(&KeptStrip) -> T) -> Option<T> {
+    KEPT_STRIPS.with(|k| {
+        let kept = k.borrow();
+        kept.as_ref().filter(|k| std::ptr::eq(k.project, prj)).and_then(|k| k.strips.get(tag)).map(read)
+    })
+}
+
+/// For a calculation on the strips `tags` of `prj`: until the result is dropped, [`is_strip`], [`terminals`] and what
+/// builds on them find these (on this thread) without going through all pages for each.
+pub fn keep_strips<'a>(prj: &'a Project, tags: &std::collections::BTreeSet<&str>) -> KeptStrips<'a> {
+    let table = prj.symbol_table();
+    let mut funcs: std::collections::HashMap<&str, (bool, bool)> = std::collections::HashMap::new();
+    for s in prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| tags.contains(s.tag.as_str())) {
+        let Some(d) = table.get(&s.sym) else { continue };
+        let func = s.func(&d);
+        let (main, terminal) = funcs.entry(s.tag.as_str()).or_default();
+        *main |= matches!(func, Func::Main { .. }) && s.box_role == DeviceBoxRole::Device;
+        *terminal |= matches!(func, Func::Terminal);
+    }
+    let mut lists = terminals_where(prj, |tag| tags.contains(tag));
+    let mut strips = std::collections::HashMap::new();
+    for tag in tags.iter().copied() {
+        let (main, terminal) = funcs.get(tag).copied().unwrap_or_default();
+        strips.insert(tag.to_string(), KeptStrip { is_strip: terminal && !main, terminals: lists.remove(tag).unwrap_or_default() });
+    }
+    let kept = StripsOf { project: prj, strips };
+    KeptStrips { before: KEPT_STRIPS.with(|k| k.borrow_mut().replace(kept)), _project: std::marker::PhantomData }
 }
 
 /// The terminals of the strips `want` takes, by strip, each as [`terminals`] gives them: one walk
@@ -1206,7 +1269,7 @@ fn jumper_joints(prj: &Project) -> Vec<(String, JumperKind, Vec<String>)> {
 /// What connects terminals with each other without a wire: the jumpers of the strips (but not
 /// wire jumpers, which are wires) and the mounting rail of the PE terminals. The wiring sets no
 /// wire between two terminals joined like this.
-#[derive(Default)]
+#[derive(Default, PartialEq)]
 pub struct Joints {
     /// The joints each terminal (strip, key) is on, as indexes into `joints`.
     on: std::collections::HashMap<(String, String), Vec<usize>>,
@@ -1344,9 +1407,9 @@ pub fn link_problems(prj: &Project, strip: &str) -> Vec<LinkProblem> {
     let Some(data) = prj.strips.get(strip).filter(|d| !d.links.is_empty()) else { return Vec::new() };
     let list = terminals(prj, strip);
     let find = |id: u64| list.iter().find(|t| t.id == id);
-    // An end parked in a model option is away for now, not loose.
-    let parked = crate::model::jumper_links::parked_ids(prj);
-    let loose = |id: u64| find(id).is_none() && !parked.contains(&id);
+    // An end in an inactive model option is away for now, not loose.
+    let off = crate::model::jumper_links::switched_off_ids(prj);
+    let loose = |id: u64| find(id).is_none() && !off.contains(&id);
     let mut out = Vec::new();
     for l in &data.links {
         let (a, b) = (find(l.a.symbol), find(l.b.symbol));
@@ -1377,6 +1440,9 @@ pub fn link_problems(prj: &Project, strip: &str) -> Vec<LinkProblem> {
 
 /// A device is a terminal strip: it has terminals and no main function.
 pub fn is_strip(prj: &Project, tag: &str) -> bool {
+    if let Some(strip) = kept_strip(prj, tag, |k| k.is_strip) {
+        return strip;
+    }
     let funcs = || prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).filter_map(|s| prj.symbol(&s.sym).map(|d| (s.func(&d), s.box_role)));
     !funcs().any(|(f, role)| matches!(f, Func::Main { .. }) && role == DeviceBoxRole::Device) && funcs().any(|(f, _)| matches!(f, Func::Terminal))
 }
@@ -1431,4 +1497,86 @@ pub fn device_part_rows(prj: &Project, tag: &str, strip: bool, physical: &dyn Fn
         }
     }
     out
+}
+
+/// Whether an item stands for device `tag` as a whole, not for one terminal or one of its parts.
+fn is_whole(i: &crate::model::panel::PanelItem) -> bool {
+    i.terminal.is_empty() && !i.single_part
+}
+
+/// Whether the terminals of `tag` are counted: it is a terminal strip, or one without a terminal in the schematic whose
+/// terminals are placed one by one in the panel layout.
+pub fn counts_terminals(prj: &Project, tag: &str) -> bool {
+    let by_itself = |i: &crate::model::panel::PanelItem| i.kind == crate::model::panel::ItemKind::Device && i.tag == tag && !i.terminal.is_empty();
+    is_strip(prj, tag) || (prj.layout.enclosures.iter().flat_map(|e| &e.items).any(by_itself) && terminals(prj, tag).is_empty())
+}
+
+/// The parts of terminal strip `tag` that are in enclosure `e`, as [`device_parts`] counts them, and the share of its
+/// terminals there. Each terminal counts once: where it is placed by itself, otherwise where the strip is placed as a whole.
+pub fn parts_in(prj: &Project, e: &crate::model::panel::Enclosure, tag: &str) -> (Vec<(String, f32)>, f32) {
+    let items: Vec<(bool, &crate::model::panel::PanelItem)> = prj
+        .layout
+        .enclosures
+        .iter()
+        .flat_map(|o| o.items.iter().map(move |i| (o.id == e.id, i)))
+        .filter(|(_, i)| i.kind == crate::model::panel::ItemKind::Device && i.tag == tag)
+        .collect();
+    // The blocks: part, designations (also the one naming the block alone) and whether it is placed by itself here.
+    let layout = strip_layout(prj, tag);
+    let mut blocks: Vec<(&str, Vec<&str>, Option<bool>)> = layout
+        .iter()
+        .filter_map(|b| match &b.kind {
+            ElementKind::Terminal(l) | ElementKind::Spare(l) => Some((b.part.as_str(), std::iter::once(l.as_str()).chain(b.designations()).collect(), None)),
+            _ => None,
+        })
+        .collect();
+    for (here, i) in items.iter().filter(|(_, i)| !i.terminal.is_empty()) {
+        // Several terminals may have one designation; a second level of a placed block is no further block.
+        let named = |b: &(&str, Vec<&str>, Option<bool>)| b.1.contains(&i.terminal.as_str());
+        match blocks.iter().position(|b| named(b) && b.2.is_none()) {
+            Some(b) => blocks[b].2 = Some(*here),
+            None if blocks.iter().any(named) => {}
+            None => blocks.push((&i.part, vec![&i.terminal], Some(*here))),
+        }
+    }
+    // An unnumbered terminal placed by itself is one of the blocks of its part.
+    for (here, i) in items.iter().filter(|(_, i)| i.terminal.is_empty() && i.single_part) {
+        if let Some(b) = blocks.iter_mut().find(|b| b.2.is_none() && b.0 == i.part) {
+            b.2 = Some(*here);
+        }
+    }
+    let whole = items.iter().any(|(_, i)| is_whole(i));
+    // Without a whole placement the rest of the strip is with its first item.
+    let rest_here = if whole { items.iter().any(|(here, i)| *here && is_whole(i)) } else { items.first().is_some_and(|(here, _)| *here) };
+    let share = |part: Option<&str>| {
+        let of = || blocks.iter().filter(|b| part.is_none_or(|p| p == b.0));
+        let here = of().filter(|b| b.2.unwrap_or(whole && rest_here)).count();
+        (of().count() > 0).then(|| here as f32 / of().count() as f32)
+    };
+    let rest = if rest_here { 1.0 } else { 0.0 };
+    let parts = device_part_rows(prj, tag, true, &|_| false)
+        .into_iter()
+        .map(|(row, part, qty)| {
+            let share = share(Some(&part)).filter(|_| row != 0).unwrap_or(rest);
+            (part, qty * share)
+        })
+        .filter(|(_, qty)| *qty > 0.0)
+        .collect();
+    (parts, share(None).unwrap_or(rest))
+}
+
+/// The enclosure that has device `tag` already, when a further placement would have it twice: the device as a whole, or
+/// its terminal `terminal` more often than the strip has one of that designation. An item without a tag is no device.
+pub fn placed_in<'a>(prj: &'a Project, tag: &str, terminal: &str) -> Option<&'a str> {
+    if tag.is_empty() {
+        return None;
+    }
+    let mut placed = prj.layout.enclosures.iter().flat_map(|e| e.items.iter().map(move |i| (e.name.as_str(), i)));
+    let of = |i: &crate::model::panel::PanelItem| i.kind == crate::model::panel::ItemKind::Device && i.tag == tag;
+    if terminal.is_empty() {
+        return placed.find(|(_, i)| of(i) && is_whole(i)).map(|(e, _)| e);
+    }
+    let there: Vec<&str> = placed.filter(|(_, i)| of(i) && i.terminal == terminal).map(|(e, _)| e).collect();
+    let blocks = || strip_layout(prj, tag).iter().filter(|b| b.designations().contains(&terminal)).count();
+    there.first().copied().filter(|_| there.len() >= blocks())
 }

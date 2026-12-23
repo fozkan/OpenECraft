@@ -202,10 +202,12 @@ fn columns_count_on_over_the_project_or_a_structure_level() {
     let first = p(16.0, 50.0);
     let page = numbered(ColumnNumbering::Page);
     assert_eq!((0..4).map(|i| column_of(&page, i, first)).collect::<Vec<_>>(), ["1", "1", "1", "1"]);
+    assert!(!columns_count_on(&page));
     // Over the project: the cover has no strips and adds no columns.
     let project = numbered(ColumnNumbering::Project);
     assert_eq!((0..4).map(|i| column_of(&project, i, first)).collect::<Vec<_>>(), ["1", "11", "11", "21"]);
     assert_eq!(column_range(&project, 3), ("21".to_string(), "30".to_string()));
+    assert!(columns_count_on(&project));
     // Over the function: `=A2` starts again.
     let function = numbered(ColumnNumbering::Structure(Aspect::Function));
     assert_eq!((0..4).map(|i| column_of(&function, i, first)).collect::<Vec<_>>(), ["1", "11", "11", "1"]);

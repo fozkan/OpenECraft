@@ -163,7 +163,7 @@ fn pins_on_one_point_are_written_as_one_designation() {
     kit.prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
         prims: vec![Prim::Line { a: top, b: bottom, dashed: false }],
-        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
     let q = kit.sym("user:poles", 100.0, 100.0, "-Q1", "");
@@ -205,10 +205,10 @@ fn four_pole(kit: &mut Kit) -> u64 {
     for (k, x) in x.iter().enumerate() {
         prims.push(Prim::Line { a: p(*x, 0.0), b: p(*x, 5.0), dashed: false });
         prims.push(Prim::Line { a: p(*x, 10.0), b: p(*x, 15.0), dashed: false });
-        pins.push(UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false });
+        pins.push(UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false, ..Default::default() });
     }
     for (k, x) in x.iter().enumerate() {
-        pins.push(UserPin { pos: p(*x, 15.0), label: (2 * k + 2).to_string(), internal: false });
+        pins.push(UserPin { pos: p(*x, 15.0), label: (2 * k + 2).to_string(), internal: false, ..Default::default() });
     }
     kit.prj.symbols.push(UserSymbol { key: "user:four_pole".into(), prims, pins, ..Default::default() });
     kit.sym("user:four_pole", 100.0, 100.0, "-Q1", "")

@@ -120,3 +120,14 @@ Betriebsmittel, umsetzende Revision) mit verknüpften Kommentaren (*Projektdaten
 (`Number;Title;Description;Requester;Origin;Date;Priority;
 Status;Pages;Devices;Revision`) oder JSON; der Import aktualisiert Anträge mit
 bekannter Nummer.
+
+## Projektzweige
+
+*Projektzweige* (neben *Vergleichen und Zwischenstände*) hält Änderungen von einem Projektordner getrennt, bis sie geprüft sind: *Neuer
+Zweig* erzeugt einen Zweig des Projekts, wie es ist, *Anzeigen* bearbeitet ihn, während das Projekt unverändert wartet,
+*Änderungen prüfen* listet im Vergleich, was der Zweig seit seinem Beginn geändert hat, und *Zusammenführen* übernimmt
+seine Änderungen als ein Rückgängig-Schritt ins Projekt, nach denselben Regeln wie der Merge-Treiber von git. Wo Zweig
+und Projekt denselben Wert geändert haben, hält das Zusammenführen an und listet die Dateien: Wählen Sie je Datei *Die
+des Projekts behalten* oder *Die des Zweigs übernehmen* und führen Sie erneut zusammen. Zweige liegen in `branches/`
+des Ordners, nicht in git; die Kommandozeile und MCP haben dieselben Funktionen (`branch_create` und die anderen), und
+ein KI-Agent kann auf einem eigenen Zweig gehalten werden (`OPENECRAFT_MCP_BRANCH`).

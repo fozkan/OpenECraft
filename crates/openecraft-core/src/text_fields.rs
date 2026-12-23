@@ -171,7 +171,7 @@ fn symbol_fields(prj: &Project, idx: &Index, page_i: usize, s: &SymbolInst, def:
     }
     for l in render::pin_label_places(prj, idx, page_i, def, s) {
         let key = if def.pins.len() == 1 { FieldKey::OnlyPin } else { FieldKey::Pin(l.pin) };
-        let style = render::pin_text_style(s, l.anchor, l.v);
+        let style = render::pin_text_style(prj, s, l.anchor, l.v);
         // The letters as the exports draw them; an empty designation its estimated place.
         let corners = if l.text.is_empty() { rect_corners(l.bounds) } else { render::readability::text_corners(l.pos, &l.text, &style) };
         out.push(field(s.id, key, tr_fmt!("Connection point {}", l.text), l.text.clone(), corners, l.text.is_empty(), baseline_of(l.pos, &style)));
@@ -453,7 +453,7 @@ pub fn format_of(prj: &Project, page_i: usize, owner: u64, key: FieldKey) -> For
                 italic: Some(t.text.italic),
                 anchor: Some(t.anchor.unwrap_or_else(|| render::usual_tag_anchor(s))),
                 angle: Some(t.angle),
-                layer: None,
+                layer: Some(t.text.layer.clone()),
                 width: Some(t.width),
             }
         }
@@ -537,7 +537,6 @@ pub fn set_format(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey, f
         }
         FieldKey::Tag => edit_tag_text(prj, page_i, owner, |t| {
             set(&mut t.text);
-            t.text.layer.clear();
             if let Some(v) = f.size {
                 t.size = v.max(0.5);
             }

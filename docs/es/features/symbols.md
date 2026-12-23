@@ -65,6 +65,16 @@ identificador / etiqueta, puntos de conexión en la rejilla de 4 mm, función co
 principal, contacto, borne, punto de PLC), o se copian de un símbolo integrado; se
 guardan en el proyecto y se intercambian como archivos de biblioteca.
 
+Un símbolo puede tener **entradas**: parámetros como el número de tomas o USB, cada uno con un
+tipo (sí / no, número, texto), un valor predeterminado y los valores que admite. En el editor
+de símbolos, los puntos de conexión y los gráficos reciben una condición sobre ellas (`usb`,
+`outlets >= 2`): están presentes mientras se cumple, y una vista previa muestra cualquier
+combinación. Las propiedades de un símbolo colocado muestran sus entradas como campos (comando
+`set_symbol_inputs`). Un cambio conserva el identificador y los hilos; el que quitaría un punto
+de conexión con un hilo se rechaza y nombra el hilo. El símbolo de instalación *Toma de
+corriente, de 1 a 4 tomas* dibuja así de una a cuatro tomas, con y sin USB e IP44. La
+comprobación *Entradas de símbolos* enumera las entradas sin valor.
+
 La lista de normas del proyecto decide cómo se dibujan los símbolos que se entregan
 (comando `set_standards`, también solo para los símbolos con `--kind symbol`): con `ch`
 delante, cada borne se dibuja cuadrado; con `nfpa`, las bobinas, contactos, pulsadores,

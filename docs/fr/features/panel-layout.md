@@ -374,7 +374,9 @@ précédents remplissent déjà ; l'appareil sélectionné montre ses points de 
 ## Climatisation
 
 IEC/TR 60890, dans les propriétés de l'armoire : puissance dissipée des appareils
-placés d'après les données techniques de leurs articles (`Power loss: 7.5 W`) plus une
+placés d'après les données de montage ou techniques de leurs articles (`Power loss: 7.5 W`), ou la
+*Puissance dissipée* saisie dans les propriétés de l'appareil (p. ex. une alimentation à
+mi-charge), chaque borne d'un bornier une fois, dans l'armoire où elle est placée, plus une
 dissipation supplémentaire, surface effective selon le type d'installation (seule,
 dans une rangée, isolée, murale, toit couvert), matériau (coefficient de transmission
 thermique), températures ambiante et intérieure admissible

@@ -35,6 +35,7 @@ mod cable_rename;
 mod replace_symbol;
 mod format_ui;
 mod released_ui;
+mod switched_off_ui;
 mod bug_report_ui;
 mod parts_import_ui;
 mod check_ui;
@@ -103,6 +104,7 @@ mod simulation_ui;
 mod lighting_ui;
 mod singleline_ui;
 mod remote_ui;
+mod branches_ui;
 mod requests_ui;
 mod review_ui;
 mod revisions_ui;
@@ -189,6 +191,8 @@ pub struct App {
     format: Option<format_ui::Draft>,
     /// An edit of released pages waits for the answer whether to start the next revision.
     released: Option<released_ui::Prompt>,
+    /// The content of switched-off options: the item clicked, the page shown, their rows in the page list.
+    switched_off_ui: switched_off_ui::SwitchedOffUi,
     /// Report a bug: the form and its screenshot.
     bug_report: openecraft_ui::bug_report::Report,
     /// Report a bug was chosen: the form opens when the frame's windows are drawn.
@@ -369,6 +373,7 @@ pub struct App {
     /// The master libraries read without asking (app settings, not the project).
     library_masters: library_sync_ui::MasterTrust,
     requests_ui: requests_ui::RequestsUi,
+    branches_ui: branches_ui::BranchesUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -576,6 +581,7 @@ impl App {
             dock = storage.get_string(crate::dock::STORAGE_KEY).and_then(|s| crate::dock::from_json(&s));
             recent = crate::recent::load(stored::get(storage, crate::recent::KEY), stored::get(storage, RECENT_KEY));
             shell = stored::get(storage, UI_KEY).unwrap_or_default();
+            openecraft_client::encryption::set_required(shell.require_encryption);
             if let Some(c) = storage.get_string(crate::ribbon::STORAGE_KEY).and_then(|s| crate::ribbon::Custom::from_json(&s).ok()) {
                 ribbon.custom = c;
             }
@@ -689,6 +695,7 @@ impl App {
             bulk_replace: Default::default(),
             format: None,
             released: None,
+            switched_off_ui: Default::default(),
             bug_report: Default::default(),
             bug_report_wanted: false,
             bug_report_about: None,
@@ -802,6 +809,7 @@ impl App {
             library_master_due: false,
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
             requests_ui: Default::default(),
+            branches_ui: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders),
@@ -1369,6 +1377,10 @@ impl App {
             Replace::Vault(file) => self.vault.download(*file, crate::vault::Use::Project),
             Replace::Close { restart } => {
                 self.activate(crate::projects::MAIN);
+                // The project, not a branch of it, is reopened at the next start.
+                if self.session.branch_name().is_some() {
+                    let _ = self.switch_branch(None);
+                }
                 self.updater.restart = restart;
                 self.keep_reopen_folder();
                 if self.shutdown.is_none() {
@@ -1450,6 +1462,30 @@ impl App {
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
         !self.raised.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+    }
+
+    /// Shows the branch `name` of the project folder, or the project again (roadmap 3.12): the views of the project
+    /// shown before are dropped as on opening.
+    pub(super) fn switch_branch(&mut self, name: Option<&str>) -> Result<(), String> {
+        self.rename_cable = None;
+        self.replace_symbol = None;
+        self.forms_ui.forget_typed(self.current);
+        self.report_designer_ui.forget_project(self.current);
+        self.review_ui.forget_project();
+        self.close_format(self.current);
+        self.views_reset();
+        self.find_ui.clear_results();
+        self.editor.cancel();
+        match name {
+            Some(name) => self.session.enter_branch(name)?,
+            None => _ = self.session.leave_branch()?,
+        }
+        self.bulk_replace = Default::default();
+        self.editor.selection.clear();
+        self.editor.project_replaced();
+        self.simulation_follows_project();
+        self.lighting.clear();
+        Ok(())
     }
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
@@ -1573,6 +1609,10 @@ impl App {
         if can_commit {
             self.watch_library(ctx);
         }
+        // Requests that waited for the end of an edit; also from `logic`.
+        self.serve_other_programs(ctx);
+        // In the background the system may end the app without notice: the journal is flushed and folded.
+        self.session.window_focused(ctx.input(|i| i.focused));
         // The journal's transactions are folded into the project folders when it is time, also
         // those of projects in other windows and while a text field has the focus.
         if !can_commit {
@@ -2020,6 +2060,7 @@ impl App {
             (&mut self.import_preview.open, Pane::Tool(T::ImportPreview)),
             (&mut self.library_items.open, Pane::Tool(T::LibraryItems)),
             (&mut self.requests_ui.open, Pane::Tool(T::ChangeRequests)),
+            (&mut self.branches_ui.open, Pane::Tool(T::Branches)),
             (&mut self.structure_ui.open, Pane::Tool(T::Structure)),
             (&mut self.properties_ui.open, Pane::Tool(T::PropertyDatabase)),
             (&mut self.projects_ui.open, Pane::Tool(T::Projects)),
@@ -2100,6 +2141,7 @@ impl eframe::App for App {
     /// Runs also while the main window is minimized, `ui` does not.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.main_window.watch(ctx);
+        self.serve_other_programs(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
@@ -2282,11 +2324,13 @@ impl eframe::App for App {
         // Large values go to the app's store, with eframe storage as a fallback.
         // During closing the worker prepares them and this callback only copies them.
         // A stored copy this version could not read stays, with its file (`Autosave::keeps_stored`).
-        let keep = self.autosave.keeps_stored(&self.session);
+        // A branch shown is in its folder already: the copy kept is the project's, written when the branch is left.
+        let branch = self.session.branch_name().is_some();
+        let keep = branch || self.autosave.keeps_stored(&self.session);
         if let Some(shutdown) = &self.shutdown {
             let Some(prepared) = &shutdown.prepared else { return };
             prepared.apply(storage);
-        } else if self.autosave.save(&self.session, &self.parts_db) {
+        } else if !branch && self.autosave.save(&self.session, &self.parts_db) {
             if !keep {
                 storage.set_string("project_packed", String::new());
             }

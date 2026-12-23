@@ -52,5 +52,5 @@ external tool.
 ## Links
 
 - [coverage.md AG-06](../architecture/coverage.md#ag-06-rule-based-configuration-component-classes-instances-generation-adr), [operations.md](../architecture/operations.md#operations-and-history)
-- [Decision D-AG06](../roadmap/decisions.md#d-ag06), related [D-AG05](../roadmap/decisions.md#d-ag05) (options, open)
+- [Decision D-AG06](../roadmap/decisions.md#d-ag06), related [D-AG05](../roadmap/decisions.md#d-ag05) (options, decided 2026-12-22)
 - Related: [ADR 0002](0002-operations-write-path.md), [ADR 0007](0007-format-language.md)

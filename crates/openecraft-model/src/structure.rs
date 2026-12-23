@@ -1280,7 +1280,7 @@ pub fn rename_code(prj: &mut Project, kind: &PageAspectKind, old: &str, new: &st
         return Ok(0);
     }
     let mut n = 0;
-    for pg in prj.pages.iter_mut().filter(|p| kind.of(p) == old) {
+    for pg in prj.whole_pages_mut().filter(|p| kind.of(p) == old) {
         pg.designation.insert(kind.key.to_string(), new.to_string());
         n += 1;
     }
@@ -1374,14 +1374,14 @@ pub fn define_used(prj: &mut Project) -> usize {
     new.len() + codes.len()
 }
 
-/// Removes the definitions of identifiers and codes no page or device uses. Returns
+/// Removes the definitions of identifiers and codes no page or device uses, switched off or not. Returns
 /// their number.
 pub fn remove_unused(prj: &mut Project) -> usize {
-    let unused: Vec<Usage> = overview(prj).into_iter().filter(|u| u.defined && u.pages == 0 && u.devices == 0).collect();
+    let unused: Vec<Usage> = overview(&prj.whole_project()).into_iter().filter(|u| u.defined && u.pages == 0 && u.devices == 0).collect();
     for u in &unused {
         prj.structures.remove(u.aspect, &u.id);
     }
-    let codes: Vec<CodeUsage> = code_overview(prj).into_iter().filter(|u| u.defined && u.pages == 0).collect();
+    let codes: Vec<CodeUsage> = code_overview(&prj.whole_project()).into_iter().filter(|u| u.defined && u.pages == 0).collect();
     for u in &codes {
         prj.structures.remove_code(u.kind.key, &u.id);
     }

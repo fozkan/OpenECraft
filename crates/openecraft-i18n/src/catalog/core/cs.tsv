@@ -88,7 +88,6 @@ Accumulator	Hydraulický akumulátor
 Accuracy	Přesnost
 Accuracy class	Třída přesnosti
 Activate option {} first: it hides content of these pages	Nejprve aktivujte volbu {}: skrývá obsah těchto stránek
-Activate option {} in the subproject first	Nejprve aktivujte volbu {} v podprojektu
 Activate option {} in the target project first	Nejprve aktivujte volbu {} v cílovém projektu
 Active representation types	Aktivní typy zobrazení
 Actuated by	Ovládáno
@@ -350,6 +349,7 @@ Compressed air	Stlačený vzduch
 Compressed air supply	Přívod stlačeného vzduchu
 Compressor	Kompresor
 Condition '{}' needs OPTION=value	Podmínka '{}' vyžaduje OPTION=hodnota
+Condition {}: {}	Podmínka {}: {}
 Conductor class	Třída vodiče
 Conductors selected for current-carrying capacity and voltage drop	Vodiče zvoleny podle proudové zatížitelnosti a úbytku napětí
 Conduit	Elektroinstalační trubka
@@ -778,7 +778,9 @@ Full page name (=A1+CAB1&EFS/3)	Úplný název stránky (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	Nejplnější úsek (mm)
 Function and location	Funkce a umístění
 Function category	Kategorie funkce
+Function definition {} does not fit the symbol {}: it is for another kind of function	Definice funkce {} se nehodí k symbolu {}: je pro jiný druh funkce
 Function definition {} has the item number {} of the built-in definition {}	Definice funkce {} má číslo položky {} dodávané definice {}
+Function definition {} has {} connection points, the symbol {} only {}	Definice funkce {} má {} připojovacích bodů, symbol {} jen {}
 Function definitions {} and {} have the same item number {}	Definice funkcí {} a {} mají stejné číslo položky {}
 Function of the page	Funkce stránky
 Function text shown	Zobrazený text funkce
@@ -1316,6 +1318,7 @@ No light	Žádné světlo
 No luminaire of the room shines	Žádné svítidlo místnosti nesvítí
 No luminaire {}	Žádné svítidlo {}
 No luminaires	Žádná svítidla
+No option content is kept without a page under the id {}	Pod id {} není uchován žádný obsah voleb bez stránky
 No option {}	Žádná volba {}
 No page or page item with id {}	Žádná stránka ani prvek stránky s ID {}
 No pin {} on plug {}	Žádný pin {} na konektoru {}
@@ -1403,7 +1406,9 @@ One schematic page, the potentials of IEC 60204-1	Jedna stránka schématu, pote
 One-way flow control valve	Jednosměrný škrticí ventil
 Only a luminaire on the ceiling hangs below it	Pouze svítidlo na stropě může viset pod ním
 Only a luminaire on the ceiling is moved on the floor plan	Pouze svítidlo na stropě se přesouvá v půdorysu
+Only a place on the line of the rail takes an offset	Odsazení má pouze místo na přímce lišty
 Only another enclosure can be bayed there	Připojit se tam dá jen jiná skříň
+Only devices are mounted on a rail	Na lištu se montují pouze přístroje
 Only revisions that are not released can be submitted	Předložit lze jen revize, které nejsou uvolněny
 Only symbols of the symbol library can be scaled	Měnit měřítko lze jen u symbolů z knihovny symbolů
 Only {}	Jen {}
@@ -1416,6 +1421,8 @@ Operating hours	Provozní hodiny
 Operating range of the coil	Pracovní rozsah cívky
 Operator desk	Ovládací pult
 Operator panel	Ovládací panel
+Option content {} is kept without a page: its page {} no longer exists	Obsah varianty {} je zachován bez stránky: jeho stránka {} již neexistuje
+Option content {} is kept without a page: the project holds another state of it	Obsah varianty {} je zachován bez stránky: projekt obsahuje jeho jiný stav
 Option {} is inactive: its content is hidden	Volba {} je neaktivní: její obsah je skrytý
 Option {}: {}	Volba {}: {}
 Option {}: {} assigned objects no longer exist	Volba {}: {} přiřazených objektů již neexistuje
@@ -1514,6 +1521,7 @@ Page structure (=A1+CAB1)	Struktura stránky (=A1+CAB1)
 Page types	Typy stránek
 Page {} has no single-line symbols	Stránka {} nemá žádné jednopólové symboly
 Page {} is locked	Stránka {} je uzamčena
+Page {} is no schematic, overview or graphics page: it takes no objects	Stránka {} není stránkou schématu, přehledu ani grafiky: nepřijímá žádné objekty
 Page {} is out in subproject {}: insert or discard the subproject first	Stránka {} je vyjmuta do podprojektu {}: nejprve podprojekt vložte zpět nebo jej zahoďte
 Page {} is released: it cannot be changed	Stránka {} je uvolněna: nelze ji změnit
 Page {} is released: unlock it to rename its devices	Stránka {} je uvolněna: odemkněte ji, abyste mohli přejmenovat její přístroje
@@ -1646,6 +1654,7 @@ Power factor	Účiník
 Power factor cos phi	Účiník cos phi
 Power factor meter	Měřič účiníku
 Power loss (W)	Ztrátový výkon (W)
+Power loss of the parts	Ztrátový výkon dílů
 Power module	Napájecí modul
 Power per area (W/m²)	Příkon na plochu (W/m²)
 Power supplies, transformers	Napájecí zdroje, transformátory
@@ -1874,6 +1883,8 @@ Routing list (3D)	Seznam vedení (3D)
 Row {} not found	Řádek {} nenalezen
 Row {}: no job	Řádek {}: žádná zakázka
 Row {}: unknown status {}	Řádek {}: neznámý stav {}
+Rule check {}	Kontrola pravidla {}
+Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
 Rule {}: {}	Pravidlo {}: {}
@@ -1896,6 +1907,7 @@ Safety integrity level (SIL)	Úroveň integrity bezpečnosti (SIL)
 Safety relay	Bezpečnostní relé
 Safety relays need their performance level (ISO 13849-1, 6.3)	Bezpečnostní relé potřebují svou úroveň vlastností PL (ISO 13849-1, 6.3)
 Safety relevant	Relevantní pro bezpečnost
+Safety row {}	Bezpečnostní řádek {}
 Safety-related parts of control systems: reliability data of the safety devices	Bezpečnostní části řídicích systémů: údaje o spolehlivosti bezpečnostních přístrojů
 Sales area	Prodejní plocha
 Salinity meter	Měřič salinity
@@ -2023,6 +2035,7 @@ Smoke alarm	Hlásič kouře
 Smoke detector	Hlásič kouře
 Socket outlet	Zásuvka
 Socket outlet three-phase	Zásuvka třífázová
+Socket outlet, 1 to 4 outlets	Zásuvka, 1 až 4 zásuvky
 Socket outlets and power	Zásuvky a silnoproud
 Socket side (female)	Strana zdířek (samice)
 Soft starter	Softstartér
@@ -2244,6 +2257,8 @@ The function shown by {} is not in the project	Funkce zobrazená symbolem {} nen
 The glare from the windows at the seat with the most: DGP {}, {}	Oslnění od oken na místě s nejvyšší hodnotou: DGP {}, {}
 The illuminance outside is above 0	Venkovní osvětlenost je nad 0
 The index of the project names no file layout: it was not written by OpenECraft	Index projektu neuvádí rozložení souborů: nebyl zapsán aplikací OpenECraft
+The input {} has no value	Vstup {} nemá hodnotu
+The input {} is there twice	Vstup {} existuje dvakrát
 The inputs of a view need names of their own	Vstupy pohledu potřebují vlastní názvy
 The item is no frame in an opening of a side wall	Prvek není rámeček v otvoru boční stěny
 The key {} is no ID of the form client.counter	Klíč {} není ID ve tvaru client.counter
@@ -2262,6 +2277,7 @@ The luminaire can hang 0 to {} mm below the ceiling	Svítidlo může viset 0 až
 The macro box has no items left	V rámečku makra nezůstaly žádné prvky
 The maintenance factor is above 0 and at most 1	Udržovací činitel je nad 0 a nanejvýš 1
 The median illuminance outside is 0 or above	Medián venkovní osvětlenosti je 0 nebo vyšší
+The middle of the device would not be on the rail	Střed přístroje by neležel na liště
 The middle of the furniture has to lie in the floor plan of {}	Střed nábytku musí ležet v půdorysu místnosti {}
 The middle of the task area has to lie in the floor plan of {}	Střed oblasti zrakového úkolu musí ležet v půdorysu místnosti {}
 The netlist has no component {} with connected pins	Seznam sítí neobsahuje součástku {} s připojenými piny
@@ -2323,6 +2339,7 @@ The separator of join stays its first argument	Oddělovač funkce join zůstáv�
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy
 The subproject needs a name	Podprojekt potřebuje název
 The symbol has no connection points.	Symbol nemá žádné přípojné body.
+The symbol has no inputs	Symbol nemá vstupy
 The symbol has no name.	Symbol nemá název.
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
@@ -2334,6 +2351,7 @@ The workbook has no sheet	Sešit nemá žádný list
 The working plane has to lie between the floor and the ceiling at {} mm	Pracovní rovina musí ležet mezi podlahou a stropem ve výšce {} mm
 The year of weather does not hold the 8760 hours of a year	Meteorologický rok neobsahuje 8760 hodin roku
 There is no element at place {}	Na pozici {} není žádný prvek
+There is no mounting rail on the face of the device	Na ploše přístroje není žádná montážní lišta
 Thermal overload relay	Tepelné nadproudové relé
 Thermal overload relay 1-pole	Tepelné nadproudové relé 1pólové
 Thermal overload relay 2-pole	Tepelné nadproudové relé 2pólové
@@ -2455,10 +2473,12 @@ Unknown cable {}	Neznámý kabel {}
 Unknown copy scope {}: give full, without_reports, header or interactive	Neznámý rozsah kopie {}: zadejte full, without_reports, header nebo interactive
 Unknown function {}	Neznámá funkce {}
 Unknown function {} in the formula	Neznámá funkce {} ve vzorci
+Unknown handle: {}	Neznámý úchopový bod: {}
 Unknown job {}	Neznámá zakázka {}
 Unknown kind of furniture: {}	Neznámý druh nábytku: {}
 Unknown letter-code class: {}	Neznámá třída písmenného kódu: {}
 Unknown macro	Neznámé makro
+Unknown mounting point: {}	Neznámý montážní bod: {}
 Unknown name {} in the formula	Neznámý název {} ve vzorci
 Unknown object: {}	Neznámý objekt: {}
 Unknown representation type: {}	Neznámý typ zobrazení: {}
@@ -2572,7 +2592,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	Nesprávný počet hodnot pro {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Rok výroby
-Yes / no	Ano / ne
 Zener diode	Zenerova dioda
 above	nahoře
 accepted	přijatý
@@ -2689,14 +2708,15 @@ yellow	žlutá
 {} (routed)	{} (vedeno)
 {} (set on another wire of this connection)	{} (nastaveno na jiném vodiči tohoto spojení)
 {} ({}) is not connected to the equipotential bonding	{} ({}) není připojeno k ochrannému pospojování
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} a {} jsou svorkovnice, konektor nebo karta PLC a nelze je sloučit
 {} and {} are not selective	{} a {} nejsou selektivní
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} a {} mají výsledky v revizní zprávě; nejprve vymažte výsledky jednoho z nich
 {} and {} join more than one connection	{} a {} spojují více než jedno spojení
 {} busbar systems have no short-circuit withstand data	{} přípojnicových systémů nemá údaje o zkratové odolnosti
 {} cannot be changed	{} nelze změnit
 {} cannot be removed	{} nelze odebrat
 {} cannot be renamed	{} nelze přejmenovat
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Změny deníku operací v rozporu se změnami provedenými mezitím v souborech: {}; soubory si ponechávají své hodnoty
-{} changes of the operation journal were not in the files yet: they were replayed	Změny deníku operací, které ještě nebyly v souborech, byly znovu použity: {}
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Změny deníku operací, které ještě nebyly v souborech, byly znovu použity na soubory, které mezitím změnil jiný program: {}
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Změny celých polí v deníku operací nelze znovu použít, deník neobsahuje jejich hodnoty: {}
 {} differences taken over	Převzato rozdílů: {}
@@ -2731,6 +2751,7 @@ yellow	žlutá
 {} is a built-in property	{} je vestavěná vlastnost
 {} is a built-in scheme	{} je vestavěné schéma
 {} is a busbar machine and makes no sheets	{} je stroj na zpracování přípojnic a nevyrábí plechy
+{} is a cable or a harness and cannot be merged with a device	{} je kabel nebo kabelový svazek a nelze ho sloučit s přístrojem
 {} is a colour code of IEC 60757	{} je barevný kód podle IEC 60757
 {} is a further placement of a function with another device tag	{} je další umístění funkce s jiným označením přístroje
 {} is a further placement of a placement, not of a function	{} je další umístění jiného umístění, ne funkce
@@ -2749,7 +2770,9 @@ yellow	žlutá
 {} is neither the protective device nor a device of the circuit of {}	{} není ani ochranný přístroj, ani přístroj obvodu {}
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
+{} is no input of the symbol	{} není vstup symbolu
 {} is no luminaire for the ceiling	{} není stropní svítidlo
+{} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} není název vstupu: malá písmena, číslice a _, ne slovo jazyka formátů
 {} is no valid library item of the kind {}: it was not applied	{} není platná položka knihovny druhu {}: nebyla použita
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
@@ -2806,6 +2829,7 @@ yellow	žlutá
 {} stands outside the plot boundary	{} stojí mimo hranici pozemku
 {} symbols, {} wires, {} texts / graphics	Symboly: {}, vodiče: {}, texty / grafika: {}
 {} takes a colour written #rrggbb, not {}	{} přijímá barvu zapsanou jako #rrggbb, ne {}
+{} takes a number	{} přijímá číslo
 {} takes a number from {} to {}	{} přijímá číslo od {} do {}
 {} takes a whole number from {} to {}	{} přijímá celé číslo od {} do {}
 {} takes {} values	Počet hodnot, které přijímá {}: {}
@@ -2957,6 +2981,8 @@ yellow	žlutá
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: přípojnicový systém s {} přípojnicemi spojuje {} vodiče ({}): zkrat
 {}: the busbar {} of earth electrode {} does not exist	{}: přípojnice {} zemniče {} neexistuje
 {}: the class {} has the letter code {} in {}	{}: třída {} má písmenný kód {} v {}
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: vazba {} ({}) uvádí prvek nebo bod, který neexistuje
+{}: the constraint {} ({}) of {} is off by {}	{}: vazba {} ({}) prvků {} se odchyluje o {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: výřez pro {} přesahuje spáru mezi křídly dveří a vyřezává se ručně
 {}: the device has its main function at symbol {}; place that function instead	{}: hlavní funkce přístroje je u symbolu {}; umístěte místo toho tuto funkci
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: přístroj nemá hlavní funkci k umístění do rozvržení rozváděče; použijte place_panel_device

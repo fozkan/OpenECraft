@@ -18,7 +18,7 @@ use openecraft_core::symbols::{self, Anchor, Func, SymbolRef};
 use openecraft_core::symlib::Symbols;
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::netlist::junctions;
-use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, render, representation, routing};
+use openecraft_core::{cabledef, conndef, graphics, macro_boxes, placement_ops, render, representation, routing, symbol_inputs};
 use openecraft_core::macros::{self, MacroKind, MacroLibrary};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -288,6 +288,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Draws every placement of a symbol in the project with another symbol, each at its scale, in one step; placements on released and generated pages stay as they are"),
         params: &[param("symbol", Kind::Str, tr_const!("Symbol key from list_symbols")), param("replacement", Kind::Str, tr_const!("Key of the symbol to draw them with, from list_symbols"))],
         run: |c, a| c.edit(|p| replace_symbol_for_all(p, a)),
+    },
+    CtxSpec {
+        name: "set_symbol_inputs",
+        help: tr_const!("Sets values of the inputs of a placed symbol, e.g. {\"outlets\": 3, \"usb\": true}; null goes back to the default, the others stay. Refused when a connection point with a wire would disappear"),
+        params: &[PLACEMENT_ID, param("values", Kind::Object, tr_const!("Values by the name of the input"))],
+        run: |c, a| c.edit(|p| set_symbol_inputs(p, a)),
+    },
+    CtxSpec {
+        name: "define_symbol_inputs",
+        help: tr_const!("Changes the inputs of a user symbol and the conditions over them on which its connection points and graphics are there, e.g. usb or outlets >= 2; without a change it lists them. Refused when a connection point with a wire would disappear from a placed symbol"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            optional("inputs", Kind::Object, tr_const!("All inputs in an items array: name, kind (bool, number or text), default and values, the values it takes")),
+            optional("pins", Kind::Object, tr_const!("Conditions of connection points by their zero-based index in the whole symbol; empty: always there")),
+            optional("graphics", Kind::Object, tr_const!("Conditions of graphics by their zero-based index in the whole symbol; empty: always there")),
+        ],
+        run: |c, a| c.edit(|p| define_symbol_inputs(p, a)),
     },
     CtxSpec {
         name: "place_part",
@@ -1236,6 +1253,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     let category = a.str("category").map(|c| c.trim().to_ascii_lowercase());
     let function_texts: std::collections::HashMap<&str, &str> = prj.symbols.iter().map(|u| (u.key.as_str(), u.default_function_text.as_str())).collect();
     let defaults: std::collections::HashMap<_, _> = prj.symbols.iter().map(|u| (u.key.as_str(), &u.default_values)).collect();
+    let inputs: std::collections::HashMap<&str, &Vec<openecraft_core::symlib::SymbolInput>> = symbols::library().iter().filter(|d| symbols::has_inputs(d.key)).filter_map(|d| openecraft_core::symlib::library_symbol(prj, d.key).map(|u| (d.key, &u.inputs))).chain(prj.symbols.iter().filter(|u| !u.inputs.is_empty()).map(|u| (u.key.as_str(), &u.inputs))).collect();
     let user: Vec<SymbolRef> = prj.symbols.iter().filter_map(|u| prj.symbol(&u.key)).collect();
     // Each shipped key as the project's standards draw it.
     let list = symbols::library()
@@ -1246,7 +1264,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
         .filter(|d| category.as_ref().is_none_or(|c| snake(d.category) == *c))
         .map(|d| {
             let pins: Vec<Value> = d.pins.iter().map(|pd| json!({ "pin": pd.label, "x": pd.pos.x, "y": pd.pos.y })).collect();
-            json!({
+            let mut v = json!({
                 "key": d.key,
                 "name": d.name,
                 "category": snake(d.category),
@@ -1269,7 +1287,11 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
                 "pin_label_sides": d.pin_label_sides,
                 "directed_junction": d.directed_junction,
                 "bridges": d.bridges,
-            })
+            });
+            if let Some(inputs) = inputs.get(d.key) {
+                v["inputs"] = json!(inputs);
+            }
+            v
         });
     Ok(Value::Array(list.collect()))
 }
@@ -1514,6 +1536,68 @@ fn replace_symbol_for_all(prj: &mut Project, a: &Args) -> Result<Value, String> 
     let new = symbol_def(prj, a.req("replacement"))?.key;
     let done = ops::replace_symbol_for_all(prj, key, new, &BTreeSet::new())?;
     Ok(json!({ "replaced": done.replaced, "left_on_released_pages": done.released, "left_on_generated_pages": done.generated }))
+}
+
+/// The text a symbol keeps for a value given as JSON; `None` for null.
+fn input_text(value: &Value) -> Result<Option<String>, String> {
+    match value {
+        Value::Null => Ok(None),
+        Value::String(text) => Ok(Some(text.clone())),
+        Value::Bool(_) | Value::Number(_) => Ok(Some(value.to_string())),
+        _ => Err(tr_fmt!("Not a value of an input: {}", value)),
+    }
+}
+
+fn set_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = placed_id(prj, a)?;
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.id == id)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
+    if !prj.pages[page].kind.is_drawing() {
+        return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", prj.pages[page].name)));
+    }
+    placement_ops::released(prj, [page])?;
+    let values = a.value("values").and_then(Value::as_object).into_iter().flatten().map(|(name, value)| Ok((name.clone(), input_text(value)?))).collect::<Result<_, String>>()?;
+    symbol_inputs::set_symbol_inputs(prj, page, id, &values)?;
+    let s = prj.pages[page].symbols.iter().find(|s| s.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
+    Ok(symbol_json(prj, &prj.symbol_table(), s))
+}
+
+fn define_symbol_inputs(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let conditions = |name: &str| -> Result<std::collections::BTreeMap<usize, String>, String> {
+        let list = a.value(name).and_then(Value::as_object).into_iter().flatten();
+        list.map(|(i, when)| Ok((i.parse().map_err(|_| tr_fmt!("Not an index: {}", i))?, input_text(when)?.unwrap_or_default()))).collect()
+    };
+    let inputs = match a.value("inputs") {
+        None => None,
+        Some(v) => {
+            let mut items = v.get("items").filter(|v| v.is_array()).ok_or_else(|| tr("The inputs need an items array").to_string())?.clone();
+            // A default or a value may be given as a number or a boolean.
+            for item in items.as_array_mut().into_iter().flatten().filter_map(Value::as_object_mut) {
+                if let Some(default) = item.get_mut("default") {
+                    *default = json!(input_text(default)?);
+                }
+                for value in item.get_mut("values").and_then(Value::as_array_mut).into_iter().flatten() {
+                    *value = json!(input_text(value)?.unwrap_or_default());
+                }
+            }
+            Some(serde_json::from_value(items).map_err(|e| e.to_string())?)
+        }
+    };
+    let change = symbol_inputs::Definition { inputs, rename: None, pins: conditions("pins")?, graphics: conditions("graphics")? };
+    symbol_inputs::define_symbol_inputs(prj, key, &change)?;
+    let u = prj.symbols.iter().find(|u| u.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
+    let pins: Vec<Value> = u.pins.iter().enumerate().map(|(i, x)| json!({ "index": i, "pin": x.label, "when": x.when })).collect();
+    let graphics: Vec<Value> = u
+        .prims
+        .iter()
+        .enumerate()
+        .map(|(i, prim)| {
+            let b = symbols::prim_bounds(prim);
+            let text = if let symbols::Prim::Text { text, .. } = prim.plain() { Some(text) } else { None };
+            json!({ "index": i, "text": text, "bounds": b.is_valid().then_some([b.min.x, b.min.y, b.max.x, b.max.y]), "when": symbol_inputs::condition(prim) })
+        })
+        .collect();
+    Ok(json!({ "symbol": key, "inputs": u.inputs, "pins": pins, "graphics": graphics }))
 }
 
 fn merge_symbol_definitions(prj:&mut Project,a:&Args)->Result<Value,String> {

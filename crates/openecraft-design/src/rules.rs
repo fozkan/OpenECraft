@@ -59,7 +59,7 @@ pub fn library() -> Vec<RuleSet> {
             active: true,
             limits: LimitOverrides { load_reserve: Some(0.0), ..Default::default() },
             checks: vec![
-                Check::new(Scope::Part, &[("current", NotEmpty, "")], ("tech:Power loss", NotEmpty, ""), Level::Info, tr("Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)")),
+                Check::new(Scope::Part, &[("current", NotEmpty, "")], ("power_loss", NotEmpty, ""), Level::Info, tr("Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)")),
                 Check::new(Scope::Project, &[], ("company", NotEmpty, ""), Level::Warning, tr("The assembly manufacturer must be named (IEC 61439-1, 6.1)")),
             ],
         },
@@ -149,6 +149,13 @@ pub fn kind_code(k: PotentialKind) -> &'static str {
     }
 }
 
+/// The highest power loss set for the devices of a part, when every one of them has one (W).
+fn loss_set_at_devices(prj: &Project, part: &str) -> Option<f32> {
+    let users = prj.devices.iter().filter(|(_, d)| d.parts.iter().any(|r| r.number == part));
+    let losses: Option<Vec<f32>> = users.map(|(tag, _)| crate::climate::own_loss(prj, tag)).collect();
+    losses?.into_iter().reduce(f32::max)
+}
+
 /// The items of a scope.
 pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
     let mut out = Vec::new();
@@ -218,6 +225,14 @@ pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
                         it.set(&format!("tech:{}", k.trim()), v.trim());
                     }
                 }
+                // The typed mounting data win over the lines of the technical data.
+                for k in openecraft_parts::MOUNTING_KEYS {
+                    if let Some(v) = p.mounting_data.get(k) {
+                        it.set(&format!("tech:{k}"), v);
+                    }
+                }
+                let loss = p.power_loss().or_else(|| loss_set_at_devices(prj, &p.number));
+                it.set("power_loss", loss.map(|l| l.to_string()).unwrap_or_default());
                 out.push(it);
             }
         }

@@ -10,7 +10,7 @@ const REF_FIELDS: [&str; 13] = ["pages", "layout", "harnesses", "field", "model_
 
 impl Project {
     /// Every hidden id stored in the project: pages and the objects on them, the
-    /// panel layout, cables, harnesses, field wiring, the parked content of options,
+    /// panel layout, cables, harnesses, field wiring, the content of inactive options,
     /// the devices, the levels of the structure identifiers, the pre-planning and the bus systems
     /// and stations of the PLC hardware.
     pub fn object_ids(&self) -> Vec<u64> {
@@ -30,7 +30,7 @@ impl Project {
             ids.push(e.id);
             ids.extend(e.items.iter().map(|i| i.id));
             ids.extend(e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)));
-            ids.extend(e.planes.iter().map(|p| p.id));
+            ids.extend(e.planes.iter().map(|p| p.id).chain(e.constraints.iter().map(|c| c.id)));
             ids.extend(e.obstructions.iter().map(|o| o.id).chain(e.task_areas.iter().map(|t| t.id)).chain(e.observers.iter().map(|o| o.id)));
         }
         for b in &self.layout.buildings {
@@ -45,7 +45,7 @@ impl Project {
         let f = &self.field;
         ids.extend(f.nodes.iter().map(|x| x.id).chain(f.segments.iter().map(|x| x.id)).chain(f.outlines.iter().map(|x| x.id)));
         ids.extend(f.bonds.iter().map(|x| x.id).chain(f.accessories.iter().map(|x| x.id)));
-        ids.extend(self.model_options.ids());
+        ids.extend(self.switched_off_ids());
         ids.extend(self.names.values());
         ids.extend(self.devices.values().flat_map(|d| &d.parts).map(|r| r.id).filter(|id| *id != 0));
         ids.extend(self.structures.segments.iter().map(|s| s.id).filter(|id| *id != 0));
@@ -301,7 +301,7 @@ impl Project {
         self.sync_library_ids(before);
     }
 
-    /// Calls `sym` with every symbol on a page and parked in an option, `cable` with the text and
+    /// Calls `sym` with every symbol on a page and of an inactive option, `cable` with the text and
     /// the reference of every wire, connection definition and cable definition there, and `device`
     /// with the text and the reference of every device of the cabinet layouts (enclosures and panel
     /// items, their device and their owner), of the harnesses (connectors at the nodes, end
@@ -321,7 +321,6 @@ impl Project {
         mut cable: impl FnMut(&Cables, &mut String, &mut crate::model::device_ref::CableRef),
         mut device: impl FnMut(&crate::model::name_table::NameTable, &mut String, &mut crate::model::device_ref::DeviceRef),
     ) {
-        use crate::model::options::Item;
         let names = &self.names;
         let cables = Cables::of(&self.cables);
         debug_assert!(only.is_none_or(|o| REF_FIELDS.contains(&o)), "no device references in field {only:?}");
@@ -443,16 +442,8 @@ impl Project {
         let sim = &mut self.simulation;
         list("simulation", &mut sim.motions.iter_mut().flat_map(|m| m.forward.iter_mut().chain(&mut m.back).chain(m.switches.iter_mut().map(|crate::model::simulation::Cam { device, .. }| device))).chain(sim.scenarios.iter_mut().flat_map(|s| &mut s.steps).filter_map(crate::model::simulation::Step::device_mut)));
         if walks("model_options") {
-            for parked in self.model_options.options.iter_mut().flat_map(|o| &mut o.parked) {
-                match &mut parked.item {
-                    Item::Symbol(s) => sym(names, &cables, s),
-                    Item::Page(pg) => page_refs(pg, names, &cables, &mut sym, &mut cable),
-                    Item::Wire(w) => cable(&cables, &mut w.cable, &mut w.cable_ref),
-                    Item::ConnDef(c) => cable(&cables, &mut c.cable, &mut c.cable_ref),
-                    Item::CableDef(c) => cable(&cables, &mut c.cable, &mut c.cable_ref),
-                    _ => {}
-                }
-            }
+            let held = &mut self.model_options;
+            held.switched_off_pages.iter_mut().chain(&mut held.lost).for_each(|p| item_refs(&mut p.item, names, &cables, &mut sym, &mut cable));
         }
     }
 
@@ -686,8 +677,8 @@ impl Project {
             pg.cable_defs.iter().for_each(|c| cab(&c.cable, c.cable_ref));
         };
         self.pages.iter().for_each(page);
-        for p in self.model_options.options.iter().flat_map(|o| &o.parked) {
-            match &p.item {
+        for item in self.switched_off() {
+            match item {
                 Item::Symbol(s) => sym(s),
                 Item::Page(pg) => page(pg),
                 Item::Wire(w) => cab(&w.cable, w.cable_ref),
@@ -930,9 +921,12 @@ fn page_refs(
     pg: &mut crate::model::Page,
     names: &crate::model::name_table::NameTable,
     cables: &Cables,
-    sym: &mut impl FnMut(&crate::model::name_table::NameTable, &Cables, &mut crate::model::SymbolInst),
-    cable: &mut impl FnMut(&Cables, &mut String, &mut crate::model::device_ref::CableRef),
+    sym: &mut dyn FnMut(&crate::model::name_table::NameTable, &Cables, &mut crate::model::SymbolInst),
+    cable: &mut dyn FnMut(&Cables, &mut String, &mut crate::model::device_ref::CableRef),
 ) {
+    for s in &mut pg.switched_off {
+        item_refs(&mut s.item, names, cables, sym, cable);
+    }
     pg.symbols.iter_mut().for_each(|s| sym(names, cables, s));
     for w in pg.wires.iter_mut().filter(|w| !w.cable.is_empty() || w.cable_ref.id().is_some()) {
         cable(cables, &mut w.cable, &mut w.cable_ref);
@@ -942,6 +936,25 @@ fn page_refs(
     }
     for c in pg.cable_defs.iter_mut().filter(|c| !c.cable.is_empty() || c.cable_ref.id().is_some()) {
         cable(cables, &mut c.cable, &mut c.cable_ref);
+    }
+}
+
+/// [`page_refs`] of one switched-off item.
+fn item_refs(
+    item: &mut crate::model::options::Item,
+    names: &crate::model::name_table::NameTable,
+    cables: &Cables,
+    sym: &mut dyn FnMut(&crate::model::name_table::NameTable, &Cables, &mut crate::model::SymbolInst),
+    cable: &mut dyn FnMut(&Cables, &mut String, &mut crate::model::device_ref::CableRef),
+) {
+    use crate::model::options::Item;
+    match item {
+        Item::Symbol(s) => sym(names, cables, s),
+        Item::Page(pg) => page_refs(pg, names, cables, sym, cable),
+        Item::Wire(w) => cable(cables, &mut w.cable, &mut w.cable_ref),
+        Item::ConnDef(c) => cable(cables, &mut c.cable, &mut c.cable_ref),
+        Item::CableDef(c) => cable(cables, &mut c.cable, &mut c.cable_ref),
+        _ => {}
     }
 }
 

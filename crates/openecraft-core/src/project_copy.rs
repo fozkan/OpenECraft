@@ -163,6 +163,8 @@ fn header(prj: &Project) -> Project {
         extra: extra.clone(),
         ..Project::default()
     };
+    // The options stay, their content is on pages that do not come along.
+    out.drop_switched_off_pages();
     // Messages accepted for objects that are not copied, and the safety functions over
     // devices that are not copied (the coordination of protective devices is by part
     // number: master data, kept).

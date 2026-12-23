@@ -98,7 +98,7 @@ pub fn applies(d: &PropDef, kind: ObjectClass) -> bool {
 
 /// Gives a user defined property a new key. Its id stays and so do its values and
 /// the property texts placed on pages; the formats of block properties and report
-/// definitions that read it name it anew. Returns the number of values moved.
+/// and view definitions that read it name it anew. Returns the number of values moved.
 pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, String> {
     let Some(old) = Schema::of(prj).by_id(id).filter(|d| !d.builtin).map(|d| d.key.clone()) else {
         return Err(tr_fmt!("No user defined property {}", id.0));
@@ -112,13 +112,14 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     }
     let maps: Vec<&Values> = std::iter::once(&prj.info.properties)
         // A user defined key is never a field of a page or a symbol.
-        .chain(prj.pages.iter().map(|pg| pg.values.rest()))
+        .chain(prj.whole_pages().map(|pg| pg.values.rest()))
         .chain(prj.pages.iter().flat_map(|pg| pg.symbols.iter()).map(|s| s.values.rest()))
+        .chain(prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.values.rest()))
         .chain(prj.devices.values().map(|d| &d.values))
         .chain(prj.cables.iter().map(|c| &c.values))
         .chain(prj.property_db.functions.iter().map(|f| &f.defaults))
         .chain(std::iter::once(&prj.property_db.project_defaults))
-        .chain(prj.pages.iter().flat_map(|pg| pg.regions.iter()).map(|r| &r.values))
+        .chain(prj.whole_pages().flat_map(|pg| pg.regions.iter()).map(|r| &r.values))
         .collect();
     if maps.iter().any(|v| v.keys().any(|k| split_key(k).0 == new_key)) {
         return Err(tr_fmt!("{} already has values", new_key));
@@ -162,42 +163,64 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
         }
     };
     values(&mut prj.info.properties);
-    prj.pages.iter_mut().for_each(|pg| pg.values.edit(&mut values));
-    prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| s.values.edit(&mut values));
+    prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut values));
+    prj.each_symbol_mut(&mut |s| s.values.edit(&mut values));
     prj.devices.values_mut().for_each(|d| values(&mut d.values));
     prj.cables.iter_mut().for_each(|c| values(&mut c.values));
     prj.property_db.functions.iter_mut().for_each(|f| values(&mut f.defaults));
     values(&mut prj.property_db.project_defaults);
-    prj.pages.iter_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
-    let placed = prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).flat_map(|s| s.props.iter_mut());
-    for pp in placed.chain(prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut())) {
+    prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| values(&mut r.values));
+    let rekey = |pp: &mut crate::model::PlacedProp| {
         if let Some(k) = moved(&pp.key) {
             pp.key = k;
         }
-    }
+    };
+    prj.each_symbol_mut(&mut |s| s.props.iter_mut().for_each(rekey));
+    prj.property_db.schemes.iter_mut().flat_map(|s| s.entries.iter_mut()).for_each(rekey);
     for (i, f) in renamed {
         prj.property_db.properties[i].format = f;
     }
     for (r, i, text) in texts {
-        if let Some(f) = prj.forms.report_defs[r].formats_mut().nth(i) {
+        let format = match r {
+            Defined::Report(r) => prj.forms.report_defs[r].formats_mut().nth(i),
+            Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
+        };
+        if let Some(f) = format {
             *f = text;
         }
     }
     Ok(n)
 }
 
-/// The formats of the report definitions that read the property `id`: the index of the definition and
+/// A report or a view definition of the project, by its index.
+#[derive(Clone, Copy)]
+enum Defined {
+    Report(usize),
+    View(usize),
+}
+
+impl Defined {
+    fn root(self, prj: &Project) -> &crate::model::forms::ReportRoot {
+        match self {
+            Defined::Report(r) => &prj.forms.report_defs[r].root,
+            Defined::View(v) => &prj.forms.view_defs[v].root,
+        }
+    }
+}
+
+/// The formats of the report and view definitions that read the property `id`: the definition, the index
 /// of the format in it, the place its text begins in the format bound ([`ReportDef::at_object`]), and a property
 /// of the name of the definition that has this format.
 ///
 /// [`ReportDef::at_object`]: crate::model::forms::ReportDef::at_object
-fn report_formats(prj: &Project, id: PropId) -> Vec<(usize, usize, usize, PropDef)> {
+fn report_formats(prj: &Project, id: PropId) -> Vec<(Defined, usize, usize, PropDef)> {
+    let reports = prj.forms.report_defs.iter().enumerate().map(|(r, def)| (Defined::Report(r), &def.name, def.formats().enumerate().map(|(i, text)| def.at_object(i, text)).collect::<Vec<_>>()));
+    let views = prj.forms.view_defs.iter().enumerate().map(|(v, def)| (Defined::View(v), &def.name, def.formats().map(|text| (text.clone(), 0)).collect()));
     let mut out = Vec::new();
-    for (r, def) in prj.forms.report_defs.iter().enumerate() {
-        let classes = crate::block_format::root_classes(&def.root);
-        for (i, text) in def.formats().enumerate() {
-            let d = PropDef { key: def.name.clone(), ..Default::default() };
-            let (text, start) = def.at_object(i, text);
+    for (r, name, formats) in reports.chain(views) {
+        let classes = crate::block_format::root_classes(r.root(prj));
+        for (i, (text, start)) in formats.into_iter().enumerate() {
+            let d = PropDef { key: name.clone(), ..Default::default() };
             // A text that does not parse reads nothing.
             let Ok(format) = crate::block_format::bind_in(prj, &classes, &text, &[]) else { continue };
             if format.bindings.iter().any(|b| b.id == id && b.start >= start) {
@@ -209,7 +232,7 @@ fn report_formats(prj: &Project, id: PropId) -> Vec<(usize, usize, usize, PropDe
 }
 
 /// The texts of [`report_formats`] after the rename, with their places.
-fn report_texts(prj: &Project, formats: &[(usize, usize, usize, PropDef)], id: PropId, old: &str, new_key: &str) -> Result<Vec<(usize, usize, String)>, String> {
+fn report_texts(prj: &Project, formats: &[(Defined, usize, usize, PropDef)], id: PropId, old: &str, new_key: &str) -> Result<Vec<(Defined, usize, String)>, String> {
     let own_text = |start: usize, before: &PropDef, after: crate::model::properties::FormatDef| -> String {
         if start == 0 {
             return after.text;
@@ -219,8 +242,8 @@ fn report_texts(prj: &Project, formats: &[(usize, usize, usize, PropDef)], id: P
         let start = spans.fold(start, |at, (b, a)| at + (a.end - a.start) - (b.end - b.start));
         after.text[start..after.text.len() - crate::model::forms::ReportDef::AFTER.len()].to_string()
     };
-    let renamed = |r: usize, d: &PropDef| {
-        let classes = crate::block_format::root_classes(&prj.forms.report_defs[r].root);
+    let renamed = |r: Defined, d: &PropDef| {
+        let classes = crate::block_format::root_classes(r.root(prj));
         crate::block_format::renamed_in(prj, &classes, d, id, old, new_key)
     };
     formats.iter().map(|(r, i, start, d)| renamed(*r, d).map(|f| (*r, *i, own_text(*start, d, f)))).collect()

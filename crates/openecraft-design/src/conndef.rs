@@ -188,13 +188,10 @@ pub fn drawn_plans(prj: &Project, connections: &[Connection]) -> Vec<Issue> {
 /// belongs to an inactive option.
 pub fn orphans(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
-    let parked = |id: u64| prj.model_options.options.iter().flat_map(|o| &o.parked).any(|p| match &p.item {
-        crate::model::options::Item::Page(pg) => pg.symbols.iter().any(|s| s.id == id),
-        item => item.id() == id,
-    });
+    let off = crate::model::jumper_links::switched_off_ids(prj);
     for (pi, pg) in prj.pages.iter().enumerate() {
         let lost = |c: &ConnDef| match c.planned() {
-            Some((a, b)) => [a, b].into_iter().any(|e| locate(prj, e).is_none() && !parked(e.0)),
+            Some((a, b)) => [a, b].into_iter().any(|e| locate(prj, e).is_none() && !off.contains(&e.0)),
             None => wire_of(pg, c).is_none(),
         };
         for cd in pg.conn_defs.iter().filter(|c| !c.hidden && lost(c)) {

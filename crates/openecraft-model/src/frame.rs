@@ -472,6 +472,13 @@ pub fn column_offset(prj: &Project, page_i: usize, numbering: ColumnNumbering) -
     sum
 }
 
+/// Whether the columns of any page count on from the pages before it, so that a change of one page
+/// may change the column designations of others.
+pub fn columns_count_on(prj: &Project) -> bool {
+    let mut frames = FrameColumns(Vec::new());
+    (0..prj.pages.len()).any(|i| frames.of(prj, i).1 != ColumnNumbering::Page)
+}
+
 /// [`column_offset`] of every page under the numbering of its own frame, in one pass.
 pub fn column_offsets(prj: &Project) -> Vec<usize> {
     offsets_and_numberings(prj).into_iter().map(|(offset, _)| offset).collect()

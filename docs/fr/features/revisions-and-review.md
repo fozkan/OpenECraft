@@ -120,3 +120,15 @@ de modification…*). Échange avec d'autres systèmes en CSV
 (`Number;Title;Description;Requester;Origin;Date;Priority;
 Status;Pages;Devices;Revision`) ou JSON ; l'import met à jour les demandes dont le
 numéro est connu.
+
+## Branches du projet
+
+*Branches du projet* (à côté de *Comparer et points de contrôle*) garde les modifications à part d'un dossier de projet jusqu'à leur revue :
+*Nouvelle branche* crée une branche du projet tel qu'il est, *Afficher* la modifie pendant que le projet attend sans
+changement, *Revoir les modifications* liste dans la comparaison ce que la branche a modifié depuis son début, et
+*Fusionner* reprend ses modifications dans le projet en une seule étape d'annulation, selon les mêmes règles que le
+pilote de fusion de git. Là où la branche et le projet ont modifié la même valeur, la fusion s'arrête et liste les
+fichiers : choisissez pour chacun *Garder ceux du projet* ou *Prendre ceux de la branche*, puis fusionnez de nouveau.
+Les branches sont gardées dans `branches/` du dossier, pas dans git ; la ligne de commande et MCP ont les mêmes
+fonctions (`branch_create` et les autres), et un agent IA peut être gardé sur sa propre branche
+(`OPENECRAFT_MCP_BRANCH`).

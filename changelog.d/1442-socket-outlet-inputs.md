@@ -1,0 +1,1 @@
+- **One socket outlet for all combinations:** the installation symbol *Socket outlet, 1 to 4 outlets* draws single to quadruple, with and without USB and IP44. Place it once and change the number of outlets, USB and IP44 later in its properties: tag and cable stay. The socket outlet symbols there were stay as they are.

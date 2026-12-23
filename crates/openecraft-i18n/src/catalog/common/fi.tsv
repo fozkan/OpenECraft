@@ -144,6 +144,7 @@ Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
 Connection class {} already exists	Yhteysluokka {} on jo olemassa
 Connection point	Liitäntäpiste
+Connection point index {} is out of range	Liitäntäpisteen indeksi {} on sallitun alueen ulkopuolella
 Connection point {}	Liitäntäpiste {}
 Connection points	Liitäntäpisteet
 Connection points: {}	Liitäntäpisteet: {}
@@ -362,6 +363,7 @@ Internal separation	Sisäinen erottelu
 Interruption point	Katkospiste
 Intersection	Leikkauspiste
 Invalid item number: {}	Virheellinen nimikenumero: {}
+Invalid mounting parent	Virheellinen ylempi asennuskohde
 Invalid segment name: {}	Virheellinen segmentin nimi: {}
 Inverter	Invertteri
 It is not affiliated with, endorsed by or sponsored by the owners of these names.	Se ei ole näiden nimien omistajien yhteistyökumppani, hyväksymä eikä sponsoroima.
@@ -997,6 +999,7 @@ Unknown segment: {}	Tuntematon osuus: {}
 Unknown setting: {}	Tuntematon asetus: {}
 Unknown symbol {}	Tuntematon symboli {}
 Unknown symbol: {}	Tuntematon symboli: {}
+Unknown user symbol: {}	Tuntematon käyttäjäsymboli: {}
 Unknown view: {}	Tuntematon näkymä: {}
 Update	Päivitä
 Upload	Lataa palvelimelle
@@ -1044,6 +1047,7 @@ X position in mm (window macros)	X-sijainti millimetreinä (ikkunamakrot)
 Y (mm)	Y (mm)
 Y position in mm, downwards (window macros)	Y-sijainti millimetreinä, alaspäin (ikkunamakrot)
 Yes	Kyllä
+Yes / no	Kyllä / ei
 Zoom in	Lähennä
 Zoom out	Loitonna
 Zs max (Ω)	Zs maks. (Ω)
@@ -1078,6 +1082,7 @@ yes	kyllä
 {} already has a mounting plane {}	Kohteessa {} on jo asennustaso {}
 {} cannot be changed for a function definition	Kohdetta {} ei voi muuttaa toimintomäärityksessä
 {} cannot be operated by hand	Laitetta {} ei voi käyttää käsin
+{} changes of the operation journal were not in the files yet: they were replayed	Toimintolokin muutoksia, joita ei vielä ollut tiedostoissa, sovellettiin uudelleen: {}
 {} circuits	Virtapiirejä: {}
 {} does not stand on the floor: choose a part marked for floor mounting	{} ei seiso lattialla: valitse lattia-asennukseen merkitty osa
 {} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} kumoa-toimintoa varten säilytettyä piirustusta ei voitu lukea kansiosta, johon projekti oli aiemmin tallennettu: säilytä kyseinen kansio

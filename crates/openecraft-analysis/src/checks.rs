@@ -34,7 +34,7 @@ pub fn trade_of(check: &str) -> &'static str {
     match check {
         "assembly_cycle" | "variant_cycle" | "part_number_case" | "accessories" | "required_accessories" | "integration" | "foreign_keys" | "structure" | "irregular_tags"
         | "representation_types" | "page_numbers" | "letter_codes" | "translations" | "readability" | "moved_lines" | "expensive_formats" | "standards"
-        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" => "",
+        | "property_arrangements" | "preplanning" | "plot_frame_areas" | "values_at_disallowed_levels" | "item_numbers" | "symbol_inputs" => "",
         "mounting_pages" | "duct_fill" | "climate" | "temperature_rise" | "enclosure_models" | "separation" | "mounting_marks" | "routing_3d" => "mechanical",
         "fluid_and_process" => "fluid",
         "buildings" | "installation" | "knx" => "installation",
@@ -138,6 +138,7 @@ pub fn builtin() -> Vec<Check> {
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
         Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
         Check::declared("item_numbers", tr_const!("Item numbers of the project's symbols and function definitions"), openecraft_core::item_numbers::stored, |found| openecraft_core::item_numbers::problems(found)).explained(tr_const!("A symbol or function definition of the project keeps an item number that does not fit the numbering scheme of its kind, that another item of its kind has, or whose connection points segment differs from its connection points. Fix: give it another number with set_item_number, or correct its connection points.")),
+        reading("symbol_inputs", tr_const!("Inputs of symbols"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::symbol_inputs::problems(prj)).explained(tr_const!("A symbol draws by its inputs, such as the number of outlets of a socket. A placed symbol gives an input no value although it has no default, or a value the input does not take, or a condition of the symbol does not work. Everything that depends on it is drawn, so that no connection point goes missing. Fix: set the value in the properties of the placed symbol, or correct the input or condition in the symbol editor.")),
         Check::declared("values_at_disallowed_levels", tr_const!("Property values at levels no longer allowed"), openecraft_core::properties::disallowed_values, |found| check_disallowed_values(found)).explained(tr_const!("The definition of a property was narrowed to fewer levels, but values set before stay at a level it no longer allows. They no longer apply and cannot be changed; they apply again when the level is allowed again. Fix: remove them, or allow the level in the property definition again.")),
         Check::declared("property_arrangements", tr_const!("Property arrangements"), |prj| (prj.property_db.clone(), prj.scheme_usage(), prj.library_ids.get(openecraft_core::props::KIND).cloned().unwrap_or_default()), |(db, used, ids)| db.unused_schemes(used, &|name| ids.get(name).cloned().unwrap_or_else(|| Project::derived_library_id(openecraft_core::props::KIND, name))).into_iter().map(|s| openecraft_core::issue!(Severity::Info, None, "Property arrangement {} is not used", s.name)).collect()).explained(tr_const!("No object of the project uses this property arrangement. Fix: assign it where it is needed, or delete it from the project.")),
     ];
@@ -278,7 +279,7 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
     let frames = (0..prj.pages.len()).map(|i| ("plot_frame", openecraft_core::frame::page_frame_name(prj, i).to_string()));
-    let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.sym.starts_with(openecraft_core::symlib::PREFIX)).map(|s| ("symbol", s.sym.clone()));
+    let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.sym.starts_with(openecraft_core::symlib::PREFIX)).map(|s| ("symbol", s.library_key().to_string()));
     frames.chain(symbols).collect()
 }
 

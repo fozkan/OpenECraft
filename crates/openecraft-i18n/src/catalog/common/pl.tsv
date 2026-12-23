@@ -966,6 +966,7 @@ Working plane	Płaszczyzna robocza
 X position in mm (window macros)	Położenie X w mm (makra okien)
 Y position in mm, downwards (window macros)	Położenie Y w mm, w dół (makra okien)
 Yes	Tak
+Yes / no	Tak / nie
 Zs max (Ω)	Zs maks. (Ω)
 access denied	odmowa dostępu
 approved	zatwierdzona
@@ -996,6 +997,7 @@ yes	tak
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} ma już płaszczyznę montażową {}
 {} cannot be operated by hand	{} nie można przełączyć ręcznie
+{} changes of the operation journal were not in the files yet: they were replayed	Zmiany dziennika operacji, których nie było jeszcze w plikach, zostały zastosowane ponownie: {}
 {} circuits	Obwody: {}
 {} does not stand on the floor: choose a part marked for floor mounting	{} nie stoi na podłodze: wybierz artykuł oznaczony do montażu na podłodze
 {} exists already	{} już istnieje

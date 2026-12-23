@@ -105,6 +105,13 @@ impl SymbolInst {
         if map.iter().enumerate().all(|(pin, m)| *m == (pin < old).then_some(pin)) {
             return self.fit_points(labels.len());
         }
+        self.map_points(old, &map, labels)
+    }
+
+    /// Fits the `old` points to the pins of a symbol drawn with other values of its inputs: `map` gives
+    /// the old pin of each new one, `labels` the designations of the new ones. A further placement
+    /// has the points of its function. Returns the numbers of the dropped points.
+    pub fn map_points(&mut self, old: usize, map: &[Option<usize>], labels: &[&str]) -> Vec<u32> {
         let pins = std::mem::take(&mut self.pins);
         self.pins = map.iter().zip(labels).map(|(m, l)| m.and_then(|i| pins.get(i).cloned()).unwrap_or_else(|| l.to_string())).collect();
         if !self.pin_placements.is_empty() {
@@ -113,7 +120,21 @@ impl SymbolInst {
         }
         let ends = std::mem::take(&mut self.pin_ends);
         self.pin_ends = ends.into_iter().filter_map(|(i, e)| Some((map.iter().position(|m| *m == Some(i))?, e))).collect();
-        self.fit_points_by(old, &map)
+        // The settings of the texts of the points on the graphics (`PIN_2`, `PIN_2#2`) go with them.
+        if self.user_defined.texts.keys().any(|name| name.starts_with("PIN_")) {
+            let texts = std::mem::take(&mut self.user_defined.texts);
+            let moved = |name: String| {
+                let Some(rest) = name.strip_prefix("PIN_") else { return Some(name) };
+                let (number, more) = rest.split_at(rest.find('#').unwrap_or(rest.len()));
+                let old = number.parse::<usize>().ok()?.checked_sub(1)?;
+                Some(format!("PIN_{}{more}", map.iter().position(|m| *m == Some(old))? + 1))
+            };
+            self.user_defined.texts = texts.into_iter().filter_map(|(name, set)| Some((moved(name)?, set))).collect();
+        }
+        if self.is_placement() {
+            return Vec::new();
+        }
+        self.fit_points_by(old, map)
     }
 
     /// Fits the `old` points to new pins, `map` the old pin of each new one (None: a new point).

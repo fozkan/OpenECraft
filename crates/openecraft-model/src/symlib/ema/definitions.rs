@@ -187,7 +187,7 @@ fn definition(library: &str, number: &str, symbol: &Element, index: usize, varia
         name: if description.is_empty() { format!("{name} ({letter})") } else { format!("{description} ({name}, {letter})") },
         library: library.into(),
         prims,
-        pins: points.iter().map(|(i, q, _)| UserPin { pos: *q, label: (u64::from(*i) + 1).to_string(), internal: false }).collect(),
+        pins: points.iter().map(|(i, q, _)| UserPin { pos: *q, label: (u64::from(*i) + 1).to_string(), internal: false, ..Default::default() }).collect(),
         pin_directions: points.iter().enumerate().filter(|(_, c)| c.2 != 0).map(|(k, c)| (k, c.2)).collect(),
         ..Default::default()
     }

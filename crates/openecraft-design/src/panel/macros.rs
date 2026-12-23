@@ -137,7 +137,7 @@ pub fn macro_from_items(e: &super::Enclosure, ids: &[u64], name: &str) -> Option
             let mut it = PanelItem { id: if has_mounts {local[&i.id]} else {0}, group: 0, ..i.clone() };
             it.set_tag("");
             it.set_owner_device("");
-            if it.mounted_on!=0 {it.mounted_on=local.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;}
+            if it.mounted_on!=0 {it.mounted_on=local.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;it.unpair_loose();}
             if it.face == face {
                 it.x -= if it.anchor.x == Align::Free { min_x } else { 0.0 };
                 it.y -= if it.anchor.y == Align::Free { min_y } else { 0.0 };
@@ -174,7 +174,7 @@ fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group:
     let mapping:std::collections::HashMap<_,_>=m.items.iter().zip(&new_ids).filter(|(src,_)|src.id!=0).map(|(src,id)|(src.id,*id)).collect();
     for (n, (src, id)) in m.items.iter().zip(new_ids).enumerate() {
         let mut it = PanelItem { id, group, ..src.clone() };
-        if it.mounted_on!=0 {it.mounted_on=mapping.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;}
+        if it.mounted_on!=0 {it.mounted_on=mapping.get(&it.mounted_on).copied().unwrap_or(0);it.mounting_explicit=true;it.unpair_loose();}
         if it.face == m.face {
             it.face = face;
             if it.anchor.x == Align::Free {
@@ -199,6 +199,8 @@ fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group:
                 }
                 None => {
                     it.kind = ItemKind::Accessory;
+                    // Only a device is held by a pair.
+                    it.pair = Default::default();
                     it.set_tag("");
                 }
             }

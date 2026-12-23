@@ -170,7 +170,7 @@ fn function_texts_are_synchronized() {
 /// two points (1/3/5 on top, 2/4/6 below) and multi-line with a point per designation.
 fn imported_breakers(prj: &mut Project) {
     use crate::symlib::{UserPin, UserSymbol};
-    let pin = |x: f32, y: f32, label: &str| UserPin { pos: p(x, y), label: label.into(), internal: false };
+    let pin = |x: f32, y: f32, label: &str| UserPin { pos: p(x, y), label: label.into(), internal: false, ..Default::default() };
     let designations = ["1", "2", "3", "4", "5", "6"];
     prj.symbols.push(UserSymbol {
         key: "user:ema:breaker:2:0".into(),

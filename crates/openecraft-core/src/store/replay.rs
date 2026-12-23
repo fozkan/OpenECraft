@@ -15,9 +15,11 @@
 use super::journal::{self, segments};
 use crate::engine::journal::Line;
 use crate::engine::replay::{self, Report};
+use crate::engine::Origin;
 use crate::fsys::FileSystem;
 use crate::model::Project;
 use openecraft_i18n::{io_error, tr, tr_fmt};
+use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
 
@@ -89,13 +91,35 @@ impl Pending {
         self.live.is_some()
     }
 
-    /// Replays the lines over `prj`, the project of the files; `foreign`: the files changed
-    /// since the last fold.
-    pub fn replay(self, prj: &mut Project, foreign: bool) -> Replayed {
+    /// The highest number of the lines to replay; 0 without one.
+    pub fn max_seq(&self) -> u64 {
+        self.lines.iter().map(|l| l.seq).max().unwrap_or(0)
+    }
+
+    /// The lines to replay, by number.
+    pub fn lines(&self) -> &[Line] {
+        &self.lines
+    }
+
+    /// The numbers of the lines to replay.
+    pub fn seqs(&self) -> impl Iterator<Item = u64> + '_ {
+        self.lines.iter().map(|l| l.seq)
+    }
+
+    /// Replays the lines over `prj` and keeps them: for every state of an undo history (a
+    /// takeover, `History::rebase`), [`Pending::replay`] for the report.
+    pub fn replay_over(&self, prj: &mut Project) -> Report {
         let mut report = Report::default();
         for line in &self.lines {
             replay::replay(prj, line, &mut report);
         }
+        report
+    }
+
+    /// Replays the lines over `prj`, the project of the files; `foreign`: the files changed
+    /// since the last fold.
+    pub fn replay(self, prj: &mut Project, foreign: bool) -> Replayed {
+        let report = self.replay_over(prj);
         // Never a number at or above a line of a running session: a fold that records it would count that line as folded.
         let seq = self.lines.iter().map(|l| l.seq).max().unwrap_or(0).min(self.live.map_or(u64::MAX, |first| first - 1));
         Replayed { report, seq, segments: self.segments, errors: self.errors, foreign, live: self.live.is_some() }
@@ -154,15 +178,16 @@ fn drop_lock(fs: &dyn FileSystem, dir: &Path, name: &str) {
 }
 
 /// Removes those of the replayed segments `names` that `client` wrote and no fold holds: the
-/// user discarded what they brought ([`journal::discard`]). The segments of other clients stay
-/// and are replayed again. Returns how many went.
-pub fn discard_replayed(fs: &dyn FileSystem, project_dir: &Path, names: &[String], client: u16) -> usize {
+/// user discarded what they brought ([`journal::discard`]). The segments of other clients, the
+/// lines of command line runs and agents the session had taken and those numbered `kept` (of a
+/// host it took over from) stay and are replayed again. Returns how many segments went.
+pub fn discard_replayed(fs: &dyn FileSystem, project_dir: &Path, names: &[String], client: u16, kept: &BTreeSet<u64>) -> usize {
     let Ok(folded) = journal::folded_seq(fs, project_dir) else { return 0 };
     let own = |name: &str| {
         let (other, number, ..) = journal::segment_key(name);
         !other && number == client
     };
-    let gone = journal::discard(fs, project_dir, folded, |name| own(name) && names.iter().any(|n| n == name));
+    let gone = journal::discard(fs, project_dir, folded, |name| own(name) && names.iter().any(|n| n == name), |l| matches!(l.front_end, Origin::Cli | Origin::Mcp) || kept.contains(&l.seq));
     for name in &gone {
         drop_lock(fs, &project_dir.join(journal::DIR), name);
     }

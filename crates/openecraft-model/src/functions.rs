@@ -548,7 +548,7 @@ pub fn all(prj: &Project) -> impl Iterator<Item = &FunctionDef> {
 /// Built-in definition a library symbol stands for (a symbol of a national set the one of
 /// the IEC symbol it is drawn like).
 pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
-    let iec = symbols::iec_equivalent(sym).unwrap_or(sym);
+    let iec = symbols::iec_equivalent(sym).unwrap_or_else(|| crate::symlib::library_key(sym));
     let by_list = ROWS.iter().position(|r| r.5.contains(&iec));
     let i = by_list.or_else(|| {
         let def = prj.symbol(sym)?;
@@ -723,11 +723,31 @@ pub fn derive(prj: &Project, from: &FunctionDef) -> FunctionDef {
 pub fn remove(prj: &mut Project, key: &str) -> usize {
     prj.property_db.functions.retain(|d| d.key != key);
     let mut n = 0;
-    for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.function_def == key) {
-        s.function_def.clear();
-        n += 1;
-    }
+    prj.each_symbol_mut(&mut |s| {
+        if s.function_def == key {
+            s.function_def.clear();
+            n += 1;
+        }
+    });
     n
+}
+
+/// Why the definition `key` cannot be assigned to the symbol `symbol_id` (roadmap 2.17): it is of another kind of
+/// function ([`fitting`]) or has more connection points than the symbol. None also for an unknown one, which [`assign`]
+/// refuses.
+pub fn assign_problem(prj: &Project, symbol_id: u64, key: &str) -> Option<String> {
+    let d = get(prj, key)?;
+    let (_, s) = crate::properties::find_symbol(prj, symbol_id)?;
+    // The one the function has already, also from before this rule or an import.
+    if of_symbol(prj, s).is_some_and(|own| own.key == d.key) {
+        return None;
+    }
+    if !fitting(prj, s).iter().any(|f| f.key == d.key) {
+        return Some(tr_fmt!("Function definition {} does not fit the symbol {}: it is for another kind of function", d.key, s.sym));
+    }
+    let (points, has) = (d.pin_list().len(), s.pins.len());
+    // The connection points of a further placement are those of its own symbol, those of a device box symbols of their own.
+    (points > has && !s.is_placement() && s.library_key() != crate::symbols::DEVICE_BOX).then(|| tr_fmt!("Function definition {} has {} connection points, the symbol {} only {}", d.key, points, s.sym, has))
 }
 
 /// Assigns a definition to a placed symbol: pin designations and placement scheme

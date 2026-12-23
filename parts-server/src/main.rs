@@ -199,13 +199,17 @@ async fn main() {
     }
     let mut state = routes::AppState::new(store, token, access).with_registration(args.registration).with_dashboard(args.dashboard).with_shared_parts(args.shared_parts).with_legal(args.legal).with_trusted_proxies(args.trusted_proxies);
     let importer = args.importer.clone().unwrap_or_else(uploads::default_importer);
+    let mut own = None;
     if importer.is_file() {
+        if uploads::needs_own_listener(args.bind, args.tls.is_some()) {
+            own = Some(tokio::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).await.unwrap_or_else(|e| fail(format!("cannot listen on 127.0.0.1 for the importer: {e}"))));
+        }
         let config = uploads::Config {
             dir: args.data.with_extension("uploads"),
             importer,
             master_data: args.master_data.clone(),
             max_bytes: args.max_upload_gb << 30,
-            server: uploads::local_address(args.bind),
+            server: uploads::local_address(own.as_ref().and_then(|l| l.local_addr().ok()).unwrap_or(args.bind)),
         };
         log::info!("EDZ files of at most {} GB can be uploaded, imported by {}{}", args.max_upload_gb, config.importer.display(), config.master_data.as_ref().map_or(String::new(), |d| format!(" with the master data of {}", d.display())));
         match uploads::Uploads::new(config) {
@@ -224,17 +228,42 @@ async fn main() {
     }
     let store = state.store.clone();
     let listener = tokio::net::TcpListener::bind(args.bind).await.unwrap_or_else(|e| fail(format!("cannot listen on {}: {e}", args.bind)));
+    let tls = args.tls.as_ref().map(|source| openecraft_auth::tls::load(source).unwrap_or_else(|e| fail(e)));
+    let scheme = if tls.is_some() { "https" } else { "http" };
     match &args.base_path {
-        Some(base) => log::info!("listening on http://{} (also under {base})", args.bind),
-        None => log::info!("listening on http://{}", args.bind),
+        Some(base) => log::info!("listening on {scheme}://{} (also under {base})", args.bind),
+        None => log::info!("listening on {scheme}://{}", args.bind),
     }
-    let shutdown = async {
+    if let Some(c) = &tls {
+        log::info!("certificate {} (SHA-256 {})", openecraft_auth::tls::short_code(&c.fingerprint), c.fingerprint);
+    }
+    let (stop, mut stopped) = tokio::sync::watch::channel(false);
+    let shutdown = async move {
         tokio::signal::ctrl_c().await.ok();
         log::info!("shutting down");
+        stop.send(true).ok();
     };
     let app = openecraft_web::base_path::under(args.base_path.as_deref(), routes::router(state)).into_make_service_with_connect_info::<std::net::SocketAddr>();
-    if let Err(e) = axum::serve(listener, app).with_graceful_shutdown(shutdown).await {
+    let own = own.map(|l| {
+        let app = app.clone();
+        let stop = async move {
+            stopped.changed().await.ok();
+        };
+        tokio::spawn(async move { axum::serve(l, app).with_graceful_shutdown(stop).await })
+    });
+    let served = match tls {
+        Some(c) => match openecraft_auth::tls::Listener::serve(listener, c.server) {
+            Ok(l) => axum::serve(l, app).with_graceful_shutdown(shutdown).await,
+            Err(e) => Err(e),
+        },
+        None => axum::serve(listener, app).with_graceful_shutdown(shutdown).await,
+    };
+    if let Err(e) = served {
         fail(format!("server error: {e}"));
+    }
+    // The requests of a running import finish too, before the store is locked for good.
+    if let Some(own) = own {
+        own.await.ok();
     }
     // A look for outside changes that is storing some finishes first; none starts any more. The
     // store has no Drop that writes: every change is stored when it is made.

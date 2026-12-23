@@ -313,6 +313,34 @@ pub fn find(prj: &Project, q: &Query) -> Vec<Hit> {
     out
 }
 
+/// A hit among what inactive options switch off.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwitchedOffHit {
+    pub kind: Kind,
+    /// The name of its page, which is switched off itself or holds the item.
+    pub page: String,
+    /// Id of the item; 0 for a page.
+    pub item: u64,
+    pub text: String,
+    pub option: String,
+}
+
+/// What matches on the pages and items that inactive options switch off, by the rules of [`find`].
+pub fn find_switched_off(prj: &Project, q: &Query) -> Vec<SwitchedOffHit> {
+    let mut apart = prj.switched_off_apart();
+    // The data of a device that is in effect too is found there.
+    let placed: BTreeSet<&str> = prj.pages.iter().flat_map(|pg| &pg.symbols).map(|s| s.tag.as_str()).collect();
+    apart.devices.retain(|tag, _| !placed.contains(tag.as_str()));
+    let hits = find(&apart, q).into_iter();
+    hits.filter_map(|h| {
+        let page = &apart.pages[h.page?];
+        // A page in effect stands here only for its switched-off items.
+        let option = prj.switched_off_by(if h.item == 0 { page.id } else { h.item })?;
+        Some(SwitchedOffHit { kind: h.kind, page: page.name.clone(), item: h.item, text: h.text, option: option.name.clone() })
+    })
+    .collect()
+}
+
 /// First place of a device (page, symbol id).
 fn first_location(prj: &Project, tag: &str) -> Option<(usize, u64)> {
     prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.tag == tag).map(|s| (pi, s.id)))

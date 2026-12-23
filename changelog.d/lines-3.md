@@ -1,0 +1,1 @@
+- **Cable cores of connections from the cable:** the cable and core a connection runs on now come from the core of the cable that carries it, so a core assigned to a connection by `assign_core` shows in the connection list, the reports and the exports even when no wire names it.

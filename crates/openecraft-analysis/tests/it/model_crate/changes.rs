@@ -205,12 +205,21 @@ fn a_device_row_is_named_by_its_tag_beside_the_devices() {
     use openecraft_core::engine::{Op, TypedOp};
     let of = |op: TypedOp| ChangeSet::of_ops(&[Op::Typed(op)]);
     let row = of(TypedOp::Device { tag: "-K1".into(), id: None, before: None, after: Some(Box::default()) });
-    assert_eq!(row, set(&[Input::Area("devices"), Input::device("-K1")]));
+    // An op without the id of the device does not name the row: any record.
+    assert_eq!(row, set(&[Input::Area("devices"), Input::device("-K1"), Input::Record("devices", 0)]));
+    assert_eq!(row.records("devices"), None);
+    let named = of(TypedOp::Device { tag: "-K1".into(), id: Some(7), before: None, after: Some(Box::default()) });
+    assert_eq!(named.records("devices"), Some(BTreeSet::from([7])));
     assert_eq!(row.devices(), Some(BTreeSet::from([match Input::device("-K1") { Input::Device(h) => h, _ => unreachable!() }])));
     assert_ne!(Input::device("-K1"), Input::device("-K2"));
     assert_ne!(Input::device(""), Input::Device(0), "0 is kept for any row");
     let renamed = of(TypedOp::RenameDevice { id: 5, before: "-K1".into(), after: "-K2".into() });
     assert!(renamed.contains(Input::device("-K1")) && renamed.contains(Input::device("-K2")) && renamed.contains(Input::Area("names")));
+    assert_eq!(renamed.records("devices"), Some(BTreeSet::from([5])));
+    assert_eq!(of(TypedOp::DeviceId { tag: "-K1".into(), before: None, after: Some(7) }).records("devices"), Some(BTreeSet::from([7])));
+    assert!(!set(&[Input::Record("devices", 5)]).beyond_pages() && set(&[Input::Area("devices"), Input::Record("devices", 5)]).beyond_pages());
+    assert_eq!(set(&[Input::Area("devices")]).records("devices"), None, "the group changed, no record named");
+    assert_eq!(set(&[Input::Page(3)]).records("devices"), Some(BTreeSet::new()));
     assert!(row.only_pages().is_none());
     assert_eq!(set(&[Input::Page(3)]).devices(), Some(BTreeSet::new()));
     assert_eq!(ChangeSet::all().devices(), None);
@@ -226,6 +235,7 @@ fn a_patch_of_the_device_table_names_the_rows_that_differ() {
     let changed = h.changes_since(rev);
     assert!(changed.contains(Input::device(&tag)), "{changed:?}");
     assert_eq!(changed.devices().map(|d| d.len()), Some(1));
+    assert_eq!(changed.records("devices"), Some(BTreeSet::from([prj.devices.id_of(tag.as_str()).unwrap()])));
     let gone = Patch { changes: vec![Change { before: std::sync::Arc::new(FieldValue::devices(prj.devices.clone())), after: std::sync::Arc::new(FieldValue::devices(Default::default())) }] };
     assert_eq!(ChangeSet::of_patch(&gone).devices().map(|d| d.len()), Some(prj.devices.len()));
 }
@@ -263,4 +273,29 @@ fn a_symbol_moved_to_another_page_is_found_on_that_page() {
     let o = Objects::of_ops_in(&[op], &prj);
     assert_eq!(o.ids[&(ObjectChange::Moved, "symbol")], BTreeSet::from([sym]));
     assert!(!o.partial);
+}
+
+#[test]
+fn an_applied_device_row_is_named_by_the_id_of_its_device() {
+    use openecraft_core::engine::{Op, TypedOp};
+    let (mut prj, _, _) = setup();
+    let tag = prj.devices.keys().next().unwrap().clone();
+    let before = prj.devices.get(&tag).cloned().unwrap();
+    let mut after = before.clone();
+    after.description.push('!');
+    let op = Op::Typed(TypedOp::Device { tag: tag.clone(), id: None, before: Some(Box::new(before)), after: Some(Box::new(after)) });
+    op.apply(&mut prj).unwrap();
+    let id = *prj.names.get(tag.as_str()).unwrap();
+    let set = ChangeSet::of_ops_in(&[op], &prj);
+    assert_eq!(set.records("devices"), Some(BTreeSet::from([id])));
+    assert!(set.contains(Input::device(&tag)) && set.beyond_pages(), "{set:?}");
+}
+
+#[test]
+fn a_device_row_of_a_tag_the_project_no_longer_has_is_named_by_the_id_of_the_op() {
+    use openecraft_core::engine::{Op, TypedOp};
+    let (prj, _, _) = setup();
+    let op = |id| Op::Typed(TypedOp::Device { tag: "-GONE99".into(), id, before: None, after: Some(Box::default()) });
+    assert_eq!(ChangeSet::of_ops_in(&[op(Some(77))], &prj).records("devices"), Some(BTreeSet::from([77])));
+    assert_eq!(ChangeSet::of_ops_in(&[op(None)], &prj).records("devices"), None, "no id: any row");
 }

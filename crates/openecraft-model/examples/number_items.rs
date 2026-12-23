@@ -26,6 +26,7 @@ const FILED: &[(&str, &str)] = &[
     ("inst_socket_switched", "fn.socket"),
     ("inst_socket_ip44", "fn.socket"),
     ("inst_socket_cee", "fn.socket"),
+    ("inst_socket_outlet", "fn.socket"),
     ("inst_data", "fn.socket"),
     ("inst_aerial", "fn.socket"),
     ("inst_switch_inter", "fn.installation_switch"),

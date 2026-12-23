@@ -38,6 +38,17 @@ data = "projects"
 # access settings (cloudflare_access, see docs/access-control.md).
 # trusted_proxies = ["127.0.0.1"]
 
+# HTTPS without a reverse proxy (or --tls-cert / --tls-key, OPENECRAFT_PROJECT_TLS_CERT /
+# OPENECRAFT_PROJECT_TLS_KEY): a certificate chain and its private key as PEM files. Or
+# tls_self_signed = true (--tls-self-signed): a self-signed certificate made at the first
+# start and kept in the folder .tls of the data directory; the server prints its
+# fingerprint at every start, for the users to compare. The files are read at the start:
+# restart the server after renewing them. Without either the server speaks plain HTTP,
+# e.g. behind a reverse proxy that encrypts.
+# tls_cert = "/etc/openecraft/cert.pem"
+# tls_key = "/etc/openecraft/key.pem"
+# tls_self_signed = true
+
 # The legal notice of who runs the server, shown by the web page (in Germany the
 # Impressum): a link "Legal notice" below the page when a name is set. Lines of the
 # address and of the texts are separated by "|". Each field is also set by a variable:

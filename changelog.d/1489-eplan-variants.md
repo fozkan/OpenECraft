@@ -1,0 +1,1 @@
+- **EPLAN part variants:** the import of EDZ archives and EPLAN parts XML groups the variants of a part under it instead of making unrelated parts of them, and the EPLAN export writes them as the variants of one part again. The part numbers stay as they were (#1489).

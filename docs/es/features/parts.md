@@ -93,15 +93,16 @@ rápido.
   artículo base los campos que deja vacíos; en la base de datos de artículos se convierte en
   una variante completa al abrirse, y su próximo cambio lo lleva al archivo del artículo
   base. La comprobación `variant_cycle` informa de un artículo así que es una variante de sí
-  mismo. Columnas CSV `Variant of` y `Variant`. En los archivos XML de EPLAN y EDZ, cada
-  variante de un artículo
-  (`<variant>`) pasa a ser un artículo completo propio, no una variante de artículo: la
-  variante 1 (o la primera, si ninguna es 1) conserva el número de artículo, otra sin número
-  propio se numera `<número de artículo>-V<P_ARTICLE_VARIANT>` (`-V2`, `-V3`, …) y una con
-  su propio `P_ARTICLE_PARTNR` lo conserva.
-  La exportación XML de EPLAN escribe cada artículo como un `<part>` propio, una variante de
-  artículo completa, con sus posiciones de accesorios, de modo que los artículos importados
-  se vuelven a leer tal como eran.
+  mismo. Columnas CSV `Variant of` y `Variant`. En los archivos XML de EPLAN y EDZ, la
+  variante 1 de un artículo (`<variant>`; la primera, si ninguna es 1) conserva el número de
+  artículo y es el artículo base, las demás pasan a ser sus variantes: una sin número propio
+  se numera `<número de artículo>-V<P_ARTICLE_VARIANT>` (`-V2`, `-V3`, …) y una con su propio
+  `P_ARTICLE_PARTNR` lo conserva. Los artículos importados con una versión anterior se agrupan
+  cuando se importan de nuevo.
+  La exportación XML de EPLAN escribe un artículo y sus variantes como un solo `<part>` con
+  sus `<variant>`, con sus posiciones de accesorios, de modo que los artículos importados se
+  vuelven a leer tal como eran; una variante cuyo artículo base no está en la exportación es
+  un `<part>` propio.
 - **Datos de montaje tipificados** por artículo (pestaña *Montaje*): distancias (arriba,
   abajo, izquierda, derecha, frente, CEM, espacio de servicio), taladros de montaje con
   rosca, recortes de puerta, frontales y de cara (varios por artículo, cada uno redondo o
@@ -310,7 +311,7 @@ una sala.
   de artículos o en un catálogo incluido en OpenECraft se combina con ese artículo en
   lugar de reemplazarlo (el editor, Parts Manager y `parts_import`). El artículo
   conocido es el del mismo número, si no el de la misma referencia de pedido del mismo
-  fabricante (o el único artículo con esa referencia); conserva su número, y los
+  fabricante (o el único artículo con esa referencia; una variante solo se reconoce por su número); conserva su número, y los
   archivos y referencias de la importación lo siguen. Los valores de la importación
   ganan; lo que le falta se mantiene, como los datos de artículo `Fields`, `Rows` y
   `Module spaces` de los armarios y campos de Striebel & John. El grupo y el subgrupo

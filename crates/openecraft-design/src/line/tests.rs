@@ -1,6 +1,7 @@
 use super::*;
 use crate::geom::{p, P};
-use crate::model::{Cable, SymbolInst, Wire};
+use crate::model::connection::PinKey;
+use crate::model::{Cable, ConnDef, SymbolInst, Wire};
 
 fn coil(prj: &mut Project, x: f32, tag: &str) {
     let def = crate::symbols::builtin("coil").unwrap();
@@ -95,4 +96,71 @@ fn a_core_the_cable_lacks_gets_no_row() {
     prj.pages[0].wires[1].core = "7".into();
     sync(&mut prj);
     assert_eq!(prj.cables[0].core_rows.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["1"]);
+}
+
+/// Plan 2.29, PR 3: the cable and core of a connection are those of the row that carries it, a wire's when no row does.
+#[test]
+fn the_connections_read_the_core_of_the_row_that_carries_them() {
+    let mut prj = project();
+    prj.pages[0].wires[1].cable.clear();
+    prj.pages[0].wires[1].core.clear();
+    sync(&mut prj);
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let drawn = crate::netlist::connections_of(&prj, &nl, &open, |_| true);
+    let free = drawn.iter().find(|c| c.core.is_empty()).unwrap().key;
+    prj.cables[0].core_row_mut("3", || 99).unwrap().connection = Some(free);
+    let cores = |prj: &Project| -> Vec<(String, String)> {
+        let mut v: Vec<_> = crate::netlist::connections(prj, &nl, &open).into_iter().map(|c| (c.cable, c.core)).collect();
+        v.sort();
+        v
+    };
+    assert_eq!(cores(&prj), [("-W1".to_string(), "1".to_string()), ("-W1".into(), "3".into())]);
+    // A row of a designation the cable lacks is not read.
+    prj.cables[0].cores = "1 2".into();
+    assert_eq!(cores(&prj), [(String::new(), String::new()), ("-W1".into(), "1".into())]);
+}
+
+#[test]
+fn a_reconnected_core_is_read_from_its_wire() {
+    let read = |prj: &Project| {
+        let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+        (crate::netlist::connections(prj, &nl, &open), crate::netlist::connections_of(prj, &nl, &open, |_| true))
+    };
+    // The two wires change places, both with a core, then the second without one: the edit names
+    // no other core, so the rows stay as they were.
+    for cores in [2, 1] {
+        let mut prj = project();
+        if cores == 1 {
+            prj.pages[0].wires[1].cable.clear();
+            prj.pages[0].wires[1].core.clear();
+        }
+        sync(&mut prj);
+        let before = prj.clone();
+        let (first, second) = (prj.pages[0].wires[0].clone(), prj.pages[0].wires[1].clone());
+        (prj.pages[0].wires[0].a, prj.pages[0].wires[0].b) = (second.a, second.b);
+        (prj.pages[0].wires[1].a, prj.pages[0].wires[1].b) = (first.a, first.b);
+        follow(&mut prj, &before, None);
+        assert_eq!(prj.cables, before.cables);
+        let (connections, wires) = read(&prj);
+        assert_eq!(connections, wires);
+        assert_eq!(connections.iter().filter(|c| !c.core.is_empty()).count(), cores);
+    }
+}
+
+#[test]
+fn the_rows_follow_the_core_of_a_pre_planned_point() {
+    let mut prj = project();
+    prj.pages[0].wires.pop();
+    let (a, b) = (prj.pages[0].symbols[0].id, prj.pages[0].symbols[1].id);
+    let id = prj.new_id();
+    let point = ConnDef { id, from: Some(PinKey(a, 1)), to: Some(PinKey(b, 1)), cable: "-W1".into(), core: "2".into(), ..Default::default() };
+    prj.pages[0].conn_defs.push(point);
+    sync(&mut prj);
+    let key = ConnectionKey::new((a, 1), (b, 1));
+    assert_eq!(prj.cables[0].core_row("2").and_then(|r| r.connection), Some(key));
+    let before = prj.clone();
+    prj.pages[0].conn_defs[0].core = "3".into();
+    follow(&mut prj, &before, None);
+    assert_eq!(prj.cables[0].core_row("2").and_then(|r| r.connection), None);
+    assert_eq!(prj.cables[0].core_row("3").and_then(|r| r.connection), Some(key));
 }

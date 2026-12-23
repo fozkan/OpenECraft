@@ -118,14 +118,32 @@ async fn main() {
             std::process::exit(1);
         }
     };
+    let tls = args.tls.as_ref().map(|source| match openecraft_auth::tls::load(source) {
+        Ok(c) => c,
+        Err(e) => {
+            log::error!("{e}");
+            std::process::exit(1);
+        }
+    });
     let under = args.base_path.as_ref().map(|base| format!(" (also under {base})")).unwrap_or_default();
-    log::info!("listening on http://{}{under}{}", args.bind, if args.web { " (web page on)" } else { "" });
+    let scheme = if tls.is_some() { "https" } else { "http" };
+    log::info!("listening on {scheme}://{}{under}{}", args.bind, if args.web { " (web page on)" } else { "" });
+    if let Some(c) = &tls {
+        log::info!("certificate {} (SHA-256 {})", openecraft_auth::tls::short_code(&c.fingerprint), c.fingerprint);
+    }
     let shutdown = async {
         tokio::signal::ctrl_c().await.ok();
         log::info!("shutting down");
     };
     let app = openecraft_web::base_path::under(args.base_path.as_deref(), routes::router(state)).into_make_service_with_connect_info::<std::net::SocketAddr>();
-    if let Err(e) = axum::serve(listener, app).with_graceful_shutdown(shutdown).await {
+    let served = match tls {
+        Some(c) => match openecraft_auth::tls::Listener::serve(listener, c.server) {
+            Ok(l) => axum::serve(l, app).with_graceful_shutdown(shutdown).await,
+            Err(e) => Err(e),
+        },
+        None => axum::serve(listener, app).with_graceful_shutdown(shutdown).await,
+    };
+    if let Err(e) = served {
         log::error!("server error: {e}");
         std::process::exit(1);
     }

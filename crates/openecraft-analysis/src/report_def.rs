@@ -27,6 +27,7 @@ use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
+mod electrical;
 mod points;
 mod strips;
 mod routes;
@@ -49,7 +50,8 @@ pub fn root_areas(root: &ReportRoot) -> &'static [Area] {
         Some(DerivedKind::Marker) => &[Area::Index, Area::Connections],
         Some(DerivedKind::Connection | DerivedKind::Terminal | DerivedKind::PlugPin | DerivedKind::ConnectionPoint | DerivedKind::CableCore) => &[Area::Connections],
         Some(DerivedKind::TerminalStrip) => &[Area::Netlist, Area::Open],
-        Some(DerivedKind::StripElement) => &[],
+        Some(DerivedKind::StripElement | DerivedKind::Safety) => &[],
+        Some(DerivedKind::RuleCheck) => &[Area::Connections],
     }
 }
 
@@ -459,6 +461,8 @@ impl DerivedRows {
             DerivedKind::CableCore => points::cores(prj, rd.connections()),
             DerivedKind::TerminalStrip => strips::strips(prj, rd.netlist(), rd.open()),
             DerivedKind::StripElement => strips::strip_elements(prj),
+            DerivedKind::Safety => electrical::safety(prj),
+            DerivedKind::RuleCheck => electrical::rule_checks(prj, rd.connections()),
             DerivedKind::Route => routes::routes(prj, rd.routing()),
             DerivedKind::Bundle => routes::bundles(rd.routing()),
             DerivedKind::FieldCable => routes::field_cables(prj, rd.field()),

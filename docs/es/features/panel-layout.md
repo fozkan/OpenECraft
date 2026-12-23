@@ -372,7 +372,9 @@ cables anteriores; el dispositivo seleccionado muestra sus puntos de conexión.
 ## Climatización
 
 IEC/TR 60890, en las propiedades de la envolvente: potencia disipada de los dispositivos
-colocados a partir de los datos técnicos de sus artículos (`Power loss: 7.5 W`) más una
+colocados a partir de los datos de montaje o técnicos de sus artículos (`Power loss: 7.5 W`), o la
+*Potencia disipada* indicada en las propiedades del dispositivo (p. ej. una fuente a media
+carga), cada borne de una regleta una vez, en la envolvente donde está colocado, más una
 pérdida adicional, superficie efectiva según el tipo de instalación (individual, en
 fila, exenta, mural, con el techo cubierto), material (coeficiente de transmisión
 térmica), temperatura ambiente y temperatura interior admisible

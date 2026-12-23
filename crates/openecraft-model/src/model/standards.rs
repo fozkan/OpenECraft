@@ -532,7 +532,7 @@ impl Project {
         let mut aliases: BTreeMap<&'static str, Vec<String>> = BTreeMap::new();
         for page in &self.pages {
             for s in &page.symbols {
-                if let Some((standard, _)) = crate::symbols::alias(&s.sym) {
+                if let Some((standard, _)) = crate::symbols::alias(s.library_key()) {
                     aliases.entry(standard).or_default().push(placement_name(page, s));
                 }
             }
@@ -558,7 +558,7 @@ impl Project {
         let mut changed: Vec<String> = Vec::new();
         for page in &self.pages {
             for s in page.symbols.iter().filter(|s| !s.sym.starts_with(crate::symlib::PREFIX)) {
-                let key = crate::symbols::alias(&s.sym).map_or(s.sym.as_str(), |(_, key)| key);
+                let key = crate::symbols::alias(s.library_key()).map_or(s.sym.as_str(), |(_, key)| key);
                 if drawn(before_list.as_ref(), &s.sym) != drawn(after_list.as_ref(), key) {
                     changed.push(placement_name(page, s));
                 }
@@ -569,8 +569,9 @@ impl Project {
         }
         let mut done: BTreeMap<String, usize> = BTreeMap::new();
         for s in self.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()) {
-            if let Some((_, key)) = crate::symbols::alias(&s.sym) {
-                *done.entry(std::mem::replace(&mut s.sym, key.to_string())).or_default() += 1;
+            if let Some((_, key)) = crate::symbols::alias(s.library_key()) {
+                let key = crate::symlib::inputs::placed_as(key, &s.sym);
+                *done.entry(std::mem::replace(&mut s.sym, key)).or_default() += 1;
             }
         }
         self.standards = after;

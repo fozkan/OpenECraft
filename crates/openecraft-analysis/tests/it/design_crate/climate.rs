@@ -58,14 +58,6 @@ fn fan_cooling_unit_and_heating() {
 }
 
 #[test]
-fn power_loss_is_read_from_the_tech_data() {
-    let mut p = openecraft_core::parts::Part { tech_data: "Clearance: 25 mm\nPower loss: 7,5 W".into(), ..Default::default() };
-    assert_eq!(power_loss(&p), Some(7.5));
-    p.tech_data.clear();
-    assert_eq!(power_loss(&p), None);
-}
-
-#[test]
 fn altitude_and_sealed_enclosures() {
     let prj = Project::default();
     let mut e = enclosure();

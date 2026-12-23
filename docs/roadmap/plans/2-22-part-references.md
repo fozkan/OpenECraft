@@ -138,10 +138,9 @@ and, from PR 2 on, an update of `docs/features/parts.md` and its translations. E
 - Accessory placement (`none`, `beside`, `within`) in the panel layout belongs to 2.26. `accessory_mount` stays as
   it is.
 - Quantities in decimals for part references.
-- ~~Reading `required` flags and variants from EDZ and the CSV import~~: done in #1355 (EPLAN variants are imported as
-  whole parts numbered `<part number>-V<variant>`, not as part variants). Next, now that a variant can clear a field:
-  the EPLAN import groups the variants of a part under it (`variant_of` and `variant`), and the export writes them as
-  the `<variant>`s of one `<part>`.
+- ~~Reading `required` flags and variants from EDZ and the CSV import~~: done in #1355. EPLAN variants are
+  numbered `<part number>-V<variant>`; since #1489 the import groups them under their part (`variant_of` and `variant`)
+  and the export writes them as the `<variant>`s of one `<part>`.
 - ~~Components (`<assemblyposition>`, `<moduleposition>`) from EDZ and EPLAN parts XML, and accessory positions and
-  components in the EPLAN parts XML export~~: done in #1381 (every part, a variant too, a `<part>` of its own). Still
+  components in the EPLAN parts XML export~~: done in #1381 (variants: #1489). Still
   left out: `<variantx>`, writing accessory lists and the part type (assembly, module) to EPLAN.

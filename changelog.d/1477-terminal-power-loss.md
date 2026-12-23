@@ -1,0 +1,2 @@
+- **Power loss of terminal strips:** every terminal of a strip now counts once in the climate calculation, the heat map and the temperature-rise verification, whether the strip is placed as a whole, terminals are placed separately, or both; before, a strip counted as one terminal (#1477).
+- **Command line and MCP:** `place_panel_device` refuses a device or terminal that is already placed in the panel layout (#1477).

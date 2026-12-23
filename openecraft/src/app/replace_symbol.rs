@@ -15,7 +15,7 @@ impl App {
     pub(super) fn selected_builtin_symbol(&self) -> Option<&'static str> {
         let pg = self.session.prj.pages.get(self.session.page)?;
         let ids = self.replace_targets();
-        let mut keys = pg.symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| symlib::scale_of(&s.sym).0);
+        let mut keys = pg.symbols.iter().filter(|s| ids.contains(&s.id)).map(|s| symlib::library_key(&s.sym));
         let first = keys.next()?;
         if !keys.all(|k| k == first) {
             return None;

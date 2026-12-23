@@ -201,6 +201,10 @@ pub fn symbol_json(prj: &Project, symbols: &Symbols, s: &SymbolInst) -> Value {
     if s.is_placement() {
         v["placement_of"] = s.function.into();
     }
+    let inputs = openecraft_core::symlib::inputs::values_of(&s.sym);
+    if !inputs.is_empty() {
+        v["inputs"] = json!(inputs);
+    }
     v
 }
 

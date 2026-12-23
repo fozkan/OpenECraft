@@ -51,3 +51,29 @@ fn enclosures_are_items_with_their_size_and_grid() {
     let check = Check::new(Scope::Enclosure, &[], ("height", Op::AtLeast, "1400"), Level::Warning, "Tall enough");
     assert!(!check.require.holds(it));
 }
+
+/// The power loss rule of IEC 61439-1 sees the mounting data and the value set at the devices (#1473).
+#[test]
+fn power_loss_rule_reads_every_place() {
+    use crate::parts::{Part, PartRef};
+    use crate::properties::{set, Object};
+    let mut prj = Project::default();
+    for number in ["TYPED", "TECH", "NONE"] {
+        prj.parts.push(Part { number: number.into(), current: "5 A".into(), ..Default::default() });
+    }
+    prj.parts[0].mounting_data.power_loss = 13.0;
+    prj.parts[1].tech_data = "Power loss: 3 W".into();
+    for (tag, number) in [("-T1", "TYPED"), ("-F1", "TECH"), ("-A1", "NONE"), ("-A2", "NONE")] {
+        prj.devices.insert(tag.into(), DeviceData { parts: vec![PartRef { number: number.into(), count: 1, ..Default::default() }], ..Default::default() });
+    }
+    let rule = library().into_iter().find(|r| r.id == "iec61439-1").unwrap().checks.remove(0);
+    let missing = |prj: &Project| items(prj, &[], Scope::Part).into_iter().filter(|i| !rule.require.holds(i)).map(|i| i.label).collect::<Vec<_>>();
+    assert_eq!(missing(&prj), ["NONE"]);
+    prj.property_db.project_defaults.insert("device.power_loss".into(), "5".into());
+    assert_eq!(missing(&prj), ["NONE"], "a default is no data of a device");
+    prj.property_db.project_defaults.clear();
+    set(&mut prj, &Object::Device("-A1".into()), "device.power_loss", "10").unwrap();
+    assert_eq!(missing(&prj), ["NONE"], "one of its two devices has none");
+    set(&mut prj, &Object::Device("-A2".into()), "device.power_loss", "10").unwrap();
+    assert!(missing(&prj).is_empty());
+}

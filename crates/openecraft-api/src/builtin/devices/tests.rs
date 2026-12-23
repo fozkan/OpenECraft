@@ -328,6 +328,37 @@ fn list_placements_names_the_representation_type_of_every_place_of_a_device() {
 }
 
 #[test]
+fn a_panel_item_is_a_2d_and_a_3d_placement_with_its_poses() {
+    use openecraft_core::panel::{self, Enclosure, ItemKind, PanelItem, SitePlace};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    let room = panel::new_room(prj, "+R1", 5000.0, 4000.0, 2500.0);
+    let rail = PanelItem { id: 9001, kind: ItemKind::Rail, x: 50.0, y: 100.0, w: 400.0, h: 35.0, d: 7.5, ..Default::default() };
+    let device = |id, tag: &str| PanelItem { id, kind: ItemKind::Device, tag: tag.into(), x: 200.0, y: 300.0, w: 40.0, h: 90.0, d: 60.0, ..Default::default() };
+    let cabinet = Enclosure { id: 9000, name: "+C1".into(), room: room.id, site: Some(SitePlace { x: 1000.0, z: 500.0, angle: 90.0 }), items: vec![rail, device(9002, "-K1"), device(9003, "-K2")], ..Default::default() };
+    prj.layout.enclosures = vec![room, cabinet];
+    run(&mut s, "mount_panel_item", json!({ "enclosure": "+C1", "id": 9002, "handle": "start", "receiver": "start" })).unwrap();
+    let rows = run(&mut s, "list_placements", json!({ "tag": "-K1" })).unwrap();
+    let [flat, solid] = rows.as_array().unwrap().as_slice() else { panic!("{rows}") };
+    assert_eq!((&flat["type"], &solid["type"]), (&json!("panel_2d"), &json!("layout_3d")));
+    // One item: the same place, function and ID in both.
+    for key in ["id", "enclosure", "x", "y", "function", "main"] {
+        assert_eq!(flat[key], solid[key], "{key}");
+    }
+    assert!(flat.get("pose").is_none());
+    // Over the plate (25 / 25 / 20 in a cabinet 800 high), unturned.
+    assert_eq!(solid["pose"], json!({ "at": [75.0, 612.5, 27.5], "rotation": [0.0, 0.0, 0.0, 1.0] }));
+    assert_eq!(solid["size"], json!([40.0, 90.0, 60.0]));
+    assert_eq!(solid["support"], json!({ "id": 9001, "at": [0.0, -27.5, 7.5], "rotation": [0.0, 0.0, 0.0, 1.0] }));
+    let quarter = (std::f64::consts::FRAC_1_SQRT_2 * 1e4).round() / 1e4;
+    assert_eq!(solid["room"], json!({ "name": "+R1", "at": [1027.5, 612.5, 425.0], "rotation": [0.0, quarter, 0.0, quarter] }));
+    // On the plate itself, outside a room.
+    s.project_mut().unwrap().layout.enclosures[1].room = 0;
+    let rows = run(&mut s, "list_placements", json!({ "tag": "-K2" })).unwrap();
+    assert!(rows[1]["pose"].is_object() && rows[1]["support"].is_null() && rows[1]["room"].is_null());
+}
+
+#[test]
 fn new_devices_take_their_tags_by_the_format_of_the_project() {
     let mut s = new_session();
     let by_place = "letter & pad_digits(page, 2) & \".\" & column & row";
@@ -471,9 +502,135 @@ fn renaming_the_device_takes_every_function_part_and_panel_item_along() {
     assert_eq!((tag_of(&d, main), tag_of(&d, aux)), ("-Q4", "-Q4"));
     assert_eq!(part_numbers(&d, "-Q4"), ["5SY6316"]);
     assert_eq!(panel_tags(&d), ["-Q4"]);
-    // E (roadmap 2.17, not built yet): a rename onto a device that exists is refused.
+    // E: a rename onto a device that exists is refused unless it is asked to merge.
     let e = retag_step(&p, &d, "update_symbol", json!({ "page": page_of(&d, aux), "id": aux, "tag": "-Q2" }));
     assert!(run(&mut with_project(e), "rename_device", json!({ "tag": "-Q4", "new_tag": "-Q2" })).is_err());
+}
+
+/// E of issue #1132: -Q1 joins -Q2 in one undo step and nothing of either is lost (roadmap 2.17).
+#[test]
+fn a_device_renamed_onto_another_joins_it() {
+    use openecraft_core::properties::{get, put, Object};
+    let (p, (mut prj, main, aux)) = (crate::Plugins::new(Vec::<String>::new()), mcb());
+    let other = prj.new_id();
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: other, sym: "cb1".into(), tag: "-Q2".into(), pos: p_at(200.0), ..Default::default() });
+    let q2 = prj.devices.entry("-Q2".into()).or_default();
+    q2.parts.push(parts::PartRef { number: "B".into(), count: 2, ..Default::default() });
+    q2.description = "kept".into();
+    prj.normalize();
+    let (from, into) = (Object::Device("-Q1".into()), Object::Device("-Q2".into()));
+    prj.devices.get_mut("-Q1").unwrap().description = "dropped".into();
+    put(&mut prj, &from, "device.note", "moved");
+    put(&mut prj, &from, "device.power_loss", "7");
+    put(&mut prj, &from, "device.comment", "dropped");
+    put(&mut prj, &into, "device.comment", "kept");
+    prj.normalize();
+    let id = prj.device_id("-Q2");
+    let err = run(&mut with_project(prj.clone()), "rename_device", json!({ "tag": "-Q1", "new_tag": "-Q2" })).unwrap_err();
+    assert!(err.contains("already exists"), "{err}");
+    let e = retag_step(&p, &prj, "rename_device", json!({ "tag": "-Q1", "new_tag": "-Q2", "merge": true }));
+    assert_eq!((e.device_id("-Q2"), e.device_id("-Q1"), e.devices.contains_key("-Q1")), (id, None, false));
+    assert_eq!((tag_of(&e, main), tag_of(&e, aux), tag_of(&e, other)), ("-Q2", "-Q2", "-Q2"));
+    assert_eq!(part_numbers(&e, "-Q2"), ["B", "5SY6316"]);
+    let roles: Vec<_> = e.devices["-Q2"].parts.iter().map(|r| r.role).collect();
+    assert_eq!(roles, [parts::PartRole::Main, parts::PartRole::Further]);
+    assert_eq!(panel_tags(&e), ["-Q2"]);
+    assert_eq!(e.layout.enclosures[0].items[0].device.id(), id, "the panel item is bound to the device that stays");
+    assert_eq!(e.devices["-Q2"].description, "kept");
+    assert_eq!([get(&e, &into, "device.note"), get(&e, &into, "device.power_loss"), get(&e, &into, "device.comment")], ["moved", "7", "kept"]);
+    assert_eq!(Index::build(&e).devices["-Q2"].mains.len(), 2, "two main functions, which the checks report");
+}
+
+/// What names the merged device by its hidden id or in a list of the fluid systems follows, once each.
+#[test]
+fn links_and_fluid_lists_follow_a_merged_device() {
+    use openecraft_core::model::{electrofluid::DeviceGroup, preplanning::{PlannedDevice, Segment}, plugs::PlugData};
+    use openecraft_core::properties::{get, put, Object};
+    let (mut prj, ..) = mcb();
+    for (i, tag) in ["-Q2", "-X2", "-V1"].into_iter().enumerate() {
+        prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: 910 + i as u64, sym: "cb1".into(), tag: tag.into(), pos: p_at(200.0 + 40.0 * i as f32), ..Default::default() });
+    }
+    prj.next_id = 1000;
+    prj.devices.entry("-Q2".into()).or_default().parts.push(parts::PartRef { number: "B".into(), ..Default::default() });
+    prj.normalize();
+    put(&mut prj, &Object::Device("-Q1".into()), "device.exclude_from_bom", "true");
+    let (old, mate) = (prj.device_id("-Q1"), prj.device_id("-X2"));
+    prj.plugs.insert("-X2".into(), PlugData { mate: old, ..Default::default() });
+    prj.plugs.insert("-Q1".into(), PlugData { mate, ..Default::default() });
+    prj.preplanning.segments.push(Segment { devices: vec![PlannedDevice { refined: old.unwrap(), ..Default::default() }], ..Default::default() });
+    prj.fluid.groups.push(DeviceGroup { tag: "-KH1".into(), members: vec!["-Q1".into(), "-V1".into(), "-Q2".into()], ..Default::default() });
+    prj.fluid.groups.push(DeviceGroup { tag: "-Q2".into(), members: vec!["-Q1".into(), "-V1".into()], ..Default::default() });
+    prj.fluid.links.insert("-V1".into(), vec!["-Q1".into(), "-Q2".into()]);
+    prj.fluid.links.insert("-Q2".into(), vec!["-Q1".into()]);
+    openecraft_core::placement_ops::merge_device(&mut prj, "-Q1", "-Q2");
+    let new = prj.device_id("-Q2");
+    assert_eq!((prj.plugs["-X2"].mate, prj.plugs["-Q2"].mate), (new, mate));
+    assert_eq!(Some(prj.preplanning.segments[0].devices[0].refined), new);
+    let members = |i: usize| prj.fluid.groups[i].members.iter().map(|m| m.as_str()).collect::<Vec<_>>();
+    assert_eq!((members(0), members(1)), (vec!["-Q2", "-V1"], vec!["-V1"]), "once, and no group in itself");
+    let links: Vec<_> = prj.fluid.links.iter().map(|(k, v)| (k.as_str(), v.len())).collect();
+    assert_eq!(links, [("-V1", 1)]);
+    assert_ne!(get(&prj, &Object::Device("-Q2".into()), "device.exclude_from_bom"), "true", "its own part is still ordered");
+}
+
+/// What a device has once stays one after a merge: its place in the field, its key of another system, its test results.
+#[test]
+fn a_merge_leaves_one_place_and_one_test_record_and_keeps_ordered_parts_and_foreign_keys() {
+    use openecraft_core::model::{field::Place, inspection::TestResult, plc_hw::Station};
+    use openecraft_core::placement_ops::{merge_device, merge_problem};
+    use openecraft_core::properties::{put, Object};
+    let (mut prj, ..) = mcb();
+    prj.pages[0].symbols.push(SymbolInst { id: 910, sym: "cb1".into(), tag: "-Q2".into(), pos: p_at(200.0), ..Default::default() });
+    prj.next_id = 1000;
+    prj.normalize();
+    put(&mut prj, &Object::Device("-Q2".into()), "device.exclude_from_bom", "true");
+    put(&mut prj, &Object::Device("-Q2".into()), "device.driven_by", "-Q1");
+    let (old, new) = (prj.device_id("-Q1").unwrap(), prj.device_id("-Q2").unwrap());
+    prj.foreign_keys.put("eplan", "a", Some(old));
+    prj.foreign_keys.put("eplan", "b", Some(new));
+    prj.foreign_keys.put("erp", "c", Some(old));
+    prj.field.places.push(Place { tag: "-Q1".into(), node: 1, ..Default::default() });
+    prj.field.places.push(Place { tag: "-Q2".into(), node: 2, ..Default::default() });
+    let result = |tag: &str| TestResult { circuit: tag.into(), polarity: "ok".into(), ..Default::default() };
+    prj.inspection.results = vec![result("-Q1"), result("-Q2")];
+    assert!(merge_problem(&prj, "-Q1", "-Q2").is_some(), "both were tested");
+    prj.inspection.results[1].polarity.clear();
+    assert_eq!(merge_problem(&prj, "-Q1", "-Q2"), None);
+    let mut heads = prj.clone();
+    heads.plc.stations = ["-Q1", "-Q2"].into_iter().map(|tag| Station { tag: tag.into(), ..Default::default() }).collect();
+    assert!(merge_problem(&heads, "-Q1", "-Q2").is_some(), "both are the head of a station");
+
+    merge_device(&mut prj, "-Q1", "-Q2");
+    assert_eq!(prj.field.places.iter().map(|p| (p.tag.as_str(), p.node)).collect::<Vec<_>>(), [("-Q2", 2)]);
+    assert_eq!(prj.inspection.results.iter().map(|r| (r.circuit.as_str(), r.polarity.as_str())).collect::<Vec<_>>(), [("-Q2", "ok")]);
+    assert_ne!(prj.device_own("-Q2", "device.exclude_from_bom").as_deref(), Some("true"), "the part of -Q1 is still ordered");
+    assert!(prj.device_own("-Q2", "device.driven_by").is_none());
+    let key = |system: &str, foreign: &str| prj.foreign_keys.object(system, foreign);
+    assert_eq!((key("eplan", "a"), key("eplan", "b"), key("erp", "c")), (Some(old), Some(new), Some(new)));
+}
+
+#[test]
+fn devices_that_cannot_be_merged_are_refused_and_stay_as_they_are() {
+    let (mut prj, ..) = mcb();
+    prj.cables.push(openecraft_core::model::Cable { id: 900, tag: "-W1".into(), ..Default::default() });
+    for tag in ["-Q1", "-X1"] {
+        prj.strips.insert(tag.into(), openecraft_core::model::StripData { spares: 1, ..Default::default() });
+    }
+    prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: 901, sym: "terminal".into(), tag: "-X1".into(), label: "1".into(), pos: p_at(200.0), ..Default::default() });
+    prj.normalize();
+    for new in ["-W1", "-X1"] {
+        let mut s = with_project(prj.clone());
+        assert!(run(&mut s, "rename_device", json!({ "tag": "-Q1", "new_tag": new, "merge": true })).is_err(), "{new}");
+        assert_eq!(s.project().unwrap().to_json(), prj.to_json(), "{new}");
+    }
+    let mut locked = prj.clone();
+    locked.pages[7].locked = true;
+    locked.strips.remove("-Q1");
+    assert!(run(&mut with_project(locked), "rename_device", json!({ "tag": "-Q1", "new_tag": "-X1", "merge": true })).is_err(), "a released page");
+}
+
+fn p_at(x: f32) -> openecraft_core::geom::P {
+    p(x, 100.0)
 }
 
 #[test]

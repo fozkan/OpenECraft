@@ -1444,3 +1444,23 @@ fn foreign_keys_of_one_system_merge_key_by_key() {
     assert_eq!(conflicts.len(), 1, "{conflicts:?}");
     assert_eq!(out.foreign_keys.object("eplan", "P1"), Some(a));
 }
+
+#[test]
+fn constraints_of_both_sides_are_kept() {
+    use crate::model::panel::{Constraint, ConstraintRef};
+    let mut base = demo_project();
+    let items: Vec<u64> = base.layout.enclosures[0].items.iter().take(2).map(|i| i.id).collect();
+    let add = |prj: &mut Project, client: u16, value: f32| {
+        let refs = items.iter().map(|item| ConstraintRef { item: *item, point: "origin".into() }).collect();
+        prj.layout.enclosures[0].constraints.push(Constraint { id: crate::objectid::make(client, 9000), refs, value, ..Default::default() });
+    };
+    add(&mut base, 0, 1.0);
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    add(&mut ours, 1, 2.0);
+    add(&mut theirs, 2, 3.0);
+    let (merged, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let mut values: Vec<f32> = merged.layout.enclosures[0].constraints.iter().map(|c| c.value).collect();
+    values.sort_by(f32::total_cmp);
+    assert_eq!(values, [1.0, 2.0, 3.0]);
+}

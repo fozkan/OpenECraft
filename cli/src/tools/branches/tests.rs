@@ -1,0 +1,211 @@
+use super::*;
+use crate::testing::{run, session, temp_dir};
+
+/// A session on a demo project folder in `dir`, with the name of its first page.
+fn folder(dir: &str) -> (Session, String) {
+    let mut s = session();
+    let manifest = temp_dir(dir).join("plant").join("plant.oecproj");
+    run(&mut s, "new_project", json!({ "demo": true, "path": manifest.to_str().unwrap() })).unwrap();
+    let page = s.project().unwrap().pages[0].name.clone();
+    (s, page)
+}
+
+fn description(s: &Session) -> String {
+    s.project().unwrap().pages[0].description.clone()
+}
+
+#[test]
+fn a_branch_keeps_its_changes_apart_until_it_is_merged() {
+    let (mut s, page) = folder("branch-merge");
+    let main = description(&s);
+    run(&mut s, "branch_create", json!({ "name": "agent" })).unwrap();
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["branches"], json!(["agent"]));
+    run(&mut s, "branch_switch", json!({ "name": "agent" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "On the branch" })).unwrap();
+    assert!(run(&mut s, "save_project", json!({})).is_err(), "a branch is not saved over the project");
+    assert!(run(&mut s, "branch_merge", json!({ "name": "agent" })).is_err(), "merging needs the project");
+    let review = run(&mut s, "branch_changes", json!({})).unwrap();
+    assert!(!review["changes"].as_array().unwrap().is_empty(), "{review}");
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    assert_eq!(description(&s), main, "the project did not change");
+    // The changes were written: they are read back from the folder.
+    let stored = read(&s, "agent").unwrap();
+    assert_eq!(stored.project().unwrap().pages[0].description, "On the branch");
+    let preview = run(&mut s, "branch_merge", json!({ "name": "agent", "dry_run": true })).unwrap();
+    assert_eq!(preview["conflicts"], json!([]));
+    assert_eq!(description(&s), main, "a dry run changes nothing");
+    crate::testing::one_step(&mut s, "branch_merge", json!({ "name": "agent" }), "branch_merge");
+    assert_eq!(description(&s), "On the branch");
+    run(&mut s, "branch_discard", json!({ "name": "agent" })).unwrap();
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["branches"], json!([]));
+}
+
+#[test]
+fn a_conflict_refuses_the_merge_until_a_side_is_taken() {
+    let (mut s, page) = folder("branch-conflict");
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Main" })).unwrap();
+    let preview = run(&mut s, "branch_merge", json!({ "name": "b", "dry_run": true })).unwrap();
+    let file = preview["conflicts"][0]["file"].as_str().unwrap().to_string();
+    let e = run(&mut s, "branch_merge", json!({ "name": "b" })).unwrap_err();
+    assert!(e.contains(&file), "{e}");
+    assert_eq!(description(&s), "Main");
+    run(&mut s, "branch_merge", json!({ "name": "b", "take": format!("{file}=theirs") })).unwrap();
+    assert_eq!(description(&s), "Branch");
+}
+
+#[test]
+fn names_and_branches_are_checked() {
+    let (mut s, _) = folder("branch-names");
+    assert!(run(&mut s, "branch_create", json!({ "name": "../x" })).is_err());
+    run(&mut s, "branch_create", json!({ "name": "a" })).unwrap();
+    assert!(run(&mut s, "branch_create", json!({ "name": "a" })).is_err(), "exists already");
+    assert!(run(&mut s, "branch_switch", json!({ "name": "nothing" })).is_err());
+    assert!(sides("f=both").is_err());
+    assert_eq!(sides("pages/1.json=ours, x=theirs").unwrap().len(), 2);
+    let mut file = session();
+    run(&mut file, "new_project", json!({ "demo": true })).unwrap();
+    assert!(run(&mut file, "branch_create", json!({ "name": "a" })).is_err(), "a project without a folder has no branches");
+}
+
+/// `AGENT` is the folder of `agent` on Windows and macOS: it must not pass as another branch.
+#[test]
+fn the_branch_worked_on_is_not_discarded_in_another_letter_case() {
+    let (mut s, _) = folder("branch-case");
+    run(&mut s, "branch_create", json!({ "name": "agent" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "agent" })).unwrap();
+    assert!(run(&mut s, "branch_discard", json!({ "name": "AGENT" })).is_err());
+    assert!(run(&mut s, "branch_switch", json!({ "name": "AGENT" })).is_err());
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap(), json!({ "branches": ["agent"], "current": "agent" }));
+}
+
+#[test]
+fn an_agent_kept_on_a_branch_edits_only_it_and_cannot_merge() {
+    let (mut s, page) = folder("branch-agent");
+    let main = description(&s);
+    s.mcp_branch = Some("agent".into());
+    crate::mcp::keep_on_branch(&mut s, "set_page").unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Agent" })).unwrap();
+    assert!(crate::mcp::keep_on_branch(&mut s, "branch_merge").is_err());
+    assert!(crate::mcp::keep_on_branch(&mut s, "branch_switch").is_err());
+    s.mcp_branch = None;
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    assert_eq!(description(&s), main);
+    assert_eq!(read(&s, "agent").unwrap().project().unwrap().pages[0].description, "Agent");
+}
+
+#[test]
+fn a_switch_that_fails_leaves_everything_as_it_was() {
+    let (mut s, page) = folder("branch-stay");
+    run(&mut s, "set_page", json!({ "page": page, "description": "Main" })).unwrap();
+    for name in ["a", "b"] {
+        run(&mut s, "branch_create", json!({ "name": name })).unwrap();
+    }
+    run(&mut s, "branch_switch", json!({ "name": "a" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    assert!(run(&mut s, "branch_switch", json!({ "name": "nothing" })).is_err());
+    assert_eq!((current(&s).as_deref(), description(&s).as_str()), (Some("a"), "Branch"));
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    assert_eq!((current(&s).as_deref(), description(&s).as_str()), (Some("b"), "Main"));
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    assert_eq!(description(&s), "Main");
+    assert!(s.can_undo(), "the history of the project goes on");
+    assert!(!s.unsaved());
+}
+
+#[test]
+fn a_branch_writes_no_file_of_the_project() {
+    let (mut s, page) = folder("branch-files");
+    run(&mut s, "branch_create", json!({ "name": "a" })).unwrap();
+    let manifest = s.path.clone().unwrap();
+    let stored = || crate::session::read_project(&manifest).unwrap().0;
+    let before = stored();
+    run(&mut s, "branch_switch", json!({ "name": "a" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    assert!(s.undo().unwrap());
+    assert!(s.redo().unwrap());
+    s.write_back().unwrap();
+    assert!(run(&mut s, "new_project_id", json!({})).is_err(), "the folder is not that of the branch");
+    assert!(stored() == before);
+    // A project opened instead leaves the branch as written.
+    run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    assert_eq!((current(&s), description(&s)), (None, before.pages[0].description.clone()));
+    assert_eq!(read(&s, "a").unwrap().project().unwrap().pages[0].description, "Branch");
+}
+
+#[test]
+fn a_branch_another_program_changed_is_not_written_over_nor_left() {
+    let (mut s, page) = folder("branch-foreign");
+    run(&mut s, "branch_create", json!({ "name": "a" })).unwrap();
+    let ops = s.folder().unwrap().join("branches/a/ops.jsonl");
+    run(&mut s, "branch_switch", json!({ "name": "a" })).unwrap();
+    std::fs::write(&ops, "\n").unwrap();
+    let answer = run(&mut s, "set_page", json!({ "page": page, "description": "Mine" })).unwrap();
+    assert!(answer["warning"].as_str().is_some_and(|w| w.contains("another program")), "{answer}");
+    assert!(run(&mut s, "branch_switch", json!({})).is_err());
+    assert_eq!((current(&s).as_deref(), description(&s).as_str()), (Some("a"), "Mine"), "the change is still here");
+    assert_eq!(std::fs::read(&ops).unwrap(), b"\n");
+}
+
+/// New pages on two branches and in the project get ids of their own, also after the project is read again.
+#[test]
+fn what_branches_and_the_project_add_never_meets() {
+    let (mut s, _) = folder("branch-ids");
+    let manifest = s.path.clone().unwrap().display().to_string();
+    for name in ["a", "b"] {
+        run(&mut s, "branch_create", json!({ "name": name })).unwrap();
+    }
+    run(&mut s, "open_project", json!({ "path": manifest })).unwrap();
+    for name in ["a", "b", ""] {
+        run(&mut s, "branch_switch", json!({ "name": name })).unwrap();
+        run(&mut s, "add_page", json!({ "name": format!("new{name}") })).unwrap();
+    }
+    for name in ["a", "b"] {
+        run(&mut s, "branch_merge", json!({ "name": name })).unwrap();
+    }
+    let prj = s.project().unwrap();
+    let ids: std::collections::BTreeSet<u64> = prj.pages.iter().map(|p| p.id).collect();
+    assert_eq!(ids.len(), prj.pages.len());
+    for name in ["new", "newa", "newb"] {
+        assert!(prj.pages.iter().any(|p| p.name == name), "{name}");
+    }
+}
+
+/// The folder of the project is meant on a branch too, not the folder the program runs in.
+#[test]
+fn setup_git_on_a_branch_goes_to_the_project_folder() {
+    let (mut s, _) = folder("branch-setup-git");
+    run(&mut s, "branch_create", json!({ "name": "b" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "b" })).unwrap();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    // The folder is in no repository: the refusal names it.
+    let e = run(&mut s, "setup_git", json!({})).unwrap_err();
+    assert!(e.contains("plant"), "{e}");
+}
+
+#[test]
+fn an_agent_kept_on_a_branch_writes_no_project_past_it() {
+    let (mut s, _) = folder("branch-past");
+    s.mcp_branch = Some("agent".into());
+    for tool in ["run_script", "convert_project", "copy_project", "fmt", "setup_git"] {
+        assert!(crate::mcp::keep_on_branch(&mut s, tool).is_err(), "{tool}");
+    }
+    let manifest = s.path.clone().unwrap().display().to_string();
+    let before = s.project().unwrap().clone();
+    let e = run(&mut s, "new_project", json!({ "path": manifest, "overwrite": true })).unwrap_err();
+    assert!(e.contains("OPENECRAFT_MCP_BRANCH"), "{e}");
+    assert!(crate::session::read_project(std::path::Path::new(&manifest)).unwrap().0 == before);
+}
+
+#[test]
+fn who_may_not_edit_the_project_makes_and_removes_no_branch() {
+    let (mut s, _) = folder("branch-rights");
+    run(&mut s, "branch_create", json!({ "name": "a" })).unwrap();
+    s.set_role(openecraft_core::collab::ProjectRole::Viewer);
+    assert!(run(&mut s, "branch_create", json!({ "name": "b" })).is_err());
+    assert!(run(&mut s, "branch_discard", json!({ "name": "a" })).is_err());
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["branches"], json!(["a"]));
+}

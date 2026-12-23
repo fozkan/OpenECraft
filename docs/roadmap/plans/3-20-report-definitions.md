@@ -167,6 +167,12 @@ of its reports move to PR 8 and keep their functions:
 All but the harness data and the installation circuits (they read the whole analysis: harness ends, 3D routing) now
 declare their reads.
 
+PR 7 comes in parts. Part 1 moved the safety functions and the verification (roots `safety` and `rule_check`); the
+rows of the safety functions include a closing row per function (`kind` `function`), which the root gives, so no
+summary row is needed in the evaluator. Next: the inspection reports, the load calculation, the power supply budget,
+the board overview and the assembly ratings (after their reads are declared, #1291, #1297), then the PV strings
+(a total row and a row of the design temperatures: likely PR 8) and the rack elevation.
+
 ## Order and parallelism
 
 - PR 1a first, then PR 1b. PR 2 and PR 3 can run in parallel after PR 1b.

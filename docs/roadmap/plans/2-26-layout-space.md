@@ -86,13 +86,14 @@ points at all. No record relates two placements, except for the support. Turns a
 
 ### PR 2: Constraint records and their check (M)
 
-- `Enclosure::constraints`: the kinds `coincide`, `align`, `distance`, `offset`, `angle`, `fix`; parameters `value`,
-  `axis`, `flip`; the flag `driving`.
+- `Enclosure::constraints`: the kinds `coincide`, `align`, `distance`, `offset`, `angle`, `fix`; parameters `value`
+  (signed for an offset), `axis` and, for `fix`, the place `at`; the flag `driving`. Points are the corner of an item
+  (`origin`) and the points of PR 1.
 - The commands `list_constraints` (with the computed state), `add_constraint`, `edit_constraint`, `delete_constraint`.
 - The check `layout_constraints`: a warning for each driving constraint that is broken or leads to an item that is gone.
-- Copies of items take the constraints among them along with new IDs. A device placed anew (`place_cabinet_device`)
-  keeps its constraints.
-- `file_check` knows the references; the merge driver is tested with a constraint added on each side.
+- A device placed anew in its enclosure (`place_cabinet_device`) keeps its constraints. Copies of items, macros and
+  patterns do not take constraints along yet.
+- `file_check` accepts a constraint whose item is gone; the merge driver is tested with a constraint added on each side.
 - Done when: a constraint of each kind reloads equal from a folder and from a file, and moving a part turns it `broken`.
 
 ### PR 3: Poses and spaces as queries (S)

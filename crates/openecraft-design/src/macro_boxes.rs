@@ -116,6 +116,13 @@ pub struct Updated {
     pub pages: Vec<String>,
 }
 
+/// Files the row of the tag `from` under `to`, unless `to` has one.
+fn give_back<T>(rows: &mut crate::model::by_device::ByDevice<T>, from: &str, to: &str) {
+    if let Some(row) = rows.remove(from) {
+        rows.entry(to.to_string()).or_insert(row);
+    }
+}
+
 /// Replaces the items of every outdated box by the macro's new content (placeholders
 /// filled with the box's values) at the top left corner of its old area.
 pub fn update(prj: &mut Project, lib: &MacroLibrary) -> Updated {
@@ -160,15 +167,43 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
             prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && !s.tag.is_empty()).map(|s| (s.sym.clone(), s.pos - at, s.tag.clone(), s.id)).collect();
         let auxiliary: std::collections::BTreeSet<u64> = prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && s.auxiliary).map(|s| s.id).collect();
         ops::delete(&mut prj.pages[pi], &old);
+        let numbering = prj.numbering.clone();
+        let known: BTreeSet<String> = prj.unplaced_tags().map(String::from).collect();
         let ids = ops::paste(prj, pi, &clip, at);
         let mut new = std::collections::BTreeMap::new();
+        let mut back = BTreeMap::new();
         for s in prj.pages[pi].symbols.iter_mut().filter(|s| ids.contains(&s.id) && !s.tag.is_empty()) {
             let rel = s.pos - at;
             if let Some((_, _, tag, old)) = old_tags.iter().find(|(sym, q, ..)| *sym == s.sym && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
+                back.entry(s.tag.clone()).or_insert_with(|| tag.clone());
                 s.set_tag(tag.clone());
                 new.insert(*old, s.id);
             }
         }
+        // A symbol the library added or moved belongs to the device it was pasted with.
+        for s in prj.pages[pi].symbols.iter_mut().filter(|s| ids.contains(&s.id) && !new.values().any(|id| *id == s.id)) {
+            if let Some(tag) = back.get(&s.tag) {
+                s.set_tag(tag.clone());
+            }
+        }
+        // The data of the macro the paste filed under the new tag goes with it: a device that has its own keeps that.
+        let placed = prj.all_tags();
+        back.retain(|from, to| from != to && !known.contains(from) && !placed.contains(from));
+        if !back.is_empty() {
+            for (from, to) in &back {
+                give_back(&mut prj.devices, from, to);
+                give_back(&mut prj.strips, from, to);
+                give_back(&mut prj.plugs, from, to);
+                give_back(&mut prj.plc_cards, from, to);
+            }
+            for owner in prj.devices.values_mut().filter_map(|d| d.values.get_mut("device.material_owner")) {
+                if let Some(to) = back.get(owner.as_str()) {
+                    *owner = to.clone();
+                }
+            }
+            prj.sync_device_ids();
+        }
+        prj.drop_unused_tags(numbering);
         // An auxiliary function stays one beside the main function of its device outside the box.
         let mains: std::collections::BTreeSet<String> = if auxiliary.is_empty() {
             Default::default()

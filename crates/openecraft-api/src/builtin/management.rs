@@ -41,7 +41,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_model_options",
-        help: tr_const!("Lists the project options that show or hide model content"),
+        help: tr_const!("Lists the project options that show or hide model content, each with its pages and page items (content: id, kind and page; without a page: kept content, see restore_lost_content)"),
         params: &[],
         run: |c, a| list_model_options(c.project(), a),
     },
@@ -187,6 +187,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Takes pages or page items out of their project option (hidden content is shown again)"),
         params: &[optional("ids", Kind::Ids, tr_const!("Ids of page items")), optional("pages", Kind::Str, tr_const!("Page names, separated by ','"))],
         run: unassign_model_option,
+    },
+    CtxSpec {
+        name: "restore_lost_content",
+        help: tr_const!("Puts content of project options that is kept without a page (check_project_data names it) on a page, a kept page after it; content of an inactive option stays switched off there"),
+        params: &[param("page", Kind::Str, tr_const!("Name of the page that takes the content")), optional("ids", Kind::Ids, tr_const!("Ids of the kept content (default: all of it)"))],
+        run: restore_lost_content,
     },
     CtxSpec {
         name: "set_model_option",
@@ -544,7 +550,25 @@ fn options_json(prj: &Project) -> Value {
 }
 
 fn list_model_options(prj: &Project, _: &Args) -> Result<Value, String> {
-    Ok(options_json(prj))
+    let mut out = options_json(prj);
+    let content = prj.option_content();
+    for (v, o) in out.as_array_mut().into_iter().flatten().zip(&prj.model_options.options) {
+        let members = o.members.iter().filter_map(|id| content.get(id).map(|(kind, page)| json!({ "id": id, "kind": kind, "page": page.map(|pg| &pg.name) })));
+        v["content"] = members.collect();
+    }
+    Ok(out)
+}
+
+fn restore_lost_content(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        if prj.lost_content().next().is_none() {
+            return Err(tr("No option content is kept without a page").into());
+        }
+        let name = a.req("page");
+        let i = openecraft_core::structure::find_page(prj, name)?.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page {}", name)))?;
+        let n = options::restore_lost(prj, prj.pages[i].id, &a.ids("ids"))?;
+        Ok(json!({ "restored": n, "page": prj.pages.get(i).map(|pg| &pg.name) }))
+    })
 }
 
 fn define_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -593,13 +617,10 @@ fn assign_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn unassign_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let mut ids = a.ids("ids");
-        // Pages of inactive options are not in the page list: look them up in the parked content.
+        // Pages of inactive options are not in the page list: look them up among the switched-off ones.
         for n in page_list(a) {
-            let parked = prj.model_options.options.iter().flat_map(|o| &o.parked).find_map(|p| match &p.item {
-                options::Item::Page(pg) if pg.name == n || openecraft_core::structure::page_full_name(pg) == n => Some(pg.id),
-                _ => None,
-            });
-            ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).or(parked).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page {}", n)))?);
+            let off = prj.whole_pages().skip(prj.pages.len()).find(|pg| pg.name == n || openecraft_core::structure::page_full_name(pg) == n).map(|pg| pg.id);
+            ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).or(off).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page {}", n)))?);
         }
         if ids.is_empty() {
             return Err(tr("Pass ids or pages").into());

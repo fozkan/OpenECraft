@@ -520,6 +520,7 @@ impl Reader<'_> {
     }
 
     fn mapped_symbol(&mut self, symbol: &UserSymbol, el: &Element, f: Frame) {
+        let symbol = &*super::inputs::resolve(symbol, &Default::default()).0;
         // Native definitions use Y down. EMA drawing frames use Y up.
         let pt = |q: P| f.at(p(q.x, -q.y));
         let target = &mut self.result.symbol;
@@ -579,6 +580,7 @@ impl Reader<'_> {
                     transformed.angle = (-axis.y).atan2(axis.x).to_degrees();
                     Prim::PropertyBlock(transformed)
                 }
+                Prim::When { .. } => continue,
             };
             target.prims.push(transformed);
         }
@@ -606,7 +608,7 @@ impl Reader<'_> {
             let pin = &symbol.pins[i % k];
             let name = if label.is_empty() { pin.label.as_str() } else { label };
             let label = if plug.is_empty() { name.to_string() } else { format!("{plug}.{name}") };
-            target.pins.push(UserPin { pos: pt(pin.pos), label, internal: false });
+            target.pins.push(UserPin { pos: pt(pin.pos), label, internal: false, ..Default::default() });
         }
         for pole in 0..poles {
             for &(a, b) in &symbol.bridges {
@@ -1384,7 +1386,7 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
         {
             continue;
         }
-        let used = project.pages.iter().any(|page| page.symbols.iter().any(|s| super::scale_of(&s.sym).0 == new.key));
+        let used = project.pages.iter().any(|page| page.symbols.iter().any(|s| super::library_key(&s.sym) == new.key));
         if used {
             let map: Option<Vec<_>> = old
                 .pins
@@ -1404,7 +1406,7 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
             {
                 continue;
             }
-            for inst in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|i| super::scale_of(&i.sym).0 == new.key) {
+            for inst in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|i| super::library_key(&i.sym) == new.key) {
                 let mut labels: Vec<_> = new.pins.iter().map(|p| p.label.clone()).collect();
                 for (&index, label) in map.iter().zip(&inst.pins) {
                     labels[index] = label.clone();
@@ -1414,10 +1416,10 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
         }
         old.replace_with(new.clone());
         if let Some(channel) = &new.plc_channel {
-            let tags: BTreeSet<_> = project.pages.iter().flat_map(|p| &p.symbols).filter(|s| super::scale_of(&s.sym).0 == new.key).map(|s| s.tag.clone()).collect();
+            let tags: BTreeSet<_> = project.pages.iter().flat_map(|p| &p.symbols).filter(|s| super::library_key(&s.sym) == new.key).map(|s| s.tag.clone()).collect();
             for tag in tags {
                 let address = channel.address_for(project, &tag);
-                for s in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| super::scale_of(&s.sym).0 == new.key && s.tag == tag) {
+                for s in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| super::library_key(&s.sym) == new.key && s.tag == tag) {
                     if s.label.is_empty() {
                         s.label = address.clone();
                     }

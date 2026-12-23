@@ -96,7 +96,7 @@ fn json_files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// The values of every `"name"` property of a JSON text: the names of the shipped symbols
-/// and of the aliases, which the program translates where it shows them.
+/// and of the aliases, which the program translates where it shows them (not of their inputs).
 pub fn names_in_json(src: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut at = 0;
@@ -124,7 +124,10 @@ pub fn names_in_json(src: &str) -> Vec<String> {
                 c => text.push(c),
             }
         }
-        out.push(text);
+        // The name of an input of a symbol is what its conditions read, not a text to show.
+        if !chars.as_str().trim_start().strip_prefix(',').is_some_and(|rest| rest.trim_start().starts_with("\"kind\"")) {
+            out.push(text);
+        }
     }
     out
 }

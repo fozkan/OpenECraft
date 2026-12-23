@@ -1,0 +1,1 @@
+- **Merge two devices in the editor:** a tag another device already has can be typed in the Rename device dialog and in Properties; the dialog says what happens to both devices before it merges them (#1481).

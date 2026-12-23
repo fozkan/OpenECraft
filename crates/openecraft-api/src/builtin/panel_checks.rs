@@ -10,11 +10,15 @@ use crate::{Info, Plugin, Text};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, thermal, ClassRule, Enclosure, PanelRules};
 use openecraft_core::issue::Issue;
+use openecraft_core::report_queries::Area;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 const ENCLOSURE: &str = tr_const!("Enclosure (location, e.g. +CAB1)");
 const CLASS: &str = tr_const!("Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, an own class or * for any");
+
+/// What evaluating constraints reads: the items, and the parts and devices that tell how an item is turned.
+const CONSTRAINT_READS: &[Area] = &[Area::Layout, Area::Parts, Area::Rest];
 
 pub struct PanelChecks;
 
@@ -32,8 +36,12 @@ impl Plugin for PanelChecks {
         reg.check("panel_layout", tr_const!("Panel layout checks"), |prj, _| {
             Ok(prj.layout.enclosures.iter().flat_map(|e| panel::validate(prj, e)).map(|f| Issue::plain(f.severity, f.message, None)).collect())
         })
-        .check_trade("mechanical")
-        .command_ctx(
+        .check_trade("mechanical");
+        reg.check("layout_constraints", tr_const!("Constraints of the panel layout"), |prj, _| Ok(panel::constraints::problems(prj)))
+            .check_reads(CONSTRAINT_READS, |rd| Ok(panel::constraints::problems(&rd.view(CONSTRAINT_READS))))
+            .check_trade("mechanical")
+            .explain(tr_const!("A constraint says how two items of an enclosure lie to each other. Items can be moved off it: nothing follows by itself. Fix: move the items back, change the value of the constraint, or delete it."));
+        reg.command_ctx(
             "check_panel",
             tr_const!("Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability"),
             vec![optional("enclosure", Kind::Str, ENCLOSURE)],

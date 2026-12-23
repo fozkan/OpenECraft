@@ -249,6 +249,14 @@ fn files_of_an_edz_file_are_attached_after_its_parts_are_uploaded() {
     assert!(s.pending_parts.is_empty(), "a failed upload drops the other batches");
 }
 
+/// Regression: the server lets a stored variant follow a part of a later batch (#1489).
+#[test]
+fn the_variants_of_an_import_are_uploaded_after_their_parts() {
+    let xml = br#"<partsmanagement><part P_ARTICLE_PARTNR="ACME.K1"><variant P_ARTICLE_VARIANT="2" P_ARTICLE_VOLTAGE="230 V"/><variant P_ARTICLE_VARIANT="1" P_ARTICLE_VOLTAGE="24 V"/></part></partsmanagement>"#;
+    let parts = Session::default().import_package("parts.xml", xml).unwrap();
+    assert_eq!(parts.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["ACME.K1", "ACME.K1-V2"]);
+}
+
 #[test]
 fn enclosure_packages_are_imported_with_their_files() {
     let mut zip = openecraft_core::zip::ZipWriter::new("2026-11-11");

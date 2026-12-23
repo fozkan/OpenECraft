@@ -693,13 +693,11 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
     let cores = |cables: &mut [crate::model::Cable]| cables.iter_mut().for_each(|c| c.remap_connections(|id| Some(map.get(&id).copied().unwrap_or(id))));
     let carry = |p: &Project| p.cables.iter().any(|c| c.core_rows.iter().any(|r| r.connection.is_some()));
     cores(&mut prj.cables);
-    for parked in prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked) {
-        match &mut parked.item {
-            Item::Page(pg) => pg.conn_defs.iter_mut().for_each(plan),
-            Item::ConnDef(c) => plan(c),
-            _ => {}
-        }
-    }
+    prj.each_switched_off_mut(&mut |item| match item {
+        Item::Page(pg) => pg.conn_defs.iter_mut().for_each(plan),
+        Item::ConnDef(c) => plan(c),
+        _ => {}
+    });
     for r in prj.revisions.iter_mut().filter(|r| plans(&r.pages.0)) {
         in_pages(std::sync::Arc::make_mut(&mut r.pages.0).as_mut_slice());
     }

@@ -11,7 +11,7 @@ pub(super) struct TracedPaths {
     pub wire_routes: Vec<Vec<(usize,u64)>>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 struct Site {
     page: usize,
     symbol: Option<u64>,
@@ -34,11 +34,13 @@ impl Site {
     }
 }
 
+#[derive(PartialEq)]
 pub(super) struct Paths {
     nets: HashMap<usize, Vec<Site>>,
     attachments: HashMap<usize,Vec<Attachment>>,
 }
 
+#[derive(PartialEq)]
 struct Attachment {
     page: usize,
     point: P,

@@ -42,3 +42,20 @@ fn a_label_without_width_or_style_is_saved_as_before() {
     let wide = labelled("BN", WireLabel { width: 5.0, ..Default::default() });
     assert_eq!(Project::from_json(&wide.to_json()).unwrap().pages[0].wires[0].labels[0].width, 5.0);
 }
+
+/// A label takes the text style of its layer, in its box too (roadmap 1.23).
+#[test]
+fn a_label_follows_the_text_style_of_its_layer() {
+    let mut label = WireLabel { width: 6.0, ..Default::default() };
+    label.text.layer = "L".into();
+    let mut prj = labelled("BN BU GNYE", label);
+    let first = |prj: &Project| {
+        let an = Analysis::build(prj);
+        placed_wire_labels(prj, (&an.netlist, &an.open), 0).remove(0)
+    };
+    let before = first(&prj);
+    prj.layers.push(crate::model::graphics::Layer { name: "L".into(), visible: true, print: true, text_size: 5.0, text_bold: true, ..Default::default() });
+    let after = first(&prj);
+    assert_eq!((after.style.size, after.style.bold, after.style.italic), (5.0, true, false));
+    assert!(after.lines.len() >= before.lines.len() && after.bounds().height() > before.bounds().height());
+}

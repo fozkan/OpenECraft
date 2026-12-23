@@ -6,12 +6,12 @@
 use crate::messages::{comment_rows, issue_rows, CommentRow, IssueRow};
 use crate::project::{device_title, sort_groups, structure_tree, Node};
 use openecraft_core::analysis::Analysis;
-use openecraft_core::block_format::{self, compare, describe, evaluate_text, ERROR_TEXT};
+use openecraft_core::block_format::{self, compare, describe, evaluate_text, Dep, ERROR_TEXT};
 use openecraft_core::format_lang::Value;
 use openecraft_core::forms::{LevelKey, ReportRoot, ViewDef};
 use openecraft_core::index::Index;
 use openecraft_core::model::{natural_cmp, Project};
-use openecraft_core::properties::Object;
+use openecraft_core::properties::{keep_device_symbols, Object};
 use openecraft_core::sections;
 use openecraft_core::netlist::pin_designation;
 use openecraft_core::structure::{self, Dt, WorkArea};
@@ -154,6 +154,10 @@ pub struct ViewRows {
     pub rows: Vec<Row>,
     /// The first message of a format that failed at an object.
     pub error: Option<String>,
+    /// Every row of devices read nothing but its own device as its formats ran (its row of the
+    /// device table, its symbols, the pages they are on): an update evaluates only the rows of the
+    /// devices that changed there ([`updates_by_device`]).
+    pub own_reads: bool,
 }
 
 /// What the user of a view chose.
@@ -249,8 +253,9 @@ thread_local! {
 }
 
 /// The value of a format at an object. The tag and the further designations of a device, which
-/// the shipped views read for every row, are read without the interpreter.
-fn value(prj: &Project, object: &Object, text: &str) -> Value {
+/// the shipped views read for every row, are read without the interpreter. `own` turns false when
+/// the format read anything but the device itself ([`ViewRows::own_reads`]).
+fn value(prj: &Project, object: &Object, text: &str, own: &mut bool) -> Value {
     #[cfg(test)]
     EVALUATED.with(|n| n.set(n.get() + 1));
     if let Object::Device(tag) = object {
@@ -261,9 +266,22 @@ fn value(prj: &Project, object: &Object, text: &str) -> Value {
         }
     }
     match evaluate_text(prj, object, text) {
-        Ok(c) => c.value,
+        Ok(c) => {
+            *own &= c.deps.iter().all(|d| reads_own(d, object));
+            c.value
+        }
         Err(e) => Value::Error(describe(text, &e)),
     }
+}
+
+/// Whether a recorded read is one of the device `object` itself: a value of its own or its
+/// classes. A read of a set, a page or another object is not, nor a read at another kind of object.
+fn reads_own(dep: &Dep, object: &Object) -> bool {
+    matches!(object, Object::Device(_))
+        && match dep {
+            Dep::Value(o, _) | Dep::Own(o, _) | Dep::Classes(o) => o == object,
+            Dep::Element(..) | Dep::Hop(..) | Dep::Label(_) => false,
+        }
 }
 
 /// A value as a key, a title or a cell.
@@ -307,6 +325,8 @@ pub fn rows_in(prj: &Project, idx: &Index, an: Option<&Analysis>, def: &ViewDef)
 /// is found by; a check without one shows its name.
 pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &HashMap<String, String>, def: &ViewDef) -> Result<ViewRows, String> {
     check(def)?;
+    // The formats of a view read the properties of each object: its symbols are found without a walk through the pages.
+    let _kept = reads_formats(def).then(|| keep_device_symbols(prj));
     let item = |i: Item| Some(Box::new(i));
     let objects: Vec<(Object, Option<Box<Item>>)> = match def.root {
         ReportRoot::WireUnit => {
@@ -323,19 +343,27 @@ pub fn rows_with(prj: &Project, idx: &Index, an: Option<&Analysis>, checks: &Has
         _ => idx.sorted_tags().into_iter().map(|t| (Object::Device(t.clone()), None)).collect(),
     };
     let mut error = None;
-    let mut sorted: Vec<(Row, Vec<Value>)> = objects.into_iter().filter_map(|(object, item)| row(prj, def, object, item, &mut error)).collect();
+    let mut own_reads = def.root == ReportRoot::Device;
+    let mut sorted: Vec<(Row, Vec<Value>)> = objects.into_iter().filter_map(|(object, item)| row(prj, def, object, item, &mut error, &mut own_reads)).collect();
     sorted.sort_by(|a, b| {
         let mut orders = def.sorts.iter().zip(a.1.iter().zip(&b.1)).map(|(s, (x, y))| if s.descending { compare(y, x) } else { compare(x, y) });
         orders.find(|o| o.is_ne()).unwrap_or(Ordering::Equal)
     });
-    Ok(ViewRows { rows: sorted.into_iter().map(|(row, _)| row).collect(), error })
+    Ok(ViewRows { rows: sorted.into_iter().map(|(row, _)| row).collect(), error, own_reads })
+}
+
+/// Whether the rows of the view run formats at objects of the project, beyond the tag and the further
+/// designations of a device.
+fn reads_formats(def: &ViewDef) -> bool {
+    let levels = def.levels.iter().any(|l| matches!(&l.by, LevelKey::Format(_)));
+    matches!(def.root, ReportRoot::Device | ReportRoot::Page | ReportRoot::Cable) && !is_local(def) && (levels || !def.filter.trim().is_empty() || !def.sorts.is_empty() || !def.inputs.is_empty())
 }
 
 /// The row of `object` with its sort values; none when the filter leaves it out. The first failure
-/// of a format goes to `error`.
-fn row(prj: &Project, def: &ViewDef, object: Object, item: Option<Box<Item>>, error: &mut Option<String>) -> Option<(Row, Vec<Value>)> {
+/// of a format goes to `error`; `own` turns false when a format read beyond the device ([`value`]).
+fn row(prj: &Project, def: &ViewDef, object: Object, item: Option<Box<Item>>, error: &mut Option<String>, own: &mut bool) -> Option<(Row, Vec<Value>)> {
     let mut read = |object: &Object, text: &str| -> Value {
-        let v = item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, object, text));
+        let v = item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, object, text, own));
         if let (Value::Error(message), None) = (&v, &*error) {
             *error = Some(message.clone());
         }
@@ -384,16 +412,26 @@ pub fn is_local(def: &ViewDef) -> bool {
         && def.inputs.iter().flat_map(|i| &i.of).all(|f| own(f))
 }
 
+/// Whether an update of the rows evaluates only those of the devices that changed ([`update_rows`]):
+/// the view is local, or it lists devices in the order of their tags and every row read only its own
+/// device ([`ViewRows::own_reads`]). Not while a format failed: the message goes with its cause only
+/// when all rows are evaluated.
+pub fn updates_by_device(def: &ViewDef, rows: &ViewRows) -> bool {
+    is_local(def) || (def.root == ReportRoot::Device && def.sorts.is_empty() && rows.own_reads && rows.error.is_none())
+}
+
 /// The order of the rows of a view that sorts by nothing: that of [`Index::sorted_tags`].
 fn tag_order(a: &str, b: &str) -> Ordering {
     natural_cmp(a, b).then_with(|| a.cmp(b))
 }
 
-/// Brings `rows` of a local view ([`is_local`]) up to date for the devices `tags`, which may have
-/// been added, removed or changed: their rows are made again from `prj` and `idx`, the others kept.
-/// Gives how many rows were evaluated.
+/// Brings `rows` of a view updated by device ([`updates_by_device`]) up to date for the devices
+/// `tags`, which may have been added, removed or changed: their rows are made again from `prj` and
+/// `idx`, the others kept. Gives how many rows were evaluated.
 pub fn update_rows(prj: &Project, idx: &Index, def: &ViewDef, rows: &mut ViewRows, tags: &BTreeSet<String>) -> usize {
-    debug_assert!(is_local(def));
+    debug_assert!(updates_by_device(def, rows));
+    // shortcut: a few rows read faster through the pages than with a lookup made of all of them; the bound is a guess, measure it with `speed.rs`.
+    let _kept = (reads_formats(def) && tags.len() > 16).then(|| keep_device_symbols(prj));
     fn tag_of(r: &Row) -> &str {
         match &r.object {
             Object::Device(t) => t,
@@ -404,7 +442,7 @@ pub fn update_rows(prj: &Project, idx: &Index, def: &ViewDef, rows: &mut ViewRow
     for tag in tags {
         let at = rows.rows.partition_point(|r| tag_order(tag_of(r), tag) == Ordering::Less);
         let held = rows.rows.get(at).is_some_and(|r| tag_of(r) == tag);
-        let made = idx.devices.contains_key(tag).then(|| row(prj, def, Object::Device(tag.clone()), None, &mut rows.error)).flatten();
+        let made = idx.devices.contains_key(tag).then(|| row(prj, def, Object::Device(tag.clone()), None, &mut rows.error, &mut rows.own_reads)).flatten();
         evaluated += usize::from(idx.devices.contains_key(tag));
         match (held, made) {
             (true, Some((r, _))) => rows.rows[at] = r,
@@ -603,7 +641,7 @@ pub fn cells(prj: &Project, def: &ViewDef, row: &Row) -> Vec<String> {
 /// The value of a format at a row: the names of a numbering unit, a message or a comment from its
 /// [`Item`].
 fn value_of(prj: &Project, row: &Row, text: &str) -> Value {
-    row.item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, &row.object, text))
+    row.item.as_ref().and_then(|u| u.value(text)).unwrap_or_else(|| value(prj, &row.object, text, &mut true))
 }
 
 /// The place a row leads to, as page and item: the first main function of a device, else its

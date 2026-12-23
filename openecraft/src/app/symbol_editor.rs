@@ -44,6 +44,9 @@ impl App {
                     let usage = counts.get(&prj.symbols[si].key).copied().unwrap_or(0);
                     egui::ScrollArea::vertical().id_salt("symprops").show(ui, |ui| {
                         symbol_properties(ui, prj, u);
+                        if let Some(a) = input_properties(ui, se, u) {
+                            action = Some(a);
+                        }
                         ui.separator();
                         if let Some(a) = element_properties(ui, prj, se, u) {
                             action = Some(a);
@@ -90,7 +93,7 @@ impl App {
                             let mut u = UserSymbol::default();
                             u.key = symlib::new_key(&prj.symbols, &u.name);
                             u.prims.push(Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false });
-                            u.pins = vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false }];
+                            u.pins = vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }];
                             u.prims.push(Prim::Line { a: p(0.0, -8.0), b: p(0.0, -4.0), dashed: false });
                             u.prims.push(Prim::Line { a: p(0.0, 4.0), b: p(0.0, 8.0), dashed: false });
                             action = Some(Action::Add("new_user_symbol", Box::new(u)));
@@ -262,6 +265,11 @@ impl App {
             }
             Some(Action::FromImage) => self.io.open(ctx, Purpose::SymbolImage),
             Some(Action::EditFormat(key)) => self.open_format(&key),
+            Some(Action::Inputs(change)) => {
+                if let Some(key) = self.symed.sel.clone() {
+                    self.symbol_step(ctx, Step::Inputs { key, change });
+                }
+            }
             None => {}
         }
     }

@@ -5,6 +5,7 @@
 A cable definition needs a start and an end point	Een kabeldefinitie heeft een begin- en een eindpunt nodig
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Een gangbare zonwering: screen, roller_blind, blackout, venetian_25 of louvres_80
 A connection needs two different connection points	Een verbinding heeft twee verschillende aansluitpunten nodig
+A constraint says how two items of an enclosure lie to each other. Items can be moved off it: nothing follows by itself. Fix: move the items back, change the value of the constraint, or delete it.	Een voorwaarde zegt hoe twee elementen van een kast ten opzichte van elkaar liggen. Elementen kunnen ervan weg worden geschoven: niets volgt vanzelf. Oplossing: schuif de elementen terug, wijzig de waarde van de voorwaarde of verwijder haar.
 A copper bar needs at least one segment	Een koperrail heeft minimaal één segment nodig
 A mounting plane cannot be parallel to {}	Een montagevlak kan niet evenwijdig zijn aan {}
 A new formula {} needs its formula	Een nieuwe formule {} heeft een formule nodig
@@ -75,6 +76,7 @@ Also remove entries the project no longer uses	Ook items verwijderen die het pro
 Also renumber terminal strips, plugs and PLC cards	Ook klemmenstroken, stekkers en PLC-kaarten opnieuw nummeren
 Also renumber wires with a fixed number	Ook draden met een vast nummer opnieuw nummeren
 Also the items of layers that are not printed	Ook de elementen van lagen die niet worden afgedrukt
+Also what inactive project options switch off; these hits name their option	Ook wat inactieve projectopties uitschakelen; deze treffers noemen hun optie
 Altitude of the site in m	Hoogte van de opstellingsplaats in m
 Ambient temperature of the conductors in °C	Omgevingstemperatuur van de geleiders in °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Een object zonder eigen waarde krijgt de waarde van het binnenste gebied dat het bevat en er een heeft
@@ -201,6 +203,7 @@ Connection point, e.g. -K1:13, or a device, e.g. -K1 (all its connection points)
 Connector id (required unless removing)	Connector-ID (vereist, behalve bij verwijderen)
 Connects two connection points with wires routed around symbols and other wires	Verbindt twee aansluitpunten met draden die om symbolen en andere draden heen worden gerouteerd
 Connects two ports of stations with a network cable; connections already on these ports are replaced	Verbindt twee poorten van stations met een netwerkkabel; bestaande verbindingen op deze poorten worden vervangen
+Constraints of the panel layout	Voorwaarden van de kastindeling
 Copies a library item into a standard other than General, as the project resolves it now or from another standard	Kopieert een bibliotheekitem naar een andere norm dan General, zoals het project het nu oplost of uit een andere norm
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopieert functieteksten tussen het eenlijnschema en het schema waar één kant leeg is
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopieert elementen meerdere keren op een vaste afstand met de gegevens van hun apparaten (artikelen, kabels, klemmenstroken, PLC-kaarten); apparaten krijgen nieuwe aanduidingen, klemmen nieuwe nummers
@@ -306,6 +309,7 @@ Device tag, e.g. -K1; missing structure identifiers come from the page or a stru
 Device tag: the accessories that can still be added to its parts	Apparaataanduiding: het toebehoren dat nog aan zijn artikelen kan worden toegevoegd
 Device tags (text)	Apparaataanduidingen (tekst)
 Device tags of the members in slot order, separated by commas or blanks	Apparaataanduidingen van de leden in plaatsvolgorde, gescheiden door komma's of spaties
+Device {} already exists; with merge, {} joins it	Apparaat {} bestaat al; met merge wordt {} ermee samengevoegd
 Devices with parts that are phased out or discontinued, and their change to the successors	Apparaten met artikelen die uitlopen of niet meer leverbaar zijn, en hun omzetting naar de opvolgers
 Devices, wires, potentials, cables, terminal strips, PLC, panel, fluid, electrical calculations, structure and translations	Apparaten, draden, potentialen, kabels, klemmenstroken, PLC, kast, fluïdtechniek, elektrische berekeningen, structuur en vertalingen
 Diameter in mm	Diameter in mm
@@ -471,6 +475,7 @@ Greatest distance of the roof hooks along a rail (freestanding: of the posts alo
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Rastergrootte van de pagina in mm, een van de rastergroottes van de editor (Beeld › Rastergrootte), waarop de editor op die pagina vangt (alleen schema-, overzichts- en grafische pagina's); 0: geen eigen, de rastergrootte van de gebruiker geldt
 Groups items into an assembly that is selected and moved together; without a name the items leave their assemblies	Groepeert elementen tot een samenstel dat samen wordt geselecteerd en verplaatst; zonder naam verlaten de elementen hun samenstellen
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Te genereren groepen, jokertekens toegestaan (-X*, -W1); leeg: alle
+Handle of the device: start (left or top edge), center (default) or end (right or bottom edge)	Grijppunt van het apparaat: start (linker- of bovenrand), center (standaard) of end (rechter- of onderrand)
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Draagt de programma's van een behuizing als opdracht over aan de productie: manifest en programma's van alle vlakken en koperrails
 Has a divider between power and signal cables	Heeft een scheidingsschot tussen vermogens- en signaalkabels
 Height above the floor in metres	Hoogte boven de vloer in meter
@@ -521,6 +526,7 @@ Identifier, e.g. A1 or CAB1	Aanduiding, bijv. A1 of CAB1
 Ids of interruption points	Id's van onderbrekingspunten
 Ids of page items	ID's van pagina-elementen
 Ids of symbols and connection symbols (default: all symbols of the page)	Ids van symbolen en verbindingssymbolen (standaard: alle symbolen van de pagina)
+Ids of the kept content (default: all of it)	Id's van de bewaarde inhoud (standaard: alles)
 Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Verlichtingssterkte op het werkvlak die het veld moet halen, in lx; zonder: wat de ruimte vraagt
 Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Verlichtingssterkte buiten die de helft van de daglichturen van een jaar haalt, in lx; 0: niet bekend
 Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Verlichtingssterkte onder de open, bewolkte hemel in lx, boven 0 (standaard 10000)
@@ -558,6 +564,7 @@ Item numbers	Itemnummers
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} staat in de kastopbouw: wijzig het met set_panel_item of place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Geselecteerd getekende elementen, die centre_view toont (in de editor: standaard de selectie)
 Its name	Zijn naam
+Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Samenvoegen met het apparaat van de nieuwe codering als dat bestaat: functies, artikelen en gegevens gaan daarheen (standaard uit)
 Jumper number	Brugnummer
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Verbindingen behouden (standaard): aangesloten draden rekken mee, verplaatste draden blijven op de aansluitpunten en draden waar ze eindigen; false maakt ze los
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Beschermingsgraad behouden: warmtewisselaar of koelaggregaat in plaats van filterventilatoren
@@ -656,6 +663,7 @@ Lists the letter-code classes with the letters of their symbols and their code i
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Toont de bibliotheekitems van het project met soort, sleutel, ID en inhoudshash; de hash verandert bij elke wijziging van het item, ook bij een nieuwe naam als het item zijn naam bevat
 Lists the lines of the project texts without a translation, for each target language, with the places they are used	Toont de regels van de projectteksten zonder vertaling, per doeltaal, met de plaatsen waar ze staan
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Toont de montagevlakken van de kasten met hun vlakken, platen en afstandsbouten
+Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by	Toont de montagepunten van de rails van een kast en de grijppunten van de apparaten met hun plaats op het vlak, en het paar waarmee elk apparaat is gemonteerd
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Toont de nummeringsschema's van de bibliotheekitems: soort, segmenten en de niveaus van de boom
 Lists the page templates (built-in and the project's own)	Geeft een lijst van de paginasjablonen (ingebouwd en die van het project)
 Lists the page types: the built-in ones and those of the project, with their flags	Toont de paginatypes: de ingebouwde en die van het project, met hun kenmerken
@@ -664,7 +672,7 @@ Lists the placement schemes with their properties and the number of symbols usin
 Lists the plot frames (paper format, orientation, columns and rows) and the project default	Geeft een lijst van de plotkaders (papierformaat, afdrukstand, kolommen en rijen) en de projectstandaard
 Lists the plugs with the number of pins used, the pin count of their parts and the parts	Geeft een lijst van de stekkers met het aantal gebruikte pennen, het aantal polen van hun artikelen en de artikelen
 Lists the potential definitions and the wire default of nets without a defined potential	Geeft een lijst van de potentiaaldefinities en de draadstandaard van netten zonder gedefinieerde potentiaal
-Lists the project options that show or hide model content	Toont de projectopties die modelinhoud weergeven of verbergen
+Lists the project options that show or hide model content, each with its pages and page items (content: id, kind and page; without a page: kept content, see restore_lost_content)	Toont de projectopties die modelinhoud weergeven of verbergen, elk met haar pagina's en pagina-objecten (content: id, kind en page; zonder page: bewaarde inhoud, zie restore_lost_content)
 Lists the prompts of the plugins: tasks for an AI assistant with their parameters	Toont de prompts van de plugins: taken voor een AI-assistent met hun parameters
 Lists the properties of an object with their values and where they come from	Toont de eigenschappen van een object met hun waarden en hun herkomst
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Toont de eigenschapsdefinities (ingebouwd en door de gebruiker gedefinieerd) met objectklasse, groep, type en eenheid
@@ -693,7 +701,7 @@ Lists the views (navigators and lists of objects, built-in, of plugins and of th
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Toont de op de pagina's geplaatste venstermacro's (macrokaders) met macro, variant, waarden van tijdelijke aanduidingen en aantal elementen
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Toont wat de schakeling in de simulatie beweegt: de bewegingen van het project en de bewegingen die voor de cilinders van het fluïdschema zijn aangemaakt, met de apparaten die ze bewegen en hun positieschakelaars
 Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Somt op wat de verlichtingsberekening van de ruimtes weet: gebruik, vereiste verlichtingssterkte (lx), gelijkmatigheid, werkvlak, reflectiefactoren en de armaturen met hun plaats in de plattegrond van de ruimte (x, z in mm), hoogte boven de vloer, lichtstroom (lm), vermogen (W) en waar hun lichtverdeling vandaan komt (file, flux: alleen de lichtstroom is bekend, none)
-Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d …)	Toont waar een apparaat voorkomt: zijn symbolen op pagina's en zijn elementen in de kastopbouw, elk met zijn weergavetype (multi_line, single_line, overview, panel_2d …)
+Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)	Toont waar een apparaat voorkomt: zijn symbolen op pagina's en zijn elementen in de kastopbouw, elk met zijn weergavetype (multi_line, single_line, overview, panel_2d, layout_3d …)
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Geeft aan waar een toebehorenartikel in een behuizing past: de vrije velden van een meter- of verdeelkast (artikelgegevens Fields en Rows), de vrije openingen in de zijwanden voor een frame dat behuizingen verbindt (artikelgegevens Opening en Side openings), de zijden van de behuizing waarvan het toebehoren is, de apparaten bij wier artikel het past
 Load losses of the transformer in W (0: typical)	Kortsluitverliezen van de transformator in W (0: typisch)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Belastingen van het net, belasting van elk beveiligingsapparaat, vraag met de gelijktijdigheidsfactor, fasebalans en belastingsbudgetten van de voedingen
@@ -751,7 +759,9 @@ Motions of the simulation	Bewegingen van de simulatie
 Mounting height above the floor in mm (default: that of the part)	Montagehoogte boven de vloer in mm (standaard: die van het artikel)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Montagevlak: de naam of het nummer in de kast (1 is het eerste)
 Mounting plate size as width and height; empty object restores the centred plate	Grootte van de montageplaat als breedte en hoogte; een leeg object herstelt de gecentreerde plaat
+Mounting point of the rail: line (anywhere along it, default), start (left or top end), center or end (right or bottom end)	Montagepunt van de rail: line (overal, standaard), start (linker- of bovenuiteinde), center of end (rechter- of onderuiteinde)
 Mounting size must contain a positive width and height	De montagegrootte moet een positieve breedte en hoogte bevatten
+Mounts a device on a rail by a pair of points: its handle comes to lie on the mounting point of the rail (list_mounting_points)	Monteert een apparaat op een rail met een puntenpaar: het grijppunt komt op het montagepunt van de rail (list_mounting_points)
 Moves a column of a labeling scheme before another column; the order is the one of the exported marking	Verplaatst een kolom van een markeringsschema vóór een andere kolom; de geëxporteerde markering volgt deze volgorde
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Verplaatst een steunpunt van de route van een draad, kabel of buis; de routering meldt een fout waar de route er niet doorheen kan
 Moves a core of a cable before another core; wires keep their cores	Verplaatst een ader van een kabel vóór een andere ader; draden behouden hun aders
@@ -793,6 +803,7 @@ Name of the main earthing terminal	Naam van de hoofdaardrail
 Name of the motion	Naam van de beweging
 Name of the mounting plane	Naam van het montagevlak
 Name of the page	Naam van de pagina
+Name of the page that takes the content	Naam van de pagina die de inhoud krijgt
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Naam van de tijdelijke aanduiding, bijv. POWER_KW voor {POWER_KW}: letters, cijfers en _
 Name of the prompt	Naam van de prompt
 Name of the region	Naam van het gebied
@@ -850,6 +861,7 @@ No identifier {} in the project	Geen aanduiding {} in het project
 No kind of blind is \"{}\": fabric or slats	Geen soort zonwering is \"{}\": fabric of slats
 No luminaire is item {}	Geen armatuur is positie {}
 No motion named {}	Geen beweging met de naam {}
+No option content is kept without a page	Er is geen optie-inhoud zonder pagina bewaard
 No page belongs to the structure node {}	Geen pagina hoort bij het structuurknooppunt {}
 No page item with id {}	Geen pagina-element met ID {}
 No page template named {}	Geen paginasjabloon met de naam {}
@@ -1018,6 +1030,7 @@ Pin designation	Aanduiding van de pin
 Pin designation to put it before; without it: at the end	Aanduiding van de pin waarvóór hij komt; zonder: aan het einde
 Pins a library item at the project's revision: a library sync lists it as pinned and neither replaces nor removes it, also when the source is newer, until it is unpinned	Zet een bibliotheekelement vast op de revisie van het project: een bibliotheeksynchronisatie toont het als vastgezet en vervangt of verwijdert het niet, ook als de bron nieuwer is, totdat het wordt losgemaakt
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Zet een bibliotheekitem vast aan een norm van de lijst van zijn soort, zodat de sleutel daaruit wordt opgelost, wat er ook voor staat
+Place of the handle on the line in mm from the start of the rail; the place nearest to the device by default	Plaats van het grijppunt op de lijn in mm vanaf het begin van de rail; standaard de plaats het dichtst bij het apparaat
 Placed by hand: X offset of its first contact from the insertion point in mm	Handmatig geplaatst: X-verschuiving van het eerste contact vanaf het invoegpunt in mm
 Placed by hand: Y offset of its first contact from the insertion point in mm	Handmatig geplaatst: Y-verschuiving van het eerste contact vanaf het invoegpunt in mm
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Waarden van tijdelijke aanduidingen KEY=waarde; KEY2=waarde (mag {OPTION} gebruiken)
@@ -1107,12 +1120,14 @@ Puts a drawing of another trade, given as DXF text, under a page or a level as a
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Zet een meubel in een ruimte voor de verlichtingsberekening: een kast die het licht afschermt en weerkaatst (desk, shelf, partition, machine), met de grootte van zijn soort tenzij een andere is opgegeven; list_lighting toont het meubilair van een ruimte
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Zet een wandcontactdoos, een schakelaar, een lamp, een verwarmingselement, een aftakdoos of een apparaataansluitdoos voor een beveiligingsapparaat in een ruimte op een punt van de installatie (een plafondlamp daar aan het plafond, al het andere aan de dichtstbijzijnde wand op zijn montagehoogte; buiten de ruimte aan de buitenkant van zijn dichtstbijzijnde wand) en in het schema: een nieuw apparaat op de installatiepagina van de groep met een kabel van het apparaat ervoor of van het opgegeven apparaat; zonder beveiligingsapparaat alleen in de ruimte (data- en antennecontactdozen, rookmelders)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Zet een waarnemer in een ruimte: iemand van wie de verblinding door de armaturen wordt beoordeeld (UGR), op een plaats, met de hoogte van de ogen en een kijkrichting; een ruimte zonder waarnemers wordt beoordeeld op aangenomen zitplaatsen op een raster die langs beide assen van de ruimte kijken
+Puts content of project options that is kept without a page (check_project_data names it) on a page, a kept page after it; content of an inactive option stays switched off there	Zet inhoud van projectopties die zonder pagina is bewaard (check_project_data noemt die) op een pagina, een bewaarde pagina erachter; inhoud van een inactieve optie blijft daar uitgeschakeld
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Zet het kleinste regelmatige veld armaturen van een artikel dat de gevraagde verlichtingssterkte haalt (zie estimate_luminaires) op het plafond van een ruimte, in plaats van de armaturen die daar hangen; geeft het veld en de geplaatste posities
 Quantity (default 1)	Aantal (standaard 1)
 Quantity per end (default 1)	Aantal per einde (standaard 1)
 R/X ratio of the supply impedance	R/X-verhouding van de netimpedantie
 Rack number	Racknummer
 Rail id (action rail)	Rail-id (actie rail)
+Rail id; the nearest rail on the face of the device by default	ID van de rail; standaard de dichtstbijzijnde rail op het vlak van het apparaat
 Rapid traverse, mm/min	IJlgang, mm/min
 Rated current of the supply in A (0: not limited)	Nominale stroom van de voeding in A (0: onbeperkt)
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	Nominaal vermogen van de voedende transformator in kVA (0: geen, de kortsluitstromen zijn opgegeven)
@@ -1431,8 +1446,8 @@ The counting step must be at least 1	De telstap moet minstens 1 zijn
 The cross references (default: shown)	De kruisverwijzingen (standaard: getoond)
 The cycle time has to be between 1 and 10000 ms	De cyclustijd moet tussen 1 en 10000 ms liggen
 The definition as JSON with its name (snake_case) and title: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout or {\"format\": \"…\"}), leaf (the title of an object as a format), sorts (format, descending), columns (header, format, width) and inputs (name, label, of: the formats searched)	De definitie als JSON met haar naam (snake_case) en titel: root (device, page, cable, wire_unit, issue, comment), filter, levels (by: structure, type, page_tree, section, panel_layout of {\"format\": \"…\"}), leaf (de titel van een object als formaat), sorts (format, descending), columns (header, format, width) en inputs (name, label, of: de doorzochte formaten)
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip or strip_element), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	De definitie als JSON met haar naam (snake_case) en titel: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip of strip_element), filter, each, sorts (format, descending) en columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (een stap van list_report_steps)
-The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip or strip_element), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	De definitie als JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip of strip_element), filter, each, sorts (format, descending) en columns (header, format, width, optional, aggregate, tags, device_links), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)	De definitie als JSON met haar naam (snake_case) en titel: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety of rule_check), filter, each, sorts (format, descending) en columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (een stap van list_report_steps)
+The definition as JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety or rule_check), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total	De definitie als JSON: root (page, device, function, cable, part, net, plc_channel, hose, tubing, pct_loop, marker, connection, terminal, plug_pin, connection_point, cable_core, route, bundle, field_cable, bonding, terminal_strip, strip_element, safety of rule_check), filter, each, sorts (format, descending) en columns (header, format, width, optional, aggregate, tags, device_links), groups, total
 The devices do not fit onto rail {}	De apparaten passen niet op rail {}
 The drawing as DXF text	De tekening als DXF-tekst
 The end: from or to	Het uiteinde: from of to
@@ -1742,6 +1757,7 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} is a built-in title block; give the title block a new name	{} is een ingebouwd titelblok; geef het titelblok een nieuwe naam
 {} is a room already	{} is al een ruimte
 {} is a room: use mount_on_wall	{} is een ruimte: gebruik mount_on_wall
+{} is already placed in enclosure {}: change its position with set_panel_item	{} is al geplaatst in behuizing {}: wijzig de positie met set_panel_item
 {} is ambiguous: use #id:pin	{} is dubbelzinnig: gebruik #id:pin
 {} is an enclosure already	{} is al een behuizing
 {} is no EPLAN variant of part {} and no symbol of the project	{} is geen EPLAN-variant van artikel {} en geen symbool van het project

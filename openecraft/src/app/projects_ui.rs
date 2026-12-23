@@ -69,7 +69,7 @@ impl App {
     }
 
     /// Runs the click `step` of the pane; one refused changes nothing and keeps what the pane shows.
-    fn run_projects_step(&mut self, ctx: &egui::Context, step: Step) {
+    pub(super) fn run_projects_step(&mut self, ctx: &egui::Context, step: Step) {
         let define = matches!(step, Step::Define(_));
         match projects_step(&mut self.session, &self.plugins, step) {
             Ok(Done::Switched(n)) => self.notify(ctx, tr_fmt!("{} options switched", n)),
@@ -467,7 +467,7 @@ impl App {
         // Why a control is greyed out when the plugin is off; otherwise its own reason shows (or none).
         let why = |r: egui::Response| if on { r } else { r.on_disabled_hover_text(off) };
         openecraft_ui::ui_kit::card(ui, |ui| {
-            ui.weak(tr("Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported."));
+            ui.weak(tr("Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options)."));
             if let Some(o) = self.session.prj.model_options.option_of(page_id) {
                 ui.label(tr_fmt!("The current page belongs to option {}.", o.name));
             }

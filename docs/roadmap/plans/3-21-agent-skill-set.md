@@ -100,6 +100,14 @@ unit, covered by a test.
 **Done when:** every file of the example projects validates against its schema in CI (second half of the
 roadmap's done-when).
 
+- **Taken:** `file_check::schema_findings` matches each file of a kind against its schema with a small matcher of
+  the keywords `storage::schema` writes (no new dependency), at the line of the value and with its place as a JSON
+  pointer; of an `anyOf` it names the errors of the branch whose type fits with the fewest of them. `check_files`
+  matches only a project of this version, with its own definitions: one that opens against the frames and the
+  property values, one that does not also against the records learnt from the demo and every example (once per
+  run), except a file that reads as its model type: the reader takes more forms than the samples show. The test `every_file_of_the_demo_and_the_examples_matches_the_schema_of_its_kind`
+  (`cli/src/tools/files/tests.rs`) matches both forms of every sample against the whole schemas in CI.
+
 ### PR 5: Shipped with the release and checked examples
 
 - The skill folder in the packages and the MCP bundle (`installer/`), and an `openecraft-cli skill --path <dir>`

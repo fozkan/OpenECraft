@@ -311,6 +311,13 @@ pub fn default_importer() -> PathBuf {
     dir.join(format!("openecraft-cli{}", std::env::consts::EXE_SUFFIX))
 }
 
+/// Whether the importer needs a listener of its own on this machine (plain HTTP on
+/// 127.0.0.1): the certificate of an HTTPS server is not made out for this machine's
+/// address, and plain HTTP to an address of the network is refused (Require encryption).
+pub fn needs_own_listener(bind: std::net::SocketAddr, tls: bool) -> bool {
+    tls || !(bind.ip().is_loopback() || bind.ip().is_unspecified())
+}
+
 /// The address the importer reaches a server listening on `bind` at.
 pub fn local_address(bind: std::net::SocketAddr) -> String {
     let ip = bind.ip();

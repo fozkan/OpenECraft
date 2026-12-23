@@ -329,7 +329,7 @@ fn parked_pages_are_part_of_the_project() {
     assert!(!text.contains("A1.P3.M") && !text.contains("CAB1.L"), "the parked page names rows");
     let back = Project::from_json(&text).unwrap();
     assert!(back == prj);
-    let parked = back.model_options.options[0].parked.iter().find_map(|p| match &p.item {
+    let parked = back.switched_off().find_map(|item| match item {
         openecraft_core::options::Item::Page(pg) => Some(pg),
         _ => None,
     });
@@ -890,7 +890,7 @@ fn a_rename_by_another_program_is_not_undone_when_it_is_taken_over() {
     other.normalize();
     let merged = openecraft_core::storage::take_over(&with_parked, &other, &std::iter::once("data/structures.json".to_string()).collect());
     assert_eq!(merged.pages[0].location, "CAB9");
-    let parked = merged.model_options.options[0].parked.iter().find_map(|p| match &p.item {
+    let parked = merged.switched_off().find_map(|item| match item {
         openecraft_core::options::Item::Page(pg) => Some(pg),
         _ => None,
     });

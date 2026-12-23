@@ -212,3 +212,71 @@ fn too_much_loss_makes_devices_too_warm() {
 fn check_issues(prj: &Project) -> Vec<String> {
     problems(prj).iter().map(|i| i.message()).collect()
 }
+
+/// The power loss set at a device replaces the one of its parts everywhere (#1473).
+#[test]
+fn power_loss_set_at_a_device() {
+    use crate::properties::{get_origin, set, Object, Origin};
+    let mut prj = board("");
+    let t1 = Object::Device("-T1".into());
+    assert_eq!(get_origin(&prj, &t1, "device.power_loss"), ("8".to_string(), Origin::Part));
+    set(&mut prj, &t1, "device.power_loss", "100 W").unwrap();
+    // Half load at the switch: 6 W, taken as they are instead of at 80 % of the rated current.
+    set(&mut prj, &Object::Device("-Q1".into()), "device.power_loss", "6").unwrap();
+    let e = &prj.layout.enclosures[0];
+    let v = verify(&prj, e);
+    assert!(close(v.rated_loss, 115.0, 1e-4) && close(v.loss, 106.0 + 0.64 * 9.0, 1e-4), "{v:?}");
+    assert_eq!(v.current, Some(63.0));
+    assert!(close(crate::climate::calculate(&prj, e).loss, 115.0, 1e-4));
+    let map = crate::panel::thermal::heat_map(&prj, e);
+    assert!(map.sources.iter().any(|s| close(s.loss, 100.0, 1e-4)));
+    // A device whose part has no power loss is no longer listed.
+    prj.parts.iter_mut().find(|p| p.number == "PS").unwrap().tech_data.clear();
+    assert!(verify(&prj, &prj.layout.enclosures[0]).without_data.is_empty());
+    set(&mut prj, &t1, "device.power_loss", "").unwrap();
+    assert_eq!(verify(&prj, &prj.layout.enclosures[0]).without_data, ["-T1"]);
+}
+
+/// A strip and some of its terminals placed separately give off the heat of the strip once.
+#[test]
+fn device_placed_twice_counts_once() {
+    let mut prj = board("");
+    prj.layout.enclosures[0].items.push(device(9, "-T1", "PS", 650.0));
+    let e = &prj.layout.enclosures[0];
+    assert!(close(crate::climate::calculate(&prj, e).loss, 29.0, 1e-4));
+    let sum: f32 = crate::panel::thermal::heat_map(&prj, e).sources.iter().map(|s| s.loss).sum();
+    assert!(close(sum, 29.0, 1e-3), "{sum}");
+}
+
+/// Climate and verification count the same devices: a part only the built-in catalog has, a default of the project
+/// (reduced to the load like a part's loss) and one of a function definition for a symbol without device data.
+#[test]
+fn losses_of_the_catalog_and_of_defaults() {
+    use crate::model::{functions::FunctionDef, Page, PageKind, SymbolInst};
+    let total = |prj: &Project| {
+        let e = &prj.layout.enclosures[0];
+        let v = verify(prj, e);
+        assert!(close(v.rated_loss, crate::climate::calculate(prj, e).loss, 1e-4), "{v:?}");
+        (v.rated_loss, v.loss)
+    };
+    let mut prj = board("");
+    prj.devices.get_mut("-T1").unwrap().parts[0].number = "GEN.PS-24DC-5A".into();
+    assert!(close(total(&prj).0, 21.0 + 13.0, 1e-4));
+
+    let mut prj = board("");
+    prj.parts.iter_mut().find(|p| p.number == "F16").unwrap().tech_data.clear();
+    prj.property_db.project_defaults.insert("device.power_loss".into(), "5".into());
+    let (rated, loaded) = total(&prj);
+    assert!(close(rated, 35.0, 1e-4) && close(loaded, 0.64 * 27.0 + 8.0, 1e-4), "{rated} {loaded}");
+    assert_eq!(crate::climate::own_loss(&prj, "-F1"), None);
+
+    let mut prj = board("");
+    let def = FunctionDef { key: "own.heater".into(), defaults: [("device.power_loss".to_string(), "40".to_string())].into(), ..Default::default() };
+    prj.property_db.functions.push(def);
+    let mut page = Page::new(900, "1", "", PageKind::Schematic);
+    page.symbols.push(SymbolInst { id: 901, sym: "coil".into(), tag: "-E1".into(), function_def: "own.heater".into(), ..Default::default() });
+    prj.pages.push(page);
+    prj.layout.enclosures[0].items.push(device(9, "-E1", "", 650.0));
+    let (rated, loaded) = total(&prj);
+    assert!(close(rated, 69.0, 1e-4) && close(loaded, 0.64 * 21.0 + 48.0, 1e-4), "{rated} {loaded}");
+}

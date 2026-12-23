@@ -336,7 +336,7 @@ pub fn harness_step(session: &mut Session, plugins: &Plugins, step: Step) -> Res
         Step::Add(structure) => {
             let mut added = None;
             edit_copy(session, "add_harness", |prj| {
-                let tag = prj.next_tag(&structure, "WH");
+                let tag = prj.allocate_tag(&structure, "WH");
                 let id = prj.new_id();
                 prj.harnesses.push(Harness { id, tag: tag.clone(), ..Default::default() });
                 added = Some(tag);

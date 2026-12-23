@@ -6,3 +6,7 @@ bind = "0.0.0.0:8091"
 data = "/data"
 # The web page (projects read only, administration): web = true or OPENECRAFT_PROJECT_WEB=true.
 # web = true
+# HTTPS without a reverse proxy: tls_self_signed = true (kept in the data volume, its
+# fingerprint in the log) or tls_cert / tls_key of your mounted certificate
+# (OPENECRAFT_PROJECT_TLS_CERT, OPENECRAFT_PROJECT_TLS_KEY).
+# tls_self_signed = true

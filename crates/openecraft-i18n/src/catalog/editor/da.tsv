@@ -279,6 +279,7 @@ Ask again before this change	Spørg igen før denne ændring
 Ask or tell the assistant… # names a page or device, / a prompt	Spørg assistenten eller giv den en opgave… # angiver en side eller enhed, / en prompt
 Ask the AI assistant	Spørg AI-assistenten
 Ask the AI assistant about the selection	Spørg AI-assistenten om markeringen
+Asks before the two devices are joined	Spørger, før de to enheder lægges sammen
 Aspects of the pages	Sidernes aspekter
 Aspects, identifiers and work areas as a file for other projects	Aspekter, betegnelser og arbejdsområder som fil til andre projekter
 Assembly {}	Samling {}
@@ -617,7 +618,7 @@ Consecutive addresses from the start byte, in schematic order	Fortløbende adres
 Contact image of coils and overload relays	Kontaktspejl for spoler og termorelæer
 Contact image placed by hand	Kontaktspejl placeret manuelt
 Contacts with connection points	Kontakter med tilslutningspunkter
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Indhold i en inaktiv option er skjult: det tegnes, evalueres, rapporteres og eksporteres ikke.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Indhold i en inaktiv option evalueres, rapporteres og eksporteres ikke. På sin side er det tegnet svagt eller skjult (Vis › Slukkede optioner).
 Context	Kontekst
 Control point {} added to {}: routing again…	Støttepunkt {} tilføjet til {}: føres igen…
 Control point {} of {} moved: routing again…	Støttepunkt {} for {} flyttet: føres igen…
@@ -798,6 +799,7 @@ Device numbering…	Nummerering af enheder…
 Device properties	Enhedsegenskaber
 Device selection	Valg af enhed
 Device tags, separated by commas	Enhedsmærkninger, adskilt af kommaer
+Device {} exists: {} joins it with its functions, parts and places.	Enheden {} findes: {} lægges sammen med den med funktioner, varer og pladser.
 Device, terminal, wire and cable markers for marking software	Enheds-, klem-, lednings- og kabelmærkater til mærkningssoftware
 Devices ({})	Enheder ({})
 Devices are not copied: a device is placed once.	Enheder kopieres ikke: En enhed placeres én gang.
@@ -920,6 +922,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tegner de markerede symboler, tekster, billeder og figurer under de andre af samme slags
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tegner klemrækken med dens klemmer og broer, kablerne med deres ledere eller kobberskinnerne til værkstedet i stedet for en tabel; formularens kolonner bruges ikke
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tegner symbolet større eller mindre; dets tekster beholder deres størrelse, og tilsluttede ledninger følger med
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Tegner svagt det, som slukkede optioner beholder på siderne, ellers er det skjult; det udskrives aldrig
 Drilling list (CSV)	Boreliste (CSV)
 Drilling list of this face (CSV)	Boreliste for denne flade (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Boremønster for den viste flade som DXF, DWG eller CSV
@@ -1314,6 +1317,7 @@ Import workspaces…	Importér arbejdsområder…
 Imported	Importeret
 Imported {}	{} importeret
 Imported {} entries of the property library	{} poster i egenskabsbiblioteket er importeret
+Imported {} entries of the property library; kept the project's newer revisions of {}	{} poster i egenskabsbiblioteket er importeret; projektets nyere revisioner er beholdt: {}
 Imported {} into the parts database	{} importeret til artikeldatabasen
 Imported {} macros	{} makroer importeret
 Imported {} page templates	{} sideskabeloner importeret
@@ -1593,6 +1597,7 @@ Measured	Målt
 Measures against common cause failure (at least 65 points)	Foranstaltninger mod fejl af fælles årsag (mindst 65 point)
 Median illuminance outside	Median af belysningsstyrken udenfor
 Merge a symbol library file	Flet en symbolbiblioteksfil
+Merge devices	Sammenlæg enheder
 Merged with the parts already known: {}	Flettet med allerede kendte artikler: {}
 Messages ({})	Meddelelser ({})
 Messages of this session	Meddelelser fra denne session
@@ -1844,6 +1849,7 @@ Not declared	Ikke angivet
 Not every setting of the settings files of this computer could be read	Ikke alle indstillinger i denne computers indstillingsfiler kunne læses
 Not found: {}	Ikke fundet: {}
 Not imported, as a standard of the project has them: {}	Ikke importeret, da en standard i projektet har dem: {}
+Not imported, as the project has newer revisions of them: {}	Ikke importeret, da projektet har nyere revisioner af dem: {}
 Not in the project parts – synchronize in parts management	Ikke i projektets artikler – synkroniser i artikelstyringen
 Not known until the project is checked again	Ikke kendt, før projektet kontrolleres igen
 Not led through its control points: see the messages	Ikke ført gennem sine støttepunkter: se meddelelserne
@@ -2041,6 +2047,7 @@ Page templates (JSON) from another project	Sideskabeloner (JSON) fra et andet pr
 Page tree	Sidetræ
 Page {} (deleted)	Side {} (slettet)
 Page {} ({})	Side {} ({})
+Page {} belongs to option {}, which is switched off.	Side {} hører til option {}, som er slukket.
 Page {} cannot be told apart by its name, rename it first	Side {} kan ikke kendes på navnet, omdøb den først
 Page {} is locked by {}: nothing can be copied onto it.	Side {} er låst af {}: intet kan kopieres over på den.
 Page {} is now page {}	Side {} er nu side {}
@@ -2864,8 +2871,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Sving tavledøren åben eller lukket (dørapparater og deres ledninger følger med); vinklen findes i højrekliksmenuen
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Sving svingrammerne ud af det åbne skab eller ind igen: det, der er monteret på en ramme, drejer med den, dens ledninger hen til hængslet
 Switch off the check \"{}\"	Slå kontrollen \"{}\" fra
+Switch the option on	Tænd optionen
 Switched off for this installation ({})	Slået fra for denne installation ({})
 Switched off on this computer ({})	Slået fra på denne computer ({})
+Switched-off option	Slukket option
+Switched-off options	Slukkede optioner
 Switches	Afbrydere
 Switches the options with a condition by the configurator options	Skifter optionerne med en betingelse efter konfiguratorens optioner
 Switches to this workspace with its panes at their default places	Skifter til dette arbejdsområde med panelerne på deres standardpladser
@@ -2970,6 +2980,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Rummenes dagslys over grundens vejrår: den andel af brugstimerne, hvor det alene når den krævede belysningsstyrke, de for mørke og for lyse timer, soltimerne og hver time af året for det valgte rum
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Dagene fra venstre mod højre, hver dags timer nedefra og op, i farverne for middelbelysningsstyrken over arbejdsplanet; linjerne markerer brugstimerne
 The definition was changed meanwhile: Save replaces that version	Definitionen er ændret i mellemtiden: Gem erstatter den version
+The description and the values of the existing device stay; only missing ones are filled in.	Beskrivelsen og værdierne for den eksisterende enhed bevares; kun manglende udfyldes.
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Enheden eller samledåsen i gruppen, som den næste enheds kabel kommer fra: gruppen forgrener sig der
 The devices do not fit onto the rail	Enhederne passer ikke på skinnen
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simuleringens enheder med tilstand, spænding og strøm samt projektets scenarier
@@ -3041,12 +3052,14 @@ The names of the pages follow	Sidernes navne følger med
 The new features of every version of OpenECraft, one page per version	De nye funktioner i hver version af OpenECraft, én side pr. version
 The new symbol cuts {} wires	Det nye symbol afbryder {} ledninger
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Det næste klik eller indtastede punkt bliver basispunkt for denne side: statuslinjen viser koordinaterne i forhold til det, og indtastede x y regnes fra det; !x y angiver et punkt på siden
+The object belongs to option {}, which is switched off.	Objektet hører til option {}, som er slukket.
 The object has changed in the meantime	Objektet er ændret i mellemtiden
 The open project already has your version	Det åbne projekt har allerede din version
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	Det åbne projekt har ændringer, som endnu ikke er gemt på projektserveren. Du bliver spurgt, om de skal gemmes først; kun gemte ændringer er med i kopien.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Det åbne projekt er en lokal gendannelseskopi af dette projekt. Dets ændringer er ikke på projektserveren og er ikke med i kopien.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Det åbne projekt er en lokal gendannelseskopi. Dets ændringer er ikke gemt på projektserveren; før det delte projekt åbnes, beslutter du, om de skal gemmes lokalt eller kasseres.
 The open project keeps its own number of undo steps: {}	Det åbne projekt har sit eget antal fortryd-trin: {}
+The page belongs to a switched-off option – read only	Siden hører til en slukket option – skrivebeskyttet
 The page has changed	Siden er ændret
 The page keeps this grid size; the other pages use yours	Siden beholder denne gitterstørrelse; de andre sider bruger din
 The page name gets the section number	Sidenavnet får afsnitsnummeret
@@ -3614,6 +3627,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} kl. {}, {}
 {} attached to {}	{} sammenbygget med {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} hører til en projektmappe. Vælg den mappe: browseren beder om at læse dens filer, gemmer en kopi af projektet i sit eget filsystem og åbner den der. Mappen på din computer forbliver, som den er.
+{} belongs to option {}, which is switched off.	{} hører til option {}, som er slukket.
 {} bundles, {} branch points	{} bundter, {} forgreningspunkter
 {} bundles, {} branch points, {} cable ties	{} bundter, {} forgreningspunkter, {} kabelbindere
 {} bus cables created	{} buskabler oprettet

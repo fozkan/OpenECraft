@@ -1160,9 +1160,10 @@ fn drawn_with_snapshots(source: Option<Arc<dyn openecraft_core::model::page_grap
     let mut page = prj.pages.last().unwrap().clone();
     page.id = prj.new_id();
     page.name = "Parked".into();
-    prj.model_options.options.push(ModelOption { name: "Off".into(), active: false, parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }], ..Default::default() });
+    prj.model_options.options.push(ModelOption { name: "Off".into(), active: false, members: [page.id].into(), ..Default::default() });
+    prj.model_options.hold(vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }]);
     if let Some(source) = &source {
-        for pg in prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)) {
+        for pg in prj.whole_pages_mut() {
             let summary = pg.graphics().summary();
             pg.put_on_disk(source.clone(), "hash".into(), summary);
         }
@@ -1172,17 +1173,9 @@ fn drawn_with_snapshots(source: Option<Arc<dyn openecraft_core::model::page_grap
     prj
 }
 
-fn parked_pages(options: &mut openecraft_core::model::options::ModelOptions) -> impl Iterator<Item = &mut openecraft_core::model::Page> {
-    options.options.iter_mut().flat_map(|o| o.parked.iter_mut()).filter_map(|p| match &mut p.item {
-        openecraft_core::model::options::Item::Page(pg) => Some(&mut **pg),
-        _ => None,
-    })
-}
-
 /// The shapes of every page of the project: its pages, the parked ones, those of its revisions and their projects.
 fn all_shapes(prj: &Project) -> Vec<usize> {
-    let mut prj = prj.clone();
-    let mut n: Vec<usize> = prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)).map(|pg| pg.graphics().shapes().len()).collect();
+    let mut n: Vec<usize> = prj.whole_pages().map(|pg| pg.graphics().shapes().len()).collect();
     n.extend(prj.revisions.iter().flat_map(|r| r.pages.0.iter()).map(|pg| pg.graphics().shapes().len()));
     n.extend(prj.revisions.iter().flat_map(|r| r.project.0.pages.iter()).map(|pg| pg.graphics().shapes().len()));
     n
@@ -1202,6 +1195,7 @@ fn the_engineering_form_loads_no_drawing_of_revisions_or_parked_pages() {
     assert_eq!(edited.pages[1].description, "Second");
     let mut expected = prj.clone();
     expected.pages[1].description = "Second".into();
+    expected.format = expected.file_format();
     assert!(edited == expected, "the drawings on disk stay there");
     let sent = &log.lock().unwrap()[1]["project"];
     let revisions = sent["revisions"].as_array().unwrap();

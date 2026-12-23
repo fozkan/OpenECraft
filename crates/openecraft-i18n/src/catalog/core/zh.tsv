@@ -82,7 +82,6 @@ Accumulator	蓄能器
 Accuracy	精度
 Accuracy class	精度等级
 Activate option {} first: it hides content of these pages	请先激活选项 {}：它会隐藏这些页的内容
-Activate option {} in the subproject first	请先在子项目中激活选项 {}
 Activate option {} in the target project first	请先在目标项目中激活选项 {}
 Active representation types	启用的表示类型
 Actuated by	驱动元件
@@ -745,6 +744,8 @@ Full page name (=A1+CAB1&EFS/3)	完整页名 (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	最满段 (mm)
 Function and location	功能和位置
 Function category	功能类别
+Function definition {} does not fit the symbol {}: it is for another kind of function	功能定义 {} 不适合符号 {}：它用于另一种功能
+Function definition {} has {} connection points, the symbol {} only {}	功能定义 {} 有 {} 个连接点，符号 {} 只有 {} 个
 Function of the page	页的功能
 Function text shown	显示的功能文本
 Function, installation site and location	功能、安装地点和位置
@@ -1244,6 +1245,7 @@ No light	无光
 No luminaire of the room shines	房间的灯具均不发光
 No luminaire {}	没有灯具 {}
 No luminaires	无灯具
+No option content is kept without a page under the id {}	id {} 下没有不带页而保留的选项内容
 No option {}	选项 {} 不存在
 No page or page item with id {}	不存在 ID 为 {} 的页或页元素
 No pin {} on plug {}	插头 {1} 上不存在引脚 {0}
@@ -1325,7 +1327,9 @@ One schematic page, the potentials of IEC 60204-1	一个原理图页，IEC 60204
 One-way flow control valve	单向节流阀
 Only a luminaire on the ceiling hangs below it	只有天花板上的灯具才能悬吊在其下方
 Only a luminaire on the ceiling is moved on the floor plan	只有天花板上的灯具才能在平面图上移动
+Only a place on the line of the rail takes an offset	只有导轨线上的位置可以有距离
 Only another enclosure can be bayed there	那里只能并接另一个机柜
+Only devices are mounted on a rail	只有设备可以安装在导轨上
 Only revisions that are not released can be submitted	只能提交尚未发布的修订
 Only symbols of the symbol library can be scaled	只能缩放符号库中的符号
 Only {}	仅 {}
@@ -1337,6 +1341,8 @@ Operating hours	运行小时数
 Operating range of the coil	线圈工作范围
 Operator desk	操作台
 Operator panel	操作面板
+Option content {} is kept without a page: its page {} no longer exists	选项内容 {} 在没有页的情况下保留：其页 {} 已不存在
+Option content {} is kept without a page: the project holds another state of it	选项内容 {} 在没有页的情况下保留：项目中有它的另一个状态
 Option {} is inactive: its content is hidden	选项 {} 未激活：其内容已隐藏
 Option {}: {}	选项 {}：{}
 Option {}: {} assigned objects no longer exist	选项 {}：{} 个已分配的对象已不存在
@@ -1433,6 +1439,7 @@ Page structure (=A1+CAB1)	页结构 (=A1+CAB1)
 Page types	页类型
 Page {} has no single-line symbols	页 {} 没有单线符号
 Page {} is locked	页 {} 已锁定
+Page {} is no schematic, overview or graphics page: it takes no objects	页 {} 不是原理图页、概览页或图形页：不能放置对象
 Page {} is out in subproject {}: insert or discard the subproject first	页 {} 已提取到子项目 {}：请先插回或放弃该子项目
 Page {} is released: it cannot be changed	页 {} 已发布：无法更改
 Page {} is released: unlock it to rename its devices	页 {} 已发布：请先解锁再重命名其设备
@@ -1560,6 +1567,7 @@ Power factor	功率因数
 Power factor cos phi	功率因数 cos phi
 Power factor meter	功率因数表
 Power loss (W)	功率损耗 (W)
+Power loss of the parts	部件的功率损耗
 Power module	电源模块
 Power per area (W/m²)	单位面积功率 (W/m²)
 Power supplies, transformers	电源、变压器
@@ -1786,6 +1794,8 @@ Routing list (3D)	布线列表 (3D)
 Row {} not found	未找到行 {}
 Row {}: no job	第 {} 行：无作业
 Row {}: unknown status {}	第 {} 行：未知状态 {}
+Rule check {}	规则检查 {}
+Rule checks	规则检查
 Rule set verification	规则集验证
 Rule {}: no macro {}	规则 {}：没有宏 {}
 Rule {}: {}	规则 {}：{}
@@ -1808,6 +1818,7 @@ Safety integrity level (SIL)	安全完整性等级 (SIL)
 Safety relay	安全继电器
 Safety relays need their performance level (ISO 13849-1, 6.3)	安全继电器需要其性能等级 (ISO 13849-1, 6.3)
 Safety relevant	安全相关
+Safety row {}	安全行 {}
 Safety-related parts of control systems: reliability data of the safety devices	控制系统的安全相关部件：安全设备的可靠性数据
 Sales area	销售区
 Salinity meter	盐度计
@@ -2159,6 +2170,7 @@ The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板�
 The macro box has no items left	宏边框中已没有元素
 The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
 The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
+The middle of the device would not be on the rail	设备的中心将不在导轨上
 The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
 The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The next free id is already in use	下一个空闲 ID 已被占用
@@ -2226,6 +2238,7 @@ The workbook has no sheet	工作簿中没有工作表
 The working plane has to lie between the floor and the ceiling at {} mm	工作面必须位于地面与天花板之间，高度为 {} mm
 The year of weather does not hold the 8760 hours of a year	气象年不含一年的 8760 小时
 There is no element at place {}	位置 {} 没有元素
+There is no mounting rail on the face of the device	设备所在面上没有安装导轨
 Thermal overload relay	热过载继电器
 Thermal overload relay 1-pole	热过载继电器，1 极
 Thermal overload relay 2-pole	热过载继电器，2 极
@@ -2343,10 +2356,12 @@ Unknown cable {}	未知电缆 {}
 Unknown copy scope {}: give full, without_reports, header or interactive	未知的复制范围 {}：请指定 full、without_reports、header 或 interactive
 Unknown function {}	未知功能 {}
 Unknown function {} in the formula	公式中有未知运算 {}
+Unknown handle: {}	未知的固定点：{}
 Unknown job {}	未知作业 {}
 Unknown kind of furniture: {}	未知的家具类型：{}
 Unknown letter-code class: {}	未知的字母代码类别：{}
 Unknown macro	未知宏
+Unknown mounting point: {}	未知的安装点：{}
 Unknown name {} in the formula	公式中有未知名称 {}
 Unknown object: {}	未知对象：{}
 Unknown representation type: {}	未知表示类型：{}
@@ -2458,7 +2473,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	{} 的值数量错误
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	制造年份
-Yes / no	是 / 否
 Zener diode	齐纳二极管
 above	上方
 accepted	已接受
@@ -2574,7 +2588,9 @@ yellow	黄色
 {} (routed)	{}（已布线）
 {} (set on another wire of this connection)	{}（在此连接的另一条导线上设置）
 {} ({}) is not connected to the equipotential bonding	{} ({}) 未连接到等电位联结
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} 和 {} 都是端子排、插头或 PLC 卡，不能合并
 {} and {} are not selective	{} 和 {} 不具有选择性
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} 和 {} 在检验和测试报告中都有结果；请先删除其中一个的结果
 {} and {} join more than one connection	{} 和 {} 连接了多个连接
 {} cannot be changed	{} 无法更改
 {} cannot be removed	{} 无法删除
@@ -2608,6 +2624,7 @@ yellow	黄色
 {} is a built-in property	{} 是内置属性
 {} is a built-in scheme	{} 是内置方案
 {} is a busbar machine and makes no sheets	{} 是母线加工机，不加工板材
+{} is a cable or a harness and cannot be merged with a device	{} 是电缆或线束，不能与设备合并
 {} is a colour code of IEC 60757	{} 是 IEC 60757 的颜色代码
 {} is a further placement of a function with another device tag	{} 是具有其他设备标识的功能的附加放置
 {} is a further placement of a placement, not of a function	{} 是放置的附加放置, 而不是功能的附加放置
@@ -2827,6 +2844,8 @@ yellow	黄色
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}：端子 {} 离地 {} mm，至少需要 {} mm
 {}: the busbar {} of earth electrode {} does not exist	{0}：接地极 {2} 的母线 {1} 不存在
 {}: the class {} has the letter code {} in {}	{}：类别 {} 的字母代码为 {}（{}）
+{}: the constraint {} ({}) names an item or a point that does not exist	{}：约束 {}（{}）指向不存在的元件或点
+{}: the constraint {} ({}) of {} is off by {}	{}：约束 {}（{}），{}：偏差 {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}：{} 的开孔跨过了门扇之间的连接处，需手工加工
 {}: the device has its main function at symbol {}; place that function instead	{}：设备的主功能在符号 {} 上；请放置该功能
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}：该设备没有可放置到安装板布局中的主功能；请使用 place_panel_device

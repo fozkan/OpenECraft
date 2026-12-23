@@ -386,7 +386,7 @@ fn a_further_variant_is_picked_by_its_number_whole_with_its_picture_and_accessor
     let single = index(&root).unwrap().part("ACME.K1-V2").unwrap();
     let v2 = &single.parts[0];
     // Picked alone, the variant is whole: it needs no base part.
-    assert_eq!((v2.number.as_str(), v2.description.as_str(), v2.manufacturer.as_str(), v2.width, v2.voltage.as_str(), v2.variant_of.as_str()), ("ACME.K1-V2", "Contactor", "ACME", 45.0, "230 V", ""));
+    assert_eq!((v2.number.as_str(), v2.description.as_str(), v2.manufacturer.as_str(), v2.width, v2.voltage.as_str(), v2.variant_of.as_str()), ("ACME.K1-V2", "Contactor", "ACME", 45.0, "230 V", "ACME.K1"));
     assert_eq!(v2.required_accessories, ["ACME.CLIP"]);
     assert!(!v2.picture.is_empty() && v2.picture != edz.parts[0].picture, "its own picture");
     assert_eq!(edz.parts[1].picture, v2.picture);

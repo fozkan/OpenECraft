@@ -336,7 +336,7 @@ fn a_channel_drawn_by_two_symbols_marks_its_row_from_both() {
         key: "user:io2".into(),
         func: openecraft_core::symbols::Func::Plc,
         plc_channels: (0..2).map(|i| openecraft_core::symbols::PlcChannelDef { key: format!("c{i}"), index: i as u16, input: Some(true), data_type: "Bool".into(), designation: i.to_string(), pins: vec![i], signal_pin: Some(i), ..Default::default() }).collect(),
-        pins: (0..2).map(|i| openecraft_core::symlib::UserPin { pos: at(0.0, i as f32 * 5.0), label: format!("{}", i + 1), internal: false }).collect(),
+        pins: (0..2).map(|i| openecraft_core::symlib::UserPin { pos: at(0.0, i as f32 * 5.0), label: format!("{}", i + 1), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     };
     v.prj.symbols.push(def);

@@ -955,6 +955,7 @@ Working plane	工作面
 X position in mm (window macros)	X 位置 (mm)（窗口宏）
 Y position in mm, downwards (window macros)	Y 位置 (mm)，向下（窗口宏）
 Yes	是
+Yes / no	是 / 否
 Zs max (Ω)	Zs 最大值 (Ω)
 access denied	拒绝访问
 approved	已批准

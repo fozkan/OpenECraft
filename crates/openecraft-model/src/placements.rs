@@ -121,7 +121,7 @@ impl Project {
         if let Some(found) = self.known_place(id) {
             return Some(found);
         }
-        // A parked function is on no page: asked again for each drawing of its placements.
+        // A switched-off function is on no page: asked again for each drawing of its placements.
         if parked(self).any(|s| s.id == id) {
             return None;
         }
@@ -148,31 +148,33 @@ impl Project {
     }
 }
 
-/// The symbols parked in inactive options, alone or with their page.
+/// The symbols of inactive options, alone or with their page.
 fn parked(prj: &Project) -> impl Iterator<Item = &SymbolInst> {
-    prj.model_options.options.iter().flat_map(|o| &o.parked).flat_map(|p| match &p.item {
-        Item::Symbol(s) => std::slice::from_ref(&**s),
-        Item::Page(pg) => &pg.symbols[..],
-        _ => &[],
-    })
+    prj.switched_off().flat_map(|item| item.symbols())
 }
 
-/// The symbols on the pages, then the parked ones.
+/// The symbols on the pages, then the switched-off ones.
 pub fn every(prj: &Project) -> impl Iterator<Item = &SymbolInst> {
     prj.pages.iter().flat_map(|p| &p.symbols).chain(parked(prj))
 }
 
 /// [`every`] to change them.
 fn every_mut(prj: &mut Project) -> impl Iterator<Item = &mut SymbolInst> {
-    let parked = prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).flat_map(|p| match &mut p.item {
-        Item::Symbol(s) => std::slice::from_mut(&mut **s),
-        Item::Page(pg) => &mut pg.symbols[..],
-        _ => &mut [],
+    fn on_page(pg: &mut Page) -> impl Iterator<Item = &mut SymbolInst> {
+        pg.symbols.iter_mut().chain(pg.switched_off.iter_mut().flat_map(|s| s.item.symbols_mut()))
+    }
+    let held = &mut prj.model_options;
+    let off = held.switched_off_pages.iter_mut().chain(&mut held.lost).flat_map(|p| {
+        let (page, item) = match &mut p.item {
+            Item::Page(pg) => (Some(on_page(pg)), None),
+            item => (None, Some(item.symbols_mut())),
+        };
+        page.into_iter().flatten().chain(item.into_iter().flatten())
     });
-    prj.pages.iter_mut().flat_map(|p| &mut p.symbols).chain(parked)
+    prj.pages.iter_mut().flat_map(on_page).chain(off)
 }
 
-/// The symbols with the hidden ids `ids`, on the pages or parked, in one pass.
+/// The symbols with the hidden ids `ids`, on the pages or switched off, in one pass.
 fn by_id<'a>(prj: &'a Project, ids: &HashSet<u64>) -> HashMap<u64, &'a SymbolInst> {
     let mut out = HashMap::new();
     if !ids.is_empty() {
@@ -183,7 +185,7 @@ fn by_id<'a>(prj: &'a Project, ids: &HashSet<u64>) -> HashMap<u64, &'a SymbolIns
     out
 }
 
-/// The functions the further placements of `prj` name, on the pages or parked.
+/// The functions the further placements of `prj` name, on the pages or switched off.
 fn functions(prj: &Project) -> HashMap<u64, &SymbolInst> {
     by_id(prj, &every(prj).map(|s| s.function).filter(|f| *f != 0).collect())
 }
@@ -285,7 +287,7 @@ pub fn item_function(prj: &Project, item: &PanelItem) -> Option<u64> {
 }
 
 /// The placement that takes the function `function` of the device `tag` over when its symbol goes: one of a type
-/// that may be the main function before the others, then page order, then the parked ones.
+/// that may be the main function before the others, then page order, then the switched-off ones.
 pub fn heir(prj: &Project, function: u64, tag: &str) -> Option<u64> {
     let main = |s: &SymbolInst| prj.placed_symbol(s.id).is_some_and(|(page, s)| may_be_main(prj, page, s));
     every(prj).filter(|s| s.function == function && s.tag == tag).min_by_key(|s| !main(s)).map(|s| s.id)
@@ -423,7 +425,7 @@ fn promoted(prj: &Project, before: &Project) -> BTreeSet<u64> {
     if tags.is_empty() {
         return BTreeSet::new();
     }
-    // A main function parked in an inactive option comes back.
+    // A main function switched off by an inactive option comes back.
     let is_main = |prj: &Project, s: &SymbolInst| !s.auxiliary && draws_main(prj, s);
     for s in every(prj).filter(|s| is_main(prj, s)) {
         tags.remove(s.tag.as_str());
@@ -444,8 +446,8 @@ fn promoted(prj: &Project, before: &Project) -> BTreeSet<u64> {
 
 /// What the further placements have to follow between `before` and `prj`: the new device tag of
 /// their function, and a function that was deleted, which lives on in one of its placements
-/// ([`heir`]). Functions and placements parked in an inactive option take part: a parked function
-/// is not gone, and a parked placement takes over where none is on a page. A device left with auxiliary
+/// ([`heir`]). Functions and placements switched off by an inactive option take part: a switched-off function
+/// is not gone, and a switched-off placement takes over where none is on a page. A device left with auxiliary
 /// functions alone gets the first of them as its main function.
 pub fn changes(prj: &Project, before: &Project) -> Follow {
     let mut out = Follow { mains: promoted(prj, before), ..Follow::default() };

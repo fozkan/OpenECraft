@@ -1,0 +1,111 @@
+use super::*;
+use crate::engine::{ClientId, Origin};
+use crate::store::layout;
+use crate::store::local::{Host, Join, Request};
+use std::sync::atomic::AtomicUsize;
+use std::time::Instant;
+
+fn project_folder(tag: &str) -> (PathBuf, PathBuf) {
+    let dir = std::env::temp_dir().join(format!("openecraft-guest-{tag}-{}", std::process::id()));
+    _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &crate::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    (dir, manifest)
+}
+
+fn txn(command: &str) -> Txn {
+    Txn::new(ClientId(3), Origin::Editor, command, 7, Vec::new())
+}
+
+/// The events of `guest` until `done` holds of them, at most 20 s.
+fn events_until(guest: &Guest, done: impl Fn(&[Event]) -> bool) -> Vec<Event> {
+    let start = Instant::now();
+    let mut seen = Vec::new();
+    while !done(&seen) {
+        assert!(start.elapsed() < Duration::from_secs(20), "waited in vain, saw {seen:?}");
+        seen.extend(guest.events());
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    seen
+}
+
+#[test]
+fn a_guest_reads_the_files_sends_its_transactions_and_follows_those_the_host_publishes() {
+    let (dir, manifest) = project_folder("follow");
+    let folder = manifest.parent().unwrap().to_path_buf();
+    let host = Host::start(crate::fsys::native(), &folder, 3, "a1b2", 10, "editor", Arc::new(|| {})).unwrap().unwrap();
+    let Ok(Join::Joined(client)) = Client::join(&crate::fsys::Native, &folder) else { panic!("joins the host") };
+    let woken = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&woken);
+    let guest = Guest::start(client, &manifest, vec![(1, txn("resent"))], Arc::new(move || _ = counted.fetch_add(1, Ordering::SeqCst))).unwrap();
+    // The host answers on its thread: the resent transaction, a fold, then refuses "stale" ones.
+    let stop = Arc::new(AtomicBool::new(false));
+    let ended = Arc::clone(&stop);
+    let answering = std::thread::spawn(move || {
+        let (mut applied, mut own) = (10, false);
+        while !ended.load(Ordering::SeqCst) {
+            for incoming in host.poll() {
+                let answer = match &incoming.request {
+                    Request::Fold => {
+                        let folded = Answer::Folded { seq: applied };
+                        // A change of the host after the fold: the guest follows it.
+                        if !std::mem::replace(&mut own, true) {
+                            applied += 1;
+                            host.publish(applied, &txn("own"));
+                        }
+                        folded
+                    }
+                    Request::Apply(t) if t.command == "stale" => Answer::Refused("changed meanwhile".into()),
+                    Request::Apply(t) => {
+                        applied += 1;
+                        host.publish(applied, t);
+                        Answer::Applied { seq: applied }
+                    }
+                    Request::Since { .. } => unreachable!("answered by the listener"),
+                };
+                incoming.answer(answer);
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        host
+    });
+    let seen = events_until(&guest, |e| e.iter().any(|e| matches!(e, Event::Reload { .. })) && e.iter().any(|e| matches!(e, Event::Txn { txn, .. } if txn.command == "own")) && e.iter().any(|e| matches!(e, Event::Applied { .. })));
+    assert!(seen.iter().any(|e| matches!(e, Event::Applied { id: 1, seq } if *seq > 10)), "the resent transaction first: {seen:?}");
+    assert!(seen.iter().any(|e| matches!(e, Event::Reload { seq, project } if *seq >= 10 && !project.pages.is_empty())), "{seen:?}");
+    assert!(seen.iter().any(|e| matches!(e, Event::Txn { txn, .. } if txn.command == "own")), "the guest follows what the host journaled after the files it read: {seen:?}");
+    // A refused transaction drops those sent after it, and the files are read again.
+    guest.send(2, txn("stale"));
+    guest.send(3, txn("after it"));
+    let seen = events_until(&guest, |e| e.iter().any(|e| matches!(e, Event::Reload { .. })));
+    let refused: Vec<&Vec<u64>> = seen.iter().filter_map(|e| if let Event::Refused { ids, why } = e { assert!(why.contains("changed meanwhile")); Some(ids) } else { None }).collect();
+    assert!(refused == [&vec![2, 3]] || refused == [&vec![2]], "{seen:?}");
+    assert!(woken.load(Ordering::SeqCst) > 0, "the program is woken for the events");
+    // The host goes: the guest hears it.
+    stop.store(true, Ordering::SeqCst);
+    drop(answering.join().unwrap());
+    let seen = events_until(&guest, |e| e.iter().any(|e| matches!(e, Event::Gone(_))));
+    assert!(!seen.is_empty());
+    drop(guest);
+    _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_change_of_whole_fields_or_a_guest_too_far_behind_reads_the_files() {
+    let (dir, manifest) = project_folder("gap");
+    let folder = manifest.parent().unwrap().to_path_buf();
+    let host = Host::start(crate::fsys::native(), &folder, 3, "a1b2", 4, "editor", Arc::new(|| {})).unwrap().unwrap();
+    let Ok(Join::Joined(client)) = Client::join(&crate::fsys::Native, &folder) else { panic!("joins the host") };
+    // Another epoch, or a number before what the host keeps: the files.
+    assert!(matches!(client.since(4, 0), Ok(Answer::Gap { epoch: 1, floor: 4 })));
+    assert!(matches!(client.since(3, 1), Ok(Answer::Gap { epoch: 1, floor: 4 })));
+    host.publish(5, &txn("typed"));
+    assert!(matches!(client.since(4, 1), Ok(Answer::Since { epoch: 1, txns }) if txns.len() == 1 && txns[0].0 == 5));
+    assert!(host.has_guests());
+    // Nothing new: answered after a moment, empty.
+    assert!(matches!(client.since(5, 1), Ok(Answer::Since { txns, .. }) if txns.is_empty()));
+    let whole = Txn::new(ClientId(3), Origin::Editor, "rebase", 7, vec![crate::engine::Op::ReplaceProject]);
+    host.publish(6, &whole);
+    assert!(matches!(client.since(5, 1), Ok(Answer::Gap { epoch: 2, floor: 6 })), "a change without its values in the journal");
+    drop(host);
+    _ = std::fs::remove_dir_all(dir);
+}

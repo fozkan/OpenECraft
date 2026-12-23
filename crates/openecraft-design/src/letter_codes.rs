@@ -656,7 +656,7 @@ pub fn convert(prj: &mut Project, to: &LetterScheme) -> Result<Vec<(String, Stri
         if taken.contains(&new) || (existing.contains(&new) && !leaving.contains(new.as_str())) {
             let mut reserved = taken.clone();
             reserved.extend(existing.iter().cloned());
-            new = prj.next_tag_reserved(&Dt::parse(tag).structure(), want, &reserved);
+            new = prj.allocate_tag_reserved(&Dt::parse(tag).structure(), want, &reserved);
         }
         taken.insert(new.clone());
         renames.push((tag.clone(), new));

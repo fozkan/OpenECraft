@@ -605,6 +605,29 @@ fn tag_block_is_dragged_into_place() {
     assert!(o.dist(expect) < 0.6, "{o:?} {expect:?}");
 }
 
+/// The tag block of a selected symbol is not picked on a layer that is hidden or locked.
+#[test]
+fn a_tag_block_on_a_hidden_or_locked_layer_is_not_picked() {
+    let mut prj = Project::default();
+    let mut tag = openecraft_core::model::TagText::default();
+    tag.text.layer = "Tags".into();
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "coil".into(), pos: p(100.0, 100.0), tag: "-K1".into(), pins: vec!["A1".into(), "A2".into()], tag_text: Some(tag), ..Default::default() });
+    prj.layers.push(graphics::Layer::new("Tags"));
+    prj.fix_next_id();
+    let mut ed = Editor::default();
+    ed.selection.insert(7);
+    let idx = Index::build(&prj);
+    let def = prj.symbol("coil").unwrap();
+    let at = render::tag_block_bounds(&prj, &idx, 0, &def, &prj.pages[0].symbols[0]).unwrap().center();
+    let picked = |prj: &Project| matches!(ed.prop_hit(prj, &idx, 0, at), Some(PropHandle(7, FieldKey::Tag)));
+    assert!(picked(&prj));
+    prj.layers[0].visible = false;
+    assert!(!picked(&prj), "hidden");
+    prj.layers[0].visible = true;
+    prj.layers[0].locked = true;
+    assert!(!picked(&prj), "locked");
+}
+
 #[test]
 fn contact_image_is_dragged_into_place() {
     let mut prj = Project::default();
@@ -673,7 +696,7 @@ fn designation_of_poles_on_one_point_is_dragged_together() {
     prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
         prims: vec![openecraft_core::symbols::Prim::Line { a: top, b: bottom, dashed: false }],
-        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "user:poles".into(), pos: p(100.0, 100.0), tag: "-Q1".into(), pins: (1..=6).map(|i| i.to_string()).collect(), ..Default::default() });

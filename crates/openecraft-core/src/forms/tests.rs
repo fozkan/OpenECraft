@@ -455,7 +455,8 @@ fn renaming_and_deleting_a_title_block_follow_every_place_that_chooses_it() {
     let mut parked = prj.pages[2].clone();
     parked.title_block = " Mine ".into();
     let item = crate::model::options::Item::Page(Box::new(parked));
-    prj.model_options.options.push(crate::model::options::ModelOption { parked: vec![crate::model::options::Parked { page: 0, index: 0, item, order: Vec::new() }], ..Default::default() });
+    prj.model_options.options.push(crate::model::options::ModelOption::default());
+    prj.model_options.hold(vec![crate::model::options::Parked { page: 0, index: 0, item, order: Vec::new() }]);
     let before = prj.clone();
     assert_eq!(rename_title_block(&mut prj, " Mine ", "  "), Err(tr("A title block needs a name").into()));
     assert_eq!(rename_title_block(&mut prj, " Mine ", COMPACT), Err(tr_fmt!("{} exists already", COMPACT)));
@@ -465,7 +466,7 @@ fn renaming_and_deleting_a_title_block_follow_every_place_that_chooses_it() {
     assert_eq!(rename_title_block(&mut prj, " Mine ", " Ours "), Ok(()));
     assert_eq!(prj.forms.title_blocks.last().unwrap().name, "Ours");
     let chosen = |prj: &Project| {
-        let crate::model::options::Item::Page(parked) = &prj.model_options.options.last().unwrap().parked[0].item else { panic!("a parked page") };
+        let parked = prj.switched_off().find_map(|item| if let crate::model::options::Item::Page(pg) = item { Some(pg) } else { None }).expect("a switched-off page");
         let lib = &prj.standards.libraries["iec"];
         [&prj.pages[1].title_block, &parked.title_block, &prj.page_templates.last().unwrap().title_block, &prj.forms.frames.last().unwrap().title_block, &prj.forms.default_title_block, &lib.plot_frame[0].title_block, &lib.page_template[0].title_block].map(String::clone)
     };
@@ -740,9 +741,10 @@ fn renaming_and_deleting_a_scheme_follow_its_blocks_and_report_pages_parked_ones
     let mut page = prj.pages[2].clone();
     (page.kind, page.report) = (PageKind::Report(kind), Some(ReportPart { scheme: "S1".into(), ..Default::default() }));
     prj.pages.push(page.clone());
-    prj.model_options.options.push(ModelOption { parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }], ..Default::default() });
+    prj.model_options.options.push(ModelOption::default());
+    prj.model_options.hold(vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }]);
     let chosen = |prj: &Project| {
-        let Item::Page(parked) = &prj.model_options.options.last().unwrap().parked[0].item else { panic!("a parked page") };
+        let parked = prj.switched_off().find_map(|item| if let Item::Page(pg) = item { Some(pg) } else { None }).expect("a switched-off page");
         [&prj.report_blocks.last().unwrap().scheme, &prj.pages.last().unwrap().report.as_ref().unwrap().scheme, &parked.report.as_ref().unwrap().scheme].map(String::clone)
     };
     assert!(rename_scheme(&mut prj, kind, "S1", "Workshop"));

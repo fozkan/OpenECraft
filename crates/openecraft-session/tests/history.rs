@@ -88,7 +88,8 @@ fn the_edits_of_a_session_write_lines_of_their_front_end_and_another_open_a_segm
     let found = lines(&dir);
     assert_eq!(found.len(), 4);
     assert_eq!((found[3].1.front_end.as_str(), found[3].1.command.as_str()), ("editor-agent", "describe_symbol"));
-    // The project opened again: a writer of its own, a segment of its own.
+    // The project closed and opened again: a writer of its own, a segment of its own.
+    drop(s);
     let mut again = open(&manifest);
     rename_symbol(&mut again, Origin::Editor, "X 3");
     let found = lines(&dir);

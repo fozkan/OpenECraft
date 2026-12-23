@@ -100,11 +100,12 @@ pub fn all_wire_labels(prj: &Project, (nets, open): (&netlist::Netlist, &netlist
                 width: label.text.factor(),
                 font: label.text.font,
             };
+            let style = graphics::Look::of(prj, &label.text.layer).text_style(style);
             let pos = label.position(w);
-            let lines = crate::props::layout::wrap(text, label.size, label.text.factor(), label.width.max(0.0), true)
+            let lines = crate::props::layout::wrap(text, style.size, label.text.factor(), label.width.max(0.0), true)
                 .into_iter()
                 .enumerate()
-                .map(|(i, l)| (pos + text::rotate(p(0.0, i as f32 * label.size * LINE_PITCH), label.angle), l))
+                .map(|(i, l)| (pos + text::rotate(p(0.0, i as f32 * style.size * LINE_PITCH), label.angle), l))
                 .collect();
             let visible = !text.is_empty() && !label.text.hidden;
             out.push(PlacedWireLabel { wire: w.id, index, text: text.to_string(), pos, lines, style, color: label.color, layer: label.text.layer.clone(), width: label.width.max(0.0), visible });
@@ -123,9 +124,9 @@ pub(super) fn draw(d: &mut dyn Draw, prj: &Project, nets: (&netlist::Netlist, &n
         let layer = Some(l.layer.as_str()).filter(|n| !n.is_empty());
         d.item(Some(l.wire));
         d.layer(layer);
-        let own = l.color.or_else(|| layer.and_then(|n| graphics::color(prj, n)));
+        let ink = text_ink_on(prj, &l.layer, l.color, Ink::Text, export);
         for (q, line) in &l.lines {
-            d.styled_text(*q, line, &l.style, own.map_or(Ink::Text, Ink::Color));
+            d.styled_text(*q, line, &l.style, ink);
         }
         d.layer(None);
     }

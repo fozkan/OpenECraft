@@ -43,6 +43,14 @@ fn the_importer_reaches_the_server_on_this_machine() {
 }
 
 #[test]
+fn the_importer_gets_its_own_listener_where_it_cannot_use_the_one_of_the_server() {
+    let needs = |bind: &str, tls: bool| needs_own_listener(bind.parse().unwrap(), tls);
+    assert!(!needs("127.0.0.1:8090", false) && !needs("0.0.0.0:8090", false) && !needs("[::]:8090", false));
+    assert!(needs("192.168.1.5:8090", false), "plain HTTP to the network is refused");
+    assert!(needs("127.0.0.1:8090", true) && needs("0.0.0.0:8090", true), "the certificate has another name");
+}
+
+#[test]
 fn the_token_goes_in_the_environment_not_on_the_command_line() {
     let c = command(&config(Path::new("up")), Path::new("up/1.edz"), "secret");
     let args: Vec<String> = c.get_args().map(|a| a.to_string_lossy().into_owned()).collect();

@@ -279,6 +279,7 @@ Ask again before this change	Знову запитувати перед цією
 Ask or tell the assistant… # names a page or device, / a prompt	Запитайте помічника або дайте йому завдання… # називає сторінку або пристрій, / промпт
 Ask the AI assistant	Запитати ШІ-помічника
 Ask the AI assistant about the selection	Запитати ШІ-помічника про виділене
+Asks before the two devices are joined	Запитує перед об'єднанням двох пристроїв
 Aspects of the pages	Аспекти сторінок
 Aspects, identifiers and work areas as a file for other projects	Аспекти, позначення та робочі області як файл для інших проєктів
 Assembly {}	Збірка {}
@@ -616,7 +617,7 @@ Consecutive addresses from the start byte, in schematic order	Послідовн
 Contact image of coils and overload relays	Відображення контактів котушок і теплових реле
 Contact image placed by hand	Відображення контактів розміщено вручну
 Contacts with connection points	Контакти з точками підключення
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Вміст неактивної опції приховано: він не відображається, не обробляється, не потрапляє до звітів і не експортується.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Вміст неактивної опції не обробляється, не потрапляє до звітів і не експортується. На своїй сторінці він намальований блідо або прихований (Вигляд › Вимкнені опції).
 Context	Контекст
 Control point {} added to {}: routing again…	Опорну точку {} додано до {}: повторне прокладання…
 Control point {} of {} moved: routing again…	Опорну точку {} для {} переміщено: повторне прокладання…
@@ -797,6 +798,7 @@ Device numbering…	Нумерація пристроїв…
 Device properties	Властивості пристрою
 Device selection	Вибір пристрою
 Device tags, separated by commas	Позначення пристроїв через кому
+Device {} exists: {} joins it with its functions, parts and places.	Пристрій {} існує: {} об'єднується з ним разом із функціями, виробами й місцями.
 Device, terminal, wire and cable markers for marking software	Маркери пристроїв, клем, проводів і кабелів для програм маркування
 Devices ({})	Пристрої ({})
 Devices are not copied: a device is placed once.	Пристрої не копіюються: пристрій розміщується один раз.
@@ -919,6 +921,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Малює виділені символи, тексти, зображення та фігури під іншими того ж виду
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Відображає колодку з клемами та перемичками, кабелі з жилами або мідні шини для цеху замість таблиці; стовпці форми не використовуються
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Малює символ більшим або меншим; його тексти зберігають розмір, під'єднані проводи слідують за ним
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Блідо малює те, що вимкнені опції зберігають на сторінках, інакше воно приховане; ніколи не друкується
 Drilling list (CSV)	Список отворів (CSV)
 Drilling list of this face (CSV)	Перелік отворів цієї грані (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Схема свердління показаної сторони у DXF, DWG або CSV
@@ -1313,6 +1316,7 @@ Import workspaces…	Імпорт робочих просторів…
 Imported	Імпортовано
 Imported {}	Імпортовано: {}
 Imported {} entries of the property library	Імпортовано записів бібліотеки властивостей: {}
+Imported {} entries of the property library; kept the project's newer revisions of {}	Імпортовано записів бібліотеки властивостей: {}; збережено новіші ревізії проєкту: {}
 Imported {} into the parts database	Імпортовано до бази виробів: {}
 Imported {} macros	Імпортовано макросів: {}
 Imported {} page templates	Імпортовано шаблонів сторінок: {}
@@ -1592,6 +1596,7 @@ Measured	Виміряно
 Measures against common cause failure (at least 65 points)	Заходи проти відмов зі спільної причини (щонайменше 65 балів)
 Median illuminance outside	Медіана зовнішньої освітленості
 Merge a symbol library file	Об’єднати файл бібліотеки символів
+Merge devices	Об'єднати пристрої
 Merged with the parts already known: {}	Об'єднано з уже відомими виробами: {}
 Messages ({})	Повідомлення ({})
 Messages of this session	Повідомлення цього сеансу
@@ -1843,6 +1848,7 @@ Not declared	Не вказано
 Not every setting of the settings files of this computer could be read	Не всі налаштування з файлів налаштувань цього комп’ютера вдалося прочитати
 Not found: {}	Не знайдено: {}
 Not imported, as a standard of the project has them: {}	Не імпортовано, бо вони є у стандарті проєкту: {}
+Not imported, as the project has newer revisions of them: {}	Не імпортовано, бо проєкт має їх новіші ревізії: {}
 Not in the project parts – synchronize in parts management	Немає у виробах проєкту – синхронізуйте в керуванні виробами
 Not known until the project is checked again	Невідомо, доки проєкт не буде перевірено знову
 Not led through its control points: see the messages	Не проходить через свої опорні точки: див. повідомлення
@@ -2040,6 +2046,7 @@ Page templates (JSON) from another project	Шаблони сторінок (JSON
 Page tree	Дерево сторінок
 Page {} (deleted)	Сторінка {} (видалено)
 Page {} ({})	Сторінка {} ({})
+Page {} belongs to option {}, which is switched off.	Сторінка {} належить до опції {}, яку вимкнено.
 Page {} cannot be told apart by its name, rename it first	Сторінку {} не можна відрізнити за назвою, спершу перейменуйте її
 Page {} is locked by {}: nothing can be copied onto it.	Сторінку {} заблоковано користувачем {}: на неї нічого не можна скопіювати.
 Page {} is now page {}	Сторінка {} тепер сторінка {}
@@ -2863,8 +2870,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Відчинити або зачинити двері шафи (пристрої на дверях і їхні дроти рухаються разом із ними); кут — у меню правого клацання
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Повернути поворотні рами з відкритої шафи або назад: усе, що змонтовано на рамі, повертається з нею, її проводи — до петлі
 Switch off the check \"{}\"	Вимкнути перевірку «{}»
+Switch the option on	Увімкнути опцію
 Switched off for this installation ({})	Вимкнено для цієї інсталяції ({})
 Switched off on this computer ({})	Вимкнено на цьому комп'ютері ({})
+Switched-off option	Вимкнена опція
+Switched-off options	Вимкнені опції
 Switches	Вимикачі
 Switches the options with a condition by the configurator options	Перемикає опції з умовою відповідно до опцій конфігуратора
 Switches to this workspace with its panes at their default places	Перемикає на цей робочий простір із панелями на їхніх типових місцях
@@ -2969,6 +2979,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Денне світло приміщень протягом року погоди ділянки: частка годин використання, у які воно одне досягає потрібної освітленості, занадто темні та занадто яскраві години, години сонця та кожна година року вибраного приміщення
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Дні зліва направо, години кожного знизу догори, у кольорах середньої освітленості на робочій площині; лінії позначають години використання
 The definition was changed meanwhile: Save replaces that version	Визначення тим часом змінилося: «Зберегти» замінить цю версію
+The description and the values of the existing device stay; only missing ones are filled in.	Опис і значення наявного пристрою залишаються; доповнюються лише відсутні.
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Пристрій або відгалужувальна коробка кола, від якої йде кабель наступного пристрою: там коло розгалужується
 The devices do not fit onto the rail	Пристрої не вміщуються на рейці
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Пристрої симуляції з їхнім станом, напругою та струмом, а також сценарії проєкту
@@ -3040,12 +3051,14 @@ The names of the pages follow	Імена сторінок змінюються �
 The new features of every version of OpenECraft, one page per version	Нові функції кожної версії OpenECraft, по сторінці на версію
 The new symbol cuts {} wires	Проводів, розрізаних новим символом: {}
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Наступне клацання або введена точка стає базовою точкою цієї сторінки: рядок стану показує координати відносно неї, введені x y відраховуються від неї; !x y вводить точку сторінки
+The object belongs to option {}, which is switched off.	Об'єкт належить до опції {}, яку вимкнено.
 The object has changed in the meantime	Об'єкт тим часом змінився
 The open project already has your version	Відкритий проєкт уже містить вашу версію
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	У відкритому проєкті є зміни, ще не збережені на сервері проєктів. Вас запитають, чи зберегти їх спочатку; до копії входять лише збережені зміни.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Відкритий проєкт — локальна копія відновлення цього проєкту. Його змін немає на сервері проєктів, і до копії вони не входять.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Відкритий проєкт – локальна копія відновлення. Його зміни не збережено на сервері проєктів; перед відкриттям спільного проєкту ви вирішуєте, зберегти їх локально чи відкинути.
 The open project keeps its own number of undo steps: {}	Відкритий проєкт має власну кількість кроків скасування: {}
+The page belongs to a switched-off option – read only	Сторінка належить до вимкненої опції – лише читання
 The page has changed	Сторінка змінилася
 The page keeps this grid size; the other pages use yours	Сторінка зберігає цей крок сітки; інші сторінки використовують ваш
 The page name gets the section number	Ім'я сторінки отримує номер розділу
@@ -3613,6 +3626,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} о {}, {}
 {} attached to {}	{} прибудовано до {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} належить до папки проєкту. Виберіть цю папку: браузер попросить дозволу прочитати її файли, збереже копію проєкту у своїй файловій системі та відкриє її там. Папка на вашому комп'ютері залишиться без змін.
+{} belongs to option {}, which is switched off.	{} належить до опції {}, яку вимкнено.
 {} bundles, {} branch points	Пучків: {}, точок відгалуження: {}
 {} bundles, {} branch points, {} cable ties	Пучків: {}, точок відгалуження: {}, кабельних стяжок: {}
 {} bus cables created	Створено шинних кабелів: {}

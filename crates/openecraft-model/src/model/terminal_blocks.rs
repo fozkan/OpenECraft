@@ -103,7 +103,7 @@ pub fn upgrade<'a>(symbols: &mut [(bool, &mut SymbolInst)], strips: impl IntoIte
     given
 }
 
-/// Gives the symbols of a copy of the pages (a revision, a parked option) the levels and blocks
+/// Gives the symbols of a copy of the pages (a revision) the levels and blocks
 /// `blocks` gave their symbols; whether one changed.
 pub fn follow(symbols: &mut [SymbolInst], blocks: &Blocks) -> bool {
     let mut changed = false;

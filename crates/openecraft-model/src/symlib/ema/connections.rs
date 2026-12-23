@@ -81,7 +81,7 @@ fn angle(variant: &str) -> Option<UserSymbol> {
     };
     Some(UserSymbol {
         key: format!("eplan:SPECIAL:70:{variant}"),
-        pins: (1..=2).map(|i| crate::symlib::UserPin { pos: P::default(), label: i.to_string(), internal: false }).collect(),
+        pins: (1..=2).map(|i| crate::symlib::UserPin { pos: P::default(), label: i.to_string(), internal: false, ..Default::default() }).collect(),
         pin_directions: arms.into_iter().enumerate().collect(),
         ..Default::default()
     })

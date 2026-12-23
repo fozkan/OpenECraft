@@ -962,6 +962,7 @@ Working plane	Plano de trabalho
 X position in mm (window macros)	Posição X em mm (macros de janela)
 Y position in mm, downwards (window macros)	Posição Y em mm, para baixo (macros de janela)
 Yes	Sim
+Yes / no	Sim / não
 Zs max (Ω)	Zs máx (Ω)
 access denied	acesso negado
 approved	aprovado
@@ -992,6 +993,7 @@ yes	sim
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} já tem um plano de montagem {}
 {} cannot be operated by hand	{} não pode ser acionado manualmente
+{} changes of the operation journal were not in the files yet: they were replayed	{} alterações do diário de operações ainda não estavam nos ficheiros: foram aplicadas de novo
 {} circuits	{} circuitos
 {} does not stand on the floor: choose a part marked for floor mounting	{} não fica no piso: escolha uma peça marcada para montagem no piso
 {} exists already	{} já existe

@@ -6,7 +6,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::{Connection, Netlist};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
-fn num(v: f32, digits: usize) -> String {
+pub(crate) fn num(v: f32, digits: usize) -> String {
     if v.is_finite() {
         let s = format!("{v:.digits$}");
         // No "-0.00" for a value that rounds to zero.
@@ -19,7 +19,7 @@ fn num(v: f32, digits: usize) -> String {
     }
 }
 
-fn ok(good: bool) -> String {
+pub(crate) fn ok(good: bool) -> String {
     if good { tr("OK") } else { tr("Not OK") }.to_string()
 }
 
@@ -129,58 +129,6 @@ pub(super) fn power_supply_budget(prj: &Project, nl: &Netlist) -> Table {
             t.push(vec![b.device.clone(), tag.clone(), "?".into(), String::new(), String::new()], Some(b.target));
         }
         t.push(vec![b.device.clone(), tr("Total").into(), num(b.current, 2), num(b.rated, 1), num(b.current / b.rated.max(0.01) * 100.0, 0)], Some(b.target));
-    }
-    t
-}
-
-pub(super) fn safety_functions(prj: &Project) -> Table {
-    let mut t = Table::with_widths(&[
-        (tr_const!("Safety function"), 1.0),
-        (tr_const!("Subsystem"), 0.9),
-        (tr_const!("Category"), 0.5),
-        (tr_const!("DCavg (%)"), 0.5),
-        (tr_const!("MTTFd (years)"), 0.6),
-        (tr_const!("PFHd (1/h)"), 0.6),
-        (tr_const!("PL"), 0.6),
-        (tr_const!("Required"), 0.6),
-        (tr_const!("Result"), 0.5),
-    ]);
-    let pfh = |p: Option<f32>| p.map(|p| format!("{p:.2e}")).unwrap_or_else(|| "–".into());
-    for f in &prj.electrical.safety {
-        let e = openecraft_core::safety::evaluate(prj, f);
-        for (s, r) in f.subsystems.iter().zip(&e.subsystems) {
-            t.push(
-                vec![
-                    f.name.clone(),
-                    s.name.clone(),
-                    s.category.title().into(),
-                    num(r.dc, 0),
-                    r.mttfd.map(|m| num(m, 1)).unwrap_or_else(|| "–".into()),
-                    pfh(r.pfh),
-                    openecraft_core::safety::pl_text(r.pl),
-                    String::new(),
-                    String::new(),
-                ],
-                None,
-            );
-        }
-        t.push(
-            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), openecraft_core::safety::pl_text(e.achieved), openecraft_core::safety::pl_text(Some(f.required)), ok(e.is_met())],
-            None,
-        );
-    }
-    t
-}
-
-pub(super) fn verification(prj: &Project, conns: &[Connection]) -> Table {
-    let mut t = Table::with_widths(&[(tr_const!("Rule set"), 0.8), (tr_const!("Rule"), 2.0), (tr_const!("Checked"), 0.5), (tr_const!("Violations"), 0.5), (tr_const!("Items"), 1.6)]);
-    for r in openecraft_core::rules::verify(prj, conns) {
-        let mut items: Vec<String> = r.failed.iter().take(8).map(|i| i.label.clone()).collect();
-        if r.failed.len() > 8 {
-            items.push("…".into());
-        }
-        let target = r.failed.iter().find_map(|i| i.target.filter(|t| t.1 != 0));
-        t.push(vec![r.set.clone(), r.check.message.clone(), r.checked.to_string(), r.failed.len().to_string(), items.join(", ")], target);
     }
     t
 }

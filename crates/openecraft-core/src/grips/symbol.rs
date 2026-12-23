@@ -44,7 +44,7 @@ fn rect_frame(pts: &[P]) -> Option<Frame> {
 /// The rectangle of a rectangle drawn as a closed polyline or of an image; none for
 /// other elements.
 pub fn frame(prim: &Prim) -> Option<Frame> {
-    match prim {
+    match prim.plain() {
         Prim::Poly { pts, closed: true, .. } | Prim::Path { pts, closed: true, .. } => rect_frame(pts),
         Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => rect_frame(corners),
         _ => None,
@@ -61,7 +61,7 @@ fn map_point(q: P, from: R, to: R, angle: f32) -> P {
 }
 
 fn points_mut(prim: &mut Prim) -> Option<&mut [P]> {
-    match prim {
+    match prim.plain_mut() {
         Prim::Poly { pts, .. } | Prim::Path { pts, .. } => Some(pts),
         Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => Some(corners),
         _ => None,
@@ -90,7 +90,7 @@ pub fn set_frame_size(prim: &mut Prim, w: f32, h: f32) {
 
 /// Length of a line; its start stays.
 pub fn set_length(prim: &mut Prim, l: f32) {
-    if let Prim::Line { a, b, .. } = prim {
+    if let Prim::Line { a, b, .. } = prim.plain_mut() {
         let now = a.dist(*b);
         if now > 0.0 && l > 0.0 {
             *b = *a + (*b - *a) * (l / now);
@@ -105,9 +105,9 @@ fn frame_grips(f: Frame, edges: bool) -> Vec<(Grip, P)> {
 /// The grips of `prim` with their places; none for texts, fields and attribute blocks.
 pub fn grips(prim: &Prim) -> Vec<(Grip, P)> {
     if let Some(f) = frame(prim) {
-        return frame_grips(f, !matches!(prim, Prim::Image { .. }));
+        return frame_grips(f, !matches!(prim.plain(), Prim::Image { .. }));
     }
-    match prim {
+    match prim.plain() {
         Prim::Line { a, b, .. } => vec![(Grip::Point(0), *a), (Grip::Point(1), *b)],
         Prim::Poly { pts, .. } | Prim::Path { pts, .. } => pts.iter().enumerate().map(|(i, q)| (Grip::Point(i), *q)).collect(),
         Prim::Circle { c, r, .. } => [p(*r, 0.0), p(0.0, *r), p(-*r, 0.0), p(0.0, -*r)].into_iter().enumerate().map(|(i, d)| (Grip::Radius(i as u8), *c + d)).collect(),
@@ -138,9 +138,9 @@ pub fn grab(prim: &Prim, grip: Grip) -> Option<Grab> {
 /// drag, changed by the grip.
 pub fn drag(prim: &mut Prim, g: &Grab, to: P) {
     let mut n = g.from.clone();
-    match (frame(&g.from), g.grip, &mut n) {
+    match (frame(&g.from), g.grip, n.plain_mut()) {
         (Some(f), Grip::Frame(x, y), _) => {
-            let keep_aspect = matches!(g.from, Prim::Image { .. });
+            let keep_aspect = matches!(g.from.plain(), Prim::Image { .. });
             set_frame(&mut n, reframe_turned(f.r, f.angle, (x, y), to, MIN_SIZE / 2.0, keep_aspect));
         }
         (None, Grip::Point(0), Prim::Line { a, .. }) => *a = to,
@@ -159,7 +159,7 @@ pub fn turn_handle(prim: &Prim) -> Option<(P, P)> {
     if let Some(f) = frame(prim) {
         return Some((f.r.center(), turn_about(f.r.center(), top(f.r), f.angle)));
     }
-    match prim {
+    match prim.plain() {
         Prim::Line { a, b, .. } => Some(((*a + *b) * 0.5, top(R::from_points(*a, *b)))),
         Prim::Poly { pts, .. } | Prim::Path { pts, .. } => {
             let mut r = R::nothing();
@@ -169,6 +169,7 @@ pub fn turn_handle(prim: &Prim) -> Option<(P, P)> {
         Prim::Circle { .. } | Prim::Image { .. } | Prim::PartPicture { .. } => None,
         Prim::Text { pos, size, angle, .. } | Prim::Field { pos, size, angle, .. } => Some((*pos, *pos + p(0.0, -1.5 * size.max(1.0)).turned(angle.unwrap_or_default()))),
         Prim::PropertyBlock(b) => Some((b.pos, b.pos + p(0.0, -1.5 * b.size.max(1.0)).turned(b.angle))),
+        Prim::When { .. } => None,
     }
 }
 
@@ -190,7 +191,7 @@ pub fn start_turn(prim: &Prim) -> Option<Turning> {
 /// their points about the middle.
 pub fn turn(prim: &mut Prim, t: &Turning, deg: f32) {
     let mut n = t.from.clone();
-    match &mut n {
+    match n.plain_mut() {
         Prim::Line { a, b, .. } => {
             *a = turn_about(t.pivot, *a, deg);
             *b = turn_about(t.pivot, *b, deg);
@@ -202,7 +203,7 @@ pub fn turn(prim: &mut Prim, t: &Turning, deg: f32) {
             *angle = (a != 0.0).then_some(a);
         }
         Prim::PropertyBlock(b) => b.angle = normal_angle(b.angle + deg),
-        Prim::Circle { .. } => return,
+        Prim::Circle { .. } | Prim::When { .. } => return,
     }
     *prim = n;
 }

@@ -985,14 +985,15 @@ fn merged_values(prj: &Project, object: rows::ObjectId, values: &Values) -> Valu
 /// its values in the maps, one of a newer file has them in its rows, and both look
 /// the same.
 pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Page]> {
-    let has = |pg: &Page| prj.property_rows.has_object(pg.id) || pg.symbols.iter().any(|s| prj.property_rows.has_object(s.id));
+    let off = |pg: &Page| pg.switched_off.iter().flat_map(|s| s.item.symbols()).any(|s| prj.property_rows.has_object(s.id));
+    let has = |pg: &Page| prj.property_rows.has_object(pg.id) || pg.symbols.iter().any(|s| prj.property_rows.has_object(s.id)) || off(pg);
     if prj.property_rows.is_empty() || !prj.pages.iter().any(has) {
         return std::borrow::Cow::Borrowed(&prj.pages);
     }
     let mut pages = prj.pages.clone();
     for pg in pages.iter_mut().filter(|pg| has(pg)) {
         pg.values.extend(row_texts(prj, pg.id));
-        for s in &mut pg.symbols {
+        for s in pg.symbols.iter_mut().chain(pg.switched_off.iter_mut().flat_map(|s| s.item.symbols_mut())) {
             s.values.extend(row_texts(prj, s.id));
         }
     }
@@ -1110,9 +1111,9 @@ pub fn remove_disallowed_values(prj: &mut Project) -> usize {
         prj.property_rows.remove_props(|id| ids.contains(&id));
         let purge = |v: &mut Values| v.retain(|k, _| !object.contains(split_key(k).0));
         purge(&mut prj.info.properties);
-        prj.pages.iter_mut().for_each(|pg| pg.values.edit(purge));
-        prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| s.values.edit(purge));
-        prj.pages.iter_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| purge(&mut r.values));
+        prj.whole_pages_mut().for_each(|pg| pg.values.edit(purge));
+        prj.each_symbol_mut(&mut |s| s.values.edit(purge));
+        prj.whole_pages_mut().flat_map(|pg| pg.regions.iter_mut()).for_each(|r| purge(&mut r.values));
         prj.devices.values_mut().for_each(|d| purge(&mut d.values));
         prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
     }
@@ -1139,13 +1140,11 @@ pub fn undefine(prj: &mut Project, key: &str) -> Result<usize, String> {
     };
     purge(&mut prj.info.properties);
     purge(&mut prj.property_db.project_defaults);
-    prj.pages.iter_mut().for_each(|pg| pg.values.edit(&mut purge));
-    prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| s.values.edit(&mut purge));
+    prj.whole_pages_mut().for_each(|pg| pg.values.edit(&mut purge));
+    prj.each_symbol_mut(&mut |s| s.values.edit(&mut purge));
     prj.devices.values_mut().for_each(|d| purge(&mut d.values));
     prj.cables.iter_mut().for_each(|c| purge(&mut c.values));
-    for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()) {
-        s.props.retain(|pp| split_key(&pp.key).0 != key);
-    }
+    prj.each_symbol_mut(&mut |s| s.props.retain(|pp| split_key(&pp.key).0 != key));
     Ok(n + hidden)
 }
 
@@ -1177,7 +1176,7 @@ pub enum Object {
     Issue(String),
     /// A comment of the review by its id (root `comment` of a view). It has no properties.
     Comment(u64),
-    /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point): its kind and its index among the rows of one
+    /// An object of an analysis (a net, a PLC channel, a hose, a PCT loop, a marker, a connection, a terminal, a plug pin, a connection point, a core, a route, a bundle, a field cable, a bonding conductor or point, a row of the safety functions, a rule check): its kind and its index among the rows of one
     /// report run. Valid only within that run, never stored.
     Derived(DerivedKind, u32),
 }
@@ -1205,6 +1204,10 @@ pub enum DerivedKind {
     TerminalStrip,
     /// An element of a terminal strip on the rail: a terminal, a spare terminal, an end bracket or an end plate.
     StripElement,
+    /// A subsystem of a safety function, or the function itself after its subsystems.
+    Safety,
+    /// A rule of an active rule set.
+    RuleCheck,
     /// A wire, cable or tube routed in 3D.
     Route,
     /// A bundle of the 3D routing.
@@ -1232,6 +1235,8 @@ impl DerivedKind {
             DerivedKind::CableCore => "cable_core",
             DerivedKind::TerminalStrip => "terminal_strip",
             DerivedKind::StripElement => "strip_element",
+            DerivedKind::Safety => "safety",
+            DerivedKind::RuleCheck => "rule_check",
             DerivedKind::Route => "route",
             DerivedKind::Bundle => "bundle",
             DerivedKind::FieldCable => "field_cable",
@@ -1267,6 +1272,8 @@ impl DerivedKind {
             ],
             DerivedKind::TerminalStrip => &["strip", "description", "enclosure", "terminals", "spares", "connected", "jumpers", "length", "length_text", "parts", "pages"],
             DerivedKind::StripElement => &["strip", "number", "element", "kind", "designation", "jumper", "part", "width", "width_text", "start", "end", "place"],
+            DerivedKind::Safety => &["function", "subsystem", "kind", "category", "dc", "dc_text", "mttfd", "mttfd_text", "pfh", "pfh_text", "pl", "required", "result", "met"],
+            DerivedKind::RuleCheck => &["set", "rule", "checked", "violations", "items"],
             DerivedKind::Route => &[
                 "kind", "designation", "from", "to", "class", "enclosures", "length", "cut_length", "free_air", "length_text", "cut_length_text", "free_air_text",
                 "bundles", "routed", "status",
@@ -1322,6 +1329,8 @@ impl Object {
             Object::Derived(DerivedKind::CableCore, i) => tr_fmt!("Core {}", i + 1),
             Object::Derived(DerivedKind::TerminalStrip, i) => tr_fmt!("Terminal strip {}", i + 1),
             Object::Derived(DerivedKind::StripElement, i) => tr_fmt!("Strip element {}", i + 1),
+            Object::Derived(DerivedKind::Safety, i) => tr_fmt!("Safety row {}", i + 1),
+            Object::Derived(DerivedKind::RuleCheck, i) => tr_fmt!("Rule check {}", i + 1),
             Object::Derived(DerivedKind::Route, i) => tr_fmt!("Route {}", i + 1),
             Object::Derived(DerivedKind::Bundle, i) => tr_fmt!("Bundle {}", i + 1),
             Object::Derived(DerivedKind::FieldCable, i) => tr_fmt!("Field cable {}", i + 1),
@@ -1334,7 +1343,14 @@ impl Object {
         match self {
             Object::Project => true,
             Object::Page(id) => prj.pages.iter().any(|p| p.id == *id),
-            Object::Device(tag) => !tag.is_empty() && (prj.devices.contains_key(tag) || prj.pages.iter().flat_map(|pg| pg.symbols.iter()).any(|s| s.tag == *tag)),
+            Object::Device(tag) => {
+                !tag.is_empty()
+                    && (prj.devices.contains_key(tag)
+                        || kept_symbols(prj, |k| k.places.contains_key(tag)).unwrap_or_else(|| {
+                            walked();
+                            prj.pages.iter().flat_map(|pg| pg.symbols.iter()).any(|s| s.tag == *tag)
+                        }))
+            }
             Object::Function(id) => find_symbol(prj, *id).is_some(),
             Object::Cable(tag) => prj.cable(tag).is_some(),
             Object::Part(number) => prj.parts.iter().any(|p| p.number == *number),
@@ -1396,6 +1412,7 @@ pub fn find_symbol(prj: &Project, id: u64) -> Option<(usize, &SymbolInst)> {
     if let Some(place) = kept_symbols(prj, |k| k.by_id.get(&id).copied()) {
         return place.map(|(pi, i)| (pi, &prj.pages[pi].symbols[i]));
     }
+    walked();
     prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().find(|s| s.id == id).map(|s| (pi, s)))
 }
 
@@ -1423,8 +1440,20 @@ fn data_object<'a>(prj: &Project, obj: &'a Object, key: &str) -> std::borrow::Co
     }
 }
 
-/// The symbols of one project (page, position on it): of every device by tag, main functions first and without
-/// further placements, and by id;
+#[cfg(test)]
+thread_local! {
+    /// How often a read went through all symbols of a project on this thread.
+    static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// Counts a read that goes through all symbols of a project, for the tests.
+fn walked() {
+    #[cfg(test)]
+    WALKS.with(|n| n.set(n.get() + 1));
+}
+
+/// The symbols of one project (page, position on it): of every device by tag (an empty list for a
+/// tag with only further placements), main functions first and without further placements, and by id;
 /// the position of its parts by number.
 struct DeviceSymbols {
     project: *const Project,
@@ -1442,11 +1471,16 @@ thread_local! {
 #[must_use]
 pub struct KeptDeviceSymbols<'a> {
     before: Option<DeviceSymbols>,
+    /// Kept already when it was made: its drop leaves them.
+    again: bool,
     _project: std::marker::PhantomData<&'a Project>,
 }
 
 impl Drop for KeptDeviceSymbols<'_> {
     fn drop(&mut self) {
+        if self.again {
+            return;
+        }
         let before = self.before.take();
         DEVICE_SYMBOLS.with(|k| *k.borrow_mut() = before);
     }
@@ -1463,14 +1497,19 @@ fn kept_symbols<T>(prj: &Project, read: impl FnOnce(&DeviceSymbols) -> T) -> Opt
 /// For a list that reads properties of every device or function of `prj`: until the result is dropped, they find
 /// the symbols of a device, a symbol by its id and a part by its number (on this thread) without going through all
 /// pages or parts for each.
+/// Already kept for `prj`, it keeps them as they are.
 pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
+    if kept_symbols(prj, |_| ()).is_some() {
+        return KeptDeviceSymbols { before: None, again: true, _project: std::marker::PhantomData };
+    }
     let table = prj.symbol_table();
     let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     let mut by_id: HashMap<u64, (usize, usize)> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for (i, s) in pg.symbols.iter().enumerate() {
+            let place = places.entry(s.tag.clone()).or_default();
             if !s.is_placement() {
-                places.entry(s.tag.clone()).or_default().push((pi, i));
+                place.push((pi, i));
             }
             by_id.entry(s.id).or_insert((pi, i));
         }
@@ -1486,7 +1525,7 @@ pub fn keep_device_symbols(prj: &Project) -> KeptDeviceSymbols<'_> {
         });
     }
     let kept = DeviceSymbols { project: prj, places, by_id, parts };
-    KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), _project: std::marker::PhantomData }
+    KeptDeviceSymbols { before: DEVICE_SYMBOLS.with(|k| k.borrow_mut().replace(kept)), again: false, _project: std::marker::PhantomData }
 }
 
 /// The symbols of a device in the order of the project, without further placements of its functions.
@@ -1495,6 +1534,7 @@ pub(crate) fn placed_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<&'a SymbolI
         places.sort_unstable();
         return places.into_iter().map(|(pi, i)| &prj.pages[pi].symbols[i]).collect();
     }
+    walked();
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| s.tag == tag && !s.is_placement()).collect()
 }
 
@@ -1503,6 +1543,7 @@ fn device_symbols<'a>(prj: &'a Project, tag: &str) -> Vec<(usize, &'a SymbolInst
     if let Some(places) = kept_symbols(prj, |k| k.places.get(tag).cloned().unwrap_or_default()) {
         return places.into_iter().map(|(pi, i)| (pi, &prj.pages[pi].symbols[i])).collect();
     }
+    walked();
     let mut v: Vec<(usize, &SymbolInst)> = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.symbols.iter().filter(|s| s.tag == tag && !s.is_placement()).map(move |s| (pi, s))).collect();
     v.sort_by_key(|(_, s)| !matches!(prj.symbol(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. })));
     v
@@ -1652,6 +1693,18 @@ pub fn stored<'a>(prj: &'a Project, obj: &Object, key: &str) -> Option<std::borr
     Some(d.map_or(text.into(), |d| from_map(d, text)))
 }
 
+/// The keys of the properties a device has values of its own for ([`stored`]): its text map and its rows.
+pub fn own_device_keys(prj: &Project, tag: &str) -> Vec<String> {
+    let mut keys: std::collections::BTreeSet<String> = prj.devices.get(tag).map(|d| d.values.keys().cloned().collect()).unwrap_or_default();
+    let schema = crate::schema::Schema::of(prj);
+    for (prop, index, _) in prj.device_id(tag).into_iter().flat_map(|id| prj.property_rows.of_object(id)) {
+        if let Some(d) = schema.by_id(prop) {
+            keys.insert(if d.indices > 0 { format!("{}[{index}]", d.key) } else { d.key.clone() });
+        }
+    }
+    keys.into_iter().collect()
+}
+
 /// The own text of a property of an object of the project, without the chain and without a
 /// check: its row, else the text of its map (`values`, which an importer or a builder may still
 /// fill). `object` is the hidden id of the object whose map `values` is. Content outside the
@@ -1755,6 +1808,8 @@ fn provide(level: Level, prj: &Project, obj: &Object, d: &PropDef, key: &str) ->
         Level::Own => stored(prj, obj, key).map(|v| v.into_owned()),
         Level::Region if d.inherit_from_region && d.allows(OverrideLevel::Object) => region_value(prj, obj, key).map(|v| from_map(d, &v).into_owned()),
         Level::Symbol if !d.allows(OverrideLevel::Function) => None,
+        // Only a project definition has defaults: without one for the key no symbol is looked for.
+        Level::Symbol if !prj.property_db.functions.iter().any(|f| f.defaults.contains_key(key)) => None,
         Level::Symbol => function_def(prj, obj).and_then(|f| f.defaults.get(key)).filter(|v| !v.is_empty()).map(|v| from_map(d, v).into_owned()),
         // Part data is text in the unit of the property (`part.power` "5.5" for kW).
         Level::Part if !d.fallback.is_empty() => Some(get(prj, obj, &d.fallback)).filter(|v| !v.is_empty()).map(|v| from_map(d, &v).into_owned()),
@@ -2237,12 +2292,17 @@ pub fn set_cross_reference_text(f: fn(&Project, usize, &SymbolInst) -> String) {
     let _ = CROSS_REFERENCE_TEXT.set(f);
 }
 
-/// A part of the project by its number, a variant with the fields of its base (roadmap 2.22).
-fn project_part<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow<'a, Part>> {
-    let part = match kept_symbols(prj, |k| k.parts.get(number).copied()) {
+/// The part of the project with this number, found in the parts kept ([`keep_device_symbols`]).
+fn find_part<'a>(prj: &'a Project, number: &str) -> Option<&'a Part> {
+    match kept_symbols(prj, |k| k.parts.get(number).copied()) {
         Some(i) => i.map(|i| &prj.parts[i]),
         None => crate::parts::lookup(prj, None, number),
-    }?;
+    }
+}
+
+/// A part of the project by its number, a variant with the fields of its base (roadmap 2.22).
+fn project_part<'a>(prj: &'a Project, number: &str) -> Option<std::borrow::Cow<'a, Part>> {
+    let part = find_part(prj, number)?;
     Some(crate::parts::variant::resolve(part, &|n| crate::parts::stored_part(prj, None, n)))
 }
 
@@ -2364,6 +2424,11 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
         }
         Object::Device(tag) => {
             let dev = prj.devices.get(tag);
+            if key == "device.parts_power_loss" {
+                let part = |n: &str| project_part(prj, n).or_else(|| crate::parts::find_part(prj, None, n));
+                let losses = dev.into_iter().flat_map(|d| &d.parts).filter_map(|r| Some((part(&r.number)?.power_loss()? * r.quantity() as f32) as f64));
+                return Some(losses.reduce(|a, b| a + b).map(num).unwrap_or_default());
+            }
             let parts: Vec<(std::borrow::Cow<Part>, u32)> = dev.map(|d| d.parts.iter().filter_map(|r| project_part(prj, &r.number).map(|p| (p, r.count))).collect()).unwrap_or_default();
             let syms = device_symbols(prj, tag);
             let dt = crate::structure::Dt::parse(tag);
@@ -2657,3 +2722,6 @@ pub fn statistics(prj: &Project) -> BTreeMap<ObjectClass, usize> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests;

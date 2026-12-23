@@ -130,9 +130,9 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-05 Options, variants, macros with value sets and placeholders (ADR)
 
-- **Status.** [D-AG05](../roadmap/decisions.md#d-ag05): Open. Macros, variants, placeholders and value sets: decided in
+- **Status.** [D-AG05](../roadmap/decisions.md#d-ag05): Decided: the content of a switched-off option stays on its page ([plan of 2.23](../roadmap/plans/2-23-project-options.md)). Macros, variants, placeholders and value sets: decided in
   [ADR 0017](../adr/0017-macros-as-component-classes.md) (macros are the component classes of AG-06; symbols declare
-  inputs and draw by conditions). Project options: recommendation A below.
+  inputs and draw by conditions).
 
 - **Need.** A macro as parameterised content: placeholders bound to any property of any object (not only text), value
   sets, variants per representation type, macro boxes and macro projects, preset macro per part; project options and
@@ -148,7 +148,8 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   - **B. Parked store:** inactive content moves to a separate table and returns on activation (as the current code
     does), which loses object identity unless IDs are kept.
   - **C. Options as branches:** each option state is a branch (heavy).
-  Recommendation: A. Separately add to storage.md a macro file schema: parameters (name, kind, target property path),
+  Decided (D-AG05): A, with the filter in the model: a page holds its switched-off items in a list of their own, so a
+  query reads only what is in effect. Separately add to storage.md a macro file schema: parameters (name, kind, target property path),
   value sets, variants, and an insertion mode, so placeholders can bind to properties.
 
 ### AG-06 Rule-based configuration: component classes, instances, generation (ADR)

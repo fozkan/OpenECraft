@@ -243,6 +243,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes,
+            Cmd::SwitchedOffOptions => !self.shell.hide_switched_off,
             Cmd::WireColours => self.session.prj.wire_colors,
             Cmd::HighlightDevice => self.shell.highlight_device,
             Cmd::WorkspaceSchematic => self.workspace == Workspace::Schematic,
@@ -367,9 +368,10 @@ impl App {
         use openecraft_core::symbols::Func;
         let prj = &self.session.prj;
         let function = prj.function_id(req.function).ok()?;
-        let overview = |sym: &str| prj.symbol(sym).is_some_and(|d| d.func == Func::Overview);
         let (_, s) = openecraft_core::properties::find_symbol(prj, function)?;
-        if !overview(&s.sym) || overview(&req.symbol) || prj.pages[req.page].kind == PageKind::Overview {
+        let drawn = prj.symbol(&s.sym).is_some_and(|def| s.func(&def) == Func::Overview);
+        let placed = prj.symbol(&req.symbol).is_some_and(|symbol| symbol.func == Func::Overview);
+        if !drawn || placed || prj.pages[req.page].kind == PageKind::Overview {
             return None;
         }
         (0..prj.pages.len()).filter(|i| prj.pages[*i].symbols.iter().any(|s| s.id == function || s.function == function)).find_map(|i| self.page_holder(i))
@@ -875,6 +877,7 @@ impl App {
             Cmd::ConnectionPoints => self.editor.show_pins = !self.editor.show_pins,
             Cmd::RevisionMarks => self.editor.show_revision_marks = !self.editor.show_revision_marks,
             Cmd::MacroBoxes => self.editor.show_macro_boxes = !self.editor.show_macro_boxes,
+            Cmd::SwitchedOffOptions => self.shell.hide_switched_off = !self.shell.hide_switched_off,
             Cmd::WireColours => {
                 let args = json!({ "enabled": !self.session.prj.wire_colors });
                 if let Err(e) = command_step(&mut self.session, &self.plugins, "set_wire_colors", args) {

@@ -961,6 +961,7 @@ Working plane	Werkvlak
 X position in mm (window macros)	X-positie in mm (venstermacro's)
 Y position in mm, downwards (window macros)	Y-positie in mm, naar beneden (venstermacro's)
 Yes	Ja
+Yes / no	Ja / nee
 Zs max (Ω)	Zs max (Ω)
 access denied	toegang geweigerd
 approved	goedgekeurd
@@ -991,6 +992,7 @@ yes	ja
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} heeft al een montagevlak {}
 {} cannot be operated by hand	{} kan niet handmatig worden bediend
+{} changes of the operation journal were not in the files yet: they were replayed	{} wijzigingen van het bewerkingsjournaal stonden nog niet in de bestanden: ze zijn opnieuw toegepast
 {} circuits	{} stroomkringen
 {} does not stand on the floor: choose a part marked for floor mounting	{} staat niet op de vloer: kies een artikel dat voor vloermontage is gemarkeerd
 {} exists already	{} bestaat al

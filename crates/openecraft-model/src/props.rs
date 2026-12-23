@@ -243,7 +243,7 @@ pub fn apply_scheme(symbols: &Symbols, s: &mut SymbolInst, scheme: &Scheme, id: 
 
 /// Makes a scheme the default of a symbol variant (empty `scheme_name`: none).
 pub fn set_default(prj: &mut Project, symbol: &str, scheme_name: &str) -> Result<(), String> {
-    let symbol = crate::symlib::scale_of(symbol.trim()).0;
+    let symbol = crate::symlib::library_key(symbol.trim());
     if prj.symbol(symbol).is_none() {
         return Err(tr_fmt!("Unknown symbol: {}", symbol));
     }
@@ -396,7 +396,7 @@ pub fn rename_scheme(prj: &mut Project, name: &str, new_name: &str) -> Result<()
     };
     prj.property_db.symbol_schemes.values_mut().for_each(by_name);
     prj.property_db.functions.iter_mut().for_each(|d| by_name(&mut d.scheme));
-    prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).for_each(|s| by_name(&mut s.scheme));
+    prj.each_symbol_mut(&mut |s| by_name(&mut s.scheme));
     prj.property_db.schemes[at].name = new_name.into();
     let ids = prj.library_ids.entry(KIND.into()).or_default();
     ids.remove(name);
@@ -412,9 +412,11 @@ pub fn remove_scheme(prj: &mut Project, name: &str) {
     prj.property_db.schemes.retain(|s| s.name != name);
     prj.property_db.symbol_schemes.retain(|_, r| !used(r));
     prj.property_db.functions.iter_mut().filter(|d| used(&d.scheme)).for_each(|d| d.scheme.clear());
-    for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| used(&s.scheme)) {
-        s.scheme.clear();
-    }
+    prj.each_symbol_mut(&mut |s| {
+        if used(&s.scheme) {
+            s.scheme.clear();
+        }
+    });
     if let Some(ids) = prj.library_ids.get_mut(KIND) {
         ids.remove(name);
     }

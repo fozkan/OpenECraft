@@ -40,37 +40,8 @@ pub(crate) fn tags_of(pages: &[Page]) -> BTreeSet<String> {
     tags
 }
 
-/// Takes pages out as a subproject: returns the subproject and records it (its pages
-/// locked) in `prj`.
-pub fn extract(prj: &mut Project, name: &str, description: &str, pages: &[u64], date: &str) -> Result<Project, String> {
-    let name = name.trim();
-    if name.is_empty() {
-        return Err(tr("The subproject needs a name").into());
-    }
-    if prj.subprojects.child(name).is_some_and(|c| c.out) {
-        return Err(tr_fmt!("Subproject {} is already out", name));
-    }
-    if pages.is_empty() {
-        return Err(tr("Choose the pages of the subproject").into());
-    }
-    let chosen: BTreeSet<u64> = pages.iter().copied().collect();
-    for c in prj.subprojects.children.iter().filter(|c| c.out) {
-        if c.pages.iter().any(|p| chosen.contains(p)) {
-            return Err(tr_fmt!("Pages of subproject {} cannot be taken out again", c.name));
-        }
-    }
-    for &id in pages {
-        let pg = prj.pages.iter().find(|p| p.id == id).ok_or_else(|| tr_fmt!("No page with id {}", id))?;
-        if pg.kind.enclosure().is_some() {
-            return Err(tr_fmt!("Page {}: mounting layout pages stay in the main project", pg.name));
-        }
-    }
-    if let Some(o) = prj.model_options.parked_on(&chosen).first() {
-        return Err(tr_fmt!("Activate option {} first: it hides content of these pages", o));
-    }
-
-    let mut sub = prj.clone();
-    sub.pages.retain(|p| chosen.contains(&p.id));
+/// Leaves in `sub`, a copy of `prj` with the pages of a subproject, the data these pages use.
+fn keep_used(sub: &mut Project, prj: &Project) {
     let tags = tags_of(&sub.pages);
     sub.devices.retain(|t, _| tags.contains(t));
     sub.cables.retain(|c| tags.contains(&c.tag));
@@ -98,6 +69,39 @@ pub fn extract(prj: &mut Project, name: &str, description: &str, pages: &[u64], 
         o.members.retain(|id| ids.contains(id));
     }
     sub.model_options.options.retain(|o| !o.members.is_empty());
+}
+
+/// Takes pages out as a subproject: returns the subproject and records it (its pages
+/// locked) in `prj`.
+pub fn extract(prj: &mut Project, name: &str, description: &str, pages: &[u64], date: &str) -> Result<Project, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(tr("The subproject needs a name").into());
+    }
+    if prj.subprojects.child(name).is_some_and(|c| c.out) {
+        return Err(tr_fmt!("Subproject {} is already out", name));
+    }
+    if pages.is_empty() {
+        return Err(tr("Choose the pages of the subproject").into());
+    }
+    let chosen: BTreeSet<u64> = pages.iter().copied().collect();
+    for c in prj.subprojects.children.iter().filter(|c| c.out) {
+        if c.pages.iter().any(|p| chosen.contains(p)) {
+            return Err(tr_fmt!("Pages of subproject {} cannot be taken out again", c.name));
+        }
+    }
+    for &id in pages {
+        let pg = prj.pages.iter().find(|p| p.id == id).ok_or_else(|| tr_fmt!("No page with id {}", id))?;
+        if pg.kind.enclosure().is_some() {
+            return Err(tr_fmt!("Page {}: mounting layout pages stay in the main project", pg.name));
+        }
+    }
+
+    let mut sub = prj.clone();
+    sub.pages.retain(|p| chosen.contains(&p.id));
+    // The switched-off pages stay here; what is switched off on the chosen ones goes along with its data.
+    sub.drop_switched_off_pages();
+    sub.with_all_options(|sub| keep_used(sub, prj));
     sub.subprojects = Subprojects {
         parent: Some(Parent { project: prj.info.name.clone(), name: name.into(), pages: pages.to_vec(), exported: date.into() }),
         children: Vec::new(),
@@ -156,9 +160,15 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
     if sub.next_id < child.first_id {
         return Err(tr_fmt!("The file is from an earlier extraction of subproject {}", child.name));
     }
-    if let Some(o) = sub.model_options.options.iter().find(|o| !o.parked.is_empty()) {
-        return Err(tr_fmt!("Activate option {} in the subproject first", o.name));
-    }
+    // Both sides whole: the options of the project then say what is in effect of the pages that come back.
+    let mut sub = sub.clone();
+    let off = sub.switch_all_options_on();
+    Ok(prj.with_all_options(|prj| insert_whole(prj, &sub, &off, child, date)))
+}
+
+/// Puts the pages of `sub` in the place of those of `child`, the content of all options in effect on both
+/// sides; `off`: the options the subproject has switched off.
+fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, date: &str) -> Inserted {
     let old: BTreeSet<u64> = child.pages.iter().copied().collect();
     let removed: Vec<Page> = prj.pages.iter().filter(|p| old.contains(&p.id)).cloned().collect();
     let at = prj.pages.iter().position(|p| old.contains(&p.id)).unwrap_or(prj.pages.len());
@@ -258,20 +268,18 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
     take_rows(prj, sub, &inserted_objects, &moved);
 
     // Option assignments of the inserted pages.
-    let ids: BTreeSet<u64> = prj.pages.iter().skip(at).take(pages_inserted).flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();
-    let removed_ids: BTreeSet<u64> = removed.iter().flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();
     for o in &mut prj.model_options.options {
-        o.members.retain(|id| !removed_ids.contains(id));
+        o.members.retain(|id| !removed_objects.contains(id));
     }
     for so in &sub.model_options.options {
-        let members: Vec<u64> = so.members.iter().copied().filter(|id| ids.contains(id)).collect();
+        let members: BTreeSet<u64> = so.members.iter().filter(|id| inserted_objects.contains(id)).map(|id| moved.get(id).copied().unwrap_or(*id)).collect();
         if members.is_empty() {
             continue;
         }
-        if prj.model_options.get(&so.name).is_none() {
-            prj.model_options.options.push(crate::options::ModelOption { name: so.name.clone(), description: so.description.clone(), condition: so.condition.clone(), ..Default::default() });
+        match prj.model_options.options.iter_mut().find(|o| o.name == so.name) {
+            Some(o) => o.members.extend(members),
+            None => prj.model_options.options.push(crate::options::ModelOption { active: !off.contains(&so.name), members, ..so.clone() }),
         }
-        crate::options::assign(prj, &so.name, &members)?;
     }
 
     let c = prj.subprojects.children.iter_mut().find(|c| c.name == child.name).expect("child exists");
@@ -280,7 +288,7 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
     c.inserted = date.into();
     c.locked_before.clear();
     prj.normalize();
-    Ok(Inserted { name: child.name, pages_removed: removed.len(), pages_inserted, devices: sub.devices.len(), parts: sub.parts.len(), renumbered })
+    Inserted { name: child.name, pages_removed: removed.len(), pages_inserted, devices: sub.devices.len(), parts: sub.parts.len(), renumbered }
 }
 
 /// Takes the property rows of the inserted pages, devices and cables from the subproject

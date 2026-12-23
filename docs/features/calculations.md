@@ -83,7 +83,8 @@ busbar to a circuit breaker – is protected against overload by that device
 - *Temperature-rise verification* (IEC 61439-1, 10.10.4), per enclosure of the panel
   layout and apart from its cooling estimate: every circuit is loaded to 80 % of the
   rated current of its devices, so a device whose part has a `Rated current` counts
-  0.8² = 64 % of its `Power loss` (losses grow with I²), other devices their whole loss,
+  0.8² = 64 % of its `Power loss` (losses grow with I²), other devices and a
+  *Power loss* set for the single device their whole loss,
   the additional loss of the enclosure in full. A single compartment up to 630 A whose
   enclosure part gives its permissible power loss (`Permissible power loss: 250 W` or
   `Power loss at 20 K: 87.2 W`) is verified when the loss stays within it and the

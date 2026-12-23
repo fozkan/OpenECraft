@@ -809,6 +809,9 @@ fn symbol_id(a: &Args) -> Result<u64, String> {
 
 fn assign_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = symbol_id(a)?;
+    if let Some(problem) = functions::assign_problem(prj, id, a.req("function")) {
+        return Err(problem);
+    }
     functions::assign(prj, id, a.req("function"))?;
     let (_, sym) = properties::find_symbol(prj, id).unwrap();
     let f = functions::of_symbol(prj, sym).map(|d| d.key.clone());

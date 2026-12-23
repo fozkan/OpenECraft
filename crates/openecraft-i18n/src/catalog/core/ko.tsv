@@ -83,7 +83,6 @@ Accumulator	어큐뮬레이터
 Accuracy	정확도
 Accuracy class	정확도 등급
 Activate option {} first: it hides content of these pages	먼저 옵션 {}을(를) 활성화하세요. 이 옵션이 해당 페이지의 내용을 숨깁니다
-Activate option {} in the subproject first	먼저 하위 프로젝트에서 옵션 {}을(를) 활성화하세요
 Activate option {} in the target project first	먼저 대상 프로젝트에서 옵션 {}을(를) 활성화하세요
 Active representation types	활성 표현 유형
 Actuated by	작동 장치
@@ -748,6 +747,8 @@ Full page name (=A1+CAB1&EFS/3)	전체 페이지 이름(=A1+CAB1&EFS/3)
 Fullest stretch (mm)	가장 많이 찬 구간(mm)
 Function and location	기능 및 위치
 Function category	기능 범주
+Function definition {} does not fit the symbol {}: it is for another kind of function	기능 정의 {}은(는) 심벌 {}에 맞지 않습니다: 다른 종류의 기능용입니다
+Function definition {} has {} connection points, the symbol {} only {}	기능 정의 {}의 연결점은 {}개이지만 심벌 {}은(는) {}개뿐입니다
 Function of the page	페이지 기능
 Function text shown	표시되는 기능 텍스트
 Function, installation site and location	기능, 설치 장소 및 위치
@@ -1252,6 +1253,7 @@ No light	빛 없음
 No luminaire of the room shines	방의 조명기구가 빛을 내지 않습니다
 No luminaire {}	조명기구 {} 없음
 No luminaires	조명기구 없음
+No option content is kept without a page under the id {}	id {}에 페이지 없이 보관된 옵션 내용이 없습니다
 No option {}	옵션 {}이(가) 없습니다
 No page or page item with id {}	ID가 {}인 페이지 또는 페이지 항목이 없습니다
 No pin {} on plug {}	플러그 {1}에 핀 {0}이(가) 없습니다
@@ -1333,7 +1335,9 @@ One schematic page, the potentials of IEC 60204-1	회로도 페이지 한 개, I
 One-way flow control valve	일방향 유량 제어 밸브
 Only a luminaire on the ceiling hangs below it	천장의 조명기구만 아래로 매달 수 있습니다
 Only a luminaire on the ceiling is moved on the floor plan	천장의 조명기구만 평면도에서 이동할 수 있습니다
+Only a place on the line of the rail takes an offset	레일의 선 위의 위치에만 거리를 지정할 수 있습니다
 Only another enclosure can be bayed there	그곳에는 다른 외함만 연결할 수 있습니다
+Only devices are mounted on a rail	레일에는 기기만 장착됩니다
 Only revisions that are not released can be submitted	릴리스되지 않은 개정만 제출할 수 있습니다
 Only symbols of the symbol library can be scaled	기호 라이브러리의 기호만 배율을 바꿀 수 있습니다
 Only {}	{}만
@@ -1345,6 +1349,8 @@ Operating hours	운전 시간
 Operating range of the coil	코일 작동 범위
 Operator desk	조작 데스크
 Operator panel	조작 패널
+Option content {} is kept without a page: its page {} no longer exists	옵션 내용 {}은(는) 페이지 없이 유지됩니다: 해당 페이지 {}이(가) 더 이상 없습니다
+Option content {} is kept without a page: the project holds another state of it	옵션 내용 {}은(는) 페이지 없이 유지됩니다: 프로젝트에 다른 상태가 있습니다
 Option {} is inactive: its content is hidden	옵션 {}이(가) 비활성 상태입니다. 해당 내용이 숨겨져 있습니다
 Option {}: {}	옵션 {}: {}
 Option {}: {} assigned objects no longer exist	옵션 {}: 할당된 개체 {}개가 더 이상 존재하지 않습니다
@@ -1441,6 +1447,7 @@ Page structure (=A1+CAB1)	페이지 구조(=A1+CAB1)
 Page types	페이지 유형
 Page {} has no single-line symbols	{} 페이지에 단선 심볼이 없습니다
 Page {} is locked	페이지 {}이(가) 잠겨 있습니다
+Page {} is no schematic, overview or graphics page: it takes no objects	페이지 {}은(는) 회로도, 개요 또는 그래픽 페이지가 아니므로 개체를 배치할 수 없습니다
 Page {} is out in subproject {}: insert or discard the subproject first	페이지 {}이(가) 하위 프로젝트 {}(으)로 분리되어 있습니다: 먼저 하위 프로젝트를 다시 삽입하거나 취소하십시오
 Page {} is released: it cannot be changed	페이지 {}이(가) 릴리스되었습니다. 변경할 수 없습니다
 Page {} is released: unlock it to rename its devices	페이지 {}이(가) 릴리스되었습니다. 장치 이름을 바꾸려면 잠금을 해제하십시오
@@ -1569,6 +1576,7 @@ Power factor	역률
 Power factor cos phi	역률 cos phi
 Power factor meter	역률계
 Power loss (W)	전력 손실(W)
+Power loss of the parts	부품의 전력 손실
 Power module	전원 모듈
 Power per area (W/m²)	면적당 전력 (W/m²)
 Power supplies, transformers	전원 공급 장치, 변압기
@@ -1795,6 +1803,8 @@ Routing list (3D)	배선 경로 목록(3D)
 Row {} not found	행 {}을(를) 찾을 수 없음
 Row {}: no job	{}행: 작업 없음
 Row {}: unknown status {}	{}행: 알 수 없는 상태 {}
+Rule check {}	규칙 검사 {}
+Rule checks	규칙 검사
 Rule set verification	규칙 세트 검증
 Rule {}: no macro {}	규칙 {}: 매크로 {} 없음
 Rule {}: {}	규칙 {}: {}
@@ -1817,6 +1827,7 @@ Safety integrity level (SIL)	안전 무결성 수준(SIL)
 Safety relay	안전 릴레이
 Safety relays need their performance level (ISO 13849-1, 6.3)	안전 릴레이에는 성능 수준이 필요합니다(ISO 13849-1, 6.3)
 Safety relevant	안전 관련
+Safety row {}	안전 행 {}
 Safety-related parts of control systems: reliability data of the safety devices	제어 시스템의 안전 관련 부품: 안전 장치의 신뢰성 데이터
 Sales area	판매 공간
 Salinity meter	염도계
@@ -2166,6 +2177,7 @@ The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아�
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
 The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
 The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
+The middle of the device would not be on the rail	기기의 중심이 레일 위에 있지 않게 됩니다
 The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다
 The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
@@ -2233,6 +2245,7 @@ The workbook has no sheet	통합 문서에 시트가 없습니다
 The working plane has to lie between the floor and the ceiling at {} mm	작업면은 바닥과 천장 사이 {} mm에 있어야 합니다
 The year of weather does not hold the 8760 hours of a year	연간 기상에 한 해 8760시간이 모두 있지 않습니다
 There is no element at place {}	위치 {}에 요소가 없습니다
+There is no mounting rail on the face of the device	기기의 면에 장착 레일이 없습니다
 Thermal overload relay	열동형 과부하 계전기
 Thermal overload relay 1-pole	열동형 과부하 릴레이 1극
 Thermal overload relay 2-pole	열동형 과부하 릴레이 2극
@@ -2351,10 +2364,12 @@ Unknown cable {}	알 수 없는 케이블 {}
 Unknown copy scope {}: give full, without_reports, header or interactive	알 수 없는 복사 범위 {}: full, without_reports, header 또는 interactive를 지정하세요
 Unknown function {}	알 수 없는 함수 {}
 Unknown function {} in the formula	수식에 알 수 없는 함수 {}이(가) 있습니다
+Unknown handle: {}	알 수 없는 기준점: {}
 Unknown job {}	알 수 없는 작업 {}
 Unknown kind of furniture: {}	알 수 없는 가구 종류: {}
 Unknown letter-code class: {}	알 수 없는 문자 코드 클래스: {}
 Unknown macro	알 수 없는 매크로
+Unknown mounting point: {}	알 수 없는 장착점: {}
 Unknown name {} in the formula	수식에 알 수 없는 이름 {}이(가) 있습니다
 Unknown object: {}	알 수 없는 개체: {}
 Unknown representation type: {}	알 수 없는 표현 유형: {}
@@ -2468,7 +2483,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	{}의 값 개수가 잘못되었습니다
 XLPE / EPR (90 °C)	XLPE / EPR(90 °C)
 Year of construction	제작 연도
-Yes / no	예 / 아니요
 Zener diode	제너 다이오드
 above	위쪽
 accepted	수락됨
@@ -2584,7 +2598,9 @@ yellow	노랑
 {} (routed)	{}(배선 경로)
 {} (set on another wire of this connection)	{}(이 연결의 다른 전선에 설정됨)
 {} ({}) is not connected to the equipotential bonding	{}({})이(가) 등전위 본딩에 연결되어 있지 않습니다
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} 및 {}은(는) 모두 단자대, 플러그 또는 PLC 카드이므로 결합할 수 없습니다
 {} and {} are not selective	{}와(과) {}이(가) 선택 차단되지 않습니다
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} 및 {}은(는) 모두 검사 및 시험 보고서에 결과가 있습니다. 먼저 하나의 결과를 삭제하십시오
 {} and {} join more than one connection	{}와 {}은(는) 둘 이상의 연결에 해당합니다
 {} cannot be changed	{}은(는) 변경할 수 없습니다
 {} cannot be removed	{}을(를) 제거할 수 없습니다
@@ -2618,6 +2634,7 @@ yellow	노랑
 {} is a built-in property	{}은(는) 기본 제공 속성입니다
 {} is a built-in scheme	{}은(는) 기본 제공 스키마입니다
 {} is a busbar machine and makes no sheets	{}은(는) 부스바 가공기이므로 판금을 가공하지 않습니다
+{} is a cable or a harness and cannot be merged with a device	{}은(는) 케이블 또는 하네스이므로 장치와 결합할 수 없습니다
 {} is a colour code of IEC 60757	{}은(는) IEC 60757의 색상 코드입니다
 {} is a further placement of a function with another device tag	{}은(는) 다른 장치 태그를 가진 기능의 추가 배치입니다
 {} is a further placement of a placement, not of a function	{}은(는) 기능이 아니라 배치의 추가 배치입니다
@@ -2837,6 +2854,8 @@ yellow	노랑
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 단자 {}이(가) 바닥에서 {} mm 높이에 있습니다. 최소 {} mm가 필요합니다
 {}: the busbar {} of earth electrode {} does not exist	{0}: 접지극 {2}의 부스바 {1}이(가) 없습니다
 {}: the class {} has the letter code {} in {}	{}: 클래스 {}의 문자 코드는 {}입니다({} 기준)
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: 구속 {} ({})이(가) 없는 요소 또는 점을 가리킵니다
+{}: the constraint {} ({}) of {} is off by {}	{}: 구속 {} ({}), {}: 편차 {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: {}의 컷아웃이 도어 날개 사이의 이음새에 걸쳐 있어 수작업으로 가공합니다
 {}: the device has its main function at symbol {}; place that function instead	{}: 장치의 주 기능은 심볼 {}에 있습니다. 그 기능을 배치하세요
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: 장치에 패널 레이아웃에 배치할 주 기능이 없습니다. place_panel_device를 사용하세요

@@ -75,7 +75,7 @@ pub fn pattern_copy(prj: &mut Project, enc: usize, ids: &[u64], nx: usize, ny: u
                 };
                 let id = mapping[&o.id];
                 let mut copy = PanelItem { id, x: o.x + px * col as f32, y: o.y + py * row as f32, anchor: Default::default(), group, ..o.clone() };
-                if copy.mounted_on!=0 {copy.mounted_on=mapping.get(&copy.mounted_on).copied().unwrap_or(0);copy.mounting_explicit=true;}
+                if copy.mounted_on!=0 {copy.mounted_on=mapping.get(&copy.mounted_on).copied().unwrap_or(0);copy.mounting_explicit=true;copy.unpair_loose();}
                 prj.layout.enclosures[enc].items.push(copy);
                 out.push(id);
             }

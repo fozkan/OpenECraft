@@ -279,6 +279,7 @@ Ask again before this change	Před touto změnou se znovu zeptat
 Ask or tell the assistant… # names a page or device, / a prompt	Zeptejte se asistenta nebo mu zadejte úkol… # označuje stránku nebo přístroj, / prompt
 Ask the AI assistant	Zeptat se asistenta AI
 Ask the AI assistant about the selection	Zeptat se asistenta AI na výběr
+Asks before the two devices are joined	Před sloučením obou přístrojů se zeptá
 Aspects of the pages	Aspekty stránek
 Aspects, identifiers and work areas as a file for other projects	Aspekty, identifikátory a pracovní oblasti jako soubor pro jiné projekty
 Assembly {}	Sestava {}
@@ -617,7 +618,7 @@ Consecutive addresses from the start byte, in schematic order	Po sobě jdoucí a
 Contact image of coils and overload relays	Zrcadlo kontaktů cívek a tepelných relé
 Contact image placed by hand	Zrcadlo kontaktů umístěno ručně
 Contacts with connection points	Kontakty s přípojnými body
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Obsah neaktivní volby je skrytý: nekreslí se, nevyhodnocuje, nevykazuje ani neexportuje.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Obsah neaktivní volby se nevyhodnocuje, nevykazuje ani neexportuje. Na své stránce je nakreslen bledě, nebo je skrytý (Zobrazení › Vypnuté volby).
 Context	Kontext
 Control point {} added to {}: routing again…	Průchozí bod {} přidán k {}: nové vedení…
 Control point {} of {} moved: routing again…	Průchozí bod {} prvku {} přesunut: nové vedení…
@@ -798,6 +799,7 @@ Device numbering…	Číslování přístrojů…
 Device properties	Vlastnosti přístroje
 Device selection	Výběr přístroje
 Device tags, separated by commas	Označení přístrojů oddělená čárkami
+Device {} exists: {} joins it with its functions, parts and places.	Přístroj {} existuje: {} se s ním sloučí včetně funkcí, dílů a umístění.
 Device, terminal, wire and cable markers for marking software	Štítky přístrojů, svorek, vodičů a kabelů pro software pro značení
 Devices ({})	Přístroje ({})
 Devices are not copied: a device is placed once.	Přístroje se nekopírují: přístroj se umisťuje jen jednou.
@@ -920,6 +922,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary pod ostatní stejného druhu
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Vykreslí symbol větší nebo menší; jeho texty si zachovají velikost a připojené vodiče se přizpůsobí
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Kreslí bledě to, co vypnuté volby ponechávají na stránkách, jinak je to skryté; nikdy se to netiskne
 Drilling list (CSV)	Seznam vrtání (CSV)
 Drilling list of this face (CSV)	Seznam otvorů této plochy (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Vrtací obrazec zobrazené plochy jako DXF, DWG nebo CSV
@@ -1314,6 +1317,7 @@ Import workspaces…	Importovat pracovní prostory…
 Imported	Importováno
 Imported {}	Importováno: {}
 Imported {} entries of the property library	Importováno {} položek knihovny vlastností
+Imported {} entries of the property library; kept the project's newer revisions of {}	Importováno {} položek knihovny vlastností; zachovány novější revize projektu: {}
 Imported {} into the parts database	Do databáze artiklů importováno: {}
 Imported {} macros	Importováno maker: {}
 Imported {} page templates	Importováno šablon stránek: {}
@@ -1593,6 +1597,7 @@ Measured	Naměřeno
 Measures against common cause failure (at least 65 points)	Opatření proti poruchám se společnou příčinou (alespoň 65 bodů)
 Median illuminance outside	Medián venkovní osvětlenosti
 Merge a symbol library file	Sloučit soubor knihovny symbolů
+Merge devices	Sloučit přístroje
 Merged with the parts already known: {}	Sloučeno s již známými díly: {}
 Messages ({})	Zprávy ({})
 Messages of this session	Zprávy této relace
@@ -1844,6 +1849,7 @@ Not declared	Neuvedeno
 Not every setting of the settings files of this computer could be read	Ne všechna nastavení ze souborů nastavení tohoto počítače bylo možné načíst
 Not found: {}	Nenalezeno: {}
 Not imported, as a standard of the project has them: {}	Neimportováno, protože je má norma projektu: {}
+Not imported, as the project has newer revisions of them: {}	Neimportováno, protože projekt má jejich novější revize: {}
 Not in the project parts – synchronize in parts management	Není mezi artikly projektu – synchronizujte ve správě artiklů
 Not known until the project is checked again	Není známo, dokud nebude projekt znovu zkontrolován
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
@@ -2041,6 +2047,7 @@ Page templates (JSON) from another project	Šablony stránek (JSON) z jiného pr
 Page tree	Strom stránek
 Page {} (deleted)	Stránka {} (odstraněna)
 Page {} ({})	Stránka {} ({})
+Page {} belongs to option {}, which is switched off.	Stránka {} patří k volbě {}, která je vypnutá.
 Page {} cannot be told apart by its name, rename it first	Stránku {} nelze rozlišit podle názvu, nejprve ji přejmenujte
 Page {} is locked by {}: nothing can be copied onto it.	Stránka {} je uzamčena uživatelem {}: nelze na ni nic kopírovat.
 Page {} is now page {}	Stránka {} je nyní stránka {}
@@ -2864,8 +2871,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Otevřít nebo zavřít dveře rozvaděče (přístroje na dveřích a jejich vodiče se pohybují s nimi); úhel je v nabídce pravého kliknutí
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Vyklopit výklopné rámy z otevřeného rozváděče nebo zpět: co je na rámu namontováno, otáčí se s ním, jeho vodiče až k závěsu
 Switch off the check \"{}\"	Vypnout kontrolu \"{}\"
+Switch the option on	Zapnout volbu
 Switched off for this installation ({})	Vypnuto pro tuto instalaci ({})
 Switched off on this computer ({})	Vypnuto na tomto počítači ({})
+Switched-off option	Vypnutá volba
+Switched-off options	Vypnuté volby
 Switches	Spínače
 Switches the options with a condition by the configurator options	Přepne volby s podmínkou podle voleb konfigurátoru
 Switches to this workspace with its panes at their default places	Přepne do tohoto pracovního prostoru s panely na jejich výchozích místech
@@ -2970,6 +2980,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Denní světlo místností za meteorologický rok pozemku: podíl hodin využití, v nichž samo dosáhne požadované osvětlenosti, příliš tmavé a příliš světlé hodiny, hodiny slunce a každá hodina roku vybrané místnosti
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Dny zleva doprava, hodiny každého zdola nahoru, v barvách průměrné osvětlenosti přes pracovní rovinu; čáry vyznačují hodiny využití
 The definition was changed meanwhile: Save replaces that version	Definice se mezitím změnila: Uložit nahradí tuto verzi
+The description and the values of the existing device stay; only missing ones are filled in.	Popis a hodnoty existujícího přístroje zůstanou; doplní se jen chybějící.
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Přístroj nebo odbočná krabice obvodu, ze které vede kabel dalšího přístroje: tam se obvod větví
 The devices do not fit onto the rail	Přístroje se na lištu nevejdou
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Přístroje simulace s jejich stavem, napětím a proudem a scénáře projektu
@@ -3041,12 +3052,14 @@ The names of the pages follow	Názvy stránek se změní s tím
 The new features of every version of OpenECraft, one page per version	Nové funkce každé verze OpenECraft, jedna stránka na verzi
 The new symbol cuts {} wires	Vodiče přerušené novým symbolem: {}
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Další kliknutí nebo zadaný bod se stane základním bodem této stránky: stavový řádek ukazuje souřadnice vůči němu a zadané x y začínají od něj; !x y zadá bod stránky
+The object belongs to option {}, which is switched off.	Objekt patří k volbě {}, která je vypnutá.
 The object has changed in the meantime	Objekt se mezitím změnil
 The open project already has your version	Otevřený projekt již obsahuje vaši verzi
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	Otevřený projekt má změny, které ještě nejsou uloženy na projektovém serveru. Budete dotázáni, zda je nejprve uložit; do kopie patří jen uložené změny.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Otevřený projekt je místní obnovovací kopie tohoto projektu. Jeho změny nejsou na projektovém serveru a nepatří do kopie.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Otevřený projekt je místní obnovovací kopie. Jeho změny nejsou uloženy na serveru projektů; než se sdílený projekt otevře, rozhodnete, zda je uložit místně, nebo zahodit.
 The open project keeps its own number of undo steps: {}	Otevřený projekt má vlastní počet kroků zpět: {}
+The page belongs to a switched-off option – read only	Stránka patří k vypnuté volbě – pouze pro čtení
 The page has changed	Stránka se změnila
 The page keeps this grid size; the other pages use yours	Stránka si ponechá tuto velikost mřížky; ostatní stránky používají vaši
 The page name gets the section number	Název stránky dostane číslo oddílu
@@ -3614,6 +3627,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} v {}, {}
 {} attached to {}	{} připojena k {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} patří do složky projektu. Vyberte tuto složku: prohlížeč požádá o čtení jejích souborů, uchová kopii projektu ve svém souborovém systému a otevře ji tam. Složka ve vašem počítači zůstane beze změny.
+{} belongs to option {}, which is switched off.	{} patří k volbě {}, která je vypnutá.
 {} bundles, {} branch points	Svazky: {}, body odbočení: {}
 {} bundles, {} branch points, {} cable ties	Svazky: {}, body odbočení: {}, stahovací pásky: {}
 {} bus cables created	Vytvořeno sběrnicových kabelů: {}

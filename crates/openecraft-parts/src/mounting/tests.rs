@@ -214,3 +214,12 @@ fn restricted_areas_round_trip_through_text_and_csv() {
     let csv = crate::csv::to_csv(std::slice::from_ref(&p));
     assert_eq!(crate::csv::from_csv(&csv).unwrap()[0].mounting_data.restricted, p.mounting_data.restricted);
 }
+
+#[test]
+fn power_loss_from_the_mounting_data_or_the_tech_data() {
+    let mut p = Part { tech_data: "Clearance: 25 mm\nPower loss: 7,5 W".into(), ..Default::default() };
+    assert_eq!(p.power_loss(), Some(7.5));
+    p.mounting_data.power_loss = 13.0;
+    assert_eq!(p.power_loss(), Some(13.0));
+    assert_eq!(Part::default().power_loss(), None);
+}

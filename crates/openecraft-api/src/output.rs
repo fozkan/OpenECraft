@@ -717,6 +717,8 @@ fn run_view(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
     let path: Vec<String> = a.value("group").and_then(Value::as_array).into_iter().flatten().map(|k| k.as_str().map_or_else(|| k.to_string(), str::to_string)).collect();
     let group = root.at(&path).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The view {} has no group {}", def.name, path.join(" / "))))?;
     let below = |c: &openecraft_view::TreeNode| json!({ "path": path.iter().chain([&c.key]).collect::<Vec<_>>(), "title": c.title, "count": c.count });
+    // The titles and the cells of the rows read their properties without a walk through the pages.
+    let _kept = (!def.columns.is_empty() || !def.leaf.trim().is_empty()).then(|| openecraft_core::properties::keep_device_symbols(prj));
     let row = |&i: &usize| {
         let r = &found.rows[i];
         let target = openecraft_view::target(&idx, r);

@@ -11,6 +11,7 @@ use openecraft_core::letter_codes;
 use openecraft_core::model::Project;
 use openecraft_core::numbering::{self, DeviceNumbering};
 use openecraft_core::ops;
+use openecraft_core::panel;
 use openecraft_core::parts::{self, PartsDb};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -38,7 +39,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "list_placements",
-        help: tr_const!("Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d …)"),
+        help: tr_const!("Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d, layout_3d …)"),
         params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
         run: |c, a| list_placements(c.project(), a),
     },
@@ -93,6 +94,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("tag", Kind::Str, tr_const!("Current device tag")),
             param("new_tag", Kind::Str, tr_const!("New device tag")),
+            optional("merge", Kind::Bool, tr_const!("Join the device of the new tag when it exists: functions, parts and data go to it (default off)")),
         ],
         run: rename_device,
     },
@@ -559,6 +561,7 @@ fn list_placements(prj: &Project, a: &Args) -> Result<Value, String> {
         return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag)));
     }
     let mains = openecraft_core::placements::main_candidates(prj, tag);
+    let sites = if found.iter().any(|p| p.ty.key == "layout_3d") { panel::site_poses(prj) } else { Vec::new() };
     Ok(Value::Array(
         found
             .iter()
@@ -574,10 +577,36 @@ fn list_placements(prj: &Project, a: &Args) -> Result<Value, String> {
                 };
                 v["function"] = function.into();
                 v["main"] = function.is_some_and(|f| mains.contains(&f)).into();
+                if let (Container::Enclosure(e), "layout_3d") = (p.container, p.ty.key) {
+                    add_poses(prj, &sites, e, p.id, &mut v);
+                }
                 v
             })
             .collect(),
     ))
+}
+
+/// The pose of the panel item `id` of the enclosure `ei` as `pose` (with its `size`), `support` and `room`.
+fn add_poses(prj: &Project, sites: &[panel::SitePose], ei: usize, id: u64, v: &mut Value) {
+    use openecraft_core::panel::poses::{pose, pose_in_room, pose_on_support, Pose};
+    // Without the noise of the last digits.
+    let rounded = |list: &[f32]| list.iter().map(|x| (f64::from(*x) * 1e4).round() / 1e4 + 0.0).collect::<Vec<_>>();
+    let pose_json = |p: &Pose| json!({ "at": rounded(&p.at), "rotation": rounded(&p.rotation) });
+    let e = &prj.layout.enclosures[ei];
+    let Some(it) = e.item(id) else { return };
+    let (own, size) = pose(prj, e, it);
+    v["pose"] = pose_json(&own);
+    v["size"] = json!(rounded(&size));
+    v["support"] = pose_on_support(prj, e, it).map(|(on, p)| {
+        let mut s = pose_json(&p);
+        s["id"] = on.into();
+        s
+    }).into();
+    v["room"] = pose_in_room(prj, sites, ei).map(|(room, p)| {
+        let mut r = pose_json(&p.then(&own));
+        r["name"] = prj.layout.enclosures[room].name.as_str().into();
+        r
+    }).into();
 }
 
 fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {
@@ -624,6 +653,23 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let (old, new) = (a.req("tag").trim(), a.req("new_tag").trim());
     if !prj.all_tags().iter().any(|t| t == old) && !prj.unplaced_tags().any(|t|t==old) {
         return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", old)));
+    }
+    let exists = openecraft_core::placement_ops::meets_device(prj, old, new);
+    let shared = prj.cable(new).is_some() || prj.harnesses.iter().any(|h| h.tag == *new);
+    if new != old && a.flag("merge") && (exists || shared) {
+        if let Some(problem) = openecraft_core::placement_ops::merge_problem(prj, old, new) {
+            return Err(problem);
+        }
+        let released = ops::rename_released(prj, old);
+        if !released.is_empty() {
+            return Err(released.refuse());
+        }
+        openecraft_core::placement_ops::merge_device(prj, old, new);
+        openecraft_core::netlist::ends::align_routes(prj);
+        return Ok(json!({ "old": old, "new": new, "merged": true }));
+    }
+    if exists && openecraft_core::placement_ops::merge_problem(prj, old, new).is_none() {
+        return Err(tr_fmt!("Device {} already exists; with merge, {} joins it", new, old));
     }
     if let Some(problem) = ops::rename_problem_typed(prj, old, new) {
         return Err(problem);

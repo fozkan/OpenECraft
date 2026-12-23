@@ -135,8 +135,8 @@ The workspace is the 3D layout of [layout-3d.md](layout-3d.md) with a harness mo
 - **Variants and electrical configurations** ([E-27-035](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/27-harness-cable-prod.md)). A mechanical
   variant is a layout variant ([layout-3d.md](layout-3d.md)); an electrical configuration is a project *option set*
   naming which wires, connectors and accessories are in. Both reuse the options of the project, so
-  [D-AG05](../roadmap/decisions.md#d-ag05) (where the content of a switched-off option stays) governs them too. That
-  decision is **open**; the harness design is written so that either answer works: a harness document shows one
+  [D-AG05](../roadmap/decisions.md#d-ag05) (the content of a switched-off option stays on its page) governs them too:
+  a harness document shows one
   configuration and a query lists what each configuration contains.
 - **Generation.** A class of [configuration.md](configuration.md) may have an output of kind `harness` that creates
   harness units and wires from a configuration. Provenance and regeneration are as there.
@@ -291,7 +291,8 @@ commands with a place in the ribbon ([windows.md](windows.md)).
 
 ## Open points
 
-1. [D-AG05](../roadmap/decisions.md#d-ag05), open: affects how a switched-off electrical option keeps its wires.
+1. [D-AG05](../roadmap/decisions.md#d-ag05), decided 2026-12-22: a switched-off option keeps its content on its page. How the
+   wires of an electrical configuration, which lie on no page, follow it is open.
 2. Final shape of [layout-3d.md](layout-3d.md); the fields named for `space`, handles and mounting points are fixed
    there, this file follows.
 3. Whether VEC is planned, and when (not in the EPLAN reference).

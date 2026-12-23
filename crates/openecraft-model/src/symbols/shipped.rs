@@ -27,7 +27,7 @@
 //! A placement keeps its key, and an alias draws as if pinned to its standard ([`alias`]).
 
 use super::{Category, SymbolDef};
-use crate::symlib::{to_def, UserSymbol};
+use crate::symlib::{inputs, library_key, to_def, UserSymbol};
 use openecraft_parts::FnKind;
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
@@ -92,6 +92,8 @@ pub(super) struct Shipped {
     kinds: HashMap<&'static str, FnKind>,
     classes: HashMap<&'static str, &'static str>,
     latching: HashSet<&'static str>,
+    /// The symbols with inputs as their files have them, by standard and key.
+    sources: Vec<(&'static str, UserSymbol)>,
     /// The aliases of every alias file, by their old key.
     aliases: Vec<Alias>,
     alias_index: HashMap<&'static str, usize>,
@@ -161,11 +163,14 @@ fn load(all: &[Folder]) -> Shipped {
     assert_eq!(alias_index.len(), aliases.len(), "an alias listed twice");
     // An NFPA alias is read where its drawing is; the aliases of a national set after the files.
     let inline: HashMap<(&str, &str), &'static str> = aliases.iter().filter(|a| a.category.is_none()).map(|a| ((a.standard, a.key), a.alias)).collect();
-    let mut shipped = Shipped { defs: Vec::new(), index: HashMap::new(), drawings: Vec::new(), others: Vec::new(), kinds: HashMap::new(), classes: HashMap::new(), latching: HashSet::new(), aliases: Vec::new(), alias_index: HashMap::new() };
+    let mut shipped = Shipped { defs: Vec::new(), index: HashMap::new(), drawings: Vec::new(), others: Vec::new(), kinds: HashMap::new(), classes: HashMap::new(), latching: HashSet::new(), sources: Vec::new(), aliases: Vec::new(), alias_index: HashMap::new() };
     for (folder, stem, text) in files(&folders) {
         let (standard, item) = read_file(text).unwrap_or_else(|e| panic!("library/{folder}/symbol/{stem}.json: {e}"));
         assert_eq!(standard, folder, "library/{folder}/symbol/{stem}.json names another standard");
         let def = to_def(&item);
+        if !item.inputs.is_empty() || inputs::is_conditional(&item) {
+            shipped.sources.push((folder, item.clone()));
+        }
         if shipped.drawings.last().is_none_or(|d| d.0 != folder) {
             shipped.drawings.push((folder, HashMap::new()));
         }
@@ -220,6 +225,28 @@ fn load(all: &[Folder]) -> Shipped {
     shipped
 }
 
+/// A placed key as the tables of the shipped symbols have it: without values.
+fn plain(key: &str) -> &str {
+    if key.contains('?') { library_key(key) } else { key }
+}
+
+/// Whether a shipped symbol has inputs, in any standard.
+pub fn has_inputs(key: &str) -> bool {
+    get().sources.iter().any(|(_, u)| u.key == plain(key))
+}
+
+/// The shipped symbol `key` of `standard` as its file has it, for one with inputs.
+pub fn source(standard: &str, key: &str) -> Option<&'static UserSymbol> {
+    let key = alias(key).map_or(key, |(_, key)| key);
+    get().sources.iter().find(|(s, u)| *s == standard && u.key == key).map(|(_, u)| u)
+}
+
+/// The file `def` is drawn from, for a shipped symbol with inputs.
+pub fn source_of(def: &SymbolDef) -> Option<&'static UserSymbol> {
+    let key = library_key(def.key);
+    get().sources.iter().map(|(_, u)| u).find(|u| u.key == key && u.name == def.name)
+}
+
 /// The shipped symbol `key`: its first drawing in the order of [`STANDARDS`], or an alias.
 pub(super) fn builtin(key: &str) -> Option<&'static SymbolDef> {
     let shipped = get();
@@ -257,7 +284,7 @@ pub fn alias(key: &str) -> Option<(&'static str, &'static str)> {
 
 /// The IEC symbol a symbol of a national set (GB, GOST, JIS, CH) is drawn like.
 pub fn iec_equivalent(key: &str) -> Option<&'static str> {
-    alias_of(key).filter(|a| a.category.is_some()).map(|a| a.key)
+    alias_of(plain(key)).filter(|a| a.category.is_some()).map(|a| a.key)
 }
 
 /// Every alias, the standards in the order of [`STANDARDS`], each in the order of its alias file.
@@ -267,17 +294,17 @@ pub fn aliases() -> &'static [Alias] {
 
 /// Function kind of a shipped symbol (parts and function templates).
 pub fn iec_kind(key: &str) -> Option<FnKind> {
-    get().kinds.get(key).copied()
+    get().kinds.get(plain(key)).copied()
 }
 
 /// The letter-code class a shipped symbol names (`letter_codes`).
 pub fn shipped_class(key: &str) -> Option<&'static str> {
-    get().classes.get(key).copied()
+    get().classes.get(plain(key)).copied()
 }
 
 /// A shipped switch with a detent: it stays where it was put.
 pub(super) fn latching(key: &str) -> bool {
-    get().latching.contains(key)
+    get().latching.contains(plain(key))
 }
 
 #[cfg(test)]

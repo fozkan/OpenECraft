@@ -2,7 +2,9 @@
 //! (`openecraft-query`, roadmap 2.4, `docs/architecture/queries.md`).
 //!
 //! Inputs are the pages (by key), the list of them, the symbol library, the jumpers of the
-//! terminal strips, the coupled plugs and the rest of the project (everything but the pages). On them:
+//! terminal strips, the coupled plugs, the rows of the device table (by the id of the device) with
+//! the list of their ids and the rest of the project (everything but the pages and the device table).
+//! On them:
 //!
 //! - `page_scan(page, bridge)`: what [`PageScan::new`] finds on one schematic page; reads the
 //!   page, the symbol library and, for a page with terminals on the block of another, the
@@ -13,13 +15,30 @@
 //! - `page_connections(page)`: the page as the connections read it, the placement of the
 //!   symbols none of which connects to anything set aside, so that moving one does not
 //!   change it.
-//! - `connections`: [`connections`] over both netlists, those pages and the rest of the project (the jumpers of the strips among it).
+//! - `device_reads`: what [`connections`] reads of the device table, the parts of each device
+//!   (the part a placed symbol selects, which places it in the panel layout); an edit of a device
+//!   that leaves them equal (its description, its values) stops there.
+//! - `conn_project`: the project the connections read, those pages and the rest, without the device table: they
+//!   read it for the places below only, so that no edit of a device row, a new or deleted one among them, reaches it.
+//! - `places` and `owner_places(page)`: where the panel layout has the devices of the connection points
+//!   ([`place_of`], the one read of the parts of a device), all of them and those of the nets a page owns.
+//! - `scan_paths`, `assigned`, `joints`: the drawn routes, the connections assigned to a harness and the terminals
+//!   joined without a wire (the jumpers of the strips, [`crate::strips::Joints`]), read by every net.
+//! - `net_owners`: the nets of each page that owns some, the first page a net runs over ([`owner`]).
+//! - `page_conns(page)`: [`net_connections`] of the nets the page owns, by the index of the net; reads the
+//!   places of their connection points only, so that a parts edit computes again the pages owning a net whose
+//!   device moved in the panel layout and no other.
+//! - `connections`: those of every page in the order of the nets, then the pre-planned ones ([`planned`]);
+//!   the cable and core of each from the core row that carries it ([`by_core_rows`]), as [`connections`] does.
 //!
 //! [`Netlist::build`] (every page scanned, nothing kept) stays beside it as the oracle of
 //! the equality tests and the answer when a query is cancelled.
 
 use super::*;
-use crate::changes::ChangeSet;
+use crate::changes::{ChangeSet, Input};
+use crate::model::by_device::{is_pending, ByDevice};
+use crate::model::DeviceData;
+use std::collections::{BTreeMap, BTreeSet};
 use openecraft_query::{Db, Durability, Error, Query};
 use std::collections::HashMap;
 
@@ -36,6 +55,15 @@ const HOST: Query<(), Host> = Query { name: "scan_host", run: host };
 const SCAN: Query<(u64, u64), PageScan> = Query { name: "page_scan", run: page_scan };
 const NETLIST: Query<u64, Netlist> = Query { name: "netlist", run: netlist };
 const PAGE_CONNECTIONS: Query<(u64, u64), Page> = Query { name: "page_connections", run: page_connections };
+const DEVICE_READS: Query<(), ByDevice<DeviceData>> = Query { name: "device_reads", run: device_reads };
+const CONN_PROJECT: Query<(), Project> = Query { name: "conn_project", run: conn_project };
+const PLACES: Query<(), Vec<Vec<Place>>> = Query { name: "places", run: places };
+const OWNER_PLACES: Query<u64, HashMap<(usize, usize), Place>> = Query { name: "owner_places", run: owner_places };
+const PATHS: Query<(), paths::Paths> = Query { name: "scan_paths", run: scan_paths };
+const ASSIGNED: Query<(), HashSet<[String; 2]>> = Query { name: "assigned", run: assigned };
+const JOINTS: Query<(), crate::strips::Joints> = Query { name: "joints", run: joints };
+const OWNERS: Query<(), BTreeMap<u64, Vec<usize>>> = Query { name: "net_owners", run: net_owners };
+const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "page_conns", run: page_conns };
 const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run: connections_query };
 
 /// The pages in project order: (key, schematic).
@@ -113,8 +141,20 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
     Ok(page)
 }
 
-fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
-    let (nl, open) = (db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
+/// The device table as [`connections`] reads it: the parts of each device, through
+/// [`crate::model::SymbolInst::selected_part_number`] (`panel::locate_symbol`); nothing else of a row.
+fn device_reads(db: &Db, (): ()) -> Result<ByDevice<DeviceData>, Error> {
+    let ids = db.input::<(), BTreeSet<u64>>("device_ids", &())?;
+    let mut out = ByDevice::new();
+    for id in ids.iter() {
+        let row = db.input::<u64, (String, DeviceData)>("device", id)?;
+        out.insert(row.0.clone(), DeviceData { parts: row.1.parts.clone(), ..DeviceData::default() });
+    }
+    Ok(out)
+}
+
+/// The pages and the rest of the project without the device table, which only [`places`] reads.
+fn conn_project(db: &Db, (): ()) -> Result<Project, Error> {
     let pages = db.input::<(), Pages>("pages", &())?;
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
     for &(key, schematic) in pages.iter() {
@@ -126,7 +166,88 @@ fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
             Page::clone(&held)
         });
     }
-    Ok(connections(&prj, &nl, &open))
+    Ok(prj)
+}
+
+/// The [`Place`] of every symbol with a device tag, by page and symbol: what the connections read of the parts.
+fn places(db: &Db, (): ()) -> Result<Vec<Vec<Place>>, Error> {
+    let mut prj = Project::clone(&*db.get(&CONN_PROJECT, ())?);
+    prj.devices = ByDevice::clone(&*db.get(&DEVICE_READS, ())?);
+    let pos = crate::panel::positions(&prj.layout);
+    let tagged = |s: &SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag());
+    Ok(prj.pages.iter().map(|pg| pg.symbols.iter().map(|s| if tagged(s) { place_of(&prj, &pos, s) } else { (usize::MAX, None) }).collect()).collect())
+}
+
+/// The places of the connection points of the nets `owner` owns, by page and symbol.
+fn owner_places(db: &Db, owner: u64) -> Result<HashMap<(usize, usize), Place>, Error> {
+    let owners = db.get(&OWNERS, ())?;
+    let Some(nets) = owners.get(&owner) else { return Ok(HashMap::new()) };
+    let (open, all) = (db.get(&NETLIST, 0)?, db.get(&PLACES, ())?);
+    Ok(nets.iter().flat_map(|&ni| &open.nets[ni].pins).map(|p| ((p.page, p.sym), all[p.page][p.sym])).collect())
+}
+
+fn scan_paths(db: &Db, (): ()) -> Result<paths::Paths, Error> {
+    Ok(paths::Paths::new(&*db.get(&CONN_PROJECT, ())?, &*db.get(&NETLIST, 0)?))
+}
+
+fn assigned(db: &Db, (): ()) -> Result<HashSet<[String; 2]>, Error> {
+    Ok(crate::harness::assigned(&*db.input::<(), Project>("rest", &())?))
+}
+
+fn joints(db: &Db, (): ()) -> Result<crate::strips::Joints, Error> {
+    Ok(crate::strips::Joints::new(&*db.get(&CONN_PROJECT, ())?))
+}
+
+/// The page that owns a net: the first page it runs over (0 for a net over none).
+fn owner(net: &Net) -> u64 {
+    net.pins.iter().map(|p| p.page).chain(net.wires.iter().map(|w| w.0)).min().unwrap_or(0) as u64
+}
+
+fn net_owners(db: &Db, (): ()) -> Result<BTreeMap<u64, Vec<usize>>, Error> {
+    let open = db.get(&NETLIST, 0)?;
+    let mut out: BTreeMap<u64, Vec<usize>> = BTreeMap::new();
+    for (ni, net) in open.nets.iter().enumerate().filter(|(_, n)| !n.fluid) {
+        out.entry(owner(net)).or_default().push(ni);
+    }
+    Ok(out)
+}
+
+/// The connections of the nets page `owner` owns, by the index of the net (those with none left out).
+fn page_conns(db: &Db, owner: u64) -> Result<Vec<(usize, Vec<Connection>)>, Error> {
+    // Read by every page, owner or not, so that the database keeps the same results as one that saw this project only.
+    let places = db.get(&OWNER_PLACES, owner)?;
+    let owners = db.get(&OWNERS, ())?;
+    let Some(nets) = owners.get(&owner) else { return Ok(Vec::new()) };
+    let (prj, nl, open) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&NETLIST, 0)?);
+    let (paths, assigned, joints) = (db.get(&PATHS, ())?, db.get(&ASSIGNED, ())?, db.get(&JOINTS, ())?);
+    let runs: BTreeSet<usize> = nets.iter().flat_map(|&ni| open.nets[ni].wires.iter().map(|w| w.0)).collect();
+    let (tees, points) = (junctions::Tees::of_pages(&prj, &runs), crate::model::connection::Index::new(&prj, runs.iter().copied()));
+    let place = |p: PinRef| places[&(p.page, p.sym)];
+    let cx = Ctx { prj: &prj, nl: &nl, open: &open, assigned: &assigned, tees: &tees, paths: &paths, points: &points, joints: &joints, place: &place };
+    let (mut out, mut passed) = (Vec::new(), HashMap::new());
+    for &ni in nets {
+        let mut conns = Vec::new();
+        net_connections(&cx, &open.nets[ni], &mut passed, &mut conns);
+        if !conns.is_empty() {
+            out.push((ni, conns));
+        }
+    }
+    Ok(out)
+}
+
+fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
+    let pages = db.input::<(), Pages>("pages", &())?;
+    let mut held = Vec::with_capacity(pages.len());
+    for pi in 0..pages.len() {
+        held.push(db.get(&PAGE_CONNS, pi as u64)?);
+    }
+    let mut nets: Vec<&(usize, Vec<Connection>)> = held.iter().flat_map(|h| h.iter()).collect();
+    nets.sort_unstable_by_key(|(ni, _)| *ni);
+    let mut out: Vec<Connection> = nets.into_iter().flat_map(|(_, c)| c.iter().cloned()).collect();
+    let (prj, nl, joints) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?);
+    out.extend(planned(&prj, &nl, &joints, &out));
+    by_core_rows(&prj, &mut out);
+    Ok(out)
 }
 
 /// The netlists and connections of a project, brought up to date by what changed since
@@ -147,6 +268,8 @@ pub struct NetQueries {
     blocks: HashMap<u64, std::collections::BTreeSet<u64>>,
     /// The keys of the pages in project order at the last sync.
     order: Vec<u64>,
+    /// The ids of the device rows held as inputs; `None` before the first sync.
+    devices: Option<BTreeSet<u64>>,
 }
 
 /// Notes the symbols of `page` (key `key`) as held there (`add`) or no longer; their IDs go to `touched`.
@@ -180,13 +303,19 @@ impl NetQueries {
     pub fn sync_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
         self.mark = self.db.recomputed(SCAN.name);
         self.compared = 0;
-        let beyond = changes.is_none_or(ChangeSet::beyond_pages);
+        // The device table is an input of its own (`sync_devices`): an edit of it alone leaves the rest alone.
+        let beyond = changes.is_none_or(|c| c.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages | Input::Record(..) | Input::Device(_) | Input::Area("devices"))));
         if self.symbols.as_ref().is_none_or(|s| !s.same_snapshot(&prj.symbols)) {
             self.symbols = Some(prj.symbols.clone());
             self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
         }
+        self.sync_devices(prj, changes);
         if beyond {
-            self.db.set_input("rest", &(), prj.without_pages(), Durability::High);
+            let mut rest = prj.without_pages();
+            rest.devices = ByDevice::new();
+            self.db.set_input("rest", &(), rest, Durability::High);
+        }
+        if changes.is_none_or(ChangeSet::beyond_pages) {
             self.db.set_input("plug_mates", &(), crate::model::plugs::coupled(prj), Durability::High);
         }
         // The terminals of a PE rail and the keys of jumpered terminals are on the pages: looked at after every change
@@ -230,6 +359,32 @@ impl NetQueries {
         }
         self.sync_blocks(&list, &left, &fresh);
         self.db.set_input("pages", &(), list, Durability::Low);
+    }
+
+    /// Sets the rows of the device table the change set names (all when there is none, a row not held
+    /// yet or with a pending id) as inputs by the id of their device, and the list of the ids.
+    fn sync_devices(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
+        let named = changes.and_then(|c| c.records("devices"));
+        if self.devices.is_some() && named.as_ref().is_some_and(BTreeSet::is_empty) {
+            return;
+        }
+        let held = self.devices.take().unwrap_or_default();
+        let mut ids = BTreeSet::new();
+        for (tag, row) in prj.devices.iter() {
+            let Some(id) = prj.devices.id_of(tag.as_str()) else { continue };
+            ids.insert(id);
+            if !held.contains(&id) || is_pending(id) || named.as_ref().is_none_or(|n| n.contains(&id)) {
+                self.db.set_input("device", &id, (tag.clone(), row.clone()), Durability::High);
+            }
+        }
+        let gone: Vec<u64> = held.difference(&ids).copied().collect();
+        self.db.set_input("device_ids", &(), ids.clone(), Durability::High);
+        if !gone.is_empty() {
+            // Brought up to date first: it no longer reads the rows that go, so they take no other result along.
+            let _ = self.db.get(&DEVICE_READS, ());
+            self.db.remove_inputs("device", &gone);
+        }
+        self.devices = Some(ids);
     }
 
     /// Gives every page with terminals on the block of another the bottom terminals of those blocks

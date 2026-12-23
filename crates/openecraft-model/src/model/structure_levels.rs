@@ -7,7 +7,6 @@
 //! id); it is what [`crate::engine::TypedOp::RenameSegment`] applies, and its inverse is the
 //! same rename the other way round. Kept in the layer of the model, so that the engine can use it.
 
-use super::options::Item;
 use super::structure::{cmp_place, split_level, Aspect, Structures};
 use super::{Page, Project};
 use std::collections::BTreeSet;
@@ -46,15 +45,10 @@ pub fn page_aspect_mut(page: &mut Page, aspect: Aspect) -> &mut String {
 }
 
 impl Project {
-    /// Calls `f` with every identifier and pattern of the pages (also the parked ones) and their
+    /// Calls `f` with every identifier and pattern of the pages (also the switched-off ones) and their
     /// structure boxes, the report blocks, the pre-planning segments and the work areas.
     pub fn visit_levels(&mut self, f: &mut dyn FnMut(Held, Aspect, &mut String)) {
-        self.pages.iter_mut().for_each(|pg| visit_page(pg, f));
-        for p in self.model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()) {
-            if let Item::Page(pg) = &mut p.item {
-                visit_page(pg, f);
-            }
-        }
+        self.whole_pages_mut().for_each(|pg| visit_page(pg, f));
         for b in &mut self.report_blocks {
             f(Held::Level, Aspect::Function, &mut b.function);
             f(Held::Level, Aspect::Location, &mut b.location);

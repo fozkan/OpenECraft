@@ -377,6 +377,7 @@ Ask again before this change	Kysy uudelleen ennen tätä muutosta
 Ask or tell the assistant… # names a page or device, / a prompt	Kysy avustajalta tai anna sille tehtävä… # nimeää sivun tai laitteen, / kehotteen
 Ask the AI assistant	Kysy tekoälyavustajalta
 Ask the AI assistant about the selection	Kysy tekoälyavustajalta valinnasta
+Asks before the two devices are joined	Kysyy ennen kahden laitteen yhdistämistä
 Aspects of the pages	Sivujen aspektit
 Aspects, identifiers and work areas as a file for other projects	Aspektit, tunnukset ja työalueet tiedostona muita projekteja varten
 Assembly {}	Kokoonpano {}
@@ -830,7 +831,7 @@ Contact image below coils	Kosketinkuvio kelojen alla
 Contact image of coils and overload relays	Kelojen ja lämpöreleiden kosketinkuvio
 Contact image placed by hand	Kosketinkuvio sijoitettu käsin
 Contacts with connection points	Koskettimet liitäntäpisteineen
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Ei-aktiivisen vaihtoehdon sisältö on piilotettu: sitä ei piirretä, arvioida, raportoida eikä viedä.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Ei-aktiivisen vaihtoehdon sisältöä ei arvioida, raportoida eikä viedä. Sivullaan se piirretään himmeänä tai on piilotettu (Näytä › Pois kytketyt vaihtoehdot).
 Context	Konteksti
 Continue on following pages	Jatka seuraavilla sivuilla
 Continuous	Jatkuva
@@ -1059,6 +1060,7 @@ Device selection	Laitevalinta
 Device tags	Laitetunnukset
 Device tags, separated by commas	Laitetunnukset pilkuin erotettuina
 Device tags…	Laitetunnukset…
+Device {} exists: {} joins it with its functions, parts and places.	Laite {} on olemassa: {} yhdistetään siihen toimintoineen, osineen ja paikkoineen.
 Device, terminal, wire and cable markers for marking software	Laite-, riviliitin-, johto- ja kaapelimerkit merkintäohjelmistoille
 Device: the box is the device. Extension: more connection points of a device placed elsewhere. Pin view: shows connection points the device already has; wires drawn here connect to them	Laite: laatikko on laite. Laajennus: muualla sijaitsevan laitteen lisäliitäntäpisteet. Liitinnäkymä: näyttää laitteen nykyiset liitäntäpisteet; tähän piirretyt johtimet kytkeytyvät niihin
 Devices ({})	Laitteet ({})
@@ -1207,6 +1209,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen, kaapelit johtimineen tai kuparikiskot työpajaa varten taulukon sijaan; lomakkeen sarakkeita ei käytetä
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Piirtää symbolin suurempana tai pienempänä; sen tekstit säilyttävät kokonsa ja liitetyt johdot seuraavat
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Piirtää himmeänä sen, mitä pois kytketyt vaihtoehdot säilyttävät sivuilla, muuten se on piilotettu; sitä ei koskaan tulosteta
 Drilling list (CSV)	Porausluettelo (CSV)
 Drilling list of this face (CSV)	Tämän pinnan porausluettelo (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	Näytetyn pinnan porauskuvio DXF-, DWG- tai CSV-muodossa
@@ -1712,6 +1715,7 @@ Import workspaces…	Tuo työtiloja…
 Imported	Tuotu
 Imported {}	{} tuotu
 Imported {} entries of the property library	Ominaisuuskirjastosta tuotiin {} merkintää
+Imported {} entries of the property library; kept the project's newer revisions of {}	Ominaisuuskirjastosta tuotiin {} merkintää; projektin uudemmat revisiot säilytettiin: {}
 Imported {} into the parts database	{} tuotu osatietokantaan
 Imported {} macros	Tuotu {} makroa
 Imported {} page templates	Tuotu {} sivumallia
@@ -2040,6 +2044,7 @@ Media	Media
 Media field	Mediakenttä
 Median illuminance outside	Ulkoinen mediaanivalaistusvoimakkuus
 Merge a symbol library file	Yhdistä symbolikirjastotiedosto
+Merge devices	Yhdistä laitteet
 Merged with the parts already known: {}	Yhdistetty jo tunnettuihin osiin: {}
 Messages ({})	Viestit ({})
 Messages of this session	Tämän istunnon viestit
@@ -2355,6 +2360,7 @@ Not declared	Ei ilmoitettu
 Not every setting of the settings files of this computer could be read	Kaikkia tämän tietokoneen asetustiedostojen asetuksia ei voitu lukea
 Not found: {}	Ei löytynyt: {}
 Not imported, as a standard of the project has them: {}	Ei tuotu, koska projektin standardissa on ne: {}
+Not imported, as the project has newer revisions of them: {}	Ei tuotu, koska projektissa on niistä uudemmat revisiot: {}
 Not imported: {}	Ei tuotu: {}
 Not in the EPLAN master data: {}	Ei EPLAN-perustiedoissa: {}
 Not in the project parts – synchronize in parts management	Ei projektin osissa – synkronoi osien hallinnassa
@@ -2593,6 +2599,7 @@ Page tree	Sivupuu
 Page {} (deleted)	Sivu {} (poistettu)
 Page {} ({})	Sivu {} ({})
 Page {} added	Sivu {} lisätty
+Page {} belongs to option {}, which is switched off.	Sivu {} kuuluu vaihtoehtoon {}, joka on kytketty pois.
 Page {} cannot be told apart by its name, rename it first	Sivua {} ei voi erottaa nimestä, nimeä se ensin uudelleen
 Page {} is locked by {}: nothing can be copied onto it.	Sivu {} on käyttäjän {} lukitsema: sille ei voi kopioida mitään.
 Page {} is now page {}	Sivu {} on nyt sivu {}
@@ -3614,8 +3621,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Käännä kotelon ovi auki tai kiinni (oven laitteet ja niiden johtimet liikkuvat mukana); kulma on hiiren oikean painikkeen valikossa
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	Käännä kääntökehykset ulos avoimesta kaapista tai takaisin: kehykseen asennettu kääntyy sen mukana, sen johtimet saranaan asti
 Switch off the check \"{}\"	Poista tarkistus \"{}\" käytöstä
+Switch the option on	Kytke vaihtoehto päälle
 Switched off for this installation ({})	Poistettu käytöstä tässä asennuksessa ({})
 Switched off on this computer ({})	Poistettu käytöstä tässä tietokoneessa ({})
+Switched-off option	Pois kytketty vaihtoehto
+Switched-off options	Pois kytketyt vaihtoehdot
 Switches	Kytkimet
 Switches the options with a condition by the configurator options	Kytkee ehdolliset vaihtoehdot konfiguraattorin vaihtoehtojen mukaan
 Switches to this workspace with its panes at their default places	Vaihtaa tähän työtilaan ja palauttaa sen paneelit oletuspaikoilleen
@@ -3750,6 +3760,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Tilojen päivänvalo tontin säävuoden aikana: käyttötuntien osuus, jolloin se yksin saavuttaa vaaditun valaistusvoimakkuuden, liian tummat ja liian kirkkaat tunnit, aurinkotunnit ja valitun tilan jokainen vuoden tunti
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Päivät vasemmalta oikealle, kunkin päivän tunnit alhaalta ylös, työtason keskimääräisen valaistusvoimakkuuden väreissä; viivat merkitsevät käyttötunnit
 The definition was changed meanwhile: Save replaces that version	Määritelmä on muuttunut sillä välin: Tallenna korvaa sen version
+The description and the values of the existing device stay; only missing ones are filled in.	Olemassa olevan laitteen kuvaus ja arvot säilyvät; vain puuttuvat täydennetään.
 The descriptions of the location identifiers of the rooms (structure management or the properties of the room)	Tilojen sijaintitunnusten kuvaukset (rakennehallinnasta tai tilan ominaisuuksista)
 The device box whose device this point is a connection of; placed on a box, the point takes its device	Laitelaatikko, jonka laitteen liitäntä tämä piste on; laatikkoon sijoitettuna piste ottaa sen laitteen
 The device has no connection points to show	Laitteella ei ole näytettäviä liitäntäpisteitä
@@ -3845,12 +3856,14 @@ The new features of every version of OpenECraft, one page per version	OpenECraft
 The new symbol cuts {} wires	Uusi symboli katkaisee {} johdinta
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Seuraava napsautus tai kirjoitettu piste on tämän sivun peruspiste: tilarivi näyttää koordinaatit siitä ja kirjoitetut x y alkavat siitä; !x y antaa sivun pisteen
 The next symbol is placed with this routing; placed symbols keep theirs · {} next routing · {} turns it	Seuraava symboli sijoitetaan tällä reitityksellä; sijoitetut symbolit säilyttävät omansa · {} seuraava reititys · {} kääntää sitä
+The object belongs to option {}, which is switched off.	Kohde kuuluu vaihtoehtoon {}, joka on kytketty pois.
 The object has changed in the meantime	Kohde on muuttunut sillä välin
 The open project already has your version	Avoimessa projektissa on jo versiosi
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	Avoimessa projektissa on muutoksia, joita ei ole vielä tallennettu projektipalvelimelle. Sinulta kysytään, tallennetaanko ne ensin; kopioon kuuluvat vain tallennetut muutokset.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Avoin projekti on tämän projektin paikallinen palautuskopio. Sen muutokset eivät ole projektipalvelimella eivätkä kuulu kopioon.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Avoin projekti on paikallinen palautuskopio. Sen muutoksia ei ole tallennettu projektipalvelimelle; ennen kuin jaettu projekti avautuu, päätät, tallennetaanko ne paikallisesti vai hylätäänkö ne.
 The open project keeps its own number of undo steps: {}	Avoimella projektilla on oma kumoamisvaiheiden määrä: {}
+The page belongs to a switched-off option – read only	Sivu kuuluu pois kytkettyyn vaihtoehtoon – vain luku
 The page has changed	Sivu on muuttunut
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Sivu keskitetään valittuihin tiloihin; reunan yli jäävä osa rajautuu pois. Ei valintoja: koko kerros.
 The page is read only	Sivu on vain luku -tilassa
@@ -4568,6 +4581,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} attached to {}	{} liitetty koteloon {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} kuuluu projektikansioon. Valitse kyseinen kansio: selain pyytää lupaa lukea sen tiedostot, säilyttää projektin kopion omassa tiedostojärjestelmässään ja avaa sen siellä. Tietokoneesi kansio pysyy ennallaan.
 {} belongs to a split project, a folder of files. Choose that folder to open the project; the browser asks to read its files.	{} kuuluu jaettuun projektiin, joka on tiedostojen kansio. Valitse se kansio avataksesi projektin; selain kysyy luvan lukea sen tiedostot.
+{} belongs to option {}, which is switched off.	{} kuuluu vaihtoehtoon {}, joka on kytketty pois.
 {} bundles, {} branch points	{} nippua, {} haarautumispistettä
 {} bundles, {} branch points, {} cable ties	{} nippua, {} haarautumispistettä, {} nippusidettä
 {} bus cables created	{} väyläkaapelia luotu

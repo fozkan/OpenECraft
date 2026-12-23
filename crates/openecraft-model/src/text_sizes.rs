@@ -76,7 +76,7 @@ pub fn upgrade(prj: &mut Project, how: Upgrade) {
 }
 
 /// Calls `f` with every text size `prj` stores: the texts, placed properties, arranged texts,
-/// tag blocks set by hand and wire labels of the pages (and of the pages and items parked by model options), the frozen
+/// tag blocks set by hand and wire labels of the pages (and of the pages and items of inactive options), the frozen
 /// report tables, the project's own symbols, title blocks, report forms, plot frames and stamp,
 /// the layers, the content of the page templates, the placement schemes and the plot frames and
 /// page templates of the standards, the labels of panel items, the texts of the floor plans of
@@ -85,17 +85,13 @@ pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     for pg in &mut prj.pages {
         page(pg, f);
     }
-    for o in &mut prj.model_options.options {
-        for parked in &mut o.parked {
-            match &mut parked.item {
-                Item::Page(pg) => page(pg, f),
-                Item::Symbol(s) => symbol(s, f),
-                Item::Wire(w) => wire(w, f),
-                Item::Text(t) => f(&mut t.size),
-                _ => {}
-            }
-        }
-    }
+    prj.each_switched_off_mut(&mut |item| match item {
+        Item::Page(pg) => page(pg, f),
+        Item::Symbol(s) => symbol(s, f),
+        Item::Wire(w) => wire(w, f),
+        Item::Text(t) => f(&mut t.size),
+        _ => {}
+    });
     for s in prj.symbols.iter_mut() {
         prims(&mut s.prims, f);
     }
@@ -167,7 +163,7 @@ fn wire(w: &mut Wire, f: &mut dyn FnMut(&mut f32)) {
 
 fn prims(prims: &mut [Prim], f: &mut dyn FnMut(&mut f32)) {
     for p in prims {
-        match p {
+        match p.plain_mut() {
             Prim::Text { size, .. } | Prim::Field { size, .. } => f(size),
             Prim::PropertyBlock(b) => f(&mut b.size),
             _ => {}

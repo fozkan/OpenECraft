@@ -88,7 +88,6 @@ Accumulator	Гидроаккумулятор
 Accuracy	Точность
 Accuracy class	Класс точности
 Activate option {} first: it hides content of these pages	Сначала активируйте опцию {}: она скрывает содержимое этих листов
-Activate option {} in the subproject first	Сначала активируйте опцию {} в подпроекте
 Activate option {} in the target project first	Сначала активируйте опцию {} в целевом проекте
 Active representation types	Активные типы представления
 Actuated by	Приводится в действие
@@ -349,6 +348,7 @@ Compressed air	Сжатый воздух
 Compressed air supply	Подача сжатого воздуха
 Compressor	Компрессор
 Condition '{}' needs OPTION=value	Условию '{}' нужно OPTION=значение
+Condition {}: {}	Условие {}: {}
 Conductor class	Класс проводника
 Conductors selected for current-carrying capacity and voltage drop	Проводники выбраны по допустимому току и падению напряжения
 Conduit	Электромонтажная труба
@@ -777,7 +777,9 @@ Full page name (=A1+CAB1&EFS/3)	Полное имя листа (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	Наиболее заполненный участок (мм)
 Function and location	Функциональное назначение и место установки
 Function category	Категория функции
+Function definition {} does not fit the symbol {}: it is for another kind of function	Определение функции {} не подходит к символу {}: оно для другого вида функции
 Function definition {} has the item number {} of the built-in definition {}	Определение функции {} имеет номер элемента {} поставляемого определения {}
+Function definition {} has {} connection points, the symbol {} only {}	Определение функции {} имеет {} точек подключения, символ {} — только {}
 Function definitions {} and {} have the same item number {}	Определения функций {} и {} имеют одинаковый номер элемента {}
 Function of the page	Функциональное назначение листа
 Function text shown	Отображаемый текст функции
@@ -1315,6 +1317,7 @@ No light	Нет света
 No luminaire of the room shines	Ни один светильник помещения не светит
 No luminaire {}	Нет светильника {}
 No luminaires	Нет светильников
+No option content is kept without a page under the id {}	Под id {} нет содержимого опций, сохранённого без листа
 No option {}	Нет опции {}
 No page or page item with id {}	Нет листа или элемента листа с идентификатором {}
 No pin {} on plug {}	Нет контакта {} на штекере {}
@@ -1403,7 +1406,9 @@ One schematic page, the potentials of IEC 60204-1	Один лист схемы, 
 One-way flow control valve	Дроссель с обратным клапаном
 Only a luminaire on the ceiling hangs below it	Ниже потолка подвешивается только светильник на потолке
 Only a luminaire on the ceiling is moved on the floor plan	По плану этажа перемещается только светильник на потолке
+Only a place on the line of the rail takes an offset	Смещение задаётся только для места на линии рейки
 Only another enclosure can be bayed there	Туда можно пристроить только другой шкаф
+Only devices are mounted on a rail	На рейку монтируются только устройства
 Only revisions that are not released can be submitted	Отправить можно только невыпущенные ревизии
 Only symbols of the symbol library can be scaled	Масштабировать можно только символы из библиотеки символов
 Only {}	Только {}
@@ -1416,6 +1421,8 @@ Operating hours	Наработка в часах
 Operating range of the coil	Рабочий диапазон катушки
 Operator desk	Пульт оператора
 Operator panel	Пульт оператора
+Option content {} is kept without a page: its page {} no longer exists	Содержимое опции {} сохранено без страницы: его страница {} больше не существует
+Option content {} is kept without a page: the project holds another state of it	Содержимое опции {} сохранено без страницы: в проекте есть другое его состояние
 Option {} is inactive: its content is hidden	Опция {} неактивна: её содержимое скрыто
 Option {}: {}	Опция {}: {}
 Option {}: {} assigned objects no longer exist	Опция {}: назначенных объектов больше не существует: {}
@@ -1514,6 +1521,7 @@ Page structure (=A1+CAB1)	Структура листа (=A1+CAB1)
 Page types	Типы листов
 Page {} has no single-line symbols	На листе {} нет однолинейных символов
 Page {} is locked	Лист {} заблокирован
+Page {} is no schematic, overview or graphics page: it takes no objects	Лист {} не является листом схемы, обзора или графики: на нём нельзя размещать объекты
 Page {} is out in subproject {}: insert or discard the subproject first	Лист {} вынесен в подпроект {}: сначала вставьте подпроект обратно или отмените его
 Page {} is released: it cannot be changed	Лист {} выпущен: его нельзя изменить
 Page {} is released: unlock it to rename its devices	Лист {} выпущен: разблокируйте его, чтобы переименовать его устройства
@@ -1645,6 +1653,7 @@ Power factor	Коэффициент мощности
 Power factor cos phi	Коэффициент мощности cos phi
 Power factor meter	Измеритель коэффициента мощности
 Power loss (W)	Потери мощности (W)
+Power loss of the parts	Потери мощности деталей
 Power module	Модуль питания
 Power per area (W/m²)	Мощность на площадь (W/m²)
 Power supplies, transformers	Блоки питания, трансформаторы
@@ -1873,6 +1882,8 @@ Routing list (3D)	Список прокладки (3D)
 Row {} not found	Строка {} не найдена
 Row {}: no job	Строка {}: нет задания
 Row {}: unknown status {}	Строка {}: неизвестный статус {}
+Rule check {}	Проверка правила {}
+Rule checks	Проверки правил
 Rule set verification	Проверка по наборам правил
 Rule {}: no macro {}	Правило {}: нет макроса {}
 Rule {}: {}	Правило {}: {}
@@ -1895,6 +1906,7 @@ Safety integrity level (SIL)	Уровень полноты безопаснос�
 Safety relay	Реле безопасности
 Safety relays need their performance level (ISO 13849-1, 6.3)	Реле безопасности нужен их уровень эффективности защиты PL (ISO 13849-1, 6.3)
 Safety relevant	Связано с безопасностью
+Safety row {}	Строка безопасности {}
 Safety-related parts of control systems: reliability data of the safety devices	Связанные с безопасностью части систем управления: данные надёжности устройств безопасности
 Sales area	Торговый зал
 Salinity meter	Солемер
@@ -2022,6 +2034,7 @@ Smoke alarm	Дымовой извещатель
 Smoke detector	Дымовой извещатель
 Socket outlet	Розетка
 Socket outlet three-phase	Розетка трёхфазная
+Socket outlet, 1 to 4 outlets	Розетка, от 1 до 4 мест
 Socket outlets and power	Розетки и силовая сеть
 Socket side (female)	Сторона гнёзд (розетка)
 Soft starter	Устройство плавного пуска
@@ -2243,6 +2256,8 @@ The function shown by {} is not in the project	Функции, показанн�
 The glare from the windows at the seat with the most: DGP {}, {}	Блескость от окон на месте с наибольшим значением: DGP {}, {}
 The illuminance outside is above 0	Освещённость снаружи больше 0
 The index of the project names no file layout: it was not written by OpenECraft	Индекс проекта не указывает структуру файлов: он записан не OpenECraft
+The input {} has no value	У входа {} нет значения
+The input {} is there twice	Вход {} указан дважды
 The inputs of a view need names of their own	Полям ввода представления нужны собственные имена
 The item is no frame in an opening of a side wall	Элемент не является рамкой в проёме боковой стенки
 The key {} is no ID of the form client.counter	Ключ {} не является ID вида client.counter
@@ -2261,6 +2276,7 @@ The luminaire can hang 0 to {} mm below the ceiling	Светильник мож�
 The macro box has no items left	В рамке макроса не осталось элементов
 The maintenance factor is above 0 and at most 1	Коэффициент эксплуатации больше 0 и не более 1
 The median illuminance outside is 0 or above	Медианная освещённость снаружи равна 0 или больше
+The middle of the device would not be on the rail	Середина устройства оказалась бы вне рейки
 The middle of the furniture has to lie in the floor plan of {}	Середина мебели должна лежать в плане {}
 The middle of the task area has to lie in the floor plan of {}	Середина рабочей зоны должна лежать в плане {}
 The netlist has no component {} with connected pins	В списке цепей нет компонента {} с подключёнными контактами
@@ -2322,6 +2338,7 @@ The separator of join stays its first argument	Разделитель join ос�
 The slanted walls of {} rooms: they got corners at right angles	Наклонные стены помещений (количество: {}): они получили прямые углы
 The subproject needs a name	Для подпроекта требуется имя
 The symbol has no connection points.	У символа нет точек подключения.
+The symbol has no inputs	У символа нет входов
 The symbol has no name.	У символа нет имени.
 The time of day is 0 to 24 hours	Время суток от 0 до 24 часов
 The time zone is -12 to 14 hours from UTC	Часовой пояс от -12 до 14 часов относительно UTC
@@ -2333,6 +2350,7 @@ The workbook has no sheet	В книге нет листа
 The working plane has to lie between the floor and the ceiling at {} mm	Рабочая плоскость должна лежать между полом и потолком на {} mm
 The year of weather does not hold the 8760 hours of a year	Год погоды не содержит 8760 часов года
 There is no element at place {}	На позиции {} нет элемента
+There is no mounting rail on the face of the device	На поверхности устройства нет монтажной рейки
 Thermal overload relay	Тепловое реле перегрузки
 Thermal overload relay 1-pole	Тепловое реле перегрузки 1-полюсное
 Thermal overload relay 2-pole	Тепловое реле перегрузки 2-полюсное
@@ -2454,10 +2472,12 @@ Unknown cable {}	Неизвестный кабель {}
 Unknown copy scope {}: give full, without_reports, header or interactive	Неизвестный объём копирования {}: укажите full, without_reports, header или interactive
 Unknown function {}	Неизвестная функция {}
 Unknown function {} in the formula	Неизвестная функция {} в формуле
+Unknown handle: {}	Неизвестная точка захвата: {}
 Unknown job {}	Неизвестное задание {}
 Unknown kind of furniture: {}	Неизвестный вид мебели: {}
 Unknown letter-code class: {}	Неизвестный класс буквенного кода: {}
 Unknown macro	Неизвестный макрос
+Unknown mounting point: {}	Неизвестная точка монтажа: {}
 Unknown name {} in the formula	Неизвестное имя {} в формуле
 Unknown object: {}	Неизвестный объект: {}
 Unknown representation type: {}	Неизвестный тип представления: {}
@@ -2571,7 +2591,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	Неверное количество значений для {}
 XLPE / EPR (90 °C)	СПЭ / EPR (90 °C)
 Year of construction	Год выпуска
-Yes / no	Да / нет
 Zener diode	Стабилитрон
 above	сверху
 accepted	принят
@@ -2688,14 +2707,15 @@ yellow	жёлтый
 {} (routed)	{} (проложено)
 {} (set on another wire of this connection)	{} (задано на другом проводе этого соединения)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не подключён к системе уравнивания потенциалов
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} и {} — клеммники, разъёмы или карты ПЛК, их нельзя объединить
 {} and {} are not selective	{} и {} не селективны
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} и {} имеют результаты в протоколе осмотра и испытаний; сначала удалите результаты одного из них
 {} and {} join more than one connection	{} и {} соединяют более одного соединения
 {} busbar systems have no short-circuit withstand data	{} систем сборных шин не имеют данных о стойкости к короткому замыканию
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
 {} cannot be renamed	{} нельзя переименовать
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	Изменения журнала операций, противоречащие изменениям, внесённым тем временем в файлы: {}; файлы сохраняют свои значения
-{} changes of the operation journal were not in the files yet: they were replayed	Изменения журнала операций, которых ещё не было в файлах, применены повторно: {}
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	Изменения журнала операций, которых ещё не было в файлах, применены повторно к файлам, которые тем временем изменила другая программа: {}
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	Изменения целых полей в журнале операций нельзя применить повторно, журнал не содержит их значений: {}
 {} differences taken over	Перенесено различий: {}
@@ -2730,6 +2750,7 @@ yellow	жёлтый
 {} is a built-in property	{} – встроенное свойство
 {} is a built-in scheme	{} – встроенная схема
 {} is a busbar machine and makes no sheets	{} является станком для обработки шин и не обрабатывает листы
+{} is a cable or a harness and cannot be merged with a device	{} — кабель или жгут, его нельзя объединить с устройством
 {} is a colour code of IEC 60757	{} — код цвета по IEC 60757
 {} is a further placement of a function with another device tag	{} — дополнительное размещение функции с другим обозначением устройства
 {} is a further placement of a placement, not of a function	{} — дополнительное размещение размещения, а не функции
@@ -2748,7 +2769,9 @@ yellow	жёлтый
 {} is neither the protective device nor a device of the circuit of {}	{} не является ни защитным устройством, ни устройством цепи {}
 {} is no ID: an ID is a whole number of a client and a counter	{} не является ID: ID — целое число из клиента и счётчика
 {} is no cabinet: only cabinets have mounting planes	{} не является шкафом: монтажные плоскости есть только у шкафов
+{} is no input of the symbol	{} не является входом символа
 {} is no luminaire for the ceiling	{} не является светильником для потолка
+{} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} не является именем входа: строчные латинские буквы, цифры и _, не слово языка форматов
 {} is no valid library item of the kind {}: it was not applied	{} не является допустимым элементом библиотеки вида {}: он не применён
 {} is no valid name: letters, digits and _, not starting with a digit	{} – недопустимое имя: буквы, цифры и _, не начиная с цифры
 {} is not a busbar machine	{} не является станком для обработки шин
@@ -2805,6 +2828,7 @@ yellow	жёлтый
 {} stands outside the plot boundary	{} находится за границей участка
 {} symbols, {} wires, {} texts / graphics	Символов: {}, проводов: {}, текстов / графики: {}
 {} takes a colour written #rrggbb, not {}	{} принимает цвет в виде #rrggbb, а не {}
+{} takes a number	{} принимает число
 {} takes a number from {} to {}	{} принимает число от {} до {}
 {} takes a whole number from {} to {}	{} принимает целое число от {} до {}
 {} takes {} values	{} принимает значений: {}
@@ -2956,6 +2980,8 @@ yellow	жёлтый
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: система сборных шин с {} шинами соединяет {} проводника ({}): короткое замыкание
 {}: the busbar {} of earth electrode {} does not exist	{}: шины {} заземлителя {} не существует
 {}: the class {} has the letter code {} in {}	{}: класс {} имеет буквенный код {} в {}
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: зависимость {} ({}) указывает элемент или точку, которых нет
+{}: the constraint {} ({}) of {} is off by {}	{}: зависимость {} ({}) для {} нарушена на {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: вырез для {} выходит за стык между створками двери и выполняется вручную
 {}: the device has its main function at symbol {}; place that function instead	{}: главная функция устройства находится у символа {}; разместите вместо этого её
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: у устройства нет главной функции для размещения в компоновке шкафа; используйте place_panel_device

@@ -66,6 +66,17 @@ que fonction principale, contact, borne, point API), ou se copient à partir d'u
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
 bibliothèque.
 
+Un symbole peut avoir des **entrées** : des paramètres comme le nombre de prises ou l'USB,
+chacun avec un type (oui / non, nombre, texte), une valeur par défaut et les valeurs
+possibles. Dans l'éditeur de symboles, les points de connexion et les graphiques reçoivent
+une condition sur celles-ci (`usb`, `outlets >= 2`) : ils sont présents tant qu'elle est
+vraie, et un aperçu montre chaque combinaison. Les propriétés d'un symbole placé montrent ses
+entrées sous forme de champs (commande `set_symbol_inputs`). Une modification conserve le
+repère et les fils ; celle qui supprimerait un point de connexion avec un fil est refusée et
+nomme le fil. Le symbole d'installation *Prise, 1 à 4 postes* dessine ainsi de une à quatre
+prises, avec et sans USB et IP44. Le contrôle *Entrées des symboles* liste les entrées sans
+valeur.
+
 La liste des normes du projet décide de la façon dont les symboles livrés sont dessinés
 (commande `set_standards`, aussi pour les seuls symboles avec `--kind symbol`) : avec `ch`
 en tête, chaque borne est dessinée carrée ; avec `nfpa`, les bobines, contacts,

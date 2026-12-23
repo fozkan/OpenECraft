@@ -669,8 +669,65 @@ fn expected(prj: &Project, an: &Analysis, k: ReportKind) -> Table {
         ReportKind::TerminalLineup => lineup_table(prj),
         ReportKind::RoutingList => routing_table(prj, &an.routing),
         ReportKind::BundleList => bundle_table(&an.routing),
+        ReportKind::SafetyFunctions => safety_table(prj),
+        ReportKind::Verification => verification_table(prj, &an.connections),
         _ => panic!("{k:?} is shipped: write down its table here"),
     }
+}
+
+// The old functions of the safety functions and the verification, as they were.
+
+fn safety_table(prj: &Project) -> Table {
+    use crate::reports::electrical_reports::{num, ok};
+    let mut t = Table::with_widths(&[
+        ("Safety function", 1.0),
+        ("Subsystem", 0.9),
+        ("Category", 0.5),
+        ("DCavg (%)", 0.5),
+        ("MTTFd (years)", 0.6),
+        ("PFHd (1/h)", 0.6),
+        ("PL", 0.6),
+        ("Required", 0.6),
+        ("Result", 0.5),
+    ]);
+    let pfh = |p: Option<f32>| p.map(|p| format!("{p:.2e}")).unwrap_or_else(|| "–".into());
+    for f in &prj.electrical.safety {
+        let e = openecraft_core::safety::evaluate(prj, f);
+        for (s, r) in f.subsystems.iter().zip(&e.subsystems) {
+            t.push(
+                vec![
+                    f.name.clone(),
+                    s.name.clone(),
+                    s.category.title().into(),
+                    num(r.dc, 0),
+                    r.mttfd.map(|m| num(m, 1)).unwrap_or_else(|| "–".into()),
+                    pfh(r.pfh),
+                    openecraft_core::safety::pl_text(r.pl),
+                    String::new(),
+                    String::new(),
+                ],
+                None,
+            );
+        }
+        t.push(
+            vec![f.name.clone(), tr("Safety function").into(), String::new(), String::new(), String::new(), pfh(e.pfh), openecraft_core::safety::pl_text(e.achieved), openecraft_core::safety::pl_text(Some(f.required)), ok(e.is_met())],
+            None,
+        );
+    }
+    t
+}
+
+fn verification_table(prj: &Project, conns: &[Connection]) -> Table {
+    let mut t = Table::with_widths(&[("Rule set", 0.8), ("Rule", 2.0), ("Checked", 0.5), ("Violations", 0.5), ("Items", 1.6)]);
+    for r in openecraft_core::rules::verify(prj, conns) {
+        let mut items: Vec<String> = r.failed.iter().take(8).map(|i| i.label.clone()).collect();
+        if r.failed.len() > 8 {
+            items.push("…".into());
+        }
+        let target = r.failed.iter().find_map(|i| i.target.filter(|t| t.1 != 0));
+        t.push(vec![r.set.clone(), r.check.message.clone(), r.checked.to_string(), r.failed.len().to_string(), items.join(", ")], target);
+    }
+    t
 }
 
 // The old functions of the reports on terminal strips, as they were.
@@ -1254,6 +1311,85 @@ fn strip_values() -> Project {
     prj
 }
 
+/// The demo with two safety functions, one met and one not, a subsystem of a device without data, and two standards
+/// whose rules it violates.
+fn safety_values() -> Project {
+    use openecraft_core::model::safety::{Category, Pl, SafetyFunction, Subsystem};
+    let mut prj = demo_project();
+    prj.info.name = "safety".into();
+    let tags = prj.all_tags();
+    let sub = |name: &str, devices: &[&str], category: Category, dc: f32, mttfd: f32| Subsystem {
+        name: name.into(),
+        devices: devices.iter().map(|d| (*d).into()).collect(),
+        category,
+        dc,
+        mttfd,
+        ccf: true,
+        ..Default::default()
+    };
+    prj.electrical.safety = vec![
+        SafetyFunction { name: "SF1 Emergency stop".into(), required: Pl::C, subsystems: vec![sub("Input", &[&tags[0]], Category::Three, 90.0, 50.0), sub("Output", &[&tags[1]], Category::Three, 90.0, 40.0)], ..Default::default() },
+        SafetyFunction { name: "SF2 Guard door".into(), required: Pl::E, subsystems: vec![sub("Input", &["-S99"], Category::B, 0.0, 0.0)], ..Default::default() },
+    ];
+    prj.electrical.standards.extend(["iec60204-1".to_string(), "ul508a".to_string()]);
+    prj
+}
+
+#[test]
+fn the_rows_of_the_safety_functions_and_the_rule_checks_filter_the_same_in_every_language() {
+    use openecraft_i18n::{with_lang, Lang};
+    let prj = safety_values();
+    let an = Analysis::build(&prj);
+    for lang in [Lang::En, Lang::De] {
+        let found = |root: ReportRoot, filter: &str, format: &str| {
+            let def = ReportDef { root, filter: filter.into(), columns: vec![col("X", format, 1.0)], ..ReportDef::default() };
+            with_lang(lang, || run(&prj, &an, &def)).unwrap().rows.concat()
+        };
+        assert_eq!(found(ReportRoot::Safety, "kind = \"function\" and met", "safety.function"), ["SF1 Emergency stop"], "{lang:?}");
+        assert_eq!(found(ReportRoot::Safety, "kind = \"function\" and met = false", "function"), ["SF2 Guard door"], "{lang:?}");
+        assert_eq!(found(ReportRoot::Safety, "kind = \"subsystem\"", "subsystem"), ["Input", "Output", "Input"], "{lang:?}");
+        let violated = found(ReportRoot::RuleCheck, "violations > 0 and checked >= violations", "rule_check.set");
+        assert!(!violated.is_empty() && violated.iter().all(|s| !s.is_empty()), "{lang:?}: {violated:?}");
+    }
+    for root in [ReportRoot::Safety, ReportRoot::RuleCheck] {
+        let kind = root.derived().unwrap();
+        let with = |format: &str| check(&prj, &ReportDef { root: root.clone(), columns: vec![col("X", format, 1.0)], ..ReportDef::default() });
+        for name in kind.names() {
+            assert!(with(name).is_ok() && with(&format!("{}.{name}", kind.key())).is_ok(), "{root:?} {name}");
+        }
+        assert!(with("strip").is_err() && with("net.name").is_err(), "{root:?}");
+    }
+    for k in [ReportKind::SafetyFunctions, ReportKind::Verification] {
+        let alone = run_alone(&prj, &shipped(k).unwrap()).unwrap();
+        assert_eq!(alone, table(&prj, &an, k), "{k:?} runs alone as with its analysis");
+    }
+}
+
+#[test]
+fn the_values_of_a_subsystem_filter_and_sort_as_numbers() {
+    use openecraft_core::model::safety::{Category, SafetyFunction, Subsystem};
+    use openecraft_core::model::{DeviceData, PartRef};
+    let mut prj = demo_project();
+    let mut subsystems = Vec::new();
+    for (tag, data) in [("-K91", "PFHd: 1.2E-8"), ("-K92", "PFHd: 2.5E-9"), ("-K93", "MTTFd: 45")] {
+        let number = format!("SAFE{tag}");
+        prj.parts.push(openecraft_core::parts::Part { number: number.clone(), tech_data: data.into(), ..Default::default() });
+        prj.devices.insert(tag.into(), DeviceData { parts: vec![PartRef { number, count: 1, ..Default::default() }], ..Default::default() });
+        subsystems.push(Subsystem { name: tag.into(), devices: vec![tag.into()], category: Category::Three, dc: 90.0, ccf: true, ..Default::default() });
+    }
+    prj.electrical.safety = vec![SafetyFunction { name: "SF1".into(), subsystems, ..Default::default() }];
+    let an = Analysis::build(&prj);
+    let found = |filter: &str, sort: &str, format: &str| {
+        let sorts = vec![ReportSort { format: sort.into(), descending: false }];
+        let def = ReportDef { root: ReportRoot::Safety, filter: filter.into(), sorts, columns: vec![col("X", format, 1.0)], ..ReportDef::default() };
+        run(&prj, &an, &def).unwrap().rows.concat()
+    };
+    // As texts, 1.20e-8 comes before 2.50e-9.
+    assert_eq!(found("kind = \"subsystem\" and pfh > 0", "pfh", "pfh_text"), ["2.50e-9", "1.20e-8"]);
+    assert_eq!(found("mttfd > 44 and mttfd < 46", "mttfd", "mttfd_text"), ["45.0"]);
+    assert_eq!(found("dc >= 90", "subsystem", "dc"), ["90", "90", "90"]);
+}
+
 #[test]
 fn the_data_of_strips_and_their_elements_compares_as_numbers_and_is_the_same_in_every_language() {
     use openecraft_i18n::{with_lang, Lang};
@@ -1282,13 +1418,13 @@ fn the_data_of_strips_and_their_elements_compares_as_numbers_and_is_the_same_in_
 }
 
 /// The guard of the shipped definitions, which run instead of their report functions: each is named
-/// as its report, gives the table of that function on the demo, every example, [`typed_values`], [`connection_values`] and
-/// [`strip_values`] in
+/// as its report, gives the table of that function on the demo, every example, [`typed_values`], [`connection_values`],
+/// [`strip_values`] and [`safety_values`] in
 /// English and in German, has rows on some project and declares its reads in the built-in reports.
 #[test]
 fn every_shipped_definition_gives_the_table_of_its_function_and_declares_its_reads() {
     use openecraft_i18n::{with_lang, Lang};
-    let projects: Vec<(Project, Analysis)> = [demo_project(), typed_values(), connection_values(), strip_values()].into_iter().chain(EXAMPLES.iter().map(|e| (e.build)())).map(|p| {
+    let projects: Vec<(Project, Analysis)> = [demo_project(), typed_values(), connection_values(), strip_values(), safety_values()].into_iter().chain(EXAMPLES.iter().map(|e| (e.build)())).map(|p| {
         let an = Analysis::build(&p);
         (p, an)
     }).collect();
@@ -1314,7 +1450,7 @@ fn every_shipped_definition_gives_the_table_of_its_function_and_declares_its_rea
         assert!(r.reads.is_some() && r.key.is_some(), "{}", k.name());
         assert_eq!(r.areas, areas(&def), "{}", k.name());
     }
-    assert!(shipped_kinds >= 9);
+    assert!(shipped_kinds >= 13);
 }
 
 #[test]

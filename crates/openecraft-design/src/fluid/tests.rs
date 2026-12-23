@@ -10,7 +10,7 @@ fn imported_fluid_roles_override_numbers_without_changing_designations() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol {
         key: "user:silencer".into(), domain: SymbolDomain::Fluid,
-        pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false, ..Default::default() }],
         fluid_ports: [(0, PortKind::Exhaust)].into_iter().collect(), ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:silencer".into(), pins: vec!["1".into()], ..Default::default() });

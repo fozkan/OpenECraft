@@ -513,6 +513,7 @@ inst_socket3	1.180.10.30.n.0.4.A
 inst_socket_switched	1.180.10.30.n.0.5.A
 inst_socket_ip44	1.180.10.30.n.0.6.A
 inst_socket_cee	1.180.10.30.n.0.7.A
+inst_socket_outlet	1.180.10.30.n.0.10.A
 inst_switch_inter	1.180.10.40.1.0.5.A
 inst_switch_series	1.180.10.40.1.0.6.A
 inst_switch_blind	1.180.10.40.1.0.7.A

@@ -431,13 +431,14 @@ fn an_open_changes_no_file_git_tracks_and_the_cache_ignores_itself() {
     let fs: Fs = MemoryFs::shared();
     let folder = folder_at(&fs, MANIFEST, &demo_project());
     let ignore = dir().join(".gitignore");
-    fs.write(&ignore, b"/journal/\n/backup.oecz\n").unwrap();
+    fs.write(&ignore, b"/journal/\n/branches/\n/backup.oecz\n").unwrap();
     assert_eq!(folder.open_project(true).unwrap().1, Opened::Written);
-    assert_eq!(fs.read(&ignore).unwrap(), b"/journal/\n/backup.oecz\n");
+    assert_eq!(fs.read(&ignore).unwrap(), b"/journal/\n/branches/\n/backup.oecz\n");
     assert_eq!(fs.read(&dir().join(DIR).join(".gitignore")).unwrap(), b"*\n");
     // A save adds no line for it either: `.cache/` ignores itself.
     folder.save(&demo_project()).unwrap();
     assert_eq!(fs.read(&ignore).unwrap(), b"/journal/
+/branches/
 /backup.oecz
 ");
     assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);

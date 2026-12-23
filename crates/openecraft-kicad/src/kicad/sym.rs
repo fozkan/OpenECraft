@@ -388,7 +388,7 @@ fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_of
             }
             // Pins KiCad stacks on one point are one connection point, with the first number.
             if !u.pins.iter().any(|b| b.pos.same(at)) {
-                u.pins.push(UserPin { pos: at, label: g.child("number").and_then(|n| n.arg(0)).unwrap_or_default().to_string(), internal: false });
+                u.pins.push(UserPin { pos: at, label: g.child("number").and_then(|n| n.arg(0)).unwrap_or_default().to_string(), internal: false, ..Default::default() });
             }
         }
     }

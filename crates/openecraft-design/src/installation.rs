@@ -864,8 +864,8 @@ fn device_kind(prj: &Project, tag: &str) -> Option<(Kind, Option<String>)> {
         .filter(|pg| prj.analysed(pg))
         .flat_map(|pg| pg.symbols.iter())
         .filter(|s| s.tag == tag)
-        .filter_map(|s| match (s.sym.as_str(), crate::functions::kind_of(prj, s)) {
-            ("inst_socket2" | "socket3", _) | (_, Some(F::SocketOutlet)) => Some(Kind::Socket),
+        .filter_map(|s| match (s.library_key(), crate::functions::kind_of(prj, s)) {
+            ("inst_socket2" | "inst_socket_outlet" | "socket3", _) | (_, Some(F::SocketOutlet)) => Some(Kind::Socket),
             ("jbox" | "jbox3" | "inst_junction", _) => Some(Kind::Junction),
             ("conn_box" | "conn_box3", _) => Some(Kind::Connection),
             ("heater3", _) | (_, Some(F::Heater)) => Some(Kind::Heater),

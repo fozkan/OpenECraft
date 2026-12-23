@@ -1,0 +1,1 @@
+- **Automatic tags:** pasted devices and cables, devices pasted into a structure box, devices and cables of duplicated or copied pages, tags that clash when the letter codes are converted and new harnesses now count as numbered automatically, like newly placed devices. With *reuse* off, a number given this way is not given again after its device is deleted (#1476).

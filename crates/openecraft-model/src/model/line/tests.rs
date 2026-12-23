@@ -67,3 +67,16 @@ fn renewed_ids_keep_group_shields_and_a_core_whose_end_has_no_new_id_is_freed() 
     assert_eq!(c.core_rows[0].connection, "50:0-60:1".parse::<ConnectionKey>().ok());
     assert_eq!(c.core_rows[1].connection, None, "symbol 7 has no new id");
 }
+
+#[test]
+fn the_carried_connections_are_those_of_the_rows_of_listed_cores() {
+    let mut c = cable();
+    let (k1, k2): (ConnectionKey, ConnectionKey) = ("5:0-6:1".parse().unwrap(), "7:0-8:1".parse().unwrap());
+    c.core_row_mut("BK", || 9).unwrap().connection = Some(k1);
+    c.core_rows.push(Core { id: 10, name: "BU".into(), connection: Some(k2), spare: false });
+    let cables = [c];
+    let rows = carried(&cables, |_, _, _| true);
+    assert_eq!(rows.get(&k1), Some(&("-W1", "BK")));
+    assert_eq!(rows.get(&k2), None);
+    assert!(carried(&cables, |_, core, key| (core, key) != ("BK", k1)).is_empty(), "a row out of date is left out");
+}

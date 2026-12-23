@@ -285,6 +285,49 @@ pub fn length(a: V3) -> f32 {
     dot(a, a).sqrt()
 }
 
+/// A turn as a unit quaternion `[x, y, z, w]`, `w` not negative.
+pub type Quat = [f32; 4];
+
+fn positive(q: Quat) -> Quat {
+    if q[3] < 0.0 { q.map(|v| -v) } else { q }
+}
+
+/// The turn that takes x, y and z to the given axes (at right angles, right-handed, length 1).
+pub fn quat_of_axes([x, y, z]: [V3; 3]) -> Quat {
+    // From the largest of the four, so that none is divided by about zero (half turns).
+    let four = [1.0 + x[0] - y[1] - z[2], 1.0 - x[0] + y[1] - z[2], 1.0 - x[0] - y[1] + z[2], 1.0 + x[0] + y[1] + z[2]];
+    let k = (0..4).fold(3, |k, i| if four[i] > four[k] { i } else { k });
+    let (a, b, c) = (y[2] - z[1], z[0] - x[2], x[1] - y[0]);
+    let (xy, xz, yz) = (x[1] + y[0], x[2] + z[0], y[2] + z[1]);
+    let q = [[four[0], xy, xz, a], [xy, four[1], yz, b], [xz, yz, four[2], c], [a, b, c, four[3]]][k];
+    positive(q.map(|v| v / (2.0 * four[k].sqrt())))
+}
+
+/// The turn about y (upwards) by `angle` radians.
+pub fn quat_about_y(angle: f32) -> Quat {
+    let (s, c) = (angle / 2.0).sin_cos();
+    positive([0.0, s, 0.0, c])
+}
+
+/// The turn back.
+pub fn quat_back(q: Quat) -> Quat {
+    [-q[0], -q[1], -q[2], q[3]]
+}
+
+/// The turn `b` followed by the turn `a`.
+pub fn quat_mul(a: Quat, b: Quat) -> Quat {
+    let (u, v) = ([a[0], a[1], a[2]], [b[0], b[1], b[2]]);
+    let r = add(add(scale(v, a[3]), scale(u, b[3])), cross(u, v));
+    positive([r[0], r[1], r[2], a[3] * b[3] - dot(u, v)])
+}
+
+/// A vector turned.
+pub fn quat_turn(q: Quat, v: V3) -> V3 {
+    let u = [q[0], q[1], q[2]];
+    let t = scale(cross(u, v), 2.0);
+    add(add(v, scale(t, q[3])), cross(u, t))
+}
+
 /// Length of a polyline.
 pub fn path_length(points: &[V3]) -> f32 {
     points.windows(2).map(|s| dist(s[0], s[1])).sum()

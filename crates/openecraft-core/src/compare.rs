@@ -573,6 +573,12 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
                     if let Some(i) = at {
                         keep.extend(page_ids(&to.pages[i]));
                     }
+                    // The options of `to` say what is in effect. What they switch off stays as `to` has it; a
+                    // page that comes back brings it along.
+                    page.fit_switched_off(&to.model_options, |item| at.is_none() && !used.contains(&item.id()) && given(item.id()));
+                    if let Some(i) = at {
+                        page.take_switched_off_items(&to.pages[i]);
+                    }
                     renumber_page(to, &mut page, &mut keep, links);
                     links.pages = true;
                     match at {

@@ -538,14 +538,10 @@ fn missing_rows(prj: &Project, incoming: &Incoming, rule: Missing, out: &mut Pro
 }
 
 /// The device tags used beside the device list: on pages, in the layout (also as owner), as
-/// terminal strips, plugs, PLC cards, in harnesses, at field accessories and in parked options
+/// terminal strips, plugs, PLC cards, in harnesses, at field accessories and in inactive options
 /// (the holders `Project::bind_devices` binds). Deleting the row of such a device deletes nothing.
 fn used_beside_device_list(prj: &Project) -> BTreeSet<&str> {
-    let parked = prj.model_options.options.iter().flat_map(|o| &o.parked).flat_map(|p| match &p.item {
-        crate::model::options::Item::Symbol(s) => vec![s.tag.as_str()],
-        crate::model::options::Item::Page(pg) => pg.symbols.iter().map(|s| s.tag.as_str()).collect(),
-        _ => Vec::new(),
-    });
+    let off = prj.switched_off().flat_map(|item| item.symbols()).map(|s| s.tag.as_str());
     let harnesses = prj.harnesses.iter().flat_map(|h| {
         let ends = h.connections.iter().flatten().map(|e| crate::model::device_ref::point_tag(e.as_str()));
         ends.chain(h.nodes.iter().flat_map(|n| n.connectors.iter().map(|c| c.as_str()))).chain(h.ends.iter().map(|e| e.device.as_str()))
@@ -559,7 +555,7 @@ fn used_beside_device_list(prj: &Project) -> BTreeSet<&str> {
         .chain(layout)
         .chain(harnesses)
         .chain(prj.field.accessories.iter().map(|a| a.at.as_str()))
-        .chain(parked)
+        .chain(off)
         .collect()
 }
 

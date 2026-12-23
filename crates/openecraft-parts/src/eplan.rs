@@ -725,8 +725,23 @@ fn read_components(part: &mut Part, el: &Element, variant: Option<&Element>, num
     }
 }
 
+/// Groups the parts `read` from one `<part>` (each with its variant id): the one with the number `partnr`, otherwise the
+/// first, is the part and the others are its variants ([`Part::variant_of`]). They stay whole parts. An id met before
+/// becomes what the number adds to that of the part.
+fn group_variants(read: &mut [(String, Part)], partnr: &str) {
+    let Some(base) = read.iter().position(|(_, p)| p.number == partnr).or((!read.is_empty()).then_some(0)) else { return };
+    let number = read[base].1.number.clone();
+    let mut met: Vec<String> = Vec::new();
+    for (_, (id, part)) in read.iter_mut().enumerate().filter(|(i, (_, p))| *i != base && p.number != number) {
+        part.variant = if met.contains(id) { crate::variant::id_of(&number, &part.number) } else { id.clone() };
+        part.variant_of = number.clone();
+        met.push(part.variant.clone());
+    }
+}
+
 /// The parts of an EPLAN parts XML file. A part with several variants gives one whole part per
-/// variant, numbered by [`variant_numbers`].
+/// variant, numbered by [`variant_numbers`]; the others are variants of the one with the number of the part
+/// (`group_variants`).
 pub fn from_eplan_xml(text: &str) -> Result<Vec<Part>, String> {
     from_eplan_documents(&[text])
 }
@@ -781,8 +796,8 @@ pub fn from_eplan_documents(texts: &[&str]) -> Result<Vec<Part>, String> {
         let variants: Vec<Option<&Element>> = el.all("variant").map(Some).collect();
         let variants = if variants.is_empty() { vec![None] } else { variants };
         let assigned = variant_numbers(el);
-        let mut read: Vec<Part> = Vec::new();
-        for (v, (_, number)) in variants.into_iter().zip(assigned) {
+        let mut read: Vec<(String, Part)> = Vec::new();
+        for (v, (id, number)) in variants.into_iter().zip(assigned) {
             let Some(mut part) = part_of(el, v) else { continue };
             if !number.is_empty() {
                 part.number = number;
@@ -791,8 +806,9 @@ pub fn from_eplan_documents(texts: &[&str]) -> Result<Vec<Part>, String> {
             let positions = if own.is_empty() { by_pos(el, "accessoryposition") } else { own };
             read_accessories(&mut part, &positions, &lists, &numbers);
             read_components(&mut part, el, v, &numbers);
-            read.push(part);
+            read.push((id, part));
         }
+        group_variants(&mut read, &attr(el, "P_ARTICLE_PARTNR").map(language_text).unwrap_or_default());
         let points = attr(el, "P_ARTICLE_REF_TERMINAL_NAME").and_then(|n| terminals.get(n));
         let own = attr(el, "P_ARTICLE_REF_CONSTRUCTION_NAME");
         let holes = own.and_then(|n| constructions.get(n));
@@ -802,7 +818,7 @@ pub fn from_eplan_documents(texts: &[&str]) -> Result<Vec<Part>, String> {
         let positions: Vec<&Element> = el.all("constructionPosition").collect();
         let offset = positions.iter().find(|c| position_name(c).is_none_or(|n| Some(n) == own)).map(|c| offset_of(c)).unwrap_or_default();
         let further: Vec<(&str, [f32; 2])> = positions.iter().filter_map(|c| Some((position_name(c).filter(|n| Some(*n) != own)?, offset_of(c)))).collect();
-        for mut part in read {
+        for (_, mut part) in read {
             if let Some(points) = points {
                 part.connection_points = connection_points(points, part.height);
             }
@@ -893,15 +909,30 @@ fn attributes(p: &Part) -> Vec<(String, String)> {
     attrs.into_iter().map(|(k, v)| (k.to_string(), v)).chain(documents).filter(|(_, v)| !v.is_empty()).collect()
 }
 
-/// The accessory and assembly positions of a part, each naming its part by number.
-fn write_positions(out: &mut String, p: &Part) {
+/// The part number and variant id by which a position names a part of the export.
+type Names<'a> = HashMap<&'a str, (&'a str, String)>;
+
+/// ` partnr="…"`, with the variant when the part is one of several of a `<part>`.
+fn position_part(names: &Names, number: &str) -> String {
+    match names.get(number) {
+        Some((base, id)) => format!("partnr=\"{}\" variant=\"{}\"", esc(base), esc(id)),
+        None => format!("partnr=\"{}\"", esc(number)),
+    }
+}
+
+/// The accessory positions of a part, each naming its part by number.
+fn write_accessories(out: &mut String, p: &Part, names: &Names) {
     let required = p.required_accessories.iter().filter(|r| !p.accessories.contains(r));
     for (i, number) in p.accessories.iter().chain(required).enumerate() {
         let necessary = if p.required_accessories.contains(number) { "1" } else { "0" };
-        let _ = writeln!(out, "    <accessoryposition partnr=\"{}\" necessary=\"{necessary}\" pos=\"{}\" />", esc(number), i + 1);
+        let _ = writeln!(out, "    <accessoryposition {} necessary=\"{necessary}\" pos=\"{}\" />", position_part(names, number), i + 1);
     }
+}
+
+/// The assembly positions of a part.
+fn write_components(out: &mut String, p: &Part, names: &Names) {
     for (i, c) in p.components.iter().enumerate() {
-        let _ = writeln!(out, "    <assemblyposition partnr=\"{}\" count=\"{}\" pos=\"{}\" />", esc(&c.number), c.quantity, i + 1);
+        let _ = writeln!(out, "    <assemblyposition {} count=\"{}\" pos=\"{}\" />", position_part(names, &c.number), c.quantity, i + 1);
     }
 }
 
@@ -911,24 +942,92 @@ fn write_attributes(out: &mut String, attrs: &[(String, String)]) {
     }
 }
 
-/// The parts as EPLAN parts XML (texts in `en_US`), for the import into EPLAN: each part its own
-/// `<part>` with its accessory and assembly positions, as [`from_eplan_documents`] reads variants
-/// (whole parts with numbers of their own). A part variant ([`Part::variant_of`]) of a part of the
-/// export is written whole, with what it takes from its base.
+/// Writes `body` between the tags of `name`, which is closed at once without one.
+fn close(out: &mut String, name: &str, body: &str) {
+    if body.is_empty() {
+        out.push_str(" />\n");
+    } else {
+        let _ = writeln!(out, ">\n{body}  </{name}>");
+    }
+}
+
+/// The variant ids of a part and its variants `group` (the part first): those of the variants, and for the part `1` or
+/// the first number none of them has.
+fn group_ids(group: &[&Part]) -> Vec<String> {
+    let taken = |id: &str| group[1..].iter().any(|v| v.variant == id);
+    let own = (1..).map(|n: usize| n.to_string()).find(|id| !taken(id)).unwrap_or_default();
+    std::iter::once(own).chain(group[1..].iter().map(|v| v.variant.clone())).collect()
+}
+
+/// Writes a part with its variants (`group`, the part first) as one `<part>`. The import gives a variant what it does not
+/// set from the `<part>`, so the `<part>` holds only what all of them have in common.
+fn write_group(out: &mut String, group: &[&Part], names: &Names) {
+    let all: Vec<Vec<(String, String)>> = group.iter().map(|p| attributes(p)).collect();
+    let base = &group[0].number;
+    let shared = |a: &(String, String)| all.iter().all(|v| v.contains(a));
+    let common: Vec<_> = all[0].iter().filter(|a| a.0 == "P_ARTICLE_PARTNR" || shared(a)).cloned().collect();
+    out.push_str("  <part");
+    write_attributes(out, &common);
+    let accessories = group.iter().all(|p| (&p.accessories, &p.required_accessories) == (&group[0].accessories, &group[0].required_accessories));
+    let components = group.iter().all(|p| p.components == group[0].components);
+    let mut body = String::new();
+    if accessories {
+        write_accessories(&mut body, group[0], names);
+    }
+    if components {
+        write_components(&mut body, group[0], names);
+    }
+    for ((p, attrs), id) in group.iter().zip(&all).zip(group_ids(group)) {
+        // A number the import would give it anyway is not written, as EPLAN has none on a variant.
+        let implied = p.number == *base || (id != "1" && p.number == variant_number(base, &id));
+        let own: Vec<_> = attrs.iter().filter(|a| if a.0 == "P_ARTICLE_PARTNR" { !implied } else { !common.contains(a) }).cloned().collect();
+        let _ = write!(body, "  <variant P_ARTICLE_VARIANT=\"{}\"", esc(&id));
+        write_attributes(&mut body, &own);
+        let mut inner = String::new();
+        if !accessories {
+            write_accessories(&mut inner, p, names);
+        }
+        if !components {
+            write_components(&mut inner, p, names);
+        }
+        close(&mut body, "variant", &inner);
+    }
+    close(out, "part", &body);
+}
+
+/// The parts as EPLAN parts XML (texts in `en_US`), for the import into EPLAN: each part a `<part>` with its accessory and
+/// assembly positions. The variants of a part ([`Part::variant`]) of the export are the `<variant>`s of its `<part>`, as
+/// [`from_eplan_documents`] reads them; a variant without its part in the export is a part of its own. One of the older
+/// form (without an ID) is written whole, with what it takes from its base.
 pub fn to_eplan_xml(parts: &[Part]) -> String {
     let by_number: HashMap<&str, &Part> = parts.iter().map(|p| (p.number.as_str(), p)).collect();
-    let mut out = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<partsmanagement>\n");
+    let base_of = |p: &Part| p.is_variant().then(|| by_number.get(p.variant_of.as_str()).copied()).flatten().filter(|b| b.variant_of.is_empty() && b.number != p.number);
+    let mut groups: HashMap<&str, Vec<&Part>> = HashMap::new();
     for p in parts {
+        if let Some(base) = base_of(p) {
+            groups.entry(base.number.as_str()).or_insert_with(|| vec![base]).push(p);
+        }
+    }
+    let mut names = Names::new();
+    for (base, group) in &groups {
+        let ids = group_ids(group);
+        for (i, p) in group.iter().enumerate().filter(|(i, _)| !ids[..*i].contains(&ids[*i])) {
+            names.insert(p.number.as_str(), (*base, ids[i].clone()));
+        }
+    }
+    let mut out = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<partsmanagement>\n");
+    for p in parts.iter().filter(|p| base_of(p).is_none()) {
+        if let Some(group) = groups.get(p.number.as_str()) {
+            write_group(&mut out, group, &names);
+            continue;
+        }
         let p = crate::variant::resolve(p, &|n| by_number.get(n).copied());
         out.push_str("  <part");
         write_attributes(&mut out, &attributes(&p));
-        if p.accessories.is_empty() && p.required_accessories.is_empty() && p.components.is_empty() {
-            out.push_str(" />\n");
-            continue;
-        }
-        out.push_str(">\n");
-        write_positions(&mut out, &p);
-        out.push_str("  </part>\n");
+        let mut body = String::new();
+        write_accessories(&mut body, &p, &names);
+        write_components(&mut body, &p, &names);
+        close(&mut out, "part", &body);
     }
     out.push_str("</partsmanagement>\n");
     out

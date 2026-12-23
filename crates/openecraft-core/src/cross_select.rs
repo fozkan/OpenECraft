@@ -275,7 +275,9 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
         }
     }
     for tag in tags {
-        let used = prj.pages.iter().flat_map(|p| &p.symbols).any(|s| &s.tag == tag) || prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|it| &it.tag == tag);
+        // A function an inactive option holds needs the data when the option is active again.
+        let switched_off = prj.switched_off().flat_map(|item| item.symbols()).any(|s| &s.tag == tag);
+        let used = switched_off || prj.pages.iter().flat_map(|p| &p.symbols).any(|s| &s.tag == tag) || prj.layout.enclosures.iter().flat_map(|e| &e.items).any(|it| &it.tag == tag);
         if !used {
             prj.devices.remove(tag);
         }

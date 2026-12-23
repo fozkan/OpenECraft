@@ -231,6 +231,17 @@ fn model_options_hide_and_show_content() {
     let out = run(&mut s, "set_model_option", json!({ "name": "PLC", "active": false })).unwrap();
     assert_eq!(out["moved"], 1);
     assert_eq!(s.project().unwrap().pages.len(), pages - 1);
+    // Found when asked for, with the option; the list names the page.
+    let tag = json!({ "text": "-A1", "kinds": "device" });
+    let without = run(&mut s, "find", tag.clone()).unwrap();
+    assert!(without.as_array().unwrap().iter().all(|h| h.get("option").is_none()));
+    let mut asked = tag;
+    asked["switched_off"] = json!(true);
+    let with = run(&mut s, "find", asked).unwrap();
+    assert!(with.as_array().unwrap().iter().any(|h| h["option"] == "PLC" && h["page"] == "4"), "{with}");
+    let list = run(&mut s, "list_model_options", json!({})).unwrap();
+    assert_eq!((&list[0]["members"], &list[0]["content"][0]["kind"], &list[0]["content"][0]["page"]), (&json!(1), &json!("page"), &json!("4")));
+    assert!(run(&mut s, "restore_lost_content", json!({ "page": "2" })).is_err(), "nothing is kept without a page");
     run(&mut s, "undo", json!({})).unwrap();
     assert_eq!(s.project().unwrap().pages.len(), pages);
     run(&mut s, "set_model_option", json!({ "name": "PLC", "active": false })).unwrap();

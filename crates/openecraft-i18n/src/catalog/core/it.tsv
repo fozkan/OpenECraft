@@ -88,7 +88,6 @@ Accumulator	Accumulatore idraulico
 Accuracy	Precisione
 Accuracy class	Classe di precisione
 Activate option {} first: it hides content of these pages	Attiva prima l'opzione {}: nasconde il contenuto di queste pagine
-Activate option {} in the subproject first	Attiva prima l'opzione {} nel sottoprogetto
 Activate option {} in the target project first	Attiva prima l'opzione {} nel progetto di destinazione
 Active representation types	Tipi di rappresentazione attivi
 Actuated by	Azionato da
@@ -350,6 +349,7 @@ Compressed air	Aria compressa
 Compressed air supply	Alimentazione aria compressa
 Compressor	Compressore
 Condition '{}' needs OPTION=value	La condizione '{}' richiede OPTION=valore
+Condition {}: {}	Condizione {}: {}
 Conductor class	Classe del conduttore
 Conductors selected for current-carrying capacity and voltage drop	Conduttori scelti per portata e caduta di tensione
 Conduit	Tubo protettivo
@@ -778,7 +778,9 @@ Full page name (=A1+CAB1&EFS/3)	Nome completo della pagina (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	Tratto più pieno (mm)
 Function and location	Funzione e luogo
 Function category	Categoria di funzione
+Function definition {} does not fit the symbol {}: it is for another kind of function	La definizione di funzione {} non è adatta al simbolo {}: è per un altro tipo di funzione
 Function definition {} has the item number {} of the built-in definition {}	La definizione di funzione {} ha il numero di elemento {} della definizione integrata {}
+Function definition {} has {} connection points, the symbol {} only {}	La definizione di funzione {} ha {} punti di connessione, il simbolo {} solo {}
 Function definitions {} and {} have the same item number {}	Le definizioni di funzione {} e {} hanno lo stesso numero di elemento {}
 Function of the page	Funzione della pagina
 Function text shown	Testo funzione mostrato
@@ -1316,6 +1318,7 @@ No light	Nessuna luce
 No luminaire of the room shines	Nessun apparecchio di illuminazione del locale è acceso
 No luminaire {}	Nessun apparecchio di illuminazione {}
 No luminaires	Nessun apparecchio di illuminazione
+No option content is kept without a page under the id {}	Nessun contenuto di opzioni è conservato senza pagina con l'id {}
 No option {}	Nessuna opzione {}
 No page or page item with id {}	Nessuna pagina o elemento di pagina con ID {}
 No pin {} on plug {}	Nessun pin {} sul connettore {}
@@ -1404,7 +1407,9 @@ One schematic page, the potentials of IEC 60204-1	Una pagina di schema, i potenz
 One-way flow control valve	Regolatore di flusso unidirezionale
 Only a luminaire on the ceiling hangs below it	Solo un apparecchio di illuminazione a soffitto può essere sospeso sotto di esso
 Only a luminaire on the ceiling is moved on the floor plan	Solo un apparecchio di illuminazione a soffitto viene spostato sulla pianta
+Only a place on the line of the rail takes an offset	Solo una posizione sulla linea della guida accetta uno scostamento
 Only another enclosure can be bayed there	Lì si può affiancare solo un altro involucro
+Only devices are mounted on a rail	Solo i dispositivi si montano su una guida
 Only revisions that are not released can be submitted	Possono essere inviate solo le revisioni non rilasciate
 Only symbols of the symbol library can be scaled	Solo i simboli della libreria dei simboli possono essere scalati
 Only {}	Solo {}
@@ -1417,6 +1422,8 @@ Operating hours	Ore di esercizio
 Operating range of the coil	Campo di funzionamento della bobina
 Operator desk	Pulpito di comando
 Operator panel	Pannello operatore
+Option content {} is kept without a page: its page {} no longer exists	Il contenuto dell'opzione {} è conservato senza pagina: la sua pagina {} non esiste più
+Option content {} is kept without a page: the project holds another state of it	Il contenuto dell'opzione {} è conservato senza pagina: il progetto ne contiene un altro stato
 Option {} is inactive: its content is hidden	L'opzione {} non è attiva: il suo contenuto è nascosto
 Option {}: {}	Opzione {}: {}
 Option {}: {} assigned objects no longer exist	Opzione {}: {} oggetti assegnati non esistono più
@@ -1515,6 +1522,7 @@ Page structure (=A1+CAB1)	Struttura pagina (=A1+CAB1)
 Page types	Tipi di pagina
 Page {} has no single-line symbols	La pagina {} non ha simboli unifilari
 Page {} is locked	La pagina {} è bloccata
+Page {} is no schematic, overview or graphics page: it takes no objects	La pagina {} non è una pagina di schema, di panoramica o di grafica: non accetta oggetti
 Page {} is out in subproject {}: insert or discard the subproject first	La pagina {} è fuori nel sottoprogetto {}: reinserisci o scarta prima il sottoprogetto
 Page {} is released: it cannot be changed	La pagina {} è rilasciata: non può essere modificata
 Page {} is released: unlock it to rename its devices	La pagina {} è rilasciata: sbloccala per rinominarne i dispositivi
@@ -1647,6 +1655,7 @@ Power factor	Fattore di potenza
 Power factor cos phi	Fattore di potenza cos phi
 Power factor meter	Cosfimetro
 Power loss (W)	Potenza dissipata (W)
+Power loss of the parts	Potenza dissipata degli articoli
 Power module	Modulo di alimentazione
 Power per area (W/m²)	Potenza per superficie (W/m²)
 Power supplies, transformers	Alimentatori, trasformatori
@@ -1875,6 +1884,8 @@ Routing list (3D)	Lista di instradamento (3D)
 Row {} not found	Riga {} non trovata
 Row {}: no job	Riga {}: nessuna commessa
 Row {}: unknown status {}	Riga {}: stato sconosciuto {}
+Rule check {}	Controllo della regola {}
+Rule checks	Controlli delle regole
 Rule set verification	Verifica rispetto ai set di regole
 Rule {}: no macro {}	Regola {}: nessuna macro {}
 Rule {}: {}	Regola {}: {}
@@ -1897,6 +1908,7 @@ Safety integrity level (SIL)	Livello di integrità della sicurezza (SIL)
 Safety relay	Relè di sicurezza
 Safety relays need their performance level (ISO 13849-1, 6.3)	I relè di sicurezza richiedono il loro Performance Level (ISO 13849-1, 6.3)
 Safety relevant	Rilevante per la sicurezza
+Safety row {}	Riga di sicurezza {}
 Safety-related parts of control systems: reliability data of the safety devices	Parti dei sistemi di comando legate alla sicurezza: dati di affidabilità dei dispositivi di sicurezza
 Sales area	Area di vendita
 Salinity meter	Salinometro
@@ -2024,6 +2036,7 @@ Smoke alarm	Rilevatore di fumo
 Smoke detector	Rilevatore di fumo
 Socket outlet	Presa
 Socket outlet three-phase	Presa trifase
+Socket outlet, 1 to 4 outlets	Presa, da 1 a 4 posti
 Socket outlets and power	Prese e forza motrice
 Socket side (female)	Lato prese (femmina)
 Soft starter	Avviatore statico
@@ -2245,6 +2258,8 @@ The function shown by {} is not in the project	La funzione mostrata da {} non è
 The glare from the windows at the seat with the most: DGP {}, {}	L'abbagliamento dalle finestre nel posto con il valore più alto: DGP {}, {}
 The illuminance outside is above 0	L'illuminamento esterno è superiore a 0
 The index of the project names no file layout: it was not written by OpenECraft	L'indice del progetto non indica alcuna struttura dei file: non è stato scritto da OpenECraft
+The input {} has no value	L'ingresso {} non ha un valore
+The input {} is there twice	L'ingresso {} è presente due volte
 The inputs of a view need names of their own	Gli input di una vista devono avere nomi propri
 The item is no frame in an opening of a side wall	L'elemento non è un telaio in un'apertura di una parete laterale
 The key {} is no ID of the form client.counter	La chiave {} non è un ID della forma client.counter
@@ -2263,6 +2278,7 @@ The luminaire can hang 0 to {} mm below the ceiling	L'apparecchio di illuminazio
 The macro box has no items left	Il riquadro macro non ha più elementi
 The maintenance factor is above 0 and at most 1	Il fattore di manutenzione è superiore a 0 e al massimo 1
 The median illuminance outside is 0 or above	La mediana dell'illuminamento esterno è 0 o superiore
+The middle of the device would not be on the rail	Il centro del dispositivo non sarebbe sulla guida
 The middle of the furniture has to lie in the floor plan of {}	Il centro dell'arredo deve trovarsi nella pianta di {}
 The middle of the task area has to lie in the floor plan of {}	Il centro dell'area del compito visivo deve trovarsi nella pianta di {}
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
@@ -2324,6 +2340,7 @@ The separator of join stays its first argument	Il separatore di join resta il su
 The slanted walls of {} rooms: they got corners at right angles	Le pareti oblique di {} locali: hanno ricevuto angoli retti
 The subproject needs a name	Il sottoprogetto richiede un nome
 The symbol has no connection points.	Il simbolo non ha punti di connessione.
+The symbol has no inputs	Il simbolo non ha ingressi
 The symbol has no name.	Il simbolo non ha un nome.
 The time of day is 0 to 24 hours	L'ora del giorno va da 0 a 24 ore
 The time zone is -12 to 14 hours from UTC	Il fuso orario va da -12 a 14 ore rispetto a UTC
@@ -2335,6 +2352,7 @@ The workbook has no sheet	La cartella di lavoro non ha fogli
 The working plane has to lie between the floor and the ceiling at {} mm	Il piano di lavoro deve trovarsi tra il pavimento e il soffitto a {} mm
 The year of weather does not hold the 8760 hours of a year	L'anno meteorologico non contiene le 8760 ore di un anno
 There is no element at place {}	Non c'è alcun elemento alla posizione {}
+There is no mounting rail on the face of the device	Non c'è nessuna guida di montaggio sulla faccia del dispositivo
 Thermal overload relay	Relè termico di sovraccarico
 Thermal overload relay 1-pole	Relè termico di sovraccarico unipolare
 Thermal overload relay 2-pole	Relè termico di sovraccarico bipolare
@@ -2456,10 +2474,12 @@ Unknown cable {}	Cavo sconosciuto {}
 Unknown copy scope {}: give full, without_reports, header or interactive	Ambito di copia {} sconosciuto: indicare full, without_reports, header o interactive
 Unknown function {}	Funzione sconosciuta {}
 Unknown function {} in the formula	Funzione {} sconosciuta nella formula
+Unknown handle: {}	Punto di presa sconosciuto: {}
 Unknown job {}	Commessa sconosciuta {}
 Unknown kind of furniture: {}	Tipo di arredo sconosciuto: {}
 Unknown letter-code class: {}	Classe del codice letterale sconosciuta: {}
 Unknown macro	Macro sconosciuta
+Unknown mounting point: {}	Punto di montaggio sconosciuto: {}
 Unknown name {} in the formula	Nome {} sconosciuto nella formula
 Unknown object: {}	Oggetto sconosciuto: {}
 Unknown representation type: {}	Tipo di rappresentazione sconosciuto: {}
@@ -2573,7 +2593,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	Numero di valori errato per {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Anno di costruzione
-Yes / no	Sì / no
 Zener diode	Diodo Zener
 above	sopra
 accepted	accettato
@@ -2690,14 +2709,15 @@ yellow	giallo
 {} (routed)	{} (instradato)
 {} (set on another wire of this connection)	{} (impostato su un altro conduttore di questo collegamento)
 {} ({}) is not connected to the equipotential bonding	{} ({}) non è collegato al collegamento equipotenziale
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} e {} sono entrambi una morsettiera, un connettore o una scheda PLC e non possono essere uniti
 {} and {} are not selective	{} e {} non sono selettivi
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} e {} hanno entrambi risultati nel rapporto di verifica; cancellare prima quelli di uno dei due
 {} and {} join more than one connection	{} e {} uniscono più di una connessione
 {} busbar systems have no short-circuit withstand data	{} sistemi di sbarre non hanno dati di tenuta al cortocircuito
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
 {} cannot be renamed	{} non può essere rinominato
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} modifiche del giornale delle operazioni sono in conflitto con modifiche apportate nel frattempo ai file: i file mantengono i loro valori
-{} changes of the operation journal were not in the files yet: they were replayed	{} modifiche del giornale delle operazioni non erano ancora nei file: sono state riapplicate
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} modifiche del giornale delle operazioni non erano ancora nei file: sono state riapplicate sui file che un altro programma ha modificato nel frattempo
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} modifiche di campi interi nel giornale delle operazioni non possono essere riapplicate: il giornale non contiene i loro valori
 {} differences taken over	{} differenze acquisite
@@ -2732,6 +2752,7 @@ yellow	giallo
 {} is a built-in property	{} è una proprietà predefinita
 {} is a built-in scheme	{} è uno schema predefinito
 {} is a busbar machine and makes no sheets	{} è una macchina per la lavorazione delle barre e non produce lamiere
+{} is a cable or a harness and cannot be merged with a device	{} è un cavo o un cablaggio e non può essere unito a un dispositivo
 {} is a colour code of IEC 60757	{} è un codice colore della IEC 60757
 {} is a further placement of a function with another device tag	{} è un ulteriore posizionamento di una funzione con un'altra sigla dispositivo
 {} is a further placement of a placement, not of a function	{} è un ulteriore posizionamento di un posizionamento, non di una funzione
@@ -2750,7 +2771,9 @@ yellow	giallo
 {} is neither the protective device nor a device of the circuit of {}	{} non è né il dispositivo di protezione né un apparecchio del circuito di {}
 {} is no ID: an ID is a whole number of a client and a counter	{} non è un ID: un ID è un numero intero formato da un client e un contatore
 {} is no cabinet: only cabinets have mounting planes	{} non è un armadio: solo gli armadi hanno piani di montaggio
+{} is no input of the symbol	{} non è un ingresso del simbolo
 {} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
+{} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} non è un nome di ingresso: lettere minuscole, cifre e _, non una parola del linguaggio di formato
 {} is no valid library item of the kind {}: it was not applied	{} non è un elemento di libreria valido del tipo {}: non è stato applicato
 {} is no valid name: letters, digits and _, not starting with a digit	{} non è un nome valido: lettere, cifre e _, senza iniziare con una cifra
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
@@ -2807,6 +2830,7 @@ yellow	giallo
 {} stands outside the plot boundary	{} si trova fuori dal confine del lotto
 {} symbols, {} wires, {} texts / graphics	{} simboli, {} conduttori, {} testi / grafiche
 {} takes a colour written #rrggbb, not {}	{} accetta un colore scritto #rrggbb, non {}
+{} takes a number	{} accetta un numero
 {} takes a number from {} to {}	{} accetta un numero da {} a {}
 {} takes a whole number from {} to {}	{} accetta un numero intero da {} a {}
 {} takes {} values	{} accetta {} valori
@@ -2958,6 +2982,8 @@ yellow	giallo
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: il sistema di sbarre con {} barre unisce {} conduttori ({}): cortocircuito
 {}: the busbar {} of earth electrode {} does not exist	{}: la barra {} del dispersore {} non esiste
 {}: the class {} has the letter code {} in {}	{}: la classe {} ha il codice letterale {} in {}
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: il vincolo {} ({}) indica un elemento o un punto che non esiste
+{}: the constraint {} ({}) of {} is off by {}	{}: il vincolo {} ({}) di {} è fuori di {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: il taglio per {} supera la fessura tra le ante della porta e viene eseguito a mano
 {}: the device has its main function at symbol {}; place that function instead	{}: la funzione principale del dispositivo è nel simbolo {}; posizionare quella funzione
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: il dispositivo non ha una funzione principale da posizionare nel layout del quadro; usare place_panel_device

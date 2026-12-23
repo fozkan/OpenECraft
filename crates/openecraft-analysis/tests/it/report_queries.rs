@@ -810,6 +810,8 @@ fn defs() -> Vec<openecraft_core::forms::ReportDef> {
         def("bundles", ReportRoot::Bundle, &["name", "items", "contents"]),
         def("field_cables", ReportRoot::FieldCable, &["cable", "route", "length"]),
         def("bonding", ReportRoot::Bonding, &["from", "kind", "if(point, state, part)"]),
+        def("safety", ReportRoot::Safety, &["function", "kind", "pl", "met"]),
+        def("rule_checks", ReportRoot::RuleCheck, &["set", "rule", "violations"]),
     ]
 }
 
@@ -893,6 +895,8 @@ fn what_the_formats_of_a_definition_read_is_in_its_areas() {
                             "bundle" => root_areas(&ReportRoot::Bundle).to_vec(),
                             "field_cable" => root_areas(&ReportRoot::FieldCable).to_vec(),
                             "bonding" => root_areas(&ReportRoot::Bonding).to_vec(),
+                            "safety" => root_areas(&ReportRoot::Safety).to_vec(),
+                            "rule_check" => root_areas(&ReportRoot::RuleCheck).to_vec(),
                             other => panic!("{}: a read of an unknown kind {other:?} ({read:?}) on {on}", d.name),
                         };
                         if read.key.starts_with("project.") {

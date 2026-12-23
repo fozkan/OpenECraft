@@ -12,6 +12,7 @@ pub mod access;
 pub mod assistant_keys;
 mod connection;
 pub mod credentials;
+pub mod encryption;
 pub mod project_credentials;
 pub mod eplan;
 pub mod places;

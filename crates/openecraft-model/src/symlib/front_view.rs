@@ -56,7 +56,7 @@ fn fit(symbol: &UserSymbol, width: f32, height: f32) -> Option<Model2d> {
         r.max = p(r.max.x.max(q.x), r.max.y.max(q.y));
     };
     for g in &symbol.prims {
-        match g {
+        match g.plain() {
             Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => corners.iter().copied().for_each(&mut include),
             Prim::Line { a, b, .. } => {
                 include(*a);
@@ -67,7 +67,7 @@ fn fit(symbol: &UserSymbol, width: f32, height: f32) -> Option<Model2d> {
                 include(*c - p(*r, *r));
                 include(*c + p(*r, *r));
             }
-            Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => {}
+            Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::When { .. } => {}
         }
     }
     let r = bounds?;
@@ -84,7 +84,7 @@ fn fit(symbol: &UserSymbol, width: f32, height: f32) -> Option<Model2d> {
         .prims
         .iter()
         .filter_map(|g| {
-            Some(match g {
+            Some(match g.plain() {
                 Prim::Line { a, b, .. } => Prim2d::Line { a: point(*a), b: point(*b) },
                 Prim::Poly { pts, closed, fill } | Prim::Path { pts, closed, fill, .. } => {
                     Prim2d::Polyline { pts: pts.iter().copied().map(point).collect(), closed: *closed, fill: *fill }

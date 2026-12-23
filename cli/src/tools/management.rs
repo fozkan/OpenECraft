@@ -703,7 +703,7 @@ fn repository_git(dir: &Path, args: &[&str]) -> Result<(bool, String), String> {
 fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
     let given = |name: &str| a.str(name).filter(|v| !v.trim().is_empty());
     let agent = s.origin == openecraft_core::engine::Origin::Mcp;
-    let dir = match given("path").map(PathBuf::from).or_else(|| s.folder()) {
+    let dir = match given("path").map(PathBuf::from).or_else(|| s.branch_manifest()?.parent().map(Path::to_path_buf)) {
         Some(dir) => dir,
         None if agent => return Err(tr("Name the folder: no project folder is open").into()),
         // The command line opens no project for this tool: the folder it is called in, as git does.

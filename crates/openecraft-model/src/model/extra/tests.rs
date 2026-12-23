@@ -21,3 +21,14 @@ fn unknown_fields_are_kept_and_known_ones_are_not() {
     let back: Value = serde_json::from_str(&serde_json::to_string(&held).unwrap()).unwrap();
     assert_eq!(back, serde_json::from_str::<Value>(text).unwrap());
 }
+
+#[test]
+fn fields_are_filled_from_another_object_and_own_ones_stay() {
+    let read = |text: &str| serde_json::from_str::<Extra>(text).unwrap();
+    let mut own = read(r#"{"a":1}"#);
+    own.fill(read(r#"{"a":2,"b":3}"#));
+    assert_eq!(own, read(r#"{"a":1,"b":3}"#));
+    let mut none = Extra::default();
+    none.fill(Extra::default());
+    assert!(none.is_empty());
+}

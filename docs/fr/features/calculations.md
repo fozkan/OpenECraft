@@ -94,7 +94,8 @@ jeu de barres vers un disjoncteur – est protégé contre les surcharges par ce
   l'implantation et à part de son estimation du refroidissement : chaque circuit est
   chargé à 80 % du courant assigné de ses appareils, un appareil dont l'article a un
   `Rated current` compte donc pour 0,8² = 64 % de sa `Power loss` (les pertes
-  croissent avec I²), les autres appareils pour toute leur puissance dissipée, la
+  croissent avec I²), les autres appareils et une *Puissance dissipée* saisie
+  pour un appareil comptent en entier, la
   dissipation supplémentaire de l'armoire en entier. Un compartiment unique jusqu'à
   630 A dont l'article d'enveloppe donne sa puissance dissipée admissible
   (`Permissible power loss: 250 W` ou `Power loss at 20 K: 87.2 W`) est vérifié

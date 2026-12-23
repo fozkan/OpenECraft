@@ -338,6 +338,7 @@ fn a_taken_tag_gets_the_next_free_number() {
     put(&mut prj, "sel", "-SJ1");
     let to = LetterScheme { name: "mine".into(), codes: [("manual_switch".to_string(), "SF".to_string())].into(), ..Default::default() };
     assert_eq!(convert(&mut prj, &to).unwrap(), vec![("-SJ1".to_string(), "-SF2".to_string())]);
+    assert_eq!(prj.numbering.given.iter().map(|g| g.value.as_str()).collect::<Vec<_>>(), ["-SF2"], "marked as given automatically");
 }
 
 #[test]

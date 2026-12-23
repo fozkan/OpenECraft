@@ -230,6 +230,9 @@ pub enum Step {
     ResetCoreLabels { page: PageRef, wire: u64 },
     /// Turns the symbol with its wires to `rot` quarter turns.
     Rotate { page: PageRef, symbol: u64, rot: u8 },
+    /// Sets the value of an input of the symbol (none: its default) by the command `set_symbol_inputs` of the
+    /// drawing plugin.
+    SymbolInput { symbol: u64, name: String, value: Option<String> },
     /// Moves the function to the device with the complete tag.
     MoveToDevice { page: PageRef, symbol: u64, tag: String },
     RenumberContact { page: PageRef, symbol: u64 },
@@ -504,6 +507,7 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
             Ok(())
         })
         .map(|()| None),
+        Step::SymbolInput { symbol, name, value } => run_named(session, plugins, "set_symbol_inputs", serde_json::json!({ "id": symbol, "values": { name: value } })).map(|_| None),
         Step::RenameDevice { symbol, tag } => run_named(session, plugins, "rename_symbol_device", serde_json::json!({ "id": symbol, "new_tag": tag })).map(|_| None),
         Step::FunctionDefinition { symbol, key } => run_named(session, plugins, "assign_function_definition", serde_json::json!({ "id": symbol, "function": key })).map(|_| None),
         Step::Suggestion { text, chosen } => edit_copy(session, "take_translation_suggestion", |prj| {

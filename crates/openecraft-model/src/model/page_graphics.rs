@@ -864,6 +864,7 @@ impl Page {
             structure_boxes,
             regions,
             moved_lines,
+            switched_off,
             extra,
             disk: _,
         } = self;
@@ -902,6 +903,7 @@ impl Page {
             && *structure_boxes == other.structure_boxes
             && *regions == other.regions
             && *moved_lines == other.moved_lines
+            && *switched_off == other.switched_off
             && *extra == other.extra
     }
 }
@@ -979,8 +981,8 @@ impl RecentPages {
 
 impl super::Project {
     /// For a project an external plugin answered with, `sent` the project it was sent as:
-    /// [`Page::keep_drawing_of`] of every page, those parked by model options and those of
-    /// revisions and their projects too, matched with the page sent by id (pages and parked pages
+    /// [`Page::keep_drawing_of`] of every page, those switched off by model options and those of
+    /// revisions and their projects too, matched with the page sent by id (pages and switched-off pages
     /// across both, in their order where ids repeat; the pages of a revision or its project with
     /// those of the one sent it is paired with ([`pairs`]), only those, and the pages of a new
     /// one with the pages sent). Revisions and projects that
@@ -1013,21 +1015,6 @@ impl<'a> Pool<'a> {
     }
 }
 
-/// The pages of a project and those parked by its model options.
-fn live(prj: &super::Project) -> impl Iterator<Item = &Page> {
-    prj.pages.iter().chain(prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
-        super::options::Item::Page(pg) => Some(&**pg),
-        _ => None,
-    }))
-}
-
-fn live_mut(prj: &mut super::Project) -> impl Iterator<Item = &mut Page> {
-    prj.pages.iter_mut().chain(prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
-        super::options::Item::Page(pg) => Some(&mut **pg),
-        _ => None,
-    }))
-}
-
 fn keep_page(pg: &mut Page, sent: Option<&Page>, engineering: bool) -> Result<(), String> {
     match sent {
         Some(sent) if !pg.keep_drawing_of(sent, engineering) && engineering => Err(pg.name.clone()),
@@ -1038,9 +1025,9 @@ fn keep_page(pg: &mut Page, sent: Option<&Page>, engineering: bool) -> Result<()
 /// [`super::Project::keep_drawings_of`] of `prj`, `outer` the pages sent of the project whose
 /// baseline it is (none: the project itself or a baseline that was sent).
 fn keep_in(prj: &mut super::Project, sent: &super::Project, outer: &Pool<'_>, engineering: bool) -> Result<(), String> {
-    let here = Pool::of(live(sent));
-    let mut pool = Pool::of(live(sent));
-    for pg in live_mut(prj) {
+    let here = Pool::of(sent.whole_pages());
+    let mut pool = Pool::of(sent.whole_pages());
+    for pg in prj.whole_pages_mut() {
         let id = pg.id;
         keep_page(pg, pool.take(id).or_else(|| outer.first(id)), engineering)?;
     }
@@ -1058,7 +1045,7 @@ fn keep_in(prj: &mut super::Project, sent: &super::Project, outer: &Pool<'_>, en
             rev.pages = was.pages.clone();
         }
     }
-    let both = Pool::of(live(sent).chain(outer.0.values().flatten().copied()));
+    let both = Pool::of(sent.whole_pages().chain(outer.0.values().flatten().copied()));
     // The project of a revision (#1178) is matched like a project of its own.
     let paired = pairs(prj.revisions.iter().map(|r| r.name.as_str()), sent.revisions.iter().map(|r| r.name.as_str()));
     for (b, was) in prj.revisions.iter_mut().zip(paired).filter(|(r, _)| !r.project.is_default()) {

@@ -442,6 +442,14 @@ a title block keeps the project's, a newer one is taken as today, the report nam
 the command line's filters give the same counts; a subproject and an inserted macro merge their definitions as
 before.
 
+As built: `older` takes `incoming` as a copy of the project with the imported library merged in, so the items are
+hashed as the project would hold them, and gives kind and key; it reads the folder's history only (a project not in
+a folder leaves nothing out). The filters of both front ends are `openecraft_api::builtin::library`'s
+`forms_without_older` and `properties_without_older`, which drop the older entries of the library (title blocks, report
+schemes, report definitions, plot frames; property and function definitions, property schemes, replacement tables) and name them
+(only those the library holds; a property the project renamed is matched by its id) `<kind>:<key>`: the tools answer them as `older`, the editor names them in a message. Subprojects, macros and
+`transfer` are unchanged.
+
 **Every PR** adds a `changelog.d/<branch-key>.md` fragment (each is user-visible: a command, history lines in the
 folder, a pane, tools, a dialog, import behaviour) and updates docs/architecture.md where it adds a module.
 

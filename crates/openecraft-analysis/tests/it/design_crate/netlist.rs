@@ -39,11 +39,11 @@ fn imported_junction_connects_paths_without_becoming_a_device_endpoint() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol {
         key: "user:junction".into(), func: Func::Junction,
-        pins: vec![UserPin { pos: p(0., 0.), label: "a".into(), internal: false }, UserPin { pos: p(5., 0.), label: "a".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0., 0.), label: "a".into(), internal: false, ..Default::default() }, UserPin { pos: p(5., 0.), label: "a".into(), internal: false, ..Default::default() }],
         bridges: vec![(0, 1)], ..Default::default()
     });
     prj.symbols.push(UserSymbol {
-        key: "user:end".into(), pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false }], ..Default::default()
+        key: "user:end".into(), pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false, ..Default::default() }], ..Default::default()
     });
     prj.pages[0].symbols = vec![
         SymbolInst { id: 1, sym: "user:end".into(), tag: "-A1".into(), pos: p(10., 20.), ..Default::default() },
@@ -237,9 +237,9 @@ fn internal_bridge_attachments_connect_without_becoming_device_endpoints() {
     let definition = openecraft_core::symlib::UserSymbol {
         key: "user:bridge".into(),
         pins: vec![
-            openecraft_core::symlib::UserPin { pos: p(0.,0.), label: "1".into(), internal:false },
-            openecraft_core::symlib::UserPin { pos: p(4.,0.), label: String::new(), internal:true },
-            openecraft_core::symlib::UserPin { pos: p(8.,0.), label: "2".into(), internal:false },
+            openecraft_core::symlib::UserPin { pos: p(0.,0.), label: "1".into(), internal:false, ..Default::default() },
+            openecraft_core::symlib::UserPin { pos: p(4.,0.), label: String::new(), internal:true, ..Default::default() },
+            openecraft_core::symlib::UserPin { pos: p(8.,0.), label: "2".into(), internal:false, ..Default::default() },
         ],
         bridges:vec![(0,1),(1,2)], ..Default::default()
     };
@@ -277,8 +277,8 @@ fn continuous_wire_connects_intermediate_terminal_bridge_attachments() {
     let definition=openecraft_core::symlib::UserSymbol {
         key:"user:terminal-rail".into(),func:Func::Terminal,
         pins:vec![
-            openecraft_core::symlib::UserPin {pos:p(0.,0.),label:"1".into(),internal:false},
-            openecraft_core::symlib::UserPin {pos:p(0.,2.),label:String::new(),internal:true},
+            openecraft_core::symlib::UserPin {pos:p(0.,0.),label:"1".into(),internal:false, ..Default::default() },
+            openecraft_core::symlib::UserPin {pos:p(0.,2.),label:String::new(),internal:true, ..Default::default() },
         ],bridges:vec![(0,1)],..Default::default()
     };
     for (id,x) in [(10,0.),(11,10.),(12,20.)] {

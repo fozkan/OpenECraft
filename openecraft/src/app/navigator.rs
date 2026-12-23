@@ -56,6 +56,8 @@ impl App {
                     });
                 });
                 let view = self.page_view(area.as_ref());
+                let prj = &self.session.prj;
+                self.switched_off_ui.rows.follow(prj, prj.generation(), self.page_tree);
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     let mut action = PageAction::None;
                     // Rows are dragged to move pages and sections, not in the list by structure.
@@ -87,6 +89,10 @@ impl App {
                         PageAction::Goto(i) => {
                             self.page_marks = Default::default();
                             (Some(i), None)
+                        }
+                        PageAction::SwitchedOff(id) => {
+                            self.open_switched_off_page(id);
+                            (None, None)
                         }
                         PageAction::Mark(i, shift) => {
                             let rows = self.page_rows_shown.borrow().clone();
@@ -205,7 +211,10 @@ impl App {
             while let Some(c) = children.next_if(|c| c.among == Some(n)) {
                 action = action.or(self.page_group(ui, view, c, probe));
             }
-            action = action.or(self.page_row(ui, view.pages[row], probe));
+            let page = view.pages[row];
+            action = action.or(self.switched_off_rows(ui, self.switched_off_ui.rows.before(page)));
+            action = action.or(self.page_row(ui, page, probe));
+            action = action.or(self.switched_off_rows(ui, self.switched_off_ui.rows.after(page)));
         }
         for c in children {
             action = action.or(self.page_group(ui, view, c, probe));

@@ -159,6 +159,7 @@ fn every_page_field_has_a_side() {
         structure_boxes: "engineering",
         regions: "engineering",
         moved_lines: "engineering",
+        switched_off: "engineering",
         extra: "engineering",
         disk: "state",
     );
@@ -550,10 +551,11 @@ fn an_answered_project_keeps_the_drawings_of_pages_moved_into_parked_pages_and_r
     let sent = crate::model::Project { pages: vec![Page { id: 4, name: "4".into(), ..on_disk(&source) }], ..Default::default() };
     let bare = Page { id: 4, name: "4".into(), ..Page::default() };
     let mut answer = crate::model::Project::default();
-    answer.model_options.options.push(ModelOption { active: false, parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(bare.clone())), order: Vec::new() }], ..Default::default() });
+    answer.model_options.options.push(ModelOption { active: false, ..Default::default() });
+    answer.model_options.hold(vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(bare.clone())), order: Vec::new() }]);
     answer.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![bare.clone()])), ..Default::default() });
     answer.keep_drawings_of(&sent, true).unwrap();
-    let Item::Page(parked) = &answer.model_options.options[0].parked[0].item else { panic!() };
+    let Item::Page(parked) = &answer.model_options.switched_off_pages[0].item else { panic!() };
     assert!(parked.same_drawing_on_disk(&sent.pages[0]));
     assert!(answer.revisions[0].pages.0[0].same_drawing_on_disk(&sent.pages[0]));
     assert_eq!(source.loads(), 0);

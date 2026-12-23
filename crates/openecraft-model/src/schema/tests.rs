@@ -122,6 +122,29 @@ fn rename_follows_into_the_formats_of_report_definitions() {
 }
 
 #[test]
+fn rename_follows_into_the_formats_of_view_definitions() {
+    use crate::model::forms::{LevelKey, ReportColumn, ReportRoot, ReportSort, ViewDef, ViewInput, ViewLevel};
+    let mut prj = project();
+    define(&mut prj, user("user.colour_code", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.colour_code").unwrap().id;
+    prj.forms.view_defs = vec![ViewDef {
+        name: "colours".into(),
+        root: ReportRoot::Device,
+        filter: "user.colour_code <> \"\"".into(),
+        levels: vec![ViewLevel { by: LevelKey::Structure }, ViewLevel { by: LevelKey::Format("colour_code".into()) }],
+        leaf: "device.tag & \" \" & user.colour_code".into(),
+        sorts: vec![ReportSort { format: "user.colour_code".into(), descending: false }],
+        columns: vec![ReportColumn { format: "user.colour_code -- the code".into(), ..Default::default() }],
+        inputs: vec![ViewInput { name: "text".into(), of: vec!["device.tag".into(), "user.colour_code".into()], ..Default::default() }],
+        ..Default::default()
+    }];
+    rename(&mut prj, id, "user.colour").unwrap();
+    let formats: Vec<&str> = prj.forms.view_defs[0].formats().map(String::as_str).collect();
+    // `colour` alone is the built-in colour of a device there.
+    assert_eq!(formats, ["user.colour <> \"\"", "user.colour", "device.tag & \" \" & user.colour", "user.colour", "user.colour -- the code", "device.tag", "user.colour"]);
+}
+
+#[test]
 fn rename_follows_into_the_set_of_a_report_definition_and_the_formats_at_its_elements() {
     use crate::model::forms::{ReportColumn, ReportDef, ReportRoot};
     let mut prj = project();

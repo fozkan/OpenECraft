@@ -698,7 +698,7 @@ impl App {
             self.open_replace_symbol_of(&ui.ctx().clone(), pi, &[s.id].into());
         }
         // Which symbol it is: the key tells a copy in the project (`user:…`) from the built-in one of the same name.
-        ui.weak(tr_fmt!("Symbol: {}", openecraft_core::symlib::scale_of(&s.sym).0));
+        ui.weak(tr_fmt!("Symbol: {}", openecraft_core::symlib::library_key(&s.sym)));
         ui.add_space(6.0);
         let device = def.func.has_tag() && !s.tag.is_empty();
         let intr = def.func == Func::Interruption;
@@ -923,6 +923,14 @@ impl App {
                         }
                         ui.end_row();
                     }
+                    for (input, value) in openecraft_core::symbol_inputs::inputs_of(&self.session.prj, &s.sym) {
+                        ui.label(&input.name);
+                        let id = egui::Id::unique(("symbol_input_value", s.id, &input.name));
+                        if let Some(value) = openecraft_panes::app::symbol_inputs_ui::value_field(ui, id, &input, value.as_deref()) {
+                            out.steps.push(Step::SymbolInput { symbol: s.id, name: input.name.clone(), value });
+                        }
+                        ui.end_row();
+                    }
                 });
                 ui_kit::hairline(ui);
                 ui.horizontal_wrapped(|ui| {
@@ -996,8 +1004,10 @@ impl App {
                 let rename_id = ui.scope_id().with(("rename", &edited.tag));
                 let mut new_tag: String = ui.data_mut(|d| d.get_temp(rename_id)).unwrap_or_else(|| edited.tag.clone());
                 let problem = ops::symbol_rename_problem(&self.session.prj, edited.id, new_tag.trim());
+                let meets = openecraft_core::placement_ops::meets_device(&self.session.prj, &edited.tag, new_tag.trim());
                 let can_rename = self.plugins.command("rename_symbol_device").is_some();
                 let cable_rename = edited.values.get("function.cable") == Some(&edited.tag) && self.session.prj.cable(&edited.tag).is_some();
+                let mut merge = false;
                 ui_kit::card(ui, |ui| {
                     ui_kit::card_header_with(ui, &tr_fmt!("Device {}", edited.tag), |ui| {
                         if let Some(enc) = &enc_name {
@@ -1031,6 +1041,9 @@ impl App {
                             if button.clicked() {
                                 out.steps.push(Step::RenameDevice { symbol: edited.id, tag: new_tag.trim().to_string() });
                             }
+                            if meets && !cable_rename && can_rename {
+                                merge = ui.button(tr("Merge devices")).on_hover_text(tr("Asks before the two devices are joined")).clicked();
+                            }
                         });
                         ui.end_row();
                     });
@@ -1038,6 +1051,9 @@ impl App {
                         ui.colored_label(crate::style::error(), p);
                     }
                 });
+                if merge {
+                    self.rename_device = Some((edited.tag.clone(), new_tag.trim().to_string()));
+                }
                 ui.data_mut(|d| d.insert_temp(rename_id, new_tag));
                 if focus_panel {
                     self.focus_device(&edited.tag, false);

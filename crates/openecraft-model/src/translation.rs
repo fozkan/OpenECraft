@@ -452,7 +452,7 @@ pub fn collect(prj: &mut Project) -> usize {
 
 /// Removes dictionary entries the project no longer uses. Returns how many.
 pub fn remove_unused(prj: &mut Project) -> usize {
-    let lines = source_lines(prj);
+    let lines = source_lines(&prj.whole_project());
     let before = prj.languages.dictionary.len();
     prj.languages.dictionary.retain(|k, _| lines.contains(k));
     prj.languages.machine.retain(|k, _| lines.contains(k));

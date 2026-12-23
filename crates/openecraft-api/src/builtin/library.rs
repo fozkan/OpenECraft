@@ -7,7 +7,9 @@ use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
 use openecraft_core::fsys::FileSystem;
 use openecraft_core::storage::library;
+use openecraft_core::{forms::{self, FormLibrary}, properties};
 use openecraft_core::store::{self, history::LibraryHistory, library_sync, library_watch};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -153,6 +155,79 @@ pub fn panel_macro_placements(before: &Project, next: &mut Project, update: bool
         })
         .collect();
     json!(list)
+}
+
+/// The by-name imports of the front ends (3.13 PR 6) keep the project's newer revisions: the
+/// items of `lib` merged into a copy of `prj` with `merge`, those that [`library_sync::older`]
+/// finds in the folder `folder` (none: the project is in none and has no history) are dropped by
+/// `drop`, which asks for every entry of the library by its kind and key; gives the names
+/// (`<kind>:<key>`) of the dropped ones, sorted. The command line and the editor call the same
+/// functions, so their counts agree.
+fn without_older<L: Clone>(fs: &dyn FileSystem, folder: Option<&Path>, prj: &Project, lib: &mut L, merge: impl Fn(&mut Project, L), drop: impl Fn(&mut L, &mut dyn FnMut(&str, &str) -> bool)) -> Result<Vec<String>, String> {
+    let Some(dir) = folder else { return Ok(Vec::new()) };
+    let mut incoming = prj.clone();
+    merge(&mut incoming, lib.clone());
+    let older = library_sync::older(fs, dir, prj, &incoming)?;
+    // Only what the library holds is named: the merge can turn another item back too (a format that shows a renamed property).
+    let mut dropped = BTreeSet::new();
+    if !older.is_empty() {
+        drop(lib, &mut |kind, key| {
+            let found = older.contains(&(kind.to_string(), key.to_string()));
+            if found {
+                dropped.insert(format!("{kind}:{key}"));
+            }
+            found
+        });
+    }
+    Ok(dropped.into_iter().collect())
+}
+
+/// A form library (title blocks, report schemes, report definitions, plot frames) without the items of
+/// which the project holds a newer revision, and their names: the company forms of the parts server and
+/// the editor's form library files.
+pub fn forms_without_older(fs: &dyn FileSystem, folder: Option<&Path>, prj: &Project, lib: &mut FormLibrary) -> Result<Vec<String>, String> {
+    without_older(
+        fs,
+        folder,
+        prj,
+        lib,
+        |prj, lib| {
+            forms::merge(prj, lib);
+        },
+        |lib, older| {
+            lib.title_blocks.retain(|f| !older("title_block", &f.name));
+            lib.schemes.retain(|s| !older("report_scheme", &s.name));
+            lib.report_defs.retain(|d| !older("report_definition", &d.name));
+            lib.frames.retain(|f| !older("plot_frame", &f.name));
+        },
+    )
+}
+
+/// A property library without the items of which the project holds a newer revision
+/// (definitions, function definitions, schemes, replacement tables), and their names.
+pub fn properties_without_older(fs: &dyn FileSystem, folder: Option<&Path>, prj: &Project, lib: &mut properties::Library) -> Result<Vec<String>, String> {
+    without_older(
+        fs,
+        folder,
+        prj,
+        lib,
+        |prj, lib| {
+            let held: BTreeMap<_, _> = prj.property_db.properties.iter().filter(|d| !d.id.is_none()).map(|d| (d.id, (d.key.clone(), prj.library_id("property", &d.key)))).collect();
+            properties::merge_library(prj, lib);
+            // The merge finds a property by its id also under another key (renamed on one side): its library ID goes along.
+            for d in &prj.property_db.properties {
+                if let Some((_, id)) = held.get(&d.id).filter(|(key, _)| *key != d.key) {
+                    prj.library_ids.entry("property".into()).or_default().insert(d.key.clone(), id.clone());
+                }
+            }
+        },
+        |lib, older| {
+            lib.properties.retain(|d| !older("property", &d.key));
+            lib.functions.retain(|f| !older("function_definition", &f.key));
+            lib.schemes.retain(|s| !older("property_scheme", &s.name));
+            lib.replacements.retain(|t| !older("table", &t.name));
+        },
+    )
 }
 
 #[cfg(test)]

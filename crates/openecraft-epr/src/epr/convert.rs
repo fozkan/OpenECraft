@@ -562,7 +562,7 @@ impl<'a> Converter<'a> {
             show_tag: func.has_tag(),
             show_pin_labels: false,
             prims: drawn.prims,
-            pins: drawn.pins.iter().map(|q| UserPin { pos: q.pos, label: q.name.clone(), internal: false }).collect(),
+            pins: drawn.pins.iter().map(|q| UserPin { pos: q.pos, label: q.name.clone(), internal: false, ..Default::default() }).collect(),
             ..Default::default()
         });
         self.keys.insert((v, role), unique.clone());

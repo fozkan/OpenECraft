@@ -549,6 +549,282 @@ fn steps_the_history_could_not_keep_are_kept_with_the_next_write() {
     assert_eq!(commands, ["first", "second"]);
 }
 
+/// Renames the project in a run as a tool does: one typed step, then the commit that writes it.
+fn rename_in_run(s: &mut Session, name: &str) -> Result<(), String> {
+    s.edit_typed("rename", |prj| {
+        let mut next = prj.clone();
+        next.info.name = name.into();
+        Ok((next, ()))
+    })?;
+    s.commit();
+    s.host_refused()
+}
+
+#[test]
+fn a_run_on_a_folder_the_editor_has_open_joins_it_and_its_steps_appear_in_the_editor() {
+    use openecraft_core::engine::Origin;
+    use std::sync::mpsc::channel;
+    let dir = temp_dir("session-join");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    // The editor has the folder open; its edit waits in its journal for a fold.
+    let mut editor = openecraft_session::session::Session::new(Project::default(), None);
+    editor.replace(ProjectFolder::open(&file).unwrap().load().unwrap().project, Some(file.display().to_string()), None);
+    let long = std::time::Duration::from_secs(3600);
+    editor.set_fold_times(openecraft_session::session::FoldTimes { idle: long, longest: long });
+    assert!(editor.is_host());
+    editor.edit(Origin::Editor, "rename_page", |p| p.pages[0].name = "From the editor".into());
+    let (said, heard) = channel::<String>();
+    let (go, wait) = channel::<()>();
+    let manifest = file.clone();
+    let run = std::thread::spawn(move || {
+        let mut s = session();
+        s.set_author(Some("Ann".into()));
+        s.open(manifest.to_str().unwrap()).unwrap();
+        said.send(s.project().unwrap().pages[0].name.clone()).unwrap();
+        rename_in_run(&mut s, "From the run").unwrap();
+        assert!(!s.unsaved(), "the editor took the step");
+        said.send(String::new()).unwrap();
+        wait.recv().unwrap();
+        // The editor changed the name meanwhile: the step is refused and the run reads the project again.
+        let refused = rename_in_run(&mut s, "Too late").unwrap_err();
+        said.send(refused).unwrap();
+        said.send(s.project().unwrap().info.name.clone()).unwrap();
+    });
+    let mut answers = Vec::new();
+    let serve_until = |editor: &mut openecraft_session::session::Session, n: usize, answers: &mut Vec<String>| {
+        while answers.len() < n {
+            editor.serve_clients(true);
+            answers.extend(heard.try_iter());
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    };
+    serve_until(&mut editor, 2, &mut answers);
+    assert_eq!(answers[0], "From the editor", "the run reads the files after the editor's fold");
+    assert_eq!(editor.prj.info.name, "From the run", "the run's step appears in the editor");
+    editor.edit(Origin::Editor, "rename", |p| p.info.name = "Editor again".into());
+    go.send(()).unwrap();
+    serve_until(&mut editor, 4, &mut answers);
+    run.join().unwrap();
+    assert!(answers[2].contains("read again"), "{}", answers[2]);
+    assert_eq!(answers[3], "Editor again");
+    assert_eq!(editor.prj.info.name, "Editor again");
+    // One journal: the editor's, with the run's step as its line (in the history after the fold the run's second
+    // open asked for); the run wrote no history of its own.
+    let segments = journal::segments(&openecraft_core::fsys::Native, &plant).unwrap();
+    let history = openecraft_core::store::journal_history::read(&openecraft_core::fsys::Native, &plant);
+    let lines: Vec<_> = segments.segments.iter().flat_map(|s| &s.lines).chain(history.iter().flat_map(|s| &s.lines)).collect();
+    let sessions: std::collections::BTreeSet<&str> = lines.iter().map(|l| l.session.as_str()).collect();
+    assert_eq!(sessions.len(), 1, "{sessions:?}");
+    let from_run: Vec<String> = lines.iter().filter(|l| l.front_end == Origin::Cli).map(|l| l.command.clone()).collect();
+    assert_eq!(from_run, ["rename"], "the refused step is no line");
+    assert!(lines.iter().all(|l| (l.author == "Ann") == (l.front_end == Origin::Cli)), "the run's line alone names its author: {lines:?}");
+    drop(editor);
+    assert_eq!(ProjectFolder::open(&file).unwrap().load().unwrap().project.info.name, "Editor again", "folded by the editor on close");
+}
+
+#[test]
+fn a_run_that_joined_an_editor_keeps_its_steps_on_a_branch_from_it() {
+    let dir = temp_dir("session-join-branch");
+    let file = demo_folder(&dir);
+    let mut editor = openecraft_session::session::Session::new(Project::default(), None);
+    editor.replace(ProjectFolder::open(&file).unwrap().load().unwrap().project, Some(file.display().to_string()), None);
+    assert!(editor.is_host());
+    let before = editor.history.log().entries().len();
+    let manifest = file.clone();
+    let run = std::thread::spawn(move || {
+        let mut s = session();
+        s.open(manifest.to_str().unwrap()).unwrap();
+        let name = s.project().unwrap().info.name.clone();
+        crate::tools::branches::switch(&mut s, "agent", true).unwrap();
+        rename_in_run(&mut s, "On the branch").unwrap();
+        assert!(!s.unsaved(), "the branch has the step");
+        s.leave_branch().unwrap();
+        assert_eq!(s.project().unwrap().info.name, name);
+        rename_in_run(&mut s, "On the project").unwrap();
+        assert!(!s.unsaved(), "the editor has the step");
+    });
+    while !run.is_finished() {
+        editor.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    run.join().unwrap();
+    assert_eq!(editor.prj.info.name, "On the project");
+    assert_eq!(editor.history.log().entries().len(), before + 1, "no step of the branch came to the editor");
+    let branches = openecraft_core::branch::Branches::new(openecraft_core::fsys::native(), &dir.join("plant"));
+    assert_eq!(branches.open("agent").unwrap().branch.project().unwrap().info.name, "On the branch");
+}
+
+#[test]
+fn a_script_longer_than_the_log_of_its_steps_reaches_the_editor_whole() {
+    let dir = temp_dir("session-long-script");
+    let file = demo_folder(&dir);
+    let mut editor = openecraft_session::session::Session::new(Project::default(), None);
+    editor.replace(ProjectFolder::open(&file).unwrap().load().unwrap().project, Some(file.display().to_string()), None);
+    assert!(editor.is_host());
+    let manifest = file.clone();
+    let run = std::thread::spawn(move || {
+        let mut s = session();
+        s.open(manifest.to_str().unwrap()).unwrap();
+        s.hold_writes = true;
+        s.history.as_mut().unwrap().set_limit(1);
+        s.edit("rename_page", |p| p.pages[0].name = "First step".into()).unwrap();
+        for i in 1..=8 {
+            s.edit("rename", |p| p.info.name = format!("Step {i}")).unwrap();
+        }
+        assert!(s.history.as_ref().unwrap().log().entries()[0].txn.command == "rename", "the log lost the first step");
+        s.write_back().unwrap();
+        assert!(!s.unsaved());
+    });
+    while !run.is_finished() {
+        editor.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    run.join().unwrap();
+    assert_eq!((editor.prj.pages[0].name.as_str(), editor.prj.info.name.as_str()), ("First step", "Step 8"));
+}
+
+#[test]
+fn a_run_writes_nothing_while_the_editor_that_has_the_folder_open_does_not_answer() {
+    let dir = temp_dir("session-unanswered");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    // A host that never answers: its requests are dropped.
+    let host = local::Host::start(openecraft_core::fsys::native(), &plant, 0, "mute", 0, "editor", std::sync::Arc::new(|| {})).unwrap().unwrap();
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let dropping = std::thread::spawn({
+        let stop = std::sync::Arc::clone(&stop);
+        move || {
+            let start = std::time::Instant::now();
+            while !stop.load(std::sync::atomic::Ordering::SeqCst) && start.elapsed() < std::time::Duration::from_secs(5) {
+                drop(host.poll());
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            host
+        }
+    });
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(s.take_warnings().len(), 1, "told why it writes nothing");
+    let name = s.project().unwrap().info.name.clone();
+    assert!(rename_in_run(&mut s, "Not written").is_err());
+    assert!(s.unsaved() && s.write_back().is_err());
+    assert_eq!(ProjectFolder::open(&file).unwrap().load().unwrap().project.info.name, name);
+    stop.store(true, std::sync::atomic::Ordering::SeqCst);
+    drop(dropping.join().unwrap());
+}
+
+#[test]
+fn a_run_that_joined_an_editor_joins_the_one_that_opens_the_folder_again_and_writes_alone_once_none_has_it() {
+    use std::sync::mpsc::channel;
+    let dir = temp_dir("session-rejoin");
+    let file = demo_folder(&dir);
+    let open_editor = || {
+        let mut editor = openecraft_session::session::Session::new(Project::default(), None);
+        editor.replace(ProjectFolder::open(&file).unwrap().load().unwrap().project, Some(file.display().to_string()), None);
+        assert!(editor.is_host());
+        editor
+    };
+    // Serves the editor until the run says it is done.
+    let serve = |editor: &mut openecraft_session::session::Session, heard: &std::sync::mpsc::Receiver<()>| {
+        while heard.try_recv().is_err() {
+            editor.serve_clients(true);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    };
+    let mut editor = open_editor();
+    let (said, heard) = channel::<()>();
+    let (go, wait) = channel::<()>();
+    let manifest = file.clone();
+    let run = std::thread::spawn(move || {
+        let mut s = session();
+        s.open(manifest.to_str().unwrap()).unwrap();
+        rename_in_run(&mut s, "To the editor").unwrap();
+        said.send(()).unwrap();
+        // The editor closed and opened the folder again (another port and key): the run joins it.
+        wait.recv().unwrap();
+        rename_in_run(&mut s, "To the editor again").unwrap();
+        assert!(!s.unsaved());
+        said.send(()).unwrap();
+        // The editor closed: the run writes the folder alone.
+        wait.recv().unwrap();
+        rename_in_run(&mut s, "Alone").unwrap();
+        assert!(!s.unsaved());
+        said.send(()).unwrap();
+    });
+    serve(&mut editor, &heard);
+    assert_eq!(editor.prj.info.name, "To the editor");
+    drop(editor);
+    let mut editor = open_editor();
+    go.send(()).unwrap();
+    serve(&mut editor, &heard);
+    assert_eq!(editor.prj.info.name, "To the editor again", "the step went to the editor that opened the folder again");
+    drop(editor);
+    go.send(()).unwrap();
+    heard.recv().unwrap();
+    run.join().unwrap();
+    assert_eq!(ProjectFolder::open(&file).unwrap().load().unwrap().project.info.name, "Alone", "written by the run");
+    // Every step once in the history of the folder: the run kept only the one it wrote alone.
+    let plant = dir.join("plant");
+    let segments = journal::segments(&openecraft_core::fsys::Native, &plant).unwrap();
+    let history = openecraft_core::store::journal_history::read(&openecraft_core::fsys::Native, &plant);
+    let from_run: Vec<String> = segments
+        .segments
+        .iter()
+        .flat_map(|s| &s.lines)
+        .chain(history.iter().flat_map(|s| &s.lines))
+        .filter(|l| l.front_end == openecraft_core::engine::Origin::Cli)
+        .map(|l| l.command.clone())
+        .collect();
+    assert_eq!(from_run, ["rename", "rename", "rename"], "each step once");
+}
+
+#[test]
+fn a_run_whose_host_was_killed_replays_what_the_host_left_in_its_journal_and_writes_alone() {
+    use openecraft_core::engine::object::{PropRef, Value};
+    use openecraft_core::engine::{ClientId, Op, Origin, Txn, TypedOp, PROJECT};
+    let dir = temp_dir("session-killed-host");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let page = ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].clone();
+    // The editor's own change waits in its journal when it is killed: no fold, no lock of its session.
+    let op = TypedOp::SetProp { object: page.id, page: PROJECT, prop: PropRef::PageName, before: Value::Text(page.name.clone()), after: Value::Text("From the killed editor".into()) };
+    let txn = Txn::new(ClientId(1), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)]);
+    std::fs::create_dir_all(plant.join(journal::DIR)).unwrap();
+    std::fs::write(plant.join(journal::DIR).join("1-2026-12-03-dead.jsonl"), openecraft_core::engine::journal::Line::at(1, 1, "dead", &txn, 0).to_json()).unwrap();
+    let host = local::Host::start(openecraft_core::fsys::native(), &plant, 1, "dead", 1, "editor", std::sync::Arc::new(|| {})).unwrap().unwrap();
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let answering = std::thread::spawn({
+        let stop = std::sync::Arc::clone(&stop);
+        move || {
+            while !stop.load(std::sync::atomic::Ordering::SeqCst) {
+                for incoming in host.poll() {
+                    let answer = match incoming.request {
+                        local::Request::Fold => local::Answer::Folded { seq: 0 },
+                        _ => local::Answer::Applied { seq: 2 },
+                    };
+                    incoming.answer(answer);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
+    });
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    rename_in_run(&mut s, "To the host").unwrap();
+    assert_eq!(s.project().unwrap().pages[0].name, page.name, "the host's change is not in the files the run read");
+    // The editor is killed.
+    stop.store(true, std::sync::atomic::Ordering::SeqCst);
+    answering.join().unwrap();
+    rename_in_run(&mut s, "Alone").unwrap();
+    assert!(!s.unsaved());
+    assert!(s.take_warnings().iter().any(|w| w.contains("replayed")));
+    let stored = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((stored.pages[0].name.as_str(), stored.info.name.as_str()), ("From the killed editor", "Alone"), "the host's change and the run's");
+    let left = journal::segments(&openecraft_core::fsys::Native, &plant).unwrap();
+    assert!(left.segments.is_empty(), "the replayed segment goes once the files hold it");
+}
+
 #[test]
 fn a_lock_of_the_history_taken_over_is_a_warning_of_the_tool() {
     let dir = temp_dir("session-history-lock");

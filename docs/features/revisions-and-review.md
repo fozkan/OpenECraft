@@ -105,3 +105,13 @@ description, requester, origin, priority, status, affected pages and devices,
 implementing revision) with linked comments (*Project data › Change requests…*). Exchange
 with other systems as CSV (`Number;Title;Description;Requester;Origin;Date;Priority;
 Status;Pages;Devices;Revision`) or JSON; importing updates requests with a known number.
+
+## Project branches
+
+*Project branches* (beside *Compare and checkpoints*) keeps changes apart from a project folder until they are reviewed: *New branch*
+makes a branch of the project as it is, *Show* edits it while the project waits unchanged, *Review changes* lists what
+the branch changed since it started in the Compare pane, and *Merge* takes its changes into the project as one undo
+step, by the same rules as the git merge driver. Where the branch and the project changed the same value the merge
+stops and lists the files: choose *Keep the project's* or *Take the branch's* for each, then merge again. Branches are
+kept in `branches/` of the folder, not in git; the command line and MCP have the same functions (`branch_create` and
+the others), and an AI agent can be kept on a branch of its own (`OPENECRAFT_MCP_BRANCH`).

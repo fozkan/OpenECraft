@@ -21,6 +21,8 @@ fn split(prj: &mut Project) {
     let page = prj.pages.iter().position(|p| p.name == "2").unwrap();
     let wires: std::collections::BTreeSet<u64> = prj.pages[page].wires.iter().filter(|w| w.cable == "-W1").map(|w| w.id).take(2).collect();
     assert_eq!(openecraft_core::ops::assign_cores(prj, page, &wires, "-W2"), 2);
+    // The rows follow the wires as an edit step makes them (plan 2.29): the cores are read from them.
+    openecraft_core::line::sync(prj);
 }
 
 #[test]

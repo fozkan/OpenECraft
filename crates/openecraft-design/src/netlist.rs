@@ -652,130 +652,56 @@ pub struct Connection {
 /// Terminals on a jumper, a busbar or the mounting rail are connected already
 /// ([`crate::strips::Joints`]): a connection between two of them is that jumper
 /// ([`Connection::joint`]), and a chain takes no second wire to them.
-/// Fluid nets are left out (see [`crate::fluid::hoses`]).
+/// Fluid nets are left out (see [`crate::fluid::hoses`]). The cable and core of a connection
+/// are those of the core row that carries its key ([`by_core_rows`]), else those of its wires.
 pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connection> {
-    connections_of(prj, nl, open, |_| true)
+    let mut out = connections_of(prj, nl, open, |_| true);
+    by_core_rows(prj, &mut out);
+    out
+}
+
+/// The cable and core of each connection whose key a core row carries, as that row gives them
+/// (plan 2.29, PR 3); the others keep those of their wires. A row of a core that wires name for
+/// other connections only is out of date (a wire reconnected: [`crate::line::follow`] looks at
+/// the cores of the wires, not at their ends) and is not read.
+// shortcut: parallel cores share a key (plan 2.20, question 9), so connections of a key held twice keep the cores of their wires; read the rows once the key has an occurrence.
+pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
+    if prj.cables.iter().all(|c| c.core_rows.is_empty()) {
+        return;
+    }
+    let rows = {
+        let mut drawn: HashMap<(&str, &str), HashSet<ConnectionKey>> = HashMap::new();
+        for c in connections.iter().filter(|c| !c.core.is_empty()) {
+            drawn.entry((c.cable.as_str(), c.core.as_str())).or_default().insert(c.key);
+        }
+        crate::model::line::carried(&prj.cables, |cable, core, key| drawn.get(&(cable, core)).is_none_or(|keys| keys.contains(&key)))
+    };
+    let mut keys: HashMap<ConnectionKey, usize> = HashMap::new();
+    for c in connections.iter() {
+        *keys.entry(c.key).or_default() += 1;
+    }
+    for c in connections.iter_mut().filter(|c| keys[&c.key] == 1) {
+        if let Some(&(cable, core)) = rows.get(&c.key) {
+            *c = Connection { cable: cable.into(), core: core.into(), ..c.clone() };
+        }
+    }
 }
 
 /// [`connections`] of the nets of `open` whose index `keep` takes only (and the pre-planned
-/// ones): the same connections of those nets, without the cost of the others.
+/// ones), with the cable and core of their wires: the same connections of those nets, without
+/// the cost of the others.
 pub fn connections_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
-    let mut out = Vec::new();
     let assigned = crate::harness::assigned(prj);
     let tees = junctions::Tees::new(prj);
     let paths = paths::Paths::new(prj, open);
     let pos = crate::panel::positions(&prj.layout);
     let points = crate::model::connection::Index::all(prj);
-    let mut passed = HashMap::new();
     let joints = crate::strips::Joints::new(prj);
-    for net in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)).map(|(_, n)| n) {
-        let on = tees.on_net(prj, net);
-        let traced = paths.trace(prj, open, net, &on);
-        let sourced = if traced.is_none() && on.is_empty() { sourced_pairs(prj, net) } else { None };
-        let pairs: Vec<[PinRef; 2]> = if let Some(traced) = &traced {
-            traced.pairs.clone()
-        } else if let Some((pairs, _)) = &sourced {
-            pairs.clone()
-        } else if on.is_empty() {
-            chained_order(prj, &assigned, net, &pos).windows(2).map(|w| [w[0], w[1]]).collect()
-        } else {
-            junctions::trace(prj, net, &on).pairs
-        };
-        if pairs.is_empty() {
-            continue;
-        }
-        let values: HashMap<u64, crate::potentials::WireProps> = crate::potentials::net_values(prj, nl, net, &mut passed).into_iter().collect();
-        // Traced routes, directed T-junctions and the cables of a page with a cable per
-        // connection state the source of their pairs.
-        let stated = traced.is_some() || sourced.is_some() || !on.is_empty();
-        let first = pairs[0][0];
-        let potential = nl
-            .pin_net
-            .get(&(prj.pages[first.page].symbols[first.sym].id, first.pin))
-            .map(|&n| nl.nets[n].name.clone())
-            .unwrap_or_else(|| net.name.clone());
-        // What every pair on the whole net reads, found once: a net of a potential spans
-        // thousands of wires and pairs.
-        let net_wires = crate::wirenum::wires_of(prj, net);
-        let net_set: HashSet<(usize, u64)> = net.wires.iter().copied().collect();
-        let net_pages = wires_by_page(&net_wires, &net_set);
-        let net_core = net_wires.iter().copied().find(|w| !w.cable.is_empty());
-        let net_list: Arc<[(usize, u64)]> = net.wires.as_slice().into();
-        let net_props = std::cell::OnceCell::new();
-        let net_type = std::cell::OnceCell::new();
-        let net_number = std::cell::OnceCell::new();
-        let own = match sourced {
-            Some((_, own)) => Some(own),
-            None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs),
-            None => None,
-        };
-        // Numbered per wire: the number of the wire between the pair as drawn.
-        let parts = (traced.is_none() && prj.wire_numbering.per == crate::model::NumberPer::Wire).then(|| crate::wirenum::split(prj, net));
-        // A traced route takes the points of the part that carries its number, as the
-        // label, the tables and renumbering read it.
-        let numbered = traced.is_some().then(|| crate::wirenum::units_of(prj, net));
-        let mut reached = (!stated && !joints.is_empty()).then(|| crate::strips::Reached::new(prj, &joints, &pairs));
-        for (i,pair) in pairs.iter().enumerate() {
-            // A pair joined without a wire of its own keeps the properties of its net.
-            let route = traced.as_ref().map(|t| &t.wire_routes[i]);
-            let scoped = route.filter(|r| !r.is_empty()).map(|wires| Net {wires:wires.clone(),..Default::default()});
-            let physical = scoped.as_ref().unwrap_or(net);
-            let (scoped_wires, scoped_set, scoped_pages);
-            let (wires, inside, on_page, first_core) = match &scoped {
-                Some(s) => {
-                    scoped_wires = crate::wirenum::wires_of(prj, s);
-                    scoped_set = s.wires.iter().copied().collect::<HashSet<_>>();
-                    scoped_pages = wires_by_page(&scoped_wires, &scoped_set);
-                    (&scoped_wires, &scoped_set, &scoped_pages, scoped_wires.iter().copied().find(|w| !w.cable.is_empty()))
-                }
-                None => (&net_wires, &net_set, &net_pages, net_core),
-            };
-            let at_pin = |p: PinRef| -> Option<String> {
-                let s = &prj.pages[p.page].symbols[p.sym];
-                let q = prj.symbol(&s.sym)?.pin_world(p.pin, s.pos, s.rot, s.mirror);
-                prj.pages[p.page].wires.iter().find(|w| !w.cross_section.is_empty() && (w.a.same(q) || w.b.same(q)) && inside.contains(&(p.page, w.id))).map(|w| w.cross_section.clone())
-            };
-            let core_wire=own.as_ref().map_or(first_core,|v|v[i]).filter(|_|route.is_none_or(|r|!r.is_empty()));
-            let (cable,core) = core_wire.map(|w| (w.cable.clone(),w.core.clone())).unwrap_or_default();
-            // The values of the wire the pair runs on (#1059): its own core or that of its traced route, else the wire at an end, else the core of the connection.
-            let at_end = |p: &PinRef| p.world(prj).and_then(|q| on_page.get(&p.page)?.iter().copied().find(|w| w.a.same(q) || w.b.same(q) || w.contact_inside(q)));
-            let joint = if core_wire.is_none() { joints.between(prj, pair[0], pair[1]).unwrap_or_default() } else { "" };
-            let first_way = reached.as_mut().is_none_or(|r| r.add(pair));
-            let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
-            if !first_way && joint.is_empty() && core_wire.is_none() && harness.is_empty() {
-                continue;
-            }
-            let props = own.as_ref().and_then(|v| v[i]).or(route.and(core_wire)).or_else(|| pair.iter().find_map(at_end)).or(core_wire).and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_of(prj, nl, physical) } else { net_props.get_or_init(|| crate::potentials::props_of(prj, nl, net)).clone() });
-            let shown = if props.passed { props.potential } else { potential.clone() };
-            let (color,cross_section) = if joint.is_empty() { (props.color,props.cross_section) } else { Default::default() };
-            let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
-            let unit = part.unwrap_or(physical);
-            let held = numbered.as_ref().zip(scoped.as_ref()).and_then(|(units, s)| units.iter().find(|u| u.wires.contains(&s.wires[0])));
-            let number_of = || {
-                let number = crate::wirenum::wire_number(prj, unit);
-                let given = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &points, held.map_or(unit, |u| &**u)));
-                crate::model::connection::effective(&given.number, number).text
-            };
-            let number = if std::ptr::eq(unit, net) && held.is_none() { net_number.get_or_init(number_of).clone() } else { number_of() };
-            let [a, b] = ends::orient(prj, *pair, stated);
-            out.push(Connection {
-                key: connection_key(prj, a, b),
-                net: potential.clone(),
-                potential: shown,
-                a,
-                b,
-                color: color.clone(),
-                cross_section: [pair[0], pair[1]].into_iter().filter(|_| joint.is_empty()).filter_map(at_pin).min_by(|a, b| crate::harness::outer_diameter(a).total_cmp(&crate::harness::outer_diameter(b))).unwrap_or_else(|| cross_section.clone()),
-                wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).map(|w|w.wire_type.as_str()).unwrap_or_else(||if scoped.is_some() {crate::potentials::wire_type_of(prj,wires)} else {net_type.get_or_init(||crate::potentials::wire_type_of(prj,wires))}).to_string(),
-                number,
-                cable,
-                core,
-                harness,
-                joint,
-                wires: route.map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
-                route_traced: traced.is_some(),
-            });
-        }
+    let place = |p: PinRef| place_of(prj, &pos, &prj.pages[p.page].symbols[p.sym]);
+    let cx = Ctx { prj, nl, open, assigned: &assigned, tees: &tees, paths: &paths, points: &points, joints: &joints, place: &place };
+    let (mut out, mut passed) = (Vec::new(), HashMap::new());
+    for (_, net) in open.nets.iter().enumerate().filter(|(i, n)| !n.fluid && keep(*i)) {
+        net_connections(&cx, net, &mut passed, &mut out);
     }
     out.extend(planned(prj, nl, &joints, &out));
     out
@@ -795,6 +721,149 @@ fn wires_by_page<'a>(wires: &[&'a crate::model::Wire], inside: &HashSet<(usize, 
         }
     }
     out
+}
+
+/// Where [`chained_order`] finds a device in the panel layout: its enclosure (or the first of its joined busbar
+/// system) and its busbar system; `usize::MAX` where it is not placed.
+type Place = (usize, Option<u64>);
+
+/// The [`Place`] of symbol `s`: the only reader of the device table in [`connections`] (the part its symbols select).
+fn place_of(prj: &Project, pos: &[[f32; 3]], s: &crate::model::SymbolInst) -> Place {
+    match crate::panel::locate_symbol(prj, s) {
+        Some((e, it)) => match crate::panel::busbar_system(&prj.layout, pos, e, it) {
+            Some((first, bar)) => (first, Some(bar)),
+            None => (e, None),
+        },
+        None => (usize::MAX, None),
+    }
+}
+
+/// What the connections of a net read beside the net: built once for any number of nets.
+struct Ctx<'a> {
+    prj: &'a Project,
+    nl: &'a Netlist,
+    open: &'a Netlist,
+    assigned: &'a HashSet<[String; 2]>,
+    /// The fitting connection symbols of the pages the nets run over at least.
+    tees: &'a junctions::Tees<'a>,
+    paths: &'a paths::Paths,
+    /// The definition points of the pages the nets run over at least.
+    points: &'a crate::model::connection::Index<'a>,
+    /// The jumpers, busbars and mounting rails that join terminals.
+    joints: &'a crate::strips::Joints,
+    place: &'a dyn Fn(PinRef) -> Place,
+}
+
+/// The connections of `net` of `open` ([`connections`]), added to `out`; `passed` keeps the passed potentials looked up.
+fn net_connections(cx: &Ctx, net: &Net, passed: &mut HashMap<usize, Option<String>>, out: &mut Vec<Connection>) {
+    let (prj, nl, open, points) = (cx.prj, cx.nl, cx.open, cx.points);
+    let on = cx.tees.on_net(prj, net);
+    let traced = cx.paths.trace(prj, open, net, &on);
+    let sourced = if traced.is_none() && on.is_empty() { sourced_pairs(prj, net) } else { None };
+    let pairs: Vec<[PinRef; 2]> = if let Some(traced) = &traced {
+        traced.pairs.clone()
+    } else if let Some((pairs, _)) = &sourced {
+        pairs.clone()
+    } else if on.is_empty() {
+        chained_order(prj, cx.assigned, net, cx.place).windows(2).map(|w| [w[0], w[1]]).collect()
+    } else {
+        junctions::trace(prj, net, &on).pairs
+    };
+    if pairs.is_empty() {
+        return;
+    }
+    let values: HashMap<u64, crate::potentials::WireProps> = crate::potentials::net_values(prj, nl, net, passed).into_iter().collect();
+    // Traced routes, directed T-junctions and the cables of a page with a cable per
+    // connection state the source of their pairs.
+    let stated = traced.is_some() || sourced.is_some() || !on.is_empty();
+    let first = pairs[0][0];
+    let potential = nl
+        .pin_net
+        .get(&(prj.pages[first.page].symbols[first.sym].id, first.pin))
+        .map(|&n| nl.nets[n].name.clone())
+        .unwrap_or_else(|| net.name.clone());
+    // What every pair on the whole net reads, found once: a net of a potential spans
+    // thousands of wires and pairs.
+    let net_wires = crate::wirenum::wires_of(prj, net);
+    let net_set: HashSet<(usize, u64)> = net.wires.iter().copied().collect();
+    let net_pages = wires_by_page(&net_wires, &net_set);
+    let net_core = net_wires.iter().copied().find(|w| !w.cable.is_empty());
+    let net_list: Arc<[(usize, u64)]> = net.wires.as_slice().into();
+    let net_props = std::cell::OnceCell::new();
+    let net_type = std::cell::OnceCell::new();
+    let net_number = std::cell::OnceCell::new();
+    let own = match sourced {
+        Some((_, own)) => Some(own),
+        None if traced.is_none() => pair_cables(prj, net, &net_wires, &pairs),
+        None => None,
+    };
+    // Numbered per wire: the number of the wire between the pair as drawn.
+    let parts = (traced.is_none() && prj.wire_numbering.per == crate::model::NumberPer::Wire).then(|| crate::wirenum::split(prj, net));
+    // A traced route takes the points of the part that carries its number, as the
+    // label, the tables and renumbering read it.
+    let numbered = traced.is_some().then(|| crate::wirenum::units_of(prj, net));
+    let mut reached = (!stated && !cx.joints.is_empty()).then(|| crate::strips::Reached::new(prj, cx.joints, &pairs));
+    for (i,pair) in pairs.iter().enumerate() {
+        // A pair joined without a wire of its own keeps the properties of its net.
+        let route = traced.as_ref().map(|t| &t.wire_routes[i]);
+        let scoped = route.filter(|r| !r.is_empty()).map(|wires| Net {wires:wires.clone(),..Default::default()});
+        let physical = scoped.as_ref().unwrap_or(net);
+        let (scoped_wires, scoped_set, scoped_pages);
+        let (wires, inside, on_page, first_core) = match &scoped {
+            Some(s) => {
+                scoped_wires = crate::wirenum::wires_of(prj, s);
+                scoped_set = s.wires.iter().copied().collect::<HashSet<_>>();
+                scoped_pages = wires_by_page(&scoped_wires, &scoped_set);
+                (&scoped_wires, &scoped_set, &scoped_pages, scoped_wires.iter().copied().find(|w| !w.cable.is_empty()))
+            }
+            None => (&net_wires, &net_set, &net_pages, net_core),
+        };
+        let at_pin = |p: PinRef| -> Option<String> {
+            let s = &prj.pages[p.page].symbols[p.sym];
+            let q = prj.symbol(&s.sym)?.pin_world(p.pin, s.pos, s.rot, s.mirror);
+            prj.pages[p.page].wires.iter().find(|w| !w.cross_section.is_empty() && (w.a.same(q) || w.b.same(q)) && inside.contains(&(p.page, w.id))).map(|w| w.cross_section.clone())
+        };
+        let core_wire=own.as_ref().map_or(first_core,|v|v[i]).filter(|_|route.is_none_or(|r|!r.is_empty()));
+        let (cable,core) = core_wire.map(|w| (w.cable.clone(),w.core.clone())).unwrap_or_default();
+        // The values of the wire the pair runs on (#1059): its own core or that of its traced route, else the wire at an end, else the core of the connection.
+        let at_end = |p: &PinRef| p.world(prj).and_then(|q| on_page.get(&p.page)?.iter().copied().find(|w| w.a.same(q) || w.b.same(q) || w.contact_inside(q)));
+        let joint = if core_wire.is_none() { cx.joints.between(prj, pair[0], pair[1]).unwrap_or_default() } else { "" };
+        let first_way = reached.as_mut().is_none_or(|r| r.add(pair));
+        let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
+        if !first_way && joint.is_empty() && core_wire.is_none() && harness.is_empty() {
+            continue;
+        }
+        let props = own.as_ref().and_then(|v| v[i]).or(route.and(core_wire)).or_else(|| pair.iter().find_map(at_end)).or(core_wire).and_then(|w| values.get(&w.id).cloned()).unwrap_or_else(|| if scoped.is_some() { crate::potentials::props_of(prj, nl, physical) } else { net_props.get_or_init(|| crate::potentials::props_of(prj, nl, net)).clone() });
+        let shown = if props.passed { props.potential } else { potential.clone() };
+        let (color,cross_section) = if joint.is_empty() { (props.color,props.cross_section) } else { Default::default() };
+        let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
+        let unit = part.unwrap_or(physical);
+        let held = numbered.as_ref().zip(scoped.as_ref()).and_then(|(units, s)| units.iter().find(|u| u.wires.contains(&s.wires[0])));
+        let number_of = || {
+            let number = crate::wirenum::wire_number(prj, unit);
+            let given = crate::model::connection::values_of(&crate::wirenum::points_in(prj, points, held.map_or(unit, |u| &**u)));
+            crate::model::connection::effective(&given.number, number).text
+        };
+        let number = if std::ptr::eq(unit, net) && held.is_none() { net_number.get_or_init(number_of).clone() } else { number_of() };
+        let [a, b] = ends::orient(prj, *pair, stated);
+        out.push(Connection {
+            key: connection_key(prj, a, b),
+            net: potential.clone(),
+            potential: shown,
+            a,
+            b,
+            color: color.clone(),
+            cross_section: [pair[0], pair[1]].into_iter().filter(|_| joint.is_empty()).filter_map(at_pin).min_by(|a, b| crate::harness::outer_diameter(a).total_cmp(&crate::harness::outer_diameter(b))).unwrap_or_else(|| cross_section.clone()),
+            wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).map(|w|w.wire_type.as_str()).unwrap_or_else(||if scoped.is_some() {crate::potentials::wire_type_of(prj,wires)} else {net_type.get_or_init(||crate::potentials::wire_type_of(prj,wires))}).to_string(),
+            number,
+            cable,
+            core,
+            harness,
+            joint,
+            wires: route.map_or_else(|| net_list.clone(), |r| r.as_slice().into()),
+            route_traced: traced.is_some(),
+        });
+    }
 }
 
 /// The connections not drawn yet that pre-planned definition points name (F06.8): no
@@ -963,18 +1032,12 @@ fn cable_wires_at<'a>(prj: &Project, net: &Net, wires: &[&'a crate::model::Wire]
 /// order, devices of joined busbar systems across enclosures one after the other,
 /// harness connections kept. A net over a page with a cable of each connection keeps
 /// the schematic order (the cables run from device to device as drawn).
-fn chained_order(prj: &Project, assigned: &std::collections::HashSet<[String; 2]>, net: &Net, pos: &[[f32; 3]]) -> Vec<PinRef> {
+fn chained_order(prj: &Project, assigned: &std::collections::HashSet<[String; 2]>, net: &Net, place: &dyn Fn(PinRef) -> Place) -> Vec<PinRef> {
     let mut pins = chained_pins(prj, net);
     if per_connection(prj, net) {
         return crate::harness::keep_assigned(prj, assigned, pins);
     }
-    let place = |p: &PinRef| match crate::panel::locate_symbol(prj, &prj.pages[p.page].symbols[p.sym]) {
-        Some((e, it)) => match crate::panel::busbar_system(&prj.layout, pos, e, it) {
-            Some((first, bar)) => (first, Some(bar)),
-            None => (e, None),
-        },
-        None => (usize::MAX, None),
-    };
+    let place = |p: &PinRef| place(*p);
     pins.sort_by_key(|p| place(p).0);
     // In an enclosure the devices on a busbar system one after the other, after the
     // first of the others.

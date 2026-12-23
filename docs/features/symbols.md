@@ -55,6 +55,15 @@ IEC terminals in strips, numbering and reports. Own symbols are drawn in the sym
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
 
+A symbol can have **inputs**: parameters such as the number of outlets or USB, each with a
+kind (yes / no, number, text), a default and the values it takes. In the symbol editor
+connection points and graphics get a condition over them (`usb`, `outlets >= 2`): they are
+there while it holds, and a preview shows any combination. The properties of a placed
+symbol show its inputs as fields (command `set_symbol_inputs`). A change keeps the tag and
+the wires; one that would take away a connection point with a wire is refused and names the
+wire. The installation symbol *Socket outlet, 1 to 4 outlets* draws single to quadruple with
+and without USB and IP44 this way. The check *Inputs of symbols* lists inputs without a value.
+
 The project's list of standards decides how the shipped symbols are drawn (command
 `set_standards`, also for symbols alone with `--kind symbol`): with `ch` in front every
 terminal is drawn square, with `nfpa` the coils, contacts, push buttons, switches,

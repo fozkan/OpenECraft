@@ -129,14 +129,9 @@ pub fn report_form<'a>(prj: &'a Project, kind: impl Into<ReportId>, scheme: &str
 }
 
 /// The places that choose a scheme of the report `kind` by name: its report blocks and report pages (also those
-/// parked in model options).
+/// of inactive options).
 fn scheme_refs(prj: &mut Project, kind: ReportId) -> impl Iterator<Item = &mut String> {
-    use crate::model::options::Item;
-    let parked = prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
-        Item::Page(pg) => Some(&mut **pg),
-        _ => None,
-    });
-    let pages = prj.pages.iter_mut().chain(parked).filter(move |p| p.kind == PageKind::Report(kind)).filter_map(|p| p.report.as_mut().map(|r| &mut r.scheme));
+    let pages = prj.pages.iter_mut().chain(prj.model_options.switched_off_pages_mut()).filter(move |p| p.kind == PageKind::Report(kind)).filter_map(|p| p.report.as_mut().map(|r| &mut r.scheme));
     prj.report_blocks.iter_mut().filter(move |b| b.kind == kind).map(|b| &mut b.scheme).chain(pages)
 }
 
@@ -167,15 +162,10 @@ pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -
     true
 }
 
-/// The places that choose a title block by name: pages (also those parked in model options), page
+/// The places that choose a title block by name: pages (also those of inactive options), page
 /// templates and plot frames (also those of the standards), page types and the project default.
 fn title_block_refs(prj: &mut Project) -> impl Iterator<Item = &mut String> {
-    use crate::model::options::Item;
-    let parked = prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
-        Item::Page(pg) => Some(&mut pg.title_block),
-        _ => None,
-    });
-    let pages = prj.pages.iter_mut().map(|pg| &mut pg.title_block).chain(parked);
+    let pages = prj.pages.iter_mut().chain(prj.model_options.switched_off_pages_mut()).map(|pg| &mut pg.title_block);
     let templates = prj.page_templates.iter_mut().map(|t| &mut t.title_block);
     let frames = prj.forms.frames.iter_mut().map(|f| &mut f.title_block);
     let types = prj.forms.page_type_title_blocks.values_mut();

@@ -36,3 +36,31 @@ fn a_property_library_import_is_one_named_step() {
     std::fs::write(&path, "{ not json").unwrap();
     refused(&mut other, "import_property_library", json!({ "path": path.to_str().unwrap() }));
 }
+
+#[test]
+fn a_property_library_with_an_older_revision_keeps_the_projects_definition_in_a_folder() {
+    use openecraft_core::store::{layout, ProjectFolder};
+    let dir = temp_dir("property-library-older");
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut s = session();
+    // A custom property raises the file format: agreed, so that the folder and its history are written.
+    s.open_as(manifest.to_str().unwrap(), crate::session::Upgrade::Agreed).unwrap();
+    run(&mut s, "define_property", json!({ "key": "user.zone", "name": "Zone", "class": "device" })).unwrap();
+    let first = dir.join("first.json");
+    run(&mut s, "export_property_library", json!({ "path": first.to_str().unwrap() })).unwrap();
+    s.edit("rename_property", |p| p.property_db.properties.iter_mut().find(|d| d.key == "user.zone").unwrap().name = "Zone 2".into()).unwrap();
+    s.commit();
+    // The first revision: left out and named, the project's kept.
+    let r = run(&mut s, "import_property_library", json!({ "path": first.to_str().unwrap() })).unwrap();
+    assert_eq!((r["imported"].as_u64(), r["older"].clone()), (Some(0), json!(["property:user.zone"])), "{r}");
+    let name = |s: &mut Session| s.project().unwrap().property_db.properties.iter().find(|d| d.key == "user.zone").unwrap().name.clone();
+    assert_eq!(name(&mut s), "Zone 2");
+    // A revision the project does not know: taken as before.
+    let text = std::fs::read_to_string(&first).unwrap().replace("\"Zone\"", "\"Zone 3\"");
+    let third = dir.join("third.json");
+    std::fs::write(&third, text).unwrap();
+    let r = run(&mut s, "import_property_library", json!({ "path": third.to_str().unwrap() })).unwrap();
+    assert_eq!((r["imported"].as_u64(), r["older"].clone()), (Some(1), json!([])), "{r}");
+    assert_eq!(name(&mut s), "Zone 3");
+}

@@ -147,7 +147,7 @@ fn arrow_keys_reach_every_tab_and_wrap() {
     assert_eq!(step_tab(&[], TabId::Home, 1), None);
 }
 
-/// The key tips of the View tab before View back, View forward and Text contrast came, in
+/// The key tips of the View tab before View back, View forward, Text contrast and Switched-off options came, in
 /// tab order (English titles).
 const VIEW_TIPS: &str = "FZOMPNECSDARGITVBWHJXUKLQY1234567890000000000000000";
 
@@ -159,9 +159,9 @@ fn view_back_and_forward_leave_the_key_tips_of_the_view_tab_as_they_were() {
     assert_eq!(last.items.iter().map(|i| i.cmd()).collect::<Vec<_>>(), [Cmd::ViewBack, Cmd::ViewForward]);
     let titles: Vec<String> = view.groups.iter().flat_map(|g| g.items.iter().map(|i| commands::def(i.cmd()).title.to_string())).collect();
     let tips: String = key_tips(&titles, &[]).into_iter().collect();
-    assert_eq!(tips.len(), VIEW_TIPS.len() + 3);
+    assert_eq!(tips.len(), VIEW_TIPS.len() + 4);
     assert_eq!(&tips[..VIEW_TIPS.len()], VIEW_TIPS);
-    assert_eq!(&tips[VIEW_TIPS.len()..], "000", "no letter or digit is left for them");
+    assert_eq!(&tips[VIEW_TIPS.len()..], "0000", "no letter or digit is left for them");
 }
 
 #[test]

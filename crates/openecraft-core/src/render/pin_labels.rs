@@ -137,7 +137,7 @@ impl Obstacles {
                     corners.iter().for_each(|c| r.extend(w(*c)));
                     o.boxes.push(r);
                 }
-                Prim::Field { .. } | Prim::PropertyBlock(_) => {}
+                Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::When { .. } => {}
             }
         }
         let bounds = s.bounds(def);
@@ -259,7 +259,7 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         };
         // The arrangement entry shifts the designations and sets their height.
         let (pos, bounds) = match &s.pin_text {
-            Some(at) => (pos + at.offset, text_box(pos + at.offset, text, at.height(SMALL_SIZE), anchor, v)),
+            Some(at) => (pos + at.offset, text_box(pos + at.offset, text, crate::graphics::Look::of(prj, &at.text.layer).text_size(at.height(SMALL_SIZE)), anchor, v)),
             None => (pos, bounds),
         };
         out.push(PinLabelPlace { pin: i, pos, anchor, v, text: text.clone(), side: side.in_symbol(s.rot, s.mirror), shift: shift.untransform(s.rot, s.mirror), bounds });

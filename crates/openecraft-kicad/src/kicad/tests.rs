@@ -513,3 +513,13 @@ fn line_styles_the_symbols_do_not_have_are_problems() {
     assert!(prims.iter().any(|x| matches!(x, Prim::Path { closed: true, fill: true, dashed: true, color: Some([0, 0, 255]), pts, .. } if pts.len() == 32)), "{prims:?}");
     assert!(prims.iter().any(|x| matches!(x, Prim::Text { color: Some([0, 128, 0]), .. })), "{prims:?}");
 }
+
+#[test]
+fn every_combination_of_a_symbol_with_inputs_is_a_symbol_of_the_library() {
+    let mut prj = Project::default();
+    for (id, sym) in [(1, "inst_socket_outlet?outlets=2"), (2, "inst_socket_outlet?outlets=3"), (3, "inst_socket_outlet?outlets=3")] {
+        prj.pages[0].symbols.push(crate::model::SymbolInst { id, sym: sym.into(), pins: vec!["1".into()], ..Default::default() });
+    }
+    let text = sym::export_project(&prj, false);
+    assert_eq!(crate::sexpr::parse(&text).unwrap().children("symbol").count(), 2, "{text}");
+}

@@ -241,7 +241,7 @@ leur contrôle, chacun l'objet `issue:<key>` de son constat ; noms `issue.severi
 `comment.page`, `comment.author`, `comment.date`, `comment.text`, `comment.done`) sont ce que montrent le volet
 Messages et la liste du volet Révision. Un projet garde ses
 propres vues (`forms.view_defs`), que `define_view` enregistre et que `delete_view`
-supprime. `Plugins::views_of(&prj)` liste les vues des plugins, puis celles du projet
+supprime ; renommer une propriété réécrit leurs formats qui la lisent. `Plugins::views_of(&prj)` liste les vues des plugins, puis celles du projet
 (`Plugins::view_of` en trouve une par son nom) ; un nom déjà listé est omis. `list_views`
 les liste et `run_view` affiche un groupe d'une vue : les groupes qu'il contient, chacun
 avec son `path` et son nombre d'objets, et les objets directement dedans (à partir de
@@ -501,12 +501,12 @@ d'inspection demandent `review` ou un droit de modification, et commencer, diffu
 `graphics` d'une commande, d'une vérification, d'un rapport, d'un export ou d'un prompt de `describe` vaut `false`
 pour un élément qui ne lit aucun dessin (`document`, `shapes`, `dimensions`, `images` et `ref_drawings` d'une page) :
 ses requêtes reçoivent alors `project` sous la forme d'ingénierie, chaque page sans ces cinq champs, y compris les
-pages de `revisions` et de leur `project` et celles mises de côté par `model_options`, si bien qu'un dossier de projet, qui
+pages de `revisions` et de leur `project` et celles désactivées de `model_options`, si bien qu'un dossier de projet, qui
 ne lit le dessin d'une page que lorsqu'il en a besoin, n'en lit aucun pour lui. `"graphics": false` dans
 `plugin.json` est la valeur par défaut de chaque entrée du plugin, aussi de ses volets, étapes de rapport et source de
 rapports, qui n'ont pas de `graphics` propre ; sans l'un ni l'autre, une entrée reçoit le projet
 entier, comme avant. Une page du projet par lequel une commande répond garde le dessin de la page envoyée avec son
-`id` (mise de côté ou non) ; une page renvoyée sous un nouvel `id` est une nouvelle page et n'en garde aucun, tandis
+`id` (désactivée ou non) ; une page renvoyée sous un nouvel `id` est une nouvelle page et n'en garde aucun, tandis
 que la page de l'ancien `id` est supprimée avec son dessin. Une révision renvoyée tient lieu de celle
 envoyée avec son `name` (dans leur ordre là où les noms se répètent), sinon, si elle a été renommée, de la suivante
 envoyée qu'aucun nom n'a prise ; ses pages et celles de son `project` ne gardent que les dessins des pages de celle-ci. Les pages d'une révision
@@ -518,6 +518,11 @@ ajoute ; une commande qui dessine sur des pages existantes indique `"graphics": 
 garde le dessin envoyé là où son dessin est celui-ci, comparé par le hash de son fichier graphique, et un dessin
 renvoyé pour une page remplace celui envoyé. Une commande qui modifie un champ d'une page d'un dossier de projet écrit
 un fichier de page. `API_VERSION` reste le même.
+
+Les listes d'une page (`symbols`, `wires`, …) et `pages` contiennent ce qui est en vigueur. Les éléments d'une option
+désactivée de `model_options` se trouvent dans `switched_off` de leur page, chacun avec son `index` dans la liste
+complète et l'`item`, et les pages désactivées dans `switched_off_pages` de `model_options`. Un plugin qui ne travaille
+pas sur les options renvoie les deux tels qu'il les a reçus.
 
 Chaque commande intégrée d'effet `change` prend le paramètre `start_revision` (`openecraft_api::START_REVISION`, dans la
 description de la commande) : lorsque la modification changerait des pages libérées, l'hôte démarre la révision suivante
@@ -621,6 +626,16 @@ l'orientation propre du symbole) que le placement automatique essaie en premier 
 désignation de ce point de connexion ; les autres côtés suivent s'il est occupé.
 `set_pin_designation_side` accepte `symbol`, `pin` et `side` (l'un d'eux ou `auto`) ;
 l'éditeur de symboles expose les mêmes côtés.
+Les symboles utilisateur peuvent déclarer des `inputs`, une liste de paramètres avec `name`, `kind`
+(`bool`, `number` ou `text`), `default` et `values` (les valeurs acceptées ; vide : toutes). Un point de
+connexion avec `when` et un graphique de la forme `{"When": {"when": "outlets >= 2", "draw": {…}}}` ne
+sont présents que tant que cette condition du langage de format est vraie pour les valeurs du symbole
+placé, qui font partie de sa clé : `user:socket?outlets=3&usb=true`. Une condition indécidable montre
+son élément. `set_symbol_inputs` (`id`, `values` : `{"outlets": 3, "usb": null}`) définit des valeurs
+d'un symbole placé, `define_symbol_inputs` (`symbol`, `inputs`, `pins`, `graphics`) les entrées et
+conditions d'un symbole utilisateur ; les deux refusent de retirer un point de connexion qui a un fil.
+La vérification `symbol_inputs` signale les valeurs manquantes ou fausses et les conditions qui ne
+fonctionnent pas.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes
@@ -829,7 +844,13 @@ La fonctionnalité `explicit_panel_mounts` prend en charge `EnclosureKind::Assem
 
 Utilisez `add_enclosure` / `set_enclosure` avec `assembly:true`, `place_mounting_plate`, et `set_panel_item` avec `mounted_on`, les dimensions, `rail_offset`, `clip_on`, `rail_vertical` et `rail_mount_override`. Les déplacements et les changements de profondeur du parent emportent une seule fois les descendants, y compris les supports imbriqués. Les éléments explicitement détachés gardent leur position. Les listes d'éléments exposent les champs de montage. Les copies portables et en motif réaffectent les références de montage internes ; la suppression d'un support détache les enfants qui subsistent. Les rails horizontaux comme verticaux prennent en charge l'accrochage et la disposition. Les données de projet d'origine sans ces champs facultatifs conservent l'ancien comportement.
 
-La fonctionnalité `individual_panel_terminals` ajoute `PanelItem.terminal` : une désignation non vide lie une empreinte et son propre article à une borne d'un bornier. Vide conserve l'implantation du bornier entier. Les points physiques, les maillages, le câblage virtuel et les extrémités de câble 3D résolvent chaque borne séparément ; des placements répétés ambigus ne sélectionnent pas un élément arbitraire. Les articles sélectionnés propres à une fonction pilotent aussi l'implantation des borniers. `place_panel_device` crée un appareil ou une borne aux dimensions explicites ; `set_panel_item` peut modifier sa désignation de borne. `get_panel_points` expose les points physiques générés ou exacts par l'API commune.
+`list_mounting_points` liste les points de montage des rails (`line`, `start`, `center`, `end`) et les points d'accroche des appareils (`start`, `center`, `end`, au clip) avec leur position sur la face. `mount_panel_item` place un point d'accroche (`handle`) sur un point de montage (`receiver`) d'un rail (`rail`, par défaut le plus proche), ou sur sa ligne (`line`) à une distance `offset` en mm. L'élément garde la paire (`handle`, `receiver`) quand son rail est déplacé et la perd quand il est lui-même écarté du point ; `holds` indique si les deux points coïncident encore.
+
+`add_constraint` indique comment des points de deux éléments d'une armoire sont placés l'un par rapport à l'autre : `coincide`, `align`, `distance`, `offset`, `angle`, ou `fix` pour un élément qui reste en place. Un `point` est `origin` (le coin supérieur gauche sur la surface de montage) ou `start`, `center` ou `end` d'un rail ou d'un clip de rail ; un `axis` est une direction dans l'armoire. Sans `value`, la valeur actuelle est prise. `list_constraints` donne la valeur mesurée et l'état `state` (`satisfied`, `broken`). Aucun élément ne suit une contrainte : la vérification `layout_constraints` signale une contrainte non respectée, sauf si `driving` vaut false, et une contrainte dont l'élément a été supprimé. `edit_constraint` et `delete_constraint` la modifient et la suppriment.
+
+Un élément d'un appareil dans l'implantation d'armoire figure deux fois dans `list_placements` (feuille de route 2.26), comme `panel_2d` et comme `layout_3d`, avec le même `id` : c'est un seul élément, et une modification se voit dans les deux. La ligne `layout_3d` a en plus sa pose `pose` dans l'armoire, sa taille `size` le long de ses propres axes, `support` avec l'`id` du rail, de la platine ou de l'appareil sur lequel il est monté et sa pose par rapport à celui-ci, et `room` avec le nom `name` du local où se trouve l'armoire et sa pose dans ce local ; sinon `support` et `room` sont `null`. Une pose est un emplacement `at` en mm et une rotation `rotation` sous forme de quaternion `[x, y, z, w]`, dans les coordonnées de la vue 3D : x vers la droite, y vers le haut depuis le bas de l'armoire, z vers l'avant. Les axes propres partent du coin arrière inférieur gauche ; pour un rail, x suit le rail. Un client qui compte les éléments compte chaque `id` une seule fois.
+
+La fonctionnalité `individual_panel_terminals` ajoute `PanelItem.terminal` : une désignation non vide lie une empreinte et son propre article à une borne d'un bornier. Vide conserve l'implantation du bornier entier. Les points physiques, les maillages, le câblage virtuel et les extrémités de câble 3D résolvent chaque borne séparément ; des placements répétés ambigus ne sélectionnent pas un élément arbitraire. Les articles sélectionnés propres à une fonction pilotent aussi l'implantation des borniers. `place_panel_device` crée un appareil ou une borne aux dimensions explicites ; `set_panel_item` peut modifier sa désignation de borne. `place_panel_device` refuse un appareil entier ou une borne déjà placés ; les empreintes avec `single_part` ou sans repère peuvent se répéter. `get_panel_points` expose les points physiques générés ou exacts par l'API commune.
 
 La fonctionnalité `explicit_panel_geometry` conserve `PanelItem.single_part` : l'empreinte ne représente que son propre article de catalogue, même sans désignation de borne. Des dimensions de catalogue manquantes peuvent générer des points de raccordement non exacts à l'aide de l'empreinte de l'instance, sans réécrire le catalogue. Plusieurs vues physiques ne se résolvent par l'article sélectionné que s'il est unique. `Enclosure.no_implicit_plate` supprime la plaque par défaut, tandis que `mounting_origin: [x,y,z]` donne une référence explicite de face de montage en coordonnées de l'enveloppe. Les ensembles ouverts prennent par défaut la référence zéro et toute l'étendue du canevas ; leurs espaces de cheminement n'ont pas de parois d'armoire. Les commandes d'ajout/de réglage d'enveloppe exposent `implicit_plate`, `mounting_origin` (objet avec x/y/z ; vide réinitialise) `mounting_size` (objet avec width/height pour une plaque qui n'est pas centrée ; vide réinitialise) et `door_hinge` (`left` ou `right`, le bord où la porte est articulée, vue de face), et les commandes de placement/de modification d'appareil exposent `single_part`. Les plaques explicites apportent leur propre article à la nomenclature.
 
@@ -1128,7 +1149,12 @@ dont la seule fonction passe à un repère libre est renommé et garde son ID. R
 appareil existant est une étape d'annulation, et les contrôles signalent ce qui ne
 convient pas (deux fonctions principales, fonctions auxiliaires sans fonction
 principale). `rename_device` et `rename_symbol_device` renomment l'appareil : chaque
-fonction, article, emplacement dans l'implantation et extrémité de câble le suit.
+fonction, article, emplacement dans l'implantation et extrémité de câble le suit. `rename_device` avec
+`merge` le fusionne avec l'appareil qui porte déjà le nouveau repère : celui-ci garde son id, son
+article principal, sa description et ses valeurs, l'autre complète ce qui manque. Deux fonctions
+principales sont signalées par les contrôles. Deux borniers, connecteurs, cartes API ou têtes de
+station API ne sont pas fusionnés, ni deux appareils qui ont tous deux des résultats dans le
+rapport de vérification. Sans `merge`, un repère existant est refusé.
 
 `delete_device` accepte le repère `tag` d'un appareil et le supprime de tout le projet :
 ses fonctions sur toutes les pages, ses emplacements dans l'implantation et ses données

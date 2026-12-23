@@ -32,7 +32,8 @@ fn a_device_is_placed_on_a_schematic_page_as_a_single_line_symbol_on_an_overview
     let all = placements(&prj, "-M1");
     let n = prj.pages.len();
     let found: Vec<(&str, Container, u64)> = all[multi.len()..].iter().map(|p| (p.ty.key, p.container, p.id)).collect();
-    assert_eq!(found, vec![("single_line", Container::Page(n - 2), 9001), ("overview", Container::Page(n - 1), 9002), ("panel_2d", Container::Enclosure(prj.layout.enclosures.len() - 1), 9003)]);
+    let enclosure = Container::Enclosure(prj.layout.enclosures.len() - 1);
+    assert_eq!(found, vec![("single_line", Container::Page(n - 2), 9001), ("overview", Container::Page(n - 1), 9002), ("panel_2d", enclosure, 9003), ("layout_3d", enclosure, 9003)]);
     assert_eq!((all.last().unwrap().x, all.last().unwrap().y), (10.0, 20.0));
     assert!(placements(&prj, "-NOPE").is_empty());
 }

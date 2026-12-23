@@ -237,3 +237,45 @@ fn a_cable_core_follows_the_symbols_of_an_updated_box() {
     assert_ne!(new, sym);
     assert_eq!(prj.cable(&tag).unwrap().core_row(&core).unwrap().connection, Some(ConnectionKey::new((new, 0), (other, 1))));
 }
+
+/// Regression: an update keeps the device of a box together and uses up no number (roadmap 2.31).
+#[test]
+fn an_updated_box_keeps_its_device_and_the_numbers() {
+    use openecraft_core::model::SymbolInst;
+    let mut prj = Project::default();
+    let coil = |id: u64, at| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), pos: at, ..Default::default() };
+    prj.pages[0].symbols.push(coil(900, p(20.0, 20.0)));
+    let mut m = from_selection(&prj.pages[0], &BTreeSet::from([900]), "Relay");
+    let mut lib = MacroLibrary { macros: vec![m.clone()] };
+    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    assert_eq!(prj.next_tag("", "K"), "-K3");
+    let origin = m.clip.symbols[0].pos;
+    m.clip.symbols.push(SymbolInst { id: 901, sym: "no".into(), pos: origin + p(40.0, 0.0), ..coil(901, origin) });
+    lib.upsert(m);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    let mut tags: Vec<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect();
+    tags.sort_unstable();
+    assert_eq!(tags, ["-K1", "-K2", "-K2"]);
+    assert_eq!(prj.next_tag("", "K"), "-K3");
+    assert!(prj.numbering.given.iter().all(|g| g.value != "-K3"), "{:?}", prj.numbering.given);
+}
+
+/// Regression: the data a macro brings leaves no device under the tag the paste of an update gives up (#1476).
+#[test]
+fn an_updated_box_with_device_data_leaves_no_device_behind() {
+    use openecraft_core::model::{DeviceData, SymbolInst};
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 900, sym: "coil".into(), tag: "-K1".into(), pos: p(20.0, 20.0), ..Default::default() });
+    prj.devices.insert("-K1".into(), DeviceData { description: "Relay".into(), ..Default::default() });
+    let mut m = from_selection(&prj.pages[0], &BTreeSet::from([900]), "Relay");
+    m.clip.include_project_data(&prj);
+    let mut lib = MacroLibrary { macros: vec![m.clone()] };
+    place(&mut prj, 0, &m, &BTreeMap::new(), p(100.0, 100.0));
+    prj.devices.get_mut("-K2").unwrap().description = "Mine".into();
+    m.clip.texts.push(openecraft_core::model::TextItem { id: 1, pos: m.clip.bounds().min, text: "NEW".into(), size: 3.0, ..Default::default() });
+    lib.upsert(m);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    assert_eq!(prj.devices.keys().map(String::as_str).collect::<Vec<_>>(), ["-K1", "-K2"]);
+    assert_eq!(prj.devices.get("-K2").unwrap().description, "Mine");
+    assert_eq!(prj.next_tag("", "K"), "-K3");
+}

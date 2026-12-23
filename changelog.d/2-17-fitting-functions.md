@@ -1,0 +1,1 @@
+- **Function definitions that do not fit are refused:** `assign_function_definition` no longer accepts a definition for another kind of function than the symbol, or one with more connection points than it has.

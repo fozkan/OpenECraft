@@ -74,11 +74,28 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   el que llega al servidor puede modificar sus proyectos, pero solo los clientes de la
   propia máquina del servidor pueden crear usuarios y cambiar los ajustes de acceso (para
   que nadie más se apodere del servidor creando el primer administrador).
-- El servidor habla HTTP sin cifrar, de modo que los tokens y las contraseñas cruzan la red
-  sin cifrar. Manténgalo en `127.0.0.1` detrás de un proxy inverso con TLS cuando sea
-  accesible desde otras máquinas, p. ej. con [Caddy](https://caddyserver.com/), que obtiene
-  el certificado: `caddy reverse-proxy --from projects.example.com --to 127.0.0.1:8091`.
+- **HTTPS**: `--tls-cert <cert.pem> --tls-key <key.pem>` (`OPENECRAFT_PROJECT_TLS_CERT`,
+  `OPENECRAFT_PROJECT_TLS_KEY`, `tls_cert` / `tls_key` en el archivo de configuración) sirve HTTPS con
+  un certificado y su clave privada (PEM, p. ej. de Let's Encrypt); los lee al iniciar, así que
+  reinícielo después de renovarlos. `--tls-self-signed` (`tls_self_signed = true`) crea en el primer inicio un
+  certificado autofirmado y lo guarda en la carpeta `.tls` del directorio de datos; el servidor escribe su
+  huella en el registro en cada inicio (`certificate AB12-CD34-EF56-7890 (SHA-256 …)`)
+  para que los usuarios la comparen. Sin opción TLS el servidor habla HTTP sin cifrar,
+  de modo que los tokens y las contraseñas cruzan la red sin cifrar: manténgalo entonces
+  en `127.0.0.1` detrás de un proxy inverso con TLS cuando sea accesible desde otras
+  máquinas, p. ej. con [Caddy](https://caddyserver.com/), que obtiene el certificado:
+  `caddy reverse-proxy --from projects.example.com --to 127.0.0.1:8091`.
   El editor usa entonces `https://projects.example.com`.
+- **Exigir cifrado**: el editor, el gestor de artículos y la línea de comandos envían
+  `http://` sin cifrar solo a este equipo (`localhost`, `127.0.0.1`, `::1`) y lo rechazan
+  hacia otros servidores con un mensaje. Se desactiva para pruebas y redes de laboratorio
+  cerradas en *Ajustes › Servidores › Avanzado* (gestor de artículos: *Avanzado* junto a
+  *Conectar*; línea de comandos: `OPENECRAFT_REQUIRE_ENCRYPTION=false`). Los programas
+  de escritorio comprueban el certificado frente a las autoridades de certificación
+  públicas: todavía no confían ni en un certificado autofirmado ni en el de la autoridad
+  propia de una empresa. Un navegador confía en lo que confía su equipo, y en un
+  certificado autofirmado tras su aviso. El editor web también sigue el ajuste, aunque él
+  mismo se abra por `http://`.
 - Detrás de un proxy inverso que pasa la dirección entera, como un Cloudflare Tunnel con
   `https://example.com/projects`, inicie el servidor con `--base-path /projects`
   (`OPENECRAFT_PROJECT_BASE_PATH`, `base_path` en el archivo de configuración): responde

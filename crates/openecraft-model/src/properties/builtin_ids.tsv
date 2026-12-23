@@ -517,3 +517,4 @@
 517	project.max_planning_level
 518	project.units
 519	page.cover_layout
+520	device.parts_power_loss

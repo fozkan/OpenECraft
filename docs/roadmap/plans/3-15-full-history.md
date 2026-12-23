@@ -57,7 +57,9 @@ history queries answer on CLI and MCP, and an export carries no history.
      of the session's client from them, within the undo limit, and the writes of all clients (`Writers::record_by`,
      with author and time); `Session` does it on opening a folder. The notice of a refused undo names the author
      and the time of the later write. An undo of a step the files no longer hold is refused with its notice and
-     drops the stack. The groups are found by replaying undo and redo, not by a mark on the line.
+     drops the stack. The groups are found by replaying undo and redo, not by a mark on the line. Amended with 3.26
+     PR 5a: an undo line takes back the steps its ops are the inverse of, not always the newest, since the programs
+     that share a host write lines of one client.
    - **3b**: the merge barrier, "undo the rest" in the editor and on the command line, the command line's own
      runs resumed, `Writers` only as the cache of the session.
 4. **Clean-up command** `clean_history`: drops the segments before a date into a new base segment that names the

@@ -6,7 +6,7 @@ use crate::model::{Page, PageKind, Project};
 use crate::schema::path;
 
 fn user_symbol(labels: &[&str]) -> UserSymbol {
-    let pins = labels.iter().enumerate().map(|(i, l)| UserPin { pos: p(0.0, i as f32 * 4.0), label: l.to_string(), internal: false }).collect();
+    let pins = labels.iter().enumerate().map(|(i, l)| UserPin { pos: p(0.0, i as f32 * 4.0), label: l.to_string(), internal: false, ..Default::default() }).collect();
     UserSymbol { key: "user:box".into(), name: "Box".into(), pins, ..Default::default() }
 }
 

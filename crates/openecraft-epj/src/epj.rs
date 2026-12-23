@@ -540,7 +540,7 @@ fn one_main_function(project: &mut Project) {
     let mut seen = BTreeSet::new();
     let mut auxiliary = BTreeSet::new();
     for s in project.pages.iter().flat_map(|p| &p.symbols) {
-        let key = crate::symlib::scale_of(&s.sym).0;
+        let key = crate::symlib::library_key(&s.sym);
         if !s.tag.is_empty() && key.contains(":device:") && !seen.insert(s.tag.clone()) {
             auxiliary.insert(key.to_string());
         }

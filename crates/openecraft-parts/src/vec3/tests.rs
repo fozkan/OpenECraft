@@ -385,3 +385,25 @@ fn paint_order_equals_the_greedy_pick_over_all_pairs() {
         assert_eq!(sorted, (0..n).collect::<Vec<_>>());
     }
 }
+
+#[test]
+fn quaternions_turn_as_the_axes_they_are_made_of() {
+    let (x, y, z) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
+    let units = [x, y, z].into_iter().flat_map(|v| [v, scale(v, -1.0)]);
+    let mut all = Vec::new();
+    for a in units.clone() {
+        for b in units.clone().filter(|b| dot(a, *b) == 0.0) {
+            let axes = [a, b, cross(a, b)];
+            let q = quat_of_axes(axes);
+            assert!(q[3] >= 0.0 && (q.iter().map(|v| v * v).sum::<f32>() - 1.0).abs() < 1e-6, "{axes:?} {q:?}");
+            assert!([x, y, z].into_iter().zip(axes).all(|(v, to)| close(quat_turn(q, v), to)), "{axes:?} {q:?}");
+            assert!(close(quat_turn(quat_back(q), quat_turn(q, [1.0, 2.0, 3.0])), [1.0, 2.0, 3.0]));
+            all.push(q);
+        }
+    }
+    assert_eq!(all.len(), 24);
+    for (a, b) in all.iter().flat_map(|a| all.iter().map(move |b| (*a, *b))) {
+        assert!(close(quat_turn(quat_mul(a, b), [1.0, 2.0, 3.0]), quat_turn(a, quat_turn(b, [1.0, 2.0, 3.0]))));
+    }
+    assert!(close(quat_turn(quat_about_y(1.5f32.to_radians() * 60.0), z), x));
+}

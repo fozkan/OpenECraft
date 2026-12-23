@@ -627,7 +627,7 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
 
 /// The project as plugins get it: the structures in the text form (the defined identifiers,
 /// `entries`), without the hidden ids, which stay with the host. Without `graphics` every page is
-/// in the engineering form, those of revisions and baselines and those parked by model options
+/// in the engineering form, those of revisions and baselines and those of inactive model options
 /// too: without its drawing, so that none on disk is loaded (snapshots share the files of pages).
 /// An error for a project with a drawing that cannot be read: the plugin would work on one
 /// without it.

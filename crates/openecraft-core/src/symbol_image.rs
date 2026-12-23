@@ -33,7 +33,7 @@ pub fn parse_pins(text: &str) -> Result<Vec<UserPin>, String> {
             if name.trim().is_empty() {
                 return Err(tr_fmt!("The connection point at {} has no name.", at.trim()));
             }
-            Ok(UserPin { pos, label: name.trim().to_string(), internal: false })
+            Ok(UserPin { pos, label: name.trim().to_string(), internal: false, ..Default::default() })
         })
         .collect::<Result<Vec<_>, String>>()?;
     for (i, a) in pins.iter().enumerate() {

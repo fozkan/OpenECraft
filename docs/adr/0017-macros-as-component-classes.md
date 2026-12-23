@@ -88,7 +88,7 @@ instance underneath.
     becomes a variant, drawn with the symbols resolved for its values, since EPLAN symbols carry no conditions. A macro
     with more than 26 combinations, or with free values (numbers, texts), exports its presets only and warns.
 13. **Project options are out of scope.** The other half of AG-05, how the content of a switched-off option is kept,
-    stays open in [D-AG05](../roadmap/decisions.md#d-ag05); this ADR neither depends on nor decides it.
+    is decided apart in [D-AG05](../roadmap/decisions.md#d-ag05) (2026-12-22: it stays on its page).
 
 ## Consequences
 

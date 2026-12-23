@@ -786,6 +786,8 @@ pub fn release(prj: &mut Project, i: usize, lock: bool) -> Result<(), String> {
     let unlocked = |pages: &[Page]| pages.iter().map(|p| {
         let mut p = p.clone();
         p.locked = false;
+        // What no option has in effect was not approved either.
+        p.leave_switched_off_out();
         p.conn_defs = unbound(&p.conn_defs, true);
         p
     }).collect::<Vec<_>>();

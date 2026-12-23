@@ -199,7 +199,7 @@ pub(super) const ROWS: &[Row] = &[
     r("device.breaking_capacity", tr_const!("Rated short-circuit breaking capacity"), Device, Electrical, Real, "kA"),
     r("device.conditional_current", tr_const!("Rated conditional short-circuit current"), Device, Electrical, Real, "kA"),
     r("device.utilization", tr_const!("Utilization category"), Device, Electrical, Choice, "").of(&["AC-1", "AC-3", "AC-4", "AC-15", "DC-1", "DC-3", "DC-13"]),
-    r("device.power_loss", tr_const!("Power loss"), Device, Electrical, Real, "W"),
+    r("device.power_loss", tr_const!("Power loss"), Device, Electrical, Real, "W").or("device.parts_power_loss"),
     r("device.inrush_current", tr_const!("Inrush current"), Device, Electrical, Real, "A"),
     r("device.leakage_current", tr_const!("Leakage current"), Device, Electrical, Real, "mA"),
     r("device.overvoltage_category", tr_const!("Overvoltage category"), Device, Electrical, Choice, "").of(&["I", "II", "III", "IV"]),
@@ -614,4 +614,5 @@ pub(super) const ROWS: &[Row] = &[
     r("project.max_planning_level", tr_const!("Highest level of detail of a planning object"), Project, General, Integer, "").setting(),
     r("project.units", tr_const!("Units of measurement"), Project, Documentation, Choice, "").of(&["mm", "in"]),
     r("page.cover_layout", tr_const!("Cover sheet layout"), Page, General, Choice, "").of(&["built_in", "own"]),
+    r("device.parts_power_loss", tr_const!("Power loss of the parts"), Device, Electrical, Real, "W").ro(),
 ];

@@ -280,6 +280,7 @@ Ask again before this change	Újbóli kérdés e módosítás előtt
 Ask or tell the assistant… # names a page or device, / a prompt	Kérdezze vagy bízza meg az asszisztenst… # oldalt vagy készüléket nevez meg, / egy promptot
 Ask the AI assistant	MI-asszisztens kérdezése
 Ask the AI assistant about the selection	MI-asszisztens kérdezése a kijelölésről
+Asks before the two devices are joined	A két készülék összevonása előtt rákérdez
 Aspects of the pages	Az oldalak aspektusai
 Aspects, identifiers and work areas as a file for other projects	Aspektusok, azonosítók és munkaterületek fájlként más projektek számára
 Assembly {}	{} szerelvény
@@ -618,7 +619,7 @@ Consecutive addresses from the start byte, in schematic order	Egymást követő 
 Contact image of coils and overload relays	Tekercsek és hőkioldók érintkezőtükre
 Contact image placed by hand	Kézzel elhelyezett érintkezőtükör
 Contacts with connection points	Érintkezők csatlakozási pontokkal
-Content of an inactive option is hidden: it is not drawn, evaluated, reported or exported.	Az inaktív opció tartalma rejtve van: nem kerül megrajzolásra, kiértékelésre, kimutatásba vagy exportálásra.
+Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options).	Az inaktív opció tartalma nem kerül kiértékelésre, kimutatásba vagy exportálásra. Az oldalán halványan látszik vagy rejtve van (Nézet › Kikapcsolt opciók).
 Context	Kontextus
 Control point {} added to {}: routing again…	{}. támpont hozzáadva ({}): újrafektetés…
 Control point {} of {} moved: routing again…	{}. támpont ({}) áthelyezve: újrafektetés…
@@ -799,6 +800,7 @@ Device numbering…	Készülékszámozás…
 Device properties	Készüléktulajdonságok
 Device selection	Készülékválasztás
 Device tags, separated by commas	Készülékazonosítók vesszővel elválasztva
+Device {} exists: {} joins it with its functions, parts and places.	A(z) {} készülék létezik: {} a funkcióival, cikkeivel és helyeivel együtt összevonódik vele.
 Device, terminal, wire and cable markers for marking software	Készülék-, sorkapocs-, vezeték- és kábeljelölők feliratozó szoftverekhez
 Devices ({})	Készülékek ({})
 Devices are not copied: a device is placed once.	A készülékek nem másolódnak: egy készülék csak egyszer helyezhető el.
@@ -921,6 +923,7 @@ Draws the selected symbols, texts, pictures and shapes over the others of their 
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Nagyobbra vagy kisebbre rajzolja a szimbólumot; szövegei megtartják méretüket, a csatlakozó vezetékek követik
+Draws what switched-off options keep on the pages faint, else it is hidden; it is never printed	Halványan rajzolja, amit a kikapcsolt opciók az oldalakon tartanak, különben rejtve van; soha nem nyomtatja ki
 Drilling list (CSV)	Furatlista (CSV)
 Drilling list of this face (CSV)	A felület furatlistája (CSV)
 Drilling pattern of the face shown as DXF, DWG or CSV	A megjelenített felület furatképe DXF, DWG vagy CSV formátumban
@@ -1317,6 +1320,7 @@ Import workspaces…	Munkaterületek importálása…
 Imported	Importált
 Imported {}	{} importálva
 Imported {} entries of the property library	A tulajdonságkönyvtár {} bejegyzése importálva
+Imported {} entries of the property library; kept the project's newer revisions of {}	A tulajdonságkönyvtár {} bejegyzése importálva; a projekt újabb revíziói megmaradtak: {}
 Imported {} into the parts database	{} importálva az alkatrész-adatbázisba
 Imported {} macros	{} makró importálva
 Imported {} page templates	{} oldalsablon importálva
@@ -1596,6 +1600,7 @@ Measured	Mért
 Measures against common cause failure (at least 65 points)	Közös okú meghibásodás elleni intézkedések (legalább 65 pont)
 Median illuminance outside	A kinti megvilágítás mediánja
 Merge a symbol library file	Szimbólumkönyvtár-fájl egyesítése
+Merge devices	Készülékek összevonása
 Merged with the parts already known: {}	Egyesítve a már ismert cikkekkel: {}
 Messages ({})	Üzenetek ({})
 Messages of this session	A munkamenet üzenetei
@@ -1848,6 +1853,7 @@ Not declared	Nincs megadva
 Not every setting of the settings files of this computer could be read	A számítógép beállításfájljainak nem minden beállítása volt olvasható
 Not found: {}	Nem található: {}
 Not imported, as a standard of the project has them: {}	Nincs importálva, mert a projekt egyik szabványában megvannak: {}
+Not imported, as the project has newer revisions of them: {}	Nincs importálva, mert a projektben újabb revíziójuk van: {}
 Not in the EPLAN master data: {}	Nincs az EPLAN-törzsadatokban: {}
 Not in the project parts – synchronize in parts management	Nincs a projekt alkatrészei között – szinkronizálja az alkatrészkezelésben
 Not known until the project is checked again	Nem ismert, amíg a projektet újra nem ellenőrzik
@@ -2046,6 +2052,7 @@ Page templates (JSON) from another project	Oldalsablonok (JSON) egy másik proje
 Page tree	Oldalfa
 Page {} (deleted)	{}. oldal (törölve)
 Page {} ({})	{}. oldal ({})
+Page {} belongs to option {}, which is switched off.	A(z) {} oldal a(z) {} opcióhoz tartozik, amely ki van kapcsolva.
 Page {} cannot be told apart by its name, rename it first	A(z) {} oldal nem különböztethető meg a nevéről, nevezze át előbb
 Page {} is locked by {}: nothing can be copied onto it.	A(z) {} oldalt {} zárolta: semmi sem másolható rá.
 Page {} is now page {}	A(z) {} oldal most a(z) {} oldal
@@ -2869,8 +2876,11 @@ Swing the enclosure door open or shut (door devices and their wires move with it
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	A szekrényajtó kinyitása vagy becsukása (az ajtón lévő készülékek és vezetékeik vele mozognak); a szög a jobb kattintás menüjében van
 Swing the swing frames out of the open cabinet or back in: what is mounted on a frame turns with it, its wires up to the hinge	A lengőkeretek kifordítása a nyitott szekrényből vagy vissza: ami a keretre van szerelve, vele fordul, vezetékei a zsanérig
 Switch off the check \"{}\"	A(z) \"{}\" ellenőrzés kikapcsolása
+Switch the option on	Opció bekapcsolása
 Switched off for this installation ({})	Ennél a telepítésnél kikapcsolva ({})
 Switched off on this computer ({})	Ezen a számítógépen kikapcsolva ({})
+Switched-off option	Kikapcsolt opció
+Switched-off options	Kikapcsolt opciók
 Switches	Kapcsolók
 Switches the options with a condition by the configurator options	A feltétellel rendelkező opciókat a konfigurátoropciók szerint kapcsolja
 Switches to this workspace with its panes at their default places	Átvált erre a munkaterületre, a panelek az alapértelmezett helyükön
@@ -2976,6 +2986,7 @@ The daylight of the rooms over the year of weather of the plot is calculated sky
 The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	A helyiségek nappali fénye a telek időjárási évében: a használati órák hányada, amelyben egyedül eléri az előírt megvilágítást, a túl sötét és túl világos órák, a napsütéses órák és a kiválasztott helyiség év minden órája
 The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	A napok balról jobbra, mindegyik órái alulról felfelé, a munkasík átlagos megvilágításának színeiben; a vonalak a használati órákat jelölik
 The definition was changed meanwhile: Save replaces that version	A definíció időközben megváltozott: a Mentés azt a változatot lecseréli
+The description and the values of the existing device stay; only missing ones are filled in.	A meglévő készülék leírása és értékei megmaradnak; csak a hiányzók egészülnek ki.
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Az áramkör készüléke vagy kötődoboza, ahonnan a következő készülék kábele jön: ott ágazik el az áramkör
 The devices do not fit onto the rail	A készülékek nem férnek el a sínen
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	A szimuláció készülékei állapotukkal, feszültségükkel és áramukkal, valamint a projekt forgatókönyvei
@@ -3047,12 +3058,14 @@ The names of the pages follow	Az oldalak neve is változik
 The new features of every version of OpenECraft, one page per version	Az OpenECraft minden verziójának új funkciói, verziónként egy oldal
 The new symbol cuts {} wires	Az új szimbólum {} vezetéket vág el
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	A következő kattintás vagy beírt pont lesz ennek a lapnak a bázispontja: az állapotsor ehhez képest mutatja a koordinátákat, a beírt x y innen indul; !x y a lap egy pontját adja meg
+The object belongs to option {}, which is switched off.	Az objektum a(z) {} opcióhoz tartozik, amely ki van kapcsolva.
 The object has changed in the meantime	Az objektum közben megváltozott
 The open project already has your version	A megnyitott projekt már az Ön változatát tartalmazza
 The open project has changes that are not saved on the project server yet. You are asked whether to save them first; only saved changes are part of the copy.	A megnyitott projektben olyan módosítások vannak, amelyek még nincsenek mentve a projektszerverre. A program megkérdezi, hogy előbb mentse-e őket; csak a mentett módosítások részei a másolatnak.
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	A megnyitott projekt ennek a projektnek a helyi helyreállítási másolata. Módosításai nincsenek a projektszerveren, és nem részei a másolatnak.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	A megnyitott projekt helyi helyreállítási másolat. A módosításai nincsenek mentve a projektkiszolgálón; mielőtt a megosztott projekt megnyílik, eldöntheti, hogy helyben menti vagy elveti őket.
 The open project keeps its own number of undo steps: {}	A megnyitott projektnek saját visszavonási lépésszáma van: {}
+The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott
 The page keeps this grid size; the other pages use yours	Az oldal megtartja ezt a rácsméretet; a többi oldal az Önét használja
 The page name gets the section number	Az oldal neve megkapja a szakasz számát
@@ -3620,6 +3633,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} at {}, {}	{} ekkor: {}, {}
 {} attached to {}	{} sorolva ehhez: {}
 {} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there. The folder on your computer stays as it is.	{} egy projektmappához tartozik. Válassza ki ezt a mappát: a böngésző engedélyt kér a fájljai olvasására, a projekt másolatát a saját fájlrendszerében tárolja, és ott nyitja meg. A számítógépén lévő mappa változatlan marad.
+{} belongs to option {}, which is switched off.	{} a(z) {} opcióhoz tartozik, amely ki van kapcsolva.
 {} bundles, {} branch points	{} köteg, {} elágazási pont
 {} bundles, {} branch points, {} cable ties	{} köteg, {} elágazási pont, {} kábelkötegelő
 {} bus cables created	{} buszkábel létrehozva

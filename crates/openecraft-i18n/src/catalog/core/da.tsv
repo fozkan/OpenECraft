@@ -88,7 +88,6 @@ Accumulator	Akkumulator
 Accuracy	Nøjagtighed
 Accuracy class	Nøjagtighedsklasse
 Activate option {} first: it hides content of these pages	Aktivér først option {}: den skjuler indhold på disse sider
-Activate option {} in the subproject first	Aktivér først option {} i delprojektet
 Activate option {} in the target project first	Aktivér først option {} i målprojektet
 Active representation types	Aktive repræsentationstyper
 Actuated by	Aktiveret af
@@ -350,6 +349,7 @@ Compressed air	Trykluft
 Compressed air supply	Trykluftforsyning
 Compressor	Kompressor
 Condition '{}' needs OPTION=value	Betingelsen '{}' kræver OPTION=værdi
+Condition {}: {}	Betingelse {}: {}
 Conductor class	Lederklasse
 Conductors selected for current-carrying capacity and voltage drop	Ledere valgt efter strømværdi og spændingsfald
 Conduit	Installationsrør
@@ -778,7 +778,9 @@ Full page name (=A1+CAB1&EFS/3)	Fuldt sidenavn (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	Fyldeste strækning (mm)
 Function and location	Funktion og placering
 Function category	Funktionskategori
+Function definition {} does not fit the symbol {}: it is for another kind of function	Funktionsdefinitionen {} passer ikke til symbolet {}: den er til en anden slags funktion
 Function definition {} has the item number {} of the built-in definition {}	Funktionsdefinition {} har elementnummer {} fra den medfølgende definition {}
+Function definition {} has {} connection points, the symbol {} only {}	Funktionsdefinitionen {} har {} tilslutningspunkter, symbolet {} kun {}
 Function definitions {} and {} have the same item number {}	Funktionsdefinitionerne {} og {} har samme elementnummer {}
 Function of the page	Sidens funktion
 Function text shown	Vist funktionstekst
@@ -1316,6 +1318,7 @@ No light	Intet lys
 No luminaire of the room shines	Ingen armatur i rummet lyser
 No luminaire {}	Ingen armatur {}
 No luminaires	Ingen armaturer
+No option content is kept without a page under the id {}	Der er intet optionsindhold bevaret uden en side under id'et {}
 No option {}	Ingen option {}
 No page or page item with id {}	Ingen side eller sideelement med id {}
 No pin {} on plug {}	Intet ben {} på stik {}
@@ -1403,7 +1406,9 @@ One schematic page, the potentials of IEC 60204-1	Én diagramside, potentialerne
 One-way flow control valve	Envejs-strømningsventil
 Only a luminaire on the ceiling hangs below it	Kun en armatur på loftet hænger under det
 Only a luminaire on the ceiling is moved on the floor plan	Kun en armatur på loftet flyttes i plantegningen
+Only a place on the line of the rail takes an offset	Kun en plads på skinnens linje har en afstand
 Only another enclosure can be bayed there	Kun en anden kapsling kan sammenbygges der
+Only devices are mounted on a rail	Kun apparater monteres på en skinne
 Only revisions that are not released can be submitted	Kun revisioner, der ikke er frigivet, kan sendes
 Only symbols of the symbol library can be scaled	Kun symboler i symbolbiblioteket kan skaleres
 Only {}	Kun {}
@@ -1416,6 +1421,8 @@ Operating hours	Driftstimer
 Operating range of the coil	Spolens arbejdsområde
 Operator desk	Betjeningspult
 Operator panel	Betjeningspanel
+Option content {} is kept without a page: its page {} no longer exists	Optionsindhold {} bevares uden side: dets side {} findes ikke længere
+Option content {} is kept without a page: the project holds another state of it	Optionsindhold {} bevares uden side: projektet har en anden tilstand af det
 Option {} is inactive: its content is hidden	Option {} er inaktiv: dens indhold er skjult
 Option {}: {}	Option {}: {}
 Option {}: {} assigned objects no longer exist	Option {}: {} tildelte objekter findes ikke længere
@@ -1514,6 +1521,7 @@ Page structure (=A1+CAB1)	Sidestruktur (=A1+CAB1)
 Page types	Sidetyper
 Page {} has no single-line symbols	Side {} har ingen enstregede symboler
 Page {} is locked	Side {} er låst
+Page {} is no schematic, overview or graphics page: it takes no objects	Side {} er ikke en diagram-, oversigts- eller grafikside: den kan ikke modtage objekter
 Page {} is out in subproject {}: insert or discard the subproject first	Side {} er udtaget i delprojektet {}: indsæt eller kassér delprojektet først
 Page {} is released: it cannot be changed	Side {} er frigivet: den kan ikke ændres
 Page {} is released: unlock it to rename its devices	Siden {} er frigivet: lås den op for at omdøbe dens enheder
@@ -1646,6 +1654,7 @@ Power factor	Effektfaktor
 Power factor cos phi	Effektfaktor cos phi
 Power factor meter	Effektfaktormåler
 Power loss (W)	Effekttab (W)
+Power loss of the parts	Delenes effekttab
 Power module	Strømforsyningsmodul
 Power per area (W/m²)	Effekt pr. areal (W/m²)
 Power supplies, transformers	Strømforsyninger, transformere
@@ -1874,6 +1883,8 @@ Routing list (3D)	Føringsliste (3D)
 Row {} not found	Rækken {} blev ikke fundet
 Row {}: no job	Række {}: ingen ordre
 Row {}: unknown status {}	Række {}: ukendt status {}
+Rule check {}	Regelkontrol {}
+Rule checks	Regelkontroller
 Rule set verification	Verifikation af regelsæt
 Rule {}: no macro {}	Regel {}: ingen makro {}
 Rule {}: {}	Regel {}: {}
@@ -1896,6 +1907,7 @@ Safety integrity level (SIL)	Sikkerhedsintegritetsniveau (SIL)
 Safety relay	Sikkerhedsrelæ
 Safety relays need their performance level (ISO 13849-1, 6.3)	Sikkerhedsrelæer kræver deres Performance Level (ISO 13849-1, 6.3)
 Safety relevant	Sikkerhedsrelevant
+Safety row {}	Sikkerhedsrække {}
 Safety-related parts of control systems: reliability data of the safety devices	Sikkerhedsrelaterede dele af styresystemer: pålidelighedsdata for sikkerhedsenhederne
 Sales area	Salgsareal
 Salinity meter	Saltholdighedsmåler
@@ -2023,6 +2035,7 @@ Smoke alarm	Røgalarm
 Smoke detector	Røgdetektor
 Socket outlet	Stikkontakt
 Socket outlet three-phase	Stikkontakt trefaset
+Socket outlet, 1 to 4 outlets	Stikkontakt, 1 til 4 udtag
 Socket outlets and power	Stikkontakter og kraft
 Socket side (female)	Bøsningsside (hun)
 Soft starter	Softstarter
@@ -2244,6 +2257,8 @@ The function shown by {} is not in the project	Funktionen vist af {} er ikke i p
 The glare from the windows at the seat with the most: DGP {}, {}	Blændingen fra vinduerne på pladsen med den kraftigste: DGP {}, {}
 The illuminance outside is above 0	Belysningsstyrken udenfor er over 0
 The index of the project names no file layout: it was not written by OpenECraft	Projektets indeks angiver intet fillayout: det er ikke skrevet af OpenECraft
+The input {} has no value	Indgangen {} har ingen værdi
+The input {} is there twice	Indgangen {} findes to gange
 The inputs of a view need names of their own	En visnings input skal have hver sit navn
 The item is no frame in an opening of a side wall	Elementet er ingen ramme i en åbning i en sidevæg
 The key {} is no ID of the form client.counter	Nøglen {} er intet ID af formen client.counter
@@ -2262,6 +2277,7 @@ The luminaire can hang 0 to {} mm below the ceiling	Armaturen kan hænge 0 til {
 The macro box has no items left	Makroboksen har ikke flere elementer
 The maintenance factor is above 0 and at most 1	Vedligeholdelsesfaktoren er over 0 og højst 1
 The median illuminance outside is 0 or above	Medianen af belysningsstyrken udenfor er 0 eller derover
+The middle of the device would not be on the rail	Midten af apparatet ville ikke ligge på skinnen
 The middle of the furniture has to lie in the floor plan of {}	Møblets midte skal ligge i plantegningen for {}
 The middle of the task area has to lie in the floor plan of {}	Synsopgaveområdets midte skal ligge i plantegningen for {}
 The netlist has no component {} with connected pins	Netlisten har ingen komponent {} med tilsluttede ben
@@ -2323,6 +2339,7 @@ The separator of join stays its first argument	Separatoren for join forbliver de
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
 The subproject needs a name	Delprojektet skal have et navn
 The symbol has no connection points.	Symbolet har ingen tilslutningspunkter.
+The symbol has no inputs	Symbolet har ingen indgange
 The symbol has no name.	Symbolet har intet navn.
 The time of day is 0 to 24 hours	Klokkeslættet er 0 til 24 timer
 The time zone is -12 to 14 hours from UTC	Tidszonen er -12 til 14 timer fra UTC
@@ -2334,6 +2351,7 @@ The workbook has no sheet	Projektmappen har intet ark
 The working plane has to lie between the floor and the ceiling at {} mm	Arbejdsplanet skal ligge mellem gulvet og loftet i {} mm højde
 The year of weather does not hold the 8760 hours of a year	Vejråret indeholder ikke et års 8760 timer
 There is no element at place {}	Der er intet element på plads {}
+There is no mounting rail on the face of the device	Der er ingen monteringsskinne på apparatets flade
 Thermal overload relay	Termisk overbelastningsrelæ
 Thermal overload relay 1-pole	Termisk overbelastningsrelæ 1-polet
 Thermal overload relay 2-pole	Termisk overbelastningsrelæ 2-polet
@@ -2454,10 +2472,12 @@ Unknown cable {}	Ukendt kabel {}
 Unknown copy scope {}: give full, without_reports, header or interactive	Ukendt kopiomfang {}: angiv full, without_reports, header eller interactive
 Unknown function {}	Ukendt funktion {}
 Unknown function {} in the formula	Ukendt funktion {} i formlen
+Unknown handle: {}	Ukendt grebspunkt: {}
 Unknown job {}	Ukendt ordre {}
 Unknown kind of furniture: {}	Ukendt type møbel: {}
 Unknown letter-code class: {}	Ukendt bogstavkodeklasse: {}
 Unknown macro	Ukendt makro
+Unknown mounting point: {}	Ukendt monteringspunkt: {}
 Unknown name {} in the formula	Ukendt navn {} i formlen
 Unknown object: {}	Ukendt objekt: {}
 Unknown representation type: {}	Ukendt repræsentationstype: {}
@@ -2571,7 +2591,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	Forkert antal værdier for {}
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	Byggeår
-Yes / no	Ja / nej
 Zener diode	Zenerdiode
 above	oven
 accepted	accepteret
@@ -2688,14 +2707,15 @@ yellow	gul
 {} (routed)	{} (ført)
 {} (set on another wire of this connection)	{} (angivet på en anden ledning i denne forbindelse)
 {} ({}) is not connected to the equipotential bonding	{} ({}) er ikke tilsluttet potentialudligningen
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} og {} er begge en klemrække, et stik eller et PLC-kort og kan ikke lægges sammen
 {} and {} are not selective	{} og {} er ikke selektive
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} og {} har begge resultater i eftersyns- og afprøvningsrapporten; slet først resultaterne for den ene
 {} and {} join more than one connection	{} og {} forbinder mere end én forbindelse
 {} busbar systems have no short-circuit withstand data	{} samleskinnesystemer har ingen data for kortslutningsstyrke
 {} cannot be changed	{} kan ikke ændres
 {} cannot be removed	{} kan ikke fjernes
 {} cannot be renamed	{} kan ikke omdøbes
 {} changes of the operation journal conflict with changes made to the files meanwhile: the files keep their values	{} ændringer i operationsjournalen er i konflikt med ændringer, der i mellemtiden er foretaget i filerne: filerne beholder deres værdier
-{} changes of the operation journal were not in the files yet: they were replayed	{} ændringer i operationsjournalen var endnu ikke i filerne: de er anvendt igen
 {} changes of the operation journal were not in the files yet: they were replayed over the files another program changed since	{} ændringer i operationsjournalen var endnu ikke i filerne: de er anvendt igen på de filer, som et andet program har ændret siden
 {} changes of whole fields in the operation journal cannot be replayed: the journal does not hold their values	{} ændringer af hele felter i operationsjournalen kan ikke anvendes igen: journalen indeholder ikke deres værdier
 {} differences taken over	{} forskelle overtaget
@@ -2730,6 +2750,7 @@ yellow	gul
 {} is a built-in property	{} er en indbygget egenskab
 {} is a built-in scheme	{} er et indbygget skema
 {} is a busbar machine and makes no sheets	{} er en skinnebearbejdningsmaskine og fremstiller ingen plader
+{} is a cable or a harness and cannot be merged with a device	{} er et kabel eller et ledningsnet og kan ikke lægges sammen med en enhed
 {} is a colour code of IEC 60757	{} er en farvekode i IEC 60757
 {} is a further placement of a function with another device tag	{} er en yderligere placering af en funktion med en anden enhedsmærkning
 {} is a further placement of a placement, not of a function	{} er en yderligere placering af en placering, ikke af en funktion
@@ -2748,7 +2769,9 @@ yellow	gul
 {} is neither the protective device nor a device of the circuit of {}	{} er hverken beskyttelsesenheden eller en enhed i gruppen for {}
 {} is no ID: an ID is a whole number of a client and a counter	{} er intet ID: et ID er et heltal af en klient og en tæller
 {} is no cabinet: only cabinets have mounting planes	{} er ikke et skab: kun skabe har monteringsplaner
+{} is no input of the symbol	{} er ikke en indgang i symbolet
 {} is no luminaire for the ceiling	{} er ikke en loftarmatur
+{} is no name of an input: lowercase letters, digits and _, not a word of the format language	{} er ikke et navn på en indgang: små bogstaver, cifre og _, ikke et ord i formatsproget
 {} is no valid library item of the kind {}: it was not applied	{} er ikke et gyldigt bibliotekselement af typen {}: det blev ikke anvendt
 {} is no valid name: letters, digits and _, not starting with a digit	{} er ikke et gyldigt navn: bogstaver, cifre og _, må ikke begynde med et ciffer
 {} is not a busbar machine	{} er ikke en skinnebearbejdningsmaskine
@@ -2805,6 +2828,7 @@ yellow	gul
 {} stands outside the plot boundary	{} står uden for grundgrænsen
 {} symbols, {} wires, {} texts / graphics	{} symboler, {} ledninger, {} tekster / grafik
 {} takes a colour written #rrggbb, not {}	{} tager en farve skrevet #rrggbb, ikke {}
+{} takes a number	{} tager et tal
 {} takes a number from {} to {}	{} tager et tal fra {} til {}
 {} takes a whole number from {} to {}	{} tager et heltal fra {} til {}
 {} takes {} values	{} tager {} værdier
@@ -2956,6 +2980,8 @@ yellow	gul
 {}: the busbar system with {} bars joins {} conductors ({}): short circuit	{}: skinnesystemet med {} skinner forbinder {} ledere ({}): kortslutning
 {}: the busbar {} of earth electrode {} does not exist	{}: skinnen {} til jordelektrode {} findes ikke
 {}: the class {} has the letter code {} in {}	{}: klassen {} har bogstavkoden {} i {}
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: betingelsen {} ({}) nævner et element eller et punkt, der ikke findes
+{}: the constraint {} ({}) of {} is off by {}	{}: betingelsen {} ({}) for {} afviger med {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: udskæringen til {} går hen over fugen mellem dørfløjene og skæres i hånden
 {}: the device has its main function at symbol {}; place that function instead	{}: apparatets hovedfunktion er ved symbol {}; placer den funktion i stedet
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: enheden har ingen hovedfunktion at placere i tavlelayoutet; brug place_panel_device

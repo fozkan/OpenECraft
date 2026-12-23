@@ -140,6 +140,8 @@ fn a_new_harness_is_one_named_step_and_gives_its_tag() {
     assert_eq!(session.prj.harnesses.len(), n + 2);
     let (a, b) = (harness(&session, &tag), harness(&session, &again));
     assert!(a.id != 0 && a.id != b.id);
+    // The tag counts as given automatically: its counter moved on (#1476).
+    assert!(session.prj.numbering.counters.values().flat_map(|c| c.keys()).any(|scope| scope.contains("-WH")), "{:?}", session.prj.numbering.counters);
 }
 
 #[test]

@@ -2330,6 +2330,10 @@ impl PanelUi {
             } else if !it.anchor.is_free() && (it.x, it.y, it.w, it.h) != (before_item.x, before_item.y, before_item.w, before_item.h) {
                 it.anchor = it.anchor.capture(&it, e.face_size(it.face));
             }
+            let place = |i: &PanelItem| (i.face, i.x, i.y, i.z, i.w, i.h);
+            if place(&it) != place(&before_item) {
+                panel::pairs::drop_broken(e, &mut it);
+            }
             let group = it.group;
             if self.selection.is_empty() {
                 e.items.remove(idx);
@@ -4508,7 +4512,9 @@ impl PanelUi {
         if gesture.touch {
             if let Some(drag) = self.drag.take() {
                 let moved: Vec<u64> = drag.originals.iter().map(|o| o.0).collect();
-                panel::capture_anchors(&mut prj.write().layout.enclosures[ei], &moved);
+                let e = &mut prj.write().layout.enclosures[ei];
+                panel::capture_anchors(e, &moved);
+                panel::pairs::release_moved(e, &moved);
             }
         }
         let ptr = ui.input(|i| i.pointer.hover_pos()).filter(|q| rect.contains(*q));
@@ -5174,7 +5180,9 @@ impl PanelUi {
                     .as_ref()
                     .map(|r| vec![r.id])
                     .unwrap_or_else(|| drag.originals.iter().map(|o| o.0).collect());
-                panel::capture_anchors(&mut prj.write().layout.enclosures[ei], &changed);
+                let e = &mut prj.write().layout.enclosures[ei];
+                panel::capture_anchors(e, &changed);
+                panel::pairs::release_moved(e, &changed);
             }
         }
 

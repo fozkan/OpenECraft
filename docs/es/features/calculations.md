@@ -94,7 +94,8 @@ alimente también un contacto o un interruptor.
   diseño y aparte de su estimación de la refrigeración: cada circuito se carga al 80 %
   de la intensidad asignada de sus dispositivos, de modo que un dispositivo cuyo
   artículo tiene una `Rated current` cuenta con 0,8² = 64 % de su `Power loss` (las
-  pérdidas crecen con I²), los demás dispositivos con toda su potencia disipada, la
+  pérdidas crecen con I²), los demás dispositivos y una *Potencia disipada*
+  indicada para un dispositivo cuentan enteros, la
   pérdida adicional de la envolvente entera. Un único compartimento hasta 630 A cuyo
   artículo de envolvente indica su potencia disipada admisible
   (`Permissible power loss: 250 W` o `Power loss at 20 K: 87.2 W`) queda verificado

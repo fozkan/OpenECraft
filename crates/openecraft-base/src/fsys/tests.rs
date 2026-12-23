@@ -129,6 +129,19 @@ fn a_held_file_waits_for_its_holder() {
 }
 
 #[test]
+fn a_try_to_hold_a_held_file_gives_none_without_waiting() {
+    let dir = disk_folder("native-try-hold");
+    Native.create_dir_all(&dir).unwrap();
+    let path = dir.join(".lock");
+    let held = Native.try_hold(&path).unwrap().expect("nobody holds it");
+    assert!(Native.try_hold(&path).unwrap().is_none(), "held by the first");
+    drop(held);
+    assert!(Native.try_hold(&path).unwrap().is_some(), "free again");
+    let _ = std::fs::remove_dir_all(dir);
+    assert!(MemoryFs::new().try_hold(Path::new("/mem/.lock")).unwrap().is_some());
+}
+
+#[test]
 fn every_memory_file_system_has_an_id_of_its_own() {
     let (a, b) = (MemoryFs::new(), MemoryFs::new());
     assert!(a.id() != 0 && b.id() != 0 && a.id() != b.id());
@@ -384,4 +397,21 @@ fn a_flush_the_file_system_does_not_offer_is_told_apart() {
     assert!(flush_unsupported(&io::Error::from(ErrorKind::InvalidInput)), "EINVAL of a folder");
     assert!(!flush_unsupported(&io::Error::from(ErrorKind::StorageFull)));
     assert!(!flush_unsupported(&io::Error::from(ErrorKind::TimedOut)));
+}
+
+#[test]
+fn a_program_that_asks_whether_a_file_is_held_is_no_holder_to_another() {
+    let dir = disk_folder("native-is-held");
+    Native.create_dir_all(&dir).unwrap();
+    let path = dir.join(".lock");
+    assert!(!Native.is_held(&path), "missing");
+    let held = Native.try_hold(&path).unwrap().expect("nobody holds it");
+    assert!(Native.is_held(&path));
+    drop(held);
+    // Another program asks at this moment.
+    let asking = std::fs::File::open(&path).unwrap();
+    asking.try_lock_shared().unwrap();
+    assert!(!Native.is_held(&path));
+    drop(asking);
+    let _ = std::fs::remove_dir_all(dir);
 }

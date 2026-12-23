@@ -192,7 +192,12 @@ pub struct Tees<'a> {
 
 impl<'a> Tees<'a> {
     pub fn new(prj: &'a Project) -> Tees<'a> {
-        Tees { pages: prj.pages.iter().map(|pg| pg.junctions.iter().filter(|j| !j.is_corner() && fits(prj, pg, j)).collect()).collect() }
+        Self::of_pages(prj, &(0..prj.pages.len()).collect())
+    }
+
+    /// [`Tees::new`] with the junctions of the pages `pages` only: enough for the nets whose wires run over none else.
+    pub fn of_pages(prj: &'a Project, pages: &std::collections::BTreeSet<usize>) -> Tees<'a> {
+        Tees { pages: prj.pages.iter().enumerate().map(|(pi, pg)| if pages.contains(&pi) { pg.junctions.iter().filter(|j| !j.is_corner() && fits(prj, pg, j)).collect() } else { Vec::new() }).collect() }
     }
 
     pub fn is_empty(&self) -> bool {

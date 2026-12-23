@@ -83,7 +83,6 @@ Accumulator	アキュムレーター
 Accuracy	精度
 Accuracy class	精度等級
 Activate option {} first: it hides content of these pages	先にオプション {} を有効にしてください。このオプションはこれらのページの内容を非表示にします
-Activate option {} in the subproject first	先にサブプロジェクトでオプション {} を有効にしてください
 Activate option {} in the target project first	先にコピー先のプロジェクトでオプション {} を有効にしてください
 Active representation types	有効な表現タイプ
 Actuated by	操作元
@@ -750,6 +749,8 @@ Full page name (=A1+CAB1&EFS/3)	完全なページ名 (=A1+CAB1&EFS/3)
 Fullest stretch (mm)	最大充填区間 (mm)
 Function and location	機能と取付場所
 Function category	機能カテゴリ
+Function definition {} does not fit the symbol {}: it is for another kind of function	機能定義 {} はシンボル {} に適合しません：別の種類の機能用です
+Function definition {} has {} connection points, the symbol {} only {}	機能定義 {} の接続点は {} 個ですが、シンボル {} は {} 個だけです
 Function of the page	ページの機能
 Function text shown	表示される機能テキスト
 Function, installation site and location	機能、設置場所、取付場所
@@ -1266,6 +1267,7 @@ No light	光なし
 No luminaire of the room shines	部屋の照明器具は点灯していません
 No luminaire {}	照明器具 {} はありません
 No luminaires	照明器具なし
+No option content is kept without a page under the id {}	id {} には、ページなしで保持されているオプションの内容がありません
 No option {}	オプション {} がありません
 No page or page item with id {}	ID {} のページまたはページアイテムがありません
 No pin {} on plug {}	プラグ {1} にピン {0} がありません
@@ -1347,7 +1349,9 @@ One schematic page, the potentials of IEC 60204-1	回路図ページ 1 枚、IEC
 One-way flow control valve	ワンウェイ流量制御弁
 Only a luminaire on the ceiling hangs below it	天井の照明器具だけが吊り下げられます
 Only a luminaire on the ceiling is moved on the floor plan	天井の照明器具だけが平面図上で移動します
+Only a place on the line of the rail takes an offset	距離を指定できるのはレールの線上の位置だけです
 Only another enclosure can be bayed there	そこに連結できるのは別の筐体だけです
+Only devices are mounted on a rail	レールに取り付けられるのは機器だけです
 Only revisions that are not released can be submitted	提出できるのはリリースされていないリビジョンのみです
 Only symbols of the symbol library can be scaled	シンボルライブラリのシンボルだけを拡大縮小できます
 Only {}	{} のみ
@@ -1359,6 +1363,8 @@ Operating hours	運転時間
 Operating range of the coil	コイルの動作範囲
 Operator desk	操作卓
 Operator panel	操作パネル
+Option content {} is kept without a page: its page {} no longer exists	オプションの内容 {} はページなしで保持されています：そのページ {} はもう存在しません
+Option content {} is kept without a page: the project holds another state of it	オプションの内容 {} はページなしで保持されています：プロジェクトには別の状態があります
 Option {} is inactive: its content is hidden	オプション {} は無効です。その内容は非表示になっています
 Option {}: {}	オプション {}: {}
 Option {}: {} assigned objects no longer exist	オプション {}: 割り当てられたオブジェクト {} 件が存在しなくなりました
@@ -1455,6 +1461,7 @@ Page structure (=A1+CAB1)	ページ構造 (=A1+CAB1)
 Page types	ページタイプ
 Page {} has no single-line symbols	ページ {} には単線シンボルがありません
 Page {} is locked	ページ {} はロックされています
+Page {} is no schematic, overview or graphics page: it takes no objects	ページ {} は回路図、概要、グラフィックのいずれのページでもないため、オブジェクトを配置できません
 Page {} is out in subproject {}: insert or discard the subproject first	ページ {} はサブプロジェクト {} に取り出されています: 先にサブプロジェクトを戻すか破棄してください
 Page {} is released: it cannot be changed	ページ {} はリリース済みです。変更できません
 Page {} is released: unlock it to rename its devices	ページ {} はリリース済みです。デバイスの名前を変更するにはロックを解除してください
@@ -1585,6 +1592,7 @@ Power factor	力率
 Power factor cos phi	力率 cos phi
 Power factor meter	力率計
 Power loss (W)	損失電力 (W)
+Power loss of the parts	部品の損失電力
 Power module	電源モジュール
 Power per area (W/m²)	面積あたりの電力 (W/m²)
 Power supplies, transformers	電源装置、変圧器
@@ -1811,6 +1819,8 @@ Routing list (3D)	配線リスト (3D)
 Row {} not found	行 {} が見つかりません
 Row {}: no job	行 {}: ジョブなし
 Row {}: unknown status {}	行 {}: 不明なステータス {}
+Rule check {}	ルールチェック {}
+Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
 Rule {}: {}	ルール {}: {}
@@ -1833,6 +1843,7 @@ Safety integrity level (SIL)	安全度水準 (SIL)
 Safety relay	安全リレー
 Safety relays need their performance level (ISO 13849-1, 6.3)	安全リレーにはパフォーマンスレベルが必要です (ISO 13849-1、6.3)
 Safety relevant	安全関連
+Safety row {}	安全行 {}
 Safety-related parts of control systems: reliability data of the safety devices	制御システムの安全関連部: 安全機器の信頼性データ
 Sales area	売り場
 Salinity meter	塩分計
@@ -2185,6 +2196,7 @@ The luminaire can hang 0 to {} mm below the ceiling	照明器具は天井から 
 The macro box has no items left	マクロボックスにアイテムが残っていません
 The maintenance factor is above 0 and at most 1	保守率は0より大きく1以下です
 The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
+The middle of the device would not be on the rail	機器の中心がレール上になりません
 The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
 The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
@@ -2252,6 +2264,7 @@ The workbook has no sheet	ブックにシートがありません
 The working plane has to lie between the floor and the ceiling at {} mm	作業面は床と天井の間、{} mm の高さにある必要があります
 The year of weather does not hold the 8760 hours of a year	年間気象に1年の8760時間がありません
 There is no element at place {}	位置 {} に要素はありません
+There is no mounting rail on the face of the device	機器の面に取付レールがありません
 Thermal overload relay	サーマルリレー
 Thermal overload relay 1-pole	熱動形過負荷継電器 1 極
 Thermal overload relay 2-pole	熱動形過負荷継電器 2 極
@@ -2370,10 +2383,12 @@ Unknown cable {}	不明なケーブル {}
 Unknown copy scope {}: give full, without_reports, header or interactive	不明なコピー範囲 {}: full、without_reports、header、interactive のいずれかを指定してください
 Unknown function {}	不明な関数 {}
 Unknown function {} in the formula	数式に不明な関数 {} があります
+Unknown handle: {}	不明な基準点: {}
 Unknown job {}	不明なジョブ {}
 Unknown kind of furniture: {}	不明な家具の種類: {}
 Unknown letter-code class: {}	不明な英字コードのクラス: {}
 Unknown macro	不明なマクロ
+Unknown mounting point: {}	不明な取付点: {}
 Unknown name {} in the formula	数式に不明な名前 {} があります
 Unknown object: {}	不明なオブジェクト: {}
 Unknown representation type: {}	不明な表現タイプ: {}
@@ -2487,7 +2502,6 @@ Write each pair of connection points the current passes through as 1:2, the pair
 Wrong number of values for {}	{} の値の数が正しくありません
 XLPE / EPR (90 °C)	XLPE / EPR (90 °C)
 Year of construction	製造年
-Yes / no	はい / いいえ
 Zener diode	ツェナーダイオード
 above	上
 accepted	受理
@@ -2603,7 +2617,9 @@ yellow	黄
 {} (routed)	{} (配線ルート)
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
 {} ({}) is not connected to the equipotential bonding	{} ({}) は等電位ボンディングに接続されていません
+{} and {} are both a terminal strip, plug or PLC card and cannot be merged	{} と {} はどちらも端子台、プラグまたは PLC カードのため、結合できません
 {} and {} are not selective	{} と {} は選択遮断されません
+{} and {} both have results in the inspection and test report; clear those of one of them first	{} と {} はどちらも点検・試験報告書に結果があります。先に一方の結果を削除してください
 {} and {} join more than one connection	{} と {} は複数の接続を結んでいます
 {} cannot be changed	{} は変更できません
 {} cannot be removed	{} は削除できません
@@ -2637,6 +2653,7 @@ yellow	黄
 {} is a built-in property	{} は組み込みのプロパティです
 {} is a built-in scheme	{} は組み込みのスキームです
 {} is a busbar machine and makes no sheets	{} はブスバー加工機のため、板金は加工できません
+{} is a cable or a harness and cannot be merged with a device	{} はケーブルまたはハーネスのため、デバイスと結合できません
 {} is a colour code of IEC 60757	{} は IEC 60757 の色コードです
 {} is a further placement of a function with another device tag	{} は別のデバイスタグを持つ機能の追加の配置です
 {} is a further placement of a placement, not of a function	{} は機能ではなく配置の追加の配置です
@@ -2856,6 +2873,8 @@ yellow	黄
 {}: terminals {} are {} mm above the floor, at least {} mm required	{}: 端子 {} は床面から {} mm です。{} mm 以上必要です
 {}: the busbar {} of earth electrode {} does not exist	{0}：接地極 {2} のブスバー {1} は存在しません
 {}: the class {} has the letter code {} in {}	{}: クラス {} の英字コードは {} です ({})
+{}: the constraint {} ({}) names an item or a point that does not exist	{}: 制約 {} ({}) は存在しない要素または点を指しています
+{}: the constraint {} ({}) of {} is off by {}	{}: 制約 {} ({})、{}: ずれ {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: {} の切り欠きが扉の左右の合わせ目にまたがっているため、手作業で加工します
 {}: the device has its main function at symbol {}; place that function instead	{}: デバイスの主機能はシンボル {} にあります。その機能を配置してください
 {}: the device has no main function to place in the panel layout; use place_panel_device	{}: デバイスには盤レイアウトに配置できる主機能がありません。place_panel_device を使用してください

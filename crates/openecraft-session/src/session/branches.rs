@@ -1,0 +1,190 @@
+//! Branches of the open project folder (roadmap 3.12, `openecraft_core::branch`). On a branch the session shows the
+//! branch's project, unattached to the folder, and writes the branch's operations after every committed step; the
+//! project stays in its folder and is read from it again when the branch is left. Merging is one undo step of the
+//! project.
+
+use super::*;
+use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
+use openecraft_core::compare::changes::ObjectChange;
+use openecraft_i18n::{tr, tr_fmt};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+/// The branch the session shows, with where the project it left is.
+pub struct OnBranch {
+    branch: Stored,
+    manifest: PathBuf,
+    fs: Option<Fs>,
+    /// The state of the history the branch was last written at.
+    pub(super) written: u64,
+    /// The state that could not be written: tried again with the next step or when the branch is left.
+    failed: Option<u64>,
+}
+
+impl Session {
+    /// The manifest of the project folder, also while a branch of it is shown; none for a project that is not saved
+    /// to a folder.
+    pub fn branches_manifest(&self) -> Option<PathBuf> {
+        match &self.on_branch {
+            Some(on) => Some(on.manifest.clone()),
+            None => self.stored.as_ref().and_then(|_| self.stored_at.clone()),
+        }
+    }
+
+    /// The branches of the project folder (of the project a branch left); an error without one.
+    fn branches(&self) -> Result<Branches, String> {
+        let fs = self.on_branch.as_ref().map_or(&self.fs, |on| &on.fs).clone().unwrap_or_else(openecraft_core::fsys::native);
+        let manifest = self.branches_manifest().ok_or_else(|| tr("Branches need a project folder").to_string())?;
+        Ok(Branches::new(fs, manifest.parent().unwrap_or(std::path::Path::new(""))))
+    }
+
+    /// Whether the open project can have branches.
+    pub fn has_branches(&self) -> bool {
+        self.branches_manifest().is_some()
+    }
+
+    /// The name of the branch shown, if any.
+    pub fn branch_name(&self) -> Option<&str> {
+        self.on_branch.as_ref().map(|on| on.branch.branch.name.as_str())
+    }
+
+    /// The branches stored in the project folder, by name.
+    pub fn branch_names(&self) -> Vec<String> {
+        self.branches().map(|b| b.names()).unwrap_or_default()
+    }
+
+    fn not_shown(&self) -> Result<(), String> {
+        match self.branch_name() {
+            Some(name) => Err(tr_fmt!("The branch {} is shown; go back to the project first", name)),
+            None => Ok(()),
+        }
+    }
+
+    /// Making and discarding a branch needs the right to edit the project, as on the command line.
+    fn may_edit(&self) -> Result<(), String> {
+        let right = openecraft_core::collab::ProjectRight::EditProject;
+        if self.rights.may(right) { Ok(()) } else { Err(openecraft_core::collab::refusal(right.title())) }
+    }
+
+    /// The folder has the project as it is shown: a branch starts from it, and it is read from there again.
+    fn folder_written(&mut self) -> Result<(), String> {
+        self.commit(true);
+        self.fold_now();
+        if self.lost || self.in_folder() != Some(self.history.state()) {
+            return Err(tr("Save the project first: its folder does not have the last changes").into());
+        }
+        Ok(())
+    }
+
+    /// Makes the branch `name` of the project shown (not of a branch) and stores it.
+    pub fn create_branch(&mut self, name: &str) -> Result<(), String> {
+        self.not_shown()?;
+        self.may_edit()?;
+        let branches = self.branches()?;
+        self.folder_written()?;
+        // Only the floor of the ids changes, which is never compared.
+        branches.create(name, &mut self.prj.project)?;
+        // Without the record of the counter the next session would give the ids of the branch again.
+        self.keep_counter().inspect_err(|_| _ = branches.discard(name))
+    }
+
+    /// The branch `name` as stored, or the one shown with its latest changes.
+    pub fn read_branch(&self, name: &str) -> Result<Branch, String> {
+        if let Some(on) = self.on_branch.as_ref().filter(|on| on.branch.branch.name == name) {
+            let mut b = on.branch.branch.clone();
+            b.record(&self.prj.project);
+            return Ok(b);
+        }
+        Ok(self.branches()?.open(name)?.branch)
+    }
+
+    /// What the branch `name` changed since it started, for a review.
+    pub fn branch_changes(&self, name: &str) -> Result<Vec<ObjectChange>, String> {
+        self.read_branch(name)?.changes()
+    }
+
+    /// Shows the branch `name`: the project is folded into its folder and waits there; the branch's project is not
+    /// attached to the folder, its steps are written as the branch's operations. A failure changes nothing.
+    pub fn enter_branch(&mut self, name: &str) -> Result<(), String> {
+        if self.branch_name() == Some(name) {
+            return Ok(());
+        }
+        let branch = self.branches()?.open(name)?;
+        // The branch shown before creates its objects as the same working copy.
+        let head = branch.branch.head(&self.prj.project)?;
+        let (manifest, fs) = match &self.on_branch {
+            Some(on) => (on.manifest.clone(), on.fs.clone()),
+            None => (self.branches_manifest().unwrap_or_default(), self.fs.clone()),
+        };
+        match self.on_branch {
+            Some(_) => self.write_branch()?,
+            None => self.folder_written()?,
+        }
+        self.replace_in(None, head, None, None);
+        self.on_branch = Some(OnBranch { branch, manifest, fs, written: self.history.state(), failed: None });
+        Ok(())
+    }
+
+    /// Back on the project the branch left, read from its folder; the branch is written once more. Stays on a branch
+    /// that cannot be written (its last changes would be lost) or whose project cannot be read. Gives the branch's name.
+    pub fn leave_branch(&mut self) -> Result<Option<String>, String> {
+        self.write_branch()?;
+        let Some(on) = &self.on_branch else { return Ok(None) };
+        let (name, manifest, fs) = (on.branch.branch.name.clone(), on.manifest.clone(), on.fs.clone());
+        let store = ProjectFolderStore::open_in(&fs.clone().unwrap_or_else(openecraft_core::fsys::native), &manifest)?;
+        let project = store.load()?.project;
+        self.replace_in(fs, project, Some(manifest.display().to_string()), None);
+        Ok(Some(name))
+    }
+
+    /// Writes the committed steps of the branch shown, if any; an error leaves them unsaved ([`Session::dirty`]).
+    fn write_branch(&mut self) -> Result<(), String> {
+        if self.on_branch.is_some() && self.has_open_ops() {
+            // Comes back here, with nothing open.
+            self.commit(true);
+        }
+        let state = self.history.state();
+        let Some(on) = self.on_branch.as_mut().filter(|on| on.written != state) else { return Ok(()) };
+        on.failed = Some(state);
+        on.branch.write(self.history.committed())?;
+        (on.written, on.failed) = (state, None);
+        Ok(())
+    }
+
+    /// [`Session::write_branch`] after a step: an error is shown once ([`Session::take_notes`]).
+    pub(super) fn flush_branch(&mut self) {
+        let state = self.history.state();
+        if self.has_open_ops() || self.on_branch.as_ref().is_none_or(|on| on.failed == Some(state)) {
+            return;
+        }
+        if let Err(e) = self.write_branch() {
+            self.refused.push(e);
+        }
+    }
+
+    /// Merges the branch `name` into the project as one undo step. Conflicts refuse it unless `take` names a side for
+    /// every file with conflicts.
+    pub fn merge_branch(&mut self, name: &str, take: &BTreeMap<String, Side>) -> Result<(), Vec<Conflict>> {
+        let one = |place: String| vec![Conflict { file: String::new(), place }];
+        self.not_shown().map_err(one)?;
+        // What is still open is a step of its own, not lost.
+        self.commit(true);
+        let branch = self.read_branch(name).map_err(one)?;
+        let merged = branch.merge(&self.prj.project, take)?;
+        self.edit_typed(openecraft_core::engine::Origin::Editor, "branch_merge", |prj| Ok(openecraft_core::engine::diff(prj, &merged))).map_err(one)?;
+        branch.leave_ids(&mut self.prj.project);
+        Ok(())
+    }
+
+    /// Removes the branch `name` (not the one shown).
+    pub fn discard_branch(&mut self, name: &str) -> Result<(), String> {
+        if self.branch_name() == Some(name) {
+            return self.not_shown();
+        }
+        self.may_edit()?;
+        self.branches()?.discard(name)
+    }
+}
+
+#[cfg(test)]
+mod tests;

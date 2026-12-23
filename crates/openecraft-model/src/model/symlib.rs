@@ -1,9 +1,7 @@
 //! Data of `crate::symlib` that the project file holds (see `docs/architecture.md`).
 
 use crate::geom::P;
-use crate::symbols::{bounds_of, Category, Func, LabelSide, PinDef, Prim, SymbolDef, SymbolDomain, PortKind};
-use std::collections::HashSet;
-use std::sync::{Mutex, OnceLock};
+use crate::symbols::{Func, LabelSide, Prim, SymbolDomain, PortKind};
 use openecraft_parts::Shared;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
@@ -164,6 +162,9 @@ pub struct UserSymbol {
     pub auto_number: bool,
     pub show_tag: bool,
     pub show_pin_labels: bool,
+    /// The parameters the conditions of its elements read (roadmap 2.48, [`crate::symlib::inputs`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub inputs: Vec<SymbolInput>,
     pub prims: Vec<Prim>,
     pub pins: Vec<UserPin>,
     /// Explicit fluid port functions by zero-based pin index; absent = infer from designation.
@@ -202,6 +203,36 @@ pub struct UserPin {
     /// Internal bridge attachment rather than a physical device connection point.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub internal: bool,
+    /// The condition over the inputs of the symbol it is there on; empty: always.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub when: String,
+}
+
+/// What an input of a symbol takes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InputKind {
+    /// `true` or `false`.
+    #[default]
+    Bool,
+    /// A number, also with a unit (`16 A`).
+    Number,
+    Text,
+}
+
+/// A parameter a symbol reads (roadmap 2.48, ADR 0017).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SymbolInput {
+    /// The name its conditions read it by.
+    pub name: String,
+    pub kind: InputKind,
+    /// The value of a placement that gives none; missing: every placement has to give one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default: Option<String>,
+    /// The values it takes; empty: every one of its kind.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub values: Vec<String>,
 }
 
 impl super::Project {
@@ -251,91 +282,22 @@ impl super::Project {
     }
 }
 
+/// What the DXF drawing of a symbol says in its field `PROPERTIES`: the settings with no field of their own.
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SymbolProperties {
+    pub default_values: BTreeMap<String, String>,
+    pub auto_number: bool,
+    pub plc_point: Option<crate::symbols::PlcPoint>,
+    pub plc_channel: Option<crate::symbols::PlcChannel>,
+    pub plc_channels: Vec<crate::symbols::PlcChannelDef>,
+    pub based_on: String,
+    pub ema_revision: Option<String>,
+    pub source_data: Option<Shared<serde_json::Value>>,
+    pub inputs: Vec<SymbolInput>,
+    /// The bridges, drawn as lines too: they tell connection points in the same place apart.
+    pub bridges: Vec<(usize, usize)>,
+}
+
 #[cfg(test)]
 mod tests;
-
-/// The symbol settings with no field of their own (default properties, automatic numbering, PLC data,
-/// origin), written as one JSON value in the PROPERTIES field.
-#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
-pub struct SymbolProperties {
-    #[serde(default)]
-    pub default_values: std::collections::BTreeMap<String, String>,
-    #[serde(default)]
-    pub auto_number: bool,
-    #[serde(default)]
-    pub plc_point: Option<crate::symbols::PlcPoint>,
-    #[serde(default)]
-    pub plc_channel: Option<crate::symbols::PlcChannel>,
-    #[serde(default)]
-    pub plc_channels: Vec<crate::symbols::PlcChannelDef>,
-    #[serde(default)]
-    pub based_on: String,
-    #[serde(default)]
-    pub ema_revision: Option<String>,
-    #[serde(default)]
-    pub source_data: Option<openecraft_parts::Shared<serde_json::Value>>,
-}
-
-/// Interned copy of a string: user symbols need `&'static str` like the built-in
-/// definitions; equal strings share one allocation, so editing leaks nothing new.
-pub(crate) fn intern(s: &str) -> &'static str {
-    static NAMES: OnceLock<Mutex<HashSet<&'static str>>> = OnceLock::new();
-    let mut names = NAMES.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner());
-    match names.get(s) {
-        Some(n) => n,
-        None => {
-            let n: &'static str = Box::leak(s.to_string().into_boxed_str());
-            names.insert(n);
-            n
-        }
-    }
-}
-
-/// Definition of a user symbol as the editor and the netlist see it.
-pub fn to_def(u: &UserSymbol) -> SymbolDef {
-    SymbolDef {
-        key: intern(&u.key),
-        name: intern(&u.name),
-        category: u.category.unwrap_or(match u.domain {
-            SymbolDomain::Electrical if u.single_line => Category::SingleLine,
-            SymbolDomain::Electrical => Category::User,
-            SymbolDomain::Fluid => Category::Fluid,
-            SymbolDomain::Process => Category::Process,
-        }),
-        library: intern(&u.library),
-        letter: intern(&u.letter),
-        func: u.func,
-        plc_point: u.plc_point.filter(|_| u.func == Func::Plc),
-        plc_channel: u.plc_channel.clone(),
-        plc_channels: u.plc_channels.clone(),
-        prims: u.prims.clone(),
-        pins: u.pins.iter().map(|x| PinDef { pos: x.pos, label: intern(&x.label), internal: x.internal }).collect(),
-        fluid_ports: u.fluid_ports.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, kind)| (*i, *kind)).collect(),
-        pin_directions: u.pin_directions.iter().filter(|(i,_)|**i<u.pins.len()).map(|(i,mask)|(*i,*mask&15)).collect(),
-        pin_label_sides: u.pin_label_sides.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, side)| (*i, *side)).collect(),
-        directed_junction: u.directed_junction && u.func == Func::Junction,
-        bridges: u.bridges.iter().copied().filter(|(a, b)| *a < u.pins.len() && *b < u.pins.len()).collect(),
-        default_label: intern(&u.default_label),
-        auto_number: u.auto_number,
-        show_tag: u.show_tag && u.func.has_tag(),
-        show_pin_labels: u.show_pin_labels,
-        bounds: bounds_of(&u.prims, u.pins.iter().map(|x| x.pos)),
-    }
-}
-
-/// Moves a primitive by `d`.
-pub fn translate(prim: &mut Prim, d: P) {
-    match prim {
-        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
-            for q in corners { *q = *q + d; }
-        }
-        Prim::Line { a, b, .. } => {
-            *a = *a + d;
-            *b = *b + d;
-        }
-        Prim::Poly { pts, .. } | Prim::Path {pts,..} => pts.iter_mut().for_each(|q| *q = *q + d),
-        Prim::Circle { c, .. } => *c = *c + d,
-        Prim::Text { pos, .. } | Prim::Field { pos, .. } => *pos = *pos + d,
-        Prim::PropertyBlock(block) => block.pos = block.pos + d,
-    }
-}

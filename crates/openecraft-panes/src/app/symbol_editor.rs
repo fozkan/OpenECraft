@@ -12,6 +12,7 @@ use openecraft_core::model::Project;
 use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
 use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, LabelSide, PictureSource, PlcPoint, Prim, PropertyBlock};
+use openecraft_core::symbol_inputs::Definition;
 use openecraft_core::symlib::{self, Hit, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use openecraft_canvas::text_host::{Screen, TextHost};
@@ -116,6 +117,8 @@ pub struct SymbolEditor {
     pub usage: Option<(u64, std::sync::Arc<std::collections::HashMap<String, usize>>)>,
     /// The choices of *Export as shipped symbol…*.
     pub ship: ShipForm,
+    /// The values of its inputs the symbol is shown with (none: its defaults).
+    pub preview: symlib::inputs::Values,
 }
 
 /// How *Export as shipped symbol…* saves a symbol of the project as a shipped symbol file (roadmap 3.32):
@@ -263,7 +266,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, dxf_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, dxf_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
     }
 }
 
@@ -371,6 +374,7 @@ impl SymbolEditor {
     /// Shows the symbol `key` (none: no symbol); another symbol than the one shown starts without a selection.
     pub fn show_symbol(&mut self, key: Option<String>) {
         if self.sel != key {
+            self.preview.clear();
             self.hit = None;
             self.group.clear();
         }
@@ -430,6 +434,8 @@ pub enum Step {
     PartPicture { key: String, prim: usize, file: openecraft_core::document::Document },
     /// Adds a new symbol, as the step `command` (`new_user_symbol`, `copy_builtin_symbol`, `create_symbol_from_image`).
     Add { command: &'static str, symbol: Box<UserSymbol> },
+    /// Changes the inputs of the symbol and the conditions of its elements, for all its placements.
+    Inputs { key: String, change: Definition },
     /// Copies the built-in symbol `key` into the project, named `name`, and draws every placement of it with the copy,
     /// so that a change of the copy shows on all of them (`edit_builtin_symbol`, `ops::copy_symbol_for_all`).
     /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
@@ -475,7 +481,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
         })?,
         Step::PartPicture { key, prim, file } => super::edit_copy(session, "set_part_picture", |prj| {
             let u = prj.symbols.iter_mut().find(|u| u.key == key).ok_or_else(gone)?;
-            let Some(Prim::PartPicture { name, data, .. }) = u.prims.get_mut(prim) else {
+            let Some(Prim::PartPicture { name, data, .. }) = u.prims.get_mut(prim).map(Prim::plain_mut) else {
                 return Err(tr("The part picture is no longer in the symbol").to_string());
             };
             *name = file.name;
@@ -494,6 +500,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<(Op
             shown = Some(key.clone());
             Ok(())
         })?,
+        Step::Inputs { key, change } => super::edit_copy(session, "define_symbol_inputs", |prj| openecraft_core::symbol_inputs::define_symbol_inputs(prj, &key, &change))?,
         Step::EditBuiltin { key, name, held } => super::edit_copy(session, "edit_builtin_symbol", |prj| {
             let done = openecraft_core::ops::copy_symbol_for_all(prj, &key, &name, &held)?;
             told = left_message(&done);
@@ -572,7 +579,10 @@ pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut afte
 
 pub enum Action {
     Import,
+    /// All user symbols as a library file.
     Export,
+    /// The symbol (key) as a DXF drawing.
+    ExportDxf(String),
     Place(String),
     /// The symbol at the row and its key.
     Duplicate(usize, String),
@@ -590,6 +600,8 @@ pub enum Action {
     FromImage,
     /// Edit the format of a block property.
     EditFormat(String),
+    /// Change the inputs of the selected symbol or the conditions of its elements.
+    Inputs(Definition),
 }
 
 /// Whether another symbol of the library of `u` has the name `name` (its key tells them apart, the lists show the
@@ -734,6 +746,27 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     ui.weak(tr_fmt!("Key: {}", u.key));
 }
 
+/// The inputs of the symbol and the values the canvas shows it with.
+pub fn input_properties(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &UserSymbol) -> Option<Action> {
+    let change = super::symbol_inputs_ui::inputs_list(ui, u);
+    if !u.inputs.is_empty() {
+        ui.label(tr("Preview")).on_hover_text(tr("The canvas shows the symbol with these values; what is not there is faint and can still be selected"));
+        egui::Grid::new("symbol_inputs_preview").num_columns(2).show(ui, |ui| {
+            for input in &u.inputs {
+                ui.label(&input.name);
+                let id = egui::Id::unique(("symbol_preview", &u.key, &input.name));
+                match super::symbol_inputs_ui::value_field(ui, id, input, se.preview.get(&input.name).map(String::as_str)) {
+                    Some(Some(value)) => _ = se.preview.insert(input.name.clone(), value),
+                    Some(None) => _ = se.preview.remove(&input.name),
+                    None => {}
+                }
+                ui.end_row();
+            }
+        });
+    }
+    change.map(Action::Inputs)
+}
+
 /// Edits a point by its x and y fields; gives how far it moved.
 pub fn point_edit(ui: &mut egui::Ui, label: &str, q: &mut P, speed: f32) -> P {
     ui.label(label);
@@ -857,7 +890,7 @@ enum Flag {
 }
 
 fn flag_of(prim: &Prim, flag: Flag) -> Option<bool> {
-    match (flag, prim) {
+    match (flag, prim.plain()) {
         (Flag::Dashed, Prim::Line { dashed, .. } | Prim::Path { dashed, .. }) => Some(*dashed),
         (Flag::Filled, Prim::Poly { fill, .. } | Prim::Path { fill, .. } | Prim::Circle { fill, .. }) => Some(*fill),
         _ => None,
@@ -865,7 +898,7 @@ fn flag_of(prim: &Prim, flag: Flag) -> Option<bool> {
 }
 
 fn set_flag(prim: &mut Prim, flag: Flag, on: bool) {
-    match (flag, prim) {
+    match (flag, prim.plain_mut()) {
         (Flag::Dashed, Prim::Line { dashed, .. } | Prim::Path { dashed, .. }) => *dashed = on,
         (Flag::Filled, Prim::Poly { fill, .. } | Prim::Path { fill, .. } | Prim::Circle { fill, .. }) => *fill = on,
         _ => {}
@@ -875,7 +908,7 @@ fn set_flag(prim: &mut Prim, flag: Flag, on: bool) {
 /// The length shared by a selection of lines: `None` unless every element is a line.
 fn shared_length(group: &[Hit], u: &UserSymbol) -> Option<f32> {
     let lengths: Vec<f32> = group.iter().map(|h| match h {
-        Hit::Prim(i) => match u.prims.get(*i) {
+        Hit::Prim(i) => match u.prims.get(*i).map(Prim::plain) {
             Some(Prim::Line { a, b, .. }) => Some(a.dist(*b)),
             _ => None,
         },
@@ -951,9 +984,10 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
     let mut delete = false;
     let mut choose = false;
     let mut format = None;
+    let condition = super::symbol_inputs_ui::condition_field(ui, u, &moved(se)).map(Action::Inputs);
     if se.group.len() > 1 {
         common_properties(ui, se, u);
-        return None;
+        return condition;
     }
     match se.hit {
         Some(Hit::Pin(i)) if i < u.pins.len() => {
@@ -984,7 +1018,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
             delete = icons::text_button(ui, Icon::Delete, tr("Delete connection point")).clicked();
         }
         Some(Hit::Prim(i)) if i < u.prims.len() => {
-            let prim = &mut u.prims[i];
+            let prim = u.prims[i].plain_mut();
             let kind = match prim {
                 Prim::Image { .. } => tr("Image"),
                 Prim::PartPicture { .. } => tr("Part picture"),
@@ -993,7 +1027,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 Prim::Circle { .. } => tr("Circle"),
                 Prim::Text { .. } => tr("Text"),
                 Prim::Field { .. } => tr("Field"),
-                Prim::PropertyBlock(_) => tr("Attribute block"),
+                Prim::PropertyBlock(_) | Prim::When { .. } => tr("Attribute block"),
             };
             ui.label(RichText::new(kind).strong());
             egui::Grid::new("primprops").num_columns(2).show(ui, |ui| {
@@ -1057,6 +1091,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                     }
                     ui.end_row();
                 }
+                Prim::When { .. } => {}
                 }
             });
             match prim {
@@ -1091,7 +1126,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
     if delete {
         delete_hit(se, u);
     }
-    if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat) }
+    if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat).or(condition) }
 }
 
 /// Which part's picture a part picture shows and the image drawn when the part has
@@ -1439,7 +1474,7 @@ fn draw_selection(se: &SymbolEditor, u: &UserSymbol, painter: &egui::Painter, pa
     let outline = |b: R| egui::Rect::from_min_max(to_screen(b.min), to_screen(b.max)).expand(3.0);
     for h in &se.group {
         let b = match *h {
-            Hit::Prim(i) => u.prims.get(i).map(symbols::prim_bounds),
+            Hit::Prim(_) => symlib::hit_bounds(u, *h),
             Hit::Pin(i) => u.pins.get(i).map(|pin| R::from_points(pin.pos, pin.pos).expand(0.5)),
         };
         if let Some(b) = b.filter(|b| b.is_valid()) {
@@ -1460,7 +1495,7 @@ pub fn symbol_preview(u: &UserSymbol) -> SymbolInst {
         pins: u.pins.iter().map(|pin| pin.label.clone()).collect(), ..Default::default()
     };
     for prim in &u.prims {
-        if let Prim::PropertyBlock(block) = prim {
+        if let Prim::PropertyBlock(block) = prim.plain() {
             for row in &block.rows {
                 if let BlockRow::Property(key) = row {
                     inst.values.insert_missing(key.clone(), format!("{{{key}}}"));
@@ -1501,6 +1536,18 @@ pub fn handles(se: &SymbolEditor, u: &UserSymbol, to_screen: impl Fn(P) -> Pos2)
         turn = Some((t.pivot, base));
     }
     Handles::new(symbol_grips::grips(prim), turn, symbol_grips::frame(prim).map_or(0.0, |f| f.angle), to_screen)
+}
+
+/// Draws the graphics of a symbol; what the values of the preview hide is faint, below the rest.
+fn draw_graphics(d: &mut EguiDraw, u: &UserSymbol, there: &[bool], inst: &SymbolInst) {
+    if there.iter().all(|there| *there) {
+        return render::draw_prims(d, &u.prims, inst, Ink::Line);
+    }
+    for shown in [false, true] {
+        let prims: Vec<Prim> = u.prims.iter().zip(there).filter(|(_, x)| **x == shown).map(|(prim, _)| prim.clone()).collect();
+        d.force = (!shown).then_some(Ink::Ghost);
+        render::draw_prims(d, &prims, inst, Ink::Line);
+    }
 }
 
 pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size: egui::Vec2) {
@@ -1621,7 +1668,8 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
     // Drawing
     let mut d = EguiDraw { painter: &painter, origin, zoom: se.zoom, pal: &pal, force: None, mirror: None, textures: None, links: Vec::new() };
     let inst = symbol_preview(u);
-    render::draw_prims(&mut d, &u.prims, &inst, Ink::Line);
+    let (pins_there, prims_there) = symlib::inputs::shown(u, &se.preview);
+    draw_graphics(&mut d, u, &prims_there, &inst);
     if let Some(Hit::Prim(i)) = se.hit {
         if let Some(prim) = u.prims.get(i) {
             render::draw_prims(&mut d, std::slice::from_ref(prim), &inst, Ink::Selected);
@@ -1635,9 +1683,9 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         draw_handles(ui, se, u, &painter, &pal, to_screen, resp.hover_pos());
     }
     for (i, pin) in u.pins.iter().enumerate() {
-        let ink = if se.hit == Some(Hit::Pin(i)) { Ink::Selected } else { Ink::Pin };
+        let ink = if se.hit == Some(Hit::Pin(i)) { Ink::Selected } else if pins_there[i] { Ink::Pin } else { Ink::Ghost };
         d.circle(pin.pos, 0.7, 0.2, ink, false);
-        d.text(pin.pos + p(1.0, -0.9), &pin.label, 1.6, Anchor::Left, VAnchor::Middle, Ink::CrossRef);
+        d.text(pin.pos + p(1.0, -0.9), &pin.label, 1.6, Anchor::Left, VAnchor::Middle, if pins_there[i] { Ink::CrossRef } else { Ink::Ghost });
     }
     // Previews
     let mut g = EguiDraw { painter: &painter, origin, zoom: se.zoom, pal: &pal, force: Some(Ink::Ghost), mirror: None, textures: None, links: Vec::new() };
@@ -1825,7 +1873,7 @@ pub fn add_block(se: &mut SymbolEditor, u: &mut UserSymbol, pos: P) {
 
 pub fn add_pin(se: &mut SymbolEditor, u: &mut UserSymbol, pos: P) {
     if !u.pins.iter().any(|pin| pin.pos.same(pos)) {
-        u.pins.push(UserPin { pos, label: symlib::next_pin_label(u), internal: false });
+        u.pins.push(UserPin { pos, label: symlib::next_pin_label(u), internal: false, ..Default::default() });
         se.hit = Some(Hit::Pin(u.pins.len() - 1));
     }
 }

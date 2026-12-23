@@ -193,7 +193,8 @@ fn cable_renames_follow_explicit_markers_definitions_and_inactive_options() {
     let items=vec![Item::Page(Box::new(parked_page)),Item::Symbol(Box::new(prj.pages[0].symbols[0].clone())),
                    Item::Wire(Box::new(prj.pages[0].wires[0].clone())),Item::ConnDef(prj.pages[0].conn_defs[0].clone()),
                    Item::CableDef(prj.pages[0].cable_defs[0].clone())];
-    prj.model_options.options.push(ModelOption {parked:items.into_iter().map(|item|Parked {page:1,index:0,item,order:vec![]}).collect(),..Default::default()});
+    prj.model_options.options.push(ModelOption::default());
+    prj.model_options.hold(items.into_iter().map(|item|Parked {page:1,index:0,item,order:vec![]}).collect());
     prj.cables[0].tag="-W10".into();rename_cable(&mut prj,"-Shared","-W10");
     assert_eq!(prj.pages[0].symbols[0].tag,"-W10");assert_eq!(prj.pages[0].symbols[0].values["function.cable"],"-W10");
     assert_eq!(prj.pages[0].symbols[1].tag,"-Shared");assert!(prj.devices.contains_key("-Shared"));
@@ -483,6 +484,28 @@ fn paste_renames_existing_devices() {
     let ids = paste(&mut prj, 0, &clip, p(80.0, 40.0));
     let new = prj.pages[0].symbols.iter().find(|s| ids.contains(&s.id)).unwrap();
     assert_eq!(new.tag, "-K2");
+    // The new tag is marked as given automatically.
+    assert_eq!(prj.numbering.given.last().map(|g| g.value.as_str()), Some("-K2"));
+}
+
+/// A number given by a paste is used up: with reuse never it is not given again after its device is deleted (#1476).
+#[test]
+fn a_pasted_number_is_not_given_again() {
+    let mut prj = Project::default();
+    let coil = prj.symbol("coil").unwrap();
+    let s = new_symbol(&mut prj, 0, &PlaceCtx::default(), &coil, p(40.0, 40.0), 0, false);
+    let id = s.id;
+    prj.pages[0].symbols.push(s);
+    prj.cables.push(Cable { id: 900, tag: "-W1".into(), ..Default::default() });
+    let clip = Clip { cables: prj.cables.clone(), ..copy(&prj.pages[0], &BTreeSet::from([id])) };
+    prj.cables[0].cable_type = "other".into();
+    let ids = paste(&mut prj, 0, &clip, p(80.0, 40.0));
+    let given: BTreeSet<&str> = prj.numbering.given.iter().map(|g| g.value.as_str()).collect();
+    assert!(given.contains("-K2") && given.contains("-W2"), "{given:?}");
+    prj.pages[0].symbols.retain(|s| !ids.contains(&s.id));
+    prj.cables.truncate(1);
+    prj.device_tags.reuse = openecraft_core::allocation::Reuse::Never;
+    assert_eq!((prj.next_tag("", "K"), prj.next_tag("", "W")), ("-K3".to_string(), "-W3".to_string()));
 }
 
 #[test]
@@ -1265,7 +1288,7 @@ fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_poin
     use openecraft_core::symlib::{UserPin, UserSymbol};
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol { key: "user:di".into(), func: Func::Plc, plc_point: Some(openecraft_core::symbols::PlcPoint::DigitalInput),
-        pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false }], ..Default::default() });
+        pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false, ..Default::default() }], ..Default::default() });
     let mut s = SymbolInst { id: 1, sym: "plc_in".into(), pos: p(60., 180.), tag: "-A1".into(), label: "I0.0".into(),
         function_text: "Start button".into(), pins: vec!["DI0".into()], ..Default::default() };
     s.values.insert("plc.symbolic".into(), "Start".into());
@@ -1343,7 +1366,7 @@ fn a_replaced_library_symbol_keeps_its_scale() {
     let mut prj = Project::default();
     for key in ["user:di", "user:di2"] {
         prj.symbols.push(UserSymbol { key: key.into(), func: Func::Plc, plc_point: Some(openecraft_core::symbols::PlcPoint::DigitalInput),
-            pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false }], ..Default::default() });
+            pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false, ..Default::default() }], ..Default::default() });
     }
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:di@0.5".into(), pos: p(60., 180.), tag: "-A1".into(), ..Default::default() });
     let pin = prj.symbol_table().get("user:di@0.5").unwrap().pin_world(0, p(60., 180.), 0, false);
@@ -1664,7 +1687,7 @@ fn a_symbol_copied_into_the_project_draws_the_symbols_at_their_scale() {
     use openecraft_core::symlib::{UserPin, UserSymbol};
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol { key: "user:di".into(), name: "DI".into(), func: Func::Plc, plc_point: Some(openecraft_core::symbols::PlcPoint::DigitalInput),
-        pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false }], sort_key: "a".into(), ..Default::default() });
+        pins: vec![UserPin { pos: p(0., -8.), label: String::new(), internal: false, ..Default::default() }], sort_key: "a".into(), ..Default::default() });
     for (id, sym) in [(1, "coil"), (2, "coil"), (3, "user:di@0.5"), (4, "no")] {
         prj.pages[0].symbols.push(SymbolInst { id, sym: sym.into(), pos: p(60. * id as f32, 180.), tag: "-K1".into(), ..Default::default() });
     }
@@ -1821,4 +1844,21 @@ fn copying_a_symbol_twice_gives_two_names() {
     copy_symbol_to_project(&mut prj, 0, &[2]).unwrap();
     let names: Vec<&str> = prj.symbols.iter().map(|u| u.name.as_str()).collect();
     assert_eq!(names, ["Heating element (copy)", "Heating element (copy) 2"]);
+}
+
+/// Regression: a paste into a structure box uses up no number of the page's structure (roadmap 2.31).
+#[test]
+fn a_paste_into_a_structure_box_keeps_the_numbers_of_the_page() {
+    use openecraft_core::model::structure::StructureBox;
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 900, sym: "coil".into(), tag: "-K1".into(), pos: p(20.0, 20.0), ..Default::default() });
+    let mut b = StructureBox { id: 901, a: p(80.0, 80.0), b: p(200.0, 200.0), ..Default::default() };
+    b.structure.location = "CAB2".into();
+    prj.pages[0].structure_boxes.push(b);
+    let clip = copy(&prj.pages[0], &BTreeSet::from([900]));
+    let ids = paste(&mut prj, 0, &clip, p(120.0, 120.0));
+    let tag = prj.pages[0].symbols.iter().find(|s| ids.contains(&s.id)).unwrap().tag.clone();
+    assert!(tag.starts_with("+CAB2-K"), "{tag}");
+    assert_eq!(prj.next_tag("", "K"), "-K2");
+    assert!(prj.numbering.given.iter().all(|g| g.value != "-K2"), "{:?}", prj.numbering.given);
 }

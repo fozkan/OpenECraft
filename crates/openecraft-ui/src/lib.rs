@@ -17,6 +17,7 @@
 
 pub mod bug_report;
 pub mod client;
+pub mod encryption;
 pub mod faces;
 pub mod fonts;
 pub mod icons;

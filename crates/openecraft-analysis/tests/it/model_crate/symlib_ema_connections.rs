@@ -28,7 +28,7 @@ const MACRO: &str = r#"<EplanPxfRoot Name="Feeder" Type="WindowMacro">
 fn definition(key: &str, pins: &[(P, u8)]) -> UserSymbol {
     UserSymbol {
         key: key.into(),
-        pins: pins.iter().enumerate().map(|(i, (q, _))| UserPin { pos: *q, label: (i + 1).to_string(), internal: false }).collect(),
+        pins: pins.iter().enumerate().map(|(i, (q, _))| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         pin_directions: pins.iter().enumerate().map(|(i, (_, d))| (i, *d)).collect(),
         ..Default::default()
     }
@@ -41,7 +41,7 @@ fn definitions() -> Vec<UserSymbol> {
     vec![
         UserSymbol {
             key: "user:eplan-lib:LIB:5:0".into(),
-            pins: vec![UserPin { pos: p(0., -4.), label: "1".into(), internal: false }, UserPin { pos: p(0., 4.), label: "2".into(), internal: false }],
+            pins: vec![UserPin { pos: p(0., -4.), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0., 4.), label: "2".into(), internal: false, ..Default::default() }],
             ..Default::default()
         },
         definition("user:eplan-lib:SPECIAL:64:0", &[(P::default(), 8), (P::default(), 2), (p(0., 2.), 4)]),

@@ -47,7 +47,7 @@ fn imported_symbol_domain_keeps_fluid_ports_out_of_electrical_nets() {
     for (key, domain, x) in [("user:fluid", SymbolDomain::Fluid, 20.), ("user:electrical", SymbolDomain::Electrical, 30.)] {
         prj.symbols.push(UserSymbol {
             key: key.into(), domain,
-            pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false }],
+            pins: vec![UserPin { pos: p(0., 0.), label: "1".into(), internal: false, ..Default::default() }],
             ..Default::default()
         });
         prj.pages[0].symbols.push(SymbolInst { id: x as u64, sym: key.into(), pos: p(x, 20.), ..Default::default() });
@@ -90,7 +90,7 @@ fn box_symbol(key: &str) -> UserSymbol {
         name: "Test box".into(),
         letter: "A".into(),
         prims: vec![Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false }],
-        pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     }
 }
@@ -106,12 +106,12 @@ fn user_symbols_are_looked_up_per_project() {
     // Another project with the same key has a definition of its own.
     let mut other = openecraft_core::model::Project::default();
     let mut v = u.clone();
-    v.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false });
+    v.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false, ..Default::default() });
     other.symbols.push(v);
     assert_eq!(other.symbol("user:test_table").unwrap().pins.len(), 3);
     assert_eq!(prj.symbol("user:test_table").unwrap().pins.len(), 2);
     // Edits are seen at once, removed symbols are gone, built-in ones stay.
-    prj.symbols[0].pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false });
+    prj.symbols[0].pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false, ..Default::default() });
     assert_eq!(prj.symbol("user:test_table").unwrap().pins.len(), 3);
     prj.symbols.clear();
     assert!(prj.symbol("user:test_table").is_none());
@@ -162,7 +162,7 @@ fn problems_are_reported() {
     let mut u = box_symbol("user:p");
     assert!(problems(&u).is_empty());
     u.pins[1].pos = p(1.0, 8.0);
-    u.pins.push(UserPin { pos: p(0.0, -8.0), label: "3".into(), internal: false });
+    u.pins.push(UserPin { pos: p(0.0, -8.0), label: "3".into(), internal: false, ..Default::default() });
     let msgs = problems(&u);
     assert!(msgs.iter().any(|m| m.contains("not on the")), "{msgs:?}");
     assert!(msgs.iter().any(|m| m.contains("lies on another")), "{msgs:?}");
@@ -189,7 +189,7 @@ fn hit_test_prefers_pins_and_moves_elements() {
 #[test]
 fn removing_a_pin_fixes_bridges() {
     let mut u = box_symbol("user:b");
-    u.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false });
+    u.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false, ..Default::default() });
     u.bridges = vec![(0, 1), (1, 2)];
     u.fluid_ports.insert(0, openecraft_core::fluid::PortKind::Pressure);
     u.fluid_ports.insert(2, openecraft_core::fluid::PortKind::Passage);
@@ -293,7 +293,7 @@ fn scaled_project() -> Project {
             Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None },
             Prim::Text { pos: p(6.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None },
         ],
-        pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false }],
+        pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
     let pg = &mut prj.pages[0];
@@ -364,14 +364,14 @@ fn dragging_a_factor_keeps_few_scaled_symbols() {
     for i in 0..200 {
         assert!(table.get(&scaled_key("user:imported", 1.0 + i as f32 / 100.0)).is_some());
     }
-    assert!(table.scaled.lock().unwrap().len() <= MAX_SCALED);
+    assert!(table.made.scaled.lock().unwrap().len() <= MAX_SCALED);
 }
 
 #[test]
 fn preferred_designation_sides_are_saved_copied_and_follow_removed_pins() {
     use openecraft_core::symbols::LabelSide;
     let mut u = box_symbol("user:sides");
-    u.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false });
+    u.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false, ..Default::default() });
     assert!(!serde_json::to_string(&u).unwrap().contains("pin_label_sides"), "older readers see nothing new");
     let before = fingerprint(std::slice::from_ref(&u));
     u.pin_label_sides = [(1, LabelSide::Right), (2, LabelSide::Above)].into();

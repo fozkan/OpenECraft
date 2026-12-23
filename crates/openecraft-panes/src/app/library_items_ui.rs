@@ -91,7 +91,7 @@ impl Listing {
 }
 
 /// The folder of the session's project; none when it is not in one.
-fn folder(session: &Session) -> Option<PathBuf> {
+pub fn folder(session: &Session) -> Option<PathBuf> {
     let manifest = session.file_name.as_deref().map(Path::new).filter(|f| layout::is_manifest(f) && f.is_file())?;
     manifest.parent().map(Path::to_path_buf)
 }

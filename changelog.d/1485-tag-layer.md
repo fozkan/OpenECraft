@@ -1,0 +1,2 @@
+- **Layer of the device tag:** the tag block of a symbol can be put on a layer in the text mode and is drawn with its colour, text style, transparency and visibility (#1485). Texts of symbols on a hidden or locked layer are no longer picked in the drawing; the text mode still reaches them.
+- **Renaming and removing layers** now also reaches the texts of symbols and wires on the layer and the property arrangements; before, they kept the old name and lost the look of the layer. Pages copied to another project bring the layers of all these texts (#1485).

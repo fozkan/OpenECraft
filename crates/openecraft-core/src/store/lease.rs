@@ -1,0 +1,288 @@
+//! The lease of the host of a project folder on a network share (ADR 0008, review
+//! 2026-12-03 "file lease"; plan 3.26 PR 5): the share is trusted only to create a file that
+//! does not exist yet and to rename, never for locks. A host holds the session of the
+//! highest number in [`SESSION_DIR`] (`.session/<n>.json`): it made that file with an
+//! exclusive create, so of two programs that take over at once exactly one wins
+//! ([`claim`]), and it renews its heartbeat there ([`Lease::renew`]). Another program takes
+//! over only once the heartbeat is older than the lease. Before it writes, the host checks
+//! that no higher number exists and that its fence `.save/<n>/` is still there
+//! ([`Lease::may_write`]): a new host moves the fences of the hosts before it to
+//! `.save/stale/`, so an old host that wakes in the middle of a save stops.
+//!
+//! Every time of the lease (`now`) is the time of the share ([`crate::storage::stamps::now`]),
+//! never the clock of the computer: heartbeats are compared between computers, and clocks
+//! further apart than the lease would take over a host that is alive.
+//!
+//! What is to come with the shared sessions (roadmap 5.11): the guests over the network,
+//! the saves staged in the fence, and the tests on Windows Server, Samba and a NAS that a
+//! reader on another computer sees the current listing. The takeover itself works as on one
+//! computer ([`super::local`]): the new host replays the old host's journal and numbers
+//! its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
+
+use super::local::SESSION_DIR;
+use crate::fsys::{FileSystem, Fs};
+use openecraft_i18n::{io_error, tr, tr_fmt};
+use serde::{Deserialize, Serialize};
+use std::io;
+use std::path::{Path, PathBuf};
+
+/// The version of the session file.
+pub const VERSION: u32 = 1;
+/// The folder of the fences of the hosts, in the project folder (beside the save journal).
+pub const SAVE_DIR: &str = ".save";
+/// The folder the fences of the hosts before go to, in [`SAVE_DIR`].
+pub const STALE_DIR: &str = "stale";
+
+/// The times of a lease, in milliseconds (project settings).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Times {
+    /// A host whose heartbeat is older is taken over.
+    pub lease: u64,
+    /// How often the host renews its heartbeat.
+    pub heartbeat: u64,
+}
+
+impl Default for Times {
+    fn default() -> Times {
+        Times { lease: 120_000, heartbeat: 15_000 }
+    }
+}
+
+/// The session file of a host on a share: who hosts, where guests reach it and how far it is.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct SessionFile {
+    pub v: u32,
+    /// The session number: the name of the file.
+    pub n: u64,
+    pub computer: String,
+    pub user: String,
+    /// The client number and the editing session of the host's journal.
+    pub client: u16,
+    pub session: String,
+    /// The last renewal, in milliseconds since 1970.
+    pub heartbeat: u64,
+    /// The number of the last transaction the files hold.
+    pub folded: u64,
+    /// Where guests reach the host (`address:port`).
+    pub address: String,
+    /// The version of the program.
+    pub version: String,
+    /// The host closed and handed the folder over: the next program takes over at once.
+    #[serde(default)]
+    pub released: bool,
+}
+
+/// What [`claim`] found.
+#[derive(Debug)]
+pub enum Claim {
+    /// This program hosts the folder now.
+    Host(Lease),
+    /// Another program hosts it and renewed its heartbeat within the lease: this one joins it.
+    Held(SessionFile),
+    /// Another program took the next number first: this one joins it.
+    Lost,
+}
+
+/// Why a host must not write.
+#[derive(Clone, Debug, PartialEq)]
+pub enum LeaseError {
+    /// Another program took the folder over: the host writes nothing more and rejoins as a guest.
+    Lost { by: u64 },
+    /// The last renewal is older than half the lease: the host renews before it writes.
+    Stale,
+    /// The folder of the sessions cannot be read.
+    Io(String),
+}
+
+impl std::fmt::Display for LeaseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            LeaseError::Lost { by } => f.write_str(&tr_fmt!("Another program took over the project as session {}", by)),
+            LeaseError::Stale => f.write_str(tr("The session was not renewed in time")),
+            LeaseError::Io(why) => f.write_str(why),
+        }
+    }
+}
+
+/// The session numbers in the folder of the sessions of `project_dir`, lowest first.
+pub fn numbers(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Vec<u64>> {
+    let entries = match fs.list(&project_dir.join(SESSION_DIR)) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e),
+    };
+    let mut numbers: Vec<u64> = entries.iter().filter(|e| !e.stat.is_dir).filter_map(|e| e.name.strip_suffix(".json")?.parse().ok()).collect();
+    numbers.sort_unstable();
+    Ok(numbers)
+}
+
+fn session_path(project_dir: &Path, n: u64) -> PathBuf {
+    project_dir.join(SESSION_DIR).join(format!("{n}.json"))
+}
+
+/// The fence of the host of session `n`.
+pub fn fence(project_dir: &Path, n: u64) -> PathBuf {
+    project_dir.join(SAVE_DIR).join(n.to_string())
+}
+
+/// The host of `project_dir` now: the number of its session and its file; the file is none
+/// while it cannot be read (just made, being renewed), which counts as a fresh heartbeat
+/// within the lease of its last write ([`claim`]).
+pub fn current(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Option<(u64, Option<SessionFile>)>> {
+    let Some(&n) = numbers(fs, project_dir)?.last() else { return Ok(None) };
+    let file = fs.read(&session_path(project_dir, n)).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok());
+    Ok(Some((n, file)))
+}
+
+/// Takes over the folder `project_dir` at the time `now` of the share (milliseconds since 1970) for the
+/// session `me` (its number and heartbeat are set here), unless a host renewed its lease
+/// within `times.lease`. The next number is made with an exclusive create; the fences of the
+/// hosts before go to `.save/stale/`, and the new host's is made.
+pub fn claim(fs: Fs, project_dir: &Path, me: SessionFile, now: u64, times: Times) -> io::Result<Claim> {
+    let current = current(&*fs, project_dir)?;
+    if let Some((n, file)) = &current {
+        match file {
+            Some(file) if file.released || now.saturating_sub(file.heartbeat) >= times.lease => {}
+            Some(file) => return Ok(Claim::Held(file.clone())),
+            // Just made or being renewed, unless it was last written before the lease: a
+            // program that lost power between making the file and writing it.
+            None if !unreadable_expired(&*fs, &session_path(project_dir, *n), now, times) => return Ok(Claim::Held(SessionFile { n: *n, ..Default::default() })),
+            None => {}
+        }
+    }
+    let n = current.map_or(1, |(n, _)| n + 1);
+    take(fs, project_dir, n, me, now, times)
+}
+
+/// Whether the session file `path` that cannot be read was last written a lease or more
+/// before `now`; never when the file system gives no time.
+fn unreadable_expired(fs: &dyn FileSystem, path: &Path, now: u64, times: Times) -> bool {
+    let Some(modified) = fs.stat(path).ok().and_then(|s| s.modified) else { return false };
+    let at = modified.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
+    now.saturating_sub(at) >= times.lease
+}
+
+/// Makes the session file `n`: [`Claim::Lost`] when another program made it first.
+fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Times) -> io::Result<Claim> {
+    let file = SessionFile { v: VERSION, n, heartbeat: now, released: false, ..me };
+    fs.create_dir_all(&project_dir.join(SESSION_DIR))?;
+    match fs.create_new(&session_path(project_dir, n), &serde_json::to_vec_pretty(&file).map_err(io::Error::other)?) {
+        Ok(()) => {}
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => return Ok(Claim::Lost),
+        Err(e) => return Err(e),
+    }
+    // The fences of the hosts before: their renames find no source after this.
+    let saves = project_dir.join(SAVE_DIR);
+    let stale = saves.join(STALE_DIR);
+    if let Ok(entries) = fs.list(&saves) {
+        for old in entries.iter().filter(|e| e.stat.is_dir && e.name.parse::<u64>().is_ok_and(|m| m < n)) {
+            fs.create_dir_all(&stale)?;
+            _ = fs.remove_dir(&stale.join(&old.name));
+            fs.rename(&old.path, &stale.join(&old.name))?;
+        }
+    }
+    fs.create_dir_all(&fence(project_dir, n))?;
+    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times }))
+}
+
+/// The lease of the host of a project folder on a share: see the module.
+#[derive(Debug)]
+pub struct Lease {
+    fs: Fs,
+    dir: PathBuf,
+    file: SessionFile,
+    /// The last renewal.
+    renewed: u64,
+    times: Times,
+}
+
+impl Lease {
+    pub fn file(&self) -> &SessionFile {
+        &self.file
+    }
+
+    /// Whether this program still hosts the folder: no higher number, and its fence is there.
+    pub fn check(&self) -> Result<(), LeaseError> {
+        let numbers = numbers(&*self.fs, &self.dir).map_err(|e| LeaseError::Io(io_error(&e)))?;
+        if let Some(&by) = numbers.last().filter(|&&m| m > self.file.n) {
+            return Err(LeaseError::Lost { by });
+        }
+        if !self.fs.is_dir(&fence(&self.dir, self.file.n)) {
+            return Err(LeaseError::Lost { by: self.file.n + 1 });
+        }
+        Ok(())
+    }
+
+    /// Whether the host may start a save or confirm a guest's transaction at `now`: it holds
+    /// the folder ([`Lease::check`]) and renewed within half the lease, so that no other
+    /// program takes over before the save ends.
+    pub fn may_write(&self, now: u64) -> Result<(), LeaseError> {
+        if now.saturating_sub(self.renewed) >= self.times.lease / 2 {
+            return Err(LeaseError::Stale);
+        }
+        self.check()
+    }
+
+    /// Whether the heartbeat is due at `now`.
+    pub fn due(&self, now: u64) -> bool {
+        now.saturating_sub(self.renewed) >= self.times.heartbeat
+    }
+
+    /// Renews the heartbeat at `now` with the number of the last folded transaction; an
+    /// error, writing nothing, when another program took over.
+    pub fn renew(&mut self, now: u64, folded: u64) -> Result<(), LeaseError> {
+        self.check()?;
+        let file = SessionFile { heartbeat: now, folded, ..self.file.clone() };
+        self.write(&file)?;
+        (self.file, self.renewed) = (file, now);
+        Ok(())
+    }
+
+    /// Hands the folder over (the host closes): the next program takes over at once. The
+    /// number stays taken, so that no later host gets the fence of this one.
+    pub fn release(mut self, folded: u64) -> Result<(), LeaseError> {
+        self.check()?;
+        self.file.released = true;
+        self.file.folded = folded;
+        let file = self.file.clone();
+        self.write(&file)
+    }
+
+    /// Removes the session files and fences of the hosts before (after the next fold).
+    pub fn clean(&self) {
+        if let Ok(numbers) = numbers(&*self.fs, &self.dir) {
+            for n in numbers.into_iter().filter(|&n| n < self.file.n) {
+                _ = self.fs.remove_file(&session_path(&self.dir, n));
+            }
+        }
+        let stale = self.dir.join(SAVE_DIR).join(STALE_DIR);
+        if let Ok(entries) = self.fs.list(&stale) {
+            for e in entries.iter().filter(|e| e.stat.is_dir) {
+                remove_tree(&*self.fs, &e.path);
+            }
+            _ = self.fs.remove_dir(&stale);
+        }
+    }
+
+    fn write(&self, file: &SessionFile) -> Result<(), LeaseError> {
+        let bytes = serde_json::to_vec_pretty(file).map_err(|e| LeaseError::Io(e.to_string()))?;
+        self.fs.write_atomic(&session_path(&self.dir, self.file.n), &bytes).map_err(|e| LeaseError::Io(io_error(&e)))
+    }
+}
+
+/// Removes the folder `dir` with what it holds; best effort.
+fn remove_tree(fs: &dyn FileSystem, dir: &Path) {
+    if let Ok(entries) = fs.list(dir) {
+        for e in entries {
+            if e.stat.is_dir {
+                remove_tree(fs, &e.path);
+            } else {
+                _ = fs.remove_file(&e.path);
+            }
+        }
+    }
+    _ = fs.remove_dir(dir);
+}
+
+#[cfg(test)]
+mod tests;

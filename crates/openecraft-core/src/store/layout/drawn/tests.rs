@@ -272,6 +272,16 @@ fn a_drawing_its_folder_wrote_again_since_its_load_stays_loaded() {
 }
 
 #[test]
+fn a_drawing_whose_file_another_program_removed_stays_loaded() {
+    let (fs, manifest, store, mut loaded) = opened(&drawn_project());
+    let of: Arc<dyn GraphicsSource> = graphics_of(&store);
+    loaded.pages[0].graphics();
+    fs.remove_file(&file(&manifest, loaded.pages[0].id)).unwrap();
+    assert!(!loaded.pages[0].unload_graphics(&of));
+    assert!(!loaded.pages[0].graphics().is_empty());
+}
+
+#[test]
 fn a_damaged_graphics_file_of_a_deleted_page_stays_while_the_page_is_held() {
     let prj = drawn_project();
     let fs: Fs = fsys::MemoryFs::shared();

@@ -8,7 +8,6 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use openecraft_query::{Key, StableKey};
 
 use crate::engine::{Change, FieldValue, Object, ObjectKind, Op, Patch, PropRef, TypedOp, PROJECT};
-use crate::model::options::Item;
 use crate::model::structure::{Aspect, Dt};
 use crate::model::structure_levels::at_or_below;
 use crate::model::{Layout, Page, Project};
@@ -29,6 +28,9 @@ pub enum Input {
     /// A row of the device table, by the hash of its tag ([`Input::device`]), always beside
     /// `Area("devices")`; 0: any row (a change that names none).
     Device(u64),
+    /// A row of a group of records kept by a stable id (`"devices"`: the device table by the id of the device,
+    /// [`crate::model::by_device`]), always beside the input of the group; 0: any row of the group.
+    Record(&'static str, u64),
     /// Everything: the history no longer knows the changes.
     All,
 }
@@ -43,6 +45,7 @@ impl Input {
             Input::Layout => Key::new("layout", &()),
             Input::Area(name) => Key::new("area", *name),
             Input::Device(hash) => Key::new("device", hash),
+            Input::Record(group, id) => Key::new(group, id),
             Input::All => Key::new("all", &()),
         }
     }
@@ -72,11 +75,13 @@ impl ChangeSet {
                 (FieldValue::pages(a), FieldValue::pages(b)) => by_id(a, b, |p: &Page| p.id, Input::Page, Input::Pages, &mut out),
                 (FieldValue::layout(a), FieldValue::layout(b)) => layout(a, b, &mut out),
                 (FieldValue::devices(a), FieldValue::devices(b)) => {
-                    let mut rows: BTreeSet<Input> = a.iter().filter(|(tag, row)| b.get(tag.as_str()) != Some(*row)).map(|(tag, _)| Input::device(tag)).collect();
-                    rows.extend(b.keys().filter(|tag| a.get(tag.as_str()).is_none()).map(|tag| Input::device(tag)));
+                    let changed: Vec<(&String, Option<u64>)> = a.iter().filter(|(tag, row)| b.get(tag.as_str()) != Some(*row)).map(|(tag, _)| (tag, a.id_of(tag.as_str()))).chain(b.keys().filter(|tag| a.get(tag.as_str()).is_none()).map(|tag| (tag, b.id_of(tag.as_str())))).collect();
+                    let mut rows: BTreeSet<Input> = changed.iter().map(|(tag, _)| Input::device(tag)).collect();
+                    // A row whose id is pending ([`crate::model::by_device::is_pending`]) names no record.
+                    rows.extend(changed.iter().map(|(_, id)| Input::Record("devices", id.filter(|id| !crate::model::by_device::is_pending(*id)).unwrap_or(0))));
                     // The field differs beyond its rows (their ids): no row named, any may differ.
-                    if rows.is_empty() {
-                        rows.insert(Input::Device(0));
+                    if changed.is_empty() {
+                        rows.extend([Input::Device(0), Input::Record("devices", 0)]);
                     }
                     out.insert(Input::Area("devices"));
                     out.extend(rows);
@@ -109,6 +114,13 @@ impl ChangeSet {
         for op in ops {
             match op {
                 Op::Typed(TypedOp::RenameSegment { id, after, .. }) => set.of_rename(prj, *id, after),
+                // The id of the op, and that of the row in the project after it, else of the device (a row deleted); a
+                // device deleted with it has its `DeviceId` op, which names the id.
+                Op::Typed(TypedOp::Device { tag, id, .. }) => {
+                    let held = prj.devices.id_of(tag.as_str()).filter(|id| !crate::model::by_device::is_pending(*id)).or_else(|| prj.names.get(tag.as_str()).copied());
+                    set.0.extend([Input::Area("devices"), Input::device(tag), Input::Record("devices", held.or(*id).unwrap_or(0))]);
+                    set.0.extend(id.map(|id| Input::Record("devices", id)));
+                }
                 op => set.extend(&ChangeSet::of_ops(std::slice::from_ref(op))),
             }
         }
@@ -132,8 +144,7 @@ impl ChangeSet {
         if prj.preplanning.segments.iter().any(|s| level(Aspect::Function, &s.function) || level(Aspect::Location, &s.location)) {
             self.0.insert(Input::Area("preplanning"));
         }
-        let parked = prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| if let Item::Page(pg) = &p.item { Some(pg) } else { None });
-        if parked.into_iter().any(|pg| page_holds(pg)) {
+        if prj.whole_pages().skip(prj.pages.len()).any(page_holds) {
             self.0.insert(Input::Area("model_options"));
         }
     }
@@ -158,14 +169,16 @@ impl ChangeSet {
                 page(self, from.parent);
                 page(self, to.parent);
             }
-            TypedOp::Device { tag, .. } => {
-                self.0.extend([Input::Area("devices"), Input::device(tag)]);
+            // An op without the id of the device does not name the row ([`ChangeSet::of_ops_in`] does): any row.
+            TypedOp::Device { tag, id, .. } => {
+                self.0.extend([Input::Area("devices"), Input::device(tag), Input::Record("devices", id.unwrap_or(0))]);
             }
-            TypedOp::DeviceId { tag, .. } => {
+            TypedOp::DeviceId { tag, before, after } => {
                 self.0.extend([Input::Area("devices"), Input::Area("names"), Input::device(tag)]);
+                self.0.extend([before, after].into_iter().flatten().map(|id| Input::Record("devices", *id)));
             }
-            TypedOp::RenameDevice { before, after, .. } => {
-                self.0.extend([Input::Area("devices"), Input::Area("names"), Input::device(before), Input::device(after)]);
+            TypedOp::RenameDevice { id, before, after } => {
+                self.0.extend([Input::Area("devices"), Input::Area("names"), Input::device(before), Input::device(after), Input::Record("devices", *id)]);
             }
             TypedOp::PartRow { .. } => {
                 self.0.insert(Input::Area("parts"));
@@ -209,9 +222,31 @@ impl ChangeSet {
     }
 
     /// Whether something beyond the pages changed (the panel layout, the library, a
-    /// side table): what the project holds besides its pages is read again.
+    /// side table): what the project holds besides its pages is read again. A record of a group
+    /// counts through the input of its group (`Area("devices")`), which is always beside it.
     pub fn beyond_pages(&self) -> bool {
-        self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages))
+        self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages | Input::Record(..)))
+    }
+
+    /// The records of `group` that may differ, by id; `None`: any (everything changed, a row
+    /// not named, or the group changed without naming its rows).
+    pub fn records(&self, group: &str) -> Option<BTreeSet<u64>> {
+        let mut out = BTreeSet::new();
+        for input in self.iter() {
+            match input {
+                Input::All => return None,
+                Input::Record(g, 0) if g == group => return None,
+                Input::Record(g, id) if g == group => {
+                    out.insert(id);
+                }
+                _ => {}
+            }
+        }
+        // The group changed by a producer that names no records.
+        if out.is_empty() && self.iter().any(|i| i == Input::Area("devices") && group == "devices") {
+            return None;
+        }
+        Some(out)
     }
 
     /// The pages changed when that is all that changed among the objects: no page added, removed
@@ -223,7 +258,7 @@ impl ChangeSet {
             match input {
                 Input::Page(id) => pages.push(id),
                 Input::Pages | Input::All | Input::Device(_) | Input::Area("devices" | "names" | "parts" | "pages") => return None,
-                Input::Enclosure(_) | Input::Layout | Input::Area(_) => {}
+                Input::Enclosure(_) | Input::Layout | Input::Area(_) | Input::Record(..) => {}
             }
         }
         Some(pages)

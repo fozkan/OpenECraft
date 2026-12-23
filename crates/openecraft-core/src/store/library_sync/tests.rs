@@ -392,6 +392,25 @@ fn a_new_item_with_the_id_derived_from_its_key_keeps_it_through_the_fix_up_of_th
 }
 
 #[test]
+fn older_names_the_incoming_items_whose_hash_is_an_earlier_revision_of_the_projects() {
+    let (p, prj) = pair("by-name");
+    let dir = p.original.parent().unwrap().to_path_buf();
+    // No history yet: nothing is older.
+    assert!(older(&*p.fs, &dir, &prj, &named(&prj, "X 0")).unwrap().is_empty());
+    let mut w = writer(&p.rec, || 1_000);
+    let (x1, x2) = (named(&prj, "X 1"), named(&prj, "X 2"));
+    commit(&p.fs, &p.original, &prj, &x1, &mut w);
+    commit(&p.fs, &p.original, &x1, &x2, &mut w);
+    let symbol = ("symbol".to_string(), "user:x".to_string());
+    // An earlier revision, the first one included, is older; the current one and an unknown one are not.
+    assert_eq!(older(&*p.fs, &dir, &x2, &x1).unwrap(), BTreeSet::from([symbol.clone()]));
+    assert_eq!(older(&*p.fs, &dir, &x2, &prj).unwrap(), BTreeSet::from([symbol]));
+    assert!(older(&*p.fs, &dir, &x2, &x2).unwrap().is_empty());
+    assert!(older(&*p.fs, &dir, &x2, &named(&prj, "X 3")).unwrap().is_empty());
+    drop(p.memory);
+}
+
+#[test]
 fn a_company_check_scheme_is_copied_with_its_id_and_a_later_change_shows_in_the_sync() {
     use crate::model::checks::CheckScheme;
     let memory = MemoryFs::shared();

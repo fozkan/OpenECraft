@@ -99,11 +99,15 @@ fn classes_fill_and_dividers() {
     let mut w2 = prj.cables[0].clone();
     w2.tag = "-W2".into();
     w2.shielded = Some(true);
+    // A cable of its own: the rows of -W1 stay with -W1.
+    w2.core_rows.clear();
     prj.cables.push(w2);
     let wires: Vec<u64> = prj.pages.iter().flat_map(|p| p.wires.iter()).filter(|w| w.cable == "-W1").map(|w| w.id).take(1).collect();
     for w in prj.pages.iter_mut().flat_map(|p| p.wires.iter_mut()).filter(|w| wires.contains(&w.id)) {
         w.cable = "-W2".into();
     }
+    // The rows follow the wires as an edit step makes them (plan 2.29): the cores are read from them.
+    crate::line::sync(&mut prj);
     let t = prj.field.segments.iter_mut().find(|x| x.id == s[0]).unwrap();
     t.width = 0.0;
     let plan = planned(&prj);

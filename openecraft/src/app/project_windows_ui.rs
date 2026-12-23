@@ -144,6 +144,24 @@ impl App {
         }
     }
 
+    /// The project, but `except`, whose session writes the project folder of the file
+    /// `file` already ([`Session::has_folder_of`]).
+    pub(super) fn project_with_folder(&self, file: &str, except: Option<u32>) -> Option<u32> {
+        let file = std::path::Path::new(file);
+        let sessions = std::iter::once((self.current, &self.session)).chain(self.parked.iter().map(|p| (p.project, &p.session)));
+        sessions.filter(|(n, _)| Some(*n) != except).find(|(_, s)| s.has_folder_of(file)).map(|(n, _)| n)
+    }
+
+    /// Puts the project `project` in front and raises its window.
+    pub(super) fn show_project(&mut self, ctx: &egui::Context, project: u32) {
+        self.bring_to_front(project);
+        if project == MAIN {
+            ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);
+        } else {
+            self.raise_window = self.shell.windows.find(Pane::Project(project));
+        }
+    }
+
     /// The command that opens a project in a window of its own (a file to choose, or a
     /// new project). Not in the browser, which has one window.
     pub(super) fn project_in_new_window(&mut self, ctx: &egui::Context, open: bool) {
@@ -153,6 +171,33 @@ impl App {
             self.io.open(ctx, Purpose::ProjectInWindow);
         } else {
             self.open_project_window(self.signed(Project::new_with_id()), None);
+        }
+    }
+
+    /// Answers the other programs on this computer that joined the project folder of a
+    /// session (a command line run, an agent): the main project's and those of the projects
+    /// in windows of their own. From `logic`, which runs also while the window is minimized
+    /// (`ui` does not), woken by a request; there nobody edits, and the input is that of the
+    /// last frame shown.
+    pub(super) fn serve_other_programs(&mut self, ctx: &egui::Context) {
+        let hidden = ctx.input(|i| i.viewport().minimized == Some(true));
+        let can_commit = hidden || !self.input_busy(ctx);
+        let plugins = &self.plugins;
+        let sessions = std::iter::once((&mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (&mut p.session, &mut p.editor)));
+        for (session, editor) in sessions {
+            if !session.has_wake() {
+                let ctx = ctx.clone();
+                session.set_wake(std::sync::Arc::new(move || ctx.request_repaint()));
+            }
+            if session.serve_clients(can_commit) {
+                editor.cancel();
+                session.refresh_analysis(plugins);
+                ctx.request_repaint();
+            }
+            // Kept for the end of an edit: asked again soon, also when no input comes.
+            if session.has_requests() {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            }
         }
     }
 

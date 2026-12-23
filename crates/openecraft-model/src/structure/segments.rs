@@ -11,7 +11,6 @@
 //! and the id of the level above.
 
 use super::{is_designation, Aspect, Dt, FURTHER_DESIGNATIONS};
-use crate::model::options::Item;
 use crate::model::structure::{split_level, StructureSegment, Structures};
 use crate::model::{natural_cmp, Page, Project};
 use std::collections::{HashMap, HashSet};
@@ -80,13 +79,8 @@ fn add_dt(needed: &mut Needed, dt: &Dt) {
 impl Project {
     fn structure_needed(&self) -> Needed {
         let mut needed = Needed::default();
-        for pg in &self.pages {
+        for pg in self.whole_pages() {
             add_page(&mut needed, pg);
-        }
-        for p in self.model_options.options.iter().flat_map(|o| &o.parked) {
-            if let Item::Page(pg) = &p.item {
-                add_page(&mut needed, pg);
-            }
         }
         for b in &self.report_blocks {
             for (a, id) in [(Aspect::Function, &b.function), (Aspect::Location, &b.location)] {

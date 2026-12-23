@@ -254,7 +254,10 @@ impl Session {
         }).partition(|f| f.data.len() <= openecraft_parts::api::MAX_BODY);
         self.pending_files = files;
         self.skipped_files = skipped.into_iter().map(|f| f.name).collect();
-        let mut batches = openecraft_parts::api::import_batches(merged.parts).into_iter();
+        // Variants after the parts they belong to: the server lets a stored variant follow a part that comes in a later batch.
+        let mut parts = merged.parts;
+        parts.sort_by_key(Part::is_variant);
+        let mut batches = openecraft_parts::api::import_batches(parts).into_iter();
         let first = batches.next().unwrap_or_default();
         self.pending_parts = batches.rev().collect();
         Ok(first)

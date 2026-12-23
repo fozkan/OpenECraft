@@ -19,7 +19,7 @@ use std::sync::Arc;
 pub(crate) use fluid_reports::tubing_cells;
 
 mod diagrams;
-mod electrical_reports;
+pub(crate) mod electrical_reports;
 mod fluid_reports;
 mod structure_overview;
 mod totals;
@@ -60,8 +60,6 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::Selectivity => electrical_reports::selectivity(prj, netlist, conns),
         ReportKind::LoadCalculation => electrical_reports::load_calculation(prj, netlist),
         ReportKind::PowerSupplyBudget => electrical_reports::power_supply_budget(prj, netlist),
-        ReportKind::SafetyFunctions => electrical_reports::safety_functions(prj),
-        ReportKind::Verification => electrical_reports::verification(prj, conns),
         ReportKind::Inspection => openecraft_core::inspection::circuit_table(&openecraft_core::inspection::circuits(prj, netlist, conns)),
         ReportKind::InspectionSummary => openecraft_core::inspection::summary_table(&openecraft_core::inspection::Report::of(prj, netlist, conns)),
         ReportKind::InspectionSources => openecraft_core::inspection::source_table(&openecraft_core::inspection::sources(prj)),
@@ -88,7 +86,9 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         | ReportKind::TerminalStripOverview
         | ReportKind::TerminalLineup
         | ReportKind::RoutingList
-        | ReportKind::BundleList) => crate::report_def::run(prj, an, &crate::report_def::shipped(k).unwrap()).unwrap_or_else(crate::report_def::error_table),
+        | ReportKind::BundleList
+        | ReportKind::SafetyFunctions
+        | ReportKind::Verification) => crate::report_def::run(prj, an, &crate::report_def::shipped(k).unwrap()).unwrap_or_else(crate::report_def::error_table),
     }
 }
 

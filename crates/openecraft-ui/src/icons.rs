@@ -95,6 +95,7 @@ pub enum Icon {
     Pins,
     RevisionMarks,
     MacroBoxes,
+    SwitchedOffOptions,
     WireColours,
     Panes,
     Workspace,
@@ -206,7 +207,7 @@ pub enum Icon {
 
 impl Icon {
     /// Every icon, for the tests.
-    pub const ALL: [Icon; 189] = [
+    pub const ALL: [Icon; 190] = [
         Icon::File, Icon::FileNew, Icon::SchematicPage, Icon::FolderOpen, Icon::Save, Icon::SaveAs, Icon::Download, Icon::Upload, Icon::Print, Icon::Template,
         Icon::Info, Icon::Settings, Icon::Help, Icon::Quit, Icon::Home, Icon::Undo, Icon::Redo, Icon::Cut, Icon::Copy, Icon::Paste,
         Icon::Delete, Icon::Rotate, Icon::Mirror, Icon::Align, Icon::Distribute, Icon::Move, Icon::MultiCopy, Icon::Find, Icon::Select,
@@ -214,7 +215,7 @@ impl Icon {
         Icon::Device, Icon::InsertCenter, Icon::Wire, Icon::ConnDef, Icon::Junction, Icon::Corner, Icon::Crossing, Icon::Bridge, Icon::CableDef, Icon::Interruption, Icon::Potential, Icon::Macro,
         Icon::Text, Icon::PathText, Icon::SpecialText, Icon::Line, Icon::Rect, Icon::Circle, Icon::Ellipse, Icon::Arc, Icon::Sector, Icon::Spline, Icon::Polyline,
         Icon::Polygon, Icon::Image, Icon::Dimension, Icon::Comment, Icon::Markup, Icon::AutoConnect, Icon::KeepConnections, Icon::Route, Icon::SnapEndpoint, Icon::SnapMidpoint, Icon::SnapIntersection, Icon::SnapPerpendicular, Icon::SnapTangent, Icon::SnapCentre, Icon::Join, Icon::Layer,
-        Icon::Properties, Icon::Fit, Icon::Grid, Icon::Pins, Icon::RevisionMarks, Icon::MacroBoxes, Icon::WireColours, Icon::Panes,
+        Icon::Properties, Icon::Fit, Icon::Grid, Icon::Pins, Icon::RevisionMarks, Icon::MacroBoxes, Icon::SwitchedOffOptions, Icon::WireColours, Icon::Panes,
         Icon::Workspace, Icon::Theme, Icon::Scale, Icon::Language, Icon::Numbering, Icon::Terminal, Icon::Plug, Icon::Plc, Icon::Parts,
         Icon::Database, Icon::Server, Icon::Vault, Icon::Structure, Icon::Preplanning, Icon::SingleLine, Icon::Cable, Icon::Harness,
         Icon::Field, Icon::Marking, Icon::CrossRef, Icon::Check, Icon::Warning, Icon::Error, Icon::Clock, Icon::Compare,
@@ -353,6 +354,8 @@ impl Icon {
             Icon::Grid => "D 3 3 0.9 ; D 8 3 0.9 ; D 13 3 0.9 ; D 3 8 0.9 ; D 8 8 0.9 ; D 13 8 0.9 ; D 3 13 0.9 ; D 8 13 0.9 ; D 13 13 0.9",
             Icon::Pins => "R 5 5 6 6 ; D 8 2.5 1.1 ; D 8 13.5 1.1 ; M 8 3.5 8 5 ; M 8 11 8 12.5",
             Icon::RevisionMarks => "P 8 2.5 14 13.5 2 13.5 ; M 6 10.5 10 10.5",
+            // A symbol outlined in dashes behind a full one.
+            Icon::SwitchedOffOptions => "R 2 7 6 7 ; M 7 2 8 2 ; M 10 2 11 2 ; M 13 2 14 2 14 3 ; M 14 5 14 6 ; M 14 8 14 9 11 9 ; M 7 2 7 4",
             Icon::MacroBoxes => "M 2 5 2 2 5 2 ; M 11 2 14 2 14 5 ; M 14 11 14 14 11 14 ; M 5 14 2 14 2 11 ; M 7 2 9 2 ; M 7 14 9 14 ; M 2 7 2 9 ; M 14 7 14 9",
             Icon::WireColours => "C 8 8 6.5 ; D 5.5 6 1.1 ; D 9 4.5 1.1 ; D 11.5 7.5 1.1 ; D 6 10.5 1.1",
             Icon::Panes => "R 1.5 2.5 13 11 ; M 6 2.5 6 13.5 ; M 6 7.5 14.5 7.5",

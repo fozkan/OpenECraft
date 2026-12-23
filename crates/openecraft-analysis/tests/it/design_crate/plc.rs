@@ -403,7 +403,7 @@ fn plcnext_data_types_are_plcopen_elements() {
             signal_pin: Some(0),
             ..Default::default()
         }],
-        pins: vec![openecraft_core::symlib::UserPin { pos: openecraft_core::geom::p(0.0, 0.0), label: "1".into(), internal: false }],
+        pins: vec![openecraft_core::symlib::UserPin { pos: openecraft_core::geom::p(0.0, 0.0), label: "1".into(), internal: false, ..Default::default() }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "user:ai".into(), tag: "-A1".into(), pos: openecraft_core::geom::p(40.0, 20.0), pins: vec!["1".into()], ..Default::default() });
@@ -500,7 +500,7 @@ fn the_channels_of_a_module_count_by_the_type_of_their_page() {
         key: "user:di".into(),
         func: Func::Plc,
         plc_channels: vec![channel(0, 0), channel(1, 1)],
-        pins: (0..2).map(|i| openecraft_core::symlib::UserPin { pos: openecraft_core::geom::p(8.0 * i as f32, 0.0), label: (i + 1).to_string(), internal: false }).collect(),
+        pins: (0..2).map(|i| openecraft_core::symlib::UserPin { pos: openecraft_core::geom::p(8.0 * i as f32, 0.0), label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
     prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });

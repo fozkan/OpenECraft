@@ -91,7 +91,8 @@ einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
   von seiner Kühlungsabschätzung: jeder Stromkreis ist mit 80 % des Bemessungsstroms
   seiner Betriebsmittel belastet, ein Betriebsmittel, dessen Artikel einen
   `Rated current` hat, zählt also mit 0,8² = 64 % seiner `Power loss` (die Verluste
-  wachsen mit I²), andere Betriebsmittel mit ihrer ganzen Verlustleistung, die
+  wachsen mit I²), andere Betriebsmittel und eine am
+  einzelnen Betriebsmittel gesetzte *Verlustleistung* ganz, die
   zusätzliche Verlustleistung des Gehäuses ganz. Ein einzelnes Abteil bis 630 A, dessen
   Gehäuseartikel seine zulässige Verlustleistung angibt (`Permissible power loss: 250 W`
   oder `Power loss at 20 K: 87.2 W`), ist nachgewiesen, wenn die Verlustleistung darin

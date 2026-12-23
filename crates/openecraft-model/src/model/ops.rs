@@ -177,7 +177,7 @@ impl Clip {
     pub fn include_project_data(&mut self, project: &Project) {
         crate::placements::detach_lone(&mut self.symbols.iter_mut().collect::<Vec<_>>(), project, crate::properties::row_texts);
         for instance in &self.symbols {
-            let key = crate::symlib::scale_of(&instance.sym).0;
+            let key = crate::symlib::library_key(&instance.sym);
             if !self.symbol_defs.iter().any(|s| s.key == key) {
                 if let Some(definition) = project.symbols.iter().find(|s| s.key == key) {
                     self.symbol_defs.push(definition.clone());

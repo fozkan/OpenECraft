@@ -16,6 +16,12 @@ use openecraft_core::panel::{self, Align, AlignTo, Anchor, Enclosure, Face, Fast
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
+mod constraints;
+
+const POINT: &str = tr_const!("Point of the item: origin (its left top corner on its mounting surface, default), or start, center or end of a device's rail clip or of a rail");
+const AXIS: &str = tr_const!("Direction in the enclosure: x (to the right), y (down) or z (towards the door)");
+const CONSTRAINT: &str = tr_const!("Constraint id (list_constraints)");
+
 pub struct Panel;
 
 impl Plugin for Panel {
@@ -328,6 +334,65 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_panel_item,
     },
     CtxSpec {
+        name: "list_mounting_points",
+        help: tr_const!("Lists the mounting points of the rails of an enclosure and the handles of its devices, with their places on the face, and the pair each device is mounted by"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), optional("id", Kind::Int, tr_const!("Item id"))],
+        run: |c, a| list_mounting_points(c.project(), a),
+    },
+    CtxSpec {
+        name: "mount_panel_item",
+        help: tr_const!("Mounts a device on a rail by a pair of points: its handle comes to lie on the mounting point of the rail (list_mounting_points)"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("id", Kind::Int, tr_const!("Item id")),
+            optional("rail", Kind::Int, tr_const!("Rail id; the nearest rail on the face of the device by default")),
+            optional("handle", Kind::Str, tr_const!("Handle of the device: start (left or top edge), center (default) or end (right or bottom edge)")),
+            optional("receiver", Kind::Str, tr_const!("Mounting point of the rail: line (anywhere along it, default), start (left or top end), center or end (right or bottom end)")),
+            optional("offset", Kind::Num, tr_const!("Place of the handle on the line in mm from the start of the rail; the place nearest to the device by default")),
+        ],
+        run: mount_panel_item,
+    },
+    CtxSpec {
+        name: "list_constraints",
+        help: tr_const!("Lists the constraints between the items of an enclosure with what is measured now and whether they hold"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| constraints::list(c.project(), a),
+    },
+    CtxSpec {
+        name: "add_constraint",
+        help: tr_const!("Adds a constraint between points of two items of an enclosure; it is checked, no item moves"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("kind", Kind::Str, tr_const!("coincide, align (same place on the axis), distance, offset (along the axis), angle or fix (stays where it is; one item)")),
+            param("item", Kind::Int, tr_const!("Item id")),
+            optional("point", Kind::Str, POINT),
+            optional("other", Kind::Int, tr_const!("Id of the second item")),
+            optional("other_point", Kind::Str, POINT),
+            optional("value", Kind::Num, tr_const!("mm, or degrees of an angle; what is measured now by default")),
+            optional("axis", Kind::Str, AXIS),
+            optional("driving", Kind::Bool, tr_const!("It is to hold (default); otherwise it only measures")),
+        ],
+        run: constraints::add,
+    },
+    CtxSpec {
+        name: "edit_constraint",
+        help: tr_const!("Changes the value, the axis or the use of a constraint"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("id", Kind::Int, CONSTRAINT),
+            optional("value", Kind::Num, tr_const!("mm, or degrees of an angle")),
+            optional("axis", Kind::Str, AXIS),
+            optional("driving", Kind::Bool, tr_const!("It is to hold; otherwise it only measures")),
+        ],
+        run: constraints::edit,
+    },
+    CtxSpec {
+        name: "delete_constraint",
+        help: tr_const!("Deletes a constraint; the items stay as they are"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("id", Kind::Int, CONSTRAINT)],
+        run: constraints::delete,
+    },
+    CtxSpec {
         name: "arrange_panel_items",
         help: tr_const!("Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern"),
         params: &[
@@ -584,6 +649,7 @@ pub(super) fn item_json(prj: &Project, it: &PanelItem) -> Value {
         "anchor": [it.anchor.x.text(), it.anchor.y.text()],
         "group": it.group,
         "mounted_on":it.mounted_on,"mounting_explicit":it.mounting_explicit,"rail_mount_override":it.rail_mount_override,"rail_mount":it.rail_mount,"rail_vertical":it.rail_vertical,
+        "handle":it.pair.handle,"receiver":it.pair.receiver,
         "uncovered":it.uncovered,
     })
 }
@@ -997,6 +1063,11 @@ fn place_panel_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let ei=enclosure_index(prj,a.req("enclosure"))?;
         let face=face_arg(&prj.layout.enclosures[ei],a,"face")?.unwrap_or_default();
         if !prj.layout.enclosures[ei].faces().contains(&face) {return Err(tr("Open assemblies support only the mounting face").into());}
+        let (tag,terminal)=(a.req("tag"),a.str("terminal").unwrap_or(""));
+        if let Some(e)=openecraft_core::strips::placed_in(prj,tag,terminal).filter(|_|!terminal.is_empty()||!a.flag("single_part")) {
+            let what=if terminal.is_empty() {tag.to_string()} else {format!("{tag}:{terminal}")};
+            return Err(tr_fmt!("{} is already placed in enclosure {}: change its position with set_panel_item",what,e));
+        }
         let item=PanelItem {id:prj.new_id(),tag:a.req("tag").into(),terminal:a.str("terminal").unwrap_or("").into(),part:a.str("part").unwrap_or("").into(),
             kind:panel::ItemKind::Device,face,x:a.num("x").unwrap_or(0.),y:a.num("y").unwrap_or(0.),z:a.num("z").unwrap_or(0.),
             w:num_in(a,"width",1e-3,NO_MAX)?.unwrap_or(1.),h:num_in(a,"height",1e-3,NO_MAX)?.unwrap_or(1.),d:num_in(a,"depth",0.,NO_MAX)?.unwrap_or(0.),
@@ -1072,7 +1143,10 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let old=prj.layout.find_device(&tag).map(|(e,it)|(e,it.id));
         let at=openecraft_core::geom::p(a.num("x").unwrap_or(0.),a.num("y").unwrap_or(0.));
         let id=panel::place_device_on(prj,ei,&tag,at,face).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
-        if let Some((oe,oid))=old {prj.layout.enclosures[oe].items.retain(|i|i.id!=oid);}
+        if let Some((oe,oid))=old {
+            prj.layout.enclosures[oe].items.retain(|i|i.id!=oid);
+            if oe==ei {panel::constraints::replace_item(&mut prj.layout.enclosures[ei],oid,id);}
+        }
         let it=prj.layout.enclosures[ei].item(id).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
         Ok(item_json(prj,it))
     })
@@ -1118,6 +1192,7 @@ fn set_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             if parent<0 || !panel::can_mount(e,id,parent as u64) {return Err(tr("Invalid mounting parent").into());}
             it.mounted_on=parent as u64;
             it.mounting_explicit=true;
+            panel::pairs::drop_broken(e,&mut it);
         }
         if let Some(value)=bool_arg(a,"rail_mount_override") {it.rail_mount_override=value;}
         if let Some(value)=bool_arg(a,"rail_vertical") {it.rail_vertical=value;}
@@ -1165,6 +1240,58 @@ fn set_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let part=e.items[idx].part.clone();
         openecraft_core::parts::replace_device_part(prj,&tag,&old_part,&part);
         Ok(item_json(prj, &prj.layout.enclosures[ei].items[idx]))
+    })
+}
+
+fn list_mounting_points(prj: &Project, a: &Args) -> Result<Value, String> {
+    use panel::pairs::{self, MountPoint};
+    let e = &prj.layout.enclosures[enclosure_index(prj, a.req("enclosure"))?];
+    let id = a.int("id").map(|id| id as u64);
+    if let Some(id) = id.filter(|id| e.item(*id).is_none()) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id)));
+    }
+    let points = |list: Vec<MountPoint>| -> Vec<Value> {
+        list.into_iter()
+            .map(|m| match m.to {
+                Some(to) => json!({ "key": m.key, "kind": "line", "at": m.at, "to": to }),
+                None => json!({ "key": m.key, "kind": "point", "at": m.at }),
+            })
+            .collect()
+    };
+    let items: Vec<Value> = e
+        .items
+        .iter()
+        .filter(|i| id.is_none_or(|id| i.id == id))
+        .filter_map(|i| {
+            // A loose device is held as on a horizontal rail or on the rail nearest to it.
+            let rail = e.item(i.mounted_on).filter(|r| r.kind == panel::ItemKind::Rail).or_else(|| e.item(pairs::nearest_rail(e, i)?));
+            let (handles, receivers) = (pairs::handles(i, rail.is_some_and(|r| !r.horizontal())), pairs::receivers(i));
+            if handles.is_empty() && receivers.is_empty() {
+                return None;
+            }
+            let mut item = json!({ "id": i.id, "tag": i.tag, "part": i.part, "face": item_face_key(prj, i), "handles": points(handles), "receivers": points(receivers) });
+            if let Some(holds) = pairs::holds(e, i) {
+                item["pair"] = json!({ "rail": i.mounted_on, "handle": i.pair.handle, "receiver": i.pair.receiver, "holds": holds });
+            }
+            Some(item)
+        })
+        .collect();
+    Ok(json!(items))
+}
+
+fn mount_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let id = a.int("id").unwrap_or(0) as u64;
+        let e = &mut prj.layout.enclosures[ei];
+        let rail = a.int("rail").map(|r| r as u64);
+        if let Some(missing) = std::iter::once(id).chain(rail).find(|id| e.item(*id).is_none()) {
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", missing)));
+        }
+        let offset = num_in(a, "offset", 0.0, NO_MAX)?;
+        panel::pairs::mount(e, id, rail, a.str("handle").unwrap_or(panel::pairs::CENTER), a.str("receiver").unwrap_or(panel::pairs::LINE), offset)?;
+        let e = &prj.layout.enclosures[ei];
+        e.item(id).map(|it| item_json(prj, it)).ok_or_else(|| tr_fmt!("No item {}", id))
     })
 }
 

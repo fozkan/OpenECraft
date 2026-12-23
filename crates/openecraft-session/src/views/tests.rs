@@ -2,7 +2,7 @@ use super::*;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::Origin;
-use openecraft_core::forms::{LevelKey, ReportRoot, ReportSort, ViewLevel};
+use openecraft_core::forms::{LevelKey, ReportRoot, ReportSort, ViewInput, ViewLevel};
 use openecraft_core::model::{PageKind, SymbolInst};
 use openecraft_core::sample::{demo_project, structured_bench_project};
 use openecraft_core::structure::{FURTHER_DESIGNATIONS, TYPE_DESIGNATION};
@@ -31,10 +31,22 @@ fn sorted_view() -> ViewDef {
     }
 }
 
+/// A view of the project's own that runs formats reading only the device itself.
+fn own_view() -> ViewDef {
+    ViewDef {
+        name: "devices_by_text".into(),
+        root: ReportRoot::Device,
+        filter: "device.functions <> \"7\"".into(),
+        levels: vec![ViewLevel { by: LevelKey::Structure }, ViewLevel { by: LevelKey::Format("device.function_text".into()) }],
+        inputs: vec![ViewInput { name: "text".into(), of: vec!["device.main_position".into()], ..Default::default() }],
+        ..Default::default()
+    }
+}
+
 /// An edit of a test: what it does and the change.
 type Edit = (String, Box<dyn FnOnce(&mut Project)>);
 
-const VIEWS: [&str; 5] = ["devices_by_structure", "devices_by_type", "devices_backwards", "pages", "pages_by_structure"];
+const VIEWS: [&str; 6] = ["devices_by_structure", "devices_by_type", "devices_backwards", "devices_by_text", "pages", "pages_by_structure"];
 
 /// One random edit, committed or (`open`) left open; returns what it did.
 fn edit(s: &mut Session, rng: &mut Rng, open: bool) -> String {
@@ -44,7 +56,7 @@ fn edit(s: &mut Session, rng: &mut Rng, open: bool) -> String {
     let tags: Vec<String> = s.prj.devices.keys().cloned().collect();
     let tag = tags[rng.below(tags.len())].clone();
     let k = rng.below(5);
-    let (what, f): Edit = match rng.below(9) {
+    let (what, f): Edit = match rng.below(10) {
         0 if n > 0 => {
             let i = rng.below(n);
             (format!("move symbol {i} of page {page}"), Box::new(move |p| p.pages[page].symbols[i].pos.x += 4.0))
@@ -79,6 +91,10 @@ fn edit(s: &mut Session, rng: &mut Rng, open: bool) -> String {
         7 => {
             let other = schematics[rng.below(schematics.len())];
             (format!("swap pages {page} and {other}"), Box::new(move |p| p.pages.swap(page, other)))
+        }
+        8 if n > 0 => {
+            let i = rng.below(n);
+            (format!("function text of symbol {i} of page {page}"), Box::new(move |p| p.pages[page].symbols[i].function_text = format!("Text {k}")))
         }
         _ => (
             format!("new symbol on page {page}"),
@@ -115,7 +131,7 @@ fn an_updated_view_equals_a_fresh_one_after_random_edits_undo_and_redo() {
     let plugins = Plugins::new(Vec::<String>::new());
     for (seed, prj) in [(7, demo_project()), (11, structured_bench_project(24, 3))] {
         let mut prj = prj;
-        prj.forms.view_defs.push(sorted_view());
+        prj.forms.view_defs.extend([sorted_view(), own_view()]);
         let mut s = Session::new(prj, None);
         let mut rng = Rng(seed);
         assert_fresh(&mut s, &plugins, "opening");
@@ -178,6 +194,92 @@ fn an_edit_of_one_page_evaluates_only_its_devices_and_a_view_not_asked_for_nothi
     let (root, _) = s.view(&plugins, "devices_by_structure", &typed).unwrap();
     assert!(root.count > 0 && root.count < s.index.devices.len());
     assert_eq!(s.views_evaluated(), before);
+}
+
+#[test]
+fn a_view_whose_formats_read_only_the_device_evaluates_only_the_devices_of_the_page_edited() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = structured_bench_project(40, 1);
+    let mut elsewhere = own_view();
+    elsewhere.name = "devices_by_project".into();
+    elsewhere.filter = "project.name = project.name".into();
+    prj.forms.view_defs.extend([own_view(), elsewhere]);
+    let mut s = Session::new(prj, None);
+    let params = ViewParams::default();
+    for name in ["devices_by_text", "devices_by_project"] {
+        s.view(&plugins, name, &params).unwrap();
+    }
+    let all = s.index.devices.len();
+    assert_eq!(s.views_evaluated(), 2 * all, "opened: every device once in each");
+    assert!(s.view(&plugins, "devices_by_text", &params).unwrap().1.own_reads);
+    assert!(!s.view(&plugins, "devices_by_project", &params).unwrap().1.own_reads, "it reads the project");
+    let page = 10;
+    let on_page: BTreeSet<String> = s.prj.pages[page].symbols.iter().map(|x| x.tag.clone()).filter(|t| !t.is_empty()).collect();
+    s.edit(Origin::default(), "text", |p| p.pages[page].symbols[3].function_text = "Changed".into());
+    let before = s.views_evaluated();
+    s.view(&plugins, "devices_by_text", &params).unwrap();
+    let one = s.views_evaluated() - before;
+    assert!((1..=on_page.len()).contains(&one), "{one} rows for {} devices on the page", on_page.len());
+    s.view(&plugins, "devices_by_project", &params).unwrap();
+    assert_eq!(s.views_evaluated() - before - one, all, "the other one evaluates all its rows");
+    // An edit of a row of the device table: the row of that device.
+    let tag = on_page.iter().find(|t| s.prj.devices.contains_key(t.as_str())).unwrap().clone();
+    s.edit(Origin::default(), "description", |p| p.devices.get_mut(tag.as_str()).unwrap().description = "Changed".into());
+    let before = s.views_evaluated();
+    s.view(&plugins, "devices_by_text", &params).unwrap();
+    assert_eq!(s.views_evaluated() - before, 1);
+    // A change of the parts may change any device: all rows.
+    s.edit(Origin::default(), "parts", |p| p.parts.push(Default::default()));
+    let before = s.views_evaluated();
+    s.view(&plugins, "devices_by_text", &params).unwrap();
+    assert_eq!(s.views_evaluated() - before, all);
+}
+
+/// A session on `prj` with a view of its devices grouped by `format`.
+fn grouped_by(mut prj: Project, format: &str) -> (Session, Plugins) {
+    let levels = vec![ViewLevel { by: LevelKey::Format(format.into()) }];
+    prj.forms.view_defs.push(ViewDef { name: "grouped".into(), root: ReportRoot::Device, levels, ..Default::default() });
+    (Session::new(prj, None), Plugins::new(Vec::<String>::new()))
+}
+
+/// The rows of that view as kept, which equal those evaluated anew.
+fn grouped(s: &mut Session, plugins: &Plugins) -> ViewRows {
+    let rows = s.view(plugins, "grouped", &ViewParams::default()).unwrap().1.clone();
+    let def = plugins.view_of(&s.prj, "grouped").unwrap();
+    assert_eq!(rows, openecraft_view::rows(&s.prj, &s.index, &def).unwrap());
+    rows
+}
+
+#[test]
+fn the_place_of_a_device_follows_the_pages_before_its_own_where_the_columns_count_on() {
+    use openecraft_core::frame::{self, ColumnNumbering, PlotFrame};
+    let mut prj = structured_bench_project(12, 1);
+    frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Project, ..Default::default() }).unwrap();
+    prj.pages.iter_mut().for_each(|p| p.frame = "Paths".into());
+    let (mut s, plugins) = grouped_by(prj, "device.main_position");
+    let before = grouped(&mut s, &plugins);
+    assert!(before.own_reads);
+    s.edit(Origin::default(), "frame", |p| p.pages[1].frame = "A4 landscape".into());
+    assert_ne!(grouped(&mut s, &plugins), before);
+}
+
+#[test]
+fn the_message_of_a_failed_format_goes_with_its_cause() {
+    let (mut s, plugins) = grouped_by(structured_bench_project(12, 1), "if device.function_text = \"Bad\" { 1 / 0 } else { \"good\" }");
+    assert_eq!(grouped(&mut s, &plugins).error, None);
+    for (text, failed) in [("Bad", true), ("Good", false)] {
+        s.edit(Origin::default(), "text", |p| p.pages[1].symbols.iter_mut().for_each(|x| x.function_text = text.into()));
+        assert_eq!(grouped(&mut s, &plugins).error.is_some(), failed, "{text}");
+    }
+}
+
+#[test]
+fn a_view_of_translated_values_follows_the_language() {
+    use openecraft_i18n::{with_lang, Lang};
+    let (mut s, plugins) = grouped_by(structured_bench_project(12, 1), "device.main_function");
+    let english = with_lang(Lang::En, || grouped(&mut s, &plugins));
+    assert!(english.own_reads);
+    assert_ne!(with_lang(Lang::De, || grouped(&mut s, &plugins)), english);
 }
 
 #[test]

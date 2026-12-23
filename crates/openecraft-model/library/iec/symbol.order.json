@@ -128,6 +128,7 @@
   "inst_socket_switched~0d51ec48",
   "inst_socket_ip44~ea41e7c0",
   "inst_socket_cee~f4e3846c",
+  "inst_socket_outlet~54c83206",
   "inst_switch_inter~603fce2b",
   "inst_switch_series~f6b4f2e4",
   "inst_switch_blind~7e36333e",

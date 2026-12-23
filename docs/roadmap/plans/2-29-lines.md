@@ -87,6 +87,18 @@ A cable with cores and a shield is stored, assigned to connections and reloaded,
   read the rows; the wire fields are no longer written (ratchet test).
 - Shield rows replace `shielded` / `shield_ends` (migration).
 
+Split by reader area (claimed on #1187):
+
+- **3a** (branch `feat/lines-3`): `line::carried` is the funnel; `netlist::connections` takes the cable and core of a
+  connection from the row that carries its key, the wires' where none does (and where the row's core is drawn on
+  other connections only, or parallel cores share a key);
+  every reader of `Connection` (the cable reports of `reports.rs`, `reports/diagrams.rs`) reads the
+  rows through it. The writes of `.core` are a ratchet (`openecraft/src/conventions/core_text.txt`). Equality test:
+  on every sample the connections read from the rows equal those read from the wires.
+- **3b**: the readers of the wire fields themselves (`wires` check, pinout, tables, 3D routing, KBL, harness export,
+  wire list) move to the connections or the funnel; the writers drop the wire fields and the ratchet counts down.
+- **3c**: shield rows replace `shielded` / `shield_ends` (migration).
+
 ### PR 4 to 6
 
 As in the table. PR 4 asks the maintainer whether harness units are lines of their harness or stay `Harness` rows

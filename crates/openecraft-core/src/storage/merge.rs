@@ -285,6 +285,11 @@ pub fn canonical_file(path: &str, bytes: &[u8]) -> Result<Canonical, String> {
     Ok(Canonical { content: rewritten(through, typed, node), untyped: through.is_some() && !typed })
 }
 
+/// Whether a file reads as the model type of its kind; not for a kind the driver has no type for.
+pub fn reads(path: &str, bytes: &[u8]) -> bool {
+    through_of(path).is_some_and(|through| through(bytes, false).is_some())
+}
+
 /// A file in the form the writer gives it ([`canonical_file`]).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Canonical {

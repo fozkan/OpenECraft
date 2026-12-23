@@ -610,6 +610,13 @@ impl Part {
         self.mounting_data.get(key).or_else(|| self.tech_value(key).map(String::from))
     }
 
+    /// Power loss (W): the typed mounting value, otherwise the technical data (`Power loss: 7.5 W`).
+    pub fn power_loss(&self) -> Option<f32> {
+        let v = self.data_value("Power loss")?;
+        let num: String = v.chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
+        num.replace(',', ".").parse().ok()
+    }
+
     /// Finite dimension from typed data or a technical-data line, with an optional
     /// mm suffix and a decimal point or comma.
     pub fn dimension_mm(&self, key: &str) -> Option<f32> {

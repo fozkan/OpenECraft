@@ -40,10 +40,8 @@ fn every_kind() -> Project {
     let mut parked_page = Page::default();
     parked_page.texts.push(TextItem::default());
     let parked = |item| Parked { page: 0, index: 0, item, order: Vec::new() };
-    prj.model_options.options.push(ModelOption {
-        parked: vec![parked(Item::Page(Box::new(parked_page))), parked(Item::Text(TextItem::default())), parked(Item::Symbol(Box::new(SymbolInst { props: vec![PlacedProp::default()], ..Default::default() }))), parked(Item::Wire(Box::new(Wire { labels: vec![WireLabel::default()], ..Default::default() })))],
-        ..Default::default()
-    });
+    prj.model_options.options.push(ModelOption::default());
+    prj.model_options.hold(vec![parked(Item::Page(Box::new(parked_page))), parked(Item::Text(TextItem::default())), parked(Item::Symbol(Box::new(SymbolInst { props: vec![PlacedProp::default()], ..Default::default() }))), parked(Item::Wire(Box::new(Wire { labels: vec![WireLabel::default()], ..Default::default() })))]);
     let block = PropertyBlock { rows: Vec::new(), pos: P::default(), step: P::default(), size: 1.0, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
     let text = Prim::Text { pos: P::default(), text: "I>".into(), size: 1.0, anchor: Anchor::Left, angle: None, color: None };
     let field = Prim::Field { kind: FieldKind::Tag, pos: P::default(), size: 1.0, anchor: Anchor::Left, angle: None };
@@ -71,7 +69,7 @@ fn every_kind() -> Project {
     let lib = crate::model::standards::Library { plot_frame: vec![crate::frame::PlotFrame { artwork: vec![text.clone()], ..Default::default() }], page_template: vec![template], ..Default::default() };
     prj.standards.libraries.insert("acme".into(), lib);
     each(&mut prj, &mut |s| *s = 2.0);
-    if let Item::Text(t) = &mut prj.model_options.options[0].parked[1].item {
+    if let Item::Text(t) = &mut prj.model_options.lost[0].item {
         t.size = 0.0;
     }
     prj.info.properties.remove(ISO_TEXT_HEIGHTS);

@@ -95,6 +95,17 @@ data = "parts-db.sqlite"
 # master_data = "/data/eplan-master-data"
 # max_upload_gb = 10
 
+# HTTPS without a reverse proxy (or --tls-cert / --tls-key, OPENECRAFT_TLS_CERT /
+# OPENECRAFT_TLS_KEY): a certificate chain and its private key as PEM files. Or
+# tls_self_signed = true (--tls-self-signed): a self-signed certificate made at the first
+# start and kept in the folder <data>.tls beside the database; the server prints its
+# fingerprint at every start, for the users to compare. The files are read at the start:
+# restart the server after renewing them. Without either the server speaks plain HTTP,
+# e.g. behind a reverse proxy that encrypts.
+# tls_cert = "/etc/openecraft/cert.pem"
+# tls_key = "/etc/openecraft/key.pem"
+# tls_self_signed = true
+
 # The legal notice of who runs the server, shown by the web page (in Germany the
 # Impressum): a link "Legal notice" below the page when a name is set. Lines of the
 # address and of the texts are separated by "|". Each field is also set by a variable:

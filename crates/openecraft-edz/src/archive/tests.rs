@@ -170,7 +170,7 @@ fn an_edz_file_gives_the_required_accessories_and_the_variants_of_its_parts() {
     assert_eq!(k.accessories, ["SIE.3RT2916-1BB00", "SIE.3RH2911-1HA11", "SIE.CLIP"]);
     assert_eq!(k.required_accessories, ["SIE.3RT2916-1BB00", "SIE.CLIP"], "the accessory list of another file of the archive");
     let v = &edz.parts[1];
-    assert_eq!((v.number.as_str(), v.variant_of.as_str(), v.voltage.as_str(), v.description.as_str()), ("SIE.3RT2015-V2", "", "230 V AC", "Contactor"), "a whole part");
+    assert_eq!((v.number.as_str(), v.variant_of.as_str(), v.voltage.as_str(), v.description.as_str()), ("SIE.3RT2015-V2", "SIE.3RT2015", "230 V AC", "Contactor"), "a whole part, a variant of the first");
 }
 
 #[test]

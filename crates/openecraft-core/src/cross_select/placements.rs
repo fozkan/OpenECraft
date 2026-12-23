@@ -36,15 +36,16 @@ fn of_symbol(prj: &Project, page: usize, s: &SymbolInst) -> Placement {
     Placement { ty: crate::representation::placed_type(prj, page, s), container: Container::Page(page), id: s.id, x: s.pos.x, y: s.pos.y, analysed }
 }
 
-/// The placements of the device `tag`: its symbols in page order, then its panel items. None
-/// for an empty tag: what has no tag is no device.
+/// The placements of the device `tag`: its symbols in page order, then its panel items, each as
+/// `panel_2d` and as `layout_3d`: two views of one item, with one ID (roadmap 2.26). None for an
+/// empty tag: what has no tag is no device.
 pub fn placements(prj: &Project, tag: &str) -> Vec<Placement> {
     if tag.is_empty() {
         return Vec::new();
     }
     let symbols = prj.pages.iter().enumerate().flat_map(|(i, p)| p.symbols.iter().filter(|s| s.tag == tag).map(move |s| of_symbol(prj, i, s)));
-    let panel = representation_type("panel_2d").expect("built-in type");
-    let items = prj.layout.enclosures.iter().enumerate().flat_map(|(e, enc)| enc.items.iter().filter(|it| it.kind == ItemKind::Device && it.tag == tag).map(move |it| Placement { ty: panel, container: Container::Enclosure(e), id: it.id, x: it.x, y: it.y, analysed: false }));
+    let views = ["panel_2d", "layout_3d"].map(|key| representation_type(key).expect("built-in type"));
+    let items = prj.layout.enclosures.iter().enumerate().flat_map(|(e, enc)| enc.items.iter().filter(|it| it.kind == ItemKind::Device && it.tag == tag).flat_map(move |it| views.map(|ty| Placement { ty, container: Container::Enclosure(e), id: it.id, x: it.x, y: it.y, analysed: false })));
     symbols.chain(items).collect()
 }
 

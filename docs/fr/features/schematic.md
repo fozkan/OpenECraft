@@ -480,7 +480,9 @@ verticales, échelle, unité), images PNG / JPEG (aussi dans l'export PDF et SVG
 gras / italique, transparence et nom du style de tracé ; les nouveaux éléments vont sur le calque par
 défaut de leur type ; export DXF / DWG par calque. *Monter* et *Descendre* changent l'ordre de la liste (commande
 `move_layer` ; renommer et supprimer sont `rename_layer` et `remove_layer`) ; l'ordre ne sert qu'à
-l'affichage et ne change pas ce qui est dessiné au-dessus. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
+l'affichage et ne change pas ce qui est dessiné au-dessus. Les textes des symboles et des
+fils (repère d'appareil, propriétés placées, désignations des points de connexion, image de contacts, étiquettes des fils) peuvent être mis sur un
+calque en mode texte et en prennent la couleur, le style de texte, la transparence et la visibilité. *Exporter…* et *Importer…* du volet Calques transmettent les calques avec
 leurs paramètres à d'autres projets sous forme de schéma de paramètres (le schéma complet
 les contient aussi).
 
@@ -710,7 +712,7 @@ repère, adresse et désignations. Commande :
 
 La commande `list_placements` liste où un appareil apparaît : ses symboles sur les pages et
 ses éléments dans l'implantation d'armoire, chacun avec son type de représentation
-(`multi_line`, `single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`), sa
+(`multi_line`, `single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`, `layout_3d`), sa
 position et si ses points de connexion sont évalués (`analysed`) ; un appareil placé nulle
 part a une liste vide.
 

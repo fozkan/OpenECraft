@@ -11,6 +11,7 @@
 //!     cargo bench -p openecraft-analysis --bench speed -- 5000       # one size
 //!     cargo bench -p openecraft-analysis --bench speed -- scaling    # the own edit on 500 and 2,000 pages only
 //!     cargo bench -p openecraft-analysis --bench speed -- block      # the block properties only
+//!     cargo bench -p openecraft-analysis --bench speed -- layout     # the panel layout only
 //!
 //! No benchmark crate: each measurement is the median of a few runs of a closure (one run
 //! at 5,000 pages).
@@ -59,6 +60,7 @@ const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_m
 const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
 const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [180_000.0, 1_800_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
+const EDIT_PARTS: Budget = Budget { name: "parts edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [60_000.0, 400_000.0] };
 const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [5_000.0, 50_000.0] };
@@ -84,6 +86,9 @@ const BLOCK_TABLE_EDIT: Budget = Budget { name: "  the same after an edit of one
 const BLOCK_ROWS: usize = 10_000;
 /// The block properties a page shows in [`block_budgets`].
 const BLOCK_PAGE_ROWS: usize = 200;
+/// The mounting points in reach of a dragged device in an enclosure of [`LAYOUT_ITEMS`] items (roadmap 2.26, `docs/architecture/layout-3d.md`).
+const LAYOUT_CANDIDATES: Budget = Budget { name: "mounting points in reach", target_ms: Some(1.0), limit_ms: [1.0, 1.0] };
+const LAYOUT_ITEMS: usize = 2_000;
 const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [5_000.0, 50_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
@@ -625,6 +630,32 @@ fn block_table_budgets() -> bool {
     ok & report_on("    block", 0, &BLOCK_TABLE_EDIT, median(drawn))
 }
 
+/// An enclosure of [`LAYOUT_ITEMS`] items, a tenth of them rails with nine devices each, over which a device is dragged by
+/// each of its handles: the time of one search, the mean of a hundred.
+fn layout_budgets() -> bool {
+    use openecraft_core::panel::{pairs, Enclosure, ItemKind, PanelItem};
+    const SEARCHES: usize = 100;
+    let rails = LAYOUT_ITEMS / 10;
+    let item = |id: usize, kind, x: f32, y: f32, w: f32, h: f32, z: f32| PanelItem { id: id as u64, kind, x, y, w, h, z, d: 7.5, ..Default::default() };
+    let mut e = Enclosure { id: 1, width: 5_000.0, height: 8_000.0, ..Default::default() };
+    for r in 0..rails {
+        let (x, y) = ((r % 4) as f32 * 1_000.0, (r / 4) as f32 * 150.0 + 60.0);
+        e.items.push(item(10 * r + 1, ItemKind::Rail, x, y, 900.0, 35.0, 0.0));
+        e.items.extend((1..10).map(|k| item(10 * r + 1 + k, ItemKind::Device, x + k as f32 * 80.0, y - 27.5, 40.0, 90.0, 7.5)));
+    }
+    assert_eq!(e.items.len(), LAYOUT_ITEMS);
+    let dragged = e.items[LAYOUT_ITEMS / 2 + 5].clone();
+    let mut found = 0;
+    let ms = median_ms(5, || {
+        for i in 0..SEARCHES {
+            let at = [(i * 37 % 3_900) as f32, (i * 71 % 7_000) as f32];
+            found += pairs::candidate_receivers(&e, &dragged, pairs::HANDLES[i % 3], at, 100.0).len();
+        }
+    });
+    assert!(found > 0);
+    report_on("   panel", 0, &LAYOUT_CANDIDATES, ms / SEARCHES as f64)
+}
+
 /// The sizes of [`own_edit_budgets`]: four times the pages.
 const SCALING_SIZES: [usize; 2] = [500, 2000];
 
@@ -664,14 +695,18 @@ fn main() {
     if arg == "block" {
         std::process::exit(if block_budgets() { 0 } else { 1 });
     }
+    if arg == "layout" {
+        std::process::exit(if layout_budgets() { 0 } else { 1 });
+    }
     if sizes.is_empty() && arg != "scaling" {
-        eprintln!("unknown size '{arg}': all, scaling, block, {:?}", BENCH_SIZES);
+        eprintln!("unknown size '{arg}': all, scaling, block, layout, {:?}", BENCH_SIZES);
         std::process::exit(2);
     }
     // The 2,000-page project runs nightly (D-R8): with `all`, or alone with `scaling`.
     let mut ok = own_edit_budgets(arg == "all" || arg == "scaling");
     ok &= reimport_budgets();
     ok &= block_budgets();
+    ok &= layout_budgets();
     for (size, pages) in sizes {
         // The large project takes minutes per run: one run each, the small ones a median.
         let runs = |n: usize| if pages > 2000 { 1 } else { n };
@@ -692,6 +727,14 @@ fn main() {
             moved += 2.0;
             prj.pages[page].symbols[3].pos.x += moved;
             // The way the session refreshes after an edit: the routing of the state before stands in.
+            an = cache.analyse_kept(&prj, &an.routing);
+        }));
+
+        // A device that gets one more of its part: the queries find that it moves nothing in the panel layout (this project
+        // has none) and compute no connections again (2.4 E4).
+        let tag = prj.devices.iter().find(|(_, d)| !d.parts.is_empty()).map(|(tag, _)| tag.clone()).expect("a device with parts");
+        ok &= report(pages, size, &EDIT_PARTS, median_ms(runs(5), || {
+            prj.devices.get_mut(tag.as_str()).expect("device").parts[0].count += 1;
             an = cache.analyse_kept(&prj, &an.routing);
         }));
 

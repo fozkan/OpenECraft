@@ -65,16 +65,14 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     // areas: the list of `Project::visit_levels`.
     prj.visit_levels(&mut |held, aspect, s| f(if held == Held::Level { Kind::Level(aspect) } else { Kind::Pattern(aspect) }, s));
     prj.pages.iter_mut().for_each(|pg| page(pg, f));
-    for p in prj.model_options.options.iter_mut().flat_map(|o| o.parked.iter_mut()) {
-        match &mut p.item {
-            Item::Page(pg) => page(pg, f),
-            Item::Symbol(s) => symbol(s, f),
-            Item::Wire(w) => cable(f, &mut w.cable, &mut w.cable_ref),
-            Item::ConnDef(c) => cable(f, &mut c.cable, &mut c.cable_ref),
-            Item::CableDef(c) => cable(f, &mut c.cable, &mut c.cable_ref),
-            Item::Text(_) | Item::Shape(_) | Item::Dimension(_) | Item::Image(_) | Item::Junction(_) => {}
-        }
-    }
+    prj.each_switched_off_mut(&mut |item| match item {
+        Item::Page(pg) => page(pg, f),
+        Item::Symbol(s) => symbol(s, f),
+        Item::Wire(w) => cable(f, &mut w.cable, &mut w.cable_ref),
+        Item::ConnDef(c) => cable(f, &mut c.cable, &mut c.cable_ref),
+        Item::CableDef(c) => cable(f, &mut c.cable, &mut c.cable_ref),
+        Item::Text(_) | Item::Shape(_) | Item::Dimension(_) | Item::Image(_) | Item::Junction(_) => {}
+    });
     for c in &mut prj.cables {
         f(Kind::Cable, &mut c.tag);
         for key in ["cable.source", "cable.target"] {

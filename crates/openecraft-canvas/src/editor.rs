@@ -13,7 +13,7 @@ use openecraft_core::index::Index;
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::model::*;
 use openecraft_core::ops::{self, Clip, PlaceCtx};
-use openecraft_core::render::{self, Draw, Ink, Opts, TextStyle, VAnchor};
+use openecraft_core::render::{self, switched_off::SwitchedOff, Draw, Ink, Opts, TextStyle, VAnchor};
 use egui::emath::Rot2;
 use egui::epaint::{Tessellator, TextShape};
 use egui::Mesh;
@@ -672,6 +672,8 @@ fn crosshair_segments(rect: Rect, center: Pos2, full_canvas: bool) -> [[Pos2; 2]
 
 /// Pixels per millimetre at 100 % (real size on a 96 dpi screen).
 pub const ZOOM_ACTUAL: f32 = 3.78;
+/// How much of its colour what inactive options keep on a page is drawn with.
+const SWITCHED_OFF_OPACITY: f32 = 0.3;
 
 pub struct Editor {
     pub tool: Tool,
@@ -710,6 +712,10 @@ pub struct Editor {
     /// Macro boxes are drawn.
     pub show_macro_boxes: bool,
     pub show_revision_marks: bool,
+    /// What inactive options keep on the page is drawn faint; else it is hidden.
+    pub show_switched_off: bool,
+    /// That content of the page, for the analysis, the page and the number of its items.
+    switched_off: Option<((u64, u64, usize), SwitchedOff)>,
     /// Layer of new graphics, texts, dimensions and images.
     pub active_layer: String,
     /// The next text to place (path function text, special text); None: a plain text.
@@ -923,6 +929,8 @@ impl Default for Editor {
             center_on: None,
             insert: None,
             show_revision_marks: true,
+            show_switched_off: true,
+            switched_off: None,
             active_layer: String::new(),
             autoconnect: true,
             keep_connections: true,
@@ -1013,6 +1021,9 @@ pub struct CanvasOutput {
     pub review: Option<ReviewInput>,
     /// Click with the select tool (world position), for picking comments and markup.
     pub clicked: Option<P>,
+    /// Click with the select tool on an item drawn faint, where nothing in effect is: it belongs to an
+    /// inactive option.
+    pub faint_item: Option<u64>,
     /// Hyperlink of a text the user Ctrl-clicked.
     pub open_url: Option<String>,
     /// Cross reference the user Ctrl-clicked: the page it leads to and the item to
@@ -1061,6 +1072,18 @@ pub fn load_pictures(ctx: &egui::Context, textures: &mut Textures, pics: &[opene
     }
 }
 
+/// Loads the textures of images on a page that are not there yet or whose file changed.
+fn load_images(ctx: &egui::Context, textures: &mut Textures, images: &[ImageItem]) {
+    for img in images {
+        let fp = fingerprint(&img.file);
+        if textures.get(&img.id).is_some_and(|t| t.0 == fp) {
+            continue;
+        }
+        let tex = decode_image(ctx, &img.file).map(|ci| ctx.load_texture(format!("page-image-{}", img.id), ci, egui::TextureOptions::LINEAR));
+        textures.insert(img.id, (fp, tex));
+    }
+}
+
 /// A picture as an image the graphics card takes.
 fn decode_image(ctx: &egui::Context, doc: &openecraft_core::document::Document) -> Option<egui::ColorImage> {
     openecraft_ui::pictures::decode(&doc.bytes().ok()?, openecraft_ui::pictures::max_side(ctx))
@@ -1080,6 +1103,19 @@ fn sweep(c: P, start: P, end: P) -> f32 {
 /// Whether new items may go onto `layer`: it is shown and not locked.
 pub fn layer_usable(prj: &Project, layer: &str) -> bool {
     graphics::shown(prj, layer, false) && !graphics::locked(prj, layer)
+}
+
+/// Whether the text `key` of a symbol can be picked: its layer is shown and not locked. Placed cross
+/// references are drawn whatever their layer is.
+fn symbol_text_usable(prj: &Project, s: &SymbolInst, key: FieldKey) -> bool {
+    let layer = match key {
+        FieldKey::Prop(i) => s.props.get(i).filter(|pp| pp.key != openecraft_core::properties::CROSS_REFERENCES).map(|pp| &pp.text.layer),
+        FieldKey::Tag => s.tag_text.as_ref().map(|t| &t.text.layer),
+        FieldKey::Pin(_) | FieldKey::OnlyPin => s.pin_text.as_ref().map(|t| &t.text.layer),
+        FieldKey::ContactImage => s.contact_text.as_ref().map(|t| &t.text.layer),
+        _ => None,
+    };
+    layer.is_none_or(|l| layer_usable(prj, l))
 }
 
 /// Window selection: from left to right the items inside the window, from right to
@@ -1433,6 +1469,7 @@ impl Editor {
         self.autoroute = from.autoroute;
         self.show_macro_boxes = from.show_macro_boxes;
         self.show_revision_marks = from.show_revision_marks;
+        self.show_switched_off = from.show_switched_off;
         self.review_layer = from.review_layer;
         self.active_layer = from.active_layer.clone();
         self.clip = from.clip.clone();
@@ -1642,7 +1679,7 @@ impl Editor {
     }
 
     /// A text of a wire under `q`, or the tag block, a placed property or another text of a
-    /// selected symbol.
+    /// selected symbol, unless its layer is hidden or locked.
     fn prop_hit(&self, prj: &Project, idx: &Index, page_i: usize, q: P) -> Option<PropHandle> {
         let page = &prj.pages[page_i];
         if let Some((id, which, _)) = self.core_label_hits.iter().find(|(_,_,r)| r.expand((2. / self.zoom).max(0.3)).contains(q)) {
@@ -1654,22 +1691,24 @@ impl Editor {
         for s in page.symbols.iter().filter(|s| self.selection.contains(&s.id)) {
             let def = prj.symbol(&s.sym);
             for (i, r) in render::props_bounds(prj, page_i, s, def.as_deref()).into_iter().enumerate() {
-                if r.expand(0.3).contains(q) {
+                if r.expand(0.3).contains(q) && symbol_text_usable(prj, s, FieldKey::Prop(i)) {
                     return Some(PropHandle(s.id, FieldKey::Prop(i)));
                 }
             }
             let Some(def) = def else { continue };
             if let Some(l) = render::pin_label_places(prj, idx, page_i, &def, s).iter().find(|l| l.bounds.expand(0.2).contains(q)) {
                 let pin = if def.pins.len() == 1 { FieldKey::OnlyPin } else { FieldKey::Pin(l.pin) };
-                return Some(PropHandle(s.id, pin));
+                if symbol_text_usable(prj, s, pin) {
+                    return Some(PropHandle(s.id, pin));
+                }
             }
-            if render::tag_block_bounds(prj, idx, page_i, &def, s).is_some_and(|r| r.expand(0.3).contains(q)) {
+            if symbol_text_usable(prj, s, FieldKey::Tag) && render::tag_block_bounds(prj, idx, page_i, &def, s).is_some_and(|r| r.expand(0.3).contains(q)) {
                 return Some(PropHandle(s.id, FieldKey::Tag));
             }
             if let Some((t, _)) = render::interruption_text_bounds(prj, idx, page_i, &def, s).into_iter().find(|(_, r)| r.expand(0.3).contains(q)) {
                 return Some(PropHandle(s.id, FieldKey::Intr(t)));
             }
-            if render::contact_image(prj, idx, page_i, &def, s).is_some_and(|c| c.bounds().expand(0.3).contains(q)) {
+            if symbol_text_usable(prj, s, FieldKey::ContactImage) && render::contact_image(prj, idx, page_i, &def, s).is_some_and(|c| c.bounds().expand(0.3).contains(q)) {
                 return Some(PropHandle(s.id, FieldKey::ContactImage));
             }
         }
@@ -1738,18 +1777,32 @@ impl Editor {
         }
     }
 
+    /// Keeps what inactive options keep on the page for drawing it faint; nothing while it is hidden.
+    fn follow_switched_off(&mut self, ctx: &egui::Context, prj: &Project, page_i: usize, analysis: u64) {
+        let page = &prj.pages[page_i];
+        let key = (analysis, page.id, page.switched_off_items().len());
+        if key.2 == 0 || !self.show_switched_off {
+            self.switched_off = None;
+        } else if self.switched_off.as_ref().is_none_or(|(k, _)| *k != key) {
+            self.switched_off = SwitchedOff::of(prj, page_i).map(|off| (key, off));
+            if let Some((_, off)) = &self.switched_off {
+                load_images(ctx, &mut self.textures, off.images());
+            }
+        }
+    }
+
+    /// The item drawn faint at `q`.
+    fn switched_off_at(&self, q: P) -> Option<u64> {
+        let (_, off) = self.switched_off.as_ref()?;
+        // An editor of its own: the labels and the index this one keeps are those of the page in effect.
+        Editor { zoom: self.zoom, ..Editor::default() }.hit_for_action(off.project(), 0, q).filter(|id| off.holds(*id))
+    }
+
     /// Loads textures of the page's images and of the pictures of its title block
     /// and report form that are new or changed.
     fn update_textures(&mut self, ctx: &egui::Context, prj: &Project, page_i: usize) {
         // Nothing to load while the drawn fields are not: drawing never waits on the disk.
-        for img in prj.pages[page_i].graphics_ready().map_or(&[][..], |g| g.images()) {
-            let fp = fingerprint(&img.file);
-            if self.textures.get(&img.id).is_some_and(|t| t.0 == fp) {
-                continue;
-            }
-            let tex = decode_image(ctx, &img.file).map(|ci| ctx.load_texture(format!("page-image-{}", img.id), ci, egui::TextureOptions::LINEAR));
-            self.textures.insert(img.id, (fp, tex));
-        }
+        load_images(ctx, &mut self.textures, prj.pages[page_i].graphics_ready().map_or(&[][..], |g| g.images()));
         load_pictures(ctx, &mut self.textures, &openecraft_core::forms::page_pictures(prj, page_i));
     }
 
@@ -1905,9 +1958,12 @@ impl Editor {
             self.coords.picking_base = false;
         }
 
+        self.follow_switched_off(ui.ctx(), prj, page_i, an.id);
+
         // ------------------------------------------------------------ mouse
         if self.tool == Tool::Select && pointer_tools && !self.coords.picking_base && resp.clicked_by(PointerButton::Primary) {
             out.clicked = world;
+            out.faint_item = world.filter(|w| !self.text_mode && self.live.is_none() && self.hit_for_action(prj, page_i, *w).is_none()).and_then(|w| self.switched_off_at(w));
         }
         // Right click selects what is under the cursor; the app shows the context menu.
         if self.tool == Tool::Select {
@@ -2005,6 +2061,12 @@ impl Editor {
             opts.symbol_inks = live.symbols.clone();
         }
         let origin = rect.min + self.offset;
+        // Below the page: what is in effect stays readable where both lie.
+        if let Some((_, off)) = self.switched_off.as_ref().filter(|_| self.live.is_none()) {
+            let mut faint = painter.clone();
+            faint.multiply_opacity(SWITCHED_OFF_OPACITY);
+            off.draw(&mut EguiDraw { painter: &faint, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() });
+        }
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
         render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, &self.core_labels);
         if let Some(live) = &self.live {
@@ -2154,16 +2216,23 @@ impl Editor {
             let page = &prj.pages[page_i];
             let mut boxes: Vec<R> = Vec::new();
             if let Some(s) = page.symbols.iter().find(|s| self.selection.contains(&s.id)) {
-                boxes.extend(render::props_bounds(prj, page_i, s, prj.symbol(&s.sym).as_deref()));
+                let props = render::props_bounds(prj, page_i, s, prj.symbol(&s.sym).as_deref());
+                boxes.extend(props.into_iter().enumerate().filter(|(i, _)| symbol_text_usable(prj, s, FieldKey::Prop(*i))).map(|(_, r)| r));
                 if let Some(def) = prj.symbol(&s.sym) {
-                    boxes.extend(render::tag_block_bounds(prj, idx, page_i, &def, s));
-                    boxes.extend(render::pin_label_places(prj, idx, page_i, &def, s).into_iter().map(|l| l.bounds));
-                    boxes.extend(render::contact_image(prj, idx, page_i, &def, s).map(|c| c.bounds()));
+                    if symbol_text_usable(prj, s, FieldKey::Tag) {
+                        boxes.extend(render::tag_block_bounds(prj, idx, page_i, &def, s));
+                    }
+                    if symbol_text_usable(prj, s, FieldKey::OnlyPin) {
+                        boxes.extend(render::pin_label_places(prj, idx, page_i, &def, s).into_iter().map(|l| l.bounds));
+                    }
+                    if symbol_text_usable(prj, s, FieldKey::ContactImage) {
+                        boxes.extend(render::contact_image(prj, idx, page_i, &def, s).map(|c| c.bounds()));
+                    }
                 }
             }
             if let Some(w) = page.wires.iter().find(|w| self.selection.contains(&w.id)) {
                 boxes.extend(self.core_label_hits.iter().filter(|(id,_,_)| *id == w.id).map(|(_,_,r)| *r));
-                boxes.extend(self.wire_labels.iter().filter(|l| l.wire == w.id).map(render::PlacedWireLabel::bounds));
+                boxes.extend(self.wire_labels.iter().filter(|l| l.wire == w.id && layer_usable(prj, &l.layer)).map(render::PlacedWireLabel::bounds));
             }
             for r in boxes {
                 let sr = Rect::from_min_max(self.w2s(rect, r.min), self.w2s(rect, r.max)).expand(1.0);

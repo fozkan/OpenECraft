@@ -40,6 +40,9 @@ pub mod floorplan;
 pub mod lightning;
 pub mod modules;
 pub mod order;
+pub mod constraints;
+pub mod pairs;
+pub mod poses;
 pub mod planes;
 pub mod plot;
 pub mod points;
@@ -54,7 +57,7 @@ pub mod thermal;
 pub mod weight;
 pub use assembly::{assembly, mounted, Assembly, Piece};
 pub use clipboard::{copy_items, paste_items, PanelClip};
-pub use mounting::{can_mount, carry_mounts, mounted_items, mounting_height, remove_items};
+pub use mounting::{can_mount, carry_mounts, mounted_items, mounting_height, remove_items, support};
 pub use checks::{box_gap, class_collisions, class_title, clearances, data_number, device_class, device_kinds, floor_height, heights, item_class, item_name, validate, CheckKind, ClassRule, Clearances, Finding, PanelRules, CLASSES};
 pub use drives::{drives, Drive, DriveKind, DRIVE, DRIVEN_BY};
 pub use fastening::{fastening_material, Fastening};
@@ -1211,6 +1214,11 @@ pub fn place_accessory(prj: &mut Project, enc: usize, part: &str, face: Face, at
 /// Devices whose centre lies on a horizontal rail are centred on it and mounted on
 /// top of it; otherwise they sit directly on the plate (or a wall of a room).
 pub fn snap_to_rail(e: &Enclosure, item: &mut PanelItem) {
+    seat_or_free(e, item);
+    pairs::drop_broken(e, item);
+}
+
+fn seat_or_free(e: &Enclosure, item: &mut PanelItem) {
     item.seated_on_rail = false;
     if let Some(rail)=e.item(item.mounted_on).filter(|i|i.kind==ItemKind::Rail) {item.mounted_on=rail.mounted_on;}
     if rack::snap_into_rack(e, item) {
@@ -1230,9 +1238,9 @@ pub fn snap_to_rail(e: &Enclosure, item: &mut PanelItem) {
             r.kind == ItemKind::Rail
                 && r.face == item.face
                 && if r.horizontal() {
-                    let c=item.rail_anchor_for(false);(r.x..=r.x+r.w).contains(&c.x) && distance(r)<=item.h/2.
+                    let c=item.rail_anchor_for(false);r.spans(c.x) && distance(r)<=item.h/2.
                 } else {
-                    let c=item.rail_anchor_for(true);(r.y..=r.y+r.h).contains(&c.y) && distance(r)<=item.w/2.
+                    let c=item.rail_anchor_for(true);r.spans(c.y) && distance(r)<=item.w/2.
                 }
         })
         .min_by(|a,b|distance(a).total_cmp(&distance(b)));

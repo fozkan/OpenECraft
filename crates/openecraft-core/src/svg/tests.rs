@@ -126,7 +126,7 @@ fn designations_on_the_preferred_side_are_written_where_the_editor_draws_them() 
     prj.symbols.push(UserSymbol {
         key: "user:four_pole".into(),
         prims: x.iter().map(|x| Prim::Line { a: p(*x, 0.0), b: p(*x, 5.0), dashed: false }).collect(),
-        pins: x.iter().enumerate().map(|(k, x)| UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false }).collect(),
+        pins: x.iter().enumerate().map(|(k, x)| UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false, ..Default::default() }).collect(),
         pin_label_sides: (0..4).map(|i| (i, LabelSide::Right)).collect(),
         ..Default::default()
     });

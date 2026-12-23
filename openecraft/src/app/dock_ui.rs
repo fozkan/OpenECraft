@@ -380,6 +380,32 @@ impl App {
                     self.notify_error(&ctx, e);
                 }
             }
+            T::Branches => {
+                let out = super::branches_ui::branches_pane(&mut self.session, &mut self.branches_ui, ui);
+                let ctx = ui.ctx().clone();
+                for e in out.errors {
+                    self.notify_error(&ctx, e);
+                }
+                for n in out.notes {
+                    self.notify_ok(&ctx, n);
+                }
+                if let Some(target) = out.switch {
+                    if let Err(e) = self.switch_branch(target.as_deref()) {
+                        self.notify_error(&ctx, e);
+                    }
+                }
+                // The review compares the branch shown with its start.
+                if let Some(name) = out.review {
+                    let shown = if self.session.branch_name() == Some(name.as_str()) { Ok(()) } else { self.switch_branch(Some(&name)) };
+                    match shown.and_then(|()| self.session.read_branch(&name)) {
+                        Ok(b) => {
+                            self.compare_ui.set_kept(openecraft_i18n::tr_fmt!("Start of the branch {}", name), b.base);
+                            self.show_pane(Pane::Tool(T::Compare));
+                        }
+                        Err(e) => self.notify_error(&ctx, e),
+                    }
+                }
+            }
             T::ChangeRequests => {
                 let user = self.user_name();
                 let out = super::requests_ui::requests_pane(&mut self.session, &mut self.requests_ui, &user, ui);
@@ -619,6 +645,7 @@ impl App {
         };
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
+        self.editor.show_switched_off = !self.shell.hide_switched_off;
         self.simulation_on_page(page);
         // The page is read where it lies; a frame that writes it gives its change as ops, an edit
         // that stays open until the gesture ends (the commit after it makes it one undo step).
@@ -645,6 +672,9 @@ impl App {
         }
         if let Some(msg) = out.message {
             self.notify(&ctx, msg);
+        }
+        if let Some(id) = out.faint_item {
+            self.switched_off_ui.offer = ctx.pointer_interact_pos().map(|at| (id, at + egui::vec2(12.0, 12.0)));
         }
         if let (Some(id), Some(part)) = (out.placed, out.placed_part) {
             self.placed(&ctx, page, id, &part);

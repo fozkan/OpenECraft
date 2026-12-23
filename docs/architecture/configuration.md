@@ -166,7 +166,7 @@ generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two 
   never decides alone: it keeps the edit and lists the conflict for a person (decided 2026-12-03).
 - A component that is switched off has its generated objects deleted by the plan, and they come back with the same
   keys when it is switched on. This is the opposite of the project options question
-  ([D-AG05](../roadmap/decisions.md#d-ag05), open): a switched-off *option* keeps or moves the content of a macro, while
+  ([D-AG05](../roadmap/decisions.md#d-ag05)): a switched-off *option* keeps its content on its page, while
   a switched-off *component* is removed from the project and rebuilt on demand from the configuration, which is the
   source of truth. The two must not be mixed up; see the next section.
 
@@ -187,10 +187,10 @@ generated pages of [domain-model.md](domain-model.md#page-kinds) use; those two 
   macro that supplies its inputs, and a change of standard swaps symbols under unchanged macros.
 - **Project options** stay a project-wide set of switches for the variants of one project. A configuration may read an
   option (`project.option`) and a class may offer a parameter that sets one.
-- **D-AG05 is open.** It decides where the content of a switched-off *option* stays. Configuration does not depend on
-  its answer: a configuration deletes and regenerates by provenance whichever way options keep their content. If the
-  user chooses A (content stays in place with its option, hidden), a configuration-made object may also carry an option
-  and then follows that rule for the option only. The text is written so that either answer fits.
+- **Switched-off options** ([D-AG05](../roadmap/decisions.md#d-ag05), decided 2026-12-22): the content of a switched-off
+  *option* stays on its page, hidden or faint. Configuration does not depend on it: a configuration deletes and
+  regenerates by provenance. A configuration-made object may also carry an option and then follows that rule for the
+  option only.
 - **The current configurator** (`config.rs`) is the simplest case of this model: one class, options as parameters,
   rules that place macros. It keeps working through the upgrade above.
 
@@ -269,7 +269,7 @@ a plugin adds an output kind (for a PLC vendor, say) the way it adds a report.
 2. Conflict on a regenerated, hand-edited object: decided 2026-12-03, the user decides (above).
 3. How much of the EPLAN formula reference the format language needs added; check against
    [properties.md](properties.md#formula-additions).
-4. [D-AG05](../roadmap/decisions.md#d-ag05) is open for project options; this file does not depend on its answer. Its
+4. [D-AG05](../roadmap/decisions.md#d-ag05): decided 2026-12-22 for project options, the content stays on its page. Its
    macro half is decided in [ADR 0017](../adr/0017-macros-as-component-classes.md).
 5. Merging of two copies of one class edited by two teams ([E-28-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/28-engineering-configuration.md)
    gives no merge rules): treat as a normal library item merge until a case shows otherwise.

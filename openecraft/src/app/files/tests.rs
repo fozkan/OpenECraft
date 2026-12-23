@@ -769,6 +769,96 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
 }
 
 #[test]
+fn a_branch_is_not_saved_over_the_project_folder_it_belongs_to() {
+    use openecraft_core::store::{layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-branch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let (mut app, ctx) = app();
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    app.session.create_branch("b").unwrap();
+    app.switch_branch(Some("b")).unwrap();
+    assert!(!app.session.is_host() && app.session.has_folder_of(&manifest), "the window goes back to the folder");
+    let result = app.write_project_as(manifest.display().to_string());
+    assert!(result.as_ref().is_err_and(|e| e.contains("go back to the project")), "{result:?}");
+    assert_eq!(app.session.branch_name(), Some("b"));
+    app.switch_branch(None).unwrap();
+    assert!(app.session.is_host());
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn save_as_onto_the_project_folder_of_another_window_is_refused() {
+    use openecraft_core::store::{layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-app-save-as-taken-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let (mut app, ctx) = app();
+    app.own_windows = true;
+    app.file_loaded(&ctx, load(&manifest, Purpose::Project));
+    app.finish_reading(&ctx);
+    assert!(app.session.is_host());
+    let before = std::fs::read(&manifest).unwrap();
+    let mut other = Project::new_default();
+    other.info.name = "Other".into();
+    app.open_project_window(other, None);
+    let second = *app.projects.ids().last().unwrap();
+    app.bring_to_front(second);
+    assert_ne!(app.current, crate::projects::MAIN);
+    let result = app.write_project_as(manifest.display().to_string());
+    assert!(result.as_ref().is_err_and(|e| e.contains("is open in another window")), "{result:?}");
+    app.saved(&ctx, result.map(Some));
+    assert!(errors(&app).last().is_some_and(|e| e.contains("is open in another window")));
+    assert!(!app.session.follows_host() && !app.session.is_host() && app.session.file_name.is_none(), "the second window has no session of the folder");
+    assert_eq!(std::fs::read(&manifest).unwrap(), before, "the files of the first window are not written over");
+    // Its own folder it may save again.
+    app.bring_to_front(crate::projects::MAIN);
+    assert!(app.write_project_as(manifest.display().to_string()).is_ok());
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_form_library_with_an_older_revision_of_a_title_block_keeps_the_projects_in_a_folder() {
+    use openecraft_core::forms::{Form, FormItem, FormLibrary};
+    let block = |width: f32| Form { name: "TB".into(), items: vec![FormItem::Line { a: openecraft_core::geom::p(0.0, 0.0), b: openecraft_core::geom::p(10.0, 0.0), width, color: None, dashed: false, show: Default::default() }] };
+    let dir = std::env::temp_dir().join(format!("openecraft-forms-older-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.forms.title_blocks.push(block(0.1));
+    openecraft_core::store::ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| openecraft_core::store::layout::is_manifest(p)).unwrap();
+    let (mut app, ctx) = app();
+    let loaded = openecraft_core::store::ProjectFolder::open(&manifest).unwrap().load().unwrap();
+    app.session.replace(loaded.project, Some(manifest.display().to_string()), None);
+    step(&mut app.session, "edit_title_block", |prj| {
+        prj.forms.title_blocks.iter_mut().find(|f| f.name == "TB").unwrap().items = block(0.2).items;
+        Ok(())
+    })
+    .unwrap();
+    app.session.commit(true);
+    // The edit waits for its fold: the import folds it before it reads the history.
+    assert!(app.session.fold_due_in().is_some());
+    let library = |width: f32| serde_json::to_string(&FormLibrary { title_blocks: vec![block(width)], ..Default::default() }).unwrap();
+    // The first revision: left out and named, as the command line's filter does.
+    app.messages.clear();
+    let before = snapshot(&app);
+    app.import_forms(&ctx, &library(0.1));
+    assert_eq!(app.session.prj.forms.title_blocks, before.forms.title_blocks);
+    let texts: Vec<String> = app.messages.iter().map(|m| m.text.clone()).collect();
+    assert!(texts.contains(&tr_fmt!("Imported {} title blocks, {} report schemes and {} report definitions", 0, 0, 0)), "{texts:?}");
+    assert!(texts.contains(&tr_fmt!("Not imported, as the project has newer revisions of them: {}", "title_block:TB")), "{texts:?}");
+    // A revision the project does not know: taken as before.
+    app.import_forms(&ctx, &library(0.3));
+    assert_eq!(app.session.prj.forms.title_blocks.iter().find(|f| f.name == "TB").unwrap(), &block(0.3));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_folder_opened_in_a_project_window_replaces_that_project_after_the_read() {
     use crate::projects::MAIN;
     let dir = std::env::temp_dir().join(format!("openecraft-open-window-{}", std::process::id()));
@@ -981,6 +1071,39 @@ fn discard_changes_takes_them_out_of_the_journal() {
     assert!(app.discard.pending().is_some() && segments() == 1);
     app.discard_changes(&ctx, false);
     assert!(app.discard.pending().is_none() && segments() == 0);
+}
+
+/// Save as of a project whose folder waits for the answer about the newest file format leaves that
+/// folder in its format: the consent to write the new one first is none for it.
+#[test]
+fn save_as_leaves_the_folder_that_was_not_to_be_raised_as_it_is() {
+    use openecraft_core::fsys::Native;
+    use openecraft_core::model::{Project, SymbolInst, FORMAT};
+    use openecraft_core::store::{layout, ProjectFolderStore};
+    let dir = std::env::temp_dir().join(format!("openecraft-raise-save-as-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let [before, copy] = ["plant", "copy"].map(|name| dir.join(name).join(format!("{name}.oecproj")));
+    ProjectFolderStore::create(&before, &Project::default()).unwrap();
+    let (mut app, ctx) = app();
+    app.replace_project(ProjectFolderStore::open(&before).unwrap().load().unwrap().project, Some(before.display().to_string()));
+    assert!(app.session.is_host());
+    app.session.prj.test_edit().pages[0].symbols.extend([false, true].map(|auxiliary| SymbolInst { id: 900_001 + u64::from(auxiliary), sym: "coil".into(), tag: "-K1".into(), auxiliary, ..Default::default() }));
+    app.session.commit(true);
+    assert!(!app.session.fold_committed() && app.session.take_raise(), "asked; the user cancels");
+    ProjectFolderStore::create(&copy, &app.session.prj).unwrap();
+    app.saved(&ctx, Ok(Some((copy.display().to_string(), 0))));
+    let formats = || [&before, &copy].map(|manifest| layout::format_on_disk(&Native, manifest));
+    let raised = app.session.prj.file_format();
+    assert!(raised > FORMAT);
+    assert_eq!(formats(), [Some(FORMAT), Some(raised)]);
+    // The new folder asks nothing.
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    app.session.fold_now();
+    assert!(!app.session.take_raise() && !app.session.dirty());
+    assert_eq!(formats()[0], Some(FORMAT));
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

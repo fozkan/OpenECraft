@@ -40,7 +40,6 @@ report hose_list 0.0
 report fluid_netlist 0.0
 check connection_symbols 0.0
 check rule_sets 0.0
-report verification 0.0
 check cable_definitions 0.0
 check buildings 0.0
 check simulation_scenarios 0.0
@@ -59,7 +58,6 @@ check part_lifecycle 0.0
 report part_lifecycle 0.0
 report preplanning 0.0
 report production_status 0.0
-report safety_functions 0.0
 check preplanning 0.0
 report climate 0.0
 report drilling_pattern 0.0
