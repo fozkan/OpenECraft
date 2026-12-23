@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	As molduras integradas não podem ser alteradas; copie uma para adaptá-la.
 Built-in style	Estilo integrado
 Built-in title blocks are read only – use “Copy as new” to make your own.	Os selos integrados são somente leitura – use “Copiar como novo” para criar o seu próprio.
+Bulk replace symbols	Substituir símbolos em massa
 Bundle Ø	Ø do feixe
 Bus	Barramento
 Bus system	Sistema de barramento
@@ -467,6 +468,7 @@ Choose image…	Escolher imagem…
 Choose pages	Escolher páginas
 Choose the building.	Escolha o edifício.
 Choose the symbol to draw instead	Escolha o símbolo a desenhar no lugar
+Choose the symbol to replace	Escolha o símbolo a substituir
 Chooses the pages whose structure starts with this	Escolhe as páginas cuja estrutura começa com isto
 Circle	Círculo
 Circuits of a generic manifold	Circuitos de um coletor genérico
@@ -486,6 +488,7 @@ Click in a room to place {}	Clique em uma sala para posicionar {}
 Click in the panel layout: a single item of an assembly	Clique no layout do painel: um único item de um conjunto
 Click into the page to place the image	Clique na página para posicionar a imagem
 Click into the page to place {}	Clique na página para posicionar {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Clique em uma página para desenhar a função mais uma vez, p. ex. em uma página unifilar ou de visão geral · {} girar · {} espelhar · Esc ou clique direito para cancelar
 Click on a roof of building {}	Clique num telhado do edifício {}
 Click on a wall	Clique em uma parede
 Click on a wire to place the connection definition point	Clique em um fio para posicionar o ponto de definição de conexão
@@ -683,6 +686,7 @@ Crossed wires	Fios cruzados
 Ctrl + click on the text opens it as well	Ctrl + clique no texto também o abre
 Ctrl+A	Ctrl+A
 Current at maximum power	Corrente na potência máxima
+Current page only	Somente a página atual
 Current passes through	Corrente passante
 Current-carrying capacity: {} × IEC 60204-1, table 6	Capacidade de condução de corrente: {} × IEC 60204-1, tabela 6
 Current: {} A	Corrente: {} A
@@ -910,6 +914,8 @@ Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura
 Drawing as new page	Desenho como nova página
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenha as colocações escolhidas de um símbolo em todo o projeto com outro símbolo em uma única etapa de desfazer, sem selecioná-las nas páginas
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenha a função do símbolo selecionado mais uma vez, p. ex. em uma página unifilar ou de visão geral: o novo símbolo mostra os dados dela
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sobre os outros do mesmo tipo
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
@@ -1732,6 +1738,7 @@ New stair	Nova escada
 New sub-page	Nova subpágina
 New subsection	Nova subseção
 New swing frame	Novo quadro basculante
+New symbol	Novo símbolo
 New tag for {}	Novo identificador para {}
 New terminal strip	Nova régua de bornes
 New terminal strip…	Nova régua de bornes…
@@ -1786,6 +1793,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Ainda não há macros. Selecione itens em um esquema elétrico e salve-os como macro.
 No modules: plug in PLC cards of the schematic.	Nenhum módulo: insira cartões de CLP do esquema elétrico.
 No numbers for	Sem números para
+No other symbol fits these placements	Nenhum outro símbolo se ajusta a estas colocações
 No panel items: place the devices in the panel layout.	Nenhum item do painel: posicione os dispositivos no layout do painel.
 No part matches.	Nenhuma peça corresponde.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Ainda não há peças marcadas para montagem no piso. Marque uma no gerenciamento de peças: editor de peças › Dados de montagem › Montagem no piso.
@@ -1794,6 +1802,7 @@ No parts of the product group Cables in the parts database.	Nenhuma peça do gru
 No parts of the product group Marking in the parts database.	Nenhuma peça do grupo de produtos Marking no banco de dados de peças.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Nenhuma peça: atribua os invólucros nas propriedades de um pino (as peças com a função Pino de plugue definem o número de polos).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Sem disposição dos pinos nos dados técnicos da peça: os pinos são mostrados em uma linha (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Nenhuma colocação a substituir está marcada
 No plugin adds a pane.	Nenhum plug-in adiciona um painel.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nenhum plugue: posicione primeiro pinos de plugue (grupo de símbolos Plugues) em um esquema elétrico.
 No problems found	Nenhum problema encontrado
@@ -1813,6 +1822,7 @@ No stations: add one or use the automatic configuration.	Nenhuma estação: adic
 No string yet: the modules are not connected.	Ainda sem string: os módulos não estão conectados.
 No subprojects were taken out of this project.	Nenhum subprojeto foi retirado deste projeto.
 No symbol found	Nenhum símbolo encontrado
+No symbol that can be replaced is placed in the project.	Nenhum símbolo substituível está colocado no projeto.
 No terminal strips: place terminals in a schematic first.	Nenhuma régua de bornes: posicione primeiro bornes em um esquema elétrico.
 No user symbols yet. Create one or copy a built-in symbol.	Ainda não há símbolos do usuário. Crie um ou copie um símbolo integrado.
 No voltage: no source reaches this wire	Sem tensão: nenhuma fonte chega a este fio
@@ -2107,6 +2117,7 @@ Place an enclosure, device or machine location at this node	Posicionar um gabine
 Place connection definition point	Posicionar ponto de definição de conexão
 Place connection points	Posicionar pontos de conexão
 Place functions of this device	Posicionar funções deste dispositivo
+Place in another representation	Posicionar em outra representação
 Place in schematic	Posicionar no esquema elétrico
 Place in the building	Posição no edifício
 Place in the plant	Posição na instalação
@@ -2129,6 +2140,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Espaços reservados: {n} contador (contado por valor do restante), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Sem {n}, conexões com o mesmo texto compartilham o número.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Espaços reservados: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Esquemas de posicionamento
+Placements: {} of {} checked	Colocações: {} de {} marcadas
 Places	Posições
 Placing symbols	Posicionar símbolos
 Placing {}	Posicionando {}
@@ -2365,6 +2377,7 @@ Replace part…	Substituir peça…
 Replace text	Substituir texto
 Replace with	Substituir por
 Replace {}	Substituir {}
+Replace {} symbols	Substituir {} símbolos
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Substituído pela versão do servidor de projetos: {}. Sua versão fica guardada no painel Servidor de projetos.
 Replaced when the configurator generates again; switch off to keep the page	Substituída quando o configurador gerar novamente; desative para manter a página
 Replaced while you held no lock	Substituído enquanto você não tinha bloqueio
@@ -2374,6 +2387,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Substitui o conteúdo das caixas de macro cuja macro foi alterada na biblioteca
 Replaces the current version with yours as a change you can undo; the next save stores it	Substitui a versão atual pela sua como uma alteração que pode ser desfeita; o próximo salvamento a armazena
 Replaces the pages of this block	Substitui as páginas deste bloco
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Substitui o símbolo de muitas colocações em todo o projeto em uma única etapa de desfazer: escolha um símbolo colocado, marque suas colocações e escolha o símbolo com que serão desenhadas.
 Reply	Responder
 Reply…	Responder…
 Report a bug	Relatar um bug
@@ -2859,6 +2873,7 @@ Switches, push buttons and room thermostats	Interruptores, pulsadores e termosta
 Symbol editor	Editor de símbolos
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Falha na importação da tabela de símbolos: {}
+Symbol to replace	Símbolo a substituir
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Os símbolos e fios desta página são desenhados, mas não avaliados (sem dispositivos, conexões ou relatórios).
 Symbols placed next get this device tag (contacts are numbered on)	Os próximos símbolos posicionados recebem este identificador de dispositivo (os contatos continuam a numeração)
 Symbols using it go back to their built-in definition	Os símbolos que a utilizam voltam à sua definição integrada
@@ -3024,6 +3039,7 @@ The name {} is used twice: rename one of them	O nome {} é usado duas vezes: ren
 The names of its pages follow	Os nomes de suas páginas acompanham
 The names of the pages follow	Os nomes das páginas acompanham
 The new features of every version of OpenECraft, one page per version	Os novos recursos de cada versão do OpenECraft, uma página por versão
+The new symbol cuts {} wires	O novo símbolo corta {} fios
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	O próximo clique ou ponto digitado torna-se o ponto base desta página: a barra de status mostra as coordenadas relativas a ele e os x y digitados partem dele; !x y digita um ponto da página
 The object has changed in the meantime	O objeto foi alterado entretanto
 The open project already has your version	O projeto aberto já tem a sua versão
@@ -3731,6 +3747,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} de {} fios atribuídos às veias de {}
 {} of {} wires numbered	{} de {} fios numerados
 {} on generated pages were left as they are	{} em páginas geradas foram mantidas como estão
+{} on released or generated pages or on pages locked by other users stay as they are	{} em páginas liberadas ou geradas ou em páginas bloqueadas por outros usuários permanecem como estão
 {} on released pages were left as they are	{} em páginas liberadas foram mantidas como estão
 {} on {}	{} em {}
 {} options switched	{} opções comutadas

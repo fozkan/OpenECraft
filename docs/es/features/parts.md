@@ -203,6 +203,26 @@ una sala.
   conserva la plantilla con la que se emparejó; `open_templates`, `unpaired_functions` y
   `place_open_template` listan las plantillas libres y las funciones sin ninguna y colocan una
   función a partir de una plantilla libre.
+- **Dispositivos con canales (actuadores KNX y similares):** una plantilla de función puede
+  nombrar el canal que representa (su descripción, `Channel A`); una función colocada a partir
+  de ella, con `place_open_template` o con *Aplicar designaciones*, recibe ese nombre como texto
+  de función, y la lista de funciones sin colocar lo muestra. Así un actuador es un solo
+  dispositivo: su vista general con la conexión al bus en una página, cada canal en la página de
+  su circuito con una referencia cruzada a la vista general y de vuelta, una línea en la lista
+  de materiales. Los artículos genéricos `GEN.KNX-…` (fuentes de alimentación, acoplador de
+  línea, router e interfaz IP, interfaz USB, actuadores de conmutación de 4 a 24 canales,
+  reguladores, actuadores de persianas, calefacción y RGBW, entradas binarias) y los
+  dispositivos KNX de los catálogos incluidos (ABB, Gira, Hager, Jung, MDT, Schneider Electric,
+  Siemens, Theben) llevan tales plantillas.
+- **Bus KNX:** un dispositivo es un dispositivo KNX cuando uno de sus artículos tiene
+  `Bus: KNX` en sus datos técnicos (o su bus de campo es KNX). Su dirección física es la
+  propiedad de dispositivo *Dirección de bus* (`1.1.5`; una fuente de alimentación recibe su
+  línea, `1.1`). La comprobación `knx` informa de direcciones que no lo son o están asignadas dos
+  veces, líneas sin fuente de alimentación KNX, líneas cuyos dispositivos consumen más corriente
+  de bus de la que dan sus fuentes (`Bus current: 10 mA` en los datos técnicos, 10 mA cuando
+  falta) y líneas de más de 64 dispositivos; el informe *Dispositivos KNX* los lista por línea.
+  En la línea de comandos / MCP: `list_knx_devices`, y `number_knx_addresses` numera una línea
+  en el orden del esquema.
 - **Números de artículo que solo difieren en mayúsculas y minúsculas** (`SIE.3RT2015` y
   `Sie.3rt2015`): la comprobación `part_number_case` avisa de ellos.
 

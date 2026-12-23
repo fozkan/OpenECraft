@@ -410,7 +410,7 @@ pub fn record_run(fs: &dyn FileSystem, project_dir: &Path, client: u16, session:
 
 /// How many lines of its own client [`past`] reads back at least: twice the undo steps, for the
 /// undos and redos among them.
-const RECENT_LINES: usize = 2 * crate::model::MAX_STEPS;
+const RECENT_LINES: usize = 2 * crate::engine::MAX_STEPS;
 
 /// The steps of the history and the journal of `project_dir` as undo reads them after a reopen
 /// or a takeover ([`crate::engine::Engine::resume`]), oldest first: the lines of the history in

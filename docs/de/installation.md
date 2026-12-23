@@ -88,6 +88,17 @@ bash installer/linux/build.sh flatpak snap           # sandboxed packages
 | Jede Distribution | `openecraft_<version>_amd64.snap` | `sudo snap install --dangerous openecraft_*.snap` | `snapcraft` |
 | Jede Distribution | `OpenECraft-<version>-linux-x86_64.tar.gz` | `./install.sh` (nach `~/.local`) | `tar` |
 
+Das Snap gibt es auch im [Snap Store](https://snapcraft.io/openecraft), der neue Versionen
+selbst installiert; die Datei der Tabelle ist für ein heruntergeladenes oder selbst gebautes
+Snap:
+
+```bash
+sudo snap install openecraft
+```
+
+Projekte auf USB-Sticks und anderen Wechseldatenträgern brauchen einmal
+`sudo snap connect openecraft:removable-media`.
+
 Die Programme heißen `openecraft`, `openecraft-parts-manager`, `openecraft-cli`,
 `openecraft-parts-server` und `openecraft-project-server`. Im AppImage werden sie mit
 `OpenECraft-*.AppImage parts-manager|cli|parts-server|project-server …` gestartet, im

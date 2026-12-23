@@ -1133,6 +1133,7 @@ Breaking capacity: 100 kA".into();
     }
 
     meter::parts(&mut c);
+    knx::parts(&mut c);
     door_fronts(&mut c);
     let mut parts = c.parts;
     parts.iter_mut().for_each(add_generated_models);
@@ -1641,6 +1642,7 @@ const DARK_INSIDE: [u8; 3] = [46, 48, 52];
 /// The pushers of push-in terminals.
 const PUSHER: [u8; 3] = [236, 116, 34];
 
+mod knx;
 pub(crate) mod meter;
 mod models;
 mod mounting;

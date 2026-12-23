@@ -10,7 +10,7 @@ name = "openecraft-parts-manager"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "accesskit",
     "clipboard",
     "default_fonts",
@@ -20,7 +20,7 @@ eframe = { version = "0.37", default-features = false, features = [
     "wayland",
     "x11",
 ] }
-egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 serde_json = "1"
 log = "0.4"
 # The settings files of this computer: the import settings of 3D data (`install_settings`).

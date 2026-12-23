@@ -1,0 +1,80 @@
+{
+  "id": "8dabf3bbe2b43e0621fffb5d60239bf4",
+  "name": "SIE.5WG1605-1DB41",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.5WG1605-1DB41",
+  "item": {
+    "number": "SIE.5WG1605-1DB41",
+    "type_number": "N 605D41",
+    "order_number": "5WG1605-1DB41",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "KNX heating actuator 6-fold for thermal drives, AC 24-230 V, with 6 room controllers, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24-230 V AC",
+    "current": "0.5 A",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 6",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply of the valve drives"
+      },
+      {
+        "kind": "No",
+        "pins": "1 2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "No",
+        "pins": "3 4",
+        "description": "Channel B"
+      },
+      {
+        "kind": "No",
+        "pins": "5 6",
+        "description": "Channel C"
+      },
+      {
+        "kind": "No",
+        "pins": "7 8",
+        "description": "Channel D"
+      },
+      {
+        "kind": "No",
+        "pins": "9 10",
+        "description": "Channel E"
+      },
+      {
+        "kind": "No",
+        "pins": "11 12",
+        "description": "Channel F"
+      }
+    ],
+    "accessories": []
+  }
+}

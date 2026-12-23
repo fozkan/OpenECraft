@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/nilres/OpenECraft/security/policy
+    about: Please report security problems in private, not as an issue.
   - name: Questions and discussion on Discord
     url: https://discord.gg/hC4FRJt2fk
     about: Ask how something works, show your projects and talk with other users.

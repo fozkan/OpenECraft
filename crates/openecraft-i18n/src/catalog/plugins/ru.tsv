@@ -561,6 +561,7 @@ Its name	Его имя
 Jumper number	Номер перемычки
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Сохранять соединения (по умолчанию): присоединённые провода растягиваются, перемещаемые провода остаются на точках подключения и проводах, где они заканчиваются; false отсоединяет их
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Сохранить степень защиты: теплообменник или холодильный агрегат вместо вентиляторов с фильтром
+Keep the position as given instead of rounding it to 4 mm	Оставить положение как задано, не округляя до 4 мм
 Keeps the whole project as a checkpoint: listed and compared with the revisions, without releasing one, locking pages or taking a revision index; with discard it removes the checkpoint of the name. Lists the checkpoints	Сохраняет весь проект как контрольную точку: она отображается и сравнивается вместе с ревизиями, не выпуская ни одной, не блокируя страницы и не занимая индекс ревизии; с discard удаляет контрольную точку с этим именем. Перечисляет контрольные точки
 Key figures of the project and a list of its device tags	Ключевые показатели проекта и список обозначений его устройств
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключевые показатели проекта: листы, символы, провода, устройства, изделия, кабели и результаты проверок

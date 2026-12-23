@@ -40,7 +40,8 @@ pub fn missing_right(cmd: Cmd, layout: bool, rights: &Rights) -> Option<&'static
     let data = changes_data(cmd) || (layout && matches!(cmd, Cmd::Cut | Cmd::Paste | Cmd::Delete));
     let right = if data {
         ProjectRight::EditProject
-    } else if commands::changes_page(cmd) {
+    // It draws on another page than the current one, which may be released.
+    } else if commands::changes_page(cmd) || cmd == Cmd::PlaceInAnotherRepresentation {
         ProjectRight::EditPages
     } else {
         return None;

@@ -1,0 +1,70 @@
+{
+  "id": "214045313274eefee4e7f265b1b9a0e0",
+  "name": "THEB.4940280",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "THEB.4940280",
+  "item": {
+    "number": "THEB.4940280",
+    "type_number": "DM 4-2 T KNX",
+    "order_number": "4940280",
+    "manufacturer": "Theben",
+    "supplier": "",
+    "description": "KNX universal dimmer 4-channel FIX1, R/L/C loads, 200 W per channel, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230-240 V AC",
+    "current": "",
+    "power": "4 x 200 W",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2.1 2.2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "3.1 3.2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "4.1 4.2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

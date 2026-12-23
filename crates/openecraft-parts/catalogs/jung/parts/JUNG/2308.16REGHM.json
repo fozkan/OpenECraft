@@ -1,0 +1,85 @@
+{
+  "id": "f340a59a99198173a000e511fa14436a",
+  "name": "JUNG.2308.16REGHM",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "JUNG.2308.16REGHM",
+  "item": {
+    "number": "JUNG.2308.16REGHM",
+    "type_number": "2308.16 REGHM",
+    "order_number": "2308.16REGHM",
+    "manufacturer": "Jung",
+    "supplier": "",
+    "description": "KNX switch actuator 8-gang, 16 A NO contacts, manual operation, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 8",
+    "certificates": "",
+    "datasheet": "",
+    "width": 144,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "No",
+        "pins": "1 2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "No",
+        "pins": "3 4",
+        "description": "Channel B"
+      },
+      {
+        "kind": "No",
+        "pins": "5 6",
+        "description": "Channel C"
+      },
+      {
+        "kind": "No",
+        "pins": "7 8",
+        "description": "Channel D"
+      },
+      {
+        "kind": "No",
+        "pins": "9 10",
+        "description": "Channel E"
+      },
+      {
+        "kind": "No",
+        "pins": "11 12",
+        "description": "Channel F"
+      },
+      {
+        "kind": "No",
+        "pins": "13 14",
+        "description": "Channel G"
+      },
+      {
+        "kind": "No",
+        "pins": "15 16",
+        "description": "Channel H"
+      }
+    ],
+    "accessories": []
+  }
+}

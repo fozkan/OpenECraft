@@ -244,7 +244,7 @@ fn face_label(ui: &Ui, text: &str, at: Pos2, u: Vec2, v: Vec2, color: Color32) -
     let size = galley.size();
     // Points of the text per half side: at most 1.5 halves wide.
     let per_half = (size.x / 1.5).max(36.0);
-    let [w, h] = ui.ctx().fonts(|f| f.font_image_size()).map(|n| n as f32);
+    let [w, h] = ui.ctx().fonts(|f| f.font_image_resolution()).map(|n| n as f32);
     let mut mesh = Mesh::default();
     for row in &galley.rows {
         let base = mesh.vertices.len() as u32;

@@ -2557,6 +2557,16 @@ fn placement_commands_make_only_typed_ops() {
 }
 
 #[test]
+fn place_function_rounds_to_the_grid_unless_the_position_is_exact() {
+    let prj = placements_project();
+    let plugins = setup().0;
+    let at = |exact: bool| json!({"id": 100, "page": "3", "symbol": "cb3", "x": 61, "y": 62.5, "exact": exact});
+    let placed = |args: Value| step(&plugins, &prj, "place_function", args, true, &[]).pages[2].symbols[0].pos;
+    assert_eq!(placed(at(true)), openecraft_core::geom::p(61.0, 62.5));
+    assert_eq!(placed(at(false)), openecraft_core::geom::p(61.0, 62.5).snap(openecraft_core::geom::GRID));
+}
+
+#[test]
 fn place_function_refuses_what_the_type_does_not_allow() {
     use crate::builtin::step_testing::refused;
     let (p, _) = setup();
@@ -3134,6 +3144,27 @@ fn list_symbol_replacements_names_the_symbols_all_of_them_take() {
 }
 
 #[test]
+fn list_symbol_types_counts_the_placements_of_every_symbol_of_the_project() {
+    use crate::builtin::step_testing::{attempt, read};
+    let (plugins, _) = setup();
+    let mut prj = two_coils();
+    let mut released = Page::new(prj.new_id(), "2", "", PageKind::Schematic);
+    released.locked = true;
+    released.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K2".into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
+    released.symbols.push(SymbolInst { id: prj.new_id(), sym: openecraft_core::symbols::DEVICE_BOX.into(), pos: p(120.0, 100.0), tag: "-K3".into(), ..Default::default() });
+    prj.pages.push(released);
+    // The hand-made pages as a transaction leaves them: with the rows of their devices.
+    let (_, prj, _) = attempt(&plugins, &prj, "list_symbol_types", json!({}));
+    let list = read(&plugins, &prj, "list_symbol_types", json!({})).unwrap();
+    let keys: Vec<&str> = list.as_array().unwrap().iter().filter_map(|r| r["key"].as_str()).collect();
+    assert_eq!(keys, ["coil", "pot_24"], "device boxes are not exchanged");
+    let coil = &list[0];
+    assert_eq!((coil["placements"].as_u64(), coil["editable"].as_u64(), coil["on_released_pages"].as_u64(), coil["pins"].as_u64()), (Some(3), Some(2), Some(1), Some(2)));
+    let found = read(&plugins, &prj, "list_symbol_types", json!({"query": "POT"})).unwrap();
+    assert_eq!(found.as_array().unwrap().len(), 1);
+}
+
+#[test]
 fn copy_symbol_to_project_draws_the_symbols_with_a_copy_of_their_symbol() {
     use crate::builtin::step_testing::{refused, step};
     let (p, _) = setup();
@@ -3197,4 +3228,26 @@ fn a_symbol_copied_into_the_project_keeps_what_its_functions_are() {
     assert_eq!((s.sym.starts_with("user:"), s.function_def.as_str()), (true, "fn.coil"));
     // The simulation still switches -K1 with the copy.
     assert_eq!(issues(&after), issues(&prj));
+}
+
+/// Issue #745: the compact interruption point is an interruption point like the classic one: they
+/// pair by name across pages, and replacing one by the other keeps the pair.
+#[test]
+fn the_compact_interruption_point_pairs_with_the_classic_one() {
+    let mut s = crate::builtin::testing::new_session();
+    let prj = s.project_mut().unwrap();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(id, "2", "", openecraft_core::model::PageKind::Schematic));
+    let def = openecraft_core::symbols::library().iter().find(|d| d.key == "intr_compact").unwrap();
+    assert_eq!((def.func, def.name), (openecraft_core::symbols::Func::Interruption, "Interruption point, compact"));
+    // Outgoing with its arrow down, incoming with its arrow up.
+    let place = |s: &mut crate::builtin::testing::Session, page: &str, symbol: &str, rotation: i32| {
+        run(s, "place_symbol", json!({ "page": page, "symbol": symbol, "label": "L1", "x": 40, "y": 40, "rotation": rotation })).unwrap()["id"].as_u64().unwrap()
+    };
+    let out = place(&mut s, "1", "intr_compact", 0);
+    let inc = place(&mut s, "2", "intr", 180);
+    let refs = |s: &mut crate::builtin::testing::Session, id: u64| run(s, "list_cross_references", json!({ "id": id })).unwrap()[0]["references"].as_array().unwrap().iter().map(|r| r["id"].as_u64()).collect::<Vec<_>>();
+    assert_eq!((refs(&mut s, out), refs(&mut s, inc)), (vec![Some(inc)], vec![Some(out)]));
+    run(&mut s, "update_symbol", json!({ "page": "2", "id": inc, "symbol": "intr_compact" })).unwrap();
+    assert_eq!(refs(&mut s, out), vec![Some(inc)]);
 }

@@ -152,7 +152,7 @@ pub fn device_functions(prj: &Project, db: Option<&PartsDb>) -> Vec<Unplaced> {
         for f in parts::reserve_functions(prj, db, tag).into_iter().filter(|f| !own(f.kind)) {
             let pins = f.pin_list();
             let Some(symbol) = symbol_with_pins(f.kind, pins.len()) else { continue };
-            let title = format!("{} {}", f.kind.title(), pins.join("-")).trim().to_string();
+            let title = [f.kind.title(), &pins.join("-"), f.description.trim()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
             out.push(Unplaced { tag: tag.clone(), symbol, label: String::new(), pins, title });
         }
     }

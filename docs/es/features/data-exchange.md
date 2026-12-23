@@ -18,7 +18,7 @@ página, con el nombre de la página y su formato de papel, en un DXF o DWG de A
 cada símbolo es una referencia de bloque con su designación de dispositivo, su texto de
 función y sus designaciones de conexión como atributos (opción de exportación *Explode*,
 `explode`: líneas y textos sueltos en su lugar), SVG por página, páginas como imágenes **PNG** (`png` una página, `png_zip` un archivo por página con su nombre; de 100 a
-10000 píxeles de ancho, en color, gris o blanco y negro), HTML imprimible, lista de hilos para producción (CSV con números de hilo,
+10000 píxeles de ancho, en color, gris o blanco y negro), las páginas como dibujo de **Visio** (`vsdx`, una página del dibujo por página, cada símbolo un grupo con el nombre de su equipo; `explode`: formas sueltas; *Archivo › Importación* lee dibujos `.vsdx` y `.vdx` con sus patrones (plantillas) como páginas de esquema, `visio`), HTML imprimible, lista de hilos para producción (CSV con números de hilo,
 extremos, color, sección, longitud tendida, longitud de pelado y terminación de
 ambos extremos (puntera según DIN 46228-4, puntera doble, terminal de anillo, de
 horquilla, de punta, faston macho o faston hembra) con sus artículos, una puntera doble

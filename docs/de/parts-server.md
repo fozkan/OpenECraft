@@ -105,7 +105,7 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   DN140B, Panel RC132V, Feuchtraumleuchte WT120C, Wandleuchte WL120V), `spelsberg` (Abzweigdosen
   Abox 025-L bis 350-L, als Gehäuse des Raums platziert), `striebel_john` (Wandschränke ComfortLine A mit 5 bis 9 Reihen
   und 1 bis 5 Feldbreiten mit den Zähler-, Verteiler- und Mediafeldern ihrer Höhe, Türen, Verschlüssen,
-  Flanschen und weiterem Zubehör), `victron` (MultiPlus-II Wechselrichter /
+  Flanschen und weiterem Zubehör), `jung` und `theben` (KNX-Spannungsversorgungen, IP-Router, Schalt-, Dimm-, Jalousie- und Heizungsaktoren und Binäreingänge für die Hutschiene; auch `abb`, `gira`, `hager`, `schneider_electric` und `siemens` enthalten solche KNX-Geräte), `victron` (MultiPlus-II Wechselrichter /
   Ladegerät, Inverter RS Smart Solar, SmartSolar MPPT, Orion-Tr, Cerbo GX, SmartShunt, BMV-712, Lynx
   Distributor; überwiegend Artikel für die direkte Wandmontage), `wago` (Verbindungsklemmen 221 und
   2273 für Abzweigdosen) und `weidmueller` (Klemmen,

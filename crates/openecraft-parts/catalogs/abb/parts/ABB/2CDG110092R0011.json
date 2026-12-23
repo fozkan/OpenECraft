@@ -1,0 +1,85 @@
+{
+  "id": "e5e48d31e6d5cc22d7329b594884edfa",
+  "name": "ABB.2CDG110092R0011",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDG110092R0011",
+  "item": {
+    "number": "ABB.2CDG110092R0011",
+    "type_number": "BE/S8.20.2.1",
+    "order_number": "2CDG110092R0011",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "KNX binary input 8-fold, contact scanning for potential-free contacts, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX sensor",
+    "identifier": "B",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 8",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "A1 A2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "B1 B2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "C1 C2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "D1 D2",
+        "description": "Channel D"
+      },
+      {
+        "kind": "Generic",
+        "pins": "E1 E2",
+        "description": "Channel E"
+      },
+      {
+        "kind": "Generic",
+        "pins": "F1 F2",
+        "description": "Channel F"
+      },
+      {
+        "kind": "Generic",
+        "pins": "G1 G2",
+        "description": "Channel G"
+      },
+      {
+        "kind": "Generic",
+        "pins": "H1 H2",
+        "description": "Channel H"
+      }
+    ],
+    "accessories": []
+  }
+}

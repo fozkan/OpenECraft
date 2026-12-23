@@ -5,9 +5,9 @@
 //! settings file (directories, roles, grants) with the administration of its directories
 //! (`admin`) and the configuration files of the servers
 //! (`server_config`), the throttling of failed sign-ins (`Throttle`) and the error
-//! answers as JSON (`json_errors`). The rules of roles and grants are in
-//! `openecraft_parts::access`, shared with the clients. Native only (the servers); the
-//! clients just send tokens.
+//! answers as JSON (`json_errors`) and untrusted text made safe for the log
+//! (`log_text`). The rules of roles and grants are in `openecraft_parts::access`, shared
+//! with the clients. Native only (the servers); the clients just send tokens.
 
 mod account;
 pub mod admin;
@@ -16,6 +16,7 @@ mod config;
 mod directory;
 mod errors;
 mod headers;
+mod log_text;
 pub mod server_config;
 pub mod throttle;
 
@@ -24,4 +25,5 @@ pub use config::{write_private, AccessConfig, AccessFile};
 pub use directory::{common_name, sign_in, Directory, DirectoryKind, SignInError};
 pub use errors::{announced_size, error_text, json_errors};
 pub use headers::{security_headers, ClientIp, TrustedProxies, DEFAULT_CSP};
+pub use log_text::log_text;
 pub use throttle::Throttle;

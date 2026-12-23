@@ -388,6 +388,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   git config merge.openecraft.driver "openecraft-cli merge_project_file --base %O --ours %A --theirs %B --name %P"
   ```
 
+  `openecraft-cli setup_git` (im Projektordner oder `--path <folder>`) setzt beides und `core.longpaths` für Sie.
+
   Wo beide Seiten denselben Wert geändert haben, behält die Datei den Wert des aktuellen
   Zweigs, der Befehl nennt die Stellen und git markiert die Datei als konfliktbehaftet:
   Öffnen Sie das Projekt, stellen Sie ein, was richtig ist, und führen Sie `git add` für

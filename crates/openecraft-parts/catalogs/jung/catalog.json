@@ -1,0 +1,17 @@
+{
+  "catalog": {
+    "id": "jung",
+    "name": "Jung",
+    "manufacturer": "Jung",
+    "version": "2026.12",
+    "licence": "Compiled by the OpenECraft contributors from public data of Jung",
+    "description": "KNX power supply, IP router and IP interface, switch, dimmer, blind and heating actuators and a binary input for the DIN rail. Curated from public data; check against the manufacturer data before ordering.",
+    "links": [
+      {
+        "kind": "Downloads",
+        "url": "https://www.jung-group.com/en-DE/",
+        "title": "Jung"
+      }
+    ]
+  }
+}

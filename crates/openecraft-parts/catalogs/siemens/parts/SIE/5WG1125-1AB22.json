@@ -1,0 +1,50 @@
+{
+  "id": "9fd883204af7ebdddea83083878c4d2d",
+  "name": "SIE.5WG1125-1AB22",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.5WG1125-1AB22",
+  "item": {
+    "number": "SIE.5WG1125-1AB22",
+    "type_number": "N 125/22",
+    "order_number": "5WG1125-1AB22",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "KNX power supply 640 mA, DC 29 V, with choke, additional output without choke, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Power supplies, transformers",
+    "subgroup": "Power supply",
+    "identifier": "T",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "640 mA",
+    "power": "",
+    "tech_data": "Bus: KNX\nOutput current: 640 mA",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "L N KNX+ KNX-",
+        "description": ""
+      },
+      {
+        "kind": "Generic",
+        "pins": "AUX+ AUX-",
+        "description": "Auxiliary voltage 30 V DC"
+      }
+    ],
+    "accessories": []
+  }
+}

@@ -19,7 +19,7 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'bench-5000' }}
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.97.0
       # The page editor (frame benchmark, picture sweep) builds the window crates.
       - name: Linux dependencies

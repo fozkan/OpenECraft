@@ -1788,6 +1788,30 @@ fn replace_symbol_for_all_leaves_released_pages_and_pages_held_by_others() {
 }
 
 #[test]
+fn symbol_types_counts_every_symbol_of_the_project_in_one_pass() {
+    use openecraft_core::model::SymbolInst;
+    let mut prj = Project::default();
+    prj.pages.push(Default::default());
+    for (page, id, sym) in [(0, 1, "heater"), (0, 2, "heater"), (0, 3, "lamp"), (1, 4, "heater"), (1, 5, "no_such_symbol")] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: sym.into(), pins: vec!["1".into(), "2".into()], ..Default::default() });
+    }
+    prj.pages[1].symbols.push(SymbolInst { id: 6, sym: openecraft_core::symbols::DEVICE_BOX.into(), ..Default::default() });
+    for (i, pg) in prj.pages.iter_mut().enumerate() {
+        pg.id = 100 + i as u64;
+    }
+    prj.pages[1].locked = true;
+    let types = symbol_types(&prj, &BTreeSet::new());
+    assert_eq!(types.keys().map(String::as_str).collect::<Vec<_>>(), ["heater", "lamp"], "unknown symbols and device boxes are left out");
+    assert_eq!(types["heater"], of_symbol_type(&prj, "heater", &BTreeSet::new()));
+    assert_eq!((types["heater"].placed.clone(), types["heater"].released, types["heater"].total()), (vec![(0, 1), (0, 2)], 1, 3));
+    // Placements on several pages take only what fits all of them.
+    let across = replacements_for(&prj, &[(0, 1), (1, 4)]);
+    assert!(across.iter().any(|r| r.key == "lamp") && across.iter().all(|r| r.key != "heater"));
+    assert_eq!(replacements(&prj, 0, &[1]), replacements_for(&prj, &[(0, 1)]));
+    assert!(replacements_for(&prj, &[(0, 1), (0, 3)]).iter().any(|r| r.key == "heater"), "a mixed selection may take either symbol");
+}
+
+#[test]
 fn copying_a_symbol_twice_gives_two_names() {
     use openecraft_core::model::SymbolInst;
     let mut prj = Project::default();

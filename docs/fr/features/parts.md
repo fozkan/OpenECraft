@@ -203,6 +203,25 @@ pièce.
   le modèle auquel elle a été associée ; `open_templates`, `unpaired_functions` et
   `place_open_template` listent les modèles libres et les fonctions sans modèle et placent une
   fonction à partir d'un modèle libre.
+- **Appareils à canaux (actionneurs KNX et similaires) :** un modèle de fonction peut nommer le
+  canal qu'il représente (sa description, `Channel A`) ; une fonction placée à partir de lui, par
+  `place_open_template` ou par *Appliquer les désignations*, reçoit ce nom comme texte de fonction, et
+  la liste des fonctions non placées l'affiche. Ainsi un actionneur est un seul appareil : sa vue
+  d'ensemble avec le raccordement au bus sur une page, chaque canal sur la page de son circuit
+  avec un renvoi vers la vue d'ensemble et retour, une ligne dans la nomenclature. Les articles
+  génériques `GEN.KNX-…` (alimentations, coupleur de ligne, routeur et interface IP, interface
+  USB, actionneurs de commutation de 4 à 24 canaux, variateurs, actionneurs de stores, de
+  chauffage et RGBW, entrées binaires) et les appareils KNX des catalogues fournis (ABB, Gira,
+  Hager, Jung, MDT, Schneider Electric, Siemens, Theben) portent de tels modèles.
+- **Bus KNX :** un appareil est un appareil KNX quand un de ses articles a `Bus: KNX` dans ses
+  données techniques (ou que son bus de terrain est KNX). Son adresse physique est la propriété
+  d'appareil *Adresse bus* (`1.1.5` ; une alimentation reçoit sa ligne, `1.1`). Le contrôle
+  `knx` signale les adresses qui n'en sont pas ou sont attribuées deux fois, les lignes sans
+  alimentation KNX, les lignes dont les appareils consomment plus de courant de bus que leurs
+  alimentations n'en fournissent (`Bus current: 10 mA` dans les données techniques, 10 mA quand
+  il manque) et les lignes de plus de 64 appareils ; l'évaluation *Appareils KNX* les liste par
+  ligne. En ligne de commande / MCP : `list_knx_devices`, et `number_knx_addresses` numérote une
+  ligne dans l'ordre du schéma.
 - **Numéros d'article qui ne diffèrent que par la casse** (`SIE.3RT2015` et
   `Sie.3rt2015`) : le contrôle `part_number_case` les signale.
 

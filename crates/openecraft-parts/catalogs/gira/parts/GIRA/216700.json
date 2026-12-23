@@ -1,0 +1,45 @@
+{
+  "id": "b8b8435b1373af0c8eb22d7c136e8de9",
+  "name": "GIRA.216700",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "GIRA.216700",
+  "item": {
+    "number": "GIRA.216700",
+    "type_number": "2167 00",
+    "order_number": "216700",
+    "manufacturer": "Gira",
+    "supplier": "",
+    "description": "KNX IP router, DC 24-30 V auxiliary supply, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)\nAuxiliary supply: 24-30 V DC",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

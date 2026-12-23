@@ -562,6 +562,7 @@ Its name	Jego nazwa
 Jumper number	Numer mostka
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Zachowaj połączenia (domyślnie): dołączone przewody rozciągają się, przesuwane przewody pozostają na punktach połączenia i przewodach, na których się kończą; false je odłącza
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Zachowaj stopień ochrony: wymiennik ciepła lub chłodziarka zamiast wentylatorów z filtrem
+Keep the position as given instead of rounding it to 4 mm	Zachowaj podaną pozycję zamiast zaokrąglać ją do 4 mm
 Keeps the whole project as a checkpoint: listed and compared with the revisions, without releasing one, locking pages or taking a revision index; with discard it removes the checkpoint of the name. Lists the checkpoints	Zachowuje cały projekt jako punkt kontrolny: wyświetlany i porównywany z rewizjami, bez wydawania żadnej, blokowania stron ani zajmowania indeksu rewizji; z discard usuwa punkt kontrolny o tej nazwie. Wyświetla punkty kontrolne
 Key figures of the project and a list of its device tags	Wskaźniki projektu i lista jego oznaczeń urządzeń
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Wskaźniki projektu: strony, symbole, przewody, urządzenia, artykuły, kable i wyniki kontroli

@@ -1,0 +1,85 @@
+{
+  "id": "ea565b9c8da30e4c3b3527ee71566d8c",
+  "name": "GIRA.216100",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "GIRA.216100",
+  "item": {
+    "number": "GIRA.216100",
+    "type_number": "2161 00",
+    "order_number": "216100",
+    "manufacturer": "Gira",
+    "supplier": "",
+    "description": "KNX blind actuator 8-gang AC 230 V / 4-gang DC 12-48 V, manual actuation, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "6 A",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 8",
+    "certificates": "",
+    "datasheet": "",
+    "width": 144,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "1 2 3",
+        "description": "Channel A up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "4 5 6",
+        "description": "Channel B up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "7 8 9",
+        "description": "Channel C up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "10 11 12",
+        "description": "Channel D up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "13 14 15",
+        "description": "Channel E up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "16 17 18",
+        "description": "Channel F up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "19 20 21",
+        "description": "Channel G up / down"
+      },
+      {
+        "kind": "Changeover",
+        "pins": "22 23 24",
+        "description": "Channel H up / down"
+      }
+    ],
+    "accessories": []
+  }
+}

@@ -10,6 +10,7 @@ fn a_command_names_the_right_it_lacks() {
         assert_eq!(missing(d.cmd, ProjectRole::Editor), None, "{}: an editor lacks only the right to release", d.id);
     }
     assert_eq!(missing(Cmd::WireTool, ProjectRole::Viewer), Some(ProjectRight::EditPages.title()));
+    assert_eq!(missing(Cmd::PlaceInAnotherRepresentation, ProjectRole::Viewer), Some(ProjectRight::EditPages.title()));
     assert_eq!(missing(Cmd::NewPage, ProjectRole::Reviewer), Some(ProjectRight::EditProject.title()));
     assert_eq!(missing(Cmd::ImportSymbols, ProjectRole::Viewer), Some(FunctionRight::EditLibrary.title()));
     assert_eq!(missing(Cmd::PrintAll, ProjectRole::Viewer), None, "a viewer exports");

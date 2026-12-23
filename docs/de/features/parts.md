@@ -196,6 +196,25 @@ importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodens
   den Bezeichnungen, die sie hatten. Eine Funktion behält die Vorlage, mit der sie gepaart
   wurde; `open_templates`, `unpaired_functions` und `place_open_template` listen die offenen
   Vorlagen und die Funktionen ohne eine und platzieren eine Funktion aus einer offenen Vorlage.
+- **Geräte mit Kanälen (KNX-Aktoren und ähnliche):** Eine Funktionsvorlage kann den Kanal nennen,
+  für den sie steht (ihre Beschreibung, `Channel A`); eine aus ihr platzierte Funktion, mit
+  `place_open_template` oder mit *Bezeichnungen übernehmen*, erhält diesen Namen als
+  Funktionstext, und die Liste der nicht platzierten Funktionen zeigt ihn. So ist ein Aktor ein
+  Gerät: seine Übersicht mit dem Busanschluss auf einer Seite, jeder Kanal auf der Seite seines
+  Stromkreises mit einem Querverweis zur Übersicht und zurück, eine Zeile in der Stückliste. Die
+  generischen Artikel `GEN.KNX-…` (Spannungsversorgungen, Linienkoppler, IP-Router und
+  -Schnittstelle, USB-Schnittstelle, Schaltaktoren mit 4 bis 24 Kanälen, Dimmer, Jalousie-,
+  Heizungs- und RGBW-Aktoren, Binäreingänge) und die KNX-Geräte der mitgelieferten Kataloge (ABB,
+  Gira, Hager, Jung, MDT, Schneider Electric, Siemens, Theben) tragen solche Vorlagen.
+- **KNX-Bus:** Ein Gerät ist ein KNX-Gerät, wenn einer seiner Artikel `Bus: KNX` in seinen
+  technischen Daten hat (oder sein Feldbus KNX ist). Seine physikalische Adresse ist die
+  Geräteeigenschaft *Busadresse* (`1.1.5`; eine Spannungsversorgung erhält ihre Linie, `1.1`). Die
+  Prüfung `knx` meldet Adressen, die keine sind oder doppelt vergeben, Linien ohne
+  KNX-Spannungsversorgung, Linien, deren Geräte mehr Busstrom ziehen, als ihre Versorgungen
+  liefern (`Bus current: 10 mA` in den technischen Daten, 10 mA, wo er fehlt), und Linien mit
+  mehr als 64 Geräten; die Auswertung *KNX-Geräte* listet sie nach Linie. Auf der Kommandozeile /
+  MCP: `list_knx_devices`, und `number_knx_addresses` nummeriert eine Linie in
+  Schaltplanreihenfolge.
 - **Artikelnummern, die sich nur in der Groß-/Kleinschreibung unterscheiden**
   (`SIE.3RT2015` und `Sie.3rt2015`): die Prüfung `part_number_case` warnt vor ihnen.
 

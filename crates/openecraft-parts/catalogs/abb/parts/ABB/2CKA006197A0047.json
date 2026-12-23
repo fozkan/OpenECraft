@@ -1,0 +1,70 @@
+{
+  "id": "c2c9e728f3c5580328aa0086d4001b9d",
+  "name": "ABB.2CKA006197A0047",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CKA006197A0047",
+  "item": {
+    "number": "ABB.2CKA006197A0047",
+    "type_number": "UD/S4.210.2.1",
+    "order_number": "2CKA006197A0047",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "KNX LED universal dimming actuator 4-fold, 210 W per channel, separate N per channel, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "",
+    "power": "4 x 210 W/VA, 1 x 600 W/VA",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 108,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2.1 2.2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "3.1 3.2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "4.1 4.2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

@@ -292,11 +292,15 @@ fn answer(success: bool, out: &str, last_error: &str) -> Result<Value, String> {
     }
 }
 
-/// The name of an uploaded EDZ file without folders; other files are refused.
+/// The name of an uploaded EDZ file without folders; other files are refused, and names
+/// with control characters, which could forge lines of the log.
 pub fn file_name(name: &str) -> Result<String, String> {
     let name = name.rsplit(['/', '\\']).next().unwrap_or("").trim();
     if name.len() <= 4 || !name.to_ascii_lowercase().ends_with(".edz") {
         return Err("only EDZ files (.edz) can be uploaded".into());
+    }
+    if name.chars().any(char::is_control) {
+        return Err("the file name contains control characters".into());
     }
     Ok(name.to_string())
 }

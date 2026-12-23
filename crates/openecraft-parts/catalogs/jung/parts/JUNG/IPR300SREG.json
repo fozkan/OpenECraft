@@ -1,0 +1,45 @@
+{
+  "id": "d63d16e39671e454217ef60ee28977c6",
+  "name": "JUNG.IPR300SREG",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "JUNG.IPR300SREG",
+  "item": {
+    "number": "JUNG.IPR300SREG",
+    "type_number": "IPR 300 SREG",
+    "order_number": "IPR300SREG",
+    "manufacturer": "Jung",
+    "supplier": "",
+    "description": "KNX IP router Secure, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

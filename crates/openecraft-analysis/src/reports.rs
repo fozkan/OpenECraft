@@ -77,6 +77,7 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::BoardOverview => electrical_reports::board_overview(prj, an),
         ReportKind::CopperBars => copper_bars(prj),
         ReportKind::AssemblyRatings => openecraft_core::assembly::plate(prj, netlist, conns),
+        ReportKind::KnxDevices => knx_devices(prj),
         k @ (ReportKind::PlcAssignment
         | ReportKind::TubingList
         | ReportKind::PctLoops
@@ -139,6 +140,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
     match k {
         ReportKind::RackElevation => layout_and_parts(rack_elevation),
         ReportKind::PvStrings => layout_and_parts(pv_strings),
+        ReportKind::KnxDevices => Some((vec![Pages, Rest, Parts], Arc::new(|rd: &Reader| Ok(knx_devices(&rd.view(&[Pages, Rest, Parts])))))),
         ReportKind::Lighting => layout_and_parts(openecraft_core::lighting::report::table),
         ReportKind::TerminalDiagram => Some((vec![Pages, Rest, Netlist, Open, Connections], Arc::new(move |rd: &Reader| Ok(terminal_diagram(&rd.view(&project), rd.netlist(), rd.open(), rd.connections()))))),
         ReportKind::CopperBars => layout_and_parts(copper_bars),
@@ -190,6 +192,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::SafetyFunctions => &["ISO 13849-1", "DIN EN ISO 13849-1", "Performance level", "SIL"],
         K::Verification => &["IEC 60204-1", "IEC 61439-1", "UL 508A", "NFPA 79", "ISO 13849-1"],
         K::BillOfMaterials => &["BOM", "Parts list"],
+        K::KnxDevices => &["KNX", "ETS", "Physical address", "Bus load", "Line coupler", "Physikalische Adresse", "Busspannungsversorgung"],
         K::DrillingPattern => &["Drilling plan", "Hole pattern", "Bohrbild", "NC"],
         K::StructureOverview => &["IEC 81346", "IEC 61355", "Legend", "Strukturkennzeichenübersicht"],
         K::CableTotals => &["Cable drums", "Kabeltrommel"],
@@ -418,6 +421,37 @@ fn installation_circuits(prj: &Project, an: &Analysis) -> Table {
         last[5] = tr("Total").into();
         last[6] = format!("{total:.1}");
         t.push(last, None);
+    }
+    t
+}
+
+/// The KNX devices by line and individual address: part, functions placed of those its parts
+/// provide, bus current; per line the current drawn and given.
+fn knx_devices(prj: &Project) -> Table {
+    use openecraft_core::knx;
+    let mut t = Table::with_widths(&[
+        (tr_const!("Line"), 0.5),
+        (tr_const!("Individual address"), 0.7),
+        (tr_const!("Device tag"), 0.7),
+        (tr_const!("Part"), 1.0),
+        (tr_const!("Description"), 2.0),
+        (tr_const!("Functions placed"), 0.6),
+        (tr_const!("Bus current (mA)"), 0.6),
+        (tr_const!("Power supply (mA)"), 0.6),
+    ]);
+    let devices = knx::devices(prj);
+    for (line, mut members) in knx::lines(&devices) {
+        members.sort_by(|a, b| a.address.cmp(&b.address).then_with(|| natural_cmp(&a.tag, &b.tag)));
+        let line_text = line.map(|l| l.to_string()).unwrap_or_default();
+        for d in &members {
+            let current = if d.is_supply() { String::new() } else if d.current_known { format!("{:.0}", d.bus_current) } else { format!("~{:.0}", d.bus_current) };
+            let supply = if d.is_supply() { format!("{:.0}", d.supply) } else { String::new() };
+            let functions = format!("{} / {}", d.functions.0, d.functions.1);
+            t.push(vec![line_text.clone(), d.address_text.clone(), d.tag.clone(), d.parts.join(", "), d.description.clone(), functions, current, supply], None);
+        }
+        let draw: f32 = members.iter().filter(|d| !d.is_supply()).map(|d| d.bus_current).sum();
+        let given: f32 = members.iter().map(|d| d.supply).sum();
+        t.push(vec![line_text, String::new(), String::new(), String::new(), tr_fmt!("Total of {} devices", members.len()), String::new(), format!("{draw:.0}"), format!("{given:.0}")], None);
     }
     t
 }

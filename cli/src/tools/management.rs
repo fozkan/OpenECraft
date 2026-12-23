@@ -134,6 +134,16 @@ pub static TOOLS: &[Tool] = &[
         run: merge_project_file,
     },
     Tool {
+        name: "setup_git",
+        help: tr_const!("Sets up the git repository of a project folder for OpenECraft: registers the merge driver (merge_project_file), so that changes to different records of one file merge without a conflict, and long paths on Windows"),
+        params: &[
+            optional("path", Kind::Str, tr_const!("Folder in the git work tree (default: the folder of the open project, on the command line the current folder)")),
+            optional("program", Kind::Str, tr_const!("The command line program git runs as the merge driver (default: this program)")),
+        ],
+        needs_project: false,
+        run: setup_git,
+    },
+    Tool {
         name: "resolve_client_clash",
         help: tr_const!("Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)"),
         params: &[optional("theirs", Kind::Str, tr_const!("Git revision of the other side (default: the upstream branch of the current one)"))],
@@ -654,6 +664,103 @@ fn merge_project_file(_: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         Err(tr_fmt!("{}: {} conflicts, the values of this side were kept: {}", name, merged.conflicts.len(), merged.conflicts.join(", ")))
     }
+}
+
+/// The program git runs as the merge driver when this one, `exe`, set it up, and the word it needs before the command.
+/// An AppImage (`appimage`, mounted at `appdir`) runs from a folder that is gone when it ends: there the image itself.
+fn driver_program(exe: &Path, appimage: Option<&Path>, appdir: Option<&Path>) -> (String, &'static str) {
+    match (appimage, appdir) {
+        (Some(image), Some(mounted)) if image.is_absolute() && mounted.is_absolute() && exe.starts_with(mounted) => (image.display().to_string(), "cli "),
+        _ => (openecraft_core::fsys::display_path(exe), ""),
+    }
+}
+
+/// The settings `setup_git` gives the repository: the merge driver run as `program` (with `word` before the command),
+/// and long paths. git hands the driver to a shell, so the program is quoted for it.
+fn git_settings(program: &str, word: &str) -> [(&'static str, String); 3] {
+    let program = if cfg!(windows) { program.replace('\\', "/") } else { program.to_string() };
+    // git replaces %-placeholders in the whole line, also in the path of the program.
+    let program = program.replace('%', "%%").replace('\'', r"'\''");
+    [
+        ("merge.openecraft.name", "OpenECraft split project".to_string()),
+        ("merge.openecraft.driver", format!("'{program}' {word}merge_project_file --base %O --ours %A --theirs %B --name %P")),
+        ("core.longpaths", "true".to_string()),
+    ]
+}
+
+/// Runs git for the repository `dir` lies in, also when the environment names another one (a call from a git hook):
+/// whether it succeeded, and its output.
+fn repository_git(dir: &Path, args: &[&str]) -> Result<(bool, String), String> {
+    let mut git = std::process::Command::new("git");
+    for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_CONFIG"] {
+        git.env_remove(name);
+    }
+    let out = git.arg("-C").arg(dir).args(args).stdin(std::process::Stdio::null()).output().map_err(|e| tr_fmt!("Cannot run git: {}", openecraft_i18n::io_error(&e)))?;
+    let text = if out.status.success() { out.stdout } else { out.stderr };
+    Ok((out.status.success(), String::from_utf8_lossy(&text).trim().to_string()))
+}
+
+fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let given = |name: &str| a.str(name).filter(|v| !v.trim().is_empty());
+    let agent = s.origin == openecraft_core::engine::Origin::Mcp;
+    let dir = match given("path").map(PathBuf::from).or_else(|| s.folder()) {
+        Some(dir) => dir,
+        None if agent => return Err(tr("Name the folder: no project folder is open").into()),
+        // The command line opens no project for this tool: the folder it is called in, as git does.
+        None => std::env::current_dir().map_err(|e| openecraft_i18n::io_error(&e))?,
+    };
+    // git runs the program at every merge: only the user names another one than this.
+    if given("program").is_some() && agent {
+        return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr("Only the command line names another program for git to run").to_string()));
+    }
+    match repository_git(&dir, &["rev-parse", "--is-inside-work-tree"])? {
+        (true, inside) if inside == "true" => {}
+        // A repository of another user, which git refuses until this setting names it, or no folder at all.
+        (false, said) if said.contains("safe.directory") || !dir.is_dir() => return Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
+        _ => return Err(tr_fmt!("{} is not in a git work tree: run git init first", dir.display())),
+    }
+    // The repository can lie around the folder or elsewhere (a linked worktree, a submodule): an MCP server confined to
+    // a folder writes no settings outside it.
+    if let Some(root) = s.mcp_root.as_deref() {
+        let (found, common) = repository_git(&dir, &["rev-parse", "--git-common-dir"])?;
+        if !found {
+            return Err(tr_fmt!("git {} failed: {}", "rev-parse", common));
+        }
+        let config = crate::mcp::resolve(&crate::mcp::resolve(&dir).join(common).join("config"));
+        if !config.starts_with(crate::mcp::resolve(root)) {
+            let config = openecraft_core::fsys::display_path(&config);
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{config} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", root.display())));
+        }
+    }
+    let (program, word) = match given("program") {
+        Some(p) => (p.to_string(), ""),
+        None => {
+            let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
+            driver_program(&std::env::current_exe().map_err(|e| e.to_string())?, env("APPIMAGE").as_deref(), env("APPDIR").as_deref())
+        }
+    };
+    let (mut set, mut replaced) = (Map::new(), Map::new());
+    for (key, value) in git_settings(&program, word) {
+        match repository_git(&dir, &["config", "--local", "--get", key])? {
+            (true, old) if old == value => {}
+            (known, old) => {
+                let (done, message) = repository_git(&dir, &["config", "--local", "--replace-all", key, &value])?;
+                if !done {
+                    return Err(tr_fmt!("git {} failed: {}", format!("config {key}"), message));
+                }
+                if known {
+                    replaced.insert(key.to_string(), old.into());
+                }
+            }
+        }
+        set.insert(key.to_string(), value.into());
+    }
+    let mut out = json!({ "folder": dir.display().to_string(), "set": set });
+    // What the user had set before, to put it back by hand.
+    if !replaced.is_empty() {
+        out["replaced"] = replaced.into();
+    }
+    Ok(out)
 }
 
 fn resolve_client_clash(s: &mut Session, a: &Args) -> Result<Value, String> {

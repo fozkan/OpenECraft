@@ -561,6 +561,7 @@ Its name	Dess namn
 Jumper number	Bygelnummer
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Behåll anslutningarna (standard): anslutna ledningar sträcks, flyttade ledningar stannar kvar på anslutningspunkterna och ledningarna där de slutar; false kopplar loss dem
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Behåll kapslingsklassen: värmeväxlare eller kylaggregat i stället för filterfläktar
+Keep the position as given instead of rounding it to 4 mm	Behåll positionen som den är angiven i stället för att avrunda den till 4 mm
 Keeps the whole project as a checkpoint: listed and compared with the revisions, without releasing one, locking pages or taking a revision index; with discard it removes the checkpoint of the name. Lists the checkpoints	Sparar hela projektet som en kontrollpunkt: listad och jämförd med revisionerna, utan att släppa någon, låsa sidor eller ta ett revisionsindex; med discard tas kontrollpunkten med det namnet bort. Listar kontrollpunkterna
 Key figures of the project and a list of its device tags	Projektets nyckeltal och en lista över dess apparatbeteckningar
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projektets nyckeltal: sidor, symboler, ledningar, apparater, artiklar, kablar och kontrollresultat

@@ -1,0 +1,45 @@
+{
+  "id": "0c794bdcd5c86038b4944183ef45ea1f",
+  "name": "THEB.9070770",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "THEB.9070770",
+  "item": {
+    "number": "THEB.9070770",
+    "type_number": "IPsecure Router KNX",
+    "order_number": "9070770",
+    "manufacturer": "Theben",
+    "supplier": "",
+    "description": "KNX IP router Secure, also line coupler, 12-30 V DC or PoE, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)\nAuxiliary supply: 12-30 V DC or PoE",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

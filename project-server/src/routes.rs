@@ -1090,7 +1090,7 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(r
     }
     let refused = || {
         lock_server(&state).throttle.failed(&req.user, client, Instant::now());
-        log::warn!("failed sign-in of '{}'", req.user.trim());
+        log::warn!("failed sign-in of '{}'", openecraft_auth::log_text(&req.user));
         AppError::new(StatusCode::UNAUTHORIZED, "wrong user name or password".into())
     };
     let (local, directories) = {

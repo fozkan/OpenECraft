@@ -31,6 +31,9 @@ pub use txn::{ClientId, Origin, Txn};
 pub use resume::{Past, Who};
 pub use writes::{Conflict, Writers};
 
+/// The undo steps kept when the settings name no number.
+pub const MAX_STEPS: usize = 200;
+
 pub struct Engine {
     prj: Project,
     log: Log,

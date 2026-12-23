@@ -1,0 +1,45 @@
+{
+  "id": "d69afbe8ad5d18358245a2fefe23ba4b",
+  "name": "JUNG.IPS300SREG",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "JUNG.IPS300SREG",
+  "item": {
+    "number": "JUNG.IPS300SREG",
+    "type_number": "IPS 300 SREG",
+    "order_number": "IPS300SREG",
+    "manufacturer": "Jung",
+    "supplier": "",
+    "description": "KNX IP interface Secure, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP interface (KNXnet/IP tunnelling)",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

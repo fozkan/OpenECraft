@@ -26,7 +26,7 @@ fn step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Project) ->
 
 /// Runs the command `name` of a plugin with `args` as one undo step; refused, saying why, when its plugin is switched
 /// off. When it fails nothing changes.
-fn command_step(session: &mut Session, plugins: &openecraft_api::Plugins, name: &str, args: serde_json::Value) -> Result<serde_json::Value, String> {
+pub(super) fn command_step(session: &mut Session, plugins: &openecraft_api::Plugins, name: &str, args: serde_json::Value) -> Result<serde_json::Value, String> {
     if plugins.command(name).is_none() {
         return Err(tr("The plugin of this command is switched off").to_string());
     }
@@ -96,6 +96,7 @@ impl App {
             Cmd::RenameDevice | Cmd::PartSelection => self.selected_tag().is_some(),
             Cmd::EditSymbol => self.selected_symbol().is_some(),
             Cmd::ReplaceSymbol => !self.view_only() && self.plugins.command("update_symbol").is_some() && !self.replace_targets().is_empty(),
+            Cmd::PlaceInAnotherRepresentation => !self.view_only() && !self.simulation.sim.running() && self.plugins.command("place_function").is_some() && self.another_representation().is_some(),
             Cmd::CopySymbolToProject => !self.view_only() && self.plugins.command("copy_symbol_to_project").is_some() && self.selected_builtin_symbol().is_some(),
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.view_only() && self.can_rename_cable(),
@@ -336,6 +337,56 @@ impl App {
     pub(super) fn selected_tag(&self) -> Option<String> {
         let page = self.session.prj.pages.get(self.session.page)?;
         page.symbols.iter().find(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.tag.clone())
+    }
+
+    /// Draws a function once more as the canvas asks (Place in another representation), through the command
+    /// `place_function`, so that its refusals and its plugin apply as on the command line.
+    pub(super) fn place_function(&mut self, ctx: &egui::Context, req: crate::editor::PlaceFunction) {
+        let Some(page) = self.session.prj.pages.get(req.page).map(openecraft_core::structure::page_full_name) else { return };
+        if let Some(user) = self.function_held_by(&req) {
+            return self.notify_error(ctx, tr_fmt!("Locked by {} on the project server – read only", user));
+        }
+        // Where the pointer snapped, also off the grid of 4 mm.
+        let args = json!({ "id": req.function, "page": page, "symbol": req.symbol, "x": req.at.x, "y": req.at.y, "rotation": u32::from(req.rot) * 90, "mirror": req.mirror, "exact": true });
+        match command_step(&mut self.session, &self.plugins, "place_function", args) {
+            Ok(v) => {
+                if let Some(id) = v["id"].as_u64() {
+                    self.editor.selection = [id].into();
+                }
+                if let Some(n) = v["wires_cut"].as_u64().filter(|n| *n > 0) {
+                    self.notify(ctx, tr_fmt!("The new symbol cuts {} wires", n));
+                }
+            }
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
+    /// The other user of a shared project who holds a page `req` would change beside the one clicked: a function drawn
+    /// only in single-line passes to its multi-line symbol, which changes its other symbols too.
+    fn function_held_by(&self, req: &crate::editor::PlaceFunction) -> Option<String> {
+        use openecraft_core::symbols::Func;
+        let prj = &self.session.prj;
+        let function = prj.function_id(req.function).ok()?;
+        let overview = |sym: &str| prj.symbol(sym).is_some_and(|d| d.func == Func::Overview);
+        let (_, s) = openecraft_core::properties::find_symbol(prj, function)?;
+        if !overview(&s.sym) || overview(&req.symbol) || prj.pages[req.page].kind == PageKind::Overview {
+            return None;
+        }
+        (0..prj.pages.len()).filter(|i| prj.pages[*i].symbols.iter().any(|s| s.id == function || s.function == function)).find_map(|i| self.page_holder(i))
+    }
+
+    /// The one selected symbol of a function and the symbol that draws it once more:
+    /// its single-line or multi-line counterpart, otherwise its own (overview pages).
+    pub(super) fn another_representation(&self) -> Option<(u64, &'static str)> {
+        let page = self.session.prj.pages.get(self.session.page)?;
+        let mut selected = page.symbols.iter().filter(|s| self.editor.selection.contains(&s.id));
+        let s = selected.next().filter(|_| self.editor.selection.len() == 1)?;
+        let prj = &self.session.prj;
+        // The same rule as the operation: a symbol of a device, not of a cable.
+        openecraft_core::placement_ops::drawn(prj, s.id).ok()?;
+        let own = prj.symbol(&s.sym)?;
+        let other = openecraft_core::singleline::single_of(&s.sym).or_else(|| openecraft_core::singleline::multi_of(&s.sym));
+        Some((s.id, other.and_then(|k| prj.symbol(k)).map_or(own.key, |d| d.key)))
     }
 
     /// The user symbol of the project the selection is placed with, if any: its
@@ -640,6 +691,7 @@ impl App {
             }
             Cmd::CommandSearch => self.search.open(),
             Cmd::CommandLine => self.search.line_focus = true,
+            Cmd::SelectAll if self.editor.text_mode => self.editor.select_all_texts(),
             Cmd::SelectAll => {
                 let pg = &self.session.prj.pages[page];
                 self.editor.selection = ops::all_ids(pg).into_iter().filter(|id| graphics::item_layer(pg, *id).is_none_or(|l| !graphics::locked(&self.session.prj, l))).collect();
@@ -770,6 +822,12 @@ impl App {
                 }
             }
             Cmd::ReplaceSymbol => self.open_replace_symbol(ctx),
+            Cmd::PlaceInAnotherRepresentation => {
+                if let Some((id, key)) = self.another_representation() {
+                    self.set_tool(Tool::Place(key));
+                    self.editor.place_function = Some(id);
+                }
+            }
             Cmd::CopySymbolToProject => self.copy_symbol_to_project(ctx),
             Cmd::ShowInLayout | Cmd::ShowIn3d => {
                 if self.page_pick().is_empty() {

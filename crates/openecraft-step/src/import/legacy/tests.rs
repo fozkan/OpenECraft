@@ -4,27 +4,32 @@ use super::*;
 /// vertices at 0°, 90° and 180°.
 #[test]
 fn arcs_get_their_range_from_their_vertices() {
-    use cadmpeg_ir::geometry::Curve;
+    use cadmpeg_ir::features::FinitePoint3;
+    use cadmpeg_ir::geometry::{analytic::CircleCurve, Curve};
     use cadmpeg_ir::ids::{CurveId, EdgeId, PointId, VertexId};
-    use cadmpeg_ir::topology::{Edge, Point, Vertex};
+    use cadmpeg_ir::topology::{Edge, EdgeCarrier, Point, Vertex};
     use std::f64::consts::{FRAC_PI_2, PI, TAU};
-    let mut ir = CadIr::empty(Default::default());
+    let mut ir = CadIr::empty();
+    let point = |k: usize| PointId::mint(format!("test:brep:point#{k}")).unwrap();
+    let vertex = |k: usize| VertexId::mint(format!("test:brep:vertex#{k}")).unwrap();
+    let circle = CurveId::mint("test:brep:curve#0").unwrap();
     for (k, (x, y)) in [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)].into_iter().enumerate() {
-        ir.model.points.push(Point { id: PointId(format!("p{k}")), position: IrPoint::new(x, y, 0.0), source_object: None });
-        ir.model.vertices.push(Vertex { id: VertexId(format!("v{k}")), point: PointId(format!("p{k}")), tolerance: None });
+        ir.model.points.push(Point::new(point(k), FinitePoint3::new(IrPoint::new(x, y, 0.0)).unwrap(), None));
+        ir.model.vertices.push(Vertex { id: vertex(k), point: point(k), tolerance: None });
     }
     ir.model.curves.push(Curve {
-        id: CurveId("c".into()),
-        geometry: CurveGeometry::Circle { center: IrPoint::new(0.0, 0.0, 0.0), axis: IrVector::new(0.0, 0.0, 2.0), ref_direction: IrVector::new(3.0, 0.0, 0.0), radius: 1.0 },
+        id: circle.clone(),
+        geometry: CurveGeometry::Solved(SolvedCurveGeometry::Circle(CircleCurve::try_new(IrPoint::new(0.0, 0.0, 0.0), IrVector::new(0.0, 0.0, 1.0), IrVector::new(1.0, 0.0, 0.0), 1.0).unwrap())),
+        parameter_range: None,
         source_object: None,
     });
     let edges = [(0, 1), (1, 0), (2, 2), (1, 2)];
     for (k, (start, end)) in edges.into_iter().enumerate() {
-        let id = EdgeId(format!("e{k}"));
-        ir.model.edges.push(Edge { id, curve: Some(CurveId("c".into())), start: VertexId(format!("v{start}")), end: VertexId(format!("v{end}")), param_range: None, tolerance: None });
+        let id = EdgeId::mint(format!("test:brep:edge#{k}")).unwrap();
+        ir.model.edges.push(Edge { id, carrier: EdgeCarrier::unbounded(Some(circle.clone())), start: vertex(start), end: vertex(end), tolerance: None });
     }
     fill_arc_ranges(&mut ir);
-    let ranges: Vec<[f64; 2]> = ir.model.edges.iter().map(|e| e.param_range.unwrap()).collect();
+    let ranges: Vec<[f64; 2]> = ir.model.edges.iter().map(|e| e.param_range().unwrap().get()).collect();
     // Counter-clockwise from start to end; a closed edge once round.
     for (got, want) in ranges.iter().zip([[0.0, FRAC_PI_2], [FRAC_PI_2, TAU], [PI, PI + TAU], [FRAC_PI_2, PI]]) {
         assert!((got[0] - want[0]).abs() < 1e-9 && (got[1] - want[1]).abs() < 1e-9, "{got:?} != {want:?}");
@@ -45,6 +50,27 @@ fn placements_written_from_the_assembly_to_the_part_are_found() {
     assert_eq!(reversed_placements(&entities(&file)), HashSet::from([1102, 1112]));
     assert!(reversed_placements(&entities(&turned_assembly())).is_empty());
     assert_size(&read(file.as_bytes(), &|_| false, &ImportOptions::default()).unwrap().0, [50.0, 20.0, 30.0]);
+}
+
+/// cadmpeg goes by the order of the two representations in the relationship, which need not
+/// be the one of the two placements.
+#[test]
+fn placements_are_read_by_what_they_belong_to() {
+    use super::super::tests::turned_assembly;
+    let size = |file: &str| read(file.as_bytes(), &|_| false, &ImportOptions::default()).unwrap().0;
+    // The representation of the assembly first, both placements from the assembly.
+    let swapped = turned_assembly().replace("REPRESENTATION_RELATIONSHIP('','',#10,#1004)", "REPRESENTATION_RELATIONSHIP('','',#1004,#10)");
+    assert!(reversed_placements(&entities(&swapped)).is_empty());
+    assert_eq!(decoded_reversed(&entities(&swapped)), HashSet::from([1102, 1112]));
+    assert_size(&size(&swapped), [50.0, 20.0, 30.0]);
+    // The representation of the part first, the placement in the assembly before the origin.
+    let mut file = turned_assembly().replacen("#10 = SHAPE_REPRESENTATION('', (#16), #11);", "#10 = SHAPE_REPRESENTATION('', (#16,#980), #11);\n#980 = AXIS2_PLACEMENT_3D('',#1006,#1007,#1008);", 1);
+    for placement in [1101, 1111] {
+        file = file.replacen(&format!("ITEM_DEFINED_TRANSFORMATION('','',#1009,#{placement});"), &format!("ITEM_DEFINED_TRANSFORMATION('','',#{placement},#980);"), 1);
+    }
+    assert_eq!(reversed_placements(&entities(&file)), HashSet::from([1102, 1112]));
+    assert!(decoded_reversed(&entities(&file)).is_empty());
+    assert_size(&size(&file), [50.0, 20.0, 30.0]);
 }
 
 #[test]

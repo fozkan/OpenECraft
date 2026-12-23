@@ -13,6 +13,16 @@ fn passwords_are_hashed_and_verified() {
 }
 
 #[test]
+fn passwords_hashed_before_argon2_0_6_still_verify() {
+    // Written by argon2 0.5, as the servers have stored it.
+    let hash = "$argon2id$v=19$m=19456,t=2,p=1$MASgXjT6u4XsBL8pRhAonw$yZpSxhi2ktOWFhWzjZfFSSLIUpa53g3TjeWZFVkiXhk";
+    assert!(verify_password("s3cret", hash));
+    assert!(!verify_password("S3cret", hash));
+    let new = hash_password("s3cret").unwrap();
+    assert!(new.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"), "the cost has not changed: {new}");
+}
+
+#[test]
 fn unknown_accounts_check_a_password_too() {
     let hash = hash_password("s3cret").unwrap();
     assert!(verify_account_password("s3cret", Some(&hash)));

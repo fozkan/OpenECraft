@@ -1718,7 +1718,7 @@ pub fn part_picture(ui: &mut egui::Ui, part: &Part, max: f32) {
         return;
     }
     if let Some(texture) = picture_texture(ui.ctx(), &part.picture) {
-        let size = texture.size_vec2();
+        let size = texture.resolution_vec2();
         let scale = (max / size.x.max(size.y)).min(1.0);
         ui.add(egui::Image::new((texture.id(), size * scale)));
     }

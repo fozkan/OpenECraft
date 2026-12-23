@@ -14,6 +14,7 @@ fn list_frame(ctx: &egui::Context, offset: f32, count: usize) -> (Vec<(usize, eg
         ..Default::default()
     }, |ui| {
         rows.clear();
+        ui.spacing_mut().item_spacing.y = 3.0;
         let output = egui::ScrollArea::vertical().vertical_scroll_offset(offset).show(ui, |ui| {
             visible_rows(ui, 26.0, count, |ui, index| {
                 let response = ui.button(index.to_string());

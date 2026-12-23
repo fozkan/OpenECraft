@@ -28,6 +28,14 @@ fn only_edz_files_are_taken_by_their_name() {
 }
 
 #[test]
+fn upload_names_have_no_control_characters() {
+    for name in ["a\nb.edz", "a\r\n[INFO] forged.edz", "a\tb.edz", "a\u{1b}[2K.edz", "a\0.edz", "a\u{85}b.edz"] {
+        assert!(file_name(name).is_err(), "{name:?}");
+    }
+    assert_eq!(file_name("Müller & Söhne (2).edz\n").unwrap(), "Müller & Söhne (2).edz");
+}
+
+#[test]
 fn the_importer_reaches_the_server_on_this_machine() {
     assert_eq!(local_address("0.0.0.0:8095".parse().unwrap()), "http://127.0.0.1:8095");
     assert_eq!(local_address("[::]:8090".parse().unwrap()), "http://[::1]:8090");

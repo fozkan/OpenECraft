@@ -108,9 +108,10 @@ fn ring_edges_are_split_in_two() {
     let mut b = Builder::new(&model);
     let all: Vec<usize> = (0..model.faces.len()).collect();
     assert!(b.body(&ix, &all).is_empty());
-    assert_eq!(b.ir.model.edges.len(), 4);
-    assert!(b.ir.model.edges.iter().all(|e| e.start != e.end));
-    let ranges: Vec<[f64; 2]> = b.ir.model.edges.iter().filter_map(|e| e.param_range).collect();
+    let edges = &b.ir.ir.model.edges;
+    assert_eq!(edges.len(), 4);
+    assert!(edges.iter().all(|e| e.start != e.end));
+    let ranges: Vec<[f64; 2]> = edges.iter().filter_map(|e| e.param_range()).map(|r| r.get()).collect();
     assert_eq!(ranges[0], [0.0, std::f64::consts::PI]);
     assert_eq!(ranges[1], [std::f64::consts::PI, std::f64::consts::TAU]);
     // Each face on its own meshes too (the fallback when one face fails).

@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	Vestavěné rámečky nelze měnit; chcete-li některý upravit, zkopírujte jej.
 Built-in style	Vestavěný styl
 Built-in title blocks are read only – use “Copy as new” to make your own.	Vestavěná rohová razítka jsou jen pro čtení – pomocí „Kopírovat jako nové“ vytvoříte vlastní.
+Bulk replace symbols	Hromadně nahradit symboly
 Bundle Ø	Ø svazku
 Bus	Sběrnice
 Bus system	Sběrnicový systém
@@ -467,6 +468,7 @@ Choose image…	Vybrat obrázek…
 Choose pages	Vybrat stránky
 Choose the building.	Vyberte budovu.
 Choose the symbol to draw instead	Vyberte symbol, který se nakreslí místo něj
+Choose the symbol to replace	Zvolte symbol, který se nahradí
 Chooses the pages whose structure starts with this	Vybere stránky, jejichž struktura tímto začíná
 Circle	Kružnice
 Circuits of a generic manifold	Okruhy obecného rozdělovače
@@ -486,6 +488,7 @@ Click in a room to place {}	Klikněte do místnosti pro umístění {}
 Click in the panel layout: a single item of an assembly	Klepnutí v rozvržení rozváděče: jediná položka sestavy
 Click into the page to place the image	Kliknutím do stránky umístíte obrázek
 Click into the page to place {}	Kliknutím do stránky umístíte {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Kliknutím na stránku nakreslíte funkci ještě jednou, např. na jednopólové nebo přehledové stránce · {} otočit · {} zrcadlit · Esc nebo pravé tlačítko zruší
 Click on a roof of building {}	Klikněte na střechu budovy {}
 Click on a wall	Klikněte na stěnu
 Click on a wire to place the connection definition point	Kliknutím na vodič umístíte bod definice spojení
@@ -683,6 +686,7 @@ Crossed wires	Překřížené vodiče
 Ctrl + click on the text opens it as well	Ctrl + kliknutí na text jej také otevře
 Ctrl+A	Ctrl+A
 Current at maximum power	Proud při maximálním výkonu
+Current page only	Jen aktuální stránka
 Current passes through	Proud prochází
 Current-carrying capacity: {} × IEC 60204-1, table 6	Proudová zatížitelnost: {} × IEC 60204-1, tabulka 6
 Current: {} A	Proud: {} A
@@ -910,6 +914,8 @@ Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířk
 Drawing as new page	Výkres jako nová stránka
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Vykreslí vybraná umístění symbolu v celém projektu jiným symbolem v jednom kroku zpět, aniž by se musela vybírat na stránkách
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Nakreslí funkci vybraného symbolu ještě jednou, např. na jednopólové nebo přehledové stránce: nový symbol zobrazuje její data
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary nad ostatní stejného druhu
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary pod ostatní stejného druhu
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
@@ -1732,6 +1738,7 @@ New stair	Nové schodiště
 New sub-page	Nová podstránka
 New subsection	Nový pododdíl
 New swing frame	Nový výklopný rám
+New symbol	Nový symbol
 New tag for {}	Nové označení pro {}
 New terminal strip	Nová svorkovnice
 New terminal strip…	Nová svorkovnice…
@@ -1786,6 +1793,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Zatím žádná makra. Vyberte prvky ve schématu a uložte je jako makro.
 No modules: plug in PLC cards of the schematic.	Žádné moduly: zasuňte karty PLC ze schématu.
 No numbers for	Bez čísel pro
+No other symbol fits these placements	Těmto umístěním nevyhovuje žádný jiný symbol
 No panel items: place the devices in the panel layout.	Žádné prvky rozváděče: umístěte přístroje v rozvržení rozváděče.
 No part matches.	Žádný díl neodpovídá.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Zatím žádné artikly označené pro montáž na podlahu. Označte artikl ve správě artiklů: editor artiklů › Montážní data › Montáž na podlahu.
@@ -1794,6 +1802,7 @@ No parts of the product group Cables in the parts database.	V databázi artiklů
 No parts of the product group Marking in the parts database.	V databázi artiklů nejsou žádné artikly skupiny produktů Marking.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Žádné artikly: přiřaďte pouzdra ve vlastnostech kolíku (artikly s funkcí Kolík konektoru určují počet pólů).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	V technických datech dílu chybí rozložení pinů: piny jsou zobrazeny v řadě (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Není zaškrtnuto žádné umístění k nahrazení
 No plugin adds a pane.	Žádný plugin nepřidává panel.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Žádné konektory: nejprve umístěte do schématu kolíky konektorů (skupina symbolů Konektory).
 No problems found	Nebyly nalezeny žádné problémy
@@ -1813,6 +1822,7 @@ No stations: add one or use the automatic configuration.	Žádné stanice: přid
 No string yet: the modules are not connected.	Zatím žádný string: moduly nejsou zapojeny.
 No subprojects were taken out of this project.	Z tohoto projektu nebyly vyčleněny žádné podprojekty.
 No symbol found	Nenalezen žádný symbol
+No symbol that can be replaced is placed in the project.	V projektu není umístěn žádný symbol, který lze nahradit.
 No terminal strips: place terminals in a schematic first.	Žádné svorkovnice: nejprve umístěte svorky do schématu.
 No user symbols yet. Create one or copy a built-in symbol.	Zatím žádné uživatelské symboly. Vytvořte nový nebo zkopírujte vestavěný symbol.
 No voltage: no source reaches this wire	Bez napětí: k tomuto vodiči nedosáhne žádný zdroj
@@ -2107,6 +2117,7 @@ Place an enclosure, device or machine location at this node	Umístit skříň, p
 Place connection definition point	Umístit bod definice spojení
 Place connection points	Umístit připojovací body
 Place functions of this device	Umístit funkce tohoto přístroje
+Place in another representation	Umístit v jiném zobrazení
 Place in schematic	Umístit ve schématu
 Place in the building	Umístění v budově
 Place in the plant	Umístění v zařízení
@@ -2129,6 +2140,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Zástupné symboly: {n} čítač (počítá se pro každou hodnotu zbytku), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Bez {n} sdílejí spojení se stejným textem stejné číslo.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Zástupné symboly: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Schémata umístění
+Placements: {} of {} checked	Umístění: zaškrtnuto {} z {}
 Places	Místa
 Placing symbols	Umístění symbolů
 Placing {}	Umísťování {}
@@ -2365,6 +2377,7 @@ Replace part…	Nahradit artikl…
 Replace text	Nahradit text
 Replace with	Nahradit čím
 Replace {}	Nahradit {}
+Replace {} symbols	Nahradit symboly: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Nahrazeno verzí z projektového serveru: {}. Vaše verze zůstává v podokně Projektový server.
 Replaced when the configurator generates again; switch off to keep the page	Při dalším generování se nahradí; vypněte, chcete-li stránku zachovat
 Replaced while you held no lock	Nahrazeno, když jste nedrželi zámek
@@ -2374,6 +2387,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Nahradí obsah rámečků maker, jejichž makro se změnilo v knihovně
 Replaces the current version with yours as a change you can undo; the next save stores it	Nahradí aktuální verzi vaší jako změnu, kterou lze vrátit; příští uložení ji uloží
 Replaces the pages of this block	Nahradí stránky tohoto bloku
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Nahradí symbol mnoha umístění v celém projektu v jednom kroku zpět: zvolte umístěný symbol, zaškrtněte jeho umístění a zvolte symbol, kterým se vykreslí.
 Reply	Odpovědět
 Reply…	Odpovědět…
 Report a bug	Nahlásit chybu
@@ -2859,6 +2873,7 @@ Switches, push buttons and room thermostats	Spínače, tlačítka a prostorové 
 Symbol editor	Editor symbolů
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Import tabulky symbolů se nezdařil: {}
+Symbol to replace	Nahrazovaný symbol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboly a vodiče na této stránce se kreslí, ale nevyhodnocují (žádné přístroje, spojení ani výkazy).
 Symbols placed next get this device tag (contacts are numbered on)	Symboly umístěné jako další dostanou toto označení přístroje (kontakty se číslují dál)
 Symbols using it go back to their built-in definition	Symboly, které ji používají, opět dostanou vestavěnou definici
@@ -3024,6 +3039,7 @@ The name {} is used twice: rename one of them	Název {} se používá dvakrát: 
 The names of its pages follow	Názvy jeho stránek se změní s ním
 The names of the pages follow	Názvy stránek se změní s tím
 The new features of every version of OpenECraft, one page per version	Nové funkce každé verze OpenECraft, jedna stránka na verzi
+The new symbol cuts {} wires	Vodiče přerušené novým symbolem: {}
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Další kliknutí nebo zadaný bod se stane základním bodem této stránky: stavový řádek ukazuje souřadnice vůči němu a zadané x y začínají od něj; !x y zadá bod stránky
 The object has changed in the meantime	Objekt se mezitím změnil
 The open project already has your version	Otevřený projekt již obsahuje vaši verzi
@@ -3731,6 +3747,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} z {} vodičů přiřazeno k žílám {}
 {} of {} wires numbered	Očíslováno {} z {} vodičů
 {} on generated pages were left as they are	{} na vytvořených stránkách zůstalo beze změny
+{} on released or generated pages or on pages locked by other users stay as they are	{} na uvolněných nebo generovaných stránkách nebo na stránkách uzamčených jinými uživateli zůstává beze změny
 {} on released pages were left as they are	{} na uvolněných stránkách zůstalo beze změny
 {} on {}	{} na {}
 {} options switched	Přepnuto {} voleb

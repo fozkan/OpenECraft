@@ -1,0 +1,50 @@
+{
+  "id": "8ba263778a994eba56a7672d51d77267",
+  "name": "ABB.2CDG110146R0011",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDG110146R0011",
+  "item": {
+    "number": "ABB.2CDG110146R0011",
+    "type_number": "SV/S30.640.5.1",
+    "order_number": "2CDG110146R0011",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "KNX power supply 640 mA with diagnostics and integrated choke, additional 30 V DC output, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Power supplies, transformers",
+    "subgroup": "Power supply",
+    "identifier": "T",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "110-230 V AC",
+    "current": "640 mA",
+    "power": "",
+    "tech_data": "Bus: KNX\nOutput current: 640 mA\nAuxiliary output: 30 V DC",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "L N KNX+ KNX-",
+        "description": ""
+      },
+      {
+        "kind": "Generic",
+        "pins": "AUX+ AUX-",
+        "description": "Auxiliary voltage 30 V DC"
+      }
+    ],
+    "accessories": []
+  }
+}

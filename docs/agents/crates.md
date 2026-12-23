@@ -16,6 +16,7 @@ What each crate holds. Extend the table when you add or layer a crate (`AGENTS.m
 | `openecraft-harness-formats` | `crates/openecraft-harness-formats` | Harness exchange files: KBL (VDA 4964), the harness interface (JSON, wire processing list), the files of wire processing machines |
 | `openecraft-dxf` | `crates/openecraft-dxf` | DXF drawings read into pages and symbols |
 | `openecraft-dwg` | `crates/openecraft-dwg` | DWG drawings written and read (`acadrust`) |
+| `openecraft-visio` | `crates/openecraft-visio` | Microsoft Visio drawings: pages written as `.vsdx` through `render::Draw` (symbols as groups), `.vsdx` and `.vdx` read as schematic pages, with the masters (stencils) of the file |
 | `openecraft-pdf` | `crates/openecraft-pdf` | PDF output (bookmarks, linked cross references, PDF/A, embedded fonts) and the comments read back from a PDF |
 | `openecraft-epr` | `crates/openecraft-epr` | Projects of Elektroplanung (.epr) read: the container, its records, symbols and floor plans |
 | `openecraft-epj` | `crates/openecraft-epj` | EPLAN project exports (.epj) read: the schematic pages with their devices, drawn with the symbols the export defines |

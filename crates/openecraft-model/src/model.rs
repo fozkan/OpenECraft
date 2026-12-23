@@ -8,7 +8,6 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
 pub use crate::symbols::LabelSide;
-pub const MAX_STEPS: usize = 200;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};
@@ -747,10 +746,12 @@ pub enum ReportKind {
     CopperBars,
     /// The ratings of each assembly (IEC 61439) with what it is built into.
     AssemblyRatings,
+    /// The KNX devices with their individual addresses, lines and bus current.
+    KnxDevices,
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 56] = [
+    pub const ALL: [ReportKind; 57] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -807,6 +808,7 @@ impl ReportKind {
         ReportKind::Lighting,
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
+        ReportKind::KnxDevices,
     ];
 
     /// English catalog key of the title.
@@ -868,6 +870,7 @@ impl ReportKind {
             ReportKind::BoardOverview => tr_const!("Distribution board overview"),
             ReportKind::CopperBars => tr_const!("Copper bars"),
             ReportKind::AssemblyRatings => tr_const!("Assembly ratings (IEC 61439)"),
+            ReportKind::KnxDevices => tr_const!("KNX devices (individual addresses, bus current)"),
         }
     }
 
@@ -935,6 +938,7 @@ impl ReportKind {
             ReportKind::BoardOverview => "board_overview",
             ReportKind::CopperBars => "copper_bars",
             ReportKind::AssemblyRatings => "assembly_ratings",
+            ReportKind::KnxDevices => "knx_devices",
         }
     }
 
@@ -1769,6 +1773,9 @@ pub struct SymbolInst {
     /// italic); None: as the page writes it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_text: Option<TagText>,
+    /// What is set at this placed symbol in place of what its symbol gives.
+    #[serde(skip_serializing_if = "UserDefined::is_empty")]
+    pub user_defined: UserDefined,
     /// Function definition; empty = the symbol's built-in one.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub function_def: String,
@@ -1996,6 +2003,7 @@ impl Default for SymbolInst {
             pin_text: None,
             contact_text: None,
             tag_text: None,
+            user_defined: UserDefined::default(),
             function_def: String::new(),
             function: 0,
             auxiliary: false,

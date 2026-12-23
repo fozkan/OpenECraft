@@ -1,0 +1,70 @@
+{
+  "id": "17c6b1be8d8640fdb74a905378d2e349",
+  "name": "HAG.TYAS664AN",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "HAG.TYAS664AN",
+  "item": {
+    "number": "HAG.TYAS664AN",
+    "type_number": "TYAS664AN",
+    "order_number": "TYAS664AN",
+    "manufacturer": "Hager",
+    "supplier": "",
+    "description": "KNX universal dimmer 4-channel 300 W, channels can be paralleled, KNX Secure, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "",
+    "power": "4 x 300 W",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 144,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2.1 2.2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "3.1 3.2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "4.1 4.2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

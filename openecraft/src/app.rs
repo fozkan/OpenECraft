@@ -183,6 +183,8 @@ pub struct App {
     rename_cable: Option<cable_rename::Draft>,
     /// The picker of Replace symbol, while it is open.
     replace_symbol: Option<replace_symbol::Picker>,
+    /// The pane Bulk replace symbols.
+    bulk_replace: replace_symbol::BulkReplace,
     /// The format dialog of a block property.
     format: Option<format_ui::Draft>,
     /// An edit of released pages waits for the answer whether to start the next revision.
@@ -684,6 +686,7 @@ impl App {
             rename_device: None,
             rename_cable: None,
             replace_symbol: None,
+            bulk_replace: Default::default(),
             format: None,
             released: None,
             bug_report: Default::default(),
@@ -1460,6 +1463,7 @@ impl App {
     fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
         self.replace_symbol = None;
+        self.bulk_replace = Default::default();
         self.forms_ui.forget_typed(self.current);
         self.report_designer_ui.forget_project(self.current);
         self.review_ui.forget_project();

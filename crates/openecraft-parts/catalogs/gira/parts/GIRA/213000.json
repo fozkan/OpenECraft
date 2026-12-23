@@ -1,0 +1,45 @@
+{
+  "id": "5648f9f9c6a87fa65861a29b6063c73f",
+  "name": "GIRA.213000",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "GIRA.213000",
+  "item": {
+    "number": "GIRA.213000",
+    "type_number": "2130 00",
+    "order_number": "213000",
+    "manufacturer": "Gira",
+    "supplier": "",
+    "description": "KNX power supply 640 mA with integrated choke, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Power supplies, transformers",
+    "subgroup": "Power supply",
+    "identifier": "T",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "640 mA",
+    "power": "",
+    "tech_data": "Bus: KNX\nOutput current: 640 mA",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "L N KNX+ KNX-",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

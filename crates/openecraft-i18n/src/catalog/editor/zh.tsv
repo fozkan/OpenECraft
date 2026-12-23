@@ -475,6 +475,7 @@ Click in a room to place {}	点击房间以放置 {}
 Click in the panel layout: a single item of an assembly	在安装板布局中单击：组件中的单个项
 Click into the page to place the image	在页中单击以放置图像
 Click into the page to place {}	在页中单击以放置 {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	在页上单击以再次绘制该功能，例如在单线页或概览页上 · {} 旋转 · {} 镜像 · Esc 或右键单击取消
 Click on a roof of building {}	请单击建筑物 {} 的屋顶
 Click on a wall	请点击墙
 Click on a wire to place the connection definition point	单击导线以放置连接定义点
@@ -889,6 +890,7 @@ Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} 
 Drawing as new page	图纸作为新页
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	再次绘制所选符号的功能，例如在单线页或概览页上：新符号显示该功能的数据
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之上
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之下
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
@@ -2054,6 +2056,7 @@ Place an enclosure, device or machine location at this node	在此节点上放�
 Place connection definition point	放置连接定义点
 Place connection points	放置连接点
 Place functions of this device	放置此设备的功能
+Place in another representation	以其他表示方式放置
 Place in schematic	放置到原理图中
 Place in the plant	在工厂中的位置
 Place in the room	房间中的位置
@@ -2940,6 +2943,7 @@ The name {} is used twice: rename one of them	名称 {} 被使用了两次：请
 The names of its pages follow	其页的名称随之改变
 The names of the pages follow	页的名称随之改变
 The new features of every version of OpenECraft, one page per version	OpenECraft 每个版本的新功能，每个版本一页
+The new symbol cuts {} wires	新符号切断 {} 条导线
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	下一次单击或输入的点成为本页的基点：状态栏显示相对于它的坐标，输入的 x y 从它开始；!x y 输入页面上的点
 The object has changed in the meantime	对象在此期间已更改
 The open project already has your version	打开的项目已包含你的版本

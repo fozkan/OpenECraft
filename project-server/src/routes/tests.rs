@@ -1466,3 +1466,36 @@ async fn a_client_that_skips_the_checks_is_still_refused() {
         assert_eq!((saved.project.pages[0].description.as_str(), saved.project.info.description.as_str()), (kept, "changed"));
     }
 }
+
+/// The messages logged by all tests of the program.
+struct LoggedLines(Mutex<Vec<String>>);
+
+impl log::Log for LoggedLines {
+    fn enabled(&self, _: &log::Metadata) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record) {
+        self.0.lock().unwrap().push(record.args().to_string());
+    }
+
+    fn flush(&self) {}
+}
+
+/// The messages logged from now on that contain `part`, read when called.
+fn logged(part: &str) -> impl Fn() -> Vec<String> + '_ {
+    static LINES: LoggedLines = LoggedLines(Mutex::new(Vec::new()));
+    // Set by another test already.
+    let _ = log::set_logger(&LINES);
+    log::set_max_level(log::LevelFilter::Info);
+    move || LINES.0.lock().unwrap().iter().filter(|l| l.contains(part)).cloned().collect()
+}
+
+#[tokio::test]
+async fn names_of_failed_sign_ins_cannot_forge_log_lines() {
+    let app = app(Some(TOKEN));
+    let lines = logged("forged-login");
+    let req = LoginRequest { user: "x\n[INFO] forged-login".into(), password: "guess".into(), ..Default::default() };
+    assert_eq!(error(&app, "POST", "/api/v1/login", &req).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(lines(), [r"failed sign-in of 'x\n[INFO] forged-login'"]);
+}

@@ -624,16 +624,25 @@ pub struct Replacement {
 /// built-in ones and the user symbols of the project, the one they are all drawn with left out. Ids that are not
 /// symbols of the page are passed over; with none left there are none.
 pub fn replacements(prj: &Project, page: usize, ids: &[u64]) -> Vec<Replacement> {
+    let placed: Vec<(usize, u64)> = ids.iter().map(|id| (page, *id)).collect();
+    replacements_for(prj, &placed)
+}
+
+/// [`replacements`] for placed symbols on any pages (page index, id), as [`of_symbol_type`] finds them.
+pub fn replacements_for(prj: &Project, placed: &[(usize, u64)]) -> Vec<Replacement> {
     let symbols = prj.symbol_table();
-    let Some(pg) = prj.pages.get(page) else { return Vec::new() };
-    let placed: Vec<(&SymbolInst, crate::symbols::SymbolRef)> = pg.symbols.iter().filter(|s| ids.contains(&s.id)).filter_map(|s| symbols.get(&s.sym).map(|d| (s, d))).collect();
-    let Some((first, _)) = placed.first() else { return Vec::new() };
+    let placed: Vec<(usize, &SymbolInst, crate::symbols::SymbolRef)> = placed
+        .iter()
+        .filter_map(|(page, id)| prj.pages.get(*page)?.symbols.iter().find(|s| s.id == *id).map(|s| (*page, s)))
+        .filter_map(|(page, s)| symbols.get(&s.sym).map(|d| (page, s, d)))
+        .collect();
+    let Some((_, first, _)) = placed.first() else { return Vec::new() };
     let base = crate::symlib::scale_of(&first.sym).0;
-    let same = placed.iter().all(|(s, _)| crate::symlib::scale_of(&s.sym).0 == base);
+    let same = placed.iter().all(|(_, s, _)| crate::symlib::scale_of(&s.sym).0 == base);
     let keys = crate::symbols::library().iter().map(|d| d.key.to_string()).chain(prj.symbols.iter().map(|u| u.key.clone()));
     keys.filter(|key| !(same && key == base))
         .filter_map(|key| symbols.get(&key).map(|new| (key, new)))
-        .filter(|(key, new)| placed.iter().all(|(s, old)| refuse_replace(prj, page, s, old, key, new).is_ok()))
+        .filter(|(key, new)| placed.iter().all(|(page, s, old)| refuse_replace(prj, *page, s, old, key, new).is_ok()))
         .map(|(key, new)| Replacement { pins: new.pins.len(), key })
         .collect()
 }
@@ -709,18 +718,52 @@ pub fn of_symbol_type(prj: &Project, key: &str, held: &BTreeSet<u64>) -> OfSymbo
     let mut out = OfSymbolType::default();
     for (i, pg) in prj.pages.iter().enumerate() {
         let ids: Vec<u64> = pg.symbols.iter().filter(|s| crate::symlib::scale_of(&s.sym).0 == key).map(|s| s.id).collect();
+        out.add(i, pg, ids, held);
+    }
+    out
+}
+
+impl OfSymbolType {
+    /// Counts the placements `ids` of page `pg` (index `i`) by what may change on it.
+    fn add(&mut self, i: usize, pg: &Page, ids: Vec<u64>, held: &BTreeSet<u64>) {
         if ids.is_empty() {
-            continue;
+            return;
         }
         if pg.locked {
-            out.released += ids.len();
-            out.released_pages.push(pg.id);
+            self.released += ids.len();
+            self.released_pages.push(pg.id);
         } else if !pg.is_editable() {
-            out.generated += ids.len();
+            self.generated += ids.len();
         } else if held.contains(&pg.id) {
-            out.held += ids.len();
+            self.held += ids.len();
         } else {
-            out.placed.extend(ids.into_iter().map(|id| (i, id)));
+            self.placed.extend(ids.into_iter().map(|id| (i, id)));
+        }
+    }
+
+    /// The number of all placements, those left on pages that may not change too.
+    pub fn total(&self) -> usize {
+        self.placed.len() + self.released + self.generated + self.held
+    }
+}
+
+/// The symbols placed in the project by their keys (a scale factor passed over), each with its placements as
+/// [`of_symbol_type`] finds them, in one pass over the pages; device boxes and placements of unknown symbols are left
+/// out, since they are not exchanged ([`replace_symbol`]).
+pub fn symbol_types(prj: &Project, held: &BTreeSet<u64>) -> BTreeMap<String, OfSymbolType> {
+    let mut out: BTreeMap<String, OfSymbolType> = BTreeMap::new();
+    let mut known: HashMap<&str, bool> = HashMap::new();
+    for (i, pg) in prj.pages.iter().enumerate() {
+        let mut ids: BTreeMap<&str, Vec<u64>> = BTreeMap::new();
+        for s in &pg.symbols {
+            let key = crate::symlib::scale_of(&s.sym).0;
+            let exchanged = *known.entry(key).or_insert_with(|| key != crate::symbols::DEVICE_BOX && prj.symbol(key).is_some());
+            if exchanged && !crate::device_boxes::is_box(s) {
+                ids.entry(key).or_default().push(s.id);
+            }
+        }
+        for (key, ids) in ids {
+            out.entry(key.to_string()).or_default().add(i, pg, ids, held);
         }
     }
     out

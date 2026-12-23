@@ -784,3 +784,64 @@ fn a_subproject_that_cannot_be_written_takes_its_step_back() {
     assert!(run(&mut s, "extract_subproject", json!({ "name": "Power", "path": path.display().to_string(), "pages": "2" })).is_err());
     assert!(*s.project().unwrap() == before && !s.can_undo(), "the step is taken back");
 }
+
+/// Roadmap 3.12: `setup_git` registers the merge driver and long paths in the repository of a project folder, and
+/// refuses a folder outside a git work tree.
+#[test]
+fn setup_git_registers_the_merge_driver() {
+    let dir = temp_dir("setup-git");
+    let mut s = session();
+    let e = run(&mut s, "setup_git", json!({ "path": dir.to_str().unwrap() })).unwrap_err();
+    assert!(e.contains("git"), "{e}");
+    if let Err(e) = git(&dir, &["init", "-q"], None) {
+        assert!(std::env::var_os("CI").is_none(), "git is needed: {e}");
+        eprintln!("skipped: no git on this computer ({e})");
+        return;
+    }
+    let call = json!({ "path": dir.to_str().unwrap(), "program": "/opt/Jo's %tools/openecraft-cli" });
+    git(&dir, &["config", "--local", "core.longpaths", "false"], None).unwrap();
+    let out = run(&mut s, "setup_git", call.clone()).unwrap();
+    let get = |key: &str| String::from_utf8_lossy(&git(&dir, &["config", "--local", "--get", key], None).unwrap()).trim().to_string();
+    assert_eq!(get("merge.openecraft.driver"), r"'/opt/Jo'\''s %%tools/openecraft-cli' merge_project_file --base %O --ours %A --theirs %B --name %P", "{out}");
+    assert_eq!(get("merge.openecraft.name"), "OpenECraft split project");
+    assert_eq!(get("core.longpaths"), "true");
+    assert_eq!(out["replaced"], json!({ "core.longpaths": "false" }), "what the user had set is named");
+    // Running it again changes nothing.
+    let before = std::fs::read(dir.join(".git/config")).unwrap();
+    assert!(run(&mut s, "setup_git", call.clone()).unwrap().get("replaced").is_none());
+    assert_eq!(std::fs::read(dir.join(".git/config")).unwrap(), before);
+    // A folder that is not there: what git says, not "run git init".
+    let e = run(&mut s, "setup_git", json!({ "path": dir.join("missing").to_str().unwrap() })).unwrap_err();
+    assert!(e.contains("rev-parse"), "{e}");
+    // Inside `.git` is no work tree.
+    assert!(run(&mut s, "setup_git", json!({ "path": dir.join(".git").to_str().unwrap() })).is_err());
+    // An agent does not choose the program git runs, and has no current folder.
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    assert!(run(&mut s, "setup_git", call).is_err());
+    assert!(run(&mut s, "setup_git", json!({})).is_err());
+    // Confined to a folder in the repository, it writes no settings of the repository around it.
+    let inside = dir.join("plant");
+    std::fs::create_dir_all(&inside).unwrap();
+    let call = json!({ "path": inside.to_str().unwrap() });
+    s.mcp_root = Some(inside.clone());
+    let e = run(&mut s, "setup_git", call.clone()).unwrap_err();
+    assert!(e.contains("OPENECRAFT_MCP_ROOT"), "{e}");
+    assert_eq!(std::fs::read(dir.join(".git/config")).unwrap(), before);
+    s.mcp_root = Some(dir.clone());
+    run(&mut s, "setup_git", call).unwrap();
+    assert_ne!(std::fs::read(dir.join(".git/config")).unwrap(), before, "this program is the driver now");
+}
+
+#[test]
+fn an_appimage_registers_itself_and_not_its_mount() {
+    let root = std::env::temp_dir();
+    let (image, mounted) = (root.join("OpenECraft.AppImage"), root.join(".mount_Open"));
+    let exe = mounted.join("usr/bin/openecraft-cli");
+    let own = image.display().to_string();
+    assert_eq!(driver_program(&exe, Some(&image), Some(&mounted)), (own, "cli "));
+    // The variables of another AppImage that started the shell do not count.
+    let installed = root.join("openecraft-cli");
+    assert_eq!(driver_program(&installed, Some(&image), Some(&mounted)), (installed.display().to_string(), ""));
+    assert_eq!(driver_program(&exe, None, None).1, "");
+    assert!(git_settings("/x/O.AppImage", "cli ")[1].1.starts_with("'/x/O.AppImage' cli merge_project_file --base %O"));
+}

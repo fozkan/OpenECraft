@@ -151,6 +151,22 @@ Bibliothekssymbol fehlt, werden nicht getauscht.
 Platzierungen dieses Symboltyps im Projekt (ein Maßstab wird übergangen), jede
 behält ihren Maßstab, in einem Rückgängig-Schritt (`replace_symbol_for_all`); Platzierungen auf freigegebenen
 Seiten und auf Seiten, die von anderen Benutzern gesperrt sind, bleiben unverändert.
+Ohne etwas auf den Seiten zu markieren, listet der Bereich **Symbole massenweise ersetzen**
+(Menüband **Stammdaten**, Gruppe **Symbole**, oder **Ansicht › Fenster**) jedes im Projekt
+platzierte Symbol mit der Anzahl seiner Platzierungen (`list_symbol_types`). Wird eines
+gewählt, listet er seine Platzierungen nach Seiten mit ihren Betriebsmittelkennzeichen und
+Funktionstexten, alle angehakt: **Keine**, **Alle**, **Nur aktuelle Seite** und das Kästchen
+einer Seite ändern das, **Anzeigen** springt zu einer Platzierung. Die Symbole, die zu allen
+passen, werden wie in der Auswahl angeboten, und **N Symbole ersetzen** zeichnet die
+angehakten Platzierungen in einem Rückgängig-Schritt mit dem gewählten; Platzierungen auf
+freigegebenen und generierten Seiten und auf von anderen Benutzern gesperrten Seiten werden
+gezählt und bleiben unverändert.
+**In anderer Darstellungsart platzieren** (Kontextmenü eines ausgewählten Symbols eines
+Betriebsmittels oder das Menüband neben **Symbol ersetzen…**) zeichnet seine
+Funktion ein weiteres Mal: Der nächste Klick auf eine Seite platziert das Einliniensymbol
+eines Mehrliniensymbols (oder umgekehrt), auf einer Übersichtsseite das eigene Symbol der
+Funktion. Das neue Symbol zeigt die Daten der Funktion (`place_function`); eine Ablehnung
+(eine schon gezeichnete Art, eine Seite, die sie nicht zulässt) wird gezeigt.
 Der Wert einer Zeile eines Attributblocks kann berechnet werden: Eine **Blockeigenschaft**
 des Projekts hat ein Format. **Format…** (in der Zeile des Attributblocks, in der
 **Eigenschaftsdatenbank** oder im Menüband) bearbeitet es als Text oder, auf der

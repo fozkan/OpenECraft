@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	Chenarele integrate nu pot fi modificate; copiați unul pentru a-l adapta.
 Built-in style	Stil integrat
 Built-in title blocks are read only – use “Copy as new” to make your own.	Cartușele integrate sunt doar în citire – folosiți „Copiere ca nou” pentru a crea unul propriu.
+Bulk replace symbols	Înlocuire în masă a simbolurilor
 Bundle Ø	Ø mănunchi
 Bus	Magistrală
 Bus system	Sistem de magistrală
@@ -467,6 +468,7 @@ Choose image…	Alege imaginea…
 Choose pages	Alegere pagini
 Choose the building.	Alegeți clădirea.
 Choose the symbol to draw instead	Alegeți simbolul care se desenează în loc
+Choose the symbol to replace	Alegeți simbolul de înlocuit
 Chooses the pages whose structure starts with this	Alege paginile a căror structură începe cu aceasta
 Circle	Cerc
 Circuits of a generic manifold	Circuitele unui distribuitor generic
@@ -486,6 +488,7 @@ Click in a room to place {}	Faceți clic într-o încăpere pentru a plasa {}
 Click in the panel layout: a single item of an assembly	Clic în amplasarea în tablou: un singur element al unui ansamblu
 Click into the page to place the image	Faceți clic în pagină pentru a plasa imaginea
 Click into the page to place {}	Faceți clic în pagină pentru a plasa {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Faceți clic pe o pagină pentru a desena funcția încă o dată, de ex. pe o pagină monofilară sau de ansamblu · {} rotire · {} oglindire · Esc sau clic dreapta anulează
 Click on a roof of building {}	Faceți clic pe un acoperiș al clădirii {}
 Click on a wall	Faceți clic pe un perete
 Click on a wire to place the connection definition point	Faceți clic pe un conductor pentru a plasa punctul de definire a conexiunii
@@ -683,6 +686,7 @@ Crossed wires	Conductoare intersectate
 Ctrl + click on the text opens it as well	Ctrl + clic pe text îl deschide de asemenea
 Ctrl+A	Ctrl+A
 Current at maximum power	Curent la putere maximă
+Current page only	Doar pagina curentă
 Current passes through	Curent de trecere
 Current-carrying capacity: {} × IEC 60204-1, table 6	Capacitate de curent: {} × IEC 60204-1, tabelul 6
 Current: {} A	Curent: {} A
@@ -910,6 +914,8 @@ Drawing area {} x {} mm, column width {} mm	Zonă de desen {} x {} mm, lățime 
 Drawing as new page	Desen ca pagină nouă
 Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; traseul rămâne
 Drawn form	Formular desenat
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenează amplasările alese ale unui simbol în tot proiectul cu alt simbol într-un singur pas de anulare, fără a le selecta pe pagini
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Desenează încă o dată funcția simbolului selectat, de ex. pe o pagină monofilară sau de ansamblu: noul simbol afișează datele ei
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate peste celelalte de același fel
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate sub celelalte de același fel
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
@@ -1732,6 +1738,7 @@ New stair	Scară nouă
 New sub-page	Subpagină nouă
 New subsection	Subsecțiune nouă
 New swing frame	Cadru rabatabil nou
+New symbol	Simbol nou
 New tag for {}	Identificator nou pentru {}
 New terminal strip	Șir de borne nou
 New terminal strip…	Șir de borne nou…
@@ -1786,6 +1793,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Încă nu există macro-uri. Selectați elemente într-o schemă și salvați-le ca macro.
 No modules: plug in PLC cards of the schematic.	Nu există module: inserați carduri PLC din schemă.
 No numbers for	Fără numere pentru
+No other symbol fits these placements	Niciun alt simbol nu se potrivește acestor amplasări
 No panel items: place the devices in the panel layout.	Niciun element de tablou: plasați dispozitivele în amplasarea în tablou.
 No part matches.	Niciun articol nu corespunde.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Încă niciun articol marcat pentru montaj pe pardoseală. Marcați unul în gestionarea articolelor: editorul de articole › Date de montaj › Montaj pe pardoseală.
@@ -1794,6 +1802,7 @@ No parts of the product group Cables in the parts database.	Nu există articole 
 No parts of the product group Marking in the parts database.	Nu există articole din grupa de produse Marking în baza de date de articole.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Fără articole: atribuiți carcasele în proprietățile unui pin (articolele cu funcția Pin de conector dau numărul de pini).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Nicio dispunere a pinilor în datele tehnice ale piesei: pinii sunt afișați pe un rând (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Nu este bifată nicio amplasare de înlocuit
 No plugin adds a pane.	Niciun plugin nu adaugă un panou.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fără conectori: plasați mai întâi pini de conector (grupa de simboluri Conectori) într-o schemă.
 No problems found	Nu s-au găsit probleme
@@ -1813,6 +1822,7 @@ No stations: add one or use the automatic configuration.	Nu există stații: ad�
 No string yet: the modules are not connected.	Încă niciun șir: modulele nu sunt conectate.
 No subprojects were taken out of this project.	Din acest proiect nu a fost extras niciun subproiect.
 No symbol found	Nu a fost găsit niciun simbol
+No symbol that can be replaced is placed in the project.	În proiect nu este amplasat niciun simbol care poate fi înlocuit.
 No terminal strips: place terminals in a schematic first.	Fără șiruri de borne: plasați mai întâi borne într-o schemă.
 No user symbols yet. Create one or copy a built-in symbol.	Încă nu există simboluri ale utilizatorului. Creați unul sau copiați un simbol integrat.
 No voltage: no source reaches this wire	Fără tensiune: nicio sursă nu ajunge la acest conductor
@@ -2107,6 +2117,7 @@ Place an enclosure, device or machine location at this node	Plasați o carcasă,
 Place connection definition point	Plasare punct de definire a conexiunii
 Place connection points	Plasează puncte de conexiune
 Place functions of this device	Plasare funcții ale acestui dispozitiv
+Place in another representation	Plasare în altă reprezentare
 Place in schematic	Plasare în schemă
 Place in the building	Poziția în clădire
 Place in the plant	Loc în instalație
@@ -2129,6 +2140,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Substituenți: {n} contor (numărat pentru fiecare valoare a restului), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Fără {n}, conexiunile cu același text au același număr.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Substituenți: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Scheme de plasare
+Placements: {} of {} checked	Amplasări: {} din {} bifate
 Places	Locuri
 Placing symbols	Plasarea simbolurilor
 Placing {}	Se plasează {}
@@ -2365,6 +2377,7 @@ Replace part…	Înlocuire articol…
 Replace text	Înlocuire text
 Replace with	Înlocuire cu
 Replace {}	Înlocuire {}
+Replace {} symbols	Înlocuiește {} simboluri
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Înlocuit cu versiunea de pe serverul de proiecte: {}. Versiunea dvs. este păstrată în panoul Server de proiecte.
 Replaced when the configurator generates again; switch off to keep the page	Se înlocuiește când configuratorul generează din nou; dezactivați pentru a păstra pagina
 Replaced while you held no lock	Înlocuit în timp ce nu dețineați nicio blocare
@@ -2374,6 +2387,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Înlocuiește conținutul casetelor macro al căror macro s-a modificat în bibliotecă
 Replaces the current version with yours as a change you can undo; the next save stores it	Înlocuiește versiunea curentă cu a dvs. ca modificare care poate fi anulată; următoarea salvare o stochează
 Replaces the pages of this block	Înlocuiește paginile acestui bloc
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Înlocuiește simbolul multor amplasări în tot proiectul într-un singur pas de anulare: alegeți un simbol amplasat, bifați amplasările lui și alegeți simbolul cu care să fie desenate.
 Reply	Răspuns
 Reply…	Răspuns…
 Report a bug	Raportează o eroare
@@ -2859,6 +2873,7 @@ Switches, push buttons and room thermostats	Întrerupătoare, butoane și termos
 Symbol editor	Editor de simboluri
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Bibliotecă de simboluri (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Importul tabelului de simboluri nu a reușit: {}
+Symbol to replace	Simbolul de înlocuit
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Simbolurile și conductoarele de pe această pagină sunt desenate, dar nu sunt evaluate (fără dispozitive, conexiuni sau rapoarte).
 Symbols placed next get this device tag (contacts are numbered on)	Simbolurile plasate în continuare primesc acest identificator de dispozitiv (contactele se numerotează în continuare)
 Symbols using it go back to their built-in definition	Simbolurile care o folosesc revin la definiția lor integrată
@@ -3024,6 +3039,7 @@ The name {} is used twice: rename one of them	Numele {} este folosit de două or
 The names of its pages follow	Numele paginilor ei se schimbă odată cu ea
 The names of the pages follow	Numele paginilor se schimbă odată cu el
 The new features of every version of OpenECraft, one page per version	Funcțiile noi ale fiecărei versiuni OpenECraft, câte o pagină pe versiune
+The new symbol cuts {} wires	Noul simbol taie {} fire
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Următorul clic sau punct tastat devine punctul de bază al acestei pagini: bara de stare arată coordonatele față de el, iar x y tastate pornesc de la el; !x y tastează un punct al paginii
 The object has changed in the meantime	Obiectul s-a schimbat între timp
 The open project already has your version	Proiectul deschis are deja versiunea dvs.
@@ -3730,6 +3746,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} din {} conductoare atribuite firelor lui {}
 {} of {} wires numbered	{} din {} conductoare numerotate
 {} on generated pages were left as they are	{} de pe pagini generate au fost lăsate neschimbate
+{} on released or generated pages or on pages locked by other users stay as they are	{} pe pagini eliberate sau generate ori pe pagini blocate de alți utilizatori rămân neschimbate
 {} on released pages were left as they are	{} de pe pagini aprobate au fost lăsate neschimbate
 {} on {}	{} pe {}
 {} options switched	{} opțiuni comutate

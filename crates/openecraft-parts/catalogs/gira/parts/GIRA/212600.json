@@ -1,0 +1,75 @@
+{
+  "id": "d4f2372044f76987d2b7bb2092ad0dcc",
+  "name": "GIRA.212600",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "GIRA.212600",
+  "item": {
+    "number": "GIRA.212600",
+    "type_number": "2126 00",
+    "order_number": "212600",
+    "manufacturer": "Gira",
+    "supplier": "",
+    "description": "KNX binary input 6-gang 10-230 V AC/DC, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX sensor",
+    "identifier": "B",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "10-230 V AC/DC",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 6",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "A1 A2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "B1 B2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "C1 C2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "D1 D2",
+        "description": "Channel D"
+      },
+      {
+        "kind": "Generic",
+        "pins": "E1 E2",
+        "description": "Channel E"
+      },
+      {
+        "kind": "Generic",
+        "pins": "F1 F2",
+        "description": "Channel F"
+      }
+    ],
+    "accessories": []
+  }
+}

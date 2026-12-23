@@ -373,6 +373,7 @@ Built-in style	Yerleşik stil
 Built-in symbol: read only. Copy it into the project to change it.	Yerleşik sembol: salt okunur. Değiştirmek için projeye kopyalayın.
 Built-in symbols	Yerleşik semboller
 Built-in title blocks are read only – use “Copy as new” to make your own.	Yerleşik antetler salt okunurdur – kendi antetinizi oluşturmak için “Yeni olarak kopyala” komutunu kullanın.
+Bulk replace symbols	Sembolleri toplu değiştir
 Bundle Ø	Demet Ø
 Bus	Bus
 Bus system	Bus sistemi
@@ -472,6 +473,7 @@ Choose image…	Görüntü seç…
 Choose pages	Sayfaları seç
 Choose the building.	Binayı seçin.
 Choose the symbol to draw instead	Yerine çizilecek sembolü seçin
+Choose the symbol to replace	Değiştirilecek sembolü seçin
 Chooses the pages whose structure starts with this	Yapısı bununla başlayan sayfaları seçer
 Circle	Daire
 Circuits of a generic manifold	Genel bir kollektörün devreleri
@@ -491,6 +493,7 @@ Click in a room to place {}	{} yerleştirmek için bir odaya tıklayın
 Click in the panel layout: a single item of an assembly	Pano yerleşiminde tıklama: bir montajın tek öğesi
 Click into the page to place the image	Görüntüyü yerleştirmek için sayfaya tıklayın
 Click into the page to place {}	{} öğesini yerleştirmek için sayfaya tıklayın
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Fonksiyonu bir kez daha çizmek için bir sayfaya tıklayın, örn. tek hatlı veya genel bakış sayfası · {} döndür · {} yansıt · Esc veya sağ tık iptal eder
 Click on a roof of building {}	{} binasının bir çatısına tıklayın
 Click on a wall	Bir duvara tıklayın
 Click on a wire to place the connection definition point	Bağlantı tanım noktasını yerleştirmek için bir tele tıklayın
@@ -690,6 +693,7 @@ Crossed wires	Kesişen teller
 Ctrl + click on the text opens it as well	Metne Ctrl + tıklama da onu açar
 Ctrl+A	Ctrl+A
 Current at maximum power	Maksimum güçteki akım
+Current page only	Yalnızca geçerli sayfa
 Current passes through	Akım geçişi
 Current-carrying capacity: {} × IEC 60204-1, table 6	Akım taşıma kapasitesi: {} × IEC 60204-1, tablo 6
 Current: {} A	Akım: {} A
@@ -917,6 +921,8 @@ Drawing area {} x {} mm, column width {} mm	Çizim alanı {} x {} mm, sütun gen
 Drawing as new page	Yeni sayfa olarak çizim
 Drawn as a connection dot; the routing stays	Bağlantı noktası olarak çizilir; yönlendirme kalır
 Drawn form	Çizilmiş form
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Bir sembolün seçilen yerleşimlerini tüm projede sayfalarda seçmeden tek bir geri alma adımında başka bir sembolle çizer
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Seçili sembolün fonksiyonunu bir kez daha çizer, örn. tek hatlı veya genel bakış sayfasında: yeni sembol onun verilerini gösterir
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin üzerine çizer
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin altına çizer
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tablo yerine şeridi klemensleri ve köprüleriyle, kabloları damarlarıyla veya bakır baraları atölye için çizer; formun sütunları kullanılmaz
@@ -1741,6 +1747,7 @@ New stair	Yeni merdiven
 New sub-page	Yeni alt sayfa
 New subsection	Yeni alt bölüm
 New swing frame	Yeni döner çerçeve
+New symbol	Yeni sembol
 New tag for {}	{} için yeni etiket
 New terminal strip	Yeni klemens şeridi
 New terminal strip…	Yeni klemens şeridi…
@@ -1795,6 +1802,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Henüz makro yok. Bir şemada öğeleri seçin ve makro olarak kaydedin.
 No modules: plug in PLC cards of the schematic.	Modül yok: şemadaki PLC kartlarını takın.
 No numbers for	Numara verilmeyecekler
+No other symbol fits these placements	Bu yerleşimlere başka bir sembol uymuyor
 No panel items: place the devices in the panel layout.	Pano öğesi yok: cihazları pano yerleşimine yerleştirin.
 No part matches.	Eşleşen parça yok.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Henüz zemine montaj için işaretlenmiş parça yok. Parça yönetiminde bir parça işaretleyin: parça düzenleyici › Montaj verileri › Zemine montaj.
@@ -1803,6 +1811,7 @@ No parts of the product group Cables in the parts database.	Parça veritabanınd
 No parts of the product group Marking in the parts database.	Parça veritabanında Marking ürün grubuna ait parça yok.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Parça yok: gövdeleri bir pinin özelliklerinde atayın (Fiş pini fonksiyonuna sahip parçalar pin sayısını belirler).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Parçanın teknik verilerinde pin düzeni yok: pinler bir sırada gösterilir (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Değiştirilecek yerleşim işaretlenmedi
 No plugin adds a pane.	Hiçbir eklenti panel eklemiyor.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Fiş yok: önce bir şemaya fiş pinleri (Fişler sembol grubu) yerleştirin.
 No problems found	Sorun bulunamadı
@@ -1823,6 +1832,7 @@ No string yet: the modules are not connected.	Henüz dizi yok: modüller bağlı
 No subprojects were taken out of this project.	Bu projeden hiçbir alt proje dışarı alınmadı.
 No symbol found	Sembol bulunamadı
 No symbol is placed in the project	Projede yerleştirilmiş sembol yok
+No symbol that can be replaced is placed in the project.	Projede değiştirilebilecek bir sembol yerleştirilmemiş.
 No terminal strips: place terminals in a schematic first.	Klemens şeridi yok: önce bir şemaya klemens yerleştirin.
 No user symbols yet. Create one or copy a built-in symbol.	Henüz kullanıcı sembolü yok. Bir tane oluşturun veya yerleşik bir sembolü kopyalayın.
 No voltage: no source reaches this wire	Gerilim yok: bu tele hiçbir kaynak ulaşmıyor
@@ -2117,6 +2127,7 @@ Place an enclosure, device or machine location at this node	Bu düğüme bir pan
 Place connection definition point	Bağlantı tanım noktası yerleştir
 Place connection points	Bağlantı noktalarını yerleştir
 Place functions of this device	Bu cihazın fonksiyonlarını yerleştir
+Place in another representation	Başka bir gösterimde yerleştir
 Place in schematic	Şemaya yerleştir
 Place in the building	Binadaki yeri
 Place in the plant	Tesisteki yer
@@ -2139,6 +2150,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Yer tutucular: {n} sayaç (metnin geri kalanının her değeri için ayrı sayılır), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} olmadan aynı metne sahip bağlantılar aynı numarayı paylaşır.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Yer tutucular: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Yerleştirme şemaları
+Placements: {} of {} checked	Yerleşimler: {} / {} işaretli
 Places	Yerler
 Placing symbols	Sembolleri yerleştirme
 Placing {}	{} yerleştiriliyor
@@ -2376,6 +2388,7 @@ Replace part…	Parçayı değiştir…
 Replace text	Metni değiştir
 Replace with	Şununla değiştir
 Replace {}	{} öğesini değiştir
+Replace {} symbols	{} sembolü değiştir
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Proje sunucusundaki sürümle değiştirildi: {}. Sizin sürümünüz Proje sunucusu bölmesinde saklanır.
 Replaced when the configurator generates again; switch off to keep the page	Yapılandırıcı yeniden oluşturduğunda değiştirilir; sayfayı korumak için kapatın
 Replaced while you held no lock	Kilidiniz yokken değiştirildi
@@ -2385,6 +2398,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Makrosu kütüphanede değişen makro kutularının içeriğini değiştirir
 Replaces the current version with yours as a change you can undo; the next save stores it	Geçerli sürümü geri alınabilir bir değişiklik olarak sizinkiyle değiştirir; sonraki kaydetme onu saklar
 Replaces the pages of this block	Bu bloğun sayfalarını değiştirir
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Tüm projedeki birçok yerleşimin sembolünü tek bir geri alma adımında değiştirir: yerleştirilmiş bir sembol seçin, yerleşimlerini işaretleyin ve çizileceği sembolü seçin.
 Reply	Yanıtla
 Reply…	Yanıtla…
 Report a bug	Hata bildir
@@ -2871,6 +2885,7 @@ Switches, push buttons and room thermostats	Anahtarlar, butonlar ve oda termosta
 Symbol editor	Sembol düzenleyici
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Sembol kütüphanesi (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Sembol tablosu içe aktarma başarısız oldu: {}
+Symbol to replace	Değiştirilecek sembol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Bu sayfadaki semboller ve teller çizilir ancak değerlendirilmez (cihaz, bağlantı veya rapor yok).
 Symbols placed next get this device tag (contacts are numbered on)	Bundan sonra yerleştirilen semboller bu cihaz etiketini alır (kontaklar numaralandırılmaya devam eder)
 Symbols using it go back to their built-in definition	Bunu kullanan semboller yeniden yerleşik tanımlarına döner
@@ -3036,6 +3051,7 @@ The name {} is used twice: rename one of them	{} adı iki kez kullanılıyor: bi
 The names of its pages follow	Sayfalarının adları da değişir
 The names of the pages follow	Sayfaların adları da değişir
 The new features of every version of OpenECraft, one page per version	OpenECraft'ın her sürümünün yeni özellikleri, sürüm başına bir sayfa
+The new symbol cuts {} wires	Yeni sembol {} teli kesiyor
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Sonraki tıklama veya yazılan nokta bu sayfanın temel noktası olur: durum çubuğu koordinatları ona göre gösterir ve yazılan x y ondan başlar; !x y sayfa noktası yazar
 The object has changed in the meantime	Nesne bu arada değişti
 The open project already has your version	Açık projede zaten sizin sürümünüz var
@@ -3744,6 +3760,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} / {} tel, {} kablosunun damarlarına atandı
 {} of {} wires numbered	{} / {} tel numaralandırıldı
 {} on generated pages were left as they are	Oluşturulan sayfalardaki {} tanesi olduğu gibi bırakıldı
+{} on released or generated pages or on pages locked by other users stay as they are	Yayınlanmış veya oluşturulmuş sayfalardaki ya da diğer kullanıcıların kilitlediği sayfalardaki {} olduğu gibi kalır
 {} on released pages were left as they are	Yayımlanmış sayfalardaki {} tanesi olduğu gibi bırakıldı
 {} on {}	{} ({})
 {} options switched	{} seçenek değiştirildi

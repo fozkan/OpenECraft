@@ -1,0 +1,45 @@
+{
+  "id": "d8ecf6edaf11cc44b3620061c89572e8",
+  "name": "HAG.TYFS121",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "HAG.TYFS121",
+  "item": {
+    "number": "HAG.TYFS121",
+    "type_number": "TYFS121",
+    "order_number": "TYFS121",
+    "manufacturer": "Hager",
+    "supplier": "",
+    "description": "KNX/IP router Secure, 24 V auxiliary supply, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)\nAuxiliary supply: 24 V",
+    "certificates": "",
+    "datasheet": "",
+    "width": 18,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

@@ -134,6 +134,21 @@ device boxes and symbols whose own library symbol is missing are not exchanged.
 that symbol type in the project instead (a scale factor is passed over), each
 keeping its scale, in one undo step (`replace_symbol_for_all`); placements on released pages and on pages
 locked by other users stay as they are.
+Without selecting anything on the pages, the pane **Bulk replace symbols** (ribbon
+**Master data**, group **Symbols**, or **View › Panes**) lists every symbol placed in the
+project with the number of its placements (`list_symbol_types`). Choosing one lists its
+placements by page with their device tags and function texts, all checked: **None**,
+**All**, **Current page only** and the box of a page change that, **Show** turns to a
+placement. The symbols that fit all of them are offered as in the picker, and
+**Replace N symbols** draws the checked placements with the chosen one in one undo step;
+placements on released and generated pages and on pages locked by other users are
+counted and stay as they are.
+**Place in another representation** (right-click menu of a selected symbol of a device, or
+the ribbon beside **Replace symbol…**) draws its function once more: the next click on a
+page places the single-line symbol of a multi-line one (or the other way round), on an
+overview page the function's own symbol. The new symbol shows the data of the function
+(`place_function`); a refusal (a type drawn already, a page that does not allow it) is
+shown.
 The value of a row of an attribute block can be computed: a **block property** of the
 project has a format. **Format…** (in the row of the attribute block, in the **Property
 database** or on the ribbon) edits it as text or, on the tab **Elements**, as a list of

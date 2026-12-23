@@ -135,11 +135,6 @@ impl PropHandle {
     }
 }
 
-/// `v` snapped to `step` (0: as it is).
-fn snap_step(v: P, step: f32) -> P {
-    if step > 0.0 { v.snap(step) } else { v }
-}
-
 /// Is `q` inside the area of `corners` (a turned rectangle), or within `tol` of it?
 fn in_corners(corners: &[P; 4], q: P, tol: f32) -> bool {
     let side = |a: P, b: P| (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
@@ -169,14 +164,15 @@ enum Drag {
     /// connection point.
     End { start: P, from: P, applied: P, moving: Box<routing::Moving>, lines: snap_lines::SnapLines },
     Box { start: Pos2 },
-    /// Texts dragged on their own, each from its place; `step`: the step the move snaps to
-    /// (0: free).
-    Prop { moving: Vec<(PropHandle, text_fields::Origin)>, start: P, last: Option<P>, step: f32 },
+    /// Texts dragged on their own, each from its place; `step`: the grid `base` snaps to (0:
+    /// free), the baseline point and angle of the text taken hold of (in text mode; the origin: the
+    /// move itself snaps). The others move by as much.
+    Prop { moving: Vec<(PropHandle, text_fields::Origin)>, base: (P, f32), start: P, last: Option<P>, step: f32 },
     /// The turning handle of a text field in text mode, turning as the handle of a symbol does
-    /// ([`crate::handles::Turn`]): `from` is the angle of the field when the drag began, `last`
-    /// the angle it was given last; `others` the other fields with a handle with their angles
-    /// then, turned by as much.
-    FieldTurn { handle: PropHandle, pivot: P, turn: crate::handles::Turn, from: f32, last: f32, others: Vec<(PropHandle, f32)> },
+    /// ([`crate::handles::Turn`]): `from` are the fields with a handle as they were when the drag
+    /// began. One turns about its own place, several as a group about the middle of the `frame`
+    /// around them; `last` is the angle shown, of the one field or by which the group was turned.
+    FieldTurn { pivot: P, turn: crate::handles::Turn, from: Vec<text_frames::Turned<PropHandle, text_fields::Origin>>, frame: Option<[P; 4]>, last: f32 },
     /// A side grip of a text field in text mode: the box width. `fixed`: the other side, `dir`
     /// the direction of the text, `right` the grip on the end of the text; `others`: the other
     /// fields with a handle, which get the same width.
@@ -367,6 +363,20 @@ pub struct EguiDraw<'a> {
     pub links: Vec<(R, usize)>,
 }
 
+/// Top of a laid out text of the height `size` (in points of the screen) relative to its
+/// anchor: its baseline is where the exports draw it ([`render::baseline`]), not where the
+/// line height of the screen font would put it.
+fn text_top(galley: &egui::Galley, size: f32, v: VAnchor) -> f32 {
+    match galley.rows.as_slice() {
+        [row] if !row.glyphs.is_empty() => size * render::baseline(v) - row.pos.y - row.glyphs[0].pos.y,
+        _ => match v {
+            VAnchor::Top => 0.0,
+            VAnchor::Middle => -galley.size().y / 2.0,
+            VAnchor::Bottom => -galley.size().y,
+        },
+    }
+}
+
 impl EguiDraw<'_> {
     fn w2s(&self, q: P) -> Pos2 {
         let x = self.mirror.map(|m| m - q.x).unwrap_or(q.x);
@@ -470,11 +480,7 @@ impl Draw for EguiDraw<'_> {
                 Anchor::Center => -size.x / 2.0,
                 Anchor::Right => -size.x,
             },
-            match st.v {
-                VAnchor::Top => 0.0,
-                VAnchor::Middle => -size.y / 2.0,
-                VAnchor::Bottom => -size.y,
-            },
+            text_top(&galley, st.size * self.zoom, st.v),
         );
         // egui turns clockwise; the text's angle is counter-clockwise.
         let angle = -st.angle.to_radians();
@@ -532,7 +538,7 @@ impl Draw for EguiDraw<'_> {
 /// the baseline, and stretched along it by `wide` (the width factor of the letters),
 /// applied before the shape's rotation.
 fn skewed(painter: &Painter, shape: &TextShape, k: f32, wide: f32) -> Mesh {
-    let tex = painter.fonts(|f| f.font_image_size());
+    let tex = painter.fonts(|f| f.font_image_resolution());
     let options = painter.ctx().tessellation_options(|o| *o);
     let local = TextShape::new(Pos2::ZERO, shape.galley.clone(), shape.fallback_color).with_underline(shape.underline);
     let mut mesh = Mesh::default();
@@ -732,6 +738,9 @@ pub struct Editor {
     /// Device tag of the next symbols placed (navigator: place a function); ends with
     /// the Place tool.
     pub place_tag: Option<String>,
+    /// Function (or one of its placements) the next symbol placed draws once more, in
+    /// another representation (roadmap 2.19); the tool returns to Select afterwards.
+    pub place_function: Option<u64>,
     /// Part of the next symbol placed (Insert center): goes to its device.
     pub place_part: Option<String>,
     /// The page is locked by another user of a shared project.
@@ -814,8 +823,15 @@ pub struct Editor {
     pub text_mode: bool,
     /// The text fields with a handle in text mode.
     text_active: Vec<PropHandle>,
+    /// The text whose baseline goes on the grid when the texts taken together by Select all move:
+    /// the first one of the object selected first. Kept while it is one of several with a handle.
+    text_lead: Option<PropHandle>,
+    /// The object of the selection that was selected first (none known after a frame selection).
+    first_selected: Option<u64>,
     /// The symbols and wires whose fields text mode shows: those selected when it began.
     text_owners: BTreeSet<u64>,
+    /// Every object whose texts were shown since text mode began ([`Editor::texts_left`]).
+    text_seen: BTreeSet<u64>,
     /// The fields of text mode as they were when it began, for Discard.
     text_snapshot: Option<text_fields::Snapshot>,
     /// The text fields of the page drawn last in text mode.
@@ -953,6 +969,7 @@ impl Default for Editor {
             views: views::Views::default(),
             text_proto: None,
             place_once: None,
+            place_function: None,
             keys_active: true,
             clip: None,
             clip_text: String::new(),
@@ -963,12 +980,26 @@ impl Default for Editor {
             text_frame: None,
             text_mode: false,
             text_active: Vec::new(),
+            text_lead: None,
+            first_selected: None,
             text_owners: BTreeSet::new(),
+            text_seen: BTreeSet::new(),
             text_snapshot: None,
             text_fields: Vec::new(),
             wire_labels: Vec::new(),
         }
     }
+}
+
+/// A further placement of a function the canvas asks for, rotation in quarter turns.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlaceFunction {
+    pub function: u64,
+    pub page: usize,
+    pub symbol: String,
+    pub at: P,
+    pub rot: u8,
+    pub mirror: bool,
 }
 
 /// What the canvas wants the application to do.
@@ -996,6 +1027,9 @@ pub struct CanvasOutput {
     pub placed_part: Option<String>,
     /// A part dropped onto the page (parts management, data portal) and where.
     pub dropped_part: Option<(String, P)>,
+    /// A function to draw once more (Place in another representation): the application runs
+    /// the command `place_function`.
+    pub place_function: Option<PlaceFunction>,
     /// The canvas with the select tool, for the context menu.
     pub response: Option<egui::Response>,
 }
@@ -1079,6 +1113,7 @@ impl Editor {
         self.wire_start = None;
         self.text_proto = None;
         self.place_once = None;
+        self.place_function = None;
         self.place_part = None;
         self.pts.clear();
         self.coords.picking_base = false;
@@ -1120,6 +1155,11 @@ impl Editor {
                 self.cmd_key(Cmd::Rotate)
             ),
             Tool::DeviceBox => tr("Click two corners of the device box, then place device connection points on its outline · Esc or right click to finish").to_string(),
+            Tool::Place(_) if self.place_function.is_some() => tr_fmt!(
+                "Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel",
+                self.cmd_key(Cmd::Rotate),
+                self.cmd_key(Cmd::Mirror)
+            ),
             Tool::Place(_) => match &self.place_tag {
                 Some(tag) => tr_fmt!("Click to place for device {} · {} rotate · {} mirror · Esc or right click to finish", tag, self.cmd_key(Cmd::Rotate), self.cmd_key(Cmd::Mirror)),
                 None => tr_fmt!("Click to place · {} rotate · {} mirror · Esc or right click to finish", self.cmd_key(Cmd::Rotate), self.cmd_key(Cmd::Mirror)),
@@ -1239,7 +1279,17 @@ impl Editor {
         }
     }
 
+    /// Ends what is being done, and with it Place in another representation: without its function
+    /// the Place tool would place a new device.
     pub fn cancel(&mut self) {
+        self.stop();
+        if self.place_function.is_some() {
+            self.set_tool(Tool::Select);
+        }
+    }
+
+    /// [`Self::cancel`] where the tool goes on, on another page.
+    fn stop(&mut self) {
         self.wire_start = None;
         self.pts.clear();
         self.drag = Drag::None;
@@ -1250,7 +1300,7 @@ impl Editor {
     /// Another page is shown: the operation in progress, the selection and the keyboard
     /// cursor belonged to the page before.
     pub fn leave_page(&mut self) {
-        self.cancel();
+        self.stop();
         self.selection.clear();
         self.key_cursor.hide();
         self.snap_found = None;
@@ -1346,7 +1396,7 @@ impl Editor {
     /// Selects and centres the item `id` of the page `page_i` (0: none, only clears the
     /// selection).
     pub fn show_item(&mut self, prj: &Project, page_i: usize, id: u64) {
-        self.cancel();
+        self.stop();
         self.selection.clear();
         if id == 0 {
             return;
@@ -1395,11 +1445,11 @@ impl Editor {
     /// the settings, the clip and the tool with what it places; this one stops what it
     /// was doing and goes back to selecting. Its view and selection stay.
     pub fn hand_over(&mut self, to: &mut Editor) {
-        // Picking the base point goes along; `cancel` would end it.
+        // Picking the base point goes along; `stop` would end it.
         let picking = std::mem::take(&mut self.coords.picking_base);
         self.key_cursor.hide();
-        self.cancel();
-        to.cancel();
+        self.stop();
+        to.stop();
         to.take_settings(self);
         self.coords.picking_base = picking;
         self.coords.hand_over(&mut to.coords);
@@ -1413,6 +1463,7 @@ impl Editor {
         to.text_proto = self.text_proto.take();
         to.place_once = self.place_once.take();
         to.place_tag = self.place_tag.take();
+        to.place_function = self.place_function.take();
         to.place_part = self.place_part.take();
         to.linked.clear();
         if to.tool != Tool::Select {
@@ -1423,7 +1474,7 @@ impl Editor {
     /// Selects the items `ids` of the page `page_i` (cross selection); `centre` moves
     /// the view to the first one, at the zoom it has.
     pub fn select_items(&mut self, prj: &Project, page_i: usize, ids: &[u64], centre: bool) {
-        self.cancel();
+        self.stop();
         self.selection = ids.iter().copied().collect();
         let first = ids.first().and_then(|id| ops::item_bounds(&prj.symbol_table(), prj.pages.get(page_i)?, *id));
         if let Some(b) = first.filter(|_| centre) {
@@ -1708,6 +1759,7 @@ impl Editor {
         let dark = ui.visuals().dark_mode;
         let pal = Palette::new(dark);
         self.coords.inches = openecraft_core::us::inches(prj);
+        self.track_first_selected();
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         take_keys(ui, &resp);
         let rect = resp.rect;
@@ -1791,7 +1843,7 @@ impl Editor {
             let galley = ui.painter().layout_no_wrap(l.text.clone(), FontId::proportional(openecraft_core::text_height::em(render::SMALL_SIZE, openecraft_core::text_height::UBUNTU_LIGHT_CAP) * self.zoom), Color32::WHITE);
             let size = galley.size() / self.zoom;
             let dx = match l.anchor { Anchor::Left => 0., Anchor::Center => -size.x / 2., Anchor::Right => -size.x };
-            let dy = match l.v { VAnchor::Top => 0., VAnchor::Middle => -size.y / 2., VAnchor::Bottom => -size.y };
+            let dy = text_top(&galley, render::SMALL_SIZE * self.zoom, l.v) / self.zoom;
             let min = l.pos + p(dx, dy);
             (l.wire, l.which, R::from_points(min, min + p(size.x, size.y)))
         }).collect();
@@ -1806,7 +1858,7 @@ impl Editor {
         // A symbol dragged in snaps by itself, also while a place tool is in use (it is
         // still hovered in the frame of the release).
         let placing = resp.dnd_hover_payload::<PlacePayload>().map(|pl| (pl.symbol, false)).or(match self.tool {
-            Tool::Place(key) => Some((key, true)),
+            Tool::Place(key) => Some((self.placed_key(prj, page_i, key), true)),
             _ => None,
         });
         let drop_hover = resp.dnd_hover_payload::<PlacePayload>().is_some() || resp.dnd_hover_payload::<PartDrag>().is_some();
@@ -1886,7 +1938,7 @@ impl Editor {
         } else if self.tool.is_review() {
             self.review_mouse(&resp, world, &mut out);
         } else if editable && self.text_mode {
-            self.text_mouse(ui, &resp, prj, idx, page_i, rect, world, &mut out);
+            self.text_mouse(ui, &resp, prj, an, idx, page_i, rect, world, &mut out);
         } else if editable {
             self.mouse(ui, &resp, prj, page_i, rect, world, snapped, an, idx, &mut out);
         } else if resp.dnd_hover_payload::<PartDrag>().is_some() {
@@ -2200,7 +2252,9 @@ impl Editor {
         };
         // Drawn last: over the page, and the pointer reaches it before the canvas.
         if editable && self.text_mode && self.text_frame.is_none() && matches!(self.drag, Drag::None | Drag::FieldTurn { .. } | Drag::FieldWidth { .. }) {
-            self.format_bar(ui, prj, page_i, rect);
+            if let Some(m) = self.format_bar(ui, prj, page_i, rect) {
+                out.message = Some(m);
+            }
         }
         if editable {
             if let Some(m) = self.text_frame_ui(ui, prj, page_i, rect) {
@@ -2216,15 +2270,17 @@ impl Editor {
         let page = &prj.pages[page_i];
         match self.tool.clone() {
             Tool::Place(key) => {
-                if let Some(def) = prj.symbol(key) {
+                if let Some(def) = prj.symbol(self.placed_key(prj, page_i, key)) {
                     let mut inst = SymbolInst {
                         pos: sn,
                         rot: self.place_rotation(prj, page, &def, sn),
                         mirror: self.place_mirror,
                         ..ops::symbol_preview(prj, &def)
                     };
+                    if let Some(function) = self.armed_function(prj) {
+                        inst.set_tag(function.tag.clone());
                     // The strip or tag it adopts in the search direction, `-X?` for a new one.
-                    if let Some(tag) = ops::preview_tag(prj, page_i, &def, sn).filter(|_| self.place_tag.is_none()) {
+                    } else if let Some(tag) = ops::preview_tag(prj, page_i, &def, sn).filter(|_| self.place_tag.is_none()) {
                         inst.set_tag(tag);
                     }
                     // A tinted box behind it: the symbol stays visible on a page zoomed out.
@@ -2232,7 +2288,10 @@ impl Editor {
                     let r = Rect::from_two_pos(g.w2s(b.min), g.w2s(b.max)).expand(3.0);
                     g.painter.rect_filled(r, 2.0, g.pal.ghost.gamma_multiply(0.18));
                     render::draw_symbol(g, &def, &inst, Ink::Ghost);
-                    self.autoconnect_hints(g, prj, page, inst);
+                    // The command `place_function` draws no wires.
+                    if self.place_function.is_none() {
+                        self.autoconnect_hints(g, prj, page, inst);
+                    }
                 }
             }
             Tool::Wire => {
@@ -2487,6 +2546,8 @@ impl Editor {
         if self.text_mode {
             if esc && self.text_frame.is_none() {
                 self.set_text_mode(false);
+            } else if all {
+                self.select_all_texts();
             }
             return;
         }
@@ -2793,6 +2854,8 @@ impl Editor {
     fn drop_at(&mut self, prj: &mut Project, page_i: usize, pl: &PlacePayload, number: Option<&str>, at: P, out: &mut CanvasOutput) {
         let tool = self.tool.clone();
         let kept = (self.place_tag.take(), self.place_once.take(), self.place_part.take(), self.place_rot, self.place_mirror);
+        // A drop places what is dropped, never the function armed by Place in another representation.
+        let armed = self.place_function.take();
         // A symbol without a device (Insert center) gets its tag as when placed by click.
         self.place_tag = (!pl.tag.is_empty()).then(|| pl.tag.clone());
         self.place_once = Some((pl.label.clone(), pl.pins.clone()));
@@ -2801,6 +2864,7 @@ impl Editor {
         self.place_mirror = false;
         self.place_at(prj, page_i, pl.symbol, at, out);
         (self.place_tag, self.place_once, self.place_part, self.place_rot, self.place_mirror) = kept;
+        self.place_function = armed;
         self.tool = tool;
         self.selection.clear();
         if self.tool == Tool::Select {
@@ -2810,6 +2874,9 @@ impl Editor {
 
     fn place_at(&mut self, prj: &mut Project, page_i: usize, key: &str, sn: P, out: &mut CanvasOutput) {
         let Some(def) = prj.symbol(key) else { return };
+        if let Some(function) = self.place_function {
+            return self.place_placement(prj, page_i, function, def.key, sn, out);
+        }
         let mut ctx = self.place_ctx.clone();
         ctx.plc_article.clone_from(&self.place_part);
         ctx.tag_given = self.place_tag.is_some();
@@ -2855,6 +2922,31 @@ impl Editor {
                 self.tool = Tool::Place(next);
             }
         }
+    }
+
+    /// The function Place in another representation draws once more.
+    fn armed_function<'a>(&self, prj: &'a Project) -> Option<&'a SymbolInst> {
+        let id = prj.function_id(self.place_function?).ok()?;
+        openecraft_core::properties::find_symbol(prj, id).map(|(_, s)| s)
+    }
+
+    /// The symbol the Place tool with `key` places on page `page_i`: Place in another
+    /// representation draws the function with its own symbol on an overview page.
+    fn placed_key(&self, prj: &Project, page_i: usize, key: &'static str) -> &'static str {
+        if self.place_function.is_none() || prj.pages[page_i].kind != PageKind::Overview {
+            return key;
+        }
+        self.armed_function(prj).and_then(|s| prj.symbol(&s.sym)).map_or(key, |d| d.key)
+    }
+
+    /// Asks to draw `function` once more at `sn` (Place in another representation). The
+    /// application runs the command `place_function`, which says why when it refuses; the tool
+    /// returns to Select.
+    fn place_placement(&mut self, prj: &Project, page_i: usize, function: u64, key: &'static str, sn: P, out: &mut CanvasOutput) {
+        let key = self.placed_key(prj, page_i, key);
+        let rot = prj.symbol(key).map_or(0, |d| self.place_rotation(prj, &prj.pages[page_i], &d, sn));
+        out.place_function = Some(PlaceFunction { function, page: page_i, symbol: key.to_string(), at: sn, rot, mirror: self.place_mirror });
+        self.set_tool(Tool::Select);
     }
 
     /// Rotation of a symbol placed at `sn`: a device connection point on the outline of a
@@ -3189,26 +3281,12 @@ impl Editor {
                     *last = Some(at);
                 }
             }
-            (Drag::Prop { moving, start, last, step }, Some(w)) if *last != Some(snap_step(w - *start, *step)) => {
-                let delta = snap_step(w - *start, *step);
+            (Drag::Prop { moving, base, start, last, step }, Some(w)) if *last != Some(text_frames::drag_delta(*base, w - *start, *step)) => {
+                let delta = text_frames::drag_delta(*base, w - *start, *step);
                 *last = Some(delta);
                 let prj = prj.write_page(page_i);
                 for (h, from) in moving.iter() {
                     text_fields::place(prj, idx, page_i, h.0, h.1, *from, delta);
-                }
-            }
-            (Drag::FieldTurn { handle, pivot, turn, from, last, others }, Some(w)) => {
-                // As the turning handle of a symbol: steps of 15°, of 1° with Alt held.
-                if let Some(by) = turn.to(ui.input(|i| i.modifiers.alt), *pivot, w) {
-                    let to = *from + by;
-                    *last = to;
-                    let f = text_fields::Format { angle: Some(to), ..Default::default() };
-                    let prj = prj.write_page(page_i);
-                    text_fields::set_format(prj, page_i, handle.0, handle.1, &f);
-                    for (h, a) in others.iter() {
-                        let f = text_fields::Format { angle: Some(*a + to - *from), ..Default::default() };
-                        text_fields::set_format(prj, page_i, h.0, h.1, &f);
-                    }
                 }
             }
             (Drag::FieldWidth { handle, origin, fixed, dir, right, width, last, others }, Some(w)) => {
@@ -3270,7 +3348,7 @@ impl Editor {
             } else if let Some(handle) = handle.filter(|h| h.is_wire() || self.selection.len() == 1) {
                 let from = text_fields::origin(prj, idx, page_i, handle.0, handle.1, &self.core_labels);
                 if handle.is_wire() { self.selection = BTreeSet::from([handle.id()]); }
-                self.drag = Drag::Prop { moving: vec![(handle, from)], start: ow, last: None, step: 0.5 };
+                self.drag = Drag::Prop { moving: vec![(handle, from)], base: (P::default(), 0.0), start: ow, last: None, step: 0.5 };
             } else if let Some(id) = hit {
                 if !self.selection.contains(&id) {
                     if !shift {

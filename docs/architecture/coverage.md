@@ -130,7 +130,7 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
 
 ### AG-05 Options, variants, macros with value sets and placeholders (ADR)
 
-- **Status.** [D-AG05](../roadmap/decisions.md#d-ag05): Open. Macros, variants, placeholders and value sets: proposed in
+- **Status.** [D-AG05](../roadmap/decisions.md#d-ag05): Open. Macros, variants, placeholders and value sets: decided in
   [ADR 0017](../adr/0017-macros-as-component-classes.md) (macros are the component classes of AG-06; symbols declare
   inputs and draw by conditions). Project options: recommendation A below.
 

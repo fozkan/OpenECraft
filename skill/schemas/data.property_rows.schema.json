@@ -4884,7 +4884,8 @@
                     "CANopen",
                     "DeviceNet",
                     "IO-Link",
-                    "AS-Interface"
+                    "AS-Interface",
+                    "KNX"
                   ]
                 }
               },

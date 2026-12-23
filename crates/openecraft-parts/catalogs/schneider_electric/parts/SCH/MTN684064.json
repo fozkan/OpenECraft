@@ -1,0 +1,45 @@
+{
+  "id": "4894b36da5b1d1497af6ba4fd579b7f7",
+  "name": "SCH.MTN684064",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SCH.MTN684064",
+  "item": {
+    "number": "SCH.MTN684064",
+    "type_number": "REG-K/640 mA",
+    "order_number": "MTN684064",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "KNX power supply REG-K 640 mA with choke, 30 V DC, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Power supplies, transformers",
+    "subgroup": "Power supply",
+    "identifier": "T",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "640 mA",
+    "power": "",
+    "tech_data": "Bus: KNX\nOutput current: 640 mA",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "L N KNX+ KNX-",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

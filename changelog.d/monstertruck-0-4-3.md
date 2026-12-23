@@ -1,0 +1,1 @@
+- **Round faces of some STEP models the right way round:** STEP files that place their parts as mapped items, or that hold entities the first of the two STEP readers does not know, get their cylinders and cones facing outwards, and more of their faces (trimmed surfaces, whole circles, closed B-splines) are read.

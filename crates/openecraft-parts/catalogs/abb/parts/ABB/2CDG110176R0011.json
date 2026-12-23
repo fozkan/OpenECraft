@@ -1,0 +1,45 @@
+{
+  "id": "b3a07560d6e8a053a82d9ed3ac35cd9b",
+  "name": "ABB.2CDG110176R0011",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDG110176R0011",
+  "item": {
+    "number": "ABB.2CDG110176R0011",
+    "type_number": "IPR/S3.5.1",
+    "order_number": "2CDG110176R0011",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "KNX IP router Secure, also line or area coupler, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)\nAuxiliary supply: 12-30 V DC or PoE",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

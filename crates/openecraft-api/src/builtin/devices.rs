@@ -429,7 +429,15 @@ fn check_device(prj: &Project, tag: &str) -> Result<(), String> {
 }
 
 fn open_json(open: &[(u32, parts::FunctionTemplate)]) -> Value {
-    Value::Array(open.iter().map(|(n, t)| json!({ "template": n, "kind": t.kind, "pins": t.pins })).collect())
+    let template = |n: &u32, t: &parts::FunctionTemplate| {
+        let mut v = json!({ "template": n, "kind": t.kind, "pins": t.pins });
+        // The channel the template stands for ("Channel A"): the function text of a function placed from it.
+        if !t.description.trim().is_empty() {
+            v["description"] = json!(t.description.trim());
+        }
+        v
+    };
+    Value::Array(open.iter().map(|(n, t)| template(n, t)).collect())
 }
 
 fn open_templates(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -457,14 +465,14 @@ fn place_open_template(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(n) => open.iter().find(|(i, _)| i64::from(*i) == n).ok_or_else(|| tr_fmt!("Template {} of {} is not open", n, tag))?,
         None => open.first().ok_or_else(|| tr_fmt!("{} has no open function template", tag))?,
     };
-    let (n, pins) = (*n, t.pin_list());
+    let (n, pins, channel) = (*n, t.pin_list(), t.description.trim().to_string());
     // Terminals, plug pins and PLC points have their own numbering (strips, plugs, PLC cards).
     if matches!(t.kind, parts::FnKind::Terminal | parts::FnKind::PlugPin | parts::FnKind::PlcInput | parts::FnKind::PlcOutput | parts::FnKind::PlcAnalogInput | parts::FnKind::PlcAnalogOutput) {
         return Err(tr_fmt!("{} functions are placed with their strip, plug or card", tr(t.kind.title())));
     }
     let symbol = openecraft_core::unplaced::symbol_with_pins(t.kind, pins.len()).ok_or_else(|| tr_fmt!("No symbol draws a {} function with {} connection points", tr(t.kind.title()), pins.len()))?;
     let mut args = serde_json::Map::new();
-    for (k, v) in [("page", json!(a.req("page"))), ("symbol", json!(symbol)), ("x", json!(a.num("x").unwrap_or_default())), ("y", json!(a.num("y").unwrap_or_default())), ("tag", json!(tag)), ("pins", json!(pins.join(",")))] {
+    for (k, v) in [("page", json!(a.req("page"))), ("symbol", json!(symbol)), ("x", json!(a.num("x").unwrap_or_default())), ("y", json!(a.num("y").unwrap_or_default())), ("tag", json!(tag)), ("pins", json!(pins.join(","))), ("function_text", json!(channel))] {
         args.insert(k.into(), v);
     }
     let mut out = super::drawing::place_symbol(prj, &Args(&args))?;

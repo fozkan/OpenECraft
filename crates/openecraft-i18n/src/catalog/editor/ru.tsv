@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	Встроенные рамки изменить нельзя; скопируйте рамку, чтобы адаптировать её.
 Built-in style	Встроенный стиль
 Built-in title blocks are read only – use “Copy as new” to make your own.	Встроенные основные надписи доступны только для чтения – используйте «Копировать как новую», чтобы создать собственную.
+Bulk replace symbols	Массовая замена символов
 Bundle Ø	Ø пучка
 Bus	Шина
 Bus system	Шинная система
@@ -467,6 +468,7 @@ Choose image…	Выбрать изображение…
 Choose pages	Выбрать листы
 Choose the building.	Выберите здание.
 Choose the symbol to draw instead	Выберите символ, который будет нарисован вместо него
+Choose the symbol to replace	Выберите заменяемый символ
 Chooses the pages whose structure starts with this	Выбирает листы, структура которых начинается с этого
 Circle	Окружность
 Circuits of a generic manifold	Контуры типового распределителя
@@ -486,6 +488,7 @@ Click in a room to place {}	Щёлкните в помещении, чтобы �
 Click in the panel layout: a single item of an assembly	Щелчок в компоновке шкафа: отдельный элемент сборки
 Click into the page to place the image	Щёлкните на листе, чтобы разместить изображение
 Click into the page to place {}	Щёлкните на листе, чтобы разместить {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Щёлкните на листе, чтобы начертить функцию ещё раз, например на однолинейном или обзорном листе · {} повернуть · {} отразить · Esc или правый щелчок отменяет
 Click on a roof of building {}	Щёлкните по крыше здания {}
 Click on a wall	Щёлкните по стене
 Click on a wire to place the connection definition point	Щёлкните провод, чтобы разместить точку определения соединения
@@ -682,6 +685,7 @@ Crossed wires	Пересекаемые провода
 Ctrl + click on the text opens it as well	Ctrl + щелчок по тексту также открывает его
 Ctrl+A	Ctrl+A
 Current at maximum power	Ток при максимальной мощности
+Current page only	Только текущая страница
 Current passes through	Ток проходит через
 Current-carrying capacity: {} × IEC 60204-1, table 6	Допустимый ток: {} × IEC 60204-1, таблица 6
 Current: {} A	Ток: {} A
@@ -909,6 +913,8 @@ Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {
 Drawing as new page	Чертёж как новый лист
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Рисует выбранные размещения символа во всём проекте другим символом за один шаг отмены, без выделения их на страницах
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Чертит функцию выбранного символа ещё раз, например на однолинейном или обзорном листе: новый символ показывает её данные
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры поверх других того же вида
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры под другими того же вида
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками, кабели с их жилами или медные шины для цеха вместо таблицы; столбцы формы не используются
@@ -1731,6 +1737,7 @@ New stair	Новая лестница
 New sub-page	Новый подлист
 New subsection	Новый подраздел
 New swing frame	Новая поворотная рама
+New symbol	Новый символ
 New tag for {}	Новое обозначение для {}
 New terminal strip	Новая клеммная колодка
 New terminal strip…	Новая клеммная колодка…
@@ -1785,6 +1792,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Макросов пока нет. Выберите элементы на схеме и сохраните их как макрос.
 No modules: plug in PLC cards of the schematic.	Модулей нет: установите платы ПЛК со схемы.
 No numbers for	Без номеров для
+No other symbol fits these placements	Ни один другой символ не подходит для этих размещений
 No panel items: place the devices in the panel layout.	Нет элементов компоновки: разместите устройства в компоновке шкафа.
 No part matches.	Нет подходящих изделий.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Пока нет изделий с отметкой напольного монтажа. Отметьте изделие в управлении изделиями: редактор изделий › Монтажные данные › Напольный монтаж.
@@ -1793,6 +1801,7 @@ No parts of the product group Cables in the parts database.	В базе данн
 No parts of the product group Marking in the parts database.	В базе данных изделий нет изделий группы продуктов Marking.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Нет изделий: назначьте корпуса в свойствах контакта разъёма (изделия с функцией «Контакт штекера» задают число контактов).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	В технических данных изделия нет расположения контактов: контакты показаны в ряд (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Не отмечено ни одного размещения для замены
 No plugin adds a pane.	Ни один плагин не добавляет панель.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Нет штекеров: сначала разместите на схеме контакты штекеров (группа символов «Штекеры»).
 No problems found	Проблем не найдено
@@ -1812,6 +1821,7 @@ No stations: add one or use the automatic configuration.	Станций нет: 
 No string yet: the modules are not connected.	Строк ещё нет: модули не соединены.
 No subprojects were taken out of this project.	Из этого проекта не выносилось подпроектов.
 No symbol found	Символ не найден
+No symbol that can be replaced is placed in the project.	В проекте не размещено ни одного заменяемого символа.
 No terminal strips: place terminals in a schematic first.	Нет клеммных колодок: сначала разместите клеммы на схеме.
 No user symbols yet. Create one or copy a built-in symbol.	Пользовательских символов пока нет. Создайте символ или скопируйте встроенный.
 No voltage: no source reaches this wire	Нет напряжения: ни один источник не доходит до этого провода
@@ -2106,6 +2116,7 @@ Place an enclosure, device or machine location at this node	Разместить
 Place connection definition point	Разместить точку определения соединения
 Place connection points	Разместить точки подключения
 Place functions of this device	Разместить функции этого устройства
+Place in another representation	Разместить в другом представлении
 Place in schematic	Разместить на схеме
 Place in the building	Место в здании
 Place in the plant	Место на объекте
@@ -2128,6 +2139,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Заполнители: {n} счётчик (отдельно для каждого значения остального текста), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Без {n} соединения с одинаковым текстом получают общий номер.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Заполнители: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Схемы размещения
+Placements: {} of {} checked	Размещения: отмечено {} из {}
 Places	Места
 Placing symbols	Размещение символов
 Placing {}	Размещение {}
@@ -2364,6 +2376,7 @@ Replace part…	Заменить изделие…
 Replace text	Заменить текст
 Replace with	Заменить на
 Replace {}	Заменить {}
+Replace {} symbols	Заменить символы: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Заменено версией с сервера проектов: {}. Ваша версия сохранена на панели «Сервер проектов».
 Replaced when the configurator generates again; switch off to keep the page	Заменяется при следующем создании конфигуратором; выключите, чтобы сохранить лист
 Replaced while you held no lock	Заменено, пока у вас не было блокировки
@@ -2373,6 +2386,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Заменяет содержимое рамок макросов, макрос которых изменился в библиотеке
 Replaces the current version with yours as a change you can undo; the next save stores it	Заменяет текущую версию вашей как изменение, которое можно отменить; следующее сохранение запишет её
 Replaces the pages of this block	Заменяет листы этого блока
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Заменяет символ многих размещений во всём проекте за один шаг отмены: выберите размещённый символ, отметьте его размещения и выберите символ, которым их рисовать.
 Reply	Ответить
 Reply…	Ответить…
 Report a bug	Сообщить об ошибке
@@ -2858,6 +2872,7 @@ Switches, push buttons and room thermostats	Выключатели, кнопки
 Symbol editor	Редактор символов
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Ошибка импорта таблицы символов: {}
+Symbol to replace	Заменяемый символ
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символы и провода на этом листе рисуются, но не обрабатываются (нет устройств, соединений и отчётов).
 Symbols placed next get this device tag (contacts are numbered on)	Следующие размещаемые символы получают это обозначение устройства (контакты нумеруются далее)
 Symbols using it go back to their built-in definition	Использующие его символы снова получают встроенное определение
@@ -3023,6 +3038,7 @@ The name {} is used twice: rename one of them	Имя {} используется
 The names of its pages follow	Имена его листов меняются вместе с ним
 The names of the pages follow	Имена листов меняются вместе с этим
 The new features of every version of OpenECraft, one page per version	Новые функции каждой версии OpenECraft, по странице на версию
+The new symbol cuts {} wires	Проводов, разрезанных новым символом: {}
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Следующий щелчок или введённая точка становится базовой точкой этой страницы: строка состояния показывает координаты относительно неё, введённые x y отсчитываются от неё; !x y вводит точку страницы
 The object has changed in the meantime	Объект тем временем изменился
 The open project already has your version	Открытый проект уже содержит вашу версию
@@ -3730,6 +3746,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} из {} проводов назначены жилам {}
 {} of {} wires numbered	Пронумеровано проводов: {} из {}
 {} on generated pages were left as they are	На создаваемых листах оставлено без изменений: {}
+{} on released or generated pages or on pages locked by other users stay as they are	{} на выпущенных или сгенерированных страницах или на страницах, заблокированных другими пользователями, остаются без изменений
 {} on released pages were left as they are	На выпущенных листах оставлено без изменений: {}
 {} on {}	{} на {}
 {} options switched	Переключено опций: {}

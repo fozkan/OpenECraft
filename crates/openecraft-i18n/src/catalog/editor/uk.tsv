@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	Вбудовані рамки не можна змінити; скопіюйте рамку, щоб адаптувати її.
 Built-in style	Вбудований стиль
 Built-in title blocks are read only – use “Copy as new” to make your own.	Вбудовані основні написи доступні лише для читання – скористайтеся «Копіювати як новий», щоб створити власний.
+Bulk replace symbols	Масова заміна символів
 Bundle Ø	Ø пучка
 Bus	Шина
 Bus system	Шинна система
@@ -467,6 +468,7 @@ Choose image…	Вибрати зображення…
 Choose pages	Вибрати сторінки
 Choose the building.	Виберіть будівлю.
 Choose the symbol to draw instead	Виберіть символ, який буде намальовано замість нього
+Choose the symbol to replace	Виберіть символ, який буде замінено
 Chooses the pages whose structure starts with this	Вибирає сторінки, структура яких починається з цього
 Circle	Коло
 Circuits of a generic manifold	Контури типового розподільника
@@ -486,6 +488,7 @@ Click in a room to place {}	Клацніть у приміщенні, щоб р�
 Click in the panel layout: a single item of an assembly	Клацання в компонуванні шафи: окремий елемент збірки
 Click into the page to place the image	Клацніть на сторінці, щоб розмістити зображення
 Click into the page to place {}	Клацніть на сторінці, щоб розмістити {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Клацніть на сторінці, щоб накреслити функцію ще раз, наприклад на однолінійній або оглядовій сторінці · {} повернути · {} віддзеркалити · Esc або клацання правою кнопкою скасовує
 Click on a roof of building {}	Клацніть по даху будівлі {}
 Click on a wall	Клацніть по стіні
 Click on a wire to place the connection definition point	Клацніть провід, щоб розмістити точку визначення з’єднання
@@ -682,6 +685,7 @@ Crossed wires	Перетнуті проводи
 Ctrl + click on the text opens it as well	Ctrl + клацання тексту також відкриває його
 Ctrl+A	Ctrl+A
 Current at maximum power	Струм за максимальної потужності
+Current page only	Лише поточна сторінка
 Current passes through	Струм проходить через
 Current-carrying capacity: {} × IEC 60204-1, table 6	Допустимий струм: {} × IEC 60204-1, таблиця 6
 Current: {} A	Струм: {} A
@@ -909,6 +913,8 @@ Drawing area {} x {} mm, column width {} mm	Область креслення {}
 Drawing as new page	Креслення як нова сторінка
 Drawn as a connection dot; the routing stays	Малюється як точка з'єднання; маршрут зберігається
 Drawn form	Накреслена форма
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Малює вибрані розміщення символу в усьому проєкті іншим символом за один крок скасування, без виділення їх на сторінках
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Креслить функцію вибраного символу ще раз, наприклад на однолінійній або оглядовій сторінці: новий символ показує її дані
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Малює виділені символи, тексти, зображення та фігури поверх інших того ж виду
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Малює виділені символи, тексти, зображення та фігури під іншими того ж виду
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Відображає колодку з клемами та перемичками, кабелі з жилами або мідні шини для цеху замість таблиці; стовпці форми не використовуються
@@ -1731,6 +1737,7 @@ New stair	Нові сходи
 New sub-page	Нова підсторінка
 New subsection	Новий підрозділ
 New swing frame	Нова поворотна рама
+New symbol	Новий символ
 New tag for {}	Нове позначення для {}
 New terminal strip	Нова клемна колодка
 New terminal strip…	Нова клемна колодка…
@@ -1785,6 +1792,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Макросів ще немає. Виберіть елементи на схемі та збережіть їх як макрос.
 No modules: plug in PLC cards of the schematic.	Немає модулів: встановіть плати ПЛК зі схеми.
 No numbers for	Без номерів для
+No other symbol fits these placements	Жоден інший символ не підходить для цих розміщень
 No panel items: place the devices in the panel layout.	Немає елементів компонування: розмістіть пристрої в компонуванні шафи.
 No part matches.	Немає відповідних виробів.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Ще немає виробів із позначкою монтажу на підлогу. Позначте виріб у керуванні виробами: редактор виробів › Дані монтажу › Монтаж на підлогу.
@@ -1793,6 +1801,7 @@ No parts of the product group Cables in the parts database.	У базі дани
 No parts of the product group Marking in the parts database.	У базі даних виробів немає виробів групи продуктів Marking.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Немає виробів: призначте корпуси у властивостях штиря (вироби з функцією «Штир штекера» задають кількість полюсів).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	У технічних даних виробу немає розташування контактів: контакти показано в ряд (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Не позначено жодного розміщення для заміни
 No plugin adds a pane.	Жоден плагін не додає панель.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Немає штекерів: спочатку розмістіть штирі штекерів (група символів «Штекери») на схемі.
 No problems found	Проблем не знайдено
@@ -1812,6 +1821,7 @@ No stations: add one or use the automatic configuration.	Немає станці
 No string yet: the modules are not connected.	Стрингів ще немає: модулі не з'єднані.
 No subprojects were taken out of this project.	З цього проєкту не винесено жодного підпроєкту.
 No symbol found	Символ не знайдено
+No symbol that can be replaced is placed in the project.	У проєкті не розміщено жодного символу, який можна замінити.
 No terminal strips: place terminals in a schematic first.	Немає клемних колодок: спочатку розмістіть клеми на схемі.
 No user symbols yet. Create one or copy a built-in symbol.	Символів користувача ще немає. Створіть символ або скопіюйте вбудований.
 No voltage: no source reaches this wire	Немає напруги: жодне джерело не досягає цього проводу
@@ -2106,6 +2116,7 @@ Place an enclosure, device or machine location at this node	Розмістити
 Place connection definition point	Розмістити точку визначення з’єднання
 Place connection points	Розмістити точки підключення
 Place functions of this device	Розмістити функції цього пристрою
+Place in another representation	Розмістити в іншому поданні
 Place in schematic	Розмістити на схемі
 Place in the building	Місце в будівлі
 Place in the plant	Місце на об'єкті
@@ -2128,6 +2139,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Заповнювачі: {n} – лічильник (рахується для кожного значення решти тексту), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Без {n} з’єднання з однаковим текстом мають спільний номер.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Заповнювачі: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Схеми розміщення
+Placements: {} of {} checked	Розміщення: позначено {} з {}
 Places	Місця
 Placing symbols	Розміщення символів
 Placing {}	Розміщення {}
@@ -2364,6 +2376,7 @@ Replace part…	Замінити виріб…
 Replace text	Замінити текст
 Replace with	Замінити на
 Replace {}	Замінити {}
+Replace {} symbols	Замінити символи: {}
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Замінено версією із сервера проєктів: {}. Вашу версію збережено на панелі «Сервер проєктів».
 Replaced when the configurator generates again; switch off to keep the page	Замінюється під час наступного генерування конфігуратором; вимкніть, щоб зберегти сторінку
 Replaced while you held no lock	Замінено, коли у вас не було блокування
@@ -2373,6 +2386,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Замінює вміст рамок макросів, макрос яких змінився в бібліотеці
 Replaces the current version with yours as a change you can undo; the next save stores it	Замінює поточну версію вашою як зміну, яку можна скасувати; наступне збереження запише її
 Replaces the pages of this block	Замінює сторінки цього блоку
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Замінює символ багатьох розміщень в усьому проєкті за один крок скасування: виберіть розміщений символ, позначте його розміщення й виберіть символ, яким їх малювати.
 Reply	Відповісти
 Reply…	Відповісти…
 Report a bug	Повідомити про помилку
@@ -2858,6 +2872,7 @@ Switches, push buttons and room thermostats	Вимикачі, кнопки та 
 Symbol editor	Редактор символів
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Бібліотека символів (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Помилка імпорту таблиці символів: {}
+Symbol to replace	Символ, що замінюється
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символи та проводи на цій сторінці малюються, але не обробляються (без пристроїв, з’єднань і звітів).
 Symbols placed next get this device tag (contacts are numbered on)	Символи, розміщені наступними, отримують це позначення пристрою (контакти нумеруються далі)
 Symbols using it go back to their built-in definition	Символи, що його використовують, знову отримують вбудоване визначення
@@ -3023,6 +3038,7 @@ The name {} is used twice: rename one of them	Ім'я {} використову�
 The names of its pages follow	Імена його сторінок змінюються разом із ним
 The names of the pages follow	Імена сторінок змінюються разом із цим
 The new features of every version of OpenECraft, one page per version	Нові функції кожної версії OpenECraft, по сторінці на версію
+The new symbol cuts {} wires	Проводів, розрізаних новим символом: {}
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Наступне клацання або введена точка стає базовою точкою цієї сторінки: рядок стану показує координати відносно неї, введені x y відраховуються від неї; !x y вводить точку сторінки
 The object has changed in the meantime	Об'єкт тим часом змінився
 The open project already has your version	Відкритий проєкт уже містить вашу версію
@@ -3730,6 +3746,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} з {} проводів призначено жилам {}
 {} of {} wires numbered	Пронумеровано {} з {} проводів
 {} on generated pages were left as they are	На згенерованих сторінках залишено без змін: {}
+{} on released or generated pages or on pages locked by other users stay as they are	{} на випущених або згенерованих сторінках чи на сторінках, заблокованих іншими користувачами, залишаються без змін
 {} on released pages were left as they are	На затверджених сторінках залишено без змін: {}
 {} on {}	{} на {}
 {} options switched	Перемкнуто опцій: {}

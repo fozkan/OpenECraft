@@ -102,7 +102,8 @@ The release already contains a strictly confined snap (`openecraft_<version>_amd
 `installer/linux/snap/snapcraft.yaml`, base core24, GNOME extension).
 
 1. Ubuntu One account, then `snapcraft login` and `snapcraft register openecraft`.
-2. Download the snap of the release and upload it:
+2. `.github/workflows/snap-store.yml` uploads the snap of each published release
+   ([releasing](../../docs/releasing.md#snap-store)); by hand:
    `snapcraft upload --release=stable openecraft_0.1.3_amd64.snap`. The automated
    review passes strict snaps with these plugs; a failing check is shown on the
    upload page.
@@ -224,7 +225,7 @@ Every file above names the version, the download URL and the SHA-256 of the asse
 | winget | new version folder, PR | `komac update OpenECraft.OpenECraft --version <v> --urls <setup url> --submit`, or the `vedantmgoyal9/winget-releaser` action on `release: published` with a PAT of a fork of winget-pkgs |
 | Homebrew tap | `version` and `sha256` | `brew bump-cask-pr --version <v> nilres/openecraft/openecraft`, or a scheduled workflow in the tap running `brew livecheck` |
 | AUR | `pkgver`, `pkgrel=1`, `sha256sums`, `.SRCINFO` | `KSXGitHub/github-actions-deploy-aur` on `release: published` with an AUR SSH key secret |
-| Snap Store | upload the release's snap | `snapcore/action-publish` in the `publish` job of `release.yml` with `SNAPCRAFT_STORE_CREDENTIALS` (`snapcraft export-login --snaps=openecraft --acls package_access,package_push,package_update,package_release -`) |
+| Snap Store | upload the release's snap | done by `.github/workflows/snap-store.yml` on `release: published` with the secret `SNAPCRAFT_STORE_CREDENTIALS` ([releasing](../../docs/releasing.md#snap-store)) |
 | Scoop | `checkver` / `autoupdate` (Extras: its bot) | own bucket: the Excavator workflow of the Scoop bucket template |
 | Chocolatey | `version`, URL, checksum, `choco push` | `chocolatey-au` update script |
 | Flathub | `tag`, `commit`, new `cargo-sources.json` in the Flathub repository | Flathub's external data checker cannot regenerate the crate sources, so this stays by hand |

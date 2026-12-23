@@ -113,7 +113,48 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         ],
         run: set_plan_symbol,
     },
+    CtxSpec {
+        name: "list_knx_devices",
+        help: tr_const!("Lists the KNX devices (a part with Bus: KNX or the fieldbus KNX) with their individual addresses, lines, parts, functions placed of the templates of their parts, bus current and power supply current"),
+        params: &[],
+        run: |c, _| Ok(list_knx_devices(c.project())),
+    },
+    CtxSpec {
+        name: "number_knx_addresses",
+        help: tr_const!("Numbers the individual addresses of the KNX devices of a line in schematic order: the devices without an address, with all also those of the line; power supplies get the line"),
+        params: &[
+            param("line", Kind::Str, tr_const!("KNX line as area.line, e.g. 1.1")),
+            optional("start", Kind::Int, tr_const!("First device number (default 1); numbers other devices of the line have are skipped")),
+            optional("all", Kind::Bool, tr_const!("Renumber the devices of the line that have an address too")),
+        ],
+        run: |c, a| c.edit(|p| number_knx_addresses(p, a)),
+    },
 ];
+
+fn knx_json(d: &openecraft_core::knx::Device) -> Value {
+    json!({
+        "tag": d.tag, "address": d.address_text, "line": d.address.map(|a| a.line_of().to_string()), "parts": d.parts, "description": d.description,
+        "functions_placed": d.functions.0, "functions": d.functions.1, "bus_current_ma": d.bus_current, "bus_current_stated": d.current_known, "supply_ma": d.supply,
+    })
+}
+
+fn list_knx_devices(prj: &Project) -> Value {
+    Value::Array(openecraft_core::knx::devices(prj).iter().map(knx_json).collect())
+}
+
+fn number_knx_addresses(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let text = a.req("line").trim();
+    let line = openecraft_core::knx::Address::parse(text).filter(|l| l.device.is_none()).ok_or_else(|| tr_fmt!("'{}' is no KNX line (area.line, e.g. 1.1)", text))?;
+    let start = a.int("start").unwrap_or(1);
+    let start = u8::try_from(start).ok().filter(|s| *s >= 1).ok_or_else(|| tr_fmt!("The first device number must be 1 to 255, not {}", start))?;
+    let changes = openecraft_core::knx::numbering(prj, line, start, a.flag("all"));
+    let mut out = Vec::new();
+    for (tag, address) in changes {
+        openecraft_core::tables::set_property(prj, &openecraft_core::properties::Object::Device(tag.clone()), openecraft_core::knx::ADDRESS, &address.to_string())?;
+        out.push(json!({ "tag": tag, "address": address.to_string() }));
+    }
+    Ok(json!({ "line": line.to_string(), "numbered": out }))
+}
 
 /// The circuits of the schematic: with the 3D routing, or estimated.
 fn circuits(prj: &Project, estimate: bool) -> Vec<inst::Circuit> {

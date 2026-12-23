@@ -58,5 +58,5 @@ never stated from memory.
 | [0014](0014-store-capabilities.md) | JSON and SQLite projects, with store capabilities | Superseded by 0015 (2026-12-03) | [0.17](../roadmap/phase-0-decisions.md#0-17) |
 | [0015](0015-json-project-store.md) | JSON files are the one project store | Accepted 2026-12-03 | [0.18](../roadmap/phase-0-decisions.md#0-18) |
 | [0016](0016-object-locks.md) | Object locks in shared sessions | Accepted 2026-12-03 | [0.19](../roadmap/phase-0-decisions.md#0-19) |
-| [0017](0017-macros-as-component-classes.md) | Macros are component classes; symbols are their drawings | Proposed | [D-AG05](../roadmap/decisions.md#d-ag05) |
+| [0017](0017-macros-as-component-classes.md) | Macros are component classes; symbols are their drawings | Accepted 2026-12-22 | [D-AG05](../roadmap/decisions.md#d-ag05) |
 | [0018](0018-extensions-and-code-mode.md) | Three extension tiers and code mode on the command registry | Proposed | [2.50](../roadmap/phase-2-object-model.md#2-50) |

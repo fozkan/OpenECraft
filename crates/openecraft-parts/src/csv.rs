@@ -74,7 +74,11 @@ pub fn to_csv(parts: &[Part]) -> String {
         let functions = p
             .functions
             .iter()
-            .map(|f| format!("{}:{}", f.kind.short(), f.pins))
+            // The description of a template (the channel it stands for) follows its pins after `~`.
+            .map(|f| match f.description.trim() {
+                "" => format!("{}:{}", f.kind.short(), f.pins),
+                d => format!("{}:{}~{}", f.kind.short(), f.pins, d.replace(['|', '~'], " ")),
+            })
             .collect::<Vec<_>>()
             .join("|");
         let top = match p.top_group {
@@ -200,8 +204,9 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             .split('|')
             .filter(|s| !s.trim().is_empty())
             .filter_map(|s| {
-                let (k, pins) = s.split_once(':').unwrap_or((s, ""));
-                FnKind::from_short(k).map(|k| FunctionTemplate::new(k, pins.trim()))
+                let (k, rest) = s.split_once(':').unwrap_or((s, ""));
+                let (pins, description) = rest.split_once('~').unwrap_or((rest, ""));
+                FnKind::from_short(k).map(|k| FunctionTemplate { description: description.trim().into(), ..FunctionTemplate::new(k, pins.trim()) })
             })
             .collect();
         parts.push(Part {

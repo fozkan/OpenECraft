@@ -848,20 +848,29 @@ fn usage_with(prj: &Project, db: Option<&PartsDb>, tag: &str, placed: &[(FnKind,
 }
 
 /// Assigns connection designations from the function templates to the placed
-/// functions of a device ([`pair_templates`]). Returns how many changed.
+/// functions of a device ([`pair_templates`]), and the channel a template names (its
+/// description, "Channel A") to the function text of a function without one. Returns how many
+/// functions changed.
 pub fn apply_designations(prj: &mut Project, db: Option<&PartsDb>, tag: &str) -> usize {
     let pairs = pair_templates(prj, db, tag).pairs;
     let symbols = prj.symbol_table();
     let mut changed = 0;
-    for (PlacedFn { id, .. }, t) in pairs {
+    for (PlacedFn { id, channel }, t) in pairs {
         let pins = t.pin_list();
+        let text = t.description.trim();
         for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.id == id && s.tag == tag && !s.is_placement()) {
             // PLC channels of a card take their designations from the card.
             let n_pins = symbols.get(&s.sym).map(|d| d.pins.len()).unwrap_or(0);
+            let mut done = false;
             if kind_of_symbol(&s.sym).is_some() && n_pins == pins.len() && s.pins != pins {
                 s.pins.clone_from(&pins);
-                changed += 1;
+                done = true;
             }
+            if channel.is_none() && !text.is_empty() && s.function_text.trim().is_empty() {
+                s.function_text = text.to_string();
+                done = true;
+            }
+            changed += usize::from(done);
         }
     }
     changed

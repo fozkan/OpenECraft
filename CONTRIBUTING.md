@@ -3,6 +3,7 @@
 Thank you for helping. Bug reports, parts and symbols, translations, documentation and
 code are all welcome. The rules below are the short version of [AGENTS.md](AGENTS.md),
 which holds every convention of the code base (for people and AI agents alike).
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## The clean room pledge
 
@@ -50,6 +51,8 @@ A contribution that breaks the pledge is removed, also after it was merged.
 
 ## Reporting bugs and asking for features
 
+- **Vulnerabilities:** never in a public issue; report them in private as the
+  [security policy](SECURITY.md) says.
 - **Bugs:** open an issue with the *Bug report* form. Name the version
   (*Help › About OpenECraft*, or `openecraft-cli --version`), the platform and whether
   it happened in the desktop app or the web editor. A small project file (`.oec`,

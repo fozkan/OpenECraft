@@ -1,0 +1,56 @@
+{
+  "id": "21551509fd56081b57c01652e51ff941",
+  "name": "Interruption point, compact",
+  "format": 1,
+  "kind": "symbol",
+  "standard": "iec",
+  "key": "intr_compact",
+  "item": {
+    "name": "Interruption point, compact",
+    "key": "intr_compact",
+    "library": "",
+    "letter": "",
+    "func": "Interruption",
+    "domain": "Electrical",
+    "default_label": "1",
+    "auto_number": false,
+    "show_tag": false,
+    "show_pin_labels": false,
+    "prims": [
+      {
+        "Line": {
+          "a": {"x": 0, "y": 0},
+          "b": {"x": 0, "y": 1.2},
+          "dashed": false
+        }
+      },
+      {
+        "Poly": {
+          "pts": [
+            {"x": -0.8, "y": 1.2},
+            {"x": 0, "y": 2.2},
+            {"x": 0.8, "y": 1.2}
+          ],
+          "closed": true,
+          "fill": true
+        }
+      },
+      {
+        "Field": {
+          "kind": "Label",
+          "pos": {"x": 1.4, "y": 1.4},
+          "size": 2.5,
+          "anchor": "Left"
+        }
+      }
+    ],
+    "pins": [
+      {
+        "pos": {"x": 0, "y": 0},
+        "label": ""
+      }
+    ],
+    "bridges": [],
+    "category": "potentials"
+  }
+}

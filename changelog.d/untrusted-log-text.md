@@ -1,0 +1,1 @@
+- **Log of the servers:** the parts server and the project server write the user name of a failed sign-in with line breaks and other control characters escaped and at most 100 characters long, so nobody can forge lines of the log with it; the parts server refuses uploads whose file name contains control characters.

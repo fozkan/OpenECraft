@@ -73,6 +73,7 @@ const PLACES: &[(&str, &str)] = &[
     ("pdf", "html"),
     ("dxf", "pdf"),
     ("dwg", "dxf"),
+    ("vsdx", "dwg"),
     ("lighting_report_pdf", "lighting_report"),
     ("lighting_ifc", "lighting_stf"),
     ("harness_gltf", "wire_rittal"),
@@ -145,6 +146,12 @@ fn entries() -> Vec<Exporter> {
             }
             if a.flag("sheets") { crate::dwg::sheets_dwg(prj, an, &pages, blocks) } else { crate::dwg::pages_dwg_with(prj, an, &pages, blocks) }.map(Export::Binary)
         })
+    })
+    .exporter_with("vsdx", tr_const!("Visio drawing (.vsdx)"), "vsdx", true, vec![PAGES, EXPLODE, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+        let mode = output(a)?;
+        let grouped = !a.flag("explode");
+        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+        marked(prj, an, a, |prj, an| Ok(Export::Binary(crate::visio::export_pages_with(prj, an, &pages, mode, grouped))))
     })
     .exporter_with("lighting_report_pdf", tr_const!("Lighting report: a page per room with the map of its illuminance (PDF)"), "pdf", false, vec![ROOM], text(|prj, _, a| {
         let sheets = lighting_report::sheets_of(prj, a.str("room"))?;

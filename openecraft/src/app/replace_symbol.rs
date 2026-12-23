@@ -2,6 +2,7 @@ use super::App;
 use crate::dock::{Pane, ToolPane};
 use openecraft_core::symlib;
 use openecraft_i18n::{tr, tr_fmt};
+pub(crate) use openecraft_panes::app::bulk_replace::BulkReplace;
 pub(crate) use openecraft_panes::app::replace_symbol::*;
 
 impl App {

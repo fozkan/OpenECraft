@@ -304,6 +304,7 @@ Bus address	Busadresse	Adresse bus	Dirección de bus
 Bus connection to {}: the station does not exist	Busverbindung zu {}: Die Station existiert nicht	Liaison bus vers {} : la station n'existe pas	Conexión de bus a {}: la estación no existe
 Bus connection {} - {}: cable {} does not exist	Busverbindung {} - {}: Kabel {} existiert nicht	Liaison bus {} - {} : le câble {} n'existe pas	Conexión de bus {} - {}: el cable {} no existe
 Bus coupler	Buskoppler	Coupleur de bus	Acoplador de bus
+Bus current (mA)	Busstrom (mA)	Courant de bus (mA)	Corriente de bus (mA)
 Busbar bridge	Sammelschiene	Barre de pontage	Barra de puenteo
 Busbar machine	Schienenbearbeitungsmaschine	Machine à barres	Máquina de pletinas
 Busbar ratings	Bemessungswerte der Sammelschienen	Caractéristiques assignées des jeux de barres	Valores asignados de los embarrados
@@ -843,6 +844,7 @@ Escape route {}: {} lx at the darkest point of its centre line in emergency oper
 Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	Rettungsweg {}: {} lx am dunkelsten Punkt seines Mittelstreifens im Notbetrieb, gefordert sind {} lx	Chemin d'évacuation {} : {} lx au point le plus sombre de sa bande centrale en fonctionnement de secours, {} lx sont demandés	Ruta de evacuación {}: {} lx en el punto más oscuro de su banda central en funcionamiento de emergencia, se exigen {} lx
 Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	Rettungsweg {}: {} m davon liegen außerhalb der Räume seiner Etage oder in Möbeln und werden nicht berechnet	Chemin d'évacuation {} : {} m se trouvent hors des salles de son niveau ou dans des meubles et ne sont pas calculés	Ruta de evacuación {}: {} m quedan fuera de las salas de su nivel o dentro de muebles y no se calculan
 Estimated	Geschätzt	Estimée	Estimada
+Every KNX device needs an individual address of its own (area.line.device), and every line a KNX power supply that gives at least the bus current its devices draw (10 mA where the part data states none). A line segment takes 64 devices. Fix: set the bus address of the device (the command number_knx_addresses numbers a line), add a power supply or a line repeater.	Jedes KNX-Gerät braucht eine eigene physikalische Adresse (Bereich.Linie.Teilnehmer) und jede Linie eine KNX-Spannungsversorgung, die mindestens den Busstrom ihrer Geräte liefert (10 mA, wo die Artikeldaten keinen angeben). Ein Liniensegment nimmt 64 Geräte auf. Abhilfe: die Busadresse des Geräts setzen (der Befehl number_knx_addresses nummeriert eine Linie), eine Spannungsversorgung oder einen Linienverstärker ergänzen.	Chaque appareil KNX a besoin de sa propre adresse physique (zone.ligne.appareil), et chaque ligne d'une alimentation KNX qui fournit au moins le courant de bus de ses appareils (10 mA quand les données de l'article n'en indiquent pas). Un segment de ligne accepte 64 appareils. Correction : renseigner l'adresse de bus de l'appareil (la commande number_knx_addresses numérote une ligne), ajouter une alimentation ou un répéteur de ligne.	Cada dispositivo KNX necesita su propia dirección física (área.línea.dispositivo) y cada línea una fuente de alimentación KNX que dé al menos la corriente de bus de sus dispositivos (10 mA cuando los datos del artículo no indican ninguna). Un segmento de línea admite 64 dispositivos. Solución: indique la dirección de bus del dispositivo (el comando number_knx_addresses numera una línea), añada una fuente de alimentación o un repetidor de línea.
 Every page and all data of the project	Alle Seiten und alle Daten des Projekts	Toutes les pages et toutes les données du projet	Todas las páginas y todos los datos del proyecto
 Every page but the report pages; the report blocks stay to generate them again	Alle Seiten außer den Auswertungsseiten; die Auswertungsblöcke bleiben, um sie neu zu erzeugen	Toutes les pages sauf les pages de rapport ; les blocs de rapports restent pour les générer à nouveau	Todas las páginas salvo las de informe; los bloques de informes se mantienen para generarlas de nuevo
 Excel workbook	Excel-Arbeitsmappe	Classeur Excel	Libro de Excel
@@ -969,6 +971,7 @@ Function, installation site and location	Funktion, Aufstellungsort und Ort	Fonct
 Functional assignment	Funktionale Zuordnung	Affectation fonctionnelle	Asignación funcional
 Functional assignment (==)	Funktionale Zuordnung (==)	Affectation fonctionnelle (==)	Asignación funcional (==)
 Functional bonding	Funktionspotentialausgleich	Liaison équipotentielle fonctionnelle	Conexión equipotencial funcional
+Functions placed	Platzierte Funktionen	Fonctions placées	Funciones colocadas
 Furniture is at least 10 mm wide, deep and high	Möbel sind mindestens 10 mm breit, tief und hoch	Un meuble a au moins 10 mm de largeur, de profondeur et de hauteur	Un mueble tiene al menos 10 mm de ancho, de profundidad y de altura
 Furniture stands between the floor and the ceiling at {} mm	Möbel stehen zwischen dem Boden und der Decke in {} mm Höhe	Un meuble se trouve entre le sol et le plafond à {} mm	Un mueble está entre el suelo y el techo a {} mm
 Further placement of	Weitere Platzierung von	Placement supplémentaire de	Colocación adicional de
@@ -1167,6 +1170,7 @@ Indicator lamp HL (GB)	Meldeleuchte HL (GB)	Voyant lumineux HL (GB)	Piloto lumin
 Indicator lamp HL (GOST)	Meldeleuchte HL (GOST)	Voyant lumineux HL (GOST)	Piloto luminoso HL (GOST)
 Indicator lamp with transformer	Meldeleuchte mit Transformator	Voyant lumineux avec transformateur	Piloto luminoso con transformador
 Indicator lamp, flashing	Meldeleuchte, blinkend	Voyant lumineux, clignotant	Piloto luminoso, intermitente
+Individual address	Physikalische Adresse	Adresse physique	Dirección física
 Inductive sensor, 2-wire	Induktiver Sensor, 2-Leiter	Capteur inductif, 2 fils	Sensor inductivo, 2 hilos
 Inductive sensor, 3-wire	Induktiver Sensor, 3-Leiter	Capteur inductif, 3 fils	Sensor inductivo, 3 hilos
 Inductor	Spule (Induktivität)	Inductance	Inductancia
@@ -1221,6 +1225,7 @@ Interruption point '{}' goes on at page {}, where no point of its name comes in	
 Interruption point '{}' has no counterpart	Unterbrechungspunkt '{}' hat keine Gegenstelle	Le point d'interruption '{}' n'a pas de correspondant	El punto de interrupción '{}' no tiene contraparte
 Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Unterbrechungspunkt '{}' ist als eingehend gesetzt, aber keine frühere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme entrant, mais aucune page précédente n'a de point de ce nom	El punto de interrupción '{}' está definido como entrante, pero ninguna página anterior tiene un punto con su nombre
 Interruption point '{}' is set to outgoing, but no later page has a point of its name	Unterbrechungspunkt '{}' ist als ausgehend gesetzt, aber keine spätere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme sortant, mais aucune page suivante n'a de point de ce nom	El punto de interrupción '{}' está definido como saliente, pero ninguna página posterior tiene un punto con su nombre
+Interruption point, compact	Unterbrechungspunkt, kompakt	Point d'interruption, compact	Punto de interrupción, compacto
 Invalid address area {}	Ungültiger Adressbereich {}	Plage d'adresses non valide {}	Área de direcciones no válida {}
 Invalid bend {}	Ungültige Biegung {}	Pliage invalide {}	Doblez no válido {}
 Invalid configuration: {}	Ungültige Konfiguration: {}	Configuration invalide : {}	Configuración no válida: {}
@@ -1258,6 +1263,13 @@ Junction	Verbindungsknoten	Jonction	Nodo de conexión
 Junction box	Abzweigdose	Boîte de dérivation	Caja de derivación
 Junction box with terminals	Abzweigdose mit Klemmen	Boîte de dérivation avec bornes	Caja de derivación con bornes
 Junction box with terminals three-phase	Abzweigdose mit Klemmen dreiphasig	Boîte de dérivation avec bornes triphasée	Caja de derivación con bornes trifásica
+KNX bus: individual addresses, lines and bus current	KNX-Bus: physikalische Adressen, Linien und Busstrom	Bus KNX : adresses physiques, lignes et courant de bus	Bus KNX: direcciones físicas, líneas y corriente de bus
+KNX bus: the devices draw {} mA, the power supplies give {} mA	KNX-Bus: die Geräte ziehen {} mA, die Spannungsversorgungen liefern {} mA	Bus KNX : les appareils consomment {} mA, les alimentations fournissent {} mA	Bus KNX: los dispositivos consumen {} mA, las fuentes de alimentación dan {} mA
+KNX devices (individual addresses, bus current)	KNX-Geräte (physikalische Adressen, Busstrom)	Appareils KNX (adresses physiques, courant de bus)	Dispositivos KNX (direcciones físicas, corriente de bus)
+KNX devices without a KNX power supply	KNX-Geräte ohne KNX-Spannungsversorgung	Appareils KNX sans alimentation KNX	Dispositivos KNX sin fuente de alimentación KNX
+KNX line {}: no KNX power supply	KNX-Linie {}: keine KNX-Spannungsversorgung	Ligne KNX {} : pas d'alimentation KNX	Línea KNX {}: sin fuente de alimentación KNX
+KNX line {}: the devices draw {} mA, the power supplies give {} mA	KNX-Linie {}: die Geräte ziehen {} mA, die Spannungsversorgungen liefern {} mA	Ligne KNX {} : les appareils consomment {} mA, les alimentations fournissent {} mA	Línea KNX {}: los dispositivos consumen {} mA, las fuentes de alimentación dan {} mA
+KNX line {}: {} devices, a line segment takes {}: add a line repeater	KNX-Linie {}: {} Geräte, ein Liniensegment nimmt {} auf: einen Linienverstärker ergänzen	Ligne KNX {} : {} appareils, un segment de ligne en accepte {} : ajoutez un répéteur de ligne	Línea KNX {}: {} dispositivos, un segmento de línea admite {}: añada un repetidor de línea
 Keep a backup of a project file when it is saved	Beim Speichern eine Sicherung der Projektdatei behalten	Conserver une sauvegarde du fichier de projet à l'enregistrement	Conservar una copia de seguridad del archivo de proyecto al guardarlo
 Keep free	Freihalten	Garder libre	Mantener libre
 Kelvin	Kelvin	Kelvin	Kelvin
@@ -2036,6 +2048,7 @@ Power per area (W/m²)	Leistung je Fläche (W/m²)	Puissance par surface (W/m²)
 Power supplies, transformers	Netzteile, Transformatoren	Alimentations, transformateurs	Fuentes de alimentación, transformadores
 Power supplies, transformers and batteries	Netzteile, Transformatoren und Batterien	Alimentations, transformateurs et batteries	Fuentes de alimentación, transformadores y baterías
 Power supply	Einspeisung	Alimentation	Alimentación
+Power supply (mA)	Spannungsversorgung (mA)	Alimentation (mA)	Fuente de alimentación (mA)
 Power supply AC/DC	Netzteil AC/DC	Alimentation AC/DC	Fuente de alimentación AC/DC
 Power supply and transformers	Stromversorgung und Transformatoren	Alimentation et transformateurs	Alimentación y transformadores
 Power supply load budget	Lastbilanz der Netzgeräte	Bilan de charge des alimentations	Balance de carga de las fuentes de alimentación
@@ -2671,6 +2684,7 @@ The PLC has no input or output {}	Die SPS hat keinen Ein- oder Ausgang {}	L'auto
 The SolidCraft design has no bodies	Das SolidCraft-Design enthält keine Körper	La conception SolidCraft ne contient aucun corps	El diseño de SolidCraft no tiene cuerpos
 The SolidCraft design is damaged	Das SolidCraft-Design ist beschädigt	La conception SolidCraft est endommagée	El diseño de SolidCraft está dañado
 The SolidCraft design was saved without its model: save it in SolidCraft with the model cache	Das SolidCraft-Design wurde ohne sein Modell gespeichert: in SolidCraft mit dem Modell-Cache speichern	La conception SolidCraft a été enregistrée sans son modèle : enregistrez-la dans SolidCraft avec le cache du modèle	El diseño de SolidCraft se guardó sin su modelo: guárdelo en SolidCraft con la caché del modelo
+The Visio file contains no pages	Die Visio-Datei enthält keine Seiten	Le fichier Visio ne contient aucune page	El archivo de Visio no contiene páginas
 The address {} is out of range	Die Adresse {} liegt außerhalb des Bereichs	L'adresse {} est hors de la plage	La dirección {} está fuera del rango
 The answer is OK, Not OK or Not applicable, not {}	Die Antwort ist OK, Nicht OK oder Entfällt, nicht {}	La réponse est OK, Non conforme ou Sans objet, pas {}	La respuesta es OK, No conforme o No aplicable, no {}
 The archive contains no project	Das Archiv enthält kein Projekt	L'archive ne contient aucun projet	El archivo comprimido no contiene ningún proyecto
@@ -2793,6 +2807,7 @@ The lower limit {} is above the upper limit {}	Die untere Grenze {} liegt über 
 The luminaire can hang 0 to {} mm below the ceiling	Die Leuchte kann 0 bis {} mm unter der Decke hängen	Le luminaire peut être suspendu de 0 à {} mm sous le plafond	La luminaria puede colgar de 0 a {} mm por debajo del techo
 The macro box has no items left	Der Makrokasten hat keine Elemente mehr	La boîte de macro n'a plus d'éléments	La caja de macro ya no tiene elementos
 The maintenance factor is above 0 and at most 1	Der Wartungsfaktor liegt über 0 und höchstens bei 1	Le facteur de maintenance est supérieur à 0 et au plus égal à 1	El factor de mantenimiento es mayor que 0 y como máximo 1
+The masters (stencils) of the Visio file expand to too many shapes	Die Master (Schablonen) der Visio-Datei ergeben zu viele Formen	Les modèles (gabarits) du fichier Visio produisent trop de formes	Los patrones (plantillas) del archivo de Visio generan demasiadas formas
 The median illuminance outside is 0 or above	Der Median der Beleuchtungsstärke im Freien liegt bei 0 oder darüber	La médiane de l'éclairement extérieur est de 0 ou plus	La mediana de la iluminancia exterior es 0 o superior
 The meter cabinet has no connection point zone (APZ) ({})	Der Zählerschrank hat keinen Abschlusspunkt Zählerplatz (APZ) ({})	L'armoire de comptage n'a pas de zone du point de raccordement (APZ) ({})	El armario de contadores no tiene zona del punto de conexión (APZ) ({})
 The meter cabinet has no field for control devices ({})	Der Zählerschrank hat kein Feld für Steuergeräte ({})	L'armoire de comptage n'a pas de champ pour les appareils de commande ({})	El armario de contadores no tiene campo para aparatos de control ({})
@@ -2970,6 +2985,7 @@ Tonne	Tonne	Tonne	Tonelada
 Too warm: {}	Zu warm: {}	Trop chaud : {}	Demasiado caliente: {}
 Total length (m)	Gesamtlänge (m)	Longueur totale (m)	Longitud total (m)
 Total length (mm)	Gesamtlänge (mm)	Longueur totale (mm)	Longitud total (mm)
+Total of {} devices	Summe von {} Geräten	Total de {} appareils	Total de {} dispositivos
 Total price	Gesamtpreis	Prix total	Precio total
 Touch sensor, 2-wire	Berührungssensor, 2-Leiter	Capteur tactile, 2 fils	Sensor táctil, 2 hilos
 Touch sensor, 3-wire	Berührungssensor, 3-Leiter	Capteur tactile, 3 fils	Sensor táctil, 3 hilos
@@ -3107,6 +3123,8 @@ Vibration	Schwingung	Vibration	Vibración
 Vibration resistance	Vibrationsfestigkeit	Résistance aux vibrations	Resistencia a vibraciones
 View projects	Projekte ansehen	Consulter les projets	Ver proyectos
 Violations	Verstöße	Violations	Infracciones
+Visio drawing (.vsdx)	Visio-Zeichnung (.vsdx)	Dessin Visio (.vsdx)	Dibujo de Visio (.vsdx)
+Visio drawing (.vsdx, .vdx)	Visio-Zeichnung (.vsdx, .vdx)	Dessin Visio (.vsdx, .vdx)	Dibujo de Visio (.vsdx, .vdx)
 Volt	Volt	Volt	Voltio
 Volt-ampere	Voltampere	Voltampère	Voltiamperio
 Voltage drop (V)	Spannungsfall (V)	Chute de tension (V)	Caída de tensión (V)
@@ -3357,6 +3375,7 @@ yellow	gelb	jaune	amarillo
 {} ({}): Cu {} x {} mm, {} pieces, developed length {} mm	{} ({}): Cu {} x {} mm, {} Stück, gestreckte Länge {} mm	{} ({}) : Cu {} x {} mm, {} pièces, longueur développée {} mm	{} ({}): Cu {} x {} mm, {} piezas, longitud desarrollada {} mm
 {} A of the commercial unit are above the {} A of direct metering: transformer-rated metering	{} A der Gewerbeeinheit liegen über den {} A der direkten Messung: Wandlermessung	Les {} A du local commercial dépassent les {} A du comptage direct : comptage sur transformateurs	Los {} A del local comercial superan los {} A de la medida directa: medida indirecta
 {} A, 30 mA, type {}	{} A, 30 mA, Typ {}	{} A, 30 mA, type {}	{} A, 30 mA, tipo {}
+{} Visio geometry rows of an unknown kind were left out	{} Visio-Geometriezeilen unbekannter Art wurden ausgelassen	{} lignes de géométrie Visio d'un type inconnu ont été ignorées	Se omitieron {} filas de geometría de Visio de un tipo desconocido
 {} already has a value that wins over its format	{} hat schon einen Wert, der Vorrang vor seinem Format hat	{} a déjà une valeur qui l'emporte sur son format	{} ya tiene un valor que prevalece sobre su formato
 {} already has values	{} hat bereits Werte	{} a déjà des valeurs	{} ya tiene valores
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos
@@ -3563,6 +3582,7 @@ yellow	gelb	jaune	amarillo
 {} s	{} s	{} s	{} s
 {} schematic pages could not be drawn and were left out	{} Stromlaufplanseiten konnten nicht gezeichnet werden und wurden ausgelassen	{} pages de schéma n'ont pas pu être dessinées et ont été ignorées	{} páginas de esquema no se pudieron dibujar y se omitieron
 {} schematic pages could not be read and were left out	{} Stromlaufplanseiten konnten nicht gelesen werden und wurden ausgelassen	{} pages de schéma n'ont pas pu être lues et ont été ignorées	{} páginas de esquema no se pudieron leer y se omitieron
+{} shapes refer to a master (stencil) that was not found in the file: only their texts were imported	{} Formen verweisen auf einen Master (Schablone), der in der Datei nicht gefunden wurde: nur ihre Texte wurden importiert	{} formes font référence à un modèle (gabarit) introuvable dans le fichier : seuls leurs textes ont été importés	{} formas hacen referencia a un patrón (plantilla) que no se encontró en el archivo: solo se importaron sus textos
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} Blätter sind Grundrisse mit {} Räumen, {} Türen und {} Geräten darin	{} feuilles sont des plans avec {} salles, {} portes et {} appareils	{} hojas son planos con {} salas, {} puertas y {} aparatos
 {} single part assignments converted to part lists	{} einzelne Artikelzuordnungen in Artikellisten umgewandelt	{} affectations d'article unique converties en listes d'articles	{} asignaciones de artículo único convertidas en listas de artículos
 {} socket outlets, switches, lights and heating elements are not in the schematic	{} Steckdosen, Schalter, Leuchten und Heizelemente sind nicht im Schaltplan	{} prises, interrupteurs, luminaires et éléments chauffants ne sont pas dans le schéma	{} tomas de corriente, interruptores, luminarias y elementos calefactores no están en el esquema
@@ -3610,6 +3630,7 @@ yellow	gelb	jaune	amarillo
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-Tracker {}: die Strings erreichen einen Kurzschlussstrom von {} A, mehr als die {} A, die er verträgt	{}, tracker MPP {} : les chaînes atteignent un courant de court-circuit de {} A, plus que les {} A qu'il supporte	{}, seguidor MPP {}: los strings alcanzan una corriente de cortocircuito de {} A, más que los {} A que admite
 {}, {} m apart	{}, Abstand {} m	{}, espacés de {} m	{}, a {} m entre sí
 {}, {} meter places	{}, {} Zählerplätze	{}, {} emplacements de compteur	{}, {} puestos de contador
+{}: '{}' is no KNX individual address (area.line.device, e.g. 1.1.5)	{}: '{}' ist keine physikalische KNX-Adresse (Bereich.Linie.Teilnehmer, z. B. 1.1.5)	{} : '{}' n'est pas une adresse physique KNX (zone.ligne.appareil, p. ex. 1.1.5)	{}: '{}' no es una dirección física KNX (área.línea.dispositivo, p. ej. 1.1.5)
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} Jahre liegt unter 3 Jahren	{} : MTTFd de {} ans inférieur à 3 ans	{}: MTTFd de {} años inferior a 3 años
 {}: PV array {} covers a roof window	{}: PV-Anlage {} verdeckt ein Dachfenster	{} : le champ photovoltaïque {} couvre une fenêtre de toit	{}: el campo fotovoltaico {} cubre una ventana de tejado
 {}: PV array {} has {} modules, its device {} has {}	{}: PV-Anlage {} hat {} Module, ihr Betriebsmittel {} hat {}	{} : le champ photovoltaïque {} a {} modules, son appareil {} en a {}	{}: el campo fotovoltaico {} tiene {} módulos, su dispositivo {} tiene {}
@@ -3680,6 +3701,7 @@ yellow	gelb	jaune	amarillo
 {}: holes of {} and {} on the {} are too close ({} mm web, at least {} mm)	{}: Bohrungen von {} und {} auf {} liegen zu nah beieinander ({} mm Steg, mindestens {} mm)	{} : les perçages de {} et {} sur {} sont trop proches ({} mm d'âme, au moins {} mm)	{}: los taladros de {} y {} en {} están demasiado cerca ({} mm de alma, al menos {} mm)
 {}: hot spot of about {} °C at x = {} mm, y = {} mm of the mounting plate (inside temperature at most {} °C)	{}: Hotspot von etwa {} °C bei x = {} mm, y = {} mm der Montageplatte (Innentemperatur höchstens {} °C)	{} : point chaud d'environ {} °C à x = {} mm, y = {} mm de la plaque de montage (température intérieure au plus {} °C)	{}: punto caliente de unos {} °C en x = {} mm, y = {} mm de la placa de montaje (temperatura interior como máximo {} °C)
 {}: hot spot of about {} °C at x = {} mm, y = {} mm of the open mounting assembly (room air at most {} °C)	{}: Hotspot von etwa {} °C bei x = {} mm, y = {} mm der offenen Montagebaugruppe (Raumluft höchstens {} °C)	{} : point chaud d'environ {} °C à x = {} mm, y = {} mm de l’ensemble de montage ouvert (air ambiant au plus {} °C)	{}: punto caliente de unos {} °C en x = {} mm, y = {} mm del conjunto de montaje abierto (aire ambiente como máximo {} °C)
+{}: individual address {} is given to {} too	{}: die physikalische Adresse {} hat auch {}	{} : l'adresse physique {} est aussi attribuée à {}	{}: la dirección física {} también está asignada a {}
 {}: inner wall {}: {}	{}: Innenwand {}: {}	{} : mur intérieur {} : {}	{}: pared interior {}: {}
 {}: invalid value \"{}\" ({})	{}: ungültiger Wert \"{}\" ({})	{} : valeur invalide \"{}\" ({})	{}: valor no válido \"{}\" ({})
 {}: jumper {} connects terminals of different parts	{}: Brücke {} verbindet Klemmen verschiedener Artikel	{} : le pont {} relie des bornes d'articles différents	{}: el puente {} une bornas de artículos distintos

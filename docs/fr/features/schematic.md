@@ -278,6 +278,8 @@ ligne (les contacts principaux à leur gauche, s'il y en a) et, en dessous, les 
 contacts dans leurs colonnes, un contact inverseur dans les deux. Commandes :
 `set_cross_references --contact_image_place --contact_image_form`, `place_contact_image`.
 
+Outre le point d'interruption à flèche ouverte, la bibliothèque en a un compact (*Point d'interruption, compact*, `intr_compact`) : une tige courte avec une petite flèche pleine et son nom à côté de la pointe, pour les schémas de distribution denses. Il se comporte en tout comme l'autre : la direction, les chaînes et les renvois viennent de sa fonction, non de son dessin, et remplacer l'un par l'autre les conserve.
+
 En chaîne, un point d'interruption sortant (sa flèche pointe à droite ou vers le bas) ne
 renvoie qu'aux points entrants de la page suivante portant le même nom, un point entrant
 (flèche à gauche ou vers le haut) qu'aux points sortants de la page précédente : un `+24V`
@@ -626,17 +628,17 @@ des autres symboles.
 *Édition › Mode texte* (Maj + T) affiche chaque texte des symboles et fils sélectionnés
 dans un cadre en tirets : le bloc de
 repère, les propriétés placées, les désignations des points de connexion, les textes des
-points d'interruption, l'image de contacts, les étiquettes placées des fils (numéro,
+points d'interruption, l'image de contacts, les textes que le symbole écrit lui-même d'après son appareil (numéro et repère de bornier d'une borne, désignation ; seul ce qui est modifié est conservé comme défini par l'utilisateur à ce symbole, le reste suit le symbole), les étiquettes placées des fils (numéro,
 couleur, section, âme, câble) et les textes des âmes. Un champ sans valeur a aussi un cadre
 et affiche son nom en gris au-dessus ; un clic dedans saisit sa valeur sur place, un double-clic le
 fait pour tout champ qui a une valeur propre. Un clic donne une poignée à un champ : faites-le
-glisser sur la grille (Alt : librement), tournez-le par sa poignée de rotation (comme la poignée d'un symbole : pas de 15°, 1° avec Alt), rendez son cadre plus étroit ou plus large par ses poignées
+glisser et la ligne de base de sa première ligne tombe sur la grille de la page (Alt : librement ; pour un texte incliné, la grille tourne avec lui, si bien que les textes de même angle s'alignent), tournez-le par sa poignée de rotation (comme la poignée d'un symbole : pas de 15°, 1° avec Alt), rendez son cadre plus étroit ou plus large par ses poignées
 latérales, et le texte revient à la ligne au cadre. La barre en dessous règle la hauteur du
 texte, gras et italique, l'alignement, l'angle, le calque et la largeur du cadre, pour
 autant que le texte les ait, et *Réinitialiser* le remet à sa place automatique. Ctrl + clic sur un autre symbole ou fil montre aussi ses textes. Ctrl + clic
 ou un cadre donne une poignée à plusieurs champs, qui sont alors déplacés et mis en forme
 ensemble ; les flèches les déplacent pour que la ligne de base de la première ligne tombe
-sur la ligne de grille suivante, Alt + flèche de 0,1 mm ; Tab et Maj + Tab passent la poignée au texte suivant et au précédent dans l'ordre
+sur la ligne de grille suivante, Alt + flèche de 0,1 mm ; Ctrl + A donne une poignée à tous les textes affichés qui ont une valeur, et où que l'on saisisse le groupe, c'est le premier texte de l'objet sélectionné en premier qui tombe sur la grille ; *Appliquer à la sélection* dans la barre donne à chaque objet sélectionné du même symbole les emplacements et réglages de tous les textes de l'objet sélectionné en premier ; Tab et Maj + Tab passent la poignée au texte suivant et au précédent dans l'ordre
 de lecture. Pendant le glissement, une ligne fine relie chaque texte à son symbole ou à son
 fil : une étiquette placée d'un fil va au milieu du fil droit de sa connexion le plus proche
 de l'endroit où elle est déposée, aussi sur un autre fil de la même connexion. Un clic sur
@@ -646,8 +648,9 @@ actif jusqu'à ce qu'Échap ou *Édition › Mode texte* le termine (un autre ou
 aussi). Les places sont enregistrées avec le projet,
 chaque impression et chaque export les montre.
 
-Plusieurs champs avec poignée sont déplacés, tournés (chacun autour de sa propre place, du
-même angle), mis à la même largeur de cadre et réglés ensemble par la barre ; un clic sur
+Plusieurs champs avec poignée ont un cadre commun. Ils sont déplacés ensemble, le texte saisi
+tombant sur la grille ; la poignée de rotation de ce cadre les tourne en groupe autour de son
+milieu, l'angle de la barre tourne chacun autour de sa propre place. Ils sont mis à la même largeur de cadre et réglés ensemble par la barre ; un clic sur
 l'un d'eux garde les autres et y met les poignées. Le bloc de repère a sa propre hauteur de
 texte (les autres lignes en proportion), gras et italique, alignement, angle et largeur de
 cadre, et chaque export le dessine ainsi. *Abandonner* ramène les textes avec

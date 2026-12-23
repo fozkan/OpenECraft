@@ -1,0 +1,1 @@
+- **Microsoft Visio export and import:** *File › Export* and the command line write selected pages as a multi-page `.vsdx` drawing (`vsdx`, with grouped symbols or `--explode`, colour/grey/bw output and revision marks); *File › Import* opens `.vsdx` and `.vdx` Visio drawings as schematic pages (`visio`).

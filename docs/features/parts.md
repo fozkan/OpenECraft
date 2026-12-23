@@ -174,6 +174,24 @@ other imported ones take the colour the 3D view gives the device. Floor-standing
   the template it was paired with; `open_templates`, `unpaired_functions` and
   `place_open_template` list the open templates and the functions without one and place a
   function from an open template.
+- **Devices with channels (KNX actuators and the like):** a function template can name the
+  channel it stands for (its description, `Channel A`); a function placed from it, by
+  `place_open_template` or by *Apply designations*, takes that name as its function text, and
+  the list of unplaced functions shows it. So one actuator is one device: its overview with the
+  bus connection on one page, each channel on the page of its circuit with a cross reference to
+  the overview and back, one line in the bill of materials. The generic parts `GEN.KNX-…`
+  (power supplies, line coupler, IP router and interface, USB interface, switch actuators with
+  4 to 24 channels, dimmers, blind, heating and RGBW actuators, binary inputs) and the KNX
+  devices of the bundled catalogs (ABB, Gira, Hager, Jung, MDT, Schneider Electric, Siemens,
+  Theben) carry such templates.
+- **KNX bus:** a device is a KNX device when one of its parts has `Bus: KNX` in its technical
+  data (or its fieldbus is KNX). Its individual address is the device property *Bus address*
+  (`1.1.5`; a power supply gets its line, `1.1`). The check `knx` reports addresses that are
+  none or given twice, lines without a KNX power supply, lines whose devices draw more bus
+  current than their supplies give (`Bus current: 10 mA` in the technical data, 10 mA where it
+  is missing) and lines of more than 64 devices; the report *KNX devices* lists them by line.
+  On the command line / MCP: `list_knx_devices`, and `number_knx_addresses` numbers a line in
+  schematic order.
 - **Part numbers that differ only in case** (`SIE.3RT2015` and `Sie.3rt2015`): the check
   `part_number_case` warns about them.
 

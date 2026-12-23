@@ -1,0 +1,50 @@
+{
+  "id": "82fa1f55695841766af0f69754960180",
+  "name": "SIE.5WG1140-1AB13",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.5WG1140-1AB13",
+  "item": {
+    "number": "SIE.5WG1140-1AB13",
+    "type_number": "N 140/13",
+    "order_number": "5WG1140-1AB13",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "KNX line / area coupler, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: Line coupler, area coupler",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "1+ 1-",
+        "description": "Main line"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2+ 2-",
+        "description": "Subline"
+      }
+    ],
+    "accessories": []
+  }
+}

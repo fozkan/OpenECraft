@@ -109,6 +109,7 @@ pub const CORE_FAMILY: &[&str] = &[
     "openecraft-integration",
     "openecraft-pdf",
     "openecraft-dwg",
+    "openecraft-visio",
 ];
 
 /// Source directories of the crates of [`CORE_FAMILY`].

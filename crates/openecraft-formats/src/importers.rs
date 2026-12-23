@@ -22,6 +22,10 @@ pub fn builtin() -> Vec<Importer> {
     reg.importer_with("epj", tr_const!("EPLAN project export (.epj)"), &["epj"], vec![], |bytes, _| {
         crate::epj::import(bytes).map(|i| Imported { project: i.project, left_out: i.left_out })
     });
+    reg.importer_with("visio", tr_const!("Visio drawing (.vsdx, .vdx)"), &["vsdx", "vdx"], vec![FIT], |bytes, a| {
+        let options = crate::visio::Options { fit: a.flag("fit") };
+        crate::visio::import_with(bytes, options).map(|i| Imported { project: i.project, left_out: i.left_out })
+    });
     reg.importers
 }
 

@@ -39,7 +39,7 @@ crates/openecraft-model/src/functions.rs 5
 crates/openecraft-model/src/identity.rs 1
 crates/openecraft-model/src/model/ops.rs 2
 crates/openecraft-model/src/model/plc_hw/bindings.rs 4
-crates/openecraft-model/src/parts.rs 3
+crates/openecraft-model/src/parts.rs 5
 crates/openecraft-model/src/placements.rs 21
 crates/openecraft-model/src/properties.rs 17
 crates/openecraft-model/src/schema.rs 2

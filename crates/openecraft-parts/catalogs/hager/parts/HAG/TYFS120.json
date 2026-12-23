@@ -1,0 +1,45 @@
+{
+  "id": "222981d644b9284b124b4c3fa8854c48",
+  "name": "HAG.TYFS120",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "HAG.TYFS120",
+  "item": {
+    "number": "HAG.TYFS120",
+    "type_number": "TYFS120",
+    "order_number": "TYFS120",
+    "manufacturer": "Hager",
+    "supplier": "",
+    "description": "KNX/IP interface Secure, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP interface (KNXnet/IP tunnelling)",
+    "certificates": "",
+    "datasheet": "",
+    "width": 18,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

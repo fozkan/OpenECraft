@@ -561,6 +561,7 @@ Its name	Zijn naam
 Jumper number	Brugnummer
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Verbindingen behouden (standaard): aangesloten draden rekken mee, verplaatste draden blijven op de aansluitpunten en draden waar ze eindigen; false maakt ze los
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Beschermingsgraad behouden: warmtewisselaar of koelaggregaat in plaats van filterventilatoren
+Keep the position as given instead of rounding it to 4 mm	De positie laten zoals opgegeven in plaats van op 4 mm af te ronden
 Keeps the whole project as a checkpoint: listed and compared with the revisions, without releasing one, locking pages or taking a revision index; with discard it removes the checkpoint of the name. Lists the checkpoints	Bewaart het hele project als controlepunt: vermeld en vergeleken met de revisies, zonder er een vrij te geven, pagina's te vergrendelen of een revisie-index te bezetten; met discard verwijdert het het controlepunt met die naam. Geeft de controlepunten weer
 Key figures of the project and a list of its device tags	Kengetallen van het project en een lijst van de apparaataanduidingen
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Kengetallen van het project: pagina's, symbolen, draden, apparaten, artikelen, kabels en controleresultaten

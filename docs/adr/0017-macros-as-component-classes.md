@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Proposed |
+| **Status** | Accepted 2026-12-22 (proposed 2026-12-05) |
 | **Roadmap item** | [D-AG05](../roadmap/decisions.md#d-ag05) (gap [AG-05](../architecture/coverage.md#ag-05-options-variants-macros-with-value-sets-and-placeholders-adr)); builds on [ADR 0010](0010-configuration-layer.md) |
 
 ## Context
@@ -117,7 +117,7 @@ instance underneath.
 
 | Step | Needs |
 | --- | --- |
-| Agree this ADR with the maintainer and [#277](https://github.com/nilres/OpenECraft/issues/277) | – |
+| Agree this ADR with the maintainer and [#277](https://github.com/nilres/OpenECraft/issues/277) (accepted 2026-12-22) | – |
 | Add `component_class` (shown as macro) to the library kinds of 3.4 | 3.4 |
 | Symbol inputs and element conditions ([2.48](../roadmap/phase-2-object-model.md#2-48)) | 2.7, 3.4 |
 | Macros with parameters, bindings, combinations and presets; placing makes an instance ([2.49](../roadmap/phase-2-object-model.md#2-49)) | 2.3, 2.7, 2.48, 3.4 |

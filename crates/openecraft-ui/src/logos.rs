@@ -128,7 +128,7 @@ impl Logos {
     /// has none.
     pub fn show(&mut self, ui: &mut egui::Ui, client: &mut ServerClient, catalog: &Catalog, height: f32) -> Option<egui::Response> {
         let texture = self.texture(ui.ctx(), client, catalog)?;
-        let size = fit(texture.size(), egui::vec2(height * MAX_ASPECT, height));
+        let size = fit(texture.resolution(), egui::vec2(height * MAX_ASPECT, height));
         let frame = egui::Frame::new().fill(Color32::WHITE).corner_radius(3.0).inner_margin(2.0);
         let response = frame.show(ui, |ui| ui.add(egui::Image::new((texture.id(), size)))).response;
         Some(response.on_hover_text(&catalog.name))

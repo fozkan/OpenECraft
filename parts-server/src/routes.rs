@@ -15,7 +15,7 @@ use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::cloudflare::Verifier;
-use openecraft_auth::{AccessConfig, AccessFile, ClientIp, Directory, SignInError, Throttle, TrustedProxies};
+use openecraft_auth::{log_text, AccessConfig, AccessFile, ClientIp, Directory, SignInError, Throttle, TrustedProxies};
 use openecraft_parts::access::{groups_of, with_groups, Access, Grant, Group, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{
@@ -1209,13 +1209,13 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(l
     let account = match local {
         Some(a) if password_matches(&login.password, Some(&a.password)).await => a,
         Some(_) => {
-            log::warn!("failed login of '{}'", login.name);
+            log::warn!("failed login of '{}'", log_text(&login.name));
             return Err(refused());
         }
         None if !directories => {
             // As long as a wrong password, so the answer does not tell which names exist.
             password_matches(&login.password, None).await;
-            log::warn!("failed login of '{}'", login.name);
+            log::warn!("failed login of '{}'", log_text(&login.name));
             return Err(refused());
         }
         None => {
@@ -1224,7 +1224,7 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(l
                 Ok(identity) => identity,
                 Err(SignInError::Unavailable(e)) => return Err(AppError::new(StatusCode::SERVICE_UNAVAILABLE, e)),
                 Err(_) => {
-                    log::warn!("failed login of '{}'", login.name);
+                    log::warn!("failed login of '{}'", log_text(&login.name));
                     return Err(refused());
                 }
             };
@@ -1252,7 +1252,7 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(l
         None if !account.user.provider.is_empty() => account,
         _ => {
             drop(store);
-            log::warn!("failed login of '{}': the account changed meanwhile", login.name);
+            log::warn!("failed login of '{}': the account changed meanwhile", log_text(&login.name));
             return Err(refused());
         }
     };

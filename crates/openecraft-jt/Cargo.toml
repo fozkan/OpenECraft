@@ -7,4 +7,4 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 openecraft-parts = { path = "../openecraft-parts" }
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"

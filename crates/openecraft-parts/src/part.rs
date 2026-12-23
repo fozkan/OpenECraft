@@ -52,7 +52,7 @@ pub const PRODUCT_GROUPS: &[(&str, &[&str])] = &[
     ("Motors", &["Three-phase motor", "Single-phase motor", "Brake motor", "DC motor"]),
     ("Drives", &["Frequency converter", "Soft starter"]),
     ("Power supplies, transformers", &["Power supply", "Control transformer", "Battery", "DC-DC converter", "Inverter / charger", "Solar charge controller", "PV module"]),
-    ("Installation devices", &["Socket outlet", "Enclosure heater", "KNX actuator", "KNX system device"]),
+    ("Installation devices", &["Socket outlet", "Enclosure heater", "KNX actuator", "KNX sensor", "KNX system device"]),
     ("Terminals", &["Feed-through terminal", "PE terminal", "N terminal", "Disconnect terminal", "Fuse terminal", "End bracket", "Jumper", "Accessories"]),
     ("Connectors", &["Plug connector"]),
     ("PLC", &["Digital input module", "Digital output module", "Analog input module", "Analog output module", "CPU", "Bus coupler"]),

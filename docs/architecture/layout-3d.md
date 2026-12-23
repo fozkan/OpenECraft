@@ -8,6 +8,36 @@ Built on [object-model.md](object-model.md) (a 3D placement is a function placed
 
 **Conventions.** As in [domain-model.md](domain-model.md): a table is a record kind and a row a record in the project's files ([storage.md](storage.md#storage)); every record has an `id`; `x_id` points to a record; `key` points to a library item. Lengths are in millimetres, angles in degrees: placement geometry is drawing coordinates, like the positions on a page, so it is the one exception to SI storage of property values ([properties.md](properties.md#property-definitions)). They are in the right-handed layout space frame (X red, Y green, Z blue, [E-16-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)). A transform is a 4x4 matrix stored as translation (3 numbers) and rotation (quaternion, 4 numbers); no scale, because a part has its real size.
 
+## Today's records
+
+The panel layout already holds most of these tables. Item 2.26 extends its records instead of adding a second model beside them ([plan](../roadmap/plans/2-26-layout-space.md)). Where this file and the table below differ, the table says what is built; the rest of the file is the target.
+
+| Table or column here | Record today (`openecraft-model`, `model/panel.rs`) | Difference |
+| --- | --- | --- |
+| `layout_spaces` | `Enclosure`: `id`, `name`, `kind` (cabinet, room, assembly) | Its place in the project structure is its name (F16.7); no `view_state` (F16.6); `design_space` comes with F16.12 |
+| `placements_3d` | `PanelItem` | One record for the front view and the 3D view; `representation` follows from `kind` and the part |
+| `parent_id` | `PanelItem::mounted_on` | Support and parent are one: an item without a support belongs to its face |
+| `transform` | `face`, `x`, `y`, `z`, `rotation` | In the frame of the face, not relative to the parent; quarter turns only. The pose with a quaternion is a query, and moving a support writes what it carries |
+| `length` | `w` or `h`, the longer one | |
+| `mounted_on_id`, `handle_key` | `mounted_on` with `pair` (`handle`, `receiver`) | The receiver is named by its key on the support, not by an ID. No `pair`: anywhere along the rail |
+| `state` | `panel::outside`, computed | Not stored |
+| `mounting_features` | Computed from the item (`panel::pairs`) | Features of a part come with 4.5 and live in the part's `mounting_data`; features of one placement follow later |
+| Rail handle | `PanelItem::rail_mount`, from `MountingData::rail` of the part | |
+| `plane` features | `Face`, and `MountingPlane` with its two sides | |
+| Locked areas | `MountingData::restricted` of the enclosure's part | On parts only, not drawn by the user |
+| `constraints` | `Enclosure::constraints` | The space is the record's place, so there is no `layout_space_id`; a reference is an item ID and the key of a point |
+| Patterns | `MountingData::holes`, `cutouts`, `patterns` | |
+| `item_types`, `plane_types` | `ItemKind`, `PlaneKind` | A built-in table first, library items when a company type is needed |
+
+### Handles and mounting points built in
+
+| Item | Handles | Mounting points |
+| --- | --- | --- |
+| Device | `start`, `center`, `end`: the points of its rail clip at the left (top) edge, in the middle and at the right (bottom) edge | |
+| Mounting rail | | `line` (anywhere along it), `start`, `center`, `end` |
+
+On a rail that runs down, `start` is the top. The keys are fixed: they are stored in projects.
+
 ## Layout spaces
 
 A layout space is an object of its own, not a page ([E-16-043](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/16-panel-layout.md)). It holds the 3D data and the logic that places parts; deleting it deletes its placements but never the devices of the project, which stay as unplaced functions.
@@ -120,7 +150,7 @@ Constraints are stored from the start and are inert until a solver exists. They 
 | `refs` | ordered list of (placement ID, feature ID or face) | The references; arity by kind (two for most, one for `fix`) |
 | `parameters` | JSON | `value` in mm or degrees, `axis`, `flip` |
 | `driving` | bool | A driving constraint is to be satisfied; a non-driving one only measures (a dimension) |
-| `state` | enum | `satisfied`, `broken`, `unchecked`; a **derived** value written by the query `constraint_state`, never edited |
+| `state` | enum | `satisfied`, `broken`; a **derived** value given by the query `constraint_state`, never in a file |
 
 **Without a solver.** `constraint_state` evaluates each driving constraint on the current transforms within a tolerance (default 0.01 mm, 0.01 degrees) and reports `satisfied` or `broken`. Moving a placement with a driving constraint does not stop the move; it makes the constraint `broken`, and a check reports it as a warning. This lets constraints be drawn, shown and checked in the first release.
 

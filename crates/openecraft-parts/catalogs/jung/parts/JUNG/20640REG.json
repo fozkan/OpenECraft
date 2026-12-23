@@ -1,0 +1,45 @@
+{
+  "id": "c93627cd95e428b9e2ac35dcfa02305d",
+  "name": "JUNG.20640REG",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "JUNG.20640REG",
+  "item": {
+    "number": "JUNG.20640REG",
+    "type_number": "20640 REG",
+    "order_number": "20640REG",
+    "manufacturer": "Jung",
+    "supplier": "",
+    "description": "KNX power supply 640 mA, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Power supplies, transformers",
+    "subgroup": "Power supply",
+    "identifier": "T",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "640 mA",
+    "power": "",
+    "tech_data": "Bus: KNX\nOutput current: 640 mA",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "L N KNX+ KNX-",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

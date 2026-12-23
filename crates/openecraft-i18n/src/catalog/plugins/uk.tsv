@@ -561,6 +561,7 @@ Its name	Його назва
 Jumper number	Номер перемички
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Зберігати з'єднання (за замовчуванням): приєднані проводи розтягуються, переміщувані проводи залишаються на точках підключення та проводах, де вони закінчуються; false від'єднує їх
 Keep the degree of protection: heat exchanger or cooling unit instead of filter fans	Зберігати ступінь захисту: теплообмінник або холодильний агрегат замість фільтрувальних вентиляторів
+Keep the position as given instead of rounding it to 4 mm	Залишити положення як задано, не округлюючи до 4 мм
 Keeps the whole project as a checkpoint: listed and compared with the revisions, without releasing one, locking pages or taking a revision index; with discard it removes the checkpoint of the name. Lists the checkpoints	Зберігає весь проєкт як контрольну точку: вона показується й порівнюється разом із ревізіями, не випускаючи жодної, не блокуючи сторінки й не займаючи індекс ревізії; з discard видаляє контрольну точку з цією назвою. Перелічує контрольні точки
 Key figures of the project and a list of its device tags	Ключові показники проєкту та список позначень його пристроїв
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключові показники проєкту: сторінки, символи, проводи, пристрої, вироби, кабелі та результати перевірок

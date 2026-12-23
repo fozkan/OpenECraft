@@ -1,0 +1,44 @@
+# Version updates by Dependabot, grouped into few pull requests because each one runs
+# the whole CI. Rust itself is left out: its version is pinned in the workflows, the
+# Dockerfiles and AGENTS.md, which change together by hand.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      # These only work in matching versions, and 0.x releases change their APIs.
+      egui:
+        patterns: ["egui*", "eframe", "epaint*", "emath", "ecolor", "wgpu*", "winit"]
+      monstertruck:
+        patterns: ["monstertruck*"]
+      wasm-bindgen:
+        patterns: ["wasm-bindgen*", "js-sys", "web-sys"]
+      # Major versions of the other crates get a pull request each.
+      cargo:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: dtolnay/rust-toolchain
+
+  - package-ecosystem: docker
+    directories:
+      - /installer/docker
+      - /installer/mcp
+    schedule:
+      interval: monthly
+    groups:
+      docker:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: rust

@@ -10,9 +10,10 @@ openecraft-parts = { path = "../openecraft-parts" }
 # Reading SolidCraft designs (`openecraft_core::solidcraft`).
 openecraft-core = { path = "../openecraft-core" }
 # STEP uses the native reader, with cadmpeg for representation maps and IGES.
+# cadmpeg has to be the version monstertruck-io has, which takes the model the readers here build.
 monstertruck-io = { version = "0.4", default-features = false, features = ["step", "iges"] }
-cadmpeg-codec-iges = "0.4"
-cadmpeg-ir = "0.4"
+cadmpeg-codec-iges = "0.6"
+cadmpeg-ir = "0.6"
 monstertruck-meshing = "0.4"
 monstertruck-topology = "0.4"
 monstertruck-modeling = "0.4"

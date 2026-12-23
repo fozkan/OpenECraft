@@ -10,6 +10,7 @@
 
 mod iges;
 mod import;
+mod ir;
 mod parasolid;
 mod solidcraft;
 

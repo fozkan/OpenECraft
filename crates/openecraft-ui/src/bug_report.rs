@@ -232,8 +232,8 @@ fn hide_folder(text: &str, home: &str) -> String {
 
 /// Encodes an image as PNG.
 pub fn png(image: &ColorImage) -> Result<Vec<u8>, String> {
-    let [w, h] = image.size;
-    let rgba = image::RgbaImage::from_raw(w as u32, h as u32, image.pixels.iter().flat_map(|c| c.to_srgba_unmultiplied()).collect()).ok_or_else(|| "image size".to_string())?;
+    let [w, h] = image.resolution();
+    let rgba = image::RgbaImage::from_raw(w as u32, h as u32, image.pixels().iter().flat_map(|c| c.to_srgba_unmultiplied()).collect()).ok_or_else(|| "image size".to_string())?;
     let mut out = std::io::Cursor::new(Vec::new());
     rgba.write_to(&mut out, image::ImageFormat::Png).map_err(|e| e.to_string())?;
     Ok(out.into_inner())

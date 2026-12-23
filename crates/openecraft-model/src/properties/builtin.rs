@@ -62,7 +62,7 @@ const AC_DC: &[&str] = &["AC", "DC", "AC/DC"];
 const IP: &[&str] = &["IP00", "IP20", "IP40", "IP44", "IP54", "IP55", "IP65", "IP66", "IP67", "IP68", "IP69K"];
 const POLLUTION: &[&str] = &["1", "2", "3", "4"];
 const SEARCH_DIRECTIONS: &[&str] = &["Left", "Right", "Up", "Down"];
-const FIELDBUS: &[&str] = &["PROFINET", "PROFIBUS DP", "EtherCAT", "EtherNet/IP", "Modbus TCP", "Modbus RTU", "CANopen", "DeviceNet", "IO-Link", "AS-Interface"];
+const FIELDBUS: &[&str] = &["PROFINET", "PROFIBUS DP", "EtherCAT", "EtherNet/IP", "Modbus TCP", "Modbus RTU", "CANopen", "DeviceNet", "IO-Link", "AS-Interface", "KNX"];
 
 pub(super) const ROWS: &[Row] = &[
     // ------------------------------------------------------------------ project

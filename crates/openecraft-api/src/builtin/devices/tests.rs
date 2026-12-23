@@ -679,3 +679,52 @@ fn a_selected_part_brings_its_required_accessories_and_the_setting_turns_this_of
     assert_eq!(run(&mut s, "add_accessories", json!({ "tag": "-K2" })).unwrap()["added"], json!([]));
     assert!(run(&mut s, "add_accessories", json!({ "tag": "-K9" })).is_err());
 }
+
+/// Issue #748: one 24-channel KNX switch actuator is drawn as an overview with its bus connection
+/// and channel by channel on the circuit pages. Every channel keeps the template it was placed
+/// from with its designations and its name, refers to the overview and the overview to all
+/// channels; the bill of materials counts the actuator once; a renamed device keeps all of it;
+/// a channel placed once too often is found.
+#[test]
+fn a_24_channel_knx_actuator_spans_pages_as_one_device_and_is_counted_once() {
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    for name in ["2", "3", "4"] {
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page::new(id, name, "", openecraft_core::model::PageKind::Schematic));
+    }
+    let main = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "box1", "tag": "-K1", "x": 40, "y": 40 })).unwrap()["id"].as_u64().unwrap();
+    run(&mut s, "select_part", json!({ "tag": "-K1", "part": "GEN.KNX-SA-24-16A" })).unwrap();
+    let open = run(&mut s, "open_templates", json!({ "tag": "-K1" })).unwrap();
+    assert_eq!(open.as_array().unwrap().len(), 24);
+    assert_eq!(open[0], json!({ "template": 2, "kind": "No", "pins": "1 2", "description": "Channel A" }));
+    let mut channels = Vec::new();
+    for (i, page) in ["2", "3", "4"].iter().flat_map(|p| std::iter::repeat_n(*p, 8)).enumerate() {
+        let r = run(&mut s, "place_open_template", json!({ "tag": "-K1", "page": page, "x": 20 + 40 * (i % 8), "y": 60 })).unwrap();
+        channels.push(r["id"].as_u64().unwrap());
+    }
+    assert_eq!(run(&mut s, "open_templates", json!({ "tag": "-K1" })).unwrap(), json!([]));
+    let prj = s.project().unwrap();
+    let symbol = |prj: &Project, id: u64| prj.pages.iter().flat_map(|p| &p.symbols).find(|x| x.id == id).cloned().unwrap();
+    let x = symbol(prj, channels[23]);
+    assert_eq!((x.pins.join(" "), x.function_text.as_str(), x.template), ("47 48".to_string(), "Channel X", 25));
+    assert_eq!(symbol(prj, main).pins.join(" "), "KNX+ KNX-");
+    let bill = openecraft_core::bill::bill_of_parts(prj, &Index::build(prj), openecraft_core::bill::Scope::Project);
+    assert_eq!(bill.iter().filter(|r| r.part == "GEN.KNX-SA-24-16A").map(|r| r.quantity).collect::<Vec<_>>(), [1.0]);
+
+    // Renamed, the device keeps its channels and their references.
+    run(&mut s, "rename_device", json!({ "tag": "-K1", "new_tag": "-K5" })).unwrap();
+    let refs = |s: &mut crate::builtin::testing::Session, id: u64| run(s, "list_cross_references", json!({ "id": id })).unwrap()[0]["references"].as_array().unwrap().clone();
+    let to_main = refs(&mut s, channels[12]);
+    assert_eq!((to_main.len(), to_main[0]["page"].clone(), to_main[0]["id"].as_u64()), (1, json!("1"), Some(main)));
+    assert_eq!(refs(&mut s, main).len(), 24);
+    let prj = s.project().unwrap();
+    let m = symbol(prj, channels[12]);
+    assert_eq!((m.tag.as_str(), m.function_text.as_str(), m.pins.join(" ")), ("-K5", "Channel M", "25 26".to_string()));
+    let knx = run(&mut s, "list_knx_devices", json!({})).unwrap();
+    assert_eq!((knx[0]["tag"].clone(), knx[0]["functions_placed"].clone(), knx[0]["functions"].clone()), (json!("-K5"), json!(25), json!(25)));
+
+    // A 25th channel is one more than the actuator has.
+    let extra = run(&mut s, "place_symbol", json!({ "page": "4", "symbol": "no", "tag": "-K5", "x": 20, "y": 120 })).unwrap()["id"].as_u64().unwrap();
+    assert_eq!(run(&mut s, "unpaired_functions", json!({ "tag": "-K5" })).unwrap(), json!([{ "id": extra }]));
+}

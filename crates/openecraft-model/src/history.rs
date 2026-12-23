@@ -8,7 +8,8 @@ use crate::changes::{ChangeSet, Objects};
 use crate::engine::{ClientId, Engine, Log, Op, Origin, Past, Txn};
 use crate::model::Project;
 
-pub use crate::model::MAX_STEPS;
+pub use crate::engine::MAX_STEPS;
+
 /// Revisions whose change sets are kept (`History::changes_since`).
 const MAX_CHANGES: usize = 512;
 

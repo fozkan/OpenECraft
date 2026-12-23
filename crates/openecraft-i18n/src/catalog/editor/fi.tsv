@@ -486,6 +486,7 @@ Built-in style	Sisäänrakennettu tyyli
 Built-in symbol: read only. Copy it into the project to change it.	Sisäinen symboli: vain luku. Kopioi se projektiin muokataksesi sitä.
 Built-in symbols	Sisäiset symbolit
 Built-in title blocks are read only – use “Copy as new” to make your own.	Sisäiset nimiöt ovat vain luku -tilassa – tee oma käyttämällä toimintoa ”Kopioi uutena”.
+Bulk replace symbols	Korvaa symbolit kerralla
 Bundle Ø	Nipun Ø
 Bus	Väylä
 Bus system	Väyläjärjestelmä
@@ -618,6 +619,7 @@ Choose pages	Valitse sivut
 Choose the building.	Valitse rakennus.
 Choose the symbol to draw instead	Valitse symboli, joka piirretään tilalle
 Choose the symbol to draw instead. A double click replaces at once.	Valitse tilalle piirrettävä symboli. Kaksoisnapsautus korvaa heti.
+Choose the symbol to replace	Valitse korvattava symboli
 Chooses the pages whose structure starts with this	Valitsee sivut, joiden rakenne alkaa tällä
 Chosen: the item is removed from the project, as in the source	Valittu: kohde poistetaan projektista lähteen mukaisesti
 Chosen: the source's item replaces the project's (or is added)	Valittu: lähteen kohde korvaa projektin kohteen (tai lisätään)
@@ -648,6 +650,7 @@ Click in the panel layout: a single item of an assembly	Napsautus kaappiasennuks
 Click in the rooms of the site plan below: the part goes into the room (a ceiling light where clicked, anything else on the nearest wall) and into the schematic, on the installation page of the protective device with a cable from the device before it	Napsauta alla olevan asemapiirroksen tiloihin: osa sijoittuu tilaan (kattovalaisin napsautuskohtaan, muut lähimmälle seinälle) ja kytkentäkaavioon suojalaitteen asennussivulle kaapelilla edellisestä laitteesta
 Click into the page to place the image	Napsauta sivua sijoittaaksesi kuvan
 Click into the page to place {}	Napsauta sivua sijoittaaksesi kohteen {}
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Napsauta sivua piirtääksesi toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle · {} kierrä · {} peilaa · Esc tai oikea napsautus peruuttaa
 Click on a roof of building {}	Napsauta rakennuksen {} kattoa
 Click on a wall	Napsauta seinää
 Click on a wall or the ceiling of the room	Napsauta tilan seinää tai kattoa
@@ -915,6 +918,7 @@ Crossed wires	Ristityt johdot
 Ctrl + click on the text opens it as well	Ctrl + napsautus tekstiin avaa sen myös
 Ctrl+A	Ctrl+A
 Current at maximum power	Virta maksimiteholla
+Current page only	Vain nykyinen sivu
 Current passes through	Virta kulkee läpi
 Current-carrying capacity: {} × IEC 60204-1, table 6	Virrankestoisuus: {} × IEC 60204-1, taulukko 6
 Current: {} A	Virta: {} A
@@ -1195,7 +1199,9 @@ Drawing as new page	Piirustus uutena sivuna
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Piirtää symbolin valitut sijoitukset koko projektissa toisella symbolilla yhdessä kumoamisvaiheessa valitsematta niitä sivuilla
 Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Piirtää keskusasettelun 3D-näkymän OpenGL 3 / WebGL 2 -rajapinnalla, paljon nopeampi suurille tiloille; pois: prosessoripiirto
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Piirtää valitun symbolin toiminnon vielä kerran, esim. yksinapaiselle tai yleiskuvasivulle: uusi symboli näyttää sen tiedot
 Draws the selected symbols with another symbol: their data stay and their wires follow the connection points	Piirtää valitut symbolit toisella symbolilla: niiden tiedot säilyvät ja johtimet seuraavat liitäntäpisteitä
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
@@ -2207,6 +2213,7 @@ New stair	Uudet portaat
 New sub-page	Uusi alasivu
 New subsection	Uusi alaosio
 New swing frame	Uusi kääntökehys
+New symbol	Uusi symboli
 New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards	Uusi symboli, joka näyttää kuvan (PNG, JPEG) tai SVG-piirustuksen tiedoston mukaan nimettynä; sen liitäntäpisteet lisätään jälkikäteen
 New symbols of this kind get the properties of this scheme	Tämän lajin uudet symbolit saavat tämän mallin ominaisuudet
 New tag for {}	Uusi tunnus kohteelle {}
@@ -2281,6 +2288,7 @@ No macros yet. Select items in a schematic and save them as a macro.	Ei vielä m
 No modules: plug in PLC cards of the schematic.	Ei moduuleja: asenna piirikaavion PLC-kortteja.
 No numbers for	Ei numeroita kohteille
 No other symbol fits the selected symbols	Mikään muu symboli ei sovi valittuihin symboleihin
+No other symbol fits these placements	Mikään muu symboli ei sovi näihin sijoituksiin
 No panel items: place the devices in the panel layout.	Ei asennusosia: sijoita laitteet kaappiasennukseen.
 No part matches.	Mikään osa ei vastaa.
 No part yet: placed with this one, which becomes its part	Ei vielä osaa: sijoitetaan tällä osalla, josta tulee sen osa
@@ -2290,6 +2298,7 @@ No parts of the product group Cables in the parts database.	Osatietokannassa ei 
 No parts of the product group Marking in the parts database.	Osatietokannassa ei ole tuoteryhmän Marking osia.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Ei osia: määritä rungot nastan ominaisuuksissa (osat, joilla on toiminto Pistoliittimen nasta, määräävät nastamäärän).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Osan teknisissä tiedoissa ei ole nastajärjestystä: nastat näytetään rivissä (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Yhtään korvattavaa sijoitusta ei ole valittu
 No plugin adds a pane.	Mikään laajennus ei lisää ruutua.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Ei pistoliittimiä: sijoita ensin pistoliittimen nastoja (symboliryhmä Pistoliittimet) piirikaavioon.
 No problems found	Ongelmia ei löytynyt
@@ -2321,6 +2330,7 @@ No subprojects were taken out of this project.	Tästä projektista ei ole irrote
 No symbol found	Symbolia ei löytynyt
 No symbol found. Change the search, or show the symbols with other numbers of connection points.	Symbolia ei löytynyt. Muuta hakua tai näytä symbolit, joilla on eri määrä liitäntäpisteitä.
 No symbol is placed in the project	Projektiin ei ole sijoitettu yhtään symbolia
+No symbol that can be replaced is placed in the project.	Projektiin ei ole sijoitettu korvattavaa symbolia.
 No terminal strips: place terminals in a schematic first.	Ei riviliitinrimoja: sijoita ensin riviliittimiä piirikaavioon.
 No user symbols yet. Create one or copy a built-in symbol.	Ei vielä käyttäjän symboleja. Luo symboli tai kopioi sisäinen symboli.
 No voltage: no source reaches this wire	Ei jännitettä: mikään lähde ei ulotu tähän johtoon
@@ -2680,6 +2690,7 @@ Place an enclosure, device or machine location at this node	Sijoita kotelo, lait
 Place connection definition point	Sijoita yhteyden määrityspiste
 Place connection points	Sijoita liitäntäpisteet
 Place functions of this device	Sijoita tämän laitteen toiminnot
+Place in another representation	Sijoita toisessa esitystavassa
 Place in schematic	Sijoita piirikaavioon
 Place in the building	Paikka rakennuksessa
 Place in the plant	Paikka laitoksessa
@@ -2703,6 +2714,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Paikkamerkit: {n} laskuri (lasketaan muun tekstin kunkin arvon mukaan), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ilman merkkiä {n} saman tekstin yhteydet jakavat saman numeron.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Paikkamerkit: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Sijoitteluskeemat
+Placements: {} of {} checked	Sijoitukset: {}/{} valittu
 Places	Paikat
 Places the devices not placed yet one after the other: a click in the site plan below for each	Sijoittaa vielä sijoittamattomat laitteet yksi kerrallaan: yksi napsautus alla olevaan asemapiirrokseen kullekin
 Placing symbols	Symbolien sijoittaminen
@@ -3016,6 +3028,7 @@ Replace the symbol of {} symbols	Korvaa {} symbolin symboli
 Replace the symbol of {} symbols of {}	Korvaa kohteen {1} {0} symbolin symboli
 Replace with	Korvaa tekstillä
 Replace {}	Korvaa {}
+Replace {} symbols	Korvaa {} symbolia
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Korvattu projektipalvelimen versiolla: {}. Versiosi säilyy Projektipalvelin-ruudussa.
 Replaced when the configurator generates again; switch off to keep the page	Korvataan, kun konfiguraattori luo uudelleen; poista käytöstä säilyttääksesi sivun
 Replaced while you held no lock	Korvattu, kun sinulla ei ollut lukitusta
@@ -3025,6 +3038,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Korvaa niiden makrolaatikoiden sisällön, joiden makro on muuttunut kirjastossa
 Replaces the current version with yours as a change you can undo; the next save stores it	Korvaa nykyisen version omallasi muutoksena, jonka voi kumota; seuraava tallennus tallentaa sen
 Replaces the pages of this block	Korvaa tämän lohkon sivut
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Korvaa monen sijoituksen symbolin koko projektissa yhdessä kumoamisvaiheessa: valitse sijoitettu symboli, valitse sen sijoitukset ja valitse symboli, jolla ne piirretään.
 Reply	Vastaa
 Reply…	Vastaa…
 Report a bug	Ilmoita virheestä
@@ -3610,6 +3624,7 @@ Symbol editor	Symbolieditori
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol sizes	Symbolikoot
 Symbol table import failed: {}	Symbolitaulukon tuonti epäonnistui: {}
+Symbol to replace	Korvattava symboli
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Tämän sivun symbolit ja johdot piirretään, mutta niitä ei arvioida (ei laitteita, yhteyksiä tai raportteja).
 Symbols placed next get this device tag (contacts are numbered on)	Seuraavaksi sijoitettavat symbolit saavat tämän laitetunnuksen (koskettimien numerointi jatkuu)
 Symbols replaced by {}: {}	Symbolilla {} korvatut symbolit: {}
@@ -3827,6 +3842,7 @@ The name {} is used twice: rename one of them	Nimi {} on käytössä kahdesti: n
 The names of its pages follow	Sen sivujen nimet muuttuvat mukana
 The names of the pages follow	Sivujen nimet muuttuvat mukana
 The new features of every version of OpenECraft, one page per version	OpenECraftin kunkin version uudet ominaisuudet, yksi sivu versiota kohti
+The new symbol cuts {} wires	Uusi symboli katkaisee {} johdinta
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	Seuraava napsautus tai kirjoitettu piste on tämän sivun peruspiste: tilarivi näyttää koordinaatit siitä ja kirjoitetut x y alkavat siitä; !x y antaa sivun pisteen
 The next symbol is placed with this routing; placed symbols keep theirs · {} next routing · {} turns it	Seuraava symboli sijoitetaan tällä reitityksellä; sijoitetut symbolit säilyttävät omansa · {} seuraava reititys · {} kääntää sitä
 The object has changed in the meantime	Kohde on muuttunut sillä välin
@@ -4711,6 +4727,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} of {} wires numbered	{}/{} johtoa numeroitu
 {} on generated pages were left as they are	{} luoduilla sivuilla jätettiin ennalleen
 {} on pages locked by other users were left as they are	{} muiden käyttäjien lukitsemilla sivuilla jätettiin ennalleen
+{} on released or generated pages or on pages locked by other users stay as they are	{} julkaistuilla tai luoduilla sivuilla tai muiden käyttäjien lukitsemilla sivuilla pysyy ennallaan
 {} on released pages were left as they are	{} vapautetuilla sivuilla jätettiin ennalleen
 {} on {}	{} palvelimella {}
 {} options switched	{} vaihtoehtoa kytketty

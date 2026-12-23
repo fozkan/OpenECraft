@@ -1,0 +1,60 @@
+name: Snap Store
+
+# Publishing a release (not a pre-release) uploads its snap to the Snap Store and
+# releases it to the stable channel (docs/releasing.md). The credentials of the store are
+# the secret SNAPCRAFT_STORE_CREDENTIALS; without it a release uploads nothing. Started
+# by hand for the tag of the latest release after a failure.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the latest release (v<version>)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: snap-store
+
+jobs:
+  publish:
+    if: ${{ !github.event.repository.private && (github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Credentials
+        id: credentials
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: |
+          if [ -n "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "::error::the secret SNAPCRAFT_STORE_CREDENTIALS is not set"
+            exit 1
+          else
+            echo "::warning::the secret SNAPCRAFT_STORE_CREDENTIALS is not set: the snap was not uploaded"
+          fi
+      - name: Snap of the release
+        if: ${{ steps.credentials.outputs.found == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # An older version released to stable would take every installation back to it.
+          latest="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          [ "$TAG" = "$latest" ] || { echo "::error::$TAG is not the latest release ($latest)"; exit 1; }
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "openecraft_${TAG#v}_amd64.snap" --pattern SHA256SUMS
+          sha256sum -c SHA256SUMS --ignore-missing
+      - name: snapcraft
+        if: ${{ steps.credentials.outputs.found == 'true' }}
+        run: sudo snap install snapcraft --classic
+      - name: Upload and release to stable
+        if: ${{ steps.credentials.outputs.found == 'true' }}
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        run: snapcraft upload --release=stable "openecraft_${TAG#v}_amd64.snap"

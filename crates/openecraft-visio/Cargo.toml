@@ -1,0 +1,13 @@
+[package]
+name = "openecraft-visio"
+version.workspace = true
+edition = "2021"
+description = "Microsoft Visio (.vsdx / .vdx) export and import for openecraft-core: pages drawn through Draw as grouped Visio shapes, and Visio drawings read as schematic pages"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+openecraft-core = { path = "../openecraft-core" }
+openecraft-i18n = { path = "../openecraft-i18n" }
+
+[dev-dependencies]
+openecraft-analysis = { path = "../openecraft-analysis" }

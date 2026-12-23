@@ -1,19 +1,21 @@
+use cadmpeg_ir::ids::BodyId;
 use cadmpeg_ir::products::{AssemblyGraph, Occurrence, OccurrenceParent, ProductDefinition, PrototypeReference};
-use cadmpeg_ir::topology::{Body, BodyKind};
+use cadmpeg_ir::topology::{Body, BodyKind, ParameterInterval};
 use cadmpeg_ir::transform::Transform;
-use cadmpeg_ir::geometry::CurveGeometry;
+use cadmpeg_ir::geometry::{CurveGeometry, SolvedCurveGeometry};
 use cadmpeg_ir::math::{Point3 as IrPoint, Vector3 as IrVector};
 use cadmpeg_ir::CadIr;
-use monstertruck_io::cadmpeg::{to_bodies, ImportedBody};
+use monstertruck_io::cadmpeg::{import, ImportedBody};
 use monstertruck_meshing::prelude::*;
 use openecraft_parts::import3d::ImportOptions;
 use openecraft_parts::Mesh3d;
 use std::collections::{HashMap, HashSet};
 
 use super::{body_shells, mesh_shells_with, Missing, Placed};
+use crate::ir::prepare;
 
 fn matrix(t: &Transform) -> Matrix4 {
-    let r = &t.rows;
+    let r = t.rows();
     Matrix4::new(
         r[0][0], r[1][0], r[2][0], r[3][0], r[0][1], r[1][1], r[2][1], r[3][1], r[0][2], r[1][2], r[2][2], r[3][2], r[0][3], r[1][3], r[2][3], r[3][3],
     )
@@ -84,18 +86,39 @@ fn definition_representations(entities: &Entities) -> HashMap<u64, Vec<u64>> {
 /// placement is one of the assembly, the origin one of the part (others take both from
 /// the assembly, or the origin first).
 fn reversed_placements(entities: &Entities) -> HashSet<u64> {
+    placements(entities, |representations, transformation, _| {
+        let items = |of: usize| -> Vec<u64> { representations[of].iter().flat_map(|r| items(entities, *r)).copied().collect() };
+        against(&items(0), &items(1), transformation)
+    })
+}
+
+/// The uses whose transformation cadmpeg reads from its second item to the first: it goes by
+/// the order of the two representations, the one of the assembly before the one of the part.
+fn decoded_reversed(entities: &Entities) -> HashSet<u64> {
+    placements(entities, |[assembly, part], _, relation| against(assembly, part, relation))
+}
+
+/// Whether the first of `pair` is one of the `assembly` and the second one of the `part`,
+/// and not the other way round too.
+fn against(assembly: &[u64], part: &[u64], pair: &[u64]) -> bool {
+    let [first, second, ..] = pair else { return false };
+    assembly.contains(first) && part.contains(second) && !(part.contains(first) && assembly.contains(second))
+}
+
+/// The uses of parts in assemblies that `test` accepts by the representations of the assembly
+/// and of the part and what the transformation and the relationship of the use refer to.
+fn placements(entities: &Entities, test: impl Fn([&[u64]; 2], &[u64], &[u64]) -> bool) -> HashSet<u64> {
     let representations = definition_representations(entities);
     let kind = |id: &u64| entities.get(id).map_or("", |(kind, _)| kind.as_str());
     let refs = |id: &u64| entities.get(id).map_or(&[][..], |(_, refs)| refs.as_slice());
-    let items_of = |definition: &u64| -> HashSet<u64> { representations.get(definition).into_iter().flatten().flat_map(|r| items(entities, *r)).copied().collect() };
+    let of = |definition: &u64| representations.get(definition).map_or(&[][..], Vec::as_slice);
     let mut out = HashSet::new();
     for (_, shown) in of_kind(entities, "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION") {
         let [relation, shape, ..] = shown[..] else { continue };
         let Some(usage) = refs(&shape).iter().find(|r| kind(r) == "NEXT_ASSEMBLY_USAGE_OCCURRENCE") else { continue };
         let Some(transformation) = refs(&relation).iter().find(|r| kind(r) == "ITEM_DEFINED_TRANSFORMATION") else { continue };
-        let ([assembly, part, ..], [first, second, ..]) = (refs(usage), refs(transformation)) else { continue };
-        let (of_assembly, of_part) = (items_of(assembly), items_of(part));
-        if of_assembly.contains(first) && of_part.contains(second) && !(of_part.contains(first) && of_assembly.contains(second)) {
+        let [assembly, part, ..] = refs(usage) else { continue };
+        if test([of(assembly), of(part)], refs(transformation), refs(&relation)) {
             out.insert(*usage);
         }
     }
@@ -140,16 +163,16 @@ fn representation_links(entities: &Entities) -> HashMap<u64, Vec<u64>> {
 /// whose name `skip` accepts are left out with everything below them. A product
 /// the decoder left without solids gets those of [`representation_links`]. Also gives the
 /// number of faces the file lists that are in none of the shells.
-fn placed_shells(ir: &CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -> Result<(Vec<Placed>, usize), String> {
+fn placed_shells(mut ir: CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -> Result<(Vec<Placed>, usize), String> {
     let links = representation_links(entities);
-    let mut uses: HashMap<_, Vec<Matrix4>> = HashMap::new();
-    let mut left_out = HashSet::new();
+    let mut uses: HashMap<BodyId, Vec<Matrix4>> = HashMap::new();
+    let mut left_out: HashSet<BodyId> = HashSet::new();
     let owned: HashSet<_> = ir.model.product_definitions.iter().flat_map(|p| &p.bodies).collect();
     let bodies_of = |p: &ProductDefinition| -> Vec<_> {
         if !p.bodies.is_empty() {
             return p.bodies.clone();
         }
-        let items = p.native_ref.as_deref().and_then(entity).and_then(|n| links.get(&n)).map_or(&[][..], Vec::as_slice);
+        let items = entity(p.id.as_str()).and_then(|n| links.get(&n)).map_or(&[][..], Vec::as_slice);
         ir.model.bodies.iter().filter(|b| !owned.contains(&b.id) && entity(b.id.as_str()).is_some_and(|n| items.contains(&n))).map(|b| b.id.clone()).collect()
     };
     if let Ok(graph) = AssemblyGraph::new(&ir.model.occurrences) {
@@ -169,10 +192,21 @@ fn placed_shells(ir: &CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -
                 }
                 at = match &o.parent {
                     OccurrenceParent::Occurrence { occurrence } => graph.occurrence(occurrence),
-                    OccurrenceParent::Root => None,
+                    OccurrenceParent::Root {} => None,
                 };
             }
             false
+        };
+        let placed = |o: &Occurrence| {
+            let (mut at, mut placement) = (Some(o), Matrix4::identity());
+            while let Some(o) = at {
+                placement = matrix(&o.effective_transform().unwrap_or(o.transform)) * placement;
+                at = match &o.parent {
+                    OccurrenceParent::Occurrence { occurrence } => graph.occurrence(occurrence),
+                    OccurrenceParent::Root {} => None,
+                };
+            }
+            placement
         };
         for occurrence in &ir.model.occurrences {
             let Some(product) = definition(occurrence) else { continue };
@@ -181,7 +215,7 @@ fn placed_shells(ir: &CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -
                 left_out.extend(bodies);
                 continue;
             }
-            let placement = graph.resolved_transform(&occurrence.id).map_or(Matrix4::identity(), |t| matrix(&t));
+            let placement = placed(occurrence);
             for body in bodies {
                 uses.entry(body).or_default().push(placement);
             }
@@ -189,12 +223,15 @@ fn placed_shells(ir: &CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -
     }
     let keep = |b: &Body| uses.contains_key(&b.id) || !left_out.contains(&b.id);
     let skipped = ir.model.bodies.iter().filter(|b| !keep(b)).filter_map(|b| entity(b.id.as_str())).collect();
+    // Placed here: with them monstertruck would do it too.
+    ir.model.occurrences.clear();
+    ir.model.product_definitions.clear();
     let mut out = Vec::new();
     let mut read: HashMap<u64, usize> = HashMap::new();
     for (body, imported) in convert(ir, &keep)? {
-        let placements = uses.get(&body.id).cloned().unwrap_or_else(|| vec![Matrix4::identity()]);
+        let placements = uses.get(&body).cloned().unwrap_or_else(|| vec![Matrix4::identity()]);
         for shell in body_shells(imported) {
-            if let Some(id) = entity(body.id.as_str()) {
+            if let Some(id) = entity(body.as_str()) {
                 *read.entry(id).or_default() += shell.faces.len();
             }
             out.push((shell, placements.clone()));
@@ -227,39 +264,20 @@ fn listed_faces(entities: &Entities, body: u64, seen: &mut HashSet<u64>) -> usiz
     count
 }
 
-/// Converts the bodies `keep` accepts. A body `cadmpeg` cannot convert (e.g. a
-/// circular edge without parameter range) fails the conversion of all, so they are
-/// then converted one by one and those that fail are left out.
-fn convert<'a>(ir: &'a CadIr, keep: &dyn Fn(&Body) -> bool) -> Result<Vec<(&'a Body, ImportedBody)>, String> {
-    let bodies: Vec<&Body> = ir.model.bodies.iter().filter(|b| keep(b)).collect();
-    let mut part = None;
-    let all = if bodies.len() == ir.model.bodies.len() {
-        to_bodies(ir, "STEP")
-    } else {
-        let ir = part.insert(ir.clone());
-        ir.model.bodies = bodies.iter().map(|&b| b.clone()).collect();
-        to_bodies(ir, "STEP")
-    };
-    let error = match all {
-        Ok(converted) => return Ok(bodies.into_iter().zip(converted).collect()),
-        Err(e) => format!("STEP file: {e}"),
-    };
-    let one = part.get_or_insert_with(|| ir.clone());
-    let mut out = Vec::new();
-    for body in bodies {
-        one.model.bodies = vec![body.clone()];
-        if let Some(converted) = to_bodies(one, "STEP").ok().and_then(|mut c| c.pop()) {
-            out.push((body, converted));
-        }
+/// Converts the bodies `keep` accepts and leaves out those that cannot be converted.
+fn convert(mut ir: CadIr, keep: &dyn Fn(&Body) -> bool) -> Result<Vec<(BodyId, ImportedBody)>, String> {
+    ir.model.bodies.retain(|b| keep(b));
+    let converted = import(&ir, "STEP").map_err(|e| format!("STEP file: {e}"))?;
+    if let (true, Some(refusal)) = (converted.bodies.is_empty(), converted.refused.first()) {
+        return Err(format!("STEP file: {}", refusal.reason));
     }
-    if out.is_empty() {
-        return Err(error);
-    }
-    Ok(out)
+    let refused: HashSet<&str> = converted.refused.iter().map(|r| r.body.as_str()).collect();
+    let read = ir.model.bodies.iter().map(|b| b.id.clone()).filter(|id| !refused.contains(id.as_str()));
+    Ok(read.zip(converted.bodies).collect())
 }
 
-/// STEP gives the arc of a circular edge by its vertices only, which `cadmpeg` does
-/// not convert. Its edges run along their curve (it swaps the vertices of edges against
+/// STEP gives the arc of a circular edge by its vertices only. `cadmpeg` works out most
+/// of them; `monstertruck` does not convert an edge left without. Its edges run along their curve (it swaps the vertices of edges against
 /// the sense of the curve), so the arc runs counter-clockwise about the axis from the
 /// start to the end vertex; a closed edge goes once round.
 fn fill_arc_ranges(ir: &mut CadIr) {
@@ -267,26 +285,27 @@ fn fill_arc_ranges(ir: &mut CadIr) {
     let scale = |a: IrVector, k: f64| IrVector { x: a.x * k, y: a.y * k, z: a.z * k };
     let minus = |a: IrVector, b: IrVector| IrVector { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
     let unit = |a: IrVector| scale(a, 1.0 / dot(a, a).sqrt());
-    let points: HashMap<_, _> = ir.model.points.iter().map(|p| (&p.id, p.position)).collect();
+    let points: HashMap<_, _> = ir.model.points.iter().map(|p| (&p.id, p.position().get())).collect();
     let vertices: HashMap<_, _> = ir.model.vertices.iter().filter_map(|v| Some((&v.id, *points.get(&v.point)?))).collect();
     let circles: HashMap<_, _> = ir
         .model
         .curves
         .iter()
         .filter_map(|c| match &c.geometry {
-            CurveGeometry::Circle { center, axis, ref_direction, .. } => {
-                let z = unit(*axis);
-                let x = unit(minus(*ref_direction, scale(z, dot(*ref_direction, z))));
+            CurveGeometry::Solved(SolvedCurveGeometry::Circle(circle)) => {
+                let (axis, reference) = (*circle.frame().axis().as_raw(), *circle.frame().reference().as_raw());
+                let z = unit(axis);
+                let x = unit(minus(reference, scale(z, dot(reference, z))));
                 let y = IrVector { x: z.y * x.z - z.z * x.y, y: z.z * x.x - z.x * x.z, z: z.x * x.y - z.y * x.x };
-                Some((&c.id, (*center, x, y)))
+                Some((&c.id, (circle.center().get(), x, y)))
             }
             _ => None,
         })
         .filter(|(_, (_, x, y))| [x.x, x.y, x.z, y.x, y.y, y.z].iter().all(|v| v.is_finite()))
         .collect();
     let mut ranges = Vec::new();
-    for (k, edge) in ir.model.edges.iter().enumerate().filter(|(_, e)| e.param_range.is_none()) {
-        let Some(&(c, x, y)) = edge.curve.as_ref().and_then(|id| circles.get(id)) else { continue };
+    for (k, edge) in ir.model.edges.iter().enumerate().filter(|(_, e)| e.param_range().is_none()) {
+        let Some(&(c, x, y)) = edge.curve().and_then(|id| circles.get(id)) else { continue };
         let (Some(&a), Some(&b)) = (vertices.get(&edge.start), vertices.get(&edge.end)) else { continue };
         let angle = |p: IrPoint| {
             let d = IrVector { x: p.x - c.x, y: p.y - c.y, z: p.z - c.z };
@@ -299,7 +318,7 @@ fn fill_arc_ranges(ir: &mut CadIr) {
         ranges.push((k, [start, end]));
     }
     for (k, range) in ranges {
-        ir.model.edges[k].param_range = Some(range);
+        ir.model.edges[k].set_param_range(ParameterInterval::new(range).ok());
     }
 }
 
@@ -313,15 +332,16 @@ pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool, options: &ImportOp
         return Err("the STEP file contains no solids or surface models".into());
     }
     fill_arc_ranges(&mut ir);
+    prepare(&mut ir);
     let entities = entities(&String::from_utf8_lossy(bytes));
-    // cadmpeg reads every placement from the first item to the second.
-    let reversed = reversed_placements(&entities);
+    let (reversed, read_reversed) = (reversed_placements(&entities), decoded_reversed(&entities));
+    let turned: HashSet<u64> = reversed.symmetric_difference(&read_reversed).copied().collect();
     for occurrence in &mut ir.model.occurrences {
-        if occurrence.native_ref.as_deref().and_then(entity).is_some_and(|usage| reversed.contains(&usage)) {
+        if occurrence.native_ref.as_deref().and_then(entity).is_some_and(|usage| turned.contains(&usage)) {
             occurrence.transform = occurrence.transform.try_inverse_affine().unwrap_or(occurrence.transform);
         }
     }
-    let (shells, left_out) = placed_shells(&ir, &entities, skip)?;
+    let (shells, left_out) = placed_shells(ir, &entities, skip)?;
     // cadmpeg converts lengths to millimetres while decoding; it reads a file without a
     // length unit in millimetres: in the unit of the settings, scaled before the mesh
     // merges its corners, which are compared in millimetres.

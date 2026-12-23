@@ -1,0 +1,45 @@
+{
+  "id": "aae617bdde2b8b2a03d7052e96bffc40",
+  "name": "ABB.2CDG110243R0011",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDG110243R0011",
+  "item": {
+    "number": "ABB.2CDG110243R0011",
+    "type_number": "USB/S1.2",
+    "order_number": "2CDG110243R0011",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "KNX USB interface, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: USB interface",
+    "certificates": "",
+    "datasheet": "",
+    "width": 36,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- USB",
+        "description": "KNX bus and USB"
+      }
+    ],
+    "accessories": []
+  }
+}

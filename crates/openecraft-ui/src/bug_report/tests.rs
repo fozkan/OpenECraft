@@ -172,7 +172,7 @@ fn a_screenshot_that_comes_goes_into_the_draft() {
     *capture.0.lock().unwrap() = Some(Arc::new(ColorImage::new([1, 1], vec![egui::Color32::WHITE])));
     let _ = run(&ctx, Default::default(), |ui| report.poll(ui.ctx()));
     assert!(!report.capturing());
-    assert_eq!(report.draft.as_ref().unwrap().screenshot().map(|i| i.size), Some([1, 1]));
+    assert_eq!(report.draft.as_ref().unwrap().screenshot().map(|i| i.resolution()), Some([1, 1]));
 }
 
 #[test]

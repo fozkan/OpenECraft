@@ -20,7 +20,7 @@ papier, dans un DXF ou un DWG d'AutoCAD 2004 ; chaque symbole est une référenc
 avec son repère d'appareil, son texte de fonction et ses désignations de connexion en
 attributs (option d'export *Explode*, `explode` : des lignes et des textes isolés à la
 place), SVG par page, pages en images **PNG** (`png` une page, `png_zip` un fichier par page à son nom ; de 100 à 10000
-pixels de large, en couleur, en gris ou en noir et blanc), HTML imprimable, liste de fils pour la
+pixels de large, en couleur, en gris ou en noir et blanc), les pages en dessin **Visio** (`vsdx`, une page du dessin par page, chaque symbole un groupe au nom de son appareil ; `explode` : formes isolées ; *Fichier › Import* lit les dessins `.vsdx` et `.vdx` avec leurs modèles (gabarits) comme pages de schéma, `visio`), HTML imprimable, liste de fils pour la
 production (CSV avec numéros de fil, extrémités, couleur, section, longueur routée,
 longueur de dénudage et terminaison des deux extrémités (embout selon DIN 46228-4,
 embout double, cosse à oeil, à fourche, à broche, languette mâle ou clip femelle)

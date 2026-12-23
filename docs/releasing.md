@@ -147,6 +147,29 @@ entered twice; pre-releases are not entered. After a failure start the workflow 
 with the tag. The directories that do not read the official registry are listed in
 [`installer/stores/README.md`](../installer/stores/README.md#mcp-registries).
 
+## Snap Store
+
+Publishing a release (not a pre-release) starts `.github/workflows/snap-store.yml`: it
+checks the snap of the release against `SHA256SUMS`, uploads it to the
+[Snap Store](https://snapcraft.io/openecraft) and releases it to the channel `stable`,
+from which installed snaps update themselves. It takes only the latest release, since an
+older version in `stable` would take every installation back to it. After a failure start
+the workflow by hand with the tag; when the store already has the revision and only its
+release is missing, `snapcraft release openecraft <revision> stable` does it.
+
+The workflow signs in with the repository secret `SNAPCRAFT_STORE_CREDENTIALS`; without
+it a release uploads nothing and the run shows a warning. Make the credentials with the
+account of the snap's publisher, limited to this snap and channel, and renew them before
+they expire:
+
+```bash
+(umask 077; snapcraft export-login --snaps openecraft --channels stable \
+  --acls package_access,package_push,package_update,package_release \
+  --expires <yyyy-mm-dd>T00:00:00Z snap-login)
+gh secret set SNAPCRAFT_STORE_CREDENTIALS --repo nilres/OpenECraft < snap-login
+rm snap-login
+```
+
 ## KiCad packages
 
 The symbol library is released as a package of KiCad's Plugin and Content Manager, so

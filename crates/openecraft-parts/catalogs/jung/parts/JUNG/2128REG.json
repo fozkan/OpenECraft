@@ -1,0 +1,85 @@
+{
+  "id": "92fc48b0649211d6c7c2ea01072d4d87",
+  "name": "JUNG.2128REG",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "JUNG.2128REG",
+  "item": {
+    "number": "JUNG.2128REG",
+    "type_number": "2128 REG",
+    "order_number": "2128REG",
+    "manufacturer": "Jung",
+    "supplier": "",
+    "description": "KNX binary input 8-gang 12-48 V AC/DC, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX sensor",
+    "identifier": "B",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "12-48 V AC/DC",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 8",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "A1 A2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "B1 B2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "C1 C2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "D1 D2",
+        "description": "Channel D"
+      },
+      {
+        "kind": "Generic",
+        "pins": "E1 E2",
+        "description": "Channel E"
+      },
+      {
+        "kind": "Generic",
+        "pins": "F1 F2",
+        "description": "Channel F"
+      },
+      {
+        "kind": "Generic",
+        "pins": "G1 G2",
+        "description": "Channel G"
+      },
+      {
+        "kind": "Generic",
+        "pins": "H1 H2",
+        "description": "Channel H"
+      }
+    ],
+    "accessories": []
+  }
+}

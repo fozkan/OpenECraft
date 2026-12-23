@@ -12,6 +12,7 @@ use openecraft_dwg::dwg;
 use openecraft_epj::epj;
 use openecraft_epr::epr;
 use openecraft_pdf::pdf;
+use openecraft_visio::visio;
 
 pub mod export3d;
 pub mod exporters;

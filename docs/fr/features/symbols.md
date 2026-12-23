@@ -157,6 +157,22 @@ placements de ce type de symbole dans le projet (un facteur d'échelle est ignor
 chacun gardant son échelle, en une seule étape d'annulation (`replace_symbol_for_all`) ; les placements sur les
 pages libérées et sur les pages verrouillées par d'autres utilisateurs restent
 inchangés.
+Sans rien sélectionner sur les pages, le panneau **Remplacer des symboles en masse**
+(ruban **Données de base**, groupe **Symboles**, ou **Affichage › Panneaux**) liste chaque
+symbole placé dans le projet avec le nombre de ses placements (`list_symbol_types`). En
+choisir un liste ses placements par page avec leurs repères et leurs textes de fonction,
+tous cochés : **Aucun**, **Tous**, **Page actuelle seulement** et la case d'une page le
+changent, **Afficher** mène à un placement. Les symboles qui conviennent à tous sont
+proposés comme dans le sélecteur, et **Remplacer N symboles** dessine les placements cochés
+avec celui choisi en une seule étape d'annulation ; les placements sur les pages libérées et
+générées et sur les pages verrouillées par d'autres utilisateurs sont comptés et restent
+inchangés.
+**Placer dans une autre représentation** (menu contextuel d'un symbole sélectionné d'un
+appareil, ou le ruban à côté de **Remplacer le symbole…**) dessine sa fonction une fois de
+plus : le clic suivant sur une page place le symbole unifilaire d'un symbole multifilaire
+(ou l'inverse), sur une page de vue d'ensemble le propre symbole de la fonction. Le nouveau
+symbole affiche les données de la fonction (`place_function`) ; un refus (un type déjà
+dessiné, une page qui ne l'admet pas) est affiché.
 La valeur d'une ligne d'un bloc d'attributs peut être calculée : une **propriété de bloc**
 du projet a un format. **Format…** (dans la ligne du bloc d'attributs, dans la **Base de
 propriétés** ou dans le ruban) le modifie comme texte ou, dans l'onglet **Éléments**,

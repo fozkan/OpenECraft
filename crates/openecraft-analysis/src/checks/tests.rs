@@ -467,6 +467,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
+        "knx" => openecraft_core::knx::problems(prj),
         "page_numbers" => check_page_numbers(prj),
         "interruption_directions" => check_interruption_directions(prj, &an.index),
         "readability" => check_readability(prj, &an.index, &an.netlist, &an.open),
@@ -493,6 +494,10 @@ fn odd_demo() -> Project {
     let mut unknown_class = openecraft_core::model::DeviceData::default();
     unknown_class.values.insert(openecraft_core::letter_codes::DEVICE_CLASS.into(), "no_such_class".into());
     odd.devices.insert("=UNDEFINED-K99".into(), unknown_class);
+    // A KNX actuator without a KNX power supply.
+    odd.parts.extend(openecraft_parts::default_catalog().into_iter().filter(|p| p.number == "GEN.KNX-SA-4-16A"));
+    let knx = openecraft_core::model::PartRef { number: "GEN.KNX-SA-4-16A".into(), count: 1, ..Default::default() };
+    odd.devices.insert("-K98".into(), openecraft_core::model::DeviceData { parts: vec![knx], ..Default::default() });
     odd.pct_loops.push(openecraft_core::model::process::PctLoop { name: "999".into(), ..Default::default() });
     let page = odd.pages.iter().position(|p| p.kind == PageKind::Schematic).expect("a schematic");
     let id = odd.new_id();

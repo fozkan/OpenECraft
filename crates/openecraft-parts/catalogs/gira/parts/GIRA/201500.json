@@ -1,0 +1,70 @@
+{
+  "id": "e33ca26540595640e9cc9390390a54a9",
+  "name": "GIRA.201500",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "GIRA.201500",
+  "item": {
+    "number": "GIRA.201500",
+    "type_number": "2015 00",
+    "order_number": "201500",
+    "manufacturer": "Gira",
+    "supplier": "",
+    "description": "KNX dimming actuator 4-gang Standard, 20-225 W per channel, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "110-230 V AC",
+    "current": "",
+    "power": "4 x 225 W",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2.1 2.2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "3.1 3.2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "4.1 4.2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

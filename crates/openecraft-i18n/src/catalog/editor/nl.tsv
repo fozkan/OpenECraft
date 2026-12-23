@@ -368,6 +368,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	Ingebouwde kaders kunnen niet worden gewijzigd; kopieer er een om het aan te passen.
 Built-in style	Ingebouwde stijl
 Built-in title blocks are read only – use “Copy as new” to make your own.	Ingebouwde titelblokken zijn alleen-lezen – gebruik ‘Als nieuw kopiëren’ om je eigen titelblok te maken.
+Bulk replace symbols	Symbolen in bulk vervangen
 Bundle Ø	Bundel-Ø
 Bus	Bus
 Bus system	Bussysteem
@@ -467,6 +468,7 @@ Choose image…	Afbeelding kiezen…
 Choose pages	Pagina's kiezen
 Choose the building.	Kies het gebouw.
 Choose the symbol to draw instead	Kies het symbool dat in plaats daarvan wordt getekend
+Choose the symbol to replace	Kies het symbool dat wordt vervangen
 Chooses the pages whose structure starts with this	Kiest de pagina's waarvan de structuur hiermee begint
 Circle	Cirkel
 Circuits of a generic manifold	Groepen van een generieke verdeler
@@ -486,6 +488,7 @@ Click in a room to place {}	Klik in een ruimte om {} te plaatsen
 Click in the panel layout: a single item of an assembly	Klik in de kastlay-out: één onderdeel van een samenstelling
 Click into the page to place the image	Klik in de pagina om de afbeelding te plaatsen
 Click into the page to place {}	Klik in de pagina om {} te plaatsen
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Klik op een pagina om de functie nog een keer te tekenen, bijv. op een eenlijnige of overzichtspagina · {} draaien · {} spiegelen · Esc of rechtsklik om te annuleren
 Click on a roof of building {}	Klik op een dak van gebouw {}
 Click on a wall	Klik op een wand
 Click on a wire to place the connection definition point	Klik op een draad om het verbindingsdefinitiepunt te plaatsen
@@ -683,6 +686,7 @@ Crossed wires	Gekruiste draden
 Ctrl + click on the text opens it as well	Ctrl + klik op de tekst opent deze ook
 Ctrl+A	Ctrl+A
 Current at maximum power	Stroom bij maximaal vermogen
+Current page only	Alleen huidige pagina
 Current passes through	Stroom loopt door
 Current-carrying capacity: {} × IEC 60204-1, table 6	Stroombelastbaarheid: {} × IEC 60204-1, tabel 6
 Current: {} A	Stroom: {} A
@@ -910,6 +914,8 @@ Drawing area {} x {} mm, column width {} mm	Tekengebied {} x {} mm, kolombreedte
 Drawing as new page	Tekening als nieuwe pagina
 Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de routering blijft
 Drawn form	Getekend formulier
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Tekent gekozen plaatsingen van een symbool in het hele project met een ander symbool in één ongedaanmaakstap, zonder ze op de pagina's te selecteren
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Tekent de functie van het geselecteerde symbool nog een keer, bijv. op een eenlijnige of overzichtspagina: het nieuwe symbool toont de gegevens ervan
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
@@ -1732,6 +1738,7 @@ New stair	Nieuwe trap
 New sub-page	Nieuwe subpagina
 New subsection	Nieuwe subsectie
 New swing frame	Nieuw zwenkframe
+New symbol	Nieuw symbool
 New tag for {}	Nieuwe aanduiding voor {}
 New terminal strip	Nieuwe klemmenstrook
 New terminal strip…	Nieuwe klemmenstrook…
@@ -1786,6 +1793,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Nog geen macro's. Selecteer elementen in een schema en sla ze op als macro.
 No modules: plug in PLC cards of the schematic.	Geen modules: plaats PLC-kaarten uit het schema.
 No numbers for	Geen nummers voor
+No other symbol fits these placements	Geen ander symbool past bij deze plaatsingen
 No panel items: place the devices in the panel layout.	Geen elementen: plaats de apparaten in de kastlay-out.
 No part matches.	Geen artikel komt overeen.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Nog geen artikelen gemarkeerd voor vloermontage. Markeer er een in het artikelbeheer: artikeleditor › Montagegegevens › Vloermontage.
@@ -1794,6 +1802,7 @@ No parts of the product group Cables in the parts database.	Geen artikelen van d
 No parts of the product group Marking in the parts database.	Geen artikelen van de productgroep Marking in de artikeldatabase.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Geen artikelen: wijs de behuizingen toe in de eigenschappen van een pen (artikelen met de functie Stekkerpen bepalen het aantal polen).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Geen pinindeling in de technische gegevens van het artikel: de pinnen worden in een rij getoond (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Er is geen te vervangen plaatsing aangevinkt
 No plugin adds a pane.	Geen plug-in voegt een paneel toe.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Geen stekkers: plaats eerst stekkerpennen (symboolgroep Stekkers) in een schema.
 No problems found	Geen problemen gevonden
@@ -1813,6 +1822,7 @@ No stations: add one or use the automatic configuration.	Geen stations: voeg er 
 No string yet: the modules are not connected.	Nog geen string: de modules zijn niet aangesloten.
 No subprojects were taken out of this project.	Uit dit project zijn geen deelprojecten afgesplitst.
 No symbol found	Geen symbool gevonden
+No symbol that can be replaced is placed in the project.	Er is geen vervangbaar symbool in het project geplaatst.
 No terminal strips: place terminals in a schematic first.	Geen klemmenstroken: plaats eerst klemmen in een schema.
 No user symbols yet. Create one or copy a built-in symbol.	Nog geen gebruikerssymbolen. Maak er een of kopieer een ingebouwd symbool.
 No voltage: no source reaches this wire	Geen spanning: geen bron bereikt deze draad
@@ -2107,6 +2117,7 @@ Place an enclosure, device or machine location at this node	Behuizing, apparaat 
 Place connection definition point	Verbindingsdefinitiepunt plaatsen
 Place connection points	Aansluitpunten plaatsen
 Place functions of this device	Functies van dit apparaat plaatsen
+Place in another representation	In een andere weergave plaatsen
 Place in schematic	In schema plaatsen
 Place in the building	Plaats in het gebouw
 Place in the plant	Plaats in de installatie
@@ -2129,6 +2140,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Tijdelijke aanduidingen: {n} teller (geteld per waarde van de rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Zonder {n} delen verbindingen met dezelfde tekst het nummer.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Tijdelijke aanduidingen: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Plaatsingsschema's
+Placements: {} of {} checked	Plaatsingen: {} van {} aangevinkt
 Places	Plaatsen
 Placing symbols	Symbolen plaatsen
 Placing {}	{} plaatsen
@@ -2365,6 +2377,7 @@ Replace part…	Artikel vervangen…
 Replace text	Tekst vervangen
 Replace with	Vervangen door
 Replace {}	{} vervangen
+Replace {} symbols	{} symbolen vervangen
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Vervangen door de versie op de projectserver: {}. Je versie blijft bewaard in het deelvenster Projectserver.
 Replaced when the configurator generates again; switch off to keep the page	Wordt vervangen wanneer de configurator opnieuw genereert; schakel uit om de pagina te behouden
 Replaced while you held no lock	Vervangen terwijl je geen vergrendeling had
@@ -2374,6 +2387,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Vervangt de inhoud van de macrokaders waarvan de macro in de bibliotheek is gewijzigd
 Replaces the current version with yours as a change you can undo; the next save stores it	Vervangt de huidige versie door de jouwe als een wijziging die je ongedaan kunt maken; de volgende keer opslaan bewaart hem
 Replaces the pages of this block	Vervangt de pagina's van dit blok
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Vervangt het symbool van veel plaatsingen in het hele project in één ongedaanmaakstap: kies een geplaatst symbool, vink de plaatsingen aan en kies het symbool waarmee ze worden getekend.
 Reply	Beantwoorden
 Reply…	Beantwoorden…
 Report a bug	Fout melden
@@ -2859,6 +2873,7 @@ Switches, push buttons and room thermostats	Schakelaars, drukknoppen en ruimteth
 Symbol editor	Symbooleditor
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Symbooltabel importeren mislukt: {}
+Symbol to replace	Te vervangen symbool
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbolen en draden op deze pagina worden getekend maar niet geëvalueerd (geen apparaten, verbindingen of rapporten).
 Symbols placed next get this device tag (contacts are numbered on)	Symbolen die hierna worden geplaatst, krijgen deze apparaataanduiding (contacten worden doorgenummerd)
 Symbols using it go back to their built-in definition	Symbolen die de definitie gebruiken, krijgen weer hun ingebouwde definitie
@@ -3024,6 +3039,7 @@ The name {} is used twice: rename one of them	De naam {} wordt twee keer gebruik
 The names of its pages follow	De namen van de pagina's veranderen mee
 The names of the pages follow	De namen van de pagina's veranderen mee
 The new features of every version of OpenECraft, one page per version	De nieuwe functies van elke versie van OpenECraft, één pagina per versie
+The new symbol cuts {} wires	Het nieuwe symbool onderbreekt {} draden
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	De volgende klik of het getypte punt wordt het basispunt van deze pagina: de statusbalk toont de coördinaten ten opzichte daarvan en getypte x y beginnen daar; !x y typt een punt van de pagina
 The object has changed in the meantime	Het object is intussen gewijzigd
 The open project already has your version	Het geopende project heeft je versie al
@@ -3731,6 +3747,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{} van {} draden toegewezen aan aders van {}
 {} of {} wires numbered	{} van {} draden genummerd
 {} on generated pages were left as they are	{} op gegenereerde pagina's zijn ongewijzigd gelaten
+{} on released or generated pages or on pages locked by other users stay as they are	{} op vrijgegeven of gegenereerde pagina's of op pagina's die door andere gebruikers zijn vergrendeld, blijven ongewijzigd
 {} on released pages were left as they are	{} op vrijgegeven pagina's zijn ongewijzigd gelaten
 {} on {}	{} op {}
 {} options switched	{} opties geschakeld

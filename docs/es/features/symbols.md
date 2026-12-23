@@ -155,6 +155,21 @@ falta no se intercambian.
 colocaciones de ese tipo de símbolo en el proyecto (se ignora el factor de escala),
 cada una conserva su escala, en un solo paso de deshacer (`replace_symbol_for_all`); las colocaciones en páginas
 liberadas y en páginas bloqueadas por otros usuarios permanecen como estaban.
+Sin seleccionar nada en las páginas, el panel **Reemplazar símbolos en bloque** (cinta
+**Datos maestros**, grupo **Símbolos**, o **Ver › Paneles**) enumera cada símbolo colocado
+en el proyecto con el número de sus colocaciones (`list_symbol_types`). Al elegir uno se
+enumeran sus colocaciones por página con sus identificaciones y textos de función, todas
+marcadas: **Ninguno**, **Todos**, **Solo la página actual** y la casilla de una página lo
+cambian, **Mostrar** lleva a una colocación. Los símbolos que se ajustan a todas se ofrecen
+como en el selector, y **Reemplazar N símbolos** dibuja las colocaciones marcadas con el
+elegido en un solo paso de deshacer; las colocaciones en páginas liberadas y generadas y en
+páginas bloqueadas por otros usuarios se cuentan y permanecen como estaban.
+**Colocar en otra representación** (menú contextual de un símbolo seleccionado de un
+equipo, o la cinta junto a **Reemplazar símbolo…**) dibuja su función una vez más: el
+siguiente clic en una página coloca el símbolo unifilar de uno multifilar (o al revés), en
+una página de vista general el propio símbolo de la función. El nuevo símbolo muestra los
+datos de la función (`place_function`); un rechazo (un tipo ya dibujado, una página que no
+lo admite) se muestra.
 El valor de una fila de un bloque de atributos puede calcularse: una **propiedad de
 bloque** del proyecto tiene un formato. **Formato…** (en la fila del bloque de atributos,
 en la **Base de propiedades** o en la cinta) lo edita como texto o, en la pestaña

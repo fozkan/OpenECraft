@@ -10,7 +10,7 @@ serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["raw_value"] }
 openecraft-parts = { path = "../openecraft-parts" }
 openecraft-i18n = { path = "../openecraft-i18n" }
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"
 libm = "0.2"
 # Regular expressions of the format language. Without the default features, so that only the
 # Unicode tables a pattern needs are in the web build (`\w`, `\d`, `\s`, case folding and the
@@ -25,4 +25,4 @@ png = "0.18"
 libc = "0.2"
 
 [dev-dependencies]
-epaint_default_fonts = "0.37"
+epaint_default_fonts = "0.38"

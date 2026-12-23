@@ -369,6 +369,7 @@ Building {} at x {} m, z {} m, turned {}°: it stands outside the plot boundary	
 Built-in frames cannot be changed; copy one to adapt it.	A beépített keretek nem módosíthatók; az átalakításhoz másoljon le egyet.
 Built-in style	Beépített stílus
 Built-in title blocks are read only – use “Copy as new” to make your own.	A beépített szövegmezők csak olvashatók – saját létrehozásához használja a „Másolás újként” parancsot.
+Bulk replace symbols	Szimbólumok tömeges cseréje
 Bundle Ø	Köteg-Ø
 Bus	Busz
 Bus system	Buszrendszer
@@ -468,6 +469,7 @@ Choose image…	Kép kiválasztása…
 Choose pages	Oldalak kiválasztása
 Choose the building.	Válassza ki az épületet.
 Choose the symbol to draw instead	Válassza ki a helyette rajzolandó szimbólumot
+Choose the symbol to replace	Válassza ki a cserélendő szimbólumot
 Chooses the pages whose structure starts with this	Kiválasztja azokat az oldalakat, amelyek struktúrája ezzel kezdődik
 Circle	Kör
 Circuits of a generic manifold	Általános osztó körei
@@ -487,6 +489,7 @@ Click in a room to place {}	Kattintson egy helyiségbe {} elhelyezéséhez
 Click in the panel layout: a single item of an assembly	Kattintás a szekrényelrendezésben: egy szerelvény egyetlen eleme
 Click into the page to place the image	Kattintson az oldalra a kép elhelyezéséhez
 Click into the page to place {}	Kattintson az oldalra a(z) {} elhelyezéséhez
+Click on a page to draw the function once more, e.g. on a single-line or overview page · {} rotate · {} mirror · Esc or right click to cancel	Kattintson egy oldalra a funkció újbóli megrajzolásához, pl. egyvonalas vagy áttekintő oldalon · {} forgatás · {} tükrözés · Esc vagy jobb kattintás: mégse
 Click on a roof of building {}	Kattintson a(z) {} épület egyik tetejére
 Click on a wall	Kattintson egy falra
 Click on a wire to place the connection definition point	Kattintson egy vezetékre az összeköttetés-definíciós pont elhelyezéséhez
@@ -684,6 +687,7 @@ Crossed wires	Keresztezett vezetékek
 Ctrl + click on the text opens it as well	A szövegre Ctrl + kattintás szintén megnyitja
 Ctrl+A	Ctrl+A
 Current at maximum power	Áram maximális teljesítménynél
+Current page only	Csak az aktuális oldal
 Current passes through	Áthaladó áram
 Current-carrying capacity: {} × IEC 60204-1, table 6	Áramterhelhetőség: {} × IEC 60204-1, 6. táblázat
 Current: {} A	Áram: {} A
@@ -911,6 +915,8 @@ Drawing area {} x {} mm, column width {} mm	Rajzterület {} x {} mm, oszlopszél
 Drawing as new page	Rajz új oldalként
 Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; az útvonal megmarad
 Drawn form	Rajzolt űrlap
+Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Egy szimbólum kiválasztott elhelyezéseit a teljes projektben egy másik szimbólummal rajzolja meg egyetlen visszavonási lépésben, anélkül hogy kijelölné őket az oldalakon
+Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	Még egyszer megrajzolja a kijelölt szimbólum funkcióját, pl. egyvonalas vagy áttekintő oldalon: az új szimbólum a funkció adatait mutatja
 Draws the selected symbols, texts, pictures and shapes over the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú fölé rajzolja
 Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
@@ -1735,6 +1741,7 @@ New stair	Új lépcső
 New sub-page	Új aloldal
 New subsection	Új alszakasz
 New swing frame	Új lengőkeret
+New symbol	Új szimbólum
 New tag for {}	Új azonosító ehhez: {}
 New terminal strip	Új sorkapocsléc
 New terminal strip…	Új sorkapocsléc…
@@ -1790,6 +1797,7 @@ No luminaire for the ceiling with a light distribution or a luminous flux is kno
 No macros yet. Select items in a schematic and save them as a macro.	Még nincsenek makrók. Jelöljön ki elemeket egy kapcsolási rajzon, és mentse őket makróként.
 No modules: plug in PLC cards of the schematic.	Nincsenek modulok: helyezze be a kapcsolási rajz PLC-kártyáit.
 No numbers for	Nincs szám ezekhez:
+No other symbol fits these placements	Ezekhez az elhelyezésekhez nem illik más szimbólum
 No panel items: place the devices in the panel layout.	Nincsenek elrendezési elemek: helyezze el a készülékeket a szekrényelrendezésben.
 No part matches.	Nincs egyező alkatrész.
 No parts marked for floor mounting yet. Mark one in the parts management: part editor › Mounting data › Floor mounting.	Még nincs padlóra szerelésre jelölt alkatrész. Jelöljön meg egyet az alkatrészkezelésben: alkatrész-szerkesztő › Szerelési adatok › Padlóra szerelés.
@@ -1798,6 +1806,7 @@ No parts of the product group Cables in the parts database.	A Kábelek termékcs
 No parts of the product group Marking in the parts database.	A Marking termékcsoportnak nincs alkatrésze az alkatrész-adatbázisban.
 No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count).	Nincsenek alkatrészek: rendelje hozzá a házakat egy érintkezőtű tulajdonságaiban (a Csatlakozódugó-tű funkciójú alkatrészek adják meg a pólusszámot).
 No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).	Az alkatrész műszaki adataiban nincs lábelrendezés: a lábak egy sorban jelennek meg (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).
+No placement to replace is checked	Nincs bejelölve cserélendő elhelyezés
 No plugin adds a pane.	Egyetlen bővítmény sem ad hozzá panelt.
 No plugs: place plug pins (symbol group Plugs) in a schematic first.	Nincsenek csatlakozódugók: először helyezzen el csatlakozódugó-tűket (Csatlakozódugók szimbólumcsoport) egy kapcsolási rajzon.
 No problems found	Nem található probléma
@@ -1817,6 +1826,7 @@ No stations: add one or use the automatic configuration.	Nincsenek állomások: 
 No string yet: the modules are not connected.	Még nincs string: a modulok nincsenek bekötve.
 No subprojects were taken out of this project.	Ebből a projektből nem emeltek ki alprojektet.
 No symbol found	Nem található szimbólum
+No symbol that can be replaced is placed in the project.	A projektben nincs elhelyezve cserélhető szimbólum.
 No terminal strips: place terminals in a schematic first.	Nincsenek sorkapocslécek: először helyezzen el sorkapcsokat egy kapcsolási rajzon.
 No user symbols yet. Create one or copy a built-in symbol.	Még nincsenek felhasználói szimbólumok. Hozzon létre egyet, vagy másoljon egy beépített szimbólumot.
 No voltage: no source reaches this wire	Nincs feszültség: egyetlen forrás sem éri el ezt a vezetéket
@@ -2112,6 +2122,7 @@ Place an enclosure, device or machine location at this node	Szekrény, készül�
 Place connection definition point	Összeköttetés-definíciós pont elhelyezése
 Place connection points	Csatlakozási pontok elhelyezése
 Place functions of this device	A készülék funkcióinak elhelyezése
+Place in another representation	Elhelyezés más ábrázolásban
 Place in schematic	Elhelyezés a kapcsolási rajzon
 Place in the building	Hely az épületben
 Place in the plant	Hely a létesítményben
@@ -2134,6 +2145,7 @@ Placeholders like {MOTOR} in tags, texts and function texts are filled in when i
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Helyőrzők: {n} számláló (a szöveg többi részének értékenként számolva), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} nélkül az azonos szövegű összeköttetések ugyanazt a számot kapják.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Helyőrzők: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
 Placement schemes	Elhelyezési sémák
+Placements: {} of {} checked	Elhelyezések: {} / {} bejelölve
 Places	Helyek
 Placing symbols	Szimbólumok elhelyezése
 Placing {}	{} elhelyezése
@@ -2370,6 +2382,7 @@ Replace part…	Alkatrész cseréje…
 Replace text	Szöveg cseréje
 Replace with	Csere erre
 Replace {}	{} cseréje
+Replace {} symbols	{} szimbólum cseréje
 Replaced by the version on the project server: {}. Your version is kept in the Project server pane.	Lecserélve a projektszerveren lévő változatra: {}. Az Ön változata megmarad a Projektszerver panelen.
 Replaced when the configurator generates again; switch off to keep the page	A konfigurátor következő generálásakor lecserélődik; kapcsolja ki az oldal megtartásához
 Replaced while you held no lock	Lecserélve, amikor nem volt zárolása
@@ -2379,6 +2392,7 @@ Replaces the company library with the project's own title blocks, report schemes
 Replaces the content of the macro boxes whose macro changed in the library	Lecseréli azoknak a makródobozoknak a tartalmát, amelyek makrója megváltozott a könyvtárban
 Replaces the current version with yours as a change you can undo; the next save stores it	A jelenlegi változatot az Önével cseréli le visszavonható módosításként; a következő mentés eltárolja
 Replaces the pages of this block	Lecseréli a blokk oldalait
+Replaces the symbol of many placements throughout the project in one undo step: choose a placed symbol, check its placements and choose the symbol to draw them with.	Sok elhelyezés szimbólumát cseréli a teljes projektben egyetlen visszavonási lépésben: válasszon egy elhelyezett szimbólumot, jelölje be az elhelyezéseit, és válassza ki a szimbólumot, amellyel megrajzolja őket.
 Reply	Válasz
 Reply…	Válasz…
 Report a bug	Hiba bejelentése
@@ -2864,6 +2878,7 @@ Switches, push buttons and room thermostats	Kapcsolók, nyomógombok és szobate
 Symbol editor	Szimbólumszerkesztő
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol table import failed: {}	Sikertelen szimbólumtábla-importálás: {}
+Symbol to replace	Cserélendő szimbólum
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Az oldal szimbólumai és vezetékei megjelennek, de nincsenek kiértékelve (nincsenek készülékek, összeköttetések vagy kimutatások).
 Symbols placed next get this device tag (contacts are numbered on)	A következőként elhelyezett szimbólumok ezt a készülékazonosítót kapják (az érintkezők számozása folytatódik)
 Symbols using it go back to their built-in definition	Az azt használó szimbólumok visszakapják beépített definíciójukat
@@ -3030,6 +3045,7 @@ The name {} is used twice: rename one of them	A(z) {} név kétszer szerepel: ne
 The names of its pages follow	Oldalainak neve is változik
 The names of the pages follow	Az oldalak neve is változik
 The new features of every version of OpenECraft, one page per version	Az OpenECraft minden verziójának új funkciói, verziónként egy oldal
+The new symbol cuts {} wires	Az új szimbólum {} vezetéket vág el
 The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point	A következő kattintás vagy beírt pont lesz ennek a lapnak a bázispontja: az állapotsor ehhez képest mutatja a koordinátákat, a beírt x y innen indul; !x y a lap egy pontját adja meg
 The object has changed in the meantime	Az objektum közben megváltozott
 The open project already has your version	A megnyitott projekt már az Ön változatát tartalmazza
@@ -3737,6 +3753,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} of {} wires assigned to cores of {}	{0} / {1} vezeték hozzárendelve a(z) {2} ereihez
 {} of {} wires numbered	{} / {} vezeték számozva
 {} on generated pages were left as they are	{} a generált oldalakon változatlan maradt
+{} on released or generated pages or on pages locked by other users stay as they are	{} a kiadott vagy generált oldalakon, illetve a más felhasználók által zárolt oldalakon változatlan marad
 {} on released pages were left as they are	{} a kiadott oldalakon változatlan maradt
 {} on {}	{} – {}
 {} options switched	{} opció átkapcsolva

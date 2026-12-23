@@ -28,17 +28,18 @@ impl Textures {
         for (id, deltas) in &delta.set {
             for d in deltas {
                 let ImageData::Color(image) = &d.image;
-                let pixels: Vec<[u8; 4]> = image.pixels.iter().map(|c| c.to_array()).collect();
+                let pixels: Vec<[u8; 4]> = image.pixels().iter().map(|c| c.to_array()).collect();
                 let linear = d.options.magnification == TextureFilter::Linear;
+                let size = image.resolution();
                 match d.pos {
                     None => {
-                        self.0.insert(*id, Texture { size: image.size, pixels, linear });
+                        self.0.insert(*id, Texture { size, pixels, linear });
                     }
                     Some([x0, y0]) => {
                         let t = self.0.get_mut(id).expect("a texture patched before it was set");
-                        for y in 0..image.size[1] {
-                            for x in 0..image.size[0] {
-                                t.pixels[(y0 + y) * t.size[0] + x0 + x] = pixels[y * image.size[0] + x];
+                        for y in 0..size[1] {
+                            for x in 0..size[0] {
+                                t.pixels[(y0 + y) * t.size[0] + x0 + x] = pixels[y * size[0] + x];
                             }
                         }
                     }
@@ -157,7 +158,7 @@ impl Picture {
     /// The picture as PNG (opaque: what the window shows).
     pub(crate) fn png(&self) -> Vec<u8> {
         let pixels = self.pixels.iter().map(|&[r, g, b, _]| egui::Color32::from_rgb(r, g, b)).collect();
-        let image = egui::ColorImage { size: [self.width, self.height], source_size: egui::vec2(self.width as f32, self.height as f32), pixels };
+        let image = egui::ColorImage::new([self.width, self.height], pixels);
         openecraft_ui::bug_report::png(&image).expect("png")
     }
 }

@@ -1,6 +1,6 @@
 //! Password hashes, session tokens (stored as SHA-256 with their start) and content ids.
 
-use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
+use argon2::password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::Argon2;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -24,8 +24,7 @@ pub fn check_password(password: &str) -> Result<(), String> {
 }
 
 pub fn hash_password(password: &str) -> Result<String, String> {
-    let salt = SaltString::generate(&mut password_hash::rand_core::OsRng);
-    Argon2::default().hash_password(password.as_bytes(), &salt).map(|h| h.to_string()).map_err(|e| e.to_string())
+    Argon2::default().hash_password(password.as_bytes()).map(|h| h.to_string()).map_err(|e| e.to_string())
 }
 
 pub fn verify_password(password: &str, hash: &str) -> bool {
@@ -50,7 +49,7 @@ pub fn verify_account_password(password: &str, hash: Option<&str>) -> bool {
 /// A random token (256 bit, hex).
 pub fn new_token() -> String {
     let mut bytes = [0u8; 32];
-    getrandom::getrandom(&mut bytes).expect("no random numbers available");
+    getrandom::fill(&mut bytes).expect("no random numbers available");
     hex(&bytes)
 }
 

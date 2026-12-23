@@ -10,7 +10,7 @@ name = "openecraft"
 path = "src/main.rs"
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "accesskit",
     "clipboard",
     "default_fonts",
@@ -22,9 +22,9 @@ eframe = { version = "0.37", default-features = false, features = [
 ] }
 # Bundle the symbol / emoji fonts: native builds have no browser font fallback,
 # so icons used in the UI must be in the bundled fonts (see src/glyphs.rs).
-egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
 # Docking panels (src/dock.rs).
-egui_tiles = { version = "0.18", features = ["serde"] }
+egui_tiles = { version = "0.19", features = ["serde"] }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 log = "0.4"

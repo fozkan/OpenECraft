@@ -249,9 +249,13 @@ fn an_unread_surface_leaves_the_neighbours_of_its_face() {
         "#80 = RECTANGULAR_TRIMMED_SURFACE('',#990,-100.,100.,-100.,100.,.T.,.T.);\n#990 = PLANE('', #81);",
     );
     assert_ne!(source, CUBOID);
-    let (mesh, missing) = read(source.as_bytes(), &|_| false, &ImportOptions::default()).unwrap();
+    let (mesh, missing) = read_native(source.as_bytes(), &|_| false).unwrap().unwrap();
     assert_eq!(mesh.triangles.len(), 10);
     assert_eq!(missing, one("RECTANGULAR_TRIMMED_SURFACE"));
+    // The cadmpeg reader reads it.
+    let (mesh, missing) = read(source.as_bytes(), &|_| false, &ImportOptions::default()).unwrap();
+    assert_eq!(mesh.triangles.len(), 12);
+    assert_eq!(missing, Missing::default());
 }
 
 /// The same for a surface that is read but cannot be converted.

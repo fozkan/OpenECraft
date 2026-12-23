@@ -1,0 +1,24 @@
+{
+  "catalog": {
+    "id": "theben",
+    "name": "Theben",
+    "manufacturer": "Theben",
+    "version": "2026.12",
+    "licence": "Compiled by the OpenECraft contributors from public data of Theben",
+    "description": "KNX power supply, IP router, switch, dimmer, blind and heating actuators and a binary input for the DIN rail. Curated from public data sheets; check against the manufacturer data before ordering.",
+    "links": [
+      {
+        "kind": "Downloads",
+        "url": "https://www.theben.de/en/",
+        "title": "Theben"
+      }
+    ]
+  },
+  "part_links": [
+    {
+      "kind": "Datasheet",
+      "url": "https://www.theben.de/product/{order_number}/datasheet",
+      "title": "Datasheet"
+    }
+  ]
+}

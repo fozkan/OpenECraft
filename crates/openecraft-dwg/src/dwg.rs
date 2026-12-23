@@ -204,7 +204,7 @@ fn copy_blocks(doc: &mut CadDocument, page: &CadDocument) -> Result<(), String> 
         (own.handle, own.block_entity_handle, own.block_end_handle) = (doc.allocate_handle(), doc.allocate_handle(), doc.allocate_handle());
         (own.flags.has_attributes, own.base_point) = (record.flags.has_attributes, record.base_point);
         let owner = own.handle;
-        doc.block_records.add(own)?;
+        doc.block_records.add(own).map_err(|e| e.to_string())?;
         for e in page.entities_in_block(&record.name).filter(|e| !matches!(e, EntityType::Block(_) | EntityType::BlockEnd(_))) {
             let mut e = detached(e);
             e.common_mut().owner_handle = owner;

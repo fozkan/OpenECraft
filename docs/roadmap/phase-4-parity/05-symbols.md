@@ -2,7 +2,7 @@
 
 Symbols and symbol libraries: variants, placing, exchanging, the Insert center, the symbol editor, library handling, the change of standard and the single-line representation with bundles. The rows are in [../../eplan-reference/05-symbols.md](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/05-symbols.md); the model is in [object-model](../../architecture/object-model.md), [standards](../../architecture/standards.md) and [properties](../../architecture/properties.md). Rows of that file already covered by a foundation item (phases 2 and 3) or by content items (C.1 to C.3) are not repeated here.
 
-OpenECraft goes further than EPLAN here ([ADR 0017](../../adr/0017-macros-as-component-classes.md), proposed): a symbol declares the parameters it reads, and its lines, texts and connection points show by conditions on them, so one symbol draws options and pole counts that EPLAN needs separate symbols or variants for ([2.48](../phase-2-object-model.md#2-48)). The drawn variants A to H for orientation stay as they are.
+OpenECraft goes further than EPLAN here ([ADR 0017](../../adr/0017-macros-as-component-classes.md), accepted 2026-12-22): a symbol declares the parameters it reads, and its lines, texts and connection points show by conditions on them, so one symbol draws options and pole counts that EPLAN needs separate symbols or variants for ([2.48](../phase-2-object-model.md#2-48)). The drawn variants A to H for orientation stay as they are.
 
 Back to [phase 4](README.md).
 

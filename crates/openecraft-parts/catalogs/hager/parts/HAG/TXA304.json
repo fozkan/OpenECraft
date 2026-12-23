@@ -1,0 +1,65 @@
+{
+  "id": "5226d15ba5eb2ce1974abd08105a613a",
+  "name": "HAG.TXA304",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "HAG.TXA304",
+  "item": {
+    "number": "HAG.TXA304",
+    "type_number": "TXA304",
+    "order_number": "TXA304",
+    "manufacturer": "Hager",
+    "supplier": "",
+    "description": "KNX binary input 4-fold 230 V AC, separate N per input, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX sensor",
+    "identifier": "B",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 72,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "A1 A2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "B1 B2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "C1 C2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "D1 D2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

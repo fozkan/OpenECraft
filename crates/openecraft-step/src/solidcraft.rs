@@ -1,10 +1,8 @@
 use crate::import::{body_shells, mesh_shells_with};
 use crate::parasolid::{basis, triangulate, Spline};
-use cadmpeg_ir::geometry::{Curve as IrCurve, CurveGeometry, NurbsCurve as IrNurbsCurve, NurbsSurface as IrNurbsSurface, Surface as IrSurface, SurfaceGeometry};
-use cadmpeg_ir::math::{Point3 as IrPoint3, Vector3 as IrVector3};
-use cadmpeg_ir::topology::{Body as IrBody, BodyKind, Coedge, Edge as IrEdge, Face as IrFace, Loop as IrLoop, LoopBoundaryRole, Point as IrPoint, Region, Sense, Shell as IrShell, Vertex as IrVertex};
-use cadmpeg_ir::units::Units;
-use cadmpeg_ir::CadIr;
+use crate::ir::{cross, dot, nurbs_surface, plane, prepare, sub, unit, EdgeCurve, EdgeGeometry, Model, V3};
+use cadmpeg_ir::ids::{EdgeId, VertexId};
+use cadmpeg_ir::topology::Sense;
 use monstertruck_io::cadmpeg::{to_bodies, ImportedSheet};
 use monstertruck_meshing::prelude::*;
 use openecraft_core::solidcraft::{self as sc, Brep, Curve, Shape, Surface};
@@ -12,37 +10,11 @@ use openecraft_parts::import3d::ImportOptions;
 use openecraft_parts::Mesh3d;
 use std::f64::consts::TAU;
 
-type V3 = [f64; 3];
-
 /// Points on a sampled curve per full turn, and along a free-form curve.
 const TURN_SAMPLES: usize = 48;
 const CURVE_SAMPLES: usize = 24;
 /// Steps of a grid over a surface per knot span of a curved direction.
 const SPAN_STEPS: usize = 12;
-
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-fn dot(a: V3, b: V3) -> f64 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-fn cross(a: V3, b: V3) -> V3 {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
-}
-fn unit(a: V3) -> V3 {
-    let l = dot(a, a).sqrt();
-    if l > 0.0 {
-        a.map(|c| c / l)
-    } else {
-        a
-    }
-}
-fn point(p: V3) -> IrPoint3 {
-    IrPoint3::new(p[0], p[1], p[2])
-}
-fn vector(v: V3) -> IrVector3 {
-    IrVector3::new(v[0], v[1], v[2])
-}
 
 /// A B-spline of the file with its degree; None if knots and poles do not match.
 fn spline(s: &sc::Spline) -> Option<Spline> {
@@ -131,24 +103,12 @@ impl EdgeShape {
     }
 
     /// The model curve of the part of the edge from parameter share `from` to `to`.
-    fn curve(&self, a: V3, b: V3, from: f64, to: f64) -> (CurveGeometry, Option<[f64; 2]>) {
+    fn curve(&self, a: V3, b: V3, from: f64, to: f64) -> EdgeCurve {
         let along = |t0: f64, t1: f64| [t0 + (t1 - t0) * from, t0 + (t1 - t0) * to];
         match self {
-            EdgeShape::Line => (CurveGeometry::Line { origin: point(a), direction: vector(unit(sub(b, a))) }, None),
-            EdgeShape::Spline(s, [t0, t1]) => {
-                let rational = s.poles.iter().any(|p| (p[3] - 1.0).abs() > 1e-12);
-                let nurbs = IrNurbsCurve {
-                    degree: s.degree as u32,
-                    knots: s.knots.clone(),
-                    control_points: s.poles.iter().map(|p| point([p[0] / p[3], p[1] / p[3], p[2] / p[3]])).collect(),
-                    weights: rational.then(|| s.poles.iter().map(|p| p[3]).collect()),
-                    periodic: false,
-                };
-                (CurveGeometry::Nurbs(nurbs), Some(along(*t0, *t1)))
-            }
-            EdgeShape::Circle(c, (t0, t1)) => {
-                (CurveGeometry::Circle { center: point(c.center), axis: vector(unit(cross(c.x, c.y))), ref_direction: vector(c.x), radius: c.radius }, Some(along(*t0, *t1)))
-            }
+            EdgeShape::Line => (EdgeGeometry::Line { origin: a, direction: unit(sub(b, a)) }, None),
+            EdgeShape::Spline(s, [t0, t1]) => (EdgeGeometry::Nurbs(s.clone()), Some(along(*t0, *t1))),
+            EdgeShape::Circle(c, (t0, t1)) => (EdgeGeometry::Circle { center: c.center, axis: cross(c.x, c.y), x_axis: c.x, radius: c.radius }, Some(along(*t0, *t1))),
         }
     }
 }
@@ -156,45 +116,29 @@ impl EdgeShape {
 /// The model of chosen faces of a B-rep as one sheet body.
 struct Builder<'a> {
     brep: &'a Brep,
-    ir: CadIr,
-    vertex_ids: Vec<Option<String>>,
+    ir: Model,
+    vertex_ids: Vec<Option<VertexId>>,
     /// The model edges of each edge, from its start to its end vertex.
-    edge_ids: Vec<Option<Vec<String>>>,
+    edge_ids: Vec<Option<Vec<EdgeId>>>,
 }
 
 impl<'a> Builder<'a> {
     fn new(brep: &'a Brep) -> Builder<'a> {
-        Builder { brep, ir: CadIr::empty(Units::default()), vertex_ids: vec![None; brep.vertices.len()], edge_ids: vec![None; brep.edges.len()] }
+        Builder { brep, ir: Model::new(), vertex_ids: vec![None; brep.vertices.len()], edge_ids: vec![None; brep.edges.len()] }
     }
 
-    fn add_vertex(&mut self, position: V3) -> String {
-        let n = self.ir.model.vertices.len();
-        let (vid, pid) = (format!("v{n}"), format!("p{n}"));
-        self.ir.model.points.push(IrPoint { id: pid.clone().into(), position: point(position), source_object: None });
-        self.ir.model.vertices.push(IrVertex { id: vid.clone().into(), point: pid.into(), tolerance: None });
-        vid
-    }
-
-    fn vertex(&mut self, v: usize) -> String {
+    fn vertex(&mut self, v: usize) -> Option<VertexId> {
         if let Some(id) = &self.vertex_ids[v] {
-            return id.clone();
+            return Some(id.clone());
         }
-        let id = self.add_vertex(self.brep.vertices[v].point);
+        let id = self.ir.vertex(self.brep.vertices[v].point)?;
         self.vertex_ids[v] = Some(id.clone());
-        id
-    }
-
-    fn add_edge(&mut self, (geometry, param_range): (CurveGeometry, Option<[f64; 2]>), a: String, b: String) -> String {
-        let n = self.ir.model.edges.len();
-        let (id, cid) = (format!("e{n}"), format!("c{n}"));
-        self.ir.model.curves.push(IrCurve { id: cid.clone().into(), geometry, source_object: None });
-        self.ir.model.edges.push(IrEdge { id: id.clone().into(), curve: Some(cid.into()), start: a.into(), end: b.into(), param_range, tolerance: None });
-        id
+        Some(id)
     }
 
     /// The model edges of an edge; a closed edge is split in two (the tessellator
     /// cannot trim with an edge that starts where it ends).
-    fn edge(&mut self, e: usize) -> Option<Vec<String>> {
+    fn edge(&mut self, e: usize) -> Option<Vec<EdgeId>> {
         if let Some(ids) = &self.edge_ids[e] {
             return Some(ids.clone());
         }
@@ -202,50 +146,39 @@ impl<'a> Builder<'a> {
         let [va, vb] = edge.vertices;
         let (a, b) = (self.brep.vertices.get(va)?.point, self.brep.vertices.get(vb)?.point);
         let shape = edge_shape(self.brep, edge);
-        let (sa, sb) = (self.vertex(va), self.vertex(vb));
+        let (sa, sb) = (self.vertex(va)?, self.vertex(vb)?);
         let ids = if va == vb {
             if matches!(shape, EdgeShape::Line) {
                 return None;
             }
-            let m = self.add_vertex(shape.middle(a, b));
-            vec![self.add_edge(shape.curve(a, b, 0.0, 0.5), sa, m.clone()), self.add_edge(shape.curve(a, b, 0.5, 1.0), m, sb)]
+            let m = self.ir.vertex(shape.middle(a, b))?;
+            vec![self.ir.edge(shape.curve(a, b, 0.0, 0.5), sa, m.clone())?, self.ir.edge(shape.curve(a, b, 0.5, 1.0), m, sb)?]
         } else {
-            vec![self.add_edge(shape.curve(a, b, 0.0, 1.0), sa, sb)]
+            vec![self.ir.edge(shape.curve(a, b, 0.0, 1.0), sa, sb)?]
         };
         self.edge_ids[e] = Some(ids.clone());
         Some(ids)
     }
 
-    /// Adds a face to `shell`; false if its surface or boundary cannot be represented.
-    fn face(&mut self, face: usize, outward: bool, shell: &str) -> bool {
+    /// Adds a face to the next body; false if its surface or boundary cannot be represented.
+    fn face(&mut self, face: usize, outward: bool) -> bool {
         let f = &self.brep.faces[face];
         let geometry = match (&f.surface, f.nurbs.as_ref().and_then(|n| n.poles())) {
-            (Surface::Plane { origin, u_axis, v_axis }, _) => SurfaceGeometry::Plane { origin: point(*origin), normal: vector(unit(cross(*u_axis, *v_axis))), u_axis: vector(unit(*u_axis)) },
+            (Surface::Plane { origin, u_axis, v_axis }, _) => plane(*origin, cross(*u_axis, *v_axis), *u_axis),
             (_, Some((u_knots, v_knots, rows))) => {
                 let (nu, nv) = (rows.len(), rows.first().map_or(0, Vec::len));
-                let poles: Vec<[f64; 4]> = rows.iter().flatten().copied().collect();
-                if nu < 2 || nv < 2 || poles.len() != nu * nv || u_knots.len() <= nu + 1 || v_knots.len() <= nv + 1 || poles.iter().any(|p| p[3].abs() <= 1e-12) {
+                if nu < 2 || nv < 2 || rows.iter().any(|r| r.len() != nv) || u_knots.len() <= nu + 1 || v_knots.len() <= nv + 1 || rows.iter().flatten().any(|p| p[3].abs() <= 1e-12) {
                     return false;
                 }
-                let rational = poles.iter().any(|p| (p[3] - 1.0).abs() > 1e-12);
-                SurfaceGeometry::Nurbs(IrNurbsSurface {
-                    u_degree: (u_knots.len() - nu - 1) as u32,
-                    v_degree: (v_knots.len() - nv - 1) as u32,
-                    u_knots: u_knots.to_vec(),
-                    v_knots: v_knots.to_vec(),
-                    u_count: nu as u32,
-                    v_count: nv as u32,
-                    control_points: poles.iter().map(|p| point([p[0] / p[3], p[1] / p[3], p[2] / p[3]])).collect(),
-                    weights: rational.then(|| poles.iter().map(|p| p[3]).collect()),
-                    u_periodic: false,
-                    v_periodic: false,
-                })
+                nurbs_surface((u_knots.len() - nu - 1, u_knots), (v_knots.len() - nv - 1, v_knots), &rows)
             }
-            _ => return false,
+            _ => None,
         };
+        let Some(geometry) = geometry else { return false };
         // The model edges along each loop: the coedges are listed against the loop,
-        // each one turned round makes it run anticlockwise about the surface normal.
-        let mut rings: Vec<Vec<(String, Sense)>> = Vec::new();
+        // each one turned round makes it run anticlockwise about the surface normal, and
+        // the loop turned round again about the one of a face the other way.
+        let mut rings: Vec<Vec<(EdgeId, Sense)>> = Vec::new();
         for lp in f.loops.iter().filter(|l| !l.edges.is_empty()) {
             let mut uses = Vec::new();
             for c in &lp.edges {
@@ -256,67 +189,26 @@ impl<'a> Builder<'a> {
                 }
                 uses.extend(ids.into_iter().map(|e| (e, sense)));
             }
+            if !outward {
+                uses.reverse();
+                uses.iter_mut().for_each(|(_, sense)| *sense = if *sense == Sense::Forward { Sense::Reversed } else { Sense::Forward });
+            }
             rings.push(uses);
         }
-        let n = self.ir.model.faces.len();
-        let (fid, sid) = (format!("f{n}"), format!("s{n}"));
-        let mut loops = Vec::new();
-        for uses in rings {
-            let lid = format!("{fid}l{}", loops.len());
-            let ids: Vec<String> = (0..uses.len()).map(|k| format!("{lid}c{k}")).collect();
-            for (k, (edge, sense)) in uses.into_iter().enumerate() {
-                let (next, previous) = (ids[(k + 1) % ids.len()].clone(), ids[(k + ids.len() - 1) % ids.len()].clone());
-                self.ir.model.coedges.push(Coedge {
-                    id: ids[k].clone().into(),
-                    owner_loop: lid.clone().into(),
-                    edge: edge.into(),
-                    next: next.into(),
-                    previous: previous.into(),
-                    radial_next: ids[k].clone().into(),
-                    sense,
-                    pcurves: Vec::new(),
-                    use_curve: None,
-                    use_curve_parameter_range: None,
-                });
-            }
-            self.ir.model.loops.push(IrLoop { id: lid.clone().into(), face: fid.clone().into(), boundary_role: LoopBoundaryRole::Unspecified, coedges: ids.into_iter().map(Into::into).collect(), vertex_uses: Vec::new() });
-            loops.push(lid);
-        }
-        if loops.is_empty() {
-            return false;
-        }
-        self.ir.model.surfaces.push(IrSurface { id: sid.clone().into(), geometry, source_object: None });
-        self.ir.model.faces.push(IrFace {
-            id: fid.into(),
-            shell: shell.to_string().into(),
-            surface: sid.into(),
-            sense: if outward { Sense::Forward } else { Sense::Reversed },
-            loops: loops.into_iter().map(Into::into).collect(),
-            name: None,
-            color: None,
-            tolerance: None,
-        });
-        true
+        !rings.is_empty() && self.ir.face(geometry, outward, rings).is_some()
     }
 
     /// One sheet body of the faces (with whether each one's outside is along its
     /// surface normal); returns the faces that were left out.
     fn body(&mut self, faces: &[(usize, bool)]) -> Vec<usize> {
-        let n = self.ir.model.bodies.len();
-        let (bid, rid, sid) = (format!("b{n}"), format!("r{n}"), format!("sh{n}"));
-        let first = self.ir.model.faces.len();
-        let rest: Vec<usize> = faces.iter().filter(|&&(f, outward)| !self.face(f, outward, &sid)).map(|&(f, _)| f).collect();
-        let face_ids: Vec<_> = self.ir.model.faces[first..].iter().map(|f| f.id.clone()).collect();
-        if !face_ids.is_empty() {
-            self.ir.model.shells.push(IrShell { id: sid.clone().into(), region: rid.clone().into(), faces: face_ids, wire_edges: Vec::new(), free_vertices: Vec::new() });
-            self.ir.model.regions.push(Region { id: rid.clone().into(), body: bid.clone().into(), shells: vec![sid.into()] });
-            self.ir.model.bodies.push(IrBody { id: bid.into(), kind: BodyKind::Sheet, regions: vec![rid.into()], transform: None, name: None, color: None, visible: None });
-        }
+        let rest = faces.iter().filter(|&&(f, outward)| !self.face(f, outward)).map(|&(f, _)| f).collect();
+        self.ir.body();
         rest
     }
 
-    fn shells(&self) -> Result<Vec<ImportedSheet>, String> {
-        Ok(to_bodies(&self.ir, "SolidCraft").map_err(|e| e.to_string())?.into_iter().flat_map(body_shells).collect())
+    fn shells(mut self) -> Result<Vec<ImportedSheet>, String> {
+        prepare(&mut self.ir.ir);
+        Ok(to_bodies(&self.ir.ir, "SolidCraft").map_err(|e| e.to_string())?.into_iter().flat_map(body_shells).collect())
     }
 }
 

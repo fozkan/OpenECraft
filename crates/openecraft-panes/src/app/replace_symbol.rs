@@ -101,30 +101,17 @@ impl Picker {
         let pins = Some(counts[0]).filter(|n| counts.iter().all(|m| m == n));
         let tag = first(&|s| s.tag.clone()).unwrap_or_default();
         let category = current.as_deref().and_then(|k| prj.symbol(k)).map(|d| d.category);
-        let mut choices: Vec<Choice> = ops::replacements(prj, page, &ids)
-            .into_iter()
-            .filter_map(|r| prj.symbol(&r.key).map(|d| Choice { name: d.name, category: d.category, letter: d.letter.to_string(), pins: r.pins, key: r.key }))
-            .collect();
+        let choices = choices(prj, ops::replacements(prj, page, &ids), category);
         if choices.is_empty() {
             return Err(tr("No other symbol fits the selected symbols").to_string());
         }
-        // The category of the symbol first, then the categories in their order; within one the order of the library.
-        choices.sort_by_key(|c| (Some(c.category) != category, Category::ALL.iter().position(|x| *x == c.category)));
         let same_pins = pins.is_some_and(|n| choices.iter().any(|c| c.pins == n));
         Ok(Self { page: pg.id, ids, current, pins, tag, choices, query: String::new(), same_pins, chosen: None, focus: true, all: None })
     }
 
     /// The choices the search and the filter of the connection points leave.
     pub fn shown(&self) -> Vec<&Choice> {
-        self.choices.iter().filter(|c| !self.same_pins || self.pins.is_none_or(|n| c.pins == n)).filter(|c| self.matches(c)).collect()
-    }
-
-    /// Whether every word of the search is found in the name (also translated), key, letter or category of `c`
-    /// (`*` and `?` as placeholders).
-    fn matches(&self, c: &Choice) -> bool {
-        let texts = [c.name, tr(c.name), c.key.as_str(), c.letter.as_str(), c.category.title()].join(" ");
-        let all = format!("{texts} {}", openecraft_core::keywords::keywords(&texts));
-        self.query.split_whitespace().all(|w| crate::commands::wildcard_match(w, &all))
+        self.choices.iter().filter(|c| !self.same_pins || self.pins.is_none_or(|n| c.pins == n)).filter(|c| matches(&self.query, c)).collect()
     }
 
     /// What happens at the connection points when the symbols take `c`; none when it has as many.
@@ -250,38 +237,9 @@ pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut
         // Top down, or the categories would follow each other along the row.
         ui.allocate_ui_with_layout(Vec2::new(list_width, height), egui::Layout::top_down(egui::Align::Min), |ui| {
             ui.set_width(list_width);
-            egui::ScrollArea::vertical().id_salt("replace_symbol_tiles").auto_shrink([false, false]).max_height(height).show(ui, |ui| {
-                if shown.is_empty() {
-                    ui.weak(tr("No symbol found. Change the search, or show the symbols with other numbers of connection points."));
-                }
-                let mut at = 0;
-                while at < shown.len() {
-                    let category = shown[at].category;
-                    let end = shown[at..].iter().position(|c| c.category != category).map_or(shown.len(), |n| at + n);
-                    ui.label(RichText::new(category.title()).strong());
-                    ui.horizontal_wrapped(|ui| {
-                        for c in &shown[at..end] {
-                            let r = tile(ui, prj, c, chosen.as_deref() == Some(c.key.as_str()));
-                            let r = r.on_hover_ui(|ui| {
-                                ui.label(RichText::new(tr(c.name)).strong());
-                                ui.label(RichText::new(&c.key).monospace().weak());
-                                ui.label(tr_fmt!("Connection points: {}", c.pins));
-                            });
-                            if r.hovered() {
-                                hovered = Some(c.key.clone());
-                            }
-                            if r.clicked() {
-                                chosen = Some(c.key.clone());
-                            }
-                            if r.double_clicked() && can_replace {
-                                act = Some(Act::Replace(c.key.clone()));
-                            }
-                        }
-                    });
-                    ui.add_space(6.0);
-                    at = end;
-                }
-            });
+            if let Some(key) = choice_tiles(ui, prj, &shown, &mut chosen, &mut hovered, "replace_symbol_tiles", height).filter(|_| can_replace) {
+                act = Some(Act::Replace(key));
+            }
         });
         ui.separator();
         ui.vertical(|ui| {
@@ -336,6 +294,64 @@ pub fn picker_ui(ui: &mut egui::Ui, prj: &Project, generation: u64, picker: &mut
         }
     });
     act
+}
+
+/// The tiles of the symbols `shown` by their categories in a scroll area `height` high (named `salt`): a click
+/// chooses one (`chosen`), the one under the mouse is `hovered`. Gives the key of a tile double clicked.
+pub fn choice_tiles(ui: &mut egui::Ui, prj: &Project, shown: &[&Choice], chosen: &mut Option<String>, hovered: &mut Option<String>, salt: &str, height: f32) -> Option<String> {
+    let mut taken = None;
+    egui::ScrollArea::vertical().id_salt(salt).auto_shrink([false, false]).max_height(height).show(ui, |ui| {
+        if shown.is_empty() {
+            ui.weak(tr("No symbol found. Change the search, or show the symbols with other numbers of connection points."));
+        }
+        let mut at = 0;
+        while at < shown.len() {
+            let category = shown[at].category;
+            let end = shown[at..].iter().position(|c| c.category != category).map_or(shown.len(), |n| at + n);
+            ui.label(RichText::new(category.title()).strong());
+            ui.horizontal_wrapped(|ui| {
+                for c in &shown[at..end] {
+                    let r = tile(ui, prj, c, chosen.as_deref() == Some(c.key.as_str()));
+                    let r = r.on_hover_ui(|ui| {
+                        ui.label(RichText::new(tr(c.name)).strong());
+                        ui.label(RichText::new(&c.key).monospace().weak());
+                        ui.label(tr_fmt!("Connection points: {}", c.pins));
+                    });
+                    if r.hovered() {
+                        *hovered = Some(c.key.clone());
+                    }
+                    if r.clicked() {
+                        *chosen = Some(c.key.clone());
+                    }
+                    if r.double_clicked() {
+                        taken = Some(c.key.clone());
+                    }
+                }
+            });
+            ui.add_space(6.0);
+            at = end;
+        }
+    });
+    taken
+}
+
+/// The choices for the symbols of the `replacements`, those of `category` first, then the categories in their order;
+/// within one the order of the library.
+pub fn choices(prj: &Project, replacements: Vec<ops::Replacement>, category: Option<Category>) -> Vec<Choice> {
+    let mut choices: Vec<Choice> = replacements
+        .into_iter()
+        .filter_map(|r| prj.symbol(&r.key).map(|d| Choice { name: d.name, category: d.category, letter: d.letter.to_string(), pins: r.pins, key: r.key }))
+        .collect();
+    choices.sort_by_key(|c| (Some(c.category) != category, Category::ALL.iter().position(|x| *x == c.category)));
+    choices
+}
+
+/// Whether every word of `query` is found in the name (also translated), key, letter or category of `c` (`*` and `?`
+/// as placeholders).
+pub fn matches(query: &str, c: &Choice) -> bool {
+    let texts = [c.name, tr(c.name), c.key.as_str(), c.letter.as_str(), c.category.title()].join(" ");
+    let all = format!("{texts} {}", openecraft_core::keywords::keywords(&texts));
+    query.split_whitespace().all(|w| crate::commands::wildcard_match(w, &all))
 }
 
 /// A tile of the picker: the preview of the symbol and its name, highlighted when it is `chosen`.
