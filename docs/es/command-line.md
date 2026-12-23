@@ -517,6 +517,31 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   exec openecraft-cli fold_journal --path plant
   ```
 
+- **Un servidor MCP como host.** Un servidor MCP (`openecraft-cli mcp`) que abre una
+  carpeta de proyecto que ningún otro programa tiene abierta es su host, como el editor:
+  cada paso de una herramienta es al instante una línea de su propio diario de
+  operaciones, en el disco antes de que la herramienta responda, y los archivos siguen tras 2 s sin pasos, tras como mucho 10 s de pasos
+  continuos, cuando otro programa lo pide, con `save_project` y cuando el servidor
+  termina. Mientras el agente piensa, el servidor responde a los demás programas: una
+  ejecución de la línea de comandos o un segundo servidor MCP que abre la carpeta se une a
+  él, un editor que la abre lo sigue y muestra al instante los cambios del agente, y el
+  `fold_journal` del hook pre-commit lo alcanza. Una petición que llega durante la llamada
+  a una herramienta se responde después de ella. Cuando el servidor termina, escribe los
+  archivos, y un editor que lo sigue toma la carpeta; cuando se le mata, el editor o el
+  programa siguiente reproduce su diario, de modo que no se pierde nada. Una ejecución
+  única de la línea de comandos nunca es host: escribe los archivos antes de terminar.
+  Un `open_project` o un `save_project` en otro lugar que falla lo deja como host de la carpeta. Un `save_project` sobre una carpeta de proyecto que otro programa tiene abierta se rechaza. Las herramientas que leen o escriben los archivos de la carpeta de la que es host
+  (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
+  `reorganize_project`, `file_schemas`, `project_history`, `library_history`) los escriben primero. Los archivos que otro programa ha cambiado
+  entretanto (una edición a mano, un checkout de git) se conservan: el servidor vuelve a
+  leer el proyecto con ellos, hace de nuevo sus propios cambios en él (si ambos cambiaron
+  un valor, el archivo conserva el suyo) y lo indica en la respuesta de la herramienta o en stderr. Una
+  petición que espera más de 60 s el final de la llamada a una herramienta se retira: la
+  ejecución de la línea de comandos que la envió no escribe sus cambios y el hook
+  pre-commit rechaza el commit; vuelva a ejecutarlos después de la llamada.
+  Mientras sus herramientas trabajan en una rama del proyecto (`branch_switch`), el servidor no es el host: escribe
+  los archivos antes y vuelve a ser host de la carpeta, o se une a ella, cuando regresa al proyecto.
+
 - **Identificadores de los objetos nuevos.** Cada ordenador que edita un proyecto dividido
   o una carpeta de proyecto crea sus objetos con un número de cliente propio, de modo que
   dos personas que añaden objetos en sus ramas no les dan los mismos identificadores. El

@@ -898,7 +898,8 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   refused by another program is tried again with a growing wait; the next open or commit finishes a step a crash
   stopped after its journal, and the fold counts on from that step). The save journal names the BLAKE3 hashes of the
   new files and of those they replace: a file another program changed after the crash (a `git pull`) stays as it is,
-  and the folded number stays with it, so the lines do not count as folded. Then the folded segments of the session go. The first fold after the folder was
+  and the folded number stays with it, so the lines do not count as folded. The same holds for a fold that
+  keeps a file another program changed: its lines stay until a fold that keeps none. Then the folded segments of the session go. The first fold after the folder was
   attached compares the whole project, as the commits before did. A journal that cannot be opened or written
   makes every commit fold at once, which keeps the changes instead of turning the editor read-only. A failed fold
   is tried again after 1 s, doubled up to 30 s, and at once after the next commit. The times are no settings of the
@@ -967,8 +968,40 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   no file and asks again, and one that closes then leaves its steps in a journal of its own for the next
   open; a run of the command line whose host was killed replays those lines too before
   it writes alone. `store::lease` holds the lease of a host on a network share (`.session/<n>.json` made by an
-  exclusive create, heartbeat, the fences `.save/<n>/`), not used yet.
-  Limits: only the editor hosts (a long-lived MCP server or command line run joins, never hosts); the guests on
+  exclusive create, heartbeat, the fences `.save/<n>/`).
+  Built (3.26 PR 5c, staged saves): a folder written under a lease (`ProjectFolderStore::stage_under`,
+  `Session::host_under_lease`, `lease::Held`: the lease shared by the saves and the heartbeat) stages every commit
+  in the fence of its session (`fold::apply_staged`): the files are written into `.save/<n>/` as `w0`, `w1`, …,
+  the save journal is written there and renamed to `.save/staged.json` (naming the session and the BLAKE3 hashes of
+  every new file and of the file in its place before), the files are renamed into place from the fence, a file to remove is moved into the fence and
+  removed there, and the journal is moved back into the fence at the end. Every rename needs the fence, which the
+  host never makes again: a host that stalled while a new host moved its fence to `.save/stale/` changes no file
+  more and fails with the reason (`LeaseError::Lost`). A commit starts only while the last renewal is younger than
+  half the lease (`Held::may_save`); the session's folds renew it first when the heartbeat is due. A step stopped
+  by a crash is finished by its own host at its next commit, or by the new host from `.save/stale/<n>/` with the
+  files that still hold the journal's hashes (`fold::recover_as`) when it takes over (`lease::claim`), before it or
+  anyone reads the files; a file another program changed since the step, or whose staged bytes lost their hash,
+  stays as it is and is counted with the files another program changed (`Saved::foreign`), and the folded number
+  then stays too, so that the lines of the step are replayed. A whole save finishes such a step first as well. The repair needs the fence of the host that repairs as its own steps
+  do: a file to remove and the journal are moved into the fence and removed there, so a host that lost the lease in
+  the middle of a repair removes nothing of the host after it. A commit that finishes a step of its own host sees
+  the files the step put in place as they are now, and its record of hashes names them. The journal has another
+  name than `.save/fold.json`, which programs before staged saves finish as a step beside its places. A program that only reads
+  (`fold::recover`: every load, peek or page read, a guest, a tool, an old host that lost the lease) never
+  finishes a staged step, whether its fence is there or moved aside. The daily backup, the manifest (a raised
+  layout, a change of format) and the `.gitattributes` and `.gitignore` a commit writes are files of the staged
+  step too, so nothing of a commit is written outside the fence. After its first commit a host removes the session
+  files and the fences moved aside of the hosts before it (`Held::clean_once`; never while a save journal waits to
+  be finished, never fences of its own number or above). A takeover moves a fence that a stalled host still holds a
+  file open in (Windows, SMB) again after a growing wait (`fold::Retry`). On a local disk, under the lock of the
+  operating system, the steps stay beside their places: staging needs the session number of a lease and adds a
+  rename per removed file.
+  Limits: nothing claims a lease yet (that comes with the guests on a share, 5.11), the heartbeat runs only with
+  the folds, a whole save (`ProjectFolder::save`) checks the lease but is not staged, and a folder a staged step
+  needs is made before the step (a host that lost the lease meanwhile may leave an empty folder behind).
+  An MCP server that opens a folder no program hosts is its host too (3.26 PR 5c, `cli/src/session/hosting.rs`),
+  but not while it works on a branch: `enter_branch` folds and lets go, `leave_branch` reads what changed and hosts or joins again.
+  Limits: a one-shot command line run joins and never hosts; the guests on
   a network share, the hook installed for the user (3.29) and the browser's tabs come later.
 
 ## Speed of the storage layer

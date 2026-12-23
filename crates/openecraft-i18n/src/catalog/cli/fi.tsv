@@ -38,6 +38,7 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV-, JSON-, BMEcat-, EPLAN XML- tai ED
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV-, JSON-, BMEcat-, EPLAN XML-, EDZ- tai ZIP-tiedosto
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Catalog data; without id it is derived from the name	Luettelon tiedot; ilman ID:tä se muodostetaan nimestä
+Category of the Insert center, e.g. coils, contacts, loads or fluid (default: that of the symbol)	Lisäyskeskuksen luokka, esim. coils, contacts, loads tai fluid (oletus: symbolin oma)
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Muuttaa projektin ominaisuuksia monessa projektitiedostossa kerralla (kentät name, description, company, creator, date, revision tai projektiominaisuudet)
 Changes the number of a part on the parts server	Muuttaa osan numeron osapalvelimella
 Check scheme file (JSON)	Tarkistusskeematiedosto (JSON)
@@ -108,15 +109,19 @@ Finds the Vault items of the project parts (by item number or Part Number proper
 Finds the files and lines of a device: a full tag such as =PLANT+CAB1-K1, or a tag without structure such as -K1 for every device of that name	Etsii laitteen tiedostot ja rivit: täydellinen tunnus kuten =PLANT+CAB1-K1 tai tunnus ilman rakennetta kuten -K1 jokaiselle sen nimiselle laitteelle
 Folder for the log of each project (<project file>.log)	Kansio kunkin projektin lokille (<projektitiedosto>.log)
 Folder id (default root)	Kansion ID (oletus root)
+Folder in the git work tree (default: the folder of the open project, on the command line the current folder)	Kansio git-työhakemistossa (oletus: avoimen projektin kansio, komentorivillä nykyinen kansio)
 Folder of EPLAN symbol library exports (.esl): the definitions of the symbols the macros only name are taken from it	EPLAN-symbolikirjastovientien (.esl) kansio: siitä haetaan sellaisten symbolien määrittelyt, jotka makrot vain nimeävät
 Folder the copies go into	Kansio, johon kopiot tulevat
+Folder to write the schemas into	Kansio, johon skeemat kirjoitetaan
 Folder with project files	Projektitiedostojen kansio
 Folder with project files (instead of a database; default: the current folder)	Projektitiedostojen kansio (tietokannan sijaan; oletus: nykyinen kansio)
+Function kind for parts and function templates, e.g. Coil, No or Motor3 (default: that of the symbol or of the built-in symbol it copies)	Toimintolaji komponenteille ja toimintomalleille, esim. Coil, No tai Motor3 (oletus: symbolin tai sen kopioiman sisäänrakennetun symbolin laji)
 Further parameters of the export as name=value, separated by commas	Viennin muut parametrit muodossa nimi=arvo pilkuilla erotettuina
 GSDML or ESI file	GSDML- tai ESI-tiedosto
 Generates a schematic page per planned device that has a page macro and is not in the schematic yet	Luo piirikaaviosivun jokaiselle suunnitellulle laitteelle, jolla on sivumakro ja joka ei vielä ole piirikaaviossa
 Git revision of the other side (default: the upstream branch of the current one)	Toisen puolen git-revisio (oletus: nykyisen haaran upstream-haara)
 Give a device tag	Anna laitetunnus
+Give either path or project	Anna joko path tai project
 Give either template or path	Anna joko template tai path
 Give the folder the copies go into	Anna kansio, johon kopiot tulevat
 Give the project (path) or its files (files)	Anna projekti (path) tai sen tiedostot (files)
@@ -146,12 +151,15 @@ Inserts a macro of a macro library file: a window macro on a page as a macro box
 Inserts an edited subproject: its pages replace the pages taken out	Liittää muokatun aliprojektin takaisin: sen sivut korvaavat irrotetut sivut
 Keep the file checked out after the check-in	Pidä tiedosto uloskirjattuna sisäänkirjauksen jälkeen
 Keeps the ID instead: opening the folder copied by hand no longer says it is a copy	Säilyttää sen sijaan ID:n: käsin kopioidun kansion avaaminen ei enää ilmoita sen olevan kopio
+Key of the shipped symbol (default: the key without user:, in lowercase)	Toimitetun symbolin avain (oletus: avain ilman etuliitettä user:, pienin kirjaimin)
+Key of the symbol in the project	Symbolin avain projektissa
 KiCad board file (.kicad_pcb) of the netlist: its outline gives the size of the part	Netlistaan kuuluva KiCad-piirilevytiedosto (.kicad_pcb): sen ääriviiva määrittää osan koon
 KiCad netlist (.net) or symbol library (.kicad_sym)	KiCad-netlista (.net) tai symbolikirjasto (.kicad_sym)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Palvelimen laji: OpenECraft (osapalvelin) tai Eplan (EPLAN Data Portal: vain haku ja lukeminen, tokeni on EPLAN-tilin henkilökohtainen käyttöoikeustokeni)
 LDT or IES file	LDT- tai IES-tiedosto
 Language of the export (a project language)	Viennin kieli (projektin kieli)
 Library file	Kirjastotiedosto
+Library folder of the shipped symbols; the file goes to <folder>/<standard>/symbol/	Toimitettujen symbolien kirjastokansio; tiedosto tallentuu polkuun <folder>/<standard>/symbol/
 Library the symbols are listed under (default: as the library is named in KiCad)	Kirjasto, jonka alle symbolit merkitään (oletus: kirjaston nimi KiCadissa)
 Lifecycle: Active, PhaseOut or Discontinued	Elinkaari: Active, PhaseOut tai Discontinued
 Lists the built-in structure templates	Luettelee sisäiset rakennemallit
@@ -190,6 +198,7 @@ Name of the project on the project server	Projektin nimi projektipalvelimella
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Valittavan järjestelmän nimi; none = symbolien kirjaimet, tarkistamatta
 Name of the template (default: its template name, otherwise the project name)	Mallin nimi (oletus: sen mallinimi, muuten projektin nimi)
 Name of the workspace	Työtilan nimi
+Name the folder: no project folder is open	Anna kansion nimi: projektikansiota ei ole avoinna
 Name the project folder with path or open it first	Anna projektikansio parametrilla path tai avaa se ensin
 Names of the workspaces, separated by commas (default: all)	Työtilojen nimet pilkuilla erotettuina (oletus: kaikki)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Uudet tilit odottavat järjestelmänvalvojan hyväksyntää (true) tai kirjautuvat heti (false)
@@ -216,6 +225,7 @@ Number of hits to skip	Ohitettavien osumien määrä
 Only list what the import would change (default: true)	Luettele vain, mitä tuonti muuttaisi (oletus: true)
 Only show the changes, write nothing	Näytä vain muutokset, älä kirjoita mitään
 Only the boxes of this macro (default: of every macro)	Vain tämän makron laatikot (oletus: kaikkien makrojen)
+Only the command line names another program for git to run	Vain komentorivi voi määrittää toisen ohjelman gitin suoritettavaksi
 Only the findings of this check: part, duplicate, number_case, current_power, read, file_name, canonical, beside, clash or stray	Vain tämän tarkistuksen havainnot: part, duplicate, number_case, current_power, read, file_name, canonical, beside, clash tai stray
 Only the pages of this report block; default all report pages	Vain tämän raporttilohkon sivut; oletuksena kaikki raporttisivut
 Only the projects that match these search terms	Vain näitä hakuehtoja vastaavat projektit
@@ -269,6 +279,7 @@ Project files, project folders, split projects or archives to copy, separated by
 Project files, separated by ';'	Projektitiedostot merkillä ';' erotettuina
 Project folder, its .oecproj file or the index of a split project (.oecp)	Projektikansio, sen .oecproj-tiedosto tai jaetun projektin hakemisto (.oecp)
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Projektikansio, sen .oecproj-tiedosto tai jaetun projektin hakemisto (.oecp): kaikki sen tiedostot
+Project folder, its .oecproj file or the index of a split project (.oecp): its schemas into its .cache/schemas/	Projektikansio, sen .oecproj-tiedosto tai jaetun projektin indeksi (.oecp): sen skeemat kansioon .cache/schemas/
 Properties to remove, separated by ','	Poistettavat ominaisuudet merkillä ',' erotettuina
 Properties to rename (old name: new name)	Uudelleennimettävät ominaisuudet (vanha nimi: uusi nimi)
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Sijoittaa toisen alan DXF- tai DWG-piirustuksen sivun tai kerroksen alle viitepiirustuksena: linkitetty tiedostoon, tallennettu upotettuna kopiona, sijoitettu piirustuksen origon mukaan sivun mittakaavassa
@@ -293,6 +304,7 @@ Replace the file at path if it exists	Korvaa path-tiedosto, jos se on olemassa
 Replace the project parts by their newer server versions	Korvaa projektin osat niiden uudemmilla palvelinversioilla
 Replacement text	Korvaava teksti
 Replaces the content of the macro boxes whose macro changed in a macro library file	Korvaa niiden makrolaatikoiden sisällön, joiden makro on muuttunut makrokirjastotiedostossa
+Replaces the open project with the project the design specification of a file yields (JSON, CSV or an Excel workbook, as generate_from_specification); one step to undo	Korvaa avoimen projektin tiedoston suunnittelumäärittelyn tuottamalla projektilla (JSON, CSV tai Excel-työkirja, kuten generate_from_specification); kumottavissa yhdellä askeleella
 Replaces the pages generated before by the page macros of the rules whose condition holds	Korvaa aiemmin luodut sivut niiden sääntöjen sivumakroilla, joiden ehto täyttyy
 Return all part data instead of a summary	Palauta kaikki osan tiedot yhteenvedon sijaan
 Revision of the change; returns the part as it was	Muutoksen revisio; palauttaa osan sellaisena kuin se oli
@@ -303,6 +315,7 @@ Role of requests without sign-in; none: sign-in needed for reading	Pyyntöjen ro
 Role: reader, manufacturer, editor, admin or a defined role	Rooli: reader, manufacturer, editor, admin tai määritetty rooli
 Runs the same steps on several projects one after another, unattended: opens each project, runs the steps on it and writes it back, with a result and a log for each project. A failed project stops the run unless on_error is continue; the command line then ends with a non-zero exit status	Suorittaa samat vaiheet valvomatta peräkkäin usealle projektille: avaa kunkin projektin, suorittaa vaiheet sille ja kirjoittaa sen takaisin, tuottaen tuloksen ja lokin jokaiselle projektille. Epäonnistunut projekti pysäyttää ajon, ellei on_error ole continue; komentorivi päättyy tällöin nollasta poikkeavaan paluukoodiin
 Save the open project first	Tallenna avoin projekti ensin
+Saves a symbol of the project as a shipped symbol file: the file a project folder writes for it, in the folder of its standard below the library folder of the shipped symbols (crates/openecraft-model/library of a checkout)	Tallentaa projektin symbolin toimitettuna symbolitiedostona: saman tiedoston, jonka projektikansio kirjoittaa sille, sen standardin kansioon toimitettujen symbolien kirjastokansion alle (kloonatun repon crates/openecraft-model/library)
 Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Tallentaa työtilan työtilatiedostoon (luodaan, jos puuttuu): uuden tai tiedoston työtilan korvattuna, sisäänrakennetun työtilan järjestyksessä mallina
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Tallentaa sivun kohteet (ikkunamakro) tai koko sivun (sivumakro) niiden käyttämine projektitietoineen makrona tai makron muunnelmana makrokirjastotiedostoon
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Tallentaa projektin mallina mallikansioon parametreineen, kaavoineen ja sivuehtoineen; käyttäjän malli, jolla on mukana tulevan mallin nimi, korvaa sen
@@ -318,6 +331,7 @@ Select a part number for folder import	Valitse osanumero kansiotuontia varten
 Server URL, e.g. http://127.0.0.1:8090	Palvelimen URL, esim. http://127.0.0.1:8090
 Sets a setting for every project on this computer: in the settings file of the user, the workstation or the company (OPENECRAFT_COMPANY_SETTINGS); a project's own value wins, except for settings of this computer	Asettaa asetuksen jokaiselle tämän tietokoneen projektille: käyttäjän, työaseman tai yrityksen asetustiedostoon (OPENECRAFT_COMPANY_SETTINGS); projektin oma arvo ohittaa sen, paitsi tämän tietokoneen asetuksissa
 Sets the parts server (URL and access token, or user and password) and shows its state	Asettaa osapalvelimen (URL ja käyttöoikeustokeni tai käyttäjä ja salasana) ja näyttää sen tilan
+Sets up the git repository of a project folder for OpenECraft: registers the merge driver (merge_project_file), so that changes to different records of one file merge without a conflict, and long paths on Windows	Valmistelee projektikansion git-tietovaraston OpenECraftille: rekisteröi yhdistämisajurin (merge_project_file), jotta saman tiedoston eri tietueiden muutokset yhdistyvät ilman ristiriitoja, sekä pitkät polut Windowsissa
 Settings scheme file (JSON)	Asetusskeematiedosto (JSON)
 Several projects have the file name {}: the files the steps name after it are the same for them	Usealla projektilla on tiedostonimi {}: tiedostot, jotka vaiheet nimeävät sen mukaan, ovat niille samat
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Näyttää projektikansion tai jaetun projektin tiedoston ja jokaisen objektitunnuksen perässä sen nimen (laitteen ja kaapelin tunnus, sivun nimi, johdon numero, rakennetunnus)
@@ -330,6 +344,7 @@ Shows the system dictionary that all projects share: its file, number of entries
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Näyttää, voivatko käyttäjät rekisteröityä osapalvelimelle itse (lukijoina), ja valinnaisesti avaa tai sulkee rekisteröitymisen (vain järjestelmänvalvojat)
 Sign in in the web browser: {}	Kirjaudu verkkoselaimessa: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Kirjautuu Cloudflare Access-palvelun takana olevaan osapalvelimeen verkkoselaimessa (hallittu OAuth) ja tallentaa kirjautumisen tälle Windows-käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä
+Standard of the drawing: iec, nfpa, ch or general (default: general)	Piirustuksen standardi: iec, nfpa, ch tai general (oletus: general)
 Start anew at rest before the steps	Aloita uudelleen lepotilasta ennen askelia
 Start from a project template (list_project_templates: the bundled ones such as Machine or Motor starter direct on line, and those of the templates folder) or a template file	Aloita projektimallista (list_project_templates: mukana tulevat, kuten Kone tai Moottorin suorakäynnistys, ja mallikansion mallit) tai mallitiedostosta
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Aloita projektimallista: sisäisestä (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) tai projektitiedostosta
@@ -358,11 +373,14 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Korvattava teksti
 Text to search for	Haettava teksti
 The catalog needs a name	Luettelo tarvitsee nimen
+The command line program git runs as the merge driver (default: this program)	Komentoriviohjelma, jota git käyttää yhdistämisajurina (oletus: tämä ohjelma)
 The commands in their order, tools such as check, export and save_project too: [{\"command\": \"set_project_info\", \"args\": {\"company\": \"ACME\"}}, …]; {project} in a value is the file name of the project without its extension	Komennot järjestyksessään, mukaan lukien työkalut kuten check, export ja save_project: [{\"command\": \"set_project_info\", \"args\": {\"company\": \"ACME\"}}, …]; {project} arvossa on projektin tiedostonimi ilman tiedostopäätettä
+The design specification: .json, .csv or .xlsx	Suunnittelumäärittely: .json, .csv tai .xlsx
 The file has {} pages	Tiedostossa on {} sivua
 The file name {} cannot name the files of the steps	Tiedostonimeä {} ei voi käyttää vaiheiden tiedostojen nimeämiseen
 The folder has no EPLAN window macros	Kansiossa ei ole EPLAN-ikkunamakroja
 The history of the project folder cannot be written: {}	Projektikansion historiaa ei voi kirjoittaa: {}
+The history segment {} fails its hash chain or cannot be read; project_history lists the details	Historiaosuus {} rikkoo tiivisteketjunsa tai sitä ei voida lukea; project_history näyttää yksityiskohdat
 The open project has unsaved changes: save it first or pass discard	Avoimessa projektissa on tallentamattomia muutoksia: tallenna se ensin tai anna discard
 The part number must not be empty	Osanumero ei saa olla tyhjä
 The parts are meant for the shared parts of OpenECraft: each needs its licence	Osat on tarkoitettu OpenECraftin yhteisiin osiin: jokainen tarvitsee lisenssinsä
@@ -374,6 +392,8 @@ The project brings no grid operator profiles along	Projektin mukana ei ole verkk
 The project has no file yet: pass a path	Projektilla ei ole vielä tiedostoa: anna polku
 The project has no title blocks, report schemes or plot frames of its own	Projektilla ei ole omia nimiöitä, raporttimalleja tai piirustuskehyksiä
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
+The project is not in a project folder and has no library files.	Projekti ei sijaitse projektikansiossa eikä sillä ole kirjastotiedostoja.
+The project is not in a project folder and keeps no history of its operations.	Projekti ei sijaitse projektikansiossa eikä se pidä historiaa toiminnoistaan.
 The project server has no project {} for this user	Projektipalvelimella ei ole projektia {} tälle käyttäjälle
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Tietovarasto on matala, joten lähetettyjä objekteja ei voi tunnistaa: hae ensin sen historia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Käynnissä olevan simulaation tila: laitteet jännitteineen, virtoineen ja tehoineen, potentiaalit ja tähänastiset tilanmuutokset
@@ -387,10 +407,12 @@ This project folder looks like a copy of {}: new_project_id gives it a project I
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Tämä projekti on ajalta ennen kuin tekstikoot olivat versaalikorkeuksia (ISO 3098): sen tekstit tulostuvat noin 11 % suurempina. upgrade_text_heights --mode scale säilyttää niiden tulostetun korkeuden, scale_round pyöristää sen 0,1 mm:iin, keep jättää luvut
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Lyhentää osapalvelimen kaikkien osien historiaa, poistaa tiedostot, joita mikään ei enää käytä, ja tiivistää tietokannan (vain järjestelmänvalvojat)
 Turn blocks into symbols and their attributes into device tag and properties (default: false)	Muunna lohkot symboleiksi ja niiden attribuutit laitetunnukseksi ja ominaisuuksiksi (oletus: false)
+Unknown category {} (categories: {})	Tuntematon luokka {} (luokat: {})
 Unknown command: {}. Run openecraft-cli help for a list.	Tuntematon komento: {}. Saat luettelon komennolla openecraft-cli help.
 Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_examples
 Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
 Unknown format {}: give oec, oecproj, oecp or oecz	Tuntematon muoto {}: anna oec, oecproj, oecp tai oecz
+Unknown function kind {} (kinds: {})	Tuntematon toimintolaji {} (lajit: {})
 Unknown letter code scheme: {}	Tuntematon kirjaintunnusskeema: {}
 Unknown library: {}	Tuntematon kirjasto: {}
 Unknown pane: {}	Tuntematon ruutu: {}
@@ -418,6 +440,7 @@ Works out the values of a project template for the given parameters (rated curre
 Workspace file (JSON, exported by the editor)	Työtilatiedosto (JSON, editorin viemä)
 Workspace file to take the workspaces of	Työtilatiedosto, jonka työtilat otetaan
 Write no project: the changes of the steps are dropped and listed for each object	Älä kirjoita projektia: vaiheiden muutokset hylätään ja luetellaan objekteittain
+Writes a JSON Schema (draft 2020-12) for each kind of file of a project folder or split project into a folder, <kind>.schema.json: the frame of the file with the records learnt from the demo and every example project, the property values with the built-in definitions. The agent skill set holds them in skill/schemas/. With project instead of path, the schemas of that project with its own property definitions too, in its .cache/schemas/, and a .vscode/settings.json that gives each file its schema if the folder has none	Kirjoittaa JSON-skeeman (draft 2020-12) jokaiselle projektikansion tai jaetun projektin tiedostotyypille kansioon muodossa <kind>.schema.json: tiedostokehyksen demo- ja esimerkkiprojekteista opituilla tietueilla sekä ominaisuusarvot sisäänrakennetuilla määrityksillä. Agentin taitopaketti säilyttää ne polussa skill/schemas/. Käyttämällä parametria project polun path sijaan kirjoitetaan kyseisen projektin skeemat myös sen omilla ominaisuusmäärityksillä kansioon .cache/schemas/ sekä tiedosto .vscode/settings.json, joka liittää kullekin tiedostolle sen skeeman, jos kansiossa ei vielä ole asetustiedostoa
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ei kirjoita mitään: luettelee tiedostot, jotka eivät ole kanonisessa muodossa, ja epäonnistuu, jos niitä on
 Writes the check scheme of the project (checks switched off, message levels) to a file	Kirjoittaa projektin tarkistusskeeman (käytöstä poistetut tarkistukset, ilmoitustasot) tiedostoon
 Writes the embedded file of a document page	Kirjoittaa dokumenttisivun upotetun tiedoston
@@ -435,6 +458,7 @@ git {} failed: {}	git {} epäonnistui: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach tarvitsee editorin osoitteen ja tokenin (tekoälyavustajan asetukset): --attach <url> --token <token> tai OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN
 on page {}	sivulla {}
 on_error is stop or continue, not {}	on_error on stop tai continue, ei {}
+openecraft-cli mcp --allow-plc <names>\n\nLets the agent simulate with these PLCs outside the simulation (comma separated names of list_plc_backends, * for all): they reach machines on the network.\n	openecraft-cli mcp --allow-plc <names>\n\nSallii agentin simuloida näillä logiikoilla (PLC) simulaation ulkopuolella (pilkulla erotetut nimet komennosta list_plc_backends, * kaikille): ne ottavat yhteyden verkon koneisiin.\n
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nVälittää viestit käynnissä olevan editorin MCP-palvelimelle (osoite ja tokeni sen tekoälyavustajan asetuksissa, myös OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN): agentti työskentelee editorissa avoinna olevan projektin parissa.\n
 openecraft-cli mcp\n\nRuns a Model Context Protocol server on stdin / stdout: the tools of this list for AI agents, with the project kept in memory (save_project writes it, undo / redo revert single tool calls). It offers the tools for schematics and reaches the others through find_tools, describe_tool and call_tool; OPENECRAFT_MCP_TOOLS chooses the tools offered (* for all), OPENECRAFT_MCP_ROOT the folder of the files.\n	openecraft-cli mcp\n\nKäynnistää Model Context Protocol -palvelimen stdin-/stdout-virroissa: tämän luettelon työkalut tekoälyagenteille projektin pysyessä muistissa (save_project kirjoittaa sen, undo / redo kumoavat yksittäisiä työkalukutsuja). Se tarjoaa piirikaavioiden työkalut ja tavoittaa muut työkalut komentojen find_tools, describe_tool ja call_tool kautta; OPENECRAFT_MCP_TOOLS valitsee tarjottavat työkalut (* kaikille), OPENECRAFT_MCP_ROOT tiedostojen kansion.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nNäyttää komentorivin version (myös --version tai -V)\n
@@ -476,6 +500,7 @@ wire {} on page {}	johto {} sivulla {}
 {} is no project folder or split project	{} ei ole projektikansio eikä jaettu projekti
 {} is no script of steps as JSON: {}	{} ei ole JSON-muotoinen vaiheskripti: {}
 {} is not a device of the circuit	{} ei ole virtapiirin laite
+{} is not in a git work tree: run git init first	{} ei ole git-työhakemistossa: suorita ensin git init
 {} of {} projects failed	{}/{} projektia epäonnistui
 {} on page {}	{} sivulla {}
 {} warning: {} ({})	{} varoitus: {} ({})

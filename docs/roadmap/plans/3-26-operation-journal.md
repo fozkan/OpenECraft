@@ -182,7 +182,8 @@ are left to 3.15 (`journal_history::check` and `journal_history::read` are there
   ([collaboration.md](../../architecture/collaboration.md#several-programs-on-one-computer)). Amended with PR 5a:
   the editor hosts and a command line or MCP run joins it. Amended with PR 5b: a second editor joins as a guest
   and takes over when the host closes or is killed; a long-lived MCP server or command line run that hosts is
-  left for later.
+  left for later. Amended with PR 5c: an MCP server that opens a folder no program hosts is its host, with a
+  journal of its own, and answers the other programs between its tool calls; a one-shot command line run does not host.
 - **Git:** the pre-commit hook asks a running editor, through `.session`, to fold before the commit; if no editor
   answers and `journal/` holds unfolded transactions, the commit is refused with a message. A `git pull` or branch
   switch is a replay over changed files.
@@ -267,6 +268,99 @@ certificate and the host-only journal flushed to the share per transaction throu
 the servers and NAS of ADR 0008); the saves staged in `.save/<n>/`; the hook installed by the editor (3.29); the
 browser (OPFS through a worker, host and client tabs through a channel of the browser, tests in the web build);
 the dialog per property for a refused or conflicting transaction.
+
+Amended with PR 5c: **an MCP server as the host.** An MCP server (`openecraft-cli mcp`) that opens a project folder
+no program hosts holds it as the editor does (`cli/src/session/hosting.rs`): a journal of its own (`Journal::open`)
+takes every step of its history at once (undo and redo as such), published to the guests and flushed first while
+one follows; the files follow in a fold of what the run's project and the files differ in (the run has no change
+sets of the editor's history yet), with the folded number, the folded segments to the history and the replayed
+ones dropped, after the fold times of decision 2, on a request, on `save_project`, when the server opens another
+project or saves elsewhere and when it ends; a failed fold is tried again after 1 s, doubled up to 30 s. Its
+input is read on a thread of its own, so that the loop of the server answers the requests of the other programs
+(`Session::serve_clients`: a fold, a transaction applied as a step of its history from the sender's origin)
+between the messages, woken by the listener; one that arrives during a tool call waits for its end (the
+listener's 60 s before a request not taken is withdrawn). A command line run or a second MCP server joins it as
+before, an editor follows it as a guest (PR 5b), and a second MCP server that joined it hosts the folder when it
+ends (`rejoin`: the steps the host never took are its first lines). When the server ends it answers the guests of
+this program, folds and lets go of the journal and then the lock; killed, its journal is replayed by the guest
+that takes over. `fold_journal` of the server itself folds directly instead of asking its own listener. A one-shot
+command line run does not host: it writes the folder before it ends, and a host for the length of one command
+would only make the next program wait for it. Tests: the MCP server hosts and a one-shot run does not, an MCP
+host and an editor guest (each edit once, in order, the undo of each side), the guest takes over when the host
+ends and when it is killed (nothing lost), a second MCP server joins and hosts after the first ended, a request
+during a tool call is answered after it, the fold of the pre-commit hook through the loop of a server waiting for
+its agent. Still left for later: a joined MCP server does not follow the host's changes between its tool calls
+(it reads them again when a step is refused); the folds compare the whole project. (An edit a guest made before
+its first read of the files after the host's fold was no undo step of it; PR 5b now keeps it.)
+Amended with PR 5c after review: a fold that kept files another program changed (`Saved::foreign`; the fold
+itself succeeds and records its number) reads the project again from the files, with a warning, as a save does,
+instead of taking the run's project for written; the tools that read or write the files of the hosted folder from
+the disk (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`, `reorganize_project`)
+fold it first (`Session::files_current`); a step the journal refused or holds without its values counts as unsaved
+until a fold, and a transaction of a guest whose line did not reach the disk is folded before the answer; a run
+that takes the folder over from a host that went without an answer (`rejoin`) writes the folder alone once, then
+hosts, so a step the old host journaled is not journaled twice; a manifest named without its folder is hosted in
+the current one. Kept as decided: a request waits for the end of a tool call, and one not taken within the
+listener's 60 s is withdrawn (a one-shot run then does not write its changes, the pre-commit hook refuses the
+commit), as for an editor busy in a long frame.
+Amended with PR 5c after a second review: the server lets go of the folder it hosts for `open_project` only when
+that folder is opened again (another project is read first) and hosts it again, or joins the program that took it,
+when an open or a save elsewhere fails, so that it never writes the files beside a host; every step is flushed to
+the journal before the tool answers, also without a guest (once per tool call; the editor still does not wait per
+edit). Amended with PR 5c after the merge with master: a fold that keeps foreign files makes the run's changes
+since the fold before, guests' steps included, again on the project it reads (`Session::read_foreign`); where both
+changed one value the files keep theirs and the answer counts it (the editor host still drops its changes to such
+a file and says so). Kept as decided: tools name a project folder, not a folder above it.
+Amended with PR 5c, **staged saves** (left for later by PR 5b): a fold or commit of a folder written under the
+lease of a share (`ProjectFolderStore::stage_under`, `Session::host_under_lease`; `lease::Held` shares the lease
+between the saves and the heartbeat) is staged in the fence `.save/<n>/` of its session (`fold::apply_staged`):
+the files go there as `w<i>`, the save journal is written there and renamed to `.save/fold.json` (with the session
+and the BLAKE3 hash of every file), the files are renamed into place from the fence, a file to remove is moved into
+the fence and removed there, and the journal moves back into the fence at the end, so every rename needs the fence.
+A host whose fence a new host moved to `.save/stale/` changes no file more and fails with `LeaseError::Lost`; a
+commit starts only while the last renewal is younger than half the lease, and the folds of the session renew it
+first when the heartbeat is due. A step a crash stopped is finished by its host at its next commit, or by the new
+host from `.save/stale/<n>/` with the files that hold the journal's hashes (`fold::recover_as`); a program without
+the lease leaves a step whose fence is still there to its host. **Decided: staging only under the lease.** The ADR
+names the lock of the operating system as the guard on a local disk and the lease as the only one on a share, and
+staging needs the session number of a lease (there is none under `.lock`) and costs a rename more per removed file
+and a journal moved twice; on a local disk the steps stay beside their places as in PR 2. Tests (in memory): a step
+staged and renamed into place, a host stalled in a save whose fence a takeover moved aside changes no file
+afterwards, a crash between two renames repaired by the host and by a new host, a staged file without its hash left
+out, a host whose renewal is older than half the lease starts no save, a commit after a takeover refused, the
+session's folds staged, renewed and refused after a takeover. Still left for later: claiming the lease when a
+folder lies on a share and the heartbeat of a host that does not edit (with the guests on a share, 5.11); a whole
+save (`ProjectFolder::save`) is checked against the lease but not staged.
+Amended after the review of PR 5c: a program that only reads (`fold::recover`, run by every load, peek and page
+read: a guest, a tool, a host that lost the lease) never finishes a staged step, also when its fence was moved
+aside; only a writer does (`fold::recover_as`), which names the files whose staged bytes lost their hash, and a
+commit counts them with the files another program changed (`Saved::foreign`) instead of leaving a half repaired step
+unreported. The daily backup, the `.gitignore` and `.gitattributes` and the manifest (a raised layout, a change of
+format) of a commit under a lease are files of its staged step, no longer written beside it after a check. A host
+removes the session files and the fences of the hosts before it after its first commit (`Held::clean_once`), never
+while a save journal waits and never a fence of its number or above, and nothing once it lost the lease. A takeover
+moves a fence that a stalled host still holds a file open in again after a growing wait. **Decided: the folders a
+staged step needs are still made before it**, outside the fence: making them through the fence needs a folder
+creation that never makes the fence again, which the file system interface lacks, and a host that lost the lease
+meanwhile leaves at most an empty folder (its renames find no source). Tests: a reader leaves a step of a fence
+moved aside, damaged staged files named, a commit under a lease writes only in the fence, the hosts before cleaned
+after the first commit, a lost host cleans nothing, a fence held open moved after the wait.
+Amended after the second review of PR 5c: the repair of a staged step needs the fence of the host that repairs, as
+a step of its own does: a file to remove and the journal are moved into its fence and removed there (a staged file
+renamed into place is gone from where a later host would look), so a host that lost the lease in the middle of a
+repair removes no file and no journal of the host after it. The takeover finishes the step the host before left
+(`lease::claim`) before the new host or anyone reads the files, so that its open replays the old host's journal
+over the files of the whole step and readers never keep seeing half of it; a file whose staged bytes lost their
+hash there is counted by the first save (`Held::take_damaged`). A commit that finishes a step of its own host sees
+the files the step put in place as they are now, so that its record of hashes names them. The journal of a staged
+step is `.save/staged.json`: a program before staged saves finishes `.save/fold.json` as a step beside its places
+and would remove the files of a staged step and its journal. Tests: a host stalled in a repair removes nothing of
+the next host, a staged journal never at `.save/fold.json`, a takeover finishes the step before the open, a commit
+that finishes its own step records its files.
+Amended after the third review of PR 5c: the journal of a staged step names the hashes of the files in place before
+it too, as that of a step beside its places does, so that the repair keeps a file another program changed since the
+crash, and it leaves the folded number where it was when a file stays (`fold::left_to_do`, one rule for both). A
+whole save finishes a staged step of its own host first. The lease ends with its folder in a session.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

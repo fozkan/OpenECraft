@@ -496,6 +496,8 @@ Next	Seuraava
 Next inspection	Seuraava tarkastus
 Next page	Seuraava sivu
 No	Ei
+No PLC is linked to the simulation	Simulaatioon ei ole liitetty logiikkaa (PLC)
+No PLC named {}	Logiikkaa (PLC) nimeltä {} ei löydy
 No Vault item matches a part of the project	Mikään Vault-nimike ei vastaa projektin osaa
 No building named {}	Rakennusta nimeltä {} ei löydy
 No cable {}	Ei kaapelia {}
@@ -505,6 +507,7 @@ No connection point {}	Ei liitäntäpistettä {}
 No connection {}	Ei yhteyttä {}
 No core {} on cable {}	Kaapelissa {1} ei ole johdinta {0}
 No device {}	Ei laitetta {}
+No editable symbol of this type was found	Tämän tyyppistä muokattavaa symbolia ei löytynyt
 No enclosure {}	Ei koteloa {}
 No escape route {}	Ei poistumisreittiä {}
 No export profile named {}	Vientiprofiilia nimeltä {} ei löydy
@@ -521,6 +524,7 @@ No level {} in {}	Kerrosta {} ei löydy kohteesta {}
 No line type {}	Viivatyyppiä {} ei löydy
 No machine {}	Konetta {} ei ole
 No macro named {}	Ei makroa nimeltä {}
+No numbering scheme of the revision index {}	Revisioindeksin numerointikaavaa {} ei löydy
 No observer {}	Ei tarkkailijaa {}
 No page named {}	Ei sivua nimeltä {}
 No page with id {}	Sivua tunnuksella {} ei ole
@@ -541,6 +545,7 @@ No room named {}	Ei tilaa nimeltä {}
 No routed wire {} – {}	Ei reititettyä johtoa {} – {}
 No rule {}	Ei sääntöä {}
 No scenario named {}	Ei skenaariota nimeltä {}
+No segment definition {}	Segmenttimääritystä {} ei löydy
 No segment {}	Segmenttiä {} ei ole
 No socket outlet, switch or light {}	Pistorasiaa, kytkintä tai valaisinta {} ei löydy
 No station {}	Ei asemaa {}
@@ -569,6 +574,7 @@ Not a macro file: {}	Ei makrotiedosto: {}
 Not a settings file: {}	Ei asetustiedosto: {}
 Not a symbol id: {}	Ei symbolin tunnus: {}
 Not a title block file: {}	Ei nimiötiedosto: {}
+Not a valid design specification: {}	Virheellinen suunnittelumäärittely: {}
 Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
 Not applicable	Ei sovellu
 Not in the file	Ei tiedostossa
@@ -583,6 +589,7 @@ Notes	Huomautukset
 Number	Numero
 Number of cables	Kaapelien määrä
 Number of down conductors (0: as many as the class needs for the walls)	Alastulojohtimien määrä (0: niin monta kuin luokka seinille vaatii)
+Number of slots (0: no limit)	Paikkojen määrä (0: ei rajoitusta)
 Number the sections 1, 2, 3 … on every level first	Numeroi ensin osiot 1, 2, 3 … jokaisella tasolla
 Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)	Numeroi laitetunnukset rakenteittain ja tunnuskirjaimittain piirikaavion järjestyksessä (sivu, sarake, ylhäältä alas)
 OK	OK
@@ -950,6 +957,7 @@ The template has no parameter {}	Mallissa ei ole parametria {}
 There is a connection symbol at this point already	Tässä pisteessä on jo liitossymboli
 Thermal	Lämpö
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Tämä sivu ei aseta evästeitä, ei käytä seurantaa eikä lataa mitään muilta palvelimilta.
+This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
 Time	Aika
 Title block	Nimiö

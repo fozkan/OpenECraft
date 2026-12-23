@@ -426,6 +426,7 @@ fn a_file_another_program_changed_is_merged_by_a_fold_not_overwritten() {
     let saved = store.commit_folded(&changes, Some(4), &fold::Retry::default(), None).unwrap();
     assert_eq!(saved.foreign, 1);
     assert_eq!(fs.read(&dir.join(format!("pages/{id}.json"))).unwrap(), b"{\"theirs\":true}");
+    assert_eq!(journal::folded_seq(&*fs, dir).unwrap(), 3, "the lines whose change the files lack stay to be replayed");
 }
 
 /// The files of a fold that stopped right after its save journal was written: the page `id`

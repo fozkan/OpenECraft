@@ -56,7 +56,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "fold_journal",
-        help: tr_const!("For the pre-commit hook of git: asks the editor that has the project folder open to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused"),
+        help: tr_const!("For the pre-commit hook of git: asks the program that has the project folder open (the editor or an MCP server) to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused"),
         params: &[optional("path", Kind::Str, tr_const!("Project folder or its .oecproj file; the current folder when left out"))],
         needs_project: false,
         run: fold_journal,
@@ -74,10 +74,14 @@ pub static TOOLS: &[Tool] = &[
 ];
 
 /// Folds the journal of a project folder before a commit of git ([`openecraft_core::store::local::fold_before_commit`]).
-fn fold_journal(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn fold_journal(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.str("path").unwrap_or("."));
     // A split project has no journal: nothing waits.
     let on = OnDisk::named(path)?;
+    // The folder this MCP server hosts: it folds itself, it cannot answer its own request.
+    if let Some(folded) = s.fold_hosted(&on.dir) {
+        return Ok(json!({ "folded": folded? }));
+    }
     let seq = openecraft_core::store::local::fold_before_commit(&fsys::Native, &on.dir)?;
     Ok(json!({ "folded": seq }))
 }
@@ -213,6 +217,8 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut checked = BTreeSet::new();
     for (on, _) in &files {
         if checked.insert(on.dir.clone()) {
+            // The folder this MCP server hosts: its journal first, or the files written turn into another program's.
+            s.files_current(&on.dir)?;
             on.check_current()?;
         }
     }
@@ -246,8 +252,9 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 /// Checks the files of a project as `storage::file_check` does, each problem with its file and
 /// line: the lines as text, then the findings as JSON on the last line.
-fn check_files(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     let on = OnDisk::named(Path::new(a.req("path")))?;
+    s.files_current(&on.dir)?;
     // The files the reader of the project reads, links and hidden files included.
     let manifest = if layout::is_manifest(&on.opener) { Some(read(&on.opener)?) } else { None };
     let files = if manifest.is_some() { layout::files_of(&on.opener)? } else { split_files(&on.opener)? };
@@ -399,6 +406,8 @@ fn named_line(line: &str, names: &HashMap<u64, String>) -> String {
 
 fn show_file(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (on, file) = project_file(Path::new(a.req("path")), s.mcp_root.as_deref())?;
+    // The folder this MCP server hosts shows the steps of its journal.
+    s.files_current(&on.dir)?;
     let text = String::from_utf8_lossy(&read(&file)?).into_owned();
     let names = names(&on.open()?);
     let lines: Vec<String> = text.lines().map(|line| named_line(line, &names)).collect();
@@ -416,12 +425,13 @@ fn record(lines: &[&str], at: usize) -> std::ops::Range<usize> {
     start..end + 1
 }
 
-fn find_device(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn find_device(s: &mut Session, a: &Args) -> Result<Value, String> {
     let tag = a.req("tag").trim();
     if tag.is_empty() {
         return Err(tr("Give a device tag").to_string());
     }
     let on = OnDisk::named(Path::new(a.req("path")))?;
+    s.files_current(&on.dir)?;
     let prj = on.open()?;
     let texts = Texts::of(&prj.structures);
     // The tags as they are kept, matched without the spaces around them.
@@ -461,13 +471,14 @@ fn find_device(_: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "devices": found }))
 }
 
-fn file_schemas(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn file_schemas(s: &mut Session, a: &Args) -> Result<Value, String> {
     let write = |path: &Path, text: &[u8]| std::fs::write(path, text).map_err(|e| tr_fmt!("Cannot write {}: {}", fsys::display_path(path), openecraft_i18n::io_error(&e)));
     let make = |dir: &Path| std::fs::create_dir_all(dir).map_err(|e| tr_fmt!("Cannot write {}: {}", fsys::display_path(dir), openecraft_i18n::io_error(&e)));
     let (dir, on, schemas) = match (a.str("path"), a.str("project")) {
         (Some(path), None) => (PathBuf::from(path), None, schemas(&Project::default())?),
         (None, Some(project)) => {
             let on = OnDisk::named(Path::new(project))?;
+            s.files_current(&on.dir)?;
             let schemas = schemas(&on.open()?)?;
             (on.dir.join(CACHE).join(SCHEMAS), Some(on), schemas)
         }

@@ -194,6 +194,7 @@ Turn the model so that its front faces the viewer (+Z) and its top is +Y	Käänn
 Turn the view 90° to the left	Käännä näkymää 90° vasemmalle
 Turn the view 90° to the right	Käännä näkymää 90° oikealle
 Uploaded {} parts, server revision {}	Ladattu palvelimelle {} osaa, palvelimen revisio {}
+Uploaded {} parts, server revision {}; not uploaded: {}	Lähetetty {} osaa, palvelinrevisio {}; lähettämättä: {}
 Uploading parts file…	Ladataan osatiedostoa palvelimelle…
 Uploading {} parts…	Ladataan {} osaa palvelimelle…
 Use generated connection points again	Käytä taas luotuja liitäntäpisteitä

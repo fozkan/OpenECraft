@@ -9,15 +9,22 @@
 //! ([`Lease::may_write`]): a new host moves the fences of the hosts before it to
 //! `.save/stale/`, so an old host that wakes in the middle of a save stops.
 //!
+//! A save under the lease is staged in the fence ([`super::fold::apply_staged`]): its files
+//! are written into `.save/<n>/` and renamed into place from there, so that the renames of a
+//! host whose fence was moved aside find no source; the new host finishes a step stopped
+//! that way from `.save/stale/<n>/` when it takes over, before anyone reads the files
+//! ([`super::fold::recover_as`]). [`Held`] shares the lease
+//! between the saves of the folder and the heartbeat of its host.
+//!
 //! Every time of the lease (`now`) is the time of the share ([`crate::storage::stamps::now`]),
 //! never the clock of the computer: heartbeats are compared between computers, and clocks
 //! further apart than the lease would take over a host that is alive.
 //!
 //! What is to come with the shared sessions (roadmap 5.11): the guests over the network,
-//! the saves staged in the fence, and the tests on Windows Server, Samba and a NAS that a
-//! reader on another computer sees the current listing. The takeover itself works as on one
-//! computer ([`super::local`]): the new host replays the old host's journal and numbers
-//! its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
+//! the heartbeat of a host that does not edit, and the tests on Windows Server, Samba and a
+//! NAS that a reader on another computer sees the current listing. The takeover itself works
+//! as on one computer ([`super::local`]): the new host replays the old host's journal and
+//! numbers its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
 
 use super::local::SESSION_DIR;
 use crate::fsys::{FileSystem, Fs};
@@ -25,6 +32,7 @@ use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 /// The version of the session file.
 pub const VERSION: u32 = 1;
@@ -178,11 +186,15 @@ fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Ti
         for old in entries.iter().filter(|e| e.stat.is_dir && e.name.parse::<u64>().is_ok_and(|m| m < n)) {
             fs.create_dir_all(&stale)?;
             _ = fs.remove_dir(&stale.join(&old.name));
-            fs.rename(&old.path, &stale.join(&old.name))?;
+            // A file the old host still holds open in it (Windows, SMB) refuses the move for a moment.
+            super::fold::Retry::default().run(|| fs.rename(&old.path, &stale.join(&old.name)))?;
         }
     }
     fs.create_dir_all(&fence(project_dir, n))?;
-    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times }))
+    // The step a host before left half done is finished before this host or anyone reads the
+    // files; a failure leaves it to the first save.
+    let damaged = super::fold::recover_as(&*fs, project_dir, Some(n), &super::fold::Retry::default()).ok().flatten().map_or(0, |done| done.damaged.len());
+    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times, damaged }))
 }
 
 /// The lease of the host of a project folder on a share: see the module.
@@ -194,6 +206,9 @@ pub struct Lease {
     /// The last renewal.
     renewed: u64,
     times: Times,
+    /// The files whose staged bytes lost their hash in the step the takeover finished, not yet
+    /// counted by a save ([`Held::take_damaged`]).
+    damaged: usize,
 }
 
 impl Lease {
@@ -248,16 +263,25 @@ impl Lease {
         self.write(&file)
     }
 
-    /// Removes the session files and fences of the hosts before (after the next fold).
+    /// Removes the session files and fences of the hosts before (after the next fold); nothing
+    /// when this program no longer hosts the folder. The fences stay while a save journal
+    /// waits to be finished from one of them ([`super::fold::recover_as`]), and a fence of this
+    /// number or above (moved aside by a later host) is never this host's to remove.
     pub fn clean(&self) {
+        if self.check().is_err() {
+            return;
+        }
         if let Ok(numbers) = numbers(&*self.fs, &self.dir) {
             for n in numbers.into_iter().filter(|&n| n < self.file.n) {
                 _ = self.fs.remove_file(&session_path(&self.dir, n));
             }
         }
+        if [super::fold::JOURNAL, super::fold::STAGED].iter().any(|journal| self.fs.exists(&self.dir.join(journal))) {
+            return;
+        }
         let stale = self.dir.join(SAVE_DIR).join(STALE_DIR);
         if let Ok(entries) = self.fs.list(&stale) {
-            for e in entries.iter().filter(|e| e.stat.is_dir) {
+            for e in entries.iter().filter(|e| e.stat.is_dir && e.name.parse::<u64>().is_ok_and(|m| m < self.file.n)) {
                 remove_tree(&*self.fs, &e.path);
             }
             _ = self.fs.remove_dir(&stale);
@@ -268,6 +292,98 @@ impl Lease {
         let bytes = serde_json::to_vec_pretty(file).map_err(|e| LeaseError::Io(e.to_string()))?;
         self.fs.write_atomic(&session_path(&self.dir, self.file.n), &bytes).map_err(|e| LeaseError::Io(io_error(&e)))
     }
+}
+
+/// The lease of a host shared by the saves of its folder and its heartbeat, with the clock
+/// both take the time from ([`super::layout::ProjectFolderStore::stage_under`]).
+#[derive(Clone)]
+pub struct Held {
+    lease: Arc<Mutex<Lease>>,
+    /// The hosts before were cleaned up after ([`Held::clean_once`]).
+    cleaned: Arc<std::sync::atomic::AtomicBool>,
+    clock: Arc<dyn Fn() -> Option<u64> + Send + Sync>,
+}
+
+impl std::fmt::Debug for Held {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Held").field("lease", &self.lease).finish_non_exhaustive()
+    }
+}
+
+impl Held {
+    /// The lease on the clock of its share (milliseconds since 1970).
+    pub fn new(lease: Lease) -> Held {
+        let (fs, dir) = (lease.fs.clone(), lease.dir.join(SAVE_DIR));
+        let clock = move || {
+            let now = crate::storage::stamps::now(&*fs, &dir)?;
+            now.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64)
+        };
+        Held { lease: Arc::new(Mutex::new(lease)), cleaned: Arc::default(), clock: Arc::new(clock) }
+    }
+
+    /// The lease on the clock `clock` (milliseconds; tests).
+    pub fn with_clock(lease: Lease, clock: impl Fn() -> u64 + Send + Sync + 'static) -> Held {
+        Held { lease: Arc::new(Mutex::new(lease)), cleaned: Arc::default(), clock: Arc::new(move || Some(clock())) }
+    }
+
+    /// The time now; a share that does not tell it is one the host cannot write.
+    fn now(&self) -> Result<u64, LeaseError> {
+        (self.clock)().ok_or_else(|| self.check().err().unwrap_or(LeaseError::Stale))
+    }
+
+    fn lease(&self) -> MutexGuard<'_, Lease> {
+        self.lease.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The session number: the name of the fence of the saves.
+    pub fn n(&self) -> u64 {
+        self.lease().file.n
+    }
+
+    /// Whether a save may start now ([`Lease::may_write`]): the session number when it may.
+    pub fn may_save(&self) -> Result<u64, LeaseError> {
+        let now = self.now()?;
+        let lease = self.lease();
+        lease.may_write(now)?;
+        Ok(lease.file.n)
+    }
+
+    /// Whether this program still hosts the folder ([`Lease::check`]).
+    pub fn check(&self) -> Result<(), LeaseError> {
+        self.lease().check()
+    }
+
+    /// The files the takeover left as they were because their staged bytes lost their hash
+    /// ([`super::fold::recover_as`]), once: counted by the first save with the files another
+    /// program changed.
+    pub fn take_damaged(&self) -> usize {
+        std::mem::take(&mut self.lease().damaged)
+    }
+
+    /// [`Lease::clean`] once for this lease: after its first save, which finished a step a host
+    /// before left.
+    pub fn clean_once(&self) {
+        if !self.cleaned.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            self.lease().clean();
+        }
+    }
+
+    /// Renews the heartbeat when it is due, with the number of the last folded transaction;
+    /// whether it renewed.
+    pub fn renew_if_due(&self, folded: u64) -> Result<bool, LeaseError> {
+        let now = self.now()?;
+        let mut lease = self.lease();
+        if !lease.due(now) {
+            return Ok(false);
+        }
+        lease.renew(now, folded).map(|()| true)
+    }
+}
+
+/// Why the host of session `n` of `project_dir` cannot write: the session that took over.
+pub fn lost(fs: &dyn FileSystem, project_dir: &Path, n: u64) -> LeaseError {
+    let by = numbers(fs, project_dir).ok().and_then(|numbers| numbers.last().copied()).filter(|&m| m > n).unwrap_or(n + 1);
+    LeaseError::Lost { by }
 }
 
 /// Removes the folder `dir` with what it holds; best effort.

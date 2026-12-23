@@ -360,6 +360,11 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
     if files.is_empty() {
         return Err(tr("Pass files or a folder").into());
     }
+    // The folder this MCP server hosts: the run would ask this server, busy with the run, to fold it, and files
+    // written beside the host would be lost to its next fold.
+    if let Some((file, _)) = files.iter().find(|(f, _)| s.hosts_path(f)) {
+        return Err(tr_fmt!("{} is the project folder open here: change it with the tools, or open another project first", file.display()));
+    }
     let keep_going = match a.str("on_error").map(str::trim).filter(|v| !v.is_empty()).unwrap_or("stop") {
         "stop" => false,
         "continue" => true,
@@ -526,6 +531,11 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     for file in files {
         // A project folder or split project by the folder it is in.
         let file = if file.is_dir() { projects::dropped_project(&file, |_| false).unwrap_or(file) } else { file };
+        // The folder this MCP server hosts is copied with the steps of its journal.
+        if let Err(e) = s.files_current(&file) {
+            out.push(json!({ "from": file.display().to_string(), "error": e }));
+            continue;
+        }
         let item = match project_copy::copy_into(&file, to, scope, name, &opts, &|p| s.plugins.reports_of(p)) {
             Ok(path) => json!({ "from": file.display().to_string(), "file": path.display().to_string(), "scope": scope.key() }),
             Err(e) => json!({ "from": file.display().to_string(), "error": e }),
@@ -560,6 +570,8 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let format = a.str("format");
     // A project folder converted in place is saved over next; any other source is only read.
     let in_place = layout::is_manifest(path) && matches!(format, None | Some(layout::EXT)) && a.str("output").is_none_or(|o| Path::new(o) == path);
+    // The folder this MCP server hosts is read with the steps of its journal.
+    s.files_current(path)?;
     let (prj, conv, is_archive) = if in_place { crate::session::read_project_to_write(path)? } else { crate::session::read_project(path)? };
     if let Some(f) = format.filter(|f| !FORMATS.contains(f)) {
         return Err(tr_fmt!("Unknown format {}: give oec, oecproj, oecp or oecz", f));
@@ -638,6 +650,8 @@ fn reorganize_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
     }
     let open = s.path.as_deref().is_some_and(|p| crate::session::same_file(p, &path));
+    // The folder this MCP server hosts gets the steps of its journal first: they are read and kept in the copy.
+    s.files_current(&path)?;
     if open && s.unsaved() {
         return Err(tr("Save the open project first").into());
     }

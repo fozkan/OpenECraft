@@ -674,3 +674,24 @@ fn no_drawing_goes_while_a_step_of_a_fold_is_stopped() {
     commit(&mut store, &loaded, &edited);
     assert!(shown.pages[0].unload_graphics(&of));
 }
+
+#[test]
+fn no_drawing_goes_while_a_staged_step_waits_for_its_host() {
+    let (fs, manifest, store, loaded) = opened(&drawn_project());
+    let source = graphics_of(&store);
+    let of: Arc<dyn GraphicsSource> = source.clone();
+    let mut shown = loaded.clone();
+    shown.pages[0].graphics();
+    let dir = manifest.parent().unwrap();
+    let staged = dir.join(super::super::fold::STAGED);
+    fs.create_dir_all(&super::super::lease::fence(dir, 1)).unwrap();
+    fs.write(&staged, br#"{"stage":1}"#).unwrap();
+    source.set_stopped(true);
+    // A read (the refresh of the open cache) leaves the step to its host.
+    store.load().unwrap();
+    assert!(fs.exists(&staged));
+    assert!(!shown.pages[0].unload_graphics(&of), "its file is not in place yet");
+    fs.remove_file(&staged).unwrap();
+    store.load().unwrap();
+    assert!(shown.pages[0].unload_graphics(&of));
+}

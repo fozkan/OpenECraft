@@ -363,6 +363,10 @@ pub struct Session {
     /// Whether the folder may be written in the newest file format.
     raise: Raise,
     save_error: Option<String>,
+    /// The lease of a share this session hosts its folder under ([`Session::host_under_lease`]).
+    lease: Option<openecraft_core::store::lease::Held>,
+    /// The last folded sequence number of the folder of `lease`, for its heartbeat.
+    lease_folded: u64,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -699,6 +703,8 @@ impl Session {
             raise: Raise::default(),
             stored_checked: false,
             save_error: None,
+            lease: None,
+            lease_folded: 0,
             store_foreign: 0,
             cache_written: None,
             cache_due: None,
@@ -1077,6 +1083,11 @@ impl Session {
             self.guest = Some(*joined);
             self.journal = None;
         }
+        if self.stored_at != manifest {
+            // The lease is of the folder before: this one is hosted under one of its own, or none.
+            self.lease = None;
+            self.lease_folded = 0;
+        }
         self.stored_at = manifest;
         self.journaled = self.history.log().entries().last().map_or(0, |e| e.seq);
         self.folded_rev = None;
@@ -1247,6 +1258,20 @@ impl Session {
     /// The error of the last write to the folder, once. The project stays unsaved.
     pub fn take_save_error(&mut self) -> Option<String> {
         self.save_error.take()
+    }
+
+    /// Hosts the folder under the lease `lease` of a share (ADR 0008; none: under the lock
+    /// of the operating system): the folds renew it when its heartbeat is due and are staged
+    /// in its fence; once another program took over, they write nothing more and fail with
+    /// the reason ([`Session::take_save_error`]).
+    /// shortcut: renewed only by the folds; a heartbeat of its own comes with the guests on a share (roadmap 5.11)
+    pub fn host_under_lease(&mut self, lease: Option<openecraft_core::store::lease::Held>) {
+        self.lease = lease;
+    }
+
+    /// Whether another program took over the folder this session hosted under a lease.
+    pub fn lease_lost(&self) -> bool {
+        self.lease.as_ref().is_some_and(|lease| matches!(lease.check(), Err(openecraft_core::store::lease::LeaseError::Lost { .. })))
     }
 
     /// Files another program changed that the last writes did not replace, once.
@@ -1547,7 +1572,15 @@ impl Session {
             floor.map_or(j.seq(), |first| j.seq().min(first - 1))
         });
         // The record of the counter before the files that hold the new ids: without it they are not written.
-        let folder = self.keep_counter().and_then(|()| self.folder(&manifest));
+        let mut folder = self.keep_counter().and_then(|()| self.folder(&manifest));
+        if let (Some(lease), Ok(store)) = (&self.lease, &mut folder) {
+            // Before a save, and when it is due: the renewal checks the lease too.
+            if let Err(e) = lease.renew_if_due(self.lease_folded) {
+                folder = Err(e.to_string());
+            } else {
+                store.stage_under(lease.clone());
+            }
+        }
         let (checked, committed) = (self.stored_checked, self.history.committed());
         let touched = self.folded_rev.map(|rev| self.history.changes_since(rev));
         // The folder as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
@@ -1576,6 +1609,10 @@ impl Session {
                 }
                 self.fold_retry = None;
                 self.unfolded_since = None;
+                // With files kept as another program's the folded number stayed.
+                if let (Some(seq), 0) = (seq, saved.foreign) {
+                    self.lease_folded = seq;
+                }
                 self.folded_line = self.journal.as_ref().map_or(0, Journal::seq);
                 self.store_foreign += saved.foreign;
                 // On a file system that confirms later (the browser's) the folder is saved once it did.
@@ -1583,7 +1620,8 @@ impl Session {
                 self.unconfirmed = Some((self.history.state(), fs.barrier()));
                 self.poll_disk();
                 self.write_open_cache(&store);
-                if let (Some(journal), Some(seq), Some(dir)) = (&self.journal, seq, manifest.parent()) {
+                // Files kept as another program's lack changes: their lines stay until a fold that keeps none.
+                if let (Some(journal), Some(seq), Some(dir), 0) = (&self.journal, seq, manifest.parent(), saved.foreign) {
                     journal::drop_folded(&*fs, dir, journal.client(), journal.session(), seq);
                     replay::drop_replayed(&*fs, dir, &std::mem::take(&mut self.replayed), seq);
                 }

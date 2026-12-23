@@ -109,7 +109,7 @@ fn serves_one_message_per_line() {
     ]
     .join("\n");
     let mut out = Vec::new();
-    serve(&mut s, input.as_bytes(), &mut out).unwrap();
+    serve(&mut s, std::io::Cursor::new(input.into_bytes()), &mut out).unwrap();
     let replies: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(replies.len(), 4);
     assert_eq!(replies[1]["error"]["code"], -32700);
@@ -542,7 +542,7 @@ fn bad_lines_do_not_kill_the_stdio_server() {
     input.extend_from_slice(request(9, "ping", json!({})).to_string().as_bytes());
     input.push(b'\n');
     let mut out = Vec::new();
-    serve(&mut s, &input[..], &mut out).unwrap();
+    serve(&mut s, std::io::Cursor::new(input), &mut out).unwrap();
     let replies: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
     assert_eq!(replies.len(), 3, "{replies:?}");
     assert_eq!(replies[0]["error"]["code"], -32700);

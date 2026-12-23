@@ -202,6 +202,7 @@ Exhaust valves	Ilmanpoistoventtiilit
 Expired	Vanhentunut
 Export (CSV)	Vienti (CSV)
 Export and backup	Vienti ja varmuuskopio
+Export as ZIP…	Vie ZIP-arkistona…
 Export the parts, catalogs and settings, or download a backup of the whole database.	Vie osat, luettelot ja asetukset tai lataa koko tietokannan varmuuskopio.
 Exported {} parts to {}	Viety {} osaa kohteeseen {}
 Extraction hood	Poistohuuva
@@ -253,9 +254,11 @@ Hydraulic tanks	Hydraulisäiliöt
 I confirm that the data may be passed on under the stated licence	Vahvistan, että tiedot saa jakaa edelleen ilmoitetulla lisenssillä
 Images (PNG, JPEG, GIF, WebP, SVG)	Kuvat (PNG, JPEG, GIF, WebP, SVG)
 Import / export	Tuonti / vienti
+Import ZIP…	Tuo ZIP…
 Import parts	Tuo osia
 Imported {} parts (revision {})	{} osaa tuotu (revisio {})
 Importing	Tuodaan
+Imports the parts of a parts folder (ZIP) into the catalog; parts that fail the quality check are listed	Tuo osakansion (ZIP) osat luetteloon; laatutarkistuksessa hylätyt osat luetellaan
 In use by	Käytössä käyttäjällä
 In use by {}	Käytössä käyttäjällä {}
 Inductors	Induktanssit
@@ -264,6 +267,7 @@ Install again	Asenna uudelleen
 Intermediate plates	Välilevyt
 Isolating valves	Sulkuventtiilit
 KNX actuator	KNX-toimilaite
+KNX sensor	KNX-anturi
 KNX system device	KNX-järjestelmälaite
 Key switch	Avainkytkin
 Kneader	Vaivain
@@ -381,6 +385,7 @@ Part {} added	Osa {} lisätty
 Part {} exists already	Osa {} on jo olemassa
 Part {} not found	Nimikettä {} ei löytynyt
 Part {} removed	Osa {} poistettu
+Parts folder (ZIP)	Osakansio (ZIP)
 Parts import failed: {}	Osien tuonti epäonnistui: {}
 Parts per catalog	Osat luetteloittain
 Parts per manufacturer	Osat valmistajittain
@@ -473,6 +478,7 @@ Save the part first	Tallenna osa ensin
 Saved directory {}	Hakemistopalvelu {} tallennettu
 Saved group {}	Ryhmä {} tallennettu
 Saves	Tallennukset
+Saves the catalog as a parts folder: catalog.json, a file per part, pictures, 3D models and files	Tallentaa luettelon osakansiona: catalog.json, yksi tiedosto osaa kohden, kuvat, 3D-mallit ja tiedostot
 Screw connections	Ruuviliitokset
 Screw pumps	Ruuvipumput
 Screw spindle compressors	Ruuvikompressorit

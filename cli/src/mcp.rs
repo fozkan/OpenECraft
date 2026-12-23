@@ -321,31 +321,79 @@ pub fn branch_from_env() -> Option<String> {
     std::env::var("OPENECRAFT_MCP_BRANCH").ok().map(|b| b.trim().to_string()).filter(|b| !b.is_empty())
 }
 
-pub fn serve(session: &mut Session, mut input: impl BufRead, mut output: impl Write) -> Result<(), String> {
+/// What the loop of the server hears: a message, the end of the input, or a request of
+/// another program to the project folder this server hosts.
+enum Heard {
+    /// A line, or why it is no message (too long, not UTF-8).
+    Line(Result<String, String>),
+    /// The input cannot be read.
+    Failed(String),
+    End,
+    Wake,
+}
+
+/// The longest wait of the loop for a message while nothing is due.
+const WAIT: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// Answers the messages of `input` on `output` until the input ends. The input is read on a
+/// thread of its own, so that between the messages, while the agent thinks, the server hosts
+/// the project folder it opened for the other programs on this computer: it answers their
+/// requests and folds its journal into the files when it is time (`Session::between_calls`).
+/// A request that arrives during a tool call is answered after it. At the end the folder
+/// gets what it lacks and another program may take it over.
+pub fn serve(session: &mut Session, mut input: impl BufRead + Send + 'static, mut output: impl Write) -> Result<(), String> {
     session.origin = openecraft_core::engine::Origin::Mcp;
+    session.hosts = true;
     session.mcp_branch = session.mcp_branch.take().or_else(branch_from_env);
-    while let Some(line) = next_line(&mut input)? {
-        let line = match line {
-            Ok(line) => line,
-            Err(e) => {
-                writeln!(output, "{}", mcp::error(Value::Null, -32700, &format!("parse error: {e}")))
-                    .and_then(|_| output.flush())
-                    .map_err(|e| e.to_string())?;
-                continue;
+    let (tx, heard) = std::sync::mpsc::channel();
+    let waker = tx.clone();
+    session.set_wake(std::sync::Arc::new(move || _ = waker.send(Heard::Wake)));
+    std::thread::Builder::new()
+        .name("mcp-input".into())
+        .spawn(move || {
+            loop {
+                let heard = match next_line(&mut input) {
+                    Ok(Some(line)) => Heard::Line(line),
+                    Ok(None) => Heard::End,
+                    Err(e) => Heard::Failed(e),
+                };
+                let last = !matches!(heard, Heard::Line(_));
+                if tx.send(heard).is_err() || last {
+                    return;
+                }
             }
-        };
-        if line.trim().is_empty() {
-            continue;
+        })
+        .map_err(|e| e.to_string())?;
+    let result = answer_messages(session, &heard, &mut output);
+    session.close_folder();
+    result
+}
+
+fn answer_messages(session: &mut Session, heard: &std::sync::mpsc::Receiver<Heard>, output: &mut impl Write) -> Result<(), String> {
+    loop {
+        let wait = session.fold_due_in().map_or(WAIT, |due| due.min(WAIT));
+        match heard.recv_timeout(wait) {
+            Ok(Heard::Line(line)) => {
+                let reply = match line {
+                    Ok(line) if line.trim().is_empty() => None,
+                    Ok(line) => match serde_json::from_str::<Value>(&line) {
+                        Ok(msg) => handle(session, &msg),
+                        Err(e) => Some(mcp::error(Value::Null, -32700, &format!("parse error: {e}"))),
+                    },
+                    Err(e) => Some(mcp::error(Value::Null, -32700, &format!("parse error: {e}"))),
+                };
+                if let Some(reply) = reply {
+                    writeln!(output, "{reply}").and_then(|_| output.flush()).map_err(|e| e.to_string())?;
+                }
+            }
+            Ok(Heard::Failed(e)) => return Err(e),
+            Ok(Heard::End) | Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
+            Ok(Heard::Wake) | Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(msg) => handle(session, &msg),
-            Err(e) => Some(mcp::error(Value::Null, -32700, &format!("parse error: {e}"))),
-        };
-        if let Some(reply) = reply {
-            writeln!(output, "{reply}").and_then(|_| output.flush()).map_err(|e| e.to_string())?;
+        for note in session.between_calls() {
+            eprintln!("{note}");
         }
     }
-    Ok(())
 }
 
 /// Answer to one message; `None` for notifications and responses.

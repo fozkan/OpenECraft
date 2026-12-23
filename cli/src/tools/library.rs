@@ -43,6 +43,8 @@ pub static TOOLS: &[Tool] = &[
 fn project_history(s: &mut Session, a: &Args) -> Result<Value, String> {
     s.project()?;
     let dir = s.folder().ok_or_else(|| tr("The project is not in a project folder and keeps no history of its operations."))?;
+    // The lines of a journal reach the history with a fold.
+    s.files_current(&dir)?;
     let mut answer = history::query(&openecraft_core::fsys::Native, &dir, a)?;
     answer["unsaved"] = json!(s.unsaved());
     Ok(answer)
@@ -80,6 +82,9 @@ fn apply_library_files(s: &mut Session, _: &Args) -> Result<Value, String> {
     use openecraft_core::store::library_watch;
     s.project()?;
     let manifest = s.path.clone().filter(|p| openecraft_core::store::layout::is_manifest(p) && p.is_file()).ok_or_else(|| tr("The project is not in a project folder and has no library files."))?;
+    if s.follows_host() {
+        return Err(tr("Another program has the project folder open: it reads the changed library files itself").to_string());
+    }
     let fs = openecraft_core::fsys::native();
     let changes = library_watch::Watch::default().scan_all(&fs, &manifest);
     let before = s.project()?.clone();
@@ -97,6 +102,9 @@ fn apply_library_files(s: &mut Session, _: &Args) -> Result<Value, String> {
 }
 
 fn library_history(s: &mut Session, a: &Args) -> Result<Value, String> {
+    if let Some(dir) = s.folder() {
+        s.files_current(&dir)?;
+    }
     openecraft_api::builtin::library::history(s.project()?, s.library_history().as_ref(), a)
 }
 
