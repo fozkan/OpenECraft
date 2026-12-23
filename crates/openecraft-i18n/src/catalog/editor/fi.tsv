@@ -338,6 +338,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Vastaa ensin avoimeen kysymykseen ja pudota sitten projekti uudelleen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Mikä tahansa projektitiedosto: sen asetukset, lomakkeet, rakenne, potentiaalit ja sivut aloittavat uuden projektin
 Appearance	Ulkoasu
+Append to the open symbol	Liitä avoimeen symboliin
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Koskee kaikkia tämän yhteyden johtoja; automaattinen numerointi säilyttää manuaaliset numerot
 Applies to report pages, the PDF and the print export.	Koskee raporttisivuja, PDF:ää ja tulostusvientiä.
 Apply conditions	Käytä ehtoja
@@ -1690,6 +1691,7 @@ Import KiCad board as device…	Tuo KiCad-piirilevy laitteeksi…
 Import PDF comments…	Tuo PDF-kommentit…
 Import a file of another system to see what it changes in the project.	Tuo toisen järjestelmän tiedosto nähdäksesi, mitä se muuttaa projektissa.
 Import all ({})	Tuo kaikki ({})
+Import as new symbol	Tuo uutena symbolina
 Import changes	Tuonnin muutokset
 Import check scheme…	Tuo tarkistusskeema…
 Import failed: {}	Tuonti epäonnistui: {}
@@ -2362,6 +2364,7 @@ Not found: {}	Ei löytynyt: {}
 Not imported, as a standard of the project has them: {}	Ei tuotu, koska projektin standardissa on ne: {}
 Not imported, as the project has newer revisions of them: {}	Ei tuotu, koska projektissa on niistä uudemmat revisiot: {}
 Not imported: {}	Ei tuotu: {}
+Not imported: {} objects	Ei tuotu: {} objektia
 Not in the EPLAN master data: {}	Ei EPLAN-perustiedoissa: {}
 Not in the project parts – synchronize in parts management	Ei projektin osissa – synkronoi osien hallinnassa
 Not known until the project is checked again	Ei tiedossa, ennen kuin projekti tarkistetaan uudelleen
@@ -3631,7 +3634,7 @@ Switches the options with a condition by the configurator options	Kytkee ehdolli
 Switches to this workspace with its panes at their default places	Vaihtaa tähän työtilaan ja palauttaa sen paneelit oletuspaikoilleen
 Switches, push buttons and room thermostats	Kytkimet, painikkeet ja huonetermostaatit
 Symbol editor	Symbolieditori
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol sizes	Symbolikoot
 Symbol table import failed: {}	Symbolitaulukon tuonti epäonnistui: {}
 Symbol to replace	Korvattava symboli
@@ -3863,6 +3866,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Avoin projekti on tämän projektin paikallinen palautuskopio. Sen muutokset eivät ole projektipalvelimella eivätkä kuulu kopioon.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Avoin projekti on paikallinen palautuskopio. Sen muutoksia ei ole tallennettu projektipalvelimelle; ennen kuin jaettu projekti avautuu, päätät, tallennetaanko ne paikallisesti vai hylätäänkö ne.
 The open project keeps its own number of undo steps: {}	Avoimella projektilla on oma kumoamisvaiheiden määrä: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Avoimessa symbolissa on objekteja: tuodaanko piirustus uutena symbolina vai liitetäänkö se avoimeen symboliin?
 The page belongs to a switched-off option – read only	Sivu kuuluu pois kytkettyyn vaihtoehtoon – vain luku
 The page has changed	Sivu on muuttunut
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Sivu keskitetään valittuihin tiloihin; reunan yli jäävä osa rajautuu pois. Ei valintoja: koko kerros.
@@ -3980,6 +3984,7 @@ The selected device in the 3D view of its cabinet or room, seen from close by	Va
 The selected device in the layout of its cabinet or room	Valittu laite keskuskaappinsa tai tilansa asettelussa
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Valittu laite korostetaan kaikilla sivuilla: kela kaikkine koskettimineen, laitteen muut toiminnot
 The selected devices side by side on the selected rail, from its left end	Valitut laitteet vierekkäin valitulla kiskolla sen vasemmasta päästä alkaen
+The selected symbol as DXF drawing	Valittu symboli DXF-piirustuksena
 The selected symbols are drawn with {} now, a symbol of the project	Valitut symbolit piirretään nyt projektin symbolilla {}
 The selected symbols changed while this dialog was open. Select them again.	Valitut symbolit muuttuivat tämän valintaikkunan ollessa auki. Valitse ne uudelleen.
 The selected symbols have different numbers of connection points	Valituissa symboleissa on eri määrä liitäntäpisteitä

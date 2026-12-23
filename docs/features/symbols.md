@@ -106,6 +106,13 @@ the top left corner, y downwards, on the 4 mm grid, each with a name and a point
 own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
 filled only when they are black or nearly so; lighter ones become outlines. A picture
 file may hold up to 4 MiB.
+**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol: lines,
+outlines, circles and texts as such, everything else (fills, colours, conditions, fields,
+pictures) as blocks that carry it, the connection points as blocks `OEC_PIN` with fields
+and the bridges as lines of the layer `OEC_BRIDGE`. *Import…* reads such a drawing back,
+also after it was changed in a CAD program, and the drawing of any other program as the
+graphics of a new symbol; when the open symbol has objects, the editor asks whether to
+append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
 corner points of lines and polylines, four points on a circle for its radius. Its round

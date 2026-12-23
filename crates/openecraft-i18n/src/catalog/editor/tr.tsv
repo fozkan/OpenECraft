@@ -248,6 +248,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Önce açık soruyu yanıtlayın, ardından projeyi yeniden bırakın
 Any project file: its settings, forms, structure, potentials and pages start the new project	Herhangi bir proje dosyası: ayarları, formları, yapısı, potansiyelleri ve sayfaları yeni projenin başlangıcını oluşturur
 Appearance	Görünüş
+Append to the open symbol	Açık sembole ekle
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Bu bağlantının tüm tellerine uygulanır; otomatik numaralandırma manuel numaraları korur
 Applies to report pages, the PDF and the print export.	Rapor sayfalarına, PDF'ye ve yazdırma dışa aktarımına uygulanır.
 Apply conditions	Koşulları uygula
@@ -1306,6 +1307,7 @@ Import GSDML / ESI…	GSDML / ESI içe aktar…
 Import KiCad board as device…	KiCad kartını cihaz olarak içe aktar…
 Import PDF comments…	PDF yorumlarını içe aktar…
 Import a file of another system to see what it changes in the project.	Projede neyi değiştirdiğini görmek için başka bir sistemin dosyasını içe aktarın.
+Import as new symbol	Yeni sembol olarak içe aktar
 Import changes	İçe aktarma değişiklikleri
 Import check scheme…	Kontrol şemasını içe aktar…
 Import failed: {}	İçe aktarma başarısız oldu: {}
@@ -1860,6 +1862,7 @@ Not every setting of the settings files of this computer could be read	Bu bilgis
 Not found: {}	Bulunamadı: {}
 Not imported, as a standard of the project has them: {}	İçe aktarılmadı, çünkü projenin bir standardında var: {}
 Not imported, as the project has newer revisions of them: {}	İçe aktarılmadı, çünkü projede daha yeni revizyonları var: {}
+Not imported: {} objects	İçe aktarılmadı: {} nesne
 Not in the project parts – synchronize in parts management	Proje parçalarında yok – parça yönetiminde eşitleyin
 Not known until the project is checked again	Proje yeniden kontrol edilene kadar bilinmiyor
 Not led through its control points: see the messages	Ara noktalarından geçmiyor: mesajlara bakın
@@ -2893,7 +2896,7 @@ Switches the options with a condition by the configurator options	Koşullu seçe
 Switches to this workspace with its panes at their default places	Bu çalışma alanına geçer ve bölmeleri varsayılan yerlerine koyar
 Switches, push buttons and room thermostats	Anahtarlar, butonlar ve oda termostatları
 Symbol editor	Sembol düzenleyici
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Sembol kütüphanesi (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Sembol kütüphanesi (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Sembol tablosu içe aktarma başarısız oldu: {}
 Symbol to replace	Değiştirilecek sembol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Bu sayfadaki semboller ve teller çizilir ancak değerlendirilmez (cihaz, bağlantı veya rapor yok).
@@ -3071,6 +3074,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Açık proje, bu projenin yerel kurtarma kopyasıdır. Değişiklikleri proje sunucusunda değildir ve kopyaya dahil değildir.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Açık proje yerel bir kurtarma kopyasıdır. Değişiklikleri proje sunucusuna kaydedilmedi; paylaşılan proje açılmadan önce bunları yerel olarak kaydetmeye veya atmaya siz karar verirsiniz.
 The open project keeps its own number of undo steps: {}	Açık proje kendi geri alma adımı sayısını tutar: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Açık sembolde nesneler var: çizim yeni bir sembol olarak mı içe aktarılsın, yoksa açık sembole mi eklensin?
 The page belongs to a switched-off option – read only	Sayfa kapalı bir seçeneğe ait – salt okunur
 The page has changed	Sayfa değişti
 The page keeps this grid size; the other pages use yours	Sayfa bu ızgara boyutunu korur; diğer sayfalar sizinkini kullanır
@@ -3148,6 +3152,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	İkinci arıza faz-toprak geriliminde kontrol edilir
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Seçili cihaz tüm sayfalarda vurgulanır: tüm kontaklarıyla bir bobin, cihazın diğer işlevleri
 The selected devices side by side on the selected rail, from its left end	Seçili cihazlar seçili ray üzerinde, sol ucundan başlayarak yan yana
+The selected symbol as DXF drawing	Seçili sembol DXF çizimi olarak
 The service answered with an error ({}): {}	Hizmet bir hatayla yanıt verdi ({}): {}
 The service answered with an error: {}	Hizmet bir hatayla yanıt verdi: {}
 The service cannot be reached: {}	Hizmete ulaşılamıyor: {}

@@ -488,3 +488,31 @@ fn a_condition_is_taken_when_its_field_is_left() {
     }
     assert_eq!(taken.into_iter().flatten().collect::<Vec<_>>(), ["usb"]);
 }
+
+#[test]
+fn a_dxf_drawing_is_a_new_symbol_or_appended_in_one_step_and_refused_without_a_change() {
+    let (ctx, mut app) = app_with_inputs();
+    let mut prj = openecraft_core::model::Project::clone(&app.session.prj);
+    (prj.symbols[0].number, prj.symbols[0].sort_key) = ("100".into(), "5".into());
+    app.replace_project(prj, None);
+    app.session.commit(true);
+    let shown = app.session.prj.symbols[0].clone();
+    let dxf = openecraft_core::dxf::symbol_dxf(&shown);
+    app.symed.show_symbol(None);
+    one_step(&mut app, "import_dxf_symbol", |app| app.import_dxf_symbol(&ctx, "file", &dxf));
+    let new = app.session.prj.symbols.last().unwrap().clone();
+    assert_eq!(app.symed.sel.as_ref(), Some(&new.key));
+    assert_eq!((&new.inputs, new.pins.len(), new.prims.len()), (&shown.inputs, shown.pins.len(), shown.prims.len()));
+    assert!(new.name != shown.name && new.number.is_empty() && new.sort_key.is_empty(), "beside the exported symbol");
+    // With a symbol open that has objects, the pane asks first.
+    let rev = app.session.history.rev;
+    app.import_dxf_symbol(&ctx, "file", &dxf);
+    assert_eq!(app.session.history.rev, rev);
+    let (_, key, parts) = app.symed.dxf_ask.take().expect("asked");
+    one_step(&mut app, "import_dxf_symbol_append", |app| app.symbol_step(&ctx, Step::Append { key, parts }));
+    assert_eq!(app.session.prj.symbols.last().unwrap().pins.len(), 2 * shown.pins.len());
+    let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
+    app.import_dxf_symbol(&ctx, "file", "no drawing");
+    assert!(app.symed.dxf_ask.is_none());
+    assert_eq!((app.session.prj.clone(), app.session.history.rev), (before, rev));
+}

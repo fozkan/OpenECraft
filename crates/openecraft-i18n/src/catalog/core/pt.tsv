@@ -2236,8 +2236,12 @@ The coordinates of the reference point {} are not valid	As coordenadas do ponto 
 The corners of the plot boundary must be numbers	Os vértices do limite do terreno devem ser números
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	A luz do dia do terreno está definida para um momento, e seu ponto de referência não tem latitude nem longitude: o sol não pode ser posicionado
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	O projeto de demonstração: entradas e saídas do CLP, layout do painel com trilhos, canaletas e dispositivos de porta, chicote da porta e cabo do motor.
+The drawing has more than one symbol (block OEC_SYMBOL)	O desenho tem mais de um símbolo (bloco OEC_SYMBOL)
+The drawing has more than {} MB	O desenho tem mais de {} MB
+The drawing has more than {} objects	O desenho tem mais de {} objetos
 The drawing of page {} cannot be read: {}	Não é possível ler o desenho da página {}: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	O desenho de {} folhas é maior que a área de desenho da página: a opção de ajuste o reduz
+The drawing refers to the block {}, which it does not define	O desenho se refere ao bloco {}, que não define
 The embedded copy of the reference drawing is damaged	A cópia incorporada do desenho de referência está danificada
 The embedded document {} is damaged	O documento incorporado {} está danificado
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Os olhos de um observador ficam pelo menos 300 mm acima do piso e abaixo do teto, a {} mm

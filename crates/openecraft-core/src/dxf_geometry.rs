@@ -2,11 +2,13 @@
 //! with their layers, block references resolved, and its layer table. Read by the
 //! reference drawings (`crate::ref_drawing`) and by the DXF import of `openecraft-dxf`.
 
-use openecraft_i18n::tr;
-use crate::geom::{p, P};
-use crate::symbols::{Anchor, Prim};
-use crate::model::symlib::translate;
-use std::collections::{BTreeSet, HashMap};
+use openecraft_i18n::{tr, tr_fmt};
+use crate::dxf_header::{BRIDGE_LAYER, GRAPHIC_BLOCK, LOGIC_LAYER, MARKER_BLOCKS, VIRTUAL_LAYER};
+use crate::geom::{p, P, GRID, R};
+use crate::model::symlib::{SymbolProperties, UserPin, UserSymbol};
+use crate::symbols::{Anchor, BlockAlign, BlockRow, LabelSide, PictureSource, PortKind, Prim, PropertyBlock};
+use crate::symlib::{inputs::moved_fields, translate};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Drawing elements in DXF coordinates (y up).
 #[derive(Clone, Debug, PartialEq)]
@@ -341,7 +343,8 @@ pub fn spline_points(e: &Entity) -> (Vec<P>, bool) {
     let values = |code: i32| e.iter().filter(|(c, _)| *c == code).filter_map(|(_, v)| number(v)).collect::<Vec<_>>();
     let (knots, weights) = (values(40), values(41));
     let degree = num(e, 71, 3.0) as usize;
-    if degree >= 1 && ctrl.len() > degree && knots.len() == ctrl.len() + degree + 1 {
+    // CAD programs write splines of up to degree 25; the work grows with its square.
+    if (1..=25).contains(&degree) && ctrl.len() > degree && knots.len() == ctrl.len() + degree + 1 {
         let w = if weights.len() == ctrl.len() { weights } else { vec![1.0; ctrl.len()] };
         let (t0, t1) = (knots[degree], knots[ctrl.len()]);
         if t1 > t0 {
@@ -470,22 +473,28 @@ impl Tf {
     }
 }
 
-/// The elements of `ents` with their layers; those on layer 0 take `layer0`, the layer
-/// of the block reference around them (0 at the top).
-/// The most objects of a symbol drawing (after the expansion of its blocks), and the most bytes of one.
+/// The most objects of the drawing of a symbol, those of its blocks counted at every reference, and the most bytes of one.
 pub const MAX_OBJECTS: usize = 50_000;
 const MAX_SYMBOL_BYTES: usize = 5 << 20;
 
+/// What reading an object costs of the work allowed for the drawing of a symbol, besides its size.
+const OBJECT_WORK: usize = 20;
+
+/// The elements of `ents` with their layers; those on layer 0 take `layer0`, the layer
+/// of the block reference around them (0 at the top).
 pub fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
-    entities_within(d, ents, tf, depth, layer0, out, skipped, usize::MAX);
+    entities_within(d, ents, tf, depth, layer0, out, skipped, &mut usize::MAX);
 }
 
-/// [`entities`] that stops once `out` holds `limit` objects.
+/// [`entities`] that stops when `work` is used up (0): every object read takes from it, by its size too, whether it
+/// draws anything or not.
 #[allow(clippy::too_many_arguments)]
-fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>, limit: usize) {
+fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>, work: &mut usize) {
+    let size = |e: &Entity| e.iter().map(|(_, v)| v.len() + 8).sum::<usize>() / 16;
     let mut k = 0;
     while k < ents.len() {
-        if out.len() >= limit {
+        *work = work.saturating_sub(OBJECT_WORK + layer0.len() / 16 + size(&ents[k]));
+        if *work == 0 {
             return;
         }
         let e = &ents[k];
@@ -508,6 +517,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 let mut pts = Vec::new();
                 while k + 1 < ents.len() && ents[k + 1][0].1 == "VERTEX" {
                     k += 1;
+                    *work = work.saturating_sub(1 + size(&ents[k]));
                     pts.push((point(&ents[k], 10), num(&ents[k], 42, 0.0)));
                 }
                 if k + 1 < ents.len() && ents[k + 1][0].1 == "SEQEND" {
@@ -575,6 +585,12 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                     geo.push(Geo::Text { pos: p(at.x, y), text, height: h, angle: num(e, 50, 0.0), align: Anchor::Left });
                 }
             }
+            // The settings of the drawing of a symbol are data too, with the marker they show.
+            "INSERT" if get(e, 2).is_some_and(|name| MARKER_BLOCKS.contains(&name)) => {
+                while k + 1 < ents.len() && ents[k + 1][0].1 == "ATTRIB" {
+                    k += 1;
+                }
+            }
             "INSERT" | "DIMENSION" => {
                 let name = get(e, 2).unwrap_or_default();
                 if let (Some((base, block)), true) = (d.blocks.get(name), depth < 8) {
@@ -584,7 +600,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                     // The block's base point lies at the insertion point.
                     let shift = Tf { at: p(-base.x, -base.y), ..Tf::ID };
                     let inner = shift.then(&local).then(&tf);
-                    entities_within(d, block, inner, depth + 1, layer, out, skipped, limit);
+                    entities_within(d, block, inner, depth + 1, layer, out, skipped, work);
                 }
             }
             "VERTEX" | "SEQEND" | "ATTDEF" | "POINT" | "VIEWPORT" => {}
@@ -622,8 +638,25 @@ pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
         Geo::Circle(c, r, _) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None },
         Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false },
         Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false },
-        Geo::Text { pos, text, height, angle, align } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some(-angle).filter(|a| *a != 0.0), color: None },
+        Geo::Text { pos, text, height, angle, align } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color: None },
     }
+}
+
+/// An element of the drawing of a symbol: a text stands on the baseline it has there, at its height.
+fn own_prim(g: Geo) -> Prim {
+    let page = |q: P| p(q.x, -q.y);
+    let base = match &g {
+        // `entities` gives the point half a height above the baseline.
+        Geo::Text { pos, height, .. } => Some((p(pos.x, pos.y - height / 2.0), *height)),
+        _ => None,
+    };
+    let mut prim = symbol_prim(g, page, 1.0);
+    if let (Prim::Text { pos, size, angle, .. }, Some((base, height))) = (&mut prim, base) {
+        *size = height.max(0.1);
+        let down = p(0.0, *size * crate::draw::baseline(crate::model::VAnchor::Middle));
+        *pos = page(base) - down.turned(angle.unwrap_or_default());
+    }
+    prim
 }
 
 /// A symbol read from a DXF drawing: its graphics, connection points and bridges, and the
@@ -631,15 +664,17 @@ pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
 #[derive(Default)]
 pub struct SymbolParts {
     pub prims: Vec<Prim>,
-    pub pins: Vec<crate::model::symlib::UserPin>,
+    pub pins: Vec<UserPin>,
     pub bridges: Vec<(usize, usize)>,
-    pub pin_directions: std::collections::BTreeMap<usize, u8>,
-    pub pin_label_sides: std::collections::BTreeMap<usize, crate::symbols::LabelSide>,
-    pub fluid_ports: std::collections::BTreeMap<usize, crate::symbols::PortKind>,
+    pub pin_directions: BTreeMap<usize, u8>,
+    pub pin_label_sides: BTreeMap<usize, LabelSide>,
+    pub fluid_ports: BTreeMap<usize, PortKind>,
     /// The ATTRIB fields of the `OEC_SYMBOL` block: the symbol settings by tag.
     pub settings: HashMap<String, String>,
     /// How many objects of the drawing are not read (types such as `HATCH`, `SPLINE` …).
     pub skipped: usize,
+    /// Where the connection points are now, by their index when the symbol was exported.
+    places: HashMap<usize, usize>,
 }
 
 /// The ATTRIB fields that follow the INSERT at `k`; `k` moves past them.
@@ -655,15 +690,55 @@ fn attribs_after(d: &Drawing, k: &mut usize) -> HashMap<String, String> {
     out
 }
 
+/// The value of the field `tag`, with the fields `TAG_1`, `TAG_2`, … it goes on in (`dxf::symbol_dxf` writes them).
+fn field(attribs: &HashMap<String, String>, tag: &str) -> String {
+    let mut text = attribs.get(tag).cloned().unwrap_or_default();
+    for i in 1.. {
+        let Some(more) = attribs.get(&format!("{tag}_{i}")) else { break };
+        text.push_str(more);
+    }
+    decoded(&text)
+}
+
+/// A text with its codes `\U+XXXX` (UTF-16) read; nothing else has a meaning in a field.
+fn decoded(text: &str) -> String {
+    let mut units: Vec<u16> = Vec::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(i) = rest.find("\\U+") {
+        units.extend(rest[..i].encode_utf16());
+        rest = &rest[i + 3..];
+        match rest.get(..4).and_then(|hex| u16::from_str_radix(hex, 16).ok()) {
+            Some(unit) => {
+                units.push(unit);
+                rest = &rest[4..];
+            }
+            None => units.extend("\\U+".encode_utf16()),
+        }
+    }
+    units.extend(rest.encode_utf16());
+    String::from_utf16_lossy(&units)
+}
+
 /// A setting read from its DXF field: JSON, or else a text as it is.
 fn read_setting<T: serde::de::DeserializeOwned>(s: &str) -> Option<T> {
     serde_json::from_str(s).ok().or_else(|| serde_json::from_value(serde_json::Value::String(s.to_string())).ok())
 }
 
+/// [`read_setting`] of a value with measures: none when one is not finite, which a project file cannot hold (JSON reads
+/// `1e300` as infinite and writes it as `null`).
+fn read_measures<T: serde::Serialize + serde::de::DeserializeOwned>(s: &str) -> Option<T> {
+    let value: T = read_setting(s)?;
+    serde_json::from_str(&serde_json::to_string(&value).ok()?).ok()
+}
+
 impl SymbolParts {
+    fn properties(&self) -> Option<SymbolProperties> {
+        read_setting(&field(&self.settings, "PROPERTIES"))
+    }
+
     /// Puts the parts into the symbol `u`: graphics, connection points, bridges and the settings.
-    pub fn apply_to(self, u: &mut crate::model::symlib::UserSymbol) {
-        let text = |tag: &str| self.settings.get(tag).cloned();
+    pub fn apply_to(self, u: &mut UserSymbol) {
+        let text = |tag: &str| self.settings.contains_key(tag).then(|| field(&self.settings, tag));
         if let Some(v) = text("NAME") { u.name = v; }
         if let Some(v) = text("LIBRARY") { u.library = v; }
         if let Some(v) = text("SORT_KEY") { u.sort_key = v; }
@@ -681,15 +756,21 @@ impl SymbolParts {
         if let Some(v) = text("DIRECTED_JUNCTION").and_then(|s| read_setting(&s)) { u.directed_junction = v; }
         if let Some(v) = text("CATEGORY").and_then(|s| read_setting(&s)) { u.category = v; }
         if let Some(v) = text("FUNCTION_KIND").and_then(|s| read_setting(&s)) { u.function_kind = v; }
-        if let Some(v) = text("PROPERTIES").and_then(|s| read_setting::<crate::model::symlib::SymbolProperties>(&s)) {
+        if let Some(v) = self.properties() {
+            let at = |old: usize| self.places.get(&old).copied();
             u.default_values = v.default_values;
             u.auto_number = v.auto_number;
             u.plc_point = v.plc_point;
             u.plc_channel = v.plc_channel;
             u.plc_channels = v.plc_channels;
+            for channel in &mut u.plc_channels {
+                channel.pins = channel.pins.iter().filter_map(|&i| at(i)).collect();
+                channel.signal_pin = channel.signal_pin.and_then(at);
+            }
             u.based_on = v.based_on;
             u.ema_revision = v.ema_revision;
             u.source_data = v.source_data;
+            u.inputs = v.inputs;
         }
         u.prims = self.prims;
         u.pins = self.pins;
@@ -698,30 +779,38 @@ impl SymbolParts {
         u.pin_label_sides = self.pin_label_sides;
         u.fluid_ports = self.fluid_ports;
     }
-}
 
-impl SymbolParts {
-    /// Adds the graphics, connection points and bridges to the symbol `u`, placed 5 mm right of its
-    /// content; the settings of `u` stay.
-    pub fn append_to(self, u: &mut crate::model::symlib::UserSymbol) {
-        let mut bounds = crate::geom::R::nothing();
-        for prim in &u.prims {
-            bounds.union(crate::symbols::prim_bounds(prim));
-        }
-        for pin in &u.pins {
-            bounds.extend(pin.pos);
-        }
-        let dx = if bounds.min.x <= bounds.max.x { bounds.max.x + 5.0 } else { 0.0 };
+    /// Adds the graphics, connection points and bridges to the symbol `u`, at least 5 mm right of its content and on the
+    /// grid of the connection points, with the inputs their conditions read; the settings of `u` stay. A connection point
+    /// whose designation `u` has already gets the next free number, as when it is pasted.
+    pub fn append_to(self, u: &mut UserSymbol) {
+        let (open, new) = (extent(&u.prims, &u.pins), extent(&self.prims, &self.pins));
+        let dx = if open.is_valid() && new.is_valid() { ((open.max.x + 5.0 - new.min.x) / GRID).ceil() * GRID } else { 0.0 };
         let shift = p(dx, 0.0);
         let base = u.pins.len();
-        u.prims.extend(self.prims.into_iter().map(|mut prim| {
+        for input in self.properties().unwrap_or_default().inputs {
+            if u.inputs.iter().all(|i| i.name != input.name) {
+                u.inputs.push(input);
+            }
+        }
+        u.prims.extend(self.prims.iter().filter_map(|prim| moved_fields(prim, &|i| Some(i + base))).map(|mut prim| {
             translate(&mut prim, shift);
             prim
         }));
-        u.pins.extend(self.pins.into_iter().map(|mut pin| {
+        // Connection points of different conditions share a designation: they do in the copy too.
+        let mut renamed: HashMap<String, String> = HashMap::new();
+        let mut last = u.pins.iter().chain(&self.pins).filter_map(|pin| pin.label.parse::<u32>().ok()).max().unwrap_or(0);
+        for mut pin in self.pins {
             pin.pos = pin.pos + shift;
-            pin
-        }));
+            if let Some(label) = renamed.get(&pin.label) {
+                pin.label = label.clone();
+            } else if !pin.label.is_empty() && u.pins[..base].iter().any(|x| x.label == pin.label) {
+                last = last.saturating_add(1);
+                let label = last.to_string();
+                renamed.insert(std::mem::replace(&mut pin.label, label.clone()), label);
+            }
+            u.pins.push(pin);
+        }
         u.bridges.extend(self.bridges.into_iter().map(|(a, b)| (a + base, b + base)));
         u.pin_directions.extend(self.pin_directions.into_iter().map(|(i, v)| (i + base, v)));
         u.pin_label_sides.extend(self.pin_label_sides.into_iter().map(|(i, v)| (i + base, v)));
@@ -729,158 +818,224 @@ impl SymbolParts {
     }
 }
 
-/// The model space of a DXF drawing as a symbol: millimetres, y down as on a page, the least
-/// corner of the graphics and pins at the origin. `OEC_PIN` and `OEC_BRIDGE` objects of the
-/// logic layer give the pins and bridges; the other objects of that layer are their drawing.
+/// The exact extent of graphics and connection points (`bounds_of` adds a margin).
+fn extent(prims: &[Prim], pins: &[UserPin]) -> R {
+    let mut out = R::nothing();
+    for bounds in prims.iter().map(crate::symbols::prim_bounds).filter(R::is_valid) {
+        out.union(bounds);
+    }
+    for pin in pins {
+        out.extend(pin.pos);
+    }
+    out
+}
+
+/// Whether every measure of a graphic is a number a project file can hold: scales of blocks multiply, and moves add.
+fn is_finite(prim: &Prim) -> bool {
+    let ok = |q: &P| q.x.is_finite() && q.y.is_finite();
+    match prim {
+        Prim::Line { a, b, .. } => ok(a) && ok(b),
+        Prim::Poly { pts, .. } | Prim::Path { pts, .. } => pts.iter().all(ok),
+        Prim::Circle { c, r, .. } => ok(c) && r.is_finite(),
+        Prim::Text { pos, size, angle, .. } | Prim::Field { pos, size, angle, .. } => ok(pos) && size.is_finite() && angle.is_none_or(f32::is_finite),
+        Prim::PropertyBlock(block) => ok(&block.pos),
+        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => corners.iter().all(ok),
+        Prim::When { draw, .. } => is_finite(draw),
+    }
+}
+
+/// The graphics of a symbol in the order of the drawing, and what is read of it on the way.
+struct Graphics<'a> {
+    d: &'a Drawing,
+    prims: Vec<Prim>,
+    /// Plain objects not read yet: a polyline and its vertices are read together.
+    plain: Vec<Entity>,
+    skipped: usize,
+    work: usize,
+}
+
+impl Graphics<'_> {
+    /// Reads the plain objects collected.
+    fn read_plain(&mut self) {
+        let ents = std::mem::take(&mut self.plain);
+        let (mut geo, mut types) = (Vec::new(), BTreeSet::new());
+        let unit = Tf::new(self.d.unit, self.d.unit, 0.0, p(0.0, 0.0));
+        entities_within(self.d, &ents, unit, 0, "0", &mut geo, &mut types, &mut self.work);
+        self.skipped += ents.iter().filter(|e| get(e, 0).is_some_and(|t| types.contains(t))).count();
+        for prim in geo.into_iter().map(|(_, g)| own_prim(g)) {
+            if is_finite(&prim) {
+                self.prims.push(prim);
+            } else {
+                self.skipped += 1;
+            }
+        }
+    }
+
+    fn push(&mut self, prim: Option<Prim>) {
+        match prim.filter(is_finite) {
+            Some(prim) => {
+                self.read_plain();
+                self.prims.push(prim);
+            }
+            None => self.skipped += 1,
+        }
+    }
+}
+
+/// The model space of a DXF drawing as a symbol: millimetres, y down as on a page. The blocks of the drawings of symbols
+/// (`dxf::symbol_dxf`) give the settings, connection points, dynamic texts, pictures and the graphics no plain object
+/// holds, the lines of [`BRIDGE_LAYER`] the bridges; other objects of their layers are the drawing of these. Such a
+/// drawing keeps its coordinates, any other has the least corner of its graphics at the origin.
 pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
+    let too_many = || tr_fmt!("The drawing has more than {} objects", MAX_OBJECTS);
     if text.len() > MAX_SYMBOL_BYTES {
-        return Err(format!("more than {} MB", MAX_SYMBOL_BYTES >> 20));
+        return Err(tr_fmt!("The drawing has more than {} MB", MAX_SYMBOL_BYTES >> 20));
     }
     let d = parse(text)?;
-    let objects = d.entities.len() + d.blocks.values().map(|(_, b)| b.len()).sum::<usize>();
-    if objects > MAX_OBJECTS {
-        return Err(format!("more than {MAX_OBJECTS} objects"));
+    if d.entities.len() + d.blocks.values().map(|(_, b)| b.len()).sum::<usize>() > MAX_OBJECTS {
+        return Err(too_many());
     }
     for e in d.entities.iter().chain(d.blocks.values().flat_map(|(_, b)| b.iter())) {
         let name = get(e, 2).unwrap_or_default();
         if get(e, 0) == Some("INSERT") && !d.blocks.contains_key(name) {
-            return Err(format!("block {name} is not defined"));
+            return Err(tr_fmt!("The drawing refers to the block {}, which it does not define", name));
         }
     }
-    let logic = |e: &Entity| matches!(get(e, 8), Some(crate::dxf_header::LOGIC_LAYER | crate::dxf_header::VIRTUAL_LAYER));
+    let mut graphics = Graphics { d: &d, prims: Vec::new(), plain: Vec::new(), skipped: 0, work: MAX_OBJECTS * OBJECT_WORK * 2 };
     let mut pin_objs: Vec<(usize, P, HashMap<String, String>)> = Vec::new();
-    let mut text_objs: Vec<(P, HashMap<String, String>)> = Vec::new();
-    let mut block_objs: Vec<(P, HashMap<String, String>)> = Vec::new();
-    let mut image_objs: Vec<HashMap<String, String>> = Vec::new();
     let mut lines: Vec<Entity> = Vec::new();
     let mut settings = HashMap::new();
     let mut symbols = 0;
-    let mut rest: Vec<Entity> = Vec::new();
     let mut k = 0;
     while k < d.entities.len() {
         let e = &d.entities[k];
         k += 1;
-        if get(e, 0) == Some("INSERT") && get(e, 2) == Some("OEC_SYMBOL") {
-            symbols += 1;
-        }
-        if get(e, 8) == Some(crate::dxf_header::BRIDGE_LAYER) && get(e, 0) == Some("LINE") {
-            lines.push(e.clone());
-            continue;
-        }
-        if !logic(e) {
-            rest.push(e.clone());
-            continue;
-        }
-        let ids: Vec<&str> = e.iter().filter(|(c, _)| *c == 1000).map(|(_, v)| v.as_str()).collect();
-        match (get(e, 0), get(e, 2)) {
-            (Some("INSERT"), Some("OEC_PIN")) => {
-                let attribs = attribs_after(&d, &mut k);
-                let index = ids.first().and_then(|v| v.parse().ok()).unwrap_or(usize::MAX);
-                pin_objs.push((index, p(num(e, 10, 0.0), num(e, 20, 0.0)), attribs));
+        let (kind, layer) = (get(e, 0).unwrap_or_default(), get(e, 8).unwrap_or("0"));
+        let name = if kind == "INSERT" { get(e, 2).unwrap_or_default() } else { "" };
+        let at = p(num(e, 10, 0.0), -num(e, 20, 0.0)) * d.unit;
+        let at = if at.x.is_finite() && at.y.is_finite() { at } else { P::default() };
+        match name {
+            "OEC_SYMBOL" => {
+                symbols += 1;
+                settings = attribs_after(&d, &mut k);
             }
-            (Some("INSERT"), Some("OEC_TEXT")) => {
+            "OEC_PIN" => {
                 let attribs = attribs_after(&d, &mut k);
-                text_objs.push((p(num(e, 10, 0.0), num(e, 20, 0.0)), attribs));
+                // A connection point added in the CAD program has no index: it comes after the others.
+                pin_objs.push((field(&attribs, "INDEX").parse().unwrap_or(usize::MAX), at, attribs));
             }
-            (Some("INSERT"), Some("OEC_BLOCK")) => {
+            "OEC_TEXT" => graphics.push(text_field(at, &attribs_after(&d, &mut k))),
+            "OEC_BLOCK" => graphics.push(property_block(at, &attribs_after(&d, &mut k))),
+            "OEC_IMAGE" => graphics.push(picture(&attribs_after(&d, &mut k))),
+            name if name.starts_with(GRAPHIC_BLOCK) => {
                 let attribs = attribs_after(&d, &mut k);
-                block_objs.push((p(num(e, 10, 0.0), num(e, 20, 0.0)), attribs));
+                // One turned or scaled in the CAD program is read as it is drawn.
+                let moved_only = num(e, 41, 1.0) == 1.0 && num(e, 42, 1.0) == 1.0 && num(e, 50, 0.0) == 0.0;
+                match read_measures::<Prim>(&field(&attribs, "PRIM")).filter(|_| moved_only) {
+                    Some(mut prim) => {
+                        translate(&mut prim, at);
+                        graphics.push(Some(prim));
+                    }
+                    None => graphics.plain.push(e.clone()),
+                }
             }
-            (Some("INSERT"), Some("OEC_IMAGE")) => image_objs.push(attribs_after(&d, &mut k)),
-            (Some("INSERT"), Some("OEC_SYMBOL")) => settings = attribs_after(&d, &mut k),
-            _ => {}
+            _ if layer == BRIDGE_LAYER && kind == "LINE" => lines.push(e.clone()),
+            _ if layer == LOGIC_LAYER || layer == VIRTUAL_LAYER => {}
+            _ => graphics.plain.push(e.clone()),
         }
     }
     if symbols > 1 {
-        return Err("more than one OEC_SYMBOL block".to_string());
+        return Err(tr("The drawing has more than one symbol (block OEC_SYMBOL)").to_string());
     }
-    pin_objs.retain(|(i, _, _)| *i < usize::MAX);
     pin_objs.sort_by_key(|(i, _, _)| *i);
-    // A bridge LINE whose ends both lie on connection points is a bridge; any other line is a graphic.
-    let at_pin = |q: P| pin_objs.iter().position(|(_, at, _)| (at.x - q.x).abs() < 1e-3 && (at.y - q.y).abs() < 1e-3);
-    let mut bridges = Vec::new();
-    for line in lines {
-        let start = at_pin(p(num(&line, 10, 0.0), num(&line, 20, 0.0)));
-        let end = at_pin(p(num(&line, 11, 0.0), num(&line, 21, 0.0)));
-        match (start, end) {
-            (Some(a), Some(b)) if a != b => bridges.push((a, b)),
-            _ => rest.push(line),
+    let mut out = SymbolParts { settings, ..Default::default() };
+    for (i, (index, at, attribs)) in pin_objs.iter().enumerate() {
+        if *index != usize::MAX {
+            out.places.entry(*index).or_insert(i);
         }
-    }
-    let mut geo = Vec::new();
-    let mut skipped = BTreeSet::new();
-    entities_within(&d, &rest, Tf::new(d.unit, d.unit, 0.0, p(0.0, 0.0)), 0, "0", &mut geo, &mut skipped, MAX_OBJECTS);
-    if geo.len() >= MAX_OBJECTS {
-        return Err(format!("more than {MAX_OBJECTS} objects"));
-    }
-    let mut prims: Vec<Prim> = geo.into_iter().map(|(_, g)| symbol_prim(g, |q| p(q.x, -q.y), 1.0)).collect();
-    for (at, attribs) in &text_objs {
-        let text = |tag: &str| attribs.get(tag).map(String::as_str).unwrap_or_default();
-        let (Some(kind), Ok(size), Some(anchor)) = (read_setting(text("KIND")), text("SIZE").parse(), read_setting::<Anchor>(text("ANCHOR"))) else { continue };
-        let angle = text("ANGLE").parse().ok();
-        prims.push(Prim::Field { kind, pos: p(at.x, -at.y), size, anchor, angle });
-    }
-    for attribs in &image_objs {
-        let text = |tag: &str| attribs.get(tag).map(String::as_str).unwrap_or_default();
-        let Some(corners) = read_setting::<[P; 4]>(text("CORNERS")) else { continue };
-        let mut data = String::new();
-        for i in 0.. {
-            let Some(chunk) = attribs.get(&format!("DATA{i}")) else { break };
-            data.push_str(chunk);
-        }
-        let (name, data, corners) = (text("NAME").to_string(), data.into(), corners.map(|q| p(q.x, -q.y)));
-        prims.push(match read_setting::<crate::symbols::PictureSource>(text("SOURCE")) {
-            Some(source) => Prim::PartPicture { source, name, data, corners },
-            None => Prim::Image { name, data, corners },
-        });
-    }
-    for (at, attribs) in &block_objs {
-        let text = |tag: &str| attribs.get(tag).map(String::as_str).unwrap_or_default();
-        let (Ok(size), Some(anchor), Ok(angle), Some(align), Some(step), Some(rows)) = (
-            text("SIZE").parse(),
-            read_setting::<Anchor>(text("ANCHOR")),
-            text("ANGLE").parse(),
-            read_setting::<crate::symbols::BlockAlign>(text("ALIGN")),
-            read_setting::<P>(text("STEP")),
-            read_setting::<Vec<crate::symbols::BlockRow>>(text("ROWS")),
-        ) else { continue };
-        let color = read_setting::<Option<[u8; 3]>>(text("COLOR")).flatten();
-        prims.push(Prim::PropertyBlock(crate::symbols::PropertyBlock { rows, pos: p(at.x, -at.y), step, size, anchor, angle, align, color }));
-    }
-    let skipped = rest.iter().filter(|e| get(e, 0).is_some_and(|t| skipped.contains(t))).count();
-    let mut out = SymbolParts { settings, skipped, ..Default::default() };
-    for (i, (_, at, attribs)) in pin_objs.iter().enumerate() {
-        let text = |tag: &str| attribs.get(tag).map(String::as_str).unwrap_or_default();
-        out.pins.push(crate::model::symlib::UserPin { pos: p(at.x, -at.y), label: text("DESIGNATION").to_string(), internal: text("INTERNAL") == "1" });
+        let text = |tag: &str| field(attribs, tag);
+        out.pins.push(UserPin { pos: *at, label: text("DESIGNATION"), internal: text("INTERNAL") == "1", when: text("WHEN") });
         if let Ok(v) = text("CONTACT_DIRECTION").parse() {
             out.pin_directions.insert(i, v);
         }
-        if let Ok(v) = serde_json::from_value(serde_json::Value::String(text("DESIGNATION_SIDE").to_string())) {
+        if let Some(v) = read_setting(&text("DESIGNATION_SIDE")) {
             out.pin_label_sides.insert(i, v);
         }
-        if let Ok(v) = serde_json::from_value(serde_json::Value::String(text("FLUID_PORT").to_string())) {
+        if let Some(v) = read_setting(&text("FLUID_PORT")) {
             out.fluid_ports.insert(i, v);
         }
     }
-    // A drawing of OpenECraft keeps its coordinates (its export writes them as they are); any other drawing
-    // moves its exact least corner to the origin (`bounds_of` adds a margin of 0.5 mm, which would move it).
-    let from_oec = symbols > 0 || !out.pins.is_empty();
-    let mut least = crate::geom::R::nothing();
-    for prim in &prims {
-        least.union(crate::symbols::prim_bounds(prim));
+    // A bridge LINE whose ends both lie on connection points is a bridge; any other line is a graphic. Of several points
+    // in one place (each with its condition) the bridges of the exported symbol say which ones it links.
+    let mut points: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    for (i, pin) in out.pins.iter().enumerate() {
+        points.entry(pin.pos.key()).or_default().push(i);
     }
-    for pin in &out.pins {
-        least.extend(pin.pos);
-    }
-    if !from_oec && least.min.x <= least.max.x {
-        for prim in &mut prims {
-            translate(prim, p(-least.min.x, -least.min.y));
-        }
-        for pin in &mut out.pins {
-            pin.pos = pin.pos + p(-least.min.x, -least.min.y);
+    let mut exported: HashMap<[(i64, i64); 2], Vec<(usize, usize)>> = HashMap::new();
+    for (a, b) in out.properties().unwrap_or_default().bridges.into_iter().rev() {
+        if let (Some(&a), Some(&b)) = (out.places.get(&a), out.places.get(&b)) {
+            exported.entry([out.pins[a].pos.key(), out.pins[b].pos.key()]).or_default().push((a, b));
         }
     }
-    out.bridges = bridges;
-    out.prims = prims;
+    for line in lines {
+        let end = |code: i32| (p(num(&line, code, 0.0), -num(&line, code + 10, 0.0)) * d.unit).key();
+        let ends = [end(10), end(11)];
+        let link = exported.get_mut(&ends).and_then(Vec::pop).or_else(|| {
+            let (&a, others) = (points.get(&ends[0])?.first()?, points.get(&ends[1])?);
+            Some((a, *others.iter().find(|b| **b != a)?))
+        });
+        match link {
+            Some(link) => out.bridges.push(link),
+            None => graphics.plain.push(line),
+        }
+    }
+    graphics.read_plain();
+    if graphics.work == 0 {
+        return Err(too_many());
+    }
+    out.prims = graphics.prims;
+    out.skipped = graphics.skipped;
+    // Connection points taken out in the CAD program: the fields that show the others follow them.
+    if out.places.iter().any(|(old, new)| old != new) {
+        out.prims = out.prims.iter().filter_map(|prim| moved_fields(prim, &|i| out.places.get(&i).copied())).collect();
+    }
+    let least = extent(&out.prims, &out.pins);
+    if symbols == 0 && out.pins.is_empty() && least.is_valid() {
+        for prim in &mut out.prims {
+            translate(prim, -least.min);
+        }
+    }
     Ok(out)
+}
+
+/// A dynamic text from the fields of its block `OEC_TEXT`.
+fn text_field(pos: P, attribs: &HashMap<String, String>) -> Option<Prim> {
+    let text = |tag: &str| field(attribs, tag);
+    Some(Prim::Field { kind: read_setting(&text("KIND"))?, pos, size: number(&text("SIZE"))?, anchor: read_setting(&text("ANCHOR"))?, angle: number(&text("ANGLE")) })
+}
+
+/// An attribute block from the fields of its block `OEC_BLOCK`.
+fn property_block(pos: P, attribs: &HashMap<String, String>) -> Option<Prim> {
+    let text = |tag: &str| field(attribs, tag);
+    Some(Prim::PropertyBlock(PropertyBlock {
+        rows: read_setting::<Vec<BlockRow>>(&text("ROWS"))?,
+        pos,
+        step: read_measures(&text("STEP"))?,
+        size: number(&text("SIZE"))?,
+        anchor: read_setting(&text("ANCHOR"))?,
+        angle: number(&text("ANGLE"))?,
+        align: read_setting::<BlockAlign>(&text("ALIGN"))?,
+        color: read_setting::<Option<[u8; 3]>>(&text("COLOR")).flatten(),
+    }))
+}
+
+/// An image, or with a source a part picture, from the fields of its block `OEC_IMAGE`.
+fn picture(attribs: &HashMap<String, String>) -> Option<Prim> {
+    let text = |tag: &str| field(attribs, tag);
+    let corners = read_measures::<[P; 4]>(&text("CORNERS"))?.map(|q| p(q.x, -q.y));
+    let (name, data) = (text("NAME"), text("DATA").into());
+    Some(match read_setting::<PictureSource>(&text("SOURCE")) {
+        Some(source) => Prim::PartPicture { source, name, data, corners },
+        None => Prim::Image { name, data, corners },
+    })
 }

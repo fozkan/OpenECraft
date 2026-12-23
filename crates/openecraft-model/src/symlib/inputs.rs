@@ -284,7 +284,10 @@ pub fn resolve<'a>(u: &'a UserSymbol, values: &Values) -> (Cow<'a, UserSymbol>, 
 
 /// The graphic with the connection point fields it shows at their new places; none for the field
 /// of a connection point the symbol does not have.
-fn moved_fields(prim: &Prim, at: &impl Fn(usize) -> Option<usize>) -> Option<Prim> {
+pub fn moved_fields(prim: &Prim, at: &impl Fn(usize) -> Option<usize>) -> Option<Prim> {
+    if let Prim::When { when, draw } = prim {
+        return Some(Prim::When { when: when.clone(), draw: Box::new(moved_fields(draw, at)?) });
+    }
     let field = |kind: FieldKind| match kind {
         FieldKind::Pin(i) => at(i).map(FieldKind::Pin),
         kind => Some(kind),

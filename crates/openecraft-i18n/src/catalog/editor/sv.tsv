@@ -246,6 +246,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Besvara den öppna frågan först och släpp sedan projektet igen
 Any project file: its settings, forms, structure, potentials and pages start the new project	Valfri projektfil: dess inställningar, formulär, struktur, potentialer och sidor blir början på det nya projektet
 Appearance	Utseende
+Append to the open symbol	Lägg till i den öppna symbolen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Gäller alla ledningar i den här förbindelsen; automatisk numrering behåller manuella nummer
 Applies to report pages, the PDF and the print export.	Gäller rapportsidor, PDF:en och utskriftsexporten.
 Apply conditions	Tillämpa villkor
@@ -1298,6 +1299,7 @@ Import GSDML / ESI…	Importera GSDML / ESI…
 Import KiCad board as device…	Importera KiCad-kretskort som apparat…
 Import PDF comments…	Importera PDF-kommentarer…
 Import a file of another system to see what it changes in the project.	Importera en fil från ett annat system för att se vad den ändrar i projektet.
+Import as new symbol	Importera som ny symbol
 Import changes	Importändringar
 Import check scheme…	Importera kontrollschema…
 Import failed: {}	Importen misslyckades: {}
@@ -1850,6 +1852,7 @@ Not every setting of the settings files of this computer could be read	Alla inst
 Not found: {}	Hittades inte: {}
 Not imported, as a standard of the project has them: {}	Inte importerade, eftersom en standard i projektet har dem: {}
 Not imported, as the project has newer revisions of them: {}	Inte importerade, eftersom projektet har nyare revisioner av dem: {}
+Not imported: {} objects	Inte importerat: {} objekt
 Not in the project parts – synchronize in parts management	Inte bland projektets artiklar – synkronisera i artikelhanteringen
 Not known until the project is checked again	Okänt tills projektet kontrolleras igen
 Not led through its control points: see the messages	Inte dragen genom sina stödpunkter: se meddelandena
@@ -2881,7 +2884,7 @@ Switches the options with a condition by the configurator options	Kopplar altern
 Switches to this workspace with its panes at their default places	Växlar till den här arbetsytan med panelerna på sina standardplatser
 Switches, push buttons and room thermostats	Brytare, tryckknappar och rumstermostater
 Symbol editor	Symbolredigerare
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symbolbibliotek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Symboltabellimporten misslyckades: {}
 Symbol to replace	Symbol som ersätts
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboler och ledningar på den här sidan ritas men utvärderas inte (inga apparater, förbindelser eller rapporter).
@@ -3059,6 +3062,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Det öppna projektet är en lokal återställningskopia av det här projektet. Dess ändringar finns inte på projektservern och ingår inte i kopian.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Det öppna projektet är en lokal återställningskopia. Dess ändringar är inte sparade på projektservern; innan det delade projektet öppnas bestämmer du om de ska sparas lokalt eller förkastas.
 The open project keeps its own number of undo steps: {}	Det öppna projektet har ett eget antal ångra-steg: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Den öppna symbolen innehåller objekt: importera ritningen som en ny symbol eller lägg till den i den öppna symbolen?
 The page belongs to a switched-off option – read only	Sidan hör till ett avstängt alternativ – skrivskyddad
 The page has changed	Sidan har ändrats
 The page keeps this grid size; the other pages use yours	Sidan behåller den här rutnätsstorleken; de andra sidorna använder din
@@ -3136,6 +3140,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	Dubbelfelet kontrolleras vid spänningen fas–jord
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Den valda apparaten markeras på alla sidor: en spole med alla dess kontakter, apparatens övriga funktioner
 The selected devices side by side on the selected rail, from its left end	De markerade apparaterna sida vid sida på den markerade skenan, från dess vänstra ände
+The selected symbol as DXF drawing	Den valda symbolen som DXF-ritning
 The service answered with an error ({}): {}	Tjänsten svarade med ett fel ({}): {}
 The service answered with an error: {}	Tjänsten svarade med ett fel: {}
 The service cannot be reached: {}	Tjänsten kan inte nås: {}

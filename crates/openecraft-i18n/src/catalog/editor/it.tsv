@@ -246,6 +246,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Rispondere prima alla domanda aperta, poi rilasciare di nuovo il progetto
 Any project file: its settings, forms, structure, potentials and pages start the new project	Qualsiasi file di progetto: le sue impostazioni, moduli, struttura, potenziali e pagine costituiscono l'inizio del nuovo progetto
 Appearance	Aspetto
+Append to the open symbol	Aggiungi al simbolo aperto
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Si applica a tutti i conduttori di questo collegamento; la numerazione automatica mantiene i numeri manuali
 Applies to report pages, the PDF and the print export.	Si applica alle pagine di report, al PDF e all'esportazione di stampa.
 Apply conditions	Applica condizioni
@@ -1298,6 +1299,7 @@ Import GSDML / ESI…	Importa GSDML / ESI…
 Import KiCad board as device…	Importa scheda KiCad come dispositivo…
 Import PDF comments…	Importa commenti PDF…
 Import a file of another system to see what it changes in the project.	Importa un file di un altro sistema per vedere cosa modifica nel progetto.
+Import as new symbol	Importa come nuovo simbolo
 Import changes	Modifiche dell'importazione
 Import check scheme…	Importa schema di verifica…
 Import failed: {}	Importazione non riuscita: {}
@@ -1850,6 +1852,7 @@ Not every setting of the settings files of this computer could be read	Non è st
 Not found: {}	Non trovato: {}
 Not imported, as a standard of the project has them: {}	Non importati, perché una norma del progetto li contiene: {}
 Not imported, as the project has newer revisions of them: {}	Non importati, perché il progetto ne ha revisioni più recenti: {}
+Not imported: {} objects	Non importati: {} oggetti
 Not in the project parts – synchronize in parts management	Non presente negli articoli del progetto – sincronizza in Gestione articoli
 Not known until the project is checked again	Non noto finché il progetto non viene verificato di nuovo
 Not led through its control points: see the messages	Non passa per i suoi punti di passaggio: vedere i messaggi
@@ -2881,7 +2884,7 @@ Switches the options with a condition by the configurator options	Commuta le opz
 Switches to this workspace with its panes at their default places	Passa a questa area di lavoro con i pannelli nelle posizioni predefinite
 Switches, push buttons and room thermostats	Interruttori, pulsanti e termostati ambiente
 Symbol editor	Editor simboli
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Libreria di simboli (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Libreria di simboli (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Importazione della tabella dei simboli non riuscita: {}
 Symbol to replace	Simbolo da sostituire
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Simboli e conduttori di questa pagina vengono disegnati ma non valutati (nessun dispositivo, collegamento o report).
@@ -3059,6 +3062,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Il progetto aperto è una copia di ripristino locale di questo progetto. Le sue modifiche non sono sul server di progetto e non fanno parte della copia.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Il progetto aperto è una copia di ripristino locale. Le sue modifiche non sono salvate sul server dei progetti; prima che il progetto condiviso si apra, decidi se salvarle in locale o scartarle.
 The open project keeps its own number of undo steps: {}	Il progetto aperto ha un proprio numero di passi di annullamento: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Il simbolo aperto contiene oggetti: importare il disegno come nuovo simbolo o aggiungerlo al simbolo aperto?
 The page belongs to a switched-off option – read only	La pagina appartiene a un'opzione disattivata – sola lettura
 The page has changed	La pagina è cambiata
 The page keeps this grid size; the other pages use yours	La pagina mantiene questa dimensione della griglia; le altre pagine usano la tua
@@ -3136,6 +3140,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	Il secondo guasto viene verificato alla tensione fase-terra
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Il dispositivo selezionato è evidenziato in tutte le pagine: una bobina con tutti i suoi contatti, le altre funzioni del dispositivo
 The selected devices side by side on the selected rail, from its left end	I dispositivi selezionati affiancati sulla guida selezionata, a partire dalla sua estremità sinistra
+The selected symbol as DXF drawing	Il simbolo selezionato come disegno DXF
 The service answered with an error ({}): {}	Il servizio ha risposto con un errore ({}): {}
 The service answered with an error: {}	Il servizio ha risposto con un errore: {}
 The service cannot be reached: {}	Il servizio non è raggiungibile: {}

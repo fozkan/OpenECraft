@@ -2430,7 +2430,6 @@ None: no daylight comes into the room	Keine: es kommt kein Tageslicht in den Rau
 None: not into the schematic	Keins: nicht in den Schaltplan	Aucun : pas dans le schéma	Ninguno: no al esquema
 None: the room is calculated empty	Keine: der Raum wird leer berechnet	Aucun : la salle est calculée vide	Ninguno: la sala se calcula vacía
 Normal	Normal	Normale	Normal
-Not a DXF drawing: {}	Keine DXF-Zeichnung: {}	Pas un dessin DXF : {}	No es un dibujo DXF: {}
 Not a page template file: {}	Keine Seitenvorlagen-Datei: {}	Pas un fichier de modèles de page : {}	No es un archivo de plantillas de página: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Kein Punkt: x y, @dx dy, @Länge<Winkel oder !x y eingeben	Pas un point : saisissez x y, @dx dy, @longueur<angle ou !x y	No es un punto: escriba x y, @dx dy, @longitud<ángulo o !x y
 Not a symbol library: {}	Keine Symbolbibliothek: {}	Ce n'est pas une bibliothèque de symboles : {}	No es una biblioteca de símbolos: {}
@@ -3756,7 +3755,6 @@ Switches the options with a condition by the configurator options	Schaltet die O
 Switches to this workspace with its panes at their default places	Wechselt in diesen Arbeitsbereich und setzt seine Fenster an ihre Standardplätze	Passe à cet espace de travail avec ses panneaux à leur place par défaut	Cambia a este espacio de trabajo con sus paneles en su lugar predeterminado
 Switches, push buttons and room thermostats	Schalter, Taster und Raumthermostate	Interrupteurs, boutons-poussoirs et thermostats d'ambiance	Interruptores, pulsadores y termostatos de ambiente
 Symbol editor	Symboleditor	Éditeur de symboles	Editor de símbolos
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
 Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symbolbibliothek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Bibliothèque de symboles (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol sizes	Symbolgrößen	Tailles des symboles	Tamaños de los símbolos
 Symbol table import failed: {}	Import der Symboltabelle fehlgeschlagen: {}	Échec de l'import de la table de symboles : {}	Error al importar la tabla de símbolos: {}
@@ -4134,6 +4132,7 @@ The selected device in the 3D view of its cabinet or room, seen from close by	Da
 The selected device in the layout of its cabinet or room	Das gewählte Betriebsmittel im Aufbau seines Schaltschranks oder Raums	L'appareil sélectionné dans l'implantation de son armoire ou de sa salle	El equipo seleccionado en el diseño de su armario o sala
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Das ausgewählte Betriebsmittel wird auf allen Seiten hervorgehoben: eine Spule mit allen ihren Kontakten, die anderen Funktionen des Betriebsmittels	L'appareil sélectionné est mis en évidence sur toutes les pages : une bobine avec tous ses contacts, les autres fonctions de l'appareil	El dispositivo seleccionado se resalta en todas las páginas: una bobina con todos sus contactos, las demás funciones del dispositivo
 The selected devices side by side on the selected rail, from its left end	Die ausgewählten Geräte nebeneinander auf der ausgewählten Schiene, ab ihrem linken Ende	Les appareils sélectionnés côte à côte sur le rail sélectionné, depuis son extrémité gauche	Los aparatos seleccionados uno junto a otro en el carril seleccionado, desde su extremo izquierdo
+The selected symbol as DXF drawing	Das ausgewählte Symbol als DXF-Zeichnung	Le symbole sélectionné en dessin DXF	El símbolo seleccionado como dibujo DXF
 The selected symbols are drawn with {} now, a symbol of the project	Die ausgewählten Symbole sind jetzt mit {} gezeichnet, einem Symbol des Projekts	Les symboles sélectionnés sont maintenant dessinés avec {}, un symbole du projet	Los símbolos seleccionados se dibujan ahora con {}, un símbolo del proyecto
 The selected symbols changed while this dialog was open. Select them again.	Die ausgewählten Symbole haben sich geändert, während dieser Dialog offen war. Wählen Sie sie erneut aus.	Les symboles sélectionnés ont changé pendant que cette boîte de dialogue était ouverte. Sélectionnez-les à nouveau.	Los símbolos seleccionados cambiaron mientras este diálogo estaba abierto. Selecciónelos de nuevo.
 The selected symbols have different numbers of connection points	Die ausgewählten Symbole haben unterschiedlich viele Anschlüsse	Les symboles sélectionnés ont des nombres de points de connexion différents	Los símbolos seleccionados tienen distintos números de puntos de conexión

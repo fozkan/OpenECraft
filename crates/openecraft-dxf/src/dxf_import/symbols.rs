@@ -84,7 +84,7 @@ pub(super) fn split(d: &Drawing, map: &AttMap) -> (Vec<Entity>, Vec<Insert>) {
         let turns = num(e, 50, 0.0) / 90.0;
         let fits = e[0].1 == "INSERT"
             && d.blocks.contains_key(name)
-            && !openecraft_core::dxf::LOGIC_BLOCKS.contains(&name)
+            && !crate::dxf::is_logic_block(name)
             && !name.starts_with('*')
             && num(e, 41, 1.0) == 1.0
             && num(e, 42, 1.0) == 1.0

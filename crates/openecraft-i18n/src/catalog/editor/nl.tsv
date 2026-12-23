@@ -246,6 +246,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Beantwoord eerst de openstaande vraag en zet het project daarna opnieuw neer
 Any project file: its settings, forms, structure, potentials and pages start the new project	Elk projectbestand: de instellingen, formulieren, structuur, potentialen en pagina's ervan vormen het begin van het nieuwe project
 Appearance	Weergave
+Append to the open symbol	Aan het geopende symbool toevoegen
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Geldt voor alle draden van deze verbinding; automatische nummering behoudt handmatige nummers
 Applies to report pages, the PDF and the print export.	Geldt voor rapportpagina's, de PDF en de afdrukexport.
 Apply conditions	Voorwaarden toepassen
@@ -1298,6 +1299,7 @@ Import GSDML / ESI…	GSDML / ESI importeren…
 Import KiCad board as device…	KiCad-printplaat importeren als apparaat…
 Import PDF comments…	PDF-opmerkingen importeren…
 Import a file of another system to see what it changes in the project.	Importeer een bestand van een ander systeem om te zien wat het in het project wijzigt.
+Import as new symbol	Als nieuw symbool importeren
 Import changes	Importwijzigingen
 Import check scheme…	Controleschema importeren…
 Import failed: {}	Importeren mislukt: {}
@@ -1850,6 +1852,7 @@ Not every setting of the settings files of this computer could be read	Niet elke
 Not found: {}	Niet gevonden: {}
 Not imported, as a standard of the project has them: {}	Niet geïmporteerd, omdat een norm van het project ze heeft: {}
 Not imported, as the project has newer revisions of them: {}	Niet geïmporteerd, omdat het project er nieuwere revisies van heeft: {}
+Not imported: {} objects	Niet geïmporteerd: {} objecten
 Not in the project parts – synchronize in parts management	Niet in de projectartikelen – synchroniseer in het artikelbeheer
 Not known until the project is checked again	Onbekend tot het project opnieuw wordt gecontroleerd
 Not led through its control points: see the messages	Niet via zijn steunpunten gelegd: zie de meldingen
@@ -2881,7 +2884,7 @@ Switches the options with a condition by the configurator options	Schakelt de op
 Switches to this workspace with its panes at their default places	Schakelt naar deze werkruimte met de deelvensters op hun standaardplaats
 Switches, push buttons and room thermostats	Schakelaars, drukknoppen en ruimtethermostaten
 Symbol editor	Symbooleditor
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symboolbibliotheek (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Symbooltabel importeren mislukt: {}
 Symbol to replace	Te vervangen symbool
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symbolen en draden op deze pagina worden getekend maar niet geëvalueerd (geen apparaten, verbindingen of rapporten).
@@ -3059,6 +3062,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Het geopende project is een lokale herstelkopie van dit project. De wijzigingen ervan staan niet op de projectserver en horen niet bij de kopie.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Het geopende project is een lokale herstelkopie. De wijzigingen ervan zijn niet op de projectserver opgeslagen; voordat het gedeelde project opent, beslist u of u ze lokaal opslaat of verwerpt.
 The open project keeps its own number of undo steps: {}	Het geopende project heeft een eigen aantal ongedaanmaakstappen: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Het geopende symbool bevat objecten: de tekening als nieuw symbool importeren of aan het geopende symbool toevoegen?
 The page belongs to a switched-off option – read only	De pagina hoort bij een uitgeschakelde optie – alleen-lezen
 The page has changed	De pagina is gewijzigd
 The page keeps this grid size; the other pages use yours	De pagina bewaart deze rastergrootte; de andere pagina's gebruiken die van jou
@@ -3136,6 +3140,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	De dubbele fout wordt gecontroleerd met de spanning fase–aarde
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Het geselecteerde apparaat wordt op alle pagina's gemarkeerd: een spoel met al zijn contacten, de andere functies van het apparaat
 The selected devices side by side on the selected rail, from its left end	De geselecteerde apparaten naast elkaar op de geselecteerde rail, vanaf het linkeruiteinde
+The selected symbol as DXF drawing	Het geselecteerde symbool als DXF-tekening
 The service answered with an error ({}): {}	De dienst antwoordde met een fout ({}): {}
 The service answered with an error: {}	De dienst antwoordde met een fout: {}
 The service cannot be reached: {}	De dienst is niet bereikbaar: {}

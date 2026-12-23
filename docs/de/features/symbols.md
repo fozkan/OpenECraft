@@ -118,6 +118,14 @@ unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet 
 was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
 schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
 4 MiB groß sein.
+**DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
+Symbol: Linien, Umrisse, Kreise und Texte als solche, alles andere (Füllungen, Farben,
+Bedingungen, Felder, Bilder) als Blöcke, die es enthalten, die Anschlusspunkte als Blöcke
+`OEC_PIN` mit Feldern und die Brücken als Linien der Ebene `OEC_BRIDGE`. *Importieren…*
+liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
+Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
+Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung
+darf bis zu 5 MB und 50.000 Objekte haben.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
 Enden und Eckpunkte von Linien und Polylinien, vier Punkte eines Kreises für seinen

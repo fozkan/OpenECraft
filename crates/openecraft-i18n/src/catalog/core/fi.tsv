@@ -2647,10 +2647,14 @@ The device with the ID {} was deleted in the project	Laite, jonka ID on {}, on p
 The device {} has no connection point {}	Laitteella {} ei ole liitäntäpistettä {}
 The device {} has the ID {} of this system already	Laitteella {} on jo tämän järjestelmän ID {}
 The distribution cabinet of an apartment building with an 88 kWp PV system, built from Hager univers parts: busbars with surge arrester and connection point zone, consumption and generation metering with NH1 fuse switch disconnectors on component modules, current transformers, voltage paths and meter cabinets with test terminal blocks, heat pump and inverter feeders, grid and system protection with voltage and frequency relay, buffered 24 V supply, fire brigade switch and a coupling switch with motor operator, undervoltage release and auxiliary switch built in; the cabinet comes with its plinth and lifting eyes.	Kerrostalon jakokeskuskaappi 88 kWp:n aurinkosähköjärjestelmällä, rakennettu Hager univers -osista: virtakiskot ylijännitesuojalla ja liitäntäpistealueella (APZ), kulutus- ja tuotantomittaus NH1-varokekuormaerottimilla komponenttimoduuleissa, virtamuuntajat, jännitepiirit ja mittarikeskukset koestusriviliittimillä, lämpöpumpun ja invertterin lähdöt, verkko- ja järjestelmäsuoja jännite- ja taajuusreleellä, varmistettu 24 V:n syöttö, palokuntakytkin sekä erotuskytkin, jossa on moottoriohjain, alijännitelaukaisin ja apukosketin; kaapissa on sokkeli ja nostosilmukat.
+The drawing has more than one symbol (block OEC_SYMBOL)	Piirustuksessa on useampi kuin yksi symboli (lohko OEC_SYMBOL)
+The drawing has more than {} MB	Piirustus on suurempi kuin {} Mt
+The drawing has more than {} objects	Piirustuksessa on yli {} objektia
 The drawing has no block named {}	Piirustuksessa ei ole lohkoa nimeltä {}
 The drawing has nothing in the area of the title block	Piirustuksessa ei ole mitään nimiön alueella
 The drawing of page {} cannot be read: {}	Sivun {} piirustusta ei voi lukea: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} lehden piirros on suurempi kuin sivun piirustusalue: sovitusvalinta pienentää sen
+The drawing refers to the block {}, which it does not define	Piirustus viittaa lohkoon {}, jota se ei määrittele
 The edit would change the released pages {}: start the next revision (parameter start_revision) to change them	Muokkaus muuttaisi julkaistuja sivuja {}: aloita seuraava revisio (parametri start_revision) muokataksesi niitä
 The edit would change the released pages {}: start the next revision to change them	Muokkaus muuttaisi julkaistuja sivuja {}: aloita seuraava revisio muokataksesi niitä
 The embedded copy of the reference drawing is damaged	Viitepiirustuksen upotettu kopio on vioittunut

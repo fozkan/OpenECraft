@@ -133,9 +133,19 @@ impl App {
                         if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
                             action = Some(Action::Import);
                         }
-                        if ui.add_enabled_ui(!prj.symbols.is_empty(), |ui| icons::text_button(ui, Icon::Download, tr("Export…"))).inner.on_hover_text(tr("All user symbols as library file")).clicked() {
-                            action = Some(Action::Export);
-                        }
+                        ui.add_enabled_ui(!prj.symbols.is_empty(), |ui| {
+                            ui.menu_button(tr("Export…"), |ui| {
+                                if ui.button(tr("All user symbols as library file")).clicked() {
+                                    action = Some(Action::Export);
+                                    ui.close();
+                                }
+                                let key = se.sel.clone().filter(|key| prj.symbols.iter().any(|u| &u.key == key));
+                                if ui.add_enabled(key.is_some(), egui::Button::new(tr("The selected symbol as DXF drawing"))).clicked() {
+                                    action = key.map(Action::ExportDxf);
+                                    ui.close();
+                                }
+                            });
+                        });
                     });
                     ui.separator();
                     openecraft_ui::ui_kit::segmented_tabs(ui, "symlist_filter", &UsageFilter::ALL.map(|(f, t)| (f, tr(t))), &mut se.filter);
@@ -222,15 +232,17 @@ impl App {
         match action {
             Some(Action::Import) => self.io.open(ctx, Purpose::Symbols),
             Some(Action::Export) => {
-                let selected = self.symed.sel.as_ref().and_then(|key| self.session.prj.symbols.iter().find(|u| &u.key == key));
-                if let Some(u) = selected {
-                    let name = format!("{}.dxf", u.name);
+                let lib = SymbolLibrary { symbols: self.session.prj.symbols.to_vec() };
+                let json = serde_json::to_string_pretty(&lib).unwrap_or_default();
+                self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
+            }
+            Some(Action::ExportDxf(key)) => {
+                if let Some(u) = self.session.prj.symbols.iter().find(|u| u.key == key) {
+                    // A name such as "Motor 3/4" is no file name.
+                    let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
+                    let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
                     let dxf = openecraft_core::dxf::symbol_dxf(u);
                     self.export(ctx, name, (tr("DXF drawing"), "dxf"), dxf);
-                } else {
-                    let lib = SymbolLibrary { symbols: self.session.prj.symbols.to_vec() };
-                    let json = serde_json::to_string_pretty(&lib).unwrap_or_default();
-                    self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
                 }
             }
             Some(Action::Place(key)) => {
@@ -293,9 +305,8 @@ impl App {
         }
     }
 
-    /// Makes the bitmap `file` the fallback image of the part picture that was selected when the dialog was opened
-    /// (`SymbolEditor::picture_target`); a picture gone meanwhile is refused and said.
-    /// Imports a DXF drawing as a new user symbol of the project: its graphics, moved to the origin.
+    /// Imports a DXF drawing as a user symbol of the project, or asks when the open symbol has objects to append it to. A
+    /// drawing that cannot be read changes nothing and says why.
     pub(super) fn import_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
         match openecraft_core::dxf_geometry::symbol_parts(text) {
             Ok(parts) => {
@@ -306,11 +317,14 @@ impl App {
                     self.session.prj.symbols.iter().any(|u| &u.key == key && (!u.prims.is_empty() || !u.pins.is_empty()))
                 });
                 match open {
-                    Some(key) => self.symed.dxf_ask = Some((name.to_string(), key, Box::new(parts))),
+                    Some(key) => {
+                        self.symed.open = true;
+                        self.symed.dxf_ask = Some((name.to_string(), key, Box::new(parts)));
+                    }
                     None => self.add_dxf_symbol(ctx, name, parts),
                 }
             }
-            Err(e) => self.notify_error(ctx, tr_fmt!("Not a DXF drawing: {}", e)),
+            Err(e) => self.notify_error(ctx, tr_fmt!("DXF import failed: {}", e)),
         }
     }
 
@@ -319,10 +333,15 @@ impl App {
         let mut symbol = UserSymbol { name: name.to_string(), ..Default::default() };
         parts.apply_to(&mut symbol);
         symbol.name = symlib::unique_name(&self.session.prj.symbols, &symbol.library, &symbol.name);
-        let key = symlib::new_key(&self.session.prj.symbols, &symbol.name);
-        symbol.key = key.clone();
+        symbol.key = symlib::new_key(&self.session.prj.symbols, &symbol.name);
+        // Beside the exported symbol: a copy has no place in the manual order and no item number of its own.
+        if self.session.prj.symbols.iter().any(|u| u.library == symbol.library) {
+            symbol.sort_key.clear();
+        }
+        if self.session.prj.symbols.iter().any(|u| u.number == symbol.number) {
+            symbol.number.clear();
+        }
         self.symed.open = true;
-        self.symed.sel = Some(key);
         self.symbol_step(ctx, Step::Add { command: "import_dxf_symbol", symbol: Box::new(symbol) });
     }
 
@@ -355,6 +374,8 @@ impl App {
         }
     }
 
+    /// Makes the bitmap `file` the fallback image of the part picture that was selected when the dialog was opened
+    /// (`SymbolEditor::picture_target`); a picture gone meanwhile is refused and said.
     pub(super) fn symbol_picture_loaded(&mut self, ctx: &egui::Context, file: openecraft_core::document::Document) {
         let Some((key, prim)) = self.symed.picture_target.take() else {
             return self.notify_error(ctx, tr("The part picture is no longer in the symbol"));

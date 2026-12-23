@@ -246,6 +246,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Nejprve odpovězte na otevřenou otázku, potom projekt přetáhněte znovu
 Any project file: its settings, forms, structure, potentials and pages start the new project	Libovolný projektový soubor: jeho nastavení, formuláře, struktura, potenciály a stránky tvoří základ nového projektu
 Appearance	Vzhled
+Append to the open symbol	Připojit k otevřenému symbolu
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Platí pro všechny vodiče tohoto spojení; automatické číslování zachová ruční čísla
 Applies to report pages, the PDF and the print export.	Platí pro stránky výkazů, PDF a export pro tisk.
 Apply conditions	Použít podmínky
@@ -1298,6 +1299,7 @@ Import GSDML / ESI…	Importovat GSDML / ESI…
 Import KiCad board as device…	Importovat desku KiCad jako přístroj…
 Import PDF comments…	Importovat komentáře PDF…
 Import a file of another system to see what it changes in the project.	Importujte soubor jiného systému a zjistěte, co v projektu změní.
+Import as new symbol	Importovat jako nový symbol
 Import changes	Změny importu
 Import check scheme…	Importovat schéma kontroly…
 Import failed: {}	Import se nezdařil: {}
@@ -1850,6 +1852,7 @@ Not every setting of the settings files of this computer could be read	Ne všech
 Not found: {}	Nenalezeno: {}
 Not imported, as a standard of the project has them: {}	Neimportováno, protože je má norma projektu: {}
 Not imported, as the project has newer revisions of them: {}	Neimportováno, protože projekt má jejich novější revize: {}
+Not imported: {} objects	Neimportováno: {} objektů
 Not in the project parts – synchronize in parts management	Není mezi artikly projektu – synchronizujte ve správě artiklů
 Not known until the project is checked again	Není známo, dokud nebude projekt znovu zkontrolován
 Not led through its control points: see the messages	Nevede přes své průchozí body: viz zprávy
@@ -2881,7 +2884,7 @@ Switches the options with a condition by the configurator options	Přepne volby 
 Switches to this workspace with its panes at their default places	Přepne do tohoto pracovního prostoru s panely na jejich výchozích místech
 Switches, push buttons and room thermostats	Spínače, tlačítka a prostorové termostaty
 Symbol editor	Editor symbolů
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Import tabulky symbolů se nezdařil: {}
 Symbol to replace	Nahrazovaný symbol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboly a vodiče na této stránce se kreslí, ale nevyhodnocují (žádné přístroje, spojení ani výkazy).
@@ -3059,6 +3062,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Otevřený projekt je místní obnovovací kopie tohoto projektu. Jeho změny nejsou na projektovém serveru a nepatří do kopie.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Otevřený projekt je místní obnovovací kopie. Jeho změny nejsou uloženy na serveru projektů; než se sdílený projekt otevře, rozhodnete, zda je uložit místně, nebo zahodit.
 The open project keeps its own number of undo steps: {}	Otevřený projekt má vlastní počet kroků zpět: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Otevřený symbol obsahuje objekty: importovat výkres jako nový symbol, nebo jej připojit k otevřenému symbolu?
 The page belongs to a switched-off option – read only	Stránka patří k vypnuté volbě – pouze pro čtení
 The page has changed	Stránka se změnila
 The page keeps this grid size; the other pages use yours	Stránka si ponechá tuto velikost mřížky; ostatní stránky používají vaši
@@ -3136,6 +3140,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	Druhá porucha se kontroluje při napětí fáze proti zemi
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Vybraný přístroj se zvýrazní na všech stránkách: cívka se všemi svými kontakty, ostatní funkce přístroje
 The selected devices side by side on the selected rail, from its left end	Vybrané přístroje vedle sebe na vybrané liště, od jejího levého konce
+The selected symbol as DXF drawing	Vybraný symbol jako výkres DXF
 The service answered with an error ({}): {}	Služba odpověděla chybou ({}): {}
 The service answered with an error: {}	Služba odpověděla chybou: {}
 The service cannot be reached: {}	Služba není dostupná: {}

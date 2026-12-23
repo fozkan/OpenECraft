@@ -246,6 +246,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Сначала ответьте на открытый вопрос, затем снова перетащите проект
 Any project file: its settings, forms, structure, potentials and pages start the new project	Любой файл проекта: его настройки, формы, структура, потенциалы и листы становятся основой нового проекта
 Appearance	Оформление
+Append to the open symbol	Добавить к открытому символу
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Применяется ко всем проводам этого соединения; автоматическая нумерация сохраняет ручные номера
 Applies to report pages, the PDF and the print export.	Применяется к листам отчётов, PDF и экспорту для печати.
 Apply conditions	Применить условия
@@ -1297,6 +1298,7 @@ Import GSDML / ESI…	Импортировать GSDML / ESI…
 Import KiCad board as device…	Импортировать плату KiCad как устройство…
 Import PDF comments…	Импортировать комментарии PDF…
 Import a file of another system to see what it changes in the project.	Импортируйте файл другой системы, чтобы увидеть, что он изменит в проекте.
+Import as new symbol	Импортировать как новый символ
 Import changes	Изменения импорта
 Import check scheme…	Импортировать схему проверки…
 Import failed: {}	Ошибка импорта: {}
@@ -1849,6 +1851,7 @@ Not every setting of the settings files of this computer could be read	Не вс
 Not found: {}	Не найдено: {}
 Not imported, as a standard of the project has them: {}	Не импортировано, так как они есть в стандарте проекта: {}
 Not imported, as the project has newer revisions of them: {}	Не импортировано, так как в проекте есть их более новые ревизии: {}
+Not imported: {} objects	Не импортировано объектов: {}
 Not in the project parts – synchronize in parts management	Нет в изделиях проекта – синхронизируйте в управлении изделиями
 Not known until the project is checked again	Неизвестно, пока проект не будет проверен снова
 Not led through its control points: see the messages	Не проходит через свои опорные точки: см. сообщения
@@ -2880,7 +2883,7 @@ Switches the options with a condition by the configurator options	Переклю
 Switches to this workspace with its panes at their default places	Переключает на это рабочее пространство с панелями на их местах по умолчанию
 Switches, push buttons and room thermostats	Выключатели, кнопки и комнатные термостаты
 Symbol editor	Редактор символов
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Ошибка импорта таблицы символов: {}
 Symbol to replace	Заменяемый символ
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символы и провода на этом листе рисуются, но не обрабатываются (нет устройств, соединений и отчётов).
@@ -3058,6 +3061,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	Открытый проект — локальная копия восстановления этого проекта. Его изменений нет на сервере проектов, и в копию они не входят.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Открытый проект – локальная копия восстановления. Его изменения не сохранены на сервере проектов; перед открытием общего проекта вы решаете, сохранить их локально или отбросить.
 The open project keeps its own number of undo steps: {}	Открытый проект хранит собственное число шагов отмены: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Открытый символ содержит объекты: импортировать чертёж как новый символ или добавить его к открытому символу?
 The page belongs to a switched-off option – read only	Лист относится к отключённой опции – только чтение
 The page has changed	Страница изменилась
 The page keeps this grid size; the other pages use yours	Лист сохраняет этот шаг сетки; остальные листы используют ваш
@@ -3135,6 +3139,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	Двойное замыкание проверяется при напряжении между фазой и землёй
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Выбранное устройство выделяется на всех страницах: катушка со всеми её контактами, остальные функции устройства
 The selected devices side by side on the selected rail, from its left end	Выбранные устройства рядом друг с другом на выбранной рейке, начиная с её левого конца
+The selected symbol as DXF drawing	Выбранный символ как чертёж DXF
 The service answered with an error ({}): {}	Служба ответила ошибкой ({}): {}
 The service answered with an error: {}	Служба ответила ошибкой: {}
 The service cannot be reached: {}	Служба недоступна: {}

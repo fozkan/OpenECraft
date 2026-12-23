@@ -10,7 +10,7 @@ const FONT: &str = "arial.ttf";
 /// mark.
 pub const HIDDEN_LAYER: &str = "OEC_DATA";
 
-/// The layer of the logic objects of a symbol: connection points and bridges (not drawn on a page).
+/// The layer of the blocks of a symbol: its settings, connection points, dynamic texts, pictures (not drawn on a page).
 pub const LOGIC_LAYER: &str = "OEC_LOGIC";
 
 /// The layer of the markers of virtual blocks (their name in a box, yellow).
@@ -19,6 +19,18 @@ pub const VIRTUAL_LAYER: &str = "OEC_VIRTUAL";
 /// The layer of the bridges of a symbol: a LINE between the two connection points it links.
 pub const BRIDGE_LAYER: &str = "OEC_BRIDGE";
 
+/// The blocks of the drawing of a symbol that hold a connection point, the settings, a dynamic text, an attribute block
+/// and a picture in their fields: what they show is only a marker.
+pub const MARKER_BLOCKS: [&str; 5] = ["OEC_PIN", "OEC_SYMBOL", "OEC_TEXT", "OEC_BLOCK", "OEC_IMAGE"];
+
+/// What the names of the blocks begin with that show and carry a graphic of a symbol no plain DXF object holds; the
+/// name of a placed symbol has no `$`.
+pub const GRAPHIC_BLOCK: &str = "OEC_$GRAPHIC_";
+
+/// Whether a block belongs to the drawing of a symbol: it is no symbol placed on a page.
+pub fn is_logic_block(name: &str) -> bool {
+    MARKER_BLOCKS.contains(&name) || name.starts_with(GRAPHIC_BLOCK)
+}
 
 /// DXF header with line types, the text style and the given layers (name, AutoCAD
 /// colour index).

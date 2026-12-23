@@ -582,7 +582,7 @@ fn symbol_settings_and_pin_settings_come_back_as_fields() {
         default_label: "SICH".into(),
         func: crate::symbols::Func::Terminal,
         pins: vec![
-            crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: true },
+            crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), internal: true, ..Default::default() },
             crate::symlib::UserPin { pos: p(0.0, 5.0), label: "2".into(), ..Default::default() },
         ],
         pin_directions: [(0, 2)].into_iter().collect(),
@@ -652,8 +652,8 @@ fn an_appended_drawing_keeps_the_symbol_and_shifts_its_pins() {
     crate::dxf_geometry::symbol_parts(&symbol_dxf(&drawing)).expect("a DXF drawing").append_to(&mut open);
     assert_eq!(open.prims.len(), 2);
     assert_eq!(open.pins.len(), 3);
-    assert_eq!(open.pins[1].pos, p(15.0, 0.0));
-    assert_eq!(open.pins[2].pos, p(19.0, 0.0));
+    assert_eq!(open.pins[1].pos, p(16.0, 0.0), "on the grid of the connection points");
+    assert_eq!(open.pins[2].pos, p(20.0, 0.0));
     assert_eq!(open.bridges, vec![(1, 2)]);
     assert_eq!(open.letter, "K", "the settings of the open symbol stay");
 }
@@ -708,8 +708,8 @@ fn symbol_and_pin_fields_and_marker_text_have_height_one() {
     };
     let dxf = symbol_dxf(&u);
     assert!(!dxf.contains("40\n2.5000\n"));
-    assert!(dxf.contains("40\n1.0000\n1\n\n2\nNAME\n70\n1\n"));
-    assert!(dxf.contains("40\n1.0000\n1\n\n2\nDESIGNATION\n70\n1\n"), "pin fields");
+    assert!(dxf.contains("40\n1.0000\n1\n\n3\nNAME\n2\nNAME\n70\n1\n"));
+    assert!(dxf.contains("40\n1.0000\n1\n\n3\nDESIGNATION\n2\nDESIGNATION\n70\n1\n"), "pin fields");
     assert!(dxf.contains("40\n1.0000\n1\nSYMBOL\n"), "marker text");
 }
 
@@ -837,4 +837,174 @@ fn default_properties_and_auto_number_come_back() {
     let mut back = crate::model::symlib::UserSymbol { key: "dxf_origin".into(), name: "file".into(), ..Default::default() };
     crate::dxf_geometry::symbol_parts(&symbol_dxf(&u)).expect("a DXF drawing").apply_to(&mut back);
     assert_eq!((back.based_on.as_str(), back.ema_revision.as_deref()), ("iec/relay", Some("7")));
+}
+
+/// `u` exported and read back.
+fn round_trip(u: &UserSymbol) -> UserSymbol {
+    let mut back = UserSymbol { key: u.key.clone(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&symbol_dxf(u)).expect("a DXF drawing").apply_to(&mut back);
+    back
+}
+
+fn pin(x: f32, y: f32, label: &str, when: &str) -> crate::symlib::UserPin {
+    crate::symlib::UserPin { pos: p(x, y), label: label.into(), when: when.into(), ..Default::default() }
+}
+
+fn text(pos: P, text: &str, size: f32, angle: Option<f32>) -> Prim {
+    Prim::Text { pos, text: text.into(), size, anchor: Anchor::Left, angle, color: None }
+}
+
+#[test]
+fn inputs_and_conditions_come_back_whether_they_show_or_not() {
+    use crate::symbols::FieldKind;
+    use crate::symlib::{InputKind, SymbolInput};
+    let when = |when: &str, draw: Prim| Prim::When { when: when.into(), draw: Box::new(draw) };
+    let line = Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false };
+    let corners = [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)];
+    let u = UserSymbol {
+        key: "dxf_inputs".into(),
+        name: "Inputs".into(),
+        inputs: vec![
+            SymbolInput { name: "usb".into(), default: Some("false".into()), ..Default::default() },
+            SymbolInput { name: "outlets".into(), kind: InputKind::Number, default: Some("1".into()), values: vec!["1".into(), "2".into()] },
+        ],
+        prims: vec![
+            when("usb", line.clone()),
+            when("outlets >= 2", when("usb", Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: None })),
+            when("usb", Prim::Field { kind: FieldKind::Pin(1), pos: p(1.0, 1.0), size: 2.0, anchor: Anchor::Left, angle: None }),
+            when("usb", Prim::PartPicture { source: crate::symbols::PictureSource::Part(1), corners, name: String::new(), data: Default::default() }),
+            line,
+        ],
+        pins: vec![pin(0.0, 0.0, "1", ""), pin(8.0, 0.0, "2", "usb"), pin(8.0, 0.0, "3", "outlets >= 2")],
+        // Two of the points lie in one place: the bridges tell them apart.
+        bridges: vec![(0, 2), (0, 1), (1, 2)],
+        ..Default::default()
+    };
+    let back = round_trip(&u);
+    assert_eq!((&back.inputs, &back.prims), (&u.inputs, &u.prims));
+    assert_eq!(back.pins.iter().map(|x| (x.label.as_str(), x.when.as_str())).collect::<Vec<_>>(), [("1", ""), ("2", "usb"), ("3", "outlets >= 2")]);
+    assert_eq!(back.bridges, u.bridges);
+}
+
+#[test]
+fn fills_colours_and_widths_come_back_in_the_order_of_the_graphics() {
+    let square = vec![p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)];
+    let red = Some([255, 0, 0]);
+    let u = UserSymbol {
+        key: "dxf_fill".into(),
+        name: "Fill".into(),
+        prims: vec![
+            Prim::Poly { pts: square.clone(), closed: true, fill: true },
+            Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: true },
+            Prim::Circle { c: p(4.0, 4.0), r: 1.0, fill: true, color: None },
+            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: red },
+            Prim::Poly { pts: square.clone(), closed: true, fill: false },
+            Prim::Path { pts: square, closed: false, fill: false, color: red, width: 0.7, dashed: true },
+            Prim::Text { pos: p(1.0, 1.0), text: "Red".into(), size: 2.0, anchor: Anchor::Center, angle: None, color: red },
+        ],
+        ..Default::default()
+    };
+    assert_eq!(round_trip(&u).prims, u.prims);
+}
+
+#[test]
+fn a_text_keeps_its_place_size_and_angle() {
+    let prims = vec![
+        text(p(1.0, 2.0), "small", 0.8, None),
+        text(p(5.0, 5.0), "up", 2.5, Some(90.0)),
+        text(p(5.0, 9.0), "slanted", 2.0, Some(30.0)),
+        text(p(0.0, 0.0), "over", 2.0, Some(180.0)),
+        text(p(0.0, 0.0), " {braces} ", 2.0, None),
+        text(p(0.0, 0.0), "two\nlines", 2.0, None),
+    ];
+    let u = UserSymbol { key: "dxf_text".into(), name: "Text".into(), prims, pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let back = round_trip(&round_trip(&u));
+    assert_eq!(back.prims.len(), u.prims.len());
+    for (a, b) in back.prims.iter().zip(&u.prims) {
+        let (Prim::Text { pos, text, size, angle, .. }, Prim::Text { pos: pos0, text: text0, size: size0, angle: angle0, .. }) = (a, b) else { panic!("{a:?} for {b:?}") };
+        assert_eq!((text, angle), (text0, angle0));
+        assert!(pos.dist(*pos0) < 0.01 && (size - size0).abs() < 1e-3, "{a:?} for {b:?}");
+    }
+}
+
+#[test]
+fn a_value_no_dxf_text_holds_comes_back_and_the_file_is_ascii() {
+    let name = " Schütz \u{1F600} \\U+0041 ^J ";
+    let long = "Größe 1 ".repeat(100);
+    let u = UserSymbol {
+        key: "dxf_values".into(),
+        name: name.into(),
+        default_function_text: "first\nsecond".into(),
+        default_values: [("Note".to_string(), long.clone())].into_iter().collect(),
+        pins: vec![pin(0.0, 0.0, "Ü1", "")],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.is_ascii());
+    assert!(dxf.lines().all(|l| l.len() <= 255), "a text has at most 255 characters");
+    let back = round_trip(&u);
+    assert_eq!((back.name.as_str(), back.default_function_text.as_str(), back.pins[0].label.as_str()), (name, "first\nsecond", "Ü1"));
+    assert_eq!(back.default_values.get("Note"), Some(&long));
+}
+
+#[test]
+fn a_connection_point_added_or_deleted_in_the_cad_program_moves_the_others() {
+    use crate::symbols::FieldKind;
+    let shows = |i| Prim::Field { kind: FieldKind::Pin(i), pos: p(1.0, 1.0), size: 2.0, anchor: Anchor::Left, angle: None };
+    let u = UserSymbol { key: "dxf_pins".into(), name: "Pins".into(), prims: vec![shows(0), shows(1)], pins: vec![pin(0.0, 0.0, "1", ""), pin(4.0, 0.0, "2", "")], ..Default::default() };
+    let dxf = symbol_dxf(&u);
+    let first = dxf.find("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_PIN\n").expect("a connection point");
+    let end = first + dxf[first..].find("0\nSEQEND\n").expect("its end");
+    let added = "0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_PIN\n10\n8\n20\n-4\n";
+    let parts = crate::dxf_geometry::symbol_parts(&format!("{}{added}{}", &dxf[..first], &dxf[end..])).expect("a DXF drawing");
+    assert_eq!(parts.pins.iter().map(|x| (x.label.as_str(), x.pos)).collect::<Vec<_>>(), [("2", p(4.0, 0.0)), ("", p(8.0, 4.0))]);
+    assert_eq!(parts.prims, vec![shows(0)], "the field of the deleted point is gone, the other shows its point");
+}
+
+#[test]
+fn an_appended_drawing_brings_its_inputs_and_gets_free_designations() {
+    use crate::symbols::FieldKind;
+    use crate::symlib::SymbolInput;
+    let shows = |i, x| Prim::Field { kind: FieldKind::Pin(i), pos: p(x, 1.0), size: 2.0, anchor: Anchor::Left, angle: None };
+    let mut open = UserSymbol { key: "dxf_a".into(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let input = SymbolInput { name: "usb".into(), default: Some("false".into()), ..Default::default() };
+    // Left of its origin: the drawing goes right of the symbol all the same.
+    let drawing = UserSymbol { key: "dxf_b".into(), inputs: vec![input.clone()], prims: vec![shows(1, 0.0)], pins: vec![pin(-4.0, 0.0, "1", ""), pin(0.0, 0.0, "2", "usb"), pin(0.0, 4.0, "1", "usb")], ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&symbol_dxf(&drawing)).expect("a DXF drawing").append_to(&mut open);
+    assert_eq!(open.inputs, vec![input]);
+    assert_eq!(open.pins.iter().map(|x| (x.label.as_str(), x.pos)).collect::<Vec<_>>(), [("1", p(0.0, 0.0)), ("3", p(8.0, 0.0)), ("2", p(12.0, 0.0)), ("3", p(12.0, 4.0))]);
+    assert_eq!(open.prims, vec![shows(2, 12.0)]);
+}
+
+#[test]
+fn blocks_that_multiply_or_measures_that_are_not_finite_are_refused() {
+    let mut blocks = String::new();
+    for i in 0..7 {
+        blocks.push_str(&format!("0\nBLOCK\n2\nB{i}\n10\n0\n20\n0\n"));
+        blocks.push_str(&format!("0\nINSERT\n2\nB{}\n10\n0\n20\n0\n", i + 1).repeat(10));
+        blocks.push_str("0\nENDBLK\n");
+    }
+    // The last block draws nothing: what counts is the work of reading it 100,000,000 times.
+    blocks.push_str("0\nBLOCK\n2\nB7\n10\n0\n20\n0\n0\nENDBLK\n");
+    let bomb = format!("0\nSECTION\n2\nBLOCKS\n{blocks}0\nENDSEC\n0\nSECTION\n2\nENTITIES\n{}0\nENDSEC\n0\nEOF\n", "0\nINSERT\n2\nB0\n10\n0\n20\n0\n".repeat(10));
+    assert!(crate::dxf_geometry::symbol_parts(&bomb).is_err());
+    let filled = Prim::Circle { c: p(4.0, 4.0), r: 2.5, fill: true, color: None };
+    let dxf = symbol_dxf(&UserSymbol { key: "dxf_inf".into(), prims: vec![filled], ..Default::default() });
+    assert!(dxf.contains("\"r\":2.5"));
+    let parts = crate::dxf_geometry::symbol_parts(&dxf.replace("\"r\":2.5", "\"r\":1e300")).expect("a DXF drawing");
+    assert!(!parts.prims.is_empty() && parts.prims.iter().all(|x| !matches!(x, Prim::Circle { r, .. } if !r.is_finite())), "read as it is drawn: {:?}", parts.prims);
+}
+
+#[test]
+fn the_layers_of_a_symbol_are_only_in_its_drawing() {
+    let page = pages_dxf_with(&demo_project(), &Analysis::build(&demo_project()), &[1], true);
+    assert!(!page.contains(LOGIC_LAYER) && !page.contains(BRIDGE_LAYER));
+    assert!(symbol_dxf(&UserSymbol::default()).contains(BRIDGE_LAYER));
+}
+
+#[test]
+fn a_drawing_scaled_beyond_every_number_gives_no_graphic() {
+    let text = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nB\n10\n0\n20\n0\n0\nLINE\n10\n1e30\n20\n0\n11\n0\n21\n1\n0\nENDBLK\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nINSERT\n2\nB\n10\n0\n20\n0\n41\n1e30\n0\nENDSEC\n0\nEOF\n";
+    let parts = crate::dxf_geometry::symbol_parts(text).expect("a DXF drawing");
+    assert_eq!((parts.prims.len(), parts.skipped), (0, 1));
 }

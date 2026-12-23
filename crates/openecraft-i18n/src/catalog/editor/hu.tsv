@@ -247,6 +247,7 @@ Another variant of an existing macro with this name (e.g. B), chosen when insert
 Answer the open question first, then drop the project again	Először válaszoljon a nyitott kérdésre, majd húzza ide újra a projektet
 Any project file: its settings, forms, structure, potentials and pages start the new project	Bármely projektfájl: a beállításai, űrlapjai, struktúrája, potenciáljai és oldalai képezik az új projekt kiindulópontját
 Appearance	Megjelenés
+Append to the open symbol	Hozzáfűzés a megnyitott szimbólumhoz
 Applies to all wires of this connection; automatic numbering keeps manual numbers	Az összeköttetés összes vezetékére vonatkozik; az automatikus számozás megtartja a kézi számokat
 Applies to report pages, the PDF and the print export.	A kimutatásoldalakra, a PDF-re és a nyomtatási exportra vonatkozik.
 Apply conditions	Feltételek alkalmazása
@@ -1301,6 +1302,7 @@ Import GSDML / ESI…	GSDML / ESI importálása…
 Import KiCad board as device…	KiCad NYÁK importálása készülékként…
 Import PDF comments…	PDF-megjegyzések importálása…
 Import a file of another system to see what it changes in the project.	Importáljon egy másik rendszerből származó fájlt, hogy lássa, mit módosít a projektben.
+Import as new symbol	Importálás új szimbólumként
 Import changes	Importált változások
 Import check scheme…	Ellenőrzési séma importálása…
 Import failed: {}	Sikertelen importálás: {}
@@ -1854,6 +1856,7 @@ Not every setting of the settings files of this computer could be read	A számí
 Not found: {}	Nem található: {}
 Not imported, as a standard of the project has them: {}	Nincs importálva, mert a projekt egyik szabványában megvannak: {}
 Not imported, as the project has newer revisions of them: {}	Nincs importálva, mert a projektben újabb revíziójuk van: {}
+Not imported: {} objects	Nem importált objektumok: {}
 Not in the EPLAN master data: {}	Nincs az EPLAN-törzsadatokban: {}
 Not in the project parts – synchronize in parts management	Nincs a projekt alkatrészei között – szinkronizálja az alkatrészkezelésben
 Not known until the project is checked again	Nem ismert, amíg a projektet újra nem ellenőrzik
@@ -2886,7 +2889,7 @@ Switches the options with a condition by the configurator options	A feltétellel
 Switches to this workspace with its panes at their default places	Átvált erre a munkaterületre, a panelek az alapértelmezett helyükön
 Switches, push buttons and room thermostats	Kapcsolók, nyomógombok és szobatermosztátok
 Symbol editor	Szimbólumszerkesztő
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
 Symbol table import failed: {}	Sikertelen szimbólumtábla-importálás: {}
 Symbol to replace	Cserélendő szimbólum
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Az oldal szimbólumai és vezetékei megjelennek, de nincsenek kiértékelve (nincsenek készülékek, összeköttetések vagy kimutatások).
@@ -3065,6 +3068,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	A megnyitott projekt ennek a projektnek a helyi helyreállítási másolata. Módosításai nincsenek a projektszerveren, és nem részei a másolatnak.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	A megnyitott projekt helyi helyreállítási másolat. A módosításai nincsenek mentve a projektkiszolgálón; mielőtt a megosztott projekt megnyílik, eldöntheti, hogy helyben menti vagy elveti őket.
 The open project keeps its own number of undo steps: {}	A megnyitott projektnek saját visszavonási lépésszáma van: {}
+The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	A megnyitott szimbólum objektumokat tartalmaz: új szimbólumként importálja a rajzot, vagy hozzáfűzi a megnyitott szimbólumhoz?
 The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott
 The page keeps this grid size; the other pages use yours	Az oldal megtartja ezt a rácsméretet; a többi oldal az Önét használja
@@ -3141,6 +3145,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	A második hibát a fázis–föld feszültséggel ellenőrzi
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	A kijelölt készülék minden oldalon ki van emelve: a tekercs az összes érintkezőjével, a készülék többi funkciója
 The selected devices side by side on the selected rail, from its left end	A kijelölt készülékek egymás mellett a kijelölt sínen, annak bal végétől
+The selected symbol as DXF drawing	A kijelölt szimbólum DXF-rajzként
 The service answered with an error ({}): {}	A szolgáltatás hibával válaszolt ({}): {}
 The service answered with an error: {}	A szolgáltatás hibával válaszolt: {}
 The service cannot be reached: {}	A szolgáltatás nem érhető el: {}

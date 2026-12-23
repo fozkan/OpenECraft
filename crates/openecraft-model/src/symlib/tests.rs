@@ -141,3 +141,12 @@ fn a_property_block_is_taken_by_a_window() {
     assert_eq!(within(&u, window, false), vec![Hit::Prim(0)]);
     assert_eq!(all(&u), vec![Hit::Prim(0)]);
 }
+
+#[test]
+fn a_turned_text_and_one_with_a_condition_are_taken_where_they_are() {
+    use crate::symbols::{Anchor, Prim};
+    let up = Prim::Text { pos: crate::geom::p(0.0, 0.0), text: "Motor".into(), size: 2.0, anchor: Anchor::Left, angle: Some(90.0), color: None };
+    let u = UserSymbol { prims: vec![Prim::When { when: "usb".into(), draw: Box::new(up) }], ..Default::default() };
+    let b = hit_bounds(&u, Hit::Prim(0)).expect("a box");
+    assert!(b.height() > b.width() && b.max.y < 0.1, "it runs upwards: {b:?}");
+}
