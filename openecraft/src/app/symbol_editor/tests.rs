@@ -281,7 +281,7 @@ fn an_edit_of_a_symbol_no_longer_there_is_refused_and_changes_nothing() {
 fn a_symbol_with_a_measure_that_is_not_a_number_is_drawn_without_writing() {
     let (ctx, mut app) = app_with_symbols();
     let mut prj = openecraft_core::model::Project::clone(&app.session.prj);
-    prj.symbols[0].prims.push(Prim::Line { a: p(f32::NAN, 0.0), b: p(1.0, 1.0), dashed: false });
+    prj.symbols[0].prims.push(Prim::Line { a: p(f32::NAN, 0.0), b: p(1.0, 1.0), dashed: false, color: None, width: 0.0 });
     app.replace_project(prj, None);
     app.session.commit(true);
     app.symed.sel = Some(app.session.prj.symbols[0].key.clone());
@@ -416,7 +416,7 @@ fn app_with_inputs() -> (egui::Context, App) {
         SymbolInput { name: "outlets".into(), kind: InputKind::Number, default: Some("1".into()), values: ["1", "2", "3"].map(String::from).into() },
         SymbolInput { name: "text".into(), kind: InputKind::Text, ..Default::default() },
     ];
-    u.prims.push(Prim::When { when: "usb".into(), draw: Box::new(Prim::Line { a: p(40.0, 40.0), b: p(48.0, 40.0), dashed: false }) });
+    u.prims.push(Prim::When { when: "usb".into(), draw: Box::new(Prim::Line { a: p(40.0, 40.0), b: p(48.0, 40.0), dashed: false, color: None, width: 0.0 }) });
     u.pins.push(UserPin { pos: p(40.0, 48.0), label: "D".into(), when: "usb".into(), ..Default::default() });
     let key = u.key.clone();
     app.replace_project(prj, None);

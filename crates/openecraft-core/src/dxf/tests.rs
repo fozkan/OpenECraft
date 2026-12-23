@@ -542,9 +542,9 @@ fn a_symbol_drawing_reads_back_as_the_same_graphics_pins_and_bridges() {
         key: "dxf_round".into(),
         name: "Round".into(),
         prims: vec![
-            crate::symbols::Prim::Line { a: p(2.0, 3.0), b: p(8.0, 3.0), dashed: false },
+            crate::symbols::Prim::Line { a: p(2.0, 3.0), b: p(8.0, 3.0), dashed: false, color: None, width: 0.0 },
             crate::symbols::Prim::Circle { c: p(5.0, 9.0), r: 2.0, fill: false, color: None },
-            crate::symbols::Prim::Poly { pts: vec![p(2.0, 12.0), p(8.0, 12.0), p(5.0, 15.0)], closed: true, fill: false },
+            crate::symbols::Prim::Poly { pts: vec![p(2.0, 12.0), p(8.0, 12.0), p(5.0, 15.0)], closed: true, fill: false, color: None, width: 0.0 },
         ],
         pins: vec![
             crate::symlib::UserPin { pos: p(2.0, 3.0), label: "1".into(), ..Default::default() },
@@ -609,7 +609,7 @@ fn a_symbol_imports_at_the_position_it_was_exported_from() {
     let u = crate::model::symlib::UserSymbol {
         key: "dxf_place".into(),
         name: "Place".into(),
-        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: None, width: 0.0 }],
         pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
         ..Default::default()
     };
@@ -636,7 +636,7 @@ fn an_appended_drawing_keeps_the_symbol_and_shifts_its_pins() {
         key: "dxf_open".into(),
         name: "Open".into(),
         letter: "K".into(),
-        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: None, width: 0.0 }],
         pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
         ..Default::default()
     };
@@ -644,7 +644,7 @@ fn an_appended_drawing_keeps_the_symbol_and_shifts_its_pins() {
         key: "dxf_part".into(),
         name: "Part".into(),
         letter: "X".into(),
-        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(4.0, 0.0), dashed: false }],
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(4.0, 0.0), dashed: false, color: None, width: 0.0 }],
         pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "A".into(), ..Default::default() }, crate::symlib::UserPin { pos: p(4.0, 0.0), label: "B".into(), ..Default::default() }],
         bridges: vec![(0, 1)],
         ..Default::default()
@@ -702,7 +702,7 @@ fn symbol_and_pin_fields_and_marker_text_have_height_one() {
     let u = crate::model::symlib::UserSymbol {
         key: "dxf_height".into(),
         name: "Height".into(),
-        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: None, width: 0.0 }],
         pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
         ..Default::default()
     };
@@ -719,7 +719,7 @@ fn the_symbol_block_sits_below_the_objects_and_is_inserted_at_its_centre() {
     let u = crate::model::symlib::UserSymbol {
         key: "dxf_block".into(),
         name: "Block".into(),
-        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false }],
+        prims: vec![crate::symbols::Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: None, width: 0.0 }],
         ..Default::default()
     };
     let dxf = symbol_dxf(&u);
@@ -859,7 +859,7 @@ fn inputs_and_conditions_come_back_whether_they_show_or_not() {
     use crate::symbols::FieldKind;
     use crate::symlib::{InputKind, SymbolInput};
     let when = |when: &str, draw: Prim| Prim::When { when: when.into(), draw: Box::new(draw) };
-    let line = Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false };
+    let line = Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color: None, width: 0.0 };
     let corners = [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)];
     let u = UserSymbol {
         key: "dxf_inputs".into(),
@@ -894,11 +894,11 @@ fn fills_colours_and_widths_come_back_in_the_order_of_the_graphics() {
         key: "dxf_fill".into(),
         name: "Fill".into(),
         prims: vec![
-            Prim::Poly { pts: square.clone(), closed: true, fill: true },
-            Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: true },
+            Prim::Poly { pts: square.clone(), closed: true, fill: true, color: None, width: 0.0 },
+            Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: true, color: None, width: 0.0 },
             Prim::Circle { c: p(4.0, 4.0), r: 1.0, fill: true, color: None },
             Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: red },
-            Prim::Poly { pts: square.clone(), closed: true, fill: false },
+            Prim::Poly { pts: square.clone(), closed: true, fill: false, color: None, width: 0.0 },
             Prim::Path { pts: square, closed: false, fill: false, color: red, width: 0.7, dashed: true },
             Prim::Text { pos: p(1.0, 1.0), text: "Red".into(), size: 2.0, anchor: Anchor::Center, angle: None, color: red },
         ],

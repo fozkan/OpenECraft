@@ -162,7 +162,7 @@ fn pins_on_one_point_are_written_as_one_designation() {
     let (top, bottom) = (p(0.0, -4.0), p(0.0, 4.0));
     kit.prj.symbols.push(UserSymbol {
         key: "user:poles".into(),
-        prims: vec![Prim::Line { a: top, b: bottom, dashed: false }],
+        prims: vec![Prim::Line { a: top, b: bottom, dashed: false, color: None, width: 0.0 }],
         pins: [top, bottom, top, bottom, top, bottom].iter().enumerate().map(|(i, q)| UserPin { pos: *q, label: (i + 1).to_string(), internal: false, ..Default::default() }).collect(),
         ..Default::default()
     });
@@ -203,8 +203,8 @@ fn four_pole(kit: &mut Kit) -> u64 {
     let mut prims = Vec::new();
     let mut pins = Vec::new();
     for (k, x) in x.iter().enumerate() {
-        prims.push(Prim::Line { a: p(*x, 0.0), b: p(*x, 5.0), dashed: false });
-        prims.push(Prim::Line { a: p(*x, 10.0), b: p(*x, 15.0), dashed: false });
+        prims.push(Prim::Line { a: p(*x, 0.0), b: p(*x, 5.0), dashed: false, color: None, width: 0.0 });
+        prims.push(Prim::Line { a: p(*x, 10.0), b: p(*x, 15.0), dashed: false, color: None, width: 0.0 });
         pins.push(UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false, ..Default::default() });
     }
     for (k, x) in x.iter().enumerate() {

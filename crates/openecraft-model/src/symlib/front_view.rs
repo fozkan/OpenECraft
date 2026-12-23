@@ -86,7 +86,7 @@ fn fit(symbol: &UserSymbol, width: f32, height: f32) -> Option<Model2d> {
         .filter_map(|g| {
             Some(match g.plain() {
                 Prim::Line { a, b, .. } => Prim2d::Line { a: point(*a), b: point(*b) },
-                Prim::Poly { pts, closed, fill } | Prim::Path { pts, closed, fill, .. } => {
+                Prim::Poly { pts, closed, fill, .. } | Prim::Path { pts, closed, fill, .. } => {
                     Prim2d::Polyline { pts: pts.iter().copied().map(point).collect(), closed: *closed, fill: *fill }
                 }
                 Prim::Circle { c, r, fill, .. } => Prim2d::Circle { c: point(*c), r: r * scale, fill: *fill },

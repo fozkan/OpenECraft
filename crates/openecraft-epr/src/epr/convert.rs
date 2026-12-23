@@ -219,7 +219,7 @@ fn helper(key: &str, name: &str, func: Func, prims: Vec<Prim>, pins: Vec<P>) -> 
 /// The symbols that stand for terminals, busbars and references of the old program.
 fn helper_symbol(key: &str) -> UserSymbol {
     let field = |kind, x: f32, y: f32, size, anchor| Prim::Field { kind, pos: p(x, y), size, anchor, angle: None };
-    let arrow = || Prim::Poly { pts: vec![p(0.0, -1.2), p(2.4, 0.0), p(0.0, 1.2)], closed: true, fill: false };
+    let arrow = || Prim::Poly { pts: vec![p(0.0, -1.2), p(2.4, 0.0), p(0.0, 1.2)], closed: true, fill: false, color: None, width: 0.0 };
     match key {
         TERMINAL => helper(
             key,

@@ -5,6 +5,7 @@
 
 use super::*;
 use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
+use openecraft_core::collab::Right;
 use openecraft_core::compare::changes::ObjectChange;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;

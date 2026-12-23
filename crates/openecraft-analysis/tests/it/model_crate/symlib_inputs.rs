@@ -17,7 +17,7 @@ fn socket(key: &str) -> UserSymbol {
             SymbolInput { name: "outlets".into(), kind: InputKind::Number, default: Some("1".into()), values: vec![] },
             SymbolInput { name: "usb".into(), kind: InputKind::Bool, default: Some("false".into()), values: vec![] },
         ],
-        prims: vec![Prim::Line { a: p(0.0, -8.0), b: p(0.0, 0.0), dashed: false }, Prim::When { when: "usb".into(), draw: Box::new(text("USB")) }],
+        prims: vec![Prim::Line { a: p(0.0, -8.0), b: p(0.0, 0.0), dashed: false, color: None, width: 0.0 }, Prim::When { when: "usb".into(), draw: Box::new(text("USB")) }],
         pins: vec![pin(0.0, "L", ""), pin(4.0, "D", "usb"), pin(8.0, "N", "")],
         ..Default::default()
     }
