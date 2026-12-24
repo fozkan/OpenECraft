@@ -14,8 +14,11 @@ impl App {
         let title = if probe.dragged == Some(Dragged::Section(id)) { title.weak() } else { title.strong() };
         let header = egui::CollapsingHeader::new(title).id_salt(("section", id)).default_open(true).show(ui, |ui| self.page_node(ui, view, g, probe));
         let mut action = header.body_returned.unwrap_or(PageAction::None);
-        let r = header.header_response.interact(egui::Sense::drag());
-        r.dnd_set_drag_payload(Dragged::Section(id));
+        let mut r = header.header_response.clone();
+        if probe.enabled {
+            r = r.interact(egui::Sense::drag());
+            r.dnd_set_drag_payload(Dragged::Section(id));
+        }
         let bottom = header.body_response.as_ref().map_or(r.rect.bottom(), |b| b.rect.bottom());
         probe.section(prj, &header.header_response, bottom, id);
         let siblings = sections::get(prj, id).map(|s| sections::children(prj, s.parent)).unwrap_or_default();

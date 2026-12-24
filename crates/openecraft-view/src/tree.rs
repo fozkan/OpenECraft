@@ -688,13 +688,19 @@ impl Grouping<'_> {
 
 /// The title of a row in a group ([`TreeNode::structured`]).
 pub fn row_title(prj: &Project, def: &ViewDef, row: &Row, structured: bool) -> String {
+    match &row.item {
+        Some(_) if !def.leaf.trim().is_empty() => shown(value_of(prj, row, &def.leaf)),
+        Some(item) => item.title(),
+        None => object_title(prj, def, &row.object, structured),
+    }
+}
+
+/// [`row_title`] of a row that is its object alone (a device, a page, a cable).
+pub fn object_title(prj: &Project, def: &ViewDef, object: &Object, structured: bool) -> String {
     if !def.leaf.trim().is_empty() {
-        return shown(value_of(prj, row, &def.leaf));
+        return shown(value(prj, object, &def.leaf, &mut true));
     }
-    if let Some(item) = &row.item {
-        return item.title();
-    }
-    match &row.object {
+    match object {
         Object::Device(tag) => device_title(prj, tag, structured),
         other => other.title(prj),
     }

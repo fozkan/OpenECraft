@@ -160,6 +160,9 @@ impl App {
                         if icons::button(ui, def.icon, tr(def.title)).clicked() {
                             dock_back = true;
                         }
+                        if let Pane::Navigator(tab) = pane {
+                            self.view_menu(ui, tab);
+                        }
                     });
                 });
                 ui.separator();

@@ -1,10 +1,12 @@
 //! Review: comments with status and replies, redline / greenline markup (the
 //! "Review" tab of the navigator and the review tools of the toolbar). The list of comments comes
-//! from the shipped view `comments` (roadmap 2.41 PR 8, [`CommentsView`]).
+//! from the view chosen ([`PaneViews`], roadmap 2.41 PR 8, [`CommentsView`]).
 
 use super::edit_copy;
+use super::pane_views::{self, PaneViews};
 use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
+use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::geom::P;
 use openecraft_core::review::{self, Hit, Markup, Pen, Record, Reply, Review, Status};
 use openecraft_api::Plugins;
@@ -30,42 +32,46 @@ pub struct ReviewUi {
     pub comments: CommentsView,
 }
 
-/// The shipped view the list of comments shows.
-pub const VIEW: &str = "comments";
-
-/// The comments of the shipped view `comments`, made by the session once per change of the
+/// The comments of the view chosen, made by the session once per change of the
 /// project ([`Session::view`]); the switches of the pane are applied when it is drawn
 /// ([`ReviewUi::shown_comments`]).
 #[derive(Default)]
 pub struct CommentsView {
     /// Drawn since the last [`ReviewUi::update`]: a hidden pane asks for nothing.
     shown: bool,
-    /// The generation of the project the comments were asked for in; none while hidden.
-    asked: Option<u64>,
-    rows: Vec<CommentRow>,
+    /// The generation of the project and the language the comments were asked for in; none while hidden.
+    asked: Option<(u64, openecraft_i18n::Lang)>,
+    /// The view last asked for.
+    def: ViewDef,
+    /// The comments below the heading of their group.
+    groups: Vec<(String, Vec<CommentRow>)>,
     pub error: Option<String>,
 }
 
 impl ReviewUi {
     /// Brings the comments up to date, if the pane was drawn since the last call; before the panes
     /// are drawn, while the index is in the session.
-    pub fn update(&mut self, session: &mut Session, plugins: &Plugins) {
+    pub fn update(&mut self, session: &mut Session, plugins: &Plugins, views: &PaneViews) {
         let v = &mut self.comments;
         if !std::mem::take(&mut v.shown) {
             v.asked = None;
             return;
         }
-        if v.asked == Some(session.prj.generation()) {
+        let def = views.shown(plugins, &session.prj, ReportRoot::Comment);
+        let asked = Some((session.prj.generation(), openecraft_i18n::lang()));
+        if v.def == def && v.asked == asked {
             return;
         }
-        v.asked = Some(session.prj.generation());
-        match session.view(plugins, VIEW, &ViewParams::default()) {
+        v.def = def;
+        v.asked = asked;
+        match session.view(plugins, &v.def.name, &ViewParams::default()) {
             Ok((tree, rows)) => {
-                v.rows = tree.rows.iter().filter_map(|&i| rows.rows[i].comment().cloned()).collect();
-                v.error = None;
+                let comments = |at: Vec<usize>| at.into_iter().filter_map(|i| rows.rows[i].comment().cloned()).collect();
+                v.groups = pane_views::groups(&v.def, &tree, &[]).into_iter().map(|(heading, at)| (heading, comments(at))).collect();
+                v.error = rows.error.clone();
             }
             Err(e) => {
-                v.rows.clear();
+                v.groups.clear();
                 v.error = Some(e);
             }
         }
@@ -74,15 +80,16 @@ impl ReviewUi {
     /// Whether the comments are those of the project of the moment: if not, the pane asks for
     /// another frame.
     pub fn is_current(&self, session: &Session) -> bool {
-        self.comments.asked == Some(session.prj.generation())
+        self.comments.asked == Some((session.prj.generation(), openecraft_i18n::lang()))
     }
 
     /// The comments the switches keep: those of the page `page` unless all pages are listed, done
-    /// ones only when asked for or selected (`selected`). Marks the pane drawn.
-    pub fn shown_comments(&mut self, page: usize, selected: Option<Target>) -> Vec<&CommentRow> {
+    /// ones only when asked for or selected (`selected`), each with the heading of its group. Marks
+    /// the pane drawn.
+    pub fn shown_comments(&mut self, page: usize, selected: Option<Target>) -> Vec<(&str, &CommentRow)> {
         self.comments.shown = true;
         let keep = |c: &&CommentRow| (self.all_pages || c.page == Some(page)) && (self.show_done || !c.status.is_done() || selected == Some(Target::Comment { id: c.id, row: c.row }));
-        self.comments.rows.iter().filter(keep).collect()
+        self.comments.groups.iter().flat_map(|(heading, rows)| rows.iter().filter(keep).map(|c| (heading.as_str(), c))).collect()
     }
 
     /// Selects what the canvas or the requests pane hit.

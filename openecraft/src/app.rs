@@ -309,8 +309,6 @@ pub struct App {
     arrange_ui: arrange_ui::ArrangeUi,
     show_xref: bool,
     find_ui: find_ui::FindUi,
-    /// Pages tab grouped by structure.
-    page_tree: bool,
     /// A page or section dragged in the Pages tab.
     page_drag: page_dnd::DragState,
     /// Macros, terminal strips, PLC overview, revisions.
@@ -780,7 +778,6 @@ impl App {
             arrange_ui: Default::default(),
             show_xref: false,
             find_ui: Default::default(),
-            page_tree: false,
             page_drag: Default::default(),
             eng: Default::default(),
             macro_lib: macro_lib.unwrap_or_default(),
@@ -2282,14 +2279,14 @@ impl eframe::App for App {
         self.scroll_nav = now != self.last_selection;
         self.last_selection = now;
         // While the index is in the session: the panes drawn last frame ask for their views.
-        self.devices_pane.update(&ctx, &mut self.session, &self.plugins, &self.work_area);
-        self.connections_pane.update(&mut self.session, &self.plugins);
-        self.cables_pane.update(&mut self.session, &self.plugins);
-        self.plc_pane.update(&mut self.session, &self.plugins);
-        self.strips_pane.update(&mut self.session, &self.plugins);
-        self.unplaced_pane.update(&mut self.session, &self.plugins, &self.parts_db);
-        self.check_ui.update(&mut self.session, &self.plugins);
-        self.review_ui.update(&mut self.session, &self.plugins);
+        self.devices_pane.update(&ctx, &mut self.session, &self.plugins, &self.shell.pane_views, &self.work_area);
+        self.connections_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.cables_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.plc_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.strips_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.unplaced_pane.update(&mut self.session, &self.plugins, &self.shell.pane_views, &self.parts_db);
+        self.check_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
+        self.review_ui.update(&mut self.session, &self.plugins, &self.shell.pane_views);
         let idx = std::mem::take(&mut self.session.index);
 
         self.load_languages(&ctx);

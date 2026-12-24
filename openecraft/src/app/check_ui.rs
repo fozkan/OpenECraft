@@ -58,7 +58,7 @@ impl App {
                 }
                 ui.toggle_value(&mut st.accepted, tr_fmt!("Accepted ({})", accepted)).on_hover_text(tr("Show the messages accepted as checked"));
                 ui.toggle_value(&mut st.current_page, tr("This page")).on_hover_text(tr("Only messages of the current page"));
-                ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(140.0));
+                ui.add_enabled(openecraft_panes::app::pane_views::takes_filter(&st.view.def), egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(140.0));
                 let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
                 ui.menu_button(tr("Check part of the project"), |ui| {
                     let run = |scope| openecraft_api::CheckRun { scope, ..Default::default() };
@@ -122,6 +122,9 @@ impl App {
         if !self.check_ui.is_current(&self.session) {
             // The messages follow in the next frame (`CheckUi::update`).
             ui.ctx().request_repaint();
+        }
+        if let Some(e) = &self.check_ui.view.error {
+            ui.label(e.as_str());
         }
         let groups = self.check_ui.shown(page);
         let prj = &self.session.prj;

@@ -52,6 +52,7 @@ pub mod insert_center_ui;
 pub mod navigator;
 pub mod plc_pane;
 pub mod strips_pane;
+pub mod pane_views;
 pub mod unplaced_pane;
 pub mod devices_pane;
 pub mod numbering_ui;
@@ -169,6 +170,8 @@ pub struct ShellState {
     pub sides: crate::dock::Sides,
     /// Windows of their own with panes (current workspace).
     pub windows: crate::pane_windows::PaneWindows,
+    /// The views chosen for the navigator panes.
+    pub pane_views: pane_views::PaneViews,
     /// Panes hidden to an edge of the dock (current workspace).
     pub hidden: crate::dock::Hidden,
     /// The wiring and mounting assistants hide the details of the current step.
@@ -257,6 +260,7 @@ impl Default for ShellState {
             open_dialogs: Vec::new(),
             sides: crate::dock::Sides::default(),
             windows: crate::pane_windows::PaneWindows::default(),
+            pane_views: Default::default(),
             hidden: crate::dock::Hidden::default(),
             workbench_details_hidden: false,
             checklist_follows: true,

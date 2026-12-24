@@ -98,6 +98,10 @@ Navigators, filters, tree views and property overviews are one stored item, the 
   before; it flattens the tree into lines of one height (groups, devices, the places of an open device) and draws
   only those on screen, so an idle frame evaluates no row and makes no title. The project server's page groups its
   devices with the same view.
+- **Choosing.** A navigator pane draws the view its user chose among those of its root (`PaneViews`, `Choose view` in
+  the pane menu): shipped, of plugins or of the project. The choice is in the user's shell state by the name of the
+  view; in a project without that view the pane draws the shipped one. The Pages pane drags rows only in a view that
+  lists all pages by section. The other panes put the levels they do not group by themselves above their lists as headings.
 - **Views of the analysis.** The root `wire_unit` lists the numbering units of the connections (`wirenum::units`),
   each the object of its first wire (`wire:<id>`) with its number, connection points and net name read without the
   interpreter (`wire.number`, `wire.points`, `wire.name`). The session builds such a view once per analysis

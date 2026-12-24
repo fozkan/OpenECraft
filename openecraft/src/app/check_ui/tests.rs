@@ -226,7 +226,7 @@ fn choosing_a_check_scheme_in_the_pane_is_one_step_that_undoes() {
 /// category and per message its text, page, object and check.
 fn listed(st: &mut CheckUi, session: &mut Session, page: usize) -> Vec<(String, Vec<[String; 4]>)> {
     st.shown(page);
-    st.update(session, &plugins());
+    st.update(session, &plugins(), &Default::default());
     assert!(st.is_current(session));
     st.shown(page).into_iter().map(|(c, rows)| (c.to_string(), rows.iter().map(|r| [r.issue.message(), r.page.clone(), r.object.clone(), r.check.clone()]).collect())).collect()
 }

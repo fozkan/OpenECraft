@@ -51,21 +51,21 @@ fn navigator_plugs(prj: &Project, an: &Analysis) -> Groups {
 
 /// What the pane draws now.
 fn pane_groups(pane: &StripsPane) -> (Groups, Groups) {
-    let strips = pane.kept.strips.iter().map(|(tag, list)| (tag.clone(), list.iter().map(|t| (t.title(), t.place, t.spare.then(|| t.label.clone()))).collect()));
-    let plugs = pane.kept.plugs.iter().map(|(tag, list)| (tag.clone(), list.iter().map(|p| (p.title(), p.place, p.place.is_none().then(|| p.label.clone()))).collect()));
+    let strips = pane.kept.strips.iter().flat_map(|g| &g.1).map(|(tag, list)| (tag.clone(), list.iter().map(|t| (t.title(), t.place, t.spare.then(|| t.label.clone()))).collect()));
+    let plugs = pane.kept.plugs.iter().flat_map(|g| &g.1).map(|(tag, list)| (tag.clone(), list.iter().map(|p| (p.title(), p.place, p.place.is_none().then(|| p.label.clone()))).collect()));
     (strips.collect(), plugs.collect())
 }
 
 fn updated(s: &mut Session) -> StripsPane {
     let mut pane = StripsPane { shown: true, ..Default::default() };
-    pane.update(s, &plugins());
+    pane.update(s, &plugins(), &PaneViews::default());
     assert_eq!(pane.error, None);
     pane
 }
 
 /// A frame of the pane as the editor draws it: the views brought up to date, then the pane.
 fn frame(ctx: &egui::Context, pane: &mut StripsPane, s: &mut Session) {
-    pane.update(s, &plugins());
+    pane.update(s, &plugins(), &PaneViews::default());
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() }, |ui| {
         pane.ui(ui, s, true);
     })
@@ -100,13 +100,31 @@ fn a_strip_without_terminals_is_listed_and_shows_its_new_spare() {
     let mut s = session(prj);
     let pane = updated(&mut s);
     assert_eq!(pane_groups(&pane).0, navigator_strips(&s.prj));
-    assert!(pane.kept.strips.iter().any(|g| g.0 == "-X99" && g.1.is_empty()));
+    assert!(pane.kept.strips[0].1.iter().any(|g| g.0 == "-X99" && g.1.is_empty()));
     s.edit(Origin::default(), "spare", |p| {
         strips::add_spare(p, "-X99").unwrap();
     });
     assert!(!pane.is_current(&s));
-    let strips = updated(&mut s).kept.strips;
+    let strips = updated(&mut s).kept.strips.remove(0).1;
     assert!(strips.iter().any(|g| g.0 == "-X99" && g.1.len() == 1 && g.1[0].spare));
+}
+
+/// A view with a filter cannot tell whether it keeps a strip that has no row.
+#[test]
+fn a_strip_without_terminals_is_listed_only_in_a_view_without_a_filter() {
+    let mut prj = sample::demo_project();
+    prj.strips.insert("-X99".into(), Default::default());
+    let view = |name: &str, filter: &str| ViewDef { name: name.into(), root: ReportRoot::StripTerminal, filter: filter.into(), ..Default::default() };
+    prj.forms.view_defs = vec![view("all", ""), view("some", "strip.spare")];
+    let mut s = session(prj);
+    for (name, listed) in [("all", true), ("some", false)] {
+        let mut views = PaneViews::default();
+        views.choose(&ReportRoot::StripTerminal, name);
+        let mut pane = StripsPane { shown: true, ..Default::default() };
+        pane.update(&mut s, &plugins(), &views);
+        assert_eq!(pane.error, None);
+        assert_eq!(pane_groups(&pane).0.iter().any(|g| g.0 == "-X99"), listed, "{name}");
+    }
 }
 
 #[test]
@@ -118,7 +136,7 @@ fn an_idle_frame_evaluates_no_terminal_and_an_edit_all_of_them_once() {
     assert_eq!(s.views_evaluated(), 0, "the first frame shows the pane, the next one asks for the views");
     frame(&ctx, &mut pane, &mut s);
     let all = s.views_evaluated();
-    assert_eq!(all, pane.kept.strips.iter().map(|g| g.1.len()).sum::<usize>() + pane.kept.plugs.iter().map(|g| g.1.len()).sum::<usize>());
+    assert_eq!(all, pane.kept.strips.iter().flat_map(|g| &g.1).map(|g| g.1.len()).sum::<usize>() + pane.kept.plugs.iter().flat_map(|g| &g.1).map(|g| g.1.len()).sum::<usize>());
     assert!(all > 0);
     for _ in 0..3 {
         frame(&ctx, &mut pane, &mut s);

@@ -35,7 +35,7 @@ fn navigator_cables(prj: &Project) -> Vec<(String, Vec<Core>)> {
 /// The cables the pane lists now, with the wires of their cores as the connections read them.
 fn pane_cables(pane: &CablesPane, s: &Session) -> Vec<(String, Vec<Core>)> {
     let wires = openecraft_core::render::cable_wires(&s.prj, &s.analysis.connections);
-    pane.tags().iter().map(|t| (t.clone(), wires.get(t).into_iter().flatten().map(|(pi, id, core)| (core.clone(), *pi, *id)).collect())).collect()
+    pane.tags().map(|t| (t.clone(), wires.get(t).into_iter().flatten().map(|(pi, id, core)| (core.clone(), *pi, *id)).collect())).collect()
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
         let mut s = Session::new(prj, None);
         s.analysis = openecraft_core::analysis::Analysis::build(&s.prj);
         let mut pane = CablesPane { shown: true, ..Default::default() };
-        pane.update(&mut s, &plugins());
+        pane.update(&mut s, &plugins(), &PaneViews::default());
         let before = navigator_cables(&s.prj);
         cabled += usize::from(before.iter().any(|c| !c.1.is_empty()));
         assert_eq!(pane_cables(&pane, &s), before, "sample {i}");
@@ -56,7 +56,7 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
 
 /// A frame of the pane as the editor draws it: the view brought up to date, then the pane.
 fn frame(ctx: &egui::Context, pane: &mut CablesPane, s: &mut Session) {
-    pane.update(s, &plugins());
+    pane.update(s, &plugins(), &PaneViews::default());
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() }, |ui| {
         pane.ui(ui, s, &CablesCan { add: true, rename: true, target: "" });
     })
@@ -93,14 +93,14 @@ fn a_view_that_cannot_be_had_is_asked_for_again_only_after_a_change() {
     let mut plugins = plugins();
     plugins.set_enabled("project_views", false);
     let mut pane = CablesPane { shown: true, ..Default::default() };
-    pane.update(&mut s, &plugins);
+    pane.update(&mut s, &plugins, &PaneViews::default());
     assert!(pane.kept.is_none() && pane.error.is_some());
     assert!(pane.is_current(&s), "the error holds: no repaint and no new request every frame");
     s.edit(Origin::default(), "retype", |p| p.cables[0].cable_type = "NYM-J 5x1.5".into());
     assert!(!pane.is_current(&s));
     plugins.set_enabled("project_views", true);
     pane.shown = true;
-    pane.update(&mut s, &plugins);
+    pane.update(&mut s, &plugins, &PaneViews::default());
     assert!(pane.kept.is_some() && pane.error.is_none());
-    assert_eq!(pane.tags(), s.prj.cables.iter().map(|c| c.tag.clone()).collect::<Vec<_>>());
+    assert_eq!(pane.tags().cloned().collect::<Vec<_>>(), s.prj.cables.iter().map(|c| c.tag.clone()).collect::<Vec<_>>());
 }

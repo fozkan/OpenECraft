@@ -407,9 +407,9 @@ fn the_switches_of_the_list_of_comments_equal_those_before_the_view() {
                 st.select_comment(id, row);
                 let selected = st.selected_comment(&session.prj.review);
                 st.shown_comments(page, selected);
-                st.update(&mut session, &plugins);
+                st.update(&mut session, &plugins, &Default::default());
                 assert!(st.is_current(&session));
-                let now: Vec<_> = st.shown_comments(page, selected).into_iter().map(|c| (c.number, c.status, c.page_name.clone(), c.author.clone(), c.first_line().to_string(), c.row)).collect();
+                let now: Vec<_> = st.shown_comments(page, selected).into_iter().map(|(_, c)| (c.number, c.status, c.page_name.clone(), c.author.clone(), c.first_line().to_string(), c.row)).collect();
                 assert_eq!(now, former_comments(&session.prj, &st, page), "page {page}, switches {switches:b}, selected {id}");
                 compared += 1;
             }

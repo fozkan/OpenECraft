@@ -1,13 +1,15 @@
-//! The Devices pane (roadmap 2.41 PR 3, `docs/roadmap/plans/2-41-views.md`): the devices of a
-//! shipped device view, from [`Session::view`], as lines of one height of which only those on
+//! The Devices pane (roadmap 2.41 PR 3, `docs/roadmap/plans/2-41-views.md`): the devices of the
+//! device view chosen ([`PaneViews`]), from [`Session::view`], as lines of one height of which only those on
 //! screen are drawn. The view is asked again only when the project, the filter, the work area or
 //! the language changed ([`DevicesPane::update`]), so an idle frame evaluates no row; the titles
 //! and places of a device are made only for its lines on screen.
 
+use super::pane_views::{self, PaneViews};
 use super::*;
 use egui::collapsing_header::CollapsingState;
 use egui::{Id, Rect, Response, Sense};
 use openecraft_api::Plugins;
+use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::properties::Object;
 use openecraft_core::structure;
 use openecraft_ui::tree::TreeKey;
@@ -29,7 +31,6 @@ pub enum Line {
 struct Stamp {
     generation: u64,
     filter: String,
-    by_type: bool,
     area: String,
     lang: openecraft_i18n::Lang,
 }
@@ -42,12 +43,12 @@ struct Kept {
     lines: Vec<Line>,
 }
 
-/// The Devices pane: the filter, the grouping chosen and the lines of the view.
+/// The Devices pane: the filter and the lines of the view.
 #[derive(Default)]
 pub struct DevicesPane {
     pub filter: String,
-    /// The devices by their type instead of their structure.
-    pub by_type: bool,
+    /// The view last asked for.
+    def: ViewDef,
     /// Drawn since the last [`DevicesPane::update`]: a hidden pane asks for nothing.
     shown: bool,
     /// What the view was last asked for, also when it could not be had: the error holds until
@@ -65,7 +66,13 @@ pub struct DevicesOut {
     /// A place: the page and the symbol.
     pub jump: Option<(usize, u64)>,
     pub menu: Option<(String, drawing_ui::DeviceAction)>,
+    /// The view to show from now on, by its name.
+    pub view: Option<&'static str>,
 }
+
+/// The shipped views the toggle of the pane switches between.
+const BY_STRUCTURE: &str = "devices_by_structure";
+const BY_TYPE: &str = "devices_by_type";
 
 /// The id the ids of the lines are made from.
 fn root_id() -> Id {
@@ -73,17 +80,8 @@ fn root_id() -> Id {
 }
 
 impl DevicesPane {
-    /// The shipped view the pane shows.
-    pub fn view_name(&self) -> &'static str {
-        if self.by_type {
-            "devices_by_type"
-        } else {
-            "devices_by_structure"
-        }
-    }
-
     fn stamp(&self, session: &Session, area: &str) -> Stamp {
-        Stamp { generation: session.prj.generation(), filter: self.filter.clone(), by_type: self.by_type, area: area.to_string(), lang: openecraft_i18n::lang() }
+        Stamp { generation: session.prj.generation(), filter: self.filter.clone(), area: area.to_string(), lang: openecraft_i18n::lang() }
     }
 
     /// Whether the lines are those of the project, the filter, the work area `area` and the
@@ -94,21 +92,25 @@ impl DevicesPane {
 
     /// Brings the lines up to date, if the pane was drawn since the last call; before the panes
     /// are drawn, while the index is in the session. `area` is the name of the work area.
-    pub fn update(&mut self, ctx: &egui::Context, session: &mut Session, plugins: &Plugins, area: &str) {
-        if !std::mem::take(&mut self.shown) || self.is_current(session, area) {
+    pub fn update(&mut self, ctx: &egui::Context, session: &mut Session, plugins: &Plugins, views: &PaneViews, area: &str) {
+        if !std::mem::take(&mut self.shown) {
             return;
         }
+        let def = views.shown(plugins, &session.prj, ReportRoot::Device);
+        if self.def == def && self.is_current(session, area) {
+            return;
+        }
+        self.def = def;
         self.asked = Some(self.stamp(session, area));
-        let input = plugins.view_of(&session.prj, self.view_name()).and_then(|def| def.inputs.first().map(|i| i.name.clone()));
         let work = session.prj.structures.work_area(area).cloned();
-        let params = ViewParams { inputs: input.map(|i| (i, self.filter.clone())).into_iter().collect(), area: work.as_ref(), ..Default::default() };
-        match session.view(plugins, self.view_name(), &params) {
+        let params = ViewParams { inputs: pane_views::inputs(&self.def, &self.filter), area: work.as_ref(), ..Default::default() };
+        match session.view(plugins, &self.def.name, &params) {
             Ok((tree, rows)) => {
+                self.error = rows.error.clone();
                 let tags = rows.rows.iter().map(|r| if let Object::Device(t) = &r.object { t.clone() } else { String::new() }).collect();
                 let mut kept = Kept { tree, tags, lines: Vec::new() };
                 kept.lines = self.lines(ctx, &session.prj, &session.index, &kept.tree, &kept.tags);
                 self.kept = Some(kept);
-                self.error = None;
             }
             Err(e) => {
                 self.kept = None;
@@ -142,13 +144,14 @@ impl DevicesPane {
     /// selected, scrolled to when `scroll`.
     #[allow(clippy::too_many_arguments)]
     pub fn ui(&mut self, ui: &mut egui::Ui, session: &Session, idx: &Index, area: &str, placing: Option<&str>, selected: Option<&str>, scroll: bool) -> DevicesOut {
+        let mut out = DevicesOut::default();
         openecraft_ui::ui_kit::toolbar(ui, |ui| {
             openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-                if icons::toggle_button(ui, Icon::Parts, tr("Group the devices by their type (%, the type number of their part)"), self.by_type).clicked() {
-                    self.by_type = !self.by_type;
+                if icons::toggle_button(ui, Icon::Parts, tr("Group the devices by their type (%, the type number of their part)"), self.def.name == BY_TYPE).clicked() {
+                    out.view = Some(if self.def.name == BY_TYPE { BY_STRUCTURE } else { BY_TYPE });
                 }
                 let w = ui.available_width().max(80.0);
-                ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Filter devices…")).desired_width(w));
+                ui.add_enabled(pane_views::takes_filter(&self.def), egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Filter devices…")).desired_width(w));
             });
         });
         self.shown = true;
@@ -156,7 +159,6 @@ impl DevicesPane {
             // The lines follow in the next frame (`update`).
             ui.ctx().request_repaint();
         }
-        let mut out = DevicesOut::default();
         if let Some(e) = &self.error {
             ui.label(e.as_str());
         }
@@ -174,7 +176,7 @@ impl DevicesPane {
                 let top = ui.max_rect().top() + (i as f32 - range.start as f32) * step;
                 ui.scroll_to_rect(Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), egui::vec2(ui.max_rect().width(), row_h)), None);
             }
-            let shown = Shown { prj, idx, tags: &kept.tags, placing, selected };
+            let shown = Shown { prj, def: &self.def, idx, tags: &kept.tags, placing, selected };
             for line in &kept.lines[range] {
                 if let Some(c) = shown.line(ui, row_h, line, &mut out) {
                     changed = Some(c);
@@ -224,6 +226,7 @@ fn row_height(ui: &egui::Ui) -> f32 {
 /// What the lines on screen are drawn with.
 struct Shown<'a> {
     prj: &'a Project,
+    def: &'a ViewDef,
     idx: &'a Index,
     tags: &'a [String],
     placing: Option<&'a str>,
@@ -240,7 +243,7 @@ impl Shown<'_> {
             Line::Group { id, title, open, .. } => header(ui, rect, *id, *open, true, RichText::new(title).strong().into()).1,
             Line::Device { id, row, structured, open, .. } => {
                 let tag = &self.tags[*row];
-                let title = openecraft_view::device_title(self.prj, tag, *structured);
+                let title = openecraft_view::object_title(self.prj, self.def, &Object::Device(tag.clone()), *structured);
                 let is_placing = self.placing == Some(tag.as_str());
                 let title = if is_placing { format!("{title}  ✏") } else { title };
                 let mut text = RichText::new(title).monospace().strong();

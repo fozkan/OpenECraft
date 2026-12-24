@@ -34,9 +34,9 @@ fn texts(prj: &Project, idx: &Index, tags: &[String], lines: &[Line]) -> Vec<Str
 
 /// The lines of the pane for the view, the groups open and the devices open when `devices`.
 fn pane_lines(s: &mut Session, by_type: bool, filter: &str, devices: bool) -> Vec<String> {
-    let pane = DevicesPane { by_type, ..Default::default() };
+    let name = if by_type { BY_TYPE } else { BY_STRUCTURE };
     let params = ViewParams { inputs: [("text".to_string(), filter.to_string())].into(), ..Default::default() };
-    let (tree, rows) = s.view(&plugins(), pane.view_name(), &params).unwrap();
+    let (tree, rows) = s.view(&plugins(), name, &params).unwrap();
     let tags: Vec<String> = rows.rows.iter().map(|r| if let Object::Device(t) = &r.object { t.clone() } else { String::new() }).collect();
     let mut out = Vec::new();
     push_lines(&mut out, &mut |_, default, _| default || devices, &s.prj, &s.index, &tree, &tags, root_id(), 0, None, false);
@@ -101,8 +101,8 @@ fn the_pane_draws_the_rows_groups_and_order_of_before_on_every_sample() {
 }
 
 /// A frame of the pane as the editor draws it: the view brought up to date, then the pane.
-fn frame(ctx: &egui::Context, pane: &mut DevicesPane, s: &mut Session, events: Vec<egui::Event>, selected: Option<&str>) -> DevicesOut {
-    pane.update(ctx, s, &plugins(), "");
+fn frame(ctx: &egui::Context, pane: &mut DevicesPane, s: &mut Session, events: Vec<egui::Event>, selected: Option<&str>, views: &PaneViews) -> DevicesOut {
+    pane.update(ctx, s, &plugins(), views, "");
     let mut out = DevicesOut::default();
     let raw = egui::RawInput { events, screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() };
     ctx.run_ui(raw, |ui| {
@@ -120,28 +120,28 @@ fn an_idle_frame_evaluates_no_row_and_a_hidden_pane_nothing() {
     let ctx = egui::Context::default();
     let mut s = Session::new(sample::structured_bench_project(40, 1), None);
     let mut pane = DevicesPane::default();
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     assert_eq!(s.views_evaluated(), 0, "the first frame shows the pane, the next one asks for the view");
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     let all = s.views_evaluated();
     assert_eq!(all, s.index.devices.len());
     assert!(!pane.kept.as_ref().unwrap().lines.is_empty());
     for _ in 0..3 {
-        frame(&ctx, &mut pane, &mut s, vec![], None);
+        frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     }
     assert_eq!(s.views_evaluated(), all, "idle frames evaluate no row");
     // Typing in the filter groups again and evaluates nothing.
     pane.filter = "-k1".into();
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     assert_eq!(s.views_evaluated(), all);
     assert!(pane.kept.as_ref().unwrap().tree.count < s.index.devices.len());
     // An edit evaluates the devices of its page; a pane not drawn asks for nothing.
-    pane.update(&ctx, &mut s, &plugins(), "");
+    pane.update(&ctx, &mut s, &plugins(), &PaneViews::default(), "");
     s.edit(Origin::default(), "move", |p| p.pages[10].symbols[3].pos.x += 8.0);
-    pane.update(&ctx, &mut s, &plugins(), "");
+    pane.update(&ctx, &mut s, &plugins(), &PaneViews::default(), "");
     assert_eq!(s.views_evaluated(), all, "not drawn: nothing");
-    frame(&ctx, &mut pane, &mut s, vec![], None);
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     let after = s.views_evaluated() - all;
     assert!(after > 0 && after < all / 2, "{after} of {all}");
 }
@@ -151,8 +151,8 @@ fn only_the_lines_on_screen_are_drawn_and_the_selected_device_is_scrolled_to() {
     let ctx = egui::Context::default();
     let mut s = Session::new(sample::structured_bench_project(20, 1), None);
     let mut pane = DevicesPane::default();
-    frame(&ctx, &mut pane, &mut s, vec![], None);
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
+    frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     let kept = pane.kept.as_ref().unwrap();
     assert!(kept.lines.len() > 100, "{}", kept.lines.len());
     let devices: Vec<(Id, &String)> = kept.lines.iter().filter_map(|l| if let Line::Device { id, row, .. } = l { Some((*id, &kept.tags[*row])) } else { None }).collect();
@@ -161,10 +161,10 @@ fn only_the_lines_on_screen_are_drawn_and_the_selected_device_is_scrolled_to() {
     let (last, tag) = devices.iter().rev().find(|(_, t)| devices.iter().filter(|(_, u)| u == t).count() == 1).map(|(id, t)| (*id, t.to_string())).unwrap();
     assert!(ctx.read_response(first).is_some());
     assert!(ctx.read_response(last).is_none(), "a line below the screen is not drawn");
-    frame(&ctx, &mut pane, &mut s, vec![], Some(&tag));
+    frame(&ctx, &mut pane, &mut s, vec![], Some(&tag), &PaneViews::default());
     // The scroll area moves there in steps.
     for _ in 0..60 {
-        frame(&ctx, &mut pane, &mut s, vec![], None);
+        frame(&ctx, &mut pane, &mut s, vec![], None, &PaneViews::default());
     }
     let shown = ctx.read_response(last).expect("scrolled to");
     assert!(shown.rect.bottom() <= 300.0, "{:?}", shown.rect);
@@ -175,9 +175,11 @@ fn only_the_lines_on_screen_are_drawn_and_the_selected_device_is_scrolled_to() {
 fn a_click_opens_a_device_with_its_places_and_star_opens_all_below() {
     let ctx = egui::Context::default();
     let mut s = Session::new(sample::demo_project(), None);
-    let mut pane = DevicesPane { by_type: true, ..Default::default() };
-    frame(&ctx, &mut pane, &mut s, vec![], None);
-    frame(&ctx, &mut pane, &mut s, vec![], None);
+    let mut pane = DevicesPane::default();
+    let mut views = PaneViews::default();
+    views.choose(&ReportRoot::Device, BY_TYPE);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &views);
+    frame(&ctx, &mut pane, &mut s, vec![], None, &views);
     let before = pane_texts(&pane, &s);
     let kept = pane.kept.as_ref().unwrap();
     let at = kept.lines.iter().position(|l| matches!(l, Line::Device { .. })).unwrap();
@@ -185,20 +187,20 @@ fn a_click_opens_a_device_with_its_places_and_star_opens_all_below() {
     let click = |ctx: &egui::Context, pane: &mut DevicesPane, s: &mut Session, id: Id| {
         let at = ctx.read_response(id).expect("on screen").rect.center();
         let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
-        frame(ctx, pane, s, vec![egui::Event::PointerMoved(at), button(true)], None);
-        frame(ctx, pane, s, vec![button(false)], None);
+        frame(ctx, pane, s, vec![egui::Event::PointerMoved(at), button(true)], None, &views);
+        frame(ctx, pane, s, vec![button(false)], None, &views);
     };
     click(&ctx, &mut pane, &mut s, id);
     let opened = pane_texts(&pane, &s);
     assert!(opened.len() > before.len(), "the places follow the device");
     assert!(opened[at + 1].trim_start().starts_with('>'), "{opened:?}");
     // `-` closes the node clicked last, `*` opens it with every node below.
-    frame(&ctx, &mut pane, &mut s, vec![egui::Event::Key { key: egui::Key::Minus, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }], None);
+    frame(&ctx, &mut pane, &mut s, vec![egui::Event::Key { key: egui::Key::Minus, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE }], None, &views);
     assert_eq!(pane_texts(&pane, &s), before);
     let group = pane.kept.as_ref().unwrap().lines.iter().find_map(|l| if let Line::Group { id, .. } = l { Some(*id) } else { None }).expect("groups by type");
     click(&ctx, &mut pane, &mut s, group);
     assert!(pane_texts(&pane, &s).len() < before.len(), "the click closes the group");
-    frame(&ctx, &mut pane, &mut s, vec![egui::Event::Text("*".into())], None);
+    frame(&ctx, &mut pane, &mut s, vec![egui::Event::Text("*".into())], None, &views);
     let all = pane_texts(&pane, &s);
     assert!(all.len() > before.len(), "{} lines", all.len());
     let Line::Group { depth, .. } = pane.kept.as_ref().unwrap().lines.iter().find(|l| matches!(l, Line::Group { id, .. } if *id == group)).unwrap().clone() else { unreachable!() };
@@ -217,13 +219,13 @@ fn a_view_that_cannot_be_had_is_asked_for_again_only_after_a_change() {
     let mut plugins = plugins();
     plugins.set_enabled("project_views", false);
     let mut pane = DevicesPane { shown: true, ..Default::default() };
-    pane.update(&ctx, &mut s, &plugins, "");
+    pane.update(&ctx, &mut s, &plugins, &PaneViews::default(), "");
     assert!(pane.kept.is_none() && pane.error.is_some());
     assert!(pane.is_current(&s, ""), "the error holds: no repaint and no new request every frame");
     pane.filter = "k".into();
     assert!(!pane.is_current(&s, ""));
     plugins.set_enabled("project_views", true);
     pane.shown = true;
-    pane.update(&ctx, &mut s, &plugins, "");
+    pane.update(&ctx, &mut s, &plugins, &PaneViews::default(), "");
     assert!(pane.kept.is_some() && pane.error.is_none());
 }

@@ -241,6 +241,9 @@ impl App {
                         if self.own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Show the pane in a window of its own, to move to another monitor and maximize")).clicked() {
                             own_window = true;
                         }
+                        if let Pane::Navigator(tab) = pane {
+                            self.view_menu(ui, tab);
+                        }
                     });
                     ui.separator();
                 }
@@ -1224,6 +1227,9 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
                     ui.close();
                 }
                 ui.separator();
+            }
+            if let Pane::Navigator(tab) = pane {
+                self.app.view_menu(ui, tab);
             }
             // Closed panes as tabs beside this one, in the sections of View › Panes.
             let groups = dock::closed_groups(tiles, |p| self.app.pane_shown(p) || self.app.floating.contains(&p) || self.app.shell.windows.find(p).is_some());

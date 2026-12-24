@@ -59,12 +59,12 @@ fn pane_cards(pane: &PlcPane) -> Vec<(String, Vec<Line>)> {
         PlcPoint::Placed(_) => (p.title(), Ok(p.place().unwrap())),
         PlcPoint::Free(u) => (p.title(), Err(u.clone())),
     };
-    pane.cards().iter().map(|(card, points)| (card_title(card, points), points.iter().map(line).collect())).collect()
+    pane.cards().map(|(card, points)| (card_title(card, points), points.iter().map(line).collect())).collect()
 }
 
 /// A frame of the pane as the editor draws it: the view brought up to date, then the pane.
 fn frame(ctx: &egui::Context, pane: &mut PlcPane, s: &mut Session) {
-    pane.update(s, &plugins());
+    pane.update(s, &plugins(), &PaneViews::default());
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400.0, 300.0))), ..Default::default() }, |ui| {
         pane.ui(ui, s);
     })
@@ -79,7 +79,7 @@ fn the_pane_draws_the_cards_and_channels_of_before_on_every_sample() {
     for (i, prj) in samples.enumerate() {
         let mut s = session(prj);
         let mut pane = PlcPane { shown: true, ..Default::default() };
-        pane.update(&mut s, &plugins());
+        pane.update(&mut s, &plugins(), &PaneViews::default());
         let before = navigator_cards(&s.prj, &s.analysis);
         placed += before.iter().flat_map(|c| &c.1).filter(|l| l.1.is_ok()).count();
         free += before.iter().flat_map(|c| &c.1).filter(|l| l.1.is_err()).count();
@@ -97,7 +97,7 @@ fn the_channels_are_built_once_per_analysis_and_an_idle_frame_evaluates_none() {
     assert_eq!(s.views_evaluated(), 0, "the first frame shows the pane, the next one asks for the view");
     frame(&ctx, &mut pane, &mut s);
     let all = s.views_evaluated();
-    assert_eq!(all, pane.cards().iter().map(|c| c.1.len()).sum::<usize>());
+    assert_eq!(all, pane.cards().map(|c| c.1.len()).sum::<usize>());
     assert!(all > 0);
     for _ in 0..3 {
         frame(&ctx, &mut pane, &mut s);
@@ -118,8 +118,8 @@ fn a_view_that_cannot_be_had_is_asked_for_again_only_after_a_change() {
     let mut off = plugins();
     off.set_enabled("project_views", false);
     let mut pane = PlcPane { shown: true, ..Default::default() };
-    pane.update(&mut s, &off);
-    assert!(pane.cards().is_empty() && pane.error.is_some());
+    pane.update(&mut s, &off, &PaneViews::default());
+    assert!(pane.cards().next().is_none() && pane.error.is_some());
     assert!(pane.is_current(&s), "the error holds: no repaint and no new request every frame");
 }
 
@@ -129,8 +129,8 @@ fn every_channel_placed_while_an_analysis_is_built_leaves_the_free_ones() {
     // Builds that never end: the analysis shown stays the empty one.
     s.set_runner(Some(openecraft_jobs::Runner::new(std::mem::forget, || {})));
     let mut pane = PlcPane { shown: true, ..Default::default() };
-    pane.update(&mut s, &plugins());
-    let free: Vec<Unplaced> = pane.cards().iter().flat_map(|c| &c.1).filter_map(|p| if let PlcPoint::Free(u) = p { Some(u.clone()) } else { None }).collect();
+    pane.update(&mut s, &plugins(), &PaneViews::default());
+    let free: Vec<Unplaced> = pane.cards().flat_map(|c| &c.1).filter_map(|p| if let PlcPoint::Free(u) = p { Some(u.clone()) } else { None }).collect();
     assert!(free.len() > 1);
     let page = s.prj.pages.iter().position(|p| !p.symbols.is_empty()).unwrap();
     for u in &free[..2] {
@@ -142,7 +142,7 @@ fn every_channel_placed_while_an_analysis_is_built_leaves_the_free_ones() {
         s.refresh(&plugins(), false);
         assert_eq!(s.analysis.id, 0);
         pane.shown = true;
-        pane.update(&mut s, &plugins());
+        pane.update(&mut s, &plugins(), &PaneViews::default());
         assert_eq!(pane_cards(&pane), navigator_cards(&s.prj, &s.analysis), "{}", u.label);
     }
 }
