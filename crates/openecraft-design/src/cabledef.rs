@@ -81,7 +81,7 @@ pub fn numbered_cores(n: usize, pe: bool) -> String {
 /// Preview existing or newly created cable cores without changing the project.
 pub fn plan(prj: &Project, page: usize, a: P, b: P, tag: &str) -> AssignmentPlan {
     let used: Vec<_> = if prj.cable(tag).is_some() {
-        prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().filter(move |w| w.cable == tag).map(move |w| (pi, w.id, w.core.clone()))).collect()
+        crate::line::cores_of(prj, tag)
     } else { Vec::new() };
     plan_with_uses(prj, page, a, b, tag, &used)
 }
@@ -96,21 +96,28 @@ pub fn plan_with_uses(prj: &Project, page: usize, a: P, b: P, tag: &str, uses: &
         .filter(|(pi, id, _)| cable.is_some() && !(*pi == page && crossed.contains(id)))
         .map(|(_, _, core)| core.as_str())
         .collect();
+    // The core of a wire: its own field, else the one it shows (`uses`).
+    let core_of = |w: &Wire| -> String {
+        if !w.core.is_empty() || w.cable != tag {
+            return w.core.clone();
+        }
+        uses.iter().find(|u| u.0 == page && u.1 == w.id).map_or_else(String::new, |u| u.2.clone())
+    };
     let kept: Vec<u64> = prj.pages[page]
         .wires
         .iter()
-        .filter(|w| crossed.contains(&w.id) && cable.is_some() && w.cable == tag && !w.core.is_empty())
+        .filter(|w| crossed.contains(&w.id) && cable.is_some() && w.cable == tag && !core_of(w).is_empty())
         .map(|w| w.id)
         .collect();
-    let kept_cores: Vec<&str> = prj.pages[page].wires.iter().filter(|w| kept.contains(&w.id)).map(|w| w.core.as_str()).collect();
+    let kept_cores: Vec<String> = prj.pages[page].wires.iter().filter(|w| kept.contains(&w.id)).map(core_of).collect();
     let mut unique = std::collections::BTreeSet::new();
-    cores.retain(|c| !used.contains(&c.as_str()) && !kept_cores.contains(&c.as_str()) && unique.insert(c.clone()));
+    cores.retain(|c| !used.contains(&c.as_str()) && !kept_cores.contains(c) && unique.insert(c.clone()));
     let mut result = AssignmentPlan { crossed: crossed.clone(), kept, free_cores: cores.clone(), ..Default::default() };
     let mut free = cores.into_iter();
     for wid in &crossed {
         let Some(w) = prj.pages[page].wires.iter().find(|w| w.id == *wid) else { continue };
         if result.kept.contains(wid) { continue; }
-        if !w.core.is_empty() || (!w.cable.is_empty() && (w.cable != tag || cable.is_none())) {
+        if !core_of(w).is_empty() || (!w.cable.is_empty() && (w.cable != tag || cable.is_none())) {
             result.conflicts.push(*wid);
         } else if let Some(core) = free.next() {
             result.assignments.push((*wid, core));
@@ -128,12 +135,15 @@ pub fn apply(prj: &mut Project, page: usize, id: u64) -> usize {
     if prj.cable(&def.cable).is_none() { return 0; }
     let plan = plan(prj, page, def.a, def.b, &def.cable);
     if !plan.can_apply() { return plan.kept.len(); }
+    let mut cores = Vec::new();
     for (id, core) in &plan.assignments {
         let Some(w) = prj.pages[page].wires.iter_mut().find(|w| w.id == *id) else { continue };
         w.set_cable(def.cable.clone());
-        w.core = core.clone();
         (w.core_offset, w.cable_offset) = (None, None);
+        cores.push((page, *id, core.clone()));
     }
+    // The step of the edit moves them onto the rows (`line::follow`); an import's project when it is opened.
+    crate::line::put_cores(prj, &cores);
     plan.kept.len() + plan.assignments.len()
 }
 

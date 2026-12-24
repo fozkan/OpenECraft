@@ -120,10 +120,11 @@ fn bench(pages: usize, seed: u64, structured: bool) -> Project {
             ..Default::default()
         });
         let wires = prj.pages[page].wires.iter().filter(|w| w.a == p(260.0, 104.0) && w.b == p(260.0, 176.0)).map(|w| w.id).collect();
-        crate::ops::assign_cores(&mut prj, page, &wires, &tag);
+        let cores = crate::ops::cores_for(&mut prj, page, &wires, &tag);
+        crate::line::put_cores(&mut prj, &cores);
     }
     number_wires(&mut prj);
-    crate::line::sync(&mut prj);
+    crate::line::migrate(&mut prj);
     prj
 }
 

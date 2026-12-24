@@ -181,7 +181,7 @@ fn relay_holds_itself_through_the_strip() {
 #[test]
 fn star_delta_cable_uses_all_cores() {
     let (prj, an) = checked("star_delta_starter");
-    let mut cores: Vec<&str> = prj.pages.iter().flat_map(|p| &p.wires).filter(|w| w.cable == "-W1").map(|w| w.core.as_str()).collect();
+    let mut cores: Vec<String> = openecraft_core::line::cores_of(&prj, "-W1").into_iter().map(|w| w.2).collect();
     cores.sort();
     assert_eq!(cores, ["1", "2", "3", "4", "5", "6", "GNYE"]);
     let idx = Index::build(&prj);

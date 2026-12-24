@@ -190,9 +190,6 @@
                   "color": {
                     "type": "string"
                   },
-                  "core": {
-                    "type": "string"
-                  },
                   "cross_section": {
                     "type": "string"
                   },
@@ -645,9 +642,6 @@
                         "type": "string"
                       },
                       "color": {
-                        "type": "string"
-                      },
-                      "core": {
                         "type": "string"
                       },
                       "cross_section": {

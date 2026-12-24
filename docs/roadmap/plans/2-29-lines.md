@@ -138,6 +138,42 @@ Split by reader area (claimed on #1187):
   as `line::sync` writes them back from any wire of the project at the next edit, a core cleared in the table falls
   back to the wire's and points re-apply theirs (`conndef::apply_all`); that needs a migration that clears the wire
   fields first. `revision.rs` keeps comparing the wire fields: its snapshots hold the pages without the cables.
+  Fourth part (branch `feat/lines-3b5`): the core field of a wire is moved onto the rows. Opening a project
+  (`line::migrate`) and the step of an edit that gives a wire a core (`line::follow`) write the rows from the fields
+  and clear a field where the connections, the core each wire shows, the core labels and the wire colours read the
+  same without it (`line::settle`); parallel cores of one key and a net with several cores of the cable keep theirs.
+  A wire keeps its `cable`: the core labels, the cables pane and the pairs read it. `follow` moves a row with its
+  wires (`line::rekey`): a row whose connection is no longer drawn by a wire of its cable takes the one connection
+  those wires are on now (a wire reconnected, a symbol moved), and is freed where none of them is a wire of the
+  cable any more; where they are on several now (a pin placed twice) the row is freed and the core goes back onto
+  their fields. Rows of connections no wire of their cable draws (`assign_core`) stay. In the editor's step
+  `follow_rows` writes the rows beside the pages and `settle_given` the fields in a step of the pages named. `line.rs` is the one writer
+  of the field: `line::assign` writes the rows at once (the connection table, `conndef::apply` / `apply_all`,
+  `ops::assign_cores`, the flat cable of `pinout.rs`, a typed core label, `update_wire`, the properties of a wire and
+  Leave cable), `line::put_cores` writes the field for the step or the load to move (`cabledef::apply`, the EPJ core
+  names, many at a time without a netlist each); the samples end with `line::migrate`, as an opened file. They read the cores the wires show (`line::cores_of`,
+  `potentials::row_core`). The colour and the core label of a cabled wire without a field are those of the one row
+  of its cable in its net (`potentials::row_core`). The test of the load migration gives each sample its fields back (as
+  an older file has them) and loads it. Left (`core_text.txt`):
+  the core of a connection definition point (`ConnDef::core`, its own value, which `apply` gives the wire), the tag
+  walks (`macros.rs`, `ops.rs` renames), the draft of the properties pane and the samples; `revision.rs`;
+  `render::shown_core` keeps the wire's own field first for the wires that keep it. A row moves with its wires only
+  in the step of an edit (`rekey` builds the netlists before and after an edit of the wires or symbols of a page
+  while a row carries a connection and a page changed holds a wire of a cable). Edit benchmark (`benches/speed.rs
+  -- scaling`, own edit, release): netlists built for every edit 62.0 ms on 500 pages and 249.9 ms on 2,000 (CI limits
+  3 and 10 ms); without a netlist where the pages changed hold no wire of a cable, and `settle_given` reading the named
+  pages only, 0.1 ms and 0.2 ms. On a page with a wire of a cable the page before and after the edit is compared first
+  (`netlist::same_connections`): where the groups of connection points its cables join are the same, wherever they are
+  drawn, no netlist is built. The netlists of the whole project (about the first numbers) are left for an edit that does
+  change what a cable joins, for a net that is moved while drawn routes are traced on it, and for an edit beyond the
+  pages. The marks of a revision take the cores of the wires from the connections of the analysis and keep the pages of
+  the revision with theirs (`revision::pending_with`). Both are not measured yet (the bench has the case: "own edit on a
+  page with a cable").
+  Review of #1658: wires that leave the pages take the core they show into their field (`line::give_shown`: clips,
+  saved macros; `rekey`: the wires an option switches off, also with their page); `follow_rows` frees the row of a
+  lost field only where it carries a connection that field named and did before the step; `assign` keeps a row while
+  another wire of its connection names the cable; `remap_cable_cores` moves a row left under a gone designation; the
+  revision marks and the comparison of projects read the cores the wires show (`line::with_shown_cores`).
 - **3c**: shield rows replace `shielded` / `shield_ends` (migration).
 
 ### PR 4 to 6

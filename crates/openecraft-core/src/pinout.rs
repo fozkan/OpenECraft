@@ -205,6 +205,14 @@ pub fn pinout(prj: &Project, plug: &str, nl: &Netlist, open: &Netlist, connectio
 /// core n (or the core at the pin's place in the plug order), so that on an IDC
 /// connector every core lands on its pin. Returns the number of wires.
 pub fn connect_flat_cable(prj: &mut Project, cable: &str, plug: &str, side: Side) -> Result<usize, String> {
+    let set = flat_cable_cores(prj, cable, plug, side)?;
+    crate::line::assign(prj, &set);
+    Ok(set.len())
+}
+
+/// [`connect_flat_cable`] but for the cores: the wires get the cable, and their cores (page
+/// index, wire id, core) are returned for [`crate::line::assign`].
+pub fn flat_cable_cores(prj: &mut Project, cable: &str, plug: &str, side: Side) -> Result<Vec<(usize, u64, String)>, String> {
     let c = prj.cable(cable).ok_or_else(|| tr_fmt!("No cable {}", cable))?;
     let cores = c.core_list();
     let order: Vec<String> = connector_parts(prj, plug).first().map(|p| plug_pins(p)).unwrap_or_else(|| crate::plugs::designations(prj, plug));
@@ -221,13 +229,12 @@ pub fn connect_flat_cable(prj: &mut Project, cable: &str, plug: &str, side: Side
     if set.is_empty() {
         return Err(tr_fmt!("No wires at the pins of {}", plug));
     }
-    for (page, id, core) in &set {
+    for (page, id, _) in &set {
         if let Some(w) = prj.pages[*page].wires.iter_mut().find(|w| w.id == *id) {
             w.set_cable(cable);
-            w.core = core.clone();
         }
     }
-    Ok(set.len())
+    Ok(set)
 }
 
 /// Pins not on the plug's part, and flat cables on IDC connectors whose cores do not

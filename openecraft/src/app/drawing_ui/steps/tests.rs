@@ -327,7 +327,8 @@ fn cable_definition_steps_are_one_step_each_and_the_cable_data_follows_the_wire_
     .unwrap();
     let Done::Assigned(text, warning) = one_step(&mut session, "apply_cable_definition", |s| run(s, Step::AssignCrossed(page, id))) else { panic!("assigned") };
     assert!(!text.is_empty() && !warning);
-    assert!(session.prj.pages[page].wires.iter().any(|w| w.cable == tag && !w.core.is_empty()));
+    // The cores are on the rows of the cable (plan 2.29 PR 3b-2), shown on its wires.
+    assert!(openecraft_core::line::cores_of(&session.prj, &tag).iter().any(|w| w.0 == page && !w.2.is_empty()));
     // Numbering the cores and picking another cable also assign.
     edit_copy(&mut session, "other_cores", |prj| {
         prj.cables.iter_mut().filter(|c| c.tag == tag).for_each(|c| c.cores = "A B".into());

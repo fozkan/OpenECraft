@@ -579,9 +579,17 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
             let mut changed = false;
             // The cable and core shown may be those of the core rows alone (plan 2.29, PR 3b): the rows
             // that carry the connections of the net on another value are freed, and wires without a cable
-            // take what the rows showed (`taken`), so that the edit step syncs the rows from the wires
-            // (`line::follow`). A row that has the value stays: no wire changes then, and nothing would sync it.
+            // take what the rows showed (`taken`); the cores go onto the rows (`line::assign`). A row that
+            // has the value stays.
             let mut taken = (String::new(), String::new());
+            // The core each wire of the net shows (plan 2.29 PR 3b-2: on the rows), before the rows are freed.
+            let mut shows: std::collections::HashMap<u64, String> = std::collections::HashMap::new();
+            if matches!(column, 6 | 7) {
+                let cables: std::collections::BTreeSet<String> = net.wires.iter().filter_map(|&(pi, id)| prj.pages[pi].wires.iter().find(|w| w.id == id)).map(|w| w.cable.clone()).filter(|c| !c.is_empty()).collect();
+                for cable in cables {
+                    shows.extend(crate::line::cores_of(prj, &cable).into_iter().filter(|c| net.wires.contains(&(c.0, c.1))).map(|c| (c.1, c.2)));
+                }
+            }
             if matches!(column, 6 | 7) {
                 let pins: std::collections::HashSet<(u64, usize)> = net.pins.iter().map(|p| (prj.pages[p.page].symbols[p.sym].id, p.pin)).collect();
                 let mut shown: Vec<(String, String)> = Vec::new();
@@ -638,17 +646,20 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                     }
                 }
             }
+            let mut cores = Vec::new();
             for (pi, wid) in &net.wires {
                 let Some(w) = prj.pages[*pi].wires.iter_mut().find(|w| w.id == *wid) else { continue };
                 if matches!(column, 6 | 7) {
-                    let (cable, core) = given(true, &w.cable, &w.core);
-                    if w.cable != cable {
+                    // A wire whose core is on its row (plan 2.29 PR 3b-2) has the core the rows showed.
+                    let own = shows.get(wid).cloned().unwrap_or_else(|| w.core.clone());
+                    let (cable, core) = given(true, &w.cable, &own);
+                    let moved = w.cable != cable;
+                    if moved {
                         w.set_cable(cable);
                         changed = true;
                     }
-                    if w.core != core {
-                        w.core = core;
-                        changed = true;
+                    if moved || own != core {
+                        cores.push((*pi, *wid, core));
                     }
                     continue;
                 }
@@ -661,6 +672,9 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                     *field = value.to_string();
                     changed = true;
                 }
+            }
+            if !cores.is_empty() {
+                changed |= crate::line::assign(prj, &cores);
             }
             return Ok(changed);
         }

@@ -155,6 +155,14 @@ fn a_project_folder_without_core_rows_gets_them_when_it_is_opened() {
     let mut prj = openecraft_core::sample::demo_project();
     let synced = carried(&prj);
     assert!(!synced.is_empty());
+    // As such a folder has them: the cores on the wires (plan 2.29 PR 3b-2 moves them onto the rows).
+    for tag in prj.cables.iter().map(|c| c.tag.clone()).collect::<Vec<_>>() {
+        for (pi, id, core) in openecraft_core::line::cores_of(&prj, &tag) {
+            if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == id) {
+                w.core = core;
+            }
+        }
+    }
     prj.cables.iter_mut().for_each(|c| c.core_rows.clear());
     ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
     let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();

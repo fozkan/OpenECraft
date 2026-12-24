@@ -87,7 +87,9 @@ fn projects_are_archived_converted_and_verified() {
 fn projects_are_converted_between_file_folder_split_and_archive() {
     let dir = temp_dir("mgmt-split");
     let mut s = session();
-    let demo = openecraft_core::sample::demo_project();
+    // As opened: the cores of its wires on the rows (plan 2.29 PR 3b-2).
+    let mut demo = openecraft_core::sample::demo_project();
+    openecraft_core::line::migrate(&mut demo);
     let file = dir.join("demo.oec");
     std::fs::write(&file, demo.to_json()).unwrap();
 

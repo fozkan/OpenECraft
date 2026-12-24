@@ -1243,6 +1243,7 @@ impl Plugins {
                 if result.is_ok() {
                     let before = history.committed();
                     let mut done = None;
+                    let mut back = Vec::new();
                     // Without structure boxes or regions that give identifiers the devices do not follow them, and the glands look at the pages the ops name only: no copy of the project.
                     let boxes = |p: &Project| p.pages.iter().any(openecraft_core::structure::has_givers);
                     let named = (!boxes(ctx.project()) && !boxes(before)).then(|| openecraft_core::changes::ChangeSet::of_ops_in(ctx.ops(), ctx.project()).only_pages()).flatten();
@@ -1268,8 +1269,13 @@ impl Plugins {
                         openecraft_core::checks::follow(p, before, named.as_deref());
                         // A deleted terminal leaves the jumpers of its strip in the same step (plan 2.21, decision B).
                         openecraft_core::model::jumper_links::follow(p, before, named.as_deref());
-                        // The core rows of the cables follow the cores of the wires (plan 2.29, PR 2).
-                        openecraft_core::line::follow(p, before, named.as_deref());
+                        // The core rows of the cables follow the cores of the wires (plan 2.29, PR 2); the fields they
+                        // take over are cleared below, in a step of the pages, where this one lies beside them.
+                        if named.is_some() {
+                            back = openecraft_core::line::follow_rows(p, before, named.as_deref());
+                        } else {
+                            openecraft_core::line::follow(p, before, None);
+                        }
                         // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
                         if sync_ids {
                             p.sync_device_ids();
@@ -1280,6 +1286,13 @@ impl Plugins {
                         done = Some((kept, glands));
                         Ok(())
                     });
+                    let edited = match &named {
+                        Some(pages) if edited.is_ok() => ctx.on_pages(pages).edit(|p| {
+                            openecraft_core::line::settle_given(p, before, Some(pages), &back);
+                            Ok(())
+                        }),
+                        _ => edited,
+                    };
                     if edited.is_ok() {
                         fixups = done;
                     }

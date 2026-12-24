@@ -304,7 +304,9 @@ fn the_core_rows_follow_the_wires_in_the_step_of_the_edit() {
     let cable = prj.cable("-W1").unwrap();
     let carried: Vec<String> = cable.core_rows.iter().filter(|r| r.connection.is_some()).map(|r| r.name.clone()).collect();
     assert!(carried.len() > 1, "{carried:?}");
-    let (page, w) = prj.pages.iter().find_map(|pg| pg.wires.iter().find(|w| w.cable == "-W1" && w.core == carried[0]).map(|w| (pg.name.clone(), w.id))).unwrap();
+    // The wire that shows the core (its field is on the row, plan 2.29 PR 3b-2).
+    let (pi, w, _) = openecraft_core::line::cores_of(&prj, "-W1").into_iter().find(|w| w.2 == carried[0]).unwrap();
+    let page = prj.pages[pi].name.clone();
     let after = crate::builtin::step_testing::step(&plugins, &prj, "update_wire", json!({ "page": page, "id": w, "cable": "", "core": "" }), false, &[]);
     let row = |p: &Project, core: &str| p.cable("-W1").unwrap().core_row(core).and_then(|r| r.connection);
     assert_eq!(row(&after, &carried[0]), None);

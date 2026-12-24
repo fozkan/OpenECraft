@@ -691,7 +691,8 @@ impl App {
             ui.label(tr("Order follows the line start. Existing assignments stay in place."));
             for (index, wid) in preview.crossed.iter().enumerate() {
                 let Some(wire) = self.session.prj.pages[pi].wires.iter().find(|w| w.id == *wid) else { continue };
-                let core = preview.assignments.iter().find(|(id, _)| id == wid).map(|(_, core)| core.as_str()).unwrap_or(&wire.core);
+                let shown = uses.iter().find(|u| u.0 == pi && u.1 == *wid).map_or(wire.core.as_str(), |u| u.2.as_str());
+                let core = preview.assignments.iter().find(|(id, _)| id == wid).map_or(shown, |(_, core)| core.as_str());
                 ui.horizontal(|ui| {
                     ui.label(format!("{}. {}", index + 1, core));
                     if preview.conflicts.contains(wid) { ui.label(&wire.cable); }

@@ -604,6 +604,7 @@ pub fn capture(prj: &Project, page_i: usize, items: Option<&BTreeSet<u64>>, name
         }
     };
     m.clip.include_project_data(prj);
+    crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
     Ok(m)
 }

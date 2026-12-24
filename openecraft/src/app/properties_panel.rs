@@ -346,13 +346,12 @@ impl App {
             let cable_id = self.session.prj.cable(&cable_now).map(|c| c.id);
             let can_rename_cable = self.can_rename_cable();
             let mut rename_cable = None;
-            let used: Vec<String> = self
-                .session.prj
-                .pages
-                .iter()
-                .flat_map(|pg| pg.wires.iter())
-                .filter(|x| x.cable == cable_now && !cable_now.is_empty() && !own.contains(&x.id))
-                .map(|x| x.core.clone())
+            let used: Vec<String> = openecraft_core::render::cable_wires(&self.session.prj, &self.session.analysis.connections)
+                .remove(&cable_now)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|x| !own.contains(&x.1))
+                .map(|x| x.2)
                 .collect();
             let harnesses: Vec<String> = self.session.prj.harnesses.iter().map(|h| h.tag.clone()).collect();
             // Connections of this wire's potential section, each with its own harness.
@@ -367,7 +366,13 @@ impl App {
             let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, id);
             let page_id = PageRef::of(&self.session.prj, pi);
             // Drawn on a copy of the wire; what the fields changed is written after the frame.
-            let mut w = self.session.prj.pages[pi].wires[wi].clone();
+            // The core it shows: that of the row of its connection (plan 2.29 PR 3b-2).
+            let mut w = {
+                let wire = &self.session.prj.pages[pi].wires[wi];
+                let cores = openecraft_core::netlist::wire_cores(&self.session.analysis.connections);
+                let core = if wire.cable.is_empty() { wire.core.clone() } else { openecraft_core::render::shown_core(&self.session.prj.pages[pi], pi, &cores, wire).1.to_string() };
+                openecraft_core::model::Wire { core, ..wire.clone() }
+            };
             let w_before = WireFields::of(&w);
             let w = &mut w;
             ui_kit::card(ui, |ui| {

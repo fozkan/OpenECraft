@@ -1211,6 +1211,8 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
 pub fn copy_with_data(prj: &Project, page_i: usize, sel: &BTreeSet<u64>) -> Clip {
     let mut clip = copy(&prj.pages[page_i], sel);
     clip.include_project_data(prj);
+    // The cores on the rows go with the wires; the step of the paste moves them onto the rows there.
+    crate::line::give_shown(prj, &mut clip.wires);
     clip
 }
 
@@ -2164,13 +2166,16 @@ pub fn apply_project_cable_part(prj:&mut Project,index:usize,part:&Part)->bool {
 /// After the cores of cable `tag` were renamed (a part with other core designations,
 /// `old` the designations before): its wires with a core the cable no longer has take
 /// the free core at the same place of the list, else the next free one, so that
-/// "1 2 3 4" becomes "BN BK GY GNYE". All wires of one core keep sharing it. Returns
-/// the number of wires changed.
+/// "1 2 3 4" becomes "BN BK GY GNYE". All wires of one core keep sharing it, and so does
+/// the row of a core that carries a connection (plan 2.29 PR 3b-2: the core its wires show)
+/// where [`Cable::rename_core_rows`] left it under its old name. Returns the number of wires
+/// and rows changed.
 pub fn remap_cable_cores(prj:&mut Project,tag:&str,old:&[String])->usize {
     let Some(cable)=prj.cables.iter_mut().find(|c|c.tag==tag) else {return 0};
     cable.rename_core_rows(old);
     let new=cable.core_list();
-    let cores:BTreeSet<String>=prj.pages.iter().flat_map(|page|&page.wires).filter(|w|w.cable==tag && !w.core.is_empty()).map(|w|w.core.clone()).collect();
+    let carried:Vec<String>=cable.core_rows.iter().filter(|r|r.connection.is_some()).map(|r|r.name.clone()).collect();
+    let cores:BTreeSet<String>=prj.pages.iter().flat_map(|page|&page.wires).filter(|w|w.cable==tag && !w.core.is_empty()).map(|w|w.core.clone()).chain(carried).collect();
     let mut free:Vec<&String>=new.iter().filter(|c|!cores.contains(*c)).collect();
     let mut gone:Vec<&String>=cores.iter().filter(|c|!new.contains(c)).collect();
     gone.sort_by_key(|c|old.iter().position(|o|o==*c).unwrap_or(usize::MAX));
@@ -2183,6 +2188,17 @@ pub fn remap_cable_cores(prj:&mut Project,tag:&str,old:&[String])->usize {
     let mut changed=0;
     for w in prj.pages.iter_mut().filter(|page|page.wires.iter().any(|w|w.cable==tag && map.contains_key(&w.core))).flat_map(|page|&mut page.wires).filter(|w|w.cable==tag) {
         if let Some(core)=map.get(&w.core) {w.core=core.clone();changed+=1;}
+    }
+    if let Some(cable)=prj.cables.iter_mut().find(|c|c.tag==tag) {
+        for (from,to) in &map {
+            let Some(at)=cable.core_rows.iter().position(|r|r.name==*from && r.connection.is_some()) else {continue};
+            // The free core may have a row of its own already, which then takes the connection.
+            match cable.core_rows.iter().position(|r|r.name==*to) {
+                Some(free)=>{cable.core_rows[free].connection=cable.core_rows[at].connection.take();}
+                None=>cable.core_rows[at].name=to.clone(),
+            }
+            changed+=1;
+        }
     }
     changed
 }
@@ -2220,27 +2236,32 @@ pub fn core_step(cores: &[String], i: usize, up: bool) -> Option<(String, Option
 /// also one they already have of the cable. Returns the number of wires that got a
 /// core.
 pub fn assign_cores(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable: &str) -> usize {
-    let Some(c) = prj.cable(cable) else { return 0 };
+    let given = cores_for(prj, page, wires, cable);
+    crate::line::assign(prj, &given);
+    given.len()
+}
+
+/// [`assign_cores`] but for the cores: the wires get the cable, and their cores (page index,
+/// wire id, core) are returned for [`crate::line::assign`].
+pub fn cores_for(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable: &str) -> Vec<(usize, u64, String)> {
+    let Some(c) = prj.cable(cable) else { return Vec::new() };
     let cores = c.core_list();
-    let used: Vec<String> = prj
-        .pages
-        .iter()
-        .enumerate()
-        .flat_map(|(pi, pg)| pg.wires.iter().map(move |w| (pi, w)))
-        .filter(|(pi, w)| w.cable == cable && !(*pi == page && wires.contains(&w.id)))
-        .map(|(_, w)| w.core.clone())
-        .collect();
+    // The cores the wires show (plan 2.29 PR 3b-2: on the rows); none of a cable no wire and no row has yet.
+    let fresh = !c.core_rows.iter().any(|r| r.connection.is_some()) && !prj.pages.iter().flat_map(|pg| &pg.wires).any(|w| w.cable == cable);
+    let shown = if fresh { Vec::new() } else { crate::line::cores_of(prj, cable) };
+    let used: Vec<String> = shown.iter().filter(|(pi, id, _)| !(*pi == page && wires.contains(id))).map(|s| s.2.clone()).collect();
     let mut free = cores.into_iter().filter(|c| !used.contains(c));
     let group = wire_groups(&prj.pages[page].wires);
     let mut core_of: HashMap<usize, String> = HashMap::new();
     for (i, w) in prj.pages[page].wires.iter().enumerate() {
-        if w.cable == cable && !w.core.is_empty() && !wires.contains(&w.id) {
-            core_of.entry(group[i]).or_insert_with(|| w.core.clone());
+        let core = shown.iter().find(|s| s.0 == page && s.1 == w.id).map_or("", |s| s.2.as_str());
+        if w.cable == cable && !core.is_empty() && !wires.contains(&w.id) {
+            core_of.entry(group[i]).or_insert_with(|| core.to_string());
         }
     }
     let mut sel: Vec<(usize, &mut Wire)> = prj.pages[page].wires.iter_mut().enumerate().filter(|(_, w)| wires.contains(&w.id)).collect();
     sel.sort_by(|(_, a), (_, b)| a.a.x.min(a.b.x).total_cmp(&b.a.x.min(b.b.x)).then(a.a.y.min(a.b.y).total_cmp(&b.a.y.min(b.b.y))));
-    let mut n = 0;
+    let mut given = Vec::new();
     for (i, w) in sel {
         let core = match core_of.get(&group[i]) {
             Some(core) => core.clone(),
@@ -2251,10 +2272,9 @@ pub fn assign_cores(prj: &mut Project, page: usize, wires: &BTreeSet<u64>, cable
             }
         };
         w.set_cable(cable);
-        w.core = core;
-        n += 1;
+        given.push((page, w.id, core));
     }
-    n
+    given
 }
 
 /// Connection of each wire: wires joined at an end or ending on another one share

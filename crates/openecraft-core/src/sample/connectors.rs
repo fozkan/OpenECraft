@@ -102,8 +102,11 @@ pub(super) fn project() -> Project {
         }
     }
     // The ribbon cable: core n on pin n of both IDC sockets.
-    pinout::connect_flat_cable(&mut prj, "-W20", "-X20", Side::Socket).expect("ribbon at -X20");
-    pinout::connect_flat_cable(&mut prj, "-W20", "-X21", Side::Socket).expect("ribbon at -X21");
+    // The cores on the wires as an older file has them (the rows follow from `line::sync`).
+    for plug in ["-X20", "-X21"] {
+        let cores = pinout::flat_cable_cores(&mut prj, "-W20", plug, Side::Socket).expect("ribbon");
+        crate::line::put_cores(&mut prj, &cores);
+    }
     number_wires(&mut prj);
     prj
 }

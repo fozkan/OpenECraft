@@ -82,11 +82,14 @@ pub fn all_wire_labels(prj: &Project, (nets, open): (&netlist::Netlist, &netlist
     let mut out = Vec::new();
     for w in wires() {
         let resulting = w.labels.iter().any(WireLabel::is_resulting).then(|| crate::potentials::props_of_wire(prj, nets, open, w.id));
+        // The core of a wire is on the row of its connection (plan 2.29 PR 3b-2).
+        let core = w.labels.iter().any(|l| l.kind == WireLabelKind::Core).then(|| open.net_of_wire(w.id).map_or_else(|| w.core.clone(), |n| crate::potentials::row_core(prj, n, w)));
         for (index, label) in w.labels.iter().enumerate().filter(|(_, l)| l.is_valid()) {
             let text = match (label.kind, &resulting) {
                 (WireLabelKind::Color, Some(r)) if !r.color.is_empty() => &r.color,
                 (WireLabelKind::CrossSection, Some(r)) if !r.cross_section.is_empty() => &r.cross_section,
                 (WireLabelKind::Number, _) => numbers.as_ref().and_then(|n| n.get(&w.id)).map_or("", String::as_str),
+                (WireLabelKind::Core, _) => core.as_deref().unwrap_or_default(),
                 _ => label.text(w),
             };
             let style = TextStyle {

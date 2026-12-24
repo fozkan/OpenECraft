@@ -293,7 +293,13 @@ fn pending(db: &Db, i: u64) -> Result<Vec<PageChanges>, Error> {
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
     prj.revisions = (*revisions).clone();
     prj.pages = (0..count(db, "pages")?).map(|i| Ok(Arc::clone(&*db.input::<u64, Arc<Page>>("page", &(i as u64))?))).collect::<Result<_, Error>>()?;
-    Ok(crate::revision::pending_since(&prj, i as usize))
+    // The cores the wires show are read from the connections, only where a row of a cable carries one.
+    let carried = prj.cables.iter().flat_map(|c| &c.core_rows).any(|r| r.connection.is_some());
+    if !carried {
+        return Ok(crate::revision::pending_since(&prj, i as usize));
+    }
+    let conns = db.input::<(), Vec<Connection>>("conns", &())?;
+    Ok(crate::revision::pending_with(&prj, i as usize, Some(conns.as_slice())))
 }
 
 fn duct_fill(db: &Db, ei: u64) -> Result<Vec<DuctFill>, Error> {

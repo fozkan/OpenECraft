@@ -396,7 +396,8 @@ fn page_name(pg: &Page) -> String {
 /// Differences of `current` to `other`.
 pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut out = Vec::new();
-    for pc in crate::revision::compare(&*crate::properties::pages_with_rows(other), &*crate::properties::pages_with_rows(current)) {
+    let (o, c) = (crate::properties::pages_with_rows(other), crate::properties::pages_with_rows(current));
+    for pc in crate::revision::compare(&*crate::line::with_shown_cores(other, &o), &*crate::line::with_shown_cores(current, &c)) {
         let page = current.pages.iter().chain(other.pages.iter()).find(|p| p.id == pc.page_id);
         let whole = pc.changes.iter().find(|c| c.what == "Page" && c.kind != ChangeKind::Modified);
         let kind = whole.map(|c| c.kind).unwrap_or(ChangeKind::Modified);

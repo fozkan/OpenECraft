@@ -241,6 +241,7 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     }
     let mut m = crate::macros::from_selection(&prj.pages[page_i], &items, &b.name);
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
+    crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
     if let Some(old) = lib.get(&b.name) {
         m.category = old.category.clone();

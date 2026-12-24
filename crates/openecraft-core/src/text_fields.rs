@@ -713,7 +713,14 @@ pub fn value_of(prj: &Project, page_i: usize, owner: u64, key: FieldKey) -> Stri
     let page = &prj.pages[page_i];
     match key {
         FieldKey::Prop(i) => page.symbols.iter().find(|s| s.id == owner).and_then(|s| s.props.get(i).map(|pp| (s, pp))).and_then(|(s, pp)| Some(crate::properties::get(prj, &prop_object(prj, page_i, s, &pp.key)?, &pp.key))).unwrap_or_default(),
-        FieldKey::Label(i) => page.wires.iter().find(|w| w.id == owner).and_then(|w| w.labels.get(i).map(|l| l.text(w).to_string())).unwrap_or_default(),
+        FieldKey::Label(i) => page.wires.iter().find(|w| w.id == owner).and_then(|w| w.labels.get(i).map(|l| match l.kind {
+            // The core of a wire is on the row of its connection (plan 2.29 PR 3b-2).
+            WireLabelKind::Core if w.core.is_empty() && !w.cable.is_empty() => {
+                let open = crate::netlist::Netlist::build(prj, false);
+                open.net_of_wire(w.id).map(|n| crate::potentials::row_core(prj, n, w)).unwrap_or_default()
+            }
+            _ => l.text(w).to_string(),
+        })).unwrap_or_default(),
         _ => String::new(),
     }
 }
@@ -735,7 +742,9 @@ pub fn set_text(prj: &mut Project, page_i: usize, owner: u64, key: FieldKey, tex
             let kind = w.labels.get(i).map(|l| l.kind).ok_or_else(|| tr("The text is gone").to_string())?;
             let value = text.trim().to_string();
             match kind {
-                WireLabelKind::Core => w.core = value,
+                WireLabelKind::Core => {
+                    crate::line::assign(prj, &[(page_i, owner, value)]);
+                }
                 WireLabelKind::Cable => w.set_cable(value),
                 WireLabelKind::Color => w.color = value,
                 WireLabelKind::CrossSection => w.cross_section = value,

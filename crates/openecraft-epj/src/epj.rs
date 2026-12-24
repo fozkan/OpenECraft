@@ -410,11 +410,13 @@ fn name_cores(project: &mut Project, at: usize, line: &ema::CableLine, tag: &str
             (!name.is_empty()).then_some((i, name))
         })
     };
+    // The cores the wires show: on the rows of their connections (plan 2.29 PR 3b-2).
+    let shown = crate::line::cores_of(project, tag);
     let page = &project.pages[at];
     let crossed: Vec<Crossed> = cabledef::crossed_wires(page, line.a, line.b)
         .into_iter()
         .filter_map(|id| page.wires.iter().find(|w| w.id == id && w.cable == tag))
-        .map(|w| Crossed { wire: w.id, core: w.core.clone(), named: cabledef::wire_crossing(w, line.a, line.b).and_then(|(t, _)| name_at(line.a + (line.b - line.a) * t)) })
+        .map(|w| Crossed { wire: w.id, core: shown.iter().find(|s| s.0 == at && s.1 == w.id).map_or_else(|| w.core.clone(), |s| s.2.clone()), named: cabledef::wire_crossing(w, line.a, line.b).and_then(|(t, _)| name_at(line.a + (line.b - line.a) * t)) })
         .collect();
     if crossed.iter().all(|c| c.named.is_none()) {
         return Vec::new();
@@ -438,11 +440,8 @@ fn name_cores(project: &mut Project, at: usize, line: &ema::CableLine, tag: &str
     }
     list.extend(crossed.iter().map(|c| given[&c.wire].clone()));
     cable.cores = list.join(" ");
-    for w in &mut project.pages[at].wires {
-        if let Some(core) = given.remove(&w.id) {
-            w.core = core;
-        }
-    }
+    let cores: Vec<(usize, u64, String)> = given.into_iter().map(|(id, core)| (at, id, core)).collect();
+    crate::line::put_cores(project, &cores);
     used
 }
 

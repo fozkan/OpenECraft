@@ -157,9 +157,25 @@ fn values_on(prj: &Project, nl: &Netlist, net: &Net, page: Option<usize>, passed
         let wires = if runs.is_some() { crate::wirenum::wires_of(prj, run) } else { all.clone() };
         let base = connection_props(prj, nl, run, &wires, passed);
         let shown: Option<HashSet<u64>> = page.map(|page| run.wires.iter().filter(|w| w.0 == page).map(|w| w.1).collect());
-        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, base.clone()))));
+        out.extend(wires.into_iter().filter(|w| shown.as_ref().is_none_or(|s| s.contains(&w.id))).map(|w| (w.id, own_props(prj, w, &row_core(prj, net, w), base.clone()))));
     }
     out
+}
+
+/// The core of wire `w` of cable `w.cable` in the connection `net`: its own field, else the one
+/// row of that cable whose connection has both ends in `net` (plan 2.29 PR 3b-2: the load
+/// migration moves the field onto the row); none where several rows of the cable carry one.
+pub fn row_core(prj: &Project, net: &Net, w: &Wire) -> String {
+    if w.cable.is_empty() || !w.core.is_empty() {
+        return w.core.clone();
+    }
+    let Some(cable) = prj.cable(&w.cable) else { return String::new() };
+    let pins: std::collections::HashSet<(u64, usize)> = net.pins.iter().map(|p| (prj.pages[p.page].symbols[p.sym].id, p.pin)).collect();
+    let mut inside = cable.core_rows.iter().filter(|r| r.connection.is_some_and(|k| k.ends().iter().all(|e| pins.contains(e))));
+    match (inside.next(), inside.next()) {
+        (Some(r), None) => r.name.clone(),
+        _ => String::new(),
+    }
 }
 
 /// Where a wire property comes from.
@@ -380,9 +396,9 @@ fn connection_props(prj: &Project, nl: &Netlist, net: &Net, wires: &[&Wire], pas
 /// of its own connection class, else those of the connection. A value set on the run comes
 /// before any class, as in [`connection_props`], so that the wire and its connection show
 /// the same.
-fn own_props(prj: &Project, w: &Wire, mut props: WireProps) -> WireProps {
+fn own_props(prj: &Project, w: &Wire, core: &str, mut props: WireProps) -> WireProps {
     if !w.cable.is_empty() {
-        props = core_props(prj, &w.cable, &w.core, Some(w), props);
+        props = core_props(prj, &w.cable, core, Some(w), props);
     } else {
         let mut class = WireProps::default();
         class_props(prj, w, &mut class);

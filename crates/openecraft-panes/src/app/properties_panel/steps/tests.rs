@@ -67,6 +67,11 @@ fn find_wire(session: &Session, page: PageRef, id: u64) -> &Wire {
     session.prj.pages[page.index].wires.iter().find(|w| w.id == id).unwrap()
 }
 
+/// The fields of a wire as the pane draws them: with the core it shows (plan 2.29 PR 3b-2).
+fn shown_fields(session: &Session, page: PageRef, id: u64) -> WireFields {
+    WireFields::shown(&session.prj, page.index, session.prj.pages[page.index].wires.iter().position(|w| w.id == id).unwrap())
+}
+
 #[test]
 fn wires_leave_their_cable_and_get_cores_again_in_one_step_each() {
     let mut session = session();
@@ -268,7 +273,7 @@ fn a_field_that_changed_since_it_was_drawn_is_refused() {
     let mut session = session();
     let (page, wires) = cable_wires(&session);
     let (spage, sid) = symbol_of(&session, "-K1");
-    let wf = WireFields::of(find_wire(&session, page, wires[0]));
+    let wf = shown_fields(&session, page, wires[0]);
     let mut after = wf.clone();
     after.color = "RD".into();
     let mut stale = wf.clone();
@@ -356,7 +361,7 @@ fn every_kind_of_open_edit_is_one_step_with_exact_undo_and_redo() {
     one_open(&mut session, Open::FunctionText { page: spage, symbols: on_page.clone(), text: "Both".into() });
     one_open(&mut session, Open::Mirror { page: spage, symbols: on_page, mirror: true });
     one_open(&mut session, Open::Wires { page, wires: wires.clone(), color: Some("RD".into()), cross_section: Some("2.5 mm²".into()), wire_type: Some("H07".into()), class: Some("Safety".into()) });
-    let wf = WireFields::of(find_wire(&session, page, wires[0]));
+    let wf = shown_fields(&session, page, wires[0]);
     let after = WireFields { hide_labels: true, explicit_junctions: Some(true), core_offset: Some(openecraft_core::geom::p(1.0, 1.0)), labels: vec![WireLabel::default()], ..wf.clone() };
     one_open(&mut session, Open::Wire { page, wire: wires[0], before: Box::new(wf), after: Box::new(after) });
     one_open(&mut session, Open::WireNumber { wires: vec![(page, wires[0])], number: "77".into() });

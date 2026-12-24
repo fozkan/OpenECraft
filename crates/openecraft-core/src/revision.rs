@@ -10,10 +10,12 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::model::region::Region;
-use crate::model::{natural_cmp, CableDef, ConnDef, Dimension, ImageItem, Junction, Page, Project, Shape, SymbolInst, TextItem, Wire};
+use crate::model::{natural_cmp, Cable, CableDef, ConnDef, Dimension, ImageItem, Junction, Page, PageList, Project, Shape, SymbolInst, TextItem, Wire};
 use crate::model::page_graphics::DiskCell;
 use crate::model::PageGraphics;
 use crate::model::compare::Stored;
+use crate::model::symlib::SymbolList;
+use crate::netlist::Connection;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
 pub use crate::model::revision::{Revision, Snapshot, State, Workflow};
@@ -407,22 +409,57 @@ pub fn set_marking(prj: &mut Project, style: Option<&str>, since: Option<&str>) 
 /// with those of now. The hashes of the drawings of the pages of a revision are computed once
 /// per revision ([`RELEASED`]). The rest of the project: [`crate::compare::since_revision`].
 pub fn pending_since(prj: &Project, i: usize) -> Vec<PageChanges> {
+    pending_with(prj, i, None)
+}
+
+/// [`pending_since`] with the connections of `prj` where they are known (the queries of the analysis), so that no
+/// netlist is built for the cores its wires show.
+pub fn pending_with(prj: &Project, i: usize, connections: Option<&[Connection]>) -> Vec<PageChanges> {
     let Some(r) = prj.revisions.get(i) else { return Vec::new() };
     let mut cache = RELEASED.lock().unwrap_or_else(|e| e.into_inner());
-    cache.retain(|(of, _)| of.strong_count() > 0);
+    cache.retain(|held| held.of.strong_count() > 0);
     let of = Arc::downgrade(&r.pages.0);
-    let at = match cache.iter().position(|(held, _)| held.ptr_eq(&of)) {
+    let at = match cache.iter().position(|held| held.of.ptr_eq(&of)) {
         Some(at) => at,
         None => {
-            cache.push((of, Drawn::default()));
+            cache.push(Released { of, drawn: Drawn::default(), cored: None });
             cache.len() - 1
         }
     };
-    compare_drawn(&*r.pages.0, &*crate::properties::pages_with_rows(prj), &mut cache[at].1)
+    let held = &mut cache[at];
+    // The cores each wire shows (plan 2.29 PR 3b-2): a revision of a file before keeps them on its wires.
+    let kept: &Project = if r.project.is_default() { prj } else { &r.project.0 };
+    let current = held.cored.as_ref().is_some_and(|c| c.cables == kept.cables && (c.symbols.same_snapshot(&kept.symbols) || c.symbols == kept.symbols));
+    if !current {
+        held.cored = Some(Cored { pages: crate::line::with_shown_cores(kept, &r.pages.0).into_owned(), cables: kept.cables.clone(), symbols: kept.symbols.clone() });
+    }
+    let old: &PageList = held.cored.as_ref().map_or(&*r.pages.0, |c| &c.pages);
+    let rows = crate::properties::pages_with_rows(prj);
+    let now = match connections {
+        Some(connections) => crate::line::with_cores_of(prj, &rows, connections),
+        None => crate::line::with_shown_cores(prj, &rows),
+    };
+    compare_drawn(old, &*now, &mut held.drawn)
 }
 
-/// What [`pending_since`] keeps of each revision it compared with, while the revision lives.
-static RELEASED: Mutex<Vec<(Weak<crate::model::PageList>, Drawn)>> = Mutex::new(Vec::new());
+/// What [`pending_since`] keeps of a revision it compared with.
+struct Released {
+    of: Weak<PageList>,
+    drawn: Drawn,
+    cored: Option<Cored>,
+}
+
+/// The pages of a revision with the cores their wires show, and what these were read with: the cables and the symbol
+/// library of the project of the revision, those of the open project for a revision without one.
+// shortcut: another place in the panel layout may also order the connections of a net differently; not looked at for a revision without its project.
+struct Cored {
+    pages: PageList,
+    cables: Vec<Cable>,
+    symbols: SymbolList,
+}
+
+/// [`Released`] of each revision compared with, while the revision lives.
+static RELEASED: Mutex<Vec<Released>> = Mutex::new(Vec::new());
 
 pub fn last_released(prj: &Project) -> Option<&Revision> {
     last_released_index(prj).map(|i| &prj.revisions[i])

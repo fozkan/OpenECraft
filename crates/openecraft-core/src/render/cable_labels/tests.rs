@@ -166,7 +166,7 @@ fn core_labels_read_the_core_rows_without_the_wire_fields() {
     let cores: Vec<(u64, String)> = {
         let connections = page_cores(&prj, pi);
         let read = crate::netlist::wire_cores(&connections);
-        prj.pages[pi].wires.iter().filter(|w| !w.cable.is_empty() && read.get(&(pi, w.id)) == Some(&(w.cable.as_str(), w.core.as_str()))).map(|w| (w.id, w.cable.clone())).collect()
+        prj.pages[pi].wires.iter().filter(|w| !w.cable.is_empty() && read.get(&(pi, w.id)).is_some_and(|(cable, core)| *cable == w.cable && (w.core.is_empty() || *core == w.core))).map(|w| (w.id, w.cable.clone())).collect()
     };
     assert!(!cores.is_empty());
     // A definition line of its cable across the middle of each of those wires.

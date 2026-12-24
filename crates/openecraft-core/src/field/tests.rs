@@ -102,12 +102,13 @@ fn classes_fill_and_dividers() {
     // A cable of its own: the rows of -W1 stay with -W1.
     w2.core_rows.clear();
     prj.cables.push(w2);
-    let wires: Vec<u64> = prj.pages.iter().flat_map(|p| p.wires.iter()).filter(|w| w.cable == "-W1").map(|w| w.id).take(1).collect();
-    for w in prj.pages.iter_mut().flat_map(|p| p.wires.iter_mut()).filter(|w| wires.contains(&w.id)) {
-        w.cable = "-W2".into();
-    }
-    // The rows follow the wires as an edit step makes them (plan 2.29): the cores are read from them.
-    crate::line::sync(&mut prj);
+    // The first wire of -W1 goes onto -W2 with the core it shows; the rows follow as an edit step
+    // makes them (plan 2.29): the cores are read from them.
+    let (pi, id, core) = crate::line::cores_of(&prj, "-W1").remove(0);
+    let before = prj.clone();
+    prj.pages[pi].wires.iter_mut().find(|w| w.id == id).unwrap().cable = "-W2".into();
+    crate::line::follow(&mut prj, &before, None);
+    crate::line::assign(&mut prj, &[(pi, id, core)]);
     let t = prj.field.segments.iter_mut().find(|x| x.id == s[0]).unwrap();
     t.width = 0.0;
     let plan = planned(&prj);

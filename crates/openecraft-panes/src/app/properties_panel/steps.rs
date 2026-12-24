@@ -140,6 +140,16 @@ impl WireFields {
             && self.labels.iter().zip(&other.labels).all(|(a, b)| same_label(a, b))
     }
 
+    /// The fields of wire `wi` of page `pi`, with the core it shows: that of the row of its
+    /// connection (plan 2.29 PR 3b-2), else its own.
+    pub fn shown(prj: &Project, pi: usize, wi: usize) -> WireFields {
+        let w = &prj.pages[pi].wires[wi];
+        let core = openecraft_core::line::cores_of(prj, &w.cable).into_iter().find(|c| c.0 == pi && c.1 == w.id).map_or_else(|| w.core.clone(), |c| c.2);
+        WireFields { core, ..WireFields::of(w) }
+    }
+
+    /// Writes the fields onto `w` but the core, which goes onto the row of its connection
+    /// ([`openecraft_core::line::assign`]).
     fn put(self, w: &mut Wire) {
         w.color = self.color;
         w.cross_section = self.cross_section;
@@ -151,7 +161,6 @@ impl WireFields {
         if w.cable != self.cable {
             w.set_cable(self.cable);
         }
-        w.core = self.core;
         w.core_offset = self.core_offset;
         w.cable_offset = self.cable_offset;
         w.labels = self.labels;
@@ -337,10 +346,14 @@ impl Open {
             }
             Open::Wire { page, wire, before, after } => {
                 let (pi, wi) = wire_at(prj, page, wire)?;
-                if !WireFields::of(&prj.pages[pi].wires[wi]).same(&before) {
+                if !WireFields::shown(prj, pi, wi).same(&before) {
                     return Err(changed().to_string());
                 }
+                let core = (after.core != before.core || after.cable != before.cable).then(|| after.core.clone());
                 after.put(&mut prj.pages[pi].wires[wi]);
+                if let Some(core) = core {
+                    openecraft_core::line::assign(prj, &[(pi, wire, core)]);
+                }
             }
             Open::WireNumber { wires, number } => {
                 let mut at = Vec::new();
@@ -446,12 +459,13 @@ pub fn properties_step(session: &mut Session, plugins: &Plugins, parts_db: &Part
             Ok(Some(tr_fmt!("{} of {} wires assigned to cores of {}", n, total, cable)))
         }
         Step::LeaveCable { page, wires } => edit_copy(session, "remove_wires_from_cable", |prj| {
+            let mut cores = Vec::new();
             for id in wires {
                 let (pi, wi) = wire_at(prj, page, id)?;
-                let w = &mut prj.pages[pi].wires[wi];
-                w.set_cable("");
-                w.core.clear();
+                prj.pages[pi].wires[wi].set_cable("");
+                cores.push((pi, id, String::new()));
             }
+            openecraft_core::line::assign(prj, &cores);
             Ok(())
         })
         .map(|()| None),

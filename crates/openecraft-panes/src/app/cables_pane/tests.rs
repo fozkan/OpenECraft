@@ -24,9 +24,11 @@ type Core = (String, usize, u64);
 /// it drew the view: the wires of every page read on every frame.
 fn navigator_cables(prj: &Project) -> Vec<(String, Vec<Core>)> {
     let mut cores: std::collections::HashMap<&str, Vec<Core>> = Default::default();
+    // The core each wire shows: its field, or since plan 2.29 PR 3b-2 its row.
+    let shown: std::collections::HashMap<(usize, u64), String> = prj.cables.iter().flat_map(|c| openecraft_core::line::cores_of(prj, &c.tag)).map(|(pi, id, core)| ((pi, id), core)).collect();
     for (pi, pg) in prj.pages.iter().enumerate() {
         for w in pg.wires.iter().filter(|w| !w.cable.is_empty()) {
-            cores.entry(w.cable.as_str()).or_default().push((w.core.clone(), pi, w.id));
+            cores.entry(w.cable.as_str()).or_default().push((shown.get(&(pi, w.id)).cloned().unwrap_or_else(|| w.core.clone()), pi, w.id));
         }
     }
     prj.cables.iter().map(|c| (c.tag.clone(), cores.get(c.tag.as_str()).cloned().unwrap_or_default())).collect()
@@ -43,11 +45,12 @@ fn the_pane_lists_the_cables_and_cores_of_before_on_every_sample() {
     let mut cabled = 0;
     let samples = std::iter::once(sample::demo_project()).chain(sample::EXAMPLES.iter().map(|e| (e.build)()));
     for (i, prj) in samples.enumerate() {
+        // As built, with the cores on the rows (plan 2.29 PR 3b-2).
+        let before = navigator_cables(&prj);
         let mut s = Session::new(prj, None);
         s.analysis = openecraft_core::analysis::Analysis::build(&s.prj);
         let mut pane = CablesPane { shown: true, ..Default::default() };
         pane.update(&mut s, &plugins(), &PaneViews::default());
-        let before = navigator_cables(&s.prj);
         cabled += usize::from(before.iter().any(|c| !c.1.is_empty()));
         assert_eq!(pane_cables(&pane, &s), before, "sample {i}");
     }

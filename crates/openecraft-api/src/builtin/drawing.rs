@@ -2100,10 +2100,8 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(v) = a.str("cable") {
         w.set_cable(v);
     }
-    for (name, field) in [("core", &mut w.core), ("wire_type", &mut w.wire_type)] {
-        if let Some(v) = a.str(name) {
-            *field = v.into();
-        }
+    if let Some(v) = a.str("wire_type") {
+        w.wire_type = v.into();
     }
     for (name, field) in [("core_offset", &mut w.core_offset), ("cable_offset", &mut w.cable_offset)] {
         if a.value(name).is_some_and(|v| !v.is_null()) {
@@ -2128,8 +2126,17 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         w.length = l;
     }
+    // The core goes onto the row of the wire's connection (plan 2.29 PR 3b-2).
+    if let Some(v) = a.str("core") {
+        openecraft_core::line::assign(prj, &[(i, id, v.into())]);
+    }
+    let w = prj.pages[i].wires.iter().find(|w| w.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)))?;
+    let core = match w.core.is_empty() && !w.cable.is_empty() {
+        true => openecraft_core::netlist::Netlist::build(prj, false).net_of_wire(id).map(|n| openecraft_core::potentials::row_core(prj, n, w)).unwrap_or_default(),
+        false => w.core.clone(),
+    };
     let medium = w.medium.map(|m| m.code()).unwrap_or_default();
-    Ok(json!({ "id": w.id, "number": number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "class": w.class, "cable": w.cable, "core": w.core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
+    Ok(json!({ "id": w.id, "number": number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "class": w.class, "cable": w.cable, "core": core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
 }
 
 /// Takes the style parameters of `add_text` / `update_text` that are given.
@@ -2873,7 +2880,9 @@ fn add_cable_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let cable = a.str("cable").unwrap_or_default();
     let id = cabledef::add(prj, i, from, to, cable);
     let def = prj.pages[i].cable_defs.iter().find(|c| c.id == id).cloned().unwrap_or_default();
-    let cores: Vec<Value> = prj.pages[i].wires.iter().filter(|w| !def.cable.is_empty() && w.cable == def.cable).map(|w| json!({ "wire": w.id, "core": w.core })).collect();
+    // The core each wire shows: its row's (plan 2.29 PR 3b-2), else its own field.
+    let shown = if def.cable.is_empty() { Vec::new() } else { openecraft_core::line::cores_of(prj, &def.cable) };
+    let cores: Vec<Value> = shown.iter().filter(|w| w.0 == i).map(|w| json!({ "wire": w.1, "core": w.2 })).collect();
     let assignment = cabledef::plan(prj, i, def.a, def.b, &def.cable);
     Ok(json!({ "id": id, "cable": def.cable, "cores": cores, "assignment": assignment_json(&assignment) }))
 }

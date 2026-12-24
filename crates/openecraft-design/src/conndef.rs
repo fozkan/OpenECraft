@@ -42,7 +42,7 @@ pub fn adopt_on(prj: &Project, open: &Netlist, page: usize, line: u64, pos: P) -
         cd.cross_section = w.cross_section.clone();
         cd.class = w.class.clone();
         cd.set_cable(w.cable.clone());
-        cd.core = w.core.clone();
+        cd.core = open.net_of_wire(w.id).map_or_else(|| w.core.clone(), |net| crate::potentials::row_core(prj, net, w));
         if let Some(unit) = crate::wirenum::unit_of_wire(prj, open, w.id) {
             let index = Index::new(prj, unit.wires.iter().map(|w| w.0));
             if crate::wirenum::fixed_in(prj, &index, &unit) {
@@ -60,8 +60,26 @@ pub fn adopt_on(prj: &Project, open: &Netlist, page: usize, line: u64, pos: P) -
 /// another number ([`ConnDef::hidden`]) go. Returns the number
 /// of wires changed.
 pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
-    let Some(cd) = prj.pages[page].conn_defs.iter().find(|c| c.id == id && !c.hidden && c.planned().is_none()).cloned() else { return 0 };
-    let Some(net) = net_of(&prj.pages[page], open, &cd).cloned() else { return 0 };
+    let before = prj.clone();
+    let mut cores = Vec::new();
+    give(prj, open, page, id, &mut cores);
+    with_cores(prj, &before, &cores)
+}
+
+/// The wires changed since `before` after the wires `cores` got their cores ([`crate::line::assign`]):
+/// a wire whose core went onto its row counts though its fields are as before.
+fn with_cores(prj: &mut Project, before: &Project, cores: &[(usize, u64, String)]) -> usize {
+    let fields = count_changed(before, prj);
+    let unchanged = |prj: &Project, (pi, id): (usize, u64)| prj.pages[pi].wires.iter().find(|w| w.id == id) == before.pages[pi].wires.iter().find(|w| w.id == id);
+    let rows = crate::line::assign(prj, cores);
+    fields + if rows { cores.iter().filter(|c| unchanged(prj, (c.0, c.1))).count() } else { 0 }
+}
+
+/// [`apply`] but for the cores, which are added to `cores` (page index, wire id, core) for
+/// [`crate::line::assign`].
+fn give(prj: &mut Project, open: &Netlist, page: usize, id: u64, cores: &mut Vec<(usize, u64, String)>) {
+    let Some(cd) = prj.pages[page].conn_defs.iter().find(|c| c.id == id && !c.hidden && c.planned().is_none()).cloned() else { return };
+    let Some(net) = net_of(&prj.pages[page], open, &cd).cloned() else { return };
     let at = wire_of(&prj.pages[page], &cd).map(|w| w.id);
     let (win, own) = {
         let index = Index::new(prj, net.wires.iter().map(|w| w.0));
@@ -71,7 +89,6 @@ pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
         let own = points.iter().find(|c| Some(c.line) == at).map_or_else(|| cd.clone(), |c| (*c).clone());
         (values_of(&points), own)
     };
-    let before = prj.clone();
     let numbered = wire_of(&prj.pages[page], &cd).and_then(|w| crate::wirenum::unit_of_wire(prj, open, w.id));
     if let Some(unit) = numbered.filter(|_| !cd.number.is_empty()) {
         crate::model::connection::remove_overridden(prj, &unit.wires, &cd.number, true);
@@ -90,10 +107,12 @@ pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
         }
     }
     if let Some(w) = prj.pages[page].wires.iter_mut().find(|w| Some(w.id) == at) {
+        // A point without a cable frees the cores of a wire it takes the cable from only.
+        if !own.cable.is_empty() || !w.cable.is_empty() {
+            cores.push((page, w.id, if own.cable.is_empty() { String::new() } else { own.core.clone() }));
+        }
         w.set_cable(own.cable.clone());
-        w.core = if own.cable.is_empty() { String::new() } else { own.core.clone() };
     }
-    count_changed(&before, prj)
 }
 
 fn count_changed(before: &Project, after: &Project) -> usize {
@@ -111,10 +130,11 @@ pub fn apply_all(prj: &mut Project) -> usize {
     let open = Netlist::build(prj, false);
     let ids: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.conn_defs.iter().filter(|c| !c.hidden).map(move |c| (pi, c.id))).collect();
     let before = prj.clone();
+    let mut cores = Vec::new();
     for (pi, id) in ids {
-        apply(prj, &open, pi, id);
+        give(prj, &open, pi, id, &mut cores);
     }
-    count_changed(&before, prj)
+    with_cores(prj, &before, &cores)
 }
 
 /// Text shown beside the point.

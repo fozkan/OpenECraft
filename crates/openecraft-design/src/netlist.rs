@@ -12,6 +12,8 @@ pub mod queries;
 pub use queries::NetQueries;
 pub mod landing;
 pub use landing::landings;
+mod page_edit;
+pub(crate) use page_edit::same_connections;
 
 use crate::geom::P;
 use crate::device_boxes;
@@ -664,7 +666,7 @@ type Rows = HashMap<ConnectionKey, (String, String)>;
 
 /// [`connections_of`] read through the core rows: the pairs a row carries keep their core, and
 /// the cable and core of each connection are those of its row ([`by_core_rows`]).
-fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
+pub(crate) fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
     let mut out = connections_with(prj, nl, open, keep, true);
     by_core_rows(prj, &mut out);
     out
@@ -673,7 +675,7 @@ fn read_of(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> 
 /// The cable and core of each connection whose key a core row carries, as that row gives them
 /// (plan 2.29, PR 3); the others keep those of their wires. A row of a core that wires name for
 /// other connections only is out of date (a wire reconnected: [`crate::line::follow`] looks at
-/// the cores of the wires, not at their ends) and is not read.
+/// the cores of the wires, not at their ends) and is not read, unless the wires of its own name its cable and no core.
 // shortcut: parallel cores share a key (plan 2.20, question 9), so connections of a key held twice keep the cores of their wires; read the rows once the key has an occurrence.
 pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
     if prj.cables.iter().all(|c| c.core_rows.is_empty()) {
@@ -684,13 +686,16 @@ pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
         for c in connections.iter().filter(|c| !c.core.is_empty()) {
             drawn.entry((c.cable.as_str(), c.core.as_str())).or_default().insert(c.key);
         }
-        crate::model::line::carried(&prj.cables, |cable, core, key| drawn.get(&(cable, core)).is_none_or(|keys| keys.contains(&key)))
+        // A connection whose wires name no core (their fields went onto the rows, PR 3b-2) reads its row.
+        let bare: HashSet<(ConnectionKey, &str)> = connections.iter().filter(|c| c.core.is_empty()).map(|c| (c.key, c.cable.as_str())).collect();
+        crate::model::line::carried(&prj.cables, |cable, core, key| bare.contains(&(key, cable)) || drawn.get(&(cable, core)).is_none_or(|keys| keys.contains(&key)))
     };
     let mut keys: HashMap<ConnectionKey, usize> = HashMap::new();
     for c in connections.iter() {
         *keys.entry(c.key).or_default() += 1;
     }
-    for c in connections.iter_mut().filter(|c| keys[&c.key] == 1) {
+    // A connection of a key held twice whose wires name no core reads the row all the same.
+    for c in connections.iter_mut().filter(|c| keys[&c.key] == 1 || c.core.is_empty()) {
         if let Some(&(cable, core)) = rows.get(&c.key) {
             *c = Connection { cable: cable.into(), core: core.into(), ..c.clone() };
         }
