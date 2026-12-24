@@ -17,6 +17,7 @@ A report definition named {} exists already	Definicja raportu o nazwie {} już i
 A segment cannot be moved below itself	Segmentu nie można przenieść pod niego samego
 A segment needs two different nodes	Odcinek wymaga dwóch różnych węzłów
 A standard cannot hold {} yet: only {}	Norma nie może jeszcze zawierać {}: tylko {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Norma nie może zawierać {}: elementy tego rodzaju należą do instalacji lub do tego projektu, niezależnie od normy. Do normy mogą należeć tylko {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Definicja widoku jako JSON zamiast view, taka jak dla define_view; nie jest zapisywana
 A wire needs at least two points	Przewód wymaga co najmniej dwóch punktów
 A year without a file, made up of clear, partly cloudy and overcast days	Rok bez pliku, złożony z dni pogodnych, częściowo zachmurzonych i pochmurnych
@@ -566,6 +567,7 @@ Item ids	Identyfikatory elementów
 Item numbers	Numery elementów
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} znajduje się w zabudowie szafy: zmień go za pomocą set_panel_item lub place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementy rysowane jako zaznaczone, które pokazuje centre_view (w edytorze: domyślnie zaznaczenie)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Elementy tych rodzajów należą do instalacji lub do tego projektu, niezależnie od normy: zmiana listy nie może zmieniać części, połączeń ani danych
 Its name	Jego nazwa
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Połącz z urządzeniem o nowym oznaczeniu, jeśli istnieje: funkcje, artykuły i dane przechodzą do niego (domyślnie wyłączone)
 Jumper number	Numer mostka
@@ -588,7 +590,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Lista połączeń KiCad płytki (zawartość pliku .net)
 KiCad symbol library: the content of a .kicad_sym	Biblioteka symboli KiCad (zawartość pliku .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Rodzaj mebla: desk, shelf, partition lub machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Rodzaj elementu biblioteki, który może zawierać norma: plot_frame, macro, page_template, plot_style_table lub symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Rodzaj elementu biblioteki, który może zawierać norma, tak jak podaje go can_hold polecenia list_standards: np. plot_frame, title_block lub symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Rodzaj elementu biblioteki tak, jak nazywa go list_numbering_schemes, np. symbol, function_definition, part, plot_frame (numery makr pliku biblioteki makr: list_macros)
 Kind: machining, punching or busbar	Rodzaj: machining, punching lub busbar
 Known length of the cable in m (taken instead of the 3D route)	Znana długość kabla w m (używana zamiast trasy 3D)
@@ -1512,6 +1514,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Linia
 The text height must be at least 0.5 mm	Wysokość tekstu musi wynosić co najmniej 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Tekst wpisany w każde pole widoku, według nazwy pola, np. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Czas ruchu musi mieścić się w zakresie od 0,01 do 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Tabliczka rysunkowa {} jest używana przez strony {}: po tej zmianie żadna norma projektu by jej nie miała
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Dwa ramiona narożnika, pionowe i poziome, np. down left (domyślnie: według przewodów w tym miejscu, inaczej down right)
 The value must be a number	Wartość musi być liczbą
 The value of the input {} must be a text	Wartość pola {} musi być tekstem

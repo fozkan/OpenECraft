@@ -382,3 +382,29 @@ fn the_buttons_work_with_the_sheets_plugin_switched_off() {
     one_step(&mut app, Step::NewTitleBlock);
     one_step(&mut app, Step::DefaultTitleBlock("My title block".into()));
 }
+
+#[test]
+fn a_title_block_of_a_standard_is_shown_read_only_and_copied_to_change_it() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let block = |text: &str| Form { name: "Client".into(), items: vec![FormItem::text(p(5.0, 9.0), text, 4.0, Anchor::Left)] };
+    prj.forms.title_blocks.push(block("general"));
+    prj.standards.libraries.entry("acme".into()).or_default().title_block.push(block("acme"));
+    prj.standards.order = vec!["acme".into()];
+    let (ctx, mut app) = app(prj);
+    opened(&mut app);
+    app.forms_ui.form = "Client".into();
+    let before = project(&app);
+    let put = || Put::TitleBlock("Client".into(), block("edited"));
+    for refused in [app.forms_edit(Edit::Open, put()), app.forms_edit(Edit::Step("add_form_element"), put()), app.forms_step(Step::DeleteTitleBlock("Client".into())), app.forms_rename(Named::TitleBlock("Client".into()), "Ours")] {
+        assert!(refused.as_ref().is_err_and(|e| e.contains("acme")), "{refused:?}");
+    }
+    for n in 0..3 {
+        frame(&mut app, &ctx, n);
+    }
+    assert_eq!(project(&app), before, "showing it writes nothing");
+    // The copy is General's own, drawn as ACME has it.
+    one_step(&mut app, Step::CopyTitleBlock("Client".into()));
+    let name = app.forms_ui.form.clone();
+    assert_eq!(app.session.prj.forms.title_blocks.iter().find(|f| f.name == name).unwrap().items, block("acme").items);
+    assert!(app.session.prj.refuse_shadowed("title_block", &name).is_ok());
+}

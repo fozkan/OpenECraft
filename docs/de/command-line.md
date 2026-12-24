@@ -274,18 +274,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   von den Anschlusspunkten des Elements abweicht, wird abgelehnt, und die Prüfung
   `item_numbers` meldet eine solche Nummer, die von Hand in die Dateien geschrieben wurde.
 - **Normen**: Ein Projekt listet seine Normen in einer Reihenfolge, und Plotrahmen,
-  3D-Makros, Seitenvorlagen und die Plotstiltabelle werden über ihren Schlüssel in der
-  ersten Norm gesucht, die sie hat, bis hinunter zu General (die übrigen
-  Bibliothekselemente gehören vorerst nur General). `set_standards --order "acme, nfpa"`
+  Schriftfelder, 3D-Makros, Seitenvorlagen und die Plotstiltabelle werden über ihren Schlüssel
+  in der ersten Norm gesucht, die sie hat, bis hinunter zu General. Artikel, Eigenschaften,
+  Funktionsdefinitionen und sieben weitere Arten bleiben allein bei General, da sie zur Anlage
+  gehören und nicht zu einer Art, sie zu zeichnen (`general_only` von `list_standards`); die
+  übrigen folgen. `set_standards --order "acme, nfpa"`
   legt die Liste fest (`--kind plot_frame` eine eigene Liste einer Art, `--order general`
   nur General für sie), `list_standards` zeigt sie mit den angehefteten Elementen und der
   Zahl der Elemente jeder Norm, `copy_library_item --kind plot_frame --key "Client A3"
   --standard acme` kopiert ein Element in eine Norm (der Schlüssel ist sein Name, `project`
   für die Plotstiltabelle) und `remove_library_item` nimmt es wieder heraus,
   `pin_library_item` hält ein Element bei einer Norm seiner Liste, egal was davor steht, und
-  `resolve_library_item` sagt, woher ein Schlüssel kommt. Ein Element, das eine Norm
-  verdeckt, wird im Projekt nicht bearbeitet: Die Änderung wird abgelehnt. Die Prüfung
-  `standards` listet die Plotrahmen der Seiten aus einer Norm weiter unten in der Liste als
+  `resolve_library_item` sagt, woher ein Schlüssel kommt. Die Befehle, die Normen
+  ändern, antworten mit `changed`: den Plotrahmen und Schriftfeldern, die sich unterscheiden,
+  mit ihren Seiten und welche davon freigegeben sind (auch sie ändern sich). Eine Änderung,
+  die einer Seite ihren Plotrahmen oder ihr Schriftfeld nähme, wird abgelehnt. Ein Element,
+  das eine Norm verdeckt, wird im Projekt nicht bearbeitet: Die Änderung wird abgelehnt. Die Prüfung
+  `standards` listet die Plotrahmen und Schriftfelder der Seiten aus einer Norm weiter unten in der Liste als
   der ersten, die ihre Art hat. Namen von Normen sind Ordnernamen: Buchstaben, Ziffern, `_`,
   `-` und `.`, kleingeschrieben (`ACME` wird `acme`, auch in einer Datei); ein Element wird
   nur in eine Norm der Liste seiner Art kopiert. Ein Projekt ohne Liste hat nur

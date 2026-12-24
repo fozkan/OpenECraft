@@ -2244,6 +2244,7 @@ The symbol has no connection points.	심볼에 연결 지점이 없습니다.
 The symbol has no name.	심볼에 이름이 없습니다.
 The time of day is 0 to 24 hours	시각은 0~24시간입니다
 The time zone is -12 to 14 hours from UTC	시간대는 UTC 기준 -12~14시간입니다
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	표제란 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The view {} has no input named {}	보기 {}에 이름이 {}인 입력이 없습니다
 The wall zone and the distance of the points cannot be negative	벽 구역과 점 간격은 음수일 수 없습니다
 The weather file has {} of the 8760 hours of a year	기상 파일에는 한 해 8760시간 중 {}시간이 있습니다
@@ -2297,6 +2298,7 @@ Timer coil, on- and off-delay	타이머 코일, 온/오프 딜레이
 Timer coil, on-delay	타이머 코일, 온 딜레이
 Timer relay coil, off-delay	타이머 릴레이 코일, 오프 딜레이
 Timer relay coil, on-delay	타이머 릴레이 코일, 온 딜레이
+Title block {} comes from standard {}, further down the list than {}	표제란 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Title blocks and report forms	표제란 및 보고서 양식
 To order	주문 필요
 Tonne	톤

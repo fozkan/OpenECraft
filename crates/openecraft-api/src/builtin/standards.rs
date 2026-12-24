@@ -8,11 +8,14 @@
 use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
-use openecraft_core::model::standards::{Library, Standards, GENERAL, HELD, KINDS, SHIPPED};
-use openecraft_core::frame;
+use openecraft_core::model::released::Refusal;
+use openecraft_core::model::standards::{Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, SHIPPED};
+use openecraft_core::{forms, frame};
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::rc::Rc;
 
 pub struct StandardsPlugin;
 
@@ -26,7 +29,7 @@ impl Plugin for StandardsPlugin {
     }
 }
 
-const KIND: &str = tr_const!("Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol");
+const KIND: &str = tr_const!("Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol");
 const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol");
 
 pub static CTX_COMMANDS: &[CtxSpec] = &[
@@ -122,6 +125,8 @@ fn show(prj: &Project) -> Value {
         "pins": s.pins,
         "masters": s.masters,
         "followed": s.followed,
+        "can_hold": HELD.iter().chain(&SHIPPED).collect::<Vec<_>>(),
+        "general_only": { "kinds": GENERAL_ONLY, "reason": tr("Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data") },
         "items": s.libraries.iter().map(|(name, lib)| (name.clone(), Value::Object(count(lib)))).collect::<serde_json::Map<_, _>>(),
     })
 }
@@ -130,6 +135,9 @@ fn show(prj: &Project) -> Value {
 fn kind_of(a: &Args, name: &str) -> Result<&'static str, String> {
     let kind = a.req(name).trim();
     let listed = || HELD.iter().chain(&SHIPPED).copied().collect::<Vec<_>>().join(", ");
+    if GENERAL_ONLY.contains(&kind) {
+        return Err(tr_fmt!("A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one", kind, listed()));
+    }
     if KINDS.contains(&kind) && !Standards::lists_kind(kind) {
         return Err(tr_fmt!("A standard cannot hold {} yet: only {}", kind, listed()));
     }
@@ -177,28 +185,79 @@ fn order_of(text: &str) -> Result<Option<Vec<String>>, String> {
     Ok(Some(order))
 }
 
-/// The frames the pages use (by their name) that the project finds now: a change of the
-/// standards that loses one is refused ([`keep_frames`]).
-fn found_frames(prj: &Project) -> Vec<String> {
-    let mut names: Vec<String> = (0..prj.pages.len()).map(|i| frame::page_frame_name(prj, i).to_string()).filter(|n| prj.library_plot_frame(n).is_some()).collect();
-    names.sort();
-    names.dedup();
-    names
+/// An item a page is drawn with, of the kinds a page takes whole.
+struct Drawn {
+    kind: &'static str,
+    key: String,
+    /// The standard it comes from; `None` for a built-in item.
+    standard: Option<String>,
+    /// Nothing has the key: the page falls back to another item.
+    missing: bool,
+    item: Rc<Value>,
 }
 
-/// Refuses, naming the pages, a change of the standards after which a frame the pages use
-/// (`before`: [`found_frames`]) is no longer found: the pages would fall back to another
-/// frame without a word, which `delete_frame` refuses too.
-fn keep_frames(prj: &Project, before: &[String]) -> Result<(), String> {
-    let Some(lost) = before.iter().find(|n| prj.library_plot_frame(n).is_none()) else { return Ok(()) };
-    let pages: Vec<&str> = (0..prj.pages.len()).filter(|&i| frame::page_frame_name(prj, i) == lost.as_str()).map(|i| prj.pages[i].name.as_str()).collect();
-    let shown = if pages.len() > 5 { format!("{}, …", pages[..5].join(", ")) } else { pages.join(", ") };
-    Err(tr_fmt!("The plot frame {} is used by the pages {}: after this change no standard of the project would have it", lost, shown))
+/// The plot frame and the title block of every page as the project finds them now, to compare a
+/// change of the standards with ([`changes`]).
+fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
+    type Found = (Option<String>, bool, Rc<Value>);
+    let builtin_blocks: Vec<String> = forms::builtin().into_iter().map(|f| f.name).collect();
+    let mut found: BTreeMap<(&'static str, String), Found> = BTreeMap::new();
+    let mut of = |kind: &'static str, key: String| {
+        let (standard, missing, item) = found.entry((kind, key.clone())).or_insert_with(|| {
+            let standard = prj.resolve(kind, &key).map(|r| r.standard.to_string());
+            let (builtin, item) = match kind {
+                "title_block" => (builtin_blocks.contains(&key), serde_json::to_value(&*forms::find(prj, &key))),
+                // A frame a standard replaced is asked for, also when a built-in one has its name.
+                _ => (false, serde_json::to_value(frame::find(prj, &key))),
+            };
+            (standard.clone(), standard.is_none() && !builtin, Rc::new(item.unwrap_or_default()))
+        });
+        Drawn { kind, key, standard: standard.clone(), missing: *missing, item: item.clone() }
+    };
+    (0..prj.pages.len()).map(|i| vec![of("plot_frame", frame::page_frame_name(prj, i).to_string()), of("title_block", forms::title_block_name(prj, i))]).collect()
+}
+
+/// At most five names, then `…`.
+fn shortened(names: &[&str]) -> String {
+    if names.len() > 5 { format!("{}, …", names[..5].join(", ")) } else { names.join(", ") }
+}
+
+/// What a change of the standards does to the pages (`before`: [`drawn`]): the items that differ with
+/// the standards they came from and come from (`null`: built in), their pages and which of these are
+/// released. Refused, naming the pages, when an item the pages use is no longer found: they would fall
+/// back to another one without a word, which `delete_frame` refuses too.
+fn changes(prj: &Project, before: &[Vec<Drawn>]) -> Result<Value, String> {
+    let after = drawn(prj);
+    let pairs = || before.iter().zip(&after).enumerate().flat_map(|(page, (b, a))| b.iter().zip(a).map(move |(b, a)| (page, b, a)));
+    let lost = |b: &Drawn, a: &Drawn| b.standard.is_some() && a.missing;
+    if let Some((_, _, first)) = pairs().find(|(_, b, a)| lost(b, a)) {
+        let pages: Vec<&str> = pairs().filter(|(_, b, a)| lost(b, a) && (a.kind, &a.key) == (first.kind, &first.key)).map(|(page, ..)| prj.pages[page].name.as_str()).collect();
+        return Err(match first.kind {
+            "title_block" => tr_fmt!("The title block {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
+            _ => tr_fmt!("The plot frame {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
+        });
+    }
+    let mut changed: BTreeMap<_, Vec<usize>> = BTreeMap::new();
+    for (page, b, a) in pairs().filter(|(_, b, a)| b.item != a.item) {
+        changed.entry((a.kind, &a.key, &b.standard, &a.standard)).or_default().push(page);
+    }
+    let list = changed.into_iter().map(|((kind, key, from, to), pages)| {
+        let names: Vec<&str> = pages.iter().map(|&i| prj.pages[i].name.as_str()).collect();
+        let released = Refusal::of(prj, pages.iter().map(|&i| prj.pages[i].id)).names;
+        json!({ "kind": kind, "key": key, "from": from, "to": to, "pages": names, "released": released })
+    });
+    Ok(Value::Array(list.collect()))
+}
+
+/// `answer` with what the change of the standards does to the pages ([`changes`]).
+fn with_changes(prj: &Project, before: &[Vec<Drawn>], mut answer: Value) -> Result<Value, String> {
+    answer["changed"] = changes(prj, before)?;
+    Ok(answer)
 }
 
 fn set_order(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let order = order_of(a.req("order"))?;
-    let before = found_frames(prj);
+    let before = drawn(prj);
     match a.str("kind").filter(|k| !k.trim().is_empty()) {
         Some(_) => {
             let kind = kind_of(a, "kind")?;
@@ -210,8 +269,7 @@ fn set_order(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         None => prj.standards.order = order.unwrap_or_default(),
     }
-    keep_frames(prj, &before)?;
-    Ok(show(prj))
+    with_changes(prj, &before, show(prj))
 }
 
 fn set_master(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -253,12 +311,13 @@ fn pin(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = kind_of(a, "kind")?;
     let key = a.req("key").trim().to_string();
     let standard = a.req("standard");
+    let before = drawn(prj);
     if standard.trim().is_empty() {
         if prj.standards.pins.get(kind).is_none_or(|p| !p.contains_key(&key)) {
             return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No {} {} is pinned", kind, key)));
         }
         unpin(prj, kind, &key);
-        return Ok(show(prj));
+        return with_changes(prj, &before, show(prj));
     }
     let standard = standard_of(standard)?;
     let list = prj.standards.list(kind);
@@ -269,44 +328,7 @@ fn pin(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("The standard {} has no {} {}", standard, kind, key));
     }
     prj.standards.pins.entry(kind.to_string()).or_default().insert(key, standard);
-    Ok(show(prj))
-}
-
-/// The item `key` of `kind` of the standard `standard` as JSON.
-fn item_json(prj: &Project, kind: &str, key: &str, standard: &str) -> Result<Option<Value>, String> {
-    let Some(shelf) = prj.shelf(standard).filter(|s| s.has(kind, key)) else { return Ok(None) };
-    let value = match kind {
-        "plot_style_table" => serde_json::to_value(shelf.plot_style_table),
-        "plot_frame" => serde_json::to_value(shelf.plot_frame.iter().find(|x| x.name == key)),
-        "macro" => serde_json::to_value(shelf.macros.iter().find(|x| x.name == key)),
-        _ => serde_json::to_value(shelf.page_template.iter().find(|x| x.name == key)),
-    };
-    value.map(Some).map_err(|e| e.to_string())
-}
-
-/// Puts `item` (`None`: takes the item out) as the item `key` of `kind` into `lib`.
-fn put(lib: &mut Library, kind: &str, key: &str, item: Option<Value>) -> Result<(), String> {
-    let mut all = serde_json::to_value(&*lib).map_err(|e| e.to_string())?;
-    let map = all.as_object_mut().ok_or("library")?;
-    if kind == "plot_style_table" {
-        match item {
-            Some(item) => map.insert(kind.to_string(), item),
-            None => map.remove(kind),
-        };
-    } else {
-        let list = map.entry(kind).or_insert_with(|| json!([]));
-        let list = list.as_array_mut().ok_or("list")?;
-        match (list.iter().position(|x| x["name"] == key), item) {
-            (Some(i), Some(item)) => list[i] = item,
-            (None, Some(item)) => list.push(item),
-            (Some(i), None) => {
-                list.remove(i);
-            }
-            (None, None) => {}
-        }
-    }
-    *lib = serde_json::from_value(all).map_err(|e| e.to_string())?;
-    Ok(())
+    with_changes(prj, &before, show(prj))
 }
 
 fn other_standard(a: &Args) -> Result<String, String> {
@@ -330,26 +352,26 @@ fn copy(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(from) => standard_of(from)?,
         None => prj.resolve(kind, key).map(|r| r.standard.to_string()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No standard of the project has {} {}", kind, key)))?,
     };
-    let item = item_json(prj, kind, key, &from)?.ok_or_else(|| tr_fmt!("The standard {} has no {} {}", from, kind, key))?;
-    put(prj.standards.libraries.entry(standard).or_default(), kind, key, Some(item))?;
-    resolve_of(prj, kind, key)
+    let item = prj.shelf(&from).map(|s| s.item(kind, key)).transpose()?.flatten().ok_or_else(|| tr_fmt!("The standard {} has no {} {}", from, kind, key))?;
+    let before = drawn(prj);
+    prj.standards.libraries.entry(standard).or_default().put(kind, key, Some(item))?;
+    with_changes(prj, &before, resolve_of(prj, kind, key)?)
 }
 
 fn remove(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let kind = held_kind_of(a, "kind")?;
     let key = a.req("key").trim();
     let standard = other_standard(a)?;
-    let before = found_frames(prj);
+    let before = drawn(prj);
     let lib = prj.standards.libraries.get_mut(&standard).filter(|l| l.shelf().has(kind, key)).ok_or_else(|| tr_fmt!("The standard {} has no {} {}", standard, kind, key))?;
-    put(lib, kind, key, None)?;
+    lib.put(kind, key, None)?;
     if lib.is_empty() {
         prj.standards.libraries.remove(&standard);
     }
     if prj.standards.pins.get(kind).and_then(|p| p.get(key)) == Some(&standard) {
         unpin(prj, kind, key);
     }
-    keep_frames(prj, &before)?;
-    resolve_of(prj, kind, key)
+    with_changes(prj, &before, resolve_of(prj, kind, key)?)
 }
 
 fn resolve(prj: &Project, a: &Args) -> Result<Value, String> {

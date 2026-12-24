@@ -17,6 +17,7 @@ A report definition named {} exists already	Există deja o definiție de raport 
 A segment cannot be moved below itself	Un segment nu poate fi mutat sub el însuși
 A segment needs two different nodes	Un segment necesită două noduri diferite
 A standard cannot hold {} yet: only {}	Un standard nu poate conține încă {}: doar {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Un standard nu poate conține {}: elementele de acest tip aparțin instalației sau acestui proiect, indiferent de standard. Doar {} pot aparține unui standard
 A view definition as JSON instead of view, as define_view takes it; it is not stored	O definiție de vizualizare ca JSON în loc de view, așa cum o primește define_view; nu este stocată
 A wire needs at least two points	Un conductor necesită cel puțin două puncte
 A year without a file, made up of clear, partly cloudy and overcast days	Un an fără fișier, alcătuit din zile senine, parțial noroase și înnorate
@@ -565,6 +566,7 @@ Item ids	ID-uri elemente
 Item numbers	Numere de element
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Elementul {} se află în dispunerea tabloului: modificați-l cu set_panel_item sau place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elemente desenate selectate, pe care le arată centre_view (în editor: implicit selecția)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Elementele de aceste tipuri aparțin instalației sau acestui proiect, indiferent de standard: o modificare a listei nu trebuie să modifice piese, conexiuni sau date
 Its name	Numele său
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Unește cu dispozitivul noii etichete dacă există: funcțiile, articolele și datele trec la el (implicit dezactivat)
 Jumper number	Număr de punte
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Lista de conexiuni KiCad a plăcii (conținutul fișierului .net)
 KiCad symbol library: the content of a .kicad_sym	Bibliotecă de simboluri KiCad (conținutul fișierului .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Tipul de mobilier: desk, shelf, partition sau machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Tipul de element de bibliotecă pe care îl poate conține un standard: plot_frame, macro, page_template, plot_style_table sau symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Tipul de element de bibliotecă pe care îl poate conține un standard, așa cum îl numește can_hold din list_standards: de ex. plot_frame, title_block sau symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Tipul elementului de bibliotecă așa cum îl numește list_numbering_schemes, de ex. symbol, function_definition, part, plot_frame (numerele macro-urilor unui fișier de bibliotecă de macro-uri: list_macros)
 Kind: machining, punching or busbar	Tip: machining, punching sau busbar
 Known length of the cable in m (taken instead of the 3D route)	Lungimea cunoscută a cablului în m (folosită în locul traseului 3D)
@@ -1511,6 +1513,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Linia
 The text height must be at least 0.5 mm	Înălțimea textului trebuie să fie de cel puțin 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Textul introdus în fiecare intrare a vizualizării, după numele ei, de ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Timpul unei mișcări trebuie să fie între 0,01 și 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Cartușul {} este folosit de paginile {}: după această modificare niciun standard al proiectului nu l-ar avea
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Cele două brațe ale unui colț, vertical și orizontal, de ex. down left (implicit: după firele de acolo, altfel down right)
 The value must be a number	Valoarea trebuie să fie un număr
 The value of the input {} must be a text	Valoarea intrării {} trebuie să fie un text

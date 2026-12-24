@@ -150,12 +150,12 @@ fn page_layers(pg: &Page) -> impl Iterator<Item = &String> {
         .chain(pg.wires.iter().flat_map(crate::graphics::wire_text_layers))
 }
 
-/// Copies the title block `name` of `from` when `to` has none of that name.
+/// Copies the title block `name`, the one the standards of `from` find, when `to` has none of that name.
 fn copy_title_block(from: &Project, to: &mut Project, name: &str, copied: &mut Copied) {
     if name.is_empty() || crate::forms::names(to).iter().any(|n| n == name) {
         return;
     }
-    if let Some(form) = from.forms.title_blocks.iter().find(|f| f.name == name) {
+    if let Some(form) = from.library_title_block(name) {
         to.forms.title_blocks.push(form.clone());
         copied.title_blocks.push(name.to_string());
     }

@@ -6,6 +6,11 @@ fn key_of(kind: &str) -> &'static str {
     if kind == "plot_style_table" { ONE } else { "user:k" }
 }
 
+/// An element of a title block that shows `text`.
+fn block_text(text: &str) -> Value {
+    json!({ "type": "Text", "pos": { "x": 1.0, "y": 2.0 }, "text": text, "size": 2.0, "anchor": "Left" })
+}
+
 /// A library with one item of every kind a standard holds, `text` telling them apart.
 fn library(text: &str) -> Library {
     let value = json!({
@@ -13,6 +18,7 @@ fn library(text: &str) -> Library {
         "macro": [{ "name": "user:k", "description": text }],
         "page_template": [{ "name": "user:k", "description": text }],
         "plot_style_table": { "color_dependent": true, "styles": [] },
+        "title_block": [{ "name": "user:k", "items": [block_text(text)] }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -21,6 +27,7 @@ fn library(text: &str) -> Library {
 fn with_general(lib: Library) -> Project {
     let mut prj = Project { page_templates: lib.page_template, plot_table: lib.plot_style_table, ..Default::default() };
     prj.forms.frames = lib.plot_frame;
+    prj.forms.title_blocks = lib.title_block;
     prj.layout.macros = lib.macros;
     prj
 }
@@ -29,7 +36,8 @@ fn with_general(lib: Library) -> Project {
 fn lookups_from(prj: &Project, standard: &str) {
     let s = prj.shelf(standard).unwrap();
     assert!(std::ptr::eq(prj.library_plot_frame("user:k").unwrap(), &s.plot_frame[0]));
-    assert!(std::ptr::eq(prj.library_plot_table().unwrap(), s.plot_style_table.unwrap()));
+    assert!(std::ptr::eq(prj.library_plot_table().unwrap(), s.plot_style_table.as_ref().unwrap()));
+    assert!(std::ptr::eq(prj.library_title_block("user:k").unwrap(), &s.title_block[0]));
     assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros, |m| &m.name)[0], &s.macros[0]));
     assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template, |t| &t.name)[0], &s.page_template[0]));
 }
@@ -417,4 +425,46 @@ fn the_items_of_a_standard_are_kept_on_a_save() {
     for (what, library) in held {
         kept(what, library);
     }
+}
+
+#[test]
+fn every_held_kind_goes_through_the_one_table() {
+    let mut sentences = BTreeSet::new();
+    for kind in HELD {
+        let key = key_of(kind);
+        let lib = library("acme");
+        let keys = lib.shelf().keys();
+        assert_eq!(keys.iter().find(|(k, _)| *k == kind).map(|(_, keys)| keys.iter().map(|k| k.to_string()).collect::<Vec<_>>()), Some(vec![key.to_string()]), "{kind}: keys");
+        assert!(lib.shelf().has(kind, key) && !lib.shelf().has(kind, "") && lib.shelf().holds(kind), "{kind}: has and holds");
+        let item = lib.shelf().item(kind, key).unwrap().unwrap_or_else(|| panic!("{kind}: item"));
+        assert_eq!(lib.shelf().item(kind, "nowhere").unwrap(), None, "{kind}");
+
+        // The item alone in another standard, replaced, merged with one of the same key, taken out.
+        let mut other = Library::default();
+        other.put(kind, key, Some(item.clone())).unwrap();
+        other.put(kind, key, Some(item.clone())).unwrap();
+        assert_eq!(other.shelf().keys().iter().map(|(_, keys)| keys.len()).sum::<usize>(), 1, "{kind}: put replaces");
+        assert_eq!(other.shelf().item(kind, key).unwrap(), Some(item), "{kind}: put and item");
+        assert!(!other.is_empty(), "{kind}: is_empty");
+        let (alone, mut merged) = (other.clone(), other.clone());
+        merged.absorb(library("later"));
+        assert_eq!(merged.shelf().item(kind, key).unwrap(), alone.shelf().item(kind, key).unwrap(), "{kind}: the first library wins");
+        assert!(HELD.iter().all(|k| merged.shelf().holds(k)), "{kind}: the other kinds are taken");
+        assert!(serde_json::to_value(&other).unwrap().get(kind).is_some(), "{kind}: the file names the field as the kind");
+        other.put(kind, key, None).unwrap();
+        assert!(other.is_empty(), "{kind}: taken out");
+
+        let mut prj = Project::default();
+        prj.standards.order = vec!["acme".into()];
+        prj.standards.libraries.insert("acme".into(), alone);
+        prj.standards.pins.entry(kind.into()).or_default().insert(key.into(), "acme".into());
+        // Each kind has a sentence of its own.
+        let refused = prj.refuse_shadowed(kind, key).unwrap_err();
+        assert!(sentences.insert(refused.replace(key, "")), "{kind}: {refused}");
+        prj.standards.kinds.insert(kind.into(), vec!["acme".into()]);
+        prj.standards.forget(&[kind]);
+        assert_eq!(prj.standards, Standards { order: vec!["acme".into()], ..Default::default() }, "{kind}: forget");
+    }
+    assert!(Library::default().put("part", "x", None).is_err());
+    assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::lists_kind(k)));
 }

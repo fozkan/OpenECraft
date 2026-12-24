@@ -2352,6 +2352,7 @@ The symbol has no inputs	Символ не має входів
 The symbol has no name.	Символ не має назви.
 The time of day is 0 to 24 hours	Час доби становить від 0 до 24 годин
 The time zone is -12 to 14 hours from UTC	Часовий пояс становить від -12 до 14 годин відносно UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Основний напис {} походить зі стандарту {}: щоб змінити напис проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The view {} has no input named {}	У поданні {} немає поля введення з назвою {}
 The wall zone and the distance of the points cannot be negative	Пристінна зона та відстань між точками не можуть бути від’ємними
 The weather file has {} of the 8760 hours of a year	Файл погоди має {} із 8760 годин року
@@ -2407,6 +2408,7 @@ Timer coil, on- and off-delay	Котушка реле часу, із затри�
 Timer coil, on-delay	Котушка реле часу, із затримкою ввімкнення
 Timer relay coil, off-delay	Котушка реле часу, із затримкою вимкнення
 Timer relay coil, on-delay	Котушка реле часу, із затримкою ввімкнення
+Title block {} comes from standard {}, further down the list than {}	Основний напис {} походить зі стандарту {}, нижче у списку, ніж {}
 Title blocks and report forms	Основні написи та форми звітів
 To order	Замовити
 Tonne	Тонна

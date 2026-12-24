@@ -2237,6 +2237,7 @@ The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
 The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
 The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标题栏 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The view {} has no input named {}	视图 {} 没有名为 {} 的输入
 The wall zone and the distance of the points cannot be negative	墙区和点距不能为负
 The weather file has {} of the 8760 hours of a year	气象文件有一年 8760 小时中的 {} 小时
@@ -2290,6 +2291,7 @@ Timer coil, on- and off-delay	时间继电器线圈，通电和断电延时
 Timer coil, on-delay	时间继电器线圈，通电延时
 Timer relay coil, off-delay	时间继电器线圈，断电延时
 Timer relay coil, on-delay	时间继电器线圈，通电延时
+Title block {} comes from standard {}, further down the list than {}	标题栏 {} 来自标准 {}，在列表中位于 {} 之后
 Title blocks and report forms	标题栏和报表表单
 To order	待订购
 Total length (m)	总长度 (m)

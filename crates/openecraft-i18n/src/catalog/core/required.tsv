@@ -3058,6 +3058,7 @@ The table must be the name of a table or a list of pairs	Die Tabelle muss der Na
 The text is gone	Der Text ist nicht mehr da	Le texte n'existe plus	El texto ya no existe
 The time of day is 0 to 24 hours	Die Uhrzeit ist 0 bis 24 Stunden	L'heure du jour va de 0 à 24 heures	La hora del día va de 0 a 24 horas
 The time zone is -12 to 14 hours from UTC	Die Zeitzone ist -12 bis 14 Stunden von der UTC	Le fuseau horaire va de -12 à 14 heures par rapport à l'UTC	El huso horario va de -12 a 14 horas respecto al UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Schriftfeld {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le cartouche {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El cajetín {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
 The translation \"{}\" names the placeholder {}, which \"{}\" does not have	Die Übersetzung „{}“ nennt den Platzhalter {}, den „{}“ nicht hat	La traduction « {} » nomme l'espace réservé {}, que « {} » n'a pas	La traducción «{}» nombra el marcador {}, que «{}» no tiene
 The translator {} gave {} answers for {} lines	Der Übersetzer {} gab {} Antworten für {} Zeilen	Le traducteur {} a donné {} réponses pour {} lignes	El traductor {} dio {} respuestas para {} líneas
 The type of a connection point is derived from its symbol and cannot be set	Der Typ eines Anschlusspunkts ergibt sich aus seinem Symbol und kann nicht gesetzt werden	Le type d'un point de connexion découle de son symbole et ne peut pas être défini	El tipo de un punto de conexión se deriva de su símbolo y no se puede establecer
@@ -3133,6 +3134,7 @@ Timer coil, on- and off-delay	Zeitrelaisspule, ein- und ausschaltverzögert	Bobi
 Timer coil, on-delay	Zeitrelaisspule, einschaltverzögert	Bobine temporisée, à l'appel	Bobina temporizada, a la conexión
 Timer relay coil, off-delay	Spule Zeitrelais, rückfallverzögert	Bobine de relais temporisé, retardé à la retombée	Bobina de relé temporizado, retardo a la desconexión
 Timer relay coil, on-delay	Spule Zeitrelais, anzugsverzögert	Bobine de relais temporisé, retardé à l'appel	Bobina de relé temporizado, retardo a la conexión
+Title block {} comes from standard {}, further down the list than {}	Schriftfeld {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le cartouche {} vient de la norme {}, plus bas dans la liste que {}	El cajetín {} viene de la norma {}, más abajo en la lista que {}
 Title blocks and report forms	Schriftfelder und Auswertungsformulare	Cartouches et formulaires de rapports	Cajetines y formularios de informes
 To order	Zu bestellen	À commander	A pedir
 Tonne	Tonne	Tonne	Tonelada

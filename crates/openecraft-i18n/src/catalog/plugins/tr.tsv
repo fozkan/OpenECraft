@@ -17,6 +17,7 @@ A report definition named {} exists already	{} adlı bir rapor tanımı zaten va
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Bir standart {} içeremez: bu türdeki öğeler, standart ne olursa olsun tesise veya bu projeye aittir. Bir standarda yalnızca {} ait olabilir
 A view definition as JSON instead of view, as define_view takes it; it is not stored	view yerine JSON olarak bir görünüm tanımı, define_view komutunun aldığı gibi; saklanmaz
 A wire needs at least two points	Bir tel en az iki nokta gerektirir
 A year without a file, made up of clear, partly cloudy and overcast days	Dosyasız bir yıl; açık, parçalı bulutlu ve kapalı günlerden oluşur
@@ -566,6 +567,7 @@ Item ids	Öğe kimlikleri
 Item numbers	Öğe numaraları
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	{} öğesi pano yerleşiminde: set_panel_item veya place_panel_device ile değiştirin
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Seçili olarak çizilen öğeler, centre_view bunları gösterir (düzenleyicide: varsayılan olarak seçim)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Bu türlerdeki öğeler, standart ne olursa olsun tesise veya bu projeye aittir: listenin değiştirilmesi parçaları, bağlantıları veya verileri değiştirmemelidir
 Its name	Adı
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Varsa yeni etiketin cihazıyla birleştirir: fonksiyonlar, parçalar ve veriler ona geçer (varsayılan kapalı)
 Jumper number	Köprü numarası
@@ -588,7 +590,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Kartın KiCad net listesi (.net dosyasının içeriği)
 KiCad symbol library: the content of a .kicad_sym	KiCad sembol kütüphanesi (.kicad_sym dosyasının içeriği)
 Kind of furniture: desk, shelf, partition or machine	Mobilya türü: desk, shelf, partition veya machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Bir standardın içerebileceği kütüphane öğesi türü: plot_frame, macro, page_template, plot_style_table veya symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Bir standardın içerebileceği kütüphane öğesi türü, list_standards içindeki can_hold alanındaki adıyla: örn. plot_frame, title_block veya symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes tarafından adlandırıldığı şekliyle kütüphane öğesi türü, ör. symbol, function_definition, part, plot_frame (bir makro kütüphanesi dosyasındaki makroların numaraları: list_macros)
 Kind: machining, punching or busbar	Tür: machining, punching veya busbar
 Known length of the cable in m (taken instead of the 3D route)	Kablonun m cinsinden bilinen uzunluğu (3D güzergah yerine kullanılır)
@@ -1514,6 +1516,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Bir k
 The text height must be at least 0.5 mm	Metin yüksekliği en az 0,5 mm olmalıdır
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Görünümün her girişine yazılan metin, girişin adına göre, ör. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Bir hareketin süresi 0,01 ile 3600 s arasında olmalıdır
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Antet {}, {} sayfaları tarafından kullanılıyor: bu değişiklikten sonra projenin hiçbir standardında olmazdı
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Bir köşenin dikey ve yatay iki kolu, örn. down left (varsayılan: oradaki tellere göre, yoksa down right)
 The value must be a number	Değer bir sayı olmalıdır
 The value of the input {} must be a text	{} girişinin değeri bir metin olmalıdır

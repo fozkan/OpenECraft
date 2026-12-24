@@ -17,6 +17,7 @@ A report definition named {} exists already	已存在名为 {} 的报表定义
 A segment cannot be moved below itself	规划段不能移动到其自身下方
 A segment needs two different nodes	布线段需要两个不同的节点
 A standard cannot hold {} yet: only {}	标准目前还不能包含 {}：仅限 {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	标准不能包含 {}：无论采用哪个标准，此类项都属于设备或本项目。只有 {} 可以属于标准
 A view definition as JSON instead of view, as define_view takes it; it is not stored	代替 view 的 JSON 视图定义，格式与 define_view 相同；不会保存
 A wire needs at least two points	导线至少需要两个点
 A year without a file, made up of clear, partly cloudy and overcast days	没有文件的一年，由晴天、多云和阴天组成
@@ -560,6 +561,7 @@ Item ids	元素 ID
 Item numbers	条目编号
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	元素 {} 位于柜体布局中：请使用 set_panel_item 或 place_panel_device 更改
 Items drawn selected, which centre_view shows (in the editor: default the selection)	以选中状态绘制的对象，centre_view 显示它们（在编辑器中：默认为选择）
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	无论采用哪个标准，这些类型的项都属于设备或本项目：更改列表不得更改部件、连接或数据
 Its name	其名称
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	如果新标识的设备已存在，则与其合并：功能、部件和数据归入该设备（默认关闭）
 Jumper number	跳线编号
@@ -578,7 +580,7 @@ Key, e.g. user.coupling_relay	键，例如 user.coupling_relay
 Key, e.g. user.customer_code	键，例如 user.customer_code
 Keys of the routes, comma separated (all if missing)	布线的键，以逗号分隔（未指定时为全部）
 Kind of furniture: desk, shelf, partition or machine	家具类型：desk、shelf、partition 或 machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	标准可包含的库项类型：plot_frame、macro、page_template、plot_style_table 或 symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	标准可包含的库项类型，名称见 list_standards 的 can_hold：例如 plot_frame、title_block 或 symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes 所称的库条目类型，例如 symbol, function_definition, part, plot_frame（宏库文件中宏的编号：list_macros）
 Kind: machining, punching or busbar	类型：machining, punching 或 busbar
 Known length of the cable in m (taken instead of the 3D route)	电缆的已知长度，单位 m（代替 3D 路径）
@@ -1490,6 +1492,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	交�
 The text height must be at least 0.5 mm	文字高度必须至少为 0.5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	在视图的每个输入中输入的文本，按输入名称，例如 {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	运动的时间必须在 0.01 到 3600 s 之间
+The title block {} is used by the pages {}: after this change no standard of the project would have it	标题栏 {} 被页 {} 使用：此更改后项目的标准中将不再有它
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	拐角的两个分支，垂直和水平，例如 down left（默认：按该处的连接线，否则 down right）
 The value must be a number	值必须是数字
 The value of the input {} must be a text	输入 {} 的值必须是文本

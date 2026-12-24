@@ -73,6 +73,35 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 "));
 }
 
+/// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
+/// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
+/// convert or store it.
+const GENERAL_TITLE_BLOCKS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/sheets.rs",
+    "crates/openecraft-core/src/forms.rs",
+    "crates/openecraft-core/src/storage/library.rs",
+    "crates/openecraft-core/src/transfer.rs",
+    "crates/openecraft-epr/src/epr/convert.rs",
+    "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/text_sizes.rs",
+    "crates/openecraft-panes/src/app/forms_ui.rs",
+    "openecraft/src/app/forms_ui.rs",
+];
+
+#[test]
+fn title_blocks_are_read_through_the_standards() {
+    let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains("forms.title_blocks"));
+    let found: Vec<String> = all_rust_files()
+        .iter()
+        .filter(|f| !is_test_file(f) && names(&std::fs::read_to_string(f).unwrap()))
+        .map(|f| display(f))
+        .filter(|n| !GENERAL_TITLE_BLOCKS.contains(&n.as_str()))
+        .collect();
+    assert_pins_in_use(GENERAL_TITLE_BLOCKS, names);
+    assert!(found.is_empty(), "read title blocks with forms::find, forms::names or Project::library_title_block in: {found:?}");
+}
+
 /// Plan 2.20 PR 4: the number of a connection is on its definition points. `Wire::number` and
 /// `Wire::number_fixed` are deprecated, so a new write warns (and clippy fails); only these files
 /// may allow it: the load migration of older files and the wire fallback of the read funnel.

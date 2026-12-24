@@ -273,18 +273,22 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   définition de fonction, un élément livré) possède, ou dont le segment des points de
   connexion diffère des points de connexion de l'élément est refusé, et la vérification
   `item_numbers` signale un tel numéro écrit à la main dans les fichiers.
-- **Normes** : un projet liste ses normes dans un ordre, et les cadres, les macros 3D, les
-  modèles de page et la table de styles de tracé sont cherchés par leur clé dans la première
-  norme qui les a, jusqu'à General (les autres éléments de bibliothèque n'appartiennent pour
-  l'instant qu'à General). `set_standards --order "acme, nfpa"` définit la liste (`--kind
+- **Normes** : un projet liste ses normes dans un ordre, et les cadres, les cartouches, les
+  macros 3D, les modèles de page et la table de styles de tracé sont cherchés par leur clé dans
+  la première norme qui les a, jusqu'à General. Les articles, les propriétés, les définitions de
+  fonction et sept autres types restent à General seule, car ils appartiennent à l'installation
+  et non à une façon de la dessiner (`general_only` de `list_standards`) ; les autres suivront. `set_standards --order "acme, nfpa"` définit la liste (`--kind
   plot_frame` une liste propre à un type, `--order general` General seule pour lui),
   `list_standards` l'affiche avec les éléments épinglés et le nombre d'éléments de chaque
   norme, `copy_library_item --kind plot_frame --key "Client A3" --standard acme` copie un
   élément dans une norme (la clé est son nom, `project` pour la table de styles de tracé) et
   `remove_library_item` l'en retire, `pin_library_item` garde un élément avec une norme de sa
-  liste quoi qu'il y ait devant et `resolve_library_item` indique d'où vient une clé. Un
+  liste quoi qu'il y ait devant et `resolve_library_item` indique d'où vient une clé. Les
+  commandes qui changent les normes répondent avec `changed` : les cadres et cartouches qui
+  diffèrent, avec leurs pages et celles qui sont validées (elles changent aussi). Une
+  modification qui laisserait une page sans son cadre ou son cartouche est refusée. Un
   élément qu'une norme masque n'est pas modifié dans le projet : la modification est
-  refusée. La vérification `standards` liste les cadres des pages pris dans une norme plus
+  refusée. La vérification `standards` liste les cadres et cartouches des pages pris dans une norme plus
   bas dans la liste que la première qui a leur type. Les noms de normes sont des noms de
   dossier : lettres, chiffres, `_`, `-` et `.`, en minuscules (`ACME` devient `acme`, aussi
   dans un fichier) ; un élément n'est copié que dans une norme de la liste de son type. Un projet

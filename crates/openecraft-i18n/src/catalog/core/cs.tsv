@@ -2354,6 +2354,7 @@ The symbol has no inputs	Symbol nemá vstupy
 The symbol has no name.	Symbol nemá název.
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rohové razítko {} pochází z normy {}: chcete-li změnit razítko projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The view {} has no input named {}	Pohled {} nemá vstup s názvem {}
 The wall zone and the distance of the points cannot be negative	Okrajová zóna a vzdálenost bodů nemohou být záporné
 The weather file has {} of the 8760 hours of a year	Soubor počasí má {} z 8760 hodin roku
@@ -2409,6 +2410,7 @@ Timer coil, on- and off-delay	Cívka časového relé, zpožděný přítah i od
 Timer coil, on-delay	Cívka časového relé, zpožděný přítah
 Timer relay coil, off-delay	Cívka časového relé, zpožděný odpad
 Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
+Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
 Title blocks and report forms	Rohová razítka a formuláře výkazů
 To order	K objednání
 Tonne	Tuna

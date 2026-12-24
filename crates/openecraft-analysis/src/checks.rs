@@ -278,13 +278,16 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 }
 
 /// The library items a standard can hold that the project uses, by kind and key, as far as the
-/// check can tell one taken from further down: the plot frames of its pages. Macros and page
-/// templates are copied where they are used; the plot style table has one key, so the first
+/// check can tell one taken from further down: the plot frames and the title blocks of its pages.
+/// Macros and page templates are copied where they are used; the plot style table has one key, so the first
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
+    // Pages of one frame, page type and choice take one title block.
+    let alike: std::collections::BTreeMap<_, usize> = prj.pages.iter().enumerate().map(|(i, p)| ((openecraft_core::frame::page_frame_name(prj, i), openecraft_core::forms::page_type(p.kind), &p.title_block), i)).collect();
+    let title_blocks = alike.into_values().map(|i| ("title_block", openecraft_core::forms::title_block_name(prj, i)));
     let frames = (0..prj.pages.len()).map(|i| ("plot_frame", openecraft_core::frame::page_frame_name(prj, i).to_string()));
     let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.sym.starts_with(openecraft_core::symlib::PREFIX)).map(|s| ("symbol", s.library_key().to_string()));
-    frames.chain(symbols).collect()
+    frames.chain(title_blocks).chain(symbols).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -394,6 +397,7 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
         .into_iter()
         .map(|l| match l.kind {
             "symbol" => issue!(Severity::Warning, None, "Symbol {} is drawn as in standard {}, which comes after {} in the list of symbols or is not in it", l.key, l.standard, l.first),
+            "title_block" => issue!(Severity::Warning, None, "Title block {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
         .collect()

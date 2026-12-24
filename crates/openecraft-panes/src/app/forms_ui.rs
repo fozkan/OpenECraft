@@ -136,6 +136,14 @@ pub enum Put {
     Stamp(Stamp),
 }
 
+/// Refuses an edit of a title block of the project a standard shadows ([`Project::refuse_shadowed`]).
+pub fn refuse_shadowed(prj: &Project, put: &Put) -> Result<(), String> {
+    match put {
+        Put::TitleBlock(name, _) => prj.refuse_shadowed("title_block", name),
+        Put::Report(..) | Put::Stamp(_) => Ok(()),
+    }
+}
+
 /// Writes `put` into `forms`; fails when the form it names is gone.
 pub fn put(forms: &mut Forms, put: Put) -> Result<(), String> {
     match put {

@@ -17,6 +17,7 @@ A report definition named {} exists already	{} という名前のレポート定
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	規格に {} を含めることはできません。この種類の項目は規格に関係なく設備またはこのプロジェクトのものです。規格に含められるのは {} だけです
 A view definition as JSON instead of view, as define_view takes it; it is not stored	view の代わりの JSON のビュー定義。define_view と同じ形式で、保存されません
 A wire needs at least two points	電線には少なくとも 2 つの点が必要です
 A year without a file, made up of clear, partly cloudy and overcast days	ファイルなしの年。晴れ、薄曇り、曇りの日で構成されます
@@ -560,6 +561,7 @@ Item ids	アイテム ID
 Item numbers	項目番号
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	アイテム {} は盤レイアウトにあります: set_panel_item または place_panel_device で変更してください
 Items drawn selected, which centre_view shows (in the editor: default the selection)	選択状態で描画される要素。centre_view はこれを表示します（エディターでは既定で選択範囲）
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	これらの種類の項目は規格に関係なく設備またはこのプロジェクトのものです。リストの変更で部品、接続、データが変わってはなりません
 Its name	その名前
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	新しい名前のデバイスが存在する場合は結合します：機能、部品、データはそのデバイスに移ります（既定はオフ）
 Jumper number	ジャンパー番号
@@ -578,7 +580,7 @@ Key, e.g. user.coupling_relay	キー (例: user.coupling_relay)
 Key, e.g. user.customer_code	キー (例: user.customer_code)
 Keys of the routes, comma separated (all if missing)	ルートのキー (カンマ区切り、省略時はすべて)
 Kind of furniture: desk, shelf, partition or machine	家具の種類: desk、shelf、partition または machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	規格が含められるライブラリ項目の種類: plot_frame、macro、page_template、plot_style_table、symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	規格が含められるライブラリ項目の種類 (list_standards の can_hold にある名前): 例 plot_frame、title_block、symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes が示すライブラリ項目の種類。例: symbol, function_definition, part, plot_frame (マクロライブラリファイルのマクロの番号: list_macros)
 Kind: machining, punching or busbar	種類: machining、punching または busbar
 Known length of the cable in m (taken instead of the 3D route)	ケーブルの既知の長さ m（3D ルートの代わりに使用）
@@ -1490,6 +1492,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	交�
 The text height must be at least 0.5 mm	文字の高さは 0.5 mm 以上である必要があります
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	ビューの各入力のテキスト (入力の名前ごと)、例: {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	モーションの時間は 0.01 から 3600 s の範囲である必要があります
+The title block {} is used by the pages {}: after this change no standard of the project would have it	表題欄 {} はページ {} で使われています。この変更後はプロジェクトのどの規格にもなくなります
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	コーナーの2つの側、縦と横（例：down left。既定：その位置の接続線から、なければ down right）
 The value must be a number	値は数値である必要があります
 The value of the input {} must be a text	入力 {} の値はテキストである必要があります

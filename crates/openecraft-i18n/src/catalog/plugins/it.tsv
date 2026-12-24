@@ -17,6 +17,7 @@ A report definition named {} exists already	Esiste già una definizione di repor
 A segment cannot be moved below itself	Un segmento non può essere spostato sotto se stesso
 A segment needs two different nodes	Un tratto richiede due nodi diversi
 A standard cannot hold {} yet: only {}	Una norma non può ancora contenere {}: solo {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Una norma non può contenere {}: gli elementi di questo tipo appartengono all'impianto o a questo progetto, qualunque sia la norma. Solo {} possono appartenere a una norma
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Una definizione di vista come JSON al posto di view, come la accetta define_view; non viene memorizzata
 A wire needs at least two points	Un conduttore richiede almeno due punti
 A year without a file, made up of clear, partly cloudy and overcast days	Un anno senza file, composto da giorni sereni, parzialmente nuvolosi e coperti
@@ -565,6 +566,7 @@ Item ids	ID elementi
 Item numbers	Numeri di elemento
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	L'elemento {} si trova nel layout del quadro: modificarlo con set_panel_item o place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementi disegnati selezionati, che centre_view mostra (nell'editor: predefinita la selezione)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Gli elementi di questi tipi appartengono all'impianto o a questo progetto, qualunque sia la norma: una modifica dell'elenco non deve cambiare articoli, collegamenti o dati
 Its name	Il suo nome
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Unisce al dispositivo della nuova sigla, se esiste: funzioni, articoli e dati passano a esso (predefinito: no)
 Jumper number	Numero di ponticello
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Netlist KiCad della scheda (contenuto del file .net)
 KiCad symbol library: the content of a .kicad_sym	Libreria di simboli KiCad (contenuto del file .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Tipo di arredo: desk, shelf, partition o machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Tipo di elemento di libreria che una norma può contenere: plot_frame, macro, page_template, plot_style_table o symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Tipo di elemento di libreria che una norma può contenere, come lo nomina can_hold di list_standards: ad es. plot_frame, title_block o symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Tipo di elemento di libreria come lo chiama list_numbering_schemes, ad es. symbol, function_definition, part, plot_frame (i numeri delle macro di un file di libreria delle macro: list_macros)
 Kind: machining, punching or busbar	Tipo: machining, punching o busbar
 Known length of the cable in m (taken instead of the 3D route)	Lunghezza nota del cavo in m (usata al posto del percorso 3D)
@@ -1511,6 +1513,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	La li
 The text height must be at least 0.5 mm	L'altezza del testo deve essere di almeno 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Il testo digitato in ogni input della vista, per nome, ad es. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Il tempo di un movimento deve essere compreso tra 0,01 e 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Il cartiglio {} è usato dalle pagine {}: dopo questa modifica nessuna norma del progetto lo avrebbe
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	I due bracci di un angolo, verticale e orizzontale, ad es. down left (predefinito: dai conduttori presenti, altrimenti down right)
 The value must be a number	Il valore deve essere un numero
 The value of the input {} must be a text	Il valore dell'input {} deve essere un testo

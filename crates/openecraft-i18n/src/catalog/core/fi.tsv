@@ -2957,6 +2957,7 @@ The table must be the name of a table or a list of pairs	Taulukon on oltava taul
 The text is gone	Tekstiä ei enää ole
 The time of day is 0 to 24 hours	Kellonaika on 0–24 tuntia
 The time zone is -12 to 14 hours from UTC	Aikavyöhyke on -12–14 tuntia UTC:stä
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Nimiö {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The translator {} gave {} answers for {} lines	Kääntäjä {} antoi {} vastausta {} riville
 The type of a connection point is derived from its symbol and cannot be set	Liitäntäpisteen tyyppi määräytyy sen symbolin mukaan eikä sitä voi asettaa
 The value is longer than {} characters	Arvo on pidempi kuin {} merkkiä
@@ -3022,6 +3023,7 @@ Timer coil, on- and off-delay	Aikareleen kela, veto- ja päästöviive
 Timer coil, on-delay	Aikareleen kela, päällekytkentähidastettu
 Timer relay coil, off-delay	Aikareleen kela, poiskytkentäviive
 Timer relay coil, on-delay	Aikareleen kela, vetoviive
+Title block {} comes from standard {}, further down the list than {}	Nimiö {} tulee standardista {}, listassa alempana kuin {}
 Title blocks and report forms	Nimiöt ja raporttilomakkeet
 To order	Tilattava
 Tonne	Tonni

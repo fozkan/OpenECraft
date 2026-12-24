@@ -2355,6 +2355,7 @@ The symbol has no inputs	O símbolo não tem entradas
 The symbol has no name.	O símbolo não tem nome.
 The time of day is 0 to 24 hours	A hora do dia é de 0 a 24 horas
 The time zone is -12 to 14 hours from UTC	O fuso horário é de -12 a 14 horas em relação ao UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O selo {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The view {} has no input named {}	A vista {} não tem nenhuma entrada chamada {}
 The wall zone and the distance of the points cannot be negative	A zona da parede e a distância dos pontos não podem ser negativas
 The weather file has {} of the 8760 hours of a year	O arquivo de clima tem {} das 8760 horas de um ano
@@ -2410,6 +2411,7 @@ Timer coil, on- and off-delay	Bobina de temporizador, retardo na energização e
 Timer coil, on-delay	Bobina de temporizador, retardo na energização
 Timer relay coil, off-delay	Bobina de relé temporizador, retardo na desenergização
 Timer relay coil, on-delay	Bobina de relé temporizador, retardo na energização
+Title block {} comes from standard {}, further down the list than {}	O selo {} vem da norma {}, mais abaixo na lista que {}
 Title blocks and report forms	Selos e formulários de relatório
 To order	A pedir
 Tonne	Tonelada

@@ -17,6 +17,7 @@ A report definition named {} exists already	Definice výkazu s názvem {} již e
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Norma nemůže obsahovat {}: položky tohoto druhu patří k zařízení nebo k tomuto projektu bez ohledu na normu. K normě mohou patřit jen {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Definice pohledu jako JSON místo view, jak ji přijímá define_view; neuloží se
 A wire needs at least two points	Vodič potřebuje alespoň dva body
 A year without a file, made up of clear, partly cloudy and overcast days	Rok bez souboru, složený z jasných, polojasných a zatažených dnů
@@ -565,6 +566,7 @@ Item ids	ID prvků
 Item numbers	Čísla položek
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Prvek {} je v sestavě rozváděče: změňte ho pomocí set_panel_item nebo place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Prvky kreslené jako vybrané, které ukazuje centre_view (v editoru: výchozí výběr)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Položky těchto druhů patří k zařízení nebo k tomuto projektu bez ohledu na normu: změna seznamu nesmí změnit díly, spoje ani data
 Its name	Její název
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Sloučit s přístrojem nového označení, pokud existuje: funkce, díly a data přejdou na něj (výchozí: vypnuto)
 Jumper number	Číslo propojky
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Seznam sítí KiCad desky (obsah souboru .net)
 KiCad symbol library: the content of a .kicad_sym	Knihovna symbolů KiCad (obsah souboru .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Druh nábytku: desk, shelf, partition nebo machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Druh položky knihovny, kterou může norma obsahovat: plot_frame, macro, page_template, plot_style_table nebo symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Druh položky knihovny, kterou může norma obsahovat, jak jej uvádí can_hold příkazu list_standards: např. plot_frame, title_block nebo symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Druh položky knihovny, jak jej uvádí list_numbering_schemes, např. symbol, function_definition, part, plot_frame (čísla maker souboru knihovny maker: list_macros)
 Kind: machining, punching or busbar	Druh: machining, punching nebo busbar
 Known length of the cable in m (taken instead of the 3D route)	Známá délka kabelu v m (použije se místo 3D trasy)
@@ -1511,6 +1513,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Pří
 The text height must be at least 0.5 mm	Výška textu musí být alespoň 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Text zadaný do každého vstupu pohledu podle jeho názvu, např. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Doba pohybu musí být mezi 0,01 a 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Rohové razítko {} používají stránky {}: po této změně by je neměla žádná norma projektu
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Dvě ramena rohu, svislé a vodorovné, např. down left (výchozí: podle vodičů v místě, jinak down right)
 The value must be a number	Hodnota musí být číslo
 The value of the input {} must be a text	Hodnota vstupu {} musí být text

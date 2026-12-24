@@ -252,18 +252,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   definition, a shipped one) has, or whose connection points segment differs from the
   item's connection points is refused, and the check `item_numbers` reports such a number
   written into the files by hand.
-- **Standards**: a project lists its standards in order, and the plot frames, 3D macros,
-  page templates and the plot style table are looked up by their key in the first standard
-  that has it, down to General (the other library items are General's alone for now).
+- **Standards**: a project lists its standards in order, and the plot frames, title blocks,
+  3D macros, page templates and the plot style table are looked up by their key in the first
+  standard that has it, down to General. Parts, properties, function definitions and seven
+  other kinds stay General's alone, since they belong to the plant and not to a way of drawing
+  it (`general_only` of `list_standards`); the rest follows.
   `set_standards --order "acme, nfpa"` sets the list (`--kind plot_frame` a list of one kind
   of its own, `--order general` General alone for it), `list_standards` shows it with the
   pinned items and how many items each standard holds, `copy_library_item --kind plot_frame
   --key "Client A3" --standard acme` copies an item into a standard (the key is its name,
   `project` for the plot style table) and `remove_library_item` takes it out again,
   `pin_library_item` keeps an item with a standard of its list whatever stands in front of
-  it and `resolve_library_item` tells where a key comes from. An item a standard shadows is
+  it and `resolve_library_item` tells where a key comes from. The commands that change
+  standards answer with `changed`: the plot frames and title blocks that differ, with their
+  pages and which of these are released (they change too). A change that would leave a page
+  without its plot frame or title block is refused. An item a standard shadows is
   not edited in the project: the edit is refused. The check `standards` lists the plot frames
-  of the pages taken from a standard further down the list than the first that has their
+  and title blocks of the pages taken from a standard further down the list than the first that has their
   kind. Names of standards are folder names: letters, digits, `_`, `-` and `.`, in lower case
   (`ACME` becomes `acme`, also in a file); an item is copied only into a standard of its
   kind's list. A project without a list has General alone; one whose standards

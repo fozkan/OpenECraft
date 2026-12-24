@@ -472,8 +472,8 @@ fn renaming_and_deleting_a_title_block_follow_every_place_that_chooses_it() {
     };
     assert_eq!(chosen(&prj), ["Ours"; 7].map(String::from));
     assert_eq!(prj.forms.page_type_title_blocks["schematic"], "Ours");
-    assert!(!delete_title_block(&mut prj, " Mine "));
-    assert!(delete_title_block(&mut prj, "Ours"));
+    assert_eq!(delete_title_block(&mut prj, " Mine "), Ok(false));
+    assert_eq!(delete_title_block(&mut prj, "Ours"), Ok(true));
     assert!(prj.forms.title_blocks.iter().all(|f| f.name != "Ours"));
     assert_eq!(chosen(&prj), [""; 7].map(String::from));
     assert!(!prj.forms.page_type_title_blocks.contains_key("schematic"), "the page type takes the default");
@@ -832,4 +832,69 @@ fn only_the_bill_of_materials_offers_part_data() {
     assert!(offered.contains(&"part.order_number") && offered.contains(&"part.supplier"), "{offered:?}");
     assert!(!offered.contains(&"part.identifier"), "shown already");
     assert!(offered_columns(ReportKind::DeviceList.into(), &t).is_empty());
+}
+
+/// The demo with `Client` in General and in the standard `acme` in front of it, which also has `Only acme`.
+fn with_acme() -> Project {
+    let mut prj = demo_project();
+    let form = |name: &str, text: &str| Form { name: name.into(), items: vec![FormItem::text(p(1.0, 2.0), text, 2.0, Anchor::Left)] };
+    prj.forms.title_blocks.push(form("Client", "general"));
+    prj.standards.libraries.entry("acme".into()).or_default().title_block.extend([form("Client", "acme"), form("Only acme", "only")]);
+    prj.standards.order = vec!["acme".into()];
+    prj.pages[1].title_block = "Client".into();
+    prj
+}
+
+fn text_of(form: &Form) -> &str {
+    match &form.items[0] {
+        FormItem::Text { text, .. } => text,
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
+fn title_blocks_are_found_through_the_standards() {
+    let mut prj = with_acme();
+    assert_eq!(text_of(&title_block(&prj, 1)), "acme");
+    let all = names(&prj);
+    assert_eq!((all.iter().filter(|n| *n == "Client").count(), all.iter().filter(|n| *n == "Only acme").count()), (1, 1), "{all:?}");
+    // One named as a built-in one replaces it, as the project's own does.
+    let own = Form { name: STANDARD.into(), ..prj.standards.libraries["acme"].title_block[0].clone() };
+    prj.standards.libraries.get_mut("acme").unwrap().title_block.push(own);
+    assert_eq!(text_of(&find(&prj, STANDARD)), "acme");
+    assert_eq!(names(&prj).iter().filter(|n| *n == STANDARD).count(), 1);
+    // A pin to General, then a list without ACME.
+    prj.standards.pins.entry("title_block".into()).or_default().insert("Client".into(), "general".into());
+    assert_eq!(text_of(&title_block(&prj, 1)), "general");
+    prj.standards.pins.clear();
+    prj.standards.order.clear();
+    assert_eq!(text_of(&title_block(&prj, 1)), "general");
+    assert!(!names(&prj).contains(&"Only acme".to_string()));
+}
+
+#[test]
+fn a_shadowed_title_block_is_not_edited_and_a_pin_follows_its_name() {
+    let mut prj = with_acme();
+    let before = prj.clone();
+    assert!(rename_title_block(&mut prj, "Client", "Ours").unwrap_err().contains("acme"));
+    assert!(delete_title_block(&mut prj, "Client").unwrap_err().contains("acme"));
+    assert_eq!(delete_title_block(&mut prj, "Only acme"), Ok(false), "General has none of the name");
+    let lib = FormLibrary { title_blocks: vec![Form { name: "Client".into(), items: Vec::new() }, Form { name: "New".into(), items: Vec::new() }], ..Default::default() };
+    assert_eq!(prj, before);
+    let n = merge(&mut prj, lib);
+    assert_eq!((n.title_blocks, n.shadowed), (1, vec!["Client".to_string()]));
+    assert_eq!(text_of(prj.forms.title_blocks.iter().find(|f| f.name == "Client").unwrap()), "general");
+
+    // Pinned to General, its own is the one in use: the new name keeps the pin.
+    let mut prj = before.clone();
+    prj.standards.pins.entry("title_block".into()).or_default().insert("Client".into(), "general".into());
+    let pinned = prj.clone();
+    rename_title_block(&mut prj, "Client", "Ours").unwrap();
+    assert_eq!(prj.standards.pins["title_block"], [("Ours".to_string(), "general".to_string())].into());
+    assert_eq!((prj.pages[1].title_block.as_str(), text_of(&title_block(&prj, 1))), ("Ours", "general"));
+    // Deleted, the pages that chose the name take the one of ACME, and the pin goes.
+    let mut prj = pinned;
+    assert_eq!(delete_title_block(&mut prj, "Client"), Ok(true));
+    assert!(prj.standards.pins.is_empty());
+    assert_eq!((prj.pages[1].title_block.as_str(), text_of(&title_block(&prj, 1))), ("Client", "acme"));
 }

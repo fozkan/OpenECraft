@@ -14,6 +14,9 @@ pub(crate) use openecraft_panes::app::forms_ui::*;
 impl App {
     /// Writes what the controls of the pane changed (`edit`), the part `p` of the forms as they leave it.
     pub(super) fn forms_edit(&mut self, edit: Edit, p: Put) -> Result<(), String> {
+        if edit != Edit::None {
+            refuse_shadowed(&self.session.prj, &p)?;
+        }
         match edit {
             Edit::None => Ok(()),
             Edit::Open => {
@@ -74,7 +77,7 @@ impl App {
                 Ok(())
             })?,
             Step::DeleteTitleBlock(name) => {
-                edit(self, "remove_title_block", &mut |prj| if forms::delete_title_block(prj, &name) { Ok(()) } else { Err(tr_fmt!("No title block of the project named {}", name)) })?;
+                edit(self, "remove_title_block", &mut |prj| if forms::delete_title_block(prj, &name)? { Ok(()) } else { Err(tr_fmt!("No title block of the project named {}", name)) })?;
                 self.forms_ui.item = None;
             }
             Step::NewScheme(kind, from) => {
@@ -92,7 +95,10 @@ impl App {
                 edit(self, "delete_report_scheme", &mut |prj| if forms::delete_scheme(prj, kind, &name) { Ok(()) } else { Err(tr_fmt!("Unknown scheme: {}", name)) })?;
                 self.forms_ui.scheme.clear();
             }
-            Step::Put(command, p) => edit(self, command, &mut |prj| put(&mut prj.forms, (*p).clone()))?,
+            Step::Put(command, p) => edit(self, command, &mut |prj| {
+                refuse_shadowed(prj, &p)?;
+                put(&mut prj.forms, (*p).clone())
+            })?,
         }
         Ok(())
     }
@@ -244,14 +250,20 @@ impl App {
             fu.form = if prj.forms.default_title_block.is_empty() { forms::STANDARD.into() } else { prj.forms.default_title_block.clone() };
             fu.item = None;
         }
-        let custom = prj.forms.title_blocks.iter().position(|f| f.name == fu.form);
+        // The project's own title block, editable while no standard shadows it.
+        let shadowed = prj.shadowed("title_block", &fu.form).map(str::to_string);
+        let custom = prj.forms.title_blocks.iter().position(|f| f.name == fu.form).filter(|_| shadowed.is_none());
         toolbar(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Title block"));
                 egui::ComboBox::from_id_salt("tbsel").selected_text(&fu.form).width(180.0).show_ui(ui, |ui| {
                     for n in &names {
-                        let tag = if prj.forms.title_blocks.iter().any(|f| &f.name == n) { "" } else { "  (built-in)" };
-                        if ui.selectable_label(&fu.form == n, format!("{n}{tag}")).clicked() {
+                        let label = match prj.shadowed("title_block", n) {
+                            Some(standard) => tr_fmt!("{} (standard {})", n, standard),
+                            None if prj.library_title_block(n).is_none() => tr_fmt!("{} (built-in)", n),
+                            None => n.clone(),
+                        };
+                        if ui.selectable_label(&fu.form == n, label).clicked() {
                             fu.form = n.clone();
                             fu.item = None;
                         }
@@ -329,7 +341,11 @@ impl App {
             match custom {
                 None => {
                     card(ui, |ui| {
-                        ui.colored_label(crate::style::lock(), tr("Built-in title blocks are read only – use “Copy as new” to make your own."));
+                        let why = match &shadowed {
+                            Some(standard) => tr_fmt!("The title block comes from the standard {}: copy it to change it", standard),
+                            None => tr("Built-in title blocks are read only – use “Copy as new” to make your own.").to_string(),
+                        };
+                        ui.colored_label(crate::style::lock(), why);
                         let mut form = forms::find(prj, &fu.form).into_owned();
                         preview(ui, fu, prj, page, &mut form, false);
                     });

@@ -25,19 +25,20 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   General's alone ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard) gives the reasons).
 - **Built (3.6):** `Project::standards` holds the list (`order`), the lists of single kinds (`kinds`), the pins
   and the items of the standards other than General; General's items are the project's own fields. A standard
-  other than General holds plot frames, 3D macros, page templates and the plot style table so far
-  (`standards::HELD`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
+  other than General holds plot frames, title blocks, 3D macros, page templates and the plot style table so far
+  (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`
   (`openecraft_model::model::standards`), the pinned standard while it is in the kind's list and has the key,
   else the first of the kind's list that has it, General last, and an edit of General's item a standard
-  shadows is refused (`Project::refuse_shadowed`). The other kinds stay General's alone until each is read
-  that way on every path; the commands refuse them. A project without a list resolves everything from General
+  shadows is refused (`Project::refuse_shadowed`). Ten kinds stay General's alone for good (`standards::GENERAL_ONLY`),
+  the others until each is read that way on every path; the commands refuse them. A project without a list resolves everything from General
   as before. The commands of the built-in plugin `standards` (`list_standards`, `set_standards`,
   `pin_library_item`, `copy_library_item`, `remove_library_item`, `resolve_library_item`) read and change
-  them. The check `standards` lists only items the project uses (the plot frames of its pages; the plot
+  them. The check `standards` lists only items the project uses (the plot frames and title blocks of its pages; the plot
   style table has one key and always comes from the first standard holding it) that come from further down: in the ACME-over-NFPA setup above the NFPA items nobody places, and the
   pinned ones, give no warning; macros and page templates are copied where they are used and are not listed.
   A pin holds for every use of its key, not yet per placed object. A change of the list or a removal from a
-  standard that would leave a page without the plot frame it uses is refused, naming the pages; an import of
+  standard that would leave a page without the plot frame or title block it uses is refused, naming the pages; the
+  commands answer with the frames and title blocks that change, their pages and which of these are released; an import of
   company forms or page templates takes everything but the items a standard shadows and names those. Renaming a
   title block or a plot frame of General follows into the standards' frames and page templates and moves a pin.
   The file format follows the content (`Project::file_format`): the project server, the requests of its client

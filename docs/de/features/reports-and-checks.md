@@ -180,7 +180,9 @@ Strichelung. **QR-Codes** kodieren einen Text mit Platzhaltern (z. B. einen Link
 Projekt in der
 Dokumentenverwaltung mit `{project}` und `{page}`). Das Schriftfeld einer Seite ist ihr
 eigenes, sonst das ihres Seitentyps (*Schriftfeld nach Seitentyp*), ihres Plotrahmens
-(z. B. ein schmaleres für A4 hoch), die Projektvorgabe. `{rev.status}`,
+(z. B. ein schmaleres für A4 hoch), die Projektvorgabe. Ein Schriftfeld einer Norm
+(*Normen* unten) wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden:
+Kopieren Sie es, um es zu ändern. `{rev.status}`,
 `{rev.approved_by}` und `{rev.approved_date}` zeigen den Stand des Revisionsablaufs
 und wer die letzte Revision genehmigt hat.
 **Plotrahmen** legen das Papier, den Abstand des Rahmens vom Papierrand (links und rechts,
@@ -207,7 +209,7 @@ Freigabe (*Formulare › Schriftfelder › Stempel*, `set_stamp`).
 Projekts werden
 auf dem Artikelserver veröffentlicht und in andere Projekte geladen (*Schriftfelder ›
 Firmenbibliothek*, `parts_company_forms` (`publish`); das Veröffentlichen braucht das
-Recht, Kataloge zu bearbeiten); Plotrahmen, die eine Norm des Projekts hat, werden beim
+Recht, Kataloge zu bearbeiten); Plotrahmen und Schriftfelder, die eine Norm des Projekts hat, werden beim
 Laden ausgelassen und genannt. Berichtsformulare wählen die Spalten, ihre Reihenfolge
 (Befehl `move_report_column` für die mitgelieferten Auswertungen),
 die Überschrift und
@@ -352,11 +354,13 @@ immer ihre Pfeile zeigen.
 Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
 *Geräte und Anschlüsse*.
 
-**Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
-Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
-suchen (`set_standards`). Die Prüfung warnt, wenn ein Plotrahmen, den die Seiten verwenden,
-aus einer Norm weiter unten in der Liste kommt als die erste, die
-Elemente ihrer Art hat, damit kein Rahmen einer tieferen Norm aus Versehen genommen wird; ein
+**Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
+3D-Makros, Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
+suchen (`set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
+Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF. Eine Änderung der Liste
+ändert auch freigegebene Seiten; der Befehl nennt sie. Die Prüfung warnt, wenn ein Plotrahmen oder ein
+Schriftfeld, das die Seiten verwenden, aus einer Norm weiter unten in der Liste kommt als die erste, die
+Elemente ihrer Art hat, damit kein Element einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.
 

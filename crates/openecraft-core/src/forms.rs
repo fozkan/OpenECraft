@@ -77,7 +77,7 @@ impl FormLibrary {
 }
 
 /// What [`merge`] took: the numbers of title blocks, report schemes, report definitions and plot frames, and the
-/// names of the plot frames it left out because a standard of the project shadows them
+/// names of the plot frames and title blocks it left out because a standard of the project shadows them
 /// ([`Project::shadowed`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Merged {
@@ -90,9 +90,9 @@ pub struct Merged {
 
 /// Adds the title blocks, report schemes, report definitions and plot frames of a library to the
 /// project; ones with the same name (schemes: of the same report) are replaced. A plot frame
-/// a standard of the project shadows is left out (and named), the rest is taken.
+/// or title block a standard of the project shadows is left out (and named), the rest is taken.
 pub fn merge(prj: &mut Project, lib: FormLibrary) -> Merged {
-    let mut n = Merged { title_blocks: lib.title_blocks.len(), schemes: lib.schemes.len(), report_defs: lib.report_defs.len(), ..Default::default() };
+    let mut n = Merged { schemes: lib.schemes.len(), report_defs: lib.report_defs.len(), ..Default::default() };
     for f in lib.frames {
         if prj.shadowed("plot_frame", &f.name).is_some() {
             n.shadowed.push(f.name);
@@ -101,6 +101,11 @@ pub fn merge(prj: &mut Project, lib: FormLibrary) -> Merged {
         }
     }
     for f in lib.title_blocks {
+        if prj.shadowed("title_block", &f.name).is_some() {
+            n.shadowed.push(f.name);
+            continue;
+        }
+        n.title_blocks += 1;
         match prj.forms.title_blocks.iter_mut().find(|x| x.name == f.name) {
             Some(x) => *x = f,
             None => prj.forms.title_blocks.push(f),
@@ -178,29 +183,41 @@ fn title_block_refs<'a>(prj: &'a mut Project, name: &'a str) -> impl Iterator<It
 }
 
 /// Renames the project's title block `old` (the first of that name) to `new`, trimmed, together with the places
-/// that choose it. Refuses, saying why, empty names and names of title blocks there are, built-in ones too.
+/// that choose it and its pin to General. Refuses, saying why, empty names, names of title blocks there are, built-in
+/// ones too, and one a standard shadows ([`Project::refuse_shadowed`]).
 pub fn rename_title_block(prj: &mut Project, old: &str, new: &str) -> Result<(), String> {
     let new = new.trim();
     if new.is_empty() {
         return Err(tr("A title block needs a name").into());
     }
+    prj.refuse_shadowed("title_block", old)?;
     if names(prj).iter().any(|n| n == new) {
         return Err(tr_fmt!("{} exists already", new));
     }
     let f = prj.forms.title_blocks.iter_mut().find(|f| f.name == old).ok_or_else(|| tr_fmt!("No title block of the project named {}", old))?;
     f.name = new.to_string();
+    if let Some(pins) = prj.standards.pins.get_mut("title_block") {
+        if let Some(standard) = pins.remove(old) {
+            pins.insert(new.to_string(), standard);
+        }
+    }
     title_block_refs(prj, old).filter(|r| *r == old).for_each(|r| *r = new.to_string());
     Ok(())
 }
 
 /// Deletes the project's title block `name` (the first of that name); the places that chose it
-/// take the default. Fails when the project has none of that name.
-pub fn delete_title_block(prj: &mut Project, name: &str) -> bool {
-    let Some(i) = prj.forms.title_blocks.iter().position(|f| f.name == name) else { return false };
+/// take the default, unless a standard has one of the name, which they take then. False when the
+/// project has none of that name; refused for one a standard shadows ([`Project::refuse_shadowed`]).
+pub fn delete_title_block(prj: &mut Project, name: &str) -> Result<bool, String> {
+    let Some(i) = prj.forms.title_blocks.iter().position(|f| f.name == name) else { return Ok(false) };
+    prj.refuse_shadowed("title_block", name)?;
     prj.forms.title_blocks.remove(i);
-    title_block_refs(prj, name).filter(|r| *r == name).for_each(String::clear);
-    prj.forms.page_type_title_blocks.retain(|_, n| !n.is_empty());
-    true
+    prj.drop_general_pin("title_block", name);
+    if prj.shadowed("title_block", name).is_none() {
+        title_block_refs(prj, name).filter(|r| *r == name).for_each(String::clear);
+        prj.forms.page_type_title_blocks.retain(|_, n| !n.is_empty());
+    }
+    Ok(true)
 }
 
 /// Names of the schemes of a report.
@@ -282,9 +299,9 @@ pub fn builtin() -> Vec<Form> {
     ]
 }
 
-/// Names of all title blocks of a project (custom ones first).
+/// Names of all title blocks of a project (its own first, those of its standards with them).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.forms.title_blocks.iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.resolved_items("title_block", |s| s.title_block, |f| &f.name).into_iter().map(|f| f.name.clone()).collect();
     for f in builtin() {
         if !v.contains(&f.name) {
             v.push(f.name);
@@ -302,10 +319,10 @@ pub fn set_default_title_block(prj: &mut Project, name: &str) -> Result<(), Stri
     Ok(())
 }
 
-/// A title block by name: the project's own ones take precedence over the built-in
-/// ones; unknown names give the standard title block.
+/// A title block by name as the list of standards finds it (the first standard that has it, or its
+/// pin), before the built-in ones; unknown names give the standard title block.
 pub fn find<'a>(prj: &'a Project, name: &str) -> Cow<'a, Form> {
-    if let Some(f) = prj.forms.title_blocks.iter().find(|f| f.name == name) {
+    if let Some(f) = prj.library_title_block(name) {
         return Cow::Borrowed(f);
     }
     let mut all = builtin();
@@ -318,10 +335,11 @@ pub fn find<'a>(prj: &'a Project, name: &str) -> Cow<'a, Form> {
 pub fn title_block_name(prj: &Project, page_i: usize) -> String {
     let page = &prj.pages[page_i];
     let by_type = prj.forms.page_type_title_blocks.get(page_type(page.kind));
-    let frame = crate::frame::of_page(prj, page_i).title_block;
-    let names = [Some(&page.title_block), by_type, Some(&frame), Some(&prj.forms.default_title_block)];
-    let name = names.into_iter().flatten().find(|n| !n.is_empty()).cloned();
-    name.unwrap_or_else(|| STANDARD.into())
+    if let Some(name) = [Some(&page.title_block), by_type].into_iter().flatten().find(|n| !n.is_empty()) {
+        return name.clone();
+    }
+    let names = [crate::frame::of_page(prj, page_i).title_block, prj.forms.default_title_block.clone(), STANDARD.into()];
+    names.into_iter().find(|n| !n.is_empty()).unwrap_or_default()
 }
 
 /// Title block used on a page.

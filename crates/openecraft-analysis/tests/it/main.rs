@@ -57,6 +57,7 @@ mod sizing;
 mod solar_strings;
 mod strips;
 mod svg;
+mod standards;
 mod text;
 mod translation;
 mod verify;

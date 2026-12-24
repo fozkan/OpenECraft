@@ -78,8 +78,8 @@ pub fn upgrade(prj: &mut Project, how: Upgrade) {
 /// Calls `f` with every text size `prj` stores: the texts, placed properties, arranged texts,
 /// tag blocks set by hand and wire labels of the pages (and of the pages and items of inactive options), the frozen
 /// report tables, the project's own symbols, title blocks, report forms, plot frames and stamp,
-/// the layers, the content of the page templates, the placement schemes and the plot frames and
-/// page templates of the standards, the labels of panel items, the texts of the floor plans of
+/// the layers, the content of the page templates, the placement schemes and the plot frames, title
+/// blocks and page templates of the standards, the labels of panel items, the texts of the floor plans of
 /// rooms and the names of the plant layout set by hand.
 pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     prj.pages.update(|pg| page(pg, f));
@@ -120,6 +120,7 @@ pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     }
     for lib in prj.standards.libraries.values_mut() {
         lib.plot_frame.iter_mut().for_each(|fr| prims(&mut fr.artwork, f));
+        lib.title_block.iter_mut().for_each(|t| items(&mut t.items, f));
         lib.page_template.iter_mut().for_each(|t| clip(&mut t.content, f));
     }
     for e in &mut prj.layout.enclosures {
