@@ -217,10 +217,153 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
   `door_crossings`, and change no route; the routing through them, the rules that name one and their place in the front
   and 3D view follow after PR 2.
 - **Points as steps** (after PR 3 and #1564): the points on surfaces move into the list of rules, and a wire can mix ducts and
-  points.
+  points. Planned below, in [Points as steps](#points-as-steps).
 
 PR 2, PR 3 and PR 4 need PR 1 and can be reviewed in any order; until PR 2 a rule reaches the ducts and paths of the mounting
 plate only. PR 5 needs PR 3.
+
+### Points as steps
+
+Plan for the pull requests P1 to P3 below. Cited code is `master` with #1573, #1627, #1641 and #1642.
+
+**Today** a route laid by hand is a `RouteControl` beside the list of rules: its points, the route it follows, its layer and
+where its sheath ends. A wire has either ducts from a rule or points, never both. What wins is fixed in the code: the rule
+of a wire before its points, its points before every general rule.
+
+**After it** the points are steps of a rule, in one list with the ducts and paths:
+
+```
+1  wire -K1:2 -> -X1:1    point (120, 300) on the plate, through duct B, slot 460 of duct A, straight to the end
+2  wire -K1:4 -> -X1:2    point (120, 310) on the plate, beside -K1:2 -> -X1:1 up to (400, 310)
+3  cable -W3              point (80, 40) on the side wall
+4  all cables             through path "cable entry"
+```
+
+#### What becomes a step
+
+| Today | In the list |
+| --- | --- |
+| A point free in space, on a face, on the door or in a slot of a duct (`ControlPoint::on`) | A step *point*, with the same place: enclosure, surface, lift |
+| `slant` of a point, `slant_end` | The same mark on the step, and on the rule for the last stretch |
+| `follow`, and the points with a `joint` | One step *beside*: the route it runs beside, from a point and up to a point, each optional. Without both it runs beside it all the way |
+| `layer` | No step. It orders the routes in a duct among each other and changes no way, so it stays a setting of the route |
+| `strip` | No step. It says where a cable ends and its cores begin; each core is a route with a rule of its own |
+
+- `RouteControl` keeps `key`, `layer` and `strip`. Its `points`, `slant_end` and `follow` are read from older files only.
+- A rule can name any single route by its key (`RuleTarget`): today only a wire, then also a cable, a core of a stripped
+  cable, a hose or a pipe. A hose or pipe takes points and *beside* only; ducts for it are not part of this.
+- Points are numbered as today: the ducts between them do not count, the ends of a *beside* do. So
+  `move_control_point --index 2` means the same point as before.
+
+#### What beats what
+
+The order of the list, as for every rule. One thing has to be added, because points say the whole way and not a part of it:
+
+- **A rule that lays by hand stands alone.** It has a point that is not on a door, or a step *beside*. It is not mixed with
+  the steps of other rules: of the rules for a route, the first one that can be followed leads it. If that is one laid by
+  hand, the rules below it add nothing; if it is another one, the rules laid by hand below it are skipped and reported.
+  Ducts and points are mixed inside one rule.
+- **Points on a door only** lead the wire on the door, as today, and the rules for ducts still hold in the cabinet.
+- **Hard limits** (closed ways, refused classes, the bend radius) stay above the list.
+
+A new rule laid by hand is put at the head of the list, but below the rules of ducts the same wire has: they come before its
+points today, and the check says that the points are not used. A new rule of ducts for a wire that is laid by hand goes above
+the rule that lays it, unless a position is given. Both give what the fixed order gives today.
+
+Rules without points keep the present behaviour: those that do not disagree all apply.
+
+**How a mixed rule is routed.** A rule of ducts only runs on the graph of the ducts, a rule of points only as it is laid by
+hand today; neither path of the code changes. In a mixed rule the stretch between two points is laid as today where no duct
+stands between them, else by the 3D routing through that duct (`routing3d::steps::way`, which cables use already). A duct to
+avoid counts for the stretches the routing finds, not for a stretch laid from point to point.
+
+**A step that cannot be followed** is skipped and reported, and the others hold: the duct of a slot is gone, the route to run
+beside is gone. A point whose duct is gone is left out today without a word; the message is new.
+
+#### Files that have points
+
+- They are converted when they are opened: each `RouteControl` with points or `follow` becomes a rule with a new ID, in the
+  order of the keys, at the head of the list. If the wire has rules of its own, these move up in front of it. Not so for points
+  on a door only: there the general rules hold as well today, and a rule of the wire moved above one that disagrees with it
+  would win where it does not now. Its rules stay where they are.
+- Opening alone writes nothing. The next save of a project folder writes the list, in a format of its own number, which an
+  older version refuses instead of dropping the points. `docs/architecture/versions.md` gets its line.
+- **A converted rule gets a normal ID** from `Project::new_id`, as the bus systems and stations of older files do
+  (`upgrade_plc_ids`). Two copies converted apart therefore give the same rule different IDs, and so would a baseline or a
+  revision converted by itself. They are matched by their route instead: there is at most one rule laid by hand for a route.
+  - *In the project:* a baseline or revision takes the ID of the rule for the same route here, so it still equals what it was
+    taken of.
+  - *In the merge driver:* a side that still has the points beside the list is put into the form of the other side before the
+    merge, as is done for the IDs of properties. Its rule takes the ID the other side gave the rule for that route. One the
+    other side does not have gets the ID 0, is named by its route in the merge, and gets its ID when the project is opened.
+    Where all sides have the old form, nothing is converted and they merge as today. Two branches that each lay the *same*
+    route also meet by the route: that is a conflict in its steps, not two rules.
+  - *After a rename:* the files name the devices and cables of a route by ID (`~17:A1|~23:B2`), so a renamed device is the same
+    route. The connection point is text. If one branch renames it before it converts, the merge keeps two rules, one for a route
+    that is gone; the check reports it and nothing is lost.
+- **Not an ID derived from the route.** The number itself would do: with the mark of `objectid::derived` it does not raise the
+  counter and stays below 2^53 for the client numbers a working copy takes. But it would be a hash of two devices and two
+  pins. That is unique only by chance, against the rule that an ID is given once, and `derived` gives one ID for *one* object,
+  which a wire between two connection points does not have. A renamed connection point would change it as well.
+- As a rule has an `id`, two branches that each lay a wire no longer conflict in the whole list, as they do today.
+- A route whose wire is gone keeps its rule, as it keeps its points today, and the first route that ran beside it takes
+  them over.
+- **One result changes, on purpose:** a wire with points, a rule of its own *and* a general rule that applies to it. Today the
+  points keep the general rule away although they are not used themselves. Then the general rule holds beside its own rule.
+
+#### What must not change
+
+Each row is held by a test. Those that exist stay as they are and pass without a changed number; only how they set a
+project up may change where they write `layout.controls`.
+
+| Behaviour | Held by |
+| --- | --- |
+| Points on the plate, on faces, on the door, in slots; follow by command | `control_points_on_surfaces_and_following_routes_by_command` |
+| The same points give the same way, whatever the wire had before | `the_same_points_lay_a_wire_the_same_way_whatever_it_had_before` |
+| Two bends at most from point to point; no long way round at the end | `from_point_to_point_there_are_two_bends_at_most`, `a_long_wire_goes_no_long_way_round_from_its_last_point_to_its_terminal` |
+| A wire through two slots runs in the duct between them | `a_wire_led_through_two_slots_of_one_wall_runs_in_the_duct_between_them` |
+| Follow all the way, from a place on, on the door and in the cabinet | `a_route_that_follows_from_a_place_on_keeps_its_points_before_it`, `wires_to_the_door_follow_each_other_along_the_door_and_in_the_cabinet` |
+| A route gone: its first follower takes over its points; a circle is led by its own points | `the_first_follower_takes_over_the_points_of_a_route_that_is_gone`, `routes_that_follow_each_other_in_a_circle_are_led_by_their_own_points` |
+| Routes are laid after the one they follow | `routes_are_laid_after_the_one_they_follow` |
+| Layers in a duct | `a_way_of_a_lower_layer_lies_under_the_others_in_a_duct`, `a_route_is_put_under_the_one_clicked` |
+| Stripped cables, their cores one by one, straight out of the sheath | `a_cable_is_stripped_and_its_cores_run_on_one_by_one`, `a_core_runs_on_the_way_its_cable_comes_whatever_way_that_is`, `a_control_point_beside_the_end_of_the_sheath_leads_the_core` |
+| Slots go along with a moved device | `the_slots_a_wire_is_laid_through_go_along_with_its_devices` |
+| Points turn round with the ends of the wire | `exchange_turns_the_route_of_the_wire_round`, `a_changed_source_rule_keeps_the_route_of_the_wire` |
+| The rule of a wire before its points, and the message | `a_routing_rule_comes_before_what_is_set_by_hand` |
+| A general rule leaves alone what is laid by hand | `a_general_rule_leaves_what_is_led_by_hand` |
+| Laying, dragging and following with the mouse, in the front view and in 3D | the tests of `panel_ui/hand_ui` |
+| A slanted stretch stays straight, also turned round | `a_turned_route_keeps_the_slant_of_each_stretch`; the way itself: new, before P1 |
+| Every way, length, fill and message of a project laid by hand | new, before P1: see below |
+
+**The comparison.** Neither the demo nor an example has a wire laid by hand. So a test lays some in the demo first: a wire with
+points on the plate, one through slots, one over the door, one slanted, one that follows all the way and one from a place on, a
+stripped cable with a core that has a point, a hose, and two routes with layers. It is written and merged before the change, with
+the ways and lengths of today as its numbers, and run again on the converted project.
+
+#### Pull requests
+
+1. **P0, tests (S).** The comparison and the slanted stretch, on the code of today.
+2. **P1, one list (M).** The steps, the conversion and the order. The routing reads the points through one function that takes
+   them from the rules, so `manual.rs` and `controls.rs` keep their algorithms. The commands keep their names, parameters and
+   answers; `list_route_rules` shows the points as well. Undo stays one step for each command. Done when every row of the table
+   passes, the comparison is equal, a file from before gives the same routes after it is opened, saved and opened again, and
+   two copies converted apart, one with a device renamed, merge into one rule for each route.
+3. **P2, ducts and points in one rule (M).** Routing of a mixed rule. `add_route_rule` and `edit_route_rule` take the steps in
+   order. Done when a wire runs over a point, through the longer duct and over a second point, the fill counts it in that duct,
+   and deleting the duct keeps both points and reports the step.
+4. **P3, the editor (S).** The list of the rules shows points and routes to run beside. Choosing a duct for a wire laid by hand
+   puts it between its points instead of writing a second rule.
+
+#### Decided
+
+By the maintainer on 2026-12-24.
+
+1. **A general rule may go above a wire laid by hand.** Example: *all cables through path "cable entry"* is moved to the head of
+   the list, and a cable has points. The order decides, and the check names each route whose points are not used. It happens
+   only when someone moves the rule there. Were points always to win, the list would show an order that does not hold.
+2. **Files are converted**, not read in both forms for good. With both, every command, check, merge and export would have to
+   look in two places, as today.
+3. **`layer` is no step.** As a step it would need a place in the order, and it has none.
 
 ## What others need from it
 
