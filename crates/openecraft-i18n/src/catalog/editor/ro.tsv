@@ -485,6 +485,7 @@ Clearance	Distanță
 Click	Clic
 Click a text or a cross reference: follow its link	Clic pe un text sau o referință încrucișată: urmarea legăturii lui
 Click an element in the drawing to edit it.	Faceți clic pe un element din desen pentru a-l edita.
+Click both ends of the diameter, then the side of the semicircle	Faceți clic pe ambele capete ale diametrului, apoi pe partea semicercului
 Click centre, then a point on the circle	Faceți clic pe centru, apoi pe un punct al cercului
 Click in a room to place {}	Faceți clic într-o încăpere pentru a plasa {}
 Click in the panel layout: a single item of an assembly	Clic în amplasarea în tablou: un singur element al unui ansamblu
@@ -501,7 +502,9 @@ Click on the wall: the part goes there at its mounting height	Faceți clic pe pe
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Faceți clic sau tastați punctul de bază față de care sunt afișate coordonatele (x y tastate de la punctul de bază curent, !x y pe pagină) · Esc pentru anulare
 Click or window: add to the selection or take out of it	Clic sau fereastră: adăugare la selecție sau scoatere din ea
 Click start and end point	Faceți clic pe punctul de start și pe cel final
+Click start and end point, then a point on the arc	Faceți clic pe punctul de început și pe cel final, apoi pe un punct de pe arc
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Faceți clic pe centrul, punctul de început și punctul de sfârșit al sectorului (în sens antiorar) · Esc sau clic dreapta pentru a termina
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Faceți clic pe vârfuri; dublu clic, Enter sau clic dreapta încheie linia, un clic pe primul punct o închide
 Click the corners of a machine or building, double-click to finish	Faceți clic pe colțurile unei mașini sau ale unei clădiri, dublu clic pentru a termina
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Faceți clic pe colțurile limitei terenului · clic pe primul, dublu clic sau Enter: închidere · Backspace: înapoi · Esc: oprire
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Faceți clic pe capetele pereților interiori; fiecare clic îl începe pe următorul, capetele de lângă un perete se lipesc de el. Esc, Enter sau un dublu clic încheie lanțul, încă un Esc instrumentul.
@@ -918,6 +921,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Desenar
 Drawing (DXF, DWG)	Desen (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Zonă de desen {} x {} mm, lățime coloană {} mm
 Drawing as new page	Desen ca pagină nouă
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Desene și imagini (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; traseul rămâne
 Drawn form	Formular desenat
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenează amplasările alese ale unui simbol în tot proiectul cu alt simbol într-un singur pas de anulare, fără a le selecta pe pagini
@@ -1139,6 +1143,7 @@ Freeze route	Fixare traseu
 From / to	De la / la
 From a region that contains it	Dintr-o regiune care îl conține
 From a template file…	Dintr-un fișier șablon…
+From drawing or image…	Din desen sau imagine…
 From row to row; 0: free of shade in winter	De la rând la rând; 0: fără umbrire iarna
 From the 3D routing	Din traseul 3D
 From the arrow	După săgeată
@@ -1331,6 +1336,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	S-au importat {} cartușe, {} scheme de raport și {} definiții de raport
 Imported {}. Not imported: {}	{} importat. Neimportat: {}
 Importing {} from the parts server…	Se importă {} de pe serverul de articole…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Importă un desen (DXF, DWG, SVG) sau o imagine (PNG, JPEG) la dimensiunea aleasă, ca simbol nou sau în cel deschis; punctele de conexiune se adaugă ulterior
 Import…	Import…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	Într-un lanț, un punct de intrare trimite la pagina anterioară, unul de ieșire la următoarea. După săgeată: spre dreapta sau în jos înseamnă ieșire.
 In development: not released yet	În dezvoltare: încă nelansată
@@ -2638,6 +2644,7 @@ Select wires on this page	Selectare conductoare pe această pagină
 Selection ({})	Selecție ({})
 Selective up to (kA)	Selectiv până la (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectivitatea și protecția de rezervă a perechilor de dispozitive, așa cum au fost testate de producător, după numărul de articol. Acestea înlocuiesc estimarea din caracteristicile timp-curent.
+Semicircle	Semicerc
 Semicolon	Punct și virgulă
 Send	Trimite
 Send to back	Trimite în spate
@@ -2887,7 +2894,7 @@ Switches the options with a condition by the configurator options	Comută opțiu
 Switches to this workspace with its panes at their default places	Comută la acest spațiu de lucru cu panourile la locurile lor implicite
 Switches, push buttons and room thermostats	Întrerupătoare, butoane și termostate de cameră
 Symbol editor	Editor de simboluri
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Bibliotecă de simboluri (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Bibliotecă de simboluri (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Importul tabelului de simboluri nu a reușit: {}
 Symbol to replace	Simbolul de înlocuit
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Simbolurile și conductoarele de pe această pagină sunt desenate, dar nu sunt evaluate (fără dispozitive, conexiuni sau rapoarte).

@@ -1783,6 +1783,10 @@ fn a_symbol_made_from_a_picture_can_be_placed_and_wired() {
     assert_eq!(boxed["problems"].as_array().map(Vec::len), Some(1), "{boxed}");
     let marked = format!("\u{feff}{svg}");
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Box", "file": "box.svg", "data": marked, "width": 20})).is_ok());
+    // A DXF drawing as base64.
+    let dxf = openecraft_core::document::Document::new("a.dxf", b"0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n50\n0\nENDSEC\n0\nEOF\n").data.to_string();
+    let drawn = run(&mut s, "create_symbol_from_image", json!({"name": "Drawn", "file": "a.dxf", "data": dxf, "width": 20})).unwrap();
+    assert_eq!(drawn["graphics"], 1, "{drawn}");
     assert!(run(&mut s, "create_symbol_from_image", json!({"name": "Notes", "file": "notes.txt", "data": "bm90ZXM=", "width": 20})).is_err());
 }
 

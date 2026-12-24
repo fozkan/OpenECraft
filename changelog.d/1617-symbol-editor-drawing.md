@@ -1,0 +1,3 @@
+- **Contactor main contacts as in IEC 60617 (#1617):** the half circle of the contactor function stands on the left of the fixed contact in the 1-, 3- and 4-pole main contacts, their NC, tripping and semiconductor variants and the single-line contactor.
+- **Polylines, arcs and semicircles in the symbol editor (#1618):** three new tools; an arc is changed at its ends and its middle.
+- **DXF, DWG and SVG drawings into the symbol editor at any size (#1619):** *From drawing or image…* reads DXF, DWG and SVG drawings and pictures, asks for the scale, width or height, and makes a new symbol or appends to the open one.

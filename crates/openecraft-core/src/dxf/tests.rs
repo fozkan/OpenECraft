@@ -1011,3 +1011,19 @@ fn a_drawing_scaled_beyond_every_number_gives_no_graphic() {
     let parts = crate::dxf_geometry::symbol_parts(text).expect("a DXF drawing");
     assert_eq!((parts.prims.len(), parts.skipped), (0, 1));
 }
+
+/// A line of 100 x 50 and a circle in a drawing in millimetres.
+const DXF: &str = "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n10\n20\n10\n11\n110\n21\n60\n0\nCIRCLE\n8\n0\n10\n60\n20\n35\n40\n10\n0\nENDSEC\n0\nEOF\n";
+
+#[test]
+fn a_dxf_drawing_is_scaled_to_the_width_and_keeps_its_proportions() {
+    let pins = crate::symbol_image::parse_pins("1:0,8").unwrap();
+    let u = crate::dxf_geometry::drawing_symbol(&[], "Part", DXF, 20.0, None, pins).unwrap();
+    assert_eq!((u.name.as_str(), u.pins.len()), ("Part", 1));
+    let Prim::Line { a, b, .. } = &u.prims[0] else { panic!("{:?}", u.prims) };
+    assert!(a.dist(p(0.0, 10.0)) < 1e-3 && b.dist(p(20.0, 0.0)) < 1e-3, "{a:?} {b:?}");
+    assert!(matches!(&u.prims[1], Prim::Circle { r, .. } if (r - 2.0).abs() < 1e-3));
+    let low = crate::dxf_geometry::drawing_symbol(&[], "Part", DXF, 20.0, Some(5.0), Vec::new()).unwrap();
+    assert!(matches!(&low.prims[1], Prim::Circle { r, .. } if (r - 1.0).abs() < 1e-3));
+    assert!(crate::dxf_geometry::drawing_symbol(&[], "Part", "no drawing", 20.0, None, Vec::new()).is_err());
+}

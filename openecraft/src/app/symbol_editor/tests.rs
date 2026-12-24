@@ -12,6 +12,7 @@ fn picture_is_fitted(ctx: &egui::Context, app: &mut App, width: f32, height: f32
     // The canvas was zoomed in and panned elsewhere before.
     (app.symed.zoom, app.symed.pan) = (40.0, vec2(300.0, -200.0));
     app.symbol_image_loaded(ctx, "board.svg", BOARD.as_bytes());
+    app.import_asked_drawing(ctx, true);
     ctx.run_ui(screen(width, height), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
     let se = &app.symed;
     let u = app.session.prj.symbols.iter().find(|u| se.sel.as_ref() == Some(&u.key)).expect("selected");
@@ -508,11 +509,44 @@ fn a_dxf_drawing_is_a_new_symbol_or_appended_in_one_step_and_refused_without_a_c
     let rev = app.session.history.rev;
     app.import_dxf_symbol(&ctx, "file", &dxf);
     assert_eq!(app.session.history.rev, rev);
-    let (_, key, parts) = app.symed.dxf_ask.take().expect("asked");
-    one_step(&mut app, "import_dxf_symbol_append", |app| app.symbol_step(&ctx, Step::Append { key, parts }));
+    assert!(!app.symed.drawing_ask.as_ref().expect("asked").parts.scalable(), "connection points stay on their grid");
+    one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
     assert_eq!(app.session.prj.symbols.last().unwrap().pins.len(), 2 * shown.pins.len());
     let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
     app.import_dxf_symbol(&ctx, "file", "no drawing");
-    assert!(app.symed.dxf_ask.is_none());
+    assert!(app.symed.drawing_ask.is_none());
     assert_eq!((app.session.prj.clone(), app.session.history.rev), (before, rev));
+}
+
+#[test]
+fn a_plain_drawing_is_imported_at_the_scale_chosen_from_dxf_dwg_and_svg() {
+    let dxf = "0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n100\n21\n50\n0\nENDSEC\n0\nEOF\n";
+    let dwg = openecraft_dwg::dwg::from_dxf(dxf).unwrap();
+    let size = |app: &App| {
+        let u = app.session.prj.symbols.last().unwrap();
+        openecraft_core::dxf_geometry::SymbolParts::of(u.prims.clone()).size()
+    };
+    for (file, bytes) in [("part.dxf", dxf.as_bytes()), ("part.dwg", &dwg)] {
+        let (ctx, mut app) = app_with_symbols();
+        app.symed.show_symbol(None);
+        app.import_drawing_symbol(&ctx, file, bytes);
+        let ask = app.symed.drawing_ask.as_mut().expect("asks for the size");
+        assert!(ask.open.is_none() && (ask.size.x - 100.0).abs() < 0.01, "{file}: {:?}", ask.size);
+        ask.scale = 0.2;
+        // The dialog draws.
+        frame(&mut app, &ctx);
+        one_step(&mut app, "import_dxf_symbol", |app| app.import_asked_drawing(&ctx, true));
+        assert!(size(&app).dist(p(20.0, 10.0)) < 0.01, "{file}: {:?}", size(&app));
+        assert_eq!(app.session.prj.symbols.last().unwrap().name, "part");
+    }
+    // An SVG drawing, and into the open symbol.
+    let (ctx, mut app) = app_with_symbols();
+    let key = app.session.prj.symbols[0].key.clone();
+    let before = app.session.prj.symbols[0].prims.len();
+    app.symed.show_symbol(Some(key));
+    app.symbol_image_loaded(&ctx, "board.svg", BOARD.as_bytes());
+    app.symed.drawing_ask.as_mut().unwrap().scale = 0.5;
+    one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
+    let added = openecraft_core::dxf_geometry::SymbolParts::of(app.session.prj.symbols[0].prims[before..].to_vec());
+    assert!(added.size().dist(p(20.0, 10.0)) < 0.01, "{:?}", added.size());
 }

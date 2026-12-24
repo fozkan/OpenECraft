@@ -7,7 +7,7 @@ use crate::dxf_header::{BRIDGE_LAYER, GRAPHIC_BLOCK, LOGIC_LAYER, MARKER_BLOCKS,
 use crate::geom::{p, P, GRID, R};
 use crate::model::symlib::{SymbolProperties, UserPin, UserSymbol};
 use crate::symbols::{Anchor, BlockAlign, BlockRow, LabelSide, PictureSource, PortKind, Prim, PropertyBlock};
-use crate::symlib::{inputs::moved_fields, translate};
+use crate::symlib::{self, inputs::moved_fields, translate};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Drawing elements in DXF coordinates (y up).
@@ -736,6 +736,30 @@ fn read_measures<T: serde::Serialize + serde::de::DeserializeOwned>(s: &str) -> 
 }
 
 impl SymbolParts {
+    /// Graphics alone, as a picture gives them.
+    pub fn of(prims: Vec<Prim>) -> SymbolParts {
+        SymbolParts { prims, ..Default::default() }
+    }
+
+    /// Width and height of the graphics and connection points in mm (0 without any).
+    pub fn size(&self) -> P {
+        let r = extent(&self.prims, &self.pins);
+        if r.is_valid() { r.max - r.min } else { P::default() }
+    }
+
+    /// Whether the drawing may take another size: not one with connection points, which stand on their grid.
+    pub fn scalable(&self) -> bool {
+        self.pins.is_empty()
+    }
+
+    /// Scales the graphics and connection points about the origin by `k`.
+    pub fn scale(&mut self, k: f32) {
+        self.prims.iter_mut().for_each(|prim| symlib::scale(prim, k));
+        for pin in &mut self.pins {
+            pin.pos = pin.pos * k;
+        }
+    }
+
     fn properties(&self) -> Option<SymbolProperties> {
         read_setting(&field(&self.settings, "PROPERTIES"))
     }
@@ -1010,6 +1034,24 @@ pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
         }
     }
     Ok(out)
+}
+
+/// A user symbol `name` of the DXF drawing `text`, at most `width` mm wide and `height` mm high in its proportions, with
+/// the connection points `pins` after those it has; its key is new among `symbols`.
+pub fn drawing_symbol(symbols: &[UserSymbol], name: &str, text: &str, width: f32, height: Option<f32>, pins: Vec<UserPin>) -> Result<UserSymbol, String> {
+    if !(width > 0.0 && height.is_none_or(|h| h > 0.0)) {
+        return Err(tr("Width and height must be greater than 0").into());
+    }
+    let mut parts = symbol_parts(text)?;
+    let size = parts.size();
+    let k = [(width, size.x), (height.unwrap_or(f32::INFINITY), size.y)].into_iter().filter(|(_, s)| *s > 1e-3).map(|(to, s)| to / s).fold(f32::INFINITY, f32::min);
+    parts.scale(if k.is_finite() { k } else { 1.0 });
+    let mut u = UserSymbol::default();
+    parts.apply_to(&mut u);
+    u.name = name.trim().to_string();
+    u.key = symlib::new_key(symbols, &u.name);
+    u.pins.extend(pins);
+    Ok(u)
 }
 
 /// A dynamic text from the fields of its block `OEC_TEXT`.

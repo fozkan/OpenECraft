@@ -328,3 +328,51 @@ fn a_group_with_a_connection_point_is_dragged_in_steps_of_their_grid() {
     se.group = vec![Hit::Prim(0), Hit::Pin(0)];
     assert_eq!(drag_step(&se), GRID);
 }
+
+/// Clicks the points with the tool, the pointer exactly at each.
+fn draw(tool: SymTool, clicks: &[(f32, f32)]) -> (SymbolEditor, UserSymbol) {
+    let (mut se, mut u) = (SymbolEditor::default(), UserSymbol::default());
+    se.set_tool(tool);
+    for &(x, y) in clicks {
+        se.add_point(&mut u, p(x, y), p(x, y));
+    }
+    (se, u)
+}
+
+#[test]
+fn a_polyline_ends_open_or_closes_at_its_first_point() {
+    let corners = [(0.0, 0.0), (4.0, 0.0), (4.0, 0.0), (4.0, 3.0)];
+    let (mut se, mut u) = draw(SymTool::Polyline, &corners);
+    assert!(u.prims.is_empty());
+    se.finish_polyline(&mut u, false);
+    assert!(matches!(&u.prims[..], [Prim::Poly { pts, closed: false, fill: false, .. }] if pts.len() == 3), "{:?}", u.prims);
+    assert_eq!((se.hit, se.points.len()), (Some(Hit::Prim(0)), 0));
+    let (se, u) = draw(SymTool::Polyline, &[&corners[..], &[(0.0, 0.0)]].concat());
+    assert!(matches!(&u.prims[..], [Prim::Poly { pts, closed: true, .. }] if pts.len() == 3) && se.points.is_empty());
+    // Two points are a line, one is nothing.
+    let (mut se, mut u) = draw(SymTool::Polyline, &corners[..2]);
+    se.finish_polyline(&mut u, false);
+    assert!(matches!(&u.prims[..], [Prim::Line { .. }]));
+    let (mut se, mut u) = draw(SymTool::Polyline, &corners[..1]);
+    se.finish_polyline(&mut u, false);
+    assert!(u.prims.is_empty() && se.points.is_empty());
+}
+
+#[test]
+fn arcs_and_semicircles_take_three_clicks() {
+    let (se, u) = draw(SymTool::Arc, &[(-2.0, 0.0), (2.0, 0.0), (0.0, 1.0)]);
+    assert!(matches!(&u.prims[..], [Prim::Poly { pts, closed: false, .. }] if pts.iter().any(|q| q.dist(p(0.0, 1.0)) < 1e-3)) && se.points.is_empty());
+    let (_, u) = draw(SymTool::HalfCircle, &[(-2.0, 0.0), (2.0, 0.0), (1.0, 0.5)]);
+    assert!(matches!(&u.prims[..], [Prim::Poly { pts, .. }] if pts.iter().any(|q| q.dist(p(0.0, 2.0)) < 1e-3)));
+    // A third point on the line of the others gives no arc; the next click still does.
+    let (mut se, mut u) = draw(SymTool::Arc, &[(-2.0, 0.0), (2.0, 0.0), (1.0, 0.0)]);
+    assert_eq!((u.prims.len(), se.points.len()), (0, 2));
+    se.add_point(&mut u, p(0.0, -1.0), p(0.0, -1.0));
+    assert_eq!(u.prims.len(), 1);
+    // Esc drops the points first, then the tool.
+    let (mut se, _) = draw(SymTool::Arc, &[(0.0, 0.0)]);
+    se.cancel();
+    assert_eq!((se.points.len(), se.tool), (0, SymTool::Arc));
+    se.cancel();
+    assert_eq!(se.tool, SymTool::Select);
+}

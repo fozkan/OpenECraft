@@ -485,6 +485,7 @@ Clearance	Зазор
 Click	Щелчок
 Click a text or a cross reference: follow its link	Щелчок по тексту или перекрёстной ссылке: перейти по его ссылке
 Click an element in the drawing to edit it.	Щёлкните элемент на чертеже, чтобы изменить его.
+Click both ends of the diameter, then the side of the semicircle	Щёлкните оба конца диаметра, затем сторону полуокружности
 Click centre, then a point on the circle	Щёлкните центр, затем точку на окружности
 Click in a room to place {}	Щёлкните в помещении, чтобы разместить {}
 Click in the panel layout: a single item of an assembly	Щелчок в компоновке шкафа: отдельный элемент сборки
@@ -501,7 +502,9 @@ Click on the wall: the part goes there at its mounting height	Щёлкните �
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Щёлкните или введите базовую точку, от которой отсчитываются координаты (введённые x y от текущей базовой точки, !x y на странице) · Esc для отмены
 Click or window: add to the selection or take out of it	Щелчок или рамка: добавить к выбору или убрать из него
 Click start and end point	Щёлкните начальную и конечную точки
+Click start and end point, then a point on the arc	Щёлкните начальную и конечную точки, затем точку на дуге
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Щёлкните центр, начальную точку и конечную точку сектора (против часовой стрелки) · Esc или правый щелчок для завершения
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Щёлкните по вершинам; двойной щелчок, Enter или щелчок правой кнопкой завершает линию, щелчок по первой точке замыкает её
 Click the corners of a machine or building, double-click to finish	Щёлкните углы машины или здания, дважды щёлкните для завершения
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Щёлкайте по углам границы участка · по первому, двойной щелчок или Enter: замкнуть · Backspace: назад · Esc: стоп
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Щёлкайте по концам внутренних стен; каждый щелчок начинает следующую, концы у стены притягиваются к ней. Esc, Enter или двойной щелчок завершают цепочку, повторный Esc — инструмент.
@@ -917,6 +920,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Рис�
 Drawing (DXF, DWG)	Чертёж (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {} мм, ширина столбца {} мм
 Drawing as new page	Чертёж как новый лист
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Чертежи и изображения (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Рисует выбранные размещения символа во всём проекте другим символом за один шаг отмены, без выделения их на страницах
@@ -1138,6 +1142,7 @@ Freeze route	Зафиксировать трассу
 From / to	От / к
 From a region that contains it	Из содержащей его области
 From a template file…	Из файла шаблона…
+From drawing or image…	Из чертежа или изображения…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой
 From the 3D routing	Из 3D-трассировки
 From the arrow	По стрелке
@@ -1330,6 +1335,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	Импортировано основных надписей: {}, схем отчётов: {} и определений отчётов: {}
 Imported {}. Not imported: {}	Импортировано: {}. Не импортировано: {}
 Importing {} from the parts server…	Импорт {} с сервера изделий…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Импортирует чертёж (DXF, DWG, SVG) или изображение (PNG, JPEG) в выбранном размере как новый символ или в открытый; точки подключения добавляются потом
 Import…	Импортировать…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	В цепочке входящая точка ссылается на предыдущую страницу, исходящая на следующую. По стрелке: вправо или вниз значит исходящая.
 In development: not released yet	В разработке: ещё не выпущена
@@ -2637,6 +2643,7 @@ Select wires on this page	Выделить провода на этом лист
 Selection ({})	Выделение ({})
 Selective up to (kA)	Селективно до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективность и резервная защита пар устройств, проверенные производителем, по номеру изделия. Они заменяют оценку по время-токовым характеристикам.
+Semicircle	Полуокружность
 Semicolon	Точка с запятой
 Send	Отправить
 Send to back	На задний план
@@ -2886,7 +2893,7 @@ Switches the options with a condition by the configurator options	Переклю
 Switches to this workspace with its panes at their default places	Переключает на это рабочее пространство с панелями на их местах по умолчанию
 Switches, push buttons and room thermostats	Выключатели, кнопки и комнатные термостаты
 Symbol editor	Редактор символов
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Библиотека символов (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Ошибка импорта таблицы символов: {}
 Symbol to replace	Заменяемый символ
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символы и провода на этом листе рисуются, но не обрабатываются (нет устройств, соединений и отчётов).

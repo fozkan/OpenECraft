@@ -14,8 +14,8 @@ impl App {
     #[allow(clippy::too_many_lines)]
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
-        if self.symed.dxf_ask.is_some() {
-            self.dxf_import_ask(ctx);
+        if self.symed.drawing_ask.is_some() {
+            self.drawing_import_ask(ctx);
         }
         let mut action = None;
         let (prj, se): (&openecraft_core::model::Project, _) = (&self.session.prj, &mut self.symed);
@@ -125,7 +125,7 @@ impl App {
                         if copy.clicked() {
                             ui.memory_mut(|m| m.request_focus(search_id));
                         }
-                        if icons::text_button(ui, Icon::Image, tr("From image…")).on_hover_text(tr("New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards")).clicked() {
+                        if icons::text_button(ui, Icon::Image, tr("From drawing or image…")).on_hover_text(tr("Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards")).clicked() {
                             action = Some(Action::FromImage);
                         }
                     });
@@ -181,6 +181,7 @@ impl App {
                         if let Some(k) = pick {
                             se.show_symbol(Some(k));
                             se.start = None;
+                            se.points.clear();
                         }
                         if groups.is_empty() {
                             ui.weak(match se.filter {
@@ -305,23 +306,33 @@ impl App {
         }
     }
 
-    /// Imports a DXF drawing as a user symbol of the project, or asks when the open symbol has objects to append it to. A
-    /// drawing that cannot be read changes nothing and says why.
+    /// Imports the DXF or DWG drawing `file`, told apart by its content ([`Self::import_dxf_symbol`]).
+    pub(super) fn import_drawing_symbol(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
+        match openecraft_dwg::dwg::drawing_dxf(bytes) {
+            Ok(dxf) => self.import_dxf_symbol(ctx, file.rsplit_once('.').map_or(file, |(stem, _)| stem), &dxf),
+            Err(e) => self.notify_error(ctx, tr_fmt!("DWG import failed: {}", e)),
+        }
+    }
+
+    /// The open symbol, when it has objects a drawing can be appended to.
+    fn open_symbol_with_objects(&self) -> Option<String> {
+        self.symed.sel.clone().filter(|key| self.session.prj.symbols.iter().any(|u| &u.key == key && (!u.prims.is_empty() || !u.pins.is_empty())))
+    }
+
+    /// Imports a DXF drawing as a user symbol of the project: asks for its size, unless it has connection points, and
+    /// whether to append it when the open symbol has objects. A drawing that cannot be read changes nothing and says why.
     pub(super) fn import_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
         match openecraft_core::dxf_geometry::symbol_parts(text) {
             Ok(parts) => {
                 if parts.skipped > 0 {
                     self.notify(ctx, tr_fmt!("Not imported: {} objects", parts.skipped));
                 }
-                let open = self.symed.sel.clone().filter(|key| {
-                    self.session.prj.symbols.iter().any(|u| &u.key == key && (!u.prims.is_empty() || !u.pins.is_empty()))
-                });
-                match open {
-                    Some(key) => {
-                        self.symed.open = true;
-                        self.symed.dxf_ask = Some((name.to_string(), key, Box::new(parts)));
-                    }
-                    None => self.add_dxf_symbol(ctx, name, parts),
+                let ask = DrawingAsk::new(name, self.open_symbol_with_objects(), parts, "import_dxf_symbol");
+                if ask.open.is_some() || ask.parts.scalable() {
+                    self.symed.open = true;
+                    self.symed.drawing_ask = Some(ask);
+                } else {
+                    self.add_drawing_symbol(ctx, ask);
                 }
             }
             Err(e) => self.notify_error(ctx, tr_fmt!("DXF import failed: {}", e)),
@@ -329,9 +340,10 @@ impl App {
     }
 
     /// Adds the drawing as a new symbol named after its file, unless its settings name another one.
-    fn add_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, parts: openecraft_core::dxf_geometry::SymbolParts) {
-        let mut symbol = UserSymbol { name: name.to_string(), ..Default::default() };
-        parts.apply_to(&mut symbol);
+    pub(super) fn add_drawing_symbol(&mut self, ctx: &egui::Context, ask: DrawingAsk) {
+        let command = ask.command;
+        let mut symbol = UserSymbol { name: ask.name.clone(), ..Default::default() };
+        ask.scaled().apply_to(&mut symbol);
         symbol.name = symlib::unique_name(&self.session.prj.symbols, &symbol.library, &symbol.name);
         symbol.key = symlib::new_key(&self.session.prj.symbols, &symbol.name);
         // Beside the exported symbol: a copy has no place in the manual order and no item number of its own.
@@ -342,35 +354,56 @@ impl App {
             symbol.number.clear();
         }
         self.symed.open = true;
-        self.symbol_step(ctx, Step::Add { command: "import_dxf_symbol", symbol: Box::new(symbol) });
+        let key = symbol.key.clone();
+        self.symbol_step(ctx, Step::Add { command, symbol: Box::new(symbol) });
+        self.symed.fit_pending |= self.symed.sel.as_ref() == Some(&key);
     }
 
-    /// Asks whether a DXF drawing is imported as a new symbol or appended to the open symbol, which has objects.
-    fn dxf_import_ask(&mut self, ctx: &egui::Context) {
+    /// Asks for the size of a drawing or picture and whether it is imported as a new symbol or appended to the open
+    /// symbol, when that has objects.
+    fn drawing_import_ask(&mut self, ctx: &egui::Context) {
         let mut choice = None;
+        let Some(ask) = &mut self.symed.drawing_ask else { return };
+        let mut cancel = false;
         egui::Modal::new(egui::Id::unique("confirm_dxf_import")).show(ctx, |ui| {
             ui.set_width(380.0);
-            ui.label(tr("The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?"));
-            ui.add_space(8.0);
+            ui.label(RichText::new(&ask.name).strong());
+            if ask.parts.scalable() {
+                ask.size_rows(ui);
+                ui.add_space(8.0);
+            }
+            if ask.open.is_some() {
+                ui.label(tr("The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?"));
+                ui.add_space(8.0);
+            }
             ui.horizontal(|ui| {
                 if ui.button(tr("Import as new symbol")).clicked() {
                     choice = Some(true);
                 }
-                if ui.button(tr("Append to the open symbol")).clicked() {
+                if ask.open.is_some() && ui.button(tr("Append to the open symbol")).clicked() {
                     choice = Some(false);
                 }
                 if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
-                    choice = None;
-                    self.symed.dxf_ask = None;
+                    cancel = true;
                 }
             });
         });
-        let Some(new) = choice else { return };
-        let Some((name, key, parts)) = self.symed.dxf_ask.take() else { return };
-        if new {
-            self.add_dxf_symbol(ctx, &name, *parts);
-        } else {
-            self.symbol_step(ctx, Step::Append { key, parts });
+        if cancel {
+            self.symed.drawing_ask = None;
+        } else if let Some(new) = choice {
+            self.import_asked_drawing(ctx, new);
+        }
+    }
+
+    /// The answer to [`Self::drawing_import_ask`]: a `new` symbol, else appended to the open one.
+    pub(super) fn import_asked_drawing(&mut self, ctx: &egui::Context, new: bool) {
+        let Some(mut ask) = self.symed.drawing_ask.take() else { return };
+        match ask.open.take().filter(|_| !new) {
+            Some(key) => {
+                self.symbol_step(ctx, Step::Append { key, parts: ask.scaled() });
+                self.symed.fit_pending = true;
+            }
+            None => self.add_drawing_symbol(ctx, ask),
         }
     }
 
@@ -383,17 +416,14 @@ impl App {
         self.symbol_step(ctx, Step::PartPicture { key, prim, file });
     }
 
-    /// Adds a symbol showing the picture or SVG drawing `file`, named after it, and
-    /// selects it, shown whole; its connection points are added in the symbol editor.
+    /// Asks for the size of the picture or SVG drawing `file` and where it goes; a new symbol is named after it and
+    /// shown whole, its connection points are added in the symbol editor.
     pub(super) fn symbol_image_loaded(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
         let name = file.rsplit_once('.').map_or(file, |(stem, _)| stem);
         match openecraft_core::symbol_image::symbol(&self.session.prj.symbols, name, file, bytes, openecraft_core::symbol_image::WIDTH, None, Vec::new()) {
             Ok(u) => {
-                let shown = u.clone();
-                self.symbol_step(ctx, Step::Add { command: "create_symbol_from_image", symbol: Box::new(u) });
-                if self.symed.sel.as_ref() == Some(&shown.key) {
-                    self.symed.fit_pending = true;
-                }
+                self.symed.open = true;
+                self.symed.drawing_ask = Some(DrawingAsk::new(name, self.open_symbol_with_objects(), openecraft_core::dxf_geometry::SymbolParts::of(u.prims), "create_symbol_from_image"));
             }
             Err(e) => self.notify_error(ctx, e),
         }

@@ -60,7 +60,7 @@ las letras de dispositivo de GB/T 7159 (`KM`, `KA`,
 el borne, los bornes PE y N y la borna con cuatro puntos de conexión con un contorno
 cuadrado en lugar del círculo; conservan la letra `X` y funcionan como los bornes IEC en
 las regletas de bornes, la numeración y los informes. Los símbolos propios se
-dibujan en el editor de símbolos (líneas, rectángulos, círculos, textos, campos de
+dibujan en el editor de símbolos (líneas, polilíneas, arcos, semicírculos, rectángulos, círculos, textos, campos de
 identificador / etiqueta, puntos de conexión en la rejilla de 4 mm, función como función
 principal, contacto, borne, punto de PLC), o se copian de un símbolo integrado; se
 guardan en el proyecto y se intercambian como archivos de biblioteca.
@@ -112,11 +112,12 @@ la simulación los tratan como antes. Para todas las colocaciones a la vez, el e
 que usan las páginas: **Copiar en el proyecto y editar las N colocaciones** las dibuja todas con una sola copia, en un solo paso
 de deshacer (`copy_symbol_for_all`); las colocaciones en páginas liberadas y en páginas que tiene otro usuario se quedan como
 están.
-**Desde imagen…** hace un símbolo de una imagen (PNG, JPEG) o de un dibujo SVG, con el
-nombre del archivo: una imagen se convierte en una imagen de 40 mm de ancho según su
-relación de aspecto, un dibujo SVG en sus líneas, formas y textos; la esquina superior
+**Desde dibujo o imagen…** importa un dibujo (DXF, DWG, SVG) o una imagen (PNG, JPEG): un diálogo pregunta por su
+tamaño (escala, ancho o alto; las proporciones se conservan) y si se convierte en un símbolo nuevo, con el nombre del
+archivo, o se añade al abierto. Una imagen se convierte en una imagen, de 40 mm de ancho si no se cambia, un dibujo
+en sus líneas, formas y textos; la esquina superior
 izquierda es el punto de inserción, y los puntos de conexión se colocan después encima.
-El comando `create_symbol_from_image` hace lo mismo con un tamaño propio y puntos de
+El comando `create_symbol_from_image` hace lo mismo (salvo para DWG) con un tamaño propio y puntos de
 conexión con nombre (`pins` como `VIN:0,8;GND:40,8`, en mm desde la esquina superior
 izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un punto
 propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
@@ -133,7 +134,7 @@ tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hast
 Un elemento seleccionado muestra **tiradores** como las formas de una página: las
 esquinas y los puntos medios de los bordes de los rectángulos, las esquinas de las
 imágenes (se conserva la relación de aspecto), los extremos y vértices de líneas y
-polilíneas, cuatro puntos de un círculo para su radio. Su **tirador de giro** redondo lo
+polilíneas, los extremos y el centro de un arco, cuatro puntos de un círculo para su radio. Su **tirador de giro** redondo lo
 gira en pasos de 15° (1° manteniendo Alt): los gráficos y las imágenes alrededor de su
 centro, los textos, campos y bloques de atributos alrededor de su posición. El ancho y el
 alto de rectángulos e imágenes y la longitud de las líneas se escriben en sus

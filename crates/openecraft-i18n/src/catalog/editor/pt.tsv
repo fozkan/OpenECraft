@@ -485,6 +485,7 @@ Clearance	Folga
 Click	Clique
 Click a text or a cross reference: follow its link	Clique em um texto ou uma referência cruzada: seguir seu link
 Click an element in the drawing to edit it.	Clique em um elemento do desenho para editá-lo.
+Click both ends of the diameter, then the side of the semicircle	Clique nas duas extremidades do diâmetro e depois no lado do semicírculo
 Click centre, then a point on the circle	Clique no centro e, em seguida, em um ponto do círculo
 Click in a room to place {}	Clique em uma sala para posicionar {}
 Click in the panel layout: a single item of an assembly	Clique no layout do painel: um único item de um conjunto
@@ -501,7 +502,9 @@ Click on the wall: the part goes there at its mounting height	Clique na parede: 
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Clique ou digite o ponto base ao qual as coordenadas se referem (x y digitados a partir do ponto base atual, !x y na página) · Esc para cancelar
 Click or window: add to the selection or take out of it	Clique ou janela: adicionar à seleção ou retirar dela
 Click start and end point	Clique no ponto inicial e no ponto final
+Click start and end point, then a point on the arc	Clique no ponto inicial e no final e depois em um ponto do arco
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Clique no centro, no ponto inicial e no ponto final do setor (sentido anti-horário) · Esc ou clique direito para terminar
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Clique nos vértices; clique duplo, Enter ou clique direito termina a linha, um clique no primeiro ponto a fecha
 Click the corners of a machine or building, double-click to finish	Clique nos cantos de uma máquina ou edifício e clique duas vezes para concluir
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Clique nos vértices do limite do terreno · clique no primeiro, clique duplo ou Enter: fechar · Backspace: voltar · Esc: parar
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Clique nas extremidades das paredes internas; cada clique inicia a próxima, extremidades perto de uma parede se encaixam nela. Esc, Enter ou um clique duplo terminam a cadeia, Esc de novo a ferramenta.
@@ -918,6 +921,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Desenha
 Drawing (DXF, DWG)	Desenho (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura da coluna {} mm
 Drawing as new page	Desenho como nova página
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Desenhos e imagens (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Desenha as colocações escolhidas de um símbolo em todo o projeto com outro símbolo em uma única etapa de desfazer, sem selecioná-las nas páginas
@@ -1139,6 +1143,7 @@ Freeze route	Congelar rota
 From / to	De / para
 From a region that contains it	De uma região que o contém
 From a template file…	A partir de um arquivo de modelo…
+From drawing or image…	De desenho ou imagem…
 From row to row; 0: free of shade in winter	De fileira a fileira; 0: sem sombra no inverno
 From the 3D routing	Do roteamento 3D
 From the arrow	Pela seta
@@ -1331,6 +1336,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	{} selos, {} esquemas de relatório e {} definições de relatório importados
 Imported {}. Not imported: {}	{} importado. Não importado: {}
 Importing {} from the parts server…	Importando {} do servidor de peças…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Importa um desenho (DXF, DWG, SVG) ou uma imagem (PNG, JPEG) no tamanho escolhido, como novo símbolo ou no símbolo aberto; os pontos de conexão são adicionados depois
 Import…	Importar…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	Em uma cadeia, um ponto de entrada remete à página anterior e um de saída à seguinte. Pela seta: para a direita ou para baixo é de saída.
 In development: not released yet	Em desenvolvimento: ainda não lançada
@@ -2638,6 +2644,7 @@ Select wires on this page	Selecionar fios nesta página
 Selection ({})	Seleção ({})
 Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
+Semicircle	Semicírculo
 Semicolon	Ponto e vírgula
 Send	Enviar
 Send to back	Enviar para trás
@@ -2887,7 +2894,7 @@ Switches the options with a condition by the configurator options	Comuta as opç
 Switches to this workspace with its panes at their default places	Muda para este espaço de trabalho com os painéis nas posições padrão
 Switches, push buttons and room thermostats	Interruptores, pulsadores e termostatos de ambiente
 Symbol editor	Editor de símbolos
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Biblioteca de símbolos (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Falha na importação da tabela de símbolos: {}
 Symbol to replace	Símbolo a substituir
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Os símbolos e fios desta página são desenhados, mas não avaliados (sem dispositivos, conexões ou relatórios).

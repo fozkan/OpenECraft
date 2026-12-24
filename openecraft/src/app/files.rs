@@ -1116,10 +1116,7 @@ impl App {
             }
             Purpose::Macros => self.import_macros(ctx, &loaded.text()),
             Purpose::Symbols if openecraft_kicad::kicad::is_kind(&loaded.text(), "kicad_symbol_lib") => self.import_kicad_symbols(ctx, &loaded),
-            Purpose::Symbols if loaded.name.to_ascii_lowercase().ends_with(".dxf") => {
-                let file = io::short_name(&loaded.name);
-                self.import_dxf_symbol(ctx, file.rsplit_once('.').map_or(file, |x| x.0), &openecraft_dwg::dwg::dxf_text(&loaded.bytes));
-            }
+            Purpose::Symbols | Purpose::SymbolImage if is_drawing(&loaded) => self.import_drawing_symbol(ctx, io::short_name(&loaded.name), &loaded.bytes),
             Purpose::Symbols => match openecraft_core::symlib::SymbolLibrary::from_json(&loaded.text()) {
                 Ok(lib) => match step(&mut self.session, "import_symbols", |prj| Ok(openecraft_core::symlib::merge(&mut prj.symbols, lib))) {
                     Ok((added, replaced)) => {
@@ -1835,6 +1832,12 @@ impl App {
 /// Marks the text of a revision marking chosen in the export form ([`marking_combo`]); without it the export follows the
 /// project.
 const CHOSEN: &str = "=";
+
+/// Whether a file is a DXF or DWG drawing.
+fn is_drawing(loaded: &Loaded) -> bool {
+    let name = loaded.name.to_ascii_lowercase();
+    name.ends_with(".dxf") || name.ends_with(".dwg") || openecraft_dwg::dwg::is_dwg(&loaded.bytes)
+}
 
 /// The revision styles and the revisions of the project, by name, for the export form.
 fn marking_choices(prj: &openecraft_core::model::Project) -> [Vec<String>; 2] {

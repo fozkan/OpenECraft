@@ -28,6 +28,7 @@ impl App {
         self.symed.stop_drag();
         self.symed.show_symbol(Some(key));
         self.symed.start = None;
+        self.symed.points.clear();
         self.symed.fit_pending = true;
         self.show_pane(Pane::Tool(ToolPane::SymbolEditor));
     }

@@ -471,6 +471,7 @@ Clearance	间距
 Click	单击
 Click a text or a cross reference: follow its link	单击文本或交叉引用：打开其链接
 Click an element in the drawing to edit it.	单击图形中的元素以对其进行编辑。
+Click both ends of the diameter, then the side of the semicircle	点击直径的两端，然后点击半圆所在的一侧
 Click centre, then a point on the circle	单击圆心，然后单击圆上的一点
 Click in a room to place {}	点击房间以放置 {}
 Click in the panel layout: a single item of an assembly	在安装板布局中单击：组件中的单个项
@@ -487,7 +488,9 @@ Click on the wall: the part goes there at its mounting height	单击墙壁：部
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	单击或输入坐标所参照的基点（输入的 x y 相对当前基点，!x y 为页面上的点） · Esc 取消
 Click or window: add to the selection or take out of it	单击或窗口：添加到所选内容或从中移除
 Click start and end point	单击起点和终点
+Click start and end point, then a point on the arc	点击起点和终点，然后点击圆弧上的一点
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	点击扇形的圆心、起点和终点（逆时针） · Esc 或右键结束
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	点击各顶点；双击、Enter 或右键点击结束线条，点击第一个点则闭合
 Click the corners of a machine or building, double-click to finish	单击机器或建筑物的各个角点，双击完成
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	单击场地边界的角点 · 单击第一个、双击或 Enter：闭合 · Backspace：后退 · Esc：停止
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	单击内墙的端点；每次单击开始下一段，靠近墙的端点会吸附到墙上。Esc、Enter 或双击结束连续绘制，再按 Esc 退出工具。
@@ -893,6 +896,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	按导�
 Drawing (DXF, DWG)	图纸 (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} mm
 Drawing as new page	图纸作为新页
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	图纸和图像（DXF、DWG、SVG、PNG、JPEG）
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	再次绘制所选符号的功能，例如在单线页或概览页上：新符号显示该功能的数据
@@ -1106,6 +1110,7 @@ Freeze route	冻结布线
 From / to	从 / 到
 From a region that contains it	来自包含它的区域
 From a template file…	来自模板文件…
+From drawing or image…	从图纸或图像…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
 From the arrow	由符号方向决定
 From the function definition	来自功能定义
@@ -1294,6 +1299,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	已导入 {} 个标题栏、{} 个报表方案和 {} 个报表定义
 Imported {}. Not imported: {}	已导入 {}。未导入：{}
 Importing {} from the parts server…	正在从部件服务器导入 {}…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	按所选尺寸导入图纸（DXF、DWG、SVG）或图像（PNG、JPEG），作为新符号或加入打开的符号；之后再添加连接点
 Import…	导入…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	在链中，进入点引用上一页，引出点引用下一页。由符号方向决定：向右或向下为引出。
 In development: not released yet	开发中：尚未发布
@@ -2552,6 +2558,7 @@ Select wires on this page	选择此页上的导线
 Selection ({})	选择（{}）
 Selective up to (kA)	选择性至 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	经制造商测试的设备对选择性和后备保护，按部件编号。它们将替代根据时间-电流曲线所作的估算。
+Semicircle	半圆
 Semicolon	分号
 Send	发送
 Send to back	置于底层

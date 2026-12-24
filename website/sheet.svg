@@ -100,13 +100,13 @@
 <line x1="188.00" y1="96.00" x2="188.00" y2="104.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
 <line x1="188.00" y1="104.00" x2="204.00" y2="104.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
 <line x1="204.00" y1="104.00" x2="204.00" y2="112.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
+<circle cx="60.00" cy="24.00" r="0.70" fill="#000" />
+<circle cx="68.00" cy="32.00" r="0.70" fill="#000" />
+<circle cx="76.00" cy="40.00" r="0.70" fill="#000" />
+<circle cx="84.00" cy="56.00" r="0.70" fill="#000" />
+<circle cx="180.00" cy="24.00" r="0.70" fill="#000" />
 <circle cx="188.00" cy="48.00" r="0.70" fill="#000" />
 <circle cx="196.00" cy="56.00" r="0.70" fill="#000" />
-<circle cx="60.00" cy="24.00" r="0.70" fill="#000" />
-<circle cx="84.00" cy="56.00" r="0.70" fill="#000" />
-<circle cx="76.00" cy="40.00" r="0.70" fill="#000" />
-<circle cx="68.00" cy="32.00" r="0.70" fill="#000" />
-<circle cx="180.00" cy="24.00" r="0.70" fill="#000" />
 <text x="212.00" y="23.20" font-size="2.51" text-anchor="middle" fill="#000">1</text>
 <text x="212.00" y="31.20" font-size="2.51" text-anchor="middle" fill="#000">2</text>
 <text x="212.00" y="39.20" font-size="2.51" text-anchor="middle" fill="#000">3</text>
@@ -179,19 +179,19 @@
 <line x1="60.00" y1="108.00" x2="60.00" y2="110.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="60.00" y1="114.00" x2="60.00" y2="116.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="60.00" y1="114.00" x2="58.00" y2="109.60" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<polyline points="59.30,110.70 59.32,110.52 59.39,110.35 59.51,110.21 59.65,110.09 59.82,110.02 60.00,110.00 60.18,110.02 60.35,110.09 60.49,110.21 60.61,110.35 60.68,110.52 60.70,110.70" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
+<polyline points="60.00,108.60 59.82,108.62 59.65,108.69 59.51,108.81 59.39,108.95 59.32,109.12 59.30,109.30 59.32,109.48 59.39,109.65 59.51,109.79 59.65,109.91 59.82,109.98 60.00,110.00" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="68.00" y1="108.00" x2="68.00" y2="110.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="68.00" y1="114.00" x2="68.00" y2="116.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="68.00" y1="114.00" x2="66.00" y2="109.60" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<polyline points="67.30,110.70 67.32,110.52 67.39,110.35 67.51,110.21 67.65,110.09 67.82,110.02 68.00,110.00 68.18,110.02 68.35,110.09 68.49,110.21 68.61,110.35 68.68,110.52 68.70,110.70" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
+<polyline points="68.00,108.60 67.82,108.62 67.65,108.69 67.50,108.81 67.39,108.95 67.32,109.12 67.30,109.30 67.32,109.48 67.39,109.65 67.50,109.79 67.65,109.91 67.82,109.98 68.00,110.00" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="76.00" y1="108.00" x2="76.00" y2="110.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="76.00" y1="114.00" x2="76.00" y2="116.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="76.00" y1="114.00" x2="74.00" y2="109.60" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<polyline points="75.30,110.70 75.32,110.52 75.39,110.35 75.51,110.21 75.65,110.09 75.82,110.02 76.00,110.00 76.18,110.02 76.35,110.09 76.49,110.21 76.61,110.35 76.68,110.52 76.70,110.70" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
+<polyline points="76.00,108.60 75.82,108.62 75.65,108.69 75.50,108.81 75.39,108.95 75.32,109.12 75.30,109.30 75.32,109.48 75.39,109.65 75.50,109.79 75.65,109.91 75.82,109.98 76.00,110.00" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="59.10" y1="112.00" x2="75.10" y2="112.00" stroke="#000" stroke-width="0.25" stroke-linecap="round" stroke-dasharray="1.5 1"/>
-<text x="59.40" y="109.10" font-size="2.51" text-anchor="end" fill="#000">1</text>
-<text x="67.40" y="109.10" font-size="2.51" text-anchor="end" fill="#000">3</text>
-<text x="75.40" y="109.10" font-size="2.51" text-anchor="end" fill="#000">5</text>
+<text x="60.60" y="109.80" font-size="2.51" text-anchor="start" fill="#000">1</text>
+<text x="68.60" y="109.80" font-size="2.51" text-anchor="start" fill="#000">3</text>
+<text x="76.60" y="109.80" font-size="2.51" text-anchor="start" fill="#000">5</text>
 <text x="59.40" y="115.60" font-size="2.51" text-anchor="end" fill="#000">2</text>
 <text x="67.40" y="115.60" font-size="2.51" text-anchor="end" fill="#000">4</text>
 <text x="75.40" y="115.60" font-size="2.51" text-anchor="end" fill="#000">6</text>

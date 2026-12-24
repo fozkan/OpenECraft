@@ -56,7 +56,7 @@ JIS C 0617 übernehmen
 (CH) zeichnet die Klemme, die PE- und N-Klemme und die Klemme mit vier Anschlusspunkten
 quadratisch statt rund; sie behalten den Kennbuchstaben `X` und verhalten sich in
 Klemmenleisten, Nummerierung und Berichten wie die IEC-Klemmen. Eigene Symbole werden im Symboleditor gezeichnet
-(Linien, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
+(Linien, Polylinien, Bögen, Halbkreise, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
 4-mm-Raster, Funktion wie Hauptfunktion, Kontakt, Klemme, SPS-Punkt) oder von einem
 mitgelieferten Symbol kopiert; sie werden im Projekt gespeichert und als
 Bibliotheksdateien ausgetauscht.
@@ -108,11 +108,12 @@ die Simulation sie wie zuvor behandeln. Für alle Platzierungen auf einmal liste
 die die Seiten verwenden: **In das Projekt kopieren und alle N Platzierungen bearbeiten** zeichnet jede von ihnen mit einer
 Kopie, ein Rückgängig-Schritt (`copy_symbol_for_all`); Platzierungen auf freigegebenen Seiten und auf Seiten, die ein anderer
 Benutzer hält, bleiben, wie sie sind.
-**Aus Bild…** macht aus einem Bild (PNG, JPEG) oder einer SVG-Zeichnung ein Symbol, das
-nach der Datei benannt ist: ein Bild wird zu einem Bild von 40 mm Breite in seinem
-Seitenverhältnis, eine SVG-Zeichnung zu ihren Linien, Formen und Texten; die linke obere
+**Aus Zeichnung oder Bild…** importiert eine Zeichnung (DXF, DWG, SVG) oder ein Bild (PNG, JPEG): ein Dialog
+fragt nach der Größe (Maßstab, Breite oder Höhe; die Proportionen bleiben) und ob daraus ein neues, nach der Datei
+benanntes Symbol wird oder ob sie an das geöffnete angehängt wird. Ein Bild wird zu einem Bild von 40 mm Breite,
+wenn nichts anderes gewählt ist, eine Zeichnung zu ihren Linien, Formen und Texten; die linke obere
 Ecke ist der Einfügepunkt, die Anschlusspunkte werden danach darauf gesetzt. Der Befehl
-`create_symbol_from_image` tut dasselbe mit einer eigenen Größe und benannten
+`create_symbol_from_image` tut dasselbe (nicht für DWG) mit einer eigenen Größe und benannten
 Anschlusspunkten (`pins` als `VIN:0,8;GND:40,8`, in mm von der linken oberen Ecke, y nach
 unten, im 4-mm-Raster, jeder mit eigenem Namen und eigenem Punkt); er antwortet mit dem,
 was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt, wenn sie
@@ -128,7 +129,7 @@ Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Z
 darf bis zu 5 MB und 50.000 Objekte haben.
 Ein ausgewähltes Element zeigt **Griffe** wie die Formen einer Seite: die Ecken und
 Kantenmitten von Rechtecken, die Ecken von Bildern (das Seitenverhältnis bleibt), die
-Enden und Eckpunkte von Linien und Polylinien, vier Punkte eines Kreises für seinen
+Enden und Eckpunkte von Linien und Polylinien, Enden und Mitte eines Bogens, vier Punkte eines Kreises für seinen
 Radius. Sein runder **Drehgriff** dreht es in Schritten von 15° (1° mit gehaltener
 Alt-Taste): Grafiken und Bilder um ihre Mitte, Texte, Felder und Attributblöcke um ihre
 Position. Breite und Höhe von Rechtecken und Bildern und die Länge von Linien lassen sich

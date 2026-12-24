@@ -1,7 +1,8 @@
 //! Grips of the elements of a symbol in the symbol editor, like those of the shapes on
 //! a page: the corners and edge middles of rectangles (also turned ones), the corners
 //! of images (their aspect ratio is kept), the ends and corner points of lines and
-//! polylines, the radius of circles. Graphics and images are turned about their middle,
+//! polylines, the ends and the middle of arcs (polylines along a circle), the radius of
+//! circles. Graphics and images are turned about their middle,
 //! texts, fields and attribute blocks about their position.
 
 use super::{normal_angle, reframe_turned, Grip, MIN_SIZE};
@@ -98,6 +99,64 @@ pub fn set_length(prim: &mut Prim, l: f32) {
     }
 }
 
+/// The centre of the circle through three points; none for points on one line.
+fn centre(a: P, via: P, b: P) -> Option<P> {
+    let (u, v) = (via - a, b - a);
+    let cross = u.x * v.y - u.y * v.x;
+    let longest = u.len().max(v.len()).max(b.dist(via));
+    if cross.is_nan() || cross.abs() <= 1e-4 * longest * longest {
+        return None;
+    }
+    let (uu, vv) = (u.x * u.x + u.y * u.y, v.x * v.x + v.y * v.y);
+    Some(a + p(v.y * uu - u.y * vv, u.x * vv - v.x * uu) * (0.5 / cross))
+}
+
+/// The points along the arc from `a` to `b` through `via`, close enough for its curve to look round (at most 15°
+/// apart); none for points on one line.
+pub fn arc_through(a: P, via: P, b: P) -> Option<Vec<P>> {
+    let c = centre(a, via, b)?;
+    let r = c.dist(a);
+    let angle = |q: P| (q.y - c.y).atan2(q.x - c.x);
+    // Turning from a the way that meets `via` before b.
+    let turn = |q: P| (angle(q) - angle(a)).rem_euclid(std::f32::consts::TAU);
+    let sweep = if turn(via) < turn(b) { turn(b) } else { turn(b) - std::f32::consts::TAU };
+    // The chords stay within 0.02 mm of the curve.
+    let step = (2.0 * (1.0 - 0.02 / r).clamp(-1.0, 1.0).acos()).clamp(2f32.to_radians(), ARC_STEP.to_radians());
+    // Even, so that the middle of the arc is one of its points.
+    let n = ((sweep.abs() / step - 1e-3).ceil() as usize).max(4).next_multiple_of(2);
+    let mut pts: Vec<P> = (0..=n).map(|i| angle(a) + sweep * i as f32 / n as f32).map(|t| c + p(t.cos(), t.sin()) * r).collect();
+    (pts[0], pts[n]) = (a, b);
+    Some(pts)
+}
+
+/// The most degrees between two points of an arc.
+const ARC_STEP: f32 = 15.0;
+
+/// The half circle over the diameter from `a` to `b`, on the side of it where `side` is.
+pub fn half_circle(a: P, side: P, b: P) -> Option<Vec<P>> {
+    let (mid, half) = ((a + b) * 0.5, (b - a) * 0.5);
+    let out = p(half.y, -half.x);
+    let d = side - mid;
+    arc_through(a, if out.x * d.x + out.y * d.y < 0.0 { mid - out } else { mid + out }, b)
+}
+
+/// The start, middle and end of an open polyline that runs along a circle in small steps: an arc.
+fn arc_of(prim: &Prim) -> Option<[P; 3]> {
+    let (Prim::Poly { pts, closed: false, .. } | Prim::Path { pts, closed: false, .. }) = prim.plain() else { return None };
+    let n = pts.len();
+    if n < 5 {
+        return None;
+    }
+    let ends = [pts[0], pts[n / 2], pts[n - 1]];
+    let c = centre(ends[0], ends[1], ends[2])?;
+    let r = c.dist(ends[0]);
+    let round = pts.iter().all(|q| (c.dist(*q) - r).abs() <= 1e-3 * r + 1e-4);
+    let most = 2.0 * r * ((ARC_STEP + 1.0) / 2.0).to_radians().sin();
+    let turn = |w: &[P]| (w[1].x - w[0].x) * (w[2].y - w[1].y) - (w[1].y - w[0].y) * (w[2].x - w[1].x);
+    let one_way = pts.windows(3).all(|w| turn(w) * turn(pts) > 0.0);
+    (round && one_way && pts.windows(2).all(|w| w[0].dist(w[1]) <= most)).then_some(ends)
+}
+
 fn frame_grips(f: Frame, edges: bool) -> Vec<(Grip, P)> {
     super::turned(super::frame(f.r, edges), f.r, f.angle)
 }
@@ -106,6 +165,9 @@ fn frame_grips(f: Frame, edges: bool) -> Vec<(Grip, P)> {
 pub fn grips(prim: &Prim) -> Vec<(Grip, P)> {
     if let Some(f) = frame(prim) {
         return frame_grips(f, !matches!(prim.plain(), Prim::Image { .. }));
+    }
+    if let Some(ends) = arc_of(prim) {
+        return ends.into_iter().enumerate().map(|(i, q)| (Grip::Point(i), q)).collect();
     }
     match prim.plain() {
         Prim::Line { a, b, .. } => vec![(Grip::Point(0), *a), (Grip::Point(1), *b)],
@@ -138,6 +200,14 @@ pub fn grab(prim: &Prim, grip: Grip) -> Option<Grab> {
 /// drag, changed by the grip.
 pub fn drag(prim: &mut Prim, g: &Grab, to: P) {
     let mut n = g.from.clone();
+    if let (Some(mut ends), Grip::Point(i @ 0..=2)) = (arc_of(&g.from), g.grip) {
+        ends[i] = to;
+        if let (Some(arc), Prim::Poly { pts, .. } | Prim::Path { pts, .. }) = (arc_through(ends[0], ends[1], ends[2]), n.plain_mut()) {
+            *pts = arc;
+            *prim = n;
+        }
+        return;
+    }
     match (frame(&g.from), g.grip, n.plain_mut()) {
         (Some(f), Grip::Frame(x, y), _) => {
             let keep_aspect = matches!(g.from.plain(), Prim::Image { .. });

@@ -486,6 +486,7 @@ Clearance	Szabad tér
 Click	Kattintás
 Click a text or a cross reference: follow its link	Kattintás egy szövegre vagy kereszthivatkozásra: hivatkozásának követése
 Click an element in the drawing to edit it.	Kattintson a rajz egy elemére a szerkesztéséhez.
+Click both ends of the diameter, then the side of the semicircle	Kattintson az átmérő két végére, majd a félkör oldalára
 Click centre, then a point on the circle	Kattintson a középpontra, majd a kör egy pontjára
 Click in a room to place {}	Kattintson egy helyiségbe {} elhelyezéséhez
 Click in the panel layout: a single item of an assembly	Kattintás a szekrényelrendezésben: egy szerelvény egyetlen eleme
@@ -502,7 +503,9 @@ Click on the wall: the part goes there at its mounting height	Kattintson a falra
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Kattintson vagy írja be a bázispontot, amelyhez a koordináták viszonyulnak (beírt x y a jelenlegi bázisponttól, !x y a lapon) · Esc a megszakításhoz
 Click or window: add to the selection or take out of it	Kattintás vagy ablak: hozzáadás a kijelöléshez vagy kivétel belőle
 Click start and end point	Kattintson a kezdő- és a végpontra
+Click start and end point, then a point on the arc	Kattintson a kezdő- és a végpontra, majd az ív egy pontjára
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Kattintson a körcikk középpontjára, kezdőpontjára és végpontjára (az óramutatóval ellentétesen) · Esc vagy jobb kattintás a befejezéshez
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Kattintson a sarokpontokra; dupla kattintás, Enter vagy jobb kattintás befejezi a vonalat, az első pontra kattintás bezárja
 Click the corners of a machine or building, double-click to finish	Kattintson egy gép vagy épület sarkaira, a befejezéshez kattintson duplán
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Kattintson a telekhatár sarkaira · az elsőre kattintás, dupla kattintás vagy Enter: lezárás · Backspace: vissza · Esc: befejezés
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Kattintson a belső falak végeire; minden kattintás a következőt kezdi, a fal közelében lévő végek a falhoz illeszkednek. Esc, Enter vagy dupla kattintás befejezi a láncot, újabb Esc az eszközt.
@@ -919,6 +922,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Vezeté
 Drawing (DXF, DWG)	Rajz (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Rajzterület {} x {} mm, oszlopszélesség {} mm
 Drawing as new page	Rajz új oldalként
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Rajzok és képek (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; az útvonal megmarad
 Drawn form	Rajzolt űrlap
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Egy szimbólum kiválasztott elhelyezéseit a teljes projektben egy másik szimbólummal rajzolja meg egyetlen visszavonási lépésben, anélkül hogy kijelölné őket az oldalakon
@@ -1142,6 +1146,7 @@ Freeze route	Nyomvonal rögzítése
 From / to	Forrás / cél
 From a region that contains it	Az őt tartalmazó tartományból
 From a template file…	Sablonfájlból…
+From drawing or image…	Rajzból vagy képből…
 From row to row; 0: free of shade in winter	Sortól sorig; 0: télen árnyékmentes
 From the 3D routing	A 3D-nyomvonalból
 From the arrow	A nyíl szerint
@@ -1334,6 +1339,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	{} szövegmező, {} kimutatásséma és {} kimutatásdefiníció importálva
 Imported {}. Not imported: {}	{} importálva. Nem importálva: {}
 Importing {} from the parts server…	{} importálása az alkatrészkiszolgálóról…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Rajzot (DXF, DWG, SVG) vagy képet (PNG, JPEG) importál a választott méretben, új szimbólumként vagy a megnyitottba; a csatlakozási pontokat utána kell hozzáadni
 Import…	Importálás…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	Láncban a bejövő pont az előző oldalra, a kimenő a következőre hivatkozik. A nyíl szerint: jobbra vagy lefelé kimenő.
 In development: not released yet	Fejlesztés alatt: még nem jelent meg
@@ -2643,6 +2649,7 @@ Select wires on this page	Vezetékek kijelölése ezen az oldalon
 Selection ({})	Kijelölés ({})
 Selective up to (kA)	Szelektív eddig (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Készülékpárok szelektivitása és tartalékvédelme a gyártó vizsgálatai szerint, cikkszám alapján. Ezek felváltják az idő-áram jelleggörbékből készült becslést.
+Semicircle	Félkör
 Semicolon	Pontosvessző
 Send	Küldés
 Send to back	Háttérbe küldés
@@ -2892,7 +2899,7 @@ Switches the options with a condition by the configurator options	A feltétellel
 Switches to this workspace with its panes at their default places	Átvált erre a munkaterületre, a panelek az alapértelmezett helyükön
 Switches, push buttons and room thermostats	Kapcsolók, nyomógombok és szobatermosztátok
 Symbol editor	Szimbólumszerkesztő
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Szimbólumkönyvtár (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Sikertelen szimbólumtábla-importálás: {}
 Symbol to replace	Cserélendő szimbólum
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Az oldal szimbólumai és vezetékei megjelennek, de nincsenek kiértékelve (nincsenek készülékek, összeköttetések vagy kimutatások).

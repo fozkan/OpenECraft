@@ -237,3 +237,21 @@ fn the_nfpa_set_draws_more_symbols_on_the_points_of_their_iec_twins() {
     let prox = builtin("nfpa_prox_nc").unwrap();
     assert_eq!(prox.pins.len(), 2);
 }
+
+/// IEC 60617 07-13-02 (#1617): the contactor function is a half circle on the left of the fixed contact, its diameter
+/// on the conductor.
+#[test]
+fn main_contacts_of_contactors_have_the_half_circle_left_of_the_fixed_contact() {
+    for (key, poles) in [("main1", 1), ("main3", 3), ("main4", 4), ("main3_nc", 3), ("main3_trip", 3), ("main3_semi", 3), ("sl_contactor", 1)] {
+        let arcs: Vec<&Vec<crate::geom::P>> = builtin(key).unwrap().prims.iter().filter_map(|prim| match prim {
+            Prim::Poly { pts, closed: false, .. } => Some(pts),
+            _ => None,
+        }).collect();
+        assert_eq!(arcs.len(), poles, "{key}");
+        for (i, pts) in arcs.iter().enumerate() {
+            let x = 8.0 * i as f32;
+            assert_eq!((pts[0], pts[pts.len() - 1]), (crate::geom::p(x, -3.4), crate::geom::p(x, -2.0)), "{key}");
+            assert!(pts[1..pts.len() - 1].iter().all(|q| q.x < x && q.x >= x - 0.701), "{key}: {pts:?}");
+        }
+    }
+}

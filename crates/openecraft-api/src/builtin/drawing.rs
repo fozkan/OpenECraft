@@ -163,10 +163,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "create_symbol_from_image",
-        help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
+        help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG / DXF drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the symbol")),
-            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg)")),
+            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg, .dxf)")),
             param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")),
             param("width", Kind::Num, tr_const!("Width in mm")),
             optional("height", Kind::Num, tr_const!("Height in mm (default: the aspect ratio of the picture)")),
@@ -1618,7 +1618,12 @@ fn create_symbol_from_image(prj: &mut Project, a: &Args) -> Result<Value, String
         openecraft_core::document::Document { name: file.into(), data: data.trim().to_string().into() }.bytes()?
     };
     let pins = openecraft_core::symbol_image::parse_pins(a.str("pins").unwrap_or_default())?;
-    let mut u = openecraft_core::symbol_image::symbol(&prj.symbols, a.req("name"), file, &bytes, a.num("width").unwrap_or_default(), a.num("height"), pins)?;
+    let (width, height) = (a.num("width").unwrap_or_default(), a.num("height"));
+    let mut u = if file.to_ascii_lowercase().ends_with(".dxf") {
+        openecraft_core::dxf_geometry::drawing_symbol(&prj.symbols, a.req("name"), &String::from_utf8_lossy(&bytes), width, height, pins)?
+    } else {
+        openecraft_core::symbol_image::symbol(&prj.symbols, a.req("name"), file, &bytes, width, height, pins)?
+    };
     if let Some(library) = a.str("library").map(str::trim).filter(|l| !l.is_empty()) {
         u.library = library.into();
     }

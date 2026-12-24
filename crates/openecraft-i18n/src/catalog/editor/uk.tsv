@@ -485,6 +485,7 @@ Clearance	Відступ
 Click	Клацання
 Click a text or a cross reference: follow its link	Клацання по тексту або перехресному посиланню: перейти за його посиланням
 Click an element in the drawing to edit it.	Клацніть елемент на кресленні, щоб редагувати його.
+Click both ends of the diameter, then the side of the semicircle	Клацніть обидва кінці діаметра, потім бік півкола
 Click centre, then a point on the circle	Клацніть центр, потім точку на колі
 Click in a room to place {}	Клацніть у приміщенні, щоб розмістити {}
 Click in the panel layout: a single item of an assembly	Клацання в компонуванні шафи: окремий елемент збірки
@@ -501,7 +502,9 @@ Click on the wall: the part goes there at its mounting height	Клацніть �
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Клацніть або введіть базову точку, від якої відраховуються координати (введені x y від поточної базової точки, !x y на сторінці) · Esc для скасування
 Click or window: add to the selection or take out of it	Клацання або рамка: додати до вибору або прибрати з нього
 Click start and end point	Клацніть початкову й кінцеву точки
+Click start and end point, then a point on the arc	Клацніть початкову й кінцеву точки, потім точку на дузі
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Клацніть центр, початкову точку і кінцеву точку сектора (проти годинникової стрілки) · Esc або правий клік для завершення
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Клацніть вершини; подвійне клацання, Enter або клацання правою кнопкою завершує лінію, клацання по першій точці замикає її
 Click the corners of a machine or building, double-click to finish	Клацайте кути машини або будівлі, двічі клацніть для завершення
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Клацайте по кутах межі ділянки · по першому, подвійне клацання або Enter: замкнути · Backspace: назад · Esc: стоп
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Клацайте кінці внутрішніх стін; кожне клацання починає наступну, кінці біля стіни прилипають до неї. Esc, Enter або подвійне клацання завершують ланцюжок, повторний Esc — інструмент.
@@ -917,6 +920,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Мал�
 Drawing (DXF, DWG)	Креслення (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Область креслення {} x {} мм, ширина стовпця {} мм
 Drawing as new page	Креслення як нова сторінка
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Креслення та зображення (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Малюється як точка з'єднання; маршрут зберігається
 Drawn form	Накреслена форма
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Малює вибрані розміщення символу в усьому проєкті іншим символом за один крок скасування, без виділення їх на сторінках
@@ -1138,6 +1142,7 @@ Freeze route	Зафіксувати трасу
 From / to	Від / до
 From a region that contains it	З області, що його містить
 From a template file…	Із файлу шаблону…
+From drawing or image…	З креслення або зображення…
 From row to row; 0: free of shade in winter	Від ряду до ряду; 0: без затінення взимку
 From the 3D routing	З 3D-трасування
 From the arrow	За стрілкою
@@ -1330,6 +1335,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	Імпортовано основних написів: {}, схем звітів: {} і визначень звітів: {}
 Imported {}. Not imported: {}	Імпортовано: {}. Не імпортовано: {}
 Importing {} from the parts server…	Імпорт {} із сервера виробів…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Імпортує креслення (DXF, DWG, SVG) або зображення (PNG, JPEG) у вибраному розмірі як новий символ або у відкритий; точки підключення додаються потім
 Import…	Імпортувати…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	У ланцюжку вхідна точка посилається на попередню сторінку, вихідна на наступну. За стрілкою: праворуч або вниз означає вихідна.
 In development: not released yet	У розробці: ще не випущено
@@ -2637,6 +2643,7 @@ Select wires on this page	Вибрати проводи на цій сторін
 Selection ({})	Виділення ({})
 Selective up to (kA)	Селективний до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективність і резервний захист пар пристроїв, перевірені виробником, за номером виробу. Вони замінюють оцінку за час-струмовими характеристиками.
+Semicircle	Півколо
 Semicolon	Крапка з комою
 Send	Надіслати
 Send to back	На задній план
@@ -2886,7 +2893,7 @@ Switches the options with a condition by the configurator options	Перемик
 Switches to this workspace with its panes at their default places	Перемикає на цей робочий простір із панелями на їхніх типових місцях
 Switches, push buttons and room thermostats	Вимикачі, кнопки та кімнатні термостати
 Symbol editor	Редактор символів
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Бібліотека символів (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Бібліотека символів (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Помилка імпорту таблиці символів: {}
 Symbol to replace	Символ, що замінюється
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Символи та проводи на цій сторінці малюються, але не обробляються (без пристроїв, з’єднань і звітів).

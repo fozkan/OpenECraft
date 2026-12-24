@@ -27,6 +27,9 @@ pub enum SymTool {
     #[default]
     Select,
     Line,
+    Polyline,
+    Arc,
+    HalfCircle,
     Rect,
     Circle,
     Text,
@@ -41,9 +44,12 @@ pub enum SymTool {
 }
 
 impl SymTool {
-    pub const ALL: [(SymTool, &'static str, &'static str); 11] = [
+    pub const ALL: [(SymTool, &'static str, &'static str); 14] = [
         (SymTool::Select, tr_const!("⬉ Select"), tr_const!("Select and drag elements; the grips of the selected one change its size, its round handle turns it; Del deletes")),
         (SymTool::Line, tr_const!("— Line"), tr_const!("Click start and end point")),
+        (SymTool::Polyline, tr_const!("Polyline"), tr_const!("Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it")),
+        (SymTool::Arc, tr_const!("Arc"), tr_const!("Click start and end point, then a point on the arc")),
+        (SymTool::HalfCircle, tr_const!("Semicircle"), tr_const!("Click both ends of the diameter, then the side of the semicircle")),
         (SymTool::Rect, tr_const!("☐ Rect"), tr_const!("Click two corners")),
         (SymTool::Circle, tr_const!("○ Circle"), tr_const!("Click centre, then a point on the circle")),
         (SymTool::Text, tr_const!("T Text"), tr_const!("Click to place the text from the field below")),
@@ -62,6 +68,8 @@ pub struct SymbolEditor {
     pub sel: Option<String>,
     pub tool: SymTool,
     pub start: Option<P>,
+    /// The points clicked so far of a polyline, an arc or a semicircle.
+    pub points: Vec<P>,
     pub hit: Option<Hit>,
     /// The pins and graphics selected together (a window or shift-click); the element dragged
     /// moves them all. Empty: the one at `hit` is selected.
@@ -84,9 +92,9 @@ pub struct SymbolEditor {
     pub text: String,
     /// The part picture (symbol key, graphic index) the fallback image being chosen is for.
     pub picture_target: Option<(String, usize)>,
-    /// A DXF drawing waiting for the answer whether it is imported as a new symbol or appended to the open one:
-    /// its file name, the key of the open symbol and its parts.
-    pub dxf_ask: Option<(String, String, Box<openecraft_core::dxf_geometry::SymbolParts>)>,
+    /// A drawing or picture waiting for its size and the answer whether it is imported as a new symbol or appended to
+    /// the open one.
+    pub drawing_ask: Option<DrawingAsk>,
     /// Pixels per millimetre.
     pub zoom: f32,
     /// Where the symbol origin lies from the middle of the canvas, in pixels.
@@ -119,6 +127,60 @@ pub struct SymbolEditor {
     pub ship: ShipForm,
     /// The values of its inputs the symbol is shown with (none: its defaults).
     pub preview: symlib::inputs::Values,
+}
+
+/// A drawing (DXF, DWG, SVG) or picture read to be imported into the symbol editor.
+pub struct DrawingAsk {
+    /// Name of the new symbol: the file name without its extension.
+    pub name: String,
+    /// The open symbol (key), when it has objects the drawing can be appended to.
+    pub open: Option<String>,
+    pub parts: Box<openecraft_core::dxf_geometry::SymbolParts>,
+    /// The step of a new symbol (`import_dxf_symbol`, `create_symbol_from_image`).
+    pub command: &'static str,
+    /// Width and height at the scale 1, in mm.
+    pub size: P,
+    pub scale: f32,
+}
+
+impl DrawingAsk {
+    pub fn new(name: &str, open: Option<String>, parts: openecraft_core::dxf_geometry::SymbolParts, command: &'static str) -> Self {
+        DrawingAsk { name: name.to_string(), open, size: parts.size(), parts: Box::new(parts), command, scale: 1.0 }
+    }
+
+    /// The parts at the scale chosen.
+    pub fn scaled(self) -> Box<openecraft_core::dxf_geometry::SymbolParts> {
+        let mut parts = self.parts;
+        if self.scale != 1.0 {
+            parts.scale(self.scale);
+        }
+        parts
+    }
+
+    /// The scale, and the width and height it gives; each follows the others.
+    pub fn size_rows(&mut self, ui: &mut egui::Ui) {
+        egui::Grid::new("drawing_ask_size").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+            // A picture has no size of its own the scale could be to.
+            if self.command == "import_dxf_symbol" {
+                ui.label(tr("Scale"));
+                ui.add(egui::DragValue::new(&mut self.scale).range(Self::SCALES).clamp_existing_to_range(false).speed(0.01).max_decimals(4));
+                ui.end_row();
+            }
+            for (label, size) in [(tr("Width"), self.size.x), (tr("Height"), self.size.y)] {
+                if size < 1e-3 {
+                    continue;
+                }
+                ui.label(label);
+                let mut now = size * self.scale;
+                if ui.add(egui::DragValue::new(&mut now).range(0.01..=10_000.0).clamp_existing_to_range(false).speed(0.5).max_decimals(2).suffix(" mm")).changed() {
+                    self.scale = (now / size).clamp(*Self::SCALES.start(), *Self::SCALES.end());
+                }
+                ui.end_row();
+            }
+        });
+    }
+
+    const SCALES: std::ops::RangeInclusive<f32> = 0.0001..=10_000.0;
 }
 
 /// How *Export as shipped symbol…* saves a symbol of the project as a shipped symbol file (roadmap 3.32):
@@ -266,7 +328,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, dxf_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
     }
 }
 
@@ -375,6 +437,7 @@ impl SymbolEditor {
     pub fn show_symbol(&mut self, key: Option<String>) {
         if self.sel != key {
             self.preview.clear();
+            self.points.clear();
             self.hit = None;
             self.group.clear();
         }
@@ -420,6 +483,54 @@ impl SymbolEditor {
         }
         self.tool = t;
         self.start = None;
+        self.points.clear();
+    }
+
+    /// Esc or a right click: drops what is being drawn, else the tool.
+    fn cancel(&mut self) {
+        if self.start.is_some() || !self.points.is_empty() {
+            self.start = None;
+            self.points.clear();
+        } else {
+            self.set_tool(SymTool::Select);
+        }
+    }
+
+    /// A click at `q` (the pointer itself at `ptr`) with the tool for a polyline, an arc or a semicircle.
+    pub fn add_point(&mut self, u: &mut UserSymbol, q: P, ptr: P) {
+        match (self.tool, self.points.as_slice()) {
+            (SymTool::Polyline, [first, _, _, ..]) if first.same(q) => self.finish_polyline(u, true),
+            (SymTool::Arc | SymTool::HalfCircle, &[a, b]) => {
+                // Points on one line give no arc: the next click tries again.
+                if let Some(pts) = self.arc(a, b, q, ptr) {
+                    self.points.clear();
+                    self.add_line(u, pts, false);
+                }
+            }
+            (_, points) if points.last().is_some_and(|last| last.same(q)) => {}
+            _ => self.points.push(q),
+        }
+    }
+
+    /// The points of the arc or semicircle from `a` to `b` the pointer is at.
+    fn arc(&self, a: P, b: P, q: P, ptr: P) -> Option<Vec<P>> {
+        if self.tool == SymTool::Arc { symbol_grips::arc_through(a, q, b) } else { symbol_grips::half_circle(a, ptr, b) }
+    }
+
+    /// Ends the polyline being drawn: with two points it is a line, with one there is none.
+    pub fn finish_polyline(&mut self, u: &mut UserSymbol, closed: bool) {
+        let pts = std::mem::take(&mut self.points);
+        if pts.len() > 1 {
+            self.add_line(u, pts, closed);
+        }
+    }
+
+    fn add_line(&mut self, u: &mut UserSymbol, pts: Vec<P>, closed: bool) {
+        u.prims.push(match pts[..] {
+            [a, b] => Prim::Line { a, b, dashed: false, color: None, width: 0.0 },
+            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0 },
+        });
+        self.hit = Some(Hit::Prim(u.prims.len() - 1));
     }
 }
 
@@ -441,7 +552,7 @@ pub enum Step {
     /// Placements on the pages `held` (ids: locked by other users of a shared project) are left as they are, as those
     /// on released pages.
     EditBuiltin { key: String, name: String, held: std::collections::BTreeSet<u64> },
-    /// Appends the graphics, connection points and bridges of a DXF drawing to the symbol `key` (`import_dxf_symbol_append`).
+    /// Appends the graphics, connection points and bridges of a drawing to the symbol `key` (`import_dxf_symbol_append`).
     Append { key: String, parts: Box<openecraft_core::dxf_geometry::SymbolParts> },
 }
 
@@ -596,7 +707,7 @@ pub enum Action {
     /// Copy the built-in symbol (key) under the name (empty: as a copy) and draw its placements with the copy
     /// (`edit_builtin_symbol`).
     EditBuiltin(String, String),
-    /// Choose a picture or SVG drawing to make a new symbol of.
+    /// Choose a picture or drawing (SVG, DXF, DWG) to import.
     FromImage,
     /// Edit the format of a block property.
     EditFormat(String),
@@ -1550,6 +1661,39 @@ fn draw_graphics(d: &mut EguiDraw, u: &UserSymbol, there: &[bool], inst: &Symbol
     }
 }
 
+/// The grid of the canvas: every millimetre and the 4 mm of the connection points.
+fn draw_grid(painter: &egui::Painter, rect: egui::Rect, origin: Pos2, zoom: f32, pal: &Palette) {
+    let (lo, hi) = ((rect.min - origin) / zoom, (rect.max - origin) / zoom);
+    for i in lo.x.floor() as i32..=hi.x.ceil() as i32 {
+        let x = origin.x + i as f32 * zoom;
+        let major = i % GRID as i32 == 0;
+        if major || zoom >= 8.0 {
+            let c = if i == 0 { pal.frame } else if major { pal.grid } else { pal.grid.gamma_multiply(0.35) };
+            painter.line_segment([pos2(x, rect.top()), pos2(x, rect.bottom())], Stroke::new(if i == 0 { 1.0 } else { 0.5 }, c));
+        }
+    }
+    for j in lo.y.floor() as i32..=hi.y.ceil() as i32 {
+        let y = origin.y + j as f32 * zoom;
+        let major = j % GRID as i32 == 0;
+        if major || zoom >= 8.0 {
+            let c = if j == 0 { pal.frame } else if major { pal.grid } else { pal.grid.gamma_multiply(0.35) };
+            painter.line_segment([pos2(rect.left(), y), pos2(rect.right(), y)], Stroke::new(if j == 0 { 1.0 } else { 0.5 }, c));
+        }
+    }
+}
+
+/// The polyline, arc or semicircle being drawn, with the pointer at `at`, snapped at `q`.
+fn draw_points(g: &mut EguiDraw, se: &SymbolEditor, q: P, at: P) {
+    match (se.tool, se.points.as_slice()) {
+        (SymTool::Arc | SymTool::HalfCircle, &[a, b]) => match se.arc(a, b, q, at) {
+            Some(pts) => g.poly(&pts, false, 0.25, Ink::Ghost, false),
+            None => g.line(a, b, 0.25, Ink::Ghost, false),
+        },
+        (_, []) => {}
+        (_, points) => g.poly(&[points, &[q]].concat(), false, 0.25, Ink::Ghost, false),
+    }
+}
+
 pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size: egui::Vec2) {
     let pal = Palette::new(ui.visuals().dark_mode);
     let (resp, painter) = ui.allocate_painter(size, Sense::click_and_drag());
@@ -1564,38 +1708,20 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
     let zoom = se.zoom;
     let to_mm = move |s: egui::Pos2| p((s.x - origin.x) / zoom, (s.y - origin.y) / zoom);
     let to_screen = move |q: P| pos2(origin.x + q.x * zoom, origin.y + q.y * zoom);
-    // Grid: millimetres and the 4 mm connection grid.
     let painter = painter.with_clip_rect(rect);
-    let (lo, hi) = ((rect.min - origin) / se.zoom, (rect.max - origin) / se.zoom);
-    for i in lo.x.floor() as i32..=hi.x.ceil() as i32 {
-        let x = origin.x + i as f32 * se.zoom;
-        let major = i % GRID as i32 == 0;
-        if major || se.zoom >= 8.0 {
-            let c = if i == 0 { pal.frame } else if major { pal.grid } else { pal.grid.gamma_multiply(0.35) };
-            painter.line_segment([pos2(x, rect.top()), pos2(x, rect.bottom())], Stroke::new(if i == 0 { 1.0 } else { 0.5 }, c));
-        }
-    }
-    for j in lo.y.floor() as i32..=hi.y.ceil() as i32 {
-        let y = origin.y + j as f32 * se.zoom;
-        let major = j % GRID as i32 == 0;
-        if major || se.zoom >= 8.0 {
-            let c = if j == 0 { pal.frame } else if major { pal.grid } else { pal.grid.gamma_multiply(0.35) };
-            painter.line_segment([pos2(rect.left(), y), pos2(rect.right(), y)], Stroke::new(if j == 0 { 1.0 } else { 0.5 }, c));
-        }
-    }
+    draw_grid(&painter, rect, origin, zoom, &pal);
     let ptr = resp.hover_pos().map(to_mm);
     let step = if se.tool == SymTool::Pin || matches!(se.hit, Some(Hit::Pin(_))) && se.tool == SymTool::Select { GRID } else { DRAW_SNAP };
     let snapped = ptr.map(|q| se.snapped(q, step));
 
     // Keyboard
     if resp.hovered() || resp.has_focus() {
-        let (esc, del) = ui.input(|i| (i.key_pressed(Key::Escape), i.key_pressed(Key::Delete)));
+        let (esc, del, enter) = ui.input(|i| (i.key_pressed(Key::Escape), i.key_pressed(Key::Delete), i.key_pressed(Key::Enter)));
         if esc {
-            if se.start.is_some() {
-                se.start = None;
-            } else {
-                se.set_tool(SymTool::Select);
-            }
+            se.cancel();
+        }
+        if enter && se.tool == SymTool::Polyline && !ui.ctx().egui_wants_keyboard_input() {
+            se.finish_polyline(u, false);
         }
         if del && se.tool != SymTool::TextMode && !ui.ctx().egui_wants_keyboard_input() {
             delete_hit(se, u);
@@ -1609,10 +1735,10 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         }
     }
     if crate::gestures::get(ui.ctx()).clicked(crate::gestures::MouseAction::CancelTool, &resp, ui.input(|i| i.modifiers)) {
-        if se.start.is_some() {
-            se.start = None;
+        if se.tool == SymTool::Polyline && se.points.len() > 1 {
+            se.finish_polyline(u, false);
         } else {
-            se.set_tool(SymTool::Select);
+            se.cancel();
         }
     }
 
@@ -1643,6 +1769,12 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             let kind = if se.tool == SymTool::TagField { FieldKind::Tag } else { FieldKind::Label };
             u.prims.push(Prim::Field { kind, pos: q, size: 2.2, anchor: Anchor::Left, angle: None });
             se.hit = Some(Hit::Prim(u.prims.len() - 1));
+        }
+        (SymTool::Polyline | SymTool::Arc | SymTool::HalfCircle, Some(q)) if clicked => {
+            se.add_point(u, q, ptr.unwrap_or(q));
+            if se.tool == SymTool::Polyline && resp.double_clicked() {
+                se.finish_polyline(u, false);
+            }
         }
         (SymTool::Line | SymTool::Rect | SymTool::Circle | SymTool::PartPicture, Some(q)) if clicked => match se.start.take() {
             None => se.start = Some(q),
@@ -1696,6 +1828,9 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             SymTool::Circle => g.circle(a, a.dist(q), 0.25, Ink::Ghost, false),
             _ => {}
         }
+    }
+    if let (Some(q), Some(at)) = (snapped, ptr) {
+        draw_points(&mut g, se, q, at);
     }
     if se.tool == SymTool::Select {
         draw_selection(se, u, &painter, &pal, to_screen);

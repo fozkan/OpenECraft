@@ -485,6 +485,7 @@ Clearance	Odstup
 Click	Klepnutí
 Click a text or a cross reference: follow its link	Klepnutí na text nebo křížový odkaz: přejít na jeho odkaz
 Click an element in the drawing to edit it.	Klikněte na prvek ve výkresu, chcete-li jej upravit.
+Click both ends of the diameter, then the side of the semicircle	Klikněte na oba konce průměru a potom na stranu půlkruhu
 Click centre, then a point on the circle	Klikněte na střed, pak na bod kružnice
 Click in a room to place {}	Klikněte do místnosti pro umístění {}
 Click in the panel layout: a single item of an assembly	Klepnutí v rozvržení rozváděče: jediná položka sestavy
@@ -501,7 +502,9 @@ Click on the wall: the part goes there at its mounting height	Klepněte na stěn
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	Klikněte nebo zadejte základní bod, ke kterému se souřadnice vztahují (zadané x y od aktuálního základního bodu, !x y na stránce) · Esc zruší
 Click or window: add to the selection or take out of it	Klepnutí nebo okno: přidat do výběru nebo z něj odebrat
 Click start and end point	Klikněte na počáteční a koncový bod
+Click start and end point, then a point on the arc	Klikněte na počáteční a koncový bod a potom na bod na oblouku
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Klikněte na střed, počáteční bod a koncový bod výseče (proti směru hodinových ručiček) · Esc nebo pravé tlačítko ukončí
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Klikněte na vrcholy; dvojklik, Enter nebo kliknutí pravým tlačítkem čáru ukončí, kliknutí na její první bod ji uzavře
 Click the corners of a machine or building, double-click to finish	Klikněte na rohy stroje nebo budovy, poklikáním dokončete
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Klikněte na rohy hranice pozemku · klik na první, dvojklik nebo Enter: uzavřít · Backspace: zpět · Esc: ukončit
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Klikněte na konce vnitřních stěn; každé kliknutí začne další, konce u stěny se k ní přichytí. Esc, Enter nebo dvojklik ukončí řetěz, další Esc nástroj.
@@ -918,6 +921,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	Kreslit
 Drawing (DXF, DWG)	Výkres (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířka sloupce {} mm
 Drawing as new page	Výkres jako nová stránka
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Výkresy a obrázky (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
 Draws chosen placements of a symbol throughout the project with another symbol in one undo step, without selecting them on the pages	Vykreslí vybraná umístění symbolu v celém projektu jiným symbolem v jednom kroku zpět, aniž by se musela vybírat na stránkách
@@ -1139,6 +1143,7 @@ Freeze route	Zmrazit trasu
 From / to	Od / do
 From a region that contains it	Z oblasti, která jej obsahuje
 From a template file…	Ze souboru šablony…
+From drawing or image…	Z výkresu nebo obrázku…
 From row to row; 0: free of shade in winter	Od řady k řadě; 0: bez zastínění v zimě
 From the 3D routing	Z 3D trasování
 From the arrow	Podle šipky
@@ -1331,6 +1336,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	Importováno rohových razítek: {}, schémat výkazů: {} a definic výkazů: {}
 Imported {}. Not imported: {}	Importováno: {}. Neimportováno: {}
 Importing {} from the parts server…	Import {} ze serveru artiklů…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Importuje výkres (DXF, DWG, SVG) nebo obrázek (PNG, JPEG) ve zvolené velikosti, jako nový symbol nebo do otevřeného; přípojné body se přidají potom
 Import…	Importovat…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	V řetězu odkazuje příchozí bod na předchozí stránku, odchozí na další. Podle šipky: doprava nebo dolů je odchozí.
 In development: not released yet	Ve vývoji: dosud nevydáno
@@ -2638,6 +2644,7 @@ Select wires on this page	Vybrat vodiče na této stránce
 Selection ({})	Výběr ({})
 Selective up to (kA)	Selektivní do (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektivita a záložní ochrana dvojic přístrojů podle zkoušek výrobce, podle čísla artiklu. Nahrazují odhad z ampérsekundových charakteristik.
+Semicircle	Půlkruh
 Semicolon	Středník
 Send	Odeslat
 Send to back	Přesunout dozadu
@@ -2887,7 +2894,7 @@ Switches the options with a condition by the configurator options	Přepne volby 
 Switches to this workspace with its panes at their default places	Přepne do tohoto pracovního prostoru s panely na jejich výchozích místech
 Switches, push buttons and room thermostats	Spínače, tlačítka a prostorové termostaty
 Symbol editor	Editor symbolů
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Knihovna symbolů (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol table import failed: {}	Import tabulky symbolů se nezdařil: {}
 Symbol to replace	Nahrazovaný symbol
 Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports).	Symboly a vodiče na této stránce se kreslí, ale nevyhodnocují (žádné přístroje, spojení ani výkazy).

@@ -472,6 +472,7 @@ Clearance	이격 거리
 Click	클릭
 Click a text or a cross reference: follow its link	텍스트 또는 상호 참조 클릭: 링크 열기
 Click an element in the drawing to edit it.	도면의 요소를 클릭하여 편집하세요.
+Click both ends of the diameter, then the side of the semicircle	지름의 양 끝을 클릭한 다음 반원의 방향을 클릭하세요
 Click centre, then a point on the circle	중심을 클릭한 후 원 위의 점을 클릭하세요
 Click in a room to place {}	방을 클릭하여 {} 배치
 Click in the panel layout: a single item of an assembly	패널 레이아웃에서 클릭: 어셈블리의 단일 항목
@@ -487,7 +488,9 @@ Click on the wall: the part goes there at its mounting height	벽을 클릭하�
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	좌표의 기준이 되는 기준점을 클릭하거나 입력 (입력한 x y 는 현재 기준점에서, !x y 는 페이지의 점) · Esc로 취소
 Click or window: add to the selection or take out of it	클릭 또는 창: 선택에 추가하거나 선택에서 제거
 Click start and end point	시작점과 끝점을 클릭하세요
+Click start and end point, then a point on the arc	시작점과 끝점을 클릭한 다음 호 위의 점을 클릭하세요
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	부채꼴의 중심, 시작점, 끝점을 클릭(반시계 방향) · Esc 또는 오른쪽 클릭으로 종료
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	꼭짓점을 클릭하세요. 두 번 클릭, Enter 또는 오른쪽 클릭으로 선을 끝내고, 첫 점을 클릭하면 닫힙니다
 Click the corners of a machine or building, double-click to finish	기계 또는 건물의 모서리를 클릭하고 두 번 클릭하여 완료
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	부지 경계의 꼭짓점 클릭 · 첫 번째 클릭, 더블클릭 또는 Enter: 닫기 · Backspace: 뒤로 · Esc: 중지
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	내벽의 끝점을 클릭하십시오. 클릭할 때마다 다음 내벽이 시작되며, 벽 근처의 끝점은 벽에 맞춰집니다. Esc, Enter 또는 두 번 클릭으로 연속 그리기를 끝내고, Esc를 한 번 더 누르면 도구가 끝납니다.
@@ -893,6 +896,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	전선�
 Drawing (DXF, DWG)	도면(DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	도면 영역 {} x {} mm, 열 너비 {} mm
 Drawing as new page	도면을 새 페이지로
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	도면 및 이미지(DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	연결점으로 그려집니다. 경로는 유지됩니다
 Drawn form	그린 양식
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	선택한 심볼의 기능을 한 번 더 그립니다(예: 단선 또는 개요 페이지). 새 심볼은 해당 기능의 데이터를 표시합니다
@@ -1107,6 +1111,7 @@ Freeze route	경로 고정
 From / to	시작 / 끝
 From a region that contains it	그것을 포함하는 영역에서
 From a template file…	템플릿 파일에서…
+From drawing or image…	도면 또는 이미지에서…
 From row to row; 0: free of shade in winter	열에서 열까지; 0: 겨울에 그늘 없음
 From the arrow	화살표 기준
 From the function definition	기능 정의에서
@@ -1295,6 +1300,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	표제란 {}개, 보고서 스키마 {}개 및 보고서 정의 {}개 가져옴
 Imported {}. Not imported: {}	{} 가져옴. 가져오지 않음: {}
 Importing {} from the parts server…	부품 서버에서 {} 가져오는 중…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	도면(DXF, DWG, SVG) 또는 이미지(PNG, JPEG)를 선택한 크기로 새 심볼 또는 열린 심볼에 가져옵니다. 연결점은 나중에 추가합니다
 Import…	가져오기…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	체인에서 들어오는 점은 이전 페이지를, 나가는 점은 다음 페이지를 참조합니다. 화살표 기준: 오른쪽 또는 아래쪽이면 나가는 점입니다.
 In development: not released yet	개발 중: 아직 출시되지 않음
@@ -2555,6 +2561,7 @@ Select wires on this page	이 페이지에서 전선 선택
 Selection ({})	선택({})
 Selective up to (kA)	선택 차단 한계(kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	제조업체가 시험한 장치 쌍의 선택 차단 및 백업 보호(부품 번호별). 시간-전류 곡선에 따른 추정을 대체합니다.
+Semicircle	반원
 Semicolon	세미콜론
 Send	보내기
 Send to back	뒤로 보내기

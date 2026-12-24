@@ -663,6 +663,7 @@ Clearance (mm)	Etäisyys (mm)
 Click	Napsautus
 Click a text or a cross reference: follow its link	Tekstin tai ristiviittauksen napsautus: seuraa sen linkkiä
 Click an element in the drawing to edit it.	Napsauta piirustuksen elementtiä muokataksesi sitä.
+Click both ends of the diameter, then the side of the semicircle	Napsauta halkaisijan molempia päitä ja sitten puoliympyrän puolta
 Click centre, then a point on the circle	Napsauta keskipistettä ja sitten ympyrän pistettä
 Click in a room	Napsauta tilaan
 Click in a room of the site plan below to place it there (again: to move it); a click on a socket outlet, switch, light or heating element placed without a device tag makes it this device	Napsauta alla olevan asemapiirroksen tilaan sijoittaaksesi sen sinne (uudelleen siirtääksesi); napsautus ilman laitetunnusta sijoitettuun pistorasiaan, kytkimeen, valaisimeen tai lämmityselementtiin liittää sen tähän laitteeseen
@@ -694,11 +695,13 @@ Click or type the base point the coordinates are shown relative to (typed x y fr
 Click or window: add to the selection or take out of it	Napsautus tai ikkuna: lisää valintaan tai poista siitä
 Click start and corner points · {} toggles corner direction · {} toggles routing around symbols · ends automatically on a connection · {} or double click ends the wire · Esc or right click to finish	Napsauta alku- ja kulmapisteitä · {} vaihtaa kulmasuunnan · {} vaihtaa reitityksen symbolien ympäri · päättyy automaattisesti liitäntään · {} tai kaksoisnapsautus päättää johtimen · Esc tai oikea napsautus lopettaa
 Click start and end point	Napsauta alku- ja loppupistettä
+Click start and end point, then a point on the arc	Napsauta alku- ja loppupistettä ja sitten pistettä kaarella
 Click start point, click end point · Esc or right click to finish	Napsauta alkupiste ja loppupiste · Esc tai oikea napsautus lopettaa
 Click the centre, the start point and the end point (counter-clockwise) · Esc or right click to finish	Napsauta keskipiste, alkupiste ja loppupiste (vastapäivään) · Esc tai oikea napsautus lopettaa
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Napsauta sektorin keskipistettä, alkupistettä ja loppupistettä (vastapäivään) · Esc tai hiiren oikea painike lopettaa
 Click the centre, then a point of the circle · Esc or right click to finish	Napsauta keskipiste ja sitten piste ympyrältä · Esc tai oikea napsautus lopettaa
 Click the corner points · double click, {} or right click ends the shape · Esc to finish	Napsauta kulmapisteet · kaksoisnapsautus, {} tai oikea napsautus päättää muodon · Esc lopettaa
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Napsauta kulmapisteitä; kaksoisnapsautus, Enter tai hiiren oikea painike päättää viivan, napsautus ensimmäiseen pisteeseen sulkee sen
 Click the corners of a machine or building, double-click to finish	Napsauta koneen tai rakennuksen kulmia, lopeta kaksoisnapsauttamalla
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Napsauta tontin rajan kulmia · napsauta ensimmäistä, kaksoisnapsauta tai Enter: sulje · Askelpalautin: takaisin · Esc: lopeta
 Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish	Napsauta alueen kulmat · kaksoisnapsautus, {} tai oikea napsautus päättää ääriviivan, aseta sitten tunnisteet ominaisuuksissa · Esc lopettaa
@@ -1233,6 +1236,7 @@ Draw with the graphics card	Piirrä näytönohjaimella
 Drawing (DXF, DWG)	Piirustus (DXF, DWG)
 Drawing area {} x {} mm, column width {} mm	Piirustusalue {} x {} mm, sarakkeen leveys {} mm
 Drawing as new page	Piirustus uutena sivuna
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	Piirustukset ja kuvat (DXF, DWG, SVG, PNG, JPEG)
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
 Drawn with	Piirretty symbolilla
@@ -1528,7 +1532,7 @@ Freeze the value of the format as a value of its own	Kiinnitä muodon arvo omaks
 From / to	Mistä / mihin
 From a region that contains it	Sen sisältävältä alueelta
 From a template file…	Mallitiedostosta…
-From image…	Kuvasta…
+From drawing or image…	Piirustuksesta tai kuvasta…
 From page	Sivulta
 From row to row; 0: free of shade in winter	Rivistä riviin; 0: varjoton talvella
 From the 3D routing	3D-reitityksestä
@@ -1723,7 +1727,6 @@ Identifying letters	Tunnuskirjaimet
 Illuminance outside	Ulkoinen valaistusvoimakkuus
 Image drawn when the part has no picture	Kuva, joka piirretään, kun osalla ei ole kuvaa
 Images (PNG, JPEG)	Kuvat (PNG, JPEG)
-Images (PNG, JPEG, SVG)	Kuvat (PNG, JPEG, SVG)
 Image…	Kuva…
 Implicit junctions	Implisiittiset haaroitukset
 Import AutomationML…	Tuo AutomationML…
@@ -1771,6 +1774,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	Tuotu {} nimiötä, {} raporttimallia ja {} raporttimääritystä
 Imported {}. Not imported: {}	{} tuotu. Ei tuotu: {}
 Importing {} from the parts server…	Tuodaan {} osapalvelimelta…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	Tuo piirustuksen (DXF, DWG, SVG) tai kuvan (PNG, JPEG) valitussa koossa uutena symbolina tai avoimeen symboliin; liitäntäpisteet lisätään sen jälkeen
 Imports the file into the open project as one step that can be undone	Tuo tiedoston avoimeen projektiin yhtenä kumottavana vaiheena
 Imports the ticked rows into the open project as one step that can be undone	Tuo valitut rivit avoimeen projektiin yhtenä kumottavana vaiheena
 Import…	Tuo…
@@ -2281,7 +2285,6 @@ New sub-page	Uusi alasivu
 New subsection	Uusi alaosio
 New swing frame	Uusi kääntökehys
 New symbol	Uusi symboli
-New symbol showing a picture (PNG, JPEG) or an SVG drawing, named after the file; its connection points are added afterwards	Uusi symboli, joka näyttää kuvan (PNG, JPEG) tai SVG-piirustuksen tiedoston mukaan nimettynä; sen liitäntäpisteet lisätään jälkikäteen
 New symbols of this kind get the properties of this scheme	Tämän lajin uudet symbolit saavat tämän mallin ominaisuudet
 New tag for {}	Uusi tunnus kohteelle {}
 New terminal strip	Uusi riviliitinrima
@@ -3411,6 +3414,7 @@ Selection ({})	Valinta ({})
 Selective main circuit breakers	Selektiiviset pääjohdonsuojakatkaisijat
 Selective up to (kA)	Selektiivinen asti (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Laiteparien selektiivisyys ja varasuojaus valmistajan testaamina osanumeron mukaan. Ne korvaavat aika-virtakäyristä tehdyn arvion.
+Semicircle	Puoliympyrä
 Semicolon	Puolipiste
 Send	Lähetä
 Send to back	Vie taakse
@@ -3735,7 +3739,7 @@ Switches the options with a condition by the configurator options	Kytkee ehdolli
 Switches to this workspace with its panes at their default places	Vaihtaa tähän työtilaan ja palauttaa sen paneelit oletuspaikoilleen
 Switches, push buttons and room thermostats	Kytkimet, painikkeet ja huonetermostaatit
 Symbol editor	Symbolieditori
-Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF)
+Symbol library (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)	Symbolikirjasto (JSON, EMA, EDZ, KiCad, EPLAN ESL / EPJ, DXF, DWG)
 Symbol sizes	Symbolikoot
 Symbol table import failed: {}	Symbolitaulukon tuonti epäonnistui: {}
 Symbol to replace	Korvattava symboli

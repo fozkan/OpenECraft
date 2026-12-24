@@ -51,7 +51,7 @@ the CIS (GOST) and Japan (JIS) carry the device letters of GB/T 7159 (`KM`, `KA`
 draws the terminal, the PE and N terminals and the terminal with four connection points
 with a square outline instead of the circle; they keep the letter `X` and work like the
 IEC terminals in strips, numbering and reports. Own symbols are drawn in the symbol editor
-(lines, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
+(lines, polylines, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
 
@@ -97,10 +97,11 @@ symbols of the project, draws the selected symbols with the copy and opens it in
 the simulation treat them as before. For all placements at once, the symbol editor lists the built-in symbols the
 pages use: **Copy into project and edit all N placements** draws every one of them with one copy, one undo step
 (`copy_symbol_for_all`); placements on released pages and on pages another user holds stay as they are.
-**From image…** makes a symbol of a picture (PNG, JPEG) or an SVG drawing, named after
-the file: a picture becomes an image 40 mm wide at its aspect ratio, an SVG drawing its
+**From drawing or image…** imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG): a dialog
+asks for its size (scale, width or height; the proportions stay) and whether it becomes a new symbol, named after
+the file, or is appended to the open one. A picture becomes an image, 40 mm wide unless changed, a drawing its
 lines, shapes and texts; the top left corner is the insertion point, and the connection
-points are then set on it. The command `create_symbol_from_image` does the same with a
+points are then set on it. The command `create_symbol_from_image` does the same (not for DWG) with a
 size of its own and named connection points (`pins` as `VIN:0,8;GND:40,8`, in mm from
 the top left corner, y downwards, on the 4 mm grid, each with a name and a point of its
 own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
@@ -115,7 +116,7 @@ graphics of a new symbol; when the open symbol has objects, the editor asks whet
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
 A selected element shows **grips** like the shapes of a page: the corners and edge
 middles of rectangles, the corners of images (the aspect ratio is kept), the ends and
-corner points of lines and polylines, four points on a circle for its radius. Its round
+corner points of lines and polylines, the ends and middle of an arc, four points on a circle for its radius. Its round
 **turning handle** turns it in steps of 15° (1° with Alt held): graphics and images
 about their middle, texts, fields and attribute blocks about their position. Width and
 height of rectangles and images and the length of lines can be typed in its properties.

@@ -90,7 +90,7 @@ Adds a stair to a building from the floor of one level up to the floor of anothe
 Adds a task area to a room: a rectangle at a height where the light is calculated on its own and has to reach the values of its use, with a band of 500 mm around it that has to reach the next lower step; on a piece of furniture it lies on its top. calculate_lighting gives its values	Lisää tilaan tehtäväalueen: suorakulmion korkeudelle, jolla valo lasketaan erikseen ja jonka on saavutettava käyttötarkoituksen arvot, sekä sen ympärille 500 mm:n kaistan, jonka on saavutettava seuraava alempi porras; kalusteessa se on sen päällä. calculate_lighting antaa sen arvot
 Adds a terminal strip without terminals; spare terminals are added to it with add_spare_terminal	Lisää riviliitinriman ilman riviliittimiä; varaliittimiä lisätään siihen komennolla add_spare_terminal
 Adds a text to a page	Lisää tekstin sivulle
-Adds a user symbol showing a picture (PNG, JPEG) or an SVG drawing, sized in mm, with named connection points over it; its insertion point is the top left corner	Lisää käyttäjäsymbolin, joka näyttää kuvan (PNG, JPEG) tai SVG-piirustuksen millimetreinä mitoitettuna ja nimettyine liitäntäpisteineen; sen sijoituspiste on vasen yläkulma
+Adds a user symbol showing a picture (PNG, JPEG) or an SVG / DXF drawing, sized in mm, with named connection points over it; its insertion point is the top left corner	Lisää käyttäjäsymbolin, joka näyttää kuvan (PNG, JPEG) tai SVG / DXF-piirustuksen millimetreinä mitoitettuna ja nimettyine liitäntäpisteineen; sen sijoituspiste on vasen yläkulma
 Adds a wall inside a room from x1 / z1 to x2 / z2 (its centre line, along x or z); both sides (inner1a, inner1b) carry rails, ducts, devices, doors and windows	Lisää väliseinän huoneen sisälle pisteestä x1 / z1 pisteeseen x2 / z2 (keskilinja, x- tai z-akselin suuntainen); molemmat puolet (inner1a, inner1b) kantavat kiskoja, johtokouruja, laitteita, ovia ja ikkunoita
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Lisää kaikki projektin tekstien rivit sanakirjaan ja poistaa valinnaisesti merkinnät, joita ei enää käytetä
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Lisää tarvikkeen kaapelin päähän: läpivienti, EMC-läpivienti, liitin, vedonpoisto, suojavaippapuristin, suojaletku, pääteholkki, merkki
@@ -626,7 +626,7 @@ Face: plate, door, left, right, rear, roof or bottom	Pinta: plate, door, left, r
 Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Pinta: plate, door, left, right, rear, roof tai bottom; door_left ja door_right pariovien lehdille; plane1, plane2, ... asennustasojen levyille
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Kenttäsuunnitelma: solmut, osuudet, ääriviivat, reitit, potentiaalintasaukset ja tarvikkeet
 Figure	Tunnusluku
-File name of the picture (.png, .jpg, .svg)	Kuvan tiedostonimi (.png, .jpg, .svg)
+File name of the picture (.png, .jpg, .svg, .dxf)	Kuvan tiedostonimi (.png, .jpg, .svg, .dxf)
 File to write (xlsx)	Kirjoitettava tiedosto (xlsx)
 Files cannot be read here: give the content instead	Täällä ei voi lukea tiedostoja: anna sisältö
 Files cannot be written here: leave out the path to get the content	Tiedostoja ei voi kirjoittaa tässä: jätä polku pois saadaksesi sisällön

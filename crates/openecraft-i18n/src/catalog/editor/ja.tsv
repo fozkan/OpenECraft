@@ -473,6 +473,7 @@ Clearance	クリアランス
 Click	クリック
 Click a text or a cross reference: follow its link	テキストまたは相互参照をクリック：リンクを開く
 Click an element in the drawing to edit it.	図面内の要素をクリックして編集します。
+Click both ends of the diameter, then the side of the semicircle	直径の両端をクリックし、次に半円の側をクリック
 Click centre, then a point on the circle	中心をクリックし、次に円周上の点をクリックします
 Click in a room to place {}	部屋をクリックして {} を配置
 Click in the panel layout: a single item of an assembly	盤レイアウトでクリック：アセンブリの単一の項目
@@ -489,7 +490,9 @@ Click on the wall: the part goes there at its mounting height	壁をクリック
 Click or type the base point the coordinates are shown relative to (typed x y from the current base point, !x y on the page) · Esc to cancel	座標の基準となる基点をクリックまたは入力（入力した x y は現在の基点から、!x y はページ上の点） · Esc でキャンセル
 Click or window: add to the selection or take out of it	クリックまたは窓：選択に追加または選択から除外
 Click start and end point	始点と終点をクリックします
+Click start and end point, then a point on the arc	始点と終点をクリックし、次に円弧上の点をクリック
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	おうぎ形の中心、始点、終点をクリック（反時計回り） · Esc または右クリックで終了
+Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	頂点をクリック。ダブルクリック、Enter、右クリックで線を終了、最初の点をクリックすると閉じます
 Click the corners of a machine or building, double-click to finish	機械または建物の角をクリックし、ダブルクリックで終了します
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	敷地境界の頂点をクリック · 最初の頂点、ダブルクリックまたは Enter：閉じる · Backspace：戻る · Esc：終了
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	内壁の端点をクリックします。クリックごとに次の内壁が始まり、壁の近くの端点は壁に吸着します。Esc、Enter またはダブルクリックで連続作図を終了し、もう一度 Esc でツールを終了します。
@@ -895,6 +898,7 @@ Draw wires in their colour (also in PDF and SVG); saved with the project	電線�
 Drawing (DXF, DWG)	図面 (DXF、DWG)
 Drawing area {} x {} mm, column width {} mm	描画領域 {} x {} mm、列幅 {} mm
 Drawing as new page	図面を新しいページとして
+Drawings and images (DXF, DWG, SVG, PNG, JPEG)	図面と画像（DXF、DWG、SVG、PNG、JPEG）
 Drawn as a connection dot; the routing stays	接続点として描かれます。経路は保たれます
 Drawn form	描画フォーム
 Draws the function of the selected symbol once more, e.g. on a single-line or overview page: the new symbol shows its data	選択したシンボルの機能をもう一度描画します (例: 単線ページや概要ページ)。新しいシンボルはその機能のデータを表示します
@@ -1109,6 +1113,7 @@ Freeze route	ルートを固定
 From / to	接続元 / 接続先
 From a region that contains it	それを含む領域から
 From a template file…	テンプレートファイルから…
+From drawing or image…	図面または画像から…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
 From the arrow	矢印に従う
 From the function definition	機能定義から
@@ -1297,6 +1302,7 @@ Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses a
 Imported {} title blocks, {} report schemes and {} report definitions	{} 個の表題欄、{} 個のレポートスキーム、{} 個のレポート定義をインポートしました
 Imported {}. Not imported: {}	{} をインポートしました。インポートされなかったもの: {}
 Importing {} from the parts server…	部品サーバーから {} をインポートしています…
+Imports a drawing (DXF, DWG, SVG) or a picture (PNG, JPEG) in the size you choose, as a new symbol or into the open one; its connection points are added afterwards	図面（DXF、DWG、SVG）または画像（PNG、JPEG）を選択したサイズで、新しいシンボルとして、または開いているシンボルに読み込みます。接続点は後で追加します
 Import…	インポート…
 In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	チェーンでは、入力点は前のページを、出力点は次のページを参照します。矢印に従う：右向きまたは下向きは出力です。
 In development: not released yet	開発中：未リリース
@@ -2558,6 +2564,7 @@ Select wires on this page	このページの電線を選択
 Selection ({})	選択 ({})
 Selective up to (kA)	選択遮断の上限 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	メーカーが試験したデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。時間-電流特性曲線からの推定に代わって使用されます。
+Semicircle	半円
 Semicolon	セミコロン
 Send	送信
 Send to back	最背面へ移動

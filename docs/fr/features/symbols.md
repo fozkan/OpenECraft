@@ -60,7 +60,7 @@ adoptent (les proportions ESKD des dessins GOST ne sont pas reproduites). Le jeu
 (CH) dessine la borne, les bornes PE et N et la borne à quatre points de raccordement
 avec un contour carré au lieu du cercle ; elles gardent la lettre `X` et se comportent
 comme les bornes IEC dans les borniers, la numérotation et les rapports. Les symboles
-personnels se dessinent dans l'éditeur de symboles (lignes, rectangles, cercles, textes,
+personnels se dessinent dans l'éditeur de symboles (lignes, polylignes, arcs, demi-cercles, rectangles, cercles, textes,
 champs de repère / d'étiquette, points de connexion sur la grille de 4 mm, fonction telle
 que fonction principale, contact, borne, point API), ou se copient à partir d'un symbole
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
@@ -115,11 +115,12 @@ la simulation les traitent comme avant. Pour tous les placements à la fois, l'�
 que les pages utilisent : **Copier dans le projet et modifier les N placements** les dessine tous avec une seule copie, en une
 seule étape d'annulation (`copy_symbol_for_all`) ; les placements sur des pages libérées et sur des pages qu'un autre
 utilisateur détient restent inchangés.
-**Depuis une image…** fait un symbole d'une image (PNG, JPEG) ou d'un dessin SVG, nommé
-d'après le fichier : une image devient une image de 40 mm de large selon ses proportions,
-un dessin SVG ses lignes, formes et textes ; le coin supérieur gauche est le point
+**Depuis un dessin ou une image…** importe un dessin (DXF, DWG, SVG) ou une image (PNG, JPEG) : un dialogue
+demande sa taille (échelle, largeur ou hauteur ; les proportions restent) et s'il devient un nouveau symbole, nommé
+d'après le fichier, ou s'ajoute au symbole ouvert. Une image devient une image, de 40 mm de large sauf autre choix,
+un dessin ses lignes, formes et textes ; le coin supérieur gauche est le point
 d'insertion, et les points de connexion se placent ensuite dessus. La commande
-`create_symbol_from_image` fait de même avec une taille propre et des points de connexion
+`create_symbol_from_image` fait de même (sauf pour DWG) avec une taille propre et des points de connexion
 nommés (`pins` sous la forme `VIN:0,8;GND:40,8`, en mm depuis le coin supérieur gauche, y
 vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont propres) ;
 sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
@@ -135,7 +136,7 @@ l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 
 50 000 objets.
 Un élément sélectionné montre des **poignées** comme les formes d'une page : les coins et
 milieux des bords des rectangles, les coins des images (le rapport d'aspect est
-conservé), les extrémités et sommets des lignes et polylignes, quatre points d'un cercle
+conservé), les extrémités et sommets des lignes et polylignes, les extrémités et le milieu d'un arc, quatre points d'un cercle
 pour son rayon. Sa **poignée de rotation** ronde le fait pivoter par pas de 15° (1° avec
 Alt enfoncé) : les graphiques et images autour de leur milieu, les textes, champs et
 blocs d'attributs autour de leur position. La largeur et la hauteur des rectangles et

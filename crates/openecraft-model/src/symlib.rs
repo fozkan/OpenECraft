@@ -1008,6 +1008,32 @@ pub fn translate(prim: &mut Prim, d: P) {
     }
 }
 
+/// Scales a graphic about the origin by `k` (> 0); its line widths stay, as those of a symbol are the same everywhere.
+pub fn scale(prim: &mut Prim, k: f32) {
+    match prim {
+        Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => corners.iter_mut().for_each(|q| *q = *q * k),
+        Prim::Line { a, b, .. } => {
+            *a = *a * k;
+            *b = *b * k;
+        }
+        Prim::Poly { pts, .. } | Prim::Path { pts, .. } => pts.iter_mut().for_each(|q| *q = *q * k),
+        Prim::Circle { c, r, .. } => {
+            *c = *c * k;
+            *r *= k;
+        }
+        Prim::Text { pos, size, .. } | Prim::Field { pos, size, .. } => {
+            *pos = *pos * k;
+            *size *= k;
+        }
+        Prim::PropertyBlock(block) => {
+            block.pos = block.pos * k;
+            block.step = block.step * k;
+            block.size *= k;
+        }
+        Prim::When { draw, .. } => scale(draw, k),
+    }
+}
+
 /// Removes a pin and fixes the bridges that refer to pins after it.
 pub fn remove_pin(u: &mut UserSymbol, i: usize) {
     if i >= u.pins.len() {
