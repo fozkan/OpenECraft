@@ -135,6 +135,15 @@ pub fn full_tag(prj: &Project, seg: u64, d: &PlannedDevice) -> String {
     Dt { function, location, ..Default::default() }.complete(&d.tag)
 }
 
+/// The first free tag `-<letter>1`, `-<letter>2`, … for a new planned device of segment `seg`: its complete tag is that of
+/// no planned device and of nothing in the project, so that a mark of it ([`Project::numbering`]) names this one only.
+pub fn free_tag(prj: &Project, seg: u64, letter: &str) -> String {
+    let complete = |s: u64, tag: &str| full_tag(prj, s, &PlannedDevice { tag: tag.into(), ..Default::default() });
+    let planned = prj.preplanning.segments.iter().flat_map(|s| s.devices.iter().map(|d| full_tag(prj, s.id, d)));
+    let used: HashSet<String> = prj.tags_in_use().map(String::from).chain(planned).collect();
+    (1..).map(|n| format!("-{letter}{n}")).find(|t| !used.contains(&complete(seg, t))).unwrap_or_default()
+}
+
 /// Planned power of a segment with everything below it, kW.
 pub fn power(prj: &Project, id: u64) -> f32 {
     subtree(prj, id).into_iter().filter_map(|s| segment(prj, s)).flat_map(|s| s.devices.iter()).map(|d| d.power).sum()

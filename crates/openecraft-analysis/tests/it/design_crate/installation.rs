@@ -1110,3 +1110,55 @@ fn swiss_socket_outlets_are_placed_like_the_others() {
     let bom = an.report(&prj, openecraft_core::model::ReportKind::BillOfMaterials).unwrap();
     assert!(bom.rows.iter().any(|r| r[3] == "GEN.SOCKET-T13-UP"), "{:?}", bom.rows);
 }
+
+/// The values the step from `before` to `after` marks as given automatically, in its history.
+fn marked(before: &Project, after: &Project) -> Vec<String> {
+    use openecraft_core::engine::{diff, TypedOp};
+    let value = |op: TypedOp| match op {
+        TypedOp::Allocate { group, value, .. } if group == openecraft_core::allocation::DEVICE && !value.is_empty() => Some(value),
+        _ => None,
+    };
+    diff(before, after).into_iter().filter_map(value).collect()
+}
+
+#[test]
+fn the_tags_an_installation_circuit_gives_are_marked_as_automatic_and_typed_ones_are_not() {
+    let (prj, ri) = room();
+    let f2 = f2(&prj);
+    let add = |prj: &Project, n: u16, opts: &Options| {
+        let mut after = prj.clone();
+        let tag = add_device(&mut after, &f2, "GEN.SOCKET-F-UP", ri, before_wall(prj, ri, n, 200.0), opts).unwrap();
+        let cable = feed_of(&after, &tag).unwrap().0;
+        (after, tag, cable)
+    };
+    let (first, tag, cable) = add(&prj, 0, &Options::default());
+    assert_eq!(marked(&prj, &first), [tag.clone(), cable.clone()]);
+    // The step gives the project and its counters, and its inverse takes them back.
+    let ops = openecraft_core::engine::diff(&prj, &first);
+    let mut done = prj.clone();
+    ops.iter().try_for_each(|op| op.apply(&mut done)).unwrap();
+    assert_eq!(done.numbering, first.numbering);
+    ops.iter().rev().try_for_each(|op| op.inverse().apply(&mut done)).unwrap();
+    assert_eq!(done, prj);
+
+    let typed = Options { tag: Some("+ER1-XD40".into()), cable: Some("-W40".into()), ..Default::default() };
+    let (second, tag, cable) = add(&first, 1, &typed);
+    assert_eq!((tag.as_str(), cable.as_str()), ("+ER1-XD40", "-W40"));
+    assert_eq!(marked(&first, &second), Vec::<String>::new());
+    // Only what was not typed.
+    let half = Options { cable: Some("-W41".into()), ..Default::default() };
+    let (third, tag, _) = add(&first, 1, &half);
+    assert_eq!(marked(&first, &third), [tag]);
+}
+
+#[test]
+fn a_device_that_does_not_get_into_the_schematic_uses_up_no_tag() {
+    let (mut prj, ri) = room();
+    let f2 = f2(&prj);
+    let q = before_wall(&prj, ri, 0, 200.0);
+    let id = place(&mut prj, ri, "GEN.SOCKET-F-UP", q).unwrap();
+    let before = prj.numbering.clone();
+    // The cable has too few cores: found after the tags were given.
+    assert!(into_schematic(&mut prj, &f2, id, &Options { cores: Some(1), ..Default::default() }).is_err());
+    assert_eq!((&prj.numbering, prj.numbering.given.len()), (&before, before.given.len()));
+}

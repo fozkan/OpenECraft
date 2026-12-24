@@ -185,3 +185,18 @@ fn a_hose_number_typed_goes_to_its_definition_point() {
     session.undo();
     assert_eq!(number(&session), "H7");
 }
+
+#[test]
+fn a_group_added_in_the_pane_has_an_automatic_tag_and_one_typed_in_the_command_has_not() {
+    use openecraft_core::engine::{Op, TypedOp};
+    let plugins = plugins();
+    let mut session = Session::new(press(), None);
+    let marks = |s: &Session| s.history.next_undo().unwrap().ops.iter().filter_map(|op| if let Op::Typed(TypedOp::Allocate { value, .. }) = op { Some(value.clone()) } else { None }).collect::<Vec<_>>();
+    process_action(&mut session, &plugins, &mut ProcessUi::default(), Action::AddGroup);
+    assert_eq!(session.prj.fluid.groups.last().unwrap().tag, "-KH2");
+    assert_eq!(marks(&session), ["-KH2"]);
+    let args = serde_json::json!({ "tag": "-KH7" });
+    session.run_command(&plugins, plugins.command("set_fluid_group").unwrap(), openecraft_core::engine::Origin::Editor, args.as_object().unwrap()).unwrap();
+    assert_eq!(session.prj.fluid.groups.last().unwrap().tag, "-KH7");
+    assert!(marks(&session).is_empty());
+}

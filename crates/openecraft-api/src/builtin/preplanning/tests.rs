@@ -156,3 +156,31 @@ fn a_planning_object_is_made_from_a_segment_definition() {
     assert!(run(&p, &mut prj, "create_planning_object", json!({ "definition": "segment.1", "kind": "function", "name": "X" })).is_err(), "another kind");
     assert!(run(&p, &mut prj, "create_planning_object", json!({ "name": "X" })).is_err(), "neither kind nor definition");
 }
+
+#[test]
+fn a_planned_device_without_a_tag_gets_a_free_one_marked_as_automatic_and_a_typed_one_is_not() {
+    use crate::builtin::step_testing::{setup, step, typed_ops};
+    use openecraft_core::engine::TypedOp;
+    let (p, prj) = setup();
+    let prj = step(&p, &prj, "add_segment", json!({ "name": "Plant" }), true, &[]);
+    let prj = step(&p, &prj, "set_segment", json!({ "segment": "Plant", "function": "=A5" }), true, &[]);
+    let prj = step(&p, &prj, "add_segment", json!({ "name": "Second" }), true, &[]);
+    let prj = step(&p, &prj, "set_segment", json!({ "segment": "Second", "function": "=A5" }), true, &[]);
+    let marks = |prj: &Project, args: Value| {
+        let (ops, after) = typed_ops(&p, prj, "plan_device", args);
+        let marks: Vec<String> = ops.into_iter().filter_map(|op| if let TypedOp::Allocate { value, .. } = op { Some(value) } else { None }).collect();
+        (marks, after)
+    };
+    let (typed, prj) = marks(&prj, json!({ "segment": "Plant", "tag": "-M1", "power": 2.0 }));
+    assert_eq!(typed, Vec::<String>::new());
+    // Marked with its complete tag, the one the device in the schematic will have.
+    let (given, prj) = marks(&prj, json!({ "segment": "Plant" }));
+    assert_eq!(given, ["=A5-M2"]);
+    // Another segment of the same structure: the mark names one planned device only.
+    let (given, prj) = marks(&prj, json!({ "segment": "Second", "description": "Pump" }));
+    assert_eq!(given, ["=A5-M3"]);
+    let changed = marks(&prj, json!({ "segment": "Plant", "tag": "-M2", "power": 1.0 })).0;
+    assert!(changed.is_empty(), "a change of a planned device gives no tag");
+    assert_eq!(marks(&prj, json!({ "segment": "Plant", "tag": " " })).0, ["=A5-M4"], "an empty tag is none");
+    step(&p, &prj, "plan_device", json!({ "segment": "Plant" }), true, &[]);
+}

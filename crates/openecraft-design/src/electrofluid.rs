@@ -24,6 +24,14 @@ pub fn is_valve(def: &SymbolDef) -> bool {
     def.category == Category::Fluid && def.letter == "QM"
 }
 
+/// Adds an empty device group with the next tag `-KH1`, `-KH2`, …, marked as given automatically; gives the tag.
+pub fn add_group(prj: &mut Project) -> String {
+    let reserved = prj.fluid.groups.iter().map(|g| g.tag.to_string()).chain(prj.devices.keys().cloned()).collect();
+    let tag = prj.allocate_tag_reserved("", "KH", &reserved);
+    prj.fluid.groups.push(DeviceGroup { tag: tag.as_str().into(), ..Default::default() });
+    tag
+}
+
 /// Main function of a device: its symbol definition, instance and location.
 pub fn main_of<'a>(prj: &'a Project, idx: &Index, tag: &str) -> Option<(SymbolRef, &'a SymbolInst, Loc)> {
     let loc = *idx.devices.get(tag)?.mains.first()?;

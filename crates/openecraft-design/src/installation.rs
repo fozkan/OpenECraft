@@ -1229,14 +1229,17 @@ fn cable_used(prj: &Project, t: &str) -> bool {
     prj.cables.iter().any(|c| c.tag == t) || prj.pages.iter().any(|pg| pg.wires.iter().any(|w| w.cable == t))
 }
 
-/// A device tag not used yet: `prefix` and the first free number.
-fn free_tag(prj: &Project, prefix: &str) -> String {
-    (1..).map(|n| format!("{prefix}{n}")).find(|t| !tag_used(prj, t)).unwrap_or_default()
+/// Gives the next tag of the devices of `letter` in the room `room`, marked as given automatically.
+fn allocate_tag(prj: &mut Project, room: &str, letter: &str) -> String {
+    let placed = prj.layout.enclosures.iter().flat_map(|e| &e.items).map(|i| i.tag.to_string());
+    let reserved = prj.devices.keys().cloned().chain(placed).collect();
+    prj.allocate_tag_reserved(room, letter, &reserved)
 }
 
-/// A cable tag not used yet: `-W` and the first free number.
-fn free_cable(prj: &Project) -> String {
-    (1..).map(|n| format!("-W{n}")).find(|t| !cable_used(prj, t)).unwrap_or_default()
+/// Gives the next cable tag (`-W1`), marked as given automatically.
+fn allocate_cable(prj: &mut Project) -> String {
+    let reserved = prj.pages.iter().flat_map(|pg| &pg.wires).map(|w| w.cable.clone()).collect();
+    prj.allocate_tag_reserved("", "W", &reserved)
 }
 
 // ------------------------------------------------------------- installation pages
@@ -1477,8 +1480,15 @@ fn core_of(cores: &[String], n: usize, k: usize) -> String {
 /// it (a light from the first switch of its room, after the lights behind it), or from
 /// the protective device; the cable's source and target stored with it (`cable.source`,
 /// `cable.target`), which the connections follow. A three-phase device needs a
-/// three-phase circuit. Gives the device tag.
+/// three-phase circuit. Tags `opts` does not name are allocated and marked as given
+/// automatically. Gives the device tag.
 pub fn into_schematic(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Result<String, String> {
+    let numbering = prj.numbering.clone();
+    draw_into(prj, breaker, item, opts).inspect_err(|_| prj.numbering = numbering)
+}
+
+/// [`into_schematic`]; one that fails may have given tags already.
+fn draw_into(prj: &mut Project, breaker: &str, item: u64, opts: &Options) -> Result<String, String> {
     let nl = Netlist::build(prj, true);
     let b = electrical::circuits(prj, &nl).into_iter().find(|c| c.is_final() && c.device == breaker).ok_or_else(|| tr_fmt!("{} is no protective device of a final circuit in the schematic", breaker))?;
     let (ri, it, part) = installed(prj, item).ok_or_else(|| tr_fmt!("No socket outlet, switch or light {}", item))?;
@@ -1526,12 +1536,15 @@ pub fn into_schematic(prj: &mut Project, breaker: &str, item: u64, opts: &Option
     let tag = match opts.tag.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         Some(t) if tag_used(prj, t) => return Err(tr_fmt!("{} is used already", t)),
         Some(t) => t.to_string(),
-        None => free_tag(prj, &format!("{}-{}", room, code(prj, kind))),
+        None => {
+            let letter = code(prj, kind);
+            allocate_tag(prj, &room, &letter)
+        }
     };
     let cable = match opts.cable.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         Some(c) if cable_used(prj, c) => return Err(tr_fmt!("{} is used already", c)),
         Some(c) => c.to_string(),
-        None => free_cable(prj),
+        None => allocate_cable(prj),
     };
     // Between the switches of a two-way circuit: the two travellers, the neutral and the
     // protective conductor for the lights behind the last one.

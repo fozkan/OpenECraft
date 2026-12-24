@@ -222,11 +222,8 @@ pub fn preplanning_action(session: &mut Session, plugins: &Plugins, st: &mut Pre
             st.selected = None;
             String::new()
         }),
-        Action::AddDevice(id) => path_of(&session.prj, id).and_then(|path| {
-            let devices = pp::segment(&session.prj, id).map(|s| s.devices.clone()).unwrap_or_default();
-            let tag = (1..).map(|n| format!("-M{n}")).find(|t| !devices.iter().any(|d| &d.tag == t)).unwrap_or_default();
-            command(session, plugins, "plan_device", json!({ "segment": path, "tag": tag })).map(|_| String::new())
-        }),
+        // Without a tag the command gives the next free one and marks it as given automatically.
+        Action::AddDevice(id) => path_of(&session.prj, id).and_then(|path| command(session, plugins, "plan_device", json!({ "segment": path }))).map(|_| String::new()),
         Action::RemoveDevice(id, row) => path_of(&session.prj, id).and_then(|path| {
             let devices = pp::segment(&session.prj, id).map(|s| s.devices.clone()).unwrap_or_default();
             let tag = devices.get(row).map(|d| d.tag.clone()).ok_or_else(|| tr_fmt!("No planned device {}", row + 1))?;

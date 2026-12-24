@@ -165,6 +165,11 @@ impl Numbering {
         }
         self.given.push(Given { group: group.into(), scope: scope.into(), value: value.into(), next: self.counter(group, scope) });
     }
+
+    /// Marks the tag `tag`, found without a counter, as given automatically; no counter moves.
+    pub fn mark_tag(&mut self, tag: &str) {
+        self.record(DEVICE, tag, tag, None);
+    }
 }
 
 /// The first character of a scope key that writes its structure by the ids of the rows.

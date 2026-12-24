@@ -7,8 +7,8 @@ use openecraft_i18n::{tr, tr_fmt};
 use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::electrofluid::{self, DeviceGroup, GroupKind};
-use openecraft_core::engine::{FieldValue, Op, Origin, TypedOp};
+use openecraft_core::electrofluid::{self, GroupKind};
+use openecraft_core::engine::{self, FieldValue, Op, Origin, TypedOp};
 use openecraft_core::fluid::{self, Medium};
 use openecraft_core::model::device_ref::DeviceText;
 use openecraft_core::model::{Project, ReportId, ReportKind, Wire};
@@ -138,10 +138,12 @@ pub fn process_action(session: &mut Session, plugins: &Plugins, st: &mut Process
     let (mut fluid, mut loops) = (fluid_now.clone(), loops_now.clone());
     match action {
         Action::AddGroup => {
-            let used = |t: &str| prj.fluid.groups.iter().any(|g| g.tag == t) || prj.all_tags().iter().any(|x| x == t);
-            let tag = (1..).map(|n| format!("-KH{n}")).find(|t| !used(t)).unwrap_or_default();
-            fluid.groups.push(DeviceGroup { tag: tag.into(), ..Default::default() });
-            step(session, "set_fluid_group", FieldValue::fluid(fluid_now), FieldValue::fluid(fluid));
+            // The group and the mark of its tag are one step; made from the project itself: the ops fit.
+            _ = session.edit_typed(Origin::Editor, "set_fluid_group", |prj| {
+                let mut next = Project::clone(prj);
+                electrofluid::add_group(&mut next);
+                Ok(engine::diff(prj, &next))
+            });
         }
         Action::RemoveGroup(i) => {
             if i < fluid.groups.len() {

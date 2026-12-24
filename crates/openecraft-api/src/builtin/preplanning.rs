@@ -69,7 +69,7 @@ impl Plugin for Preplanning {
                 tr_const!("Adds a planned device to a segment or changes it"),
                 vec![
                     param("segment", Kind::Str, SEGMENT),
-                    param("tag", Kind::Str, tr_const!("Device tag within the segment, e.g. -M1")),
+                    optional("tag", Kind::Str, tr_const!("Device tag within the segment, e.g. -M1 (default: a new device with the first free tag -M1, -M2, …)")),
                     optional("kind", Kind::Str, tr_const!("What it is: motor, valve, sensor, …")),
                     optional("description", Kind::Str, tr_const!("Description")),
                     optional("power", Kind::Num, tr_const!("Planned power in kW")),
@@ -281,7 +281,15 @@ fn set_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn plan_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = find(prj, a.req("segment"))?;
-        let tag = a.req("tag").trim().to_string();
+        let tag = match a.str("tag").map(str::trim).filter(|t| !t.is_empty()) {
+            Some(t) => t.to_string(),
+            None => {
+                let t = pp::free_tag(prj, id, "M");
+                let complete = pp::full_tag(prj, id, &PlannedDevice { tag: t.clone(), ..Default::default() });
+                prj.numbering.mark_tag(&complete);
+                t
+            }
+        };
         let s = pp::segment_mut(prj, id).ok_or_else(|| tr("Unknown segment").to_string())?;
         let at = match s.devices.iter().position(|d| d.tag == tag) {
             Some(i) => i,
