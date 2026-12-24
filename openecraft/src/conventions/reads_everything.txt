@@ -7,5 +7,4 @@
 # (`cargo bench -p openecraft-analysis --bench reads`, on a loaded machine: rough, it orders the burn-down and
 # nothing asserts it). Declare the first entries next.
 report hose_list 0.0
-report copper_bar_cutting 0.0
 report harness_data 0.0

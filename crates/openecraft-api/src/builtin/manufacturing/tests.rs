@@ -293,3 +293,57 @@ fn copper_bars_are_placed_in_their_enclosure() {
     let cleared = run(&p, &mut prj, "place_copper_bar", json!({ "id": id, "clear": true })).unwrap();
     assert!(cleared["place"].is_null());
 }
+
+/// The demo with a copper bar cut three times, one longer than the stock and a busbar system, whose bars take their
+/// profile from its part.
+fn with_bars() -> Project {
+    use openecraft_core::panel::{ItemKind, PanelItem};
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "L1", "segments": "100, 200, 100", "bends": "90; 90" })).unwrap();
+    run(&p, &mut prj, "add_copper_bar", json!({ "enclosure": "+CAB1", "name": "LONG", "segments": "9000" })).unwrap();
+    prj.layout.manufacturing.bars[0].count = 3;
+    prj.parts.push(openecraft_core::parts::Part { number: "BAR.1".into(), description: "Busbar Cu 25x5 mm, 3-pole".into(), ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.enclosures[0].items.push(PanelItem { id, kind: ItemKind::Busbar, part: "BAR.1".into(), w: 400.0, h: 60.0, ..Default::default() });
+    prj
+}
+
+#[test]
+fn the_cutting_list_is_kept_by_an_unrelated_edit_and_made_again_after_an_edit_of_a_bar_or_its_part() {
+    use openecraft_core::analysis::QueryDb;
+    let p = Plugins::new(Vec::<String>::new());
+    let id = openecraft_core::model::ReportId::new("copper_bar_cutting");
+    let mut cache = QueryDb::default();
+    let mut ask = |prj: &Project| {
+        let mut an = cache.analyse(prj);
+        an.set_reports(p.reports().cloned());
+        let table = an.report(prj, id).unwrap();
+        assert_eq!(*table, cutting_report(prj), "what the function gives on the whole project");
+        assert!(an.reports_undeclared().is_empty(), "{:?}", an.reports_undeclared());
+        (table, an.reports_computed())
+    };
+    let mut prj = with_bars();
+    let (first, ran) = ask(&prj);
+    let text = first.rows.iter().flatten().cloned().collect::<Vec<_>>().join("|");
+    assert!(text.contains("L1/3") && text.contains("LONG") && text.contains("25x5"), "{text}");
+
+    // Another page, device text, name and revision: the same table, not made again.
+    prj.info.name.push('x');
+    prj.revisions.push(Default::default());
+    prj.pages.last_mut().unwrap().texts.clear();
+    prj.pages.pop();
+    prj.devices.values_mut().next().unwrap().description.push('x');
+    let (kept, again) = ask(&prj);
+    assert!(std::sync::Arc::ptr_eq(&first, &kept));
+    assert_eq!(again, ran);
+
+    prj.layout.manufacturing.bars[0].count = 1;
+    let (fewer, again) = ask(&prj);
+    assert_ne!(*fewer, *first);
+    assert_eq!(again, ran + 1);
+    prj.parts.last_mut().unwrap().description = "Busbar Cu 30x10 mm, 3-pole".into();
+    let (thicker, again) = ask(&prj);
+    assert!(thicker.rows.iter().any(|r| r[0] == "30x10") && !thicker.rows.iter().any(|r| r[0] == "25x5"), "{:?}", thicker.rows);
+    assert_eq!(again, ran + 2);
+}

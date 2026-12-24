@@ -28,7 +28,8 @@ const DATE: &str = tr_const!("Date (YYYY-MM-DD)");
 
 pub struct PanelManufacturing;
 
-/// What the CNC programs are made from: the enclosures, machines, copper bars and jobs, and the parts with their holes.
+/// What the CNC programs and the cutting list are made from: the enclosures, machines, copper bars and jobs, and the
+/// parts with their holes and bar profiles.
 const PROGRAM_READS: &[Area] = &[Area::Layout, Area::Parts];
 
 impl Plugin for PanelManufacturing {
@@ -49,6 +50,7 @@ impl Plugin for PanelManufacturing {
             .report("cnc_operations", tr_const!("CNC operations"), |prj, _| operations_report(prj))
             .reads(PROGRAM_READS, None, |rd| operations_report(&rd.view(PROGRAM_READS)))
             .report("copper_bar_cutting", tr_const!("Copper bar cutting list"), |prj, _| Ok(cutting_report(prj)))
+            .reads(PROGRAM_READS, None, |rd| Ok(cutting_report(&rd.view(PROGRAM_READS))))
             .report("production_status", tr_const!("Production status"), |prj, _| Ok(status_report(prj)))
             .reads(&[Area::Layout], None, |rd| Ok(status_report(&rd.view(&[Area::Layout]))))
             .exporter("manufacturing_package", tr_const!("Manufacturing package (CNC programs, JSON)"), "json", |prj| {
