@@ -192,8 +192,31 @@ Split by reader area (claimed on #1187):
 
 ### PR 4 and 6
 
-As in the table. PR 4 asks the maintainer whether harness units are lines of their harness or stay `Harness` rows
-(AG-26).
+As in the table. Harness units own their lines ([harness.md](../../architecture/harness.md#units), D-AG26: membership
+`harness_member(harness, line)`), which answers open question 1.
+
+**PR 4, part 1** (branch `feat/lines-4`, Computer C): media lines and hose numbers.
+
+- `model::line::LineMedia` (`cable`, `conduit`, `pipe`, `hose`, `busbar`) as `Cable::media`, left out for a cable, so
+  a project of cables writes nothing new (format 2026.12.22 is unreleased, no raise). `add_cable` and `set_cable` take
+  `media`; `list_cables` and `list_cable_cores` show it.
+- The cores of a pipe or hose line carry hoses: `assign_core` on such a line takes the key of a hose
+  (`fluid::hose_keys`, one per pair of ports `fluid::hoses` gives, `key` in `list_hoses`) and refuses an electrical
+  connection; another line refuses a hose (fluid nets have no `netlist::connections`).
+- Hose numbers move with the lines (decision 5): `fluid::hoses` takes the number of a hose a core carries from the line
+  (`fluid::line_numbers`: its tag, `-H1:2` where it has several cores), so the hose list, the fluid reports, tubing and
+  3D routing show it; a hose on no line keeps the number of its net.
+- Check `cable_cores` also reads `Open` and `Pages`: a core of a pipe or hose line on an electrical connection, or of
+  another line on a hose, is reported as of another medium, not as not drawn.
+- Test: `routing/tests.rs` (`a_hose_line_carries_hoses_and_numbers_them`), `checks/tests.rs`
+  (`cable_cores_report_a_core_on_a_connection_of_another_medium`), `model/line/tests.rs` (round trip).
+
+**PR 4, part 2** (open): harness units own lines. `Harness::connections` (pairs of pin designations) become members by
+line id, an older file's pairs moved onto the lines that carry them (or a line made per pair) in `line::migrate`;
+`harness::of`, KBL, the harness export and the `harnesses` plugin read the members; `generate_lines` leaves a
+harness's connections alone by membership. Also left for part 2 or F17.x: hose numbers in the labels on the pages
+(`wirenum` still numbers the fluid net), a medium picker in the cable dialog and the cables pane, conduits that carry
+cables (their cores are channels without a connection today) and busbar systems read from busbar lines.
 
 **PR 6** (branch `feat/lines-6`, #1689): the Cables pane of the navigator
 (`crates/openecraft-panes/src/app/cables_pane.rs`) shows at each core its spare mark and the connection its row
@@ -241,6 +264,6 @@ Branch `feat/lines-5`, stacked on 3c (Computer C).
 
 ## Open questions for the maintainer
 
-1. Are harness units lines of their harness (one record) or stay `Harness` rows that reference lines?
+1. Are harness units lines of their harness (one record) or stay `Harness` rows that reference lines? Answered by D-AG26: a harness unit owns a set of lines ([harness.md](../../architecture/harness.md#units)).
 2. Does a spare core refuse an assignment, or is the mark only reported when it carries a connection?
 3. Parallel cores with the same key: does the key get an occurrence number (2.20 question 9) before PR 2?

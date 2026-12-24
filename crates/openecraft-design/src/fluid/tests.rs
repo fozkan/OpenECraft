@@ -271,3 +271,19 @@ fn tubing_adds_up_cut_lengths_and_fittings() {
     assert_eq!(back.pages[0].wires[0].hose, prj.pages[0].wires[0].hose);
     assert_eq!(LineType::from_code("pipe"), Some(LineType::Pipe));
 }
+
+#[test]
+fn a_hose_on_a_core_the_line_no_longer_has_keeps_the_number_of_its_net() {
+    use crate::model::line::LineMedia;
+    let mut prj = pneumatics();
+    let nl = Netlist::build(&prj, false);
+    let keys = hose_keys(&prj, &nl);
+    let plain = hoses(&prj, &nl);
+    prj.cables.push(crate::model::Cable { id: 50, tag: "-H1".into(), cores: "1 2".into(), media: LineMedia::Hose, ..Default::default() });
+    prj.cables[0].core_row_mut("1", || 51).unwrap().connection = Some(keys[0]);
+    prj.cables[0].core_row_mut("2", || 52).unwrap().connection = Some(keys[1]);
+    let numbers = |prj: &Project| -> Vec<String> { hoses(prj, &nl).into_iter().map(|h| h.number).collect() };
+    assert_eq!(numbers(&prj)[..2], ["-H1:1", "-H1:2"]);
+    prj.cables[0].cores = "1".into();
+    assert_eq!(numbers(&prj)[..2], ["-H1".to_string(), plain[1].number.clone()]);
+}

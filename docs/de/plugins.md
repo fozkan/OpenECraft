@@ -907,6 +907,11 @@ eine freie. `generate_lines` erzeugt für jedes Gerätepaar, dessen Verbindungen
 ein Kabel mit dem nächsten freien BMK und einer Ader je Verbindung (die angegebenen
 `connections`, sonst die zwischen Geräten verschiedener Einbauorte, die in keinem Kabelbaum sind), mit `dry_run`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
+Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
+oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,
+und lehnen eine elektrische Verbindung ab, wie ein Kabel einen Schlauch ablehnt; ein Schlauch auf einer Ader
+nimmt die Kennzeichnung der Leitung als Nummer (`-H1`, mit der Ader, `-H1:2`, wo die Leitung mehrere hat).
+`cable_cores` meldet eine Ader auf einer Verbindung des anderen Mediums.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,

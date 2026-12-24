@@ -909,6 +909,11 @@ liaisons n'ont pas de câble, un câble avec le prochain repère libre et un con
 (les `connections` données, sinon celles entre appareils d'emplacements différents qui ne sont dans aucun faisceau), avec
 `dry_run`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
 diffère des conducteurs que nomme son article.
+Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `conduit`, `pipe`, `hose` ou
+`busbar`). Les conducteurs d'une tuyauterie ou d'une ligne de flexibles portent des flexibles, par la `key` de
+`list_hoses`, et refusent une liaison électrique, comme un câble refuse un flexible ; un flexible porté par un
+conducteur prend le repère de la ligne comme numéro (`-H1`, avec le conducteur, `-H1:2`, quand la ligne en a
+plusieurs). `cable_cores` signale un conducteur sur une liaison de l'autre milieu.
 Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
 une liaison entre deux points de raccordement celui qui est le plus près de sa source le
 long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`

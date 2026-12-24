@@ -2515,6 +2515,9 @@ pub struct Cable {
     /// Cable property values.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: properties::Values,
+    /// The medium the line bundles; a cable unless set ([`line::LineMedia`]).
+    #[serde(skip_serializing_if = "line::LineMedia::is_cable")]
+    pub media: line::LineMedia,
     /// The cores that carry data, by id (roadmap 2.29, [`line::Core`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub core_rows: Vec<line::Core>,

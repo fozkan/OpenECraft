@@ -542,7 +542,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "twin_ferrules" => check_twin_ferrules(prj, &an.ends),
         "open_wire_ends" => check_open_wire_ends(prj),
         "orphan_definition_point" => openecraft_core::conndef::orphans(prj),
-        "cable_cores" => check_cable_cores(prj, &an.connections),
+        "cable_cores" => check_cable_cores(prj, &an.open, &an.connections),
         "core_count_mismatch" => check_core_count(prj),
         "conflicting_definition_points" => [openecraft_core::conndef::conflicts(prj, &an.open), openecraft_core::conndef::drawn_plans(prj, &an.connections)].concat(),
         "fluid_and_process" => check_fluid_and_process(prj, &an.index, &an.open),
@@ -689,7 +689,7 @@ fn the_core_rows_of_the_samples_equal_the_cores_of_their_wires() {
         for (core, k) in &rows {
             assert!(wires[core].contains(k), "{key}: {core:?}");
         }
-        assert_eq!(check_cable_cores(&prj, &an.connections), [], "{key}");
+        assert_eq!(check_cable_cores(&prj, &an.open, &an.connections), [], "{key}");
     }
 }
 
@@ -1477,14 +1477,36 @@ fn cable_cores_report_stale_rows_keys_and_shields_and_a_connection_carried_twice
     let names = c.core_list();
     c.core_row_mut(&names[0], || 90001).unwrap().connection = Some(key);
     c.shields.push(line::Shield { id: 90002, extent: line::ShieldExtent::Group, cores: vec![90001], ..Default::default() });
-    assert!(check_cable_cores(&prj, &connections).is_empty());
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty());
     let c = prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap();
     c.core_row_mut(&names[1], || 90003).unwrap().connection = Some(key);
     c.core_rows.push(line::Core { id: 90004, name: "ZZ".into(), connection: Some("999:0-998:0".parse().unwrap()), ..Default::default() });
     c.shields[0].cores.push(90004);
-    let found: Vec<String> = check_cable_cores(&prj, &connections).iter().map(|i| i.message()).collect();
+    let found: Vec<String> = check_cable_cores(&prj, &open, &connections).iter().map(|i| i.message()).collect();
     assert_eq!(found.len(), 4, "{found:?}");
     assert!(found.iter().any(|m| m.contains("is carried by 2 cores")) && found.iter().any(|m| m.contains("is not drawn")), "{found:?}");
+}
+
+/// Plan 2.29, PR 4: a core of a hose line carries a hose, one of a cable an electrical connection; a core on
+/// a connection of the other medium is reported, not as one that is not drawn.
+#[test]
+fn cable_cores_report_a_core_on_a_connection_of_another_medium() {
+    let mut prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap().build)();
+    prj.normalize();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let connections = openecraft_core::netlist::connections(&prj, &nl, &open);
+    let (hose, wire) = (openecraft_core::fluid::hose_keys(&prj, &open)[0], connections[0].key);
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty());
+    prj.cables.push(Cable { id: 90010, tag: "-H1".into(), cores: "1 2".into(), media: line::LineMedia::Hose, ..Default::default() });
+    prj.cables.push(Cable { id: 90011, tag: "-W90".into(), cores: "1".into(), ..Default::default() });
+    let n = prj.cables.len();
+    prj.cables[n - 2].core_row_mut("1", || 90012).unwrap().connection = Some(hose);
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty(), "a hose on a hose line");
+    prj.cables[n - 2].core_row_mut("2", || 90013).unwrap().connection = Some(wire);
+    prj.cables.last_mut().unwrap().core_row_mut("1", || 90014).unwrap().connection = Some(hose);
+    let found: Vec<String> = check_cable_cores(&prj, &open, &connections).iter().map(|i| i.message()).collect();
+    assert_eq!(found.iter().filter(|m| m.contains("of another medium than the line")).count(), 2, "{found:?}");
+    assert!(!found.iter().any(|m| m.contains("is not drawn")), "{found:?}");
 }
 
 /// Plan 2.29, PR 5: a cable with another number of cores than its part names is reported, one without

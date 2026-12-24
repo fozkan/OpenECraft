@@ -10,7 +10,7 @@ use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::model::connection::ConnectionKey;
-use openecraft_core::model::line::{Shield, ShieldExtent};
+use openecraft_core::model::line::{LineMedia, Shield, ShieldExtent};
 use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
 use openecraft_core::model::{Cable, Project};
 use openecraft_core::netlist::Netlist;
@@ -382,13 +382,14 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             CROSS_SECTION,
             LENGTH,
             DESCRIPTION,
+            MEDIA,
         ],
         run: add_cable,
     },
     CtxSpec {
         name: "set_cable",
-        help: tr_const!("Changes type, cores, cross-section, length or description of a cable; wires keep their place when the cores are renamed"),
-        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, LENGTH, DESCRIPTION],
+        help: tr_const!("Changes type, cores, cross-section, length, description or medium of a cable; wires keep their place when the cores are renamed"),
+        params: &[param("cable", Kind::Str, tr_const!("Cable tag")), CABLE_TYPE, CORES, CROSS_SECTION, LENGTH, DESCRIPTION, MEDIA],
         run: set_cable,
     },
     CtxSpec {
@@ -489,6 +490,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
 ];
 
+const MEDIA: Param = optional("media", Kind::Str, tr_const!("What the line bundles: cable, conduit, pipe, hose or busbar; the cores of a pipe or hose line carry hoses"));
 const CABLE_TYPE: Param = optional("cable_type", Kind::Str, tr_const!("Cable type, e.g. H07RN-F"));
 const CORES: Param = optional("cores", Kind::Str, tr_const!("Core designations separated by blanks, e.g. BN BK GY GNYE"));
 const CROSS_SECTION: Param = optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²"));
@@ -1560,7 +1562,7 @@ fn cable_part(prj: &mut Project, number: &str) -> Result<Part, String> {
 fn cable_json(prj: &Project, c: &Cable) -> Value {
     let wires = prj.pages.iter().flat_map(|page| &page.wires).filter(|w| w.cable == c.tag).count();
     json!({ "cable": c.tag, "cable_type": c.cable_type, "cores": c.cores, "cross_section": c.cross_section, "length_m": c.length,
-            "part": c.part, "description": c.description, "wires": wires })
+            "part": c.part, "description": c.description, "media": c.media.key(), "wires": wires })
 }
 
 fn list_cables(prj: &Project, _a: &Args) -> Result<Value, String> {
@@ -1570,8 +1572,12 @@ fn list_cables(prj: &Project, _a: &Args) -> Result<Value, String> {
 /// Takes the cable data of `a` into cable `index`; renamed cores keep their wires.
 fn edit_cable(prj: &mut Project, index: usize, a: &Args) -> Result<(), String> {
     let length = num_in(a, "length", 0.0, NO_MAX)?;
+    let media = a.str("media").map(|m| LineMedia::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown line medium: {}", m)))).transpose()?;
     let old = prj.cables[index].core_list();
     let c = &mut prj.cables[index];
+    if let Some(m) = media {
+        c.media = m;
+    }
     if let Some(v) = a.str("cable_type") {
         c.cable_type = v.trim().into();
     }
@@ -1661,13 +1667,17 @@ fn list_cable_cores(prj: &Project, a: &Args) -> Result<Value, String> {
         let cores: Vec<&str> = s.cores.iter().filter_map(|id| c.core_rows.iter().find(|r| r.id == *id)).map(|r| r.name.as_str()).collect();
         json!({ "id": s.id, "name": s.name, "extent": s.extent.key(), "cores": cores, "ends": s.ends.key() })
     }).collect();
-    Ok(json!({ "cable": c.tag, "cores": cores, "shields": shields }))
+    Ok(json!({ "cable": c.tag, "media": c.media.key(), "cores": cores, "shields": shields }))
 }
 
 fn assign_core(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let fluid = prj.cables[cable_index(prj, a.req("cable"))?].media.is_fluid();
     let key = match a.str("connection").map(str::trim).filter(|k| !k.is_empty()) {
         None => None,
-        Some(text) => Some(drawn_key(&drawn(ctx.project()), text)?),
+        // The cores of a hose or pipe line carry hoses, those of the other lines electrical connections.
+        Some(text) if fluid => Some(text.parse().ok().filter(|key| openecraft_core::fluid::hose_keys(prj, &Netlist::build(prj, false)).contains(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No hose {}", text)))?),
+        Some(text) => Some(drawn_key(&drawn(prj), text)?),
     };
     ctx.edit(|prj| {
         let (tag, core) = (a.req("cable"), a.req("core"));
