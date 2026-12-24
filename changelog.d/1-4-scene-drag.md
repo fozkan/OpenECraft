@@ -1,0 +1,1 @@
+- **Faster drawing of schematic pages in large projects:** a page whose potentials run over many pages is drawn faster, most noticeably while symbols and wires are dragged.

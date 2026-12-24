@@ -3249,6 +3249,34 @@ struct Window {
     time: f64,
 }
 
+impl Window {
+    /// The window after its next frame, drawn by `draw`. The rasteriser runs no paint callbacks: the
+    /// triangles of the shader's twin take the place of the first.
+    fn frame(&mut self, dark: bool, events: Vec<Event>, draw: impl FnOnce(&mut Editor, &mut egui::Ui)) -> crate::raster::Picture {
+        self.ctx.set_theme(if dark { egui::Theme::Dark } else { egui::Theme::Light });
+        self.time += 1.0;
+        let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), events, time: Some(self.time), ..Default::default() };
+        let mut twin = None;
+        let (ed, mut draw) = (&mut self.ed, Some(draw));
+        let mut out = self.ctx.run_ui(input, |ui| {
+            let Some(draw) = draw.take() else { return };
+            draw(ed, ui);
+            let pal = Palette::new(dark);
+            let view = crate::scene2d::View::of(ui.painter(), ed.screen.min + ed.offset, ed.zoom, &pal);
+            twin = ed.scene.as_ref().map(|k| k.scene.expand(&view));
+        });
+        for s in out.shapes.iter_mut().filter(|s| matches!(s.shape, EShape::Callback(_))) {
+            s.shape = twin.take().map_or(EShape::Noop, EShape::mesh);
+        }
+        self.textures.set(&out.textures_delta);
+        let prims = self.ctx.tessellate(out.shapes, out.pixels_per_point);
+        let mut pic = crate::raster::Picture::new(1000, 700, [0, 0, 0, 255]);
+        pic.paint(&prims, &self.textures, out.pixels_per_point);
+        self.textures.free(&mut out.textures_delta);
+        pic
+    }
+}
+
 /// The page worked in, in two windows: drawn from the scene kept between frames, and by the painter.
 struct Kept {
     prj: Project,
@@ -3298,34 +3326,19 @@ impl Kept {
         self.state = (self.state.0 + 1, self.state.1 + 1);
     }
 
-    /// The window of the scene, or the painter's, after its next frame. The rasteriser runs no paint
-    /// callbacks: the triangles of the shader's twin take the place of the first.
+    /// The window of the scene, or the painter's, after its next frame.
     fn frame(&mut self, scene: bool) -> crate::raster::Picture {
         let Kept { prj, idx, an, state, page, dark, pointer, lang, settings, .. } = self;
         let w = if scene { &mut self.scene } else { &mut self.painter };
-        w.ctx.set_theme(if *dark { egui::Theme::Dark } else { egui::Theme::Light });
-        w.time += 1.0;
         let events = pointer.map(|q| Event::PointerMoved(w.ed.w2s(w.ed.screen, q))).into_iter().collect();
-        let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), events, time: Some(w.time), ..Default::default() };
-        let mut twin = None;
-        let ed = &mut w.ed;
-        let draw = |ui: &mut egui::Ui| {
-            ed.shown_state = Some(*state);
-            ed.ui(ui, &mut CopyOnWrite::with_copy(prj, None), *page, idx, an);
-            let pal = Palette::new(*dark);
-            let view = crate::scene2d::View::of(ui.painter(), ed.screen.min + ed.offset, ed.zoom, &pal);
-            twin = ed.scene.as_ref().map(|k| k.scene.expand(&view));
-        };
-        let mut out = openecraft_i18n::with_lang(*lang, || openecraft_core::settings::with_levels(settings.clone(), || w.ctx.run_ui(input, draw)));
-        for s in out.shapes.iter_mut().filter(|s| matches!(s.shape, EShape::Callback(_))) {
-            s.shape = twin.take().map_or(EShape::Noop, EShape::mesh);
-        }
-        w.textures.set(&out.textures_delta);
-        let prims = w.ctx.tessellate(out.shapes, out.pixels_per_point);
-        let mut pic = crate::raster::Picture::new(1000, 700, [0, 0, 0, 255]);
-        pic.paint(&prims, &w.textures, out.pixels_per_point);
-        w.textures.free(&mut out.textures_delta);
-        pic
+        openecraft_i18n::with_lang(*lang, || {
+            openecraft_core::settings::with_levels(settings.clone(), || {
+                w.frame(*dark, events, |ed, ui| {
+                    ed.shown_state = Some(*state);
+                    ed.ui(ui, &mut CopyOnWrite::with_copy(prj, None), *page, idx, an);
+                })
+            })
+        })
     }
 
     /// Whether the last frame recorded the page.
@@ -3504,6 +3517,162 @@ fn a_scene_is_kept_only_while_its_state_is_known() {
     assert!(frame(&mut k, known, false), "without the write again");
     assert!(!frame(&mut k, known, false));
     assert!(frame(&mut k, None, false) && frame(&mut k, None, false), "a front end that gives no state");
+}
+
+/// A page dragged on with the mouse in two windows, each with a session that runs as the app's does:
+/// drawn from the scene, and by the painter.
+struct Dragged {
+    windows: [(Window, openecraft_session::session::Session, openecraft_session::session::HeldCopy); 2],
+    plugins: openecraft_api::Plugins,
+    /// The picture of the last frame.
+    shown: crate::raster::Picture,
+}
+
+impl Dragged {
+    fn new(prj: &Project) -> Dragged {
+        let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+        let windows = [true, false].map(|gpu_pages| {
+            let mut session = openecraft_session::session::Session::new(prj.clone(), None);
+            session.wait_opened(&plugins);
+            let ctx = egui::Context::default();
+            openecraft_ui::fonts::install(&ctx, &[]);
+            let ed = Editor { gpu_pages, ..Default::default() };
+            (Window { ctx, ed, textures: Default::default(), time: 0.0 }, session, Default::default())
+        });
+        let mut d = Dragged { windows, plugins, shown: crate::raster::Picture::new(1, 1, [0; 4]) };
+        for _ in 0..3 {
+            d.windows.iter_mut().for_each(|(w, ..)| (w.ed.zoom, w.ed.offset, w.ed.fit_pending) = (2.0, vec2(20.0, 10.0), false));
+            d.frame("the page", false, &[]);
+        }
+        d
+    }
+
+    /// The next frame of both windows with `events` (at places of the page) shows the same; whether it is
+    /// another picture than the one before.
+    fn frame(&mut self, what: &str, down: bool, events: &[(Option<P>, Event)]) -> bool {
+        let plugins = &self.plugins;
+        let [scene, painter] = self.windows.each_mut().map(|(w, session, held)| {
+            let at = |q: P| w.ed.w2s(w.ed.screen, q);
+            let events = events.iter().map(|(q, e)| match (q, e.clone()) {
+                (Some(q), Event::PointerMoved(_)) => Event::PointerMoved(at(*q)),
+                (Some(q), Event::PointerButton { button, pressed, modifiers, .. }) => Event::PointerButton { pos: at(*q), button, pressed, modifiers },
+                (_, e) => e,
+            });
+            let events = events.collect();
+            let idx = std::mem::take(&mut session.index);
+            let picture = w.frame(true, events, |ed, ui| {
+                let mut prj = CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
+                ed.shown_state = Some(session.shown_state());
+                ed.ui(ui, &mut prj, 0, &idx, &session.analysis);
+                let ops = prj.ops();
+                let copy = prj.into_copy().filter(|_| ed.busy());
+                session.apply_typed(ops).expect("the ops of a frame fit the project");
+                held.keep(&session.prj, copy);
+            });
+            session.index = idx;
+            session.commit(!down);
+            session.refresh(plugins, down);
+            picture
+        });
+        crate::raster::compare_in(&crate::raster::pictures_dir(), "dragged-scene", &painter, &scene).unwrap_or_else(|e| panic!("{what}: {e}"));
+        std::mem::replace(&mut self.shown, scene) != self.shown
+    }
+
+    fn button(at: P, pressed: bool) -> (Option<P>, Event) {
+        (Some(at), Event::PointerButton { pos: Pos2::ZERO, button: PointerButton::Primary, pressed, modifiers: Default::default() })
+    }
+
+    fn moved(at: P) -> (Option<P>, Event) {
+        (Some(at), Event::PointerMoved(Pos2::ZERO))
+    }
+
+    /// Where the selected objects are in the project of each window.
+    fn places(&self) -> [Vec<Option<R>>; 2] {
+        self.windows.each_ref().map(|(w, session, _)| w.ed.selection.iter().map(|id| ops::item_bounds(&session.prj.symbol_table(), &session.prj.pages[0], *id)).collect())
+    }
+
+    /// Presses at `from` and moves by `steps`, two frames each: the second shows what the session made of the first.
+    /// Every selected object moves in every step.
+    fn drag(&mut self, what: &str, from: P, steps: &[P]) {
+        self.frame(what, false, &[Self::moved(from)]);
+        self.frame(what, true, &[Self::button(from, true)]);
+        for (i, step) in steps.iter().enumerate() {
+            let before = self.places();
+            assert!(self.frame(&format!("{what}, step {i}"), true, &[Self::moved(from + *step)]), "{what}, step {i}: nothing moved");
+            let after = self.places();
+            assert!(!after[0].is_empty() && after[0] == after[1], "{what}, step {i}: {after:?}");
+            assert!(before[0].iter().zip(&after[0]).all(|(a, b)| b.is_some() && a != b), "{what}, step {i}: {before:?} {after:?}");
+            self.frame(&format!("{what}, after step {i}"), true, &[]);
+        }
+    }
+
+    /// Lets go at `at`, then takes the drag back.
+    fn drop_and_undo(&mut self, what: &str, at: P) {
+        self.frame(&format!("{what}, the drop"), false, &[Self::button(at, false)]);
+        self.frame(&format!("{what}, after the drop"), false, &[]);
+        self.windows.iter_mut().for_each(|(_, session, _)| {
+            assert!(session.can_undo(), "{what}: no step");
+            session.undo();
+            session.refresh(&self.plugins, false);
+        });
+        assert!(self.frame(&format!("{what}, undo"), false, &[]), "{what}: undo shows nothing");
+        self.frame(&format!("{what}, after undo"), false, &[]);
+    }
+}
+
+/// [`kept_page`] with its cable, a contact of the first coil beside it, a wire crossed by an arc, one that joins the
+/// others with a dot, and a colour set on a wire.
+fn dragged_page() -> Project {
+    let mut prj = kept_page();
+    prj.wire_colors = true;
+    prj.wire_settings.jump = openecraft_core::model::JumpStyle::Arc;
+    let y = prj.pages[0].wires[0].a.y;
+    let pg = &mut prj.pages[0];
+    pg.symbols.push(SymbolInst { id: 14, sym: "no".into(), pos: p(80., 130.), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() });
+    pg.wires.push(Wire { id: 22, a: p(90., y - 30.), b: p(90., y + 20.), color: "RD".into(), ..Default::default() });
+    pg.wires.push(Wire { id: 23, a: p(110., y - 30.), b: p(110., y), ..Default::default() });
+    define_cable(&mut prj);
+    prj.fix_next_id();
+    prj
+}
+
+#[test]
+fn a_dragged_page_is_drawn_as_by_the_painter_in_every_step() {
+    let prj = dragged_page();
+    let y = prj.pages[0].wires[0].a.y;
+    // Away, across the crossing wire and the cable, and back to where it was.
+    let there_and_back = [p(4., 0.), p(12., 8.), p(32., 8.), p(32., 0.), p(0., -4.), p(0., 0.)];
+    let away = &there_and_back[..4];
+    let mut d = Dragged::new(&prj);
+    for (what, from, select) in [
+        ("a coil with its wires, contacts and macro box", p(60., 100.), vec![]),
+        ("a contact", p(80., 130.), vec![]),
+        ("both coils", p(60., 100.), vec![10, 11]),
+        ("a coil with a wire and the cable", p(60., 100.), vec![10, 20, 60]),
+        ("a cable definition", p(80., y - 7.), vec![60]),
+        ("the crossing wire", p(90., y - 20.), vec![22]),
+        ("everything", p(60., 100.), vec![10, 11, 12, 14, 20, 21, 22, 23, 30, 40, 60, 61]),
+    ] {
+        let select: BTreeSet<u64> = select.into_iter().collect();
+        d.windows.iter_mut().for_each(|(w, ..)| w.ed.selection.clone_from(&select));
+        d.drag(what, from, away);
+        d.drop_and_undo(what, from + away[3]);
+        d.windows.iter_mut().for_each(|(w, ..)| w.ed.selection.clone_from(&select));
+        d.drag(what, from, &there_and_back);
+        d.frame(&format!("{what}, dropped where it was"), false, &[Dragged::button(from, false)]);
+        d.frame(&format!("{what}, after it"), false, &[]);
+    }
+}
+
+#[test]
+fn escape_in_a_drag_is_drawn_as_by_the_painter() {
+    let mut d = Dragged::new(&dragged_page());
+    let from = p(60., 100.);
+    d.drag("a coil", from, &[p(8., 0.), p(8., 12.)]);
+    let escape = Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    d.frame("escape", true, &[(None, escape)]);
+    d.frame("after escape", true, &[Dragged::moved(from + p(20., 12.))]);
+    d.drop_and_undo("a coil after escape", from + p(20., 12.));
 }
 
 // ------------------------------------------------------------ text fields and text mode

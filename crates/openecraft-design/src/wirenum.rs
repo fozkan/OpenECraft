@@ -179,12 +179,26 @@ pub fn split(prj: &Project, net: &Net) -> Vec<Net> {
     groups.into_iter().map(|g| g.1).collect()
 }
 
-/// The wire segments of a net.
+/// The wire segments of a net, by ID.
 pub fn wires_of<'a>(prj: &'a Project, net: &Net) -> Vec<&'a Wire> {
-    let mut v: Vec<&Wire> =
-        net.wires.iter().filter_map(|(pi, id)| prj.pages[*pi].wires.iter().find(|w| w.id == *id)).collect();
+    let mut v: Vec<&Wire> = found(prj, net).collect();
     v.sort_by_key(|w| w.id);
     v
+}
+
+/// The wire segments of a net in its order. That is mostly the order on the pages, so that each is
+/// looked for after the one before: a potential has wires on every page and is read in every frame.
+fn found<'a, 'n>(prj: &'a Project, net: &'n Net) -> impl Iterator<Item = &'a Wire> + use<'a, 'n> {
+    let (mut page, mut next) = (usize::MAX, 0);
+    net.wires.iter().filter_map(move |&(pi, id): &(usize, u64)| {
+        if pi != page {
+            (page, next) = (pi, 0);
+        }
+        let wires = &prj.pages[pi].wires;
+        let at = (next.min(wires.len())..wires.len()).chain(0..next.min(wires.len())).find(|&i| wires[i].id == id)?;
+        next = at + 1;
+        Some(&wires[at])
+    })
 }
 
 /// Number of a connection ([`crate::model::connection::effective`]).
@@ -199,7 +213,10 @@ pub fn number_in(prj: &Project, index: &crate::model::connection::Index, net: &N
 
 /// The number the definition points of a connection give, with where it comes from.
 pub fn number_value_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> crate::model::connection::Value {
-    crate::model::connection::effective(&point_number(prj, index, net), wire_number(prj, net))
+    let point = point_number(prj, index, net);
+    // The wires of a potential are on every page: read only when no point gives the number.
+    let wire = if point.text.is_empty() { wire_number(prj, net) } else { String::new() };
+    crate::model::connection::effective(&point, wire)
 }
 
 /// The number the definition points of a connection give.
@@ -269,7 +286,7 @@ pub fn fixed_in(prj: &Project, index: &crate::model::connection::Index, net: &Ne
 /// carry none, their numbers are on definition points ([`Project::normalize`]).
 #[allow(deprecated)]
 pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
-    wires_of(prj, net).iter().find(|w| !w.number.is_empty()).map(|w| w.number.clone()).unwrap_or_default()
+    found(prj, net).filter(|w| !w.number.is_empty()).min_by_key(|w| w.id).map(|w| w.number.clone()).unwrap_or_default()
 }
 
 /// Different numbers of one connection (e.g. after joining two): those of its points

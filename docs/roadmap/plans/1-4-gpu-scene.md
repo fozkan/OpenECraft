@@ -30,8 +30,19 @@ records nothing: the median pan frame of the 1,000 pages takes 0.4 ms instead of
 0.6 ms instead of 31 s (the painter: 51 ms and 34 s, on a busy desktop). A drag still records the whole page in every
 frame (49 to 60 ms, the painter 58 to 60 ms).
 PR 5 is not built: a pan and a zoom record no symbols any more, and in a drag the time goes into recording the page,
-not into the geometry instancing saves. The drag budget needs PR 7 (record only what moves); PR 5 is left for the
-memory of many cached pages, if PR 6 measures a need.
+not into the geometry instancing saves. PR 5 is left for the memory of many cached pages, if PR 6 measures a need.
+PR 7 built otherwise than planned: a drag still records the whole page in every frame. The profile of a drag frame
+showed that the recording did not go into the objects of the page (about 21 symbols) but into its potentials: the
+colours and numbers of its wires were read from every wire of their nets, on all pages, and `wire_colors` did so for
+every net of the project. They now give the values of the page alone and find the wires of a net in one pass; a
+potential on many pages is still read whole for its colour, so a part of the frame grows with the project. The
+median drag frame of the 1,000 pages went from 58 to 17 ms (95th percentile 70 to 24 ms, on a busy desktop), with and
+without the scene, and moved wires would need the same values in a partial recording. `Opts::only` is left: what an
+object that stays still is drawn from (its neighbours, references, structure boxes, placed properties, the core labels
+of the page) is not a set known for sure, and a missed one is drawn stale. The rest of the frame, by the profile: about
+half still the recording, 4 ms finding and writing the changed objects as ops (`TypedOp::apply` looks for each on all
+pages), 3 ms the cores of the page (`wire_cores_on_page` walks all connections in every frame although a drag keeps
+the analysis). The last two are the next to take for the 16 ms.
 
 ## Goal and done-when
 
@@ -350,6 +361,7 @@ done-when is measured here.
 
 **PR 7 (S, only if PR 6 misses the drag budget).** During a drag, record only the moving objects and their wires
 (`Opts::only`), the whole page again when the drag ends.
+Built before PR 6 as faster recording of the whole page instead (Status above).
 
 ## Order and parallelism
 

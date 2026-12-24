@@ -117,9 +117,13 @@ impl<'a> Index<'a> {
         let mut map: HashMap<(usize, u64), Vec<&'a ConnDef>> = HashMap::new();
         for pi in pages.into_iter().collect::<BTreeSet<_>>() {
             let Some(pg) = prj.pages.get(pi).filter(|pg| !pg.conn_defs.is_empty()) else { continue };
-            let wires: HashMap<u64, &Wire> = pg.wires.iter().map(|w| (w.id, w)).collect();
-            for cd in pg.conn_defs.iter().filter(|c| c.line != 0 && wires.get(&c.line).is_some_and(|w| c.lies_on(w))) {
-                map.entry((pi, cd.line)).or_default().push(cd);
+            let mut points: Vec<&ConnDef> = pg.conn_defs.iter().filter(|c| c.line != 0).collect();
+            points.sort_by_key(|c| c.line);
+            for w in &pg.wires {
+                let on = &points[points.partition_point(|c| c.line < w.id)..];
+                for cd in on.iter().take_while(|c| c.line == w.id).filter(|c| c.lies_on(w)) {
+                    map.entry((pi, w.id)).or_default().push(cd);
+                }
             }
         }
         Index(map)

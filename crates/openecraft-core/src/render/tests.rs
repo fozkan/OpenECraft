@@ -1922,12 +1922,24 @@ fn the_diagonal_takes_the_colour_of_its_wire() {
     prj.wire_colors = true;
     prj.pages[0].wires[1].color = "GNYE".into();
     let an = Analysis::build(&prj);
-    let colors = crate::potentials::wire_colors(&prj, &an.netlist, &an.open);
+    let colors = crate::potentials::wire_colors(&prj, &an.netlist, &an.open, None);
     let parts = crate::potentials::color_parts(&colors[&2]);
     assert_eq!(parts.len(), 2);
     // Both colours of the green-yellow wire, the second dashed over the first.
     let lines = drawn(&prj, &[]);
     assert_eq!(inks(&lines, p(100., 62.), p(102., 60.)), parts.iter().map(|c| Ink::Color(*c)).collect::<Vec<_>>());
+}
+
+#[test]
+fn a_page_after_the_first_shows_the_colours_of_its_wires() {
+    let mut prj = Project { wire_colors: true, ..Default::default() };
+    let mut page = Page::new(2, "2", "", PageKind::Schematic);
+    page.wires.push(Wire { id: 1, a: p(60., 60.), b: p(140., 60.), color: "RD".into(), ..Default::default() });
+    prj.pages.push(page);
+    let an = Analysis::build(&prj);
+    let mut draw = Rec::default();
+    draw_page(&mut draw, &prj, &an.index, &an, 1, &Opts::default());
+    assert!(draw.lines.contains(&Ink::Color(crate::potentials::color_parts("RD")[0])));
 }
 
 #[test]

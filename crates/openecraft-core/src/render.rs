@@ -302,7 +302,7 @@ fn draw_sheet_drawn(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): 
     }
     d.item(None);
     let dots = netlist::junctions(prj, page);
-    let bent = draw_sheet_wires(d, prj, (nets, open), page, opts, &dots);
+    let bent = draw_sheet_wires(d, prj, (nets, open), page_i, opts, &dots);
     d.item(None);
     let style = &prj.wire_settings;
     // A directed T-junction replaces the dot where it fits its wires.
@@ -1126,9 +1126,10 @@ struct BranchInk {
 /// Draws the wires of a sheet. A wire that leaves a directed T-junction towards a
 /// target reached by its diagonal bends into that diagonal instead of starting at the
 /// junction's point, so that the branch reads at a glance.
-fn draw_sheet_wires(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page: &Page, opts: &Opts, dots: &[P]) -> Vec<BranchInk> {
+fn draw_sheet_wires(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, opts: &Opts, dots: &[P]) -> Vec<BranchInk> {
+    let page = &prj.pages[page_i];
     let colors = if prj.wire_colors && !opts.plain_wires && page.kind == PageKind::Schematic {
-        crate::potentials::wire_colors(prj, nets, open)
+        crate::potentials::wire_colors(prj, nets, open, Some(page_i))
     } else {
         Default::default()
     };

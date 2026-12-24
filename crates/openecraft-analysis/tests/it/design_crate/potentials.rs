@@ -114,7 +114,7 @@ fn branches_of_one_potential_keep_their_own_values() {
     // The wire's own value wins over the one of a wire joined to it.
     wire_mut(&mut prj, w2).cross_section = "10 mm²".into();
     assert_eq!((props(&prj, w2).cross_section.as_str(), props(&prj, w3).cross_section.as_str()), ("10 mm²", "6 mm²"));
-    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false), None);
     assert_eq!([w1, w2, w3].map(|w| colors.get(&w).cloned().unwrap_or_default()), ["RD", "BK", "BK"]);
 }
 
@@ -166,7 +166,7 @@ fn cable_cores_without_colours_keep_the_potential() {
     for w in [w2, other] {
         assert_eq!((props(&prj, w).color.as_str(), props(&prj, w).cross_section.as_str()), ("BK", "2.5 mm²"));
     }
-    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false), None);
     assert_eq!(colors.get(&w1).map(String::as_str), Some("BK"));
     assert_eq!(colors.get(&other).map(String::as_str), Some("BK"));
 }
@@ -260,7 +260,7 @@ fn wire_colors_cover_every_wire_with_a_colour() {
     let (w1, w2) = feed(&mut prj, "pot_pe", "PE");
     let w3 = wire(&mut prj, 300.0, 100.0, 300.0, 140.0);
     prj.wire_defaults = WireDefaults::default();
-    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false), None);
     assert_eq!(colors.get(&w1).map(String::as_str), Some("GNYE"));
     assert_eq!(colors.get(&w2).map(String::as_str), Some("GNYE"));
     assert!(!colors.contains_key(&w3));
@@ -316,7 +316,7 @@ fn the_potential_continues_through_the_poles_of_protective_devices() {
         assert_eq!((p.potential.as_str(), p.passed), ("L1", true), "{breaker}");
         assert_eq!((p.color.as_str(), p.color_source), ("BK", Source::Potential("L1".into())));
         assert_eq!(p.cross_section, "2.5 mm²");
-        let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+        let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false), None);
         assert_eq!(colors.get(&w2).map(String::as_str), Some("BK"));
     }
 }
@@ -458,7 +458,7 @@ fn a_class_edit_reaches_all_its_wires_and_leaves_their_nets_apart() {
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     assert_ne!(nl.wire_net[&a], nl.wire_net[&b]);
     assert_ne!(open.wire_net[&a], open.wire_net[&b]);
-    let colors = wire_colors(&prj, &nl, &open);
+    let colors = wire_colors(&prj, &nl, &open, None);
     assert_eq!([a, b].map(|w| colors[&w].clone()), ["BU", "BU"]);
 }
 
@@ -474,7 +474,7 @@ fn a_class_on_one_branch_stays_on_its_branch() {
     wire_mut(&mut prj, w1).class = "Power".into();
     assert_eq!(props(&prj, joined).color_source, Source::Class("Power".into()), "joined to w1");
     assert_eq!(props(&prj, other).color_source, Source::Potential("L1".into()));
-    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false), None);
     assert_eq!([w1, joined, other].map(|w| colors[&w].clone()), ["BN", "BN", "BK"]);
     // A value set on a joined wire comes before any class of the run, the same for the
     // wire (canvas, properties) and for its connection (wire list, checks).
@@ -498,7 +498,7 @@ fn the_wire_and_its_connection_agree_on_a_run_with_a_class_and_a_set_value() {
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     let conns = openecraft_core::netlist::connections(&prj, &nl, &open);
     let conn = conns.iter().find(|x| x.wires.iter().any(|(_, id)| *id == a)).unwrap();
-    let colors = wire_colors(&prj, &nl, &open);
+    let colors = wire_colors(&prj, &nl, &open, None);
     for w in [a, b, c] {
         let p = props(&prj, w);
         assert_eq!((p.color.as_str(), p.cross_section.as_str()), (conn.color.as_str(), conn.cross_section.as_str()), "wire {w}");
@@ -605,7 +605,7 @@ fn colour_after_a_deletion(interruption: bool) -> Option<String> {
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     assert!(open.nets.iter().any(|n| n.pins.iter().any(|r| (r.sym, r.pin) == (1, 4))));
     prj.pages[0].symbols.remove(0);
-    wire_colors(&prj, &nl, &open).get(&w).cloned()
+    wire_colors(&prj, &nl, &open, None).get(&w).cloned()
 }
 
 #[test]
@@ -622,7 +622,7 @@ fn wire_colours_skip_pins_of_symbols_removed_since_the_netlist_was_built() {
 /// and the cross-section of a wire at one of its ends (the thinner one set on them).
 fn disagreements(prj: &Project) -> Vec<String> {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let canvas = wire_colors(prj, &nl, &open);
+    let canvas = wire_colors(prj, &nl, &open, None);
     let mut out = Vec::new();
     for w in prj.pages.iter().flat_map(|pg| &pg.wires).filter(|w| open.net_of_wire(w.id).is_some_and(|n| !n.fluid)) {
         let own = props_of_wire(prj, &nl, &open, w.id).color;
@@ -682,4 +682,24 @@ fn a_core_named_with_a_colour_code_of_the_project_takes_it() {
     let (w1, _) = feed(&mut prj, "pot_l1", "L1");
     core(&mut prj, w1, "-W1", "LBU BN", "LBU");
     assert_eq!((props(&prj, w1).color.as_str(), props(&prj, w1).color_source), ("LBU", Source::Cable("-W1".into())));
+}
+
+#[test]
+fn the_wire_colours_of_a_page_are_those_of_the_project() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.wire_colors = true;
+    // A colour set on one wire of a potential on several pages: its runs are read, not the net as a whole.
+    let (page, id) = {
+        let open = Netlist::build(&prj, false);
+        let net = open.nets.iter().find(|n| n.wires.windows(2).any(|w| w[0].0 != w[1].0)).expect("a net on several pages");
+        net.wires[0]
+    };
+    prj.pages[page].wires.iter_mut().find(|w| w.id == id).unwrap().color = "VT".into();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let all = wire_colors(&prj, &nl, &open, None);
+    assert_eq!(all[&id], "VT");
+    for (i, page) in prj.pages.iter().enumerate() {
+        let of_page: std::collections::HashMap<u64, String> = page.wires.iter().filter_map(|w| all.get_key_value(&w.id)).map(|(id, c)| (*id, c.clone())).collect();
+        assert_eq!(wire_colors(&prj, &nl, &open, Some(i)), of_page, "page {}", page.name);
+    }
 }
