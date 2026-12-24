@@ -1461,9 +1461,10 @@ fn an_idle_frame_compares_nothing_and_the_index_reads_only_changed_pages() {
     assert!(s.index.devices.keys().any(|k| k.contains("K98")));
 }
 
-#[test]
-fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_as_rows() {
-    let dir = std::env::temp_dir().join(format!("openecraft-session-older-{}", std::process::id()));
+/// A project folder as format 5 wrote it (the pages hold their structure identifiers as texts): its folder, its
+/// manifest and the project.
+fn folder_of_format_5(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, Project) {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let mut named = demo_project();
     for (i, pg) in named.pages.iter_mut().enumerate().take(3) {
@@ -1474,9 +1475,6 @@ fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_a
     let dir = dir.join("plant");
     let manifest = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
     let demo = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
-    let held: Vec<_> = demo.pages.iter().filter(|p| openecraft_core::model::structure_refs::held_on(p) > 0).collect();
-    assert!(held.len() > 1, "the demo names structure identifiers");
-    // The folder as format 5 wrote it: the pages hold their identifiers as texts.
     for pg in &demo.pages {
         std::fs::write(dir.join(format!("pages/{}.json", pg.id)), serde_json::to_string(pg).unwrap()).unwrap();
     }
@@ -1484,6 +1482,14 @@ fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_a
     let mut v: serde_json::Value = serde_json::from_slice(&std::fs::read(&index).unwrap()).unwrap();
     v["project"]["format"] = serde_json::json!(5);
     std::fs::write(&index, serde_json::to_string(&v).unwrap()).unwrap();
+    (dir, manifest, demo)
+}
+
+#[test]
+fn the_first_commit_after_opening_a_folder_of_an_older_format_writes_its_pages_as_rows() {
+    let (dir, manifest, demo) = folder_of_format_5("older");
+    let held: Vec<_> = demo.pages.iter().filter(|p| openecraft_core::model::structure_refs::held_on(p) > 0).collect();
+    assert!(held.len() > 1, "the demo names structure identifiers");
     let mut s = open_folder(&manifest);
     s.prj.test_edit().info.name = "Changed".into();
     s.commit(true);
@@ -5806,4 +5812,171 @@ fn a_plugin_refuses_a_deletion_in_the_editor_but_not_its_redo() {
             assert!(!symbols(&s) && s.take_notes().is_empty(), "a redo asks nobody");
         }
     }
+}
+
+/// #1677: a job rewrites the files of the folder while the project is edited.
+#[test]
+fn edits_made_while_a_job_holds_the_files_reach_them_after_it() {
+    let (dir, manifest) = project_folder("held");
+    let mut s = open_folder(&manifest);
+    let before = s.prj.info.name.clone();
+    s.prj.test_edit().info.name = "First".into();
+    s.commit(true);
+    let steps = s.history.undo_steps();
+    let hold = s.hold_files().unwrap();
+    assert!(s.files_held() && s.hold_files().is_err() && s.new_project_id().is_err());
+    s.prj.test_edit().info.name = "Second".into();
+    s.commit(true);
+    s.fold_now();
+    assert!(s.dirty() && s.take_save_error().is_none() && s.fold_due_in().is_none());
+    assert_eq!(stored_name(&manifest), "First", "the files are the job's");
+    let (backup, _, loaded) = hold.reorganize().unwrap();
+    assert_eq!(loaded.project.info.name, "First");
+    assert_eq!(stored_name(&std::fs::read_dir(&backup).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap()), "First");
+    assert!(!s.files_held());
+    s.commit(true);
+    assert!(!s.dirty() && s.foreign.is_none());
+    assert_eq!(stored_name(&manifest), "Second");
+    // No step of its own: the undo goes on through the steps before.
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    s.undo();
+    s.undo();
+    s.commit(true);
+    assert_eq!(stored_name(&manifest), before);
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_session_that_closes_waits_for_the_job_that_holds_its_files() {
+    let (dir, manifest) = project_folder("held-close");
+    let mut s = open_folder(&manifest);
+    let hold = s.hold_files().unwrap();
+    s.prj.test_edit().info.name = "Late".into();
+    s.commit(true);
+    let job = std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        hold.reorganize().map(|_| ())
+    });
+    drop(s);
+    job.join().unwrap().unwrap();
+    assert_eq!(stored_name(&manifest), "Late");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn files_are_held_only_where_the_session_writes_a_folder_it_knows() {
+    assert!(Session::new(demo_project(), None).hold_files().is_err(), "no folder");
+    let (dir, manifest) = project_folder("held-foreign");
+    let mut s = open_folder(&manifest);
+    let page = dir.join("plant").join("pages").join(format!("{}.json", s.prj.pages[s.page].id));
+    let text = std::fs::read_to_string(&page).unwrap();
+    std::fs::write(&page, format!("{text}\n")).unwrap();
+    let e = s.hold_files().unwrap().reorganize().map(|_| ()).unwrap_err();
+    assert!(e.contains(&format!("{}.json", s.prj.pages[s.page].id)), "{e}");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "refused before a copy was made");
+    assert_eq!(std::fs::read_to_string(&page).unwrap(), format!("{text}\n"));
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Places a text on the first page as one step: made twice it is there twice.
+fn place_text(s: &mut Session, text: &str) {
+    s.edit(openecraft_core::engine::Origin::Editor, "place_text", |p| {
+        let id = p.new_id();
+        p.pages[0].texts.push(openecraft_core::model::TextItem { id, text: text.into(), ..Default::default() });
+    });
+}
+
+fn texts_named(prj: &Project, text: &str) -> usize {
+    prj.pages[0].texts.iter().filter(|t| t.text == text).count()
+}
+
+/// Opens the folder after a kill: the steps `Before` and `During` are there once, undone one by one, and once in the
+/// files after the next fold.
+fn the_steps_are_there_once(manifest: &std::path::Path) {
+    let once = |prj: &Project| (texts_named(prj, "Before"), texts_named(prj, "During"));
+    let mut s = open_folder_timed(manifest);
+    assert_eq!((once(&s.prj), s.prj.pages[0].name.as_str()), ((1, 1), "During"));
+    assert!(s.replay_conflicts().is_empty() && s.foreign.is_none());
+    s.commit(true);
+    s.fold_now();
+    assert!(!s.dirty() && s.take_save_error().is_none());
+    drop(s);
+    let mut s = open_folder_timed(manifest);
+    assert!(s.take_notes().is_empty(), "nothing to replay again");
+    assert_eq!(once(&s.prj), (1, 1));
+    s.undo();
+    assert_eq!((once(&s.prj), s.prj.pages[0].name.as_str()), ((1, 1), "Before"));
+    s.undo();
+    assert_eq!(once(&s.prj), (1, 0));
+    assert!(s.refused.is_empty(), "{:?}", s.refused);
+}
+
+#[test]
+fn a_kill_after_the_job_rewrote_the_files_keeps_the_edits_made_during_it_once() {
+    let (dir, manifest) = project_folder("held-kill");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    place_text(&mut s, "Before");
+    rename_page(&mut s, 0, "Before");
+    let hold = s.hold_files().unwrap();
+    place_text(&mut s, "During");
+    rename_page(&mut s, 0, "During");
+    s.commit(true);
+    hold.reorganize().unwrap();
+    kill(s);
+    assert_eq!(stored_page_name(&manifest, 0), "Before", "the files never got the edits");
+    the_steps_are_there_once(&manifest);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_kill_while_the_job_still_holds_the_files_keeps_the_edits_made_during_it_once() {
+    let (dir, manifest) = project_folder("held-kill-early");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    place_text(&mut s, "Before");
+    rename_page(&mut s, 0, "Before");
+    let hold = s.hold_files().unwrap();
+    place_text(&mut s, "During");
+    rename_page(&mut s, 0, "During");
+    s.commit(true);
+    kill(s);
+    // The job ends with the program, before it wrote a file.
+    std::mem::forget(hold);
+    assert_eq!(stored_page_name(&manifest, 0), "Before");
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "no copy yet");
+    the_steps_are_there_once(&manifest);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// No project of this build needs a format newer than [`openecraft_core::model::FORMAT`], so that `raised_from` has
+/// nothing to ask: the folder is one of format 5, which the job raises.
+#[test]
+fn a_folder_of_an_older_format_is_reorganised_and_takes_the_edits_made_during_it() {
+    use openecraft_core::model::FORMAT;
+    let (dir, manifest, demo) = folder_of_format_5("held-older");
+    let on_disk = || layout::format_on_disk(&openecraft_core::fsys::Native, &manifest);
+    assert_ne!(on_disk(), Some(FORMAT));
+    let mut s = open_folder(&manifest);
+    s.agree_raise();
+    let hold = s.hold_files().unwrap();
+    s.prj.test_edit().info.name = "During".into();
+    rename_page(&mut s, 0, "During");
+    s.commit(true);
+    let (backup, _, _) = hold.reorganize().unwrap();
+    assert_eq!(on_disk(), Some(FORMAT));
+    let kept: serde_json::Value = serde_json::from_slice(&std::fs::read(backup.join("project.json")).unwrap()).unwrap();
+    assert_eq!(kept["project"]["format"], 5, "the copy is the folder as it was");
+    s.commit(true);
+    assert!(!s.dirty() && s.foreign.is_none() && s.raised_from().is_none());
+    assert!(s.take_save_error().is_none());
+    assert_eq!(on_disk(), Some(FORMAT));
+    drop(s);
+    let back = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    assert_eq!((back.info.name.as_str(), back.pages[0].name.as_str()), ("During", "During"));
+    let structure = |p: &Project| p.pages.iter().map(|pg| (pg.id, pg.function.clone(), pg.location.clone())).collect::<Vec<_>>();
+    assert_eq!(structure(&back), structure(&demo));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }

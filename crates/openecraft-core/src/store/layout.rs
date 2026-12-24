@@ -409,6 +409,25 @@ pub fn format_on_disk(fs: &dyn FileSystem, manifest: &Path) -> Option<crate::mod
 /// files of pages and records the project no longer has are removed. Returns the copy,
 /// what the save did and the project as read again from the files written.
 pub fn reorganize(manifest: &Path) -> Result<(PathBuf, Saved, Loaded), String> {
+    reorganize_folder(manifest, |_| Ok(()))
+}
+
+/// [`reorganize`] of the folder a session of this process has open and does not write meanwhile, under its lease
+/// of a share (none: without one). Files another program changed since the process read them are refused: the
+/// session does not know them yet.
+pub fn reorganize_open(manifest: &Path, lease: Option<lease::Held>) -> Result<(PathBuf, Saved, Loaded), String> {
+    reorganize_folder(manifest, |folder| {
+        let now = hash_disk(&*folder.fs, folder.dir());
+        let changed = integrity::changed(Some(&folder.step().before.folded()), &now.folded());
+        if let Some(first) = changed.first() {
+            return Err(tr_fmt!("Another program changed files of the project folder ({}): open the project again first", first));
+        }
+        folder.lease = lease;
+        Ok(())
+    })
+}
+
+fn reorganize_folder(manifest: &Path, ready: impl FnOnce(&mut ProjectFolder) -> Result<(), String>) -> Result<(PathBuf, Saved, Loaded), String> {
     let fs: &dyn FileSystem = &fsys::Native;
     let dir = fs.canonicalize(folder_of(manifest)).map_err(|e| cannot_read(manifest, &e))?;
     let Some(name) = dir.file_name().map(|n| n.to_string_lossy().into_owned()) else {
@@ -417,7 +436,8 @@ pub fn reorganize(manifest: &Path) -> Result<(PathBuf, Saved, Loaded), String> {
     let today = openecraft_parts::date_from_unix(now(fs));
     let backup = (1..).map(|n| dir.with_file_name(if n == 1 { format!("{name}.reorganized-{today}.bak") } else { format!("{name}.reorganized-{today}-{n}.bak") })).find(|b| !fs.exists(b)).unwrap_or_default();
     // Read first: a folder that cannot be read (or is of a newer format) leaves no copy behind.
-    let folder = ProjectFolder::open(manifest)?;
+    let mut folder = ProjectFolder::open(manifest)?;
+    ready(&mut folder)?;
     let mut loaded = folder.load_to_save()?;
     copy_dir(fs, &dir, &backup)?;
     let saved = folder.save(&loaded.project)?;

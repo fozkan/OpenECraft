@@ -1,0 +1,1 @@
+- **Reorganise in the editor:** Project maintenance has a new button *Reorganise project folder*. It keeps a copy of the folder beside it, writes every file again in the current layout, removes files the project no longer needs and checks the data, while you go on working. It tells how many files changed and where the copy is; the undo steps stay (#1677).

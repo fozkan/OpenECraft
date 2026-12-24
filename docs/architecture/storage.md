@@ -867,10 +867,12 @@ parts nothing names, unused structure identifiers and page codes, dictionary ent
 unknown property rows. What the pages of a revision show is kept and listed; the projects of revisions hold parts of their own.
 `remove_resolved_state` judges the built-in checks that ran: messages of checks switched off, of message levels
 switched off and of plugins stay. `reorganize_project` is a command line / MCP tool (it needs the folder): a copy of the
-folder beside it, then a full read and save (`store::layout::reorganize`) and the data check. Not built yet: the
+folder beside it, then a full read and save (`store::layout::reorganize`) and the data check. In the editor it is a button
+of Project maintenance: a job beside the window, during which the session writes no file of the folder
+(`Session::hold_files`) and edits wait in the journal. It changes no value, so it is no undo step and the steps before
+stay; the way back is the copy. Not built yet: the
 filter by structure and the planning data of compress, removing unused library items and synchronising (3.4),
-collecting referenced files, the journal fold and the history entry (3.26); the editor's window offers compress and
-resolved state, not reorganise.
+collecting referenced files, the journal fold and the history entry (3.26); the editor's window offers all three.
 
 ## Backups and integrity
 

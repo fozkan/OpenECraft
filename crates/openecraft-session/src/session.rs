@@ -401,6 +401,8 @@ pub struct Session {
     share: Option<openecraft_core::store::share::Options>,
     /// Files of the folder another program changed that a fold kept: they are read again.
     foreign: Option<Foreign>,
+    /// Lives while a job writes the files of the folder ([`Session::hold_files`]).
+    held: std::sync::Weak<()>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -543,6 +545,21 @@ struct Foreign {
     /// The project of the last fold that kept none: what changed since is made again on the files.
     base: Project,
     files: usize,
+}
+
+/// The files of a session's folder, not written by it while this lives ([`Session::hold_files`]).
+pub struct FilesHold {
+    manifest: std::path::PathBuf,
+    lease: Option<openecraft_core::store::lease::Held>,
+    _alive: Arc<()>,
+}
+
+impl FilesHold {
+    /// Rewrites every file of the folder in the current layout after a copy of it (`layout::reorganize`), then lets
+    /// the session write again.
+    pub fn reorganize(self) -> Result<(std::path::PathBuf, openecraft_core::store::Saved, openecraft_core::store::Loaded), String> {
+        layout::reorganize_open(&self.manifest, self.lease.clone())
+    }
 }
 
 impl Drop for Session {
@@ -756,6 +773,7 @@ impl Session {
             save_error: None,
             lease: None,
             lease_folded: 0,
+            held: std::sync::Weak::new(),
             share: None,
             foreign: None,
             undecided: false,
@@ -1501,7 +1519,7 @@ impl Session {
     /// journal does not have (a project restored with unsaved changes, a client number registered).
     /// Never while the session follows a host, which folds.
     fn unfolded(&self) -> bool {
-        self.stored.is_some() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
+        self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
     }
 
     /// The history state the folder holds, confirmed by its file system or not yet.
@@ -1558,6 +1576,9 @@ impl Session {
             return false;
         }
         self.feed_journal();
+        if self.files_held() {
+            return false;
+        }
         // A host that lost the folder of a share follows the new one, which writes the files.
         if self.unfolded_since.is_none() || self.discarded || self.guest.is_some() {
             return false;
@@ -1581,6 +1602,7 @@ impl Session {
     /// The project leaves its folder: folds what the folder lacks ([`Session::fold_committed`]),
     /// or drops it once discarded.
     fn leave_folder(&mut self) {
+        self.wait_for_files();
         self.fold_committed();
         self.keep_undecided();
         if self.discarded {
@@ -1628,6 +1650,49 @@ impl Session {
         self.feed_journal();
         if self.unfolded() {
             self.fold();
+        }
+    }
+
+    /// Keeps this session from writing the files of its folder for as long as the hold lives, so that a job may
+    /// rewrite them beside the window: what is committed meanwhile goes to the journal and reaches the files after
+    /// it. The files hold the project as it is now. An error, holding nothing, when they cannot: no folder on this
+    /// computer, a branch shown, another program that writes the folder, or changes that could not be saved.
+    pub fn hold_files(&mut self) -> Result<FilesHold, String> {
+        self.not_shown()?;
+        let right = openecraft_core::collab::ProjectRight::EditProject;
+        if !self.rights.may(right) {
+            return Err(openecraft_core::collab::refusal(openecraft_core::collab::Right::title(right)));
+        }
+        let Some(manifest) = self.stored_at.clone().filter(|_| self.stored.is_some() && self.fs.is_none()) else {
+            return Err(openecraft_i18n::tr("Only a project saved in a project folder on this computer can be reorganised").into());
+        };
+        if self.files_held() {
+            return Err(openecraft_i18n::tr("The project folder is being reorganised").into());
+        }
+        if self.guest.is_some() || self.unhosted.is_some() {
+            return Err(openecraft_i18n::tr("Another program has the project folder open and writes its files: reorganise it there").into());
+        }
+        self.commit(true);
+        self.fold_now();
+        if self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
+            return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
+        }
+        let alive = Arc::new(());
+        self.held = Arc::downgrade(&alive);
+        // The first fold after it compares the files with what they are then.
+        self.stored_checked = false;
+        Ok(FilesHold { manifest, lease: self.lease.clone(), _alive: alive })
+    }
+
+    /// Whether a job writes the files of the folder ([`Session::hold_files`]).
+    pub fn files_held(&self) -> bool {
+        self.held.strong_count() > 0
+    }
+
+    /// The session is about to give up its folder: the job that writes the files ends first.
+    fn wait_for_files(&self) {
+        while self.files_held() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
     }
 
@@ -1682,7 +1747,7 @@ impl Session {
     /// shortcut: on the calling thread, only the changed files; a writer thread when a fold is
     /// seen to stop the window (plan 3-1 PR 3)
     fn fold(&mut self) {
-        if self.hold_raise() {
+        if self.files_held() || self.hold_raise() {
             return;
         }
         let (Some(base), Some(manifest)) = (&self.stored, self.stored_at.clone()) else { return };
@@ -1829,6 +1894,9 @@ impl Session {
     /// Gives the project folder a new project ID: a project of its own, which creates its
     /// objects under a client number registered with the new ID ([`copies::renew`]).
     pub fn new_project_id(&mut self) -> Result<String, String> {
+        if self.files_held() {
+            return Err(openecraft_i18n::tr("The project folder is being reorganised").into());
+        }
         let id = copies::renew(self.file_name.as_deref().map(std::path::Path::new), || self.keep_counter())?;
         self.take_project_id(id.clone());
         // The number taken is no change: it is written with the next one.

@@ -946,6 +946,7 @@ impl Session {
     /// lease of a share leaves through [`Session::leave_lost_host`]. It folds only steps, as
     /// [`Session::fold_committed`] (the project of the start stays out).
     pub(super) fn leave_host(&mut self) {
+        self.wait_for_files();
         self.leave_guest();
         if self.host.is_some() {
             self.answer_last_requests();
