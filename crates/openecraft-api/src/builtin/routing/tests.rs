@@ -1062,3 +1062,31 @@ fn a_door_crossing_keeps_its_hinge_when_hinge_and_leaves_change_in_one_step() {
     // One leaf hinged on the right: the crossing of the right leaf stays, that of the left one has no hinge.
     assert_eq!(set(&mut s, "1", "right"), [1, 0]);
 }
+
+/// #1681: a wire that its own rule leads was said to run to the door because it has control points too.
+#[test]
+fn only_a_wire_to_the_door_is_said_to_run_there() {
+    let mut s = demo();
+    let said = |s: &Session, key: &str| {
+        let an = Analysis::build(s.project().unwrap());
+        let problem = an.routing.item(key).unwrap().control_error.clone();
+        (problem, an.routing.problems.iter().filter(|p| p.message.contains("runs to the door")).count())
+    };
+    let ruled = "-K1:84|-A1:I0.2";
+    run(&mut s, "lay_route", json!({ "key": ruled, "points": [{ "face": "plate", "x": 330, "y": 480 }] })).unwrap();
+    assert_eq!(said(&s, ruled), (None, 0));
+    let duct = s.project().unwrap().layout.enclosures[0].items.iter().find(|i| i.kind == panel::ItemKind::Duct && i.w > i.h && i.y > 400.0).unwrap().id;
+    run(&mut s, "add_route_rule", json!({ "wire": ruled, "through": duct.to_string() })).unwrap();
+    assert_eq!(said(&s, ruled), (None, 0));
+    let rules = run(&mut s, "list_route_rules", json!({})).unwrap();
+    assert!(rules.to_string().contains("whose control points are not used"), "{rules}");
+    // From one device on the door to another: its points in the cabinet cannot lead it.
+    let an = Analysis::build(s.project().unwrap());
+    let on_door = an.wiring.iter().find(|w| w.door.0.is_some() && w.door.1.is_some()).map(routing3d::wire_key).unwrap();
+    let layout = &mut s.project_mut().unwrap().layout;
+    let mut control = layout.controls[0].clone();
+    control.key = on_door.as_str().into();
+    layout.controls.push(control);
+    let (problem, count) = said(&s, &on_door);
+    assert!(problem.is_some_and(|p| p.contains("runs to the door")) && count == 1);
+}

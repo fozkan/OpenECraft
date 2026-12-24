@@ -2082,7 +2082,9 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         if hand.is_none() {
             problems.extend(blocked.iter().map(|&(i, have)| Problem { level: Level::Warning, message: manual::blocked_message(job.kind, &job.label, &job.ends[i].tag, have, job.straight[i] + radius), target: job.target }));
         }
-        if known && controls.get(job.key.as_str()).is_some_and(|c| !c.is_empty()) {
+        // One led by a routing rule keeps to its ducts: the check of the rules says that its points are not used.
+        let ruled = job.wire.is_some_and(|wi| wiring[wi].ruled.led);
+        if known && !ruled && controls.get(job.key.as_str()).is_some_and(|c| !c.is_empty()) {
             let message = tr_fmt!("{} {} runs to the door: it cannot be led through its control points. Remove them.", job.kind.title(), job.label);
             item.control_error.get_or_insert_with(|| message.clone());
             problems.push(Problem { level: Level::Error, message, target: job.target });
