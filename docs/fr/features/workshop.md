@@ -29,3 +29,7 @@ en 3D, son emplacement, sa taille et son article, et l'avancement. Les élément
 marqués comme montés ou comme problème (avec une note) ; les éléments déplacés ou
 dotés d'un autre article après leur montage sont signalés par le contrôle. Commandes
 `mounting_list`, `mark_mounted` et `remove_old_mounting_marks` ; liste de contrôle avec état en CSV.
+
+Un fil ou un élément cliqué dans la vue 2D ou 3D est rendu visible dans sa liste de
+contrôle ; Paramètres › Apparence › *Faire défiler jusqu'au fil ou composant sélectionné*
+désactive ce comportement.

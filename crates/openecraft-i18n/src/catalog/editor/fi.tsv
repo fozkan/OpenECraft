@@ -188,6 +188,7 @@ A template sets the page type, plot frame, title block, structure and descriptio
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Riviliitinrima ilman liittimiä: lisää siihen varariviliittimiä tai sijoita liittimiä sen tunnuksella
 A value of its own ({}) is kept but does not apply: the definition allows no value per object	Oma arvo ({}) säilytetään, mutta se ei ole voimassa: määritys ei salli objektikohtaista arvoa
 A way through free air costs this many times the way in a duct or routing path	Reitti vapaan tilan kautta maksaa tämän verran kertaa enemmän kuin reitti kourussa tai reitityspolulla
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Keskuksen 2D- tai 3D-näkymässä napsautettu johdin tai komponentti tuodaan näkyviin tarkistuslistassa
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Työalue rajaa navigaattorin sivut ja laitteet osaan projektia. Suodattimet: tyhjä = mikä tahansa, * = mitkä tahansa merkit; A1 kattaa myös A1.2:n.
 A, B, ... Z, AA or 01, 02, ...	A, B, ... Z, AA tai 01, 02, ...
 AI agents on this computer (MCP)	Tämän tietokoneen tekoälyagentit (MCP)
@@ -3348,6 +3349,7 @@ Scheme name	Mallin nimi
 Scheme placed again at {} symbols	Skeema sijoitettiin uudelleen {} symboliin
 Scheme {}	Malli {}
 Screws, nuts, washers and rivet nuts of the fixing points	Kiinnityspisteiden ruuvit, mutterit, aluslevyt ja niittimutterit
+Scroll to the selected wire or component	Vieritä valittuun johtimeen tai komponenttiin
 Scrolling	Vieritys
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Vieritys panoroi kaikkiin suuntiin; zoomaa nipistämällä tai Ctrl + vierityksellä.
 Scrolling up and down pans sideways	Vieritys ylös ja alas panoroi sivuttain

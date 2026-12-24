@@ -124,6 +124,7 @@ A template of this name is replaced.	Um modelo com este nome é substituído.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Um modelo define o tipo de página, a moldura de plotagem, o selo, a estrutura e a descrição de uma nova página e posiciona seu conteúdo.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Uma régua de bornes sem bornes: adicione bornes de reserva ou posicione bornes com a sua designação
 A way through free air costs this many times the way in a duct or routing path	Um caminho ao ar livre custa este número de vezes o caminho em uma canaleta ou caminho de roteamento
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Um fio ou componente clicado na vista 2D ou 3D do painel fica visível na lista de verificação
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Uma área de trabalho limita as páginas e os dispositivos no navegador a uma parte do projeto. Filtros: vazio = qualquer, * = quaisquer caracteres; A1 também abrange A1.2.
 AI agents on this computer (MCP)	Agentes de IA neste computador (MCP)
 AI assistant	Assistente de IA
@@ -2585,6 +2586,7 @@ Scheme name	Nome do esquema
 Scheme placed again at {} symbols	Esquema posicionado novamente em {} símbolos
 Scheme {}	Esquema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Parafusos, porcas, arruelas e porcas rebite dos pontos de fixação
+Scroll to the selected wire or component	Rolar até o fio ou componente selecionado
 Scrolling	Rolagem
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	A rolagem move a vista em todas as direções; faça pinça ou Ctrl + rolagem para aplicar zoom.
 Scrolling up and down pans sideways	Rolar para cima e para baixo move a vista para os lados

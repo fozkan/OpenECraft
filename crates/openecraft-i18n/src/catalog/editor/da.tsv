@@ -124,6 +124,7 @@ A template of this name is replaced.	En skabelon med dette navn erstattes.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	En skabelon angiver sidetype, plotramme, tegningshoved, struktur og beskrivelse for en ny side og placerer dens indhold.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	En klemrække uden klemmer: tilføj reserveklemmer, eller placér klemmer med dens mærkning
 A way through free air costs this many times the way in a duct or routing path	En vej gennem fri luft koster så mange gange mere end vejen i en kanal eller føringsvej
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	En ledning eller komponent, der klikkes på i 2D- eller 3D-visningen af tavlen, bliver synlig i tjeklisten
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Et arbejdsområde begrænser siderne og enhederne i navigatoren til en del af projektet. Filtre: tom = alle, * = vilkårlige tegn; A1 omfatter også A1.2.
 AI agents on this computer (MCP)	AI-agenter på denne computer (MCP)
 AI assistant	AI-assistent
@@ -2585,6 +2586,7 @@ Scheme name	Skemanavn
 Scheme placed again at {} symbols	Skema placeret igen ved {} symboler
 Scheme {}	Skema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Skruer, møtrikker, skiver og nittemøtrikker til fastgørelsespunkterne
+Scroll to the selected wire or component	Rul til den valgte ledning eller komponent
 Scrolling	Rulning
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Rulning panorerer i alle retninger; knib eller Ctrl + rulning for at zoome.
 Scrolling up and down pans sideways	Rulning op og ned panorerer sidelæns

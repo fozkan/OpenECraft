@@ -1,0 +1,1 @@
+- **Checklist follows the selection:** a wire clicked in the 2D or 3D view of the panel layout is scrolled into view in the wiring checklist, and a component in the mounting checklist. Settings › Appearance › *Scroll to the selected wire or component* turns this off.

@@ -124,6 +124,7 @@ A template of this name is replaced.	Šablona s tímto názvem bude nahrazena.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Šablona určuje typ stránky, rámeček výkresu, rohové razítko, strukturu a popis nové stránky a umístí její obsah.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Svorkovnice bez svorek: přidejte rezervní svorky nebo umístěte svorky s jejím označením
 A way through free air costs this many times the way in a duct or routing path	Cesta volným prostorem stojí tolikrát více než cesta v kanálu nebo trase vedení
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Vodič nebo komponenta, na které kliknete ve 2D nebo 3D pohledu rozvaděče, se zobrazí v kontrolním seznamu
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Pracovní oblast omezí stránky a přístroje v navigátoru na část projektu. Filtry: prázdné = libovolné, * = libovolné znaky; A1 zahrnuje i A1.2.
 AI agents on this computer (MCP)	Agenti AI na tomto počítači (MCP)
 AI assistant	Asistent AI
@@ -2585,6 +2586,7 @@ Scheme name	Název schématu
 Scheme placed again at {} symbols	Schéma znovu umístěno u {} symbolů
 Scheme {}	Schéma {}
 Screws, nuts, washers and rivet nuts of the fixing points	Šrouby, matice, podložky a nýtovací matice upevňovacích bodů
+Scroll to the selected wire or component	Posunout na vybraný vodič nebo komponentu
 Scrolling	Posouvání
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Posouvání posouvá pohled všemi směry; přiblížení sevřením prstů nebo Ctrl + posouvání.
 Scrolling up and down pans sideways	Posouvání nahoru a dolů posouvá do strany

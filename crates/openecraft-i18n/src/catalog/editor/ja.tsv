@@ -123,6 +123,7 @@ A template of this name is replaced.	この名前のテンプレートは置き�
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	テンプレートは、新しいページのページタイプ、図枠、表題欄、構造、説明を設定し、その内容を配置します。
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	端子のない端子台：予備端子を追加するか、その記号で端子を配置します
 A way through free air costs this many times the way in a duct or routing path	空中を通る経路のコストは、ダクトまたは配線経路を通る場合のこの倍数になります
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	2D または 3D ビューでクリックした電線または部品をチェックリストに表示します
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	作業領域は、ナビゲーター内のページとデバイスをプロジェクトの一部に限定します。フィルター: 空 = すべて、* = 任意の文字。A1 は A1.2 も含みます。
 AI agents on this computer (MCP)	このコンピューター上の AI エージェント (MCP)
 AI assistant	AI アシスタント
@@ -2508,6 +2509,7 @@ Scheme name	スキーム名
 Scheme placed again at {} symbols	スキームを {} 個のシンボルに再配置しました
 Scheme {}	スキーム {}
 Screws, nuts, washers and rivet nuts of the fixing points	固定ポイントのねじ、ナット、ワッシャー、リベットナット
+Scroll to the selected wire or component	選択した電線または部品までスクロール
 Scrolling	スクロール
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	スクロールで全方向にパンします。ズームはピンチまたは Ctrl + スクロールで行います。
 Scrolling up and down pans sideways	上下スクロールで横にパン

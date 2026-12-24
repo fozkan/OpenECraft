@@ -123,6 +123,7 @@ A template of this name is replaced.	将替换同名模板。
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	模板设置新页的页类型、图框、标题栏、结构和描述，并放置其内容。
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	没有端子的端子排：向其添加备用端子，或用其标识放置端子
 A way through free air costs this many times the way in a duct or routing path	穿过自由空间的路径成本是线槽或布线路径中的这么多倍
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	在 2D 或 3D 视图中点击的导线或元件会显示在检查清单中
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	工作区将导航器中的页和设备限定为项目的一部分。筛选：空 = 任意，* = 任意字符；A1 也包括 A1.2。
 AI agents on this computer (MCP)	此计算机上的 AI 智能体（MCP）
 AI assistant	AI 助手
@@ -2502,6 +2503,7 @@ Scheme name	方案名称
 Scheme placed again at {} symbols	已在 {} 个符号处重新放置方案
 Scheme {}	方案 {}
 Screws, nuts, washers and rivet nuts of the fixing points	固定点的螺钉、螺母、垫圈和拉铆螺母
+Scroll to the selected wire or component	滚动到所选导线或元件
 Scrolling	滚动
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	滚动可向任意方向平移视图；双指捏合或 Ctrl + 滚动进行缩放。
 Scrolling up and down pans sideways	上下滚动时横向平移

@@ -125,6 +125,7 @@ A template of this name is replaced.	Az ilyen nevű sablon lecserélődik.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	A sablon meghatározza egy új oldal típusát, rajzkeretét, szövegmezőjét, struktúráját és leírását, és elhelyezi a tartalmát.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Sorkapocsléc sorkapcsok nélkül: adjon hozzá tartalék sorkapcsokat, vagy helyezzen el sorkapcsokat a jelölésével
 A way through free air costs this many times the way in a duct or routing path	A szabad téren át vezető út ennyiszer többe kerül, mint a csatornában vagy fektetési úton vezető
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	A szekrény 2D vagy 3D nézetében kattintott vezeték vagy komponens láthatóvá válik az ellenőrzőlistában
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	A munkaterület a navigátorban az oldalakat és készülékeket a projekt egy részére korlátozza. Szűrők: üres = bármi, * = tetszőleges karakterek; az A1 az A1.2-t is lefedi.
 AI agents on this computer (MCP)	MI-ügynökök ezen a számítógépen (MCP)
 AI assistant	MI-asszisztens
@@ -2590,6 +2591,7 @@ Scheme name	Séma neve
 Scheme placed again at {} symbols	Séma újra elhelyezve {} szimbólumon
 Scheme {}	{} séma
 Screws, nuts, washers and rivet nuts of the fixing points	A rögzítési pontok csavarjai, anyái, alátétei és szegecsanyái
+Scroll to the selected wire or component	Görgetés a kijelölt vezetékhez vagy komponenshez
 Scrolling	Görgetés
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	A görgetés minden irányba mozgatja a nézetet; nagyításhoz csippentsen, vagy használja a Ctrl + görgetést.
 Scrolling up and down pans sideways	A fel-le görgetés oldalra mozgat

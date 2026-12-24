@@ -124,6 +124,7 @@ A template of this name is replaced.	Un șablon cu acest nume va fi înlocuit.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Un șablon setează tipul paginii, chenarul, cartușul, structura și descrierea unei pagini noi și îi plasează conținutul.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Un șir de borne fără borne: adăugați borne de rezervă sau plasați borne cu marcajul său
 A way through free air costs this many times the way in a duct or routing path	Un traseu prin aer liber costă de atâtea ori mai mult decât un traseu într-un canal sau pe o cale de pozare
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Un fir sau o componentă pe care se face clic în vederea 2D sau 3D a tabloului devine vizibilă în lista de verificare
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	O zonă de lucru limitează paginile și dispozitivele din navigator la o parte a proiectului. Filtre: gol = oricare, * = orice caractere; A1 include și A1.2.
 AI agents on this computer (MCP)	Agenți IA pe acest computer (MCP)
 AI assistant	Asistent IA
@@ -2585,6 +2586,7 @@ Scheme name	Nume schemă
 Scheme placed again at {} symbols	Schemă replasată la {} simboluri
 Scheme {}	Schema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Șuruburi, piulițe, șaibe și piulițe nituite ale punctelor de fixare
+Scroll to the selected wire or component	Derulează la firul sau componenta selectată
 Scrolling	Derulare
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Derularea deplasează vederea în orice direcție; ciupiți sau Ctrl + derulare pentru mărire.
 Scrolling up and down pans sideways	Derularea în sus și în jos deplasează lateral

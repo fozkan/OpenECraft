@@ -124,6 +124,7 @@ A template of this name is replaced.	Bu ada sahip bir şablon değiştirilir.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Şablon, yeni bir sayfanın sayfa tipini, çizim çerçevesini, antetini, yapısını ve açıklamasını belirler ve içeriğini yerleştirir.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Klemenssiz bir klemens şeridi: yedek klemens ekleyin veya klemensleri onun etiketiyle yerleştirin
 A way through free air costs this many times the way in a duct or routing path	Serbest havadan geçen bir yol, kanal veya yönlendirme yolundaki yolun bu kadar katı maliyetlidir
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Panonun 2D veya 3D görünümünde tıklanan kablo veya bileşen kontrol listesinde görünür hale getirilir
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Çalışma alanı, gezgindeki sayfaları ve cihazları projenin bir bölümüyle sınırlar. Filtreler: boş = herhangi, * = herhangi karakterler; A1, A1.2'yi de kapsar.
 AI agents on this computer (MCP)	Bu bilgisayardaki yapay zeka ajanları (MCP)
 AI assistant	Yapay zeka asistanı
@@ -2597,6 +2598,7 @@ Scheme name	Düzen adı
 Scheme placed again at {} symbols	Şema {} sembole yeniden yerleştirildi
 Scheme {}	Düzen {}
 Screws, nuts, washers and rivet nuts of the fixing points	Sabitleme noktalarının vidaları, somunları, pulları ve perçin somunları
+Scroll to the selected wire or component	Seçilen kabloya veya bileşene kaydır
 Scrolling	Kaydırma
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Kaydırma görünümü her yöne kaydırır; yakınlaştırmak için kıstırın veya Ctrl + kaydırma kullanın.
 Scrolling up and down pans sideways	Yukarı ve aşağı kaydırma yana kaydırır

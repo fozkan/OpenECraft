@@ -26,3 +26,6 @@ the current item highlighted in 3D, its place, size and part, and the progress.
 Items are marked as mounted or as a problem (with a note); items moved or given
 another part after they were mounted are flagged by the check. Commands
 `mounting_list`, `mark_mounted` and `remove_old_mounting_marks`; checklist with state as CSV.
+
+A wire or item clicked in the 2D or 3D view is scrolled into view in its checklist;
+Settings › Appearance › *Scroll to the selected wire or component* turns this off.

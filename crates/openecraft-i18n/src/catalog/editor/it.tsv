@@ -124,6 +124,7 @@ A template of this name is replaced.	Un modello con questo nome verrà sostituit
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Un modello imposta il tipo di pagina, la cornice di stampa, il cartiglio, la struttura e la descrizione di una nuova pagina e ne posiziona il contenuto.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Una morsettiera senza morsetti: aggiungi morsetti di riserva o posiziona morsetti con la sua sigla
 A way through free air costs this many times the way in a duct or routing path	Un percorso in aria libera costa questo numero di volte il percorso in una canalina o in un percorso di instradamento
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Un filo o componente cliccato nella vista 2D o 3D del quadro viene reso visibile nella lista di controllo
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Un'area di lavoro limita le pagine e i dispositivi nel navigatore a una parte del progetto. Filtri: vuoto = qualsiasi, * = qualsiasi carattere; A1 comprende anche A1.2.
 AI agents on this computer (MCP)	Agenti IA su questo computer (MCP)
 AI assistant	Assistente IA
@@ -2585,6 +2586,7 @@ Scheme name	Nome dello schema
 Scheme placed again at {} symbols	Schema posizionato di nuovo su {} simboli
 Scheme {}	Schema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Viti, dadi, rondelle e inserti filettati dei punti di fissaggio
+Scroll to the selected wire or component	Scorri fino al filo o componente selezionato
 Scrolling	Scorrimento
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Lo scorrimento sposta la vista in ogni direzione; pizzicare o Ctrl + scorrimento per lo zoom.
 Scrolling up and down pans sideways	Lo scorrimento in su e in giù sposta di lato

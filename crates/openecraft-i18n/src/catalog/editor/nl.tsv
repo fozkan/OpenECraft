@@ -124,6 +124,7 @@ A template of this name is replaced.	Een sjabloon met deze naam wordt vervangen.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Een sjabloon bepaalt het paginatype, het plotkader, het titelblok, de structuur en de beschrijving van een nieuwe pagina en plaatst de inhoud ervan.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Een klemmenstrook zonder klemmen: voeg reserveklemmen toe of plaats klemmen met zijn kenmerk
 A way through free air costs this many times the way in a duct or routing path	Een weg vrij door de lucht kost zoveel keer de weg in een goot of routeringspad
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Een draad of component die in de 2D- of 3D-weergave van de kast wordt aangeklikt, wordt zichtbaar in de checklist
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Een werkgebied beperkt de pagina's en apparaten in de navigator tot een deel van het project. Filters: leeg = alles, * = willekeurige tekens; A1 omvat ook A1.2.
 AI agents on this computer (MCP)	AI-agents op deze computer (MCP)
 AI assistant	AI-assistent
@@ -2585,6 +2586,7 @@ Scheme name	Naam van het schema
 Scheme placed again at {} symbols	Schema opnieuw geplaatst bij {} symbolen
 Scheme {}	Schema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Schroeven, moeren, ringen en blindklinkmoeren van de bevestigingspunten
+Scroll to the selected wire or component	Naar de geselecteerde draad of component scrollen
 Scrolling	Scrollen
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Scrollen verschuift in elke richting; knijpen of Ctrl + scrollen om te zoomen.
 Scrolling up and down pans sideways	Op en neer scrollen verschuift zijwaarts

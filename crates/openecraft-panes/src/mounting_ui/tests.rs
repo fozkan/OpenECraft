@@ -207,3 +207,47 @@ fn the_workbench_writes_no_larger_than_a_heading() {
     assert!(sizes.iter().all(|&s| s <= heading), "{sizes:?} larger than the heading {heading}");
     assert!(sizes.contains(&heading), "the title is a heading");
 }
+
+/// Draws frames of `f` in a short window until its scrolling has ended; the texts seen whole in the last one.
+fn texts_seen(ctx: &egui::Context, mut f: impl FnMut(&mut egui::Ui)) -> Vec<String> {
+    fn walk(shape: &egui::Shape, clip: egui::Rect, seen: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| walk(s, clip, seen)),
+            egui::Shape::Text(t) if clip.contains_rect(t.visual_bounding_rect()) => seen.push(t.galley.text().to_string()),
+            _ => {}
+        }
+    }
+    let mut seen = Vec::new();
+    for _ in 0..20 {
+        let time = ctx.input(|i| i.time) + 0.1;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 600.))), time: Some(time), ..Default::default() }, &mut f);
+        seen.clear();
+        std::mem::take(&mut out.shapes).iter().for_each(|s| walk(&s.shape, s.clip_rect, &mut seen));
+        out.drop_without_applying_deltas();
+    }
+    seen
+}
+
+/// Issue #1657: the list scrolls to an item picked in the 2D or 3D view, unless the setting is off.
+#[test]
+fn the_checklist_scrolls_to_an_item_picked_in_the_view() {
+    let session = demo(demo_project());
+    for follow in [true, false] {
+        let (mut st, mut panel) = (MountingUi { active: true, filter: Filter::All, follow, ..Default::default() }, PanelUi::default());
+        let steps = st.steps(&session.prj);
+        let last = steps.last().unwrap();
+        let it = item_of(&session.prj, last);
+        let (title, place) = (format!("{}\n", mounting::item_title(it)), format!("X {:.0} · Y {:.0} ·", it.x, it.y));
+        let ctx = egui::Context::default();
+        let mut seen = |panel: &mut PanelUi| {
+            let texts = texts_seen(&ctx, |ui| {
+                st.sync(&session.prj, panel);
+                st.checklist(ui, &session.prj, panel);
+            });
+            texts.iter().any(|t| t.starts_with(&title) && t.contains(&place))
+        };
+        assert!(!seen(&mut panel), "the last item is below the list");
+        panel.selection = [last.id].into_iter().collect();
+        assert_eq!(seen(&mut panel), follow);
+    }
+}

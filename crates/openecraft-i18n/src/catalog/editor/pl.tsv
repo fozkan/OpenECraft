@@ -124,6 +124,7 @@ A template of this name is replaced.	Szablon o tej nazwie zostanie zastąpiony.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Szablon ustawia typ strony, ramkę rysunku, tabliczkę rysunkową, strukturę i opis nowej strony oraz umieszcza jej zawartość.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Listwa zaciskowa bez zacisków: dodaj zaciski rezerwowe lub umieść zaciski z jej oznaczeniem
 A way through free air costs this many times the way in a duct or routing path	Droga w wolnej przestrzeni kosztuje tyle razy więcej niż droga w kanale lub ścieżce prowadzenia
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Przewód lub element kliknięty w widoku 2D lub 3D szafy staje się widoczny na liście kontrolnej
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Obszar roboczy ogranicza strony i urządzenia w nawigatorze do części projektu. Filtry: puste = dowolne, * = dowolne znaki; A1 obejmuje również A1.2.
 AI agents on this computer (MCP)	Agenci AI na tym komputerze (MCP)
 AI assistant	Asystent AI
@@ -2586,6 +2587,7 @@ Scheme name	Nazwa wzorca
 Scheme placed again at {} symbols	Umieszczono ponownie schemat przy {} symbolach
 Scheme {}	Wzorzec {}
 Screws, nuts, washers and rivet nuts of the fixing points	Śruby, nakrętki, podkładki i nitonakrętki punktów mocowania
+Scroll to the selected wire or component	Przewiń do wybranego przewodu lub elementu
 Scrolling	Przewijanie
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Przewijanie przesuwa widok w każdym kierunku; aby powiększyć, zsuń palce lub użyj Ctrl + przewijania.
 Scrolling up and down pans sideways	Przewijanie w górę i w dół przesuwa w bok

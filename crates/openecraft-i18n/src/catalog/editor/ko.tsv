@@ -123,6 +123,7 @@ A template of this name is replaced.	이 이름의 템플릿이 교체됩니다.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	템플릿은 새 페이지의 페이지 유형, 플롯 프레임, 표제란, 구조 및 설명을 설정하고 내용을 배치합니다.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	단자가 없는 단자대: 예비 단자를 추가하거나 해당 기호로 단자를 배치합니다
 A way through free air costs this many times the way in a duct or routing path	자유 공간을 지나는 경로의 비용이 덕트나 배선 경로를 지나는 경우의 몇 배인지
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	2D 또는 3D 보기에서 클릭한 전선 또는 부품을 체크리스트에 표시합니다
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	작업 영역은 탐색기의 페이지와 장치를 프로젝트의 일부로 제한합니다. 필터: 비우면 모두, * = 임의의 문자. A1은 A1.2도 포함합니다.
 AI agents on this computer (MCP)	이 컴퓨터의 AI 에이전트(MCP)
 AI assistant	AI 어시스턴트
@@ -2505,6 +2506,7 @@ Scheme name	스키마 이름
 Scheme placed again at {} symbols	심볼 {}개에 스키마를 다시 배치했습니다
 Scheme {}	스키마 {}
 Screws, nuts, washers and rivet nuts of the fixing points	고정점의 나사, 너트, 와셔 및 리벳 너트
+Scroll to the selected wire or component	선택한 전선 또는 부품으로 스크롤
 Scrolling	스크롤
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	스크롤하면 모든 방향으로 화면을 이동합니다. 확대/축소는 핀치 또는 Ctrl + 스크롤로 합니다.
 Scrolling up and down pans sideways	위아래 스크롤로 옆으로 이동

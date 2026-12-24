@@ -4,6 +4,8 @@ use super::*;
 impl App {
     /// Before the panes are drawn: the assistants mark what is done in the 3D view.
     pub(super) fn layout_frame(&mut self) {
+        self.wiring_ui.follow = self.shell.checklist_follows;
+        self.mounting_ui.follow = self.shell.checklist_follows;
         let workshop = self.pane_shown(Pane::WiringChecklist) || self.pane_shown(Pane::WiringWorkbench);
         if !workshop {
             self.panel_ui.done_wires.clear();

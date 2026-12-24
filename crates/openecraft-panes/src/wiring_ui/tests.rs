@@ -190,3 +190,47 @@ fn the_workbench_writes_no_larger_than_a_heading() {
     assert!(sizes.iter().all(|&s| s <= heading), "{sizes:?} larger than the heading {heading}");
     assert!(sizes.contains(&heading), "the title is a heading");
 }
+
+/// Draws frames of `f` in a short window until its scrolling has ended; the texts seen whole in the last one.
+fn texts_seen(ctx: &egui::Context, mut f: impl FnMut(&mut egui::Ui)) -> Vec<String> {
+    fn walk(shape: &egui::Shape, clip: egui::Rect, seen: &mut Vec<String>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| walk(s, clip, seen)),
+            egui::Shape::Text(t) if clip.contains_rect(t.visual_bounding_rect()) => seen.push(t.galley.text().to_string()),
+            _ => {}
+        }
+    }
+    let mut seen = Vec::new();
+    for _ in 0..20 {
+        let time = ctx.input(|i| i.time) + 0.1;
+        let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(400., 600.))), time: Some(time), ..Default::default() }, &mut f);
+        seen.clear();
+        std::mem::take(&mut out.shapes).iter().for_each(|s| walk(&s.shape, s.clip_rect, &mut seen));
+        out.drop_without_applying_deltas();
+    }
+    seen
+}
+
+/// Issue #1657: the list scrolls to a wire picked in the 2D or 3D view, unless the setting is off.
+#[test]
+fn the_checklist_scrolls_to_a_wire_picked_in_the_view() {
+    let session = demo(openecraft_core::sample::demo_project());
+    for follow in [true, false] {
+        let (mut st, mut panel) = (WiringUi { filter: Filter::All, follow, ..Default::default() }, PanelUi::default());
+        let steps = st.steps(&session.prj, &session.analysis);
+        let last = &session.analysis.wiring[steps.last().unwrap().wire];
+        let title = format!("{} – {}\n", last.from, last.to);
+        let ctx = egui::Context::default();
+        let mut seen = |panel: &mut PanelUi| {
+            let texts = texts_seen(&ctx, |ui| {
+                st.sync(&session.prj, &session.analysis, panel);
+                st.checklist(ui, &session.prj, &session.analysis, panel);
+            });
+            assert_eq!(st.current, panel.selected_wire);
+            texts.iter().any(|t| t.starts_with(&title))
+        };
+        assert!(!seen(&mut panel), "the last wire is below the list");
+        panel.selected_wire = Some(last.key());
+        assert_eq!(seen(&mut panel), follow);
+    }
+}

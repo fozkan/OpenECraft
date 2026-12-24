@@ -86,6 +86,10 @@ pub struct WiringUi {
     pub show_others: bool,
     /// The details of the current wire are hidden (the app keeps it).
     pub details_hidden: bool,
+    /// The checklist scrolls to the wire picked in the 2D or 3D view (the app keeps it).
+    pub follow: bool,
+    /// The checklist scrolls to the current wire when it is drawn next.
+    scroll: bool,
     note: String,
     /// Export of the checklist as CSV requested.
     pub export: bool,
@@ -283,6 +287,7 @@ impl WiringUi {
     pub fn sync(&mut self, prj: &Project, an: &Analysis, panel: &mut PanelUi) {
         if panel.selected_wire.is_some() && panel.selected_wire != self.current {
             self.current = panel.selected_wire.clone();
+            self.scroll = self.follow;
             if let Some(i) = self.current_index(an) {
                 self.note = wiring::mark_of(prj, &an.wiring[i]).map(|m| m.note.clone()).unwrap_or_default();
             }
@@ -386,6 +391,8 @@ impl WiringUi {
         });
         let steps = self.steps(prj, an);
         let current = self.current_index(an);
+        // A picked wire the filter hides has no row: the list stays where it is.
+        let scroll = std::mem::take(&mut self.scroll);
         let mut clicked: Option<usize> = None;
         let mut toggled: Option<usize> = None;
         let surf = crate::style::tones(ui.visuals());
@@ -402,7 +409,7 @@ impl WiringUi {
                     .stroke(Stroke::new(if selected { 1.5 } else { 1.0 }, if selected { surf.accent_fg } else { surf.card_border }))
                     .corner_radius(egui::CornerRadius::same(8))
                     .inner_margin(egui::Margin::symmetric(8, 6));
-                frame.show(ui, |ui| {
+                let row = frame.show(ui, |ui| {
                     ui.set_min_width(ui.available_width());
                     ui.horizontal(|ui| {
                         let tip = if s.status == Status::Open { tr("Mark as wired") } else { tr("Mark as open") };
@@ -421,6 +428,9 @@ impl WiringUi {
                         }
                     });
                 });
+                if selected && scroll {
+                    row.response.scroll_to_me(None);
+                }
             }
         });
         if let Some(i) = toggled {

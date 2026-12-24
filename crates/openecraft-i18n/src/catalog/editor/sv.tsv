@@ -124,6 +124,7 @@ A template of this name is replaced.	En mall med det här namnet ersätts.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	En mall anger sidtyp, ritningsram, namnruta, struktur och beskrivning för en ny sida och placerar dess innehåll.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	En plintrad utan plintar: lägg till reservplintar eller placera plintar med dess beteckning
 A way through free air costs this many times the way in a duct or routing path	En väg genom fri luft kostar så här många gånger vägen i en kanal eller dragningsväg
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	En ledare eller komponent som klickas i skåpets 2D- eller 3D-vy blir synlig i checklistan
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Ett arbetsområde begränsar sidorna och apparaterna i navigatorn till en del av projektet. Filter: tomt = valfritt, * = valfria tecken; A1 omfattar även A1.2.
 AI agents on this computer (MCP)	AI-agenter på den här datorn (MCP)
 AI assistant	AI-assistent
@@ -2585,6 +2586,7 @@ Scheme name	Schemanamn
 Scheme placed again at {} symbols	Schemat placerat igen på {} symboler
 Scheme {}	Schema {}
 Screws, nuts, washers and rivet nuts of the fixing points	Skruvar, muttrar, brickor och nitmuttrar för fästpunkterna
+Scroll to the selected wire or component	Rulla till den valda ledaren eller komponenten
 Scrolling	Rullning
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Rullning panorerar åt alla håll; nyp eller Ctrl + rullning för att zooma.
 Scrolling up and down pans sideways	Rullning upp och ned panorerar i sidled

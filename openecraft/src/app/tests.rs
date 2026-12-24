@@ -229,6 +229,15 @@ fn the_unsaved_state_is_stored_with_the_shell() {
 }
 
 #[test]
+fn the_checklist_setting_is_stored_with_the_shell() {
+    let shell = ShellState { checklist_follows: false, ..Default::default() };
+    let stored: ShellState = serde_json::from_str(&serde_json::to_string(&shell).unwrap()).unwrap();
+    assert!(!stored.checklist_follows);
+    let old: ShellState = serde_json::from_str("{}").unwrap();
+    assert!(old.checklist_follows, "on unless switched off");
+}
+
+#[test]
 fn the_schematic_crosshair_setting_is_stored_with_the_shell() {
     let shell = ShellState { full_crosshair: true, ..Default::default() };
     let stored: ShellState = serde_json::from_str(&serde_json::to_string(&shell).unwrap()).unwrap();

@@ -124,6 +124,7 @@ A template of this name is replaced.	Шаблон із цією назвою б�
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Шаблон задає тип сторінки, рамку аркуша, основний напис, структуру й опис нової сторінки та розміщує її вміст.
 A terminal strip without terminals: add spare terminals to it, or place terminals with its tag	Клемна колодка без клем: додайте резервні клеми або розмістіть клеми з її позначенням
 A way through free air costs this many times the way in a duct or routing path	Шлях у вільному просторі коштує в стільки разів більше, ніж у каналі чи на трасі прокладання
+A wire or component clicked in the 2D or 3D view of the panel layout is brought into view in the checklist of the Wiring workspace	Провід або компонент, вибраний клацанням у 2D- або 3D-вигляді шафи, стає видимим у контрольному списку
 A work area limits the pages and devices in the navigator to a part of the project. Filters: empty = any, * = any characters; A1 also covers A1.2.	Робоча область обмежує сторінки й пристрої в навігаторі частиною проєкту. Фільтри: порожньо = будь-що, * = будь-які символи; A1 охоплює також A1.2.
 AI agents on this computer (MCP)	ШІ-агенти на цьому комп'ютері (MCP)
 AI assistant	ШІ-помічник
@@ -2584,6 +2585,7 @@ Scheme name	Назва схеми
 Scheme placed again at {} symbols	Схему знову розміщено на символах: {}
 Scheme {}	Схема {}
 Screws, nuts, washers and rivet nuts of the fixing points	Гвинти, гайки, шайби та заклепкові гайки точок кріплення
+Scroll to the selected wire or component	Прокручувати до вибраного проводу або компонента
 Scrolling	Прокручування
 Scrolling pans in every direction; pinch or Ctrl + scroll to zoom.	Прокручування зсуває вигляд у будь-якому напрямку; для масштабування зведіть пальці або скористайтеся Ctrl + прокручуванням.
 Scrolling up and down pans sideways	Прокручування вгору й вниз зсуває вбік

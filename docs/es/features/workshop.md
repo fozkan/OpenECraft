@@ -29,3 +29,7 @@ artículo, y el progreso. Los elementos se marcan como montados o como problema 
 nota); la comprobación señala los elementos movidos o a los que se asignó otro artículo
 después de haberse montado. Comandos `mounting_list`, `mark_mounted` y `remove_old_mounting_marks`; lista de
 comprobación con estado como CSV.
+
+Un hilo o elemento pulsado en la vista 2D o 3D se hace visible en su lista de
+comprobación; Ajustes › Apariencia › *Desplazarse hasta el hilo o componente seleccionado*
+lo desactiva.

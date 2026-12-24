@@ -30,3 +30,7 @@ Elemente werden als montiert oder als Problem (mit einer Notiz) markiert; Elemen
 verschoben wurden oder einen anderen Artikel erhalten haben, nachdem sie montiert
 waren, werden von der Prüfung gemeldet. Befehle `mounting_list`, `mark_mounted` und `remove_old_mounting_marks`;
 Checkliste mit Status als CSV.
+
+Ein in der 2D- oder 3D-Ansicht angeklickter Draht oder ein Element wird in seiner
+Checkliste ins Bild geblättert; Einstellungen › Erscheinungsbild › *Zum ausgewählten Draht oder
+Betriebsmittel blättern* schaltet dies ab.
