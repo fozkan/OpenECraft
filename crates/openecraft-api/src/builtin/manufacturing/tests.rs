@@ -143,6 +143,27 @@ fn handoff_feedback_and_status() {
     assert!(cut.rows.is_empty());
 }
 
+/// #1683: the bars of a busbar system were listed as 12 x 5 mm whatever its part said.
+#[test]
+fn the_cutting_list_names_the_profile_of_a_busbar_system_or_says_it_is_unknown() {
+    use openecraft_core::panel::{ItemKind, PanelItem};
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    prj.layout.enclosures[0].items.push(PanelItem { id, kind: ItemKind::Busbar, part: "GEN.BB-3X20X5".into(), w: 400.0, h: 150.0, ..Default::default() });
+    let list = |prj: &Project| (p.report("copper_bar_cutting").unwrap().run)(prj, &Analysis::build(prj)).unwrap().rows.clone();
+    let told = |prj: &Project| p.check(prj, &Analysis::build(prj)).iter().any(|i| i.severity == Severity::Warning && i.message().contains("bar size"));
+    let rows = list(&prj);
+    assert!(rows.len() == 1 && rows[0][0] == "20x5", "{rows:?}");
+    assert!(!told(&prj));
+
+    prj.parts.push(openecraft_core::parts::Part { number: "X.BB".into(), description: "Busbars".into(), ..Default::default() });
+    prj.layout.enclosures[0].items.last_mut().unwrap().part = "X.BB".into();
+    let rows = list(&prj);
+    assert!(rows.len() == 3 && rows.iter().all(|r| r[0] == "Unknown"), "{rows:?}");
+    assert!(told(&prj));
+}
+
 #[test]
 fn the_manufacturing_commands_make_typed_steps_that_undo() {
     use crate::builtin::step_testing::Chain;

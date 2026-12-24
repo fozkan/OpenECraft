@@ -288,8 +288,6 @@ fn a_joining_frame_is_a_collar_through_its_opening_with_a_flange() {
     let mut loose = it.clone();
     loose.y = 400.0;
     assert!(frame_mesh(&prj, &loose).is_none());
-    assert_eq!(busbar_size("Cu 2 x 12 x 5 mm"), Some((2, 12.0, 5.0)));
-    assert_eq!(busbar_size("Cu 12 x 5 mm"), Some((1, 12.0, 5.0)));
 }
 
 #[test]

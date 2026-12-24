@@ -200,7 +200,75 @@ fn busbar_systems_and_programs() {
     assert!(text.lines().any(|l| l.contains(";bend;") && l.contains(";91.8;R5;0")), "{text}");
     assert_eq!(program(&prj, &m, Some("+X")).0.lines().count(), 1);
     assert!(problems(&prj).is_empty());
-    assert_eq!(bar_profile(None), (12.0, 5.0));
+}
+
+/// A layout with one busbar system of `part`.
+fn system_of(part: crate::parts::Part) -> Project {
+    let mut prj = Project::default();
+    let mut e = Enclosure { name: "+CAB1".into(), ..Default::default() };
+    e.items.push(PanelItem { id: 7, kind: ItemKind::Busbar, part: part.number.clone(), w: 400.0, h: 75.0, ..Default::default() });
+    prj.layout.enclosures.push(e);
+    prj.parts.push(part);
+    prj
+}
+
+/// #1683: sizes written with spaces were listed as 12 x 5 mm.
+#[test]
+fn bars_of_systems_have_the_profile_of_their_part() {
+    for (description, tech_data, n, size) in [
+        ("Busbars Cu 30 x 10 mm, 3-pole", "", 3, (30.0, 10.0)),
+        ("Busbars Cu 30x10 mm, 3-pole", "", 3, (30.0, 10.0)),
+        ("Current 630 A, Cu-ETP 30 x 10 mm, 3-pole", "", 3, (30.0, 10.0)),
+        ("Busbars, Cu: 20x5 mm", "", 3, (20.0, 5.0)),
+        ("Busbars", "Bars: 4\nBar size: 20 x 5", 4, (20.0, 5.0)),
+        ("Busbars", "Bars: 2\nBar: Cu 2 x 40 x 10 mm", 4, (40.0, 10.0)),
+    ] {
+        let prj = system_of(crate::parts::Part { number: "X.BB".into(), description: description.into(), tech_data: tech_data.into(), ..Default::default() });
+        let ps = pieces(&prj);
+        assert_eq!(ps.len(), n, "{description} {tech_data}");
+        assert!(ps.iter().all(|p| (p.width, p.thickness) == size), "{ps:?}");
+        assert!(problems(&prj).is_empty());
+    }
+}
+
+#[test]
+fn a_system_without_a_readable_size_is_told_and_not_cut_from_another_profile() {
+    let mut prj = system_of(crate::parts::Part { number: "X.BB".into(), description: "Busbar system 3-pole, 60 mm".into(), ..Default::default() });
+    let ps = pieces(&prj);
+    assert!(ps.len() == 3 && ps.iter().all(|p| !p.sized()));
+    let (stock, too_long) = cutting(&ps, &BarRules::default());
+    assert!(stock.is_empty() && too_long.is_empty());
+    let told = problems(&prj);
+    assert!(told.len() == 1 && told[0].contains("X.BB"), "{told:?}");
+    let m = crate::manufacturing::machines::find(&prj, crate::manufacturing::machines::DEFAULT_BAR).unwrap();
+    let (text, found) = program(&prj, &m, None);
+    assert_eq!((text.lines().count(), found), (1, told));
+    prj.layout.enclosures[0].items[0].part.clear();
+    assert_eq!(problems(&prj).len(), 1);
+}
+
+/// The size a description names after `Cu`, read without the code under test.
+fn described(text: &str) -> Option<Vec<f32>> {
+    let (_, rest) = text.split_once("Cu ")?;
+    let end = rest.find(" mm")?;
+    rest[..end].split(" x ").map(|n| n.parse().ok()).collect()
+}
+
+#[test]
+fn every_busbar_part_of_the_catalogs_has_the_profile_of_its_description() {
+    let mut seen = 0;
+    for p in crate::parts::catalog().iter().chain(crate::installation::bundled_parts()) {
+        let system = p.subgroup == "Busbar system";
+        let Some(size) = described(&p.description) else {
+            assert!(!system || p.manufacturer != "OpENECraft" && !p.number.starts_with("GEN."), "{} describes no size", p.number);
+            continue;
+        };
+        let s = section_of(p).unwrap_or_else(|| panic!("{}: {}", p.number, p.description));
+        let want = if size.len() == 3 { (size[0] as usize, size[1], size[2]) } else { (1, size[0], size[1]) };
+        assert_eq!((s.bars, s.width, s.thickness), want, "{}: {}", p.number, p.description);
+        seen += usize::from(system);
+    }
+    assert!(seen >= 7, "{seen} busbar systems");
 }
 
 #[test]

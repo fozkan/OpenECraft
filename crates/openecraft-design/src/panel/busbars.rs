@@ -164,11 +164,8 @@ pub const HOLDER: [u8; 3] = [70, 72, 78];
 /// `Bar: Cu 30 x 10 mm`), on insulating holders behind them that reach just across the
 /// outer bars ([`holder_places`]).
 pub fn mesh(prj: &Project, it: &PanelItem) -> Vec<(Tri, Option<[u8; 3]>)> {
-    let section = super::part_by_number(prj, &it.part).and_then(|p| p.tech_value("Bar").map(numbers)).unwrap_or_default();
-    let (big, small) = match section.as_slice() {
-        [a, b, ..] => (a.max(*b), a.min(*b)),
-        _ => (30.0, 10.0),
-    };
+    let section = super::part_by_number(prj, &it.part).and_then(|p| section_of(&p));
+    let (big, small) = section.map_or((30.0, 10.0), |s| (s.width, s.thickness));
     let horizontal = super::bars_along_x(&prj.parts, it);
     let (along, across) = if horizontal { (it.w, it.h) } else { (it.h, it.w) };
     let centres = crate::production::bar_centres(&prj.parts, &it.part, across);
@@ -303,9 +300,60 @@ pub fn place_on_bars(prj: &mut Project, enc: usize, tag: &str, bar: u64, at: f32
     Some(id)
 }
 
-/// The numbers in a text (`Cu 30 x 10 mm` → 30, 10).
+/// The numbers in a text (`202 x 85` → 202, 85); a bar size is read by [`section`].
 pub(crate) fn numbers(text: &str) -> Vec<f32> {
     text.split(|c: char| !(c.is_ascii_digit() || c == '.')).filter_map(|s| s.parse().ok()).collect()
+}
+
+/// Cross-section of a pole of a busbar system.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Section {
+    /// Parallel bars of a pole (`2 x 12 x 5 mm`: 2).
+    pub bars: usize,
+    pub width: f32,
+    pub thickness: f32,
+}
+
+/// The first bar size in a text, with or without spaces, unit and a number of bars in front: `Cu 30 x 10 mm`,
+/// `12x5`, `5 poles, 2 x 12 x 5 mm`.
+pub fn section(text: &str) -> Option<Section> {
+    let text = text.to_lowercase().replace('×', "x").replace('x', " x ").replace("mm", " ").replace('(', " ");
+    let words: Vec<&str> = text.split_whitespace().collect();
+    // A number and whether the size ends with it (`5,` before the next words).
+    let number = |i: usize| -> Option<(f32, bool)> {
+        let word = words.get(i)?;
+        let digits = word.trim_end_matches([',', ';', '.', ')']);
+        let v = digits.replace(',', ".").parse::<f32>().ok().filter(|v| digits.starts_with(|c: char| c.is_ascii_digit()) && *v > 0.0 && v.is_finite())?;
+        Some((v, digits.len() < word.len()))
+    };
+    let mut i = 0;
+    while i < words.len() {
+        let mut run = Vec::new();
+        while let Some((v, last)) = number(i) {
+            run.push(v);
+            i += 1;
+            if last || words.get(i) != Some(&"x") {
+                break;
+            }
+            i += 1;
+        }
+        match run[..] {
+            [] => i += 1,
+            [_] => {}
+            [a, b] => return Some(Section { bars: 1, width: a.max(b), thickness: a.min(b) }),
+            [n, w, t] if (1.0..=4.0).contains(&n) && n.fract() == 0.0 && w >= t => return Some(Section { bars: n as usize, width: w, thickness: t }),
+            _ => return None,
+        }
+    }
+    None
+}
+
+/// The bars of a busbar part: its data `Bar size`, `Bar` or `Busbars`, else the size after `Cu` in its description
+/// (`Cu 30 x 10`, `Cu-ETP 30 x 10`, not the `Cu` of `Current`).
+/// `None` when it names none.
+pub fn section_of(part: &crate::parts::Part) -> Option<Section> {
+    let copper = || part.description.match_indices("Cu").find_map(|(i, _)| Some(&part.description[i + 2..]).filter(|r| !r.starts_with(|c: char| c.is_alphabetic())).and_then(section));
+    ["Bar size", "Bar", "Busbars"].iter().find_map(|name| part.tech_value(name).and_then(section)).or_else(copper)
 }
 
 /// The centre distance of the busbar systems a part is made for: its mounting
@@ -374,3 +422,6 @@ pub fn problems(prj: &Project, nl: &Netlist) -> Vec<Issue> {
     }
     v
 }
+
+#[cfg(test)]
+mod tests;

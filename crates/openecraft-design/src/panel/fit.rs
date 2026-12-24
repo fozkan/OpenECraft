@@ -255,7 +255,8 @@ pub fn frame_mesh(prj: &Project, it: &PanelItem) -> Option<Vec<(Tri, Option<[u8;
     }
     // The busbars, one pole after the other along the long side of the opening.
     let poles = parts::count_value(&part, "Poles").unwrap_or(0).min(12) as usize;
-    if let Some((n, bw, bt)) = part.tech_value("Busbars").and_then(busbar_size).filter(|_| poles > 0) {
+    if let Some(s) = part.tech_value("Busbars").and_then(super::busbars::section).filter(|_| poles > 0) {
+        let (n, bw, bt) = (s.bars, s.width, s.thickness);
         let long_y = y1 - y0 >= x1 - x0;
         let (along, across) = if long_y { (y1 - y0 - 2.0 * t, x1 - x0 - 2.0 * t) } else { (x1 - x0 - 2.0 * t, y1 - y0 - 2.0 * t) };
         let pitch = along / poles as f32;
@@ -273,16 +274,6 @@ pub fn frame_mesh(prj: &Project, it: &PanelItem) -> Option<Vec<(Tri, Option<[u8;
         }
     }
     Some(laid(&m, it))
-}
-
-/// Busbars of part data `Cu 2 x 12 x 5 mm`: how many per pole, width and thickness.
-fn busbar_size(v: &str) -> Option<(usize, f32, f32)> {
-    let nums: Vec<f32> = v.split(|c: char| !(c.is_ascii_digit() || c == '.')).filter_map(|t| t.parse().ok()).collect();
-    match nums[..] {
-        [w, t] if w > 0.0 && t > 0.0 => Some((1, w, t)),
-        [n, w, t] if (1.0..=4.0).contains(&n) && w > 0.0 && t > 0.0 => Some((n as usize, w, t)),
-        _ => None,
-    }
 }
 
 /// The panels of the field grid ([`is_insert`]) of enclosure `ei`, of every enclosure

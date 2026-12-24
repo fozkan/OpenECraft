@@ -278,7 +278,7 @@ fn issues(prj: &Project) -> Vec<Issue> {
             Err(e) => v.push(warn(e)),
         }
     }
-    let bar_problems: Vec<String> = if m.bars.is_empty() { Vec::new() } else { bars::problems(prj) };
+    let bar_problems: Vec<String> = if m.bars.is_empty() { bars::unsized_systems(prj, None) } else { bars::problems(prj) };
     v.extend(bar_problems.into_iter().map(warn));
     v.extend(handoff::changed(prj).into_iter().map(|(job, file)| warn(tr_fmt!("{} of job {} changed since the hand-off", file, job))));
     v.extend(feedback::problems(prj).into_iter().map(warn));
@@ -619,7 +619,8 @@ fn bar_json(prj: &Project, b: &CopperBar) -> Value {
 
 fn bars_json(prj: &Project) -> Value {
     let m = &prj.layout.manufacturing;
-    let (stock, too_long) = bars::cutting(&bars::pieces(prj), &m.bar_rules);
+    let pieces = bars::pieces(prj);
+    let (stock, too_long) = bars::cutting(&pieces, &m.bar_rules);
     json!({
         "bars": m.bars.iter().map(|b| bar_json(prj, b)).collect::<Vec<_>>(),
         "stock_bars": stock.iter().map(|s| json!({
@@ -628,6 +629,7 @@ fn bars_json(prj: &Project) -> Value {
             "rest": r1(s.rest),
         })).collect::<Vec<_>>(),
         "too_long": too_long.iter().map(|p| p.label.clone()).collect::<Vec<_>>(),
+        "unknown_profile": pieces.iter().filter(|p| !p.sized()).map(|p| p.label.clone()).collect::<Vec<_>>(),
     })
 }
 
@@ -748,7 +750,8 @@ fn operations_report(prj: &Project) -> Result<Table, String> {
 fn cutting_report(prj: &Project) -> Table {
     let m = &prj.layout.manufacturing;
     let mut t = Table::new([tr_const!("Profile"), tr_const!("Stock bar"), tr_const!("Pieces"), tr_const!("Used (mm)"), tr_const!("Rest (mm)")]);
-    let (stock, too_long) = bars::cutting(&bars::pieces(prj), &m.bar_rules);
+    let pieces = bars::pieces(prj);
+    let (stock, too_long) = bars::cutting(&pieces, &m.bar_rules);
     for (i, s) in stock.iter().enumerate() {
         let used: f32 = s.pieces.iter().map(|p| p.length).sum();
         let list = s.pieces.iter().map(|p| format!("{} ({})", p.label, mf::num(r1(p.length)))).collect::<Vec<_>>().join(", ");
@@ -756,6 +759,9 @@ fn cutting_report(prj: &Project) -> Table {
     }
     for p in too_long {
         t.push(vec![format!("{}x{}", mf::num(p.width), mf::num(p.thickness)), tr("too long").to_string(), p.label, mf::num(r1(p.length)), String::new()], None);
+    }
+    for p in pieces.iter().filter(|p| !p.sized()) {
+        t.push(vec![tr("Unknown").to_string(), String::new(), format!("{} ({})", p.label, mf::num(r1(p.length))), String::new(), String::new()], None);
     }
     t
 }

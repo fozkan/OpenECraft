@@ -7,6 +7,7 @@
 use super::machines::{Machine, MachineKind, ToolKind};
 use super::num;
 use crate::model::Project;
+use crate::panel::busbars::section_of;
 use crate::panel::ItemKind;
 use openecraft_i18n::tr_fmt;
 use std::fmt::Write;
@@ -98,24 +99,12 @@ pub fn bend_sequence(bends: &[FlatBend], length: f32) -> Vec<usize> {
     v
 }
 
-/// Bar profile of a busbar part: data `Bar size: 12 x 5`, or `Cu 12 x 5 mm` in its
-/// description; 12 × 5 mm without data.
-pub fn bar_profile(part: Option<&crate::parts::Part>) -> (f32, f32) {
-    let parse = |s: &str| -> Option<(f32, f32)> {
-        let (a, b) = s.split_once(['x', 'X', '×'])?;
-        let w: String = a.chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect::<Vec<_>>().into_iter().rev().collect();
-        let t: String = b.trim_start().chars().take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',').collect();
-        Some((w.replace(',', ".").parse().ok()?, t.replace(',', ".").parse().ok()?))
-    };
-    part.and_then(|p| p.tech_value("Bar size").and_then(parse).or_else(|| p.description.split_once("Cu").and_then(|(_, r)| parse(r))))
-        .unwrap_or((12.0, 5.0))
-}
-
 /// A piece to cut: (label, width, thickness, length).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Piece {
     pub label: String,
     pub enclosure: String,
+    /// 0 with `thickness` when the part of the busbar system names no size ([`Piece::sized`]).
     pub width: f32,
     pub thickness: f32,
     pub length: f32,
@@ -123,8 +112,15 @@ pub struct Piece {
     pub system: bool,
 }
 
+impl Piece {
+    /// Whether the profile to cut it from is known.
+    pub fn sized(&self) -> bool {
+        self.width > 0.0 && self.thickness > 0.0
+    }
+}
+
 /// All bars to cut: the copper bars (developed, each `count` times) and the bars of the
-/// busbar systems in the layout (one per pole, straight).
+/// busbar systems in the layout (straight, one per pole, or as many as its part names: `2 x 12 x 5 mm`).
 pub fn pieces(prj: &Project) -> Vec<Piece> {
     let m = &prj.layout.manufacturing;
     let mut v = Vec::new();
@@ -137,9 +133,34 @@ pub fn pieces(prj: &Project) -> Vec<Piece> {
     }
     for e in &prj.layout.enclosures {
         for it in e.items.iter().filter(|i| i.kind == ItemKind::Busbar) {
-            let (w, t) = bar_profile(crate::parts::find_part(prj, None, &it.part).as_deref());
+            let section = crate::parts::find_part(prj, None, &it.part).and_then(|p| section_of(&p));
+            let (n, width, thickness) = section.map_or((1, 0.0, 0.0), |s| (s.bars, s.width, s.thickness));
             for k in 0..crate::production::bar_count(&prj.parts, &it.part) {
-                v.push(Piece { label: format!("{} {} L{}", e.name, it.id, k + 1), enclosure: e.name.clone(), width: w, thickness: t, length: it.length(), system: true });
+                for j in 0..n {
+                    let bar = if n > 1 { format!("/{}", j + 1) } else { String::new() };
+                    v.push(Piece { label: format!("{} {} L{}{bar}", e.name, it.id, k + 1), enclosure: e.name.clone(), width, thickness, length: it.length(), system: true });
+                }
+            }
+        }
+    }
+    v
+}
+
+/// The busbar systems (of one enclosure or all) whose part names no bar size, a message for each part.
+pub fn unsized_systems(prj: &Project, enclosure: Option<&str>) -> Vec<String> {
+    let mut v = Vec::new();
+    for e in prj.layout.enclosures.iter().filter(|e| enclosure.is_none_or(|n| n == e.name)) {
+        for it in e.items.iter().filter(|i| i.kind == ItemKind::Busbar) {
+            if crate::parts::find_part(prj, None, &it.part).is_some_and(|p| section_of(&p).is_some()) {
+                continue;
+            }
+            let message = if it.part.is_empty() {
+                tr_fmt!("{}: a busbar system has no part, the size of its bars is not known", e.name)
+            } else {
+                tr_fmt!("{}: part {} of a busbar system names no bar size (technical data such as Bar: Cu 30 x 10 mm)", e.name, it.part)
+            };
+            if !v.contains(&message) {
+                v.push(message);
             }
         }
     }
@@ -157,9 +178,9 @@ pub struct StockBar {
 }
 
 /// Cutting plan: the pieces of each profile on stock bars (first fit decreasing) and
-/// the pieces longer than the stock.
+/// the pieces longer than the stock. Pieces of an unknown profile are in neither ([`Piece::sized`]).
 pub fn cutting(pieces: &[Piece], rules: &BarRules) -> (Vec<StockBar>, Vec<Piece>) {
-    let mut sorted: Vec<&Piece> = pieces.iter().collect();
+    let mut sorted: Vec<&Piece> = pieces.iter().filter(|p| p.sized()).collect();
     sorted.sort_by(|a, b| a.width.total_cmp(&b.width).then(a.thickness.total_cmp(&b.thickness)).then(b.length.total_cmp(&a.length)));
     let mut bars: Vec<StockBar> = Vec::new();
     let mut too_long = Vec::new();
@@ -250,7 +271,8 @@ pub fn program(prj: &Project, m: &Machine, enclosure: Option<&str>) -> (String, 
             row(&mut out, "bend", fb.at, num(fb.set_angle), format!("R{}", num(fb.radius)), if fb.edgewise { "1" } else { "0" }, String::new());
         }
     }
-    for p in pieces(prj).iter().filter(|p| p.system && mine(&p.enclosure)) {
+    problems.extend(unsized_systems(prj, enclosure));
+    for p in pieces(prj).iter().filter(|p| p.system && p.sized() && mine(&p.enclosure)) {
         let _ = writeln!(out, "{};{};{}x{};1;cut;{};;;{}", p.label, p.enclosure, num(p.width), num(p.thickness), num(p.length), if with_across { ";" } else { "" });
     }
     (out, problems)
@@ -265,6 +287,7 @@ pub fn problems(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> = mf.bars.iter().flat_map(|b| b.flat(&mf.bar_rules).problems).collect();
     let (_, too_long) = cutting(&pieces(prj), &mf.bar_rules);
     v.extend(too_long.iter().map(|p| tr_fmt!("Copper bar {}: {} mm are longer than the stock length of {} mm", p.label, num(p.length), num(mf.bar_rules.stock_length))));
+    v.extend(unsized_systems(prj, None));
     v
 }
 
