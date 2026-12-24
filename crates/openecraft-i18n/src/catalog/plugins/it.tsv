@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Indicatori del progetto
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Indicatori del progetto: pagine, simboli, conduttori, dispositivi, articoli, cavi e risultati delle verifiche
 Key of a project symbol (list_symbols)	Chiave di un simbolo del progetto (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Chiave del tipo predefinito le cui pagine possono assumerlo (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Chiave dell'elemento: il suo nome; project per la tabella degli stili di stampa; la chiave di un simbolo
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Chiave dell'elemento: il suo nome; project per la tabella degli stili di stampa; la chiave di un simbolo; il nome del report per il suo modulo, <report>/<scheme> per uno schema di report
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Chiave dell'elemento instradato: la sigla del cavo, hose:da|a di un tubo, da|a di un conduttore
 Key of the type	Chiave del tipo
 Key of the type (list_page_types)	Chiave del tipo (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Il progetto dell'al
 The reference drawing {} has no layer {}	Il disegno di riferimento {} non ha il livello {}
 The reference point of the plot has no latitude and longitude: give both	Il punto di riferimento del lotto non ha latitudine e longitudine: indicarle entrambe
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Le regioni che contengono un punto o un simbolo, la più interna per prima, e la struttura in vigore lì
+The report definition {} is used by {}: after this change no standard of the project would have it	La definizione di report {} è usata da {}: dopo questa modifica nessuna norma del progetto la avrebbe
+The report scheme {} is used by {}: after this change no standard of the project would have it	Lo schema di report {} è usato da {}: dopo questa modifica nessuna norma del progetto lo avrebbe
 The rotation must be 0, 90, 180 or 270	La rotazione deve essere 0, 90, 180 o 270
 The scheme names columns the report does not have: {}	Lo schema indica colonne che il report non ha: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	La quota di luce diurna che la sporcizia lascia passare sul vetro delle finestre, superiore a 0 fino a 1 (predefinito 0,9)

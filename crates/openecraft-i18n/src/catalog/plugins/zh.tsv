@@ -572,7 +572,7 @@ Key figures of the project and a list of its device tags	项目的关键指标�
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	项目的关键指标：页、符号、导线、设备、部件、电缆和检查结果
 Key of a project symbol (list_symbols)	项目符号的键 (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	其页可以使用该类型的内置类型的键 (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	项的键：其名称；打印样式表用 project；符号用其键
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	项的键：其名称；打印样式表用 project；符号用其键；报表的表单用报表名称，报表方案用 <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	已布线项目的键：电缆标识，管子为 hose:起点|终点，导线为 起点|终点
 Key of the type	类型的键
 Key of the type (list_page_types)	类型的键 (list_page_types)
@@ -1478,6 +1478,8 @@ The project has no library item {} of the kind {}	项目没有库项 {}（类型
 The reference drawing {} has no layer {}	参考图纸 {} 没有图层 {}
 The reference point of the plot has no latitude and longitude: give both	场地的参考点没有纬度和经度：请同时给出两者
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	包含某点或某符号的区域（最内层在前）以及那里有效的结构
+The report definition {} is used by {}: after this change no standard of the project would have it	报表定义 {} 被 {} 使用：此更改后项目的任何标准都不再有它
+The report scheme {} is used by {}: after this change no standard of the project would have it	报表方案 {} 被 {} 使用：此更改后项目的任何标准都不再有它
 The rotation must be 0, 90, 180 or 270	旋转角度必须为 0、90、180 或 270
 The scheme names columns the report does not have: {}	方案指定了报表中没有的列：{}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窗玻璃上污垢留下的日光占比，大于 0 至 1（默认 0.9）

@@ -2918,6 +2918,7 @@ The face of the cabinet the sheet is parallel to: its place and its distance are
 The file could not be imported as parts.	无法将该文件作为部件导入。
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	该文件不属于读取部件所支持的任何格式：CSV、JSON、BMEcat、EPLAN XML、EDZ 或机柜配置器的 ZIP 包。
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	第一个主功能和设备框，而不是全部列表；主功能的辅助触点总是列出
+The form comes from the standard {}: make a new scheme of it to change it	表单来自标准 {}：要更改它，请用它新建方案
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
 The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级
@@ -3037,6 +3038,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	报表 线槽和导轨汇总 (定尺根数) 也列出母线系统的母线
 The report as tables and report pages	以表格和报表页显示报告
 The report block has changed	报表块已更改
+The report definition comes from the standard {}: give it another name to store it as the project's own	报表定义来自标准 {}：请为其指定其他名称，以便存为项目自己的定义
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	带“文件”选项卡的功能区取代了菜单；Ctrl+Shift+P 可查找任意命令。
 The room has no window to the sky	房间没有通向天空的窗
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	在照明视图中选取的房间或灯具：房间的用途、要求照度、工作面和反射率；灯具的位置、悬吊、旋转和光线

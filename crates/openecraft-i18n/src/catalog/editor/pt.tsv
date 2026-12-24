@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	A primeira função principal e caixa de dispositivo, não uma lista de todas; os contatos auxiliares de uma função principal são sempre listados
 The folder holds no project folder (.oecproj file).	A pasta não contém nenhuma pasta de projeto (arquivo .oecproj).
 The folder holds several project folders: choose the folder of one of them.	A pasta contém várias pastas de projeto: escolha a pasta de uma delas.
+The form comes from the standard {}: make a new scheme of it to change it	O formulário vem da norma {}: crie um novo esquema a partir dele para alterá-lo
 The format changed while this dialog was open. Reopen it to edit the format.	O formato mudou enquanto esta caixa de diálogo estava aberta. Abra-a novamente para editá-lo.
 The format is empty: add its first part.	O formato está vazio: adicione a primeira parte.
 The glare rating of the luminaires at the seat where they glare most	O índice de ofuscamento das luminárias no assento onde mais ofuscam
@@ -3143,6 +3144,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	O relatório Totais de canaletas e trilhos (barras) lista também as barras dos sistemas de barramentos
 The report as tables and report pages	O relatório como tabelas e páginas de relatório
 The report block has changed	O bloco de relatório foi alterado
+The report definition comes from the standard {}: give it another name to store it as the project's own	A definição de relatório vem da norma {}: dê-lhe outro nome para salvá-la como própria do projeto
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	A faixa de opções com a guia Arquivo substitui os menus; Ctrl+Shift+P encontra qualquer comando.
 The room has no window to the sky	A sala não tem janela para o céu
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	A sala ou luminária escolhida na vista de iluminação: uso, iluminância exigida, plano de trabalho e refletâncias de uma sala; local, suspensão, giro e luz de uma luminária

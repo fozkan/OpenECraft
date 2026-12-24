@@ -179,7 +179,7 @@ released (*Forms › Title blocks › Stamp*, `set_stamp`).
 **Company library**: the project's own title blocks, report schemes, report definitions and plot frames are
 published to the parts server and loaded into other projects (*Title blocks › Company
 library*, `parts_company_forms` (`publish`); publishing needs the
-right to edit catalogs); plot frames and title blocks a standard of the project has are left out of a load
+right to edit catalogs); plot frames, title blocks, report schemes and report definitions a standard of the project has are left out of a load
 and named. Report forms choose the columns, their order (command `move_report_column` for the
 built-in reports), the heading and
 the rows per report page, the alignment of each column, columns summed in a total row
@@ -300,11 +300,15 @@ point that comes in (goes out) there; the points of the first page count as goin
 those of the last as coming in, whatever their arrows. Interruption points without a counterpart and
 symbols that are not defined are reported by the check *Devices and connection points*.
 
-**Standards** (check `standards`): a project can look its plot frames, title blocks, 3D
-macros, page templates and plot style table up in an ordered list of standards in front of General
+**Standards** (check `standards`): a project can look its plot frames, title blocks, report
+forms, report schemes, report definitions, 3D macros, page templates and plot style table up in an ordered list of standards in front of General
 (`set_standards`): with the client's standard in front, a page that names the title block
-`Client` is drawn with the client's, also in the PDF. A change of the list changes released pages too; the
-command names them. The check warns when a plot frame or a title block the pages use comes from a standard
+`Client` is drawn with the client's, also in the PDF, and a parts list shows the columns of the client's form.
+Schemes are found by report and name: `Compact` of the device list and `Compact` of the parts list are two.
+A report definition only a standard has is a report of the project. The *Forms* and *Report designer* panes show
+the items of a standard with its name and read only: make a new scheme, or give the definition another
+name, to change it. A change of the list changes released pages too; the
+command names them. The check warns when a plot frame, a title block, a report form, a report scheme or a report definition the pages use comes from a standard
 further down the list than the first that has items of its kind, so
 that an item of a lower standard is not taken by mistake; an item pinned to a standard
 (`pin_library_item`), also to General, is taken on purpose and not reported.

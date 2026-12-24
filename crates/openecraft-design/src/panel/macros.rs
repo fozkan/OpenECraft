@@ -90,7 +90,7 @@ pub fn builtin_macros(prj: &Project) -> Vec<PanelMacro> {
 
 /// All macros: the project's own and those of its standards, then the built-in ones.
 pub fn all_macros(prj: &Project) -> Vec<PanelMacro> {
-    let mut v: Vec<PanelMacro> = prj.resolved_items("macro", |s| s.macros, |m| &m.name).into_iter().cloned().collect();
+    let mut v: Vec<PanelMacro> = prj.resolved_items("macro", |s| s.macros).into_iter().cloned().collect();
     v.extend(builtin_macros(prj));
     v
 }

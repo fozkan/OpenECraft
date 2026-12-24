@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	De eerste hoofdfunctie en apparaatbox, geen lijst van alle; de hulpcontacten van een hoofdfunctie worden altijd vermeld
 The folder holds no project folder (.oecproj file).	De map bevat geen projectmap (.oecproj-bestand).
 The folder holds several project folders: choose the folder of one of them.	De map bevat meerdere projectmappen: kies de map van een ervan.
+The form comes from the standard {}: make a new scheme of it to change it	Het formulier komt uit norm {}: maak er een nieuw schema van om het te wijzigen
 The format changed while this dialog was open. Reopen it to edit the format.	De indeling is gewijzigd terwijl dit venster open was. Open het opnieuw om de indeling te bewerken.
 The format is empty: add its first part.	De indeling is leeg: voeg het eerste deel toe.
 The glare rating of the luminaires at the seat where they glare most	De verblindingswaarde van de armaturen op de zitplaats waar ze het meest verblinden
@@ -3143,6 +3144,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Het rapport Totalen kabelgoten en rails (staven) vermeldt ook de rails van de stroomrailsystemen
 The report as tables and report pages	Het rapport als tabellen en rapportpagina's
 The report block has changed	Het rapportblok is gewijzigd
+The report definition comes from the standard {}: give it another name to store it as the project's own	De rapportdefinitie komt uit norm {}: geef deze een andere naam om haar als eigen definitie van het project op te slaan
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Het lint met het tabblad Bestand vervangt de menu's; Ctrl+Shift+P vindt elke opdracht.
 The room has no window to the sky	De ruimte heeft geen raam naar de hemel
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	De ruimte of het armatuur die in de verlichtingsweergave is gekozen: gebruik, vereiste verlichtingssterkte, werkvlak en reflectiefactoren van een ruimte; plaats, ophanging, draaiing en licht van een armatuur

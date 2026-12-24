@@ -579,7 +579,7 @@ Key figures of the project and a list of its device tags	Wskaźniki projektu i l
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Wskaźniki projektu: strony, symbole, przewody, urządzenia, artykuły, kable i wyniki kontroli
 Key of a project symbol (list_symbols)	Klucz symbolu projektu (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Klucz wbudowanego typu, którego strony mogą go przyjąć (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Klucz elementu: jego nazwa; project dla tabeli stylów wydruku; klucz symbolu
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Klucz elementu: jego nazwa; project dla tabeli stylów wydruku; klucz symbolu; nazwa raportu dla jego formularza, <report>/<scheme> dla wzorca raportu
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Klucz poprowadzonego elementu: oznaczenie kabla, hose:od|do węża, od|do przewodu
 Key of the type	Klucz typu
 Key of the type (list_page_types)	Klucz typu (list_page_types)
@@ -1500,6 +1500,8 @@ The project of the other side, as the JSON of a project file	Projekt drugiej str
 The reference drawing {} has no layer {}	Rysunek referencyjny {} nie ma warstwy {}
 The reference point of the plot has no latitude and longitude: give both	Punkt odniesienia działki nie ma szerokości ani długości geograficznej: podaj obie
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Obszary zawierające punkt lub symbol, najbardziej wewnętrzny najpierw, i obowiązująca tam struktura
+The report definition {} is used by {}: after this change no standard of the project would have it	Definicji raportu {} używają {}: po tej zmianie nie miałaby jej żadna norma projektu
+The report scheme {} is used by {}: after this change no standard of the project would have it	Wzorca raportu {} używają {}: po tej zmianie nie miałaby go żadna norma projektu
 The rotation must be 0, 90, 180 or 270	Obrót musi wynosić 0, 90, 180 lub 270
 The scheme names columns the report does not have: {}	Wzorzec wymienia kolumny, których raport nie ma: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Udział światła dziennego, który zabrudzenie pozostawia na szybie okien, powyżej 0 do 1 (domyślnie 0,9)

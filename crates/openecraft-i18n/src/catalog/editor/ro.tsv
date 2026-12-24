@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Prima funcție principală și casetă de dispozitiv, nu o listă a tuturor; contactele auxiliare ale unei funcții principale sunt listate mereu
 The folder holds no project folder (.oecproj file).	Dosarul nu conține niciun dosar de proiect (fișier .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Dosarul conține mai multe dosare de proiect: alegeți dosarul unuia dintre ele.
+The form comes from the standard {}: make a new scheme of it to change it	Formularul provine din standardul {}: creați din el o schemă nouă pentru a-l modifica
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare
@@ -3142,6 +3143,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportul Totaluri canale și șine (bare) listează și barele sistemelor de bare colectoare
 The report as tables and report pages	Raportul ca tabele și pagini de raport
 The report block has changed	Blocul de raport s-a schimbat
+The report definition comes from the standard {}: give it another name to store it as the project's own	Definiția de raport provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Panglica cu fila Fișier înlocuiește meniurile; Ctrl+Shift+P găsește orice comandă.
 The room has no window to the sky	Încăperea nu are nicio fereastră către cer
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Încăperea sau corpul de iluminat ales în vizualizarea iluminatului: utilizarea, iluminarea necesară, planul util și factorii de reflexie ai unei încăperi; locul, suspendarea, rotirea și lumina unui corp de iluminat

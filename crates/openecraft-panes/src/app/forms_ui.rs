@@ -7,6 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::editor::{EguiDraw, Palette, Textures};
 use openecraft_core::forms::{self, Form, FormItem, Forms, Picture, ReportForm, Stamp};
 use openecraft_core::geom::{p, P};
+use openecraft_core::model::standards::scheme_key;
 use openecraft_core::model::{Project, ReportId};
 use openecraft_core::render::Ink;
 use openecraft_core::params::Text;
@@ -136,11 +137,14 @@ pub enum Put {
     Stamp(Stamp),
 }
 
-/// Refuses an edit of a title block of the project a standard shadows ([`Project::refuse_shadowed`]).
+/// Refuses an edit of a title block, a report form or a report scheme of the project a standard shadows
+/// ([`Project::refuse_shadowed`]).
 pub fn refuse_shadowed(prj: &Project, put: &Put) -> Result<(), String> {
     match put {
         Put::TitleBlock(name, _) => prj.refuse_shadowed("title_block", name),
-        Put::Report(..) | Put::Stamp(_) => Ok(()),
+        Put::Report(kind, scheme, _) if scheme.is_empty() => prj.refuse_shadowed("report_form", kind.as_str()),
+        Put::Report(kind, scheme, _) => prj.refuse_shadowed("report_scheme", &scheme_key(*kind, scheme)),
+        Put::Stamp(_) => Ok(()),
     }
 }
 

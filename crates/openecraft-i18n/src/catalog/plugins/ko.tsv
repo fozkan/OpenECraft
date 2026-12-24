@@ -572,7 +572,7 @@ Key figures of the project and a list of its device tags	프로젝트의 주요 
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	프로젝트의 주요 지표: 페이지, 심볼, 전선, 장치, 부품, 케이블 및 검사 결과
 Key of a project symbol (list_symbols)	프로젝트 심볼의 키 (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	그 페이지가 이 유형을 가질 수 있는 기본 제공 유형의 키 (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	항목의 키: 이름. 플롯 스타일 테이블은 project. 심볼은 그 키
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	항목의 키: 이름. 플롯 스타일 테이블은 project. 심볼은 그 키. 보고서의 양식은 보고서 이름, 보고서 스키마는 <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	배선된 항목의 키: 케이블 표시, 튜브는 hose:시작|끝, 전선은 시작|끝
 Key of the type	유형의 키
 Key of the type (list_page_types)	유형의 키 (list_page_types)
@@ -1478,6 +1478,8 @@ The project has no library item {} of the kind {}	프로젝트에 라이브러�
 The reference drawing {} has no layer {}	참조 도면 {}에 레이어 {}이(가) 없습니다
 The reference point of the plot has no latitude and longitude: give both	부지의 기준점에 위도와 경도가 없습니다: 둘 다 지정하세요
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	점이나 기호를 포함하는 영역(가장 안쪽부터)과 그곳에서 유효한 구조
+The report definition {} is used by {}: after this change no standard of the project would have it	보고서 정의 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
+The report scheme {} is used by {}: after this change no standard of the project would have it	보고서 스키마 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The rotation must be 0, 90, 180 or 270	회전은 0, 90, 180 또는 270이어야 합니다
 The scheme names columns the report does not have: {}	스키마에 보고서에 없는 열이 지정되어 있습니다: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	창문 유리에 오염이 남기는 주광의 비율, 0 초과 1 이하 (기본값 0.9)

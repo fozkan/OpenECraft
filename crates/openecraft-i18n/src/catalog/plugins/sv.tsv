@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Projektets nyckeltal oc
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projektets nyckeltal: sidor, symboler, ledningar, apparater, artiklar, kablar och kontrollresultat
 Key of a project symbol (list_symbols)	Nyckel för en projektsymbol (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Nyckel för den inbyggda typ vars sidor får ta den (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Objektets nyckel: dess namn; project för plotstilstabellen; nyckeln till en symbol
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Objektets nyckel: dess namn; project för plotstilstabellen; nyckeln till en symbol; rapportens namn för dess formulär, <report>/<scheme> för ett rapportschema
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Nyckel för det dragna elementet: kabelns beteckning, hose:från|till för ett rör, från|till för en ledning
 Key of the type	Typens nyckel
 Key of the type (list_page_types)	Typens nyckel (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Den andra sidans pr
 The reference drawing {} has no layer {}	Referensritningen {} har inget lager {}
 The reference point of the plot has no latitude and longitude: give both	Tomtens referenspunkt saknar latitud och longitud: ange båda
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områdena som innehåller en punkt eller en symbol, det innersta först, och strukturen som gäller där
+The report definition {} is used by {}: after this change no standard of the project would have it	Rapportdefinitionen {} används av {}: efter denna ändring skulle ingen standard i projektet ha den
+The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportschemat {} används av {}: efter denna ändring skulle ingen standard i projektet ha det
 The rotation must be 0, 90, 180 or 270	Rotationen måste vara 0, 90, 180 eller 270
 The scheme names columns the report does not have: {}	Schemat nämner kolumner som rapporten inte har: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel av dagsljuset som smutsen lämnar på fönstrens glas, över 0 upp till 1 (standard 0,9)

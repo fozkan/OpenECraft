@@ -1817,9 +1817,11 @@ Remote I/O {} has no controller	Den decentrale I/O {} har ingen controller
 Reopen the last project at start	Åbn det seneste projekt igen ved start
 Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
+Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report form	Rapportformular
 Report kind	Rapporttype
 Report pages	Rapportsider
+Report scheme {} comes from standard {}, further down the list than {}	Rapportskemaet {} kommer fra standarden {}, længere nede i listen end {}
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} er ikke tilgængelig: plugin'et, der leverer den, er ikke indlæst
 Representation types	Repræsentationstyper
 Residual current circuit breaker 1-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 1-polet + N (RCBO)
@@ -2259,6 +2261,8 @@ The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} indeholder allerede projektet {}: et opdelt projekt skal have sin egen mappe
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} indeholder filer, der ikke hører til noget projekt ({}): et opdelt projekt skal have sin egen mappe
+The form of the report {} comes from standard {}, further down the list than {}	Formularen til rapporten {} kommer fra standarden {}, længere nede i listen end {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularen til rapporten {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The format ended with an error	Formatet endte med en fejl
 The formula ends too early	Formlen slutter for tidligt
 The frame takes 0 to less than 1 of a window	Rammen optager 0 til mindre end 1 af et vindue
@@ -2337,6 +2341,8 @@ The record {} belongs in {}	Posten {} hører til i {}
 The reference drawing has no scale	Referencetegningen har ingen skala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Relækredsløbet fra niveau 2 indbygget i et skab med to monteringsniveauer: automatsikring og klemrække på monteringspladen, relæet på en plade på afstandsbolte foran den med egen monteringsskinne og kabelkanal, trykknapper og lamper i døren; ledningerne mellem de to niveauer føres i 3D rundt om pladen og giver deres længder, pladen har sit eget boremønster, og dens afstandsbolte bores i monteringspladen.
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Rapportdefinitionen bruger {}, som denne version af OpenECraft ikke kender: den kræver muligvis en nyere version
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportdefinitionen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The report step {} gave a row with {} values for {} columns	Rapporttrinnet {} gav en række med {} værdier til {} kolonner
 The representation type {} is not active in this project	Repræsentationstypen {} er ikke aktiv i dette projekt
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Den krævede belysningsstyrke kan ikke være negativ, jævnheden ligger mellem 0 og 1
@@ -2346,6 +2352,7 @@ The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
 The row lies on a released page	Rækken ligger på en frigivet side
+The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
 The subproject needs a name	Delprojektet skal have et navn

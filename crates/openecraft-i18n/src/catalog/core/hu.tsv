@@ -1815,9 +1815,11 @@ Remote I/O {} has no controller	A(z) {} decentralizált perifériának nincs vez
 Reopen the last project at start	Indításkor az utolsó projekt újbóli megnyitása
 Replace needs the text to find	A cseréhez meg kell adni a keresendő szöveget
 Replacement part number	Helyettesítő cikkszám
+Report definition {} comes from standard {}, further down the list than {}	A(z) {} kimutatásdefiníció a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
+Report scheme {} comes from standard {}, further down the list than {}	A(z) {} kimutatásséma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
 Representation types	Ábrázolástípusok
 Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
@@ -2257,6 +2259,8 @@ The first column must be Key	Az első oszlopnak Key-nek kell lennie
 The first value of a variable has to be a constant	A változó kezdőértékének konstansnak kell lennie
 The folder {} already holds the project {}: a split project needs a folder of its own	A(z) {} mappa már tartalmazza a(z) {} projektet: a felosztott projektnek saját mappa kell
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A(z) {} mappa olyan fájlokat tartalmaz, amelyek egyik projekthez sem tartoznak ({}): a felosztott projektnek saját mappa kell
+The form of the report {} comes from standard {}, further down the list than {}	A(z) {} kimutatás űrlapja a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatás űrlapja a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The format ended with an error	A formátum hibával ért véget
 The formula ends too early	A képlet túl korán véget ér
 The frame takes 0 to less than 1 of a window	A keret az ablak 0-tól 1 alatti részét foglalja el
@@ -2335,6 +2339,8 @@ The record {} belongs in {}	A(z) {} rekord helye: {}
 The reference drawing has no scale	A referenciarajznak nincs léptéke
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	A 2. szint relés kapcsolása két szerelési szintű szekrénybe építve: kismegszakító és sorkapocsléc a szerelőlapon, a relé előtte távtartókon álló lapon saját szerelősínnel és kábelcsatornával, nyomógombok és lámpák az ajtóban; a két szint közötti vezetékek 3D-ben a lap körül futnak és megadják a hosszukat, a lapnak saját furatképe van, távtartóit pedig a szerelőlapba fúrják.
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	A kimutatásdefiníció ezt használja: {}, amelyet az OpenECraft e verziója nem ismer: lehet, hogy újabb verzió szükséges hozzá
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásdefiníció a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásséma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report step {} gave a row with {} values for {} columns	A(z) {} kimutatáslépés {} értéket tartalmazó sort adott {} oszlophoz
 The representation type {} is not active in this project	A(z) {} ábrázolástípus nem aktív ebben a projektben
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Az előírt megvilágítás nem lehet negatív, az egyenletesség 0 és 1 között van
@@ -2344,6 +2350,7 @@ The revision is not approved	A revízió nincs jóváhagyva
 The revision is not in review	A revízió nincs véleményezés alatt
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A szekrénysor helyisége a szivattyúival: a szivattyúmotorok a szekrénytetők kábeltömszelencéin át kapnak tápot, egy szivattyú és egy tartály a padlón, golyóscsapok és egy nyomásmérő a falon, a vízkör DN25-ös csövei pedig 3D-ben egy fali csővezeték-nyomvonal mentén haladnak.
 The row lies on a released page	A sor kiadott oldalon van
+The scheme needs a name	A sémához név szükséges
 The separator of join stays its first argument	A join elválasztója az első argumentuma marad
 The slanted walls of {} rooms: they got corners at right angles	{} helyiség ferde falai: derékszögű sarkokat kaptak
 The subproject needs a name	Az alprojekthez név szükséges

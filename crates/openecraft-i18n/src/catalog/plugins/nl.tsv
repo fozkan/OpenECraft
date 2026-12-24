@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Kengetallen van het pro
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Kengetallen van het project: pagina's, symbolen, draden, apparaten, artikelen, kabels en controleresultaten
 Key of a project symbol (list_symbols)	Sleutel van een projectsymbool (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sleutel van het ingebouwde type waarvan de pagina's het mogen aannemen (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Sleutel van het item: de naam; project voor de plotstijltabel; de sleutel van een symbool
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Sleutel van het item: de naam; project voor de plotstijltabel; de sleutel van een symbool; de naam van het rapport voor het formulier, <report>/<scheme> voor een rapportschema
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Sleutel van het gerouteerde element: de kabelaanduiding, hose:van|naar van een buis, van|naar van een draad
 Key of the type	Sleutel van het type
 Key of the type (list_page_types)	Sleutel van het type (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Het project van de 
 The reference drawing {} has no layer {}	De referentietekening {} heeft geen laag {}
 The reference point of the plot has no latitude and longitude: give both	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: geef beide op
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	De gebieden die een punt of een symbool bevatten, het binnenste eerst, en de structuur die daar geldt
+The report definition {} is used by {}: after this change no standard of the project would have it	De rapportdefinitie {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project deze hebben
+The report scheme {} is used by {}: after this change no standard of the project would have it	Het rapportschema {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project het hebben
 The rotation must be 0, 90, 180 or 270	De draaiing moet 0, 90, 180 of 270 zijn
 The scheme names columns the report does not have: {}	Het schema noemt kolommen die het rapport niet heeft: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Het aandeel van het daglicht dat vuil op het glas van de ramen overlaat, boven 0 tot 1 (standaard 0,9)

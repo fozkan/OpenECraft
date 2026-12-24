@@ -8,7 +8,8 @@ list). Issue [#1679](https://github.com/nilres/OpenECraft/issues/1679). Decided 
 Needs 3.4 (merged). Beside [3.5](3-5-library-watcher.md), [3.7](3-7-item-numbers.md), [3.8](3-8-master-data-sync.md)
 and [3.32](3-32-symbol-sets-as-files.md). Cited code is `master` at `8f94aca5c`.
 
-State: the mechanism, four kinds and the shipped symbols are merged; PR 1 (title blocks, the one table of kinds) is built.
+State: the mechanism, four kinds and the shipped symbols are merged; PR 1 (title blocks, the one table of kinds) and
+PR 2 (report forms, schemes and definitions) are built.
 The other pull requests below are open.
 
 ## Done-when

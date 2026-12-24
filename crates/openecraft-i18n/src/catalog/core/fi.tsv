@@ -2246,9 +2246,11 @@ Remove the property values at levels no longer allowed	Poista ominaisuusarvot ta
 Reopen the last project at start	Avaa viimeisin projekti uudelleen käynnistettäessä
 Replace needs the text to find	Korvaaminen tarvitsee etsittävän tekstin
 Replacement part number	Korvaavan osan numero
+Report definition {} comes from standard {}, further down the list than {}	Raporttimääritys {} tulee standardista {}, listassa alempana kuin {}
 Report form	Raporttilomake
 Report kind	Raportin laji
 Report pages	Raporttisivut
+Report scheme {} comes from standard {}, further down the list than {}	Raporttimalli {} tulee standardista {}, listassa alempana kuin {}
 Report {} is not available: the plugin that provides it is not loaded	Raportti {} ei ole käytettävissä: sen tarjoavaa laajennusta ei ole ladattu
 Representation types	Esitystyypit
 Require explicit wire junctions	Vaadi eksplisiittiset johdinliitokset
@@ -2799,6 +2801,8 @@ The folder holds several split projects: choose the folder of one of them.	Kansi
 The folder {} already holds the project {}: a split project needs a folder of its own	Kansiossa {} on jo projekti {}: jaettu projekti tarvitsee oman kansion
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Kansiossa {} on tiedostoja, jotka eivät kuulu mihinkään projektiin ({}): jaettu projekti tarvitsee oman kansion
 The folder {} is not empty: a project folder needs a folder of its own	Kansio {} ei ole tyhjä: projektikansio tarvitsee oman kansion
+The form of the report {} comes from standard {}, further down the list than {}	Raportin {} lomake tulee standardista {}, listassa alempana kuin {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Raportin {} lomake tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The format ended with an error	Muotoilu päättyi virheeseen
 The format may hold {} once only	Muotoilu saa sisältää arvon {} vain kerran
 The format must not contain '{}'	Muotoilu ei saa sisältää merkkiä '{}'
@@ -2924,6 +2928,8 @@ The released state before the changes	Julkaistu tila ennen muutoksia
 The replacement table {} is used by the format of {}	Kohteen {1} muotoilu käyttää korvaustaulukkoa {0}
 The replacement {} must be one of the accepted characters	Korvaavan merkin {} on oltava jokin sallituista merkeistä
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Raporttimääritys käyttää kohdetta {}, jota tämä OpenECraftin versio ei tunne: se saattaa vaatia uudemman version
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Raporttimääritys {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Raporttimalli {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The report step {} gave a row with {} values for {} columns	Raporttivaihe {} antoi rivin, jossa on {} arvoa, kun sarakkeita on {}
 The representation type {} is not active in this project	Esitystyyppi {} ei ole käytössä tässä projektissa
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Vaadittu valaistusvoimakkuus ei voi olla negatiivinen, tasaisuus on 0–1
@@ -2936,6 +2942,7 @@ The row lies on a released page	Rivi on vapautetulla sivulla
 The rules ask for a surge arrester in the main supply: one is planned	Säännöt edellyttävät ylijännitesuojaa pääsyöttöön: sellainen on suunniteltu
 The rules of {} have not been compared with their documents: check them there	Kohteen {} sääntöjä ei ole verrattu niiden asiakirjoihin: tarkista ne sieltä
 The scale of the floor plan must be greater than 0	Pohjapiirroksen mittakaavan on oltava suurempi kuin 0
+The scheme needs a name	Skeema tarvitsee nimen
 The separator of join stays its first argument	join-funktion erotin pysyy sen ensimmäisenä argumenttina
 The separator of {} must be 1 or 2 characters long	Kohteen {} erottimen on oltava 1 tai 2 merkkiä pitkä
 The slanted walls of {} rooms: they got corners at right angles	{} tilan vinot seinät: ne saivat suorakulmaiset nurkat

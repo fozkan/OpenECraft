@@ -383,7 +383,7 @@ pub fn display_name(name: &str) -> String {
 
 /// Names of all frames of a project (its own first, those of its standards with them).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name).into_iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.resolved_items("plot_frame", |s| s.plot_frame).into_iter().map(|f| f.name.clone()).collect();
     for (name, ..) in BUILTIN {
         if !v.iter().any(|n| n == name) {
             v.push(name.to_string());

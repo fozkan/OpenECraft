@@ -408,3 +408,31 @@ fn a_title_block_of_a_standard_is_shown_read_only_and_copied_to_change_it() {
     assert_eq!(app.session.prj.forms.title_blocks.iter().find(|f| f.name == name).unwrap().items, block("acme").items);
     assert!(app.session.prj.refuse_shadowed("title_block", &name).is_ok());
 }
+
+#[test]
+fn a_report_scheme_of_a_standard_is_shown_read_only_and_a_new_scheme_changes_it() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let kind: ReportId = ReportKind::DeviceList.into();
+    let form = |title: &str| ReportForm { title: title.into(), ..Default::default() };
+    let scheme = |title: &str| forms::ReportScheme { name: "Compact".into(), kind, form: form(title) };
+    prj.forms.schemes.push(scheme("general"));
+    let acme = prj.standards.libraries.entry("acme".into()).or_default();
+    acme.report_scheme.push(scheme("acme"));
+    acme.report_form.insert(kind, form("acme form"));
+    prj.standards.order = vec!["acme".into()];
+    let (ctx, mut app) = app(prj);
+    opened(&mut app);
+    (app.forms_ui.tab, app.forms_ui.report, app.forms_ui.scheme) = (Tab::Reports, Some(kind), "Compact".into());
+    let before = project(&app);
+    let put = |scheme: &str| Put::Report(kind, scheme.into(), form("edited"));
+    for refused in [app.forms_edit(Edit::Open, put("Compact")), app.forms_edit(Edit::Open, put("")), app.forms_step(Step::DeleteScheme(kind, "Compact".into())), app.forms_rename(Named::Scheme(kind, "Compact".into()), "Ours")] {
+        assert!(refused.as_ref().is_err_and(|e| e.contains("acme")), "{refused:?}");
+    }
+    for n in 0..3 {
+        frame(&mut app, &ctx, n);
+    }
+    assert_eq!(project(&app), before, "showing it writes nothing");
+    one_step(&mut app, Step::NewScheme(kind, "Compact".into()));
+    let name = app.forms_ui.scheme.clone();
+    assert_eq!(app.session.prj.forms.schemes.iter().find(|s| s.name == name).unwrap().form, form("acme"));
+}

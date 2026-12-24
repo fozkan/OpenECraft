@@ -209,7 +209,8 @@ Freigabe (*Formulare › Schriftfelder › Stempel*, `set_stamp`).
 Projekts werden
 auf dem Artikelserver veröffentlicht und in andere Projekte geladen (*Schriftfelder ›
 Firmenbibliothek*, `parts_company_forms` (`publish`); das Veröffentlichen braucht das
-Recht, Kataloge zu bearbeiten); Plotrahmen und Schriftfelder, die eine Norm des Projekts hat, werden beim
+Recht, Kataloge zu bearbeiten); Plotrahmen, Schriftfelder, Auswertungsschemata und
+Auswertungsdefinitionen, die eine Norm des Projekts hat, werden beim
 Laden ausgelassen und genannt. Berichtsformulare wählen die Spalten, ihre Reihenfolge
 (Befehl `move_report_column` für die mitgelieferten Auswertungen),
 die Überschrift und
@@ -355,11 +356,16 @@ Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Pr
 *Geräte und Anschlüsse*.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
-3D-Makros, Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
+Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
 suchen (`set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
-Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF. Eine Änderung der Liste
-ändert auch freigegebene Seiten; der Befehl nennt sie. Die Prüfung warnt, wenn ein Plotrahmen oder ein
-Schriftfeld, das die Seiten verwenden, aus einer Norm weiter unten in der Liste kommt als die erste, die
+Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF, und eine Stückliste zeigt die Spalten des
+Formulars des Kunden. Schemata werden nach Auswertung und Name gefunden: `Compact` der Geräteliste und
+`Compact` der Stückliste sind zwei. Eine Auswertungsdefinition, die nur eine Norm hat, ist eine Auswertung
+des Projekts. Die Bereiche *Formulare* und *Auswertungsdesigner* zeigen die Elemente einer Norm mit deren
+Namen und schreibgeschützt: Legen Sie ein neues Schema an oder geben Sie der Definition einen anderen
+Namen, um sie zu ändern. Eine Änderung der Liste
+ändert auch freigegebene Seiten; der Befehl nennt sie. Die Prüfung warnt, wenn ein Plotrahmen, ein Schriftfeld, ein Berichtsformular, ein Auswertungsschema oder eine
+Auswertungsdefinition, die die Seiten verwenden, aus einer Norm weiter unten in der Liste kommt als die erste, die
 Elemente ihrer Art hat, damit kein Element einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.

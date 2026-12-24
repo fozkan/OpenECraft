@@ -937,7 +937,7 @@ Key figures of the project: pages, symbols, wires, devices, parts, cables and ch
 Key of a project symbol (list_symbols)	Projektisymbolin avain (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sen sisäänrakennetun tyypin avain, jonka sivut voivat ottaa sen (list_page_types)
 Key of the connection as list_connections gives it; without it the core is freed	Yhteyden avain komennon list_connections mukaisesti; ilman tätä johdin vapautetaan
-Key of the item: its name; project for the plot style table; the key of a symbol	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain; raportin nimi sen lomakkeelle, <report>/<scheme> raporttimallille
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Reititetyn kohteen avain: kaapelin tunnus, putken hose:mistä|mihin, johdon mistä|mihin
 Key of the segment definition to make it from	Sen segmenttimäärityksen avain, josta se luodaan
 Key of the symbol or function definition	Symbolin tai toimintomäärittelyn avain
@@ -2416,7 +2416,9 @@ The reference drawing {} has no layer {}	Viitepiirustuksella {} ei ole tasoa {}
 The reference point of the plot has no latitude and longitude: give both	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: anna molemmat
 The reference project, as the JSON of a project file	Vertailuprojekti projektitiedoston JSON-muodossa
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Alueet, jotka sisältävät pisteen tai symbolin, sisin ensin, ja siellä voimassa oleva rakenne
+The report definition {} is used by {}: after this change no standard of the project would have it	Raporttimääritystä {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report has no column {}	Raportissa ei ole saraketta {}
+The report scheme {} is used by {}: after this change no standard of the project would have it	Raporttimallia {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report {} has no graphical form	Raportilla {} ei ole graafista muotoa
 The report's tree (e.g. the devices below the residual current device they are fed from) instead of a plain table	Raportin puurakenne (esim. laitteet niitä syöttävän vikavirtasuojan alla) tavallisen taulukon sijaan
 The results are an object of fields and values	Tulokset ovat kenttien ja arvojen objekti

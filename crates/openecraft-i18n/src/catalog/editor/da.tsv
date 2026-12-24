@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Den første hovedfunktion og enhedsboks, ikke en liste over alle; en hovedfunktions hjælpekontakter vises altid
 The folder holds no project folder (.oecproj file).	Mappen indeholder ingen projektmappe (.oecproj-fil).
 The folder holds several project folders: choose the folder of one of them.	Mappen indeholder flere projektmapper: vælg mappen til en af dem.
+The form comes from the standard {}: make a new scheme of it to change it	Formularen kommer fra standarden {}: lav et nyt skema ud fra den for at ændre den
 The format changed while this dialog was open. Reopen it to edit the format.	Formatet blev ændret, mens dialogen var åben. Åbn den igen for at redigere formatet.
 The format is empty: add its first part.	Formatet er tomt: tilføj dets første del.
 The glare rating of the luminaires at the seat where they glare most	Armaturernes blændingsvurdering på den plads, hvor de blænder mest
@@ -3143,6 +3144,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Rapporten Summer for kabelkanaler og skinner (stænger) medtager også skinnerne i samleskinnesystemerne
 The report as tables and report pages	Rapporten som tabeller og rapportsider
 The report block has changed	Rapportblokken er ændret
+The report definition comes from the standard {}: give it another name to store it as the project's own	Rapportdefinitionen kommer fra standarden {}: giv den et andet navn for at gemme den som projektets egen
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Båndet med fanen Filer erstatter menuerne; Ctrl+Shift+P finder enhver kommando.
 The room has no window to the sky	Rummet har intet vindue mod himlen
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Det rum eller den armatur, der er valgt i belysningsvisningen: et rums anvendelse, krævede belysningsstyrke, arbejdsplan og reflektanser; en armaturs placering, ophæng, drejning og lys

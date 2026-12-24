@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	První hlavní funkce a box zařízení, ne seznam všech; pomocné kontakty hlavní funkce jsou vždy uvedeny
 The folder holds no project folder (.oecproj file).	Složka neobsahuje žádnou složku projektu (soubor .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Složka obsahuje několik složek projektů: vyberte složku jednoho z nich.
+The form comes from the standard {}: make a new scheme of it to change it	Formulář pochází z normy {}: pro změnu z něj vytvořte nové schéma
 The format changed while this dialog was open. Reopen it to edit the format.	Formát se změnil, když byl tento dialog otevřený. Otevřete ho znovu a upravte formát.
 The format is empty: add its first part.	Formát je prázdný: přidejte jeho první část.
 The glare rating of the luminaires at the seat where they glare most	Hodnocení oslnění od svítidel na místě, kde oslňují nejvíce
@@ -3143,6 +3144,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Výkaz Součty kanálů a lišt (tyče) uvádí i lišty přípojnicových systémů
 The report as tables and report pages	Zpráva jako tabulky a stránky výkazů
 The report block has changed	Blok výkazů se změnil
+The report definition comes from the standard {}: give it another name to store it as the project's own	Definice výkazu pochází z normy {}: dejte jí jiný název, aby se uložila jako vlastní definice projektu
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Pás karet s kartou Soubor nahrazuje nabídky; Ctrl+Shift+P najde libovolný příkaz.
 The room has no window to the sky	Místnost nemá okno k obloze
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Místnost nebo svítidlo vybrané v zobrazení osvětlení: využití, požadovaná osvětlenost, pracovní rovina a činitele odrazu místnosti; místo, zavěšení, otočení a světlo svítidla

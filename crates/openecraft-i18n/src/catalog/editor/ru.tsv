@@ -3016,6 +3016,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Первая главная функция и блок устройства, а не список всех; вспомогательные контакты главной функции перечисляются всегда
 The folder holds no project folder (.oecproj file).	В папке нет папки проекта (файла .oecproj).
 The folder holds several project folders: choose the folder of one of them.	В папке несколько папок проектов: выберите папку одного из них.
+The form comes from the standard {}: make a new scheme of it to change it	Форма взята из стандарта {}: чтобы изменить её, создайте из неё новую схему
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
 The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего
@@ -3142,6 +3143,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Отчёт «Итоги по каналам и рейкам (хлысты)» также перечисляет шины систем сборных шин
 The report as tables and report pages	Протокол в виде таблиц и страниц отчётов
 The report block has changed	Блок отчёта изменился
+The report definition comes from the standard {}: give it another name to store it as the project's own	Определение отчёта взято из стандарта {}: дайте ему другое имя, чтобы сохранить его как собственное определение проекта
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Лента с вкладкой Файл заменяет меню; Ctrl+Shift+P находит любую команду.
 The room has no window to the sky	У помещения нет окна на небо
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Помещение или светильник, выбранные на виде освещения: назначение, требуемая освещённость, рабочая плоскость и коэффициенты отражения помещения; место, подвес, поворот и свет светильника

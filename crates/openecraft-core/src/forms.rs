@@ -6,6 +6,7 @@
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
+use crate::model::standards::scheme_key;
 use crate::model::{PageKind, Project, ReportId};
 use crate::params::Text;
 use crate::render::{Draw, Ink, VAnchor};
@@ -77,7 +78,7 @@ impl FormLibrary {
 }
 
 /// What [`merge`] took: the numbers of title blocks, report schemes, report definitions and plot frames, and the
-/// names of the plot frames and title blocks it left out because a standard of the project shadows them
+/// names (report schemes: `<report>/<name>`) of the items it left out because a standard of the project shadows them
 /// ([`Project::shadowed`]).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Merged {
@@ -89,10 +90,10 @@ pub struct Merged {
 }
 
 /// Adds the title blocks, report schemes, report definitions and plot frames of a library to the
-/// project; ones with the same name (schemes: of the same report) are replaced. A plot frame
-/// or title block a standard of the project shadows is left out (and named), the rest is taken.
+/// project; ones with the same name (schemes: of the same report) are replaced. One
+/// a standard of the project shadows is left out (and named), the rest is taken.
 pub fn merge(prj: &mut Project, lib: FormLibrary) -> Merged {
-    let mut n = Merged { schemes: lib.schemes.len(), report_defs: lib.report_defs.len(), ..Default::default() };
+    let mut n = Merged::default();
     for f in lib.frames {
         if prj.shadowed("plot_frame", &f.name).is_some() {
             n.shadowed.push(f.name);
@@ -112,12 +113,23 @@ pub fn merge(prj: &mut Project, lib: FormLibrary) -> Merged {
         }
     }
     for s in lib.schemes {
+        let key = scheme_key(s.kind, &s.name);
+        if prj.shadowed("report_scheme", &key).is_some() {
+            n.shadowed.push(key);
+            continue;
+        }
+        n.schemes += 1;
         match prj.forms.schemes.iter_mut().find(|x| x.name == s.name && x.kind == s.kind) {
             Some(x) => *x = s,
             None => prj.forms.schemes.push(s),
         }
     }
     for d in lib.report_defs {
+        if prj.shadowed("report_definition", &d.name).is_some() {
+            n.shadowed.push(d.name);
+            continue;
+        }
+        n.report_defs += 1;
         match prj.forms.report_defs.iter_mut().find(|x| x.name == d.name) {
             Some(x) => *x = d,
             None => prj.forms.report_defs.push(d),
@@ -126,11 +138,12 @@ pub fn merge(prj: &mut Project, lib: FormLibrary) -> Merged {
     n
 }
 
-/// Report form of a report: the scheme of that name, otherwise the report's form.
+/// Report form of a report: the scheme of that name, otherwise the report's form, each as the project's standards
+/// have it.
 pub fn report_form<'a>(prj: &'a Project, kind: impl Into<ReportId>, scheme: &str) -> Option<&'a ReportForm> {
     let kind = kind.into();
-    let named = prj.forms.schemes.iter().find(|s| !scheme.is_empty() && s.kind == kind && s.name == scheme);
-    named.map(|s| &s.form).or_else(|| prj.forms.reports.get(&kind))
+    let named = if scheme.is_empty() { None } else { prj.library_report_scheme(kind, scheme) };
+    named.map(|s| &s.form).or_else(|| prj.library_report_form(kind))
 }
 
 /// The places that choose a scheme of the report `kind` by name: its report blocks and report pages (also those
@@ -140,31 +153,43 @@ fn scheme_refs(prj: &mut Project, kind: ReportId) -> impl Iterator<Item = &mut S
     prj.report_blocks.iter_mut().filter(move |b| b.kind == kind).map(|b| &mut b.scheme).chain(pages)
 }
 
-/// Renames a scheme together with the report blocks and pages that use it. Fails for
-/// empty names and names the report already has.
-pub fn rename_scheme(prj: &mut Project, kind: impl Into<ReportId>, old: &str, new: &str) -> bool {
+/// Renames a scheme of the project together with the report blocks and pages that use it and its pin to General.
+/// Refuses, saying why, empty names, names the report already has and a scheme a standard shadows
+/// ([`Project::refuse_shadowed`]).
+pub fn rename_scheme(prj: &mut Project, kind: impl Into<ReportId>, old: &str, new: &str) -> Result<(), String> {
     let kind = kind.into();
     let new = new.trim();
-    if new.is_empty() || prj.forms.schemes.iter().any(|s| s.kind == kind && s.name == new) {
-        return false;
+    if new.is_empty() {
+        return Err(tr("The scheme needs a name").into());
     }
-    let Some(s) = prj.forms.schemes.iter_mut().find(|s| s.kind == kind && s.name == old) else { return false };
+    prj.refuse_shadowed("report_scheme", &scheme_key(kind, old))?;
+    if prj.library_report_scheme(kind, new).is_some() {
+        return Err(tr_fmt!("{} exists already", new));
+    }
+    let s = prj.forms.schemes.iter_mut().find(|s| s.kind == kind && s.name == old).ok_or_else(|| tr_fmt!("Unknown scheme: {}", old))?;
     s.name = new.to_string();
+    prj.move_pin("report_scheme", &scheme_key(kind, old), &scheme_key(kind, new));
     scheme_refs(prj, kind).filter(|r| *r == old).for_each(|r| *r = new.to_string());
-    true
+    Ok(())
 }
 
-/// Deletes the scheme `name` of the report `kind`; the report blocks and pages that chose it take the report's
-/// form. Fails when the report has no scheme of that name.
-pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -> bool {
+/// Deletes the project's scheme `name` of the report `kind`; the report blocks and pages that chose it take the
+/// report's form, unless a standard has one of the name, which they take then. Refuses, saying why, when the report
+/// has no scheme of that name and for one a standard shadows ([`Project::refuse_shadowed`]).
+pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -> Result<(), String> {
     let kind = kind.into();
+    let key = scheme_key(kind, name);
+    prj.refuse_shadowed("report_scheme", &key)?;
     let n = prj.forms.schemes.len();
     prj.forms.schemes.retain(|s| !(s.kind == kind && s.name == name));
     if prj.forms.schemes.len() == n {
-        return false;
+        return Err(tr_fmt!("Unknown scheme: {}", name));
     }
-    scheme_refs(prj, kind).filter(|r| *r == name).for_each(String::clear);
-    true
+    prj.drop_general_pin("report_scheme", &key);
+    if prj.shadowed("report_scheme", &key).is_none() {
+        scheme_refs(prj, kind).filter(|r| *r == name).for_each(String::clear);
+    }
+    Ok(())
 }
 
 /// The places that choose a title block by name: pages (also those of inactive options), page
@@ -196,11 +221,7 @@ pub fn rename_title_block(prj: &mut Project, old: &str, new: &str) -> Result<(),
     }
     let f = prj.forms.title_blocks.iter_mut().find(|f| f.name == old).ok_or_else(|| tr_fmt!("No title block of the project named {}", old))?;
     f.name = new.to_string();
-    if let Some(pins) = prj.standards.pins.get_mut("title_block") {
-        if let Some(standard) = pins.remove(old) {
-            pins.insert(new.to_string(), standard);
-        }
-    }
+    prj.move_pin("title_block", old, new);
     title_block_refs(prj, old).filter(|r| *r == old).for_each(|r| *r = new.to_string());
     Ok(())
 }
@@ -220,10 +241,20 @@ pub fn delete_title_block(prj: &mut Project, name: &str) -> Result<bool, String>
     Ok(true)
 }
 
+/// The report schemes of the project's standards, General's first.
+pub fn schemes(prj: &Project) -> Vec<&ReportScheme> {
+    prj.resolved_items("report_scheme", |s| s.report_scheme)
+}
+
 /// Names of the schemes of a report.
 pub fn scheme_names(prj: &Project, kind: impl Into<ReportId>) -> Vec<String> {
     let kind = kind.into();
-    prj.forms.schemes.iter().filter(|s| s.kind == kind).map(|s| s.name.clone()).collect()
+    schemes(prj).into_iter().filter(|s| s.kind == kind).map(|s| s.name.clone()).collect()
+}
+
+/// The report definitions of the project's standards, General's first.
+pub fn report_definitions(prj: &Project) -> Vec<&ReportDef> {
+    prj.resolved_items("report_definition", |s| s.report_definition)
 }
 
 fn label(items: &mut Vec<FormItem>, x: f32, y: f32, text: &'static str) {
@@ -301,7 +332,7 @@ pub fn builtin() -> Vec<Form> {
 
 /// Names of all title blocks of a project (its own first, those of its standards with them).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.resolved_items("title_block", |s| s.title_block, |f| &f.name).into_iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.resolved_items("title_block", |s| s.title_block).into_iter().map(|f| f.name.clone()).collect();
     for f in builtin() {
         if !v.contains(&f.name) {
             v.push(f.name);

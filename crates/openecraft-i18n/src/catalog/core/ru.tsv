@@ -1816,9 +1816,11 @@ Remote I/O {} has no controller	У распределённого ввода-в�
 Reopen the last project at start	Снова открывать последний проект при запуске
 Replace needs the text to find	Для замены требуется искомый текст
 Replacement part number	Номер заменяющего изделия
+Report definition {} comes from standard {}, further down the list than {}	Определение отчёта {} взято из стандарта {}, ниже по списку, чем {}
 Report form	Форма отчёта
 Report kind	Вид отчёта
 Report pages	Листы отчётов
+Report scheme {} comes from standard {}, further down the list than {}	Схема отчёта {} взята из стандарта {}, ниже по списку, чем {}
 Report {} is not available: the plugin that provides it is not loaded	Отчёт {} недоступен: плагин, который его предоставляет, не загружен
 Representation types	Типы представления
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматический выключатель дифференциального тока 1-полюсный + N (RCBO)
@@ -2258,6 +2260,8 @@ The first column must be Key	Первый столбец должен быть K
 The first value of a variable has to be a constant	Начальное значение переменной должно быть константой
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже содержит проект {}: разделённому проекту нужна собственная папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} содержит файлы, не относящиеся ни к одному проекту ({}): разделённому проекту нужна собственная папка
+The form of the report {} comes from standard {}, further down the list than {}	Форма отчёта {} взята из стандарта {}, ниже по списку, чем {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Форма отчёта {} взята из стандарта {}: чтобы изменить форму проекта, удалите её из стандарта или уберите стандарт из списка
 The format ended with an error	Формат завершился с ошибкой
 The formula ends too early	Формула заканчивается слишком рано
 The frame takes 0 to less than 1 of a window	Рама занимает от 0 до менее 1 окна
@@ -2336,6 +2340,8 @@ The record {} belongs in {}	Запись {} должна быть в {}
 The reference drawing has no scale	У опорного чертежа нет масштаба
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейная схема уровня 2, встроенная в шкаф на двух монтажных уровнях: автоматический выключатель и клеммная колодка на монтажной панели, реле на панели на стойках перед ней с собственной монтажной рейкой и кабельным каналом, кнопки и лампы в двери; провода между двумя уровнями прокладываются в 3D вокруг панели и дают свои длины, у панели свой чертёж сверления, а её стойки сверлятся в монтажной панели.
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Определение отчёта использует {}, неизвестное этой версии OpenECraft: возможно, требуется более новая версия
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Определение отчёта {} взято из стандарта {}: чтобы изменить определение проекта, удалите его из стандарта или уберите стандарт из списка
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема отчёта {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The report step {} gave a row with {} values for {} columns	Шаг отчёта {} вернул строку, где значений: {}, а столбцов: {}
 The representation type {} is not active in this project	Тип представления {} не активен в этом проекте
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Требуемая освещённость не может быть отрицательной, равномерность лежит между 0 и 1
@@ -2345,6 +2351,7 @@ The revision is not approved	Ревизия не утверждена
 The revision is not in review	Ревизия не находится на рецензировании
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Помещение с рядом шкафов и насосами: двигатели насосов, питаемые через кабельные вводы в крышах шкафов, насос и бак на полу, шаровые краны и манометр на стене, а также трубы DN25 водяного контура, проложенные в 3D вдоль трассы трубопровода на стене.
 The row lies on a released page	Строка находится на выпущенном листе
+The scheme needs a name	Для схемы требуется имя
 The separator of join stays its first argument	Разделитель join остаётся его первым аргументом
 The slanted walls of {} rooms: they got corners at right angles	Наклонные стены помещений (количество: {}): они получили прямые углы
 The subproject needs a name	Для подпроекта требуется имя

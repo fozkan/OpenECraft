@@ -572,7 +572,7 @@ Key figures of the project and a list of its device tags	プロジェクトの�
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	プロジェクトの主要指標: ページ、シンボル、電線、デバイス、部品、ケーブル、チェック結果
 Key of a project symbol (list_symbols)	プロジェクトシンボルのキー (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	そのページがこのタイプを取れる組み込みタイプのキー (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	項目のキー: その名前。印刷スタイルテーブルは project。シンボルはそのキー
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	項目のキー: その名前。印刷スタイルテーブルは project。シンボルはそのキー。レポートのフォームはレポートの名前、レポートスキームは <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	配線済み項目のキー: ケーブルの記号、チューブは hose:始点|終点、電線は 始点|終点
 Key of the type	タイプのキー
 Key of the type (list_page_types)	タイプのキー (list_page_types)
@@ -1478,6 +1478,8 @@ The project has no library item {} of the kind {}	プロジェクトにライブ
 The reference drawing {} has no layer {}	参照図面 {} にレイヤー {} はありません
 The reference point of the plot has no latitude and longitude: give both	敷地の基準点に緯度と経度がありません: 両方を指定してください
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	点またはシンボルを含む領域 (内側から順) と、そこで有効な構造
+The report definition {} is used by {}: after this change no standard of the project would have it	レポート定義 {} は {} で使用されています。この変更後はプロジェクトのどの規格にも存在しなくなります
+The report scheme {} is used by {}: after this change no standard of the project would have it	レポートスキーム {} は {} で使用されています。この変更後はプロジェクトのどの規格にも存在しなくなります
 The rotation must be 0, 90, 180 or 270	回転は 0、90、180、270 のいずれかである必要があります
 The scheme names columns the report does not have: {}	スキームにレポートにない列が指定されています: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	窓のガラスに汚れが残す昼光の割合、0より大きく1まで(初期値 0.9)

@@ -9,9 +9,9 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::released::Refusal;
-use openecraft_core::model::standards::{Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, SHIPPED};
+use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, SHIPPED};
 use openecraft_core::{forms, frame};
-use openecraft_core::model::Project;
+use openecraft_core::model::{Page, PageKind, Project, ReportId};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -30,7 +30,7 @@ impl Plugin for StandardsPlugin {
 }
 
 const KIND: &str = tr_const!("Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol");
-const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol");
+const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme");
 
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
@@ -185,19 +185,19 @@ fn order_of(text: &str) -> Result<Option<Vec<String>>, String> {
     Ok(Some(order))
 }
 
-/// An item a page is drawn with, of the kinds a page takes whole.
+/// An item a page or a report block is drawn with, of the kinds it takes whole.
 struct Drawn {
     kind: &'static str,
     key: String,
     /// The standard it comes from; `None` for a built-in item.
     standard: Option<String>,
-    /// Nothing has the key: the page falls back to another item.
+    /// Nothing has the key: the page falls back to another item, or it needs none.
     missing: bool,
     item: Rc<Value>,
 }
 
-/// The plot frame and the title block of every page as the project finds them now, to compare a
-/// change of the standards with ([`changes`]).
+/// The plot frame and the title block of every page and the form, scheme and definition of every report page, then
+/// those of every report block, as the project finds them now, to compare a change of the standards with ([`changes`]).
 fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
     type Found = (Option<String>, bool, Rc<Value>);
     let builtin_blocks: Vec<String> = forms::builtin().into_iter().map(|f| f.name).collect();
@@ -208,13 +208,34 @@ fn drawn(prj: &Project) -> Vec<Vec<Drawn>> {
             let (builtin, item) = match kind {
                 "title_block" => (builtin_blocks.contains(&key), serde_json::to_value(&*forms::find(prj, &key))),
                 // A frame a standard replaced is asked for, also when a built-in one has its name.
-                _ => (false, serde_json::to_value(frame::find(prj, &key))),
+                "plot_frame" => (false, serde_json::to_value(frame::find(prj, &key))),
+                _ => (false, Ok(standard.as_deref().and_then(|s| prj.shelf(s)).and_then(|s| s.item(kind, &key).ok().flatten()).unwrap_or_default())),
             };
             (standard.clone(), standard.is_none() && !builtin, Rc::new(item.unwrap_or_default()))
         });
         Drawn { kind, key, standard: standard.clone(), missing: *missing, item: item.clone() }
     };
-    (0..prj.pages.len()).map(|i| vec![of("plot_frame", frame::page_frame_name(prj, i).to_string()), of("title_block", forms::title_block_name(prj, i))]).collect()
+    // Always three, so that they can be compared one by one; an empty key: no such item is needed.
+    let mut report = |report: Option<(ReportId, &str)>| {
+        let (report, scheme) = report.unwrap_or((ReportId::new(""), ""));
+        let named = !scheme.is_empty() && prj.library_report_scheme(report, scheme).is_some();
+        let name = report.as_str().to_string();
+        let scheme = if scheme.is_empty() { String::new() } else { scheme_key(report, scheme) };
+        [of("report_scheme", scheme), of("report_form", if named { String::new() } else { name.clone() }), of("report_definition", name)]
+    };
+    let pages: Vec<_> = prj.pages.iter().map(|p| report(report_of(p))).collect();
+    let blocks: Vec<_> = prj.report_blocks.iter().map(|b| Vec::from(report(Some((b.kind, &b.scheme))))).collect();
+    let page = |(i, report): (usize, [Drawn; 3])| [of("plot_frame", frame::page_frame_name(prj, i).to_string()), of("title_block", forms::title_block_name(prj, i))].into_iter().chain(report).collect();
+    pages.into_iter().enumerate().map(page).chain(blocks).collect()
+}
+
+/// The report of a page and its scheme; none for a page that shows a table kept in it.
+fn report_of(page: &Page) -> Option<(ReportId, &str)> {
+    let PageKind::Report(kind) = page.kind else { return None };
+    match &page.report {
+        Some(r) if r.frozen.is_some() => None,
+        r => Some((kind, r.as_ref().map_or("", |r| &r.scheme))),
+    }
 }
 
 /// At most five names, then `…`.
@@ -222,29 +243,37 @@ fn shortened(names: &[&str]) -> String {
     if names.len() > 5 { format!("{}, …", names[..5].join(", ")) } else { names.join(", ") }
 }
 
-/// What a change of the standards does to the pages (`before`: [`drawn`]): the items that differ with
-/// the standards they came from and come from (`null`: built in), their pages and which of these are
-/// released. Refused, naming the pages, when an item the pages use is no longer found: they would fall
-/// back to another one without a word, which `delete_frame` refuses too.
+/// What a change of the standards does to the pages and the report blocks (`before`: [`drawn`]): the items that differ
+/// with the standards they came from and come from (`null`: built in, or none), their pages, which of these are
+/// released, and their report blocks. Refused, naming the pages and blocks, when an item they use is no longer found:
+/// they would fall back to another one without a word, which `delete_frame` refuses too. A report without a form of
+/// its own shows all its columns, so a form may go.
 fn changes(prj: &Project, before: &[Vec<Drawn>]) -> Result<Value, String> {
     let after = drawn(prj);
     let pairs = || before.iter().zip(&after).enumerate().flat_map(|(page, (b, a))| b.iter().zip(a).map(move |(b, a)| (page, b, a)));
-    let lost = |b: &Drawn, a: &Drawn| b.standard.is_some() && a.missing;
+    let lost = |b: &Drawn, a: &Drawn| a.kind != "report_form" && b.standard.is_some() && a.missing;
+    let user = |i: usize| prj.pages.get(i).map_or_else(|| prj.report_blocks[i - prj.pages.len()].name.as_str(), |p| p.name.as_str());
     if let Some((_, _, first)) = pairs().find(|(_, b, a)| lost(b, a)) {
-        let pages: Vec<&str> = pairs().filter(|(_, b, a)| lost(b, a) && (a.kind, &a.key) == (first.kind, &first.key)).map(|(page, ..)| prj.pages[page].name.as_str()).collect();
+        let pages: Vec<&str> = pairs().filter(|(_, b, a)| lost(b, a) && (a.kind, &a.key) == (first.kind, &first.key)).map(|(i, ..)| user(i)).collect();
         return Err(match first.kind {
+            "report_scheme" => tr_fmt!("The report scheme {} is used by {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
+            "report_definition" => tr_fmt!("The report definition {} is used by {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
             "title_block" => tr_fmt!("The title block {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
             _ => tr_fmt!("The plot frame {} is used by the pages {}: after this change no standard of the project would have it", first.key, shortened(&pages)),
         });
     }
     let mut changed: BTreeMap<_, Vec<usize>> = BTreeMap::new();
-    for (page, b, a) in pairs().filter(|(_, b, a)| b.item != a.item) {
+    // The form of a report counts while no scheme takes its place, before and after.
+    let same_use = |b: &Drawn, a: &Drawn| a.kind != "report_form" || a.key == b.key;
+    for (page, b, a) in pairs().filter(|(_, b, a)| b.item != a.item && same_use(b, a)) {
         changed.entry((a.kind, &a.key, &b.standard, &a.standard)).or_default().push(page);
     }
-    let list = changed.into_iter().map(|((kind, key, from, to), pages)| {
+    let list = changed.into_iter().map(|((kind, key, from, to), users)| {
+        let (pages, blocks): (Vec<usize>, Vec<usize>) = users.into_iter().partition(|i| *i < prj.pages.len());
+        let blocks: Vec<&str> = blocks.into_iter().map(user).collect();
         let names: Vec<&str> = pages.iter().map(|&i| prj.pages[i].name.as_str()).collect();
         let released = Refusal::of(prj, pages.iter().map(|&i| prj.pages[i].id)).names;
-        json!({ "kind": kind, "key": key, "from": from, "to": to, "pages": names, "released": released })
+        json!({ "kind": kind, "key": key, "from": from, "to": to, "pages": names, "released": released, "report_blocks": blocks })
     });
     Ok(Value::Array(list.collect()))
 }

@@ -238,6 +238,55 @@ fn pages_a_report_block_follows_a_command_with_are_in_its_undo_step() {
 }
 
 #[test]
+fn the_pages_of_a_report_block_follow_a_change_of_the_standards() {
+    use crate::testing::run;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "set_report_scheme", json!({ "name": "Short", "kind": "device_list", "form": { "rows": 20 } })).unwrap();
+    let block = json!({ "name": "Devices", "kind": "device_list", "scheme": "Short", "per_group": false });
+    run(&mut s, "set_report_block", block).unwrap();
+    run(&mut s, "generate_report_blocks", json!({})).unwrap();
+    let pages = |s: &mut Session| run(s, "list_report_blocks", json!({})).unwrap()[0]["pages"].as_array().unwrap().clone();
+    let first = pages(&mut s)[0].clone();
+    run(&mut s, "set_report_page", json!({ "page": first, "follow": true })).unwrap();
+    let general = pages(&mut s).len();
+    // ACME has the scheme with two rows a page.
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "report_scheme", "key": "device_list/Short", "standard": "acme" })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "general" })).unwrap();
+    run(&mut s, "set_report_scheme", json!({ "name": "Short", "kind": "device_list", "form": { "rows": 2 } })).unwrap();
+    let short = pages(&mut s).len();
+    assert!(short > general, "{short} pages of two rows, {general} before");
+    let before = s.project().unwrap().clone();
+    let changed = run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap()["changed"].clone();
+    assert_eq!((changed[0]["key"].clone(), changed[0]["report_blocks"].clone()), (json!("device_list/Short"), json!(["Devices"])));
+    assert_eq!(pages(&mut s).len(), general, "the block is made again with the form of ACME");
+    run(&mut s, "undo", json!({})).unwrap();
+    assert!(*s.project().unwrap() == before, "one undo takes back the list and the pages");
+}
+
+#[test]
+fn a_definition_only_a_standard_has_is_a_report_of_the_command_line_and_mcp() {
+    use crate::testing::run;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let def = json!({ "name": "acme_pages", "title": "Pages of ACME", "root": "page", "columns": [{ "header": "Page", "format": "page.name" }] });
+    run(&mut s, "define_report", json!({ "definition": def.to_string() })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "report_definition", "key": "acme_pages", "standard": "acme" })).unwrap();
+    // General's copy goes: pinned to General for that, since a standard shadows it.
+    assert!(run(&mut s, "delete_report", json!({ "name": "acme_pages" })).unwrap_err().contains("acme"));
+    run(&mut s, "pin_library_item", json!({ "kind": "report_definition", "key": "acme_pages", "standard": "general" })).unwrap();
+    run(&mut s, "delete_report", json!({ "name": "acme_pages" })).unwrap();
+    assert!(s.project().unwrap().forms.report_defs.is_empty() && s.project().unwrap().standards.pins.is_empty());
+    assert!(run(&mut s, "list_reports", json!({})).unwrap().to_string().contains("acme_pages"));
+    let table = run(&mut s, "report", json!({ "kind": "acme_pages" })).unwrap();
+    assert!(table.to_string().contains("Page"), "{table}");
+    run(&mut s, "set_standards", json!({ "order": "general" })).unwrap();
+    assert!(run(&mut s, "report", json!({ "kind": "acme_pages" })).is_err());
+}
+
+#[test]
 fn report_blocks_that_still_fit_their_rows_cost_a_command_no_copy_of_the_project() {
     use crate::testing::run;
     use openecraft_core::engine::stats;

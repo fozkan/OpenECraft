@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Indicatorii proiectului
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Indicatorii proiectului: pagini, simboluri, conductoare, dispozitive, articole, cabluri și rezultatele verificărilor
 Key of a project symbol (list_symbols)	Cheia unui simbol al proiectului (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Cheia tipului încorporat ale cărui pagini îl pot primi (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Cheia elementului: numele său; project pentru tabelul stilurilor de plotare; cheia unui simbol
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Cheia elementului: numele său; project pentru tabelul stilurilor de plotare; cheia unui simbol; numele raportului pentru formularul său, <report>/<scheme> pentru o schemă de raport
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Cheia elementului pozat: marcajul cablului, hose:de la|la pentru un tub, de la|la pentru un conductor
 Key of the type	Cheia tipului
 Key of the type (list_page_types)	Cheia tipului (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Proiectul celeilalt
 The reference drawing {} has no layer {}	Desenul de referință {} nu are stratul {}
 The reference point of the plot has no latitude and longitude: give both	Punctul de referință al terenului nu are latitudine și longitudine: indicați-le pe amândouă
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Regiunile care conțin un punct sau un simbol, cea mai interioară prima, și structura în vigoare acolo
+The report definition {} is used by {}: after this change no standard of the project would have it	Definiția de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
+The report scheme {} is used by {}: after this change no standard of the project would have it	Schema de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
 The rotation must be 0, 90, 180 or 270	Rotația trebuie să fie 0, 90, 180 sau 270
 The scheme names columns the report does not have: {}	Schema numește coloane pe care raportul nu le are: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Ponderea luminii naturale pe care o lasă murdăria de pe sticla ferestrelor, peste 0 până la 1 (implicit 0,9)

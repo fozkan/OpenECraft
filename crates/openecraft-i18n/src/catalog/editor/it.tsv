@@ -3017,6 +3017,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	La prima funzione principale e il primo box dispositivo, non un elenco di tutti; i contatti ausiliari di una funzione principale sono sempre elencati
 The folder holds no project folder (.oecproj file).	La cartella non contiene alcuna cartella di progetto (file .oecproj).
 The folder holds several project folders: choose the folder of one of them.	La cartella contiene più cartelle di progetto: scegliere la cartella di una di esse.
+The form comes from the standard {}: make a new scheme of it to change it	Il modulo viene dalla norma {}: creane un nuovo schema per modificarlo
 The format changed while this dialog was open. Reopen it to edit the format.	Il formato è cambiato mentre questa finestra era aperta. Riaprila per modificarlo.
 The format is empty: add its first part.	Il formato è vuoto: aggiungi la prima parte.
 The glare rating of the luminaires at the seat where they glare most	L'indice di abbagliamento degli apparecchi di illuminazione nel posto in cui abbagliano di più
@@ -3143,6 +3144,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Il report Totali canaline e guide (barre) elenca anche le sbarre dei sistemi di sbarre
 The report as tables and report pages	Il rapporto come tabelle e pagine di report
 The report block has changed	Il blocco di report è cambiato
+The report definition comes from the standard {}: give it another name to store it as the project's own	La definizione di report viene dalla norma {}: assegnale un altro nome per salvarla come propria del progetto
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	La barra multifunzione con la scheda File sostituisce i menu; Ctrl+Shift+P trova qualsiasi comando.
 The room has no window to the sky	Il locale non ha finestre verso il cielo
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Il locale o l'apparecchio di illuminazione scelto nella vista illuminazione: uso, illuminamento richiesto, piano di lavoro e fattori di riflessione di un locale; posizione, sospensione, rotazione e luce di un apparecchio di illuminazione

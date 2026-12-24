@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Klíčové ukazatele pr
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Klíčové ukazatele projektu: stránky, symboly, vodiče, přístroje, artikly, kabely a výsledky kontrol
 Key of a project symbol (list_symbols)	Klíč symbolu projektu (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Klíč vestavěného typu, jehož stránky ho mohou převzít (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu; název výkazu pro jeho formulář, <report>/<scheme> pro schéma výkazu
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Klíč vedeného prvku: označení kabelu, hose:od|do trubky, od|do vodiče
 Key of the type	Klíč typu
 Key of the type (list_page_types)	Klíč typu (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Projekt druhé stra
 The reference drawing {} has no layer {}	Referenční výkres {} nemá vrstvu {}
 The reference point of the plot has no latitude and longitude: give both	Vztažný bod pozemku nemá zeměpisnou šířku a délku: zadejte obě
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Oblasti, které obsahují bod nebo symbol, nejvnitřnější první, a struktura, která tam platí
+The report definition {} is used by {}: after this change no standard of the project would have it	Definici výkazu {} používají {}: po této změně by ji neměla žádná norma projektu
+The report scheme {} is used by {}: after this change no standard of the project would have it	Schéma výkazu {} používají {}: po této změně by je neměla žádná norma projektu
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270
 The scheme names columns the report does not have: {}	Schéma uvádí sloupce, které výkaz nemá: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)

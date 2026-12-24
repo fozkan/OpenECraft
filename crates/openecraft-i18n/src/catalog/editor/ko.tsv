@@ -2921,6 +2921,7 @@ The face of the cabinet the sheet is parallel to: its place and its distance are
 The file could not be imported as parts.	파일을 부품으로 가져올 수 없습니다.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	이 파일은 부품을 읽을 수 있는 형식(CSV, JSON, BMEcat, EPLAN XML, EDZ, 외함 구성기의 ZIP 패키지)이 아닙니다.
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	모두의 목록이 아니라 첫 번째 주 기능과 장치 박스만; 주 기능의 보조 접점은 항상 나열
+The form comes from the standard {}: make a new scheme of it to change it	양식은 표준 {}에서 왔습니다. 변경하려면 새 스키마를 만드십시오
 The format changed while this dialog was open. Reopen it to edit the format.	이 대화 상자가 열려 있는 동안 형식이 변경되었습니다. 형식을 편집하려면 다시 여십시오.
 The format is empty: add its first part.	형식이 비어 있습니다. 첫 부분을 추가하십시오.
 The glare rating of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 눈부심 등급
@@ -3040,6 +3041,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	보고서 덕트 및 레일 합계 (바 수량)에 부스바 시스템의 바도 나열합니다
 The report as tables and report pages	표와 보고서 페이지로 보는 보고서
 The report block has changed	보고서 블록이 변경되었습니다
+The report definition comes from the standard {}: give it another name to store it as the project's own	보고서 정의는 표준 {}에서 왔습니다. 프로젝트 자체의 것으로 저장하려면 다른 이름을 지정하십시오
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	파일 탭이 있는 리본이 메뉴를 대신합니다. Ctrl+Shift+P로 모든 명령을 찾을 수 있습니다.
 The room has no window to the sky	방에 하늘로 난 창문이 없습니다
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	조명 보기에서 선택한 방 또는 조명기구: 방의 용도, 필요 조도, 작업면, 반사율; 조명기구의 위치, 매달림, 회전, 빛

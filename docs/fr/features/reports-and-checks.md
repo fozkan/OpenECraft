@@ -200,8 +200,8 @@ Cartouches › Tampon*, `set_stamp`).
 **Bibliothèque de l'entreprise** : les cartouches, schémas de rapport, définitions de rapport et cadres propres
 au projet sont publiés sur le serveur d'articles et chargés dans d'autres projets
 (*Cartouches › Bibliothèque de l'entreprise*, `parts_company_forms` (`publish`) ; la
-publication demande le droit de modifier les catalogues) ; les cadres et cartouches qu'une norme du
-projet a sont écartés du chargement et cités. Les formulaires de rapport
+publication demande le droit de modifier les catalogues) ; les cadres, cartouches, schémas et définitions
+de rapport qu'une norme du projet a sont écartés du chargement et cités. Les formulaires de rapport
 choisissent les colonnes, leur ordre (commande `move_report_column` pour les rapports
 intégrés), le titre et les lignes par page de rapport,
 l'alignement de chaque colonne, les colonnes totalisées dans une ligne de total sous la
@@ -333,10 +333,15 @@ d'interruption sans correspondant et les symboles non définis sont signalés pa
 vérification *Appareils et points de connexion*.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
-macros 3D, modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
+formulaires, schémas et définitions de rapport, macros 3D, modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
 avant General (`set_standards`) : avec la norme du client en tête, une page qui nomme le
-cartouche `Client` est dessinée avec celui du client, aussi dans le PDF. Une modification de la liste
-change aussi les pages validées ; la commande les nomme. La vérification avertit quand un cadre ou un cartouche utilisé par les pages
+cartouche `Client` est dessinée avec celui du client, aussi dans le PDF, et une nomenclature montre les
+colonnes du formulaire du client. Les schémas sont trouvés par rapport et par nom : `Compact` de la liste des
+appareils et `Compact` de la nomenclature sont deux schémas. Une définition de rapport que seule une norme a
+est un rapport du projet. Les volets *Formulaires* et *Concepteur de rapports* montrent les éléments
+d'une norme avec son nom et en lecture seule : créez un nouveau schéma, ou donnez un autre nom à la
+définition, pour les modifier. Une modification de la liste
+change aussi les pages validées ; la commande les nomme. La vérification avertit quand un cadre, un cartouche, un formulaire, un schéma ou une définition de rapport utilisé par les pages
 vient d'une norme plus bas dans la liste que la première qui a
 des éléments de son type, afin qu'un élément d'une norme inférieure ne soit pas pris par
 erreur ; un élément épinglé à une norme (`pin_library_item`), General compris, est voulu et

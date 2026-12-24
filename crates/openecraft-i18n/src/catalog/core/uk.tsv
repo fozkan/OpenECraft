@@ -1815,9 +1815,11 @@ Remote I/O {} has no controller	Розподілений ввід/вивід {} 
 Reopen the last project at start	Знову відкривати останній проєкт під час запуску
 Replace needs the text to find	Для заміни потрібен текст для пошуку
 Replacement part number	Номер замінного виробу
+Report definition {} comes from standard {}, further down the list than {}	Визначення звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
+Report scheme {} comes from standard {}, further down the list than {}	Схема звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
 Representation types	Типи подання
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
@@ -2257,6 +2259,8 @@ The first column must be Key	Перший стовпець має бути Key
 The first value of a variable has to be a constant	Початкове значення змінної має бути константою
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже містить проєкт {}: розділеному проєкту потрібна власна папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} містить файли, що не належать до жодного проєкту ({}): розділеному проєкту потрібна власна папка
+The form of the report {} comes from standard {}, further down the list than {}	Форма звіту {} походить зі стандарту {}, нижче у списку, ніж {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Форма звіту {} походить зі стандарту {}: щоб змінити форму проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The format ended with an error	Формат завершився з помилкою
 The formula ends too early	Формула закінчується занадто рано
 The frame takes 0 to less than 1 of a window	Рама займає від 0 до менше 1 вікна
@@ -2335,6 +2339,8 @@ The record {} belongs in {}	Запис {} має бути в {}
 The reference drawing has no scale	В опорного креслення немає масштабу
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейна схема рівня 2, вбудована в шафу на двох монтажних рівнях: автоматичний вимикач і клемна колодка на монтажній панелі, реле на панелі на стійках перед нею з власною монтажною рейкою та кабельним каналом, кнопки й лампи у дверях; проводи між двома рівнями прокладаються в 3D навколо панелі й дають свої довжини, панель має власне креслення свердління, а її стійки свердляться в монтажній панелі.
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Визначення звіту використовує {}, невідоме цій версії OpenECraft: можливо, потрібна новіша версія
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Визначення звіту {} походить зі стандарту {}: щоб змінити визначення проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема звіту {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The report step {} gave a row with {} values for {} columns	Крок звіту {} повернув рядок, де значень: {}, а стовпців: {}
 The representation type {} is not active in this project	Тип подання {} не активний у цьому проєкті
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Потрібна освітленість не може бути від’ємною, рівномірність лежить між 0 і 1
@@ -2344,6 +2350,7 @@ The revision is not approved	Ревізію не погоджено
 The revision is not in review	Ревізія не на рецензуванні
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Приміщення з рядом шаф і насосами: двигуни насосів, живлені через кабельні вводи в дахах шаф, насос і бак на підлозі, кульові крани та манометр на стіні, а також труби DN25 водяного контуру, прокладені в 3D уздовж траси трубопроводу на стіні.
 The row lies on a released page	Рядок лежить на затвердженій сторінці
+The scheme needs a name	Схемі потрібна назва
 The separator of join stays its first argument	Роздільник join залишається його першим аргументом
 The slanted walls of {} rooms: they got corners at right angles	Похилі стіни приміщень (кількість: {}): вони отримали прямі кути
 The subproject needs a name	Підпроєкту потрібна назва

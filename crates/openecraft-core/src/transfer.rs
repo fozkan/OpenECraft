@@ -175,8 +175,8 @@ fn copy_page_forms(from: &Project, to: &mut Project, page: &Page, copied: &mut C
     copy_title_block(from, to, &page.title_block, copied);
     if let PageKind::Report(kind) = page.kind {
         let frozen = page.report.as_ref().is_some_and(|r| r.frozen.is_some());
-        if !frozen && !to.forms.report_defs.iter().any(|d| d.name == kind.as_str()) {
-            if let Some(d) = from.forms.report_defs.iter().find(|d| d.name == kind.as_str()) {
+        if !frozen && to.library_report_definition(kind.as_str()).is_none() {
+            if let Some(d) = from.library_report_definition(kind.as_str()) {
                 to.forms.report_defs.push(d.clone());
                 copied.report_defs.push(d.name.clone());
             }
@@ -184,9 +184,8 @@ fn copy_page_forms(from: &Project, to: &mut Project, page: &Page, copied: &mut C
     }
     let scheme = page.report.as_ref().map(|r| r.scheme.as_str()).unwrap_or_default();
     if let (PageKind::Report(kind), false) = (page.kind, scheme.is_empty()) {
-        let of = |s: &&crate::model::forms::ReportScheme| s.kind == kind && s.name == scheme;
-        if !to.forms.schemes.iter().any(|s| of(&s)) {
-            if let Some(s) = from.forms.schemes.iter().find(of) {
+        if to.library_report_scheme(kind, scheme).is_none() {
+            if let Some(s) = from.library_report_scheme(kind, scheme) {
                 to.forms.schemes.push(s.clone());
                 copied.schemes.push(s.name.clone());
             }

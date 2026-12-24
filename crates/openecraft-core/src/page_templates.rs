@@ -49,7 +49,7 @@ pub fn display_name(name: &str) -> String {
 /// its key resolves to, then those only other standards have), then the built-in ones none of
 /// them replaces.
 pub fn all(prj: &Project) -> Vec<PageTemplate> {
-    let mut v: Vec<PageTemplate> = prj.resolved_items("page_template", |s| s.page_template, |t| &t.name).into_iter().cloned().collect();
+    let mut v: Vec<PageTemplate> = prj.resolved_items("page_template", |s| s.page_template).into_iter().cloned().collect();
     for t in builtin() {
         if !v.iter().any(|x| x.name == t.name) {
             v.push(t);

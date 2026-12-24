@@ -1818,9 +1818,11 @@ Remote I/O {} has no controller	A E/S remota {} não tem controlador
 Reopen the last project at start	Reabrir o último projeto ao iniciar
 Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
+Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report form	Formulário de relatório
 Report kind	Tipo de relatório
 Report pages	Páginas de relatório
+Report scheme {} comes from standard {}, further down the list than {}	O esquema de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report {} is not available: the plugin that provides it is not loaded	O relatório {} não está disponível: o plugin que o fornece não está carregado
 Representation types	Tipos de representação
 Residual current circuit breaker 1-pole + N (RCBO)	Disjuntor DR unipolar + N (RCBO)
@@ -2260,6 +2262,8 @@ The first column must be Key	A primeira coluna deve ser Key
 The first value of a variable has to be a constant	O valor inicial de uma variável deve ser uma constante
 The folder {} already holds the project {}: a split project needs a folder of its own	A pasta {} já contém o projeto {}: um projeto dividido precisa de uma pasta própria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	A pasta {} contém arquivos que não pertencem a nenhum projeto ({}): um projeto dividido precisa de uma pasta própria
+The form of the report {} comes from standard {}, further down the list than {}	O formulário do relatório {} vem da norma {}, mais abaixo na lista que {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O formulário do relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The format ended with an error	O formato terminou com um erro
 The formula ends too early	A fórmula termina cedo demais
 The frame takes 0 to less than 1 of a window	O caixilho ocupa 0 a menos de 1 de uma janela
@@ -2338,6 +2342,8 @@ The record {} belongs in {}	O registro {} pertence a {}
 The reference drawing has no scale	O desenho de referência não tem escala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	O circuito de relé do nível 2 montado num armário com dois níveis de montagem: disjuntor e régua de bornes na placa de montagem, o relé numa placa sobre espaçadores à frente dela com seu próprio trilho de montagem e sua própria canaleta, botões e lâmpadas na porta; os fios entre os dois níveis são roteados em 3D ao redor da placa e fornecem seus comprimentos, a placa tem seu próprio padrão de furação e seus espaçadores são furados na placa de montagem.
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	A definição de relatório usa {}, que esta versão do OpenECraft não conhece: pode precisar de uma versão mais recente
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A definição de relatório {} vem da norma {}: para alterar a do projeto, remova-a da norma ou tire a norma da lista
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The report step {} gave a row with {} values for {} columns	A etapa de relatório {} retornou uma linha com {} valores para {} colunas
 The representation type {} is not active in this project	O tipo de representação {} não está ativo neste projeto
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	A iluminância exigida não pode ser negativa, a uniformidade fica entre 0 e 1
@@ -2347,6 +2353,7 @@ The revision is not approved	A revisão não está aprovada
 The revision is not in review	A revisão não está em análise
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A sala da fileira com suas bombas: motores de bomba alimentados por prensa-cabos nos tetos dos gabinetes, uma bomba e um tanque apoiados no piso, válvulas de esfera e um manômetro na parede e a tubulação DN25 do circuito de água roteada em 3D ao longo de um percurso de tubulação na parede.
 The row lies on a released page	A linha está em uma página liberada
+The scheme needs a name	O esquema precisa de um nome
 The separator of join stays its first argument	O separador de join continua sendo seu primeiro argumento
 The slanted walls of {} rooms: they got corners at right angles	As paredes oblíquas de {} salas: receberam cantos em ângulo reto
 The subproject needs a name	O subprojeto precisa de um nome

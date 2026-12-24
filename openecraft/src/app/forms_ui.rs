@@ -5,6 +5,7 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::forms::{self, Form, FormItem, FormLibrary, ReportForm};
 use openecraft_core::geom::p;
 use crate::io::Purpose;
+use openecraft_core::model::standards::scheme_key;
 use openecraft_core::model::{Project, ReportId, ReportKind};
 use openecraft_core::table::Table;
 use egui::RichText;
@@ -92,7 +93,7 @@ impl App {
                 self.forms_ui.scheme = name;
             }
             Step::DeleteScheme(kind, name) => {
-                edit(self, "delete_report_scheme", &mut |prj| if forms::delete_scheme(prj, kind, &name) { Ok(()) } else { Err(tr_fmt!("Unknown scheme: {}", name)) })?;
+                edit(self, "delete_report_scheme", &mut |prj| forms::delete_scheme(prj, kind, &name))?;
                 self.forms_ui.scheme.clear();
             }
             Step::Put(command, p) => edit(self, command, &mut |prj| {
@@ -121,17 +122,7 @@ impl App {
                 if typed == old || trimmed == old || !forms::scheme_names(&self.session.prj, kind).contains(&old) {
                     return Ok(());
                 }
-                super::edit_copy(&mut self.session, "name_report_scheme", |prj| {
-                    if trimmed.is_empty() {
-                        Err(tr("The scheme needs a name").to_string())
-                    } else if forms::scheme_names(prj, kind).iter().any(|n| n == trimmed) {
-                        Err(tr_fmt!("{} exists already", trimmed))
-                    } else if forms::rename_scheme(prj, kind, &old, trimmed) {
-                        Ok(())
-                    } else {
-                        Err(tr_fmt!("Unknown scheme: {}", old))
-                    }
-                })?;
+                super::edit_copy(&mut self.session, "name_report_scheme", |prj| forms::rename_scheme(prj, kind, &old, trimmed))?;
                 if self.forms_ui.scheme == old {
                     self.forms_ui.scheme = trimmed.to_string();
                 }
@@ -419,6 +410,10 @@ impl App {
         if !schemes.contains(&fu.scheme) {
             fu.scheme.clear();
         }
+        let standard_of = |scheme: &str| match scheme {
+            "" => prj.shadowed("report_form", kind.as_str()),
+            _ => prj.shadowed("report_scheme", &scheme_key(kind, scheme)),
+        };
         toolbar(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.label(tr("Report"));
@@ -433,13 +428,14 @@ impl App {
                 egui::ComboBox::from_id_salt("rfscheme").selected_text(current).width(200.0).show_ui(ui, |ui| {
                     ui.selectable_value(&mut fu.scheme, String::new(), standard);
                     for s in &schemes {
-                        ui.selectable_value(&mut fu.scheme, s.clone(), s);
+                        let label = standard_of(s).map_or_else(|| s.clone(), |standard| tr_fmt!("{} (standard {})", s, standard));
+                        ui.selectable_value(&mut fu.scheme, s.clone(), label);
                     }
                 });
                 if icons::text_button(ui, Icon::Plus, tr("New scheme")).on_hover_text(tr("Named copy of this form, for report blocks")).clicked() {
                     steps.push(Step::NewScheme(kind, fu.scheme.clone()));
                 }
-                if ui.add_enabled_ui(!fu.scheme.is_empty(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
+                if ui.add_enabled_ui(!fu.scheme.is_empty() && standard_of(&fu.scheme).is_none(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
                     steps.push(Step::DeleteScheme(kind, fu.scheme.clone()));
                 }
                 ui.separator();
@@ -462,12 +458,18 @@ impl App {
         };
         let headers: Vec<&str> = table.header_keys();
         let titles: Vec<&str> = table.header_texts();
-        let stored = if fu.scheme.is_empty() { prj.forms.reports.get(&kind) } else { prj.forms.schemes.iter().find(|s| s.kind == kind && s.name == fu.scheme).map(|s| &s.form) };
+        let stored = if fu.scheme.is_empty() { prj.library_report_form(kind) } else { prj.library_report_scheme(kind, &fu.scheme).map(|s| &s.form) };
+        // Of a standard: shown read only.
+        let shadowed = standard_of(&fu.scheme).map(str::to_string);
         let exists = stored.is_some();
         let mut form = stored.cloned().unwrap_or_default();
         let mut edit = Edit::None;
         let mut moved = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            if let Some(standard) = &shadowed {
+                ui.colored_label(crate::style::lock(), tr_fmt!("The form comes from the standard {}: make a new scheme of it to change it", standard));
+                ui.disable();
+            }
             card(ui, |ui| {
                 egui::Grid::new("rform").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     if !fu.scheme.is_empty() {

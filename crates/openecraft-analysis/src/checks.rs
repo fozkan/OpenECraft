@@ -173,7 +173,7 @@ fn check_representation_types(found: &[(usize, u64, String, &'static str)]) -> V
 
 /// The plot frames of the project with path areas of their own, each with the first page that uses it.
 fn frames_with_areas(prj: &Project) -> Vec<(PlotFrame, Option<usize>)> {
-    let frames = prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name);
+    let frames = prj.resolved_items("plot_frame", |s| s.plot_frame);
     let used = |name: &str| (0..prj.pages.len()).find(|&pi| openecraft_core::frame::page_frame_name(prj, pi) == name);
     frames.into_iter().filter(|f| !f.column_areas.is_empty() || !f.row_areas.is_empty()).map(|f| (f.clone(), used(&f.name))).collect()
 }
@@ -278,7 +278,8 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 }
 
 /// The library items a standard can hold that the project uses, by kind and key, as far as the
-/// check can tell one taken from further down: the plot frames and the title blocks of its pages.
+/// check can tell one taken from further down: the plot frames and the title blocks of its pages, the forms, schemes
+/// and definitions of its report pages and report blocks.
 /// Macros and page templates are copied where they are used; the plot style table has one key, so the first
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
@@ -287,7 +288,18 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
     let title_blocks = alike.into_values().map(|i| ("title_block", openecraft_core::forms::title_block_name(prj, i)));
     let frames = (0..prj.pages.len()).map(|i| ("plot_frame", openecraft_core::frame::page_frame_name(prj, i).to_string()));
     let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.sym.starts_with(openecraft_core::symlib::PREFIX)).map(|s| ("symbol", s.library_key().to_string()));
-    frames.chain(title_blocks).chain(symbols).collect()
+    let pages = prj.pages.iter().filter_map(|p| match (&p.kind, &p.report) {
+        (PageKind::Report(kind), None) => Some((*kind, "")),
+        (PageKind::Report(kind), Some(r)) if r.frozen.is_none() => Some((*kind, r.scheme.as_str())),
+        _ => None,
+    });
+    let reports: std::collections::BTreeSet<_> = pages.chain(prj.report_blocks.iter().map(|b| (b.kind, b.scheme.as_str()))).collect();
+    let reports = reports.into_iter().flat_map(|(kind, scheme)| {
+        let named = !scheme.is_empty() && prj.library_report_scheme(kind, scheme).is_some();
+        let form = if named { ("report_scheme", openecraft_core::model::standards::scheme_key(kind, scheme)) } else { ("report_form", kind.as_str().to_string()) };
+        [form, ("report_definition", kind.as_str().to_string())]
+    });
+    frames.chain(title_blocks).chain(symbols).chain(reports).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -398,6 +410,9 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
         .map(|l| match l.kind {
             "symbol" => issue!(Severity::Warning, None, "Symbol {} is drawn as in standard {}, which comes after {} in the list of symbols or is not in it", l.key, l.standard, l.first),
             "title_block" => issue!(Severity::Warning, None, "Title block {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_form" => issue!(Severity::Warning, None, "The form of the report {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_scheme" => issue!(Severity::Warning, None, "Report scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_definition" => issue!(Severity::Warning, None, "Report definition {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
         .collect()

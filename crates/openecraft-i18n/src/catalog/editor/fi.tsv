@@ -3914,6 +3914,7 @@ The first main function and device box, not a list of all; the auxiliary contact
 The folder and its files stay where they are	Kansio ja sen tiedostot jäävät paikoilleen
 The folder holds no project folder (.oecproj file).	Kansiossa ei ole projektikansiota (.oecproj-tiedostoa).
 The folder holds several project folders: choose the folder of one of them.	Kansiossa on useita projektikansioita: valitse niistä yhden kansio.
+The form comes from the standard {}: make a new scheme of it to change it	Lomake tulee standardista {}: tee siitä uusi malli muuttaaksesi sitä
 The format changed while this dialog was open. Reopen it to edit the format.	Muoto muuttui, kun tämä ikkuna oli auki. Avaa se uudelleen muokataksesi muotoa.
 The format is empty: add its first part.	Muoto on tyhjä: lisää sen ensimmäinen osa.
 The glare rating of the luminaires at the seat where they glare most	Valaisimien häikäisyluku paikalla, jossa ne häikäisevät eniten
@@ -4086,6 +4087,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportti Kourujen ja kiskojen summat (tangot) luettelee myös kokoojakiskojärjestelmien kiskot
 The report as tables and report pages	Raportti taulukkoina ja raporttisivuina
 The report block has changed	Raporttilohko on muuttunut
+The report definition comes from the standard {}: give it another name to store it as the project's own	Raporttimääritys tulee standardista {}: anna sille toinen nimi tallentaaksesi sen projektin omana
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Valintanauha Tiedosto-välilehtineen korvaa valikot; Ctrl+Shift+P löytää minkä tahansa komennon.
 The ribbon: File opens, saves, imports, exports and prints; the tabs hold the commands by topic. Alt shows the key tips, Ctrl+Shift+P finds any command, F6 moves between the panes, F1 opens the help of the pane in use.	Valintanauha: Tiedosto avaa, tallentaa, tuo, vie ja tulostaa; välilehdet ryhmittelevät komennot aiheittain. Alt näyttää näppäinvihjeet, Ctrl+Shift+P hakee minkä tahansa komennon, F6 siirtyy ruutujen välillä ja F1 avaa käytössä olevan ruudun ohjeen.
 The roofs of the building with their windows and PV arrays	Rakennuksen katot ikkunoineen ja aurinkopaneelikenttineen

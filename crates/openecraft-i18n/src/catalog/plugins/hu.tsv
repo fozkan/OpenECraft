@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	A projekt mutatói és 
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	A projekt mutatói: oldalak, szimbólumok, vezetékek, készülékek, alkatrészek, kábelek és ellenőrzési eredmények
 Key of a project symbol (list_symbols)	Projektszimbólum kulcsa (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Annak a beépített típusnak a kulcsa, amelynek oldalai felvehetik (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Az elem kulcsa: a neve; a nyomtatási stílustáblánál project; egy szimbólum kulcsa
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Az elem kulcsa: a neve; a nyomtatási stílustáblánál project; egy szimbólum kulcsa; az űrlapjánál a kimutatás neve, kimutatássémánál <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	A fektetett elem kulcsa: a kábel jele, cső esetén hose:honnan|hová, vezeték esetén honnan|hová
 Key of the type	A típus kulcsa
 Key of the type (list_page_types)	A típus kulcsa (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	A másik oldal proj
 The reference drawing {} has no layer {}	A(z) {} referenciarajznak nincs {} rétege
 The reference point of the plot has no latitude and longitude: give both	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: adja meg mindkettőt
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Egy pontot vagy szimbólumot tartalmazó tartományok, a legbelső elöl, és az ott érvényes struktúra
+The report definition {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatásdefiníciót ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
+The report scheme {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatássémát ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet
 The scheme names columns the report does not have: {}	A séma olyan oszlopokat nevez meg, amelyek nincsenek a kimutatásban: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A nappali fény hányada, amelyet a szennyeződés az ablakok üvegén meghagy, 0 fölött 1-ig (alapérték 0,9)

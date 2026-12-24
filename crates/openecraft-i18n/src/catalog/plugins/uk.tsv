@@ -578,7 +578,7 @@ Key figures of the project and a list of its device tags	Ключові пока
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключові показники проєкту: сторінки, символи, проводи, пристрої, вироби, кабелі та результати перевірок
 Key of a project symbol (list_symbols)	Ключ символу проєкту (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ вбудованого типу, сторінки якого можуть його прийняти (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу; назва звіту для його форми, <report>/<scheme> для схеми звіту
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ прокладеного елемента: позначення кабелю, hose:від|до для трубки, від|до для проводу
 Key of the type	Ключ типу
 Key of the type (list_page_types)	Ключ типу (list_page_types)
@@ -1499,6 +1499,8 @@ The project of the other side, as the JSON of a project file	Проєкт інш
 The reference drawing {} has no layer {}	В опорного креслення {} немає шару {}
 The reference point of the plot has no latitude and longitude: give both	Опорна точка ділянки не має широти та довготи: вкажіть обидві
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Області, що містять точку або символ, спочатку найвнутрішніша, і структура, що там діє
+The report definition {} is used by {}: after this change no standard of the project would have it	Визначення звіту {} використовують {}: після цієї зміни його не матиме жоден стандарт проєкту
+The report scheme {} is used by {}: after this change no standard of the project would have it	Схему звіту {} використовують {}: після цієї зміни її не матиме жоден стандарт проєкту
 The rotation must be 0, 90, 180 or 270	Поворот має бути 0, 90, 180 або 270
 The scheme names columns the report does not have: {}	Схема називає стовпці, яких немає у звіті: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Частка денного світла, яку забруднення залишає на склі вікон, понад 0 до 1 (типово 0,9)

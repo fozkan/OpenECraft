@@ -1729,9 +1729,11 @@ Remote I/O {} has no controller	分布式 I/O {} 没有控制器
 Reopen the last project at start	启动时重新打开上一个项目
 Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
+Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
+Report scheme {} comes from standard {}, further down the list than {}	报表方案 {} 来自标准 {}，在列表中位于 {} 之后
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
 Representation types	表示类型
 Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
@@ -2152,6 +2154,8 @@ The file is no weather file (EPW): its first line does not start with LOCATION	�
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
+The form of the report {} comes from standard {}, further down the list than {}	报表 {} 的表单来自标准 {}，在列表中位于 {} 之后
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表 {} 的表单来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The format ended with an error	格式以错误结束
 The formula ends too early	公式提前结束
 The frame takes 0 to less than 1 of a window	框架占窗的 0 到小于 1
@@ -2221,6 +2225,8 @@ The record {} belongs in {}	记录 {} 应位于 {}
 The reference drawing has no scale	参考图纸没有比例
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	第 2 级的继电器电路装入有两个安装层的机柜：断路器和端子排在安装板上，继电器在其前方支座上的板上，带有自己的安装导轨和线槽，按钮和指示灯在柜门上；两层之间的导线以 3D 方式绕板敷设并给出长度，该板有自己的钻孔图，其支座钻在安装板上。
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	报表定义使用了此版本的 OpenECraft 无法识别的 {}：可能需要更新的版本
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表定义 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The report step {} gave a row with {} values for {} columns	报表步骤 {} 返回了一行 {} 个值，但只有 {} 列
 The representation type {} is not active in this project	表示类型 {} 在此项目中未启用
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	要求照度不能为负，均匀度介于 0 和 1 之间
@@ -2230,6 +2236,7 @@ The revision is not approved	该修订未获批准
 The revision is not in review	该修订不在审阅中
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
 The row lies on a released page	该行位于已发布页上
+The scheme needs a name	方案需要名称
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角
 The subproject needs a name	子项目需要名称

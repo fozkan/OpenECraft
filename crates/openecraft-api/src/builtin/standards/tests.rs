@@ -66,7 +66,7 @@ fn the_list_pins_and_items_of_standards_are_commands() {
     // Refused: General anywhere but last, kinds a standard cannot hold yet, unknown kinds,
     // names that are no folder names, the items of General, items that are nowhere.
     assert!(run(&mut s, "set_standards", json!({ "order": "acme, general, nfpa" })).unwrap_err().contains("General"));
-    for kind in ["part", "dictionary", "report_scheme", "property"] {
+    for kind in ["part", "dictionary", "property_scheme", "property"] {
         let refused = run(&mut s, "copy_library_item", json!({ "kind": kind, "key": "x", "standard": "iec" })).unwrap_err();
         assert!(refused.contains("plot_frame"), "{kind}: {refused}");
         assert!(run(&mut s, "set_standards", json!({ "order": "iec", "kind": kind })).is_err(), "{kind}");
@@ -350,7 +350,7 @@ fn title_blocks_of_a_standard_are_used_named_and_not_edited_in_general() {
     run(&mut s, "pin_library_item", json!({ "kind": "title_block", "key": "Client", "standard": "general" })).unwrap();
     assert_eq!(listed(&mut s).0, (json!("general"), json!(false)));
     run(&mut s, "set_title_block", json!({ "name": "Client", "items": items("edited") })).unwrap();
-    let change = |from: &str, to: &str| json!([{ "kind": "title_block", "key": "Client", "from": from, "to": to, "pages": pages, "released": [pages[1]] }]);
+    let change = |from: &str, to: &str| json!([{ "kind": "title_block", "key": "Client", "from": from, "to": to, "pages": pages, "released": [pages[1]], "report_blocks": [] }]);
     let unpinned = run(&mut s, "pin_library_item", json!({ "kind": "title_block", "key": "Client", "standard": "" })).unwrap();
     assert_eq!(unpinned["changed"], change("general", "acme"));
     let off = run(&mut s, "set_standards", json!({ "order": "" })).unwrap();
@@ -386,6 +386,66 @@ fn changes_that_leave_pages_without_their_title_block_are_refused_naming_the_pag
     run(&mut s, "set_page", json!({ "page": "2", "title_block": "Compact" })).unwrap();
     let removed = run(&mut s, "remove_library_item", json!({ "kind": "title_block", "key": "Compact", "standard": "acme" })).unwrap();
     assert_eq!((removed["changed"][0]["from"].clone(), removed["changed"][0]["to"].clone()), (json!("acme"), Value::Null));
+}
+
+#[test]
+fn report_forms_of_a_standard_are_named_not_edited_in_general_and_not_lost() {
+    use openecraft_core::model::report_blocks::{ReportBlock, ReportPart};
+    use openecraft_core::model::{Page, PageKind, ReportId};
+    let mut s = demo_session();
+    let columns = |s: &mut Session, column: &str| run(s, "set_report_scheme", json!({ "name": "Compact", "kind": "device_list", "form": { "columns": [column] } }));
+    columns(&mut s, "Tag").unwrap();
+    let def = json!({ "name": "own_pages", "title": "Pages", "root": "page", "columns": [{ "header": "Page", "format": "page.name" }] }).to_string();
+    run(&mut s, "define_report", json!({ "definition": def })).unwrap();
+    {
+        let prj = s.project_mut().unwrap();
+        for (name, kind, scheme) in [("R1", "device_list", "Compact"), ("R2", "own_pages", "")] {
+            let id = prj.new_id();
+            let mut page = Page::new(id, name, "Report", PageKind::Report(ReportId::new(kind)));
+            page.report = Some(ReportPart { scheme: scheme.into(), ..Default::default() });
+            prj.pages.push(page);
+        }
+        prj.report_blocks.push(ReportBlock { name: "Devices".into(), kind: ReportId::new("device_list"), scheme: "Compact".into(), ..Default::default() });
+    }
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    for (kind, key) in [("report_scheme", "device_list/Compact"), ("report_definition", "own_pages")] {
+        run(&mut s, "copy_library_item", json!({ "kind": kind, "key": key, "standard": "acme" })).unwrap();
+    }
+    assert_eq!(run(&mut s, "list_report_schemes", json!({})).unwrap()[0]["standard"], "acme");
+    assert_eq!(run(&mut s, "list_report_definitions", json!({})).unwrap()[0]["standard"], "acme");
+    for (command, args) in [
+        ("set_report_scheme", json!({ "name": "Compact", "kind": "device_list", "form": {} })),
+        ("move_report_column", json!({ "kind": "device_list", "scheme": "Compact", "column": "Tag" })),
+        ("define_report", json!({ "definition": def })),
+        ("delete_report", json!({ "name": "own_pages" })),
+    ] {
+        let refused = run(&mut s, command, args).unwrap_err();
+        assert!(refused.contains("acme"), "{command}: {refused}");
+    }
+
+    // The scheme of General differs: the answer names the page and the block drawn with it.
+    run(&mut s, "pin_library_item", json!({ "kind": "report_scheme", "key": "device_list/Compact", "standard": "general" })).unwrap();
+    columns(&mut s, "Name").unwrap();
+    let unpinned = run(&mut s, "pin_library_item", json!({ "kind": "report_scheme", "key": "device_list/Compact", "standard": "" })).unwrap();
+    assert_eq!(unpinned["changed"], json!([{ "kind": "report_scheme", "key": "device_list/Compact", "from": "general", "to": "acme", "pages": ["R1"], "released": [], "report_blocks": ["Devices"] }]));
+
+    // Only ACME has them from here on: they are not lost without a word.
+    {
+        let prj = s.project_mut().unwrap();
+        prj.forms.schemes.clear();
+        prj.forms.report_defs.clear();
+    }
+    for (kind, key, users) in [("report_scheme", "device_list/Compact", "R1, Devices"), ("report_definition", "own_pages", "R2")] {
+        let refused = run(&mut s, "remove_library_item", json!({ "kind": kind, "key": key, "standard": "acme" })).unwrap_err();
+        assert!(refused.contains(key) && refused.contains(users), "{refused}");
+    }
+
+    // The form of a report may go: the report shows all its columns then.
+    let form = json!({ "columns": ["Tag"] });
+    s.project_mut().unwrap().standards.libraries.get_mut("acme").unwrap().put("report_form", "own_pages", Some(form)).unwrap();
+    assert!(run(&mut s, "resolve_library_item", json!({ "kind": "report_form", "key": "own_pages" })).unwrap()["standard"] == "acme");
+    let removed = run(&mut s, "remove_library_item", json!({ "kind": "report_form", "key": "own_pages", "standard": "acme" })).unwrap();
+    assert_eq!(removed["changed"], json!([{ "kind": "report_form", "key": "own_pages", "from": "acme", "to": null, "pages": ["R2"], "released": [], "report_blocks": [] }]));
 }
 
 #[test]

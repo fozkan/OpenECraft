@@ -747,14 +747,57 @@ fn renaming_and_deleting_a_scheme_follow_its_blocks_and_report_pages_parked_ones
         let parked = prj.switched_off().find_map(|item| if let Item::Page(pg) = item { Some(pg) } else { None }).expect("a switched-off page");
         [&prj.report_blocks.last().unwrap().scheme, &prj.pages.last().unwrap().report.as_ref().unwrap().scheme, &parked.report.as_ref().unwrap().scheme].map(String::clone)
     };
-    assert!(rename_scheme(&mut prj, kind, "S1", "Workshop"));
+    rename_scheme(&mut prj, kind, "S1", "Workshop").unwrap();
     assert_eq!(chosen(&prj), ["Workshop"; 3].map(String::from));
-    assert!(!delete_scheme(&mut prj, ReportKind::TerminalDiagram, "Workshop"), "a scheme of another report");
-    assert!(delete_scheme(&mut prj, kind, "Workshop"));
+    assert!(delete_scheme(&mut prj, ReportKind::TerminalDiagram, "Workshop").is_err(), "a scheme of another report");
+    delete_scheme(&mut prj, kind, "Workshop").unwrap();
     assert_eq!(chosen(&prj), [""; 3].map(String::from));
     // A name a deleted scheme left behind is not taken over by a rename through it.
-    assert!(rename_scheme(&mut prj, kind, "S2", "Workshop"));
+    rename_scheme(&mut prj, kind, "S2", "Workshop").unwrap();
     assert_eq!(chosen(&prj), [""; 3].map(String::from));
+}
+
+#[test]
+fn schemes_and_forms_of_a_standard_are_found_by_report_and_not_edited_in_general() {
+    use crate::model::standards::GENERAL;
+    let (list, strips) = (ReportId::from(ReportKind::DeviceList), ReportId::from(ReportKind::TerminalDiagram));
+    let form = |title: &str| ReportForm { title: title.into(), ..Default::default() };
+    let scheme = |kind, title: &str| ReportScheme { name: "Compact".into(), kind, form: form(title) };
+    let title = |prj: &Project, kind: ReportId, scheme: &str| report_form(prj, kind, scheme).map(|f| f.title.clone());
+    let mut prj = Project::new_default();
+    prj.forms.schemes = vec![scheme(list, "general list"), scheme(strips, "general strips")];
+    // ACME has the scheme of one report only: the other report's scheme of the name is another one.
+    prj.standards.libraries.entry("acme".into()).or_default().report_scheme = vec![scheme(strips, "acme strips")];
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!(title(&prj, list, "Compact").as_deref(), Some("general list"));
+    assert_eq!(title(&prj, strips, "Compact").as_deref(), Some("acme strips"));
+    assert_eq!((scheme_names(&prj, list), scheme_names(&prj, strips)), (vec!["Compact".to_string()], vec!["Compact".to_string()]));
+
+    // Without a scheme, or with one no standard has: the form of the first standard that has one.
+    assert_eq!(title(&prj, list, ""), None);
+    prj.standards.libraries.get_mut("acme").unwrap().report_form.insert(list, form("acme form"));
+    prj.forms.reports.insert(list, form("general form"));
+    assert_eq!([title(&prj, list, ""), title(&prj, list, "Gone")], [Some("acme form".to_string()), Some("acme form".to_string())]);
+
+    let before = prj.clone();
+    for refused in [rename_scheme(&mut prj, strips, "Compact", "Ours"), delete_scheme(&mut prj, strips, "Compact")] {
+        assert!(refused.as_ref().is_err_and(|e| e.contains("acme") && e.contains("terminal_diagram/Compact")), "{refused:?}");
+    }
+    let n = merge(&mut prj, FormLibrary { schemes: vec![scheme(strips, "loaded"), scheme(list, "general list")], ..Default::default() });
+    assert_eq!((n.schemes, n.shadowed), (1, vec!["terminal_diagram/Compact".to_string()]));
+    assert_eq!(prj, before);
+
+    // Pinned to General: the pin follows a rename and ends with the scheme, which leaves the standard's to the block.
+    prj.standards.pins.entry("report_scheme".into()).or_default().insert("terminal_diagram/Compact".into(), GENERAL.into());
+    assert_eq!(title(&prj, strips, "Compact").as_deref(), Some("general strips"));
+    prj.report_blocks.push(crate::model::report_blocks::ReportBlock { name: "B".into(), kind: strips, scheme: "Compact".into(), ..Default::default() });
+    let mut renamed = prj.clone();
+    rename_scheme(&mut renamed, strips, "Compact", "Ours").unwrap();
+    assert_eq!(renamed.standards.pin("report_scheme", "terminal_diagram/Ours"), Some(GENERAL));
+    assert_eq!(renamed.report_blocks[0].scheme, "Ours");
+    delete_scheme(&mut prj, strips, "Compact").unwrap();
+    assert_eq!((prj.standards.pins.is_empty(), prj.report_blocks[0].scheme.as_str()), (true, "Compact"));
+    assert_eq!(title(&prj, strips, "Compact").as_deref(), Some("acme strips"));
 }
 
 #[test]

@@ -1754,9 +1754,11 @@ Remote I/O {} has no controller	リモート I/O {} にコントローラーが�
 Reopen the last project at start	起動時に前回のプロジェクトを再び開く
 Replace needs the text to find	置換には検索するテキストが必要です
 Replacement part number	代替部品番号
+Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report form	レポートフォーム
 Report kind	レポートの種類
 Report pages	レポートページ
+Report scheme {} comes from standard {}, further down the list than {}	レポートスキーム {} は規格 {} からのもので、リストで {} より下にあります
 Report {} is not available: the plugin that provides it is not loaded	レポート {} は使用できません：提供するプラグインが読み込まれていません
 Representation types	表現タイプ
 Residual current circuit breaker 1-pole + N (RCBO)	過電流保護付漏電遮断器 1 極 + N (RCBO)
@@ -2178,6 +2180,8 @@ The file is no weather file (EPW): its first line does not start with LOCATION	�
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
+The form of the report {} comes from standard {}, further down the list than {}	レポート {} のフォームは規格 {} からのもので、リストで {} より下にあります
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート {} のフォームは規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The format ended with an error	書式がエラーで終了しました
 The formula ends too early	数式が不完全です
 The frame takes 0 to less than 1 of a window	枠は窓の0以上1未満を占めます
@@ -2247,6 +2251,8 @@ The record {} belongs in {}	レコード {} は {} に属します
 The reference drawing has no scale	参照図面に尺度がありません
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	レベル 2 のリレー回路を、取付レベルが 2 つあるエンクロージャーに組み込んだ例: 取付板に遮断器と端子台、その前のスペーサー上の板にリレーと専用の取付レールおよび配線ダクト、扉に押しボタンとランプ。2 つのレベルの間の電線は板を回って 3D で配線され長さが得られ、板には専用の穴あけ図があり、スペーサーは取付板に穴あけされます。
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	レポート定義はこのバージョンの OpenECraft が認識できない {} を使用しています: 新しいバージョンが必要な可能性があります
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート定義 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The report step {} gave a row with {} values for {} columns	レポートステップ {} は {} 個の値を持つ行を返しましたが、列は {} 個です
 The representation type {} is not active in this project	表現タイプ {} はこのプロジェクトで有効になっていません
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	必要照度は負にできません。均斉度は0～1です
@@ -2256,6 +2262,7 @@ The revision is not approved	このリビジョンは承認されていません
 The revision is not in review	このリビジョンはレビュー中ではありません
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	列盤とポンプのある部屋: 盤の天板のケーブルグランドから給電されるポンプモーター、床置きのポンプとタンク、壁のボールバルブと圧力計、壁の配管ルートに沿って 3D で配線された水回路の DN25 配管。
 The row lies on a released page	この行はリリース済みのページ上にあります
+The scheme needs a name	スキームには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
 The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜めの壁: 直角の角になりました
 The subproject needs a name	サブプロジェクトには名前が必要です

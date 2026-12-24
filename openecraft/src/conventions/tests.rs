@@ -102,6 +102,35 @@ fn title_blocks_are_read_through_the_standards() {
     assert!(found.is_empty(), "read title blocks with forms::find, forms::names or Project::library_title_block in: {found:?}");
 }
 
+/// Plan 3.6: the report forms, schemes and definitions are read through the standards of the project too
+/// (`forms::report_form`, `forms::schemes`, `forms::report_definitions`, `Project::library_report_*`). Only these
+/// files name the fields that hold General's own.
+const GENERAL_REPORT_FORMS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/reports.rs",
+    "crates/openecraft-core/src/forms.rs",
+    "crates/openecraft-core/src/storage/library.rs",
+    "crates/openecraft-core/src/transfer.rs",
+    "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
+    "crates/openecraft-model/src/text_sizes.rs",
+    "crates/openecraft-panes/src/app/forms_ui.rs",
+    "openecraft/src/app/forms_ui.rs",
+];
+
+#[test]
+fn report_forms_are_read_through_the_standards() {
+    let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && ["forms.reports", "forms.schemes", "forms.report_defs"].iter().any(|f| l.contains(f)));
+    let found: Vec<String> = all_rust_files()
+        .iter()
+        .filter(|f| !is_test_file(f) && names(&std::fs::read_to_string(f).unwrap()))
+        .map(|f| display(f))
+        .filter(|n| !GENERAL_REPORT_FORMS.contains(&n.as_str()))
+        .collect();
+    assert_pins_in_use(GENERAL_REPORT_FORMS, names);
+    assert!(found.is_empty(), "read report forms with forms::report_form, forms::schemes, forms::report_definitions or Project::library_report_* in: {found:?}");
+}
+
 /// Plan 2.20 PR 4: the number of a connection is on its definition points. `Wire::number` and
 /// `Wire::number_fixed` are deprecated, so a new write warns (and clippy fails); only these files
 /// may allow it: the load migration of older files and the wire fallback of the read funnel.
