@@ -3027,6 +3027,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Hodiny využití se stíněním podle nastavení
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Venkovní osvětlenost, kterou dosáhne polovina denních hodin roku na daném místě; 0: neznámá, místnosti požadují činitel denní osvětlenosti svého využití
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Osvětlenost pod otevřenou zataženou oblohou, při které se místnosti zobrazují se svítidly a denním světlem dohromady
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Schéma importu pochází z normy {}: dejte mu jiný název, aby se uložilo jako vlastní schéma projektu
 The input reads its connection again, the output follows the program	Vstup opět čte své připojení, výstup se řídí programem
 The installation file {} could not be read and switches nothing	Instalační soubor {} nelze přečíst a nic nepřepíná
 The installation file {} has a value of update_check OpenECraft does not know: {}	Instalační soubor {} má hodnotu update_check, kterou OpenECraft nezná: {}
@@ -3034,6 +3035,7 @@ The installation file {} has settings OpenECraft does not know: {}	Instalační 
 The items are selected and moved together	Prvky se vybírají a přesouvají společně
 The items selected on the page go along with the request	Prvky vybrané na stránce se odešlou s požadavkem
 The key {} cannot be written in a format.	Klíč {} nelze zapsat do formátu.
+The labeling scheme comes from the standard {}: copy it to change it	Schéma popisování pochází z normy {}: chcete-li je změnit, zkopírujte je
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Poslední uložení se nezdařilo: {}. Vaše změny nejsou uloženy na projektovém serveru; automatické ukládání to zkusí znovu.
 The level whose rooms the lighting view shows, or all levels beside each other	Podlaží, jehož místnosti zobrazení osvětlení ukazuje, nebo všechna podlaží vedle sebe
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Úrovně stránek seskupených podle struktury: navigátor, záložky PDF, obsah a řazení. Bez úrovní se stránky seskupují podle celého označení.
@@ -3622,6 +3624,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (uzamkl {})
 {} (no such device)	{} (zařízení neexistuje)
 {} (not placed in the layout)	{} (není umístěno v rozvržení)
+{} (profile of the standard {})	{} (profil normy {})
 {} (project server, revision {})	{} (projektový server, revize {})
 {} (revision {})	{} (revize {})
 {} (standard {})	{} (norma {})

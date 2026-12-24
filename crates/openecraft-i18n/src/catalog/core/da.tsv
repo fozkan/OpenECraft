@@ -1050,6 +1050,7 @@ Kilowatt-hour	Kilowatttime
 Kitchen	Køkken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
+Labeling scheme {} comes from standard {}, further down the list than {}	Mærkningsskemaet {} kommer fra standarden {}, længere nede i listen end {}
 Lamp voltage	Lampespænding
 Languages and dictionary	Sprog og ordbog
 Last column of the page	Sidens sidste kolonne
@@ -1817,6 +1818,7 @@ Remote I/O {} has no controller	Den decentrale I/O {} har ingen controller
 Reopen the last project at start	Åbn det seneste projekt igen ved start
 Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
+Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report form	Rapportformular
 Report kind	Rapporttype
@@ -2252,6 +2254,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Tegningen henviser til blokken {}, som den ikke definerer
 The embedded copy of the reference drawing is damaged	Referencetegningens indlejrede kopi er beskadiget
 The embedded document {} is damaged	Det integrerede dokument {} er beskadiget
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Eksportprofilen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	En observatørs øjne er mindst 300 mm over gulvet og under loftet i {} mm højde
 The file is damaged or not a project of Elektroplanung	Filen er beskadiget eller ikke et projekt fra Elektroplanung
 The file is empty	Filen er tom
@@ -2271,6 +2274,7 @@ The function shown by {} is in an inactive option or outside this subproject	Fun
 The function shown by {} is not in the project	Funktionen vist af {} er ikke i projektet
 The glare from the windows at the seat with the most: DGP {}, {}	Blændingen fra vinduerne på pladsen med den kraftigste: DGP {}, {}
 The illuminance outside is above 0	Belysningsstyrken udenfor er over 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Importskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The index of the project names no file layout: it was not written by OpenECraft	Projektets indeks angiver intet fillayout: det er ikke skrevet af OpenECraft
 The input {} has no value	Indgangen {} har ingen værdi
 The input {} is there twice	Indgangen {} findes to gange
@@ -2279,6 +2283,7 @@ The item is no frame in an opening of a side wall	Elementet er ingen ramme i en 
 The key {} is no ID of the form client.counter	Nøglen {} er intet ID af formen client.counter
 The key {} is written more than once	Nøglen {} er skrevet mere end én gang
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Typen af de apparater, der er tegnet som {} i plantegninger: de står i deres rum som apparattilslutningsdåser
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Mærkningsskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The last page cannot be deleted	Den sidste side kan ikke slettes
 The letter code scheme needs a name	Skemaet for bogstavkoder skal have et navn
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Etagerne i etageklemmer: klemmer med samme nummer er lagt på etager i deres rækkefølge
@@ -2340,6 +2345,7 @@ The record of the key {} has the ID {}	Posten for nøglen {} har ID {}
 The record {} belongs in {}	Posten {} hører til i {}
 The reference drawing has no scale	Referencetegningen har ingen skala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Relækredsløbet fra niveau 2 indbygget i et skab med to monteringsniveauer: automatsikring og klemrække på monteringspladen, relæet på en plade på afstandsbolte foran den med egen monteringsskinne og kabelkanal, trykknapper og lamper i døren; ledningerne mellem de to niveauer føres i 3D rundt om pladen og giver deres længder, pladen har sit eget boremønster, og dens afstandsbolte bores i monteringspladen.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Erstatningstabellen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Rapportdefinitionen bruger {}, som denne version af OpenECraft ikke kender: den kræver muligvis en nyere version
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportdefinitionen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen

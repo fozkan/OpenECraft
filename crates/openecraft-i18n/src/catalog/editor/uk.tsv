@@ -3026,6 +3026,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Години використання із сонцезахистом, як задано
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Зовнішня освітленість, яку досягає половина світлових годин року в цьому місці; 0: невідомо, приміщення вимагають коефіцієнта денного світла свого призначення
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Освітленість під відкритим похмурим небом, за якої приміщення показуються зі своїми світильниками та денним світлом разом
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Схема імпорту походить зі стандарту {}: дайте їй іншу назву, щоб зберегти її як власну схему проєкту
 The input reads its connection again, the output follows the program	Вхід знову зчитує своє підключення, вихід керується програмою
 The installation file {} could not be read and switches nothing	Не вдалося прочитати файл інсталяції {}, він нічого не перемикає
 The installation file {} has a value of update_check OpenECraft does not know: {}	Файл інсталяції {} містить значення update_check, якого OpenECraft не знає: {}
@@ -3033,6 +3034,7 @@ The installation file {} has settings OpenECraft does not know: {}	Файл ін
 The items are selected and moved together	Елементи вибираються й переміщуються разом
 The items selected on the page go along with the request	Виділені на сторінці елементи додаються до запиту
 The key {} cannot be written in a format.	Ключ {} не можна записати у форматі.
+The labeling scheme comes from the standard {}: copy it to change it	Схема маркування походить зі стандарту {}: скопіюйте її, щоб змінити
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Останнє збереження не вдалося: {}. Ваші зміни не збережено на сервері проєктів; автоматичне збереження повторить спробу.
 The level whose rooms the lighting view shows, or all levels beside each other	Рівень, приміщення якого показує вигляд освітлення, або всі рівні поряд
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Рівні сторінок, згрупованих за структурою: навігатор, закладки PDF, зміст і сортування. Без рівнів сторінки групуються за повним позначенням.
@@ -3621,6 +3623,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (заблоковано користувачем {})
 {} (no such device)	{} (немає такого пристрою)
 {} (not placed in the layout)	{} (не розміщено в компонуванні)
+{} (profile of the standard {})	{} (профіль стандарту {})
 {} (project server, revision {})	{} (сервер проєктів, ревізія {})
 {} (revision {})	{} (ревізія {})
 {} (standard {})	{} (стандарт {})

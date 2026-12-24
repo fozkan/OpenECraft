@@ -253,7 +253,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   item's connection points is refused, and the check `item_numbers` reports such a number
   written into the files by hand.
 - **Standards**: a project lists its standards in order, and the plot frames, title blocks,
-  report forms, report schemes, report definitions, 3D macros, page templates and the plot style table are looked up by their key in the first
+  report forms, report schemes, report definitions, 3D macros, page templates, the plot style table, global replacement tables, labeling schemes,
+  import schemes and export profiles are looked up by their key in the first
   standard that has it, down to General. Parts, properties, function definitions and seven
   other kinds stay General's alone, since they belong to the plant and not to a way of drawing
   it (`general_only` of `list_standards`); the rest follows.
@@ -265,11 +266,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `device_list/Compact` for a report scheme) and `remove_library_item` takes it out again,
   `pin_library_item` keeps an item with a standard of its list whatever stands in front of
   it and `resolve_library_item` tells where a key comes from. The commands that change
-  standards answer with `changed`: the plot frames, title blocks, report forms, schemes and definitions that differ, with their
-  pages, which of these are released (they change too) and their report blocks. A change that would leave a page
-  without its plot frame, title block, report scheme or report definition is refused. An item a standard shadows is
+  standards answer with `changed`: the plot frames, title blocks, report forms, schemes and definitions, the replacement tables of the formats and the labeling scheme chosen that differ, with their pages, which of these are released (they change too) and their report blocks. A change that would leave a page
+  without its plot frame, title block, report scheme or report definition, a format without its replacement table or
+  the marking without the labeling scheme chosen is refused. An item a standard shadows is
   not edited in the project: the edit is refused. The check `standards` lists the plot frames,
-  title blocks, report forms, schemes and definitions of the pages taken from a standard further down the list than the first that has their
+  title blocks, report forms, schemes and definitions of the pages, the replacement tables of the formats and the labeling scheme chosen taken from a standard further down the list than the first that has their
   kind. Names of standards are folder names: letters, digits, `_`, `-` and `.`, in lower case
   (`ACME` becomes `acme`, also in a file); an item is copied only into a standard of its
   kind's list. A project without a list has General alone; one whose standards

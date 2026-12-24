@@ -27,6 +27,10 @@ fn library(text: &str) -> Library {
         "report_form": { "device_list": { "title": text } },
         "report_scheme": [{ "name": "user:k", "kind": "device_list", "form": { "title": text } }],
         "report_definition": [{ "name": "user:k", "title": text }],
+        "table": [{ "name": "user:k", "entries": [{ "value": "PE", "text": text }] }],
+        "labeling_scheme": [{ "name": "user:k", "separator": text }],
+        "import_scheme": [{ "name": "user:k", "system": text }],
+        "export_profile": [{ "name": "user:k", "exporter": text }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -39,6 +43,10 @@ fn with_general(lib: Library) -> Project {
     prj.forms.reports = lib.report_form;
     prj.forms.schemes = lib.report_scheme;
     prj.forms.report_defs = lib.report_definition;
+    prj.property_db.replacements = lib.table;
+    prj.marking.schemes = lib.labeling_scheme;
+    prj.integration.import_schemes = lib.import_scheme;
+    prj.integration.export_profiles = lib.export_profile;
     prj.layout.macros = lib.macros;
     prj
 }
@@ -53,6 +61,10 @@ fn lookups_from(prj: &Project, standard: &str) {
     assert!(std::ptr::eq(prj.library_report_form(report).unwrap(), &s.report_form[&report]));
     assert!(std::ptr::eq(prj.library_report_scheme(report, "user:k").unwrap(), &s.report_scheme[0]));
     assert!(std::ptr::eq(prj.library_report_definition("user:k").unwrap(), &s.report_definition[0]));
+    assert!(std::ptr::eq(prj.library_table("user:k").unwrap(), &s.table[0]));
+    assert!(std::ptr::eq(prj.library_import_scheme("user:k").unwrap(), &s.import_scheme[0]));
+    assert!(std::ptr::eq(prj.library_export_profile("user:k").unwrap(), &s.export_profile[0]));
+    assert!(std::ptr::eq(prj.resolved_items("labeling_scheme", |s| s.labeling_scheme)[0], &s.labeling_scheme[0]));
     assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros)[0], &s.macros[0]));
     assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template)[0], &s.page_template[0]));
 }

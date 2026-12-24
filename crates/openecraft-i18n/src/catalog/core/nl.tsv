@@ -1050,6 +1050,7 @@ Kilowatt-hour	Kilowattuur
 Kitchen	Keuken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
+Labeling scheme {} comes from standard {}, further down the list than {}	Markeringsschema {} komt uit norm {}, verder omlaag in de lijst dan {}
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
 Last column of the page	Laatste kolom van de pagina
@@ -1819,6 +1820,7 @@ Remote I/O {} has no controller	Decentrale I/O {} heeft geen controller
 Reopen the last project at start	Het laatste project bij het starten opnieuw openen
 Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
+Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report form	Rapportformulier
 Report kind	Rapportsoort
@@ -2254,6 +2256,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	De tekening verwijst naar het blok {}, dat zij niet definieert
 The embedded copy of the reference drawing is damaged	De ingesloten kopie van de referentietekening is beschadigd
 The embedded document {} is damaged	Het ingesloten document {} is beschadigd
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het exportprofiel {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	De ogen van een waarnemer zijn minstens 300 mm boven de vloer en onder het plafond op {} mm
 The file is damaged or not a project of Elektroplanung	Het bestand is beschadigd of geen project van Elektroplanung
 The file is empty	Het bestand is leeg
@@ -2273,6 +2276,7 @@ The function shown by {} is in an inactive option or outside this subproject	De 
 The function shown by {} is not in the project	De functie die {} toont staat niet in het project
 The glare from the windows at the seat with the most: DGP {}, {}	De verblinding door de ramen op de zitplaats met de meeste: DGP {}, {}
 The illuminance outside is above 0	De verlichtingssterkte buiten is boven 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het importschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The index of the project names no file layout: it was not written by OpenECraft	De index van het project noemt geen bestandsindeling: hij is niet door OpenECraft geschreven
 The input {} has no value	De invoer {} heeft geen waarde
 The input {} is there twice	De invoer {} bestaat twee keer
@@ -2281,6 +2285,7 @@ The item is no frame in an opening of a side wall	Het element is geen frame in e
 The key {} is no ID of the form client.counter	De sleutel {} is geen ID van de vorm client.counter
 The key {} is written more than once	De sleutel {} staat er meer dan eens
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Het soort van de apparaten die in plattegronden als {} zijn getekend: ze staan in hun ruimtes als apparaataansluitdozen
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het markeringsschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The last page cannot be deleted	De laatste pagina kan niet worden verwijderd
 The letter code scheme needs a name	Het lettercodeschema heeft een naam nodig
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	De niveaus van etageklemmen: klemmen met hetzelfde nummer zijn in hun volgorde op niveaus gezet
@@ -2342,6 +2347,7 @@ The record of the key {} has the ID {}	Het record van de sleutel {} heeft het ID
 The record {} belongs in {}	Het record {} hoort in {}
 The reference drawing has no scale	De referentietekening heeft geen schaal
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	De relaisschakeling van niveau 2 ingebouwd in een kast met twee montageniveaus: installatieautomaat en klemmenstrook op de montageplaat, het relais op een plaat op afstandsbouten ervoor met een eigen montagerail en kabelgoot, drukknoppen en lampen in de deur; de draden tussen de twee niveaus worden in 3D om de plaat heen gelegd en geven hun lengtes, de plaat heeft een eigen boorpatroon en de afstandsbouten worden in de montageplaat geboord.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De vervangingstabel {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	De rapportdefinitie gebruikt {}, dat deze versie van OpenECraft niet kent: mogelijk is een nieuwere versie nodig
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De rapportdefinitie {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het rapportschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst

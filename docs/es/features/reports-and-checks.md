@@ -335,7 +335,8 @@ entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y
 notifica la comprobación *Dispositivos y puntos de conexión*.
 
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
-formularios, esquemas y definiciones de informe, macros 3D, plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
+formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de
+sustitución globales, esquemas de marcado, esquemas de importación y perfiles de exportación en una lista ordenada de normas
 delante de General (`set_standards`): con la norma del cliente delante, una página que nombra el
 cajetín `Client` se dibuja con el del cliente, también en el PDF, y una lista de materiales muestra las
 columnas del formulario del cliente. Los esquemas se encuentran por informe y nombre: `Compact` de la lista de
@@ -343,7 +344,8 @@ dispositivos y `Compact` de la lista de materiales son dos. Una definición de i
 es un informe del proyecto. Los paneles *Formularios* y *Diseñador de informes* muestran los elementos de una
 norma con su nombre y de solo lectura: cree un nuevo esquema, o dé otro nombre a la definición, para
 cambiarlos. Un cambio de la lista cambia
-también las páginas liberadas; el comando las nombra. La comprobación avisa cuando un marco, un cajetín, un formulario, un esquema o una definición de informe que usan las páginas viene de una norma más abajo en la lista que la
+también las páginas liberadas; el comando las nombra. La comprobación avisa cuando un marco, un cajetín, un formulario, un esquema o una definición de informe que usan las páginas, una tabla de
+sustitución que nombra un formato o el esquema de marcado elegido viene de una norma más abajo en la lista que la
 primera que tiene elementos de su tipo, para que no se tome por error un elemento de una norma
 inferior; un elemento fijado a una norma (`pin_library_item`), también a General, es
 intencionado y no se notifica.

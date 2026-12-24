@@ -279,7 +279,8 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 
 /// The library items a standard can hold that the project uses, by kind and key, as far as the
 /// check can tell one taken from further down: the plot frames and the title blocks of its pages, the forms, schemes
-/// and definitions of its report pages and report blocks.
+/// and definitions of its report pages and report blocks, the replacement tables its formats name, the labeling scheme
+/// chosen. An import scheme or export profile is named by whoever imports or exports, not by the project.
 /// Macros and page templates are copied where they are used; the plot style table has one key, so the first
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
@@ -299,7 +300,9 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
         let form = if named { ("report_scheme", openecraft_core::model::standards::scheme_key(kind, scheme)) } else { ("report_form", kind.as_str().to_string()) };
         [form, ("report_definition", kind.as_str().to_string())]
     });
-    frames.chain(title_blocks).chain(symbols).chain(reports).collect()
+    let tables = openecraft_core::block_format::tables::used_global(prj).into_iter().map(|table| ("table", table));
+    let labeling = openecraft_core::marking::scheme(prj, None).map(|s| ("labeling_scheme", s.name));
+    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -413,6 +416,8 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
             "report_form" => issue!(Severity::Warning, None, "The form of the report {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "report_scheme" => issue!(Severity::Warning, None, "Report scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             "report_definition" => issue!(Severity::Warning, None, "Report definition {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "table" => issue!(Severity::Warning, None, "Replacement table {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "labeling_scheme" => issue!(Severity::Warning, None, "Labeling scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
         .collect()

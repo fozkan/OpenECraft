@@ -1468,6 +1468,7 @@ The items would leave the page	Az elemek kikerülnének az oldalról
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Az elem kulcsa; feloldáshoz a rögzítés azonosítója is, ahogy a list_library_items megadja
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	A projekt kulcsa a számítógép nyilvántartásában, amely alatt a feladott számokat rögzítik (alapértelmezés: a projekt, amelyhez a számítógép azonosítója tartozik)
 The kind of the item, e.g. part, symbol or title_block	Az elem fajtája, pl. part, symbol vagy title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	A(z) {} feliratozási séma van kiválasztva a jelölések exportálásához: a módosítás után a projekt egyik szabványában sem lenne meg
 The length must not be negative	A hossz nem lehet negatív
 The library items of the project with their IDs and content hashes	A projekt könyvtárelemei azonosítóikkal és tartalom-hash-eikkel
 The line of a crossing is vertical or horizontal, not {}	A kereszteződés vonala vertical vagy horizontal, nem {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	A másik oldal proj
 The reference drawing {} has no layer {}	A(z) {} referenciarajznak nincs {} rétege
 The reference point of the plot has no latitude and longitude: give both	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: adja meg mindkettőt
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Egy pontot vagy szimbólumot tartalmazó tartományok, a legbelső elöl, és az ott érvényes struktúra
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	A(z) {} helyettesítési táblázatot ezek formátuma használja: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The report definition {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatásdefiníciót ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The report scheme {} is used by {}: after this change no standard of the project would have it	A(z) {} kimutatássémát ezek használják: {}. A módosítás után a projekt egyik szabványában sem lenne meg
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet

@@ -385,7 +385,7 @@ fn check_names(prj: &Project, classes: &[ObjectClass], derived: Option<DerivedKi
     }
     // A table the format names must exist, at some level: it is checked when the format is saved.
     for table in format_lang::replacement_tables(&expr) {
-        if tables::Level::ALL.iter().all(|l| tables::find(&prj.property_db, *l, &table).is_none()) {
+        if !tables::exists(prj, &table) {
             errors.push(tr_fmt!("Unknown replacement table {} in the format", table));
         }
     }
@@ -1081,7 +1081,7 @@ impl Resolve for Reader<'_> {
     }
 
     fn replacement(&mut self, table: &str, key: &str) -> Result<Option<String>, ResolveError> {
-        tables::lookup(&self.prj.property_db, table, key).map_err(|tables::NoTable| ResolveError::Unknown)
+        tables::lookup(self.prj, table, key).map_err(|tables::NoTable| ResolveError::Unknown)
     }
 
     fn members(&mut self, from: Option<Elem>, steps: &[Step]) -> Result<Option<Vec<Elem>>, ResolveError> {

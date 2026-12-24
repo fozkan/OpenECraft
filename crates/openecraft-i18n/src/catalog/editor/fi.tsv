@@ -3928,6 +3928,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Käyttötunnit kaihtimet asetetulla tavalla
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Ulkoinen valaistusvoimakkuus, jonka vuoden päivänvalotuntien puolikas saavuttaa paikalla; 0: ei tiedossa, tilat vaativat käyttötarkoituksensa päivänvalokertoimen
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Avoimen, pilvisen taivaan alla oleva valaistusvoimakkuus, jolla tilat näytetään valaisimineen ja päivänvaloineen yhdessä
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Tuontimalli tulee standardista {}: anna sille toinen nimi tallentaaksesi sen projektin omana
 The input reads its connection again, the output follows the program	Tulo lukee jälleen liitäntäänsä, lähtö seuraa ohjelmaa
 The installation file {} could not be read and switches nothing	Asennustiedostoa {} ei voitu lukea, eikä se muuta mitään
 The installation file {} has a value of update_check OpenECraft does not know: {}	Asennustiedostossa {} on update_check-arvo, jota OpenECraft ei tunne: {}
@@ -3935,6 +3936,7 @@ The installation file {} has settings OpenECraft does not know: {}	Asennustiedos
 The items are selected and moved together	Kohteet valitaan ja siirretään yhdessä
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
+The labeling scheme comes from the standard {}: copy it to change it	Merkintäskeema tulee standardista {}: kopioi se muuttaaksesi sitä
 The last save failed: the changes are not saved on the project server	Viimeisin tallennus epäonnistui: muutoksia ei ole tallennettu projektipalvelimelle
 The last save failed: {}. Your changes are not saved on the project server.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle; automaattinen tallennus yrittää uudelleen.
@@ -4686,6 +4688,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (not placed in the layout)	{} (ei sijoitettu asennukseen)
 {} (older link)	{} (vanhempi linkki)
 {} (original kept as {})	{} (alkuperäinen säilytetty nimellä {})
+{} (profile of the standard {})	{} (standardin {} profiili)
 {} (profile)	{} (profiili)
 {} (project server, revision {})	{} (projektipalvelin, revisio {})
 {} (revision {})	{} (revisio {})

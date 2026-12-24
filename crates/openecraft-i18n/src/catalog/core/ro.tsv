@@ -1050,6 +1050,7 @@ Kilowatt-hour	Kilowatt-oră
 Kitchen	Bucătărie
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
+Labeling scheme {} comes from standard {}, further down the list than {}	Schema de marcare {} provine din standardul {}, mai jos în listă decât {}
 Lamp voltage	Tensiunea lămpii
 Languages and dictionary	Limbi și dicționar
 Last column of the page	Ultima coloană a paginii
@@ -1817,6 +1818,7 @@ Remote I/O {} has no controller	I/O descentralizate {} nu au controler
 Reopen the last project at start	Redeschide ultimul proiect la pornire
 Replace needs the text to find	Înlocuirea necesită textul de căutat
 Replacement part number	Număr articol de înlocuire
+Replacement table {} comes from standard {}, further down the list than {}	Tabelul de înlocuire {} provine din standardul {}, mai jos în listă decât {}
 Report definition {} comes from standard {}, further down the list than {}	Definiția de raport {} provine din standardul {}, mai jos în listă decât {}
 Report form	Formular de raport
 Report kind	Tip de raport
@@ -2252,6 +2254,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Desenul face referire la blocul {}, pe care nu îl definește
 The embedded copy of the reference drawing is damaged	Copia încorporată a desenului de referință este deteriorată
 The embedded document {} is damaged	Documentul încorporat {} este deteriorat
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profilul de export {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Ochii unui observator se află la cel puțin 300 mm deasupra podelei și sub tavan, la {} mm
 The file is damaged or not a project of Elektroplanung	Fișierul este deteriorat sau nu este un proiect Elektroplanung
 The file is empty	Fișierul este gol
@@ -2271,6 +2274,7 @@ The function shown by {} is in an inactive option or outside this subproject	Fun
 The function shown by {} is not in the project	Funcția afișată de {} nu este în proiect
 The glare from the windows at the seat with the most: DGP {}, {}	Orbirea provocată de ferestre la locul cu valoarea cea mai mare: DGP {}, {}
 The illuminance outside is above 0	Iluminarea exterioară este peste 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de import {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The index of the project names no file layout: it was not written by OpenECraft	Indexul proiectului nu indică nicio structură a fișierelor: nu a fost scris de OpenECraft
 The input {} has no value	Intrarea {} nu are valoare
 The input {} is there twice	Intrarea {} există de două ori
@@ -2279,6 +2283,7 @@ The item is no frame in an opening of a side wall	Elementul nu este un cadru în
 The key {} is no ID of the form client.counter	Cheia {} nu este un ID de forma client.counter
 The key {} is written more than once	Cheia {} este scrisă de mai multe ori
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Tipul aparatelor desenate ca {} în planuri: stau în încăperile lor ca doze de conectare pentru aparate
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de marcare {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The last page cannot be deleted	Ultima pagină nu poate fi ștearsă
 The letter code scheme needs a name	Schema de coduri de litere are nevoie de un nume
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Nivelurile bornelor cu mai multe niveluri: bornele cu același număr au fost puse pe niveluri în ordinea lor
@@ -2340,6 +2345,7 @@ The record of the key {} has the ID {}	Înregistrarea cheii {} are ID-ul {}
 The record {} belongs in {}	Înregistrarea {} trebuie să fie în {}
 The reference drawing has no scale	Desenul de referință nu are scară
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Circuitul cu releu de la nivelul 2 montat într-un dulap pe două niveluri de montaj: întrerupător automat și șir de cleme pe placa de montaj, releul pe o placă pe distanțiere în fața ei, cu propria șină de montaj și propriul canal de cablu, butoane și lămpi în ușă; firele dintre cele două niveluri sunt rutate în 3D în jurul plăcii și își dau lungimile, placa are propriul plan de găurire, iar distanțierele ei sunt găurite în placa de montaj.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabelul de înlocuire {} provine din standardul {}: pentru a-l modifica pe cel al proiectului, eliminați-l din standard sau scoateți standardul din listă
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Definiția raportului folosește {}, pe care această versiune de OpenECraft nu îl cunoaște: poate necesita o versiune mai nouă
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definiția de raport {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de raport {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă

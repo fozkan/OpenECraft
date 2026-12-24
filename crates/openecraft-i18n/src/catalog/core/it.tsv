@@ -1050,6 +1050,7 @@ Kilowatt-hour	Kilowattora
 Kitchen	Cucina
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schema di marcatura (predefinito: lo schema selezionato nel progetto)
+Labeling scheme {} comes from standard {}, further down the list than {}	Lo schema di marcatura {} viene dalla norma {}, più in basso nell'elenco di {}
 Lamp voltage	Tensione della lampada
 Languages and dictionary	Lingue e dizionario
 Last column of the page	Ultima colonna della pagina
@@ -1818,6 +1819,7 @@ Remote I/O {} has no controller	Gli I/O decentrati {} non hanno un controllore
 Reopen the last project at start	Riapri l'ultimo progetto all'avvio
 Replace needs the text to find	La sostituzione richiede il testo da cercare
 Replacement part number	Codice articolo sostitutivo
+Replacement table {} comes from standard {}, further down the list than {}	La tabella di sostituzione {} viene dalla norma {}, più in basso nell'elenco di {}
 Report definition {} comes from standard {}, further down the list than {}	La definizione di report {} viene dalla norma {}, più in basso nell'elenco di {}
 Report form	Modulo di report
 Report kind	Tipo di report
@@ -2253,6 +2255,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Il disegno rimanda al blocco {}, che non definisce
 The embedded copy of the reference drawing is damaged	La copia incorporata del disegno di riferimento è danneggiata
 The embedded document {} is damaged	Il documento incorporato {} è danneggiato
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Il profilo di esportazione {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Gli occhi di un osservatore si trovano ad almeno 300 mm dal pavimento e sotto il soffitto a {} mm
 The file is damaged or not a project of Elektroplanung	Il file è danneggiato o non è un progetto di Elektroplanung
 The file is empty	Il file è vuoto
@@ -2272,6 +2275,7 @@ The function shown by {} is in an inactive option or outside this subproject	La 
 The function shown by {} is not in the project	La funzione mostrata da {} non è nel progetto
 The glare from the windows at the seat with the most: DGP {}, {}	L'abbagliamento dalle finestre nel posto con il valore più alto: DGP {}, {}
 The illuminance outside is above 0	L'illuminamento esterno è superiore a 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di importazione {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The index of the project names no file layout: it was not written by OpenECraft	L'indice del progetto non indica alcuna struttura dei file: non è stato scritto da OpenECraft
 The input {} has no value	L'ingresso {} non ha un valore
 The input {} is there twice	L'ingresso {} è presente due volte
@@ -2280,6 +2284,7 @@ The item is no frame in an opening of a side wall	L'elemento non è un telaio in
 The key {} is no ID of the form client.counter	La chiave {} non è un ID della forma client.counter
 The key {} is written more than once	La chiave {} è scritta più di una volta
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Il tipo degli apparecchi disegnati come {} nelle piante: stanno nei loro locali come scatole di collegamento per apparecchi
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di marcatura {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The last page cannot be deleted	L'ultima pagina non può essere eliminata
 The letter code scheme needs a name	Lo schema di codici letterali richiede un nome
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	I livelli dei morsetti a più livelli: i morsetti con lo stesso numero sono stati messi su livelli nel loro ordine
@@ -2341,6 +2346,7 @@ The record of the key {} has the ID {}	Il record della chiave {} ha l'ID {}
 The record {} belongs in {}	Il record {} va in {}
 The reference drawing has no scale	Il disegno di riferimento non ha una scala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Il circuito a relè del livello 2 montato in un armadio su due livelli di montaggio: interruttore automatico e morsettiera sulla piastra di montaggio, il relè su una piastra su distanziali davanti ad essa con la propria guida di montaggio e la propria canalina, pulsanti e lampade nella porta; i fili tra i due livelli sono instradati in 3D attorno alla piastra e forniscono le loro lunghezze, la piastra ha il proprio schema di foratura e i suoi distanziali sono forati nella piastra di montaggio.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La tabella di sostituzione {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	La definizione di report usa {}, che questa versione di OpenECraft non conosce: potrebbe richiedere una versione più recente
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La definizione di report {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di report {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco

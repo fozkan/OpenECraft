@@ -1449,6 +1449,7 @@ The items of General are the project's own: edit them where they are	General 的
 The items would leave the page	这些元素将移出页面
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	项的键；取消固定时也可以是固定的 ID，如 list_library_items 所给出
 The kind of the item, e.g. part, symbol or title_block	项的类型，例如 part、symbol 或 title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	标记方案 {} 已选用于导出标记：此更改后项目的任何标准都不再有它
 The length must not be negative	长度不能为负数
 The library items of the project with their IDs and content hashes	项目的库条目及其 ID 和内容散列
 The line of a crossing is vertical or horizontal, not {}	交叉的直线为 vertical 或 horizontal，而不是 {}
@@ -1478,6 +1479,7 @@ The project has no library item {} of the kind {}	项目没有库项 {}（类型
 The reference drawing {} has no layer {}	参考图纸 {} 没有图层 {}
 The reference point of the plot has no latitude and longitude: give both	场地的参考点没有纬度和经度：请同时给出两者
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	包含某点或某符号的区域（最内层在前）以及那里有效的结构
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	替换表 {} 被 {} 的格式使用：此更改后项目的任何标准都不再有它
 The report definition {} is used by {}: after this change no standard of the project would have it	报表定义 {} 被 {} 使用：此更改后项目的任何标准都不再有它
 The report scheme {} is used by {}: after this change no standard of the project would have it	报表方案 {} 被 {} 使用：此更改后项目的任何标准都不再有它
 The rotation must be 0, 90, 180 or 270	旋转角度必须为 0、90、180 或 270

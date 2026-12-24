@@ -1049,6 +1049,7 @@ Kilowatt-hour	Киловатт-час
 Kitchen	Кухня
 LED	Светодиод
 Labeling scheme (default: the scheme selected in the project)	Схема маркировки (по умолчанию: схема, выбранная в проекте)
+Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркировки {} взята из стандарта {}, ниже по списку, чем {}
 Lamp voltage	Напряжение лампы
 Languages and dictionary	Языки и словарь
 Last column of the page	Последний столбец страницы
@@ -1816,6 +1817,7 @@ Remote I/O {} has no controller	У распределённого ввода-в�
 Reopen the last project at start	Снова открывать последний проект при запуске
 Replace needs the text to find	Для замены требуется искомый текст
 Replacement part number	Номер заменяющего изделия
+Replacement table {} comes from standard {}, further down the list than {}	Таблица замен {} взята из стандарта {}, ниже по списку, чем {}
 Report definition {} comes from standard {}, further down the list than {}	Определение отчёта {} взято из стандарта {}, ниже по списку, чем {}
 Report form	Форма отчёта
 Report kind	Вид отчёта
@@ -2251,6 +2253,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Чертёж ссылается на блок {}, который в нём не определён
 The embedded copy of the reference drawing is damaged	Встроенная копия опорного чертежа повреждена
 The embedded document {} is damaged	Встроенный документ {} повреждён
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Профиль экспорта {} взят из стандарта {}: чтобы изменить профиль проекта, удалите его из стандарта или уберите стандарт из списка
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Глаза наблюдателя находятся не менее чем в 300 mm над полом и ниже потолка на {} mm
 The file is damaged or not a project of Elektroplanung	Файл повреждён или не является проектом Elektroplanung
 The file is empty	Файл пуст
@@ -2270,6 +2273,7 @@ The function shown by {} is in an inactive option or outside this subproject	Ф�
 The function shown by {} is not in the project	Функции, показанной символом {}, нет в проекте
 The glare from the windows at the seat with the most: DGP {}, {}	Блескость от окон на месте с наибольшим значением: DGP {}, {}
 The illuminance outside is above 0	Освещённость снаружи больше 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема импорта {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The index of the project names no file layout: it was not written by OpenECraft	Индекс проекта не указывает структуру файлов: он записан не OpenECraft
 The input {} has no value	У входа {} нет значения
 The input {} is there twice	Вход {} указан дважды
@@ -2278,6 +2282,7 @@ The item is no frame in an opening of a side wall	Элемент не являе
 The key {} is no ID of the form client.counter	Ключ {} не является ID вида client.counter
 The key {} is written more than once	Ключ {} записан более одного раза
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Вид устройств, нарисованных на планах помещений как {}: они стоят в своих помещениях как коробки подключения устройств
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема маркировки {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка
 The last page cannot be deleted	Последний лист нельзя удалить
 The letter code scheme needs a name	Системе буквенных кодов нужно имя
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Уровни многоуровневых клемм: клеммы с одинаковым номером размещены по уровням в их порядке
@@ -2339,6 +2344,7 @@ The record of the key {} has the ID {}	Запись ключа {} имеет ID 
 The record {} belongs in {}	Запись {} должна быть в {}
 The reference drawing has no scale	У опорного чертежа нет масштаба
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейная схема уровня 2, встроенная в шкаф на двух монтажных уровнях: автоматический выключатель и клеммная колодка на монтажной панели, реле на панели на стойках перед ней с собственной монтажной рейкой и кабельным каналом, кнопки и лампы в двери; провода между двумя уровнями прокладываются в 3D вокруг панели и дают свои длины, у панели свой чертёж сверления, а её стойки сверлятся в монтажной панели.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблица замен {} взята из стандарта {}: чтобы изменить таблицу проекта, удалите её из стандарта или уберите стандарт из списка
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Определение отчёта использует {}, неизвестное этой версии OpenECraft: возможно, требуется более новая версия
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Определение отчёта {} взято из стандарта {}: чтобы изменить определение проекта, удалите его из стандарта или уберите стандарт из списка
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема отчёта {} взята из стандарта {}: чтобы изменить схему проекта, удалите её из стандарта или уберите стандарт из списка

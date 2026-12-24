@@ -3033,6 +3033,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	A használati órák az árnyékolókkal a beállítás szerint
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	A kinti megvilágítás, amelyet egy év nappali óráinak fele elér a helyen; 0: nem ismert, a helyiségek a használatuk nappali fénytényezőjét kérik
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	A megvilágítás nyílt, borult ég alatt, amelynél a helyiségeket a lámpatesteikkel és a nappali fénnyel együtt mutatják
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Az importálási séma a(z) {} szabványból származik: adjon neki másik nevet, hogy a projekt sajátjaként tárolja
 The input reads its connection again, the output follows the program	A bemenet ismét a csatlakozását olvassa, a kimenet a programot követi
 The installation file {} could not be read and switches nothing	A(z) {} telepítési fájl nem olvasható, és semmit sem kapcsol
 The installation file {} has a value of update_check OpenECraft does not know: {}	A(z) {} telepítési fájlban az update_check értéke olyan, amelyet az OpenECraft nem ismer: {}
@@ -3040,6 +3041,7 @@ The installation file {} has settings OpenECraft does not know: {}	A(z) {} telep
 The items are selected and moved together	Az elemek kijelölése és mozgatása együtt történik
 The items selected on the page go along with the request	Az oldalon kijelölt elemek a kéréssel együtt mennek
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
+The labeling scheme comes from the standard {}: copy it to change it	A feliratozási séma a(z) {} szabványból származik: a módosításhoz másolja le
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Az utolsó mentés sikertelen volt: {}. A módosításai nincsenek mentve a projektszerverre; az automatikus mentés újra megpróbálja.
 The level whose rooms the lighting view shows, or all levels beside each other	A szint, amelynek helyiségeit a világítási nézet mutatja, vagy az összes szint egymás mellett
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	A struktúra szerint csoportosított oldalak szintjei: navigátor, PDF-könyvjelzők, tartalomjegyzék és rendezés. Szintek nélkül az oldalak a teljes jelölésük szerint csoportosulnak.
@@ -3627,6 +3629,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (zárolta: {})
 {} (no such device)	{} (nincs ilyen eszköz)
 {} (not placed in the layout)	{} (nincs elhelyezve az elrendezésben)
+{} (profile of the standard {})	{} (a(z) {} szabvány profilja)
 {} (project server, revision {})	{} (projektszerver, {}. revízió)
 {} (revision {})	{} ({}. revízió)
 {} (standard {})	{} ({} szabvány)

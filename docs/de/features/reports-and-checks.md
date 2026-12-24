@@ -356,7 +356,8 @@ Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Pr
 *Geräte und Anschlüsse*.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
-Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
+Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
+Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile in einer geordneten Liste von Normen vor General
 suchen (`set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
 Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF, und eine Stückliste zeigt die Spalten des
 Formulars des Kunden. Schemata werden nach Auswertung und Name gefunden: `Compact` der Geräteliste und
@@ -365,7 +366,8 @@ des Projekts. Die Bereiche *Formulare* und *Auswertungsdesigner* zeigen die Elem
 Namen und schreibgeschützt: Legen Sie ein neues Schema an oder geben Sie der Definition einen anderen
 Namen, um sie zu ändern. Eine Änderung der Liste
 ändert auch freigegebene Seiten; der Befehl nennt sie. Die Prüfung warnt, wenn ein Plotrahmen, ein Schriftfeld, ein Berichtsformular, ein Auswertungsschema oder eine
-Auswertungsdefinition, die die Seiten verwenden, aus einer Norm weiter unten in der Liste kommt als die erste, die
+Auswertungsdefinition, die die Seiten verwenden, eine Ersetzungstabelle, die ein Format nennt, oder das gewählte
+Beschriftungsschema aus einer Norm weiter unten in der Liste kommt als die erste, die
 Elemente ihrer Art hat, damit kein Element einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.

@@ -459,3 +459,64 @@ fn the_kinds_a_standard_can_and_cannot_hold_are_listed_with_the_reason() {
     assert!(refused.contains("belong to the plant") && !refused.contains("yet"), "{refused}");
     assert!(run(&mut s, "set_standards", json!({ "order": "acme", "kind": "check_scheme" })).unwrap_err().contains("yet"));
 }
+
+fn changed_of(answer: &Value, kind: &str) -> Vec<Value> {
+    answer["changed"].as_array().unwrap().iter().filter(|c| c["kind"] == kind).cloned().collect()
+}
+
+#[test]
+fn a_labeling_scheme_of_a_standard_is_named_not_edited_in_general_and_not_lost() {
+    let mut s = demo_session();
+    run(&mut s, "set_marking_scheme", json!({ "name": "House", "columns": "text,count", "select": true })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "iec, acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "labeling_scheme", "key": "House", "standard": "acme" })).unwrap();
+    let listed = run(&mut s, "marking_schemes", json!({})).unwrap();
+    let house = listed["schemes"].as_array().unwrap().iter().find(|x| x["name"] == "House").unwrap().clone();
+    assert_eq!((house["standard"].clone(), listed["selected"].clone()), (json!("acme"), json!("House")));
+    // General's own is shadowed: chosen it may be, changed not.
+    for args in [json!({ "name": "House", "separator": "comma" }), json!({ "name": "House", "remove": true })] {
+        assert!(run(&mut s, "set_marking_scheme", args).unwrap_err().contains("acme"));
+    }
+    assert!(run(&mut s, "move_marking_column", json!({ "name": "House", "column": "text" })).unwrap_err().contains("acme"));
+    run(&mut s, "set_marking_scheme", json!({ "name": "House", "select": true })).unwrap();
+    // The check names it while the first standard of the list has schemes, but not this one.
+    assert!(standards_issues(&s).is_empty());
+    run(&mut s, "set_marking_scheme", json!({ "name": "Other", "columns": "text" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "labeling_scheme", "key": "Other", "standard": "iec" })).unwrap();
+    let issues = standards_issues(&s);
+    assert!(issues.len() == 1 && issues[0].message().contains("House"), "{}", issues.len());
+
+    // The same scheme in General: taken out of the list, nothing changes; without General's own it would be lost.
+    let shown = run(&mut s, "set_standards", json!({ "order": "general" })).unwrap();
+    assert!(changed_of(&shown, "labeling_scheme").is_empty(), "{shown}");
+    run(&mut s, "set_marking_scheme", json!({ "name": "House", "separator": "comma" })).unwrap();
+    let shown = run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    let changed = changed_of(&shown, "labeling_scheme");
+    assert_eq!((changed.len(), &changed[0]["from"], &changed[0]["to"]), (1, &json!("general"), &json!("acme")));
+    run(&mut s, "pin_library_item", json!({ "kind": "labeling_scheme", "key": "House", "standard": "general" })).unwrap();
+    run(&mut s, "set_marking_scheme", json!({ "name": "House", "remove": true })).unwrap();
+    assert_eq!(run(&mut s, "marking_schemes", json!({})).unwrap()["selected"], "House", "acme still has it");
+    let refused = run(&mut s, "set_standards", json!({ "order": "general" })).unwrap_err();
+    assert!(refused.contains("House"), "{refused}");
+}
+
+#[test]
+fn a_replacement_table_of_a_standard_is_not_edited_in_general_and_not_lost() {
+    let mut s = demo_session();
+    let table = |text: &str, level: &str| json!({ "name": "colours", "entries": { "PE": text }, "level": level });
+    run(&mut s, "define_replacement_table", table("GNYE", "global")).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "table", "key": "colours", "standard": "acme" })).unwrap();
+    assert!(run(&mut s, "define_replacement_table", table("x", "global")).unwrap_err().contains("acme"));
+    assert!(run(&mut s, "remove_replacement_table", json!({ "name": "colours", "level": "global" })).unwrap_err().contains("acme"));
+    // The project's own level is no library item: it is written as before.
+    run(&mut s, "define_replacement_table", table("gn", "project")).unwrap();
+    run(&mut s, "remove_replacement_table", json!({ "name": "colours", "level": "project" })).unwrap();
+
+    run(&mut s, "pin_library_item", json!({ "kind": "table", "key": "colours", "standard": "general" })).unwrap();
+    run(&mut s, "remove_replacement_table", json!({ "name": "colours", "level": "global" })).unwrap();
+    let property = json!({ "key": "user.shown", "name": "Shown", "class": "device", "format": "replace(tag, \"colours\")" });
+    run(&mut s, "define_property", property).unwrap();
+    let refused = run(&mut s, "remove_library_item", json!({ "kind": "table", "key": "colours", "standard": "acme" })).unwrap_err();
+    assert!(refused.contains("colours") && refused.contains("user.shown"), "{refused}");
+}

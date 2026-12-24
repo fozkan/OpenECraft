@@ -1060,6 +1060,7 @@ Kilowatt-hour	Kilowatogodzina
 Kitchen	Kuchnia
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
+Labeling scheme {} comes from standard {}, further down the list than {}	Schemat oznaczania {} pochodzi z normy {}, niżej na liście niż {}
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
 Last column of the page	Ostatnia kolumna strony
@@ -1830,6 +1831,7 @@ Remote I/O {} has no controller	Rozproszone wejścia/wyjścia {} nie mają stero
 Reopen the last project at start	Otwórz ponownie ostatni projekt przy starcie
 Replace needs the text to find	Zamiana wymaga tekstu do wyszukania
 Replacement part number	Numer artykułu zamiennego
+Replacement table {} comes from standard {}, further down the list than {}	Tabela zamian {} pochodzi z normy {}, niżej na liście niż {}
 Report definition {} comes from standard {}, further down the list than {}	Definicja raportu {} pochodzi z normy {}, niżej na liście niż {}
 Report form	Formularz raportu
 Report kind	Rodzaj raportu
@@ -2270,6 +2272,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Rysunek odwołuje się do bloku {}, którego nie definiuje
 The embedded copy of the reference drawing is damaged	Osadzona kopia rysunku referencyjnego jest uszkodzona
 The embedded document {} is damaged	Osadzony dokument {} jest uszkodzony
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profil eksportu {} pochodzi z normy {}: aby zmienić profil projektu, usuń go z normy lub usuń normę z listy
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oczy obserwatora są co najmniej 300 mm nad podłogą i pod sufitem na {} mm
 The file is damaged or not a project of Elektroplanung	Plik jest uszkodzony lub nie jest projektem programu Elektroplanung
 The file is empty	Plik jest pusty
@@ -2289,6 +2292,7 @@ The function shown by {} is in an inactive option or outside this subproject	Fun
 The function shown by {} is not in the project	Funkcji pokazanej przez {} nie ma w projekcie
 The glare from the windows at the seat with the most: DGP {}, {}	Olśnienie od okien na miejscu z największym: DGP {}, {}
 The illuminance outside is above 0	Natężenie oświetlenia na zewnątrz jest powyżej 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schemat importu {} pochodzi z normy {}: aby zmienić schemat projektu, usuń go z normy lub usuń normę z listy
 The index of the project names no file layout: it was not written by OpenECraft	Indeks projektu nie podaje układu plików: nie został zapisany przez OpenECraft
 The input {} has no value	Wejście {} nie ma wartości
 The input {} is there twice	Wejście {} występuje dwa razy
@@ -2297,6 +2301,7 @@ The item is no frame in an opening of a side wall	Element nie jest ramką w otwo
 The key {} is no ID of the form client.counter	Klucz {} nie jest ID w postaci client.counter
 The key {} is written more than once	Klucz {} występuje więcej niż raz
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Rodzaj urządzeń narysowanych na rzutach jako {}: stoją w swoich pomieszczeniach jako puszki przyłączeniowe urządzeń
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schemat oznaczania {} pochodzi z normy {}: aby zmienić schemat projektu, usuń go z normy lub usuń normę z listy
 The last page cannot be deleted	Nie można usunąć ostatniej strony
 The letter code scheme needs a name	System kodów literowych musi mieć nazwę
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Poziomy zacisków wielopoziomowych: zaciski o tym samym numerze umieszczono na poziomach w ich kolejności
@@ -2358,6 +2363,7 @@ The record of the key {} has the ID {}	Rekord klucza {} ma ID {}
 The record {} belongs in {}	Rekord {} należy do {}
 The reference drawing has no scale	Rysunek referencyjny nie ma skali
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Układ przekaźnikowy z poziomu 2 zabudowany w szafie na dwóch poziomach montażowych: wyłącznik nadprądowy i listwa zaciskowa na płycie montażowej, przekaźnik na płycie na kołkach dystansowych przed nią z własną szyną montażową i korytkiem kablowym, przyciski i lampki w drzwiach; przewody między dwoma poziomami są prowadzone w 3D wokół płyty i podają swoje długości, płyta ma własny plan wierceń, a jej kołki dystansowe są wiercone w płycie montażowej.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabela zamian {} pochodzi z normy {}: aby zmienić tabelę projektu, usuń ją z normy lub usuń normę z listy
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Definicja raportu używa {}, czego ta wersja OpenECraft nie zna: może wymagać nowszej wersji
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definicja raportu {} pochodzi z normy {}: aby zmienić definicję projektu, usuń ją z normy lub usuń normę z listy
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Wzorzec raportu {} pochodzi z normy {}: aby zmienić wzorzec projektu, usuń go z normy lub usuń normę z listy

@@ -1468,6 +1468,7 @@ The items would leave the page	Elementele ar ieși din pagină
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Cheia elementului; la anularea fixării și ID-ul fixării, așa cum îl dă list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Cheia proiectului în registrul acestui calculator, sub care sunt notate numerele abandonate (implicit: proiectul căruia îi aparține ID-ul calculatorului)
 The kind of the item, e.g. part, symbol or title_block	Tipul elementului, de ex. part, symbol sau title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schema de marcare {} este selectată pentru exportul marcării: după această modificare niciun standard al proiectului nu ar mai avea-o
 The length must not be negative	Lungimea nu trebuie să fie negativă
 The library items of the project with their IDs and content hashes	Elementele de bibliotecă ale proiectului cu ID-urile și hash-urile de conținut
 The line of a crossing is vertical or horizontal, not {}	Linia unei încrucișări este vertical sau horizontal, nu {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	Proiectul celeilalt
 The reference drawing {} has no layer {}	Desenul de referință {} nu are stratul {}
 The reference point of the plot has no latitude and longitude: give both	Punctul de referință al terenului nu are latitudine și longitudine: indicați-le pe amândouă
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Regiunile care conțin un punct sau un simbol, cea mai interioară prima, și structura în vigoare acolo
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabelul de înlocuire {} este folosit de formatul pentru {}: după această modificare niciun standard al proiectului nu l-ar mai avea
 The report definition {} is used by {}: after this change no standard of the project would have it	Definiția de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schema de raport {} este folosită de {}: după această modificare niciun standard al proiectului nu ar mai avea-o
 The rotation must be 0, 90, 180 or 270	Rotația trebuie să fie 0, 90, 180 sau 270

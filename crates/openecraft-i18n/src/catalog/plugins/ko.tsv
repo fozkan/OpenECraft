@@ -1449,6 +1449,7 @@ The items of General are the project's own: edit them where they are	General의 
 The items would leave the page	항목이 페이지 밖으로 나갑니다
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	항목의 키. 고정 해제 시에는 list_library_items가 제공하는 고정의 ID도 가능
 The kind of the item, e.g. part, symbol or title_block	항목의 종류(예: part, symbol 또는 title_block)
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	라벨링 스키마 {}은(는) 마킹 내보내기에 선택되어 있습니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The length must not be negative	길이는 음수일 수 없습니다
 The library items of the project with their IDs and content hashes	프로젝트의 라이브러리 항목과 해당 ID 및 내용 해시
 The line of a crossing is vertical or horizontal, not {}	교차의 선은 vertical 또는 horizontal입니다. {}은(는) 아닙니다
@@ -1478,6 +1479,7 @@ The project has no library item {} of the kind {}	프로젝트에 라이브러�
 The reference drawing {} has no layer {}	참조 도면 {}에 레이어 {}이(가) 없습니다
 The reference point of the plot has no latitude and longitude: give both	부지의 기준점에 위도와 경도가 없습니다: 둘 다 지정하세요
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	점이나 기호를 포함하는 영역(가장 안쪽부터)과 그곳에서 유효한 구조
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	대체 표 {}은(는) {}의 형식에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The report definition {} is used by {}: after this change no standard of the project would have it	보고서 정의 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The report scheme {} is used by {}: after this change no standard of the project would have it	보고서 스키마 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The rotation must be 0, 90, 180 or 270	회전은 0, 90, 180 또는 270이어야 합니다

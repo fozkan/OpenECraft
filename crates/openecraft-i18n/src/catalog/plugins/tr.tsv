@@ -1471,6 +1471,7 @@ The items would leave the page	Öğeler sayfanın dışına çıkar
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Öğenin anahtarı; sabitlemeyi kaldırmak için list_library_items'ın verdiği sabitleme kimliği de
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Bırakılan numaraların kaydedildiği, bu bilgisayarın kaydındaki proje anahtarı (varsayılan: bilgisayar kimliğinin ait olduğu proje)
 The kind of the item, e.g. part, symbol or title_block	Öğenin türü, örn. part, symbol veya title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Etiketleme şeması {} işaretlemenin dışa aktarımı için seçili: bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The length must not be negative	Uzunluk negatif olamaz
 The library items of the project with their IDs and content hashes	Projenin kütüphane öğeleri, kimlikleri ve içerik özetleriyle
 The line of a crossing is vertical or horizontal, not {}	Bir kesişmenin çizgisi vertical veya horizontal olur, {} değil
@@ -1502,6 +1503,7 @@ The project of the other side, as the JSON of a project file	Diğer tarafın pro
 The reference drawing {} has no layer {}	{} referans çiziminde {} katmanı yok
 The reference point of the plot has no latitude and longitude: give both	Arsanın referans noktasının enlemi ve boylamı yok: ikisini de verin
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Bir noktayı veya sembolü içeren bölgeler, en içteki önce, ve orada geçerli olan yapı
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Değiştirme tablosu {} şunların biçiminde kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The report definition {} is used by {}: after this change no standard of the project would have it	Rapor tanımı {} şunlar tarafından kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The report scheme {} is used by {}: after this change no standard of the project would have it	Rapor düzeni {} şunlar tarafından kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The rotation must be 0, 90, 180 or 270	Döndürme 0, 90, 180 veya 270 olmalıdır

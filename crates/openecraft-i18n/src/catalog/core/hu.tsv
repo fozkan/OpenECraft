@@ -1049,6 +1049,7 @@ Kilowatt-hour	Kilowattóra
 Kitchen	Konyha
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Feliratozási séma (alapértelmezés: a projektben kiválasztott séma)
+Labeling scheme {} comes from standard {}, further down the list than {}	A(z) {} feliratozási séma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Lamp voltage	Lámpafeszültség
 Languages and dictionary	Nyelvek és szótár
 Last column of the page	Az oldal utolsó oszlopa
@@ -1815,6 +1816,7 @@ Remote I/O {} has no controller	A(z) {} decentralizált perifériának nincs vez
 Reopen the last project at start	Indításkor az utolsó projekt újbóli megnyitása
 Replace needs the text to find	A cseréhez meg kell adni a keresendő szöveget
 Replacement part number	Helyettesítő cikkszám
+Replacement table {} comes from standard {}, further down the list than {}	A(z) {} helyettesítési táblázat a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report definition {} comes from standard {}, further down the list than {}	A(z) {} kimutatásdefiníció a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
@@ -2250,6 +2252,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	A rajz a(z) {} blokkra hivatkozik, amelyet nem definiál
 The embedded copy of the reference drawing is damaged	A referenciarajz beágyazott másolata sérült
 The embedded document {} is damaged	A(z) {} beágyazott dokumentum sérült
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} exportálási profil a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	A megfigyelő szeme legalább 300 mm-rel van a padló felett és a mennyezet alatt {} mm-nél
 The file is damaged or not a project of Elektroplanung	A fájl sérült, vagy nem Elektroplanung-projekt
 The file is empty	A fájl üres
@@ -2269,6 +2272,7 @@ The function shown by {} is in an inactive option or outside this subproject	A(z
 The function shown by {} is not in the project	A(z) {} által mutatott funkció nincs a projektben
 The glare from the windows at the seat with the most: DGP {}, {}	Az ablakok okozta káprázás a legerősebb ülésen: DGP {}, {}
 The illuminance outside is above 0	A kinti megvilágítás 0 fölött van
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} importálási séma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The index of the project names no file layout: it was not written by OpenECraft	A projekt indexe nem nevez meg fájlelrendezést: nem az OpenECraft írta
 The input {} has no value	A(z) {} bemenetnek nincs értéke
 The input {} is there twice	A(z) {} bemenet kétszer szerepel
@@ -2277,6 +2281,7 @@ The item is no frame in an opening of a side wall	Az elem nem egy oldalfal nyíl
 The key {} is no ID of the form client.counter	A(z) {} kulcs nem client.counter alakú azonosító
 The key {} is written more than once	A(z) {} kulcs többször szerepel
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Az alaprajzokon {} jellel rajzolt készülékek fajtája: helyiségeikben készülékcsatlakozó dobozként állnak
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} feliratozási séma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The last page cannot be deleted	Az utolsó oldal nem törölhető
 The letter code scheme needs a name	A betűkódsémához név szükséges
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Az emeletes sorkapcsok szintjei: az azonos számú sorkapcsok a sorrendjük szerint kerültek szintekre
@@ -2338,6 +2343,7 @@ The record of the key {} has the ID {}	A(z) {} kulcs rekordjának azonosítója 
 The record {} belongs in {}	A(z) {} rekord helye: {}
 The reference drawing has no scale	A referenciarajznak nincs léptéke
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	A 2. szint relés kapcsolása két szerelési szintű szekrénybe építve: kismegszakító és sorkapocsléc a szerelőlapon, a relé előtte távtartókon álló lapon saját szerelősínnel és kábelcsatornával, nyomógombok és lámpák az ajtóban; a két szint közötti vezetékek 3D-ben a lap körül futnak és megadják a hosszukat, a lapnak saját furatképe van, távtartóit pedig a szerelőlapba fúrják.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} helyettesítési táblázat a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	A kimutatásdefiníció ezt használja: {}, amelyet az OpenECraft e verziója nem ismer: lehet, hogy újabb verzió szükséges hozzá
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásdefiníció a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásséma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából

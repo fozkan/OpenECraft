@@ -3027,6 +3027,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Brugstimerne med solafskærmningen som indstillet
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Belysningsstyrken udenfor, som halvdelen af et års dagslystimer når på stedet; 0: ikke kendt, rummene kræver dagslysfaktoren for deres anvendelse
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Belysningsstyrken under åben, overskyet himmel, hvormed rummene vises med deres armaturer og dagslyset sammen
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Importskemaet kommer fra standarden {}: giv det et andet navn for at gemme det som projektets eget
 The input reads its connection again, the output follows the program	Indgangen læser igen sin tilslutning, udgangen følger programmet
 The installation file {} could not be read and switches nothing	Installationsfilen {} kunne ikke læses og ændrer intet
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har en værdi af update_check, som OpenECraft ikke kender: {}
@@ -3034,6 +3035,7 @@ The installation file {} has settings OpenECraft does not know: {}	Installations
 The items are selected and moved together	Elementerne markeres og flyttes samlet
 The items selected on the page go along with the request	De elementer, der er markeret på siden, følger med anmodningen
 The key {} cannot be written in a format.	Nøglen {} kan ikke skrives i et format.
+The labeling scheme comes from the standard {}: copy it to change it	Mærkningsskemaet kommer fra standarden {}: kopiér det for at ændre det
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Den seneste lagring mislykkedes: {}. Dine ændringer er ikke gemt på projektserveren; den automatiske lagring prøver igen.
 The level whose rooms the lighting view shows, or all levels beside each other	Det niveau, hvis rum belysningsvisningen viser, eller alle niveauer ved siden af hinanden
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Niveauerne for siderne grupperet efter struktur: navigator, PDF-bogmærker, indholdsfortegnelse og sortering. Uden niveauer grupperes siderne efter hele deres betegnelse.
@@ -3622,6 +3624,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (låst af {})
 {} (no such device)	{} (intet sådant apparat)
 {} (not placed in the layout)	{} (ikke placeret i layoutet)
+{} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})

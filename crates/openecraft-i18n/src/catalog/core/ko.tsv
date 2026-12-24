@@ -990,6 +990,7 @@ Keywords	키워드
 Kitchen	주방
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
+Labeling scheme {} comes from standard {}, further down the list than {}	라벨링 스키마 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Lamp voltage	램프 전압
 Languages and dictionary	언어 및 사전
 Last column of the page	페이지의 마지막 열
@@ -1738,6 +1739,7 @@ Remote I/O {} has no controller	원격 I/O {}에 컨트롤러가 없습니다
 Reopen the last project at start	시작할 때 마지막 프로젝트 다시 열기
 Replace needs the text to find	바꾸기에는 찾을 텍스트가 필요합니다
 Replacement part number	대체 부품 번호
+Replacement table {} comes from standard {}, further down the list than {}	대체 표 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Report definition {} comes from standard {}, further down the list than {}	보고서 정의 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Report form	보고서 양식
 Report kind	보고서 종류
@@ -2153,6 +2155,7 @@ The demo project: PLC inputs and outputs, panel layout of the enclosure with rai
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	시트 {}개의 도면이 페이지의 도면 영역보다 큽니다: 맞춤 옵션이 도면을 축소합니다
 The embedded copy of the reference drawing is damaged	참조 도면의 포함된 사본이 손상되었습니다
 The embedded document {} is damaged	포함된 문서 {}이(가) 손상되었습니다
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	내보내기 프로필 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	관찰자의 눈은 바닥에서 300 mm 이상, 천장 아래 {} mm에 있어야 합니다
 The file is damaged or not a project of Elektroplanung	파일이 손상되었거나 Elektroplanung 프로젝트가 아닙니다
 The file is empty	파일이 비어 있습니다
@@ -2171,11 +2174,13 @@ The function shown by {} is in an inactive option or outside this subproject	{}�
 The function shown by {} is not in the project	{}이(가) 표시하는 기능이 프로젝트에 없습니다
 The glare from the windows at the seat with the most: DGP {}, {}	눈부심이 가장 심한 좌석의 창문 눈부심: DGP {}, {}
 The illuminance outside is above 0	바깥 조도는 0보다 큽니다
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	가져오기 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The inputs of a view need names of their own	보기의 입력에는 고유한 이름이 필요합니다
 The item is no frame in an opening of a side wall	이 항목은 측벽 개구부에 있는 프레임이 아닙니다
 The key {} is no ID of the form client.counter	키 {}은(는) client.counter 형식의 ID가 아닙니다
 The key {} is written more than once	키 {}이(가) 두 번 이상 있습니다
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	평면도에서 {}(으)로 그려진 장치의 종류: 방에서는 장치 연결 상자로 배치됩니다
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	라벨링 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The last page cannot be deleted	마지막 페이지는 삭제할 수 없습니다
 The letter code scheme needs a name	문자 코드 스키마에 이름이 필요합니다
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	다단 단자의 단: 번호가 같은 단자를 순서대로 단에 배치했습니다
@@ -2231,6 +2236,7 @@ The record of the key {} has the ID {}	키 {}의 레코드 ID는 {}입니다
 The record {} belongs in {}	레코드 {}은(는) {}에 있어야 합니다
 The reference drawing has no scale	참조 도면에 배율이 없습니다
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	레벨 2의 릴레이 회로를 장착 레벨이 두 개인 외함에 넣은 예: 장착 플레이트에 차단기와 단자대, 그 앞 스페이서 위의 판에 릴레이와 전용 장착 레일 및 케이블 덕트, 도어에 누름 버튼과 램프. 두 레벨 사이의 전선은 판을 돌아 3D로 배선되어 길이를 제공하고, 판에는 전용 드릴링 패턴이 있으며 스페이서는 장착 플레이트에 드릴링됩니다.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	대체 표 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	보고서 정의가 이 버전의 OpenECraft에서 알 수 없는 {}을(를) 사용합니다: 최신 버전이 필요할 수 있습니다
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 정의 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	보고서 스키마 {}은(는) 표준 {}에서 왔습니다. 프로젝트 자체의 것을 변경하려면 표준에서 제거하거나 표준을 목록에서 제외하십시오

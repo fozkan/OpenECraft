@@ -1,6 +1,7 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
 //! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
-//! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`) are the items of General;
+//! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`) are the items of General;
 //! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
@@ -19,6 +20,9 @@
 use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
+use super::integration::{ExportProfile, ImportScheme};
+use super::marking;
+use super::properties::ReplacementTable;
 use super::page_templates::PageTemplate;
 use super::panel::PanelMacro;
 use super::extra::Extra;
@@ -258,6 +262,30 @@ impl Item for ReportScheme {
 }
 
 impl Item for ReportDef {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ReplacementTable {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for marking::Scheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ImportScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ExportProfile {
     fn key(&self) -> Cow<'_, str> {
         Cow::Borrowed(&self.name)
     }
@@ -503,6 +531,10 @@ held_kinds! {
     "report_form" report_form: BTreeMap<ReportId, ReportForm> = |p| &p.forms.reports;
     "report_scheme" report_scheme: Vec<ReportScheme> = |p| &p.forms.schemes;
     "report_definition" report_definition: Vec<ReportDef> = |p| &p.forms.report_defs;
+    "table" table: Vec<ReplacementTable> = |p| &p.property_db.replacements;
+    "labeling_scheme" labeling_scheme: Vec<marking::Scheme> = |p| &p.marking.schemes;
+    "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
+    "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
 }
 
 /// Where a key resolved from.
@@ -609,6 +641,10 @@ impl Project {
             "report_form" => tr_fmt!("The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "report_scheme" => tr_fmt!("The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "report_definition" => tr_fmt!("The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "table" => tr_fmt!("The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "labeling_scheme" => tr_fmt!("The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             _ => tr_fmt!("The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
         })
     }
@@ -695,7 +731,7 @@ impl Project {
     }
 
     /// Of the items `used` (by kind and key: the plot frames and title blocks of the pages, the plot
-    /// style table), those taken from a standard
+    /// style table, the tables of the formats, the labeling scheme chosen), those taken from a standard
     /// further down the list of their kind than the first standard that has the kind
     /// (General aside): kind, key, the standard it comes from and that first one. A pinned
     /// item is where it was pinned on purpose and is not listed (a pin to General too, even
@@ -822,6 +858,21 @@ impl Project {
     /// The report definition `name` of the project's standards.
     pub fn library_report_definition(&self, name: &str) -> Option<&ReportDef> {
         self.resolve_with("report_definition", name, |s| s.report_definition.iter().find(|d| d.name == name))
+    }
+
+    /// The global replacement table `name` of the project's standards.
+    pub fn library_table(&self, name: &str) -> Option<&ReplacementTable> {
+        self.resolve_with("table", name, |s| s.table.iter().find(|t| t.name == name))
+    }
+
+    /// The import scheme `name` of the project's standards.
+    pub fn library_import_scheme(&self, name: &str) -> Option<&ImportScheme> {
+        self.resolve_with("import_scheme", name, |s| s.import_scheme.iter().find(|x| x.name == name))
+    }
+
+    /// The export profile `name` of the project's standards.
+    pub fn library_export_profile(&self, name: &str) -> Option<&ExportProfile> {
+        self.resolve_with("export_profile", name, |s| s.export_profile.iter().find(|p| p.name == name))
     }
 
     /// The plot style table of the project's standards.

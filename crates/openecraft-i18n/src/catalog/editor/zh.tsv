@@ -2928,6 +2928,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	遮阳帘按设定时的使用小时数
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	当地一年中日光小时的一半所达到的室外照度；0：未知，房间按其用途要求采光系数
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	开阔阴天天空下的照度，房间据此连同灯具和日光一起显示
+The import scheme comes from the standard {}: give it another name to store it as the project's own	导入方案来自标准 {}：请为其指定其他名称，以便存为项目自己的方案
 The input reads its connection again, the output follows the program	输入重新读取其连接，输出跟随程序
 The installation file {} could not be read and switches nothing	无法读取安装文件 {}，它不会更改任何设置
 The installation file {} has a value of update_check OpenECraft does not know: {}	安装文件 {} 的 update_check 值 OpenECraft 不认识：{}
@@ -2935,6 +2936,7 @@ The installation file {} has settings OpenECraft does not know: {}	安装文件 
 The items are selected and moved together	这些元素将一起被选择和移动
 The items selected on the page go along with the request	页上所选对象随请求一起发送
 The key {} cannot be written in a format.	键 {} 无法写入格式。
+The labeling scheme comes from the standard {}: copy it to change it	标记方案来自标准 {}：复制后才能更改
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	上次保存失败：{}。您的更改未保存到项目服务器；自动保存将重试。
 The level whose rooms the lighting view shows, or all levels beside each other	照明视图显示其房间的楼层，或并排显示所有楼层
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	按结构分组的页的层级：导航器、PDF 书签、目录和排序。没有层级时，页按其完整标识分组。
@@ -3503,6 +3505,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{}（已被 {} 锁定）
 {} (no such device)	{}（设备不存在）
 {} (not placed in the layout)	{}（未放置在布局中）
+{} (profile of the standard {})	{}（标准 {} 的配置）
 {} (project server, revision {})	{}（项目服务器，修订 {}）
 {} (revision {})	{}（修订 {}）
 {} (standard {})	{}（标准 {}）

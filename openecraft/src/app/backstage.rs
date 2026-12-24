@@ -390,7 +390,8 @@ impl App {
             }
         });
         // The export profiles of the project: an export with its settings for one target.
-        let profiles = self.session.prj.integration.export_profiles.clone();
+        let prj = &self.session.prj;
+        let profiles: Vec<_> = openecraft_core::interchange::profiles(prj).into_iter().map(|p| (p.clone(), prj.shadowed("export_profile", &p.name).map(str::to_string))).collect();
         if profiles.is_empty() {
             return;
         }
@@ -398,10 +399,14 @@ impl App {
         ui.label(egui::RichText::new(tr("Export profiles of the project")).strong());
         let mut chosen = None;
         ui.horizontal_wrapped(|ui| {
-            for p in profiles {
+            for (p, standard) in profiles {
                 let e = self.plugins.exporter(&p.exporter).cloned();
                 let (icon, extension) = e.as_ref().map_or((Icon::Download, String::new()), |e| (export_icon(e), e.extension.clone()));
-                if export_entry(ui, icon, &tr_fmt!("{} (profile)", p.name), &extension).clicked() {
+                let title = match standard {
+                    Some(standard) => tr_fmt!("{} (profile of the standard {})", p.name, standard),
+                    None => tr_fmt!("{} (profile)", p.name),
+                };
+                if export_entry(ui, icon, &title, &extension).clicked() {
                     chosen = Some((p, e));
                 }
             }

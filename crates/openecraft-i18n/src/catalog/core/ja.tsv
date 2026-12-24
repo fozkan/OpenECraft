@@ -1004,6 +1004,7 @@ Kilowatt-hour	キロワット時
 Kitchen	キッチン
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
+Labeling scheme {} comes from standard {}, further down the list than {}	ラベリングスキーム {} は規格 {} からのもので、リストで {} より下にあります
 Lamp voltage	ランプ電圧
 Languages and dictionary	言語と辞書
 Last column of the page	ページの最後の列
@@ -1754,6 +1755,7 @@ Remote I/O {} has no controller	リモート I/O {} にコントローラーが�
 Reopen the last project at start	起動時に前回のプロジェクトを再び開く
 Replace needs the text to find	置換には検索するテキストが必要です
 Replacement part number	代替部品番号
+Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
 Report form	レポートフォーム
 Report kind	レポートの種類
@@ -2172,6 +2174,7 @@ The demo project: PLC inputs and outputs, panel layout of the enclosure with rai
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 枚のシートの図面がページの作図領域より大きい: フィットのオプションで縮小されます
 The embedded copy of the reference drawing is damaged	参照図面の埋め込みコピーが破損しています
 The embedded document {} is damaged	埋め込みドキュメント {} が破損しています
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	エクスポートプロファイル {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	観測者の目は床から300 mm以上、天井より下の {} mm にあります
 The file is damaged or not a project of Elektroplanung	ファイルが破損しているか、Elektroplanung のプロジェクトではありません
 The file is empty	ファイルが空です
@@ -2190,11 +2193,13 @@ The function shown by {} is in an inactive option or outside this subproject	{} 
 The function shown by {} is not in the project	{} が示す機能はプロジェクトにありません
 The glare from the windows at the seat with the most: DGP {}, {}	最も条件の悪い席での窓からのグレア: DGP {}、{}
 The illuminance outside is above 0	屋外照度は0より大きい値です
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	インポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The inputs of a view need names of their own	ビューの入力にはそれぞれ固有の名前が必要です
 The item is no frame in an opening of a side wall	この要素は側壁の開口部にあるフレームではありません
 The key {} is no ID of the form client.counter	キー {} は client.counter 形式の ID ではありません
 The key {} is written more than once	キー {} が複数回書かれています
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	平面図で {} として描かれた機器の種類: 部屋では機器接続ボックスとして配置されます
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	ラベリングスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The last page cannot be deleted	最後のページは削除できません
 The letter code scheme needs a name	英字コードのスキームには名前が必要です
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多段端子の段: 同じ番号の端子は順番に段に配置されました
@@ -2250,6 +2255,7 @@ The record of the key {} has the ID {}	キー {} のレコードの ID は {} �
 The record {} belongs in {}	レコード {} は {} に属します
 The reference drawing has no scale	参照図面に尺度がありません
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	レベル 2 のリレー回路を、取付レベルが 2 つあるエンクロージャーに組み込んだ例: 取付板に遮断器と端子台、その前のスペーサー上の板にリレーと専用の取付レールおよび配線ダクト、扉に押しボタンとランプ。2 つのレベルの間の電線は板を回って 3D で配線され長さが得られ、板には専用の穴あけ図があり、スペーサーは取付板に穴あけされます。
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	置換テーブル {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	レポート定義はこのバージョンの OpenECraft が認識できない {} を使用しています: 新しいバージョンが必要な可能性があります
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポート定義 {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	レポートスキーム {} は規格 {} からのものです。プロジェクト自身のものを変更するには、規格から削除するか、規格をリストから外してください

@@ -2367,6 +2367,7 @@ The key of the item; to unpin also the ID of the pin, as list_library_items give
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektin avain tämän tietokoneen tietueessa, jonka alle luovutetut numerot kirjataan (oletus: projekti, johon tietokoneen tunnus kuuluu)
 The kind of the item, e.g. part, symbol or title_block	Kohteen laji, esim. part, symbol tai title_block
 The kinds must include the class {}	Lajien on sisällettävä luokka {}
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Merkintäskeema {} on valittu merkintöjen vientiin: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The latest changes that match, at most this many (200 when left out, 0 for all)	Viimeisimmät täsmäävät muutokset, enintään näin monta (200 ilman arvoa, 0 kaikki)
 The length must not be negative	Pituus ei saa olla negatiivinen
 The library items of the project with their IDs and content hashes	Projektin kirjaston kohteet tunnisteineen ja sisällön tiivisteineen
@@ -2416,6 +2417,7 @@ The reference drawing {} has no layer {}	Viitepiirustuksella {} ei ole tasoa {}
 The reference point of the plot has no latitude and longitude: give both	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: anna molemmat
 The reference project, as the JSON of a project file	Vertailuprojekti projektitiedoston JSON-muodossa
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Alueet, jotka sisältävät pisteen tai symbolin, sisin ensin, ja siellä voimassa oleva rakenne
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Kohteen {1} muotoilu käyttää korvaustaulukkoa {0}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report definition {} is used by {}: after this change no standard of the project would have it	Raporttimääritystä {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report has no column {}	Raportissa ei ole saraketta {}
 The report scheme {} is used by {}: after this change no standard of the project would have it	Raporttimallia {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä

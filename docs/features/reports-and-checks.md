@@ -301,14 +301,15 @@ those of the last as coming in, whatever their arrows. Interruption points witho
 symbols that are not defined are reported by the check *Devices and connection points*.
 
 **Standards** (check `standards`): a project can look its plot frames, title blocks, report
-forms, report schemes, report definitions, 3D macros, page templates and plot style table up in an ordered list of standards in front of General
+forms, report schemes, report definitions, 3D macros, page templates, plot style table, global replacement tables, labeling schemes, import
+schemes and export profiles up in an ordered list of standards in front of General
 (`set_standards`): with the client's standard in front, a page that names the title block
 `Client` is drawn with the client's, also in the PDF, and a parts list shows the columns of the client's form.
 Schemes are found by report and name: `Compact` of the device list and `Compact` of the parts list are two.
 A report definition only a standard has is a report of the project. The *Forms* and *Report designer* panes show
 the items of a standard with its name and read only: make a new scheme, or give the definition another
 name, to change it. A change of the list changes released pages too; the
-command names them. The check warns when a plot frame, a title block, a report form, a report scheme or a report definition the pages use comes from a standard
+command names them. The check warns when a plot frame, a title block, a report form, a report scheme or a report definition the pages use, a replacement table a format names or the labeling scheme chosen comes from a standard
 further down the list than the first that has items of its kind, so
 that an item of a lower standard is not taken by mistake; an item pinned to a standard
 (`pin_library_item`), also to General, is taken on purpose and not reported.

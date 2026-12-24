@@ -987,6 +987,7 @@ Keywords	关键字
 Kitchen	厨房
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
+Labeling scheme {} comes from standard {}, further down the list than {}	标记方案 {} 来自标准 {}，在列表中位于 {} 之后
 Lamp voltage	灯电压
 Languages and dictionary	语言和词典
 Last column of the page	页面的最后一列
@@ -1729,6 +1730,7 @@ Remote I/O {} has no controller	分布式 I/O {} 没有控制器
 Reopen the last project at start	启动时重新打开上一个项目
 Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
+Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
 Report form	报表表单
 Report kind	报表类型
@@ -2146,6 +2148,7 @@ The demo project: PLC inputs and outputs, panel layout of the enclosure with rai
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 页的图大于页的绘图区域：适合选项可将其缩小
 The embedded copy of the reference drawing is damaged	参考图纸的嵌入副本已损坏
 The embedded document {} is damaged	嵌入的文档 {} 已损坏
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导出配置 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	观察者的眼睛至少距地面 300 mm，且位于天花板下方 {} mm 处
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
@@ -2164,11 +2167,13 @@ The function shown by {} is in an inactive option or outside this subproject	{} 
 The function shown by {} is not in the project	{} 显示的功能不在项目中
 The glare from the windows at the seat with the most: DGP {}, {}	座位最多处的窗户眩光：DGP {}，{}
 The illuminance outside is above 0	室外照度大于 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	导入方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The inputs of a view need names of their own	视图的输入需要各自的名称
 The item is no frame in an opening of a side wall	该项目不是侧壁开口中的框架
 The key {} is no ID of the form client.counter	键 {} 不是 client.counter 形式的 ID
 The key {} is written more than once	键 {} 被写了多次
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	平面图中绘制为 {} 的设备的类型：它们在房间中作为设备接线盒
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	标记方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The last page cannot be deleted	无法删除最后一页
 The letter code scheme needs a name	字母代码方案需要名称
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多层端子的层：编号相同的端子已按顺序放到各层
@@ -2224,6 +2229,7 @@ The record of the key {} has the ID {}	键 {} 的记录的 ID 为 {}
 The record {} belongs in {}	记录 {} 应位于 {}
 The reference drawing has no scale	参考图纸没有比例
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	第 2 级的继电器电路装入有两个安装层的机柜：断路器和端子排在安装板上，继电器在其前方支座上的板上，带有自己的安装导轨和线槽，按钮和指示灯在柜门上；两层之间的导线以 3D 方式绕板敷设并给出长度，该板有自己的钻孔图，其支座钻在安装板上。
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	替换表 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	报表定义使用了此版本的 OpenECraft 无法识别的 {}：可能需要更新的版本
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表定义 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	报表方案 {} 来自标准 {}：要更改项目自己的，请将其从该标准中移除，或将该标准移出列表

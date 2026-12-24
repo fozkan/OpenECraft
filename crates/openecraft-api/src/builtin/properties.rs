@@ -467,13 +467,16 @@ fn define_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String
         .unwrap_or_default();
     let table = ReplacementTable { name: a.req("name").to_string(), entries, fallback: a.flag("fallback") };
     let (name, n, fallback) = (table.name.clone(), table.entries.len(), table.fallback);
+    if level == tables::Level::Global {
+        prj.refuse_shadowed("table", &name)?;
+    }
     tables::define(&mut prj.property_db, level, table)?;
     Ok(json!({ "name": name, "level": level.key(), "entries": n, "fallback": fallback }))
 }
 
 fn remove_replacement_table(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let level = table_level(a)?;
-    let n = tables::remove(&mut prj.property_db, level, a.req("name"))?;
+    let n = tables::remove(prj, level, a.req("name"))?;
     Ok(json!({ "name": a.req("name"), "level": level.key(), "entries_removed": n }))
 }
 

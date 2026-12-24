@@ -3027,6 +3027,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	As horas de uso com as persianas como definido
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	A iluminância externa que metade das horas de luz do dia de um ano atinge no local; 0: desconhecida, as salas exigem o fator de luz do dia de seu uso
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	A iluminância sob o céu aberto e nublado na qual as salas são mostradas com suas luminárias e a luz do dia juntas
+The import scheme comes from the standard {}: give it another name to store it as the project's own	O esquema de importação vem da norma {}: dê-lhe outro nome para salvá-lo como próprio do projeto
 The input reads its connection again, the output follows the program	A entrada volta a ler sua conexão, a saída segue o programa
 The installation file {} could not be read and switches nothing	O arquivo de instalação {} não pôde ser lido e não altera nada
 The installation file {} has a value of update_check OpenECraft does not know: {}	O arquivo de instalação {} tem um valor de update_check que o OpenECraft não conhece: {}
@@ -3034,6 +3035,7 @@ The installation file {} has settings OpenECraft does not know: {}	O arquivo de 
 The items are selected and moved together	Os itens são selecionados e movidos juntos
 The items selected on the page go along with the request	Os itens selecionados na página acompanham a solicitação
 The key {} cannot be written in a format.	A chave {} não pode ser escrita em um formato.
+The labeling scheme comes from the standard {}: copy it to change it	O esquema de etiquetagem vem da norma {}: copie-o para alterá-lo
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	O último salvamento falhou: {}. As suas alterações não estão salvas no servidor de projetos; o salvamento automático tenta novamente.
 The level whose rooms the lighting view shows, or all levels beside each other	O nível cujas salas a vista de iluminação mostra, ou todos os níveis lado a lado
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Os níveis das páginas agrupadas por estrutura: navegador, marcadores PDF, sumário e ordenação. Sem níveis, as páginas são agrupadas por sua designação completa.
@@ -3622,6 +3624,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (bloqueado por {})
 {} (no such device)	{} (dispositivo inexistente)
 {} (not placed in the layout)	{} (não colocado no layout)
+{} (profile of the standard {})	{} (perfil da norma {})
 {} (project server, revision {})	{} (servidor de projetos, revisão {})
 {} (revision {})	{} (revisão {})
 {} (standard {})	{} (norma {})

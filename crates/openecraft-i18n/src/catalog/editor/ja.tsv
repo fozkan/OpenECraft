@@ -2934,6 +2934,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	設定どおりのブラインドでの使用時間
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	その場所で1年の昼光時間の半分が達する屋外照度。0: 不明、部屋は用途の昼光率を求めます
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	部屋を照明器具と昼光を合わせて表示する、開けた曇天下の照度
+The import scheme comes from the standard {}: give it another name to store it as the project's own	インポートスキームは規格 {} からのものです。プロジェクト自身のものとして保存するには、別の名前を付けてください
 The input reads its connection again, the output follows the program	入力は再び接続から値を読み取り、出力はプログラムに従います
 The installation file {} could not be read and switches nothing	インストールファイル {} を読み込めないため、何も切り替わりません
 The installation file {} has a value of update_check OpenECraft does not know: {}	インストールファイル {} の update_check に OpenECraft の知らない値があります: {}
@@ -2941,6 +2942,7 @@ The installation file {} has settings OpenECraft does not know: {}	インスト�
 The items are selected and moved together	アイテムはまとめて選択、移動されます
 The items selected on the page go along with the request	ページで選択した項目がリクエストに添付されます
 The key {} cannot be written in a format.	キー {} は書式に書けません。
+The labeling scheme comes from the standard {}: copy it to change it	ラベリングスキームは規格 {} からのものです。変更するにはコピーしてください
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	最後の保存に失敗しました: {}。変更はプロジェクトサーバーに保存されていません。自動保存が再試行します。
 The level whose rooms the lighting view shows, or all levels beside each other	照明ビューが部屋を表示するレベル、または全レベルを並べて
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	構造でグループ化したページのレベル: ナビゲーター、PDF ブックマーク、目次、並べ替え。レベルがない場合、ページは識別子全体でグループ化されます。
@@ -3510,6 +3512,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} ({} がロック中)
 {} (no such device)	{} (デバイスが存在しません)
 {} (not placed in the layout)	{} (レイアウトに配置されていません)
+{} (profile of the standard {})	{}（規格 {} のプロファイル）
 {} (project server, revision {})	{} (プロジェクトサーバー、リビジョン {})
 {} (revision {})	{} (リビジョン {})
 {} (standard {})	{}（規格 {}）

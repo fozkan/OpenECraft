@@ -1468,6 +1468,7 @@ The items would leave the page	De elementen zouden buiten de pagina komen
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	De sleutel van het element; om los te maken ook de ID van de vastzetting, zoals list_library_items die geeft
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	De sleutel van het project in het register van deze computer, waaronder de opgegeven nummers worden vastgelegd (standaard: het project waartoe de computer-ID behoort)
 The kind of the item, e.g. part, symbol or title_block	De soort van het element, bijv. part, symbol of title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Het markeringsschema {} is gekozen voor de export van de markering: na deze wijziging zou geen norm van het project het hebben
 The length must not be negative	De lengte mag niet negatief zijn
 The library items of the project with their IDs and content hashes	De bibliotheekitems van het project met hun ID's en inhoudshashes
 The line of a crossing is vertical or horizontal, not {}	De lijn van een kruising is vertical of horizontal, niet {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	Het project van de 
 The reference drawing {} has no layer {}	De referentietekening {} heeft geen laag {}
 The reference point of the plot has no latitude and longitude: give both	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: geef beide op
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	De gebieden die een punt of een symbool bevatten, het binnenste eerst, en de structuur die daar geldt
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	De vervangingstabel {} wordt gebruikt door de opmaak van {}: na deze wijziging zou geen norm van het project deze hebben
 The report definition {} is used by {}: after this change no standard of the project would have it	De rapportdefinitie {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project deze hebben
 The report scheme {} is used by {}: after this change no standard of the project would have it	Het rapportschema {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project het hebben
 The rotation must be 0, 90, 180 or 270	De draaiing moet 0, 90, 180 of 270 zijn

@@ -89,7 +89,7 @@ fn standard_scheme_keeps_the_csv_layout() {
     let markers = markers(&prj, &an.index, &an.connections);
     let csv = csv(&markers);
     assert!(csv.starts_with("\u{feff}Material;Category;Text;Count;Enclosure;Group\n"));
-    assert_eq!(text(&markers, &scheme(&prj.marking, None).unwrap()), csv);
+    assert_eq!(text(&markers, &scheme(&prj, None).unwrap()), csv);
 }
 
 #[test]
@@ -109,16 +109,16 @@ fn schemes_choose_columns_rows_and_markers() {
 
 #[test]
 fn project_schemes_replace_builtin_ones_of_the_same_name() {
-    let mut settings = Settings::default();
-    let n = schemes(&settings).len();
-    settings.schemes.push(Scheme { name: "Brady".into(), columns: vec![Column::Text], ..Scheme::default() });
-    settings.schemes.push(Scheme { name: "Own".into(), ..Scheme::default() });
-    let all = schemes(&settings);
+    let mut prj = Project::default();
+    let n = schemes(&prj).len();
+    prj.marking.schemes.push(Scheme { name: "Brady".into(), columns: vec![Column::Text], ..Scheme::default() });
+    prj.marking.schemes.push(Scheme { name: "Own".into(), ..Scheme::default() });
+    let all = schemes(&prj);
     assert_eq!(all.len(), n + 1);
     assert_eq!(all.iter().find(|s| s.name == "Brady").unwrap().columns, vec![Column::Text]);
-    assert!(scheme(&settings, Some("Missing")).is_none());
-    settings.scheme = "Own".into();
-    assert_eq!(scheme(&settings, None).unwrap().name, "Own");
+    assert!(scheme(&prj, Some("Missing")).is_none());
+    prj.marking.scheme = "Own".into();
+    assert_eq!(scheme(&prj, None).unwrap().name, "Own");
     assert!(is_builtin("Partex") && !is_builtin("Own"));
 }
 
@@ -165,4 +165,23 @@ fn the_index_of_the_analysis_gives_the_markers_of_a_fresh_index() {
         let an = Analysis::build(&prj);
         assert_eq!(markers(&prj, &an.index, &an.connections), markers(&prj, &Index::build(&prj), &an.connections));
     }
+}
+
+#[test]
+fn marking_files_take_the_columns_of_a_standard() {
+    let (mut prj, an) = demo();
+    let scheme = |columns: Vec<Column>| Scheme { name: "House".into(), columns, ..Scheme::default() };
+    prj.marking.schemes.push(scheme(vec![Column::Text]));
+    prj.marking.scheme = "House".into();
+    prj.standards.libraries.entry("acme".into()).or_default().labeling_scheme.push(scheme(vec![Column::Text, Column::Count]));
+    let columns = |prj: &Project| super::scheme(prj, None).unwrap().columns;
+    assert_eq!(columns(&prj), [Column::Text]);
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!(columns(&prj), [Column::Text, Column::Count]);
+    assert_eq!(schemes(&prj).iter().filter(|s| s.name == "House").count(), 1);
+
+    let export = crate::exporters::builtin().into_iter().find(|e| e.name == "marking").unwrap();
+    let args = serde_json::Map::new();
+    let text = (export.run)(&prj, &an, &crate::params::Args(&args)).unwrap().text().unwrap();
+    assert_eq!(text.trim_start_matches('\u{feff}').lines().next().unwrap().split(';').count(), 2, "{text}");
 }

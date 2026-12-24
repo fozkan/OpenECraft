@@ -1468,6 +1468,7 @@ The items would leave the page	Elementerne ville komme uden for siden
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Elementets nøgle; ved frigørelse også fastgørelsens ID, som list_library_items angiver det
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektets nøgle i denne computers register, hvorunder opgivne numre noteres (standard: det projekt, computer-ID'et hører til)
 The kind of the item, e.g. part, symbol or title_block	Elementets art, f.eks. part, symbol eller title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Mærkningsskemaet {} er valgt til eksporten af mærkaterne: efter denne ændring ville ingen standard i projektet have det
 The length must not be negative	Længden må ikke være negativ
 The library items of the project with their IDs and content hashes	Projektets bibliotekselementer med deres ID'er og indholdshashes
 The line of a crossing is vertical or horizontal, not {}	En krydsnings linje er vertical eller horizontal, ikke {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	Den anden sides pro
 The reference drawing {} has no layer {}	Referencetegningen {} har intet lag {}
 The reference point of the plot has no latitude and longitude: give both	Grundens referencepunkt har ingen breddegrad og længdegrad: angiv begge
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områderne, der indeholder et punkt eller et symbol, det inderste først, og den struktur, der gælder der
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Erstatningstabellen {} bruges af formatet for {}: efter denne ændring ville ingen standard i projektet have den
 The report definition {} is used by {}: after this change no standard of the project would have it	Rapportdefinitionen {} bruges af {}: efter denne ændring ville ingen standard i projektet have den
 The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportskemaet {} bruges af {}: efter denne ændring ville ingen standard i projektet have det
 The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 270

@@ -333,7 +333,8 @@ d'interruption sans correspondant et les symboles non définis sont signalés pa
 vérification *Appareils et points de connexion*.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
-formulaires, schémas et définitions de rapport, macros 3D, modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
+formulaires, schémas et définitions de rapport, macros 3D, modèles de page, sa table de styles de tracé, ses tables de
+remplacement globales, schémas de repérage, schémas d'importation et profils d'exportation dans une liste ordonnée de normes placées
 avant General (`set_standards`) : avec la norme du client en tête, une page qui nomme le
 cartouche `Client` est dessinée avec celui du client, aussi dans le PDF, et une nomenclature montre les
 colonnes du formulaire du client. Les schémas sont trouvés par rapport et par nom : `Compact` de la liste des
@@ -341,8 +342,8 @@ appareils et `Compact` de la nomenclature sont deux schémas. Une définition de
 est un rapport du projet. Les volets *Formulaires* et *Concepteur de rapports* montrent les éléments
 d'une norme avec son nom et en lecture seule : créez un nouveau schéma, ou donnez un autre nom à la
 définition, pour les modifier. Une modification de la liste
-change aussi les pages validées ; la commande les nomme. La vérification avertit quand un cadre, un cartouche, un formulaire, un schéma ou une définition de rapport utilisé par les pages
-vient d'une norme plus bas dans la liste que la première qui a
+change aussi les pages validées ; la commande les nomme. La vérification avertit quand un cadre, un cartouche, un formulaire, un schéma ou une définition de rapport utilisé par les pages,
+une table de remplacement nommée par un format ou le schéma de repérage choisi vient d'une norme plus bas dans la liste que la première qui a
 des éléments de son type, afin qu'un élément d'une norme inférieure ne soit pas pris par
 erreur ; un élément épinglé à une norme (`pin_library_item`), General compris, est voulu et
 n'est pas signalé.

@@ -1049,6 +1049,7 @@ Kilowatt-hour	Кіловат-година
 Kitchen	Кухня
 LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
+Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркування {} походить зі стандарту {}, нижче у списку, ніж {}
 Lamp voltage	Напруга лампи
 Languages and dictionary	Мови та словник
 Last column of the page	Останній стовпець сторінки
@@ -1815,6 +1816,7 @@ Remote I/O {} has no controller	Розподілений ввід/вивід {} 
 Reopen the last project at start	Знову відкривати останній проєкт під час запуску
 Replace needs the text to find	Для заміни потрібен текст для пошуку
 Replacement part number	Номер замінного виробу
+Replacement table {} comes from standard {}, further down the list than {}	Таблиця замін {} походить зі стандарту {}, нижче у списку, ніж {}
 Report definition {} comes from standard {}, further down the list than {}	Визначення звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 Report form	Форма звіту
 Report kind	Вид звіту
@@ -2250,6 +2252,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Креслення посилається на блок {}, якого не визначає
 The embedded copy of the reference drawing is damaged	Вбудована копія опорного креслення пошкоджена
 The embedded document {} is damaged	Вбудований документ {} пошкоджено
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Профіль експорту {} походить зі стандарту {}: щоб змінити профіль проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Очі спостерігача розташовані щонайменше на 300 mm над підлогою та під стелею на {} mm
 The file is damaged or not a project of Elektroplanung	Файл пошкоджено або це не проєкт Elektroplanung
 The file is empty	Файл порожній
@@ -2269,6 +2272,7 @@ The function shown by {} is in an inactive option or outside this subproject	Ф�
 The function shown by {} is not in the project	Функції, показаної символом {}, немає в проєкті
 The glare from the windows at the seat with the most: DGP {}, {}	Засліплення від вікон на місці з найбільшим значенням: DGP {}, {}
 The illuminance outside is above 0	Зовнішня освітленість більша за 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема імпорту {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The index of the project names no file layout: it was not written by OpenECraft	Індекс проєкту не вказує структуру файлів: його записано не OpenECraft
 The input {} has no value	Вхід {} не має значення
 The input {} is there twice	Вхід {} вказано двічі
@@ -2277,6 +2281,7 @@ The item is no frame in an opening of a side wall	Елемент не є рам�
 The key {} is no ID of the form client.counter	Ключ {} не є ID вигляду client.counter
 The key {} is written more than once	Ключ {} записано більше одного разу
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Вид пристроїв, намальованих на планах приміщень як {}: вони стоять у своїх приміщеннях як коробки підключення пристроїв
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема маркування {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The last page cannot be deleted	Останню сторінку не можна видалити
 The letter code scheme needs a name	Системі літерних кодів потрібна назва
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Рівні багаторівневих клем: клеми з однаковим номером розміщено на рівнях у їхньому порядку
@@ -2338,6 +2343,7 @@ The record of the key {} has the ID {}	Запис ключа {} має ID {}
 The record {} belongs in {}	Запис {} має бути в {}
 The reference drawing has no scale	В опорного креслення немає масштабу
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейна схема рівня 2, вбудована в шафу на двох монтажних рівнях: автоматичний вимикач і клемна колодка на монтажній панелі, реле на панелі на стійках перед нею з власною монтажною рейкою та кабельним каналом, кнопки й лампи у дверях; проводи між двома рівнями прокладаються в 3D навколо панелі й дають свої довжини, панель має власне креслення свердління, а її стійки свердляться в монтажній панелі.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Таблиця замін {} походить зі стандарту {}: щоб змінити таблицю проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Визначення звіту використовує {}, невідоме цій версії OpenECraft: можливо, потрібна новіша версія
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Визначення звіту {} походить зі стандарту {}: щоб змінити визначення проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема звіту {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку

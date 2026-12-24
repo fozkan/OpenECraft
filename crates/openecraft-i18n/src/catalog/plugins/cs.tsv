@@ -1468,6 +1468,7 @@ The items would leave the page	Prvky by opustily stránku
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Klíč položky; při odepnutí také ID připnutí, jak je uvádí list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Klíč projektu v záznamu tohoto počítače, pod kterým se zapisují opuštěná čísla (výchozí: projekt, ke kterému patří ID počítače)
 The kind of the item, e.g. part, symbol or title_block	Druh položky, např. part, symbol nebo title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schéma popisování {} je vybráno pro export značení: po této změně by je neměla žádná norma projektu
 The length must not be negative	Délka nesmí být záporná
 The library items of the project with their IDs and content hashes	Položky knihovny projektu s jejich ID a hashi obsahu
 The line of a crossing is vertical or horizontal, not {}	Čára křížení je vertical nebo horizontal, nikoli {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	Projekt druhé stra
 The reference drawing {} has no layer {}	Referenční výkres {} nemá vrstvu {}
 The reference point of the plot has no latitude and longitude: give both	Vztažný bod pozemku nemá zeměpisnou šířku a délku: zadejte obě
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Oblasti, které obsahují bod nebo symbol, nejvnitřnější první, a struktura, která tam platí
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabulku náhrad {} používá formát {}: po této změně by ji neměla žádná norma projektu
 The report definition {} is used by {}: after this change no standard of the project would have it	Definici výkazu {} používají {}: po této změně by ji neměla žádná norma projektu
 The report scheme {} is used by {}: after this change no standard of the project would have it	Schéma výkazu {} používají {}: po této změně by je neměla žádná norma projektu
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270

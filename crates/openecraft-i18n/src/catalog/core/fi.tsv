@@ -1309,6 +1309,7 @@ Kitchen	Keittiö
 L = {} mm	L = {} mm
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
+Labeling scheme {} comes from standard {}, further down the list than {}	Merkintäskeema {} tulee standardista {}, listassa alempana kuin {}
 Lamp voltage	Lampun jännite
 Languages and dictionary	Kielet ja sanakirja
 Last column of the page	Sivun viimeinen sarake
@@ -2246,6 +2247,7 @@ Remove the property values at levels no longer allowed	Poista ominaisuusarvot ta
 Reopen the last project at start	Avaa viimeisin projekti uudelleen käynnistettäessä
 Replace needs the text to find	Korvaaminen tarvitsee etsittävän tekstin
 Replacement part number	Korvaavan osan numero
+Replacement table {} comes from standard {}, further down the list than {}	Korvaustaulukko {} tulee standardista {}, listassa alempana kuin {}
 Report definition {} comes from standard {}, further down the list than {}	Raporttimääritys {} tulee standardista {}, listassa alempana kuin {}
 Report form	Raporttilomake
 Report kind	Raportin laji
@@ -2782,6 +2784,7 @@ The edit would change the released pages {}: start the next revision to change t
 The embedded copy of the reference drawing is damaged	Viitepiirustuksen upotettu kopio on vioittunut
 The embedded document {} is damaged	Upotettu dokumentti {} on vahingoittunut
 The export holds no schematic pages	Vienti ei sisällä piirikaaviosivuja
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Vientiprofiili {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Tarkkailijan silmät ovat vähintään 300 mm lattian yläpuolella ja katon alapuolella korkeudella {} mm
 The file has no column {}	Tiedostossa ei ole saraketta {}
 The file is damaged or not a project of Elektroplanung	Tiedosto on vioittunut tai se ei ole Elektroplanung-projekti
@@ -2822,6 +2825,7 @@ The grid operator does not allow {}: {} instead	Verkkoyhtiö ei salli vaihtoehto
 The harness tag {} cannot be built from its structure and name; it is kept as written	Johtosarjan tunnusta {} ei voi muodostaa sen rakenteesta ja nimestä; se säilytetään kirjoitetussa muodossa
 The illuminance outside is above 0	Ulkoinen valaistusvoimakkuus on yli 0
 The image is too large ({} × {} pixels)	Kuva on liian suuri ({} × {} pikseliä)
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tuontimalli {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The index of the project names no file layout: it was not written by OpenECraft	Projektin hakemisto ei ilmoita tiedostorakennetta: sitä ei ole kirjoittanut OpenECraft
 The inner wall leaves the room	Väliseinä ulottuu tilan ulkopuolelle
 The input {} has no value	Syötteellä {} ei ole arvoa
@@ -2833,6 +2837,7 @@ The key of a library item needs its kind	Kirjastokohteen avain tarvitsee lajinsa
 The key {} is no ID of the form client.counter	Avain {} ei ole muotoa client.counter oleva tunnus
 The key {} is written more than once	Avain {} on kirjoitettu useammin kuin kerran
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Pohjapiirroksissa merkinnällä {} piirrettyjen laitteiden laji: ne ovat tiloissaan laiteliitäntärasioina
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Merkintäskeema {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The last page cannot be deleted	Viimeistä sivua ei voi poistaa
 The letter code scheme needs a name	Kirjaintunnusskeema tarvitsee nimen
 The level has no floor plan	Kerroksella ei ole pohjapiirrosta
@@ -2925,6 +2930,7 @@ The regular expression failed: {}	Säännöllinen lauseke epäonnistui: {}
 The regular expression is longer than {} characters	Säännöllinen lauseke on pidempi kuin {} merkkiä
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Tason 2 relekytkentä rakennettuna kaappiin kahdelle asennustasolle: johdonsuojakatkaisija ja riviliitinrivi asennuslevyllä, rele sen edessä välitapeilla olevalla levyllä omalla asennuskiskollaan ja johtokourullaan, painikkeet ja merkkilamput ovessa; kahden tason väliset johtimet reititetään 3D:nä levyn ympäri ja antavat pituutensa, levyllä on oma porauskuvansa ja sen välitapit porataan asennuslevyyn.
 The released state before the changes	Julkaistu tila ennen muutoksia
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Korvaustaulukko {} tulee standardista {}: muuttaaksesi projektin omaa poista se standardista tai poista standardi listasta
 The replacement table {} is used by the format of {}	Kohteen {1} muotoilu käyttää korvaustaulukkoa {0}
 The replacement {} must be one of the accepted characters	Korvaavan merkin {} on oltava jokin sallituista merkeistä
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Raporttimääritys käyttää kohdetta {}, jota tämä OpenECraftin versio ei tunne: se saattaa vaatia uudemman version

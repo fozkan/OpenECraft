@@ -3027,6 +3027,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Orele de utilizare cu jaluzelele așa cum sunt setate
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an în acel loc; 0: necunoscută, încăperile cer factorul de lumină naturală al utilizării lor
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Iluminarea sub cerul liber și înnorat la care sunt afișate încăperile cu corpurile lor de iluminat și lumina naturală împreună
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Schema de import provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The input reads its connection again, the output follows the program	Intrarea își citește din nou conexiunea, ieșirea urmează programul
 The installation file {} could not be read and switches nothing	Fișierul de instalare {} nu a putut fi citit și nu comută nimic
 The installation file {} has a value of update_check OpenECraft does not know: {}	Fișierul de instalare {} are o valoare a update_check pe care OpenECraft nu o cunoaște: {}
@@ -3034,6 +3035,7 @@ The installation file {} has settings OpenECraft does not know: {}	Fișierul de 
 The items are selected and moved together	Elementele se selectează și se mută împreună
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
+The labeling scheme comes from the standard {}: copy it to change it	Schema de marcare provine din standardul {}: copiați-o pentru a o modifica
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ultima salvare a eșuat: {}. Modificările dvs. nu sunt salvate pe serverul de proiecte; salvarea automată încearcă din nou.
 The level whose rooms the lighting view shows, or all levels beside each other	Nivelul ale cărui încăperi le afișează vizualizarea iluminatului sau toate nivelurile unul lângă altul
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Nivelurile paginilor grupate după structură: navigator, marcaje PDF, cuprins și sortare. Fără niveluri, paginile sunt grupate după denumirea lor completă.
@@ -3621,6 +3623,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (blocat de {})
 {} (no such device)	{} (aparat inexistent)
 {} (not placed in the layout)	{} (neplasat în amplasare)
+{} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
 {} (revision {})	{} (revizia {})
 {} (standard {})	{} (standard {})

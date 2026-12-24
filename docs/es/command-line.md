@@ -271,7 +271,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   de los puntos de conexión del elemento, y la comprobación `item_numbers` informa de un
   número así escrito a mano en los archivos.
 - **Normas**: un proyecto lista sus normas en un orden, y los marcos, los cajetines, los
-  formularios, esquemas y definiciones de informe, las macros 3D, las plantillas de página y la tabla de estilos de trazado se buscan por su clave en la
+  formularios, esquemas y definiciones de informe, las macros 3D, las plantillas de página, la tabla de estilos de trazado, las tablas de
+  sustitución globales, los esquemas de marcado, los esquemas de importación y los perfiles de exportación se buscan por su clave en la
   primera norma que los tiene, hasta General. Los artículos, las propiedades, las definiciones
   de función y otros siete tipos siguen siendo solo de General, porque pertenecen a la
   instalación y no a una forma de dibujarla (`general_only` de `list_standards`); los demás
@@ -284,11 +285,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   lo quita, `pin_library_item` mantiene un elemento con una norma de su lista sea lo que sea
   lo que esté delante y `resolve_library_item` dice de dónde viene una clave. Los comandos que
   cambian las normas responden con `changed`: los marcos, cajetines, formularios, esquemas y
-  definiciones de informe que difieren, con sus páginas, cuáles de ellas están liberadas (también cambian) y sus
+  definiciones de informe, las tablas de sustitución de los formatos y el esquema de marcado elegido que difieren, con sus páginas, cuáles de ellas están liberadas (también cambian) y sus
   bloques de informe. Un cambio que dejaría una página sin su marco, su cajetín, su esquema de informe o su
-  definición de informe se rechaza. Un elemento que una norma oculta no se edita en el proyecto: el cambio se rechaza. La comprobación
+  definición de informe, un formato sin su tabla de sustitución o el marcado sin el esquema de marcado elegido se rechaza. Un elemento que una norma oculta no se edita en el proyecto: el cambio se rechaza. La comprobación
   `standards` lista los marcos, cajetines, formularios, esquemas y definiciones de informe
-  de las páginas tomados de una norma más abajo en la lista que
+  de las páginas, las tablas de sustitución de los formatos y el esquema de marcado elegido tomados de una norma más abajo en la lista que
   la primera que tiene su tipo. Los nombres de normas son nombres de carpeta: letras,
   dígitos, `_`, `-` y `.`, en minúsculas (`ACME` pasa a ser `acme`, también en un archivo);
   un elemento solo se copia en una norma de la lista de su tipo. Un proyecto sin lista

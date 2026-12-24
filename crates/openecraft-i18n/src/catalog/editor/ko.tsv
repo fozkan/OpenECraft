@@ -2931,6 +2931,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	설정대로 블라인드를 사용한 사용 시간
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	그 장소에서 한 해 주광 시간의 절반이 도달하는 바깥 조도; 0: 알 수 없음, 방은 용도의 주광률을 요구합니다
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	조명기구와 주광을 함께 방을 표시하는 탁 트인 흐린 하늘 아래의 조도
+The import scheme comes from the standard {}: give it another name to store it as the project's own	가져오기 스키마는 표준 {}에서 왔습니다. 프로젝트 자체의 것으로 저장하려면 다른 이름을 지정하십시오
 The input reads its connection again, the output follows the program	입력은 다시 연결에서 값을 읽고 출력은 프로그램을 따릅니다
 The installation file {} could not be read and switches nothing	설치 파일 {}을(를) 읽을 수 없어 아무것도 바뀌지 않습니다
 The installation file {} has a value of update_check OpenECraft does not know: {}	설치 파일 {}의 update_check에 OpenECraft가 모르는 값이 있습니다: {}
@@ -2938,6 +2939,7 @@ The installation file {} has settings OpenECraft does not know: {}	설치 파일
 The items are selected and moved together	항목이 함께 선택되고 이동됩니다
 The items selected on the page go along with the request	페이지에서 선택한 항목을 요청과 함께 보냅니다
 The key {} cannot be written in a format.	키 {}은(는) 형식에 쓸 수 없습니다.
+The labeling scheme comes from the standard {}: copy it to change it	라벨링 스키마는 표준 {}에서 왔습니다. 변경하려면 복사하십시오
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	마지막 저장 실패: {}. 변경 내용이 프로젝트 서버에 저장되지 않았습니다. 자동 저장이 다시 시도합니다.
 The level whose rooms the lighting view shows, or all levels beside each other	조명 보기가 방을 표시하는 레벨, 또는 모든 레벨을 나란히
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	구조별로 그룹화된 페이지의 레벨: 탐색기, PDF 책갈피, 목차 및 정렬. 레벨이 없으면 페이지는 전체 식별자별로 그룹화됩니다.
@@ -3506,6 +3508,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{}(잠금: {})
 {} (no such device)	{} (장치가 없음)
 {} (not placed in the layout)	{} (레이아웃에 배치되지 않음)
+{} (profile of the standard {})	{} (표준 {}의 프로필)
 {} (project server, revision {})	{}(프로젝트 서버, 개정 {})
 {} (revision {})	{}(개정 {})
 {} (standard {})	{} (표준 {})

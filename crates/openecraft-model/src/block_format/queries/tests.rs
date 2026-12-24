@@ -1,5 +1,5 @@
 use super::*;
-use crate::model::properties::{FormatDef, Group, ObjectClass, PropDef};
+use crate::model::properties::{FormatDef, Group, ObjectClass, PropDef, Replacement, ReplacementTable};
 use crate::model::{DeviceData, SymbolInst};
 use crate::properties::{define, set};
 
@@ -267,4 +267,25 @@ fn a_reader_gives_the_values_of_properties_get_and_keeps_block_properties() {
         }
     }
     assert_eq!(values.borrow().computed(), 4 * DEVICES);
+}
+
+#[test]
+fn a_change_of_the_standards_that_gives_another_replacement_table_is_seen() {
+    let mut prj = project();
+    define(&mut prj, block("user.colour", ObjectClass::Device, "replace(user.code, \"colours\")", &["library"])).unwrap();
+    let table = |text: &str| ReplacementTable { name: "colours".into(), entries: vec![Replacement { value: "c1".into(), text: text.into() }], fallback: false };
+    prj.property_db.replacements.push(table("green"));
+    prj.standards.libraries.entry("acme".into()).or_default().table.push(table("GN"));
+    let mut values = BlockValues::new();
+    values.sync(&prj);
+    assert_eq!(values.get(&prj, &dev(1), "user.colour"), "green");
+    prj.standards.order = vec!["acme".into()];
+    values.sync(&prj);
+    assert_eq!(values.get(&prj, &dev(1), "user.colour"), "GN");
+    // A change of the standards that leaves the tables as they are computes nothing again.
+    let computed = values.computed();
+    prj.standards.order.push("iec".into());
+    values.sync(&prj);
+    assert_eq!(values.get(&prj, &dev(1), "user.colour"), "GN");
+    assert_eq!(values.computed(), computed);
 }

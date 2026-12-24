@@ -105,19 +105,22 @@ pub fn wiring_off() -> &'static str {
 }
 
 /// Choice of the labeling scheme and editing of the project's own schemes, drawn on `s`, a copy of the project's
-/// settings: the name typed is written into `s` (an open edit), every click is handed back to run as a step.
+/// settings: the name typed is written into `s` (an open edit), every click is handed back to run as a step. A scheme
+/// of a standard is shown read only.
 /// `commands`: the commands of the wiring plugin are there; the clicks that run them are greyed out otherwise.
 #[allow(clippy::too_many_lines)]
-pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings, commands: bool) -> Option<SchemeClick> {
-    let all = marking::schemes(s);
-    let current = marking::scheme(s, None).unwrap_or_default();
+pub fn scheme_editor(ui: &mut egui::Ui, prj: &Project, s: &mut marking::Settings, commands: bool) -> Option<SchemeClick> {
+    let all = marking::schemes(prj);
+    let current = marking::scheme(prj, None).unwrap_or_default();
+    let title = |name: &str| prj.shadowed("labeling_scheme", name).map_or_else(|| name.to_string(), |standard| tr_fmt!("{} (standard {})", name, standard));
+    let shadowed = prj.shadowed("labeling_scheme", &current.name);
     let mut click = None;
     ui.horizontal(|ui| {
         let combo = ui
             .add_enabled_ui(commands, |ui| {
-                egui::ComboBox::from_id_salt("marking_scheme").width(260.0).selected_text(&current.name).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("marking_scheme").width(260.0).selected_text(title(&current.name)).show_ui(ui, |ui| {
                     for x in &all {
-                        if ui.selectable_label(x.name == current.name, &x.name).clicked() && x.name != current.name {
+                        if ui.selectable_label(x.name == current.name, title(&x.name)).clicked() && x.name != current.name {
                             click = Some(SchemeClick::Select(x.name.clone()));
                         }
                     }
@@ -133,15 +136,18 @@ pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings, commands: boo
             }
             click = Some(SchemeClick::Copy(Scheme { name, ..current.clone() }));
         }
-        let own = s.schemes.iter().any(|x| x.name == current.name);
+        let own = shadowed.is_none() && s.schemes.iter().any(|x| x.name == current.name);
         if own && ui.add_enabled(commands, egui::Button::new(tr("Remove"))).on_disabled_hover_text(wiring_off()).clicked() {
             click = Some(SchemeClick::Remove(current.name.clone()));
         }
     });
-    let Some(x) = s.schemes.iter_mut().find(|x| x.name == current.name) else {
+    let Some(x) = s.schemes.iter_mut().find(|x| shadowed.is_none() && x.name == current.name) else {
         let cols: Vec<&str> = current.columns.iter().map(|c| c.title()).collect();
         ui.weak(tr_fmt!("Columns: {}", cols.join(", ")));
-        ui.weak(tr("Built-in scheme: copy it to change it."));
+        match shadowed {
+            Some(standard) => ui.colored_label(crate::style::lock(), tr_fmt!("The labeling scheme comes from the standard {}: copy it to change it", standard)),
+            None => ui.weak(tr("Built-in scheme: copy it to change it.")),
+        };
         return click;
     };
     let old_name = x.name.clone();

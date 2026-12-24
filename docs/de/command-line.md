@@ -274,7 +274,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   von den Anschlusspunkten des Elements abweicht, wird abgelehnt, und die Prüfung
   `item_numbers` meldet eine solche Nummer, die von Hand in die Dateien geschrieben wurde.
 - **Normen**: Ein Projekt listet seine Normen in einer Reihenfolge, und Plotrahmen,
-  Schriftfelder, Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen und die Plotstiltabelle werden über ihren Schlüssel
+  Schriftfelder, Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
+  Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile werden über ihren Schlüssel
   in der ersten Norm gesucht, die sie hat, bis hinunter zu General. Artikel, Eigenschaften,
   Funktionsdefinitionen und sieben weitere Arten bleiben allein bei General, da sie zur Anlage
   gehören und nicht zu einer Art, sie zu zeichnen (`general_only` von `list_standards`); die
@@ -287,12 +288,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `pin_library_item` hält ein Element bei einer Norm seiner Liste, egal was davor steht, und
   `resolve_library_item` sagt, woher ein Schlüssel kommt. Die Befehle, die Normen
   ändern, antworten mit `changed`: den Plotrahmen, Schriftfeldern, Berichtsformularen, Auswertungsschemata und
-  Auswertungsdefinitionen, die sich unterscheiden, mit ihren Seiten, welche davon freigegeben sind (auch sie
+  Auswertungsdefinitionen, den Ersetzungstabellen der Formate und dem gewählten Beschriftungsschema, die sich unterscheiden, mit ihren Seiten, welche davon freigegeben sind (auch sie
   ändern sich) und ihren Berichtsblöcken. Eine Änderung, die einer Seite ihren Plotrahmen, ihr Schriftfeld, ihr
-  Auswertungsschema oder ihre Auswertungsdefinition nähme, wird abgelehnt. Ein Element,
+  Auswertungsschema oder ihre Auswertungsdefinition, einem Format seine Ersetzungstabelle oder der Beschriftung das
+  gewählte Beschriftungsschema nähme, wird abgelehnt. Ein Element,
   das eine Norm verdeckt, wird im Projekt nicht bearbeitet: Die Änderung wird abgelehnt. Die Prüfung
   `standards` listet die Plotrahmen, Schriftfelder, Berichtsformulare, Auswertungsschemata und
-  Auswertungsdefinitionen der Seiten aus einer Norm weiter unten in der Liste als
+  Auswertungsdefinitionen der Seiten, die Ersetzungstabellen der Formate und das gewählte Beschriftungsschema aus einer Norm weiter unten in der Liste als
   der ersten, die ihre Art hat. Namen von Normen sind Ordnernamen: Buchstaben, Ziffern, `_`,
   `-` und `.`, kleingeschrieben (`ACME` wird `acme`, auch in einer Datei); ein Element wird
   nur in eine Norm der Liste seiner Art kopiert. Ein Projekt ohne Liste hat nur

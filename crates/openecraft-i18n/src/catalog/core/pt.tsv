@@ -1050,6 +1050,7 @@ Kilowatt-hour	Quilowatt-hora
 Kitchen	Cozinha
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Esquema de etiquetagem (padrão: o esquema selecionado no projeto)
+Labeling scheme {} comes from standard {}, further down the list than {}	O esquema de etiquetagem {} vem da norma {}, mais abaixo na lista que {}
 Lamp voltage	Tensão da lâmpada
 Languages and dictionary	Idiomas e dicionário
 Last column of the page	Última coluna da página
@@ -1818,6 +1819,7 @@ Remote I/O {} has no controller	A E/S remota {} não tem controlador
 Reopen the last project at start	Reabrir o último projeto ao iniciar
 Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
+Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report form	Formulário de relatório
 Report kind	Tipo de relatório
@@ -2253,6 +2255,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	O desenho se refere ao bloco {}, que não define
 The embedded copy of the reference drawing is damaged	A cópia incorporada do desenho de referência está danificada
 The embedded document {} is damaged	O documento incorporado {} está danificado
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O perfil de exportação {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Os olhos de um observador ficam pelo menos 300 mm acima do piso e abaixo do teto, a {} mm
 The file is damaged or not a project of Elektroplanung	O arquivo está danificado ou não é um projeto do Elektroplanung
 The file is empty	O arquivo está vazio
@@ -2272,6 +2275,7 @@ The function shown by {} is in an inactive option or outside this subproject	A f
 The function shown by {} is not in the project	A função mostrada por {} não está no projeto
 The glare from the windows at the seat with the most: DGP {}, {}	O ofuscamento causado pelas janelas no assento com mais ofuscamento: DGP {}, {}
 The illuminance outside is above 0	A iluminância externa é maior que 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de importação {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The index of the project names no file layout: it was not written by OpenECraft	O índice do projeto não indica nenhuma estrutura de arquivos: ele não foi gravado pelo OpenECraft
 The input {} has no value	A entrada {} não tem valor
 The input {} is there twice	A entrada {} existe duas vezes
@@ -2280,6 +2284,7 @@ The item is no frame in an opening of a side wall	O item não é um quadro numa 
 The key {} is no ID of the form client.counter	A chave {} não é um ID da forma client.counter
 The key {} is written more than once	A chave {} está escrita mais de uma vez
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	O tipo dos aparelhos desenhados como {} nas plantas baixas: ficam nas suas salas como caixas de ligação de aparelho
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de etiquetagem {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista
 The last page cannot be deleted	A última página não pode ser excluída
 The letter code scheme needs a name	O esquema de códigos de letras precisa de um nome
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Os níveis dos bornes de vários níveis: os bornes com o mesmo número foram colocados em níveis na sua ordem
@@ -2341,6 +2346,7 @@ The record of the key {} has the ID {}	O registro da chave {} tem o ID {}
 The record {} belongs in {}	O registro {} pertence a {}
 The reference drawing has no scale	O desenho de referência não tem escala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	O circuito de relé do nível 2 montado num armário com dois níveis de montagem: disjuntor e régua de bornes na placa de montagem, o relé numa placa sobre espaçadores à frente dela com seu próprio trilho de montagem e sua própria canaleta, botões e lâmpadas na porta; os fios entre os dois níveis são roteados em 3D ao redor da placa e fornecem seus comprimentos, a placa tem seu próprio padrão de furação e seus espaçadores são furados na placa de montagem.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A tabela de substituição {} vem da norma {}: para alterar a do projeto, remova-a da norma ou tire a norma da lista
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	A definição de relatório usa {}, que esta versão do OpenECraft não conhece: pode precisar de uma versão mais recente
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A definição de relatório {} vem da norma {}: para alterar a do projeto, remova-a da norma ou tire a norma da lista
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	O esquema de relatório {} vem da norma {}: para alterar o do projeto, remova-o da norma ou tire a norma da lista

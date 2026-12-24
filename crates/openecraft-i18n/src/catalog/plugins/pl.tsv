@@ -1469,6 +1469,7 @@ The items would leave the page	Elementy wyszłyby poza stronę
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Klucz elementu; przy odpinaniu także ID przypięcia, tak jak podaje je list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Klucz projektu w rejestrze tego komputera, pod którym zapisywane są porzucone numery (domyślnie: projekt, do którego należy identyfikator komputera)
 The kind of the item, e.g. part, symbol or title_block	Rodzaj elementu, np. part, symbol lub title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schemat oznaczania {} jest wybrany do eksportu oznaczeń: po tej zmianie nie miałaby go żadna norma projektu
 The length must not be negative	Długość nie może być ujemna
 The library items of the project with their IDs and content hashes	Elementy biblioteki projektu z ich identyfikatorami i skrótami zawartości
 The line of a crossing is vertical or horizontal, not {}	Linia skrzyżowania to vertical lub horizontal, nie {}
@@ -1500,6 +1501,7 @@ The project of the other side, as the JSON of a project file	Projekt drugiej str
 The reference drawing {} has no layer {}	Rysunek referencyjny {} nie ma warstwy {}
 The reference point of the plot has no latitude and longitude: give both	Punkt odniesienia działki nie ma szerokości ani długości geograficznej: podaj obie
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Obszary zawierające punkt lub symbol, najbardziej wewnętrzny najpierw, i obowiązująca tam struktura
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabeli zamian {} używa format {}: po tej zmianie nie miałaby jej żadna norma projektu
 The report definition {} is used by {}: after this change no standard of the project would have it	Definicji raportu {} używają {}: po tej zmianie nie miałaby jej żadna norma projektu
 The report scheme {} is used by {}: after this change no standard of the project would have it	Wzorca raportu {} używają {}: po tej zmianie nie miałaby go żadna norma projektu
 The rotation must be 0, 90, 180 or 270	Obrót musi wynosić 0, 90, 180 lub 270

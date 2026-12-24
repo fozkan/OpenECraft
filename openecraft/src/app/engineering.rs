@@ -788,7 +788,7 @@ impl App {
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
                 openecraft_ui::ui_kit::card_header(ui, tr("Labeling scheme"));
-                clicks.extend(scheme_editor(ui, &mut s, commands).map(Step::Scheme));
+                clicks.extend(scheme_editor(ui, &self.session.prj, &mut s, commands).map(Step::Scheme));
             });
             openecraft_ui::ui_kit::card(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -807,7 +807,7 @@ impl App {
             self.engineering_step(ctx, step);
         }
         if let Some(excel) = export {
-            let scheme = marking::scheme(&self.session.prj.marking, None).unwrap_or_default();
+            let scheme = marking::scheme(&self.session.prj, None).unwrap_or_default();
             let markers = marking::markers(&self.session.prj, &self.session.analysis.index, &self.session.analysis.connections);
             if excel {
                 self.export_bytes(ctx, "marking.xlsx".into(), ("Excel", "xlsx"), &marking::xlsx(&markers, &scheme));

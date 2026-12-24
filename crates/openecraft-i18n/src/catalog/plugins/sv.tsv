@@ -1468,6 +1468,7 @@ The items would leave the page	Objekten skulle hamna utanför sidan
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Objektets nyckel; för att lossa även fästningens ID, som list_library_items anger det
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektets nyckel i den här datorns register, under vilken uppgivna nummer antecknas (standard: projektet som dator-ID:t hör till)
 The kind of the item, e.g. part, symbol or title_block	Objektets typ, t.ex. part, symbol eller title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Märkningsschemat {} är valt för exporten av märkningen: efter denna ändring skulle ingen standard i projektet ha det
 The length must not be negative	Längden får inte vara negativ
 The library items of the project with their IDs and content hashes	Projektets biblioteksobjekt med deras ID:n och innehållshashar
 The line of a crossing is vertical or horizontal, not {}	En korsnings linje är vertical eller horizontal, inte {}
@@ -1499,6 +1500,7 @@ The project of the other side, as the JSON of a project file	Den andra sidans pr
 The reference drawing {} has no layer {}	Referensritningen {} har inget lager {}
 The reference point of the plot has no latitude and longitude: give both	Tomtens referenspunkt saknar latitud och longitud: ange båda
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områdena som innehåller en punkt eller en symbol, det innersta först, och strukturen som gäller där
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Ersättningstabellen {} används av formatet för {}: efter denna ändring skulle ingen standard i projektet ha den
 The report definition {} is used by {}: after this change no standard of the project would have it	Rapportdefinitionen {} används av {}: efter denna ändring skulle ingen standard i projektet ha den
 The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportschemat {} används av {}: efter denna ändring skulle ingen standard i projektet ha det
 The rotation must be 0, 90, 180 or 270	Rotationen måste vara 0, 90, 180 eller 270
