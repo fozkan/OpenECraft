@@ -19,9 +19,10 @@ settings or from their project template. For example:
 looks the key up in the first standard, then in the next, down to General; the first standard that has it wins. So
 the client's standard only has to hold what differs, NFPA supplies the rest, and General catches everything else.
 
-- **The same for every kind:** symbols, macros, plot frames, forms, title blocks, report definitions, tables,
-  schemes, property arrangements and parts all resolve the same way. A kind can have a list of its own, for example
-  the client's plot frames with IEC symbols; otherwise it uses the project's list.
+- **The same for every kind that belongs to a standard:** symbols, macros, plot frames, forms, title blocks, report definitions, tables,
+  schemes and property arrangements all resolve the same way. A kind can have a list of its own, for example
+  the client's plot frames with IEC symbols; otherwise it uses the project's list. Parts and nine other kinds stay
+  General's alone ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard) gives the reasons).
 - **Built (3.6):** `Project::standards` holds the list (`order`), the lists of single kinds (`kinds`), the pins
   and the items of the standards other than General; General's items are the project's own fields. A standard
   other than General holds plot frames, 3D macros, page templates and the plot style table so far
@@ -132,7 +133,7 @@ is reproduced, and anything that cannot be confirmed without the document is mar
 copy checks it before a library, check or label format is said to follow the standard. OpenECraft claims no
 certification against any of them.
 
-**Defaults.** A new project lists `IEC` then `General` (see the list above). IEC is the default for symbols, device
+**Defaults.** A new project has an empty list, which resolves the shipped symbols as `IEC` then `General` does. IEC is the default for symbols, device
 letters, structure identifiers, conductor colours and rules. NFPA, GB, GOST and JIS are selectable alternatives: a
 project picks them by editing its ordered list, and a client's standard goes in front. Which of them ship with the
 first release is [open question 3](open-questions.md). EPLAN's own scope is

@@ -84,7 +84,8 @@ without history (3.15).
 It sits inside the folder, so copying the folder can never separate the project file from its data.
 
 **One readable JSON file per item.** Every reusable item is a file of its own in the folder of its standard and
-its kind, written as readable JSON. Every standard folder can hold every kind:
+its kind, written as readable JSON. The folder of General can hold every kind, that of
+another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard)):
 
 | Folder | One file per |
 | --- | --- |

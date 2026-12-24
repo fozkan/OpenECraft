@@ -27,7 +27,9 @@ A **standard** is a library of every kind of item drawn or written one way (IEC,
   template). A placed item refers to its key, never to a file; the engine looks the key up in the first standard, then the
   next, down to General. The first that has it wins.
 - Every kind resolves the same way (symbols, macros, plot frames, forms, title blocks, reports, tables, schemes,
-  arrangements, parts); a kind may have its own list.
+  arrangements, parts); a kind may have its own list. *(Amended 2026-12-24: parts and nine other kinds do not belong to
+  a standard and stay General's alone, with the reasons in
+  [plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard).)*
 - Placed objects refer to a record of the project's library keys (`library_keys` in `data/`), which has a hidden
   ID, so the rule that no user-facing value is a reference still holds ([ADR 0001](0001-object-ids.md)).
 - The project keeps a copy of every item it resolved in the folder of its standard, so it opens without the company
