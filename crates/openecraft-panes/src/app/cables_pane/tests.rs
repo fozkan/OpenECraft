@@ -151,8 +151,10 @@ fn the_pane_assigns_cores_marks_spares_and_edits_shields() {
 fn a_group_shield_names_its_cores() {
     let mut c = Cable { tag: "-W1".into(), cores: "BK BU".into(), ..Default::default() };
     c.core_rows = vec![openecraft_core::model::line::Core { id: 5, name: "BU".into(), ..Default::default() }];
-    let s = Shield { id: 6, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![5] };
+    let s = Shield { id: 6, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![5], ends: Default::default() };
     assert_eq!(shield_text(&c, &s), tr_fmt!("{}: over the cores {}", "S1", "BU"));
+    let none = Shield { extent: ShieldExtent::None, cores: Vec::new(), ..s };
+    assert_eq!(shield_text(&c, &none), tr_fmt!("{}: none", "S1"));
 }
 
 /// The row of a core a wire names follows that wire, so the pane does not offer to change it.

@@ -289,6 +289,7 @@ pub fn shield_text(c: &Cable, s: &Shield) -> String {
     match s.extent {
         ShieldExtent::All => tr_fmt!("{}: over all cores", name),
         ShieldExtent::External => tr_fmt!("{}: external", name),
+        ShieldExtent::None => tr_fmt!("{}: none", name),
         ShieldExtent::Group => {
             let cores: Vec<&str> = s.cores.iter().filter_map(|id| c.core_rows.iter().find(|r| r.id == *id)).map(|r| r.name.as_str()).collect();
             tr_fmt!("{}: over the cores {}", name, cores.join(" "))

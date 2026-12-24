@@ -63,9 +63,9 @@ fn motor_cables_of_frequency_converters_are_shielded_at_both_ends() {
     let c = &classes(&k.prj, &openecraft_analysis::checked_analysis(&k.prj).netlist, &openecraft_analysis::checked_analysis(&k.prj).connections)[0];
     assert_eq!((c.drive.as_deref(), c.power, c.signal, c.shielded), (Some("-T1"), true, false, false));
     assert!(messages(&k).contains(&"Motor cable -W1 of frequency converter -T1 must be shielded".to_string()));
-    k.prj.cables[0].shielded = Some(true);
-    k.prj.cables[0].shield_ends = ShieldEnds::First;
+    k.prj.cables[0].set_shielded(true, || 90);
+    k.prj.cables[0].set_shield_ends(ShieldEnds::First, || 91);
     assert!(messages(&k).contains(&"Shield of motor cable -W1 must be connected at both ends".to_string()));
-    k.prj.cables[0].shield_ends = ShieldEnds::Both;
+    k.prj.cables[0].set_shield_ends(ShieldEnds::Both, || 91);
     assert!(!messages(&k).iter().any(|m| m.contains("motor cable") || m.contains("Motor cable")));
 }

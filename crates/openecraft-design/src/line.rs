@@ -65,15 +65,17 @@ pub fn sync(prj: &mut Project) -> bool {
 
 /// Once, for a project read from files: [`sync`] when a wire names a core of a cable whose
 /// row carries no connection, then the core fields of the wires are cleared where the rows
-/// read the same ([`settle`]). Whether a row or a wire changed.
+/// read the same ([`settle`]); the `shielded` and `shield_ends` of a cable of an older file go
+/// onto its shield rows ([`Project::migrate_shields`]). Whether a row or a wire changed.
 pub fn migrate(prj: &mut Project) -> bool {
+    let shields = prj.migrate_shields();
     let cables: HashMap<&str, &crate::model::Cable> = prj.cables.iter().map(|c| (c.tag.as_str(), c)).collect();
     let unsynced = prj.pages.iter().flat_map(|pg| &pg.wires).filter(|w| !w.core.is_empty()).any(|w| {
         cables.get(w.cable.as_str()).is_some_and(|c| !c.core_row(&w.core).is_some_and(|r| r.connection.is_some()) && c.core_list().contains(&w.core))
     });
     let synced = unsynced && sync(prj);
     let cored = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().filter(|w| !w.cable.is_empty() && !w.core.is_empty()).map(move |w| (pi, w.id))).collect();
-    settle(prj, cored) || synced
+    settle(prj, cored) || synced || shields
 }
 
 /// The wires of cable `tag` (page index, wire id, core) with the core each shows: that of the

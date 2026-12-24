@@ -98,7 +98,7 @@ fn classes_fill_and_dividers() {
     // A shielded cable is a signal cable: with power in the same tray it needs a divider.
     let mut w2 = prj.cables[0].clone();
     w2.tag = "-W2".into();
-    w2.shielded = Some(true);
+    w2.set_shielded(true, || 90);
     // A cable of its own: the rows of -W1 stay with -W1.
     w2.core_rows.clear();
     prj.cables.push(w2);
@@ -187,7 +187,7 @@ fn accessories_material_glands_and_shields() {
     let misfit = plan.issues.iter().any(|i| i.message().contains("clamping range"));
     assert_eq!(misfit, !(13.0..=21.0).contains(&d));
     // A shielded cable needs a shield contact at its enclosure end only.
-    prj.cables[0].shielded = Some(true);
+    prj.cables[0].set_shielded(true, || 90);
     let plan = planned(&prj);
     let shield: Vec<&Issue> = plan.issues.iter().filter(|i| i.message().contains("Shielded cable")).collect();
     assert_eq!(shield.len(), 1);

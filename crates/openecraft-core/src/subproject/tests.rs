@@ -306,3 +306,18 @@ fn a_cable_core_follows_a_symbol_whose_id_collides_and_a_taken_row_id_is_renewed
     assert_ne!(row.id, taken);
     assert_eq!(prj.object_ids().iter().filter(|id| **id == row.id).count(), 1);
 }
+
+/// A subproject file written before the shield rows (plan 2.29, PR 3c) brings the shields of its cables onto the rows.
+#[test]
+fn an_older_subproject_brings_the_shields_of_its_cables() {
+    let mut prj = demo_project();
+    let ids = select_pages(&prj, &["4".into()], "").unwrap();
+    let mut sub = extract(&mut prj, "PLC", "", &ids, "").unwrap();
+    let mut cable: Cable = serde_json::from_str(r#"{"tag": "-W99", "shielded": true, "shield_ends": "First"}"#).unwrap();
+    cable.id = sub.new_id();
+    sub.cables.push(cable);
+    insert(&mut prj, &sub, "").unwrap();
+    let cable = prj.cable("-W99").unwrap();
+    assert_eq!((cable.is_shielded(), cable.shield_ends().key(), cable.shields.len()), (true, "first", 1));
+    assert!(cable.extra.get("shielded").is_none());
+}

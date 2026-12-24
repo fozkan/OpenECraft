@@ -1,0 +1,1 @@
+- **Cable shields as shield rows:** whether a cable is shielded and at which ends its shield is connected is now its shield row over all cores; `add_shield` takes the extent `none` for a cable without a shield whatever its type names, and `list_cable_cores` lists the ends of each shield. Projects saved before keep their shields: opening one moves them onto the rows (#1187).

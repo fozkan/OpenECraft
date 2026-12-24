@@ -174,7 +174,21 @@ Split by reader area (claimed on #1187):
   lost field only where it carries a connection that field named and did before the step; `assign` keeps a row while
   another wire of its connection names the cable; `remap_cable_cores` moves a row left under a gone designation; the
   revision marks and the comparison of projects read the cores the wires show (`line::with_shown_cores`).
-- **3c**: shield rows replace `shielded` / `shield_ends` (migration).
+- **3c** (branch `feat/lines-3c`): shield rows replace `shielded` / `shield_ends`. Both fields are gone from
+  `Cable`; a `Shield` row carries the ends it is connected at (`ends`, left out at both) and a new extent `none`
+  (no shield, whatever the type names). The first row of extent `all` or `none` decides
+  (`Cable::overall_shield`): `Cable::is_shielded` reads it, else the type and bus as before (group and external
+  shields decide nothing), `Cable::shield_ends` its ends, else both. Writers go through `Cable::set_shielded` /
+  `set_shield_ends` (`set_cable_shield`, the routing pane), readers through the two (3D routing shields, EMC
+  check, field accessories, `set_cable_shield`; `list_cable_cores` lists the ends). An older file's fields stay
+  in `extra` on read and `line::migrate` moves them onto the rows (`Cable::migrate_shield`): a set `shielded`
+  becomes the deciding row, other ends go on it (a cable without one gets a row that keeps what its type says;
+  ends of a cable without a shield, which nothing read, keep a row of extent `none`). Test: every sample with
+  the fields of an older file moved onto rows reads each cable shielded and connected the same, finds the same
+  and saves byte-stable. Writes of the fields are a ratchet (`openecraft/src/conventions/shield_text.txt`, left:
+  the EMC class flag). No format raise: 2026.12.22 is unreleased and part 4 did not raise either. Cables that come in
+  from elsewhere (a clip or macro, a subproject, another project) have their fields moved too (`Project::migrate_shields`),
+  and `add_shield` turns a deciding row of the opposite extent instead of adding one that decides nothing.
 
 ### PR 4 to 6
 

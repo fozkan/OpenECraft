@@ -5228,6 +5228,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: drag to move, R: turn by 90°	{}: ziehen zum Verschieben, R: um 90° drehen	{} : faire glisser pour déplacer, R : tourner de 90°	{}: arrastrar para mover, R: girar 90°
 {}: external	{}: extern	{} : externe	{}: externa
 {}: no field differs	{}: Kein Feld unterscheidet sich	{} : aucun champ ne diffère	{}: ningún campo difiere
+{}: none	{}: keiner	{} : aucun	{}: ninguno
 {}: nothing to change	{}: nichts zu ändern	{} : rien à modifier	{}: nada que cambiar
 {}: over all cores	{}: über alle Adern	{} : sur tous les conducteurs	{}: sobre todos los conductores
 {}: over the cores {}	{}: über die Adern {}	{} : sur les conducteurs {}	{}: sobre los conductores {}

@@ -1257,22 +1257,38 @@ impl PanelUi {
             }
         }
         if it.kind == RouteKind::Cable {
+            // The overall shield is a shield row: a new one takes the next id.
+            let (id, next) = prj.peek_id();
+            let mut used = false;
             if let Some(c) = prj.cables.iter_mut().find(|c| c.tag == it.key) {
                 ui.horizontal(|ui| {
                     let mut shielded = routing3d::is_shielded(c);
                     if ui.checkbox(&mut shielded, tr("Shielded")).changed() {
-                        c.shielded = Some(shielded);
+                        c.set_shielded(shielded, || {
+                            used = true;
+                            id
+                        });
                     }
-                    egui::ComboBox::from_id_salt("shieldends").selected_text(c.shield_ends.title()).show_ui(ui, |ui| {
+                    let mut ends = c.shield_ends();
+                    egui::ComboBox::from_id_salt("shieldends").selected_text(ends.title()).show_ui(ui, |ui| {
                         for e in ShieldEnds::ALL {
-                            ui.selectable_value(&mut c.shield_ends, e, e.title());
+                            ui.selectable_value(&mut ends, e, e.title());
                         }
                     });
+                    if ends != c.shield_ends() {
+                        c.set_shield_ends(ends, || {
+                            used = true;
+                            id
+                        });
+                    }
                 });
                 ui.horizontal(|ui| {
                     ui.label(tr("Outer diameter"));
                     ui.add(egui::DragValue::new(&mut c.diameter).speed(0.1).range(0.0..=100.0).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("0 = estimated from cores and cross-section"));
                 });
+            }
+            if used {
+                prj.next_id = next;
             }
         }
         if it.kind == RouteKind::Cable {

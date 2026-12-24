@@ -1235,6 +1235,32 @@ fn core_texts_are_not_written_beyond_the_list() {
     assert!(problems.is_empty(), "core text guard (openecraft/src/conventions/core_text.txt): put the connection on the core row of the cable (`assign_core`, `Cable::core_row_mut`), the wire fields count down:\n{}", problems.join("\n"));
 }
 
+/// The ratchet of the shields of the cables (`shield_text.txt`, plan 2.29 PR 3c): whether a cable is
+/// shielded and where its shield is connected is the shield row that decides (`Cable::overall_shield`),
+/// not a field of the cable. `.shielded = …`, `.shield_ends = …`, `&mut x.shielded` and `x.shielded.clear()`
+/// are counted per file, the counts may only fall.
+const SHIELD_TEXT_WRITES: &str = include_str!("shield_text.txt");
+
+#[test]
+fn cable_shields_are_not_written_beyond_the_list() {
+    let found: BTreeMap<String, usize> = all_rust_files()
+        .into_iter()
+        .filter(|p| !is_test_file(p))
+        .map(|p| {
+            let text = std::fs::read_to_string(&p).unwrap();
+            (display(&p), field_text_writes(&text, ".shielded", true) + field_text_writes(&text, ".shield_ends", true))
+        })
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    let problems = ratchet_problems(&found, &listed_writes(SHIELD_TEXT_WRITES, "shield_text.txt"));
+    assert!(problems.is_empty(), "shield guard (openecraft/src/conventions/shield_text.txt): set the shield of a cable on its shield row (`Cable::set_shielded`, `Cable::set_shield_ends`), the field writes count down:\n{}", problems.join("\n"));
+}
+
+#[test]
+fn the_shield_guard_counts_writes_only() {
+    assert_eq!(field_text_writes("c.shielded = Some(true);\nif c.shielded == x {}\nlet e = c.shield_ends();\nc.shield_ends = e;", ".shielded", true) + field_text_writes("c.shield_ends = e;\nlet e = c.shield_ends();", ".shield_ends", true), 2);
+}
+
 /// The ratchet of the device texts of the cabinet layouts (`layout_text.txt`, plan 2.2b PR 3): the
 /// device and the owner of an enclosure (`device_tag`, `owner_device`) and the owner of a panel item
 /// are derived from the name rows of their devices, set through `set_device_tag` and

@@ -1,0 +1,6 @@
+# Assignments `x.shielded = …` / `x.shield_ends = …`, borrows `&mut x.shielded` and `x.shielded.clear()` outside tests, per file (checked by openecraft/src/conventions/tests.rs; counts may only fall).
+# The shield of a cable is a shield row (plan 2.29 PR 3c): `Cable::set_shielded` and `Cable::set_shield_ends`
+# write the row that decides, `Cable::is_shielded` and `Cable::shield_ends` read it; older files have their
+# fields moved onto the rows when read (`Cable::migrate_shield`, `line::migrate`). Left: the flag the EMC
+# check derives from the rows for a cable class.
+crates/openecraft-core/src/emc.rs 1

@@ -71,3 +71,17 @@ fn restack_brings_placements_to_the_front_or_back_of_their_kind() {
     assert_eq!(restack(&mut page, &BTreeSet::from([1]), true), 0, "already in front, nothing moves");
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
 }
+
+/// Plan 2.29, PR 3c: a clip or macro written before the shield rows brings the shields of its cables onto the rows.
+#[test]
+fn an_older_clip_brings_the_shields_of_its_cables() {
+    let mut prj = Project::default();
+    let mut clip = Clip::default();
+    clip.wires.push(Wire { id: 1, a: pt(0.0, 0.0), b: pt(20.0, 0.0), cable: "-W99".into(), ..Default::default() });
+    clip.cables.push(serde_json::from_str(r#"{"id": 2, "tag": "-W99", "shielded": true, "shield_ends": "First"}"#).unwrap());
+    paste(&mut prj, 0, &clip, pt(40.0, 40.0));
+    assert_eq!(prj.cables.len(), 1);
+    let cable = &prj.cables[0];
+    assert_eq!((cable.is_shielded(), cable.shield_ends().key(), cable.shields.len()), (true, "first", 1));
+    assert!(cable.extra.get("shielded").is_none());
+}

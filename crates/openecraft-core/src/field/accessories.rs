@@ -49,7 +49,7 @@ pub fn problems(prj: &Project, plan: &Plan) -> Vec<Issue> {
     for fc in plan.cables.iter().filter(|c| c.shielded && c.routed()) {
         let Some(c) = prj.cable(&fc.cable) else { continue };
         for k in 0..2 {
-            if !fc.in_enclosure[k] || !c.shield_ends.connects(k) {
+            if !fc.in_enclosure[k] || !c.shield_ends().connects(k) {
                 continue;
             }
             let tag = &fc.ends[k];

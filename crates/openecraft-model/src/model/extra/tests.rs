@@ -32,3 +32,12 @@ fn fields_are_filled_from_another_object_and_own_ones_stay() {
     none.fill(Extra::default());
     assert!(none.is_empty());
 }
+
+#[test]
+fn a_taken_field_is_written_no_more() {
+    let mut held: Holder = serde_json::from_str(r#"{"known":1,"flag":true}"#).unwrap();
+    assert_eq!(held.extra.take("flag"), Some(Value::Bool(true)));
+    assert_eq!(held.extra.take("flag"), None);
+    assert!(held.extra.is_empty());
+    assert_eq!(serde_json::to_string(&held).unwrap(), r#"{"known":1}"#);
+}

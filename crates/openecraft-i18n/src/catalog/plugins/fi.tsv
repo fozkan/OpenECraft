@@ -2652,7 +2652,7 @@ What the circuit is to do, e.g. a motor starter with overload relay	Mitä virtap
 What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	Kuinka paljon kellot ovat UTC:n edellä tunteina; ilman: tontin, muuten pituusasteen mukainen
 What the end of the bar is joined to: a device tag or another copper bar's name	Mihin kiskon pää on liitetty: laitetunnus tai toisen kuparikiskon nimi
 What the message says as shown by check (content): with reopen_changed_messages the message comes back when it says something else	Ilmoituksen teksti komennon check mukaisesti (content): asetuksella reopen_changed_messages ilmoitus palaa, kun sen teksti muuttuu
-What the shield covers: all, group or external	Mitä suoja kattaa: all, group tai external
+What the shield covers: all, group, external or none (no shield)	Mitä suoja kattaa: all, group, external tai none (ei suojaa)
 What the start of the bar is joined to: a device tag or another copper bar's name; its joint is not checked against it (default: the device of to)	Mihin kiskon alku on liitetty: laitetunnus tai toisen kuparikiskon nimi; sen liitosta ei tarkisteta sitä vasten (oletus: parametrin to laite)
 What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	Kuinka paljon nuo kellot ovat UTC:n edellä tunteina, kesäaika mukaan lukien (-12–14)
 What to change: properties (default), pin_labels or contact_image	Mitä muutetaan: properties (oletus), pin_labels tai contact_image

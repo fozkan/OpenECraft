@@ -63,7 +63,7 @@ pub fn classes(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<CableCl
     for e in by.values_mut() {
         if let Some(c) = prj.cable(&e.cable) {
             e.shielded = is_shielded(c);
-            e.both_ends = c.shield_ends == ShieldEnds::Both;
+            e.both_ends = c.shield_ends() == ShieldEnds::Both;
         }
         // The drive output is no mains, but power all the same.
         e.power |= e.drive.is_some();

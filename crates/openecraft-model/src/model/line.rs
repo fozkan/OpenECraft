@@ -3,7 +3,8 @@
 //! a core holding the [`ConnectionKey`] of the connection it carries.
 
 use super::connection::ConnectionKey;
-use super::Cable;
+use super::routing3d::ShieldEnds;
+use super::{Cable, Project};
 use serde::{Deserialize, Serialize};
 
 /// A core of a line that carries data: its connection or its spare mark. A designation of
@@ -33,16 +34,19 @@ pub enum ShieldExtent {
     Group,
     /// Not part of the line's own build.
     External,
+    /// No shield: the line has none, whatever its type or bus names.
+    None,
 }
 
 impl ShieldExtent {
-    pub const ALL: [ShieldExtent; 3] = [ShieldExtent::All, ShieldExtent::Group, ShieldExtent::External];
+    pub const ALL: [ShieldExtent; 4] = [ShieldExtent::All, ShieldExtent::Group, ShieldExtent::External, ShieldExtent::None];
 
     pub fn key(self) -> &'static str {
         match self {
             ShieldExtent::All => "all",
             ShieldExtent::Group => "group",
             ShieldExtent::External => "external",
+            ShieldExtent::None => "none",
         }
     }
 
@@ -62,6 +66,9 @@ pub struct Shield {
     /// The ids of the core rows a group shield covers.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cores: Vec<u64>,
+    /// Ends at which the shield is connected.
+    #[serde(skip_serializing_if = "ShieldEnds::is_both")]
+    pub ends: ShieldEnds,
 }
 
 impl Cable {
@@ -147,6 +154,71 @@ impl Cable {
         }
     }
 
+    /// The shield row that decides whether the line has an overall shield: the first over all
+    /// cores (yes) or of extent `none` (no). Group and external shields decide nothing.
+    pub fn overall_shield(&self) -> Option<&Shield> {
+        self.shields.iter().find(|s| matches!(s.extent, ShieldExtent::All | ShieldExtent::None))
+    }
+
+    /// The line has an overall shield: as its shield rows say (`overall_shield`), otherwise
+    /// bus cables and cable types that name a shield (`CY`, `SY`, `(St)`, `C11Y`, "shield").
+    pub fn is_shielded(&self) -> bool {
+        match self.overall_shield() {
+            Some(s) => s.extent == ShieldExtent::All,
+            None => {
+                let t = self.cable_type.to_ascii_uppercase();
+                self.bus.is_some() || ["CY", "SY", "(ST)", "C11Y", "SHIELD", "SCREEN"].iter().any(|m| t.contains(m))
+            }
+        }
+    }
+
+    /// Ends at which the overall shield is connected: both without a row that decides.
+    pub fn shield_ends(&self) -> ShieldEnds {
+        self.overall_shield().map(|s| s.ends).unwrap_or_default()
+    }
+
+    /// Sets whether the line has an overall shield: the row that decides takes extent `all` or
+    /// `none` and keeps its ends; without one a row with the id `id()` gives is made.
+    pub fn set_shielded(&mut self, on: bool, id: impl FnOnce() -> u64) {
+        let extent = if on { ShieldExtent::All } else { ShieldExtent::None };
+        match self.shields.iter_mut().find(|s| matches!(s.extent, ShieldExtent::All | ShieldExtent::None)) {
+            Some(s) => s.extent = extent,
+            None => self.shields.push(Shield { id: id(), extent, ..Default::default() }),
+        }
+    }
+
+    /// Sets the ends at which the overall shield is connected. Without a row that decides, one
+    /// with the id `id()` gives is made that keeps what the type and bus say; ends at both need none.
+    pub fn set_shield_ends(&mut self, ends: ShieldEnds, id: impl FnOnce() -> u64) {
+        if self.overall_shield().is_none() {
+            if ends.is_both() {
+                return;
+            }
+            self.set_shielded(self.is_shielded(), id);
+        }
+        if let Some(s) = self.shields.iter_mut().find(|s| matches!(s.extent, ShieldExtent::All | ShieldExtent::None)) {
+            s.ends = ends;
+        }
+    }
+
+    /// Moves the `shielded` and `shield_ends` of a file written before the shield rows (kept in
+    /// `extra` as fields this version does not know) onto the rows, with the ids `id()` gives:
+    /// a set `shielded` becomes the row that decides, ends other than both go on it. Whether
+    /// anything moved.
+    pub fn migrate_shield(&mut self, mut id: impl FnMut() -> u64) -> bool {
+        let (shielded, ends) = (self.extra.take("shielded"), self.extra.take("shield_ends"));
+        if shielded.is_none() && ends.is_none() {
+            return false;
+        }
+        if let Some(on) = shielded.as_ref().and_then(serde_json::Value::as_bool) {
+            self.set_shielded(on, &mut id);
+        }
+        if let Some(ends) = ends.and_then(|e| serde_json::from_value::<ShieldEnds>(e).ok()) {
+            self.set_shield_ends(ends, id);
+        }
+        true
+    }
+
     /// The ids of the rows and shields.
     pub fn row_ids(&self) -> impl Iterator<Item = u64> + '_ {
         self.core_rows.iter().map(|c| c.id).chain(self.shields.iter().map(|s| s.id))
@@ -168,6 +240,20 @@ pub fn carried(cables: &[Cable], current: impl Fn(&str, &str, ConnectionKey) -> 
         }
     }
     out
+}
+
+impl Project {
+    /// [`Cable::migrate_shield`] of every cable: when a project read from files is opened, and where cables come in from
+    /// elsewhere (a clip or macro, a subproject, another project). Whether anything moved.
+    pub fn migrate_shields(&mut self) -> bool {
+        let mut moved = false;
+        for i in 0..self.cables.len() {
+            let mut cable = std::mem::take(&mut self.cables[i]);
+            moved |= cable.migrate_shield(|| self.new_id());
+            self.cables[i] = cable;
+        }
+        moved
+    }
 }
 
 #[cfg(test)]

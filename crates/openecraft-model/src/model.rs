@@ -2509,12 +2509,6 @@ pub struct Cable {
     /// Network / bus cable for this bus system (`None`: ordinary cable).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bus: Option<devdesc::BusKind>,
-    /// The cable has an overall shield; `None`: from the cable type and the bus.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub shielded: Option<bool>,
-    /// Ends at which the shield is connected.
-    #[serde(skip_serializing_if = "routing3d::ShieldEnds::is_both")]
-    pub shield_ends: routing3d::ShieldEnds,
     /// Outer diameter in mm; 0 = estimated from cores and cross-section.
     #[serde(skip_serializing_if = "is_zero")]
     pub diameter: f32,
@@ -2524,7 +2518,8 @@ pub struct Cable {
     /// The cores that carry data, by id (roadmap 2.29, [`line::Core`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub core_rows: Vec<line::Core>,
-    /// The shields of the cable as rows ([`line::Shield`]).
+    /// The shields of the cable as rows ([`line::Shield`]); the overall one is what
+    /// `shielded` and `shield_ends` of older files were (`Cable::migrate_shield`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub shields: Vec<line::Shield>,
     /// Fields this version does not know, kept as they were read.

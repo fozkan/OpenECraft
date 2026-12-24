@@ -508,6 +508,9 @@ impl Links {
         for c in to.cables.iter_mut().filter(|c| self.cables.contains(&c.id)) {
             c.remap_connections(|id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
         }
+        if !self.cables.is_empty() {
+            to.migrate_shields();
+        }
         for &(id, function) in &self.away {
             let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
             s.function = self.symbols.get(&function).copied().unwrap_or(function);

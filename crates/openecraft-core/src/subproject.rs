@@ -252,6 +252,7 @@ fn insert_whole(prj: &mut Project, sub: &Project, off: &[String], child: Child, 
             }
         }
     }
+    prj.migrate_shields();
     for p in &sub.parts {
         match prj.parts.iter_mut().find(|x| x.number == p.number) {
             Some(x) => *x = p.clone(),

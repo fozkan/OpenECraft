@@ -768,6 +768,76 @@ fn the_samples_load_the_same_with_the_cores_of_their_wires_on_the_rows() {
     assert!(cleared > 0);
 }
 
+/// A project as a file written before the shield rows holds it (plan 2.29, PR 3c): every
+/// cable gets the `shielded` and `shield_ends` of such a file, in turns its type's shield
+/// switched, ends at the first or second end only, both, or nothing; and the project with
+/// the rows they are read as.
+fn shield_fielded(prj: &Project) -> (String, Project) {
+    use openecraft_core::model::routing3d::ShieldEnds;
+    // Read as a file, so that the ids the rows take are those a load gives.
+    let mut rows = Project::from_json(&prj.to_json()).unwrap();
+    let mut file: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    for (i, c) in rows.cables.iter().enumerate() {
+        let json = &mut file["cables"][i];
+        let (shielded, ends) = match i % 4 {
+            0 => (Some(!c.is_shielded()), ShieldEnds::Both),
+            1 => (None, ShieldEnds::First),
+            2 => (Some(true), ShieldEnds::Second),
+            _ => (None, ShieldEnds::Both),
+        };
+        if let Some(on) = shielded {
+            json["shielded"] = on.into();
+        }
+        if !ends.is_both() {
+            json["shield_ends"] = serde_json::to_value(ends).unwrap();
+        }
+    }
+    // What the migration gives them, by the setters, ids in the same order.
+    for i in 0..rows.cables.len() {
+        let mut c = std::mem::take(&mut rows.cables[i]);
+        let json = &file["cables"][i];
+        if let Some(on) = json.get("shielded").and_then(serde_json::Value::as_bool) {
+            c.set_shielded(on, || rows.new_id());
+        }
+        if let Some(ends) = json.get("shield_ends").map(|e| serde_json::from_value::<ShieldEnds>(e.clone()).unwrap()) {
+            c.set_shield_ends(ends, || rows.new_id());
+        }
+        rows.cables[i] = c;
+    }
+    (file.to_string(), rows)
+}
+
+/// Plan 2.29, PR 3c: every sample read as a file with the shields of its cables in `shielded` and
+/// `shield_ends` (as written before) moves them onto the shield rows and reads the same: each
+/// cable shielded and connected at the same ends, the same findings; saved, it writes no such
+/// field and saves again the same. A sample whose file has none of them loads unchanged.
+#[test]
+fn the_samples_load_the_same_with_the_shields_of_their_cables_on_the_rows() {
+    let mut moved_any = 0;
+    for (key, prj) in projects().into_iter().filter(|(key, _)| key != "demo with what no example has") {
+        // The rows of the cores may still move on a load (a pin placed twice); the shields may not.
+        let shields = |p: &Project| p.cables.iter().map(|c| (c.tag.clone(), c.shields.clone(), c.extra.clone())).collect::<Vec<_>>();
+        let mut plain = openecraft_core::model::Project::from_json(&prj.to_json()).unwrap();
+        openecraft_core::line::migrate(&mut plain);
+        assert_eq!(shields(&plain), shields(&prj), "{key}");
+        let (old, rows) = shield_fielded(&prj);
+        let mut moved = openecraft_core::model::Project::from_json(&old).unwrap();
+        openecraft_core::line::migrate(&mut moved);
+        let read = |p: &Project| p.cables.iter().map(|c| (c.tag.clone(), c.is_shielded(), c.shield_ends())).collect::<Vec<_>>();
+        assert_eq!(read(&moved), read(&rows), "{key}");
+        moved_any += moved.cables.iter().filter(|c| !c.shields.is_empty()).count();
+        let findings = |p: &Project| run_builtin(p, &Analysis::build(p)).into_iter().map(|i| i.message()).collect::<Vec<_>>();
+        assert_eq!(findings(&moved), findings(&rows), "{key}");
+        assert_eq!(shields(&moved), shields(&rows), "{key}");
+        let saved = moved.to_json();
+        assert!(!saved.contains("\"shielded\"") && !saved.contains("\"shield_ends\""), "{key}");
+        let mut again = openecraft_core::model::Project::from_json(&saved).unwrap();
+        openecraft_core::line::migrate(&mut again);
+        assert_eq!(again.to_json(), saved, "{key}");
+    }
+    assert!(moved_any > 0);
+}
+
 #[test]
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();

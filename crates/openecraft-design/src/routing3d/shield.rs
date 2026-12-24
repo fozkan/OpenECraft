@@ -7,13 +7,9 @@ use crate::model::{Cable, Project};
 use crate::parts::vec3::manhattan;
 use openecraft_i18n::{tr, tr_fmt};
 
-/// The cable has an overall shield: as set, otherwise bus cables and cable types
-/// that name a shield (`CY`, `SY`, `(St)`, `C11Y`, "shield").
+/// The cable has an overall shield ([`Cable::is_shielded`]: its shield rows, otherwise its type and bus).
 pub fn is_shielded(c: &Cable) -> bool {
-    c.shielded.unwrap_or_else(|| {
-        let t = c.cable_type.to_ascii_uppercase();
-        c.bus.is_some() || ["CY", "SY", "(ST)", "C11Y", "SHIELD", "SCREEN"].iter().any(|m| t.contains(m))
-    })
+    c.is_shielded()
 }
 
 /// How the shield is terminated at an end.
@@ -65,7 +61,7 @@ pub fn analyse(prj: &Project, items: &[RoutedItem], bundles: &[Bundle]) -> (Vec<
         let ends = [0, 1].map(|k| {
             let end = &it.ends[k];
             let termination = match (end.enclosure, end.point) {
-                _ if !c.shield_ends.connects(k) => Termination::Open,
+                _ if !c.shield_ends().connects(k) => Termination::Open,
                 // A cable from the field ends at its gland: the shield is terminated at
                 // the field device.
                 (Some(_), Some(_)) if end.item.is_some_and(|id| !prj.layout.enclosures.iter().flat_map(|e|&e.items).any(|d|d.id==id && d.kind==crate::panel::ItemKind::Device && d.tag==end.tag)) => Termination::Field,
@@ -85,7 +81,7 @@ pub fn analyse(prj: &Project, items: &[RoutedItem], bundles: &[Bundle]) -> (Vec<
             ShieldEnd { tag: end.tag.clone(), termination }
         });
         let bus = c.bus.is_some();
-        if bus && !c.shield_ends.is_both() {
+        if bus && !c.shield_ends().is_both() {
             problems.push(Problem { level: Level::Warning, message: tr_fmt!("Shield of bus cable {} is not connected at both ends", c.tag), target: None });
         }
         for (k, e) in ends.iter().enumerate() {

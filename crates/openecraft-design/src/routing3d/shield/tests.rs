@@ -39,7 +39,9 @@ fn shield_detected_from_type_and_bus() {
     assert!(is_shielded(&c("NYM (St) 3x1.5")));
     assert!(!is_shielded(&c("H07RN-F 4G1.5")));
     assert!(is_shielded(&Cable { bus: Some(crate::devdesc::BusKind::Profinet), ..c("") }));
-    assert!(!is_shielded(&Cable { shielded: Some(false), ..c("LiYCY") }));
+    let mut off = c("LiYCY");
+    off.set_shielded(false, || 1);
+    assert!(!is_shielded(&off));
 }
 
 #[test]
@@ -71,7 +73,7 @@ fn terminations_and_problems() {
     assert!(matches!(infos[0].ends[0].termination, Termination::Clamp { rail: 9, .. }));
     assert!(problems.is_empty(), "{problems:?}");
     // Bus cable shield on one end only.
-    prj.cables[0].shield_ends = ShieldEnds::First;
+    prj.cables[0].set_shield_ends(ShieldEnds::First, || 90);
     let (infos, problems) = analyse(&prj, &[it], &[]);
     assert_eq!(infos[0].ends[1].termination, Termination::Open);
     assert!(problems.iter().any(|p| p.message.contains("not connected at both ends")));
@@ -83,7 +85,9 @@ fn the_shield_of_a_stripped_cable_is_connected_where_its_sheath_ends() {
     let mut e = crate::panel::new_enclosure(&mut prj, "", "+A");
     e.items.push(crate::panel::PanelItem { id: 77, tag: "-A1".into(), kind: crate::panel::ItemKind::Device, ..Default::default() });
     prj.layout.enclosures.push(e);
-    prj.cables.push(Cable { tag: "-W5".into(), shielded: Some(true), ..Default::default() });
+    let mut w5 = Cable { tag: "-W5".into(), ..Default::default() };
+    w5.set_shielded(true, || 90);
+    prj.cables.push(w5);
     let mut it = item("-W5", Class::Signal, 7.0, vec![[100.0, 400.0, 100.0], [500.0, 400.0, 100.0]]);
     it.shielded = true;
     it.ends[0] = End { tag: "-A1".into(), enclosure: Some(0), point: Some([100.0, 400.0, 100.0]), item: Some(77), ..Default::default() };
@@ -92,6 +96,6 @@ fn the_shield_of_a_stripped_cable_is_connected_where_its_sheath_ends() {
     let (_, problems) = analyse(&prj, &[it.clone()], &[]);
     assert!(problems.len() == 1 && problems[0].message.contains("210 mm at -A1"), "{problems:?}");
     // Not connected at this end on purpose.
-    prj.cables[0].shield_ends = ShieldEnds::Second;
+    prj.cables[0].set_shield_ends(ShieldEnds::Second, || 91);
     assert!(analyse(&prj, &[it], &[]).1.is_empty());
 }

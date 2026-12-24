@@ -43,7 +43,7 @@ fn rows_and_shields_survive_a_round_trip() {
     let mut c = cable();
     c.core_row_mut("GNYE", || 9).unwrap().spare = true;
     c.core_row_mut("BN", || 10).unwrap().connection = Some("5:0-6:1".parse().unwrap());
-    c.shields.push(Shield { id: 11, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![10] });
+    c.shields.push(Shield { id: 11, name: "S1".into(), extent: ShieldExtent::Group, cores: vec![10], ..Default::default() });
     let text = serde_json::to_string(&c).unwrap();
     assert!(text.contains("\"connection\":\"5:0-6:1\"") && text.contains("\"extent\":\"group\""), "{text}");
     assert_eq!(serde_json::from_str::<Cable>(&text).unwrap(), c);
@@ -79,4 +79,62 @@ fn the_carried_connections_are_those_of_the_rows_of_listed_cores() {
     assert_eq!(rows.get(&k1), Some(&("-W1", "BK")));
     assert_eq!(rows.get(&k2), None);
     assert!(carried(&cables, |_, core, key| (core, key) != ("BK", k1)).is_empty(), "a row out of date is left out");
+}
+
+#[test]
+fn the_overall_shield_row_decides_and_otherwise_the_type_does() {
+    let mut c = Cable { cable_type: "LiYCY 4x0.5".into(), ..cable() };
+    assert!(c.is_shielded());
+    // A group shield is no overall one: the type still tells.
+    c.shields.push(Shield { id: 11, extent: ShieldExtent::Group, ..Default::default() });
+    assert!(c.is_shielded());
+    c.set_shielded(false, || 12);
+    assert!(!c.is_shielded());
+    assert_eq!((c.shields.len(), c.shields[1].extent), (2, ShieldExtent::None));
+    c.set_shielded(true, || 13);
+    assert_eq!((c.shields.len(), c.shields[1].id, c.shields[1].extent), (2, 12, ShieldExtent::All));
+    assert!(c.is_shielded());
+}
+
+#[test]
+fn the_shield_ends_are_those_of_the_overall_shield_row() {
+    let mut c = Cable { cable_type: "LiYCY 4x0.5".into(), ..cable() };
+    assert_eq!(c.shield_ends(), ShieldEnds::Both);
+    c.set_shield_ends(ShieldEnds::Both, || 11);
+    assert!(c.shields.is_empty());
+    c.set_shield_ends(ShieldEnds::First, || 11);
+    assert_eq!((c.shield_ends(), c.shields[0].extent), (ShieldEnds::First, ShieldExtent::All));
+    // Switched off and on, the shield keeps its ends.
+    c.set_shielded(false, || 12);
+    c.set_shielded(true, || 12);
+    assert_eq!((c.shields.len(), c.shield_ends()), (1, ShieldEnds::First));
+    // On a cable without a shield the ends keep it without one.
+    let mut plain = cable();
+    plain.set_shield_ends(ShieldEnds::Second, || 21);
+    assert_eq!((plain.is_shielded(), plain.shield_ends()), (false, ShieldEnds::Second));
+}
+
+#[test]
+fn the_shield_fields_of_an_older_file_move_onto_the_rows() {
+    let read = |json: &str| serde_json::from_str::<Cable>(json).unwrap();
+    let mut ids = 100..;
+    let mut c = read(r#"{"id": 1, "tag": "-W1", "cable_type": "LiYCY 4x0.5", "shielded": false, "shield_ends": "First"}"#);
+    assert!(c.migrate_shield(|| ids.next().unwrap()));
+    assert!(c.extra.is_empty());
+    assert_eq!((c.is_shielded(), c.shield_ends(), c.shields.len()), (false, ShieldEnds::First, 1));
+    // Moved, the cable writes rows only and moves nothing a second time.
+    let saved = serde_json::to_string(&c).unwrap();
+    assert!(!saved.contains("shielded") && !saved.contains("shield_ends"), "{saved}");
+    let mut again = read(&saved);
+    assert!(!again.migrate_shield(|| ids.next().unwrap()));
+    assert_eq!(serde_json::to_string(&again).unwrap(), saved);
+    // Ends of a cable its type shields go on a row over all cores; a cable without them gets none.
+    let mut typed = read(r#"{"id": 2, "tag": "-W2", "cable_type": "LiYCY", "shield_ends": "Second"}"#);
+    typed.migrate_shield(|| ids.next().unwrap());
+    assert_eq!((typed.is_shielded(), typed.shield_ends(), typed.shields[0].extent), (true, ShieldEnds::Second, ShieldExtent::All));
+    let mut set = read(r#"{"id": 3, "tag": "-W3", "shielded": true}"#);
+    set.migrate_shield(|| ids.next().unwrap());
+    assert_eq!((set.is_shielded(), set.shield_ends()), (true, ShieldEnds::Both));
+    let mut plain = read(r#"{"id": 4, "tag": "-W4", "values": {}}"#);
+    assert!(!plain.migrate_shield(|| ids.next().unwrap()) && plain.shields.is_empty());
 }

@@ -848,8 +848,11 @@ another connection.
 The cores of a cable carry connections by key (roadmap 2.29): `assign_core` (`cable`, `core`,
 `connection` as the `key` of `list_connections`; without it the core is freed) refuses a
 connection another core carries, `set_core_spare` marks a spare core, `add_shield` (`extent`
-`all`, `group` with the `cores` it covers, or `external`) and `remove_shield` edit the shields,
-and `list_cable_cores` lists cores and shields with their IDs. A pasted cable carries no
+`all`, `group` with the `cores` it covers, `external`, or `none` for a cable without a shield)
+and `remove_shield` edit the shields, and `list_cable_cores` lists cores and shields with their
+IDs and ends. The shield over all cores, or one of extent `none`, tells whether the cable is
+shielded and where its shield is connected (`set_cable_shield` writes it); without one the type
+and bus of the cable tell. `add_shield` with the opposite of that shield turns it around instead of adding another. The `shielded` and `shield_ends` of an older file become that shield. A pasted cable carries no
 connection. The check `cable_cores` reports a core whose connection is not drawn, a connection
 carried by two cores, and data or a group shield on a core the cable does not have. Wires keep
 their `cable` and `core` until the cores are read instead.

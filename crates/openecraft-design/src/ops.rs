@@ -1302,6 +1302,8 @@ fn paste_cables(prj:&mut Project,clip:&Clip,source:&crate::structure::Dt,target:
         let mut incoming=cable.copied(||prj.new_id());incoming.tag=new_tag;
         prj.cables.push(incoming);
     }
+    // A clip or macro of an older version has the shields in the fields before the rows.
+    prj.migrate_shields();
     cable_tags
 }
 
