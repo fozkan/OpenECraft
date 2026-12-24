@@ -136,7 +136,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Makes a title block of the project from a DXF drawing: the lines and texts of a block (or of the drawing) inside a rectangle, attributes as placeholders, layers not plotted left out; a rectangle lower than the title block area sits at its bottom, a higher one needs the height as title_height of the plot frames (set_frame)"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the title block (one of the project's own is replaced)")),
-            param("content", Kind::Str, tr_const!("The DXF drawing: the content of a .dxf file")),
+            param("content", Kind::Str, tr_const!("The DXF drawing: the content of a .dxf file")).no_file(),
             optional("block", Kind::Str, tr_const!("Block of the drawing that holds the title block (default: the drawing itself)")),
             optional("map", Kind::Str, tr_const!("Attribute tags or texts with their placeholders: TAG={placeholder};… (attributes without one are left out)")),
             optional("area", Kind::Str, tr_const!("Rectangle of the title block in drawing units: x1,y1,x2,y2 (default: the extents of what is read)")),
@@ -248,11 +248,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)"),
         params: &[
             param("dxf", Kind::Str, DXF),
-            param("file", Kind::Str, tr_const!("The linked file, relative to the project folder or absolute")),
+            param("file", Kind::Str, tr_const!("The linked file, relative to the project folder or absolute")).file(),
             optional("page", Kind::Str, tr_const!("Page to put it under")),
             optional("building", Kind::Str, BUILDING),
             optional("level", Kind::Str, LEVEL),
-            optional("name", Kind::Str, tr_const!("Name (default: the name of the file)")),
+            optional("name", Kind::Str, tr_const!("Name (default: the name of the file)")).no_file(),
             optional("modified", Kind::Int, MODIFIED),
             optional("size", Kind::Int, SIZE),
         ],
@@ -264,7 +264,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("reference", Kind::Str, REFERENCE),
             param("dxf", Kind::Str, DXF),
-            optional("file", Kind::Str, tr_const!("The file the new revision was read from, to link instead (default: the linked file stays)")),
+            optional("file", Kind::Str, tr_const!("The file the new revision was read from, to link instead (default: the linked file stays)")).file(),
             optional("modified", Kind::Int, MODIFIED),
             optional("size", Kind::Int, SIZE),
         ],

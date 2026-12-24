@@ -181,7 +181,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Adds a page"),
         params: &[
             optional("kind", Kind::Str, tr_const!("schematic, overview, graphic, cover, mounting, drilling or model_view (with enclosure), installation_plan (with building and level) or a report: table_of_contents, device_list, bill_of_materials, terminal_diagram, terminal_lineup, terminal_strip_overview, terminal_connections, plug_diagram, pin_connections, connection_list, device_connections, plc_assignment, potential_list, panel_wiring, cable_overview, cable_diagram, cable_connections, cable_sizing, revision_overview, harness_data, duct_fill, panel_legend, climate, marking, hose_list, pct_loops, fluid_netlist, hose_configuration, tubing_list, fluid_device_groups, electro_fluid")),
-            optional("template", Kind::Str, tr_const!("Page template (list_page_templates) instead of kind")),
+            optional("template", Kind::Str, tr_const!("Page template (list_page_templates) instead of kind")).no_file(),
             optional("enclosure", Kind::Str, tr_const!("Enclosure of a mounting layout, drilling pattern or model view page")),
             optional("building", Kind::Str, tr_const!("Building of an installation plan page")),
             optional("level", Kind::Str, tr_const!("Level of an installation plan page: its name or number (1 = the lowest)")),

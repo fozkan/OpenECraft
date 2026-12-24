@@ -507,7 +507,12 @@ Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
 does not know it). `required` defaults to `true`. A parameter may also declare
 `values` (the fixed set a text may take), `minimum` and `maximum` (of a number)
 and a `default`; the host checks them and shows them in the JSON Schema of the
-tool (`enum`, `minimum`, `maximum`, `default`).
+tool (`enum`, `minimum`, `maximum`, `default`). `file` says whether a `str` parameter
+names a file or folder: the MCP server keeps such a file inside `OPENECRAFT_MCP_ROOT`
+and reads a relative path from there. Without `file` it goes by the name of the
+parameter (`path`, `output`, `folder`, `target`, `base`, `template`, …), so declare
+`"file": true` for a file under another name and `"file": false` for a text that is
+only called like one. A host before it ignores `file`.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,

@@ -107,7 +107,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "take_replayed",
         help: tr_const!("Decides the conflicts of the replay of the operation journal (replay_conflicts): the ones picked take the journal's value as one step that can be undone, the others keep the files' value; the list is empty afterwards"),
-        params: &[optional("take", Kind::Str, tr_const!("Indices of the conflicts that take the journal's value, separated by ','; none: all keep the files' value"))],
+        params: &[optional("take", Kind::Str, tr_const!("Indices of the conflicts that take the journal's value, separated by ','; none: all keep the files' value")).no_file()],
         needs_project: true,
         run: take_replayed,
     },

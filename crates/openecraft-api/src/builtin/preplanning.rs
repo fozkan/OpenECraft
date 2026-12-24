@@ -161,7 +161,7 @@ impl Plugin for Preplanning {
             .command_ctx(
                 "apply_segment_template",
                 tr_const!("Adds the devices of a template to a segment"),
-                vec![param("segment", Kind::Str, SEGMENT), param("template", Kind::Str, tr_const!("Name of the template"))],
+                vec![param("segment", Kind::Str, SEGMENT), param("template", Kind::Str, tr_const!("Name of the template")).no_file()],
                 |ctx, a| {
                     ctx.edit(|prj| {
                         let id = find(prj, a.req("segment"))?;

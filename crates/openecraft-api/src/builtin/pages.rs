@@ -218,7 +218,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("key", Kind::Str, tr_const!("Key of the type")),
             optional("name", Kind::Str, tr_const!("Name")),
-            optional("base", Kind::Str, tr_const!("Key of the built-in type whose pages may take it (list_page_types)")),
+            optional("base", Kind::Str, tr_const!("Key of the built-in type whose pages may take it (list_page_types)")).no_file(),
             optional("flags", Kind::Str, tr_const!("Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology")),
             optional("remove", Kind::Bool, tr_const!("Remove the type: its pages take the built-in type of their kind")),
         ],

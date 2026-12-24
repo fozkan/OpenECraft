@@ -46,7 +46,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "library_items",
         help: tr_const!("Lists the shipped library items of a kind with their item numbers, in number order"),
         params: &[
-            param("kind", Kind::Str, tr_const!("Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)")),
+            param("kind", Kind::Str, tr_const!("Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)")).no_file(),
             optional("prefix", Kind::Str, tr_const!("Only the items whose number starts with these segments, e.g. 1.10")),
         ],
         run: |_, a| items(a),

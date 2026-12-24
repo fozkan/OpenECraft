@@ -101,7 +101,7 @@ fn a_script_that_only_reads_is_a_reading_command() {
 fn the_guard_of_the_front_end_sees_every_command_with_its_arguments() {
     let (mut p, mut prj, mut h) = setup(describe());
     let before = prj.clone();
-    p.step_guard = Some(std::sync::Arc::new(|_, name, args| if name == "set_page" && args["page"] == "12" { Err("not page 12".into()) } else { Ok(()) }));
+    p.step_guard = Some(std::sync::Arc::new(|_, command, args| if command.name == "set_page" && args["page"] == "12" { Err("not page 12".into()) } else { Ok(()) }));
     let e = call(&p, &mut prj, &mut h, "script_describe", json!({ "prefix": "Sheet" })).unwrap_err();
     assert!(e.ends_with("not page 12") && prj == before, "{e}");
 }

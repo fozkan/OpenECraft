@@ -507,7 +507,12 @@ un anfitrión anterior no lo conoce). `required` es `true`
 por defecto. Un parámetro también puede declarar `values` (el conjunto fijo
 que puede tomar un texto), `minimum` y `maximum` (de un número) y un
 `default`; el anfitrión los comprueba y los muestra en el JSON Schema de la
-herramienta (`enum`, `minimum`, `maximum`, `default`).
+herramienta (`enum`, `minimum`, `maximum`, `default`). `file` indica si un parámetro
+`str` nombra un archivo o una carpeta: el servidor MCP mantiene ese archivo dentro de
+`OPENECRAFT_MCP_ROOT` y lee una ruta relativa desde allí. Sin `file` se guía por el
+nombre del parámetro (`path`, `output`, `folder`, `target`, `base`, `template`, …);
+declare por tanto `"file": true` para un archivo con otro nombre y `"file": false` para
+un texto que solo se llama así. Un anfitrión anterior ignora `file`.
 
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el

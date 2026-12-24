@@ -46,7 +46,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Merges a branch into the project as one undo step; a value both changed differently is a conflict, which needs a side taken for its file"),
         params: &[
             param("name", Kind::Str, NAME),
-            optional("take", Kind::Str, tr_const!("Side per file with conflicts: <file>=ours|theirs, comma separated")),
+            optional("take", Kind::Str, tr_const!("Side per file with conflicts: <file>=ours|theirs, comma separated")).no_file(),
             optional("dry_run", Kind::Bool, tr_const!("Only lists the conflicts, changes nothing")),
             optional("again", Kind::Bool, tr_const!("Merges a branch that was merged before: it brings back what the project changed or removed since")),
         ],

@@ -50,7 +50,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "generate_from_specification_file",
         help: tr_const!("Replaces the open project with the project the design specification of a file yields (JSON, CSV or an Excel workbook, as generate_from_specification); one step to undo"),
-        params: &[param("path", Kind::Str, tr_const!("The design specification: .json, .csv or .xlsx"))],
+        params: &[param("path", Kind::Str, tr_const!("The design specification: .json, .csv or .xlsx")).file()],
         needs_project: true,
         run: generate_from_specification_file,
     },

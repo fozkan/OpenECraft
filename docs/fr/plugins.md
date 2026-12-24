@@ -514,7 +514,12 @@ antérieur ne le connaît pas). `required` vaut `true` par défaut. Un paramètr
 peut aussi déclarer `values` (l'ensemble fixe qu'un texte peut prendre),
 `minimum` et `maximum` (d'un nombre) et un `default` ; l'hôte les vérifie et
 les montre dans le JSON Schema de l'outil (`enum`, `minimum`, `maximum`,
-`default`).
+`default`). `file` indique si un paramètre `str` nomme un fichier ou un dossier : le
+serveur MCP garde un tel fichier dans `OPENECRAFT_MCP_ROOT` et lit un chemin relatif à
+partir de là. Sans `file`, il se fie au nom du paramètre (`path`, `output`, `folder`,
+`target`, `base`, `template`, …) ; déclarez donc `"file": true` pour un fichier sous un
+autre nom et `"file": false` pour un texte qui en porte seulement le nom. Un hôte
+antérieur ignore `file`.
 
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),

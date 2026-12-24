@@ -133,7 +133,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "query_property",
         help: tr_const!("Finds the objects whose property path has a value, or one that satisfies a comparison such as > 5 kW"),
         params: &[
-            param("path", Kind::Str, tr_const!("Property path, e.g. device.rated_power, rated_power or device.part.manufacturer")),
+            param("path", Kind::Str, tr_const!("Property path, e.g. device.rated_power, rated_power or device.part.manufacturer")).no_file(),
             optional("compare", Kind::Str, tr_const!("Operator and value: =, !=, <, <=, >, >= or ~ (contains), e.g. \"> 5 kW\"; without it every object with a value")),
             optional("kind", Kind::Str, tr_const!("Object class to search (default: the first name of the path)")),
         ],
@@ -267,7 +267,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Changes a setting of many placement schemes at once (all project schemes, or the named ones) and places them again at the symbols using them"),
         params: &[
             optional("schemes", Kind::Str, tr_const!("Names of the schemes separated by commas (empty: all project schemes)")),
-            optional("target", Kind::Str, tr_const!("What to change: properties (default), pin_labels or contact_image")),
+            optional("target", Kind::Str, tr_const!("What to change: properties (default), pin_labels or contact_image")).no_file(),
             optional("key", Kind::Str, tr_const!("Only the placed property with this key (target properties)")),
             optional("settings", Kind::Object, tr_const!("Settings by the names of place_property (target properties) or of arrange_symbol_text")),
             optional("remove", Kind::Bool, tr_const!("Remove the entry of pin_labels or contact_image instead")),
@@ -279,7 +279,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Sets how the connection point designations or the contact image of a symbol are drawn: text settings, height, angle and shift"),
         params: &[
             param("id", Kind::Int, tr_const!("Symbol id")),
-            param("target", Kind::Str, tr_const!("pin_labels or contact_image")),
+            param("target", Kind::Str, tr_const!("pin_labels or contact_image")).no_file(),
             optional("settings", Kind::Object, tr_const!("font, width_factor, bold, italic, underline, color, layer, hidden, size, angle, dx, dy")),
             optional("remove", Kind::Bool, tr_const!("Remove the entry: the texts are drawn as without an arrangement")),
         ],

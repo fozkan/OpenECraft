@@ -182,6 +182,14 @@ pub fn is_script(session: &Session, name: &str) -> bool {
     matches!(lookup(session, name), Some(Entry::Plugin(c)) if c.script.is_some())
 }
 
+/// The parameters of the tool or command `name` as [`lookup`] finds it, none for an unknown one: a built-in tool comes
+/// before a plugin command of its name, whose declarations say nothing about the tool.
+pub fn params_of(plugins: &openecraft_api::Plugins, name: &str) -> Vec<Param> {
+    let output = || openecraft_api::output::find(name).map(|t| t.params);
+    let builtin = find(name).map(|t| t.params).or_else(output).map(<[Param]>::to_vec);
+    builtin.or_else(|| plugins.command(name).map(|c| c.params.clone())).unwrap_or_default()
+}
+
 pub fn lookup(session: &Session, name: &str) -> Option<Entry> {
     find(name)
         .map(Entry::Tool)

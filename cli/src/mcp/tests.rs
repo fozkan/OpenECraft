@@ -2,6 +2,11 @@ use super::*;
 use crate::testing::session;
 use serde_json::json;
 
+/// The parameters of a built-in tool or command.
+fn params_of(tool: &str) -> Vec<Param> {
+    tools::params_of(&session().plugins, tool)
+}
+
 fn request(id: u64, method: &str, params: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params })
 }
@@ -232,32 +237,100 @@ fn listed_project_files_and_macro_libraries_stay_in_the_root_folder() {
     let r = call_tool(&mut s, "generate_pages", json!({ "macros": outside.display().to_string() }));
     assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
     // Folder ids of the vault are no files.
-    assert!(confine(&root, "vault_browse", json!({ "folder": "17" }).as_object().unwrap()).is_ok());
+    assert!(confine(&root, "vault_browse", &params_of("vault_browse"), json!({ "folder": "17" }).as_object().unwrap()).is_ok());
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&elsewhere);
 }
 
+/// Whether a text parameter is a file is decided: its declaration says so, a list of one tool has it, or its name and its
+/// help agree. A new parameter that is called like a file without speaking of one, or the other way round, needs
+/// `Param::file` or `Param::no_file`: the second only when the tool never opens the text as a path.
 #[test]
-fn every_file_parameter_is_confined() {
-    // Parameters whose help speaks of files but that hold content, ids or names.
-    const NO_FILES: [&str; 10] = ["csv", "text", "content", "file", "id", "version", "kind", "name", "part", "take"];
+fn every_file_parameter_is_decided() {
+    const WORDS: [&str; 5] = ["file", "files", "folder", "folders", "directory"];
+    // `(.net)`, `.json`: the ending of a file.
+    let ending = |w: &str| w.trim_start_matches('(').strip_prefix('.').is_some_and(|e| e.starts_with(|c: char| c.is_ascii_alphabetic()));
     let s = session();
+    let mut undecided = Vec::new();
     for tool in tools::entries(&s) {
         for p in tool.params().iter().filter(|p| p.kind == openecraft_api::Kind::Str) {
-            let help = p.help.to_lowercase();
             let name = p.name.as_ref();
-            let files = help.split(|c: char| !c.is_alphanumeric()).any(|w| matches!(w, "file" | "files" | "folder"));
-            if !files || NO_FILES.contains(&name) || NOT_PATHS.contains(&(tool.name(), name)) {
+            let one_tool = TOOL_PATH_PARAMS.contains(&(tool.name(), name)) || TOOL_PATHS.contains(&(tool.name(), name));
+            if p.file.is_some() || p.values.is_some() || one_tool {
                 continue;
             }
-            assert!(
-                PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)) || TOOL_PATHS.contains(&(tool.name(), name)),
-                "{} --{name} ({}) names a file the MCP server does not confine",
-                tool.name(),
-                p.help
-            );
+            let named = PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name);
+            let help = p.help.to_lowercase();
+            let speaks = name.split('_').chain(help.split(|c: char| !c.is_alphanumeric())).any(|w| WORDS.contains(&w)) || help.split_whitespace().any(ending);
+            if named != speaks {
+                undecided.push(format!("{} --{name} ({})", tool.name(), p.help));
+            }
         }
     }
+    assert!(undecided.is_empty(), "declare these with Param::file or Param::no_file:\n{}", undecided.join("\n"));
+    // The guard sees the arguments before a renamed parameter gets its current name: none of them is a file.
+    for (command, old, new) in openecraft_api::builtin::RENAMED_PARAMS {
+        let params = tools::params_of(&s.plugins, command);
+        for name in [old, new] {
+            assert!(path_values(command, &params, json!({ *name: "a.oec" }).as_object().unwrap()).is_empty(), "{command} --{name}");
+        }
+    }
+}
+
+/// A plugin with a command of this name.
+struct Named(&'static str);
+
+impl openecraft_api::Plugin for Named {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "named".into(), name: "Named".into(), version: "1".into(), description: "".into() }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        reg.command(self.0, "Not the tool", vec![], |_, _| Ok(Value::Null));
+        Ok(())
+    }
+}
+
+struct Drawer;
+
+impl openecraft_api::Plugin for Drawer {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "drawer".into(), name: "Drawer".into(), version: "1".into(), description: "".into() }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        // As an external plugin describes them.
+        let params: Vec<Param> = serde_json::from_value(json!([
+            { "name": "target", "kind": "str", "required": false },
+            { "name": "base", "kind": "str", "required": false, "file": false },
+            { "name": "sketch", "kind": "str", "required": false, "file": true }
+        ]))
+        .unwrap();
+        reg.command("draw_it", "Answers what it got", params, |_, a| Ok(Value::Object(a.0.clone())));
+        Ok(())
+    }
+}
+
+#[test]
+fn an_external_plugin_is_confined_unless_it_declares_a_text() {
+    let root = crate::testing::temp_dir("mcp-external");
+    let mut s = session();
+    s.mcp_root = Some(root.clone());
+    s.plugins.add(&Drawer, openecraft_api::Origin::External(root.clone())).unwrap();
+    assert_eq!(call_tool(&mut s, "new_project", json!({}))["isError"], false);
+    let r = text(&call_tool(&mut s, "draw_it", json!({ "target": "a.txt", "base": "holder", "sketch": "b.txt" })));
+    assert_eq!(r["target"], json!(root.join("a.txt").display().to_string()), "undeclared: by its name");
+    assert_eq!(r["base"], "holder");
+    assert_eq!(r["sketch"], json!(root.join("b.txt").display().to_string()));
+    for name in ["target", "sketch"] {
+        let r = call_tool(&mut s, "draw_it", json!({ name: "../b.txt" }));
+        assert_eq!(r["structuredContent"]["code"], "refused", "{name}: {r}");
+    }
+    // It cannot take the name of a tool of the server and loosen its declaration.
+    for tool in ["save_project", "add_page", "set_library_master"] {
+        assert!(s.plugins.add(&Named(tool), openecraft_api::Origin::External(root.clone())).is_err(), "{tool}");
+    }
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 /// Every listed tool, following the cursor of `tools/list`.
@@ -519,12 +592,12 @@ fn attach_gives_a_refusal_without_an_id_the_id_of_the_request() {
 fn the_git_revision_of_a_clash_is_no_path() {
     let root = crate::testing::temp_dir("mcp-revision");
     let mut args = json!({ "theirs": "origin/main" });
-    anchor(&root, "resolve_client_clash", args.as_object_mut().unwrap());
+    anchor(&root, "resolve_client_clash", &params_of("resolve_client_clash"), args.as_object_mut().unwrap());
     assert_eq!(args["theirs"], json!("origin/main"));
-    assert!(confine(&root, "resolve_client_clash", args.as_object().unwrap()).is_ok());
+    assert!(confine(&root, "resolve_client_clash", &params_of("resolve_client_clash"), args.as_object().unwrap()).is_ok());
     // The file of the merge driver is one.
     let mut args = json!({ "theirs": "theirs.json" });
-    anchor(&root, "merge_project_file", args.as_object_mut().unwrap());
+    anchor(&root, "merge_project_file", &params_of("merge_project_file"), args.as_object_mut().unwrap());
     assert_eq!(args["theirs"], json!(root.join("theirs.json").display().to_string()));
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -541,11 +614,11 @@ fn the_source_of_a_library_sync_stays_in_the_root_folder() {
     assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
     // A relative source is in the root folder.
     let mut args = json!({ "source": "Company.oecproj" });
-    anchor(&root, "sync_library", args.as_object_mut().unwrap());
+    anchor(&root, "sync_library", &params_of("sync_library"), args.as_object_mut().unwrap());
     assert_eq!(args["source"], json!(root.join("Company.oecproj").display().to_string()));
     // The source of another tool is no path (the device tag of a power supply).
     let mut args = json!({ "source": "T1" });
-    anchor(&root, "inspection_report", args.as_object_mut().unwrap());
+    anchor(&root, "inspection_report", &params_of("inspection_report"), args.as_object_mut().unwrap());
     assert_eq!(args["source"], json!("T1"));
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&elsewhere);
@@ -574,9 +647,9 @@ fn the_check_scheme_file_is_confined() {
     std::fs::create_dir_all(&root).unwrap();
     let outside = std::env::temp_dir().join("oec-scheme-elsewhere.json");
     let args = |v: Value| v.as_object().unwrap().clone();
-    assert!(confine(&root, "check", &args(json!({ "scheme": outside.display().to_string() }))).is_err());
-    assert!(confine(&root, "check", &args(json!({ "scheme": "{\"disabled\": []}" }))).is_ok());
-    assert!(confine(&root, "report", &args(json!({ "scheme": outside.display().to_string() }))).is_ok(), "a report scheme is a name");
+    assert!(confine(&root, "check", &params_of("check"), &args(json!({ "scheme": outside.display().to_string() }))).is_err());
+    assert!(confine(&root, "check", &params_of("check"), &args(json!({ "scheme": "{\"disabled\": []}" }))).is_ok());
+    assert!(confine(&root, "report", &params_of("report"), &args(json!({ "scheme": outside.display().to_string() }))).is_ok(), "a report scheme is a name");
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -590,7 +663,7 @@ fn a_check_scheme_of_the_project_is_no_file() {
     assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
     assert_eq!(call_tool(&mut s, "define_check_scheme", json!({ "name": "strict" }))["isError"], false);
     let mut named = json!({ "scheme": "strict" }).as_object().unwrap().clone();
-    confine_call(&root, s.project().ok(), "check", &mut named).unwrap();
+    confine_call(&root, s.project().ok(), "check", &params_of("check"), &mut named).unwrap();
     assert_eq!(named["scheme"], "strict", "not anchored in the root folder");
     let r = call_tool(&mut s, "check", json!({ "scheme": "strict" }));
     assert_eq!(r["isError"], false, "{r}");
@@ -793,4 +866,58 @@ fn a_parameter_of_a_stored_script_is_no_file_by_its_name() {
         assert_eq!(s.project().unwrap().pages[0].description, "../-K1");
     }
     std::fs::remove_dir_all(&root).ok();
+}
+
+/// Parameters of plugin commands that are called like a file of other tools arrive as the agent sent them (#1659).
+#[test]
+fn texts_named_like_files_arrive_as_sent() {
+    let root = crate::testing::temp_dir("mcp-texts");
+    let mut s = session();
+    s.mcp_root = Some(root.clone());
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
+    let symbol = s.project().unwrap().pages.iter().flat_map(|p| &p.symbols).next().unwrap().id;
+    let calls = [
+        ("arrange_symbol_text", json!({ "id": symbol, "target": "pin_labels", "settings": { "size": 3.0 } })),
+        ("define_page_type", json!({ "key": "own", "name": "Own", "base": "schematic" })),
+        ("place_property", json!({ "id": symbol, "key": "device.tag", "base": "centre" })),
+        ("query_property", json!({ "path": "device.tag" })),
+    ];
+    let mut wrong = Vec::new();
+    for (tool, args) in calls {
+        let r = call_tool(&mut s, tool, args.clone());
+        if r["isError"] != false {
+            wrong.push(format!("{tool}: {r}"));
+        }
+        // As a step of a batch too.
+        let r = call_tool(&mut s, "batch", json!({ "steps": [{ "command": tool, "args": args }] }));
+        if r["isError"] != false {
+            wrong.push(format!("batch of {tool}: {r}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// `file` names a file in these commands, though it is a name or an id in others.
+#[test]
+fn the_dictionary_and_the_links_of_reference_drawings_stay_in_the_root_folder() {
+    let root = crate::testing::temp_dir("mcp-dictionary");
+    let elsewhere = crate::testing::temp_dir("mcp-dictionary-elsewhere");
+    let mut s = session();
+    s.mcp_root = Some(root.clone());
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
+    let outside = elsewhere.join("words.csv");
+    let file = outside.display().to_string();
+    for (tool, args) in [
+        ("import_system_dictionary", json!({ "csv": "en;de\nMotor;Motor\n", "file": file })),
+        ("system_dictionary", json!({ "file": file })),
+        ("insert_reference_drawing", json!({ "dxf": "", "file": file })),
+        ("update_reference_drawing", json!({ "reference": "R1", "dxf": "", "file": file })),
+    ] {
+        let r = call_tool(&mut s, tool, args);
+        assert_eq!(r["structuredContent"]["code"], "refused", "{tool}: {r}");
+    }
+    assert!(!outside.exists());
+    let _ = std::fs::remove_dir_all(&root);
+    let _ = std::fs::remove_dir_all(&elsewhere);
 }

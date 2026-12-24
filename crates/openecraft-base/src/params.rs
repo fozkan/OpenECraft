@@ -125,6 +125,10 @@ pub struct Param {
     /// The value used when the parameter is left out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default: Option<Value>,
+    /// Whether a text parameter names a file or folder ([`Param::file`], [`Param::no_file`]). Not declared: a host that
+    /// keeps files in a folder goes by the name of the parameter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<bool>,
 }
 
 /// The fixed set of values of a text parameter: named in the code, or read from
@@ -169,6 +173,19 @@ impl Param {
         self
     }
 
+    /// The text names a file or folder, whatever the parameter is called: an MCP server keeps it in its folder.
+    pub const fn file(mut self) -> Param {
+        self.file = Some(true);
+        self
+    }
+
+    /// The text names no file, though the parameter is called like one (`base`, `target`) or its help speaks of files: an
+    /// MCP server passes it on as it was sent. Only for a text that is never opened as a path.
+    pub const fn no_file(mut self) -> Param {
+        self.file = Some(false);
+        self
+    }
+
     /// The value used when the parameter is left out.
     pub fn default(mut self, value: Value) -> Param {
         self.default = Some(value);
@@ -205,6 +222,7 @@ pub const fn param(name: &'static str, kind: Kind, help: &'static str) -> Param 
         minimum: None,
         maximum: None,
         default: None,
+        file: None,
     }
 }
 
@@ -219,6 +237,7 @@ pub const fn param_values(name: &'static str, help: &'static str, values: &'stat
         minimum: None,
         maximum: None,
         default: None,
+        file: None,
     }
 }
 
@@ -233,6 +252,7 @@ pub const fn optional_values(name: &'static str, help: &'static str, values: &'s
         minimum: None,
         maximum: None,
         default: None,
+        file: None,
     }
 }
 
@@ -246,6 +266,7 @@ pub const fn optional(name: &'static str, kind: Kind, help: &'static str) -> Par
         minimum: None,
         maximum: None,
         default: None,
+        file: None,
     }
 }
 

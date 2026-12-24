@@ -41,7 +41,7 @@ pub struct Loaded {
 }
 
 /// Looks at a command of a stored script and its arguments before it runs ([`Plugins::step_guard`]).
-pub type StepGuard = std::sync::Arc<dyn Fn(&Project, &str, &mut Map<String, Value>) -> Result<(), String> + Send + Sync>;
+pub type StepGuard = std::sync::Arc<dyn Fn(&Project, &Command, &mut Map<String, Value>) -> Result<(), String> + Send + Sync>;
 
 /// Commands with their arguments, run as one ([`Plugins::run_batch`]).
 pub type Batch = Vec<(Command, Map<String, Value>)>;
@@ -710,7 +710,7 @@ impl Plugins {
                 return Err(named(tr_fmt!("An event handler cannot call the command {} like this", command.name)));
             }
             if let Some(guard) = self.step_guard.as_ref().filter(|_| command.script.is_none()) {
-                guard(prj, &command.name, args).map_err(named)?;
+                guard(prj, command, args).map_err(named)?;
             }
         }
         Ok(Some(batch))

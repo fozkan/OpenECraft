@@ -29,7 +29,7 @@ pub static TOOLS: &[Tool] = &[Tool {
     help: tr_const!("Installs an external plugin on this computer from a Git repository (its newest version tag), a folder or a ZIP archive; it is loaded from the next start on and runs with the rights of the user"),
     params: &[
         param("source", Kind::Str, tr_const!("Address or path of the Git repository (a folder of it may follow: <repository>/folder), folder or ZIP archive")),
-        optional("folder", Kind::Str, tr_const!("Folder of the plugin in the source")),
+        optional("folder", Kind::Str, tr_const!("Folder of the plugin in the source")).no_file(),
         optional("version", Kind::Str, VERSION),
     ],
     needs_project: false,

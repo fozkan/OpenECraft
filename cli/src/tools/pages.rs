@@ -49,7 +49,7 @@ pub static TOOLS: &[Tool] = &[
             optional("page", Kind::Str, tr_const!("Page to put it under")),
             optional("building", Kind::Str, tr_const!("Building (location, e.g. +B1)")),
             optional("level", Kind::Str, tr_const!("Level: its name or number (1 = the lowest)")),
-            optional("name", Kind::Str, tr_const!("Name (default: the name of the file)")),
+            optional("name", Kind::Str, tr_const!("Name (default: the name of the file)")).no_file(),
         ],
         needs_project: true,
         run: add_reference_drawing,

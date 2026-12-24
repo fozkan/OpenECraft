@@ -166,8 +166,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds a user symbol showing a picture (PNG, JPEG) or an SVG / DXF drawing, sized in mm, with named connection points over it; its insertion point is the top left corner"),
         params: &[
             param("name", Kind::Str, tr_const!("Name of the symbol")),
-            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg, .dxf)")),
-            param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")),
+            param("file", Kind::Str, tr_const!("File name of the picture (.png, .jpg, .svg, .dxf)")).no_file(),
+            param("data", Kind::Str, tr_const!("Content of the file in base64; an SVG drawing also as its text")).no_file(),
             param("width", Kind::Num, tr_const!("Width in mm")),
             optional("height", Kind::Num, tr_const!("Height in mm (default: the aspect ratio of the picture)")),
             optional("pins", Kind::Str, tr_const!("Connection points as name:x,y separated by semicolons, in mm from the top left corner, y downwards")),

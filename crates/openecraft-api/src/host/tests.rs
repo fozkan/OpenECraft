@@ -2161,7 +2161,7 @@ fn an_answer_is_held_to_the_limits_of_the_front_end_and_of_a_script() {
         assert!(e.contains(name) && e.contains(heard.answers[i].cause.plugin.as_str()), "{e}");
     }
     assert!(p.answered(&heard.answers[3], &h, &prj).unwrap().is_some());
-    p.step_guard = Some(std::sync::Arc::new(|_, name, _| Err(format!("{name} is not offered"))));
+    p.step_guard = Some(std::sync::Arc::new(|_, command, _| Err(format!("{} is not offered", command.name))));
     assert!(p.answered(&heard.answers[3], &h, &prj).err().unwrap().contains("set_page is not offered"));
     p.step_guard = None;
     // Not for a plugin switched off meanwhile, nor once the edit is undone.

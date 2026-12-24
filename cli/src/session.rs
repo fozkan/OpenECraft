@@ -1509,7 +1509,7 @@ impl Session {
         let mut batch = openecraft_api::DynamicBatch::begin(h, prj, self.origin, sync_ids, false);
         let mut confine = |prj: &openecraft_core::model::Project, name: &str, args: &mut serde_json::Map<String, serde_json::Value>| -> Result<(), String> {
             if let Some(r) = &root {
-                crate::mcp::confine_call(r, Some(prj), name, args)?;
+                crate::mcp::confine_call(r, Some(prj), name, &crate::tools::params_of(&self.plugins, name), args)?;
             }
             Ok(())
         };

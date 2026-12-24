@@ -19,7 +19,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Reads translations from CSV: first column the source line, one column per language code"),
         params: &[
             optional("path", Kind::Str, tr_const!("CSV file")),
-            optional("csv", Kind::Str, tr_const!("CSV content instead of a file")),
+            optional("csv", Kind::Str, tr_const!("CSV content instead of a file")).no_file(),
         ],
         needs_project: true,
         run: import_dictionary,
@@ -29,7 +29,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs"),
         params: &[
             optional("path", Kind::Str, tr_const!("CSV file")),
-            optional("csv", Kind::Str, tr_const!("CSV content instead of a file")),
+            optional("csv", Kind::Str, tr_const!("CSV content instead of a file")).no_file(),
             FILE,
         ],
         needs_project: false,
@@ -44,7 +44,7 @@ pub static TOOLS: &[Tool] = &[
     },
 ];
 
-const FILE: Param = optional("file", Kind::Str, tr_const!("Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)"));
+const FILE: Param = optional("file", Kind::Str, tr_const!("Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)")).file();
 
 /// The CSV of `csv` or of the file `path`.
 fn csv_text(a: &Args) -> Result<String, String> {

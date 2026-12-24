@@ -103,6 +103,10 @@ fn values_ranges_and_defaults_are_declared_and_checked() {
     // A plugin may declare them in JSON; without them the parameter is as before.
     let p: Param = serde_json::from_value(json!({ "name": "format", "kind": "str", "values": ["json"] })).unwrap();
     assert_eq!(p.values.as_ref().map(|v| v.list()), Some(vec!["json"]));
+    assert_eq!(p.file, None, "not declared");
+    assert!(serde_json::to_value(&p).unwrap().get("file").is_none());
+    let p: Param = serde_json::from_value(json!({ "name": "sketch", "kind": "str", "file": true })).unwrap();
+    assert_eq!((p.file, param("base", Kind::Str, "Base").no_file().file), (Some(true), Some(false)));
 }
 
 #[test]

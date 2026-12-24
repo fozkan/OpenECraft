@@ -513,7 +513,12 @@ Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `poi
 nicht). `required` ist standardmäßig `true`. Ein Parameter kann außerdem
 `values` (die feste Menge, die ein Text annehmen darf), `minimum` und `maximum`
 (einer Zahl) und einen `default` angeben; der Host prüft sie und zeigt sie im
-JSON-Schema des Werkzeugs (`enum`, `minimum`, `maximum`, `default`).
+JSON-Schema des Werkzeugs (`enum`, `minimum`, `maximum`, `default`). `file` sagt, ob ein
+`str`-Parameter eine Datei oder einen Ordner nennt: Der MCP-Server hält eine solche Datei
+in `OPENECRAFT_MCP_ROOT` und liest einen relativen Pfad von dort aus. Ohne `file` richtet
+er sich nach dem Namen des Parameters (`path`, `output`, `folder`, `target`, `base`,
+`template`, …); geben Sie also `"file": true` für eine Datei unter einem anderen Namen an
+und `"file": false` für einen Text, der nur so heißt. Ein Host davor ignoriert `file`.
 
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),

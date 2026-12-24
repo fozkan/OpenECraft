@@ -59,8 +59,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "import_kicad_board",
         help: tr_const!("Adds a board designed in KiCad as a device: a device box on a new schematic page with a connection point for every pin of its connectors (J1.1), named with the nets of the board, and a part for it"),
         params: &[
-            param("netlist", Kind::Str, tr_const!("KiCad netlist of the board: the content of its .net export")),
-            optional("pcb", Kind::Str, tr_const!("KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part")),
+            param("netlist", Kind::Str, tr_const!("KiCad netlist of the board: the content of its .net export")).no_file(),
+            optional("pcb", Kind::Str, tr_const!("KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part")).no_file(),
             optional("tag", Kind::Str, tr_const!("Device tag of the board (default: the next free one)")),
             optional("connectors", Kind::Str, tr_const!("References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)")),
             optional("after", Kind::Str, tr_const!("Insert after this page (default: at the end)")),
@@ -71,7 +71,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "import_kicad_symbols",
         help: tr_const!("Adds the symbols of a KiCad symbol library to the symbols of the project; symbols read before are replaced"),
         params: &[
-            param("symbols", Kind::Str, tr_const!("KiCad symbol library: the content of a .kicad_sym")),
+            param("symbols", Kind::Str, tr_const!("KiCad symbol library: the content of a .kicad_sym")).no_file(),
             optional("library", Kind::Str, tr_const!("Library the symbols are listed under (default: KiCad)")),
         ],
         run: |c, a| c.edit(|prj| import_kicad_symbols(prj, a)),

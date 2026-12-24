@@ -33,7 +33,7 @@ pub static TOOLS: &[Tool] = &[
         name: "apply_structure_template",
         help: tr_const!("Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)"),
         params: &[
-            optional("template", Kind::Str, tr_const!("Name of a built-in template (list_structure_templates)")),
+            optional("template", Kind::Str, tr_const!("Name of a built-in template (list_structure_templates)")).no_file(),
             optional("path", Kind::Str, tr_const!("Template file written by export_structure_template")),
         ],
         needs_project: true,

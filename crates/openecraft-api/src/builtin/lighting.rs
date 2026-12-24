@@ -316,8 +316,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "set_weather",
         help: tr_const!("Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground"),
         params: &[
-            optional("content", Kind::Str, tr_const!("Text of the file")),
-            optional("file", Kind::Str, tr_const!("The name of that file")),
+            optional("content", Kind::Str, tr_const!("Text of the file")).no_file(),
+            optional("file", Kind::Str, tr_const!("The name of that file")).no_file(),
             optional("synthetic", Kind::Bool, tr_const!("A year without a file, made up of clear, partly cloudy and overcast days")),
             optional("latitude", Kind::Num, tr_const!("Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)")),
             optional("longitude", Kind::Num, tr_const!("Longitude of the year without a file in degrees, east positive")),
@@ -346,8 +346,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part"),
         params: &[
             param("part", Kind::Str, tr_const!("Part number of the luminaire")),
-            optional("name", Kind::Str, tr_const!("Name of the file with its extension (.ldt or .ies)")),
-            optional("content", Kind::Str, tr_const!("Text of the file")),
+            optional("name", Kind::Str, tr_const!("Name of the file with its extension (.ldt or .ies)")).no_file(),
+            optional("content", Kind::Str, tr_const!("Text of the file")).no_file(),
             optional("remove", Kind::Bool, tr_const!("Take the light distribution away")),
         ],
         run: set_part_photometry,

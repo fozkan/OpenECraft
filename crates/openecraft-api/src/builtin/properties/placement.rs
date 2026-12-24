@@ -49,7 +49,7 @@ pub const PARAMS: &[Param] = &[
     optional("dock_to", Kind::Str, tr_const!("Property key of the text this one is docked to (empty: not docked)")),
     optional("dock_side", Kind::Str, tr_const!("Side of that text: above, below, left or right")),
     optional("centring", Kind::Int, tr_const!("How many of the first texts docked to this one are centred on it (0 to 3)")),
-    optional("base", Kind::Str, tr_const!("Base point of the offset: insertion, centre or pin:<number>")),
+    optional("base", Kind::Str, tr_const!("Base point of the offset: insertion, centre or pin:<number>")).no_file(),
     optional("x_from_column", Kind::Bool, tr_const!("X is the middle of the column of the page path")),
     optional("y_from_row", Kind::Bool, tr_const!("Y is the middle of the row of the page path")),
 ];

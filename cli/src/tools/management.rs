@@ -79,7 +79,7 @@ pub static TOOLS: &[Tool] = &[
             param("folder", Kind::Str, tr_const!("Folder the copies go into")),
             optional("files", Kind::Str, tr_const!("Project files, project folders, split projects or archives to copy, separated by ';'")),
             optional("scope", Kind::Str, tr_const!("What the copy holds: full (default), without_reports, header (header data only) or interactive (header data and interactive pages)")),
-            optional("name", Kind::Str, tr_const!("Name of the copy and its file (one project only), without the characters file systems refuse")),
+            optional("name", Kind::Str, tr_const!("Name of the copy and its file (one project only), without the characters file systems refuse")).no_file(),
         ],
         needs_project: false,
         run: copy_project,
@@ -110,7 +110,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             param("path", Kind::Str, tr_const!("Project file (.oec), project folder (.oecproj), index of a split project (.oecp) or archive (.oecz)")),
             optional("output", Kind::Str, tr_const!("Project file to write (default: the file itself; archives: next to it as .oec)")),
-            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")),
+            optional("format", Kind::Str, tr_const!("What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output")).no_file(),
         ],
         needs_project: false,
         run: convert_project,
@@ -129,7 +129,7 @@ pub static TOOLS: &[Tool] = &[
             param("base", Kind::Str, tr_const!("File of the common ancestor (%O of git)")),
             param("ours", Kind::Str, tr_const!("File of this side, replaced by the result (%A of git)")),
             param("theirs", Kind::Str, tr_const!("File of the other side (%B of git)")),
-            param("name", Kind::Str, tr_const!("Path of the file in the project (%P of git): its name says how it is merged")),
+            param("name", Kind::Str, tr_const!("Path of the file in the project (%P of git): its name says how it is merged")).no_file(),
         ],
         needs_project: false,
         run: merge_project_file,
@@ -147,7 +147,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "resolve_client_clash",
         help: tr_const!("Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)"),
-        params: &[optional("theirs", Kind::Str, tr_const!("Git revision of the other side (default: the upstream branch of the current one)"))],
+        params: &[optional("theirs", Kind::Str, tr_const!("Git revision of the other side (default: the upstream branch of the current one)")).no_file()],
         needs_project: true,
         run: resolve_client_clash,
     },
@@ -355,7 +355,7 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
         openecraft_api::params::check(entry.params(), &openecraft_api::builtin::current_names(name, &args)).map_err(|e| openecraft_api::coded(openecraft_api::kind_of(&e), tr_fmt!("Step {} ({}): {}", i, name, e)))?;
         // The steps name their files as they would alone; the scheme of `check` when the project it may name is open.
         if let Some(root) = s.mcp_root.as_ref().filter(|_| name != "check") {
-            crate::mcp::confine_call(root, None, name, &mut args)?;
+            crate::mcp::confine_call(root, None, name, entry.params(), &mut args)?;
         }
         out.push((name.to_string(), args));
     }

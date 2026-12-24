@@ -34,7 +34,7 @@ pub static TOOLS: &[Tool] = &[
         name: "vault_browse",
         help: tr_const!("Lists the folders and files of a Vault folder, or searches the file properties below it (or in the whole vault)"),
         params: &[
-            optional("folder", Kind::Str, tr_const!("Folder id (default root)")),
+            optional("folder", Kind::Str, tr_const!("Folder id (default root)")).no_file(),
             optional("query", Kind::Str, tr_const!("Text to search for")),
         ],
         needs_project: false,
@@ -50,7 +50,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "vault_download",
         help: tr_const!("Downloads a file version from the vault"),
-        params: &[param("version", Kind::Str, tr_const!("Id of the file version (version_id of vault_browse)")), param("path", Kind::Str, tr_const!("File to write"))],
+        params: &[param("version", Kind::Str, tr_const!("Id of the file version (version_id of vault_browse)")).no_file(), param("path", Kind::Str, tr_const!("File to write"))],
         needs_project: false,
         run: download,
     },
@@ -58,7 +58,7 @@ pub static TOOLS: &[Tool] = &[
         name: "vault_open",
         help: tr_const!("Opens a project file or archive from the vault; vault_upload without a target checks in a new version of it"),
         params: &[
-            param("version", Kind::Str, tr_const!("Id of the file version (version_id of vault_browse)")),
+            param("version", Kind::Str, tr_const!("Id of the file version (version_id of vault_browse)")).no_file(),
             optional("path", Kind::Str, tr_const!("Also save the project in this local file")),
             optional("upgrade", Kind::Bool, tr_const!("Agree to write over a project of an older file format at path; the original is kept beside it; older versions of OpenECraft, also those of colleagues, cannot open the upgraded project")),
         ],
@@ -69,9 +69,9 @@ pub static TOOLS: &[Tool] = &[
         name: "vault_upload",
         help: tr_const!("Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added"),
         params: &[
-            optional("folder", Kind::Str, tr_const!("Target folder id (root for the top folder); default the folder the project was opened from")),
-            optional("file", Kind::Str, tr_const!("Id of a file (file_id of vault_browse) that gets a new version")),
-            optional("name", Kind::Str, tr_const!("File name in the vault")),
+            optional("folder", Kind::Str, tr_const!("Target folder id (root for the top folder); default the folder the project was opened from")).no_file(),
+            optional("file", Kind::Str, tr_const!("Id of a file (file_id of vault_browse) that gets a new version")).no_file(),
+            optional("name", Kind::Str, tr_const!("File name in the vault")).no_file(),
             optional("path", Kind::Str, tr_const!("Local file to put into the vault")),
             optional("format", Kind::Str, tr_const!("Export name as shown by list_exports, e.g. pdf or step")),
             optional("page", Kind::Str, tr_const!("Page of the export")),

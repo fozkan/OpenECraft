@@ -370,7 +370,7 @@ fn run_step(plugins: &Plugins, step: &Step, batch: &mut DynamicBatch, scope: &mu
     let mut args = crate::builtin::current_names(&step.command, &args);
     // The front end's own limits (the folder and the tools of an MCP server) hold for each command as if it were called alone.
     if let Some(guard) = &plugins.step_guard {
-        guard(batch.project(), &step.command, &mut args)?;
+        guard(batch.project(), command, &mut args)?;
     }
     // Who runs a script does not see which PLC it names: it never reaches a machine outside the simulation, also where the
     // caller could (the command line allows every PLC, since there the user names it).

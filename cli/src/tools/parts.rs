@@ -22,7 +22,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Imports EPLAN symbols from a file, a selected article in a folder or all window macros of a folder; from an EPLAN project export (PXF) it reads the symbol definitions into the symbol library like the command import_eplan_symbol_definitions, so that window macros get their connection points"),
         params: &[
             param("path", Kind::Str, tr_const!("EPLAN archive, macro, article XML, vendor folder or project export (PXF)")),
-            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder (without one: all macros of the folder); for a 3D macro, the project part that gets its model")),
+            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder (without one: all macros of the folder); for a 3D macro, the project part that gets its model")).no_file(),
             openecraft_api::builtin::drawing::EPLAN_SYMBOLS,
             openecraft_api::builtin::drawing::EPLAN_REFRESH,
         ],
@@ -92,7 +92,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             NUMBER,
             param("path", Kind::Str, tr_const!("File to upload")),
-            optional("kind", Kind::Str, tr_const!("Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)")),
+            optional("kind", Kind::Str, tr_const!("Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)")).no_file(),
         ],
         needs_project: false,
         run: attach,
@@ -100,14 +100,14 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "parts_detach",
         help: tr_const!("Removes a file from a part on the parts server"),
-        params: &[NUMBER, param("id", Kind::Str, tr_const!("File id (see the attachments of parts_get)"))],
+        params: &[NUMBER, param("id", Kind::Str, tr_const!("File id (see the attachments of parts_get)")).no_file()],
         needs_project: false,
         run: detach,
     },
     Tool {
         name: "parts_file",
         help: tr_const!("Downloads a file of a part from the parts server"),
-        params: &[param("id", Kind::Str, tr_const!("File id (see the attachments of parts_get)")), param("path", Kind::Str, tr_const!("Output file"))],
+        params: &[param("id", Kind::Str, tr_const!("File id (see the attachments of parts_get)")).no_file(), param("path", Kind::Str, tr_const!("Output file"))],
         needs_project: false,
         run: file,
     },
@@ -219,7 +219,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)"),
         params: &[
             param("subject", Kind::Str, tr_const!("user or group")),
-            param("name", Kind::Str, tr_const!("User or group name (wildcards; directory groups as directory:group)")),
+            param("name", Kind::Str, tr_const!("User or group name (wildcards; directory groups as directory:group)")).no_file(),
             optional("role", Kind::Str, tr_const!("Role: reader, manufacturer, editor, admin or a defined role")),
             optional("scope", Kind::Str, tr_const!("Manufacturer (wildcards); default * (everything)")),
             optional("deny", Kind::Bool, tr_const!("Take the rights of the role away instead")),
@@ -280,7 +280,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Imports a parts file into the parts server; the pictures and macros of an EDZ file are stored with their parts"),
         params: &[
             param("path", Kind::Str, tr_const!("CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file")),
-            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder")),
+            optional("part", Kind::Str, tr_const!("Part number to import from a vendor folder")).no_file(),
             optional("master_data", Kind::Str, tr_const!("Folder of EPLAN symbol library exports (.esl): the definitions of the symbols the macros only name are taken from it")),
         ],
         needs_project: false,
@@ -301,7 +301,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Checks parts with the quality gate of the parts server: a parts folder (part files below parts/) or a catalog file in the form of the bundled catalogs. Errors are files that are no part or are named or written otherwise than a project writes them, parts the parts server would refuse and part numbers given twice or in another case; warnings are values that do not fit together (a current far above power over voltage). Fails if there are errors, with the findings as JSON on the last line"),
         params: &[
             param("path", Kind::Str, tr_const!("Parts folder or catalog file (JSON)")),
-            optional("check", Kind::Str, tr_const!("Only the findings of this check: part, duplicate, number_case, file_clash, current_power, read, file_name, canonical, beside, clash or stray")),
+            optional("check", Kind::Str, tr_const!("Only the findings of this check: part, duplicate, number_case, file_clash, current_power, read, file_name, canonical, beside, clash or stray")).no_file(),
             optional("shared", Kind::Bool, tr_const!("The parts are meant for the shared parts of OpenECraft: each needs its licence")),
         ],
         needs_project: false,

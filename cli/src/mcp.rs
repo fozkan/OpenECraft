@@ -8,6 +8,7 @@
 
 use crate::session::Session;
 use crate::tools;
+use openecraft_api::params::Param;
 use openecraft_api::Effect;
 use openecraft_assistant::host::{Host, Offer, ToolInfo, INSTRUCTIONS};
 use openecraft_assistant::mcp;
@@ -88,7 +89,8 @@ pub fn root_from_env() -> Option<PathBuf> {
     }
 }
 
-/// Parameters of the tools that name files or folders.
+/// Names of parameters that are files or folders in every tool, unless the tool declares otherwise (`Param::no_file`). A
+/// parameter nobody declared goes by these names, so that a plugin that says nothing about its files is confined too.
 const PATH_PARAMS: [&str; 14] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces", "master_data"];
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
@@ -102,36 +104,37 @@ const TOOL_PATHS: [(&str, &str); 4] = [("sync_library", "source"), ("plugin_inst
 /// Parameters of the tools that name several files, separated by `;`.
 const PATH_LIST_PARAMS: [&str; 1] = ["files"];
 
-/// Parameters that are ids of the vault, a format, the content of a file or a git revision, not files
-/// (tool, parameter).
-const NOT_PATHS: [(&str, &str); 7] = [("branch_merge", "take"), ("check_parts", "check"), ("vault_browse", "folder"), ("vault_upload", "folder"), ("convert_project", "format"), ("create_symbol_from_image", "data"), ("resolve_client_clash", "theirs")];
-
 /// A path as people write it: without the `\\?\` prefix of a canonical Windows path.
 fn shown(path: &Path) -> String {
     openecraft_core::fsys::display_path(path)
 }
 
-/// The values of the file and folder parameters of a call of the tool `tool`, each
-/// with its parameter name.
-fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'a str)> {
-    let named = args.iter().filter(|(name, _)| !NOT_PATHS.contains(&(tool, name.as_str())));
-    named
+/// The values of the file and folder parameters of a call of the tool `tool` with the parameters `params`, each with its
+/// parameter name. What the tool declares of a parameter decides, else its name.
+fn path_values<'a>(tool: &str, params: &[Param], args: &'a Map<String, Value>) -> Vec<(&'a str, &'a str)> {
+    let declared = |name: &str| params.iter().find(|p| p.name == name).and_then(|p| p.file);
+    args.iter()
         .filter_map(|(name, value)| Some((name.as_str(), value.as_str()?)))
+        .filter(|(name, _)| declared(name) != Some(false))
         .flat_map(|(name, value)| {
             let list = PATH_LIST_PARAMS.contains(&name);
             let own = TOOL_PATH_PARAMS.contains(&(tool, name)) && !value.trim_start().starts_with('{');
-            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) || own || TOOL_PATHS.contains(&(tool, name)) { vec![value] } else { Vec::new() };
+            let file = declared(name) == Some(true) || own || PATH_PARAMS.contains(&name) || TOOL_PATHS.contains(&(tool, name));
+            let values: Vec<&str> = if list { value.split(';').collect() } else if file { vec![value] } else { Vec::new() };
             values.into_iter().map(move |v| (name, v.trim()))
         })
         // Built-in templates are names, not files.
-        .filter(|(name, path)| !path.is_empty() && (*name != "template" || path.contains(['/', '\\']) || [".oec", ".oecp", ".oecz"].iter().any(|e| path.to_lowercase().ends_with(e))))
+        .filter(|(name, path)| {
+            let file = *name != "template" || declared(name) == Some(true) || path.contains(['/', '\\']) || [".oec", ".oecp", ".oecz"].iter().any(|e| path.to_lowercase().ends_with(e));
+            !path.is_empty() && file
+        })
         .collect()
 }
 
 /// Relative file and folder parameters of a call are relative to `root`, not to the
 /// folder the client started the server in (Claude Desktop and others choose it).
-fn anchor(root: &Path, tool: &str, args: &mut Map<String, Value>) {
-    let relative: Vec<(String, String)> = path_values(tool, args).into_iter().filter(|(_, p)| Path::new(p).is_relative()).map(|(n, p)| (n.to_string(), p.to_string())).collect();
+fn anchor(root: &Path, tool: &str, params: &[Param], args: &mut Map<String, Value>) {
+    let relative: Vec<(String, String)> = path_values(tool, params, args).into_iter().filter(|(_, p)| Path::new(p).is_relative()).map(|(n, p)| (n.to_string(), p.to_string())).collect();
     for (name, path) in relative {
         let Some(Value::String(value)) = args.get_mut(&name) else {
             continue;
@@ -174,9 +177,9 @@ pub(crate) fn resolve(path: &Path) -> PathBuf {
 }
 
 /// The file and folder parameters of a call of the tool `tool` lie in `root`.
-fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), String> {
+fn confine(root: &Path, tool: &str, params: &[Param], args: &Map<String, Value>) -> Result<(), String> {
     let root = resolve(root);
-    for (_, path) in path_values(tool, args) {
+    for (_, path) in path_values(tool, params, args) {
         if !resolve(Path::new(path)).starts_with(&root) {
             return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root))));
         }
@@ -187,10 +190,10 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
 /// Relative file and folder parameters of a call of `tool` in `root` ([`anchor`]), files outside it refused
 /// ([`confine`]): for a call and the steps of `batch` and `run_script`, which name their files as they would alone. The
 /// scheme of `check` that names a check scheme of the open project `prj` is a name, not a file, and stays as it is.
-pub(crate) fn confine_call(root: &Path, prj: Option<&openecraft_core::model::Project>, tool: &str, args: &mut Map<String, Value>) -> Result<(), String> {
+pub(crate) fn confine_call(root: &Path, prj: Option<&openecraft_core::model::Project>, tool: &str, params: &[Param], args: &mut Map<String, Value>) -> Result<(), String> {
     let named = project_scheme(prj, tool, args);
-    anchor(root, tool, args);
-    let confined = confine(root, tool, args);
+    anchor(root, tool, params, args);
+    let confined = confine(root, tool, params, args);
     args.extend(named);
     confined
 }
@@ -201,7 +204,7 @@ pub(crate) fn confine_files(session: &Session, root: &Path, name: &str, args: &m
     if tools::is_script(session, name) {
         return Ok(());
     }
-    confine_call(root, session.project().ok(), name, args)?;
+    confine_call(root, session.project().ok(), name, &tools::params_of(&session.plugins, name), args)?;
     if name == openecraft_api::output::BATCH.name {
         for step in args.get_mut("steps").and_then(Value::as_array_mut).into_iter().flatten() {
             let command = step.get("command").and_then(Value::as_str).unwrap_or_default().to_string();
@@ -257,11 +260,12 @@ pub(crate) fn check_step(session: &Session, name: &str, args: &Map<String, Value
 fn step_guard(session: &Session) -> Option<openecraft_api::StepGuard> {
     let offer = session.mcp_tools_restricted.then(|| offer_of(session));
     let root = session.mcp_root.clone();
-    Some(std::sync::Arc::new(move |prj, name, args| {
+    Some(std::sync::Arc::new(move |prj, command, args| {
+        let name = command.name.as_ref() as &str;
         if offer.as_ref().is_some_and(|o| !o.offers(name)) {
             return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{name} is not among the tools this MCP server offers (OPENECRAFT_MCP_TOOLS)")));
         }
-        root.as_ref().map_or(Ok(()), |root| confine_call(root, Some(prj), name, args))
+        root.as_ref().map_or(Ok(()), |root| confine_call(root, Some(prj), name, &command.params, args))
     }))
 }
 
