@@ -57,12 +57,13 @@
 //! (`openecraft_parts::access`); the scope of a grant is a project name. Errors are
 //! returned as `openecraft_parts::api::ApiError` JSON.
 
-use crate::model::{Page, Project, ProjectInfo, SymbolInst};
+use crate::model::{Page, PageList, Project, ProjectInfo, SymbolInst};
 use openecraft_i18n::tr_const;
 pub use openecraft_parts::access::{Access, Grant, Identity, Policy, Right, Settings, Subject, SERVER};
 use openecraft_parts::api::encode_component;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 pub mod folders;
 mod kept;
@@ -1071,6 +1072,10 @@ impl Owned {
     }
 }
 
+fn shared(prj: &Project, id: u64) -> Option<&Arc<Page>> {
+    prj.pages.as_arcs().iter().find(|p| p.id == id)
+}
+
 fn page(prj: &Project, id: u64) -> Option<&Page> {
     prj.pages.iter().find(|p| p.id == id)
 }
@@ -1107,18 +1112,19 @@ pub fn merge(theirs: &Project, mine: &Project, owned: &Owned) -> Project {
     let mut from_mine = BTreeSet::new();
     let pages = order
         .pages
+        .as_arcs()
         .iter()
         .map(|p| {
             let take_mine = owned.pages.contains(&p.id) || page(theirs, p.id).is_none();
-            match (take_mine, page(mine, p.id)) {
+            match (take_mine, shared(mine, p.id)) {
                 (true, Some(m)) => {
                     from_mine.insert(p.id);
                     m.clone()
                 }
-                _ => page(theirs, p.id).unwrap_or(p).clone(),
+                _ => shared(theirs, p.id).unwrap_or(p).clone(),
             }
         })
-        .collect::<Vec<Page>>();
+        .collect::<PageList>();
     let mut out = if owned.project { data_clone(mine) } else { data_clone(theirs) };
     // The values of custom properties of a page and its symbols belong to the page: the
     // rows are merged by key, each from the side its page comes from.

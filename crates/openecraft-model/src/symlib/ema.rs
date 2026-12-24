@@ -1406,7 +1406,7 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
             {
                 continue;
             }
-            for inst in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|i| super::library_key(&i.sym) == new.key) {
+            for inst in project.pages.iter_mut().filter(|p| p.symbols.iter().any(|i| super::library_key(&i.sym) == new.key)).flat_map(|p| &mut p.symbols).filter(|i| super::library_key(&i.sym) == new.key) {
                 let mut labels: Vec<_> = new.pins.iter().map(|p| p.label.clone()).collect();
                 for (&index, label) in map.iter().zip(&inst.pins) {
                     labels[index] = label.clone();
@@ -1419,7 +1419,7 @@ pub fn import_project(project: &mut crate::model::Project, variants: &[Variant])
             let tags: BTreeSet<_> = project.pages.iter().flat_map(|p| &p.symbols).filter(|s| super::library_key(&s.sym) == new.key).map(|s| s.tag.clone()).collect();
             for tag in tags {
                 let address = channel.address_for(project, &tag);
-                for s in project.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| super::library_key(&s.sym) == new.key && s.tag == tag) {
+                for s in project.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|p| &mut p.symbols).filter(|s| super::library_key(&s.sym) == new.key && s.tag == tag) {
                     if s.label.is_empty() {
                         s.label = address.clone();
                     }

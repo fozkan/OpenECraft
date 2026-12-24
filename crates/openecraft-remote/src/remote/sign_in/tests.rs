@@ -479,7 +479,7 @@ fn live_auth_http_remembered_project_sign_in_is_isolated_revocable_and_safe_duri
     reauth.password = password.clone();
     reauth.sign_in();
     wait(&mut reauth, &ctx, |remote| remote.sign_in.signed_in);
-    let mut project = Project { pages: vec![Page::new(1, "1", "Synthetic baseline", PageKind::Schematic)], ..Default::default() };
+    let mut project = Project { pages: vec![Page::new(1, "1", "Synthetic baseline", PageKind::Schematic)].into(), ..Default::default() };
     project.normalize();
     let name = format!("reauth-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
     let mut session = crate::session::Session::new(project.clone(), None);

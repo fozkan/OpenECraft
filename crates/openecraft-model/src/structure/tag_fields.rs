@@ -64,7 +64,7 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
     // The identifiers and patterns of the pages, boxes, report blocks, pre-planning and work
     // areas: the list of `Project::visit_levels`.
     prj.visit_levels(&mut |held, aspect, s| f(if held == Held::Level { Kind::Level(aspect) } else { Kind::Pattern(aspect) }, s));
-    prj.pages.iter_mut().for_each(|pg| page(pg, f));
+    prj.pages.update(|pg| page(pg, f));
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => page(pg, f),
         Item::Symbol(s) => symbol(s, f),

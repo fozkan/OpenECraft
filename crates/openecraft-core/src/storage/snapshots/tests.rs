@@ -69,7 +69,7 @@ fn the_records_of_a_folder_name_their_snapshots_and_fill_again() {
 #[test]
 fn a_revision_names_a_snapshot_of_its_pages_beside_the_project_when_they_differ() {
     let mut prj = released(demo_project());
-    let page = Page::new(prj.new_id(), "99", "added later", crate::model::PageKind::Schematic);
+    let page = crate::model::Page::new(prj.new_id(), "99", "added later", crate::model::PageKind::Schematic);
     prj.pages.push(page.clone());
     crate::revision::start_next(&mut prj, &[page.id], "2026-12-19", "ann").unwrap();
     assert_eq!(prj.revisions[0].pages.0.len(), prj.revisions[0].project.0.pages.len() + 1);

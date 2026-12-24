@@ -191,7 +191,7 @@ fn replies_keep_their_author_only_unchanged() {
 
 #[test]
 fn a_page_name_several_pages_share_refuses_the_import() {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     for function in ["A1", "A2"] {
         let id = prj.new_id();
         let mut pg = crate::model::Page::new(id, "1", "", crate::model::PageKind::Schematic);

@@ -2,7 +2,7 @@ use super::*;
 use crate::model::{Page, PageKind};
 
 fn two_pages() -> Project {
-    Project { pages: vec![Page::new(1, "1", "Supply", PageKind::Schematic), Page::new(2, "2", "Motors", PageKind::Schematic)], ..Default::default() }
+    Project { pages: vec![Page::new(1, "1", "Supply", PageKind::Schematic), Page::new(2, "2", "Motors", PageKind::Schematic)].into(), ..Default::default() }
 }
 
 #[test]

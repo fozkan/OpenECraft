@@ -961,7 +961,7 @@ fn save_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = scheme.name.clone();
     props::define_scheme(prj, scheme)?;
     let sid = prj.library_id(props::KIND, &name);
-    if let Some(sym) = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|x| x.id == id) {
+    if let Some(sym) = prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|x| x.id == id)).flat_map(|p| p.symbols.iter_mut()).find(|x| x.id == id) {
         sym.scheme = sid;
         props::forget_changes(sym);
     }

@@ -5,7 +5,7 @@ use super::*;
 use crate::model::electrofluid::{DeviceGroup, GroupKind};
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Pneumatic press".into(),
         description: "Clamping and pressing cylinder\nwith electrical control".into(),

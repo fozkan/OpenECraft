@@ -28,7 +28,7 @@ mod power;
 mod water;
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Building services".into(),
         description: "House connection, main distribution, water supply\nand PV system with battery storage".into(),

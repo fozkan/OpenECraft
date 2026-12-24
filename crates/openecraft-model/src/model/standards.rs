@@ -575,7 +575,7 @@ impl Project {
             return Err(tr_fmt!("Taking the keys of the standard {} would change the drawing of {}", standard, shortened(&changed)));
         }
         let mut done: BTreeMap<String, usize> = BTreeMap::new();
-        for s in self.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()) {
+        for s in self.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| crate::symbols::alias(s.library_key()).is_some())).flat_map(|p| p.symbols.iter_mut()) {
             if let Some((_, key)) = crate::symbols::alias(s.library_key()) {
                 let key = crate::symlib::inputs::placed_as(key, &s.sym);
                 *done.entry(std::mem::replace(&mut s.sym, key)).or_default() += 1;

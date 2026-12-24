@@ -23,7 +23,7 @@ fn project() -> Project {
     let mut page = named_page(100, "3");
     page.symbols = vec![symbol];
     page.texts = vec![text];
-    Project { pages: vec![page], ..Default::default() }
+    Project { pages: vec![page].into(), ..Default::default() }
 }
 
 fn conflicts(p: &mut Project, ops: Vec<TypedOp>) -> Vec<Conflict> {

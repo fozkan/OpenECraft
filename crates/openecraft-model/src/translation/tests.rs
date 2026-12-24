@@ -3,7 +3,7 @@ use crate::model::properties::{ObjectClass, PropDef};
 use crate::model::{Page, PageKind, SymbolInst};
 
 fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    let mut prj = Project { pages: Default::default(), ..Project::default() };
     prj.languages.targets = vec!["de".into(), "fr".into()];
     let mut pg = Page::new(7, "1", "Motor", PageKind::Schematic);
     pg.symbols.push(SymbolInst { id: 3, function_text: "Motor\nPump 1".into(), ..Default::default() });
@@ -139,7 +139,7 @@ fn a_longer_typed_text_is_matched_among_the_lines_the_shorter_one_found() {
 
 /// A project with the function texts `lines`, German and French as its targets.
 fn texts(lines: &str) -> Project {
-    let mut prj = Project { pages: vec![Page::new(7, "1", "", PageKind::Schematic)], ..Project::default() };
+    let mut prj = Project { pages: vec![Page::new(7, "1", "", PageKind::Schematic)].into(), ..Project::default() };
     prj.languages.targets = vec!["de".into(), "fr".into()];
     prj.pages[0].symbols.push(SymbolInst { id: 3, function_text: lines.into(), ..Default::default() });
     prj

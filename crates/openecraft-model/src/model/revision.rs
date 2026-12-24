@@ -2,7 +2,7 @@
 
 
 use super::compare::Stored;
-use super::Page;
+use super::PageList;
 use super::is_zero;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -62,7 +62,7 @@ impl Revision {
 /// Pages of a revision. Shared, so that undo snapshots of the project stay cheap.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(transparent)]
-pub struct Snapshot(pub Arc<Vec<Page>>);
+pub struct Snapshot(pub Arc<PageList>);
 
 /// Stored state of a revision; approved / rejected follow from the approvals
 /// ([`status`]).

@@ -342,7 +342,7 @@ fn a_new_id_is_above_the_drawn_ids_of_pages_on_disk() {
     pg.graphics_mut().shapes_mut()[0].id = 500;
     let summary = pg.graphics().summary();
     pg.put_on_disk(source.clone(), "h".into(), summary);
-    prj.pages = vec![pg];
+    prj.pages = vec![pg].into();
     prj.fix_next_id();
     assert!(prj.new_id() > 500);
     assert!(crate::engine::find(&prj, 12345).is_none());
@@ -535,7 +535,7 @@ fn an_answered_page_keeps_the_drawing_on_disk_of_the_page_sent() {
 #[test]
 fn the_ops_of_an_edit_of_the_engineering_load_no_drawing() {
     let source = Arc::new(Counted::default());
-    let before = crate::model::Project { pages: vec![Page { id: 4, ..on_disk(&source) }], ..Default::default() };
+    let before = crate::model::Project { pages: vec![Page { id: 4, ..on_disk(&source) }].into(), ..Default::default() };
     let mut after = before.clone();
     after.pages[0].name = "edited".into();
     let ops = crate::engine::diff(&before, &after);
@@ -554,18 +554,18 @@ fn an_answered_project_keeps_the_drawings_of_pages_moved_into_parked_pages_and_r
     use crate::model::options::{Item, ModelOption, Parked};
     use crate::model::revision::{Revision, Snapshot};
     let source = Arc::new(Counted::default());
-    let sent = crate::model::Project { pages: vec![Page { id: 4, name: "4".into(), ..on_disk(&source) }], ..Default::default() };
+    let sent = crate::model::Project { pages: vec![Page { id: 4, name: "4".into(), ..on_disk(&source) }].into(), ..Default::default() };
     let bare = Page { id: 4, name: "4".into(), ..Page::default() };
     let mut answer = crate::model::Project::default();
     answer.model_options.options.push(ModelOption { active: false, ..Default::default() });
     answer.model_options.hold(vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(bare.clone())), order: Vec::new() }]);
-    answer.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![bare.clone()])), ..Default::default() });
+    answer.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![bare.clone()].into())), ..Default::default() });
     answer.keep_drawings_of(&sent, true).unwrap();
     let Item::Page(parked) = &answer.model_options.switched_off_pages[0].item else { panic!() };
     assert!(parked.same_drawing_on_disk(&sent.pages[0]));
     assert!(answer.revisions[0].pages.0[0].same_drawing_on_disk(&sent.pages[0]));
     assert_eq!(source.loads(), 0);
-    let mut answer = crate::model::Project { pages: vec![Page { shapes: vec![Shape { id: 9, ..Default::default() }], ..bare }], ..Default::default() };
+    let mut answer = crate::model::Project { pages: vec![Page { shapes: vec![Shape { id: 9, ..Default::default() }], ..bare }].into(), ..Default::default() };
     assert_eq!(answer.keep_drawings_of(&sent, true), Err("4".to_string()));
     assert!(answer.keep_drawings_of(&sent, false).is_ok(), "a plugin that gets the drawings may change them");
 }
@@ -580,15 +580,15 @@ fn renamed_and_namesake_revisions_keep_their_own_drawings() {
     let sources: Vec<Arc<Counted>> = (0..8).map(|_| Arc::new(Counted::default())).collect();
     let page = |i: usize| Page { id: 4, name: "4".into(), ..on_disk(&sources[i]) };
     let bare = Page { id: 4, name: "4".into(), ..Page::default() };
-    let whole = |pg: Page| Stored(Arc::new(crate::model::Project { pages: vec![pg], ..Default::default() }));
-    let revision = |name: &str, pg: Page, kept: Page| Revision { name: name.into(), pages: Snapshot(Arc::new(vec![pg])), project: whole(kept), ..Default::default() };
+    let whole = |pg: Page| Stored(Arc::new(crate::model::Project { pages: vec![pg].into(), ..Default::default() }));
+    let revision = |name: &str, pg: Page, kept: Page| Revision { name: name.into(), pages: Snapshot(Arc::new(vec![pg].into())), project: whole(kept), ..Default::default() };
     let sent = crate::model::Project {
-        pages: vec![page(0)],
+        pages: vec![page(0)].into(),
         revisions: vec![revision("A", page(1), page(4)), revision("S", page(2), page(5)), revision("S", page(3), page(6))],
         ..Default::default()
     };
     let mut answer = crate::model::Project {
-        pages: vec![bare.clone()],
+        pages: vec![bare.clone()].into(),
         revisions: vec![revision("A1", bare.clone(), bare.clone()), revision("S", bare.clone(), bare.clone()), revision("S", bare.clone(), bare.clone())],
         ..Default::default()
     };
@@ -634,7 +634,7 @@ fn a_rebound_cell_reads_its_new_source_for_every_clone() {
 #[test]
 fn a_drawing_in_memory_goes_on_disk_and_stays_equal() {
     let source = Arc::new(Counted::default());
-    let mut prj = super::super::Project { pages: vec![drawn(), drawn()], ..Default::default() };
+    let mut prj = super::super::Project { pages: vec![drawn(), drawn()].into(), ..Default::default() };
     prj.pages[1].id = 9;
     let before = prj.clone();
     let of: Arc<dyn GraphicsSource> = source.clone();
@@ -646,6 +646,26 @@ fn a_drawing_in_memory_goes_on_disk_and_stays_equal() {
     assert_eq!(kept, 1, "a page on disk is not bound again");
     assert!(prj.pages[0].graphics_if_loaded().is_some(), "kept loaded");
     assert_eq!(source.loads(), 0);
+}
+
+/// Roadmap 2.4, PR E5: after a save the project, its history and the copy of the folder each bind and drop
+/// drawings: a page whose drawing stays where it is stays shared.
+#[test]
+fn drawings_bound_and_dropped_copy_only_their_own_pages() {
+    let (source, other) = (Arc::new(Counted::default()), Arc::new(Counted::default()));
+    let page = |id: u64, pg: Page| Page { id, ..pg };
+    let mut prj = super::super::Project { pages: vec![page(1, Page::default()), page(2, drawn()), page(3, on_disk(&source)), page(4, on_disk(&other))].into(), ..Default::default() };
+    prj.pages.iter().for_each(|pg| _ = pg.graphics());
+    let copied = |a: &super::super::Project, b: &super::super::Project| {
+        a.pages.as_arcs().iter().zip(b.pages.as_arcs()).filter(|(a, b)| !Arc::ptr_eq(a, b)).map(|(a, _)| a.id).collect::<Vec<_>>()
+    };
+    let of: Arc<dyn GraphicsSource> = source.clone();
+    let before = prj.clone();
+    assert_eq!(prj.bind_graphics(&|pg: &Page| (pg.id == 2).then(|| (of.clone(), "h".to_string(), true))), 1);
+    assert_eq!(copied(&before, &prj), [2]);
+    let before = prj.clone();
+    assert_eq!(prj.unload_graphics(&of, |id| id == 2), 1);
+    assert_eq!(copied(&before, &prj), [3], "neither the page kept nor one of another folder");
 }
 
 #[test]
@@ -740,9 +760,9 @@ fn a_drawing_that_could_not_be_read_is_tried_again_unless_the_page_was_edited() 
 #[test]
 fn a_project_with_a_drawing_that_cannot_be_read_is_no_empty_file() {
     let source = Arc::new(Counted { damaged: true, ..Default::default() });
-    let mut prj = crate::model::Project { pages: vec![drawn()], ..Default::default() };
+    let mut prj = crate::model::Project { pages: vec![drawn()].into(), ..Default::default() };
     assert_eq!(prj.checked_json().unwrap(), prj.to_json());
-    prj.pages = vec![on_disk(&source)];
+    prj.pages = vec![on_disk(&source)].into();
     assert!(prj.checked_json().is_err_and(|e| e.contains("damaged")));
     assert!(drawings_read(|| prj.to_json()).is_err(), "an export of the text fails too");
 }
@@ -751,7 +771,7 @@ fn a_project_with_a_drawing_that_cannot_be_read_is_no_empty_file() {
 fn an_operation_draws_nothing_on_a_page_whose_drawing_cannot_be_read() {
     use crate::engine::{Object, TypedOp};
     let source = Arc::new(Counted { damaged: true, ..Default::default() });
-    let mut prj = crate::model::Project { pages: vec![on_disk(&source)], ..Default::default() };
+    let mut prj = crate::model::Project { pages: vec![on_disk(&source)].into(), ..Default::default() };
     let page = 77;
     prj.pages[0].id = page;
     let shape = TypedOp::create(&prj, page, Object::Shape(Box::new(Shape { id: 900, ..Default::default() })));
@@ -764,7 +784,7 @@ fn an_operation_draws_nothing_on_a_page_whose_drawing_cannot_be_read() {
 fn a_journal_line_with_a_page_whose_drawing_cannot_be_read_is_refused() {
     use crate::engine::{journal::Line, ClientId, Object, Op, Origin, Txn, TypedOp};
     let source = Arc::new(Counted { damaged: true, ..Default::default() });
-    let mut prj = crate::model::Project { pages: vec![on_disk(&source)], ..Default::default() };
+    let mut prj = crate::model::Project { pages: vec![on_disk(&source)].into(), ..Default::default() };
     prj.pages[0].id = 77;
     let op = TypedOp::delete(&prj, prj.pages[0].id).unwrap();
     assert!(matches!(&op, TypedOp::Delete { object: Object::Page(_), .. }));

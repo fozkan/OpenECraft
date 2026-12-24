@@ -151,7 +151,7 @@ fn a_free_id_the_taken_page_repeats_is_kept_once() {
             page.id = cur.pages[0].id + 500;
         }
         let id = page.id;
-        let other = Project { pages: vec![page], ..Default::default() };
+        let other = Project { pages: vec![page].into(), ..Default::default() };
         take(&mut cur, &other, &Item::Page(id));
         let ids = cur.object_ids();
         let unique: BTreeSet<u64> = ids.iter().copied().collect();
@@ -335,7 +335,7 @@ fn the_baselines_of_an_older_file_become_revisions() {
     let kinds: Vec<(&str, State)> = back.revisions.iter().map(|r| (r.name.as_str(), r.state)).collect();
     assert_eq!(kinds, [("Before", State::Checkpoint), ("A", State::Released)]);
     assert!(back.revisions.iter().all(|r| r.project == whole));
-    assert_eq!(back.revisions[0].pages.0.as_slice(), &*crate::properties::pages_with_rows(&whole.0));
+    assert_eq!(*back.revisions[0].pages.0, *crate::properties::pages_with_rows(&whole.0));
     assert_eq!(crate::revision::next_name(&back), "B");
     assert!(!back.to_json().contains("\"baselines\""));
 }

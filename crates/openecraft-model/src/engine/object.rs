@@ -459,7 +459,7 @@ impl PropRef {
             return self.set_page(pg, v);
         }
         let names = &p.names;
-        let s = p.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
+        let s = p.pages.iter_mut().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id).ok_or(EngineError::Missing(id))?;
         match (self, v) {
             (PropRef::SymbolTag, Value::Text(t)) => {
                 s.set_tag(t.clone());
@@ -648,11 +648,11 @@ impl TypedOp {
                 if let (Object::Page(b), Object::Page(a)) = (before, after) {
                     // The fields of a page (`engine::diff` keeps its objects as they are): swapped in place,
                     // without checking the ids of every object it holds against the project.
-                    let pg = p.pages.iter_mut().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
+                    let pg = p.pages.iter().find(|pg| pg.id == *object).ok_or(EngineError::Missing(*object))?;
                     if *pg != **b {
                         return Err(EngineError::Stale(format!("page {object}")));
                     }
-                    *pg = (**a).clone();
+                    p.pages.put(std::sync::Arc::new((**a).clone()));
                     return Ok(());
                 }
                 let (at, _) = find(p, *object).ok_or(EngineError::Missing(*object))?;

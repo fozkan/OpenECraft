@@ -1065,7 +1065,7 @@ pub fn kept(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], open
 fn lookup(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], open: &Netlist, cache: &Cache) -> Result<Routing, Box<(Project, openecraft_i18n::Lang, Vec<Job>)>> {
     let jobs = jobs(prj, wiring, conns, open);
     let lang = openecraft_i18n::lang();
-    let rest = Project { pages: Vec::new(), ..prj.clone() };
+    let rest = Project { pages: Default::default(), ..prj.clone() };
     match cache.last.as_deref().filter(|l| l.lang == lang && l.jobs == jobs && l.wiring == wiring && l.prj == rest) {
         Some(last) => {
             wiring.clone_from_slice(&last.routed);
@@ -1463,7 +1463,7 @@ pub fn rerouted(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], 
     }
     let mut layout = prj.layout.clone();
     layout.controls = then.clone();
-    if (Project { pages: Vec::new(), layout, ..prj.clone() }) != last.prj {
+    if (Project { pages: Default::default(), layout, ..prj.clone() }) != last.prj {
         return None;
     }
     let all = jobs(prj, wiring, conns, open);

@@ -217,7 +217,7 @@ fn a_replacement_starts_a_new_segment_and_the_numbers_go_on() {
 fn whole_objects_are_journaled_as_field_names() {
     let (fs, dir) = folder();
     let mut journal = Journal::start(FolderSink::new(fs.clone(), &dir), 1, "s", 0, Timing::default());
-    let pages = TypedOp::set_field(FieldValue::pages(Vec::new()), FieldValue::pages(vec![Page::default(); 50]));
+    let pages = TypedOp::set_field(FieldValue::pages(Default::default()), FieldValue::pages(vec![Page::default(); 50].into()));
     journal.record(&Txn::new(ClientId(1), Origin::Editor, "paste", TIME, vec![Op::Typed(pages)])).unwrap();
     journal.flush().unwrap();
     let segment = &list(&*fs, &dir)[0];

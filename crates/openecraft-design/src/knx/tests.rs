@@ -65,7 +65,7 @@ fn a_line_segment_takes_64_devices() {
 #[test]
 fn a_line_is_numbered_in_schematic_order_around_the_numbers_it_has() {
     let mut prj = project(&[("-K1", "GEN.KNX-SA-8-16A", ""), ("-K2", "GEN.KNX-SA-8-16A", "1.1.1"), ("-K3", "GEN.KNX-DIM-2", ""), ("-T1", "GEN.KNX-PS-640", ""), ("-K4", "GEN.KNX-JA-4", "1.2.7")]);
-    prj.pages = vec![crate::model::Page::new(0, "1", "", crate::model::PageKind::Schematic), crate::model::Page::new(0, "2", "", crate::model::PageKind::Schematic)];
+    prj.pages = vec![crate::model::Page::new(0, "1", "", crate::model::PageKind::Schematic), crate::model::Page::new(0, "2", "", crate::model::PageKind::Schematic)].into();
     let s = |id: u64, tag: &str, x: f32| crate::model::SymbolInst { id, sym: "box1".into(), tag: tag.into(), pos: crate::geom::p(x, 40.0), ..Default::default() };
     prj.pages[0].symbols = vec![s(1, "-K3", 80.0), s(2, "-T1", 20.0)];
     prj.pages[1].symbols = vec![s(3, "-K1", 20.0)];

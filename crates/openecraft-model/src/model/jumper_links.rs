@@ -8,7 +8,7 @@
 //! Deleting a terminal deletes its links in the same step and joins its neighbours in the chain
 //! ([`follow`], decision B).
 
-use crate::model::{is_zero, natural_cmp, JumperKind, Page, Project, StripData, SymbolInst};
+use crate::model::{is_zero, natural_cmp, JumperKind, PageList, Project, StripData, SymbolInst};
 use crate::model::terminal_order;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -137,7 +137,7 @@ pub fn upgrade<'a>(symbols: &[&SymbolInst], strips: impl IntoIterator<Item = (&'
 }
 
 /// The IDs of the symbols on `pages` (those of `only`, `None` for all).
-fn ids_on(pages: &[Page], only: Option<&[u64]>) -> HashSet<u64> {
+fn ids_on(pages: &PageList, only: Option<&[u64]>) -> HashSet<u64> {
     pages.iter().filter(|pg| only.is_none_or(|ids| ids.contains(&pg.id))).flat_map(|pg| pg.symbols.iter().map(|s| s.id)).collect()
 }
 

@@ -114,7 +114,7 @@ fn a_failed_status_marks_the_connection_lost() {
 fn cancelled() -> (Remote, Project) {
     let mut r = opened();
     r.url = "http://127.0.0.1:9".into();
-    let project = Project { pages: vec![Page::new(4, "1", "original", PageKind::Schematic)], ..Default::default() };
+    let project = Project { pages: vec![Page::new(4, "1", "original", PageKind::Schematic)].into(), ..Default::default() };
     r.shared.as_mut().unwrap().base = project.clone();
     (r, project)
 }

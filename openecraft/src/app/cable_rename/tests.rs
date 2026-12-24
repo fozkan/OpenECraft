@@ -153,7 +153,7 @@ fn live_http_multiuser_rename_is_atomic_and_preserves_other_users_changes() {
 
 fn project() -> Project {
     let mut prj = Project {
-        pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)],
+        pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(),
         cables: vec![Cable { id: 10, tag: "=A+CC-W1".into(), cores: "BN BU GNYE".into(), ..Default::default() }, Cable { id: 11, tag: "-W2".into(), ..Default::default() }],
         ..Default::default()
     };

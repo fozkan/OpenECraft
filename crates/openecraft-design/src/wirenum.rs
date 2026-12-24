@@ -518,7 +518,7 @@ pub fn set(prj: &mut Project, net: &Net, number: &str, fixed: bool) {
 #[allow(deprecated)]
 pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
     let mut n = 0;
-    for pg in &mut prj.pages {
+    prj.pages.update(|pg| {
         let before = pg.conn_defs.len();
         pg.conn_defs.retain(|c| !c.hidden || c.number.is_empty() || (c.fixes_number() && !include_fixed));
         n += before - pg.conn_defs.len();
@@ -531,7 +531,7 @@ pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
             w.clear_legacy_number();
             n += 1;
         }
-    }
+    });
     n
 }
 

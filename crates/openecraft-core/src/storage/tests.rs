@@ -153,7 +153,7 @@ fn embedded_files_are_stored_apart_wherever_the_project_holds_them() {
     let mut prj = demo_project();
     let mut page = Page::new(999, "T", "Template", PageKind::Document);
     *page.graphics_mut().document_mut() = Some(Document::new("template.pdf", b"template bytes"));
-    prj.revisions.push(crate::model::revision::Revision { pages: crate::model::revision::Snapshot(vec![page].into()), ..Default::default() });
+    prj.revisions.push(crate::model::revision::Revision { pages: crate::model::revision::Snapshot(std::sync::Arc::new(vec![page].into())), ..Default::default() });
     let files = split(&prj).unwrap();
     let embedded: Vec<&String> = files.keys().filter(|p| p.starts_with("files/")).collect();
     assert_eq!(embedded.len(), 1);

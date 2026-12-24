@@ -663,7 +663,7 @@ pub fn open_page(session: &mut Session, page: PageAt, before: &PageFields, after
         openecraft_core::engine::diff(&session.prj, &next)
     } else {
         // The ops of the page alone, found on projects of that page: the project is not copied.
-        let one = |pg: Page| Project { pages: vec![pg], ..Project::default() };
+        let one = |pg: Page| Project { pages: vec![pg].into(), ..Project::default() };
         openecraft_core::engine::ctx::page_set_ops(&one(was), &one(now), &[page.id]).ok_or_else(|| tr_fmt!("No page with id {}", page.id))?
     };
     if ops.is_empty() {

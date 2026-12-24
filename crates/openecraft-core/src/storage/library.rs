@@ -1079,7 +1079,7 @@ pub fn items_of(files: &Files) -> Result<Items, String> {
 /// `prj` stays as it is. A library sync takes items this way (`store::library_sync`).
 pub fn with_files(prj: &Project, kinds: &BTreeSet<String>, change: impl FnOnce(&mut Files) -> Result<(), String>) -> Result<Project, String> {
     // The pages hold no library items: they are left out of the round trip.
-    let bare = Project { pages: Vec::new(), ..prj.clone() };
+    let bare = Project { pages: Default::default(), ..prj.clone() };
     let mut files = crate::storage::split(&bare)?;
     extract(&mut files)?;
     let mut library: Files = Files::new();

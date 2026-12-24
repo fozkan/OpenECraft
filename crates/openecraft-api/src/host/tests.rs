@@ -1446,7 +1446,7 @@ fn a_batch_of_a_thousand_symbol_moves_is_one_event_with_their_ids_and_none_for_d
     let mut page = prj.pages[i].clone();
     page.symbols.extend((0..1000).map(|n| openecraft_core::model::SymbolInst { id: first + n, tag: String::new(), ..template.clone() }));
     // The page alone, so that the 1,000 steps stay quick.
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     prj.next_id = first + 1000;
     let page = prj.pages[0].id;
     let mut h = History::new(&prj);

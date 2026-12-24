@@ -67,7 +67,7 @@ fn areas(prj: &openecraft_core::model::Project, pages: usize) {
     let first = cache.analyse(&prj);
     prj.info.name.push('x');
     let second = cache.analyse(&prj);
-    for area in [Area::Netlist, Area::Open, Area::Connections, Area::Index, Area::Ends] {
+    for area in [Area::Pages, Area::Netlist, Area::Open, Area::Connections, Area::Index, Area::Ends] {
         let check = openecraft_core::ext::Check::reading("area", "Area", &[area], |_| Ok(Vec::new()));
         let mut checks = openecraft_core::ext::CheckQueries::default();
         let at = Instant::now();

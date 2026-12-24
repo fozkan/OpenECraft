@@ -81,7 +81,7 @@ pub(super) const ROOMS: [Room; 3] = [
 pub(super) const DESKS: [[f32; 2]; 4] = [[3000.0, 2600.0], [3000.0, 3400.0], [6000.0, 2600.0], [6000.0, 3400.0]];
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Office lighting".into(),
         description: "Lighting of an office floor\nwith fields of luminaires and their report".into(),

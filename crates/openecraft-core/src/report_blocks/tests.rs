@@ -85,7 +85,8 @@ fn frozen_tables_keep_where_their_rows_lead() {
     prj.pages.push(page);
     // Saved with the project and led to by page id: moving the pages keeps the links.
     let mut back = Project::from_json(&prj.to_json()).unwrap();
-    back.pages.rotate_right(1);
+    let end = back.pages.pop().unwrap();
+    back.pages.insert(0, end);
     let at = back.pages.iter().position(|p| p.id == id).unwrap();
     let t = page_table(&back, &Analysis::default(), at).unwrap();
     let pos = |id: u64| back.pages.iter().position(|p| p.id == id).unwrap();
@@ -172,7 +173,7 @@ fn deleting_a_level_keeps_fixed_pages_and_refuses_to_leave_no_page() {
         p.report = Some(ReportPart { block: "B".into(), frozen: frozen.then(PageTable::default), ..Default::default() });
         p
     };
-    prj.pages = vec![page(1, false), page(2, false)];
+    prj.pages = vec![page(1, false), page(2, false)].into();
     let before = prj.clone();
     assert!(delete_at(&mut prj, &BlockLevel::new("A1", "")).is_err());
     assert_eq!(prj, before);

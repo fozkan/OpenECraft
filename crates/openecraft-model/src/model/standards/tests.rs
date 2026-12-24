@@ -248,7 +248,7 @@ fn the_kinds_are_those_of_the_library_files() {
 /// A project with one page placing the symbols `keys`, tagged `-1`, `-2` … in their order.
 fn placing(keys: &[&str]) -> Project {
     let symbols = keys.iter().enumerate().map(|(i, k)| SymbolInst { id: i as u64 + 1, sym: k.to_string(), tag: format!("-{}", i + 1), ..Default::default() }).collect();
-    Project { pages: vec![Page { id: 1, name: "1".into(), symbols, ..Default::default() }], ..Default::default() }
+    Project { pages: vec![Page { id: 1, name: "1".into(), symbols, ..Default::default() }].into(), ..Default::default() }
 }
 
 fn has_circle(def: &crate::symbols::SymbolDef) -> bool {

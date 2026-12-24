@@ -31,7 +31,7 @@
 
 use crate::fsys::{FileSystem, Native};
 use crate::model::options::Item;
-use crate::model::{ConnDef, Page, Project};
+use crate::model::{ConnDef, PageList, Project};
 use crate::model::properties::PropId;
 use crate::objectid::{Client, Clients};
 use serde::{Deserialize, Serialize};
@@ -687,8 +687,8 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
         accepted.id = crate::issue::renumber_key(&accepted.id, |id| map.get(&id).copied());
     }
     let plan = |c: &mut ConnDef| [&mut c.from, &mut c.to].into_iter().flatten().for_each(|end| end.0 = map.get(&end.0).copied().unwrap_or(end.0));
-    let plans = |pages: &[Page]| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));
-    let in_pages = |pages: &mut [Page]| pages.iter_mut().flat_map(|pg| &mut pg.conn_defs).for_each(plan);
+    let plans = |pages: &PageList| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));
+    let in_pages = |pages: &mut PageList| pages.iter_mut().filter(|pg| pg.conn_defs.iter().any(|c| c.from.is_some() || c.to.is_some())).flat_map(|pg| &mut pg.conn_defs).for_each(plan);
     in_pages(&mut prj.pages);
     let cores = |cables: &mut [crate::model::Cable]| cables.iter_mut().for_each(|c| c.remap_connections(|id| Some(map.get(&id).copied().unwrap_or(id))));
     let carry = |p: &Project| p.cables.iter().any(|c| c.core_rows.iter().any(|r| r.connection.is_some()));
@@ -699,7 +699,7 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
         _ => {}
     });
     for r in prj.revisions.iter_mut().filter(|r| plans(&r.pages.0)) {
-        in_pages(std::sync::Arc::make_mut(&mut r.pages.0).as_mut_slice());
+        in_pages(std::sync::Arc::make_mut(&mut r.pages.0));
     }
     for r in prj.revisions.iter_mut().filter(|r| plans(&r.project.0.pages)) {
         in_pages(&mut std::sync::Arc::make_mut(&mut r.project.0).pages);

@@ -122,11 +122,11 @@ pub fn encode(prj: &mut Project, codec: Codec) -> Result<Option<Encoded>, String
     }
     let rest = encode_part(&rows, || codec.encode(&*prj));
     prj.next_id = next_id;
-    let chunks: Vec<&[Page]> = pages.chunks(pages.len().div_ceil(threads()).max(1)).collect();
+    let chunks: Vec<&[Arc<Page>]> = pages.as_arcs().chunks(pages.len().div_ceil(threads()).max(1)).collect();
     let structures = &prj.structures;
     let encoded = par_map(&chunks, |chunk| {
         let rows = Rows::of(structures);
-        chunk.iter().map(|pg| encode_part(&rows, || structure_refs::pages_scope(|| graphics_apart(|| codec.encode(pg))))).collect::<Vec<_>>()
+        chunk.iter().map(|pg| encode_part(&rows, || structure_refs::pages_scope(|| graphics_apart(|| codec.encode(&**pg))))).collect::<Vec<_>>()
     });
     prj.pages = pages;
     let (rest, mut documents) = rest?;
@@ -227,7 +227,7 @@ pub fn decode_resolved(sections: &[(&str, &[u8])], codec: Codec, drawn: &BTreeMa
         return Err(tr_fmt!("The project file {} is missing", path));
     }
     let mut prj = prj.ok_or_else(|| tr_fmt!("The project file {} is missing", REST))?;
-    prj.pages = pages;
+    prj.pages = pages.into();
     crate::phases::time("resolve", || prj.resolve_parts(waiting, ids));
     Ok(prj)
 }

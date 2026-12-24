@@ -206,7 +206,7 @@ fn copy_page_type(from: &Project, to: &mut Project, page: &Page, copied: &mut Co
 }
 
 /// Copies the symbols the pages use and the parts `parts` that `to` lacks from `from`.
-fn copy_library(from: &Project, to: &mut Project, pages: &[Page], parts: &BTreeSet<String>, copied: &mut Copied) {
+fn copy_library(from: &Project, to: &mut Project, pages: &crate::model::PageList, parts: &BTreeSet<String>, copied: &mut Copied) {
     let keys: BTreeSet<&str> = pages.iter().flat_map(|p| p.symbols.iter()).map(|s| crate::symlib::library_key(&s.sym)).collect();
     for key in keys {
         if to.symbol(key).is_some() {

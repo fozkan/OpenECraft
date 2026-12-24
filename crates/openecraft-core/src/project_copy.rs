@@ -118,7 +118,7 @@ fn header(prj: &Project) -> Project {
     let mut out = Project {
         format: *format,
         info: info.clone(),
-        pages: Vec::new(),
+        pages: Default::default(),
         parts: parts.clone(),
         wire_numbering: wire_numbering.clone(),
         device_tags: device_tags.clone(),

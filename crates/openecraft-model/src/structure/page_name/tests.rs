@@ -3,7 +3,7 @@ use crate::model::{Page, PageKind};
 use crate::structure::{find_page, PageNumbers};
 
 fn project(pages: &[(&str, &str)]) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     for (k, (function, name)) in pages.iter().enumerate() {
         let mut pg = Page::new(k as u64 + 1, name, "", PageKind::Schematic);
         pg.function = (*function).into();

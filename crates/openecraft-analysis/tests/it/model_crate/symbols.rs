@@ -55,7 +55,7 @@ fn extra_libraries_are_complete() {
 #[test]
 fn overview_symbols_refer_to_the_main_function_but_stay_out_of_the_netlist() {
     use openecraft_core::model::{Page, PageKind, Project, SymbolInst};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() };
     let motor = builtin("motor3").unwrap();
     let overview = builtin("sl_motor").unwrap();
     let inst = |id, sym: &str, x| SymbolInst { id, sym: sym.into(), pos: p(x, 60.0), tag: "-M1".into(), ..Default::default() };

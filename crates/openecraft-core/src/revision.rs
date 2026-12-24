@@ -226,7 +226,7 @@ fn mid(a: P, b: P) -> P {
 }
 
 /// Item level differences between two page lists (matched by page and item ids).
-pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
+pub fn compare<'a>(old: impl IntoIterator<Item = &'a Page>, new: impl IntoIterator<Item = &'a Page>) -> Vec<PageChanges> {
     compare_drawn(old, new, &mut Drawn::default())
 }
 
@@ -279,7 +279,8 @@ fn readable_diff(o: &Page, n: &Page) -> Option<DrawnDiff> {
 /// the drawings are compared by hash and loaded only when they differ and their changes are not
 /// in `drawn` yet (plan 3.27, section 6: the revision marks load no drawing that is the
 /// release's, and one that differs once).
-pub fn compare_drawn(old: &[Page], new: &[Page], drawn: &mut Drawn) -> Vec<PageChanges> {
+pub fn compare_drawn<'a>(old: impl IntoIterator<Item = &'a Page>, new: impl IntoIterator<Item = &'a Page>, drawn: &mut Drawn) -> Vec<PageChanges> {
+    let (old, new): (Vec<&Page>, Vec<&Page>) = (old.into_iter().collect(), new.into_iter().collect());
     let mut out = Vec::new();
     for (i, n) in new.iter().enumerate() {
         let mut changes = Vec::new();
@@ -417,11 +418,11 @@ pub fn pending_since(prj: &Project, i: usize) -> Vec<PageChanges> {
             cache.len() - 1
         }
     };
-    compare_drawn(&r.pages.0, &crate::properties::pages_with_rows(prj), &mut cache[at].1)
+    compare_drawn(&*r.pages.0, &*crate::properties::pages_with_rows(prj), &mut cache[at].1)
 }
 
 /// What [`pending_since`] keeps of each revision it compared with, while the revision lives.
-static RELEASED: Mutex<Vec<(Weak<Vec<Page>>, Drawn)>> = Mutex::new(Vec::new());
+static RELEASED: Mutex<Vec<(Weak<crate::model::PageList>, Drawn)>> = Mutex::new(Vec::new());
 
 pub fn last_released(prj: &Project) -> Option<&Revision> {
     last_released_index(prj).map(|i| &prj.revisions[i])
@@ -616,7 +617,7 @@ pub fn change_in_next_revision<R>(prj: &mut Project, start: bool, date: &str, mu
 
 fn finish_release(prj: &mut Project, i: usize, lock: bool) {
     if lock {
-        for pg in &mut prj.pages {
+        for pg in prj.pages.iter_mut().filter(|pg| !pg.locked) {
             pg.locked = true;
         }
     }
@@ -783,7 +784,7 @@ pub fn release(prj: &mut Project, i: usize, lock: bool) -> Result<(), String> {
         _ => return Err(tr("The revision is not approved").into()),
     }
     // Any change of the pages counts (only releasing locks them).
-    let unlocked = |pages: &[Page]| pages.iter().map(|p| {
+    let unlocked = |pages: &crate::model::PageList| pages.iter().map(|p| {
         let mut p = p.clone();
         p.locked = false;
         // What no option has in effect was not approved either.

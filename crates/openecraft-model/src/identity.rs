@@ -317,9 +317,12 @@ impl Project {
     /// points and layings (the devices of the ends, or the cable): the references that name a device or a cable by id,
     /// [`crate::model::device_ref`]. The cables are looked up once, and only when a holder asks.
     /// `only` names the one field of the project to walk ([`REF_FIELDS`]); `None` walks them all.
+    /// `unsettled`: a page whose holders are bound as their texts say is left out ([`page_settled`]), as the
+    /// walk would change nothing on it and copy it if it is shared.
     fn each_ref_mut(
         &mut self,
         only: Option<&str>,
+        unsettled: bool,
         mut sym: impl FnMut(&crate::model::name_table::NameTable, &Cables, &mut crate::model::SymbolInst),
         mut cable: impl FnMut(&Cables, &mut String, &mut crate::model::device_ref::CableRef),
         mut device: impl FnMut(&crate::model::name_table::NameTable, &mut String, &mut crate::model::device_ref::DeviceRef),
@@ -329,7 +332,7 @@ impl Project {
         debug_assert!(only.is_none_or(|o| REF_FIELDS.contains(&o)), "no device references in field {only:?}");
         let walks = |field: &str| only.is_none_or(|o| o == field);
         if walks("pages") {
-            self.pages.iter_mut().for_each(|pg| page_refs(pg, names, &cables, &mut sym, &mut cable));
+            self.pages.iter_mut().filter(|pg| !unsettled || !page_settled(pg, names, &cables)).for_each(|pg| page_refs(pg, names, &cables, &mut sym, &mut cable));
         }
         let mut held = |text: &mut String, r: &mut crate::model::device_ref::DeviceRef| {
             if !text.is_empty() || r.id().is_some() {
@@ -473,6 +476,7 @@ impl Project {
     fn bind_devices_in(&mut self, only: Option<&str>) {
         self.each_ref_mut(
             only,
+            true,
             |names, cables, s| {
                 let cable_symbol = !s.tag.is_empty() && s.is_cable_symbol();
                 if s.tag.is_empty() || cable_symbol {
@@ -509,6 +513,7 @@ impl Project {
     pub fn bind_unbound_devices(&mut self) {
         self.each_ref_mut(
             None,
+            true,
             |names, cables, s| {
                 if s.tag.is_empty() {
                     return;
@@ -544,6 +549,7 @@ impl Project {
         self.plc_cards.forget_ids();
         self.each_ref_mut(
             None,
+            false,
             |_, _, crate::model::SymbolInst { device, cable_ref, .. }| {
                 *device = Default::default();
                 *cable_ref = Default::default();
@@ -560,6 +566,7 @@ impl Project {
         let ids = std::cell::RefCell::new(Vec::new());
         self.each_ref_mut(
             None,
+            false,
             |_, _, s| ids.borrow_mut().extend([s.device.0, s.cable_ref.0]),
             |_, _, r| ids.borrow_mut().push(r.0),
             |_, _, r| ids.borrow_mut().push(r.0),
@@ -575,6 +582,7 @@ impl Project {
         }
         self.each_ref_mut(
             None,
+            true,
             |names, _, s| {
                 if !s.is_cable_symbol() && tags.contains(s.tag.as_str()) && symbols.is_none_or(|ids| ids.contains(&s.id)) {
                     s.device = crate::model::device_ref::DeviceRef(names.get(s.tag.as_str()).copied().unwrap_or(0));
@@ -621,6 +629,7 @@ impl Project {
         let named = std::cell::RefCell::new(tables.filter_map(waiting).collect::<BTreeSet<u64>>());
         self.each_ref_mut(
             None,
+            false,
             |_, _, s| named.borrow_mut().extend(s.device.id()),
             |_, _, _| {},
             |_, _, r| named.borrow_mut().extend(r.id()),
@@ -633,6 +642,7 @@ impl Project {
         }
         self.each_ref_mut(
             None,
+            false,
             |names, _, crate::model::SymbolInst { tag: text, device, .. }| {
                 if let Some(tag) = device.id().filter(|id| names.tag_of(*id).is_none()).and_then(|id| rowless.devices.get(&id)) {
                     *text = tag.clone();
@@ -661,6 +671,7 @@ impl Project {
     pub fn refresh_device_tags(&mut self) {
         self.each_ref_mut(
             None,
+            true,
             |names, cables, s| {
                 if s.device.id().is_none() && s.cable_ref.id().is_none() {
                     return;
@@ -1039,6 +1050,33 @@ fn page_refs(
     for c in pg.cable_defs.iter_mut().filter(|c| !c.cable.is_empty() || c.cable_ref.id().is_some()) {
         cable(cables, &mut c.cable, &mut c.cable_ref);
     }
+}
+
+/// Whether every holder of a device or a cable on the page has the text of what it is bound to and is bound to
+/// what has its text: [`Project::refresh_device_tags`] and the walks that bind change nothing on it.
+fn page_settled(pg: &crate::model::Page, names: &crate::model::name_table::NameTable, cables: &Cables) -> bool {
+    use crate::model::options::Item;
+    let cable = |text: &str, r: crate::model::device_ref::CableRef| {
+        let id = if text.is_empty() { 0 } else { cables.id_of(text) };
+        r.0 == id && (id == 0 || cables.tag_of(id) == Some(text))
+    };
+    let sym = |s: &crate::model::SymbolInst| {
+        let cable_symbol = !s.tag.is_empty() && s.is_cable_symbol();
+        let id = if cable_symbol { 0 } else { names.get(s.tag.as_str()).copied().unwrap_or(0) };
+        s.device.0 == id && (id == 0 || names.tag_of(id) == Some(s.tag.as_str())) && cable(if cable_symbol { &s.tag } else { "" }, s.cable_ref)
+    };
+    pg.symbols.iter().all(sym)
+        && pg.wires.iter().all(|w| cable(&w.cable, w.cable_ref))
+        && pg.conn_defs.iter().all(|c| cable(&c.cable, c.cable_ref))
+        && pg.cable_defs.iter().all(|c| cable(&c.cable, c.cable_ref))
+        && pg.switched_off.iter().all(|s| match &s.item {
+            Item::Symbol(s) => sym(s),
+            Item::Wire(w) => cable(&w.cable, w.cable_ref),
+            Item::ConnDef(c) => cable(&c.cable, c.cable_ref),
+            Item::CableDef(c) => cable(&c.cable, c.cable_ref),
+            Item::Page(_) => false,
+            _ => true,
+        })
 }
 
 /// [`page_refs`] of one switched-off item.

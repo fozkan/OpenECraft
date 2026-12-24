@@ -4007,7 +4007,7 @@ fn the_turning_handle_and_the_format_bar_act_on_every_field_with_a_handle() {
 fn a_click_asks_for_the_armed_function_in_another_representation() {
     use openecraft_core::geom::p;
     let page = |id: u64, kind: PageKind| Page::new(id, &id.to_string(), "", kind);
-    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview)].into(), next_id: 1000, ..Default::default() };
     let mut q1 = SymbolInst { id: 100, sym: "cb3".into(), pos: p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
     prj.pages[0].symbols.push(q1);
@@ -4042,7 +4042,7 @@ fn a_click_asks_for_the_armed_function_in_another_representation() {
 /// The function is placed on another page than its own: turning to it or clicking into a second page keeps it.
 #[test]
 fn the_armed_function_goes_along_to_another_page() {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Overview)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Overview)].into(), next_id: 1000, ..Default::default() };
     let mut q1 = SymbolInst { id: 100, sym: "cb3".into(), pos: p(100.0, 100.0), ..Default::default() };
     q1.set_tag("-Q1");
     prj.pages[0].symbols.push(q1);

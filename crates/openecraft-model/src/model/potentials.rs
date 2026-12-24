@@ -192,7 +192,7 @@ impl Project {
     /// (none for an empty `to`), locked pages and switched-off content too. Returns the number of wires changed.
     pub fn rename_class_references(&mut self, from: &str, to: &str) -> usize {
         let mut n = 0;
-        for pg in self.whole_pages_mut() {
+        for pg in self.whole_pages_mut_if(|pg| pg.wires.iter().any(|w| w.class == from) || pg.conn_defs.iter().any(|c| c.class == from)) {
             for w in pg.wires.iter_mut().filter(|w| w.class == from) {
                 w.class = to.to_string();
                 n += 1;

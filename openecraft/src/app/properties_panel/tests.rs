@@ -200,7 +200,7 @@ fn a_further_placement_is_listed_with_the_name_of_its_function() {
         SymbolInst { id: 13, sym: "no".into(), tag: "-K1".into(), function: 11, ..Default::default() },
         SymbolInst { id: 14, sym: "no".into(), tag: "-K1".into(), function: 11, pins: vec!["13".into()], ..Default::default() },
     ];
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     let names: Vec<String> = prj.pages[0].symbols.iter().map(|s| function_name(&prj, s)).collect();
     assert_eq!(names, ["7", "13-14", "7", "13-14", "13"]);
 }

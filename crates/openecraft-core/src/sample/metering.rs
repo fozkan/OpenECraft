@@ -20,7 +20,7 @@ use crate::panel::{self, Face, ItemKind};
 use crate::structure::Aspect;
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Transformer-rated metering with PV".into(),
         description: "Distribution cabinet of an apartment building\nwith consumption and generation metering and NA protection".into(),

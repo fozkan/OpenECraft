@@ -85,7 +85,7 @@ fn definition(power: &str, more: Vec<TemplateFormula>) -> TemplateDefinition {
 
 /// Project with the potentials of IEC 60204-1 and a cover sheet.
 fn project(description: &str) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info.name = "{MOTOR}".into();
     prj.info.description = description.into();
     prj.apply_preset(crate::potentials::Preset::Iec60204);

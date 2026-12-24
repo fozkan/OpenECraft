@@ -12,7 +12,7 @@ fn circuit() -> Project {
             prims: vec![Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Field(FieldKind::Tag), BlockRow::Property(PROPERTY.into())],
                 pos:p(0.,0.),step:p(0.,3.),size:2.,anchor:Anchor::Left,angle:0.,align:BlockAlign::Start,color:None })], ..Default::default() },
     ]);
-    prj.pages = vec![Page::new(0, "11", "", crate::model::PageKind::Schematic), Page::new(0, "12", "", crate::model::PageKind::Schematic)];
+    prj.pages = vec![Page::new(0, "11", "", crate::model::PageKind::Schematic), Page::new(0, "12", "", crate::model::PageKind::Schematic)].into();
     prj.pages[0].symbols = vec![SymbolInst { id: 1, sym: "user:main".into(), tag: "-K1".into(), pos: p(40., 40.), ..Default::default() }];
     prj.pages[1].symbols = vec![SymbolInst { id: 2, sym: "user:aux".into(), tag: "-K1".into(), pos: p(80., 40.), ..Default::default() }];
     prj
@@ -164,7 +164,7 @@ fn contactor(contacts: &[(&str, &[&str], f32)]) -> Project {
     (first.name, second.name) = ("1".into(), "2".into());
     first.symbols = vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }];
     let pages = vec![first, second];
-    let mut prj = Project { pages, ..Default::default() };
+    let mut prj = Project { pages: pages.into(), ..Default::default() };
     for (i, (sym, pins, x)) in contacts.iter().enumerate() {
         prj.pages[1].symbols.push(SymbolInst { id: 10 + i as u64, sym: (*sym).into(), tag: "-K1".into(), pos: p(*x, 60.), pins: pins.iter().map(|p| p.to_string()).collect(), ..Default::default() });
     }
@@ -359,7 +359,7 @@ fn drawn_again() -> Project {
         page("2", Schematic, vec![symbol(200, "sl_cb", "-Q1", 60., 100)]),
         page("3", Overview, vec![symbol(300, "sl_cb", "-Q1", 200., 100), symbol(301, "sl_cb", "-Q1", 60., 100), symbol(302, "no", "-K1", 100., 111), symbol(303, "coil", "-K1", 140., 110)]),
     ];
-    Project { pages, ..Default::default() }
+    Project { pages: pages.into(), ..Default::default() }
 }
 
 /// The symbols the references of symbol `id` lead to: all and those of its tag block.

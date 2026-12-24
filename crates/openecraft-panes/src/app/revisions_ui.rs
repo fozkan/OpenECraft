@@ -380,7 +380,7 @@ pub fn revisions_step(session: &mut Session, st: &mut RevisionsUi, user: &str, s
         .err()
         .map(Err),
         Step::LockAll(locked) => super::edit_copy(session, "lock_pages", |prj| {
-            prj.pages.iter_mut().for_each(|pg| pg.locked = locked);
+            prj.pages.iter_mut().filter(|pg| pg.locked != locked).for_each(|pg| pg.locked = locked);
             Ok(())
         })
         .err()

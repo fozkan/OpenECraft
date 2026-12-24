@@ -488,7 +488,7 @@ pub fn apply_to(prj: &mut Project, r: &str, ids: &[u64]) -> Result<usize, String
     let scheme = scheme(prj, r).cloned().ok_or_else(|| tr_fmt!("Unknown scheme: {}", r))?;
     let id = scheme_id(prj, &scheme);
     let mut n = 0;
-    for pg in prj.pages.iter_mut().filter(|pg| pg.is_editable()) {
+    for pg in prj.pages.iter_mut().filter(|pg| pg.is_editable() && pg.symbols.iter().any(|s| ids.contains(&s.id))) {
         for s in pg.symbols.iter_mut().filter(|s| ids.contains(&s.id)) {
             apply_scheme(&symbols, s, &scheme, &id);
             n += 1;

@@ -2534,7 +2534,7 @@ fn the_label_of_a_terminals_placement_goes_to_the_terminal_with_its_level() {
 /// and a contact (402).
 fn placements_project() -> Project {
     let page = |id: u64, kind: PageKind| Page::new(id, &id.to_string(), "", kind);
-    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview), page(4, PageKind::Graphic), page(5, PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview), page(4, PageKind::Graphic), page(5, PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     let symbol = |id: u64, sym: &str, tag: &str, x: f32| {
         let def = symbols::builtin(sym).unwrap();
         let mut s = SymbolInst { id, sym: sym.into(), pos: p(x, 100.0), pins: def.pins.iter().map(|x| x.label.to_string()).collect(), ..Default::default() };
@@ -3147,7 +3147,7 @@ fn two_coils() -> Project {
     for (x, sym, tag) in [(60.0, "coil", "-K1"), (120.0, "coil", "-K1"), (180.0, "pot_24", "")] {
         page.symbols.push(SymbolInst { id: prj.new_id(), sym: sym.into(), pos: p(x, 100.0), tag: tag.into(), pins: vec!["A1".into(), "A2".into()], ..Default::default() });
     }
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     prj
 }
 

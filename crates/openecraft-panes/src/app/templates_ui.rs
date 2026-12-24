@@ -220,8 +220,8 @@ pub fn open_template(session: &mut Session, after: Draft) -> Result<(), String> 
     if conditions_changed {
         // Only here the project is copied: the conditions are page fields, set by the pages' ids (old files may repeat them).
         let mut next = prj.clone();
-        for (pg, c) in next.pages.iter_mut().zip(after.conditions) {
-            pg.condition = c;
+        for (i, c) in after.conditions.into_iter().enumerate().take(prj.pages.len()).filter(|(i, c)| prj.pages[*i].condition != *c) {
+            next.pages[i].condition = c;
         }
         ops.extend(engine::diff(prj, &next));
     }

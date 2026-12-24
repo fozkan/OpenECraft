@@ -492,7 +492,7 @@ fn the_page_views_equal_the_page_list_of_the_pane_on_every_sample() {
 fn the_panel_layout_stands_among_the_pages_where_its_first_page_is() {
     use openecraft_core::model::Page;
     let prj = Project {
-        pages: vec![Page::new(1, "1", "", PageKind::Cover), Page::new(2, "8", "", PageKind::Mounting(10)), Page::new(3, "2", "", PageKind::Schematic), Page::new(4, "9", "", PageKind::Drilling(20))],
+        pages: vec![Page::new(1, "1", "", PageKind::Cover), Page::new(2, "8", "", PageKind::Mounting(10)), Page::new(3, "2", "", PageKind::Schematic), Page::new(4, "9", "", PageKind::Drilling(20))].into(),
         ..Default::default()
     };
     let def = view("pages");

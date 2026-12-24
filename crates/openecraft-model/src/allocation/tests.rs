@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 fn project(page: &str) -> Project {
     let mut prj = Project::default();
     let id = prj.new_id();
-    prj.pages = vec![Page::new(id, page, "", PageKind::Schematic)];
+    prj.pages = vec![Page::new(id, page, "", PageKind::Schematic)].into();
     prj
 }
 

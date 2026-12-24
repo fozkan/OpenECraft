@@ -184,7 +184,7 @@ fn the_list_loads_only_the_pages_with_a_reference_drawing() {
     let mut with = Page::default();
     with.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
     let summary = with.graphics().summary();
-    let mut prj = Project { pages: vec![Page::default(); 3], ..Default::default() };
+    let mut prj = Project { pages: vec![Page::default(); 3].into(), ..Default::default() };
     for (i, pg) in prj.pages.iter_mut().enumerate() {
         pg.id = i as u64 + 1;
         let summary = if i == 1 { summary.clone() } else { Default::default() };

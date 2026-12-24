@@ -15,7 +15,7 @@ use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
 use crate::model::revision::Revision;
 use crate::model::revision_style::RevisionMarking;
-use crate::model::{Layout, Page, Project, ProjectInfo, Section};
+use crate::model::{Layout, Project, ProjectInfo, Section};
 use crate::netlist::{Connection, Netlist};
 use crate::parts::Part;
 use crate::production::Ends;
@@ -76,7 +76,7 @@ pub enum Area {
 }
 
 /// The pages, the sections and the page types, one input.
-type Pages = (Vec<Page>, Vec<Section>, Vec<crate::model::page_types::PageType>);
+type Pages = (crate::model::PageList, Vec<Section>, Vec<crate::model::page_types::PageType>);
 
 /// The project of [`Area::Rest`].
 fn rest(prj: &Project) -> Project {

@@ -55,7 +55,7 @@ fn an_overview_symbol_on_a_schematic_page_is_an_overview() {
 
 #[test]
 fn a_placement_is_analysed_as_the_netlist_reads_it() {
-    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    let mut prj = Project { pages: Default::default(), ..Project::default() };
     prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..PageType::default() });
     prj.page_types.push(PageType { key: "wired".into(), base: "overview".into(), analysed: true, ..PageType::default() });
     for (id, kind, page_type, sym, analysed) in [

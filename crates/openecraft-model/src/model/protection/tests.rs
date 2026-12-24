@@ -18,7 +18,7 @@ fn protections_are_written_only_when_there_are_some_and_read_back() {
 #[test]
 fn a_protected_function_may_not_change_and_the_protections_only_by_their_command() {
     let before = Project {
-        pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }],
+        pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }].into(),
         protection: Protections { objects: [(5, Source::Manual)].into(), ..Default::default() },
         ..Default::default()
     };
@@ -36,7 +36,7 @@ fn a_protected_function_may_not_change_and_the_protections_only_by_their_command
 
 #[test]
 fn a_function_of_a_protected_device_may_not_change_its_device() {
-    let mut before = Project { pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }], ..Default::default() };
+    let mut before = Project { pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }].into(), ..Default::default() };
     before.names.insert("-K1".into(), 40);
     before.names.insert("-K2".into(), 41);
     before.pages[0].symbols[0].device = crate::model::device_ref::DeviceRef(40);
@@ -51,7 +51,7 @@ fn a_function_of_a_protected_device_may_not_change_its_device() {
 
 #[test]
 fn a_refusal_names_the_page_or_the_function_in_one_sentence() {
-    let mut before = Project { pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }], ..Default::default() };
+    let mut before = Project { pages: vec![Page { id: 1, name: "1".into(), symbols: vec![SymbolInst { id: 5, ..Default::default() }], ..Default::default() }].into(), ..Default::default() };
     before.names.insert("-K1".into(), 40);
     before.pages[0].symbols[0].device = crate::model::device_ref::DeviceRef(40);
     before.protection.objects.insert(1, Source::Manual);

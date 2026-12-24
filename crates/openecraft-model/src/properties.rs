@@ -764,7 +764,7 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     if old.is_none() {
         // Values regions kept from an earlier definition of the key ([`undefine`]) stay where the
         // new definition accepts them.
-        for r in prj.pages.iter_mut().flat_map(|pg| pg.regions.iter_mut()) {
+        for r in prj.pages.iter_mut().filter(|pg| !pg.regions.is_empty()).flat_map(|pg| pg.regions.iter_mut()) {
             r.values.retain(|k, v| split_key(k).0 != d.key || d.check(v).map(|c| *v = c).is_ok());
         }
     }
@@ -948,10 +948,10 @@ impl Project {
         }
         let gone = |k: &str| backed.contains_key(split_key(k).0);
         self.info.properties.retain(|k, _| !gone(k));
-        for pg in &mut self.pages {
+        self.pages.update(|pg| {
             pg.values.retain(|k, _| !gone(k));
             pg.symbols.iter_mut().for_each(|s| s.values.retain(|k, _| !gone(k)));
-        }
+        });
         self.devices.values_mut().for_each(|d| d.values.retain(|k, _| !gone(k)));
         self.cables.iter_mut().for_each(|c| c.values.retain(|k, _| !gone(k)));
         moved
@@ -984,7 +984,7 @@ fn merged_values(prj: &Project, object: rows::ObjectId, values: &Values) -> Valu
 /// comparison between projects read pages this way: a snapshot of an older file holds
 /// its values in the maps, one of a newer file has them in its rows, and both look
 /// the same.
-pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, [Page]> {
+pub fn pages_with_rows(prj: &Project) -> std::borrow::Cow<'_, crate::model::PageList> {
     let off = |pg: &Page| pg.switched_off.iter().flat_map(|s| s.item.symbols()).any(|s| prj.property_rows.has_object(s.id));
     let has = |pg: &Page| prj.property_rows.has_object(pg.id) || pg.symbols.iter().any(|s| prj.property_rows.has_object(s.id)) || off(pg);
     if prj.property_rows.is_empty() || !prj.pages.iter().any(has) {
@@ -1466,7 +1466,7 @@ pub fn find_symbol(prj: &Project, id: u64) -> Option<(usize, &SymbolInst)> {
 }
 
 fn find_symbol_mut(prj: &mut Project, id: u64) -> Option<&mut SymbolInst> {
-    prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id)
+    prj.pages.iter_mut().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id)
 }
 
 /// The symbol that holds the function data of symbol `id` and its page: the symbol itself, or

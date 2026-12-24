@@ -270,11 +270,14 @@ pub fn remove(prj: &mut Project, page_i: usize, id: u64) -> bool {
 /// Removes boxes whose items are all gone; returns how many.
 pub fn remove_empty(prj: &mut Project) -> usize {
     let mut n = 0;
-    for pg in &mut prj.pages {
-        let all: BTreeSet<u64> = ops::all_ids(pg).into_iter().collect();
-        let before = pg.macro_boxes.len();
-        pg.macro_boxes.retain(|b| b.items.iter().any(|i| all.contains(i)));
-        n += before - pg.macro_boxes.len();
+    for i in 0..prj.pages.len() {
+        let pg = &prj.pages[i];
+        let all: BTreeSet<u64> = if pg.macro_boxes.is_empty() { continue } else { ops::all_ids(pg).into_iter().collect() };
+        let empty = pg.macro_boxes.iter().filter(|b| !b.items.iter().any(|i| all.contains(i))).count();
+        if empty > 0 {
+            prj.pages[i].macro_boxes.retain(|b| b.items.iter().any(|i| all.contains(i)));
+            n += empty;
+        }
     }
     n
 }

@@ -192,7 +192,7 @@ fn rename_pages(prj: &mut Project, ids: &[u64], old: &str, new: &str) {
         return;
     }
     let (old, new) = (prefix_of(prj, old), prefix_of(prj, new));
-    for pg in prj.whole_pages_mut().filter(|p| ids.contains(&p.section) && !p.locked) {
+    for pg in prj.whole_pages_mut_if(|p| ids.contains(&p.section) && !p.locked) {
         if let Some(rest) = pg.name.strip_prefix(old.as_str()) {
             pg.name = format!("{new}{rest}");
         }
@@ -334,7 +334,7 @@ pub fn place_section(prj: &mut Project, id: u64, parent: u64, before: Option<u64
 
 /// The full number a section gets from [`move_section_to`].
 pub fn number_after_move(prj: &Project, id: u64, parent: u64, before: Option<u64>) -> Result<String, &'static str> {
-    let mut sim = Project { sections: prj.sections.clone(), pages: Vec::new(), ..Project::default() };
+    let mut sim = Project { sections: prj.sections.clone(), pages: Default::default(), ..Project::default() };
     move_section_to(&mut sim, id, parent, before)?;
     Ok(full_number(&sim, id))
 }
@@ -470,8 +470,8 @@ pub fn set_page_separator(prj: &mut Project, sep: &str) -> Result<(), &'static s
         prj.structures.page_separator = before;
         return Err(tr_const!("Two pages would get the same name"));
     }
-    for (pg, name) in prj.pages.iter_mut().zip(names) {
-        pg.name = name;
+    for (i, name) in names.into_iter().enumerate().filter(|(i, name)| prj.pages[*i].name != *name).collect::<Vec<_>>() {
+        prj.pages[i].name = name;
     }
     // The pages of inactive options take the same form.
     for pg in prj.model_options.switched_off_pages_mut().filter(|p| !p.locked) {

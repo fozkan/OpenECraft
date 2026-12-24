@@ -442,7 +442,7 @@ fn keyed(prj: &Project, strip: &str, id: u64, key: &str) -> Result<Option<Keyed>
 /// blocks after a change of level.
 pub fn set_key(prj: &mut Project, strip: &str, id: u64, key: &str) -> Result<bool, String> {
     let Some((page, sym, label, level)) = keyed(prj, strip, id, key)? else {
-        let s = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id && s.tag == strip);
+        let s = prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id && s.tag == strip);
         let s = s.ok_or_else(|| tr_fmt!("No terminal {} on strip {}", id, strip))?;
         if s.label == key {
             return Ok(false);
@@ -463,12 +463,12 @@ pub fn set_key(prj: &mut Project, strip: &str, id: u64, key: &str) -> Result<boo
 /// over that its first designation had: no jumper, no block it stood on, no place in the
 /// order (no key: it takes its place by designation).
 pub fn set_key_of_new(prj: &mut Project, strip: &str, id: u64, key: &str) -> Result<(), String> {
-    if let Some(s) = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id) {
+    if let Some(s) = prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id) {
         s.sort_key.clear();
         s.block = 0;
     }
     let Some((page, sym, label, level)) = keyed(prj, strip, id, key)? else {
-        if let Some(s) = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id) {
+        if let Some(s) = prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| p.symbols.iter_mut()).find(|s| s.id == id) {
             s.label = key.to_string();
         }
         return Ok(());

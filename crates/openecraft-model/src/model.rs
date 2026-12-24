@@ -31,6 +31,7 @@ pub mod fluid;
 pub mod process;
 pub mod options;
 pub mod page_templates;
+pub mod page_list;
 pub mod page_types;
 pub mod records;
 pub mod scripts;
@@ -106,6 +107,7 @@ pub mod file_format;
 pub use file_format::FileFormat;
 pub use jumper_links::{JumperEnd, JumperLink};
 pub use page_graphics::{PageGraphics, PageGraphicsMut, RecentPages};
+pub use page_list::PageList;
 /// The file format this version writes and the newest it reads: 3 has the hidden
 /// object ids with the client table ([`crate::objectid`]), 4 the property rows
 /// ([`crate::properties::rows`]), 5 a row with a hidden id for each level of a
@@ -196,7 +198,7 @@ pub struct Project {
     pub format: FileFormat,
     pub info: ProjectInfo,
     #[serde(with = "structure_refs::pages")]
-    pub pages: Vec<Page>,
+    pub pages: PageList,
     /// Page sections (a tree, siblings in this order); see [`crate::sections`].
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sections: Vec<Section>,
@@ -426,7 +428,7 @@ impl Project {
         Project {
             format: *format,
             info: info.clone(),
-            pages: Vec::new(),
+            pages: PageList::new(),
             sections: sections.clone(),
             parts: parts.clone(),
             import_sources: import_sources.clone(),
@@ -508,7 +510,7 @@ impl Default for Project {
         let mut prj = Project {
             format: FORMAT,
             info: ProjectInfo::default(),
-            pages: Vec::new(),
+            pages: PageList::new(),
             sections: Vec::new(),
             parts: Vec::new(),
             import_sources: BTreeMap::new(),
@@ -4249,8 +4251,8 @@ impl Project {
     /// [`Page::outdated_numbers`] corrected on every page: those of the revisions, their projects
     /// and switched-off ones too, so that a revision still equals the pages it was made of.
     fn take_wire_numbers(&mut self) {
-        self.whole_pages_mut().for_each(Page::take_wire_numbers);
-        let outdated = |pages: &[Page]| pages.iter().any(|pg| !pg.outdated_numbers().is_empty());
+        self.whole_pages_mut_if(|pg| !pg.outdated_numbers().is_empty()).for_each(Page::take_wire_numbers);
+        let outdated = |pages: &PageList| pages.iter().any(|pg| !pg.outdated_numbers().is_empty());
         for r in self.revisions.iter_mut().filter(|r| outdated(&r.pages.0)) {
             std::sync::Arc::make_mut(&mut r.pages.0).iter_mut().for_each(Page::take_wire_numbers);
         }

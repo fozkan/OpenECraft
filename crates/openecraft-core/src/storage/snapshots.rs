@@ -22,7 +22,7 @@ use super::{stamps, Files};
 use crate::model::compare::Stored;
 use crate::properties::pages_with_rows;
 use crate::model::revision::Snapshot;
-use crate::model::{Page, Project};
+use crate::model::{PageList, Project};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
@@ -97,7 +97,7 @@ pub fn files(id: &str, read: &dyn Fn(&str) -> Option<Vec<u8>>) -> Result<Files, 
 
 /// The snapshots this process took or read, by the pages or project they keep: a save takes a
 /// snapshot of a revision again only when its pages or project are others.
-static PAGES: Mutex<Vec<(Weak<Vec<Page>>, String)>> = Mutex::new(Vec::new());
+static PAGES: Mutex<Vec<(Weak<PageList>, String)>> = Mutex::new(Vec::new());
 static PROJECTS: Mutex<Vec<(Weak<Project>, String)>> = Mutex::new(Vec::new());
 
 fn known<T>(cache: &Mutex<Vec<(Weak<T>, String)>>, of: &Arc<T>) -> Option<String> {
@@ -114,7 +114,7 @@ fn remember<T>(cache: &Mutex<Vec<(Weak<T>, String)>>, of: &Arc<T>, id: &str) {
 }
 
 /// Pages of revisions and their projects found to agree ([`agree`]), while both live.
-type Pair = (Weak<Vec<Page>>, Weak<Project>);
+type Pair = (Weak<PageList>, Weak<Project>);
 static PAIRED: Mutex<Vec<Pair>> = Mutex::new(Vec::new());
 
 /// Whether the pages `r` are those of the project `b` ([`pages_with_rows`]).
@@ -123,7 +123,7 @@ fn agree(r: &Snapshot, b: &Stored) -> bool {
     if PAIRED.lock().is_ok_and(|pairs| held(&pairs)) {
         return true;
     }
-    let same = *pages_with_rows(&b.0) == **r.0;
+    let same = *pages_with_rows(&b.0) == *r.0;
     if same {
         pair(r, b);
     }
@@ -138,8 +138,8 @@ fn pair(r: &Snapshot, b: &Stored) {
 }
 
 /// The project a revision's snapshot keeps: its pages.
-fn pages_project(pages: &[Page]) -> Project {
-    Project { pages: pages.to_vec(), ..Default::default() }
+fn pages_project(pages: &PageList) -> Project {
+    Project { pages: pages.clone(), ..Default::default() }
 }
 
 /// The ID of the snapshot of `project` (made by `make` when it is no known one, or its list is not

@@ -41,7 +41,7 @@ fn edit(app: &mut App, text: &str) {
 }
 
 fn project() -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Supply", PageKind::Schematic), Page::new(2, "2", "Motors", PageKind::Schematic)], ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Supply", PageKind::Schematic), Page::new(2, "2", "Motors", PageKind::Schematic)].into(), ..Default::default() };
     prj.normalize();
     prj
 }

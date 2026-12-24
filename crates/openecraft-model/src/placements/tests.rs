@@ -4,7 +4,7 @@ use crate::symbols;
 
 /// A project with the function -Q1 (id 100, "Pump") on page 0 and its placement (id 200) on page 1.
 fn project() -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic), Page::new(2, "2", "Single line", PageKind::Schematic)], ..Project::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic), Page::new(2, "2", "Single line", PageKind::Schematic)].into(), ..Project::default() };
     prj.pages[0].symbols.push(symbol(100, "-Q1", 0, "Pump"));
     prj.pages[1].symbols.push(symbol(200, "-Q1", 100, ""));
     prj
@@ -24,6 +24,21 @@ fn a_placement_reads_its_function_and_a_function_itself() {
     assert_eq!(prj.function_place(s).map(|(page, f)| (page, f.id)), Some((0, 100)));
     assert_eq!((prj.function_of(f).id, prj.function_place(f)), (100, None));
     assert_eq!((prj.function_id(200), prj.function_id(100)), (Ok(100), Ok(100)));
+}
+
+/// The walk that follows new ids leaves out the pages without a link: one with a link of any kind is not one of them.
+#[test]
+fn new_ids_reach_a_block_and_a_switched_off_placement_alone_on_their_page() {
+    use crate::model::options::{Item, SwitchedOff};
+    let mut prj = project();
+    prj.pages[1].symbols[0] = SymbolInst { block: 100, ..symbol(200, "-Q1", 0, "") };
+    let parked = Item::Symbol(Box::new(symbol(300, "-Q1", 100, "")));
+    prj.pages.push(Page::new(3, "3", "", PageKind::Schematic));
+    prj.pages[2].switched_off.push(SwitchedOff { index: 0, item: parked });
+    prj.pages[0].symbols[0].id = 500;
+    renumbered(&mut prj, &BTreeMap::from([(100, 500)]));
+    assert_eq!(prj.pages[1].symbols[0].block, 500);
+    assert!(matches!(&prj.pages[2].switched_off[0].item, Item::Symbol(s) if s.function == 500));
 }
 
 #[test]
@@ -162,7 +177,7 @@ fn auxiliary_changes_main_functions_only() {
 #[test]
 fn a_property_of_a_function_is_read_without_a_search_for_its_placements() {
     use crate::properties::{get, keep_device_symbols, Object};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", crate::model::PageKind::Schematic)], ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", crate::model::PageKind::Schematic)].into(), ..Default::default() };
     for id in 10..13 {
         prj.pages[0].symbols.push(SymbolInst { id, tag: "-K1".into(), function_text: format!("Text {id}"), ..Default::default() });
     }

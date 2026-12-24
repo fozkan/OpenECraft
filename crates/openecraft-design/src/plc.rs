@@ -743,7 +743,7 @@ fn apply_legacy_texts(prj:&mut Project,domain:Option<&str>,texts:&[(String,Strin
         }
     }
     let mut n = 0;
-    for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| cards.contains(&s.tag) && is_plc(&symbols, s) && symbols.get(&s.sym).is_some_and(|d|d.plc_channels.is_empty())) {
+    for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| cards.contains(&s.tag))).flat_map(|p| &mut p.symbols).filter(|s| cards.contains(&s.tag) && is_plc(&symbols, s) && symbols.get(&s.sym).is_some_and(|d|d.plc_channels.is_empty())) {
         let text = if analog(s) {
             local.get(&(local_key(&s.label), s.tag.clone())).copied()
         } else {

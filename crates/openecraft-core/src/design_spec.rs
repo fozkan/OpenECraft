@@ -178,7 +178,7 @@ pub fn build(spec: &DesignSpec) -> Result<Project, String> {
     if !problems.is_empty() {
         return Err(problems.join("\n"));
     }
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: spec.name.clone(),
         description: spec.description.clone(),

@@ -48,7 +48,8 @@ impl Project {
     /// Calls `f` with every identifier and pattern of the pages and their structure boxes (also the
     /// switched-off ones), the report blocks, the pre-planning segments and the work areas.
     pub fn visit_levels(&mut self, f: &mut dyn FnMut(Held, Aspect, &mut String)) {
-        self.whole_pages_mut().for_each(|pg| visit_page(pg, f));
+        self.pages.update(|pg| visit_page(pg, f));
+        self.model_options.switched_off_pages_mut().for_each(|pg| visit_page(pg, f));
         self.model_options.lost_structures_mut().for_each(|dt| visit_structure(dt, f));
         for b in &mut self.report_blocks {
             f(Held::Level, Aspect::Function, &mut b.function);

@@ -208,7 +208,7 @@ impl IndexDb {
             symbols = Some(table.clone());
             self.db.set_input("symbols", &(), SymbolsIn(table), Durability::High);
         }
-        for (pi, (key, page)) in keys.iter().zip(&prj.pages).enumerate() {
+        for (pi, (key, page)) in keys.iter().zip(prj.pages.as_arcs()).enumerate() {
             // The type of a page that did not change may have: its scope is looked at every time.
             let scope = prj.device_scope(page);
             let held = self.pages.get(key);
@@ -216,13 +216,13 @@ impl IndexDb {
                 Some(_) if changes.is_some_and(|c| !c.page_may_differ(page.id)) => true,
                 held => {
                     self.compared += 1;
-                    held.is_some_and(|(have, _)| **have == *page)
+                    held.is_some_and(|(have, _)| Arc::ptr_eq(have, page) || have == page)
                 }
             };
             let copy = match held {
                 Some((_, had)) if kept && *had == scope => continue,
                 Some((have, _)) if kept => have.clone(),
-                _ => Arc::new(page.clone()),
+                _ => page.clone(),
             };
             self.pages.insert(*key, (copy.clone(), scope));
             self.db.set_input("page", key, PageIn(copy, scope), Durability::Low);

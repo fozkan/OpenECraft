@@ -134,6 +134,11 @@ macro_rules! project_fields {
                 if let FieldValue::field(v) = self {
                     return p.field.same(v);
                 }
+                // Page by page, also those both share: a page with a value that is not a number is refused at the first step,
+                // as its undo could not find the page equal again.
+                if let FieldValue::pages(v) = self {
+                    return p.pages.iter().eq(v);
+                }
                 match self { $(FieldValue::$f(v) => p.$f == *v),* }
             }
 
@@ -190,7 +195,7 @@ fn same_floats(f: &str, a: &Project, b: &Project) -> bool {
 project_fields!(
     format: crate::model::FileFormat,
     info: ProjectInfo,
-    pages: Vec<Page>,
+    pages: crate::model::PageList,
     sections: Vec<Section>,
     parts: Vec<Part>,
     import_sources: BTreeMap<String, openecraft_parts::Shared<serde_json::Value>>,

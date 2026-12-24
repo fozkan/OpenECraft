@@ -3,7 +3,7 @@
 use super::*;
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Star-delta starter".into(),
         description: "Fan motor 1.5 kW\nstar-delta start".into(),

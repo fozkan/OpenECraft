@@ -82,9 +82,7 @@ pub fn upgrade(prj: &mut Project, how: Upgrade) {
 /// page templates of the standards, the labels of panel items, the texts of the floor plans of
 /// rooms and the names of the plant layout set by hand.
 pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
-    for pg in &mut prj.pages {
-        page(pg, f);
-    }
+    prj.pages.update(|pg| page(pg, f));
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => page(pg, f),
         Item::Symbol(s) => symbol(s, f),

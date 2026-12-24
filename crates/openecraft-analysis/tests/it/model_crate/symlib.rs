@@ -236,7 +236,7 @@ fn merge_keeps_the_item_number_the_project_gave_a_symbol() {
 
 #[test]
 fn placed_user_symbols_work_like_built_in_ones() {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() };
     prj.symbols.push(box_symbol("user:test_placed"));
     prj.pages[0].symbols.push(SymbolInst {
         id: 2,

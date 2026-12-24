@@ -3,7 +3,7 @@ use crate::model::{DeviceData, Page, PageKind, PartRef};
 
 /// Two pages with the functions of -K1 and -K2, -K1 with a part of the project.
 fn project() -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], ..Project::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), ..Project::default() };
     for (page, id, tag) in [(0, 10, "-K1"), (1, 11, "-K1"), (1, 12, "-K2")] {
         prj.pages[page].symbols.push(SymbolInst { id, sym: "coil".into(), tag: tag.into(), function_text: format!("Text {id}"), ..Default::default() });
     }

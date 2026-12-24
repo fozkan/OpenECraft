@@ -8,7 +8,7 @@ use crate::structure::Aspect;
 const PHASES: [(f32, &str); 5] = [(24.0, "L1"), (32.0, "L2"), (40.0, "L3"), (48.0, "N"), (56.0, "PE")];
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Pump station".into(),
         description: "Two pumps with PLC control\nstructured after IEC 81346".into(),

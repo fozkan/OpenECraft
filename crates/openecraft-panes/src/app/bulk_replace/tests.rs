@@ -16,7 +16,7 @@ fn project() -> (Project, u64) {
     }
     pages[2].locked = true;
     let held = pages[3].id;
-    prj.pages = pages;
+    prj.pages = pages.into();
     (prj, held)
 }
 

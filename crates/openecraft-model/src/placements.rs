@@ -151,8 +151,9 @@ pub fn every(prj: &Project) -> impl Iterator<Item = &SymbolInst> {
     prj.pages.iter().flat_map(|p| &p.symbols).chain(parked(prj))
 }
 
-/// [`every`] to change them.
-fn every_mut(prj: &mut Project) -> impl Iterator<Item = &mut SymbolInst> {
+/// The symbols of [`every`] on a page or in an item with a placement or a terminal on the block of
+/// another, to change them.
+fn linked_mut(prj: &mut Project) -> impl Iterator<Item = &mut SymbolInst> {
     fn on_page(pg: &mut Page) -> impl Iterator<Item = &mut SymbolInst> {
         pg.symbols.iter_mut().chain(pg.switched_off.iter_mut().flat_map(|s| s.item.symbols_mut()))
     }
@@ -164,7 +165,8 @@ fn every_mut(prj: &mut Project) -> impl Iterator<Item = &mut SymbolInst> {
         };
         page.into_iter().flatten().chain(item.into_iter().flatten())
     });
-    prj.pages.iter_mut().flat_map(on_page).chain(off)
+    let linked = |s: &SymbolInst| s.is_placement() || s.block != 0;
+    prj.pages.iter_mut().filter(move |pg| pg.symbols.iter().any(linked) || !pg.switched_off.is_empty()).flat_map(on_page).chain(off)
 }
 
 /// The symbols with the hidden ids `ids`, on the pages or switched off, in one pass.
@@ -219,7 +221,7 @@ fn take_rows(prj: &mut Project, to: u64, source: &Project, from: u64) {
 }
 
 fn symbol_mut(prj: &mut Project, id: u64) -> Option<&mut SymbolInst> {
-    prj.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == id)
+    prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id)
 }
 
 /// Whether the symbol `sym` can be a further placement on page `page`: drawn in single-line or as an overview, on an
@@ -475,7 +477,7 @@ impl Follow {
         if self.is_empty() {
             return;
         }
-        for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| self.mains.contains(&s.id)) {
+        for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| self.mains.contains(&s.id))).flat_map(|p| &mut p.symbols).filter(|s| self.mains.contains(&s.id)) {
             s.auxiliary = false;
         }
         if self.tags.is_empty() && self.heirs.is_empty() {
@@ -485,7 +487,7 @@ impl Follow {
         let gone = by_id(before, &self.heirs.keys().copied().collect());
         // The devices whose main role went to another function than the heir.
         let led: HashSet<String> = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| self.mains.contains(&s.id)).map(|s| s.tag.clone()).collect();
-        for s in every_mut(prj).filter(|s| s.is_placement()) {
+        for s in linked_mut(prj).filter(|s| s.is_placement()) {
             if let Some(tag) = tags.get(&s.id) {
                 s.set_tag((*tag).clone());
             }
@@ -559,10 +561,10 @@ pub fn remap(page: &mut Page, new: impl Fn(u64) -> Option<u64>) {
 /// symbol has the old one now, and the placements take the device tags of their functions.
 pub fn renumbered(prj: &mut Project, new: &BTreeMap<u64, u64>) {
     let taken: HashSet<u64> = every(prj).map(|s| s.id).filter(|id| new.contains_key(id)).collect();
-    for s in every_mut(prj).filter(|s| s.is_placement() && !taken.contains(&s.function)) {
+    for s in linked_mut(prj).filter(|s| s.is_placement() && !taken.contains(&s.function)) {
         s.function = new.get(&s.function).copied().unwrap_or(s.function);
     }
-    for s in every_mut(prj).filter(|s| s.block != 0 && !taken.contains(&s.block)) {
+    for s in linked_mut(prj).filter(|s| s.block != 0 && !taken.contains(&s.block)) {
         s.block = new.get(&s.block).copied().unwrap_or(s.block);
     }
     // A link the paste of a macro made again beside the one that now names the new id is there once.
@@ -571,7 +573,7 @@ pub fn renumbered(prj: &mut Project, new: &BTreeMap<u64, u64>) {
         crate::model::jumper_links::dedup(&mut data.links);
     }
     let tags: HashMap<u64, String> = by_id(prj, &new.values().copied().collect()).into_iter().map(|(id, s)| (id, s.tag.clone())).collect();
-    for s in every_mut(prj).filter(|s| s.is_placement()) {
+    for s in linked_mut(prj).filter(|s| s.is_placement()) {
         if let Some(tag) = tags.get(&s.function).filter(|tag| **tag != s.tag) {
             s.set_tag(tag.clone());
         }

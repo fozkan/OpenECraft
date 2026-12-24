@@ -12,7 +12,7 @@ fn project() -> Project {
         }
         pg
     };
-    prj.pages = vec![page("1", "POWER", "CAB1", "EFS"), page("2", "POWER", "CAB1", "EFS"), page("3", "CONTROL", "CAB1", "LPS")];
+    prj.pages = vec![page("1", "POWER", "CAB1", "EFS"), page("2", "POWER", "CAB1", "EFS"), page("3", "CONTROL", "CAB1", "LPS")].into();
     prj.structures.define(Aspect::Function, "POWER", "Power supply");
     prj.structures.define(Aspect::Function, "POWER.1", "");
     prj.structures.define(Aspect::Location, "CAB1", "Control cabinet");

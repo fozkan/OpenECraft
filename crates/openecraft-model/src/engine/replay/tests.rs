@@ -32,7 +32,7 @@ fn project() -> Project {
     page.id = PAGE;
     page.symbols = vec![symbol(11, 10.0), symbol(12, 20.0), symbol(13, 30.0)];
     page.texts = vec![text(17, "Pump", 3.5)];
-    Project { pages: vec![page], ..Default::default() }
+    Project { pages: vec![page].into(), ..Default::default() }
 }
 
 /// Replays `lines` over `p` and gives the report.

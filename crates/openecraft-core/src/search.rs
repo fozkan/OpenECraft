@@ -356,7 +356,10 @@ pub fn replace(prj: &mut Project, q: &Query, with: &str) -> usize {
             n += 1;
         }
     };
-    for pg in prj.pages.iter_mut().filter(|pg| !pg.locked) {
+    prj.pages.update(|pg| {
+        if pg.locked {
+            return;
+        }
         if q.wants(Kind::Page) {
             swap(&mut pg.description);
         }
@@ -366,7 +369,7 @@ pub fn replace(prj: &mut Project, q: &Query, with: &str) -> usize {
         if q.wants(Kind::Text) {
             pg.texts.iter_mut().for_each(|t| swap(&mut t.text));
         }
-    }
+    });
     if q.wants(Kind::Description) {
         prj.devices.values_mut().for_each(|d| swap(&mut d.description));
         prj.cables.iter_mut().for_each(|c| swap(&mut c.description));

@@ -50,7 +50,7 @@ fn pdm_documents_and_project() {
 
 /// Pages `=A1/1` and `=A2/1` and a page `5` without structure.
 fn shared_names() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     for (function, name) in [("A1", "1"), ("A2", "1"), ("", "5")] {
         let id = prj.new_id();
         let mut pg = crate::model::Page::new(id, name, "", crate::model::PageKind::Schematic);

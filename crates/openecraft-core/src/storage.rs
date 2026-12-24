@@ -860,7 +860,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
     let mut files = Files::new();
     let mut index = Index { layout: LAYOUT, ..Default::default() };
     // Pages with unique ids are files of their own; otherwise they stay in the index.
-    let unique = |pages: &[Page]| pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() == pages.len();
+    let unique = |pages: &crate::model::PageList| pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() == pages.len();
     let own_pages = unique(&prj.pages);
     let before: BTreeMap<u64, &Page> = last.filter(|last| unique(&last.pages)).map(|last| last.pages.iter().map(|pg| (pg.id, pg)).collect()).unwrap_or_default();
     let unchanged = |pg: &Page, was: &Page| pg == was && !moved.on(pg) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
@@ -1459,7 +1459,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
             structure_refs::carry_segments(&own.structures, &from.structures, &mut out.preplanning.segments);
         }
     }
-    out.pages = pages;
+    out.pages = pages.into();
     // The working copy goes on as the client it is, after the ids of its client it now holds.
     (out.client, out.next_id, out.id_floor) = (prj.client, prj.next_id, prj.id_floor.clone());
     // Client 0 (a subproject) keeps its counter in the files: one another program raised stays.

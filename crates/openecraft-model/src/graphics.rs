@@ -177,10 +177,7 @@ pub fn define_line_type(prj: &mut Project, def: LineTypeDef) -> Result<(), Strin
     for l in prj.layers.iter_mut().filter(|l| l.line_type_name == def.name) {
         l.line_type = if solid { LineType::Solid } else { LineType::Dashed };
     }
-    for pg in prj.whole_pages_mut() {
-        if !pg.graphics().shapes().iter().any(|s| s.line_type == def.name) {
-            continue;
-        }
+    for pg in prj.whole_pages_mut_if(|pg| pg.graphics().shapes().iter().any(|s| s.line_type == def.name)) {
         for s in pg.graphics_mut().shapes_mut().iter_mut().filter(|s| s.line_type == def.name) {
             s.dashed = !solid;
         }
@@ -224,10 +221,7 @@ pub fn remove_line_type(prj: &mut Project, name: &str) -> Result<usize, String> 
         l.line_type_name.clear();
         users += 1;
     }
-    for pg in prj.whole_pages_mut() {
-        if !pg.graphics().shapes().iter().any(|s| s.line_type == name) {
-            continue;
-        }
+    for pg in prj.whole_pages_mut_if(|pg| pg.graphics().shapes().iter().any(|s| s.line_type == name)) {
         for s in pg.graphics_mut().shapes_mut().iter_mut().filter(|s| s.line_type == name) {
             s.line_type.clear();
             users += 1;
@@ -450,7 +444,7 @@ fn page_layer_fields(pg: &mut Page, f: &mut dyn FnMut(&mut String)) {
 /// Every layer an item or a text of the project names: of the pages, of what switched-off options hold, of the page
 /// templates and of the property arrangements.
 fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
-    prj.pages.iter_mut().for_each(|pg| page_layer_fields(pg, &mut f));
+    prj.pages.update(|pg| page_layer_fields(pg, &mut f));
     prj.each_switched_off_mut(&mut |item| match item {
         Item::Page(pg) => page_layer_fields(pg, &mut f),
         Item::Symbol(s) => symbol_layer_fields(s, &mut f),

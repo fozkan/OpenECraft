@@ -11,7 +11,7 @@ fn panel_layout_pages_are_gathered_by_enclosure_where_the_first_one_is() {
             Page::new(3, "2", "", PageKind::Schematic),
             Page::new(4, "9", "", PageKind::Drilling(20)),
             Page::new(5, "8.1", "", PageKind::Model(10)),
-        ],
+        ].into(),
         ..Default::default()
     };
     let panels = |list: &[(u64, &[usize])]| PageRow::Panels(list.iter().map(|(e, p)| PanelPages { enclosure: *e, pages: p.to_vec() }).collect());
@@ -54,7 +54,7 @@ fn the_view_shows_the_page_tree_with_depths() {
     let mut prj = sample::demo_project();
     prj.structures.page_tree = vec!["location".into(), "document".into()];
     prj.structures.define_code("document", "EFS", "Circuit diagrams", None);
-    for pg in &mut prj.pages[1..3] {
+    for pg in prj.pages.iter_mut().skip(1).take(2) {
         pg.location = "CAB1".into();
         pg.designation.insert("document".into(), "EFS".into());
     }

@@ -960,7 +960,7 @@ impl super::Project {
     /// Drops the loaded drawings of the pages on disk for which `keep` is false
     /// ([`Page::unload_graphics`]); returns how many.
     pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
-        self.pages.iter_mut().filter(|pg| !keep(pg.id)).map(|pg| usize::from(pg.unload_graphics(of))).sum()
+        self.pages.iter_mut().filter(|pg| !keep(pg.id) && pg.disk.as_deref().is_some_and(|cell| cell.is_loaded() && cell.is_of(of))).map(|pg| usize::from(pg.unload_graphics(of))).sum()
     }
 
     /// Puts the drawings the pages hold in memory on disk where `binder` names a file that holds
@@ -968,9 +968,10 @@ impl super::Project {
     /// stays loaded); returns how many.
     pub fn bind_graphics(&mut self, binder: &Binder<'_>) -> usize {
         let mut bound = 0;
-        for pg in self.pages.iter_mut().filter(|pg| pg.disk.is_none()) {
-            if let Some((source, hash, keep)) = binder(pg) {
-                bound += usize::from(pg.bind_graphics(source, hash, keep));
+        for i in 0..self.pages.len() {
+            // Asked before the page is taken to change: most have no file and stay shared.
+            if let Some((source, hash, keep)) = self.pages.get(i).filter(|pg| pg.disk.is_none()).and_then(binder) {
+                bound += usize::from(self.pages[i].bind_graphics(source, hash, keep));
             }
         }
         bound

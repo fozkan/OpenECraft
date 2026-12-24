@@ -12,7 +12,7 @@ fn user_symbol(labels: &[&str]) -> UserSymbol {
 
 /// A project with the user symbol `user:box` of three points placed as -A1 (id 10).
 fn project() -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic)], ..Project::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic)].into(), ..Project::default() };
     prj.symbols.push(user_symbol(&["1", "2", "3"]));
     let mut s = SymbolInst { id: 10, sym: "user:box".into(), pins: vec!["1".into(), "2".into(), "3".into()], ..Default::default() };
     s.set_tag("-A1");

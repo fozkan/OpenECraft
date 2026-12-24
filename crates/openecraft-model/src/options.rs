@@ -152,7 +152,7 @@ impl ModelOptions {
 
 /// The content of `pages` and `options` that is not in effect: the switched-off pages, the lost
 /// content and the switched-off items of every page. A page stands for what is in effect on it.
-pub(crate) fn switched_off_in<'a>(pages: &'a [Page], options: &'a ModelOptions) -> impl Iterator<Item = &'a Item> {
+pub(crate) fn switched_off_in<'a>(pages: &'a PageList, options: &'a ModelOptions) -> impl Iterator<Item = &'a Item> {
     let held = || options.switched_off_pages.iter().chain(&options.lost).map(|p| &p.item);
     let of_pages = held().filter_map(|item| match item {
         Item::Page(pg) => Some(&**pg),
@@ -227,7 +227,7 @@ impl Project {
         for p in self.model_options.switched_off_pages.iter_mut().chain(&mut self.model_options.lost) {
             f(&mut p.item);
         }
-        for s in self.whole_pages_mut().flat_map(|pg| &mut pg.switched_off) {
+        for s in self.whole_pages_mut_if(|pg| !pg.switched_off.is_empty()).flat_map(|pg| &mut pg.switched_off) {
             f(&mut s.item);
         }
     }
@@ -244,6 +244,11 @@ impl Project {
     /// [`Self::whole_pages`] to change them.
     pub fn whole_pages_mut(&mut self) -> impl Iterator<Item = &mut Page> {
         self.pages.iter_mut().chain(self.model_options.switched_off_pages_mut())
+    }
+
+    /// The pages of [`Self::whole_pages_mut`] that `is` picks: the others are not copied where they are shared.
+    pub fn whole_pages_mut_if<'a>(&'a mut self, is: impl Fn(&Page) -> bool + Copy + 'a) -> impl Iterator<Item = &'a mut Page> {
+        self.pages.iter_mut().filter(move |pg| is(pg)).chain(self.model_options.switched_off_pages_mut().filter(move |pg| is(pg)))
     }
 
     /// The switched-off pages with the place each has in the list of pages (it stands before the page of
@@ -292,9 +297,8 @@ impl Project {
 
     /// Every symbol of the project, those of inactive options too, to change it.
     pub fn each_symbol_mut(&mut self, f: &mut dyn FnMut(&mut SymbolInst)) {
-        for s in self.whole_pages_mut().flat_map(|pg| &mut pg.symbols) {
-            f(s);
-        }
+        self.pages.update(|pg| pg.symbols.iter_mut().for_each(&mut *f));
+        self.model_options.switched_off_pages_mut().flat_map(|pg| &mut pg.symbols).for_each(&mut *f);
         self.each_switched_off_mut(&mut |item| {
             if let Item::Symbol(s) = item {
                 f(s);
@@ -894,8 +898,8 @@ pub fn settle(prj: &mut Project) -> usize {
     let leave = prj.pages.iter().any(|pg| off.contains(&pg.id)) && !prj.pages.iter().all(|pg| off.contains(&pg.id));
     if leave || !moved.is_empty() {
         let order = page_order(prj, []);
-        let (gone, stay): (Vec<Page>, Vec<Page>) = std::mem::take(&mut prj.pages).into_iter().partition(|pg| leave && off.contains(&pg.id));
-        prj.pages = stay;
+        let gone: Vec<Page> = prj.pages.iter().filter(|pg| leave && off.contains(&pg.id)).cloned().collect();
+        prj.pages.retain(|pg| !leave || !off.contains(&pg.id));
         moved.extend(gone.iter().map(|pg| pg.id));
         prj.model_options.switched_off_pages.extend(gone.into_iter().map(|pg| Parked { page: 0, index: 0, item: Item::Page(Box::new(pg)), order: Vec::new() }));
         // Every switched-off page by its place among all pages, whatever was switched before: switching back gives the
@@ -911,10 +915,12 @@ pub fn settle(prj: &mut Project) -> usize {
         prj.model_options.switched_off_pages.sort_by_key(|p| place.get(&p.item.id()).copied());
     }
     let mut n = moved.len();
-    for pg in prj.whole_pages_mut() {
+    let mut place = |pg: &mut Page| {
         let items = settle_page(pg, &off);
         n += if moved.contains(&pg.id) { 0 } else { items };
-    }
+    };
+    prj.pages.update(&mut place);
+    prj.model_options.switched_off_pages_mut().for_each(place);
     n
 }
 
@@ -931,7 +937,7 @@ pub(crate) fn follow_parked(prj: &mut Project, before: &ModelOptions, after: &Mo
     let keep = |p: &Parked| !gone.contains(&p.item.id());
     prj.model_options.switched_off_pages.retain(keep);
     prj.model_options.lost.retain(keep);
-    prj.whole_pages_mut().for_each(|pg| pg.switched_off.retain(|s| !gone.contains(&s.item.id())));
+    prj.whole_pages_mut_if(|pg| !pg.switched_off.is_empty()).for_each(|pg| pg.switched_off.retain(|s| !gone.contains(&s.item.id())));
     for p in come {
         let list = if matches!(p.item, Item::Page(_)) { &mut prj.model_options.switched_off_pages } else { &mut prj.model_options.lost };
         list.push(p);
@@ -941,7 +947,8 @@ pub(crate) fn follow_parked(prj: &mut Project, before: &ModelOptions, after: &Mo
 /// Gives the lost items whose page is there (again) to their page.
 fn place_lost(prj: &mut Project) {
     for p in std::mem::take(&mut prj.model_options.lost) {
-        let home = (p.page != 0 && !matches!(p.item, Item::Page(_))).then(|| prj.whole_pages_mut().find(|pg| pg.id == p.page)).flatten();
+        let on = p.page;
+        let home = (on != 0 && !matches!(p.item, Item::Page(_))).then(|| prj.whole_pages_mut_if(move |pg| pg.id == on).next()).flatten();
         match home {
             Some(pg) => pg.switched_off.push(SwitchedOff { index: p.index, item: p.item }),
             None => prj.model_options.lost.push(p),
@@ -965,7 +972,7 @@ fn set_copies_apart(prj: &mut Project) {
         }
         prj.model_options.switched_off_pages.push(p);
     }
-    for pg in prj.whole_pages_mut() {
+    for pg in prj.whole_pages_mut_if(|pg| !pg.switched_off.is_empty()) {
         let boxes: HashSet<u64> = pg.macro_boxes.iter().map(|b| b.id).collect();
         pg.switched_off.retain(|s| {
             // The box of a macro belongs to its page: a page copied without new ids for it may repeat its id.

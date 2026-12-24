@@ -185,7 +185,7 @@ fn a_text_changed_at_a_symbol_is_kept_on_a_save_until_its_scheme_is_removed() {
     let kept = |prj: &Project| prj.switched_off().any(|item| item.symbols().iter().any(|s| s.props[0].local));
     assert!(kept(&off) && kept(&Project::read_json(&off.to_json()).unwrap()));
     let mut revision = Project::default();
-    revision.revisions.push(openecraft_core::revision::Revision { pages: openecraft_core::revision::Snapshot(std::sync::Arc::new(vec![page])), ..Default::default() });
+    revision.revisions.push(openecraft_core::revision::Revision { pages: openecraft_core::revision::Snapshot(std::sync::Arc::new(vec![page].into())), ..Default::default() });
     assert!(read(&revision).revisions[0].pages.0[0].symbols[0].props[0].local);
     // Without its scheme there is nothing to keep the text from.
     remove_scheme(&mut prj, "Mine");

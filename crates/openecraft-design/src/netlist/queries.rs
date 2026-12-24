@@ -327,7 +327,7 @@ impl NetQueries {
         // The pages that changed or came, and those that changed or left as they were before.
         let mut fresh = HashSet::new();
         let mut left = Vec::new();
-        for p in &prj.pages {
+        for p in prj.pages.as_arcs() {
             // Ids of old files may repeat or be 0: the next free key stands in.
             let mut key = p.id;
             while !seen.insert(key) {
@@ -336,13 +336,12 @@ impl NetQueries {
             let kept = changes.is_some_and(|c| !c.page_may_differ(p.id)) && self.pages.contains_key(&key);
             if !kept {
                 self.compared += 1;
-                if self.pages.get(&key).is_none_or(|have| **have != *p) {
-                    let new = Arc::new(p.clone());
-                    if let Some(old) = self.pages.insert(key, new.clone()) {
+                if self.pages.get(&key).is_none_or(|have| !Arc::ptr_eq(have, p) && have != p) {
+                    if let Some(old) = self.pages.insert(key, p.clone()) {
                         left.push((key, old));
                     }
                     fresh.insert(key);
-                    self.db.set_input("page", &key, new, Durability::Low);
+                    self.db.set_input("page", &key, p.clone(), Durability::Low);
                 }
             }
             list.push((key, prj.analysed(p)));

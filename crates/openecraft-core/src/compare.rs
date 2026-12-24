@@ -396,7 +396,7 @@ fn page_name(pg: &Page) -> String {
 /// Differences of `current` to `other`.
 pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     let mut out = Vec::new();
-    for pc in crate::revision::compare(&crate::properties::pages_with_rows(other), &crate::properties::pages_with_rows(current)) {
+    for pc in crate::revision::compare(&*crate::properties::pages_with_rows(other), &*crate::properties::pages_with_rows(current)) {
         let page = current.pages.iter().chain(other.pages.iter()).find(|p| p.id == pc.page_id);
         let whole = pc.changes.iter().find(|c| c.what == "Page" && c.kind != ChangeKind::Modified);
         let kind = whole.map(|c| c.kind).unwrap_or(ChangeKind::Modified);
@@ -508,13 +508,13 @@ impl Links {
             c.remap_connections(|id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
         }
         for &(id, function) in &self.away {
-            let Some(s) = to.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
+            let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
             s.function = self.symbols.get(&function).copied().unwrap_or(function);
             let linked = s.clone();
             if to.function_place(&linked).is_some() {
                 continue;
             }
-            if let Some(s) = to.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == id) {
+            if let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) {
                 s.function = function;
                 crate::placements::detach_lone(&mut [s], from, crate::properties::row_texts);
             }

@@ -261,13 +261,14 @@ fn delete(prj: &mut Project, tags: &BTreeSet<String>, mut items: BTreeSet<(usize
         symbols.extend(page.symbols.iter().filter(|s| tags.contains(&s.tag)).map(|s| (pi, s.id)));
     }
     let mut done = Deleted::default();
-    for (pi, page) in prj.pages.iter_mut().enumerate() {
+    for pi in 0..prj.pages.len() {
+        let page = &prj.pages[pi];
         let ids: BTreeSet<u64> = symbols.iter().filter(|g| g.0 == pi).map(|g| g.1).collect();
         let n = page.symbols.iter().filter(|s| ids.contains(&s.id)).count();
         if !page.is_editable() {
             done.kept += n;
         } else if n > 0 {
-            page.symbols.retain(|s| !ids.contains(&s.id));
+            prj.pages[pi].symbols.retain(|s| !ids.contains(&s.id));
             done.symbols += n;
         }
     }

@@ -251,7 +251,7 @@ fn neighbours_keep_the_references_to_their_own_placements() {
     prj.pages = vec![
         page("1", PageKind::Schematic, vec![symbol(7, "coil", 200., 200., 0), symbol(8, "no", 100., 100., 0), symbol(9, "no", 108., 100., 0)]),
         page("2", PageKind::Overview, vec![symbol(18, "no", 100., 60., 8), symbol(19, "no", 100., 100., 9)]),
-    ];
+    ].into();
     let idx = Index::build(&prj);
     let ids = |i: usize| {
         let s = &prj.pages[0].symbols[i];

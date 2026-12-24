@@ -38,7 +38,7 @@ pub fn structured_bench_project(pages: usize, seed: u64) -> Project {
 }
 
 fn bench(pages: usize, seed: u64, structured: bool) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo { name: format!("Benchmark {pages} pages"), company: "OpenECraft".into(), creator: "OpenECraft".into(), date: "2026-11-30".into(), revision: "A".into(), ..Default::default() };
     prj.apply_preset(crate::potentials::Preset::Iec60204);
     prj.wire_colors = true;
@@ -140,7 +140,7 @@ const BIG_CELLS: usize = 100;
 /// texts and a reference drawing of 20,000 lines and circles on a black layer, in a grid
 /// of [`BIG_CELLS`] × [`BIG_CELLS`] cells. `seed` varies the symbols.
 pub fn big_page_project(seed: u64) -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo { name: "Benchmark page of 100,000 entities".into(), company: "OpenECraft".into(), creator: "OpenECraft".into(), date: "2026-12-07".into(), revision: "A".into(), ..Default::default() };
     prj.apply_preset(crate::potentials::Preset::Iec60204);
     let page = add_page(&mut prj, "1", "Dense page", PageKind::Schematic);

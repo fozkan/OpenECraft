@@ -854,7 +854,7 @@ fn define_page_type(prj: &mut Project, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("No page type {}", key));
         }
         // Pages of a removed type take the built-in type of their kind.
-        prj.whole_pages_mut().filter(|p| p.type_key == key).for_each(|p| p.type_key.clear());
+        prj.whole_pages_mut_if(|p| p.type_key == key).for_each(|p| p.type_key.clear());
         return Ok(json!({ "removed": key }));
     }
     if key.is_empty() || !key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {

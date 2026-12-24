@@ -47,7 +47,7 @@ fn each_set_has_the_national_letters() {
 #[test]
 fn placed_national_symbols_are_numbered_with_their_letters() {
     use openecraft_core::model::{Page, PageKind, Project};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() };
     let ctx = openecraft_core::ops::PlaceCtx::default();
     let place = |prj: &mut Project, key: &str| {
         let s = openecraft_core::ops::new_symbol(prj, 0, &ctx, builtin(key).unwrap(), openecraft_core::geom::p(40.0, 40.0), 0, false);
@@ -119,7 +119,7 @@ fn swiss_terminals_stand_for_their_iec_terminals() {
 #[test]
 fn swiss_terminals_number_the_strip_with_the_iec_ones() {
     use openecraft_core::model::{Page, PageKind, Project};
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() };
     // The strip placed last goes on counting, as in the editor (#743).
     let mut ctx = openecraft_core::ops::PlaceCtx::default();
     let mut place = |key: &str| {

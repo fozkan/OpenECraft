@@ -218,6 +218,11 @@ edit recomputes the connections of the pages that show that device only.
 first. Today each query database keeps its own copy of every page (net, index, panels), `History`'s engine another and
 the session one more, and `Session::snapshot` deep-clones all of them. Test: a snapshot of 2,000 pages allocates no
 page; an edit copies one page.
+Status (2026-12-24): the pages are built, the record groups (devices, strips) are left. `Project::pages` is a `PageList`
+(`model/page_list.rs`), and the query inputs, `History`, `Session::snapshot`, the release snapshots and `Reader::view` hold
+its pages. On 2,000 pages (`--bench reads`) the pages for a declared check take 0.1 ms instead of a copy of 36 ms, and
+comparing them after an unrelated edit under 0.01 ms instead of 21 ms. A copy of the whole project still takes about 10 ms there:
+that is the tables beside the pages.
 
 **PR E6 (M). Results cache keyed by file hashes** (with 2.11 and 3.27, one cache layer). The results of each page (its
 scan, index entries, local findings) are stored in `.cache/results/` keyed by the hashes of every input the query read (its engineering file from the
@@ -269,7 +274,7 @@ whoever builds them before A1 merges. 2.11 (results cache) needs the stable inpu
   agree owners; 1.3 should build on A1's token rather than invent its own.
 - **WASM.** No threads in the browser until 1.6; queries must run single threaded and without `std::thread`; keep
   `cfg(target_arch)` out of the crate (AGENTS.md rule).
-- **Memory.** Memo tables for 5,000 pages and several copies of each page; Arc sharing (E5) and the eviction rule (E7).
+- **Memory.** Memo tables for 5,000 pages and (until E5) several copies of each page; Arc sharing (E5, pages done) and the eviction rule (E7).
 
 ## Tests per step (summary)
 

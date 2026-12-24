@@ -8,7 +8,7 @@ use super::*;
 use crate::pinout::{self, Side};
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Connector handling".into(),
         description: "Circular, D-sub and IDC connectors\nwith ribbon cable".into(),

@@ -453,7 +453,7 @@ refer to each other (the registry kinds take an `&Analysis`).
   text output (`openecraft_session::worker` has the check).
 - Analysis beside the window (roadmap 1.3): a `Session` with a runner (`Session::set_runner`, given by the editor
   where there are threads) builds the structure of the analysis (netlists, index, wiring, panels) as a job under
-  one `Slots` key on a copy of the project and of the queries (with the change set since their last build). The
+  one `Slots` key on a copy of the project (which shares its pages) and of the queries (with the change set since their last build). The
   job reports each step and stops at the next one once a newer revision cancelled it (`Step` progress, an unwind
   the job catches). It also makes the tables of the reports the views asked for (`Session::report`; a report not
   made yet is a job of its own and gives `None`, or the table before, until it is ready). Its result is adopted
@@ -768,7 +768,12 @@ runs only that part (about a minute at 500 pages on an idle machine), `forms` on
   (`history.rs`, a thin wrapper over `engine`) applies them as steps. Nothing finds a change by
   comparing the open project afterwards (2.3's last pull request removed `History::track`,
   `track_as`, `amend` and `Prj::legacy_mut`). Heavy payloads (part models, embedded documents) are shared
-  with `Arc` so that copies stay cheap. Derived state is written in one of four places, each
+  with `Arc` so that copies stay cheap, and so are the pages: `Project::pages` is a `PageList`
+  (`model/page_list.rs`), whose clone copies no page and which copies a shared page when it is
+  changed. The committed project, `Session::snapshot`, the inputs of the queries and the project a
+  declared check or report gets (`Reader::view`) hold the same pages. A walk with `iter_mut` copies every
+  shared page it is handed: pick the pages first (`iter_mut().filter(…)`, `.find(…)`,
+  `Project::whole_pages_mut_if`), or use `PageList::update` when only the change itself tells. Derived state is written in one of four places, each
   before the history starts or inside a step: `Project::normalize` and the working copy of a
   project folder run on the project before `History::new` / `History::replace`; the client
   number a project takes when it becomes a working copy later (`Session::work_on_copy`) is

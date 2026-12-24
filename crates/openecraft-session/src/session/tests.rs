@@ -56,6 +56,31 @@ fn definition_points_follow_their_wire_in_the_step_that_changes_it() {
     assert!(!s.dirty());
 }
 
+/// Roadmap 2.4, PR E5: the project shown, the committed one and a snapshot share the pages no step changed,
+/// through commits, undo and the rename of a device.
+#[test]
+fn the_session_and_its_history_share_the_pages_no_step_changed() {
+    let mut s = Session::new(demo_project(), None);
+    let copied = |s: &Session| {
+        let (a, b) = (s.prj.pages.as_arcs(), s.history.committed().pages.as_arcs());
+        a.iter().zip(b).filter(|(a, b)| !std::sync::Arc::ptr_eq(a, b)).count()
+    };
+    assert_eq!(copied(&s), 0);
+    s.prj.test_edit().pages[2].description = "Edited".into();
+    s.commit(true);
+    assert!(copied(&s) <= 1, "{}", copied(&s));
+    s.undo();
+    s.redo();
+    assert!(copied(&s) <= 1, "{}", copied(&s));
+    let tag = s.prj.pages.iter().flat_map(|pg| &pg.symbols).find(|sym| s.prj.names.contains_key(sym.tag.as_str())).unwrap().tag.clone();
+    let named = s.prj.pages.iter().filter(|pg| pg.symbols.iter().any(|sym| sym.tag == tag)).count();
+    openecraft_core::ops::rename_device(&mut s.prj.test_edit(), &tag, "-Q99");
+    s.commit(true);
+    assert!(named < s.prj.pages.len() && copied(&s) <= 1 + named, "{} of {named}", copied(&s));
+    let snapshot = s.snapshot(&openecraft_api::Plugins::default());
+    assert!(snapshot.prj.pages.as_arcs().iter().zip(s.prj.pages.as_arcs()).all(|(a, b)| std::sync::Arc::ptr_eq(a, b)));
+}
+
 /// Roadmap 2.34: an object deleted in the editor takes the accepted message about it along in the same undo step; undo
 /// brings both back.
 #[test]
@@ -300,7 +325,7 @@ fn pages_with_contents_ask_and_released_or_locked_ones_cannot_be_deleted() {
     assert!(!s.may_delete_page(full, true), "locked by another user");
     s.prj.test_edit().pages[full].locked = true;
     assert!(!s.may_delete_page(full, false), "released");
-    let empty = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], ..Default::default() };
+    let empty = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), ..Default::default() };
     let s = Session::new(empty, None);
     assert_eq!(s.page_items(1), 0, "an empty page is deleted without asking");
     let mut regions = s.prj.clone();
@@ -338,7 +363,7 @@ fn deleting_a_page_counts_its_drawn_items_and_its_document() {
     *pg.graphics_mut().document_mut() = Some(Document::new("a.txt", b"a"));
     let mut only_drawing = Page::new(5, "2", "", PageKind::Schematic);
     only_drawing.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
-    let s = Session::new(Project { pages: vec![pg, only_drawing, Page::new(8, "3", "", PageKind::Schematic)], ..Default::default() }, None);
+    let s = Session::new(Project { pages: vec![pg, only_drawing, Page::new(8, "3", "", PageKind::Schematic)].into(), ..Default::default() }, None);
     assert_eq!(s.page_items(0), 5, "a shape, a dimension, an image, a reference drawing and the document");
     assert_eq!(s.page_items(1), 1, "a page holding only a reference drawing asks");
     assert_eq!(s.page_items(2), 0);
@@ -4364,6 +4389,31 @@ fn an_edit_whose_ops_do_not_fit_is_taken_back_and_told_and_undo_loses_nothing() 
     assert!(!s.dirty(), "nothing changed, nothing to save");
     s.undo();
     assert_eq!(json(&s.prj), opened, "undo loses nothing");
+}
+
+/// A symbol at no finite place (an import before numbers were checked) makes the edits of its own page not fit, not
+/// those of the others: the history and the session share the page.
+#[test]
+fn edits_beside_a_page_with_a_value_that_is_no_number_are_steps() {
+    use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
+    let json = |p: &Project| serde_json::to_value(p).unwrap();
+    let mut prj = demo_project();
+    let pages: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].symbols.len() > 1).collect();
+    prj.pages[pages[0]].symbols[0].pos.x = f32::NAN;
+    let opened = json(&prj);
+    let mut s = Session::new(prj, None);
+    let other = s.prj.pages[pages[1]].symbols[1].id;
+    for x in [5.0, 9.0] {
+        let op = TypedOp::set(&s.prj, other, PropRef::SymbolPos, Value::Pos(openecraft_core::geom::p(x, 7.0))).unwrap();
+        s.apply_ops(vec![Op::Typed(op)]).unwrap();
+        assert!(s.commit(true));
+        assert_eq!(s.take_notes(), Vec::<String>::new());
+        assert_eq!(s.prj.pages[pages[1]].symbols[1].pos.x, x);
+    }
+    s.undo();
+    assert_eq!(s.prj.pages[pages[1]].symbols[1].pos.x, 5.0);
+    s.undo();
+    assert_eq!(json(&s.prj), opened);
 }
 
 #[test]

@@ -134,7 +134,7 @@ pub fn replace_device_part(prj:&mut Project,tag:&str,old:&str,new:&str) {
     let mut changed=false;
     for part in device.parts.iter_mut().filter(|p|p.number==old && !p.total) {part.number=new.into();changed=true;}
     if !changed {return;}
-    for symbol in prj.pages.iter_mut().flat_map(|p|&mut p.symbols).filter(|s|s.tag==tag) {
+    for symbol in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|p|&mut p.symbols).filter(|s|s.tag==tag) {
         if symbol.values.get("function.part_number").is_some_and(|n|n==old) {symbol.values.insert("function.part_number".into(),new.into());}
     }
 }
@@ -221,7 +221,7 @@ fn replace_rows(prj: &mut Project, db: &PartsDb, tag: &str, old: &str, part: &Pa
     dev.parts = rows;
     if !dev.parts.iter().any(|r| r.number == old) {
         // The binding is function data: a further placement holds none.
-        for f in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|f| f.tag == tag && !f.is_placement()) {
+        for f in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|p| &mut p.symbols).filter(|f| f.tag == tag && !f.is_placement()) {
             if f.values.get("function.part_number").is_some_and(|n| n == old) {
                 f.values.insert("function.part_number".into(), new.into());
             }
@@ -816,7 +816,7 @@ pub fn keep_templates(prj: &mut Project, db: Option<&PartsDb>, tag: &str) -> usi
     let (_, placed, paired) = pair_indexed(prj, db, tag, placed_in_order(prj, tag));
     let kept: BTreeMap<u64, u32> = placed.iter().zip(&paired).filter(|(f, _)| f.channel.is_none()).map(|(f, i)| (f.id, i.map_or(0, |i| i as u32 + 1))).collect();
     let mut changed = 0;
-    for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.tag == tag && !s.is_placement()) {
+    for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.tag == tag && !s.is_placement()) {
         let template = kept.get(&s.id).copied().unwrap_or(0);
         if s.template != template {
             s.template = template;
@@ -885,7 +885,7 @@ pub fn apply_designations(prj: &mut Project, db: Option<&PartsDb>, tag: &str) ->
     for (PlacedFn { id, channel }, t) in pairs {
         let pins = t.pin_list();
         let text = t.description.trim();
-        for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.id == id && s.tag == tag && !s.is_placement()) {
+        for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.id == id && s.tag == tag && !s.is_placement()) {
             // PLC channels of a card take their designations from the card.
             let n_pins = symbols.get(&s.sym).map(|d| d.pins.len()).unwrap_or(0);
             let mut done = false;
@@ -958,7 +958,7 @@ pub fn select_part(prj: &mut Project, db: &PartsDb, tag: &str, number: &str, req
     };
     let before = own(&*prj);
     // The templates kept belong to the part before: the functions pair anew.
-    for s in prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.tag == tag) {
+    for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|pg| pg.symbols.iter_mut()).filter(|s| s.tag == tag) {
         s.template = 0;
     }
     apply_designations(prj, Some(db), tag);

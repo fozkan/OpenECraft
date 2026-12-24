@@ -10,7 +10,7 @@ const B: ClientId = ClientId(7);
 /// A project of two pages, ids 1 and 2.
 fn project() -> Project {
     let mut p = Project { next_id: 3, ..Project::default() };
-    p.pages = vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)];
+    p.pages = vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into();
     p
 }
 

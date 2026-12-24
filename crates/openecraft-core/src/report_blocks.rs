@@ -697,9 +697,11 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
         }
     }
     // The kept pages take the block's scheme and groups.
-    for r in prj.pages.iter_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.frozen.is_none() && r.block == b.name) {
+    let groups = if b.per_group { "" } else { &b.groups };
+    let other = |p: &&Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == b.name && (r.scheme != b.scheme || r.groups != groups));
+    for r in prj.pages.iter_mut().filter(other).filter_map(|p| p.report.as_mut()) {
         r.scheme = b.scheme.clone();
-        r.groups = if b.per_group { String::new() } else { b.groups.clone() };
+        r.groups = groups.to_string();
     }
     // Pages that went take their PDM links with them.
     prj.integration.drop_deleted_pages(&prj.pages);
@@ -826,7 +828,7 @@ pub fn rename_block(prj: &mut Project, old: &str, new: &str) -> bool {
     }
     let Some(b) = prj.report_blocks.iter_mut().find(|b| b.name == old) else { return false };
     b.name = new.to_string();
-    for r in prj.whole_pages_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.frozen.is_none() && r.block == old) {
+    for r in prj.whole_pages_mut_if(|p| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == old)).filter_map(|p| p.report.as_mut()) {
         r.block = new.to_string();
     }
     true

@@ -7,7 +7,7 @@ use openecraft_core::search::{self, Kind, Query};
 #[test]
 fn replacing_a_project_discards_page_references_but_keeps_find_criteria() {
     let mut old = openecraft_core::model::Project::default();
-    old.pages.resize(6, old.pages[0].clone());
+    old.pages = vec![old.pages[0].clone(); 6].into();
     old.pages[5].description = "Previous project marker".into();
     let mut st = FindUi {
         open: true, query: Query { text: "Previous project marker".into(), case_sensitive: true, ..Default::default() },

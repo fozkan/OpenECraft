@@ -483,7 +483,7 @@ fn place_open_template(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("{} would be {} on page {}: place the function on a page of its structure", tag, placed, a.req("page")));
     }
     let id = out["id"].as_u64().ok_or("placed symbol without id")?;
-    if let Some(s) = prj.pages.iter_mut().flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id) {
+    if let Some(s) = prj.pages.iter_mut().filter(|pg| pg.symbols.iter().any(|s| s.id == id)).flat_map(|pg| pg.symbols.iter_mut()).find(|s| s.id == id) {
         s.template = n;
     }
     out["template"] = json!(n);

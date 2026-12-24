@@ -3,7 +3,7 @@
 use super::*;
 
 pub(super) fn project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Self-holding relay".into(),
         description: "Start / stop circuit\nwith terminal strip".into(),

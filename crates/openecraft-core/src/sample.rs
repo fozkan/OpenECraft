@@ -335,7 +335,7 @@ pub(crate) fn add_page(prj: &mut Project, name: &str, desc: &str, kind: PageKind
 }
 
 pub fn demo_project() -> Project {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     prj.info = ProjectInfo {
         name: "Demo conveyor".into(),
         description: "Direct-on-line motor starter\nwith PLC controlled valve".into(),

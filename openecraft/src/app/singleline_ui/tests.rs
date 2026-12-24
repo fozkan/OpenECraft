@@ -32,7 +32,7 @@ fn wire(id: u64, a: openecraft_core::geom::P, b: openecraft_core::geom::P) -> Wi
 
 /// Single-line diagram -Q1, -K1, -M1 on an overview page.
 fn single_line_project() -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Feeder", PageKind::Overview)], next_id: 100, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Feeder", PageKind::Overview)].into(), next_id: 100, ..Default::default() };
     let pg = &mut prj.pages[0];
     pg.symbols.push(inst(2, "sl_cb", 40.0, 40.0, "-Q1"));
     pg.symbols.push(inst(3, "sl_contactor", 40.0, 64.0, "-K1"));

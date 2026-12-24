@@ -387,7 +387,7 @@ fn page_numbers_count_per_designation_when_chosen() {
 
 #[test]
 fn a_page_name_several_pages_share_is_refused_unless_it_is_a_full_name() {
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     for (id, function, name) in [(1, "A1", "1"), (2, "A2", "1"), (3, "A2", "2")] {
         let mut pg = Page::new(id, name, "", PageKind::Schematic);
         pg.function = function.into();
@@ -505,7 +505,7 @@ fn identifiers_with_levels_form_a_tree() {
     assert_eq!(levels(Aspect::Function, "A-1"), ["A-1"], "only a product splits at -");
     let st: Vec<(String, String)> = steps("=A1.P2+CAB1").into_iter().map(|s| (s.structure, s.label)).collect();
     assert_eq!(st, [("=A1".into(), "=A1".into()), ("=A1.P2".into(), ".P2".into()), ("=A1.P2+CAB1".into(), "+CAB1".into())]);
-    let mut prj = Project { pages: vec![page("A1.P2", "CAB1"), page("A1.P10", "CAB1"), page("A1", "")], ..Default::default() };
+    let mut prj = Project { pages: vec![page("A1.P2", "CAB1"), page("A1.P10", "CAB1"), page("A1", "")].into(), ..Default::default() };
     prj.structures.define(Aspect::Function, "A1", "Plant");
     assert_eq!(description(&prj, Aspect::Function, "A1.P2"), "Plant", "taken from the level above");
     prj.pages.push(page("B", ""));
@@ -515,7 +515,7 @@ fn identifiers_with_levels_form_a_tree() {
         tree,
         [(0, "A1".into(), true), (1, "A1.P2".into(), true), (1, "A1.P10".into(), true), (0, "B".into(), true), (0, "CAB1".into(), true)]
     );
-    let prj = Project { pages: vec![page("X.Y", "")], ..Default::default() };
+    let prj = Project { pages: vec![page("X.Y", "")].into(), ..Default::default() };
     let tree: Vec<(usize, String, bool)> = tree_rows(&overview(&prj)).into_iter().map(|(d, _, id, row)| (d, id, row.is_some())).collect();
     assert_eq!(tree, [(0, "X".into(), false), (1, "X.Y".into(), true)], "a missing level is a row of its own");
 }
@@ -536,7 +536,7 @@ fn the_sector_templates_use_levels() {
 
 #[test]
 fn renaming_a_level_renames_the_levels_below() {
-    let mut prj = Project { pages: vec![page("A1.P2", "CAB1"), page("A10", "CAB1")], ..Default::default() };
+    let mut prj = Project { pages: vec![page("A1.P2", "CAB1"), page("A10", "CAB1")].into(), ..Default::default() };
     prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: 5, sym: "coil".into(), tag: "=A1.P2+CAB1-K1".into(), ..Default::default() });
     prj.structures.define(Aspect::Function, "A1", "Plant");
     prj.structures.define(Aspect::Function, "A1.P2", "Pump 2");
@@ -551,7 +551,7 @@ fn renaming_a_level_renames_the_levels_below() {
 
 #[test]
 fn newer_aspects_are_stored_where_older_versions_do_not_read_them() {
-    let mut prj = Project { pages: vec![page("A1", "CAB1")], ..Default::default() };
+    let mut prj = Project { pages: vec![page("A1", "CAB1")].into(), ..Default::default() };
     assert_eq!(prj.file_format(), openecraft_core::model::FORMAT); // forward-only file versions: one format
     prj.structures.aspects = vec![Aspect::Assignment, Aspect::Function, Aspect::Other];
     prj.structures.define(Aspect::Assignment, "PRD", "Production");
@@ -563,7 +563,7 @@ fn newer_aspects_are_stored_where_older_versions_do_not_read_them() {
     assert_eq!(json["more_entries"][0]["aspect"], "assignment");
     assert_eq!(Structures::from_json(&prj.structures.to_json()).unwrap(), prj.structures, "read back as written");
     assert_eq!(prj.file_format(), openecraft_core::model::FORMAT, "older versions warn that they lose them");
-    let mut plain = Project { pages: vec![page("A1", "")], ..Default::default() };
+    let mut plain = Project { pages: vec![page("A1", "")].into(), ..Default::default() };
     plain.pages[0].other = "S1".into();
     assert_eq!(plain.file_format(), openecraft_core::model::FORMAT);
     plain.pages[0].other.clear();

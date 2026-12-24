@@ -13,7 +13,7 @@ fn project() -> Project {
     page.symbols.push(SymbolInst { id: prj.new_id(), sym: openecraft_core::symbols::DEVICE_BOX.into(), pos: p(240.0, 100.0), tag: "-K2".into(), ..Default::default() });
     let a1 = prj.symbol("coil").unwrap().pin_world(0, p(60.0, 100.0), 0, false);
     page.wires.push(Wire { id: prj.new_id(), a: a1 - p(0.0, 20.0), b: a1, ..Default::default() });
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     prj
 }
 
@@ -120,7 +120,7 @@ fn project_across_pages() -> (Project, [u64; 4]) {
     held.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K6".into(), ..Default::default() });
     let mut cover = Page::new(prj.new_id(), "5", "", PageKind::Cover);
     cover.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), pos: p(60.0, 100.0), tag: "-K7".into(), ..Default::default() });
-    prj.pages = vec![page0, page1, released, held, cover];
+    prj.pages = vec![page0, page1, released, held, cover].into();
     (prj, [a, b, c, r])
 }
 
@@ -170,7 +170,7 @@ fn replacing_all_keeps_the_scale_of_each_placement() {
     page.symbols.push(SymbolInst { id: prj.new_id(), sym: "user:old@0.5".into(), tag: "-K1".into(), ..Default::default() });
     page.symbols.push(SymbolInst { id: prj.new_id(), sym: "user:old".into(), tag: "-K2".into(), ..Default::default() });
     let first = page.symbols[0].id;
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = Session::new(prj, None);
     let picker = Picker::new(&session.prj, 0, &[first].into()).unwrap();
@@ -190,7 +190,7 @@ fn replacing_all_refuses_without_editable_placements_or_a_single_symbol_type() {
     page.locked = true;
     page.symbols.push(SymbolInst { id: prj.new_id(), sym: "coil".into(), tag: "-K1".into(), ..Default::default() });
     let id = page.symbols[0].id;
-    prj.pages = vec![page];
+    prj.pages = vec![page].into();
     let mut session = Session::new(prj, None);
     let before = Project::clone(&session.prj);
     let picker = Picker::new(&session.prj, 0, &[id].into()).unwrap();

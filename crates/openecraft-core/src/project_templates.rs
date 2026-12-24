@@ -57,7 +57,7 @@ pub fn as_template(prj: &Project) -> Project {
     t.preplanning.segments.clear();
     t.subprojects = Default::default();
     t.check_settings.accepted.clear();
-    for pg in &mut t.pages {
+    for pg in t.pages.iter_mut().filter(|pg| pg.locked) {
         pg.locked = false;
     }
     t
@@ -331,7 +331,7 @@ pub fn instantiate(template: &Project, name: &str, date: &str, given: &BTreeMap<
         crate::parts::ensure_in_project(&mut prj, &db, &n);
     }
     prj.template = Default::default();
-    for pg in &mut prj.pages {
+    for pg in prj.pages.iter_mut().filter(|pg| !pg.condition.is_empty()) {
         pg.condition.clear();
     }
     prj.normalize();

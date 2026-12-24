@@ -118,7 +118,7 @@ pub fn next_page_name(prj: &Project, at: usize) -> String {
 /// which a command building a set of pages fills, keeping its name, instead of
 /// adding a page beside it.
 pub fn blank_page(prj: &Project) -> Option<usize> {
-    match prj.pages.as_slice() {
+    match prj.pages.as_arcs() {
         [pg] if pg.kind == PageKind::Schematic && pg.is_empty() => Some(0),
         _ => None,
     }
@@ -1515,7 +1515,7 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
         .chain(prj.cables.iter().map(|c|c.tag.clone())).chain(prj.harnesses.iter().map(|h|h.tag.clone())).collect();
     for tag in cut_devices(prj,clip,&source,&target) {
         // The main function comes back to its device: the one that took its role is auxiliary again.
-        for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| s.tag == tag && clip.left_auxiliary.contains(&s.id)) {
+        for s in prj.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)).flat_map(|p| &mut p.symbols).filter(|s| s.tag == tag && clip.left_auxiliary.contains(&s.id)) {
             s.auxiliary = true;
         }
         existing.remove(&tag);
@@ -2110,7 +2110,7 @@ fn edit_cable_page(page:&mut Page,old:&str,new:&str) {
 
 fn edit_cable_references(prj:&mut Project,old:&str,new:&str) {
     if old.is_empty() || old==new {return}
-    for page in &mut prj.pages {edit_cable_page(page,old,new);}
+    prj.pages.update(|page|edit_cable_page(page,old,new));
     use crate::model::options::Item;
     prj.each_switched_off_mut(&mut |item|match item {
         Item::Page(page)=>edit_cable_page(page,old,new),
@@ -2140,10 +2140,11 @@ pub fn retarget_cable_part_references(prj:&mut Project,tag:&str,old:&str,new:&st
     if old==new {return 0}
     let shared=prj.devices.get(tag).is_some_and(|d|d.parts.iter().any(|p|p.number==old));
     let mut changed=0;
-    for symbol in prj.pages.iter_mut().flat_map(|page|&mut page.symbols) {
+    let named=|symbol:&SymbolInst|symbol.values.get("function.part_number").is_some_and(|number|number==old);
+    for symbol in prj.pages.iter_mut().filter(|page|page.symbols.iter().any(named)).flat_map(|page|&mut page.symbols) {
         let bound=symbol.values.get("function.cable").is_some_and(|value|value==tag);
         if !bound && (symbol.tag!=tag || shared) {continue}
-        if symbol.values.get("function.part_number").is_some_and(|number|number==old) {
+        if named(symbol) {
             symbol.values.insert("function.part_number".into(),new.into());changed+=1;
         }
     }
@@ -2180,7 +2181,7 @@ pub fn remap_cable_cores(prj:&mut Project,tag:&str,old:&[String])->usize {
         map.insert(core.clone(),free.remove(i).clone());
     }
     let mut changed=0;
-    for w in prj.pages.iter_mut().flat_map(|page|&mut page.wires).filter(|w|w.cable==tag) {
+    for w in prj.pages.iter_mut().filter(|page|page.wires.iter().any(|w|w.cable==tag && map.contains_key(&w.core))).flat_map(|page|&mut page.wires).filter(|w|w.cable==tag) {
         if let Some(core)=map.get(&w.core) {w.core=core.clone();changed+=1;}
     }
     changed

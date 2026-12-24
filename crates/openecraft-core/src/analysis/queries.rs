@@ -292,9 +292,7 @@ fn pending(db: &Db, i: u64) -> Result<Vec<PageChanges>, Error> {
     }
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
     prj.revisions = (*revisions).clone();
-    for i in 0..count(db, "pages")? {
-        prj.pages.push(Page::clone(&**db.input::<u64, Arc<Page>>("page", &(i as u64))?));
-    }
+    prj.pages = (0..count(db, "pages")?).map(|i| Ok(Arc::clone(&*db.input::<u64, Arc<Page>>("page", &(i as u64))?))).collect::<Result<_, Error>>()?;
     Ok(crate::revision::pending_since(&prj, i as usize))
 }
 
@@ -368,17 +366,16 @@ impl PanelQueries {
         }
         // The pages the revision changes are compared on matter with a revision to mark them since only.
         if crate::revision::marked_index(prj).is_some() {
-            for (i, p) in prj.pages.iter().enumerate() {
+            for (i, p) in prj.pages.as_arcs().iter().enumerate() {
                 if self.pages.get(i).is_some() && known.is_some_and(|c| !c.page_may_differ(p.id)) {
                     continue;
                 }
-                if self.pages.get(i).is_none_or(|have| **have != *p) {
-                    let new = Arc::new(p.clone());
+                if self.pages.get(i).is_none_or(|have| !Arc::ptr_eq(have, p) && have != p) {
                     match self.pages.get_mut(i) {
-                        Some(have) => *have = new.clone(),
-                        None => self.pages.push(new.clone()),
+                        Some(have) => *have = p.clone(),
+                        None => self.pages.push(p.clone()),
                     }
-                    self.db.set_input("page", &(i as u64), new, low);
+                    self.db.set_input("page", &(i as u64), p.clone(), low);
                 }
             }
         } else {

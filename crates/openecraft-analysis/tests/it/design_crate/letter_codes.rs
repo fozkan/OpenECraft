@@ -21,7 +21,7 @@ use openecraft_core::model::{Cable, Page, PageKind};
 use openecraft_core::symbols::builtin as sym;
 
 fn project() -> Project {
-    Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() }
+    Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 10, ..Default::default() }
 }
 
 fn put(prj: &mut Project, key: &str, tag: &str) -> u64 {

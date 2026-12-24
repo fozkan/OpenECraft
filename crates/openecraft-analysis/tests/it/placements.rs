@@ -23,7 +23,7 @@ fn symbol(id: u64, sym: &str, tag: &str) -> SymbolInst {
 
 /// The breaker -Q1 on a schematic page and its placement `sym` on a page of `kind`.
 fn project(sym: &str, kind: PageKind) -> Project {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic), Page::new(2, "2", "Feeder", kind)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Schematic", PageKind::Schematic), Page::new(2, "2", "Feeder", kind)].into(), next_id: 1000, ..Default::default() };
     prj.pages[0].symbols.push(SymbolInst { function_text: "Feed pump".into(), ..symbol(FUNCTION, "cb3", "-Q1") });
     prj.pages[1].symbols.push(SymbolInst { function: FUNCTION, ..symbol(PLACEMENT, sym, "-Q1") });
     prj
@@ -222,7 +222,7 @@ fn links_follow_the_new_ids_of_copied_pages() {
     assert_ne!(s.function, FUNCTION);
     assert_eq!(find(&prj, s.function).unwrap().function_text, "Feed pump");
 
-    let mut to = Project { pages: vec![page_with_text("9", "")], next_id: 60, ..Default::default() };
+    let mut to = Project { pages: vec![page_with_text("9", "")].into(), next_id: 60, ..Default::default() };
     compare::take(&mut to, &one_page(), &compare::Item::Page(1));
     let s = to.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.is_placement()).unwrap();
     assert_ne!(s.function, FUNCTION);
@@ -385,7 +385,7 @@ fn pages_taken_over_keep_links_between_them_and_data_without_them() {
     let from = project("sl_cb", PageKind::Schematic);
     for (items, linked) in [(vec![1, 2], true), (vec![2, 1], true), (vec![2], false)] {
         // The number of the function is a text here.
-        let mut to = Project { pages: vec![page_with_text("9", "")], next_id: 60, ..Default::default() };
+        let mut to = Project { pages: vec![page_with_text("9", "")].into(), next_id: 60, ..Default::default() };
         compare::take_all(&mut to, &from, &items.iter().map(|id| compare::Item::Page(*id)).collect::<Vec<_>>());
         let s = to.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.sym == "sl_cb").unwrap();
         assert_eq!((s.is_placement(), to.function_of(s).function_text.as_str()), (linked, "Feed pump"), "{items:?}");
@@ -676,7 +676,7 @@ fn the_last_function_moved_to_another_device_takes_its_placement_and_leaves_no_d
 /// The coil -K1 with its contacts 13/14 (wired) and 23/24 on page 1, and 13/14 drawn once more on page 2: coil, wired
 /// contact, other contact, second drawing.
 fn pair_project() -> (Project, [u64; 4]) {
-    let mut prj = Project { pages: vec![Page::new(1, "1", "Control", PageKind::Schematic), Page::new(2, "2", "Panel door", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "Control", PageKind::Schematic), Page::new(2, "2", "Panel door", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     let contact = |id: u64, pins: [&str; 2], at: openecraft_core::geom::P| SymbolInst { pos: at, pins: pins.map(String::from).to_vec(), ..symbol(id, "no", "-K1") };
     prj.pages[0].symbols.push(symbol(10, "coil", "-K1"));
     let wired = contact(11, ["13", "14"], p(160.0, 100.0));
@@ -797,7 +797,7 @@ fn a_device_whose_main_function_is_not_placed_is_listed() {
 fn a_device_without_a_main_function_by_nature_is_not_listed() {
     let part = |number: &str| openecraft_core::parts::PartRef { number: number.into(), count: 1, ..Default::default() };
     let breaker = || DeviceData { parts: vec![part("GEN.MPS-2.5-4A")], ..Default::default() };
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     // Parts without a main function: terminals, an earthing bar, an auxiliary contact block, one the project does not know.
     for (tag, number) in [("-X1", "GEN.TB-2.5"), ("-X2", "GEN.MET-BAR-10"), ("-K9", "GEN.AUX-1NO1NC"), ("-A9", "UNKNOWN")] {
         prj.devices.insert(tag.into(), DeviceData { parts: vec![part(number)], ..Default::default() });

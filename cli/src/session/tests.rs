@@ -904,7 +904,7 @@ fn save_to_a_project_file_of_a_drawing_that_cannot_be_read_writes_nothing() {
 fn further_placements_follow_the_edits_of_the_tools() {
     use openecraft_core::model::{Page, PageKind, SymbolInst};
     let symbol = |id: u64, function: u64, text: &str| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), function, function_text: text.into(), ..Default::default() };
-    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), next_id: 1000, ..Default::default() };
     prj.pages[0].symbols.push(symbol(100, 0, "Pump"));
     prj.pages[1].symbols.push(symbol(200, 100, ""));
     let mut s = session();

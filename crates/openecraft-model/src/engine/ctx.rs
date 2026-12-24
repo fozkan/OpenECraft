@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::model::{Page, Project};
+use crate::model::{Page, PageList, Project};
 
 use super::stats;
 use super::object::{copy_objects, objects_on, page_ops, page_props, Object, Place, TypedOp, PROJECT};
@@ -34,7 +34,7 @@ enum Saved {
     Fields(Box<Project>),
     Pages {
         ids: Vec<u64>,
-        saved: Vec<Page>,
+        saved: PageList,
         next_id: u64,
         /// The counters, which a step on pages may move (tags given automatically).
         numbering: crate::model::allocation::Numbering,
@@ -151,7 +151,7 @@ impl<'a> Ctx<'a> {
     /// What [`Ctx::finish`] needs of the pages named, or `None` when one is missing.
     fn save_pages(&self, pages: &[u64]) -> Option<Saved> {
         let scope: HashSet<u64> = pages.iter().copied().collect();
-        let saved: Vec<Page> = self.prj.pages.iter().filter(|pg| scope.contains(&pg.id)).cloned().collect();
+        let saved: PageList = self.prj.pages.as_arcs().iter().filter(|pg| scope.contains(&pg.id)).cloned().collect();
         if saved.len() != scope.len() {
             return None;
         }
@@ -186,10 +186,8 @@ impl<'a> Ctx<'a> {
             }
             Saved::Pages { ids, saved, next_id, numbering, count, #[cfg(debug_assertions)] full } => {
                 let restore = |ctx: &mut Self| {
-                    for pg in &saved {
-                        if let Some(slot) = ctx.prj.pages.iter_mut().find(|x| x.id == pg.id) {
-                            *slot = pg.clone();
-                        }
+                    for pg in saved.as_arcs() {
+                        ctx.prj.pages.put(pg.clone());
                     }
                     ctx.prj.next_id = next_id;
                     ctx.prj.numbering = numbering.clone();

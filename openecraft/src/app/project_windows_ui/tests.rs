@@ -252,7 +252,7 @@ fn the_texts_of_a_placement_are_read_only_while_another_user_has_the_page_of_its
     let (mut home, mut overview) = (Page::new(1, "1", "Control", PageKind::Schematic), Page::new(2, "2", "Overview", PageKind::Schematic));
     home.symbols.push(symbol(10, 0));
     overview.symbols.push(symbol(20, 10));
-    app.session.prj.test_edit().pages = vec![home, overview];
+    app.session.prj.test_edit().pages = vec![home, overview].into();
     let held = |app: &App, id: u64| app.function_held(&symbol(id, if id == 20 { 10 } else { 0 }));
     assert_eq!((held(&app, 20), held(&app, 10)), (None, None));
     let lock = openecraft_core::collab::Lock { target: openecraft_core::collab::Target::Page(1), user: "anna".into(), session: "s2".into() };
@@ -271,7 +271,7 @@ fn the_locks_of_the_shared_project_stay_off_the_pages_of_another_project() {
     let n = second(&mut app, "Window project");
     app.activate(n);
     let id = 1;
-    app.session.prj.test_edit().pages = vec![openecraft_core::model::Page::new(id, "1", "Supply", openecraft_core::model::PageKind::Schematic)];
+    app.session.prj.test_edit().pages = vec![openecraft_core::model::Page::new(id, "1", "Supply", openecraft_core::model::PageKind::Schematic)].into();
     let mine = openecraft_core::collab::Lock { target: openecraft_core::collab::Target::Page(id), user: "anna".into(), session: "s1".into() };
     app.remote.shared.as_mut().unwrap().locks.push(mine);
     assert!(app.page_lock_mark(id).is_none(), "the page of this project is not the locked one");

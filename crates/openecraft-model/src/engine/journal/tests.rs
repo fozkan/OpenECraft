@@ -50,7 +50,7 @@ fn times_are_utc_with_milliseconds() {
 
 #[test]
 fn whole_objects_are_written_as_their_field_names() {
-    let pages = TypedOp::set_field(FieldValue::pages(Vec::new()), FieldValue::pages(vec![Page::default(); 3]));
+    let pages = TypedOp::set_field(FieldValue::pages(Default::default()), FieldValue::pages(vec![Page::default(); 3].into()));
     assert!(pages.is_whole_objects());
     let setting = TypedOp::set_field(FieldValue::wire_colors(false), FieldValue::wire_colors(true));
     let line = line_of(1, 0, "s", &txn(vec![Op::Typed(pages), Op::Typed(setting.clone())]));

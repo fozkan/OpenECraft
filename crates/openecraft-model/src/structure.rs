@@ -1280,7 +1280,7 @@ pub fn rename_code(prj: &mut Project, kind: &PageAspectKind, old: &str, new: &st
         return Ok(0);
     }
     let mut n = 0;
-    for pg in prj.whole_pages_mut().filter(|p| kind.of(p) == old) {
+    for pg in prj.whole_pages_mut_if(|p| kind.of(p) == old) {
         pg.designation.insert(kind.key.to_string(), new.to_string());
         n += 1;
     }

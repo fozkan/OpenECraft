@@ -1001,7 +1001,7 @@ fn a_checkout_that_changes_three_pages_reads_three_page_files() {
     let mut prj = folder.load().unwrap().project;
     clean(&folder, &fs);
     assert!(prj.pages.len() > 4);
-    for pg in &mut prj.pages[1..4] {
+    for pg in prj.pages.iter_mut().skip(1).take(3) {
         pg.name.push_str(" (checked out)");
     }
     checkout(&folder, &prj);

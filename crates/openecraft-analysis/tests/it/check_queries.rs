@@ -39,7 +39,7 @@ fn mounting_marks_follow_their_edits_and_ignore_the_rest() {
 #[test]
 fn translations_skips_the_source_language_and_follows_the_dictionary() {
     let (check, mut q) = (declared("translations"), CheckQueries::default());
-    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    let mut prj = Project { pages: Default::default(), ..Project::default() };
     prj.info.description = "Motor".into();
     // The source changed to a language that is still a target (the Languages pane allows it).
     prj.languages.source = "de".into();

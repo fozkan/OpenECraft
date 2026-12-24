@@ -138,7 +138,7 @@ fn changed_item(object: &'static str, id: u64, name: &str, page: Option<u64>, de
 fn pages(a: &Project, b: &Project, out: &mut Vec<ObjectChange>) {
     let name_in = |prj: &Project, id: u64| prj.pages.iter().find(|p| p.id == id).map(page_name).unwrap_or_default();
     let (pa, pb) = (crate::properties::pages_with_rows(a), crate::properties::pages_with_rows(b));
-    let found = crate::revision::compare(&pa, &pb);
+    let found = crate::revision::compare(&*pa, &*pb);
     // Where the items that are no longer, or newly, on a page are. Of a page only one side has the
     // comparison names the page alone.
     let (mut gone, mut come) = (BTreeMap::new(), BTreeMap::new());

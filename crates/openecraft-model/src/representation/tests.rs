@@ -5,7 +5,7 @@ use crate::properties::{self, Object};
 /// The breaker -Q1 (id 100) on schematic page 1, its single-line placement (id 200) on page 2 and an empty page of each other kind.
 fn project() -> Project {
     let page = |id: u64, kind: PageKind| Page::new(id, &id.to_string(), "", kind);
-    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview), page(4, PageKind::Graphic)], ..Project::default() };
+    let mut prj = Project { pages: vec![page(1, PageKind::Schematic), page(2, PageKind::Schematic), page(3, PageKind::Overview), page(4, PageKind::Graphic)].into(), ..Project::default() };
     let symbol = |id: u64, sym: &str, function: u64| {
         let mut s = SymbolInst { id, sym: sym.into(), function, ..SymbolInst::default() };
         s.set_tag("-Q1");

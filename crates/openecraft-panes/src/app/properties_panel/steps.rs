@@ -286,7 +286,7 @@ fn function_mut(prj: &mut Project, pi: usize, si: usize) -> Result<&mut SymbolIn
         return Ok(&mut prj.pages[pi].symbols[si]);
     }
     let function = prj.editable_function(id)?;
-    prj.pages.iter_mut().flat_map(|p| &mut p.symbols).find(|s| s.id == function).ok_or_else(|| tr_fmt!("No symbol with id {}", id))
+    prj.pages.iter_mut().filter(move |p| p.symbols.iter().any(|s| s.id == function)).flat_map(|p| &mut p.symbols).find(|s| s.id == function).ok_or_else(|| tr_fmt!("No symbol with id {}", id))
 }
 
 fn wire_at(prj: &Project, page: PageRef, id: u64) -> Result<(usize, usize), String> {

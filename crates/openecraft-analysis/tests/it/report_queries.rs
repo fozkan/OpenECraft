@@ -443,7 +443,7 @@ fn report_blocks_generated_with_one_analysis_take_the_tables_of_the_project_it_w
     assert!(dc.len() > 1, "a page for every device, {}", dc.len());
     prj.pages.retain(|p| !of(p, "DC"));
     dc.remove(0);
-    prj.pages.splice(0..0, dc);
+    dc.into_iter().rev().for_each(|pg| prj.pages.insert(0, pg));
     let mut cache = QueryDb::default();
     let an = analysis(&prj, &mut cache, &reports);
     let before = prj.clone();

@@ -50,7 +50,7 @@ fn compress_refuses_what_a_released_revision_needs() {
     page.texts.push(TextItem { text: "Old text".into(), ..Default::default() });
     // A part only the revision names stays and is listed.
     page.texts.push(TextItem { text: "OLD-1".into(), ..Default::default() });
-    prj.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![page])), ..Default::default() });
+    prj.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![page].into())), ..Default::default() });
     let done = compress(&mut prj, &Opts::default());
     assert_eq!(done.kept.structure, ["+SPARE"]);
     assert_eq!(done.kept.translations, ["Old text"]);

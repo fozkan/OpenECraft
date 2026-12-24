@@ -245,8 +245,7 @@ pub fn sort_pages(prj: &mut Project) -> bool {
     if order.iter().enumerate().all(|(i, &j)| i == j) {
         return false;
     }
-    let mut pages: Vec<Option<Page>> = std::mem::take(&mut prj.pages).into_iter().map(Some).collect();
-    prj.pages = order.into_iter().filter_map(|i| pages[i].take()).collect();
+    prj.pages = order.into_iter().map(|i| prj.pages.as_arcs()[i].clone()).collect();
     true
 }
 

@@ -131,7 +131,7 @@ pub fn report_form<'a>(prj: &'a Project, kind: impl Into<ReportId>, scheme: &str
 /// The places that choose a scheme of the report `kind` by name: its report blocks and report pages (also those
 /// of inactive options).
 fn scheme_refs(prj: &mut Project, kind: ReportId) -> impl Iterator<Item = &mut String> {
-    let pages = prj.pages.iter_mut().chain(prj.model_options.switched_off_pages_mut()).filter(move |p| p.kind == PageKind::Report(kind)).filter_map(|p| p.report.as_mut().map(|r| &mut r.scheme));
+    let pages = prj.pages.iter_mut().filter(move |p| p.kind == PageKind::Report(kind)).chain(prj.model_options.switched_off_pages_mut()).filter(move |p| p.kind == PageKind::Report(kind)).filter_map(|p| p.report.as_mut().map(|r| &mut r.scheme));
     prj.report_blocks.iter_mut().filter(move |b| b.kind == kind).map(|b| &mut b.scheme).chain(pages)
 }
 
@@ -163,9 +163,10 @@ pub fn delete_scheme(prj: &mut Project, kind: impl Into<ReportId>, name: &str) -
 }
 
 /// The places that choose a title block by name: pages (also those of inactive options), page
-/// templates and plot frames (also those of the standards), page types and the project default.
-fn title_block_refs(prj: &mut Project) -> impl Iterator<Item = &mut String> {
-    let pages = prj.pages.iter_mut().chain(prj.model_options.switched_off_pages_mut()).map(|pg| &mut pg.title_block);
+/// templates and plot frames (also those of the standards), page types and the project default. Of the pages in
+/// effect only those that choose `name`.
+fn title_block_refs<'a>(prj: &'a mut Project, name: &'a str) -> impl Iterator<Item = &'a mut String> {
+    let pages = prj.pages.iter_mut().filter(move |pg| pg.title_block == name).chain(prj.model_options.switched_off_pages_mut()).map(|pg| &mut pg.title_block);
     let templates = prj.page_templates.iter_mut().map(|t| &mut t.title_block);
     let frames = prj.forms.frames.iter_mut().map(|f| &mut f.title_block);
     let types = prj.forms.page_type_title_blocks.values_mut();
@@ -188,7 +189,7 @@ pub fn rename_title_block(prj: &mut Project, old: &str, new: &str) -> Result<(),
     }
     let f = prj.forms.title_blocks.iter_mut().find(|f| f.name == old).ok_or_else(|| tr_fmt!("No title block of the project named {}", old))?;
     f.name = new.to_string();
-    title_block_refs(prj).filter(|r| *r == old).for_each(|r| *r = new.to_string());
+    title_block_refs(prj, old).filter(|r| *r == old).for_each(|r| *r = new.to_string());
     Ok(())
 }
 
@@ -197,7 +198,7 @@ pub fn rename_title_block(prj: &mut Project, old: &str, new: &str) -> Result<(),
 pub fn delete_title_block(prj: &mut Project, name: &str) -> bool {
     let Some(i) = prj.forms.title_blocks.iter().position(|f| f.name == name) else { return false };
     prj.forms.title_blocks.remove(i);
-    title_block_refs(prj).filter(|r| *r == name).for_each(String::clear);
+    title_block_refs(prj, name).filter(|r| *r == name).for_each(String::clear);
     prj.forms.page_type_title_blocks.retain(|_, n| !n.is_empty());
     true
 }

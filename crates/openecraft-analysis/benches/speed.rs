@@ -555,7 +555,7 @@ fn view_budgets(pages: usize, size: usize, runs: impl Fn(usize) -> usize) -> boo
 /// it (proposed, applied to a copy, the ops of the difference applied to the project), and the device list written.
 fn reimport_budgets() -> bool {
     let n = REIMPORT_ROWS;
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     for i in 0..n {
         prj.devices.insert(format!("-K{i}"), DeviceData { description: format!("Contactor {i}"), ..Default::default() });
     }
@@ -590,7 +590,7 @@ fn block_budgets() -> bool {
     use openecraft_core::block_format::queries::BlockValues;
     use openecraft_core::properties::{define, set, FormatDef, Group, Object, ObjectClass, PropDef};
     let user = |key: &str, class| PropDef { key: key.into(), name: key.into(), class, group: Group::User, ..Default::default() };
-    let mut prj = Project { pages: Vec::new(), ..Default::default() };
+    let mut prj = Project { pages: Default::default(), ..Default::default() };
     define(&mut prj, user("user.code", ObjectClass::Device)).expect("define");
     define(&mut prj, user("user.prefix", ObjectClass::Project)).expect("define");
     let format = FormatDef { text: "project.user.prefix & \"-\" & user.code".into(), ..Default::default() };
