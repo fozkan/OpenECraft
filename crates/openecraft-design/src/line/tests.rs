@@ -292,7 +292,7 @@ fn shown(prj: &Project) -> Shown {
         (w.id, cable.to_string(), core.to_string())
     });
     let labels = labels.collect();
-    let mut colors: Vec<_> = crate::potentials::wire_colors(prj, &nl, &open).into_iter().collect();
+    let mut colors: Vec<_> = crate::potentials::wire_colors(prj, &nl, &open, None).into_iter().collect();
     colors.sort();
     (connections, labels, colors)
 }

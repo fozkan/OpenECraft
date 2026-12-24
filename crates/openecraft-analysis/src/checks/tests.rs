@@ -756,7 +756,7 @@ fn the_samples_load_the_same_with_the_cores_of_their_wires_on_the_rows() {
             }).collect()
         };
         assert_eq!(shown(&prj, &a), shown(&moved, &b), "{key}");
-        let colors = |p: &openecraft_core::model::Project, an: &Analysis| openecraft_core::potentials::wire_colors(p, &an.netlist, &an.open).into_iter().collect::<BTreeMap<_, _>>();
+        let colors = |p: &openecraft_core::model::Project, an: &Analysis| openecraft_core::potentials::wire_colors(p, &an.netlist, &an.open, None).into_iter().collect::<BTreeMap<_, _>>();
         assert_eq!(colors(&prj, &a), colors(&moved, &b), "{key}");
         let findings = |p: &openecraft_core::model::Project, an: &Analysis| run_builtin(p, an).into_iter().map(|i| i.message()).collect::<Vec<_>>();
         assert_eq!(findings(&prj, &a), findings(&moved, &b), "{key}");
