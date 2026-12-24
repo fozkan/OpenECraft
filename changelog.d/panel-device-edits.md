@@ -1,0 +1,1 @@
+- **Faster edits in large projects with a panel layout:** a change of the description or the parts of a device, the length of a cable or the project data no longer wires and weighs every enclosure again, only what reads it: seconds instead of about a minute on a project of 2,000 pages and 127 full enclosures.

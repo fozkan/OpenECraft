@@ -29,7 +29,7 @@ fn schematics(prj: &Project) -> Vec<usize> {
 fn edit(prj: &mut Project, rng: &mut Rng) -> String {
     let pages = schematics(prj);
     let page = pages[rng.below(pages.len())];
-    match rng.below(10) {
+    match rng.below(16) {
         0 | 1 if !prj.pages[page].symbols.is_empty() => {
             let i = rng.below(prj.pages[page].symbols.len());
             let d = p(10.0 * (rng.below(5) as f32 - 2.0), 10.0 * (rng.below(5) as f32 - 2.0));
@@ -88,6 +88,53 @@ fn edit(prj: &mut Project, rng: &mut Rng) -> String {
             }
             "change the symbol library".into()
         }
+        9 | 10 if !prj.devices.is_empty() => {
+            let (i, number) = (rng.below(prj.devices.len()), prj.parts.get(rng.below(prj.parts.len())).map(|p| p.number.clone()));
+            let tag = prj.devices.keys().nth(i).unwrap().clone();
+            let row = prj.devices.get_mut(&tag).unwrap();
+            match (rng.below(4), number) {
+                (0, _) => row.description.push('x'),
+                (1, _) => drop(row.parts.pop()),
+                (2, Some(number)) => row.parts.push(openecraft_core::parts::PartRef { number, count: 1, ..Default::default() }),
+                _ => drop(prj.devices.remove(tag.as_str())),
+            }
+            format!("change the row of {tag}")
+        }
+        11 if !prj.cables.is_empty() => {
+            let i = rng.below(prj.cables.len());
+            let c = &mut prj.cables[i];
+            match rng.below(4) {
+                0 => c.length += 1.0,
+                1 => c.description.push('x'),
+                2 => c.diameter += 1.0,
+                _ => c.cross_section = "2.5".into(),
+            }
+            format!("change cable {i}")
+        }
+        12 if !prj.strips.is_empty() => {
+            let tag = prj.strips.keys().nth(rng.below(prj.strips.len())).unwrap().clone();
+            let row = prj.strips.get_mut(&tag).unwrap();
+            match rng.below(4) {
+                0 => row.spares += 1,
+                1 => row.manual_accessories = !row.manual_accessories,
+                2 => row.jumpers.clear(),
+                _ => row.order.reverse(),
+            }
+            format!("change strip {tag}")
+        }
+        13 => {
+            match rng.below(3) {
+                0 => prj.info.description.push('x'),
+                1 => prj.wire_colors = !prj.wire_colors,
+                _ => prj.layout.ferrules = !prj.layout.ferrules,
+            }
+            "change a project property".into()
+        }
+        14 if !prj.layout.enclosures.is_empty() => {
+            let e = rng.below(prj.layout.enclosures.len());
+            prj.layout.enclosures.remove(e);
+            format!("remove enclosure {e}")
+        }
         _ => {
             let with_items: Vec<usize> = (0..prj.layout.enclosures.len()).filter(|&e| !prj.layout.enclosures[e].items.is_empty()).collect();
             if with_items.is_empty() {
@@ -110,6 +157,7 @@ fn assert_same(prj: &Project, a: &mut Analysis, b: &mut Analysis, what: &str) {
     assert!(a.connections == b.connections, "connections after {what}");
     assert!(a.wiring == b.wiring, "wiring after {what}");
     assert!(a.open_wires == b.open_wires, "open wires after {what}");
+    assert!(a.weights == b.weights, "weights after {what}");
     assert!(a.ends == b.ends, "ends after {what}");
     assert!(a.duct_fill == b.duct_fill, "duct fill after {what}");
     assert!(a.field == b.field, "field plan after {what}");
@@ -132,6 +180,7 @@ fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize, change_
     }
     let all = checks::builtin();
     let mut log = vec!["the start".to_string()];
+    let mut undo: Option<Project> = None;
     for _ in 0..=steps {
         let what = format!("{name}: {}", log.join(", "));
         let mut kept = db.analyse(&prj);
@@ -143,7 +192,17 @@ fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize, change_
             assert!(own == incremental, "check {} after {what}", c.name);
         }
         let before = prj.clone();
-        log.push(edit(&mut prj, &mut rng));
+        // Every fourth step or so takes the one before back.
+        match undo.take().filter(|_| rng.below(4) == 0) {
+            Some(back) => {
+                prj = back;
+                log.push("undo".into());
+            }
+            None => {
+                log.push(edit(&mut prj, &mut rng));
+                undo = Some(before.clone());
+            }
+        }
         if change_set {
             let set = Patch::between(&before, &prj).map(|p| ChangeSet::of_patch(&p)).unwrap_or_default();
             db.set_changes(set);
@@ -156,9 +215,9 @@ fn run(name: &str, build: impl Fn() -> Project, seed: u64, steps: usize, change_
 fn random_edits_keep_every_query_equal_to_a_fresh_recompute() {
     for (change_set, old_file) in [(false, false), (true, false), (true, true)] {
         let seed = 0x5eed_0001 + 0x100 * (change_set as u64 + 2 * old_file as u64);
-        run("demo", openecraft_core::sample::demo_project, seed, 12, change_set, old_file);
+        run("demo", openecraft_core::sample::demo_project, seed, 20, change_set, old_file);
         for (n, e) in openecraft_core::sample::EXAMPLES.iter().take(4).enumerate() {
-            run(e.key, e.build, seed + 1 + n as u64, 10, change_set, old_file);
+            run(e.key, e.build, seed + 1 + n as u64, 16, change_set, old_file);
         }
     }
 }
