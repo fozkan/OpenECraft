@@ -77,7 +77,9 @@ l'article est affiché, modifié ou utilisé, si bien qu'une grande base s'ouvre
   copie archivée lorsqu'elle est indiquée. Un catalogue du serveur d'articles a ses
   propres liens (les pages de téléchargement du fabricant). Les catalogues fournis
   donnent à leurs articles la page produit du fabricant. Colonne CSV `Links`
-  (`Type adresse [nom]`, ` | ` entre eux), sans les copies archivées ; les documents BMEcat avec une adresse web
+  (`Type adresse [nom]`, ` | ` entre eux) et colonne CSV `Archive links`
+  (`adresse archive`, ` | ` entre eux, seulement les liens qui ont une copie archivée) ;
+  les documents BMEcat avec une adresse web
   et les documents externes d'EPLAN (`P_ARTICLE_EXTERNAL_DOCUMENT_1` …) sont lus et
   écrits comme liens.
 - **Ensembles** : un article peut se composer d'articles composants avec des quantités

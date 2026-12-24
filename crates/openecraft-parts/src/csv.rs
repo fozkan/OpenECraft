@@ -68,7 +68,7 @@ pub fn to_csv(parts: &[Part]) -> String {
         out.push(';');
         out.push_str(key);
     }
-    out.push_str(";Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant");
+    out.push_str(";Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links");
     out.push('\n');
     for p in parts {
         let functions = p
@@ -123,7 +123,7 @@ pub fn to_csv(parts: &[Part]) -> String {
             p.successor.clone(),
         ];
         let typed = crate::MOUNTING_KEYS.iter().map(|k| p.mounting_data.get(k).unwrap_or_default());
-        let components = [crate::components_to_text(&p.components), if p.accessory { "yes".into() } else { String::new() }, if p.accessory_mount.is_auto() { String::new() } else { p.accessory_mount.key().into() }, numbers_to_text(&p.fits), crate::links_to_text(&p.links, " | "), numbers_to_text(&p.required_accessories), p.variant_of.clone(), p.variant.clone()];
+        let components = [crate::components_to_text(&p.components), if p.accessory { "yes".into() } else { String::new() }, if p.accessory_mount.is_auto() { String::new() } else { p.accessory_mount.key().into() }, numbers_to_text(&p.fits), crate::links_to_text(&p.links, " | "), numbers_to_text(&p.required_accessories), p.variant_of.clone(), p.variant.clone(), crate::archive_links_to_text(&p.links, " | ")];
         out.push_str(&row.into_iter().chain(typed).chain(components).map(|c| csv_escape(&c)).collect::<Vec<_>>().join(";"));
         out.push('\n');
     }
@@ -184,6 +184,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
     let components_col = col("Components");
     let accessory_cols = [col("Accessory"), col("Accessory mounting"), col("Fits")];
     let links_col = col("Links");
+    let archive_links_col = col("Archive links");
     let variant_cols = [col("Required accessories"), col("Variant of"), col("Variant")];
     let mut parts = Vec::new();
     for r in data {
@@ -256,8 +257,15 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             let [flag, mount, fits] = accessory_cols.map(|c| c.and_then(|c| r.get(c)).map(|s| s.trim()).unwrap_or_default());
             part.accessory = matches!(flag.to_ascii_lowercase().as_str(), "yes" | "true" | "1" | "x");
             part.accessory_mount = crate::AccessoryMount::from_key(mount).unwrap_or_default();
-            if let Some(c) = links_col {
-                for l in crate::links_from_text(r.get(c).map(|s| s.as_str()).unwrap_or_default()) {
+            let [links, archives] = [links_col, archive_links_col].map(|c| c.and_then(|c| r.get(c)).map(|s| s.as_str()).unwrap_or_default());
+            let mut links = crate::links_from_text(links);
+            crate::apply_archive_links(&mut links, archives);
+            for l in links {
+                // A link to the address of the datasheet field stays only for its archived copy ([`Part::all_links`]).
+                let of_datasheet = l.archive().is_some() && l.url.trim() == part.datasheet.trim();
+                if of_datasheet && !part.links.iter().any(|x| x.url.trim() == l.url.trim()) {
+                    part.links.push(l);
+                } else {
                     part.add_link(l);
                 }
             }

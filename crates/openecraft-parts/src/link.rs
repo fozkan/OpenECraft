@@ -272,6 +272,25 @@ pub fn links_to_text(links: &[PartLink], separator: &str) -> String {
         .join(separator)
 }
 
+/// Archived copies as text: `<address> <archive>` of every link that has one, joined
+/// by `separator` (the CSV column `Archive links` with ` | `). A `|` in an archive address, which would
+/// end the entry, is written as `%7C`.
+pub fn archive_links_to_text(links: &[PartLink], separator: &str) -> String {
+    links.iter().filter_map(|l| l.archive().map(|a| format!("{} {}", l.url.trim(), a.replace('|', "%7C")))).collect::<Vec<_>>().join(separator)
+}
+
+/// Puts the archived copies of [`archive_links_to_text`] onto `links`: entries split at
+/// `|` or line breaks, each `<address> <archive>`. Other entries are ignored.
+pub fn apply_archive_links(links: &mut [PartLink], text: &str) {
+    for entry in text.split(['|', '\n']) {
+        let mut words = entry.split_whitespace();
+        let (Some(url), Some(archive), None) = (words.next(), words.next(), words.next()) else { continue };
+        if let Some(link) = links.iter_mut().find(|l| l.url.trim() == url) {
+            link.archive_url = Some(archive.to_string());
+        }
+    }
+}
+
 /// Links from text: entries split at `|` or line breaks, each `[Kind] address [name]`;
 /// without a known kind the address decides ([`LinkKind::guess`]).
 pub fn links_from_text(text: &str) -> Vec<PartLink> {

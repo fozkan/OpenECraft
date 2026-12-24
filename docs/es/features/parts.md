@@ -77,7 +77,9 @@ rápido.
   copia archivada cuando se indica una. Un catálogo del servidor de artículos tiene
   sus propios enlaces (las páginas de descarga del fabricante). Los catálogos
   incluidos dan a sus artículos la página del producto del fabricante. Columna CSV
-  `Links` (`Tipo dirección [nombre]`, ` | ` entre ellos), sin las copias archivadas; los documentos BMEcat con
+  `Links` (`Tipo dirección [nombre]`, ` | ` entre ellos) y columna CSV `Archive links`
+  (`dirección archivo`, ` | ` entre ellos, solo los enlaces que tienen una copia archivada);
+  los documentos BMEcat con
   dirección web y los documentos externos de EPLAN (`P_ARTICLE_EXTERNAL_DOCUMENT_1` …)
   se leen y escriben como enlaces.
 - **Conjuntos**: un artículo puede constar de artículos componentes con cantidades

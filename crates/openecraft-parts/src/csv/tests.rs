@@ -81,7 +81,7 @@ fn connection_points_in_csv() {
     ];
     let csv = to_csv(std::slice::from_ref(&part));
     let header = csv.lines().next().unwrap();
-    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant"));
+    assert!(header.contains(";Connection points;Catalog;Lifecycle;Successor;Clearance top;") && header.ends_with(";Terminal type;Wall mounting;Floor mounting;Restricted areas;Components;Accessory;Accessory mounting;Fits;Links;Required accessories;Variant of;Variant;Archive links"));
     assert!(csv.contains("A1:5.5/0/60/up|14:40/74/55.25/down"));
     assert_eq!(from_csv(&csv).unwrap()[0].connection_points, part.connection_points);
     // Files without the column (older exports) have no points.
@@ -137,6 +137,72 @@ fn links_in_csv() {
     assert!(csv.contains("ProductPage https://example.com/p/L1 | Edz https://example.com/L1.edz EPLAN macro"), "{csv}");
     let back = &from_csv(&csv).unwrap()[0];
     assert_eq!((back.datasheet.as_str(), &back.links), (part.datasheet.as_str(), &part.links));
+}
+
+#[test]
+fn archive_links_in_csv() {
+    const WAYBACK: &str = "https://web.archive.org/web/20261223194350/https://example.com/l1.pdf";
+    let mut part = Part { number: "L.1".into(), ..Default::default() };
+    part.links = vec![
+        crate::PartLink::new(crate::LinkKind::Datasheet, "https://example.com/l1.pdf").archived(WAYBACK),
+        crate::PartLink::new(crate::LinkKind::ProductPage, "https://example.com/p/L1"),
+        crate::PartLink::new(crate::LinkKind::Edz, "https://example.com/L1.edz").titled("EPLAN macro").archived("https://web.archive.org/web/2026/https://example.com/L1.edz"),
+    ];
+    let csv = to_csv(std::slice::from_ref(&part));
+    // The Links column stays as older versions write it.
+    assert!(csv.contains("Datasheet https://example.com/l1.pdf | ProductPage https://example.com/p/L1 | Edz https://example.com/L1.edz EPLAN macro"), "{csv}");
+    assert!(csv.contains(&format!("https://example.com/l1.pdf {WAYBACK} | https://example.com/L1.edz https://web.archive.org/web/2026/https://example.com/L1.edz")), "{csv}");
+    let back = &from_csv(&csv).unwrap()[0];
+    assert_eq!(&back.links, &part.links);
+}
+
+#[test]
+fn archive_links_match_by_address_when_links_are_reordered() {
+    let text = "Part number;Links;Archive links\nL.2;ProductPage https://example.com/p | Datasheet https://example.com/a.pdf;https://example.com/a.pdf https://archive.example.com/a.pdf | https://example.com/p https://archive.example.com/p\n";
+    let back = &from_csv(text).unwrap()[0];
+    assert_eq!(back.links[0].archive(), Some("https://archive.example.com/p"));
+    assert_eq!(back.links[1].archive(), Some("https://archive.example.com/a.pdf"));
+}
+
+/// A link to the address of the datasheet field holds the archived copy of the datasheet: import keeps it.
+#[test]
+fn the_archived_copy_of_the_datasheet_field_survives_csv() {
+    const SHEET: &str = "https://example.com/a.pdf";
+    let link = crate::PartLink::new(crate::LinkKind::Datasheet, SHEET).titled("Data").archived("https://archive.example.com/a.pdf");
+    let part = Part { number: "L.6".into(), datasheet: SHEET.into(), links: vec![link], ..Default::default() };
+    let back = &from_csv(&to_csv(std::slice::from_ref(&part))).unwrap()[0];
+    assert_eq!((back.datasheet.as_str(), &back.links), (SHEET, &part.links));
+    assert_eq!(back.all_links()[0].archive(), Some("https://archive.example.com/a.pdf"));
+    // Without an archived copy the link says nothing the field does not.
+    let plain = Part { links: vec![crate::PartLink::new(crate::LinkKind::Datasheet, SHEET)], ..part };
+    assert!(from_csv(&to_csv(std::slice::from_ref(&plain))).unwrap()[0].links.is_empty());
+}
+
+#[test]
+fn a_bar_in_an_archive_address_does_not_cut_it() {
+    let link = crate::PartLink::new(crate::LinkKind::Datasheet, "https://example.com/a.pdf").archived("https://archive.example.com/?q=a|b");
+    let part = Part { number: "L.7".into(), links: vec![link], ..Default::default() };
+    let back = &from_csv(&to_csv(std::slice::from_ref(&part))).unwrap()[0];
+    assert_eq!(back.links[0].archive(), Some("https://archive.example.com/?q=a%7Cb"));
+}
+
+#[test]
+fn csv_without_archive_links_leaves_them_empty() {
+    let old = from_csv("Part number;Links\nL.3;Datasheet https://example.com/a.pdf\n").unwrap();
+    assert_eq!(old[0].links, [crate::PartLink::new(crate::LinkKind::Datasheet, "https://example.com/a.pdf")]);
+    assert_eq!(old[0].links[0].archive_url, None);
+}
+
+#[test]
+fn malformed_or_unmatched_archive_links_are_ignored() {
+    let text = "Part number;Links;Archive links\nL.4;Datasheet https://example.com/a.pdf | ProductPage https://example.com/p;only-one-token | https://example.com/missing https://archive.example.com/missing | https://example.com/a.pdf https://archive.example.com/a.pdf extra | https://example.com/a.pdf https://archive.example.com/a.pdf\n";
+    let back = &from_csv(text).unwrap()[0];
+    assert_eq!(back.links[0].archive(), Some("https://archive.example.com/a.pdf"));
+    assert_eq!(back.links[1].archive_url, None);
+    // Like the Links column, an address that is no web address is kept and refused later.
+    let kept = from_csv("Part number;Links;Archive links\nL.5;Datasheet https://example.com/a.pdf;https://example.com/a.pdf javascript:alert(1)\n").unwrap();
+    assert_eq!(kept[0].links[0].archive(), Some("javascript:alert(1)"));
+    assert!(!kept[0].links[0].archive_is_web());
 }
 
 #[test]

@@ -1,0 +1,1 @@
+- **CSV of archived part links:** the parts CSV keeps the `Links` column as before and adds an optional `Archive links` column (`address archive` pairs) so import and export keep `archive_url`. Older CSV files without that column still import, with no archived copy.

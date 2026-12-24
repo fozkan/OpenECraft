@@ -73,7 +73,8 @@ wird, so öffnet sich auch eine große Datenbank schnell.
   Browser und daneben die archivierte Kopie, wenn eine angegeben ist. Ein Katalog des
   Artikelservers hat eigene Links (die Download-Seiten des Herstellers). Die
   mitgelieferten Kataloge geben ihren Artikeln die Produktseite des Herstellers.
-  CSV-Spalte `Links` (`Art Adresse [Name]`, ` | ` dazwischen), ohne die archivierten Kopien; BMEcat-Dokumente mit
+  CSV-Spalte `Links` (`Art Adresse [Name]`, ` | ` dazwischen) und CSV-Spalte `Archive links`
+  (`Adresse Archiv`, ` | ` dazwischen, nur Links mit einer archivierten Kopie); BMEcat-Dokumente mit
   Webadresse und die externen Dokumente von EPLAN (`P_ARTICLE_EXTERNAL_DOCUMENT_1` …)
   werden als Links gelesen und geschrieben.
 - **Baugruppen**: Ein Artikel kann aus Komponentenartikeln mit Mengen bestehen

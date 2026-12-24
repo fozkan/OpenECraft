@@ -102,6 +102,10 @@ fn links_survive_the_text_form() {
     assert_eq!(links_from_text(&text), links);
     // Without a kind the address decides.
     assert_eq!(links_from_text("https://example.com/a.edz\n\n"), vec![PartLink::new(LinkKind::Edz, "https://example.com/a.edz")]);
+    // The text form of Links leaves the archived copy out.
+    let archived = vec![PartLink::new(LinkKind::Datasheet, "https://example.com/a.pdf").archived("https://archive.example.com/a.pdf")];
+    assert_eq!(links_to_text(&archived, " | "), "Datasheet https://example.com/a.pdf");
+    assert_eq!(archive_links_to_text(&archived, " | "), "https://example.com/a.pdf https://archive.example.com/a.pdf");
 }
 
 #[test]
