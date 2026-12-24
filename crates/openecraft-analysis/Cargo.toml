@@ -14,7 +14,6 @@ openecraft-integration = { path = "../openecraft-integration" }
 [dev-dependencies]
 # The time limits of tests, skipped in release builds (timing).
 openecraft-base = { path = "../openecraft-base" }
-mimalloc = { version = "0.1", default-features = false }
 openecraft-core = { path = "../openecraft-core", features = ["testkit"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

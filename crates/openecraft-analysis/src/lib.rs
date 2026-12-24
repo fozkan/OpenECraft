@@ -3,12 +3,6 @@
 //! holds the built-in registries ([`checks::builtin`], [`reports::builtin`]) and puts
 //! the analysis together with them.
 
-// The tests run on many threads at once, which the allocator of Windows serialises:
-// with mimalloc they run side by side.
-#[cfg(test)]
-#[global_allocator]
-static TEST_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 pub mod checks;
 pub mod incoming;
 pub mod report_def;

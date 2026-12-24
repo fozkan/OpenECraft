@@ -23,7 +23,6 @@ openecraft-shell = { path = "../openecraft-shell" }
 [dev-dependencies]
 # The time limits of tests, skipped in release builds (timing).
 openecraft-base = { path = "../openecraft-base" }
-mimalloc = { version = "0.1", default-features = false }
 openecraft-analysis = { path = "../openecraft-analysis" }
 openecraft-api = { path = "../openecraft-api" }
 openecraft-edz = { path = "../openecraft-edz" }

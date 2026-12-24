@@ -5,12 +5,6 @@
 //! Every command is a tool of [`tools`]; the command line ([`command_line`]) and the
 //! MCP server only differ in how they pass the parameters and print the result.
 
-// The tests run on many threads at once, which the allocator of Windows serialises:
-// with mimalloc they run side by side.
-#[cfg(test)]
-#[global_allocator]
-static TEST_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 mod args;
 mod command_line;
 mod log_file;

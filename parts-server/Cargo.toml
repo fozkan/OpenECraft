@@ -30,7 +30,6 @@ env_logger = "0.11"
 [dev-dependencies]
 # The time limits of tests, skipped in release builds (timing).
 openecraft-base = { path = "../crates/openecraft-base" }
-mimalloc = { version = "0.1", default-features = false }
 tower = { version = "0.5", features = ["util"] }
 ring = "0.17"
 base64 = "0.22"

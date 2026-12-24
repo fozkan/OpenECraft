@@ -19,12 +19,6 @@
 //! `<data>.access.json`); their rights per manufacturer come from their role and the
 //! grants to them and their groups (of the directory or defined on the server).
 
-// The tests run on many threads at once, which the allocator of Windows serialises:
-// with mimalloc they run side by side.
-#[cfg(test)]
-#[global_allocator]
-static TEST_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 mod auth;
 mod bundled;
 mod cloudflare;

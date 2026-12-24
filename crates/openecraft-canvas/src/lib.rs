@@ -17,12 +17,6 @@
 
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
-// The tests run on many threads at once, which the allocator of Windows serialises:
-// with mimalloc they run side by side.
-#[cfg(test)]
-#[global_allocator]
-static TEST_ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 pub mod coords;
 pub mod editor;
 pub mod env;

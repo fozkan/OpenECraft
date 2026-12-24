@@ -1,7 +1,7 @@
 //! Tests of core that need the built-in checks and reports.
 
-// No mimalloc here, which the unit tests use: each of these 2000 tests runs on a thread of its own, and mimalloc keeps
-// the memory of the ended ones committed, 35 GB for tests that hold 4 GB at once.
+// No mimalloc in the tests of the workspace: every test runs on a thread of its own, and mimalloc keeps the memory of
+// the ended ones committed, 35 GB for these tests, which hold 4 GB at once.
 
 mod archive;
 mod assembly;
