@@ -213,6 +213,9 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
   hinge, its width, the length of its loop, what it is used for (wires, cables, tubes or any) and the classes it admits. For
   example, the cables cross at the bottom and the wires at the middle of the same door. A rule can name a crossing like a
   duct. A door without crossings keeps the present way.
+  In two steps: the crossings are stored on the enclosure (`Enclosure::door_crossings`), with commands and the check
+  `door_crossings`, and change no route; the routing through them, the rules that name one and their place in the front
+  and 3D view follow after PR 2.
 - **Points as steps** (after PR 3 and #1564): the points on surfaces move into the list of rules, and a wire can mix ducts and
   points.
 

@@ -1,5 +1,6 @@
 use super::*;
 use crate::geom::p;
+use crate::model::routing3d::{DoorCrossing, RoutingPath};
 
 fn item(id: u64, kind: ItemKind, x: f32, y: f32, w: f32, h: f32) -> PanelItem {
     PanelItem { id, kind, part: format!("PART.{id}"), x, y, w, h, d: 10.0, ..Default::default() }
@@ -70,4 +71,25 @@ fn clip_text_round_trip() {
     assert_eq!(PanelClip::from_text(&clip.to_text()), Some(clip));
     assert_eq!(PanelClip::from_text("{}"), None);
     assert_eq!(PanelClip::from_text("-K1"), None);
+}
+
+/// Items are all that is copied from an enclosure; its paths and door crossings stay its own.
+#[test]
+fn a_copy_of_all_items_has_new_ids_and_brings_no_crossing() {
+    let mut prj = project();
+    let e = &mut prj.layout.enclosures[0];
+    e.id = 90;
+    e.paths.push(RoutingPath { id: 91, ..Default::default() });
+    e.door_crossings.push(DoorCrossing { id: 92, ..Default::default() });
+    let clip = PanelClip::from_text(&copy_items(e, &[1, 2, 3, 4, 5]).to_text()).unwrap();
+    let id = prj.new_id();
+    let before = prj.object_ids();
+    assert!(before.contains(&92));
+    prj.layout.enclosures.push(Enclosure { id, ..Default::default() });
+    let pasted = paste_items(&mut prj, 1, &clip, Face::Plate, p(0.0, 0.0));
+    let copy = &prj.layout.enclosures[1];
+    assert!(!copy.items.is_empty() && copy.paths.is_empty() && copy.door_crossings.is_empty());
+    let new: std::collections::BTreeSet<u64> = pasted.iter().copied().collect();
+    assert!(new.len() == pasted.len() && before.iter().all(|id| !new.contains(id)), "{pasted:?}");
+    assert_eq!(prj.object_ids().len(), before.len() + 1 + pasted.len());
 }

@@ -799,7 +799,10 @@ fn set_enclosure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(implicit)=bool_arg(a,"implicit_plate") {e.no_implicit_plate = !implicit;}
         if a.value("mounting_origin").is_some() {e.mounting_origin=origin;}
         if a.value("mounting_size").is_some() {e.mounting_size=size;}
-        if let Some(hinge) = hinge {e.door_hinge = hinge;}
+        // The hinge of one leaf: that of a double door made one leaf again before the leaves change, that of a single
+        // leaf after it, so that the crossings of the door keep the hinge they had.
+        let one_leaf = e.door_leaves.len() < 2;
+        if let Some(hinge) = hinge.filter(|_| !one_leaf) {e.door_hinge = hinge;}
         if let Some(v) = a.num("plinth") {
             e.build.plinth = v;
         }
@@ -810,6 +813,7 @@ fn set_enclosure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         resize(e, a);
         if let Some(leaves) = leaves {panel::doors::set(e, &leaves);}
+        if let Some(hinge) = hinge.filter(|_| one_leaf) {e.door_hinge = hinge;}
         if let Some(part)=a.str("part") {e.part=part.into();}
         if let Some(tag)=a.str("device_tag") {e.set_device_tag(tag);}
         if let Some(tag)=a.str("owner_device") {e.set_owner_device(tag);}

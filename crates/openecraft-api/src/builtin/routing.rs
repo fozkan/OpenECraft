@@ -15,7 +15,7 @@ use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
 use openecraft_core::model::{Cable, Project};
 use openecraft_core::netlist::Netlist;
 use openecraft_core::parts::Part;
-use openecraft_core::routing3d::{self, Class, InstallationZone, Laying, PathKind, ReserveMode, Reservation, RouteRule, RouteStep, RoutingPath, RuleTarget, ShieldEnds, Take, ZoneKind};
+use openecraft_core::routing3d::{self, Class, DoorCrossing, InstallationZone, Laying, PathKind, ReserveMode, Reservation, RouteRule, RouteStep, RoutingPath, RuleTarget, ShieldEnds, Take, ZoneKind};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -198,6 +198,49 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Removes a routing rule"),
         params: &[param("id", Kind::Int, RULE_ID)],
         run: remove_route_rule,
+    },
+    CtxSpec {
+        name: "list_door_crossings",
+        help: tr_const!("Lists the crossings of the door leaves, where wires, cables and tubes cross the hinge, and what is wrong with them. Nothing is routed through them yet"),
+        params: &[optional("enclosure", Kind::Str, tr_const!("Enclosure (all if missing)"))],
+        run: |c, a| list_door_crossings(c.project(), a),
+    },
+    CtxSpec {
+        name: "add_door_crossing",
+        help: tr_const!("Adds a crossing to a door leaf: where wires, cables and tubes are to cross the hinge from the door to the cabinet. It is stored and checked only: nothing is routed through it yet"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("y", Kind::Num, CROSSING_Y),
+            optional("leaf", Kind::Int, tr_const!("Door leaf from the left, from 1 (needed for a door of several leaves)")),
+            optional("width", Kind::Num, tr_const!("Width along the hinge in mm (default 50)")),
+            optional("length", Kind::Num, CROSSING_LENGTH),
+            optional("kind", Kind::Str, tr_const!("any, wires, cables or tubes")),
+            optional("classes", Kind::Str, tr_const!("Allowed classes, comma separated: power, control, signal, fluid (default all)")),
+            optional("name", Kind::Str, tr_const!("Name")),
+        ],
+        run: add_door_crossing,
+    },
+    CtxSpec {
+        name: "edit_door_crossing",
+        help: tr_const!("Changes a crossing of a door leaf; what is not given stays. It is stored and checked only: nothing is routed through it yet"),
+        params: &[
+            param("enclosure", Kind::Str, ENCLOSURE),
+            param("id", Kind::Int, CROSSING_ID),
+            optional("y", Kind::Num, CROSSING_Y),
+            optional("leaf", Kind::Int, tr_const!("Door leaf from the left, from 1")),
+            optional("width", Kind::Num, tr_const!("Width along the hinge in mm")),
+            optional("length", Kind::Num, CROSSING_LENGTH),
+            optional("kind", Kind::Str, tr_const!("any, wires, cables or tubes")),
+            optional("classes", Kind::Str, tr_const!("Allowed classes, comma separated: power, control, signal, fluid (empty: all)")),
+            optional("name", Kind::Str, tr_const!("Name")),
+        ],
+        run: edit_door_crossing,
+    },
+    CtxSpec {
+        name: "remove_door_crossing",
+        help: tr_const!("Removes a crossing of a door leaf"),
+        params: &[param("enclosure", Kind::Str, ENCLOSURE), param("id", Kind::Int, CROSSING_ID)],
+        run: remove_door_crossing,
     },
     CtxSpec {
         name: "freeze_routes",
@@ -415,6 +458,9 @@ const DESCRIPTION: Param = optional("description", Kind::Str, tr_const!("Descrip
 
 const ENCLOSURE: &str = tr_const!("Enclosure (location, e.g. +CAB1)");
 const ROUTE_KEY: &str = tr_const!("Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire (either way round) or its wire number where only one wire has it");
+const CROSSING_ID: &str = tr_const!("ID of the door crossing");
+const CROSSING_Y: &str = tr_const!("Middle of the crossing at the hinge, in mm from the top edge of the door");
+const CROSSING_LENGTH: &str = tr_const!("Length of the loop round the hinge in mm (0: as without a crossing)");
 const RULE_ID: &str = tr_const!("Id of the routing rule");
 const RULE_WIRE: &str = tr_const!("The two ends of the wire, from|to, e.g. -K1:2|-X1:1");
 const RULE_POTENTIAL: Param = optional("potential", Kind::Str, tr_const!("Potential whose wires the rule applies to, e.g. 24V (and the cables all of whose cores carry it)"));
@@ -861,6 +907,98 @@ fn remove_route_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let at = rule_index(prj, a)?;
         let rule = prj.layout.route_rules.remove(at);
         Ok(json!({ "removed": rule.id }))
+    })
+}
+
+fn crossing_json(e: &openecraft_core::panel::Enclosure, c: &DoorCrossing) -> Value {
+    let classes: Vec<&str> = c.classes.iter().map(|c| c.key()).collect();
+    json!({ "enclosure": e.name, "id": c.id, "name": c.name, "leaf": c.leaf + 1, "y": c.y, "width": c.width, "length": c.length, "kind": c.kind.key(), "classes": classes })
+}
+
+fn list_door_crossings(prj: &Project, a: &Args) -> Result<Value, String> {
+    let only = a.str("enclosure").map(|name| enclosure_index(prj, name)).transpose()?;
+    let shown = prj.layout.enclosures.iter().enumerate().filter(|(ei, _)| only.is_none_or(|o| o == *ei));
+    let crossings: Vec<Value> = shown.flat_map(|(_, e)| e.door_crossings.iter().map(|c| crossing_json(e, c))).collect();
+    let problems: Vec<String> = openecraft_core::panel::crossings::problems(prj)
+        .iter()
+        .filter(|i| only.is_none_or(|ei| prj.layout.enclosures[ei].door_crossings.iter().any(|c| i.objects.contains(&c.id))))
+        .map(|i| i.message())
+        .collect();
+    Ok(json!({ "crossings": crossings, "problems": problems }))
+}
+
+fn crossing_index(prj: &Project, ei: usize, a: &Args) -> Result<usize, String> {
+    let id = a.int("id").unwrap_or(0);
+    prj.layout.enclosures[ei].door_crossings.iter().position(|c| i64::try_from(c.id) == Ok(id)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No door crossing {}", id)))
+}
+
+/// The leaf `leaf` (from 1) of the door as an index.
+fn crossing_leaf(prj: &Project, ei: usize, a: &Args) -> Result<Option<usize>, String> {
+    let Some(leaf) = a.int("leaf") else { return Ok(None) };
+    let e = &prj.layout.enclosures[ei];
+    let index = usize::try_from(leaf).ok().and_then(|n| n.checked_sub(1)).filter(|n| *n < openecraft_core::panel::crossings::leaf_count(e));
+    index.map(Some).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("{} has no door leaf {}", e.name, leaf)))
+}
+
+fn add_door_crossing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let e = &prj.layout.enclosures[ei];
+        let leaf = match (crossing_leaf(prj, ei, a)?, openecraft_core::panel::crossings::leaf_count(e)) {
+            (Some(leaf), _) => leaf,
+            (None, 0) => return Err(tr_fmt!("{} has no door", e.name)),
+            (None, 1) => 0,
+            (None, n) => return Err(tr_fmt!("The door of {} has {} leaves: name one with leaf", e.name, n)),
+        };
+        // The first name no crossing of the enclosure has: after a removal the number of them may be taken.
+        let free = || (1..).map(|n| format!("C{n}")).find(|name| e.door_crossings.iter().all(|c| &c.name != name)).unwrap_or_default();
+        let name = a.str("name").map(String::from).unwrap_or_else(free);
+        let crossing = DoorCrossing {
+            id: prj.new_id(),
+            name,
+            leaf,
+            y: num_in(a, "y", 0.0, NO_MAX)?.unwrap_or(0.0),
+            width: num_in(a, "width", 1.0, NO_MAX)?.unwrap_or(50.0),
+            length: num_in(a, "length", 0.0, NO_MAX)?.unwrap_or(0.0),
+            kind: kind_arg(a)?.unwrap_or_default(),
+            classes: classes_arg(a)?,
+        };
+        let e = &mut prj.layout.enclosures[ei];
+        let out = crossing_json(e, &crossing);
+        e.door_crossings.push(crossing);
+        Ok(out)
+    })
+}
+
+fn edit_door_crossing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let at = crossing_index(prj, ei, a)?;
+        let mut c = prj.layout.enclosures[ei].door_crossings[at].clone();
+        c.leaf = crossing_leaf(prj, ei, a)?.unwrap_or(c.leaf);
+        c.y = num_in(a, "y", 0.0, NO_MAX)?.unwrap_or(c.y);
+        c.width = num_in(a, "width", 1.0, NO_MAX)?.unwrap_or(c.width);
+        c.length = num_in(a, "length", 0.0, NO_MAX)?.unwrap_or(c.length);
+        c.kind = kind_arg(a)?.unwrap_or(c.kind);
+        if a.value("classes").is_some() {
+            c.classes = classes_arg(a)?;
+        }
+        if let Some(name) = a.str("name") {
+            c.name = name.into();
+        }
+        let e = &mut prj.layout.enclosures[ei];
+        let out = crossing_json(e, &c);
+        e.door_crossings[at] = c;
+        Ok(out)
+    })
+}
+
+fn remove_door_crossing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let ei = enclosure_index(prj, a.req("enclosure"))?;
+        let at = crossing_index(prj, ei, a)?;
+        let crossing = prj.layout.enclosures[ei].door_crossings.remove(at);
+        Ok(json!({ "removed": crossing.id }))
     })
 }
 

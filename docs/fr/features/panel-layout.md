@@ -1522,6 +1522,15 @@ ou cliquer dessus sur la plaque de montage, et le fil reçoit une règle de rout
 liste. Les propriétés de l'armoire listent les *Règles de routage* dans leur ordre, à déplacer,
 supprimer et compléter d'autres étapes, avec ce qui n'a pas pu être suivi ; *Nouvelle règle* en
 ajoute une générale.
+**Passages de porte.** Un vantail peut avoir des passages : les endroits où les fils, les
+câbles et les tuyaux doivent franchir sa charnière, plusieurs par vantail, par exemple les
+câbles en bas et les fils au milieu. Un passage a sa hauteur à la charnière, sa largeur, la
+longueur de sa boucle, son usage (fils, câbles, tuyaux ou tous) et les classes qu'il admet.
+Les commandes `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` et
+`list_door_crossings` les écrivent et les listent, et le contrôle *Passages de porte* signale
+celui qui dépasse de son vantail, en chevauche un autre ou dont le vantail n'existe plus. Quand
+les vantaux de la porte changent, un passage garde sa charnière. Pour l'instant, ils sont seulement enregistrés et contrôlés : les fils, les câbles et les tuyaux
+franchissent encore la charnière comme sans eux (feuille de route 2.27).
 
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme

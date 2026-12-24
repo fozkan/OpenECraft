@@ -556,6 +556,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "interruption_directions" => check_interruption_directions(prj, &an.index),
         "symbol_inputs" => openecraft_core::symbol_inputs::problems(prj),
         "route_rules" => openecraft_core::routing3d::manual::rule_problems(prj, &an.wiring, &an.routing),
+        "door_crossings" => openecraft_core::panel::crossings::problems(prj),
         "readability" => check_readability(prj, &an.index, &an.netlist, &an.open),
         "mounting_pages" => check_layout(prj),
         "duct_fill" => check_duct_fill(prj, &an.duct_fill),
@@ -581,8 +582,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
 /// wire that ends open in the middle of a page whose frame is of the project, two notes on each other, a cable defined twice and a core of it that carries a connection not drawn, a jumper on a
 /// terminal that is not placed, a device of a letter-code class that does not exist and a PLC station on a bus system
 /// that does not exist (so the PLC cards on the pages are not assigned to a station), a page with the name of
-/// another and interruption points running from page to page, the first of them set to incoming, and a routing rule
-/// for a wire that does not exist.
+/// another and interruption points running from page to page, the first of them set to incoming, a routing rule
+/// for a wire that does not exist and a crossing of a door leaf that does not exist.
 fn odd_demo() -> Project {
     let mut odd = demo_project();
     let an = Analysis::build(&odd);
@@ -590,6 +591,7 @@ fn odd_demo() -> Project {
     odd.layout.ferrules = true;
     let applies_to = openecraft_core::routing3d::RuleTarget::Wire("-K99:1|-K99:2".into());
     odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, steps: Vec::new() });
+    odd.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id: 999_002, name: "C1".into(), leaf: 9, ..Default::default() });
     let to = an.ends.wires_at(&at)[0].0.clone();
     openecraft_core::production::set_termination(&mut odd, &at, &to, Some(openecraft_core::production::Termination::TwinFerrule));
     odd.pages.iter_mut().flat_map(|p| p.wires.iter_mut()).for_each(|w| w.cross_section = "0.5 mm²".into());

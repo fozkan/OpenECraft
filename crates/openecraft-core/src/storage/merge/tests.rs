@@ -1547,3 +1547,21 @@ fn texts_that_are_not_translated_survive_the_folder_and_two_branches_that_add_so
     assert!(conflicts.is_empty(), "{conflicts:?}");
     assert_eq!(merged.languages.keep.keys().collect::<Vec<_>>(), ["OEC-%0", "Phoenix"]);
 }
+
+#[test]
+fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
+    use crate::routing3d::DoorCrossing;
+    let mut base = demo_project();
+    let ids = [base.new_id(), base.new_id(), base.new_id()];
+    let crossing = |id: u64, y: f32| DoorCrossing { id, name: format!("C{id}"), y, width: 50.0, ..Default::default() };
+    base.layout.enclosures[0].door_crossings = vec![crossing(ids[0], 100.0), crossing(ids[1], 300.0)];
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    ours.layout.enclosures[0].door_crossings[0].y = 150.0;
+    theirs.layout.enclosures[0].door_crossings[1].length = 200.0;
+    theirs.layout.enclosures[0].door_crossings.push(crossing(ids[2], 500.0));
+    let (merged, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let expected = vec![crossing(ids[0], 150.0), DoorCrossing { length: 200.0, ..crossing(ids[1], 300.0) }, crossing(ids[2], 500.0)];
+    assert_eq!(merged.layout.enclosures[0].door_crossings, expected);
+    assert!(ids.iter().all(|id| merged.object_ids().contains(id)));
+}

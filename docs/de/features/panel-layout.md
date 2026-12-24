@@ -1486,6 +1486,15 @@ anklicken, und der Draht bekommt eine Verlegeregel am Anfang der Liste. Die Eige
 Schranks listen die *Verlegeregeln* in ihrer Reihenfolge, zum Verschieben, Entfernen und
 Ergänzen weiterer Schritte, mit dem, was sich nicht befolgen ließ; *Neue Regel* fügt eine
 allgemeine hinzu.
+**Türübergänge.** Ein Türflügel kann Übergänge haben: die Stellen, an denen Drähte, Kabel und
+Schläuche sein Scharnier überqueren sollen, mehrere je Flügel, zum Beispiel die Kabel unten
+und die Drähte in der Mitte. Ein Übergang hat seine Höhe am Scharnier, seine Breite, die Länge
+seiner Schlaufe, wofür er ist (Drähte, Kabel, Schläuche oder alles) und die Klassen, die er
+zulässt. Die Befehle `add_door_crossing`, `edit_door_crossing`, `remove_door_crossing` und
+`list_door_crossings` schreiben und listen sie, und die Prüfung *Türübergänge* meldet einen,
+der über seinen Flügel hinausreicht, einen anderen überlappt oder dessen Flügel es nicht mehr
+gibt. Ändern sich die Flügel der Tür, behält ein Übergang sein Scharnier. Bisher werden sie nur gespeichert und geprüft: Drähte, Kabel und Schläuche überqueren
+das Scharnier weiter wie ohne sie (Roadmap 2.27).
 
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie

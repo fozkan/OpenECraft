@@ -41,7 +41,7 @@ pub use controls::{add_control, control_points, move_control, remove_control};
 pub use shield::{is_shielded, ShieldEnd, ShieldInfo, Termination};
 pub use crate::model::routing3d::ShieldEnds;
 pub use crate::panel::network::class_of_net;
-pub use crate::model::routing3d::{Class, ControlPoint, FrozenLeg, FrozenRoute, InstallationZone, Laying, PathKind, Reservation, ReserveMode, RouteControl, RouteKind, RouteRule, RouteStep, RuleTarget, Surface, Take, RoutingPath, RoutingRules, ZoneKind};
+pub use crate::model::routing3d::{Class, ControlPoint, DoorCrossing, FrozenLeg, FrozenRoute, InstallationZone, Laying, PathKind, Reservation, ReserveMode, RouteControl, RouteKind, RouteRule, RouteStep, RuleTarget, Surface, Take, RoutingPath, RoutingRules, ZoneKind};
 pub use crate::model::routing3d::german_zones;
 
 // ---------------------------------------------------------------------- rules

@@ -176,6 +176,7 @@ fn view(prj: &Project, k: u64, of_enclosure: &[u64], keys: &BTreeSet<&str>) -> P
             e.items.clear();
             e.paths.clear();
             e.reservations.clear();
+            e.door_crossings.clear();
         }
     }
     v.layout.route_rules.clear(); // followed by the wiring already, and in the jobs of the cables

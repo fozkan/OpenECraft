@@ -873,6 +873,9 @@ pub struct Enclosure {
     /// the front; none: one leaf over the whole front, hinged at `door_hinge`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub door_leaves: Vec<DoorLeaf>,
+    /// Where wires, cables and tubes cross the hinges of the door leaves.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub door_crossings: Vec<super::routing3d::DoorCrossing>,
     pub items: Vec<PanelItem>,
     /// Installation and temperatures for the climate calculation.
     #[serde(skip_serializing_if = "super::climate::Climate::is_default")]
@@ -1919,6 +1922,7 @@ impl Default for Enclosure {
             door_clearance: 0.0,
             door_hinge: DoorHinge::Left,
             door_leaves: Vec::new(),
+            door_crossings: Vec::new(),
             items: Vec::new(),
             climate: Default::default(),
             lighting: Default::default(),

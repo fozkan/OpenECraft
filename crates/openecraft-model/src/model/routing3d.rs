@@ -196,7 +196,30 @@ pub struct RoutingPath {
     pub length: f32,
 }
 
-/// What a routing path is for.
+/// A place where wires, cables and tubes cross from a door leaf to the cabinet, over the
+/// hinge of the leaf (roadmap 2.27). Nothing is routed through it yet.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DoorCrossing {
+    pub id: u64,
+    pub name: String,
+    /// Index of its leaf from the left (`crate::panel::doors::leaves`); the leaf may be gone.
+    pub leaf: usize,
+    /// Its middle at the hinge, down from the top edge of the door, mm.
+    pub y: f32,
+    /// Width along the hinge, mm.
+    pub width: f32,
+    /// Length of the loop round the hinge, mm; 0: as without a crossing (worked out or
+    /// 150 mm, [`RoutingRules::hinge_loop`]).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub length: f32,
+    pub kind: PathKind,
+    /// Classes it admits; empty: all.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub classes: Vec<Class>,
+}
+
+/// What a routing path or a door crossing is for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum PathKind {
     #[default]

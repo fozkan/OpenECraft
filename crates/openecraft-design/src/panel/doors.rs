@@ -6,7 +6,7 @@
 //! hinges; without, a leaf left of the middle is hinged on the left, one right of it on
 //! the right), `Door leaves: 2` leaves of equal width.
 
-use super::{DoorHinge, DoorLeaf, Enclosure, Face, PanelItem};
+use super::{crossings, DoorHinge, DoorLeaf, Enclosure, Face, PanelItem};
 use crate::parts::vec3::{Tri, V3};
 
 /// The leaves of the door of enclosure `e` from the left: one over the whole front
@@ -143,27 +143,28 @@ pub fn text(e: &Enclosure) -> String {
 /// or `0` makes it one leaf again. False if the text cannot be read.
 pub fn set(e: &mut Enclosure, text: &str) -> bool {
     let t = text.trim();
-    if t.is_empty() || t == "1" || t == "0" {
-        e.door_leaves.clear();
-        return true;
-    }
-    match parse(t, e.width) {
-        Some(leaves) => {
-            e.door_leaves = leaves;
-            true
-        }
-        None => false,
-    }
+    let new = if t.is_empty() || t == "1" || t == "0" { Some(Vec::new()) } else { parse(t, e.width) };
+    let Some(new) = new else { return false };
+    change(e, new);
+    true
+}
+
+/// Gives the door other leaves; its crossings go along with their hinges.
+fn change(e: &mut Enclosure, new: Vec<DoorLeaf>) {
+    let old = leaves(e);
+    e.door_leaves = new;
+    crossings::carry(e, &old);
 }
 
 /// Splits the door of enclosure `e` into two leaves meeting at `x` across the front
 /// (the left one hinged on the left, the right one on the right); `None` makes it one
 /// leaf.
 pub fn split(e: &mut Enclosure, x: Option<f32>) {
-    e.door_leaves = match x.filter(|x| *x > 1.0 && *x < e.width - 1.0) {
+    let new = match x.filter(|x| *x > 1.0 && *x < e.width - 1.0) {
         Some(x) => vec![DoorLeaf { x: 0.0, w: x, hinge: DoorHinge::Left }, DoorLeaf { x, w: e.width - x, hinge: DoorHinge::Right }],
         None => Vec::new(),
     };
+    change(e, new);
 }
 
 /// Fits the leaves to a new width of the enclosure: each keeps its share.
