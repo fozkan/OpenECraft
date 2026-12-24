@@ -109,7 +109,7 @@ const READ: &[&str] = &[
     "fitting_places", "enclosure_weight", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
     "eval_format", "check_format", "query_property", "library_items", "resolve_library_item", "compare_projects", "revision_changes", "verify_incoming", "structure_notation",
-    "open_templates", "unpaired_functions",
+    "open_templates", "unpaired_functions", "unused_cores",
 ];
 
 /// What the built-in command or tool `name` does: `list_…`, `get_…` and the commands of
@@ -126,8 +126,8 @@ pub fn right(name: &str) -> Option<FunctionRight> {
         "copy_library_item" | "copy_symbol_to_project" | "define_script" | "delete_script" | "create_symbol_from_image" | "import_eplan_symbol_definitions" | "import_kicad_symbols" | "make_macro" | "save_panel_macro" | "pin_library_item" | "remove_library_item" | "resolve_library_item" | "sync_library" | "save_property_scheme" | "edit_property_schemes" | "set_import_scheme" | "remove_import_scheme" | "set_export_profile" | "remove_export_profile" => EditLibrary,
         "pin_library_revision" | "set_library_follow" | "set_library_master" | "copy_symbol_for_all" | "update_macro" | "update_panel_macro" | "rename_property_scheme" | "save_page_template" | "copy_page_template" | "delete_page_template" | "set_revision_index_scheme" => EditLibrary,
         "set_title_block" | "title_block_from_dxf" | "rename_title_block" | "delete_title_block" | "set_default_title_block" => EditLibrary,
-        "select_part" | "apply_cable_part" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "replace_part" | "replace_device_part" | "remove_device_part" | "assign_part" => EditParts,
-        "generate_meter_cabinet" | "generate_from_specification" | "run_report_definition" | "continue_report_page" => Generate,
+        "select_part" | "apply_cable_part" | "select_line" | "set_harness_part" | "set_part_photometry" | "add_device_part" | "set_device_part_quantity" | "add_accessory" | "add_accessories" | "replace_part" | "replace_device_part" | "remove_device_part" | "assign_part" => EditParts,
+        "generate_meter_cabinet" | "generate_lines" | "generate_from_specification" | "run_report_definition" | "continue_report_page" => Generate,
         "set_revision_marking" | "edit_revision" | "delete_revision" | "lock_page" | "lock_pages" | openecraft_core::model::protection::SET_PROTECTION => Release,
         "import_symbols" | "edit_builtin_symbol" | "import_forms" | "import_page_templates" | "import_plot_styles" | "import_check_scheme" | "import_eplan_symbols" | "import_property_library" | "title_block_from_file" | "add_title_block_image" => EditLibrary,
         "import_parts" | "import_photometry" => EditParts,
@@ -363,7 +363,7 @@ pub const TYPED: &[&str] = &[
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "edit_routing_path", "add_routing_reservation", "remove_routing_object",
     "list_route_rules", "add_route_rule", "edit_route_rule", "move_route_rule", "remove_route_rule",
     "list_door_crossings", "add_door_crossing", "edit_door_crossing", "remove_door_crossing",
-    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield",
+    "freeze_routes", "show_route", "lay_route", "add_control_point", "move_control_point", "remove_control_point", "set_route_slant", "follow_route", "stack_route", "strip_cable", "set_cable_shield", "add_cable", "set_cable", "move_cable_core", "list_cable_cores", "assign_core", "set_core_spare", "add_shield", "remove_shield", "set_core_values", "unused_cores", "select_line", "generate_lines",
     // process, rooms, harnesses, sheets, plc
     "get_plc_points", "get_plc_hardware", "list_device_descriptions", "list_hoses", "list_fluid_nets", "list_fluid_groups", "list_electro_fluid", "list_pct_loops", "list_rooms", "list_frames", "list_title_blocks", "list_page_templates", "list_reference_drawings",
     "set_fluid_port_role", "set_fluid_defaults", "configure_hose", "set_fluid_group", "delete_fluid_group", "link_fluid_device", "sync_electro_fluid",

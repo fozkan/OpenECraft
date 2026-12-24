@@ -190,7 +190,7 @@ Split by reader area (claimed on #1187):
   from elsewhere (a clip or macro, a subproject, another project) have their fields moved too (`Project::migrate_shields`),
   and `add_shield` turns a deciding row of the opposite extent instead of adding one that decides nothing.
 
-### PR 4 to 6
+### PR 4 and 6
 
 As in the table. PR 4 asks the maintainer whether harness units are lines of their harness or stay `Harness` rows
 (AG-26).
@@ -204,6 +204,32 @@ the plugin `routing` (`assign_core`, `set_core_spare`, `add_shield`, `remove_shi
 controls are off while that plugin is. Left: a group shield is added by the command only (the pane has no core
 picker), and `shielded` / `shield_ends` stay in the cable dialog until PR 3c; core colour and cross-section
 follow with the core values of PR 5.
+
+### PR 5: Generating and selecting lines, core values (M)
+
+Branch `feat/lines-5`, stacked on 3c (Computer C).
+
+- Commands of the plugin `routing` (`TYPED`): `generate_lines` (`connections`, `dry_run`) gives the connections
+  without a cable new cables, one per pair of devices (sorted tags), the next free tag (`ops::add_cable`), cores
+  `1 2 …` and one core row per connection carrying its key, the cross-section of the first connection that has one.
+  Without `connections` it takes those between devices of different locations (`Dt::location` of both tags set and
+  different). It writes rows only, like `assign_core`: the wires keep no cable, so core labels do not show them yet.
+  `select_line` (`parts`, `spares`, `dry_run`) takes the first cable part of the list whose `Cores` count covers
+  the cores in use (drawn on a connection or named by a row) plus `spares`; without a list the cable parts of the
+  project and catalog with at least the cross-section of the cable, the nearest one and then the fewest cores first. It applies the part (`apply_project_cable_part`), and a row whose
+  designation the part lacks takes a free one (`Cable::fit_core_rows`). `unused_cores` (read) lists the cores in use
+  by neither, with spare marks. `set_core_values` writes the row's `color` and `cross_section`.
+- Core values: `Core::color`, `Core::cross_section` (left out when empty). `potentials::core_props` reads them
+  before the designation's colour and the cable's cross-section, so connections, reports and exports take them
+  where the wires set none.
+- Check `core_count_mismatch` (reads `Rest`): a cable whose number of cores differs from the `Cores` of its part
+  in the project.
+- The cable reports were already off `reads_everything.txt` (2.4 E3, #1647: `cable_overview` and `cable_diagram`
+  read `Pages`, `Rest` and `Connections`); nothing left to take off here.
+- No ribbon places: like `assign_core` and `add_shield`, the commands are in the editor's Plugins tab; the
+  cables pane gets buttons with F09.7 / F09.9.
+- Left for F09.7 / F09.9: generation schemes and numbering rules, PE counting and voltage in the selection,
+  parallel connections of one key (one core until the key has an occurrence).
 
 ## Risks
 

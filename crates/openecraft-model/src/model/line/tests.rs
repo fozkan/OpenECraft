@@ -73,7 +73,7 @@ fn the_carried_connections_are_those_of_the_rows_of_listed_cores() {
     let mut c = cable();
     let (k1, k2): (ConnectionKey, ConnectionKey) = ("5:0-6:1".parse().unwrap(), "7:0-8:1".parse().unwrap());
     c.core_row_mut("BK", || 9).unwrap().connection = Some(k1);
-    c.core_rows.push(Core { id: 10, name: "BU".into(), connection: Some(k2), spare: false });
+    c.core_rows.push(Core { id: 10, name: "BU".into(), connection: Some(k2), ..Default::default() });
     let cables = [c];
     let rows = carried(&cables, |_, _, _| true);
     assert_eq!(rows.get(&k1), Some(&("-W1", "BK")));
@@ -137,4 +137,21 @@ fn the_shield_fields_of_an_older_file_move_onto_the_rows() {
     assert_eq!((set.is_shielded(), set.shield_ends()), (true, ShieldEnds::Both));
     let mut plain = read(r#"{"id": 4, "tag": "-W4", "values": {}}"#);
     assert!(!plain.migrate_shield(|| ids.next().unwrap()) && plain.shields.is_empty());
+}
+
+/// Plan 2.29, PR 5: a row whose designation a shorter part lacks takes a free one and keeps its
+/// connection and values, which are saved only when set.
+#[test]
+fn a_row_whose_designation_is_gone_takes_a_free_one() {
+    let mut c = cable();
+    let key: ConnectionKey = "5:0-6:1".parse().unwrap();
+    let row = c.core_row_mut("GNYE", || 9).unwrap();
+    (row.connection, row.color, row.cross_section) = (Some(key), "GY".into(), "2.5 mm²".into());
+    c.core_row_mut("BN", || 10).unwrap();
+    c.cores = "BN BK".into();
+    c.fit_core_rows();
+    assert_eq!(c.core_of(key).map(|r| (r.id, r.name.as_str(), r.color.as_str())), Some((9, "BK", "GY")));
+    let saved = serde_json::to_string(&c.core_rows[1]).unwrap();
+    assert!(!saved.contains("color") && !saved.contains("cross_section"), "{saved}");
+    assert_eq!(serde_json::from_str::<Core>(&serde_json::to_string(&c.core_rows[0]).unwrap()).unwrap(), c.core_rows[0]);
 }

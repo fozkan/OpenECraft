@@ -420,15 +420,18 @@ fn own_props(prj: &Project, w: &Wire, core: &str, mut props: WireProps) -> WireP
 
 /// What core `core` of cable `cable` gives a wire `w` of it (or a connection the core row of it
 /// carries, plan 2.29 PR 3b-2: read through the rows, `w` the wire its values come from): the
-/// colour its designation names (`BN`, `GNYE`, a colour code of the project) and the
-/// cross-section of the cable, where `w` sets none.
+/// colour of its core row, else the one its designation names (`BN`, `GNYE`, a colour code of
+/// the project), and the cross-section of its core row, else the cable's, where `w` sets none.
 pub fn core_props(prj: &Project, cable: &str, core: &str, w: Option<&Wire>, mut props: WireProps) -> WireProps {
     let Some(c) = prj.cable(cable) else { return props };
-    if w.is_none_or(|w| w.color.is_empty()) && Palette::of(prj).knows(core) {
-        (props.color, props.color_source) = (normalize_color(core), Source::Cable(c.tag.clone()));
+    let row = c.core_row(core);
+    let color = row.map(|r| r.color.as_str()).filter(|v| !v.is_empty()).or_else(|| Palette::of(prj).knows(core).then_some(core));
+    if let Some(color) = color.filter(|_| w.is_none_or(|w| w.color.is_empty())) {
+        (props.color, props.color_source) = (normalize_color(color), Source::Cable(c.tag.clone()));
     }
-    if w.is_none_or(|w| w.cross_section.is_empty()) && !c.cross_section.is_empty() {
-        (props.cross_section, props.cross_section_source) = (c.cross_section.clone(), Source::Cable(c.tag.clone()));
+    let cross_section = row.map(|r| r.cross_section.as_str()).filter(|v| !v.is_empty()).unwrap_or(&c.cross_section);
+    if w.is_none_or(|w| w.cross_section.is_empty()) && !cross_section.is_empty() {
+        (props.cross_section, props.cross_section_source) = (cross_section.to_string(), Source::Cable(c.tag.clone()));
     }
     props
 }

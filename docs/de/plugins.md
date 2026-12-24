@@ -896,6 +896,17 @@ ist (`set_cable_shield` schreibt ihn); ohne ihn sagen es Typ und Bus des Kabels.
 meldet eine Ader, deren Verbindung nicht gezeichnet ist, eine Verbindung, die zwei Adern führen,
 und Daten oder einen Gruppenschirm an einer Ader, die das Kabel nicht hat. Leiter behalten
 `cable` und `core`, bis stattdessen die Adern gelesen werden.
+`set_core_values` gibt einer Ader eigene `color` und `cross_section`, die die Verbindung liest, die
+sie führt, wo deren Leiter keine setzen (leer: die Farbe, die ihre Bezeichnung nennt, und der
+Querschnitt des Kabels). `unused_cores` listet die Adern eines Kabels, die keine Verbindung führen.
+`select_line` wählt den Artikel eines Kabels aus einer Vorauswahlliste (`parts`, in ihrer
+Reihenfolge; ohne sie die Kabelartikel mit mindestens dem Querschnitt des Kabels, der nächstliegende
+und dann die wenigsten Adern zuerst): den ersten mit genug Adern
+für die benutzten Adern und `spares`; eine Ader, deren Bezeichnung der Artikel nicht hat, nimmt
+eine freie. `generate_lines` erzeugt für jedes Gerätepaar, dessen Verbindungen kein Kabel haben,
+ein Kabel mit dem nächsten freien BMK und einer Ader je Verbindung (die angegebenen
+`connections`, sonst die zwischen Geräten verschiedener Einbauorte, die in keinem Kabelbaum sind), mit `dry_run`. Die Prüfung
+`core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,

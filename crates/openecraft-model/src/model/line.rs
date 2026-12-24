@@ -21,6 +21,12 @@ pub struct Core {
     /// Reserved, not used.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub spare: bool,
+    /// The colour of the core; empty: the one its designation names.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    /// The cross-section of the core; empty: the cable's.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cross_section: String,
 }
 
 /// What a shield covers.
@@ -92,6 +98,20 @@ impl Cable {
             }
         };
         Some(&mut self.core_rows[at])
+    }
+
+    /// After the designations changed: a row whose designation is gone takes the first
+    /// designation without a row, so that its connection and values stay on the cable
+    /// (a part with fewer cores). Rows left over stay, reported by `cable_cores`.
+    pub fn fit_core_rows(&mut self) {
+        let names = self.core_list();
+        for i in 0..self.core_rows.len() {
+            if names.contains(&self.core_rows[i].name) {
+                continue;
+            }
+            let Some(free) = names.iter().find(|n| !self.core_rows.iter().any(|r| &r.name == *n)) else { break };
+            self.core_rows[i].name = free.clone();
+        }
     }
 
     /// The core that carries `key`.

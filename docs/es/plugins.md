@@ -892,6 +892,18 @@ cable. `add_shield` con lo contrario de esa pantalla la cambia en lugar de añad
 informa de un conductor cuya conexión no está dibujada, una conexión que llevan dos
 conductores, y datos o una pantalla de grupo en un conductor que el cable no tiene. Los hilos
 conservan `cable` y `core` hasta que se lean los conductores en su lugar.
+`set_core_values` da a un conductor su propio `color` y `cross_section`, que lee la conexión que
+lleva donde sus hilos no fijan ninguno (vacío: el color que nombra su designación y la sección del
+cable). `unused_cores` lista los conductores de un cable que no llevan ninguna conexión.
+`select_line` elige el artículo de un cable de una lista de preselección (`parts`, en orden; sin
+ella los artículos de cable con al menos la sección del cable, primero la más cercana y luego
+menos conductores): el primero con suficientes
+conductores para los conductores en uso y `spares`; un conductor cuya designación no tiene el
+artículo toma una libre. `generate_lines` crea, para cada par de dispositivos cuyas conexiones no
+tienen cable, un cable con la siguiente identificación libre y un conductor por conexión (las
+`connections` dadas, si no las que unen dispositivos de ubicaciones distintas y no están en ningún mazo), con `dry_run`. La
+comprobación `core_count_mismatch` informa de un cable cuyo número de conductores difiere de los
+que nombra su artículo.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de

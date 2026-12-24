@@ -856,6 +856,16 @@ and bus of the cable tell. `add_shield` with the opposite of that shield turns i
 connection. The check `cable_cores` reports a core whose connection is not drawn, a connection
 carried by two cores, and data or a group shield on a core the cable does not have. Wires keep
 their `cable` and `core` until the cores are read instead.
+`set_core_values` gives a core its own `color` and `cross_section`, which the connection it carries
+reads where its wires set none (empty: the colour its designation names and the cross-section of
+the cable). `unused_cores` lists the cores of a cable that carry no connection. `select_line` picks
+the part of a cable from a preselection list (`parts`, in order; without it the cable parts
+with at least the cross-section of the cable, the nearest one and then the fewest cores first): the first with enough cores for the cores in use and `spares`; a
+core whose designation the part lacks takes a free one. `generate_lines` makes a cable with the
+next free tag and one core per connection for each pair of devices whose connections have no
+cable (the `connections` given, else those between devices of different locations that are in no harness), with
+`dry_run`. The check `core_count_mismatch` reports a cable whose number of cores differs from
+the cores its part names.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a

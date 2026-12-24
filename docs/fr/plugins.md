@@ -898,6 +898,18 @@ disent. `add_shield` avec le contraire de ce blindage le change au lieu d'en ajo
 `cable_cores` signale un conducteur dont la liaison n'est pas dessinée, une liaison portée par
 deux conducteurs, et des données ou un blindage de groupe sur un conducteur que le câble n'a
 pas. Les fils gardent `cable` et `core` jusqu'à ce que les conducteurs soient lus à leur place.
+`set_core_values` donne à un conducteur ses propres `color` et `cross_section`, que lit la liaison
+qu'il porte là où ses fils n'en fixent pas (vide : la couleur que nomme sa désignation et la
+section du câble). `unused_cores` liste les conducteurs d'un câble qui ne portent aucune liaison.
+`select_line` choisit l'article d'un câble dans une liste de présélection (`parts`, dans l'ordre ;
+sans elle les articles de câble ayant au moins la section du câble, la plus proche puis le moins
+de conducteurs d'abord) : le premier ayant assez
+de conducteurs pour les conducteurs utilisés et `spares` ; un conducteur dont l'article n'a pas
+la désignation en prend une libre. `generate_lines` crée, pour chaque paire d'appareils dont les
+liaisons n'ont pas de câble, un câble avec le prochain repère libre et un conducteur par liaison
+(les `connections` données, sinon celles entre appareils d'emplacements différents qui ne sont dans aucun faisceau), avec
+`dry_run`. La vérification `core_count_mismatch` signale un câble dont le nombre de conducteurs
+diffère des conducteurs que nomme son article.
 Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
 une liaison entre deux points de raccordement celui qui est le plus près de sa source le
 long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`

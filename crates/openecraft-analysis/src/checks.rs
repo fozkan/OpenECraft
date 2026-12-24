@@ -67,6 +67,7 @@ pub fn builtin() -> Vec<Check> {
             v
         }),
         reading("cable_cores", tr_const!("Cable cores and shields"), &[Area::Rest, Area::Connections], |prj, rd| check_cable_cores(prj, rd.connections())),
+        reading("core_count_mismatch", tr_const!("Cores against the cable part"), &[Area::Rest], |prj, _| check_core_count(prj)).explained(tr_const!("The cable has another number of cores than its part names: a core was added or removed by hand, or the part was changed in the parts database. Fix: select the part again (select_line or apply_cable_part), or correct the cores of the cable.")),
         reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
         reading("connection_symbols", tr_const!("Connection symbols"), &[Area::Pages, Area::Rest, Area::Open], |prj, rd| openecraft_core::netlist::junctions::problems(prj, rd.open())),
         reading("cable_definitions", tr_const!("Cable definitions"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::cabledef::problems(prj)),
@@ -1082,6 +1083,19 @@ fn check_cable_cores(prj: &Project, connections: &[openecraft_core::netlist::Con
     }
     for (key, cores) in carried.iter().filter(|(_, cores)| cores.len() > 1) {
         v.push(openecraft_core::issue!(Severity::Error, None, "Connection {} is carried by {} cores", key, cores.len()).about(cores.iter().copied()).discriminated(key.to_string()));
+    }
+    v
+}
+
+/// The cables whose number of cores differs from the cores their part names (`Cores` of the part).
+fn check_core_count(prj: &Project) -> Vec<Issue> {
+    let mut v = Vec::new();
+    for c in prj.cables.iter().filter(|c| !c.part.is_empty()) {
+        let Some(want) = prj.parts.iter().find(|p| p.number == c.part).and_then(|p| p.tech_value("Cores")).map(|t| t.split_whitespace().count()) else { continue };
+        let have = c.core_list().len();
+        if want > 0 && want != have {
+            v.push(openecraft_core::issue!(Severity::Warning, None, "{}: {} cores, its part {} has {}", c.tag, have, c.part, want).about([c.id]));
+        }
     }
     v
 }
