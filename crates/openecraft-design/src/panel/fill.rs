@@ -152,6 +152,14 @@ pub struct DuctRuns {
     pub diameters: Vec<f32>,
 }
 
+impl DuctRuns {
+    /// The highest load (mm²) between two places along the duct's axis.
+    pub fn load_between(&self, from: f32, to: f32) -> f32 {
+        let within: Vec<Stretch> = self.stretches.iter().map(|s| Stretch { from: s.from.max(from), to: s.to.min(to), area: s.area }).collect();
+        fullest(within.iter()).0
+    }
+}
+
 /// What runs through the ducts of each enclosure, ducts by id; enclosures and ducts
 /// without anything in them are left out.
 pub fn duct_runs(wiring: &[RoutedWire], contents: &[DuctContent]) -> std::collections::BTreeMap<usize, Vec<DuctRuns>> {

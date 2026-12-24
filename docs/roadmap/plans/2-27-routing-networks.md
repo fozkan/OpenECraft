@@ -197,7 +197,8 @@ the graph built once (2.1 s before, 0.31 s with the new search and the graph bui
 ### PR 5: The network in the editor (M)
 
 - The network drawn in the front view and in the 3D view with its junctions, load and closed ways; the way of a chosen
-  wire marked in it; a wire put onto another way by choosing the duct or path, which writes a rule.
+  wire marked in it; a wire put onto another way by choosing the duct or path, which writes a rule. Built for the
+  mounting plate; doors and mounting planes come with PR 2.
 - The list of the rules with their order, and at a wire the rule that decided its way.
 - Done when: a harness test draws a path between two ducts and sees the wire in it, then closes it and sees the wire
   leave it.

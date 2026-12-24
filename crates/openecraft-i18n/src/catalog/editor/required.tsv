@@ -298,6 +298,7 @@ Alignment box	Ausrichtungsbox	Zone d'alignement	Caja de alineación
 All	Alle	Tous	Todos
 All as KBL (ZIP)…	Alle als KBL (ZIP)…	Tout en KBL (ZIP)…	Todos como KBL (ZIP)…
 All bodies	Alle Körper	Tous les corps	Todos los cuerpos
+All cables	Alle Kabel	Tous les câbles	Todos los cables
 All changes are saved on the project server	Alle Änderungen sind auf dem Projektserver gespeichert	Toutes les modifications sont enregistrées sur le serveur de projets	Todos los cambios están guardados en el servidor de proyectos
 All connections take the values of their connection definition points	Alle Verbindungen übernehmen die Werte ihrer Verbindungsdefinitionspunkte	Toutes les liaisons prennent les valeurs de leurs points de définition	Todas las conexiones toman los valores de sus puntos de definición
 All devices are numbered already.	Alle Betriebsmittel sind bereits nummeriert.	Tous les appareils sont déjà numérotés.	Todos los dispositivos ya están numerados.
@@ -322,6 +323,7 @@ All segments	Alle Segmente	Tous les segments	Todos los segmentos
 All tabs	Alle Registerkarten	Tous les onglets	Todas las pestañas
 All the way down	Ganz unten	Entièrement descendu	Bajada del todo
 All user symbols as library file	Alle Benutzersymbole als Bibliotheksdatei	Tous les symboles utilisateur en fichier de bibliothèque	Todos los símbolos de usuario como archivo de biblioteca
+All wires	Alle Drähte	Tous les fils	Todos los hilos
 All wires of this potential are highlighted.	Alle Leitungen dieses Potenzials sind hervorgehoben.	Tous les fils de ce potentiel sont mis en évidence.	Todos los hilos de este potencial están resaltados.
 Allow	Erlauben	Autoriser	Permitir
 Allow in this chat	In diesem Chat erlauben	Autoriser dans cette discussion	Permitir en este chat
@@ -657,6 +659,7 @@ Choose another project	Anderes Projekt wählen	Choisir un autre projet	Elegir ot
 Choose file…	Datei wählen…	Choisir un fichier…	Elegir archivo…
 Choose folder…	Ordner wählen…	Choisir le dossier…	Elegir carpeta…
 Choose image…	Bild wählen…	Choisir une image…	Elegir imagen…
+Choose on the mounting plate	Auf der Montageplatte wählen	Choisir sur la plaque de montage	Elegir en la placa de montaje
 Choose pages	Seiten wählen	Choisir les pages	Elegir páginas
 Choose the building.	Das Gebäude wählen.	Choisir le bâtiment.	Elija el edificio.
 Choose the symbol to draw instead	Wählen Sie das Symbol, das stattdessen gezeichnet wird	Choisissez le symbole à dessiner à la place	Elija el símbolo que se dibujará en su lugar
@@ -682,6 +685,7 @@ Clear the value for the project	Wert des Projekts entfernen	Effacer la valeur du
 Clearance	Abstand	Distance	Distancia
 Clearance (mm)	Abstand (mm)	Dégagement (mm)	Separación (mm)
 Click	Klicken	Clic	Clic
+Click a cable duct or routing path on the mounting plate (Esc: cancel)	Einen Kabelkanal oder Verlegeweg auf der Montageplatte anklicken (Esc: abbrechen)	Cliquer sur une goulotte ou un chemin de routage de la plaque de montage (Échap : annuler)	Hacer clic en una canaleta o ruta de tendido de la placa de montaje (Esc: cancelar)
 Click a text or a cross reference: follow its link	Klick auf einen Text oder Querverweis: seinem Link folgen	Clic sur un texte ou un renvoi : suivre son lien	Clic en un texto o una referencia cruzada: seguir su enlace
 Click an element in the drawing to edit it.	Klicken Sie auf ein Element in der Zeichnung, um es zu bearbeiten.	Cliquez sur un élément du dessin pour le modifier.	Haz clic en un elemento del dibujo para editarlo.
 Click centre, then a point on the circle	Klicken Sie auf den Mittelpunkt, dann auf einen Punkt des Kreises	Cliquez sur le centre, puis sur un point du cercle	Haz clic en el centro y luego en un punto del círculo
@@ -1939,6 +1943,7 @@ Keep	Behalten	Conserver	Conservar
 Keep connections	Verbindungen halten	Conserver les connexions	Mantener conexiones
 Keep me signed in	Angemeldet bleiben	Rester connecté	Mantener la sesión iniciada
 Keep on this page	Auf dieser Seite behalten	Conserver sur cette page	Mantener en esta página
+Keep out of	Fernhalten von	Tenir à l'écart de	Mantener fuera de
 Keep sub-pages (3.a, 3.1) with the page before	Unterseiten (3.a, 3.1) bei der vorherigen Seite lassen	Garder les sous-pages (3.a, 3.1) avec la page précédente	Mantener las subpáginas (3.a, 3.1) con la página anterior
 Keep the degree of protection	Schutzart erhalten	Conserver l'indice de protection	Mantener el grado de protección
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Schlüssel in der Anmeldeinformationsverwaltung des Systems behalten; sonst gilt er, bis der Editor schließt	Conserver la clé dans le gestionnaire d'identifiants du système ; sinon elle est valable jusqu'à la fermeture de l'éditeur	Conservar la clave en el almacén de credenciales del sistema; si no, dura hasta que se cierre el editor
@@ -2010,6 +2015,7 @@ Layout properties	Layout-Eigenschaften	Propriétés de l'implantation	Propiedade
 Layout space	Layoutbereich	Espace de montage	Espacio de montaje
 Layout spaces	Layoutbereiche	Espaces de montage	Espacios de montaje
 Lead the route through a point here: drag it to route the wire, cable or tube again, keeping its bend radius and clear of everything	Die Verlegung durch einen Punkt hier führen: ziehen, um die Leitung, das Kabel oder den Schlauch neu zu verlegen, mit seinem Biegeradius und frei von allem	Faire passer le tracé par un point ici : faites-le glisser pour reposer le fil, le câble ou le tube, en gardant son rayon de courbure et libre de tout	Llevar el recorrido por un punto aquí: arrástrelo para volver a tender el hilo, cable o tubo, manteniendo su radio de curvatura y libre de todo
+Lead through	Führen durch	Faire passer par	Llevar por
 Leader line	Hinweislinie	Ligne de repère	Línea de referencia
 Leave empty to join column and row without a separator (/3.4B)	Leer lassen, um Spalte und Zeile ohne Trennzeichen zu verbinden (/3.4B)	Laisser vide pour joindre colonne et ligne sans séparateur (/3.4B)	Dejar vacío para unir columna y fila sin separador (/3.4B)
 Leave it	Stehen lassen	Le laisser	Dejarlo
@@ -2019,6 +2025,7 @@ Leave out the covers of all cable ducts in the 3D view: the wires in them are se
 Leave out the modules of the PV arrays in the 3D view: their rails, roof hooks, mounting bases, earthing and cabling are seen	Module der PV-Anlagen in der 3D-Ansicht weglassen: Schienen, Dachhaken, Montagegestelle, Erdung und Verkabelung werden sichtbar	Masquer les modules des champs PV dans la vue 3D : les rails, crochets de toit, supports, la mise à la terre et le câblage deviennent visibles	Omitir los módulos de los campos fotovoltaicos en la vista 3D: se ven los perfiles, ganchos de tejado, soportes, la puesta a tierra y el cableado
 Leave out the walls between the eye and the inside of the room or enclosure in the 3D view	In der 3D-Ansicht die Wände zwischen Betrachter und dem Inneren des Raums oder Gehäuses weglassen	Dans la vue 3D, omettre les murs entre l'œil et l'intérieur de la salle ou de l'armoire	En la vista 3D, omitir las paredes entre el ojo y el interior de la sala o del armario
 Leave repeated values of the first column blank	Wiederholte Werte der ersten Spalte leer lassen	Laisser vides les valeurs répétées de la première colonne	Dejar en blanco los valores repetidos de la primera columna
+Led by routing rule {}, {}	Geführt von Verlegeregel {}, {}	Guidé par la règle de routage {}, {}	Guiado por la regla de tendido {}, {}
 Led by the control points of {}, which is gone	Geführt durch die Stützpunkte von {}, das es nicht mehr gibt	Mené par les points de passage de {}, qui n'existe plus	Guiado por los puntos de paso de {}, que ya no existe
 Left / top edge	Linke / obere Kante	Bord gauche / supérieur	Borde izquierdo / superior
 Left and right	Links und rechts	À gauche et à droite	Izquierda y derecha
@@ -2360,6 +2367,7 @@ New revisions start as drafts, are submitted for review and can be released once
 New roof	Neues Dach	Nouveau toit	Nueva cubierta
 New room	Neuer Raum	Nouvelle salle	Nueva sala
 New room on this level	Neuer Raum auf dieser Ebene	Nouvelle pièce sur ce niveau	Nueva sala en este nivel
+New rule	Neue Regel	Nouvelle règle	Nueva regla
 New scenario	Neues Szenario	Nouveau scénario	Nuevo escenario
 New schematic page	Neue Schaltplanseite	Nouvelle page de schéma	Nueva página de esquema
 New scheme	Neues Schema	Nouveau schéma	Nuevo esquema
@@ -2402,6 +2410,8 @@ No building yet: create one with New building, then put rooms on its levels.	Noc
 No bus systems.	Keine Bussysteme.	Aucun système de bus.	No hay sistemas de bus.
 No busbar	Keine Schiene	Aucune barrette	Sin barra
 No cabinet stands in this room yet.	In diesem Raum steht noch kein Schaltschrank.	Aucune armoire ne se trouve encore dans cette salle.	Todavía no hay ningún armario en esta sala.
+No cable duct or routing path here	Hier ist kein Kabelkanal oder Verlegeweg	Pas de goulotte ni de chemin de routage ici	Aquí no hay ninguna canaleta ni ruta de tendido
+No cable ducts or routing paths	Keine Kabelkanäle oder Verlegewege	Aucune goulotte ni chemin de routage	No hay canaletas ni rutas de tendido
 No cable passage to {}: wires to it are not routed	Keine Kabeldurchführung zu {}: Drähte dorthin werden nicht verlegt	Aucun passage de câbles vers {} : les fils vers elle ne sont pas acheminés	Ningún paso de cables hacia {}: los cables hacia él no se tienden
 No cables defined.	Keine Kabel definiert.	Aucun câble défini.	No hay cables definidos.
 No cables yet – Connections › Cables	Noch keine Kabel – Verbindungen › Kabel	Pas encore de câbles – Liaisons › Câbles	Aún no hay cables – Conexiones › Cables
@@ -3073,6 +3083,7 @@ Puts the panes of this workspace back at their default places and closes its flo
 Puts the project into the folder it was opened from	Legt das Projekt in dem Ordner ab, aus dem es geöffnet wurde	Place le projet dans le dossier d'où il a été ouvert	Coloca el proyecto en la carpeta desde la que se abrió
 Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Setzt das kleinste regelmäßige Feld dieser Leuchte, das die geforderte Beleuchtungsstärke erreicht, an die Decke des Raums	Place au plafond de la salle le plus petit champ régulier de ce luminaire qui atteint l'éclairement requis	Coloca en el techo de la sala el campo regular más pequeño de esta luminaria que alcanza la iluminancia requerida
 Puts the title, the description and the box of the current cover sheet on the page as texts and a rectangle to move, change or delete; their values stay special texts that follow the project	Legt Titel, Beschreibung und Rahmen des aktuellen Deckblatts als Texte und ein Rechteck auf die Seite, zum Verschieben, Ändern oder Löschen; ihre Werte bleiben Sondertexte, die dem Projekt folgen	Place le titre, la description et le cadre de la page de garde actuelle sur la page sous forme de textes et d'un rectangle à déplacer, modifier ou supprimer ; leurs valeurs restent des textes spéciaux qui suivent le projet	Coloca el título, la descripción y el recuadro de la portada actual en la página como textos y un rectángulo para mover, cambiar o eliminar; sus valores siguen siendo textos especiales que siguen al proyecto
+Puts the wire on another way by a routing rule for it	Legt den Draht mit einer Verlegeregel für ihn auf einen anderen Weg	Met le fil sur un autre trajet par une règle de routage pour lui	Pone el hilo en otro camino mediante una regla de tendido para él
 Quick fix: one undo step	Schnellkorrektur: ein Rückgängig-Schritt	Correction rapide : une étape d'annulation	Corrección rápida: un paso de deshacer
 Quick guide	Kurzanleitung	Guide rapide	Guía rápida
 Quick guide, tutorial and shortcuts; F1 opens the help of the pane in use	Kurzanleitung, Tutorial und Tastenkürzel; F1 öffnet die Hilfe des verwendeten Bereichs	Guide rapide, tutoriel et raccourcis ; F1 ouvre l'aide du volet utilisé	Guía rápida, tutorial y atajos; F1 abre la ayuda del panel en uso
@@ -3188,6 +3199,7 @@ Remove the macro box (its items stay)	Makrokasten entfernen (seine Elemente blei
 Remove the mounting plane with everything mounted on it	Die Montageebene mit allem entfernen, was darauf montiert ist	Retirer le plan de montage avec tout ce qui y est monté	Quitar el plano de montaje con todo lo montado sobre él
 Remove the value	Wert entfernen	Supprimer la valeur	Eliminar el valor
 Remove the {} messages no longer reported	Die {} nicht mehr gemeldeten Meldungen entfernen	Retirer les {} messages qui ne sont plus signalés	Quitar los {} mensajes que ya no se notifican
+Remove this step	Diesen Schritt entfernen	Supprimer cette étape	Eliminar este paso
 Remove unused	Unbenutzte entfernen	Supprimer les inutilisés	Eliminar los no usados
 Remove unused entries	Unbenutzte Einträge entfernen	Supprimer les entrées inutilisées	Eliminar entradas no usadas
 Remove unused project parts	Nicht verwendete Projektartikel entfernen	Supprimer les articles du projet inutilisés	Quitar artículos del proyecto no usados
@@ -3357,11 +3369,13 @@ Route network	Trassennetz	Réseau de cheminement	Red de recorridos
 Route the connections of moved items anew	Verbindungen verschobener Elemente neu verlegen	Retracer les connexions des éléments déplacés	Volver a trazar las conexiones de los elementos movidos
 Route wires in 3D	Drähte in 3D verlegen	Router les fils en 3D	Tender los cables en 3D
 Routed in {}: {} m, {} bends	Verlegt in {}: {} m, {} Biegungen	Routé dans {} : {} m, {} coudes	Tendido en {}: {} m, {} curvas
-Routes are laid by hand on the mounting plate and in the 3D view	Von Hand verlegt wird auf der Montageplatte und in der 3D-Ansicht	La pose à la main se fait sur la platine de montage et dans la vue 3D	El tendido a mano se hace en la placa de montaje y en la vista 3D
+Routes are laid by hand on the mounting plate and in the 3D view	Von Hand verlegt wird auf der Montageplatte und in der 3D-Ansicht	La pose à la main se fait sur la plaque de montage et dans la vue 3D	El tendido a mano se hace en la placa de montaje y en la vista 3D
 Routing around symbols	Führung um Symbole herum	Routage autour des symboles	Trazado alrededor de los símbolos
+Routing network	Verlegenetz	Réseau de routage	Red de tendido
 Routing path	Verlegeweg	Chemin de routage	Ruta de tendido
 Routing path {} mm – double-click or Enter to finish	Verlegeweg {} mm – Doppelklick oder Enter zum Abschließen	Chemin de routage {} mm – double-clic ou Entrée pour terminer	Ruta de tendido {} mm – doble clic o Intro para terminar
 Routing paths	Verlegewege	Chemins de routage	Rutas de tendido
+Routing rule {}: step {} is skipped	Verlegeregel {}: Schritt {} wird übersprungen	Règle de routage {} : l'étape {} est ignorée	Regla de tendido {}: el paso {} se omite
 Routing the cables and wires again… the routes shown are from before the last change	Kabel und Leitungen werden neu verlegt… die gezeigten Trassen sind von vor der letzten Änderung	Nouveau tracé des câbles et des fils… les tracés affichés datent d'avant la dernière modification	Volviendo a trazar los cables y conductores… las rutas mostradas son de antes del último cambio
 Row	Zeile	Ligne	Fila
 Row distance	Reihenabstand	Distance entre rangées	Distancia entre filas
@@ -3616,6 +3630,7 @@ Show on the pages	Auf den Seiten zeigen	Afficher sur les pages	Mostrar en las p�
 Show only the first cross reference to each representation type	Nur den ersten Querverweis je Darstellungsart anzeigen	N'afficher que le premier renvoi par type de représentation	Mostrar solo la primera referencia cruzada de cada tipo de representación
 Show or hide panes; drag a tab to dock it elsewhere	Fenster ein- oder ausblenden; eine Registerkarte ziehen, um sie woanders anzudocken	Afficher ou masquer des panneaux ; faire glisser un onglet pour l'ancrer ailleurs	Mostrar u ocultar paneles; arrastre una pestaña para acoplarla en otro lugar
 Show the button of the Discord server	Schaltfläche des Discord-Servers anzeigen	Afficher le bouton du serveur Discord	Mostrar el botón del servidor de Discord
+Show the cable ducts and routing paths as a network: junctions, load and closed paths	Kabelkanäle und Verlegewege als Netz zeigen: Knoten, Füllung und gesperrte Wege	Montrer les goulottes et chemins de routage comme un réseau : jonctions, remplissage et chemins bloqués	Mostrar las canaletas y rutas de tendido como una red: uniones, llenado y rutas bloqueadas
 Show the details, the buttons and the note	Die Einzelheiten, die Schaltflächen und die Notiz zeigen	Afficher les détails, les boutons et la note	Mostrar los detalles, los botones y la nota
 Show the enclosures bayed to this one as well	Auch die an diesen angereihten Schränke zeigen	Afficher aussi les armoires juxtaposées à celle-ci	Mostrar también los armarios alineados con este
 Show the floor plan on paper (scan or drawing) of the room's level under the floor plan of the room	Den Grundriss auf Papier (Scan oder Zeichnung) der Ebene des Raums unter dem Grundriss des Raums zeigen	Afficher le plan sur papier (scan ou dessin) du niveau de la pièce sous le plan de la pièce	Mostrar el plano en papel (escaneo o dibujo) del nivel de la sala bajo el plano de la sala
@@ -4596,6 +4611,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Wo in der 3D-Ansicht auf das Dach geklickt wurde	Là où le toit a été cliqué dans la vue 3D	Donde se hizo clic en la cubierta en la vista 3D
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Woher die Struktur des Betriebsmittels kommt: Aspekte, die der Struktur um das Symbol herum entsprechen, sind geerbt und folgen, wenn es in einen Strukturkasten hinein- oder aus ihm herausbewegt wird; andere Aspekte gehören dem Betriebsmittel selbst und bleiben.	Origine de la structure de l'appareil : les aspects égaux à la structure autour du symbole sont hérités et suivent lorsqu'il entre dans un cadre de structure ou en sort ; les autres aspects sont propres à l'appareil et restent.	De dónde viene la estructura del dispositivo: los aspectos iguales a la estructura alrededor del símbolo se heredan y cambian cuando entra en un recuadro de estructura o sale de él; los demás aspectos son propios del dispositivo y se mantienen.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Wo die Verbindung beginnt und endet: ein Anschluss aus den Artikeldaten, ein aus der Funktionsschablone erzeugter oder die Gerätemitte, wenn kein Anschluss passt	Où le fil commence et se termine : un point de connexion des données de l'article, un point généré à partir du modèle de fonctions ou le centre de l'appareil si aucun point ne correspond	Dónde empieza y termina el cable: un punto de conexión de los datos del artículo, uno generado a partir de la plantilla de funciones o el centro del equipo si no coincide ningún punto
+Where two rules disagree, the higher one wins.	Widersprechen sich zwei Regeln, gilt die obere.	Quand deux règles se contredisent, la plus haute l'emporte.	Cuando dos reglas se contradicen, vale la de más arriba.
 Whether the chosen part is added to the device or replaces one of its parts	Ob der gewählte Artikel dem Betriebsmittel hinzugefügt wird oder einen seiner Artikel ersetzt	Si l'article choisi est ajouté à l'appareil ou remplace l'un de ses articles	Si el artículo elegido se añade al dispositivo o reemplaza uno de sus artículos
 Whether the columns start again on every page or continue over the pages of the project or of the same structure	Ob die Spalten auf jeder Seite neu beginnen oder über die Seiten des Projekts oder derselben Struktur weiterzählen	Si les colonnes recommencent à chaque page ou se poursuivent sur les pages du projet ou de la même structure	Si las columnas empiezan de nuevo en cada página o continúan por las páginas del proyecto o de la misma estructura
 Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names	Welche Spalten der Datei Betriebsmittelkennzeichen, ID und Felder enthalten und was mit Betriebsmitteln geschieht, die die Datei nicht mehr nennt	Quelles colonnes du fichier contiennent le repère d'appareil, l'ID et les champs, et ce qu'il advient des appareils que le fichier ne nomme plus	Qué columnas del archivo contienen la designación de dispositivo, el ID y los campos, y qué ocurre con los dispositivos que el archivo ya no nombra
@@ -4776,6 +4792,7 @@ from the definition point on page {}	vom Definitionspunkt auf Seite {}	du point 
 from the parts	aus den Artikeln	d'après les articles	de los artículos
 from the wire	von der Leitung	du fil	del hilo
 given	vorgegeben	imposée	fijada
+gone	fehlt	disparu	ya no existe
 horizontal	waagerecht	horizontale	horizontal
 if	wenn	si	si
 inherited	geerbt	hérité	heredado
@@ -4810,6 +4827,7 @@ not in the P&ID	nicht im R&I-Fließschema	absent du P&ID	no está en el P&ID
 not in the library	nicht in der Bibliothek	absente de la bibliothèque	no está en la biblioteca
 not in the schematic	nicht im Schaltplan	absent du schéma	no está en el esquema
 not numbered	nicht nummeriert	non numéroté	sin numerar
+not through: {}	nicht durch: {}	sans passer par : {}	sin pasar por: {}
 not translated into {}	nicht übersetzt in {}	non traduit en {}	sin traducir al {}
 of the line type	des Linientyps	du type de trait	del tipo de línea
 of {}	von {}	sur {}	de {}
@@ -4835,6 +4853,7 @@ taken over	übernommen	reprise	adoptada
 the device before it	das Betriebsmittel davor	l'appareil précédent	el equipo anterior
 the project data (page list, devices, settings)	die Projektdaten (Seitenliste, Geräte, Einstellungen)	les données du projet (liste des pages, appareils, paramètres)	los datos del proyecto (lista de páginas, dispositivos, ajustes)
 then	dann	alors	entonces
+through: {}	durch: {}	par : {}	por: {}
 transformer-rated	Wandlermessung	sur transformateurs	indirecta
 unknown	unbekannt	inconnue	desconocida
 unsaved	nicht gespeichert	non enregistré	sin guardar

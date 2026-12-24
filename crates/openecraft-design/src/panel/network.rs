@@ -7,7 +7,7 @@ use crate::geom::{p, P};
 use crate::model::potentials::PotentialKind;
 use crate::model::routing3d::{Class, RouteKind, RoutingPath};
 use crate::model::Project;
-use crate::parts::vec3::{add, dist, path_length, scale, segment_in_box, segments_closest, sub, V3};
+use crate::parts::vec3::{add, dist, dot, path_length, scale, segment_in_box, segments_closest, sub, V3};
 use crate::shortest::{self, reach, Length};
 use std::cell::OnceCell;
 use std::collections::HashMap;
@@ -115,6 +115,18 @@ impl Length for Span {
     fn key(self) -> u32 {
         self.weighted.to_bits()
     }
+}
+
+/// A stretch of the network between two of its nodes ([`Network::drawn`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Drawn {
+    /// The cable duct or routing path it is of.
+    pub object: u64,
+    pub path: bool,
+    /// Its ends, enclosure coordinates: a duct's at half its depth.
+    pub ends: [V3; 2],
+    /// Of a duct: the stretch along its axis ([`DuctRun`]).
+    pub span: (f32, f32),
 }
 
 type Reached = shortest::Reached<Span, Way>;
@@ -316,6 +328,53 @@ impl<'a> Network<'a> {
     fn path_node(&mut self, q: V3) -> usize {
         let (q, above) = self.enclosure.over_plate(q);
         self.node(q, Some(above))
+    }
+
+    /// The network as it is drawn: its stretches and its junctions (enclosure coordinates).
+    pub fn drawn(&self) -> (Vec<Drawn>, Vec<V3>) {
+        let mut depth: Vec<Option<f32>> = vec![None; self.nodes.len()];
+        for (di, on) in self.on_duct.iter().enumerate() {
+            let (lo, hi) = item_box(self.enclosure, self.ducts[di]);
+            on.iter().for_each(|&n| depth[n] = Some((lo[2] + hi[2]) / 2.0));
+        }
+        let at = |n: usize| {
+            let q = self.enclosure.plate_point(self.nodes[n], self.heights[n].unwrap_or(0.0));
+            [q[0], q[1], depth[n].unwrap_or(q[2])]
+        };
+        let (mut lines, mut junctions): (Vec<Drawn>, Vec<V3>) = Default::default();
+        for (a, edges) in self.edges.iter().enumerate() {
+            for e in edges.iter().filter(|e| e.to > a) {
+                let ends = [at(a), at(e.to)];
+                match e.way {
+                    Way::Across => ends.into_iter().for_each(|q| {
+                        if junctions.iter().all(|j| dist(*j, q) > 1.0) {
+                            junctions.push(q);
+                        }
+                    }),
+                    _ if dist(ends[0], ends[1]) < 0.01 => {}
+                    Way::Duct(di) => lines.push(Drawn { object: self.ducts[di].id, path: false, ends, span: stretch(self.ducts[di], self.nodes[a], self.nodes[e.to]) }),
+                    Way::Path(pi, _) => lines.push(Drawn { object: self.paths[pi].id, path: true, ends, span: (0.0, 0.0) }),
+                }
+            }
+        }
+        (lines, junctions)
+    }
+
+    /// The way `route` runs along the stretch `s`.
+    pub fn carries(&self, s: &Drawn, route: &Route) -> bool {
+        if !s.path {
+            return route.runs.iter().any(|r| r.duct == s.object && r.to.min(s.span.1) - r.from.max(s.span.0) > 1.0);
+        }
+        let on_way = |t: f32| {
+            let (q, above) = self.enclosure.over_plate(add(s.ends[0], scale(sub(s.ends[1], s.ends[0]), t)));
+            let q = [q.x, q.y, above];
+            route.space.windows(2).any(|w| {
+                let d = sub(w[1], w[0]);
+                let t = (dot(sub(q, w[0]), d) / dot(d, d).max(1e-6)).clamp(0.0, 1.0);
+                dist(q, add(w[0], scale(d, t))) < JOIN
+            })
+        };
+        [0.25, 0.5, 0.75].into_iter().all(on_way)
     }
 
     /// The shortest way from `from` to `to` for what is `carried` (`None`: through the

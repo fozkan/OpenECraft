@@ -147,3 +147,26 @@ fn a_large_cabinet_is_wired_in_time() {
     // The target is 200 ms; the test machines are slower and busy.
     assert!(took < openecraft_base::timing::limit(std::time::Duration::from_secs(2)), "{took:?}");
 }
+
+#[test]
+fn the_network_is_drawn_with_its_junctions_and_the_way_of_a_wire() {
+    let mut e = apart();
+    let ducts: Vec<u64> = e.items.iter().map(|i| i.id).collect();
+    let (lines, junctions) = Network::new(&e).drawn();
+    assert!(ducts.iter().all(|d| lines.iter().any(|l| l.object == *d && !l.path)) && junctions.is_empty(), "{junctions:?}");
+    let route = way(&e, Some(WIRE));
+    assert!(lines.iter().all(|l| !l.path));
+    let (from, to) = (e.items[0].center(), e.items[1].center());
+    e.paths = vec![path(&e, 9, &[(from.x, from.y), (to.x, to.y)], 20.0)];
+    let net = Network::new(&e);
+    let (lines, junctions) = net.drawn();
+    assert!(junctions.len() >= 2, "{junctions:?}");
+    let on_path = |r: &Route| lines.iter().any(|l| l.path && l.object == 9 && net.carries(l, r));
+    assert!(!on_path(&route), "over the plate, not along the path");
+    let led = way(&e, Some(WIRE));
+    assert!(on_path(&led));
+    assert!(lines.iter().any(|l| !l.path && net.carries(l, &led)));
+    // Closed, it is no part of the network.
+    e.paths[0].closed = true;
+    assert!(Network::new(&e).drawn().0.iter().all(|l| !l.path));
+}

@@ -971,7 +971,7 @@ impl PanelUi {
     /// they are selected are `selected_wire` and `selected_route`.
     pub(super) fn routing_lines_3d(&self, prj: &Project, an: &Analysis, shown: &[usize], to_view: &dyn Fn(Option<usize>, [f32; 3]) -> [f32; 3], selected_wire: Option<usize>, selected_route: Option<&str>) -> Vec<RouteLine> {
         let pos = openecraft_core::panel::positions(&prj.layout);
-        let mut out = Vec::new();
+        let mut out = self.network_lines_3d(prj, an, shown, to_view);
         for &k in shown {
             let e = &prj.layout.enclosures[k];
             let g = |q: [f32; 3]| to_view(Some(k), [q[0] + pos[k][0], q[1] + pos[k][1], q[2] + pos[k][2]]);
@@ -1274,6 +1274,9 @@ impl PanelUi {
                     ui.add(egui::DragValue::new(&mut c.diameter).speed(0.1).range(0.0..=100.0).clamp_existing_to_range(false).suffix(" mm")).on_hover_text(tr("0 = estimated from cores and cross-section"));
                 });
             }
+        }
+        if it.kind == RouteKind::Cable {
+            super::rules_ui::cable_rules(ui, prj, an, it);
         }
         let frozen = prj.layout.frozen.iter().any(|f| f.key == it.key);
         ui.horizontal(|ui| {

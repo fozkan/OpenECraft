@@ -1740,7 +1740,7 @@ impl PanelUi {
         // selected are not part of the scene (`tints_3d`, [`Highlight`]), but a wire, cable
         // or tube drawn only while it is selected.
         (self.wire_drawn_selected(prj, an, shown), self.route_drawn_selected()).hash(&mut h);
-        (self.show_wires, self.hide_ceiling, self.open_ducts, self.door_angle.to_bits(), self.frame_angle.to_bits()).hash(&mut h);
+        (self.show_wires, self.show_network, self.hide_ceiling, self.open_ducts, self.door_angle.to_bits(), self.frame_angle.to_bits()).hash(&mut h);
         (self.whole_site(), self.level_3d(), self.show_building, self.show_zones, self.open_walls).hash(&mut h);
         // The PV array and the roof selected only colour their tints too.
         (self.hide_pv_modules, self.see_through_pv, self.selected_object).hash(&mut h);

@@ -9,10 +9,10 @@
 //! led by hand ([`by_hand`]).
 
 use super::network::{class_of_net, Steps};
-use super::{item_box, lineups, positions, Enclosure, Face, ItemKind, Layout, RoutedWire};
+use super::{item_box, lineup_of, lineups, positions, Enclosure, Face, ItemKind, Layout, RoutedWire};
 use crate::geom::P;
 use crate::issue::{Issue, Severity};
-use crate::model::routing3d::{Class, RouteKind, RouteRule, RuleTarget, Take};
+use crate::model::routing3d::{Class, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
 use crate::model::Project;
 use crate::panel::EnclosureExt;
 use crate::parts::vec3::{add, dist, dot, scale, sub, V3};
@@ -271,6 +271,84 @@ pub fn follow<T>(steps: &[Step], usable: bool, mut attempt: impl FnMut(&Steps) -
     }
     ruled.led = found.is_some();
     (found, ruled)
+}
+
+/// What the rules led, to ask which of them did ([`held`]).
+pub struct Laid<'a> {
+    pub kind: RouteKind,
+    /// Key of its route: the ends of a wire, the tag of a cable.
+    pub key: &'a str,
+    /// Of a cable: the one all its cores carry, empty for several.
+    pub potential: &'a str,
+    pub class: Class,
+    pub enclosures: &'a [usize],
+    pub ruled: &'a Ruled,
+}
+
+/// The steps that decided the way of a wire or cable, those of the highest rule first: all that
+/// concern it but those skipped. Empty when no rule led it.
+pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
+    if !laid.ruled.led {
+        return Vec::new();
+    }
+    let hand = by_hand(layout, laid.key);
+    let near: Vec<usize> = laid.enclosures.iter().flat_map(|&ei| lineup_of(layout, ei)).collect();
+    let mut out: Vec<Step> = Vec::new();
+    for r in &layout.route_rules {
+        let own = laid.kind == RouteKind::Wire && r.wire().is_some_and(|k| same_wire(k.as_str(), laid.key));
+        if !own && (hand || !names(r, laid.kind, laid.potential, laid.class)) {
+            continue;
+        }
+        for s in steps_of(r) {
+            let skipped = laid.ruled.skipped.iter().any(|(x, _)| x.rule == s.rule && x.index == s.index);
+            let concerns = object(layout, s.object).is_some_and(|(ei, _)| own || near.contains(&ei));
+            if !skipped && concerns && out.iter().all(|h| h.object != s.object) {
+                out.push(s);
+            }
+        }
+    }
+    out
+}
+
+/// Two keys name the same wire, whichever end comes first.
+fn same_wire(a: &str, b: &str) -> bool {
+    a == b || a.split_once('|').zip(b.split_once('|')).is_some_and(|(x, y)| x == (y.1, y.0))
+}
+
+/// Sets what rule `id` does with the duct or path `object`: a further step, or the step there is.
+pub fn set_step(layout: &mut Layout, id: u64, take: Take, object: u64) {
+    let Some(r) = layout.route_rules.iter_mut().find(|r| r.id == id) else { return };
+    match r.steps.iter_mut().find(|s| s.object == object) {
+        Some(s) => s.take = take,
+        None => r.steps.push(RouteStep { take, object }),
+    }
+}
+
+/// Leads the wire `key` (of this potential and class) through or round the duct or path `object`:
+/// a step of its first rule, or a new one at the head of the list, before the general rules. Where
+/// a rule above disagrees about the object, its rule moves to the head too. Returns the id of the rule.
+pub fn lead_wire(prj: &mut Project, key: &str, (potential, class): (&str, Class), take: Take, object: u64) -> u64 {
+    let own = prj.layout.route_rules.iter().position(|r| r.wire().is_some_and(|k| same_wire(k.as_str(), key)));
+    let id = match own {
+        Some(n) => {
+            let hand = by_hand(&prj.layout, key);
+            let rules = &mut prj.layout.route_rules;
+            let against = |r: &RouteRule| !hand && names(r, RouteKind::Wire, potential, class) && r.steps.iter().any(|s| s.object == object && s.take != take);
+            if rules[..n].iter().any(against) {
+                rules[..=n].rotate_right(1);
+                rules[0].id
+            } else {
+                rules[n].id
+            }
+        }
+        None => {
+            let id = prj.new_id();
+            prj.layout.route_rules.insert(0, RouteRule { id, applies_to: RuleTarget::Wire(key.to_string().into()), steps: Vec::new() });
+            id
+        }
+    };
+    set_step(&mut prj.layout, id, take, object);
+    id
 }
 
 /// The duct or path `id`: its enclosure and its middle line (enclosure coordinates).

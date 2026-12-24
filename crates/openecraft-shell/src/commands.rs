@@ -359,6 +359,7 @@ pub enum Cmd {
     Layout3d,
     LayoutWires,
     LayoutDuctFill,
+    LayoutNetwork,
     LayoutHeat,
     LayoutLineup,
     LayoutDoorOpen,
@@ -1213,6 +1214,7 @@ pub static ALL: &[Def] = &[
     d(C::Layout3d, "layout_3d", tr_const!("3D view"), I::Cube).toggle(),
     d(C::LayoutWires, "layout_wires", tr_const!("Wires"), I::Wire).toggle(),
     d(C::LayoutDuctFill, "layout_duct_fill", tr_const!("Duct fill"), I::Duct).toggle().tip(tr_const!("Colour the cable ducts by their fill level")),
+    d(C::LayoutNetwork, "layout_network", tr_const!("Routing network"), I::RoutingPath).toggle().tip(tr_const!("Show the cable ducts and routing paths as a network: junctions, load and closed paths")),
     d(C::LayoutHeat, "layout_heat_map", tr_const!("Heat map"), I::Heat)
         .toggle()
         .tip(tr_const!("Estimated air temperature in front of the mounting plate (power loss of the devices, climate)")),
@@ -1377,6 +1379,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
             | C::Layout3d
             | C::LayoutWires
             | C::LayoutDuctFill
+            | C::LayoutNetwork
             | C::LayoutHeat
             | C::LayoutLineup
             | C::LayoutDoorOpen

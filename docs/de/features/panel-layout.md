@@ -1476,6 +1476,17 @@ nicht, und eine eingefrorene Verlegung bleibt, wie sie ist, bis sie freigegeben 
 Schläuche werden gar nicht geführt. Die Prüfung nennt jeden übersprungenen Schritt einmal je
 Grund, mit den ersten Drähten und Kabeln, bei denen er übersprungen wird.
 
+**Das Netz und die Regeln im Editor.** Layoutbereich › Anzeigen › *Verlegenetz* zeichnet die
+Kabelkanäle und Verlegewege der Montageplatte als Netz, in der Frontansicht und in der
+3D-Ansicht: jeden Abschnitt in der Farbe seiner Füllung, die Knoten und gesperrte Wege in Rot.
+Der Weg des ausgewählten Drahts ist in der Frontansicht hervorgehoben. Die Eigenschaften eines
+Drahts sagen, welche Regel seinen Weg bestimmt hat; *Führen durch* und *Fernhalten von* legen
+ihn auf einen anderen: einen Kanal oder Weg im Menü wählen oder auf der Montageplatte
+anklicken, und der Draht bekommt eine Verlegeregel am Anfang der Liste. Die Eigenschaften des
+Schranks listen die *Verlegeregeln* in ihrer Reihenfolge, zum Verschieben, Entfernen und
+Ergänzen weiterer Schritte, mit dem, was sich nicht befolgen ließ; *Neue Regel* fügt eine
+allgemeine hinzu.
+
 Die Drähte eines Schranks mit Kabelkanälen auf seiner Montageplatte laufen durch die
 Kanäle (die Layout-Einstellung *Drähte in 3D verlegen* verlegt sie stattdessen wie
 Kabel). In einem Schrank ohne Kabelkanäle und in einem Raum gibt es nichts, worin sie

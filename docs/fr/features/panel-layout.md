@@ -1512,6 +1512,17 @@ les règles générales, et une route figée reste telle quelle jusqu'à ce qu'e
 les tuyaux ne sont pas guidés du tout. Le contrôle nomme chaque étape ignorée une fois par
 raison, avec les premiers fils et câbles pour lesquels elle l'est.
 
+**Le réseau et les règles dans l'éditeur.** Espace de montage › Afficher › *Réseau de
+routage* dessine les goulottes et chemins de routage de la plaque de montage comme un réseau,
+dans la vue de face et dans la vue 3D : chaque tronçon dans la couleur de son remplissage, les
+jonctions, et les chemins bloqués en rouge. Le trajet du fil sélectionné est marqué dans la vue
+de face. Les propriétés d'un fil disent quelle règle a décidé de son trajet ; *Faire passer par*
+et *Tenir à l'écart de* le mettent sur un autre : choisir une goulotte ou un chemin dans le menu
+ou cliquer dessus sur la plaque de montage, et le fil reçoit une règle de routage en tête de
+liste. Les propriétés de l'armoire listent les *Règles de routage* dans leur ordre, à déplacer,
+supprimer et compléter d'autres étapes, avec ce qui n'a pas pu être suivi ; *Nouvelle règle* en
+ajoute une générale.
+
 Les fils d'une armoire ayant des goulottes sur sa plaque de montage passent par les
 goulottes (le paramètre d'implantation *Router les fils en 3D* les route plutôt comme
 des câbles). Dans une armoire sans goulottes, et dans une salle, il n'y a rien pour
