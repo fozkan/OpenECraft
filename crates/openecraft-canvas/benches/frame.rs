@@ -5,7 +5,8 @@
 //!
 //!     cargo bench -p openecraft-canvas --bench frame               # 1,000 pages
 //!     cargo bench -p openecraft-canvas --bench frame -- 5000       # one size: 1000, 5000, big
-//!     cargo bench -p openecraft-canvas --bench frame -- all        # all three
+//!     cargo bench -p openecraft-canvas --bench frame -- all        # all three, and the hit tests
+//!     cargo bench -p openecraft-canvas --bench frame -- hit        # hit tests and object snaps only
 //!     cargo bench -p openecraft-canvas --bench frame -- big drag   # one scenario of one size
 //!
 //! Scenarios: 120 frames panning, 60 zooming, 120 dragging a symbol one grid step each (the
@@ -18,6 +19,9 @@
 //! is not measured here: no runner has one; the frame statistics of the editor
 //! (`frame_stats`) are to gain it for a run by hand.
 //!
+//! `hit` (also run by `all` and without a size): 2,000 hit tests of the pointer (`Editor::hit`) and 2,000 object snaps of all
+//! kinds on a page of 50,000 objects, each timed on its own (roadmap 1.5: under 1 ms).
+//!
 //! `OEC_GPU_PAGES=1` measures the retained scene (`scene2d`) instead of the painter: the bytes and
 //! draw calls of its `SceneStats` are added to those of the painter's meshes.
 
@@ -25,7 +29,9 @@ use egui::epaint::{Primitive, Vertex};
 use egui::{pos2, vec2, Event, Pos2, RawInput, Rect, Vec2, ViewportId, ViewportInfo};
 use openecraft_api::Plugins;
 use openecraft_canvas::editor::Editor;
+use openecraft_core::geom::{p, P};
 use openecraft_core::sample::{bench_project, big_page_project, BENCH_SEED, BENCH_SIZES};
+use openecraft_core::spatial::{PageIndex, SnapKind, SnapKinds};
 use openecraft_session::session::{HeldCopy, Session};
 use std::time::Instant;
 
@@ -56,6 +62,10 @@ const SCALE: Budget = Budget { name: "scale 1/1.5, canvas", unit: "ms", target: 
 /// The median of the bytes a pan frame uploads: the target of the retained scene is none of geometry.
 const PAN_BYTES: Budget = Budget { name: "pan, upload per frame,", unit: "KB", target: Some(0.0), limit: [2_000.0, 2_000.0, 90_000.0] };
 const PAN_CALLS: Budget = Budget { name: "pan, draw calls,", unit: "", target: None, limit: [10.0, 10.0, 10.0] };
+
+/// The 95th percentile of one hit test and of one object snap: the promise of roadmap 1.5 is the limit too.
+const HIT: Budget = Budget { name: "hit test", unit: "µs", target: Some(1000.0), limit: [1000.0; 3] };
+const SNAP: Budget = Budget { name: "object snap", unit: "µs", target: Some(1000.0), limit: [1000.0; 3] };
 
 /// What the frames of a scenario measured.
 #[derive(Default)]
@@ -103,13 +113,18 @@ struct Harness {
 
 impl Harness {
     fn new(prj: openecraft_core::model::Project, page: usize) -> Harness {
+        Harness::drawn(prj, page, openecraft_canvas::scene2d::gpu::from_env())
+    }
+
+    /// [`Harness::new`] with the retained scene (`gpu_pages`) or the painter.
+    fn drawn(prj: openecraft_core::model::Project, page: usize, gpu_pages: bool) -> Harness {
         let plugins = Plugins::new(Vec::<String>::new());
         let mut session = Session::new(prj, None);
         session.wait_opened(&plugins);
         let ctx = egui::Context::default();
         openecraft_ui::fonts::install(&ctx, &[]);
         let mut h = Harness { ctx, ed: Editor::default(), session, held: HeldCopy::default(), plugins, page, time: 0.0, first: true };
-        h.ed.gpu_pages = openecraft_canvas::scene2d::gpu::from_env();
+        h.ed.gpu_pages = gpu_pages;
         // The view fits the page; the font atlas is filled.
         for _ in 0..3 {
             h.frame(Vec::new(), 1.0, None, None);
@@ -256,6 +271,49 @@ fn drag(h: &mut Harness, n: usize) -> Frames {
     f
 }
 
+/// The page of 50,000 objects of the hit tests: 10,000 symbols, 30,000 wires and 10,000 texts of the big page.
+fn page_of_50_000() -> openecraft_core::model::Project {
+    let mut prj = big_page_project(BENCH_SEED);
+    let page = &mut prj.pages[0];
+    page.wires.truncate(30_000);
+    page.texts.truncate(10_000);
+    page.graphics_mut().ref_drawings_mut().clear();
+    assert_eq!(page.symbols.len() + page.wires.len() + page.texts.len(), 50_000);
+    prj
+}
+
+/// Hit tests of the editor and object snaps at 2,000 places of the page of 50,000 objects, half of them on a wire.
+fn hits() -> bool {
+    // The retained scene: the painter takes seconds for a frame of this page, and no frame is measured.
+    let h = Harness::drawn(page_of_50_000(), 0, true);
+    let prj = &h.session.prj;
+    let page = &prj.pages[0];
+    let at = |i: usize| -> P {
+        let w = &page.wires[i * 7919 % page.wires.len()];
+        if i.is_multiple_of(2) { w.a + (w.b - w.a) * 0.5 } else { w.a + p(3.1, 2.3) }
+    };
+    let on = [SnapKind::Endpoint, SnapKind::Midpoint, SnapKind::Intersection, SnapKind::Centre, SnapKind::Perpendicular, SnapKind::Tangent].into_iter().fold(SnapKinds::default(), SnapKinds::toggled);
+    let index = PageIndex::of_page(prj, 0);
+    let (mut hit, mut snap, mut found) = (Vec::new(), Vec::new(), [0, 0]);
+    // The first call builds the index of the page, as the first move of the pointer after an edit does.
+    let started = Instant::now();
+    std::hint::black_box(h.ed.hit(prj, 0, at(0)));
+    let first = started.elapsed().as_secs_f64() * 1000.0;
+    for i in 0..2000 {
+        let q = at(i);
+        let t = Instant::now();
+        found[0] += usize::from(std::hint::black_box(h.ed.hit(prj, 0, q)).is_some());
+        hit.push(t.elapsed().as_secs_f64() * 1e6);
+        let t = Instant::now();
+        found[1] += usize::from(std::hint::black_box(index.snap(q, 2.0, Some(p(400.0, 400.0)), on)).is_some());
+        snap.push(t.elapsed().as_secs_f64() * 1e6);
+    }
+    assert!(found[0] >= 1000 && found[1] >= 1000, "found {found:?} of 2000");
+    let extra = |v: &[f64]| format!("   (median {:.1} µs, slowest {:.1} µs)", median(v), percentile(v, 1.0));
+    let hit_ok = report("50,000 obj", 0, &HIT, stat(&hit), &format!("{}   first with the index: {first:.1} ms", extra(&hit)));
+    report("50,000 obj", 0, &SNAP, stat(&snap), &extra(&snap)) && hit_ok
+}
+
 /// Prints one result, `stat` naming its statistic, and returns whether it is within its CI limit.
 fn report(what: &str, size: usize, b: &Budget, (value, stat): (f64, &str), extra: &str) -> bool {
     let limit = b.limit[size];
@@ -281,15 +339,16 @@ fn main() {
     // The sizes in the order of the limits: the benchmark projects, then the big page.
     let names: Vec<String> = BENCH_SIZES.iter().map(|n| n.to_string()).chain(["big".to_string()]).collect();
     let sizes: Vec<usize> = (0..names.len()).filter(|&i| arg == "all" || arg.is_empty() && i == 0 || arg == names[i]).collect();
-    if sizes.is_empty() {
-        eprintln!("unknown size '{arg}': all, {}", names.join(", "));
+    let hit = arg.is_empty() || arg == "all" || arg == "hit";
+    if sizes.is_empty() && !hit {
+        eprintln!("unknown size '{arg}': all, hit, {}", names.join(", "));
         std::process::exit(2);
     }
     if let Some(o) = only.as_deref().filter(|o| !SCENARIOS.contains(o)) {
         eprintln!("unknown scenario '{o}': {}", SCENARIOS.join(", "));
         std::process::exit(2);
     }
-    let mut ok = true;
+    let mut ok = !hit || hits();
     for size in sizes {
         let big = size == BENCH_SIZES.len();
         let (prj, page, what) = if big {

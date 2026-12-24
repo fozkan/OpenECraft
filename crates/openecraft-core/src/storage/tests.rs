@@ -1538,6 +1538,25 @@ fn the_device_files_of_a_benchmark_project_are_one_per_16_devices() {
     assert!(groups <= devices.div_ceil(GROUP as usize) * 5 / 4, "{devices} devices in {groups} group files");
 }
 
+/// The file count promised by roadmap 3.25: at most about 7,500 files besides graphics files, documents and models.
+#[test]
+fn a_project_of_2000_pages_and_80000_devices_has_at_most_7500_files() {
+    const DEVICES: usize = 80_000;
+    let mut prj = crate::sample::bench_project(2000, crate::sample::BENCH_SEED);
+    // The pages of the benchmark project place fewer: the others are in the project and not placed yet.
+    let row = prj.devices.values().next().unwrap().clone();
+    for n in prj.devices.len()..DEVICES {
+        prj.devices.insert(format!("-ZZ{n}"), row.clone());
+    }
+    let prj = prj.complete().into_owned();
+    assert_eq!((prj.pages.len(), prj.devices.len()), (2000, DEVICES));
+    let files = split(&prj).unwrap();
+    let counted = files.keys().filter(|name| graphics::page_file(name).is_none() && !name.starts_with("documents/") && !name.starts_with("models/")).count();
+    let devices = files.keys().filter(|name| name.starts_with("data/devices/")).count();
+    println!("{counted} files, {devices} of them of devices");
+    assert!(counted <= 7500, "{counted} files, {devices} of them of devices");
+}
+
 /// Two branches of a project with a record of a plugin, which neither has the plugin for.
 #[test]
 fn records_of_a_plugin_are_stored_and_merged_field_by_field() {
