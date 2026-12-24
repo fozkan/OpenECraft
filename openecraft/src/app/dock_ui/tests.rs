@@ -36,6 +36,29 @@ fn drawing_the_page_writes_nothing() {
     assert_eq!((app.session.prj.clone(), app.session.history.rev), (prj, rev));
 }
 
+#[test]
+fn the_scene_of_a_page_is_recorded_again_only_after_a_change() {
+    let (ctx, mut app) = app(openecraft_core::sample::demo_project());
+    app.editor.gpu_pages = true;
+    app.editor.keys_active = true;
+    let symbol = app.session.prj.pages[1].symbols[0].id;
+    app.editor.selection.insert(symbol);
+    let recorded = |app: &mut App, events| {
+        frame(app, &ctx, events);
+        app.editor.scene_stats.expect("drawn from the scene").recorded
+    };
+    recorded(&mut app, vec![]);
+    recorded(&mut app, vec![]);
+    assert!(!recorded(&mut app, vec![]), "nothing changed");
+    assert!(recorded(&mut app, vec![right()]), "moved in the frame");
+    assert!(recorded(&mut app, vec![]), "the change is in the project");
+    assert!(!recorded(&mut app, vec![]));
+    app.session.commit(true);
+    app.session.undo();
+    assert!(recorded(&mut app, vec![]), "undone");
+    assert!(!recorded(&mut app, vec![]));
+}
+
 /// Moves the first symbol of the page shown by the arrow key: one undo step, undone and redone exactly.
 fn nudge_is_one_step(prj: openecraft_core::model::Project) {
     let ids: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();

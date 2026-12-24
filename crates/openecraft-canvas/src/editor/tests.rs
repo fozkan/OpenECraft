@@ -3239,6 +3239,273 @@ fn cross_references_lead_to_the_same_pages_after_a_pan_with_the_scene() {
     assert_eq!(links(true, &mut prj, page), painter);
 }
 
+// ------------------------------------------------------------ the scene kept between frames
+
+/// A page editor with its window and the textures of all its frames.
+struct Window {
+    ctx: egui::Context,
+    ed: Editor,
+    textures: crate::raster::Textures,
+    time: f64,
+}
+
+/// The page worked in, in two windows: drawn from the scene kept between frames, and by the painter.
+struct Kept {
+    prj: Project,
+    idx: Index,
+    an: Analysis,
+    /// What `Session::shown_state` gives.
+    state: (u64, u64),
+    page: usize,
+    dark: bool,
+    pointer: Option<P>,
+    lang: openecraft_i18n::Lang,
+    settings: openecraft_core::settings::Levels,
+    scene: Window,
+    painter: Window,
+}
+
+impl Kept {
+    /// The page shown until its scene is kept.
+    fn new(prj: Project) -> Kept {
+        let window = |gpu_pages| {
+            let ctx = egui::Context::default();
+            openecraft_ui::fonts::install(&ctx, &[]);
+            let ed = Editor { zoom: 2.0, offset: vec2(20.0, 10.0), fit_pending: false, gpu_pages, ..Default::default() };
+            Window { ctx, ed, textures: Default::default(), time: 0.0 }
+        };
+        let (idx, an) = (Index::build(&prj), openecraft_analysis::builtin_analysis(&prj));
+        let mut k = Kept { prj, idx, an, state: (1, 1), page: 0, dark: true, pointer: None, lang: openecraft_i18n::Lang::En, settings: Default::default(), scene: window(true), painter: window(false) };
+        // The first frames know the frame of the page and fill the font atlas.
+        for _ in 0..3 {
+            k.frame(true);
+            k.each(|ed| (ed.zoom, ed.offset, ed.fit_pending) = (2.0, vec2(20.0, 10.0), false));
+        }
+        assert!(!k.recorded(), "the page is kept");
+        k
+    }
+
+    /// Sets the same in both windows.
+    fn each(&mut self, f: impl Fn(&mut Editor)) {
+        f(&mut self.scene.ed);
+        f(&mut self.painter.ed);
+    }
+
+    /// Changes the project as an edit of the session does, which analyses it afterwards.
+    fn edit(&mut self, f: impl FnOnce(&mut Project)) {
+        f(&mut self.prj);
+        (self.idx, self.an) = (Index::build(&self.prj), openecraft_analysis::builtin_analysis(&self.prj));
+        self.state = (self.state.0 + 1, self.state.1 + 1);
+    }
+
+    /// The window of the scene, or the painter's, after its next frame. The rasteriser runs no paint
+    /// callbacks: the triangles of the shader's twin take the place of the first.
+    fn frame(&mut self, scene: bool) -> crate::raster::Picture {
+        let Kept { prj, idx, an, state, page, dark, pointer, lang, settings, .. } = self;
+        let w = if scene { &mut self.scene } else { &mut self.painter };
+        w.ctx.set_theme(if *dark { egui::Theme::Dark } else { egui::Theme::Light });
+        w.time += 1.0;
+        let events = pointer.map(|q| Event::PointerMoved(w.ed.w2s(w.ed.screen, q))).into_iter().collect();
+        let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), events, time: Some(w.time), ..Default::default() };
+        let mut twin = None;
+        let ed = &mut w.ed;
+        let draw = |ui: &mut egui::Ui| {
+            ed.shown_state = Some(*state);
+            ed.ui(ui, &mut CopyOnWrite::with_copy(prj, None), *page, idx, an);
+            let pal = Palette::new(*dark);
+            let view = crate::scene2d::View::of(ui.painter(), ed.screen.min + ed.offset, ed.zoom, &pal);
+            twin = ed.scene.as_ref().map(|k| k.scene.expand(&view));
+        };
+        let mut out = openecraft_i18n::with_lang(*lang, || openecraft_core::settings::with_levels(settings.clone(), || w.ctx.run_ui(input, draw)));
+        for s in out.shapes.iter_mut().filter(|s| matches!(s.shape, EShape::Callback(_))) {
+            s.shape = twin.take().map_or(EShape::Noop, EShape::mesh);
+        }
+        w.textures.set(&out.textures_delta);
+        let prims = w.ctx.tessellate(out.shapes, out.pixels_per_point);
+        let mut pic = crate::raster::Picture::new(1000, 700, [0, 0, 0, 255]);
+        pic.paint(&prims, &w.textures, out.pixels_per_point);
+        w.textures.free(&mut out.textures_delta);
+        pic
+    }
+
+    /// Whether the last frame recorded the page.
+    fn recorded(&self) -> bool {
+        self.scene.ed.scene_stats.expect("drawn from the scene").recorded
+    }
+
+    /// The next frame shows what the painter shows, with `f` done to it before, and something else than
+    /// the frame before; gives whether the page was recorded. The frames after it, panned, record nothing.
+    fn shows(&mut self, what: &str, f: impl FnOnce(&mut Kept)) -> bool {
+        let same = |k: &mut Kept, what: &str| {
+            let (scene, painter) = (k.frame(true), k.frame(false));
+            crate::raster::compare_in(&crate::raster::pictures_dir(), "kept-scene", &painter, &scene).unwrap_or_else(|e| panic!("{what}: {e}"));
+            scene
+        };
+        let before = same(self, "before");
+        assert!(!self.recorded(), "{what}: kept before");
+        f(self);
+        let after = same(self, what);
+        let recorded = self.recorded();
+        assert!(before != after, "{what}: nothing to see");
+        self.each(|ed| ed.offset += vec2(7.0, 3.0));
+        same(self, "panned");
+        let stats = self.scene.ed.scene_stats.expect("drawn from the scene");
+        assert_eq!((stats.recorded, stats.bytes), (false, 0), "{what}: a pan records and sends nothing");
+        recorded
+    }
+}
+
+/// Two coils with two wires in a row between them, a symbol of the library, a cable, a contact of the first coil
+/// on a second page, a line on a layer, a macro box and a text that shows a setting.
+fn kept_page() -> Project {
+    use openecraft_core::{symbols::Prim, symlib::UserSymbol};
+    let mut prj = Project::default();
+    prj.layers.push(openecraft_core::model::graphics::Layer { name: "Notes".into(), ..Default::default() });
+    prj.symbols.push(UserSymbol { key: "user:box".into(), prims: vec![Prim::Line { a: p(0., 0.), b: p(20., 0.), dashed: false, color: None, width: 0.0 }], ..Default::default() });
+    prj.cables.push(Cable { id: 90, tag: "-W1".into(), cores: "BN BU".into(), ..Default::default() });
+    let top = |x: f32| prj.symbol("coil").unwrap().pin_world(0, p(x, 100.), 0, false);
+    let (a, b) = (top(60.), top(140.));
+    let pg = &mut prj.pages[0];
+    pg.symbols.extend([coil(10, p(60., 100.), "-K1"), coil(11, p(140., 100.), "-K2"), SymbolInst { id: 12, sym: "user:box".into(), pos: p(180., 100.), ..Default::default() }]);
+    let middle = p(100., a.y);
+    pg.wires.extend([Wire { id: 20, a, b: middle, ..Default::default() }, Wire { id: 21, a: middle, b, ..Default::default() }]);
+    pg.graphics_mut().shapes_mut().push(Shape { id: 30, kind: ShapeKind::Line, a: p(20., 150.), b: p(200., 170.), layer: "Notes".into(), width: 0.5, ..Default::default() });
+    pg.texts.push(TextItem { id: 40, pos: p(200., 60.), text: "{page.type} {prop:project.warn_moved}".into(), size: 5.0, ..Default::default() });
+    pg.macro_boxes.push(openecraft_core::model::macro_box::MacroBox { id: 50, name: "Starter".into(), items: vec![10, 11], ..Default::default() });
+    let mut second = Page::new(2, "2", "", PageKind::Schematic);
+    second.symbols.push(SymbolInst { id: 13, sym: "no".into(), pos: p(80., 100.), tag: "-K1".into(), ..Default::default() });
+    prj.pages[0].id = 1;
+    prj.pages.push(second);
+    prj.fix_next_id();
+    prj
+}
+
+/// Defines the cable of [`kept_page`] across both wires: the first takes its first core, the second shows
+/// that of the connection once it is analysed.
+fn define_cable(prj: &mut Project) {
+    let y = prj.pages[0].wires[0].a.y;
+    let def = |id, x| CableDef { id, a: p(x, y - 10.), b: p(x, y + 10.), cable: "-W1".into(), ..Default::default() };
+    prj.pages[0].cable_defs.extend([def(60, 80.), def(61, 120.)]);
+    assert_eq!(openecraft_core::cabledef::apply(prj, 0, 60), 1);
+}
+
+/// The wires of the page that show a core.
+fn cores(k: &Kept) -> Vec<u64> {
+    k.scene.ed.core_labels.iter().filter(|l| l.text == "BN").map(|l| l.wire).collect()
+}
+
+#[test]
+fn a_kept_scene_draws_every_change_of_the_project() {
+    let mut k = Kept::new(kept_page());
+    assert!(k.shows("the core of a cable", |k| k.edit(define_cable)));
+    assert_eq!(cores(&k), [20, 21]);
+    assert!(k.shows("a symbol moved", |k| k.edit(|prj| prj.pages[0].symbols[1].pos = p(150., 110.))));
+    let diagonal = openecraft_core::symbols::Prim::Line { a: p(0., 0.), b: p(20., 20.), dashed: false, color: None, width: 0.0 };
+    assert!(k.shows("a symbol of the library", |k| k.edit(|prj| prj.symbols[0].prims = vec![diagonal])));
+    assert!(k.shows("the colour of a layer", |k| k.edit(|prj| prj.layers[0].color = Some([200, 40, 40]))));
+    assert!(k.shows("a hidden layer", |k| k.edit(|prj| prj.layers[0].visible = false)));
+    assert!(k.shows("a contact on another page", |k| k.edit(|prj| prj.pages[1].symbols[0].pos = p(300., 100.))));
+    assert!(k.shows("the title block", |k| k.edit(|prj| prj.info.name = "Another name of the project".into())));
+    openecraft_core::revision::create(&mut k.prj, "A", "2026-12-24", "", "", false);
+    k.edit(|_| {});
+    k.frame(true);
+    assert!(k.shows("a change since the revision", |k| k.edit(|prj| prj.pages[0].symbols[0].pos = p(60., 120.))));
+    assert!(k.shows("no revision marks", |k| k.each(|ed| ed.show_revision_marks = false)));
+    assert!(k.shows("another page", |k| k.page = 1));
+}
+
+#[test]
+fn a_kept_scene_draws_every_change_of_what_is_shown() {
+    use openecraft_core::simulation::live::Live;
+    let mut k = Kept::new(kept_page());
+    assert!(k.shows("a selected wire", |k| k.each(|ed| ed.selection = BTreeSet::from([20]))));
+    assert!(k.shows("a selected symbol", |k| k.each(|ed| ed.selection = BTreeSet::from([11]))));
+    assert!(k.shows("the selection given up", |k| k.each(|ed| ed.selection.clear())));
+    assert!(k.shows("a linked device", |k| k.each(|ed| ed.linked = BTreeSet::from([10]))));
+    assert!(k.shows("connection points", |k| k.each(|ed| ed.show_pins = true)));
+    assert!(k.shows("no macro boxes", |k| k.each(|ed| ed.show_macro_boxes = false)));
+    k.edit(|prj| prj.review.comments.push(openecraft_core::review::Comment { id: 70, rev: 1, page: 1, pos: p(250., 60.), text: "Check".into(), ..Default::default() }));
+    k.each(|ed| ed.review_layer = false);
+    k.frame(true);
+    assert!(k.shows("the review layer", |k| k.each(|ed| ed.review_layer = true)));
+    assert!(k.shows("a selected comment", |k| k.each(|ed| ed.review_selected = Some(openecraft_core::review::Hit::Comment(70)))));
+    let live = |ink| Some(Live { wires: [(20, ink)].into(), ..Default::default() });
+    assert!(k.shows("a simulation", |k| k.each(|ed| ed.live = live(Ink::Color([220, 0, 0])))));
+    assert!(k.shows("the simulation goes on", |k| k.each(|ed| ed.live = live(Ink::Color([0, 0, 220])))));
+    assert!(k.shows("the simulation over", |k| k.each(|ed| ed.live = None)));
+    // Drawn over the scene or by its uniforms: nothing to record.
+    assert!(!k.shows("the pointer over a symbol", |k| k.pointer = Some(p(60., 100.))));
+    k.pointer = Some(p(300., 200.));
+    assert!(!k.shows("the light canvas", |k| k.dark = false));
+}
+
+#[test]
+fn a_kept_scene_draws_changes_that_leave_project_and_analysis_as_they_are() {
+    use openecraft_core::{ext::Report, model::page_graphics, settings::{Levels, WARN_MOVED}, table::Table};
+    let mut k = Kept::new(kept_page());
+    // A drag shows the devices in the index before they are analysed.
+    let mut moved = k.prj.clone();
+    moved.pages[1].symbols.clear();
+    assert!(k.shows("the device index", |k| (k.idx, k.state.1) = (Index::build(&moved), k.state.1 + 1)));
+    assert!(k.shows("the language", |k| k.lang = openecraft_i18n::Lang::De));
+    assert!(k.shows("a setting of this computer", |k| k.settings = Levels { user: [(WARN_MOVED.to_string(), "true".to_string())].into(), ..Default::default() }));
+
+    // Reports are made and given after the analysis they belong to.
+    let report = |text: &'static str| {
+        let run = move |_: &Project, _: &Analysis| Ok(Table { headers: vec!["Message".into()], widths: vec![1.0], rows: vec![vec![text.into()]], targets: vec![None], ..Default::default() });
+        Report { name: "messages".into(), title: "Messages".into(), keywords: Vec::new(), run: Arc::new(run), reads: None, areas: Vec::new(), stamp: None, key: None }
+    };
+    let mut prj = kept_page();
+    prj.pages[0].kind = PageKind::Report(ReportId::new("messages"));
+    let mut k = Kept::new(prj);
+    assert!(k.shows("a report that is there now", |k| k.an.set_reports([report("No contact")])));
+    assert!(k.shows("another table of the report", |k| k.an.set_reports([report("The coil has no contact")])));
+
+    // The drawing of a page on disk is loaded between two frames.
+    let mut prj = Project::default();
+    prj.pages[0].put_on_disk(Arc::new(Deferred::default()), "h".into(), page_graphics::Summary::default());
+    let mut k = Kept::new(prj);
+    assert!(k.shows("the drawing loaded", |_| assert_eq!(page_graphics::load_requested(), 1)));
+}
+
+#[test]
+fn a_kept_scene_draws_an_edit_before_and_after_it_is_analysed() {
+    let mut k = Kept::new(kept_page());
+    // The project alone: the analysis is built beside the window.
+    assert!(k.shows("the project", |k| {
+        define_cable(&mut k.prj);
+        k.state.0 += 1;
+    }));
+    assert_eq!(cores(&k), [20]);
+    // Then the analysis alone, which knows the core of the second wire.
+    assert!(k.shows("the analysis", |k| k.an = openecraft_analysis::builtin_analysis(&k.prj)));
+    assert_eq!(cores(&k), [20, 21]);
+}
+
+#[test]
+fn a_scene_is_kept_only_while_its_state_is_known() {
+    let mut k = Kept::new(kept_page());
+    // The drag of a symbol writes the project: the frame shows it before the front end has a number for it.
+    let frame = |k: &mut Kept, state, write: bool| {
+        let Window { ctx, ed, .. } = &mut k.scene;
+        let mut prj = CopyOnWrite::new(&k.prj);
+        ctx.run_ui(RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 700.0))), ..Default::default() }, |ui| {
+            if write {
+                prj.write_page(0).pages[0].symbols[1].pos.x += 4.0;
+            }
+            ed.shown_state = state;
+            ed.ui(ui, &mut prj, 0, &k.idx, &k.an);
+        }).drop_without_applying_deltas();
+        k.recorded()
+    };
+    let known = Some(k.state);
+    assert!(!frame(&mut k, known, false));
+    assert!(frame(&mut k, known, true), "written in the frame");
+    assert!(frame(&mut k, known, false), "without the write again");
+    assert!(!frame(&mut k, known, false));
+    assert!(frame(&mut k, None, false) && frame(&mut k, None, false), "a front end that gives no state");
+}
+
 // ------------------------------------------------------------ text fields and text mode
 
 /// A coil -K1 (id 7) at (100, 100) with a placed device description without a value, and a

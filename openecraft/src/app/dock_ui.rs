@@ -769,6 +769,7 @@ impl App {
         // that stays open until the gesture ends (the commit after it makes it one undo step).
         // A drag keeps the copy between its frames, so that a frame of it copies nothing.
         let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&self.session.prj, self.page_copy.take(&self.session.prj));
+        self.editor.shown_state = Some(self.session.shown_state());
         let out = self.editor.ui(ui, &mut prj, page, idx, &self.session.analysis);
         let ops = prj.ops();
         let copy = prj.into_copy().filter(|_| self.editor.busy());

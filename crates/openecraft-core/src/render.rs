@@ -99,7 +99,7 @@ pub const WIRE_W: f32 = 0.35;
 pub const TAG_SIZE: f32 = 2.5;
 pub const SMALL_SIZE: f32 = 1.8;
 
-#[derive(Default)]
+#[derive(Clone, Default, PartialEq)]
 pub struct Opts {
     pub selected: BTreeSet<u64>,
     pub highlight_wires: HashSet<u64>,

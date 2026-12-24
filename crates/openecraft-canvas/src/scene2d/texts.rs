@@ -127,6 +127,7 @@ impl Scene {
                 let bytes = c.laid.map_or(0, |l| l.bytes);
                 if bytes > 0 && far + bytes > texts.far_bytes {
                     c.geometry = Arc::new(tessellate(&c.calls, None));
+                    self.changed = true;
                     c.laid = None;
                 } else {
                     far += bytes;
@@ -154,6 +155,7 @@ impl Scene {
             c.laid = Some(Laid { atlas: texts.atlas, zoom, bytes: glyphs * (size_of::<Vertex>() + 6) });
             if *c.geometry != g {
                 c.geometry = Arc::new(g);
+                self.changed = true;
             }
         }
         if waiting {

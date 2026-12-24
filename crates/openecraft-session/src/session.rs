@@ -2272,6 +2272,13 @@ impl Session {
         self.refresh_index(editing);
     }
 
+    /// Numbers of the project and of the device index a page is drawn from: one of them is another
+    /// after every change, so that the page editor keeps the picture of a page that did not
+    /// (`Editor::shown_state`).
+    pub fn shown_state(&self) -> (u64, u64) {
+        (self.prj.generation(), self.index_db.builds() as u64)
+    }
+
     /// The device index of [`Session::refresh`]; the views kept learn the tags it changed.
     pub(crate) fn refresh_index(&mut self, editing: bool) {
         let writes = self.prj.writes();

@@ -3856,6 +3856,32 @@ fn a_held_copy_is_given_back_only_while_the_project_is_unchanged() {
     }
 }
 
+#[test]
+fn the_shown_state_is_another_after_a_change_of_the_project_or_the_index() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    let mut seen = vec![s.shown_state()];
+    s.refresh(&plugins, true);
+    assert_eq!(s.shown_state(), seen[0], "an idle frame changes nothing");
+    let mut new = |s: &Session, what: &str| {
+        assert!(!seen.contains(&s.shown_state()), "{what}");
+        seen.push(s.shown_state());
+    };
+    // A drag: written, then in the index, both before the commit.
+    s.prj.test_edit().pages[0].description = "Mains".into();
+    new(&s, "written");
+    s.refresh(&plugins, true);
+    new(&s, "in the index");
+    s.commit(true);
+    s.undo();
+    new(&s, "undone");
+    s.refresh(&plugins, false);
+    new(&s, "the index after the undo");
+    s.replace(demo_project(), None, None);
+    new(&s, "another project");
+}
+
 /// A folder of 40 pages with a line drawn on each, opened in a session (plan 3.27, section 6).
 fn drawn_folder(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, Session) {
     let dir = std::env::temp_dir().join(format!("openecraft-session-{tag}-{}", std::process::id()));

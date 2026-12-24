@@ -712,7 +712,14 @@ Pictures still go to the painter. `scene2d/gpu.rs` draws a scene with OpenGL 3 o
 buffer of the page (a changed chunk rewritten in place when it fits, otherwise appended, compacted when a quarter is
 unused), contiguous ranges as one draw call, the view and the palette as uniforms, so a pan sends no geometry
 but texts seen for the first time (`SceneStats`). The editor (`Editor::gpu_pages`) draws the pictures between the ranges with the painter,
-and the whole page with the painter again once the renderer failed.
+and the whole page with the painter again once the renderer failed. It records the page only when something the
+drawing reads changed (`scene2d/state.rs`): the project or the device index, by the numbers the front end gives before
+every frame (`Editor::shown_state` from `Session::shown_state`; without them, and in a frame that writes the project,
+the page is recorded), the analysis, the page, whether its drawing is loaded, the table of a report page, the
+language, the settings of the computer, and `render::Opts` (selection, highlight, simulation, what is shown). A pan, a
+zoom, the pointer and the theme record nothing. **Whatever else `render` comes to read has to join `State`**, or a page
+stays as it was: debug builds record a kept page all the same and panic when it is another one, and
+`editor/tests.rs` compares the pictures after each kind of change with the painter's.
 
     cargo bench -p openecraft-canvas --bench view3d            # the panel layout of 500 pages
     cargo bench -p openecraft-canvas --bench view3d -- 2000    # of another number of pages

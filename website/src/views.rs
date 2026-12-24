@@ -104,6 +104,7 @@ fn schematic(ui: &mut egui::Ui, studio: &mut Studio) {
     let index = std::mem::take(&mut s.index);
     // As in the editor: a frame that writes the page gives its change as an edit that stays open.
     let mut prj = CopyOnWrite::with_copy(&s.prj, studio.page_copy.take(&s.prj));
+    studio.editor.shown_state = Some(s.shown_state());
     let out = studio.editor.ui(ui, &mut prj, s.page, &index, &s.analysis);
     let ops = prj.ops();
     let copy = prj.into_copy().filter(|_| studio.editor.busy());

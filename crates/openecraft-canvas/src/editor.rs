@@ -4,6 +4,7 @@
 use openecraft_core::ops::ClipExt;
 use crate::commands::Cmd;
 use crate::gestures::{MouseAction, Role};
+use crate::scene2d::{state::State, Scene, SceneBuilder};
 use crate::shortcuts::Action;
 use openecraft_ui::part_editor::PartDrag;
 use openecraft_i18n::{tr, tr_fmt};
@@ -32,6 +33,7 @@ use openecraft_core::text_fields::{self, FieldKey, TextField};
 use crate::text_frames;
 use egui::{pos2, vec2, Align2, Color32, FontId, Key, Painter, PointerButton, Pos2, Rect, Sense, Shape as EShape, Stroke, Vec2};
 use openecraft_core::spatial::{Kind, PageIndex, Snap, SnapKind, SnapKinds};
+use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
@@ -730,6 +732,17 @@ pub const ZOOM_ACTUAL: f32 = 3.78;
 /// How much of its colour what inactive options keep on a page is drawn with.
 const SWITCHED_OFF_OPACITY: f32 = 0.3;
 
+/// Debug builds draw a kept page once more to compare it.
+const STALE: &str = "the page changed by something its state (scene2d::state) does not know";
+
+/// The scene of the page drawn last by the graphics card.
+struct KeptScene {
+    page: u64,
+    /// What it was recorded from; none: not known.
+    from: Option<(State, Opts)>,
+    scene: Scene,
+}
+
 pub struct Editor {
     pub tool: Tool,
     /// Screen offset of page origin relative to the canvas rect.
@@ -843,8 +856,13 @@ pub struct Editor {
     /// and OpenGL), the painter otherwise and once the renderer failed.
     pub gpu_pages: bool,
     page_gpu: crate::scene2d::gpu::PageGpu,
-    /// The scene of the page drawn last by the graphics card, and its page.
-    scene: Option<(u64, crate::scene2d::Scene)>,
+    scene: Option<KeptScene>,
+    /// What `core_labels` were laid out from; none: not known.
+    core_labels_from: Option<State>,
+    /// The state of the project and the device index of the next frame as the front end numbers it
+    /// (`Session::shown_state`): the scene is recorded again when it is another one. Given before every
+    /// frame; without it, and in a frame that writes the project, the page is recorded.
+    pub shown_state: Option<(u64, u64)>,
     /// How far the texts of the scene are laid out.
     scene_texts: crate::scene2d::texts::Texts,
     /// What the last frame drawn by the graphics card cost.
@@ -1035,6 +1053,8 @@ impl Default for Editor {
             scene_texts: Default::default(),
             page_gpu: Default::default(),
             scene: None,
+            core_labels_from: None,
+            shown_state: None,
             scene_stats: None,
             route_cache: None,
             snap_cache: None,
@@ -1881,6 +1901,7 @@ impl Editor {
     #[allow(clippy::too_many_lines)]
     pub fn ui(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, page_i: usize, idx: &Index, an: &Analysis) -> CanvasOutput {
         let mut out = CanvasOutput::default();
+        let shown = self.shown_state.take();
         let dark = ui.visuals().dark_mode;
         let pal = Palette::new(dark);
         self.coords.inches = openecraft_core::us::inches(prj);
@@ -1962,8 +1983,16 @@ impl Editor {
         }
         // Hit the actual galley drawn at this zoom/DPI, rather than an estimated
         // model text box. This also gives unselected texts their own drag target.
-        let cores = openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i);
-        self.core_labels = render::core_labels_with_index(prj, idx, &cores, page_i);
+        let cores = OnceCell::new();
+        let cores = || cores.get_or_init(|| openecraft_core::netlist::wire_cores_on_page(&an.connections, page_i));
+        // What this frame wrote has no number yet.
+        let state = shown.filter(|_| self.gpu_pages && !prj.written()).map(|shown| State::of(shown, prj, an, page_i));
+        if state.is_some() && self.core_labels_from == state {
+            debug_assert_eq!(self.core_labels, render::core_labels_with_index(prj, idx, cores(), page_i), "{STALE}");
+        } else {
+            self.core_labels = render::core_labels_with_index(prj, idx, cores(), page_i);
+        }
+        self.core_labels_from = state.clone();
         self.core_label_page = Some(prj.pages[page_i].id);
         self.core_label_hits = self.core_labels.iter().map(|l| {
             let galley = ui.painter().layout_no_wrap(l.text.clone(), FontId::proportional(openecraft_core::text_height::em(render::SMALL_SIZE, openecraft_core::text_height::UBUNTU_LIGHT_CAP) * self.zoom), Color32::WHITE);
@@ -2144,15 +2173,28 @@ impl Editor {
         }
         let mut links = Vec::new();
         if self.gpu_pages && !self.page_gpu.failed() {
-            let mut b = crate::scene2d::SceneBuilder::default();
-            render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, &cores));
-            links = self.paint_scene(&painter, rect, origin, &pal, prj.pages[page_i].id, b);
+            let page = prj.pages[page_i].id;
+            let from = state.filter(|_| !prj.written()).map(|state| (state, opts.clone()));
+            let record = |prev: Option<&Scene>| {
+                let mut b = SceneBuilder::default();
+                render::draw_page_with_core_labels(&mut b, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
+                b.finish(prev)
+            };
+            let kept = self.scene.take().filter(|k| k.page == page);
+            let (scene, recorded) = match kept {
+                Some(KeptScene { from: before, scene, .. }) if from.is_some() && before == from => {
+                    debug_assert!(scene.same(&record(Some(&scene))), "{STALE}");
+                    (scene, false)
+                }
+                kept => (record(kept.as_ref().map(|k| &k.scene)), true),
+            };
+            links = self.paint_scene(&painter, rect, origin, &pal, KeptScene { page, from, scene }, recorded);
         } else {
             (self.scene, self.scene_stats) = (None, None);
         }
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror: None, textures: Some(&self.textures), links: Vec::new() };
         if self.scene.is_none() {
-            render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, &cores));
+            render::draw_page_with_core_labels(&mut d, prj, idx, an, page_i, &opts, (&self.core_labels, cores()));
         }
         if let Some(live) = &self.live {
             openecraft_core::simulation::live::draw(&mut d, live, self.live_phase);
@@ -2654,16 +2696,15 @@ impl Editor {
         }
     }
 
-    /// Draws the page recorded in `b` with the graphics card, its pictures between with the
-    /// painter; the areas of its cross references.
-    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, page: u64, b: crate::scene2d::SceneBuilder) -> Vec<(R, usize)> {
+    /// Draws the scene of a page with the graphics card, its pictures between with the painter,
+    /// and keeps it; the areas of its cross references.
+    fn paint_scene(&mut self, painter: &Painter, rect: Rect, origin: Pos2, pal: &Palette, mut kept: KeptScene, recorded: bool) -> Vec<(R, usize)> {
         use crate::scene2d::gpu::{palette_uniform, SceneStats, Step, Uniforms};
-        let prev = self.scene.take().filter(|(id, _)| *id == page);
-        let mut scene = b.finish(prev.as_ref().map(|(_, s)| s));
+        let scene = &mut kept.scene;
         let view = crate::scene2d::View::of(painter, origin, self.zoom, pal);
         let texts = scene.lay_out(&mut self.scene_texts, painter, &view);
-        let (steps, stats) = self.page_gpu.prepare(&scene);
-        let stats = SceneStats { texts, ..stats };
+        let (steps, stats) = self.page_gpu.prepare(scene);
+        let stats = SceneStats { texts, recorded, ..stats };
         let (palette, dark) = palette_uniform(pal);
         let u = Uniforms { origin, zoom: self.zoom, palette, dark };
         for step in steps {
@@ -2675,7 +2716,7 @@ impl Editor {
             }
         }
         let links = scene.links.clone();
-        (self.scene, self.scene_stats) = (Some((page, scene)), Some(stats));
+        (self.scene, self.scene_stats) = (Some(kept), Some(stats));
         links
     }
 

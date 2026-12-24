@@ -51,6 +51,18 @@ fn a_pan_sends_nothing_and_an_edit_only_the_changed_chunk() {
 }
 
 #[test]
+fn a_kept_scene_is_taken_once() {
+    let (gpu, mut prj) = (PageGpu::default(), sample());
+    let mut s = record(&prj, None);
+    let (steps, first) = gpu.prepare(&mut s);
+    assert!(first.bytes > 0 && !steps.is_empty());
+    assert_eq!(gpu.prepare(&mut s), (steps, SceneStats { bytes: 0, ..first }), "drawn the same, nothing sent");
+    prj.pages[0].symbols[1].pos.x += 10.0;
+    let mut moved = record(&prj, Some(&s));
+    assert!(gpu.prepare(&mut moved).1.bytes > 0);
+}
+
+#[test]
 fn the_buffer_holds_the_scene_as_drawn() {
     let s = record(&sample(), None);
     let mut buf = PageBuffer::default();

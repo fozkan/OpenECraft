@@ -50,7 +50,7 @@ pub struct PageBuffer {
 
 /// One step of drawing a scene: triangles of the buffer (index ranges, each a draw call), or
 /// the picture of a call (chunk, call) drawn by the painter.
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Step {
     Draw(Vec<Range<u32>>),
     Painter(usize, u32),
@@ -65,6 +65,8 @@ pub struct SceneStats {
     pub painter_calls: usize,
     /// The texts laid out ([`Scene::lay_out`]).
     pub texts: LaidOut,
+    /// The page was recorded: something it depends on changed ([`super::state::State`]).
+    pub recorded: bool,
 }
 
 fn join(dirty: &mut Option<Range<usize>>, r: Range<usize>) {
@@ -231,6 +233,9 @@ pub struct Uniforms {
 #[derive(Default)]
 struct Shared {
     buffer: PageBuffer,
+    /// What draws the scene taken last, and its cost.
+    steps: Vec<Step>,
+    calls: SceneStats,
     renderer: Option<Renderer>,
     failed: bool,
 }
@@ -254,14 +259,18 @@ impl PageGpu {
         }
     }
 
-    /// Takes `scene` into the page buffer; the steps that draw it and what the frame costs.
-    pub fn prepare(&self, scene: &Scene) -> (Vec<Step>, SceneStats) {
+    /// Takes `scene` into the page buffer if it changed; the steps that draw it and what the frame costs.
+    pub fn prepare(&self, scene: &mut Scene) -> (Vec<Step>, SceneStats) {
         let Ok(mut s) = self.shared.lock() else { return (Vec::new(), SceneStats::default()) };
-        let bytes = s.buffer.update(scene);
-        let steps = s.buffer.plan(scene);
-        let draw_calls = steps.iter().map(|st| if let Step::Draw(r) = st { r.len() } else { 0 }).sum();
-        let painter_calls = steps.iter().filter(|st| matches!(st, Step::Painter(..))).count();
-        (steps, SceneStats { bytes, draw_calls, painter_calls, texts: LaidOut::default() })
+        let mut bytes = 0;
+        if std::mem::take(&mut scene.changed) {
+            bytes = s.buffer.update(scene);
+            s.steps = s.buffer.plan(scene);
+            let draw_calls = s.steps.iter().map(|st| if let Step::Draw(r) = st { r.len() } else { 0 }).sum();
+            let painter_calls = s.steps.iter().filter(|st| matches!(st, Step::Painter(..))).count();
+            s.calls = SceneStats { draw_calls, painter_calls, ..Default::default() };
+        }
+        (s.steps.clone(), SceneStats { bytes, ..s.calls })
     }
 
     /// A shape that draws the index `ranges` of the page buffer into `rect`.

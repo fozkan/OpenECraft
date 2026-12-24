@@ -29,6 +29,19 @@ fn both_views_draw_the_examples() {
 }
 
 #[test]
+fn the_page_editor_keeps_the_scene_of_a_page_that_did_not_change() {
+    let ctx = egui::Context::default();
+    setup(&ctx);
+    let mut studio = Studio::default();
+    studio.settle();
+    studio.editor.gpu_pages = true;
+    for _ in 0..3 {
+        frame(&ctx, Kind::Schematic, &mut studio);
+    }
+    assert!(!studio.editor.scene_stats.expect("drawn from the scene").recorded);
+}
+
+#[test]
 fn views_have_names() {
     assert_eq!(Kind::from_name("schematic"), Some(Kind::Schematic));
     assert_eq!(Kind::from_name("layout"), Some(Kind::Layout));

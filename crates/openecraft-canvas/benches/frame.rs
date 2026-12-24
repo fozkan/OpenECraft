@@ -69,6 +69,8 @@ struct Frames {
     /// Of the bytes, those of the retained scene; the texts it laid out, all frames together.
     scene: Vec<f64>,
     texts: usize,
+    /// The frames in which the scene was recorded.
+    recorded: usize,
 }
 
 fn percentile(v: &[f64], p: f64) -> f64 {
@@ -128,6 +130,7 @@ impl Harness {
         // As the app draws the page: read in place, a frame that writes gives its change as ops.
         let mut out = self.ctx.run_ui(input, |ui| {
             let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
+            ed.shown_state = Some(session.shown_state());
             ed.ui(ui, &mut prj, page, &idx, &session.analysis);
             let ops = prj.ops();
             let copy = prj.into_copy().filter(|_| ed.busy());
@@ -168,6 +171,7 @@ impl Harness {
             f.calls.push(calls as f64);
             f.scene.push(scene.bytes as f64 / 1024.0);
             f.texts += scene.texts.texts;
+            f.recorded += usize::from(scene.recorded);
             f.atlas += atlas;
         }
     }
@@ -265,7 +269,7 @@ fn report(what: &str, size: usize, b: &Budget, (value, stat): (f64, &str), extra
 /// The extra text of a scenario's line: median canvas time, upload and draw calls per frame, and
 /// the atlas rebuilds, and the scene's part of the upload and the texts it laid out.
 fn times(f: &Frames) -> String {
-    format!("   (median {:.1} ms, upload {:.0} KB, {:.0} draw calls, {} atlas rebuilds; scene: upload {:.0} KB, {} texts laid out)", median(&f.canvas), median(&f.bytes), median(&f.calls), f.atlas, median(&f.scene), f.texts)
+    format!("   (median {:.1} ms, upload {:.0} KB, {:.0} draw calls, {} atlas rebuilds; scene: upload {:.0} KB, {} texts laid out, {} of {} frames recorded)", median(&f.canvas), median(&f.bytes), median(&f.calls), f.atlas, median(&f.scene), f.texts, f.recorded, f.canvas.len())
 }
 
 fn main() {

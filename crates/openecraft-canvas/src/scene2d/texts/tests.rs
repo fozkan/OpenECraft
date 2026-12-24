@@ -139,6 +139,20 @@ fn a_pan_lays_out_only_the_texts_that_come_near() {
 }
 
 #[test]
+fn texts_laid_out_for_a_kept_scene_are_sent() {
+    let mut w = Screen::new();
+    let (mut t, gpu) = (Texts::default(), crate::scene2d::gpu::PageGpu::default());
+    let mut s = scene(&[(10.0, 5.0, Ink::Text), (3000.0, 5.0, Ink::Text)], None);
+    let mut sent = |x: f32| {
+        w.frame(|p| show(p, &mut s, &mut t, x, 2.0));
+        gpu.prepare(&mut s).1.bytes
+    };
+    assert!(sent(0.0) > 0);
+    assert_eq!(sent(40.0), 0);
+    assert!(sent(2950.0) > 0, "the second text comes near, nothing is recorded");
+}
+
+#[test]
 fn texts_away_from_the_view_are_dropped_above_the_byte_cap() {
     let mut w = Screen::new();
     let mut t = Texts { far_bytes: 0, ..Texts::default() };

@@ -187,6 +187,8 @@ pub struct Scene {
     pub links: Vec<(R, usize)>,
     /// Chunks tessellated by this recording; the others were taken from the scene before.
     pub tessellated: usize,
+    /// Recorded or laid out since the graphics card took it ([`gpu::PageGpu::prepare`]).
+    changed: bool,
 }
 
 /// What changed from one scene of a page to the next.
@@ -199,6 +201,11 @@ pub struct Diff {
 }
 
 impl Scene {
+    /// Whether `other` draws the same: the chunks in their order and the links.
+    pub fn same(&self, other: &Scene) -> bool {
+        self.chunks.iter().map(|c| (c.key, c.hash)).eq(other.chunks.iter().map(|c| (c.key, c.hash))) && self.links == other.links
+    }
+
     /// The chunks that differ from `old`.
     pub fn diff(&self, old: &Scene) -> Diff {
         let before: HashMap<Key, u64> = old.chunks.iter().map(|c| (c.key, c.hash)).collect();
@@ -318,7 +325,7 @@ impl SceneBuilder {
                 Chunk { key, hash, geometry: Arc::new(tessellate(&calls, None)), texts: texts::extent(&calls), laid: None, calls }
             })
             .collect();
-        Scene { chunks, links: self.links, tessellated }
+        Scene { chunks, links: self.links, tessellated, changed: true }
     }
 }
 
@@ -846,6 +853,7 @@ impl<'a> View<'a> {
 }
 
 pub mod gpu;
+pub mod state;
 pub mod texts;
 
 #[cfg(test)]
