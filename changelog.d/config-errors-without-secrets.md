@@ -1,0 +1,1 @@
+- **Servers keep secrets out of the log:** a mistake in the configuration file of the parts or project server is reported with its line, column and reason; the line itself, which could hold the access token, is no longer written to the log.

@@ -15,7 +15,22 @@ pub fn load<T: DeserializeOwned>(path: &Path) -> Result<T, String> {
 
 /// The settings of a configuration file's text.
 pub fn parse<T: DeserializeOwned>(text: &str) -> Result<T, String> {
-    toml::from_str(text).map_err(|e| e.to_string())
+    toml::from_str(text).map_err(|e| describe(text, &e))
+}
+
+/// Where and why a configuration file cannot be read. The error's own text quotes the line
+/// and the value, which can be the access token, and the servers log it.
+fn describe(text: &str, error: &toml::de::Error) -> String {
+    let message = error.message();
+    let reason = ["invalid type", "invalid value", "invalid length"]
+        .into_iter()
+        .find(|kind| message.starts_with(&format!("{kind}: ")))
+        .map(|kind| message.rfind(", expected ").map_or(kind.to_string(), |at| format!("{kind}{}", &message[at..])))
+        .unwrap_or_else(|| message.to_string());
+    let Some(before) = error.span().and_then(|s| text.get(..s.start)) else { return reason };
+    let line = before.matches('\n').count() + 1;
+    let column = before.rsplit('\n').next().unwrap_or_default().chars().count() + 1;
+    format!("line {line}, column {column}: {reason}")
 }
 
 /// A path of the configuration file `config`, relative to the folder of the file.

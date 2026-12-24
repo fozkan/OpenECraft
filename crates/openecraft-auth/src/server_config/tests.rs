@@ -26,6 +26,24 @@ fn misspelt_settings_and_wrong_types_are_refused() {
 }
 
 #[test]
+fn errors_name_the_place_but_never_the_value() {
+    #[derive(Debug, Default, Deserialize)]
+    #[serde(default, deny_unknown_fields)]
+    struct Secret {
+        #[allow(dead_code)]
+        token: Option<String>,
+    }
+    let secret = "4711471147";
+    for line in ["token = \"4711471147", "token = 4711471147", "token = x4711471147", "token = [\"4711471147\"]", "tokn = \"4711471147\"", "token = \"4711471147\" x", "token \"4711471147\""] {
+        let e = parse::<Secret>(&format!("# settings\n{line}\n")).unwrap_err();
+        assert!(!e.contains(secret), "{line}: {e}");
+        assert!(e.starts_with("line 2, column "), "{line}: {e}");
+    }
+    let e = parse::<Secret>("token = 4711471147\n").unwrap_err();
+    assert_eq!(e, "line 1, column 9: invalid type, expected a string");
+}
+
+#[test]
 fn files_are_read_and_relative_paths_follow_the_file() {
     let dir = std::env::temp_dir().join(format!("openecraft-config-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
