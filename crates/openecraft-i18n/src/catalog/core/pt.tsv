@@ -695,7 +695,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exporta as posições e os tamanhos dos dispositivos no layout do painel; importa posições alteradas no sistema MCAD
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exporta os metadados do projeto e das páginas com as revisões; importa números de documento, revisões e estados
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exporta os fios com comprimento de corte, decapagem e ponteiras para máquinas de processamento de fios; importa o retorno do processamento como marcas de fiação
-External	Externo
 External target	Destino externo
 Fabric	Tecido
 Fail-safe	À prova de falhas
@@ -2061,7 +2060,6 @@ Sound level	Nível sonoro
 Source {}	Fonte {}
 Source {}, first target {}, second target {}	Origem {}, primeiro destino {}, segundo destino {}
 Source {}, targets {}, {} and {}	Origem {}, destinos {}, {} e {}
-Spare	Reserva
 Spare part	Peça de reposição
 Spare terminal	Borne de reserva
 Speed	Velocidade

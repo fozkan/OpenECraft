@@ -695,7 +695,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exporteert de posities en afmetingen van de apparaten in de kastlay-out; importeert in het MCAD-systeem gewijzigde posities
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exporteert de project- en paginametagegevens met de revisies; importeert documentnummers, revisies en statussen
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exporteert de draden met snijlengte, strippen en adereindhulzen voor draadbewerkingsmachines; importeert de terugmelding van de bewerking als bedradingsmarkeringen
-External	Extern
 External target	Extern doel
 Fabric	Doek
 Fail-safe	Fail-safe
@@ -2062,7 +2061,6 @@ Sound level	Geluidsniveau
 Source {}	Bron {}
 Source {}, first target {}, second target {}	Bron {}, eerste doel {}, tweede doel {}
 Source {}, targets {}, {} and {}	Bron {}, doelen {}, {} en {}
-Spare	Reserve
 Spare part	Reserveonderdeel
 Spare terminal	Reserveklem
 Speed	Toerental

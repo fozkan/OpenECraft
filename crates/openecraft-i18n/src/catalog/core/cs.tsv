@@ -695,7 +695,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exportuje polohy a rozměry přístrojů v rozvržení rozváděče; importuje polohy změněné v systému MCAD
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exportuje metadata projektu a stránek s revizemi; importuje čísla dokumentů, revize a stavy
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportuje vodiče s délkou řezu, odizolováním a dutinkami pro automaty na zpracování vodičů; importuje zpětné hlášení zpracování jako značky zapojení
-External	Externí
 External target	Externí cíl
 Fabric	Tkanina
 Fail-safe	Bezpečný při poruše
@@ -2060,7 +2059,6 @@ Sound level	Hladina hluku
 Source {}	Zdroj {}
 Source {}, first target {}, second target {}	Zdroj {}, první cíl {}, druhý cíl {}
 Source {}, targets {}, {} and {}	Zdroj {}, cíle {}, {} a {}
-Spare	Rezerva
 Spare part	Náhradní díl
 Spare terminal	Rezervní svorka
 Speed	Otáčky

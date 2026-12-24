@@ -239,6 +239,7 @@ Export	Export
 Export as CSV…	Export ca CSV…
 Export as JSON…	Export ca JSON…
 Export failed: {}	Exportul nu a reușit: {}
+External	Extern
 External (top)	Extern (sus)
 External loop impedance Ze (Ω)	Impedanța buclei externe Ze (Ω)
 Face	Față
@@ -806,6 +807,7 @@ Socket side	Partea mufei
 Solenoid not linked	Bobină nelegată
 Sort by	Sortare după
 Source	Sursă
+Spare	Rezervă
 Stairs	Scări
 Stand-offs	Distanțiere
 Standard	Standard

@@ -1135,7 +1135,7 @@ impl App {
     pub(super) fn cables_tab(&mut self, ui: &mut egui::Ui) {
         let structure = structure::page_structure(&self.session.prj.pages[self.session.page]);
         let target = self.editor.cable_target.clone();
-        let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), target: &target };
+        let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target };
         let out = self.cables_pane.ui(ui, &self.session, &can);
         if out.show_cables {
             self.show_cables = true;
@@ -1154,6 +1154,9 @@ impl App {
         let step = out.moved.and_then(|(tag, i, up)| Some((ops::core_step(&self.session.prj.cable(&tag)?.core_list(), i, up)?, tag)));
         if let Some(((core, before), cable)) = step {
             self.named_step(&ui.ctx().clone(), "move_cable_core", super::plugins_ui::move_args(serde_json::json!({ "cable": cable, "core": core }), before));
+        }
+        if let Some((name, args)) = out.command {
+            self.named_step(&ui.ctx().clone(), name, args);
         }
         if let Some((pg, id)) = out.jump {
             self.goto(pg, id);

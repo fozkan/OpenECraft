@@ -243,6 +243,7 @@ Export	Eksport
 Export as CSV…	Eksportuj jako CSV…
 Export as JSON…	Eksportuj jako JSON…
 Export failed: {}	Eksport nie powiódł się: {}
+External	Zewnętrzny
 External (top)	Zewnętrzny (góra)
 External loop impedance Ze (Ω)	Zewnętrzna impedancja pętli Ze (Ω)
 Face	Powierzchnia
@@ -810,6 +811,7 @@ Socket side	Strona gniazda
 Solenoid not linked	Cewka niepowiązana
 Sort by	Sortuj według
 Source	Źródło
+Spare	Rezerwa
 Stairs	Schody
 Stand-offs	Kołki dystansowe
 Standard	Norma

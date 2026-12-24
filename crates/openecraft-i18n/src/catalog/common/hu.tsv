@@ -241,6 +241,7 @@ Export	Exportálás
 Export as CSV…	Exportálás CSV-ként…
 Export as JSON…	Exportálás JSON-ként…
 Export failed: {}	Sikertelen exportálás: {}
+External	Külső
 External (top)	Külső (felül)
 External loop impedance Ze (Ω)	Külső hurokimpedancia Ze (Ω)
 Face	Felület
@@ -809,6 +810,7 @@ Socket side	Hüvelyoldal
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
+Spare	Tartalék
 Stairs	Lépcsők
 Stand-offs	Távtartók
 Standard	Szabvány

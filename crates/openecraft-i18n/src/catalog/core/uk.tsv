@@ -694,7 +694,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Експортує позиції та розміри пристроїв у компонуванні шафи; імпортує позиції, змінені в системі MCAD
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Експортує метадані проєкту та сторінок із ревізіями; імпортує номери документів, ревізії та стани
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Експортує проводи з довжиною відрізання, зачищенням і наконечниками для автоматів обробки проводів; імпортує зворотний зв’язок обробки як позначки монтажу проводів
-External	Зовнішній
 External target	Зовнішня ціль
 Fabric	Тканина
 Fail-safe	Відмовобезпечний
@@ -2058,7 +2057,6 @@ Sound level	Рівень шуму
 Source {}	Джерело {}
 Source {}, first target {}, second target {}	Джерело {}, перша ціль {}, друга ціль {}
 Source {}, targets {}, {} and {}	Джерело {}, цілі {}, {} і {}
-Spare	Резерв
 Spare part	Запасна частина
 Spare terminal	Резервна клема
 Speed	Швидкість обертання

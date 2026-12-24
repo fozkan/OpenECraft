@@ -239,6 +239,7 @@ Export	Export
 Export as CSV…	Exportovat jako CSV…
 Export as JSON…	Exportovat jako JSON…
 Export failed: {}	Export se nezdařil: {}
+External	Externí
 External (top)	Externí (nahoře)
 External loop impedance Ze (Ω)	Vnější impedance smyčky Ze (Ω)
 Face	Plocha
@@ -806,6 +807,7 @@ Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
 Source	Zdroj
+Spare	Rezerva
 Stairs	Schodiště
 Stand-offs	Distanční sloupky
 Standard	Norma

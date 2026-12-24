@@ -1,0 +1,1 @@
+- **Cores and shields in the Cables pane:** each core of a cable shows its spare mark and the connection it carries, both to change there (the connection of a core that wires of the drawing name is changed at the wires), and each cable lists its shields, to add over all cores or external and to remove; every change is one undo step (#1187).

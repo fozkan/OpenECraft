@@ -694,7 +694,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exportálja a készülékek pozícióit és méreteit a szekrényelrendezésben; importálja az MCAD-rendszerben módosított pozíciókat
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exportálja a projekt és az oldalak metaadatait a revíziókkal; importálja a dokumentumszámokat, revíziókat és állapotokat
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportálja a vezetékeket vágási hosszal, csupaszítással és érvéghüvelyekkel huzalfeldolgozó gépekhez; a feldolgozási visszajelzést huzalozási jelölésként importálja
-External	Külső
 External target	Külső cél
 Fabric	Szövet
 Fail-safe	Hibabiztos
@@ -2058,7 +2057,6 @@ Sound level	Zajszint
 Source {}	Forrás: {}
 Source {}, first target {}, second target {}	Forrás {}, első cél {}, második cél {}
 Source {}, targets {}, {} and {}	Forrás {}, célok {}, {} és {}
-Spare	Tartalék
 Spare part	Pótalkatrész
 Spare terminal	Tartalék sorkapocs
 Speed	Fordulatszám

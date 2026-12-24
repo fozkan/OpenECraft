@@ -239,6 +239,7 @@ Export	Eksport
 Export as CSV…	Eksportér som CSV…
 Export as JSON…	Eksportér som JSON…
 Export failed: {}	Eksporten mislykkedes: {}
+External	Ekstern
 External (top)	Ekstern (øverst)
 External loop impedance Ze (Ω)	Ekstern sløjfeimpedans Ze (Ω)
 Face	Flade
@@ -806,6 +807,7 @@ Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
+Spare	Reserve
 Stairs	Trapper
 Stand-offs	Afstandsbolte
 Standard	Standard

@@ -233,6 +233,7 @@ Export	导出
 Export as CSV…	导出为 CSV…
 Export as JSON…	导出为 JSON…
 Export failed: {}	导出失败：{}
+External	外部
 External (top)	外部（上）
 External loop impedance Ze (Ω)	外部回路阻抗 Ze (Ω)
 Face	面
@@ -798,6 +799,7 @@ Socket side	插孔侧
 Solenoid not linked	电磁线圈未关联
 Sort by	排序方式
 Source	来源
+Spare	备用
 Stairs	楼梯
 Stand-offs	支座
 Standard	标准

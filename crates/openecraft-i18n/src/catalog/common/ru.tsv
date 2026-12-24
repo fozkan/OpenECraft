@@ -239,6 +239,7 @@ Export	Экспорт
 Export as CSV…	Экспортировать в CSV…
 Export as JSON…	Экспортировать в JSON…
 Export failed: {}	Ошибка экспорта: {}
+External	Внешний
 External (top)	Внешняя (сверху)
 External loop impedance Ze (Ω)	Внешнее сопротивление петли Ze (Ом)
 Face	Поверхность
@@ -806,6 +807,7 @@ Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
+Spare	Резерв
 Stairs	Лестницы
 Stand-offs	Дистанционные стойки
 Standard	Стандарт

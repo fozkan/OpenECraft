@@ -694,7 +694,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Pano yerleşimindeki cihazların konumlarını ve boyutlarını dışa aktarır; MCAD sisteminde değiştirilen konumları içe aktarır
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Proje ve sayfa meta verilerini revizyonlarla birlikte dışa aktarır; belge numaralarını, revizyonları ve durumları içe aktarır
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Kablo işleme makineleri için telleri kesim uzunluğu, soyma ve yüksüklerle birlikte dışa aktarır; işleme geri bildirimini kablolama işaretleri olarak içe aktarır
-External	Harici
 External target	Harici hedef
 Fabric	Kumaş
 Fail-safe	Arıza emniyetli
@@ -2057,7 +2056,6 @@ Sound level	Ses seviyesi
 Source {}	Kaynak {}
 Source {}, first target {}, second target {}	Kaynak {}, birinci hedef {}, ikinci hedef {}
 Source {}, targets {}, {} and {}	Kaynak {}, hedefler {}, {} ve {}
-Spare	Yedek
 Spare part	Yedek parça
 Spare terminal	Yedek klemens
 Speed	Hız

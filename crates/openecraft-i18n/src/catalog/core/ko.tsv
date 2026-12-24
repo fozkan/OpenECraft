@@ -666,7 +666,6 @@ Exports the order list per supplier (required quantity less stock, rounded to pa
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	패널 레이아웃에 있는 장치의 위치와 크기를 내보내고, MCAD 시스템에서 변경된 위치를 가져옵니다
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	개정과 함께 프로젝트 및 페이지 메타데이터를 내보내고, 문서 번호, 개정 및 상태를 가져옵니다
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	전선 가공기용으로 절단 길이, 피복 제거 및 페룰 정보와 함께 전선을 내보내고, 가공 피드백을 배선 표시로 가져옵니다
-External	외부
 External target	외부 대상
 Fabric	직물
 Fail-safe	페일 세이프
@@ -1979,7 +1978,6 @@ Sound level	소음 레벨
 Source {}	전원 {}
 Source {}, first target {}, second target {}	원점 {}, 첫째 대상 {}, 둘째 대상 {}
 Source {}, targets {}, {} and {}	원점 {}, 대상 {}, {} 및 {}
-Spare	예비
 Spare part	예비 부품
 Spare terminal	예비 단자
 Speed	속도

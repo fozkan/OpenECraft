@@ -868,7 +868,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Vie laitteiden sijainnit ja koot kaappiasennuksessa; tuo MCAD-järjestelmässä muutetut sijainnit
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Vie projektin ja sivujen metatiedot revisioineen; tuo asiakirjanumerot, revisiot ja tilat
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Vie johdot katkaisupituuksineen, kuorintoineen ja pääteholkkeineen johdinkäsittelykoneille; tuo käsittelyn palautteen johdotusmerkintöinä
-External	Ulkoinen
 External target	Ulkoinen kohde
 External wired	Ulkoinen johdotus
 Fabric	Kangas
@@ -2526,7 +2525,6 @@ Sound level	Äänitaso
 Source {}	Lähde {}
 Source {}, first target {}, second target {}	Lähde {}, ensimmäinen kohde {}, toinen kohde {}
 Source {}, targets {}, {} and {}	Lähde {}, kohteet {}, {} ja {}
-Spare	Vara
 Spare part	Varaosa
 Spare terminal	Varariviliitin
 Special colour series	Erikoisvärisarja

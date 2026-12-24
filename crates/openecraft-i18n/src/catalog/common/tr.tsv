@@ -239,6 +239,7 @@ Export	Dışa aktar
 Export as CSV…	CSV olarak dışa aktar…
 Export as JSON…	JSON olarak dışa aktar…
 Export failed: {}	Dışa aktarma başarısız oldu: {}
+External	Harici
 External (top)	Harici (üst)
 External loop impedance Ze (Ω)	Harici çevrim empedansı Ze (Ω)
 Face	Yüzey
@@ -806,6 +807,7 @@ Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
+Spare	Yedek
 Stairs	Merdivenler
 Stand-offs	Mesafe parçaları
 Standard	Standart

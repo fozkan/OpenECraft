@@ -695,7 +695,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exportă pozițiile și dimensiunile dispozitivelor din amplasarea în tablou; importă pozițiile modificate în sistemul MCAD
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exportă metadatele proiectului și ale paginilor cu reviziile; importă numere de document, revizii și stări
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportă conductoarele cu lungimea de tăiere, dezizolarea și manșoanele de capăt pentru automatele de prelucrare a conductoarelor; importă confirmarea prelucrării ca marcaje de cablare
-External	Extern
 External target	Țintă externă
 Fabric	Țesătură
 Fail-safe	Cu securitate intrinsecă la defect
@@ -2060,7 +2059,6 @@ Sound level	Nivel de zgomot
 Source {}	Sursa {}
 Source {}, first target {}, second target {}	Sursă {}, prima țintă {}, a doua țintă {}
 Source {}, targets {}, {} and {}	Sursă {}, ținte {}, {} și {}
-Spare	Rezervă
 Spare part	Piesă de schimb
 Spare terminal	Bornă de rezervă
 Speed	Turație

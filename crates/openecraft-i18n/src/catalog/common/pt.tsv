@@ -239,6 +239,7 @@ Export	Exportação
 Export as CSV…	Exportar como CSV…
 Export as JSON…	Exportar como JSON…
 Export failed: {}	Falha na exportação: {}
+External	Externo
 External (top)	Externo (em cima)
 External loop impedance Ze (Ω)	Impedância de laço externa Ze (Ω)
 Face	Face
@@ -806,6 +807,7 @@ Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
+Spare	Reserva
 Stairs	Escadas
 Stand-offs	Espaçadores
 Standard	Norma

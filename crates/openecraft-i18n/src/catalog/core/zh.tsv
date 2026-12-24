@@ -664,7 +664,6 @@ Exports the order list per supplier (required quantity less stock, rounded to pa
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	导出安装板布局中设备的位置和尺寸；导入在 MCAD 系统中更改的位置
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	导出带修订的项目和页元数据；导入文档编号、修订和状态
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	导出导线及其下料长度、剥线和冷压端子数据，供导线加工机使用；将加工反馈作为接线标记导入
-External	外部
 External target	外部目标
 Fabric	织物
 Fail-safe	故障安全
@@ -1970,7 +1969,6 @@ Sound level	声级
 Source {}	电源 {}
 Source {}, first target {}, second target {}	源{}，第一目标{}，第二目标{}
 Source {}, targets {}, {} and {}	源{}，目标{}、{}和{}
-Spare	备用
 Spare part	备件
 Spare terminal	备用端子
 Speed	转速

@@ -239,6 +239,7 @@ Export	Exporteren
 Export as CSV…	Exporteren als CSV…
 Export as JSON…	Exporteren als JSON…
 Export failed: {}	Exporteren mislukt: {}
+External	Extern
 External (top)	Extern (boven)
 External loop impedance Ze (Ω)	Externe lusimpedantie Ze (Ω)
 Face	Vlak
@@ -806,6 +807,7 @@ Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
+Spare	Reserve
 Stairs	Trappen
 Stand-offs	Afstandsbouten
 Standard	Norm

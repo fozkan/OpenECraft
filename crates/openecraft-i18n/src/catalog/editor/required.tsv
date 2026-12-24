@@ -243,6 +243,7 @@ Add profile for this connector	Profil für diesen Konnektor hinzufügen	Ajouter 
 Add property	Eigenschaft hinzufügen	Ajouter une propriété	Añadir propiedad
 Add row	Zeile hinzufügen	Ajouter une ligne	Añadir fila
 Add rule	Regel hinzufügen	Ajouter une règle	Añadir regla
+Add shield	Schirm hinzufügen	Ajouter un blindage	Añadir pantalla
 Add sort key	Sortierung hinzufügen	Ajouter un critère de tri	Añadir criterio de orden
 Add task area	Bereich der Sehaufgabe hinzufügen	Ajouter une zone de travail	Añadir área de tarea
 Add the facing cutout in {}	Gegenüberliegenden Ausschnitt in {} hinzufügen	Ajouter la découpe en face dans {}	Añadir el recorte enfrentado en {}
@@ -2430,6 +2431,7 @@ No check scheme	Kein Prüfschema	Aucun schéma de vérification	Ningún esquema 
 No clear placement found. Change the side or clearance, or move the labels individually.	Keine freie Platzierung gefunden. Seite oder Abstand ändern oder die Texte einzeln verschieben.	Aucun emplacement libre trouvé. Changez le côté ou le dégagement, ou déplacez les textes individuellement.	No se encontró una posición libre. Cambie el lado o la separación, o mueva los textos individualmente.
 No computer was met yet.	Noch kein Computer bekannt.	Aucun ordinateur rencontré pour l'instant.	Aún no se conoce ningún equipo.
 No conflicts of the operation journal are waiting.	Es warten keine Konflikte des Operationsjournals.	Aucun conflit du journal des transactions n'est en attente.	No hay conflictos del diario de operaciones pendientes.
+No connection	Keine Verbindung	Aucune liaison	Sin conexión
 No data of other systems imported yet.	Noch keine Daten anderer Systeme importiert.	Aucune donnée d'autres systèmes importée pour l'instant.	Aún no se han importado datos de otros sistemas.
 No device has its main function in the box.	Kein Betriebsmittel hat seine Hauptfunktion im Kasten.	Aucun appareil n'a sa fonction principale dans le cadre.	Ningún dispositivo tiene su función principal en el recuadro.
 No device has mounting data yet: assign parts with dimensions to the devices (Properties › Parts).	Noch kein Gerät hat Montagedaten: den Geräten Artikel mit Abmessungen zuweisen (Eigenschaften › Artikel).	Aucun appareil n'a encore de données de montage : affectez aux appareils des articles avec dimensions (Propriétés › Articles).	Ningún dispositivo tiene aún datos de montaje: asigne a los dispositivos artículos con dimensiones (Propiedades › Artículos).
@@ -2733,6 +2735,7 @@ Output to project…	In Projekt ausgeben…	Sortir dans un projet…	Emitir al p
 Outputs	Ausgänge	Sorties	Salidas
 Outside the curves of IEC/TR 60890: their last value is taken	Außerhalb der Kurven von IEC/TR 60890: ihr letzter Wert wird genommen	En dehors des courbes de l'IEC/TR 60890 : leur dernière valeur est prise	Fuera de las curvas de IEC/TR 60890: se toma su último valor
 Outside the plot boundary: {}	Außerhalb der Grundstücksgrenze: {}	Hors de la limite du terrain : {}	Fuera del límite de la parcela: {}
+Over all cores	Über alle Adern	Sur tous les conducteurs	Sobre todos los conductores
 Over all other wires and cables	Über alle anderen Leitungen und Kabel	Au-dessus de tous les autres fils et câbles	Encima de todos los demás hilos y cables
 Over the rooms of the building with its eaves on top of the highest level	Über den Räumen des Gebäudes mit der Traufe auf der obersten Ebene	Au-dessus des salles du bâtiment, l'égout sur le niveau le plus haut	Sobre las salas del edificio con el alero sobre el nivel más alto
 Overall dimensions	Gesamtmaße	Cotes hors tout	Dimensiones totales
@@ -3194,6 +3197,7 @@ Remove profile	Profil entfernen	Supprimer le profil	Eliminar perfil
 Remove property	Eigenschaft entfernen	Supprimer la propriété	Quitar propiedad
 Remove resolved check messages	Erledigte Prüfmeldungen entfernen	Supprimer les messages de contrôle résolus	Eliminar mensajes de comprobación resueltos
 Remove segment	Segment entfernen	Supprimer le segment	Eliminar segmento
+Remove shield	Schirm entfernen	Supprimer le blindage	Quitar pantalla
 Remove station	Station entfernen	Supprimer la station	Eliminar estación
 Remove the control points of the wire, cable, hose or pipe selected and what it follows: the automatic routing lays it again	Die Stützpunkte und die Folge-Beziehung der gewählten Leitung, des Kabels, Schlauchs oder Rohrs entfernen: Die automatische Verlegung verlegt sie neu	Supprimer les points de passage du fil, câble, flexible ou tuyau sélectionné et ce qu'il suit : le routage automatique le pose à nouveau	Eliminar los puntos de paso del hilo, cable, manguera o tubería seleccionado y lo que sigue: el enrutado automático lo tiende de nuevo
 Remove the definition (pages and devices keep the identifier)	Definition entfernen (Seiten und Betriebsmittel behalten das Kennzeichen)	Supprimer la définition (les pages et appareils gardent l'identificateur)	Eliminar la definición (páginas y dispositivos conservan el identificador)
@@ -3291,6 +3295,7 @@ Required in the surroundings	Gefordert im Umgebungsbereich	Requis dans la zone e
 Reservation	Reservierung	Réservation	Reserva
 Reservations	Reservierungen	Réservations	Reservas
 Reserve per cable end	Zugabe je Kabelende	Réserve par extrémité de câble	Reserva por extremo de cable
+Reserved, not used	Reserviert, nicht benutzt	Réservé, non utilisé	Reservado, no utilizado
 Reset	Zurücksetzen	Réinitialiser	Restablecer
 Reset all to the defaults	Alle auf die Vorgaben zurücksetzen	Tout réinitialiser aux valeurs par défaut	Restablecer todo a los valores predeterminados
 Reset base point	Basispunkt zurücksetzen	Réinitialiser le point de base	Restablecer punto base
@@ -4353,6 +4358,7 @@ The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before th
 The wires get the free cores of the cable in order (left to right)	Die Leitungen erhalten der Reihe nach (von links nach rechts) die freien Adern des Kabels	Les fils reçoivent dans l'ordre (de gauche à droite) les âmes libres du câble	Los hilos reciben en orden (de izquierda a derecha) los núcleos libres del cable
 The wires lie on the floor of the cable ducts, row on row; otherwise as high as they come through the walls	Die Leitungen liegen auf dem Boden der Kabelkanäle, Reihe auf Reihe; sonst so hoch, wie sie durch die Wände kommen	Les fils reposent au fond des goulottes, rangée sur rangée ; sinon à la hauteur où ils traversent les parois	Los hilos se apoyan en el fondo de las canaletas, fila sobre fila; si no, a la altura a la que atraviesan las paredes
 The wires of the connection take these values again	Die Verbindungsstücke übernehmen diese Werte erneut	Les fils de la liaison reprennent ces valeurs	Los cables de la conexión vuelven a tomar estos valores
+The wires of the drawing name this core: change it there	Die Leitungen der Zeichnung nennen diese Ader: dort ändern	Les fils du schéma nomment ce conducteur : modifiez-le là	Los hilos del dibujo nombran este conductor: cámbielo allí
 The workspace file holds no workspace	Die Arbeitsbereichsdatei enthält keinen Arbeitsbereich	Le fichier d'espaces de travail ne contient aucun espace de travail	El archivo de espacios de trabajo no contiene ningún espacio de trabajo
 The workspace of the command line could not be opened: {}	Der Arbeitsbereich der Kommandozeile konnte nicht geöffnet werden: {}	L'espace de travail de la ligne de commande n'a pas pu être ouvert : {}	No se pudo abrir el espacio de trabajo de la línea de comandos: {}
 The year of the room is calculated sky patch by sky patch	Das Jahr des Raums wird Himmelsfeld für Himmelsfeld berechnet	L'année de la salle est calculée zone de ciel par zone de ciel	El año de la sala se calcula zona de cielo por zona de cielo
@@ -5220,8 +5226,11 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: drag to move it, R turns it, a double-click opens it	{}: ziehen zum Verschieben, R dreht, Doppelklick öffnet	{} : faire glisser pour déplacer, R pour tourner, double-clic pour ouvrir	{}: arrastre para mover, R para girar, doble clic para abrir
 {}: drag to move it, a double-click shows the floor	{}: ziehen zum Verschieben, Doppelklick zeigt den Boden	{} : faire glisser pour déplacer, double-clic pour afficher le sol	{}: arrastre para mover, doble clic para mostrar el suelo
 {}: drag to move, R: turn by 90°	{}: ziehen zum Verschieben, R: um 90° drehen	{} : faire glisser pour déplacer, R : tourner de 90°	{}: arrastrar para mover, R: girar 90°
+{}: external	{}: extern	{} : externe	{}: externa
 {}: no field differs	{}: Kein Feld unterscheidet sich	{} : aucun champ ne diffère	{}: ningún campo difiere
 {}: nothing to change	{}: nichts zu ändern	{} : rien à modifier	{}: nada que cambiar
+{}: over all cores	{}: über alle Adern	{} : sur tous les conducteurs	{}: sobre todos los conductores
+{}: over the cores {}	{}: über die Adern {}	{} : sur les conducteurs {}	{}: sobre los conductores {}
 {}: pin {}	{}: Pin {}	{} : broche {}	{}: pin {}
 {}: strip {} mm, {}	{}: abisolieren {} mm, {}	{} : dénuder {} mm, {}	{}: pelar {} mm, {}
 {}: the daylight of every hour of the year	{}: das Tageslicht jeder Stunde des Jahres	{} : la lumière du jour de chaque heure de l'année	{}: la luz diurna de cada hora del año

@@ -234,6 +234,7 @@ Export	エクスポート
 Export as CSV…	CSV としてエクスポート…
 Export as JSON…	JSON としてエクスポート…
 Export failed: {}	エクスポートに失敗しました: {}
+External	外部
 External (top)	外部 (上)
 External loop impedance Ze (Ω)	外部ループインピーダンス Ze (Ω)
 Face	面
@@ -799,6 +800,7 @@ Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
+Spare	予備
 Stairs	階段
 Stand-offs	スペーサー
 Standard	規格

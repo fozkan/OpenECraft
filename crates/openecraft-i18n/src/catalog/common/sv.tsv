@@ -239,6 +239,7 @@ Export	Export
 Export as CSV…	Exportera som CSV…
 Export as JSON…	Exportera som JSON…
 Export failed: {}	Exporten misslyckades: {}
+External	Extern
 External (top)	Extern (ovan)
 External loop impedance Ze (Ω)	Extern slingimpedans Ze (Ω)
 Face	Yta
@@ -806,6 +807,7 @@ Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
+Spare	Reserv
 Stairs	Trappor
 Stand-offs	Distanser
 Standard	Standard

@@ -239,6 +239,7 @@ Export	Експорт
 Export as CSV…	Експортувати як CSV…
 Export as JSON…	Експортувати як JSON…
 Export failed: {}	Помилка експорту: {}
+External	Зовнішній
 External (top)	Зовнішній (зверху)
 External loop impedance Ze (Ω)	Зовнішній опір петлі Ze (Ом)
 Face	Грань
@@ -806,6 +807,7 @@ Socket side	Сторона гнізд
 Solenoid not linked	Котушку не пов’язано
 Sort by	Сортувати за
 Source	Джерело
+Spare	Резерв
 Stairs	Сходи
 Stand-offs	Дистанційні стійки
 Standard	Стандарт

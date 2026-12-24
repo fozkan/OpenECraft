@@ -266,6 +266,7 @@ Export as CSV…	Als CSV exportieren…	Exporter en CSV…	Exportar como CSV…
 Export as JSON…	Als JSON exportieren…	Exporter en JSON…	Exportar como JSON…
 Export failed: {}	Export fehlgeschlagen: {}	Échec de l'export : {}	Error al exportar: {}
 Extension	Erweiterung	Extension	Extensión
+External	Extern	Externe	Externo
 External (top)	Extern (oben)	Externe (haut)	Externo (arriba)
 External loop impedance Ze (Ω)	Externe Schleifenimpedanz Ze (Ω)	Impédance de boucle externe Ze (Ω)	Impedancia de bucle externa Ze (Ω)
 Face	Fläche	Face	Cara
@@ -894,6 +895,7 @@ Socket side	Buchsenseite	Côté douille	Lado hembra
 Solenoid not linked	Magnetspule nicht verknüpft	Bobine non liée	Bobina no vinculada
 Sort by	Sortieren nach	Trier par	Ordenar por
 Source	Quelle	Source	Origen
+Spare	Reserve	Réserve	Reserva
 Stairs	Treppen	Escaliers	Escaleras
 Stand-offs	Abstandsbolzen	Entretoises	Separadores
 Standard	Norm	Norme	Norma

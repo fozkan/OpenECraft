@@ -695,7 +695,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exporterar apparaternas positioner och storlekar i skåplayouten; importerar positioner som ändrats i MCAD-systemet
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exporterar projektets och sidornas metadata med revisionerna; importerar dokumentnummer, revisioner och status
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exporterar ledningarna med kaplängd, avisolering och ändhylsor för kabelbearbetningsmaskiner; importerar bearbetningsåterkopplingen som inkopplingsmarkeringar
-External	Extern
 External target	Externt mål
 Fabric	Tyg
 Fail-safe	Felsäker
@@ -2060,7 +2059,6 @@ Sound level	Ljudnivå
 Source {}	Källa {}
 Source {}, first target {}, second target {}	Källa {}, första mål {}, andra mål {}
 Source {}, targets {}, {} and {}	Källa {}, mål {}, {} och {}
-Spare	Reserv
 Spare part	Reservdel
 Spare terminal	Reservplint
 Speed	Varvtal

@@ -233,6 +233,7 @@ Export	내보내기
 Export as CSV…	CSV로 내보내기…
 Export as JSON…	JSON으로 내보내기…
 Export failed: {}	내보내기 실패: {}
+External	외부
 External (top)	외부(위)
 External loop impedance Ze (Ω)	외부 루프 임피던스 Ze (Ω)
 Face	면
@@ -798,6 +799,7 @@ Socket side	소켓 측
 Solenoid not linked	솔레노이드 연결되지 않음
 Sort by	정렬 기준
 Source	원본
+Spare	예비
 Stairs	계단
 Stand-offs	스페이서
 Standard	표준

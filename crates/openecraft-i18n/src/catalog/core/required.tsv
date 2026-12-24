@@ -899,7 +899,6 @@ Exports the panel layout as a FreeCAD macro that builds it with named solids; im
 Exports the positions and sizes of the devices in the panel layout; imports positions changed in the MCAD system	Exportiert Positionen und Größen der Geräte im Aufbau; importiert im MCAD-System geänderte Positionen	Exporte les positions et dimensions des appareils de l'implantation ; importe les positions modifiées dans le système de CAO mécanique	Exporta las posiciones y tamaños de los equipos en el montaje; importa las posiciones modificadas en el sistema MCAD
 Exports the project and page metadata with the revisions; imports document numbers, revisions and states	Exportiert die Projekt- und Seitenmetadaten mit den Revisionen; importiert Dokumentnummern, Revisionen und Status	Exporte les métadonnées du projet et des pages avec les révisions ; importe les numéros de document, révisions et états	Exporta los metadatos del proyecto y de las páginas con las revisiones; importa números de documento, revisiones y estados
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportiert die Drähte mit Schnittlänge, Abisolierung und Aderendhülsen für Drahtkonfektionierautomaten; importiert die Rückmeldung der Bearbeitung als Verdrahtungsmarkierungen	Exporte les fils avec longueur de coupe, dénudage et embouts pour les machines de traitement de fils ; importe le retour de traitement comme marques de câblage	Exporta los cables con longitud de corte, pelado y punteras para máquinas de procesado de cables; importa la respuesta del procesado como marcas de cableado
-External	Extern	Externe	Externo
 External target	Externes Ziel	Cible externe	Destino externo
 External wired	Extern verdrahtet	Câblé externe	Cableado externo
 Fabric	Stoff	Toile	Tejido
@@ -2585,7 +2584,6 @@ Sound level	Schallpegel	Niveau sonore	Nivel sonoro
 Source {}	Quelle {}	Source {}	Fuente {}
 Source {}, first target {}, second target {}	Quelle {}, erstes Ziel {}, zweites Ziel {}	Source {}, première cible {}, deuxième cible {}	Origen {}, primer destino {}, segundo destino {}
 Source {}, targets {}, {} and {}	Quelle {}, Ziele {}, {} und {}	Source {}, cibles {}, {} et {}	Origen {}, destinos {}, {} y {}
-Spare	Reserve	Réserve	Reserva
 Spare part	Ersatzteil	Pièce de rechange	Repuesto
 Spare terminal	Reserveklemme	Borne de réserve	Borne de reserva
 Special colour series	Sonderfarbreihe	Série de couleurs spéciale	Serie de colores especial
