@@ -1713,4 +1713,6 @@ fn remove_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 #[cfg(test)]
+mod hand_laid;
+#[cfg(test)]
 mod tests;

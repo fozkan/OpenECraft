@@ -1,0 +1,13 @@
+{
+"moved": {
+
+},
+"route": {
+"control_points": [{"at":[72.0,1370.0,1606.0],"enclosure":"+HR"}],
+"length_mm": 936.0,
+"missed_points": [],
+"problem": null,
+"status": "routed",
+"way": [{"at":[81.6,1581.6,1400.0],"enclosure":"+HR","in_enclosure":[81.6,1581.6,1400.0]},{"at":[1536.0,1581.6,64.6],"enclosure":"+HR","face":"wall4","in_enclosure":[81.6,1581.6,1464.0]},{"at":[1525.0,1575.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1575.0,1475.0]},{"at":[1425.0,1575.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1575.0,1575.0]},{"at":[1425.0,1425.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1425.0,1575.0]},{"at":[1375.0,1425.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1425.0,1625.0]},{"at":[1375.0,1325.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1325.0,1625.0]},{"at":[1525.0,1325.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1325.0,1475.0]},{"at":[1525.0,1575.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1575.0,1475.0]},{"at":[1475.0,1575.0,58.0],"enclosure":"+HR","face":"wall4","in_enclosure":[75.0,1575.0,1525.0]},{"at":[1454.0,1560.0,44.2],"enclosure":"+HR","face":"wall4","in_enclosure":[61.2,1560.0,1546.0]},{"at":[61.2,1560.0,1610.0],"enclosure":"+HR","in_enclosure":[61.2,1560.0,1610.0]}]
+}
+}
