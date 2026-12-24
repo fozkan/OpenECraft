@@ -3,6 +3,7 @@
 # accessory are set with `End::set_device` and `Accessory::set_at` (plan 2.2b PR 3); the names are common, so the other holders
 # of a `device` or an `at` in these files are counted too. What is left are the walks over every device text and other holders of the names.
 crates/openecraft-aml/src/aml.rs 2
+crates/openecraft-design/src/netlist/page_edit.rs 1
 crates/openecraft-model/src/identity.rs 5
 crates/openecraft-model/src/model/field.rs 1
 crates/openecraft-model/src/structure/tag_fields.rs 3
