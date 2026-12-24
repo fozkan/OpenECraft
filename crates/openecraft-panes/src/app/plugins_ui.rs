@@ -71,7 +71,7 @@ impl PluginsUi {
         }
         let errors = plugins.errors.len();
         let loaded = plugins.list().len();
-        plugins.load_dir(std::path::Path::new(folder));
+        plugins.load_dir(std::path::Path::new(folder), &openecraft_plugin_trust::Trust::signatures_only());
         if plugins.errors.len() != errors && plugins.list().len() == loaded {
             return false;
         }

@@ -91,7 +91,7 @@ fn a_plugin_installs_from_a_repository_updates_to_a_newer_tag_and_uninstalls() {
     assert!(!installer.plugin_dir("notes").join(".git").exists());
     // The plugin is found where it is loaded from, and was not started until now.
     let mut plugins = Plugins::default();
-    plugins.load_dir(&tmp.0.join("plugins"));
+    plugins.load_dir(&tmp.0.join("plugins"), &|_: &crate::trust::Candidate| crate::trust::Verdict::Load(crate::trust::may_change()));
     assert!(plugins.errors.len() == 1 && plugins.errors[0].contains("openecraft-no-such-program"), "{:?}", plugins.errors);
     assert_eq!(kind_of(&installer.install(&url, "", None).unwrap_err()), ErrorKind::NameConflict);
     assert_eq!((installer.newer("notes").unwrap(), installer.update("notes", None).unwrap()), (None, None));
@@ -309,4 +309,38 @@ fn tags_are_ordered_as_versions() {
     assert!(version_of("stable").is_none() && version_of("").is_none());
     let remote = Remote::read("aa\tHEAD\nbb\trefs/tags/v1\ncc\trefs/tags/v1^{}\ndd\trefs/tags/v2-rc1\nee\trefs/tags/stable");
     assert_eq!((remote.head.as_deref(), remote.newest().as_deref(), remote.tags["v1"].as_str()), (Some("aa"), Some("v1"), "cc"));
+}
+
+#[test]
+fn a_plugin_is_taken_as_it_is_committed() {
+    if !has_git() {
+        return;
+    }
+    let tmp = Temp::new("committed");
+    let repo = tmp.0.join("repo");
+    let dir = repo.join("plugins").join("notes");
+    repository(&repo);
+    write(&dir, "notes", "1.0", "");
+    std::fs::write(dir.join("main.txt"), "a\nb\n").unwrap();
+    std::fs::write(repo.join(".gitignore"), "*.cache\nout/\n").unwrap();
+    assert!(committed(&dir, "sig").err().unwrap().contains("not committed"));
+    commit(&repo, None);
+    // What Git makes of it on Windows, and a file it ignores.
+    std::fs::remove_file(dir.join("main.txt")).unwrap();
+    in_repo(&dir, &["-c", "core.autocrlf=true", "checkout", "--", "main.txt"]);
+    assert_eq!(std::fs::read_to_string(dir.join("main.txt")).unwrap(), "a\r\nb\r\n");
+    std::fs::write(dir.join("x.cache"), "").unwrap();
+    std::fs::write(dir.join("sig"), "").unwrap();
+    std::fs::write(repo.join("elsewhere.txt"), "").unwrap();
+    let files = committed(&dir, "sig").unwrap().unwrap();
+    assert_eq!(std::fs::read_to_string(files.dir().join("main.txt")).unwrap(), "a\nb\n");
+    assert!(!files.dir().join("x.cache").exists() && !files.dir().join("sig").exists());
+    let gone = files.dir();
+    drop(files);
+    assert!(!gone.exists());
+    std::fs::write(dir.join("main.txt"), "other").unwrap();
+    assert!(committed(&dir, "sig").is_err());
+    // A folder the repository ignores is a folder like any other.
+    write(&repo.join("out"), "notes", "1.0", "");
+    assert!(committed(&repo.join("out"), "sig").unwrap().is_none());
 }

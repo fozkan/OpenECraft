@@ -3,7 +3,7 @@
 
 use crate::jobs::Job;
 use egui::RichText;
-use openecraft_api::external::External;
+use openecraft_api::trust::candidate;
 use openecraft_api::install::{Installed, Installer};
 use openecraft_api::{Origin, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
@@ -120,7 +120,7 @@ impl Installs {
 
     fn load(&mut self, id: &str, plugins: &mut Plugins) -> bool {
         let errors = plugins.errors.len();
-        plugins.load_dir(&self.folder_of(id));
+        plugins.load_dir(&self.folder_of(id), &openecraft_plugin_trust::Trust::signatures_only());
         // Shown here instead of below the list of the plugins.
         let failed = plugins.errors.split_off(errors.min(plugins.errors.len()));
         let ok = failed.is_empty();
@@ -194,7 +194,7 @@ impl Installs {
     fn read(&mut self) {
         let Some(dir) = self.dir.clone().filter(|_| self.rows.is_none()) else { return };
         let installer = Installer::new(dir, Vec::new(), &download);
-        let row = |plugin: Installed| Row { error: External::open(&installer.plugin_dir(&plugin.id)).err(), plugin };
+        let row = |plugin: Installed| Row { error: candidate(&installer.plugin_dir(&plugin.id)).err(), plugin };
         self.rows = Some(installer.installed().map(|all| all.into_iter().map(row).collect()));
     }
 }

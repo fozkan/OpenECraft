@@ -13,6 +13,7 @@
 //! the drawings of its pages, and a command's answer keeps those on disk (`answered_project`).
 
 use crate::params::{Param, Text};
+use crate::trust::{may_change, Unchanged};
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
 use crate::{Info, Plugin, API_VERSION};
 use openecraft_core::model::{graphics_apart, Project};
@@ -54,13 +55,16 @@ pub type Transport = Arc<dyn Fn(&Value) -> Result<Value, String> + Send + Sync>;
 pub(crate) struct Manifest {
     #[serde(flatten)]
     pub(crate) info: Info,
+    /// Who made it, as the plugin says itself.
+    #[serde(default)]
+    pub(crate) author: String,
     /// The lowest API version the plugin runs with.
     #[serde(default = "first_api")]
     api: u32,
     /// The highest one; without it every later version.
     #[serde(default)]
     api_max: Option<u32>,
-    run: Vec<String>,
+    pub(crate) run: Vec<String>,
     /// `false`: its entries need no drawings unless one says otherwise (`"graphics"` of an entry).
     #[serde(default = "yes")]
     graphics: bool,
@@ -83,10 +87,36 @@ pub(crate) fn manifest(dir: &Path) -> Result<Manifest, String> {
         None if m.api > API_VERSION => return Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api))),
         _ => {}
     }
-    if m.run.is_empty() {
+    let Some(first) = m.run.first() else {
         return Err(tr_fmt!("{}: the program to run is missing", path.display()));
-    }
+    };
+    program(dir, first)?;
     Ok(m)
+}
+
+/// The program `first` of a command line of the plugin in `dir`. One given by a relative path is a file of the plugin:
+/// anywhere else (`..`, the current folder of the host) nobody judged it. A bare name is searched in `PATH`, and an absolute
+/// path stays: both are outside the plugin and its digest.
+pub(crate) fn program(dir: &Path, first: &str) -> Result<PathBuf, String> {
+    use std::path::Component;
+    let given = Path::new(first);
+    if given.is_absolute() || (!first.contains(['/', '\\', ':']) && matches!(given.components().next(), Some(Component::Normal(_)))) {
+        return Ok(given.to_path_buf());
+    }
+    let outside = || crate::coded(crate::ErrorKind::Refused, tr_fmt!("The program {} is no file in the folder of the plugin ({})", first, dir.display()));
+    let mut inside = PathBuf::new();
+    for part in given.components() {
+        match part {
+            Component::CurDir => {}
+            Component::ParentDir if inside.pop() => {}
+            // Installing leaves out `.git`, and so does the digest; `:` names a drive or a hidden stream of a file.
+            Component::Normal(name) if !name.eq_ignore_ascii_case(".git") && !first.contains(':') => inside.push(name),
+            _ => return Err(outside()),
+        }
+    }
+    // Absolute: the program is started in `dir`, where a path relative to the host's folder is another one.
+    let file = std::path::absolute(dir).map_err(|_| outside())?.join(inside);
+    if file.is_file() { Ok(file) } else { Err(outside()) }
 }
 
 /// Answer to `describe`: what the plugin offers.
@@ -555,17 +585,22 @@ pub struct External {
     graphics: bool,
     /// Its folder, where its PLC gateways start.
     dir: PathBuf,
+    /// Asked before each start of one of its programs.
+    unchanged: Unchanged,
+    /// Its command line, of `plugin.json`.
+    pub(crate) run: Vec<String>,
 }
 
 impl External {
     pub fn new(info: Info, transport: Transport) -> External {
-        External { info, transport, graphics: true, dir: PathBuf::from(".") }
+        External { info, transport, graphics: true, dir: PathBuf::from("."), unchanged: may_change(), run: Vec::new() }
     }
 
-    /// The plugin in folder `dir`.
-    pub fn open(dir: &Path) -> Result<External, String> {
+    /// The plugin in folder `dir`, whose programs start only while `unchanged` says so.
+    pub fn open(dir: &Path, unchanged: Unchanged) -> Result<External, String> {
         let m = manifest(dir)?;
-        Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), ..External::new(m.info, process(dir.to_path_buf(), m.run, TIMEOUT)) })
+        let transport = process(dir.to_path_buf(), m.run.clone(), TIMEOUT, unchanged.clone());
+        Ok(External { graphics: m.graphics, dir: dir.to_path_buf(), unchanged, run: m.run, ..External::new(m.info, transport) })
     }
 }
 
@@ -612,6 +647,8 @@ fn command(dir: &Path, program: &Path, args: &[String]) -> std::process::Command
         .current_dir(dir)
         .env("PYTHONUTF8", "1")
         .env("PYTHONIOENCODING", "utf-8")
+        // Its cache files would change the folder of the plugin.
+        .env("PYTHONDONTWRITEBYTECODE", "1")
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -625,11 +662,11 @@ fn alternative(program: &Path) -> Option<PathBuf> {
 }
 
 /// Runs the program once per request; stops it after `timeout` (an event sooner: [`time_for`]).
-fn process(dir: PathBuf, run: Vec<String>, timeout: Duration) -> Transport {
+fn process(dir: PathBuf, run: Vec<String>, timeout: Duration, unchanged: Unchanged) -> Transport {
     Arc::new(move |request: &Value| {
+        unchanged()?;
         let timeout = time_for(request, timeout);
-        // A program given by path is found in the plugin folder.
-        let program = if run[0].contains(['/', '\\']) && dir.join(&run[0]).exists() { dir.join(&run[0]) } else { PathBuf::from(&run[0]) };
+        let program = program(&dir, &run[0])?;
         let started = match command(&dir, &program, &run[1..]).spawn() {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => match alternative(&program) {
                 Some(other) => command(&dir, &other, &run[1..]).spawn(),
@@ -1136,7 +1173,7 @@ impl Plugin for External {
             });
         }
         for g in desc.plc_gateways {
-            reg.plc_backend(gateway::backend(&self.dir, g));
+            reg.plc_backend(gateway::backend(&self.dir, g, self.unchanged.clone())?);
         }
         Ok(())
     }

@@ -358,6 +358,32 @@ message that names the range; the version installed before an update stays. With
 
 Additions that change nothing for an existing plugin do not raise the version; they are described with the data they concern.
 
+### Signatures
+
+`author` in `plugin.json` names who made the plugin; it is only a claim. A signature shows that the files are the ones
+the owner of a key signed:
+
+```bash
+openecraft-cli plugin key company.key
+openecraft-cli plugin sign my_plugin --key company.key
+```
+
+`plugin key` writes a new secret key to the file and answers the public key. Keep the secret key out of the plugin and
+of every repository. `plugin sign` writes `plugin.sig.json` into the folder of the plugin: an Ed25519 signature over the
+names and contents of all its files. Sign last, after every
+change. In a Git repository the last commit is signed, because that is what gets installed: commit the changes, sign, then
+commit `plugin.sig.json` and set the version tag. A working copy with other line endings or ignored files does not match
+that signature itself.
+
+A plugin whose files do not match its signature is not loaded, and a signed plugin whose files change while it is loaded
+stops until it is loaded again; so it must not write into its own folder. Symbolic links cannot be signed. An unsigned
+plugin is loaded as before. An AI agent (MCP) can neither make keys nor sign.
+
+The first entry of `run`, also of a PLC gateway, is the program. Given by a relative path (`bin/tool`) it must be a file in
+the folder of the plugin, or the plugin is not loaded; `..` does not lead out of it. A bare name (`python3`) is searched in
+`PATH`, and an absolute path is taken as it is: both lie outside the plugin, so its signature says nothing about them.
+`plugin sign` refuses a command line with a relative path that contains `..`.
+
 ### Protocol
 
 For every request OpenECraft starts the program (`run`, in the plugin folder), writes

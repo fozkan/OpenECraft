@@ -45,17 +45,18 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     let mut session = Session::new(parts_server::Server::from_options(&inv.options));
     session.vault = vault::Vault::from_env();
     session.plugins_dir = openecraft_client::places::plugins_dir();
+    let gate = openecraft_plugin_trust::Trust::signatures_only();
     // The tools that install and remove plugins start none, so that a broken one can be updated or removed.
     let external = !tools::plugins::MANAGE.contains(&command);
     if external {
-        session.plugins.load_env();
+        session.plugins.load_env(&gate);
         if let Some(dir) = session.plugins_dir.clone().filter(|d| d.is_dir()) {
-            session.plugins.load_dir(&dir);
+            session.plugins.load_dir(&dir, &gate);
         }
     }
     session.templates = inv.options.templates.as_ref().map(std::path::PathBuf::from).or_else(openecraft_client::places::templates_dir);
     if let Some(dir) = inv.options.plugins.as_ref().filter(|_| external) {
-        session.plugins.load_dir(std::path::Path::new(dir));
+        session.plugins.load_dir(std::path::Path::new(dir), &gate);
     }
     for e in &session.plugins.errors {
         eprintln!("{e}");
@@ -172,7 +173,12 @@ fn plugin_words(inv: &mut args::Invocation) {
     inv.words.remove(0);
     inv.command = Some(tool.to_string());
     if !inv.words.is_empty() {
-        let name = if *tool == "plugin_install" { "source" } else { "id" };
+        let name = match *tool {
+            "plugin_install" => "source",
+            "plugin_sign" => "folder",
+            "plugin_key" => "path",
+            _ => "id",
+        };
         inv.params.insert(0, (name.to_string(), Some(inv.words.remove(0))));
     }
 }

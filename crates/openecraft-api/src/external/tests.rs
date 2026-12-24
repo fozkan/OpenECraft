@@ -169,21 +169,21 @@ fn manifests_are_read_from_the_plugin_folder() {
     let dir = std::env::temp_dir().join(format!("openecraft-api-manifest-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "api": 99, "run": ["x"] }"#).unwrap();
-    assert!(External::open(&dir).err().unwrap().contains("API 99"));
+    assert!(External::open(&dir, may_change()).err().unwrap().contains("API 99"));
     // A range that ends before the version of the host, or starts after it, is refused and named.
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "api": 1, "api_max": 1, "run": ["x"] }"#).unwrap();
     let mut plugins = Plugins::default();
-    plugins.load_dir(&dir);
+    plugins.load_dir(&dir, &|_: &crate::trust::Candidate| crate::trust::Verdict::Load(may_change()));
     assert!(plugins.errors[0].contains("API 1 to 1") && plugins.errors[0].contains(&format!("has API {API_VERSION}")), "{:?}", plugins.errors);
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "api": 98, "api_max": 99, "run": ["x"] }"#).unwrap();
-    let e = External::open(&dir).err().unwrap();
+    let e = External::open(&dir, may_change()).err().unwrap();
     assert!(e.contains("API 98 to 99") && crate::kind_of(&e) == crate::ErrorKind::NeedsUpgrade, "{e}");
     std::fs::write(dir.join(MANIFEST), format!(r#"{{ "id": "x", "name": "X", "api_max": {API_VERSION}, "run": ["x"] }}"#)).unwrap();
-    assert!(External::open(&dir).is_ok());
+    assert!(External::open(&dir, may_change()).is_ok());
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": [] }"#).unwrap();
-    assert!(External::open(&dir).is_err());
+    assert!(External::open(&dir, may_change()).is_err());
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": ["openecraft-no-such-program"] }"#).unwrap();
-    let plugin = External::open(&dir).unwrap();
+    let plugin = External::open(&dir, may_change()).unwrap();
     assert_eq!(plugin.info().id, "x");
     assert!(Plugins::default().add(&plugin, Origin::External(dir.clone())).unwrap_err().contains("openecraft-no-such-program"));
     std::fs::remove_dir_all(&dir).unwrap();
@@ -211,7 +211,7 @@ fn plugin_programs_that_hang_are_stopped() {
     // This test binary, running the test above, is a program that does not answer.
     let exe = std::env::current_exe().unwrap();
     let run = vec![exe.display().to_string(), "--ignored".into(), "--exact".into(), "external::tests::hanging_plugin_program".into()];
-    let transport = process(std::env::temp_dir(), run, Duration::from_millis(500));
+    let transport = process(std::env::temp_dir(), run, Duration::from_millis(500), may_change());
     let start = Instant::now();
     let err = transport(&json!({ "method": "describe" })).unwrap_err();
     assert!(err.contains("did not answer"), "{err}");
@@ -1066,9 +1066,9 @@ fn an_old_plugin_without_the_field_gets_the_whole_project() {
     let dir = std::env::temp_dir().join(format!("openecraft-api-graphics-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": ["x"], "graphics": false }"#).unwrap();
-    assert!(!External::open(&dir).unwrap().graphics);
+    assert!(!External::open(&dir, may_change()).unwrap().graphics);
     std::fs::write(dir.join(MANIFEST), r#"{ "id": "x", "name": "X", "run": ["x"] }"#).unwrap();
-    assert!(External::open(&dir).unwrap().graphics);
+    assert!(External::open(&dir, may_change()).unwrap().graphics);
     std::fs::remove_dir_all(&dir).unwrap();
     let log = Arc::new(Mutex::new(Vec::new()));
     let mut p = Plugins::new(Vec::<String>::new());

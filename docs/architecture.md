@@ -31,6 +31,7 @@ openecraft-session ─► openecraft-remote (project server link, start-up proje
 openecraft-auth (parts) ─► parts-server (core, parts, i18n), project-server (core, parts)
 openecraft-web (parts, i18n; the servers' web pages) ─► parts-server, project-server
 openecraft-api, openecraft-i18n ─► openecraft-site (the pages the build of the website writes) ─► website (its build and tests)
+openecraft-api ─► openecraft-plugin-trust (digest, signature and gate of external plugins) ─► openecraft-panes, editor, cli
 openecraft-api ─► openecraft-assistant (AI providers, agent loop, tools for agents, MCP) ─► editor, cli
 ```
 

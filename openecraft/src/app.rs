@@ -652,12 +652,13 @@ impl App {
             shell.docks.iter().filter_map(|(k, json)| Some((Workspace::from_key(k)?, crate::dock::from_json(json)?))).filter(|(w, _)| *w != workspace).collect();
         // The tools of the AI assistant beside the commands keep their names.
         let mut plugins = openecraft_session::worker::plugins(Some(openecraft_ui::io::today));
-        plugins.load_env();
+        let gate = openecraft_plugin_trust::Trust::signatures_only();
+        plugins.load_env(&gate);
         if let Some(dir) = openecraft_client::places::plugins_dir().filter(|d| d.is_dir()) {
-            plugins.load_dir(&dir);
+            plugins.load_dir(&dir, &gate);
         }
         for folder in &plugin_folders {
-            plugins.load_dir(std::path::Path::new(folder));
+            plugins.load_dir(std::path::Path::new(folder), &gate);
         }
         for id in &disabled_plugins {
             plugins.set_enabled(id, false);

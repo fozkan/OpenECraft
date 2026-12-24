@@ -58,7 +58,7 @@ what it may do; a signature that does not match is refused; covered by tests.
   in a plugin developed in its repository it changes with every fetch. A symbolic link, a file that cannot be read and two
   paths that differ only in case are errors, never skipped. `plugin.json` is a file like the others, so id, version and
   author are covered.
-- **Signature:** Ed25519 with `ed25519-dalek` 3 (pure Rust, BSD-3-Clause, maintained by dalek-cryptography; its only
+- **Signature:** Ed25519 with `ed25519-dalek` 2, the version `openecraft-core` uses too (pure Rust, BSD-3-Clause, maintained by dalek-cryptography; its only
   RustSec advisory, RUSTSEC-2022-0093, is fixed since 2.0), checked with `verify_strict`. `plugin.sig.json` holds the public
   key and the signature of a fixed prefix naming the format, followed by the digest. There is no choice of algorithm
   in the file.
@@ -67,7 +67,7 @@ what it may do; a signature that does not match is refused; covered by tests.
   refuses without a question. In a Git working copy `plugin sign` therefore takes the files as they are committed, and
   refuses while there are changes not committed.
 - **Its own crate**, `openecraft-plugin-trust`, for the digest, the signature, the files and the gate: `openecraft-api` keeps
-  its short list of dependencies, and the web pages do not get the cryptography.
+  its short list of dependencies, and the servers and the website do not get the cryptography (the web editor does, with the panes it shares with the desktop).
 - **Checked again before every start** of its program or of a PLC gateway: names and sizes of the files, and the digest again
   up to 16 MB in all; for a larger plugin the times of the files stand for their content. A plugin whose files changed
   stops answering until it is loaded again. Python is started with `PYTHONDONTWRITEBYTECODE=1`, since its cache files
@@ -117,6 +117,9 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **The check before a start guards against accidental and simple changes.** A program that already runs with the user's
   rights can change a file between the check and the start, and for a plugin over 16 MB it can set the times back
   unnoticed.
+- **The digest covers names and contents, nothing else.** Empty folders and the executable bit of a file are not in it.
+- **A program outside the plugin is not covered.** A relative path in `run` must be a file of the plugin; a name searched in
+  `PATH` (`python3`) and an absolute path are allowed. The question therefore shows the whole command line.
 
 ## Pull requests
 

@@ -355,6 +355,33 @@ mise à jour reste. Sans `api_max`, toute version ultérieure le charge.
 
 Les ajouts qui ne changent rien pour un plugin existant n'augmentent pas la version ; ils sont décrits avec les données qu'ils concernent.
 
+### Signatures
+
+`author` dans `plugin.json` nomme l'auteur du plugin ; ce n'est qu'une affirmation. Une signature montre que les fichiers
+sont ceux que le propriétaire d'une clé a signés :
+
+```bash
+openecraft-cli plugin key company.key
+openecraft-cli plugin sign my_plugin --key company.key
+```
+
+`plugin key` écrit une nouvelle clé secrète dans le fichier et répond avec la clé publique. Gardez la clé secrète hors du
+plugin et de tout dépôt. `plugin sign` écrit `plugin.sig.json` dans le dossier du plugin : une signature Ed25519 sur les
+noms et les contenus de tous ses fichiers. Signez en dernier, après chaque modification.
+Dans un dépôt Git, c'est le dernier commit qui est signé, car c'est lui qui est installé : validez les modifications,
+signez, puis validez `plugin.sig.json` et posez l'étiquette de version. Une copie de travail avec d'autres fins de ligne ou
+des fichiers ignorés ne correspond pas elle-même à cette signature.
+
+Un plugin dont les fichiers ne correspondent pas à sa signature n'est pas chargé, et un plugin signé dont les fichiers
+changent pendant qu'il est chargé s'arrête jusqu'à son prochain chargement ; il ne doit donc pas écrire dans son propre
+dossier. Les liens symboliques ne peuvent pas être signés. Un plugin sans signature est chargé comme avant. Un agent IA
+(MCP) ne peut ni créer de clés ni signer.
+
+La première entrée de `run`, aussi pour une passerelle d'automate, est le programme. Donné par un chemin relatif
+(`bin/tool`), il doit être un fichier du dossier du plugin, sinon le plugin n'est pas chargé ; `..` n'en fait pas sortir. Un
+simple nom (`python3`) est cherché dans `PATH`, et un chemin absolu est pris tel quel : tous deux sont hors du plugin, sa
+signature n'en dit donc rien. `plugin sign` refuse une ligne de commande avec un chemin relatif qui contient `..`.
+
 ### Protocole
 
 Pour chaque requête, OpenECraft démarre le programme (`run`, dans le dossier du plugin),

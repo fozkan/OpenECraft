@@ -3,7 +3,7 @@
 //! gateways"). Every call may wait for the program, so the editor makes them on a thread
 //! beside its window ([`openecraft_core::simulation::plc::PlcLink`]).
 
-use super::{alternative, command};
+use super::{alternative, command, program};
 use crate::params::{Args, Param};
 use crate::{PlcBackend, PlcKind, Text};
 use openecraft_core::simulation::plc::{Mode, PlcError, PlcLink, PlcSetup, Point, ScanRequest};
@@ -12,7 +12,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use serde::Deserialize;
 use serde_json::{json, Map, Value as Json};
 use std::io::{BufRead, BufReader, Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Child, ChildStdin};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
@@ -59,14 +59,18 @@ impl Default for Timeouts {
 }
 
 /// The PLC backend of a gateway of the plugin in `dir`.
-pub(super) fn backend(dir: &Path, d: GatewayDesc) -> PlcBackend {
+pub(super) fn backend(dir: &Path, d: GatewayDesc, unchanged: crate::trust::Unchanged) -> Result<PlcBackend, String> {
+    if let Some(first) = d.run.first() {
+        program(dir, first)?;
+    }
     let starts = Some(format!("{} ({})", d.run.join(" "), dir.display()));
     let (dir, run, name) = (dir.to_path_buf(), d.run, d.name.clone());
     let open = move |setup: &PlcSetup, args: &Args| -> Result<Box<dyn PlcLink>, PlcError> {
+        unchanged().map_err(PlcError::new)?;
         Ok(Box::new(Gateway::open(&dir, &run, &name, setup, args.0, Timeouts::default())?))
     };
     let title = if d.title.is_empty() { d.name.clone() } else { d.title };
-    PlcBackend { name: d.name, title: Text::Owned(title), params: d.params, kind: PlcKind::Link(Arc::new(open)), starts }
+    Ok(PlcBackend { name: d.name, title: Text::Owned(title), params: d.params, kind: PlcKind::Link(Arc::new(open)), starts })
 }
 
 /// A running gateway program; dropping it stops the program.
@@ -101,7 +105,7 @@ impl Gateway {
     /// Starts the program `run` in `dir` and says hello: the points, the cycle and how it is to keep time.
     pub fn open(dir: &Path, run: &[String], name: &str, setup: &PlcSetup, args: &Map<String, Json>, timeouts: Timeouts) -> Result<Gateway, PlcError> {
         let first = run.first().ok_or_else(|| PlcError::new(tr("The program of the PLC gateway is missing")))?;
-        let program = if first.contains(['/', '\\']) && dir.join(first).exists() { dir.join(first) } else { PathBuf::from(first) };
+        let program = program(dir, first).map_err(PlcError::new)?;
         let spawn = |program: &Path| {
             let mut c = command(dir, program, &run[1..]);
             c.env(ENV, name);

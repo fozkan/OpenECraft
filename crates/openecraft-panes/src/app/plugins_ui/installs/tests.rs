@@ -116,7 +116,7 @@ fn an_installed_plugin_that_cannot_load_says_why_until_it_is_uninstalled() {
     let manifest = Path::new(&tmp.0).join("plugins").join("notes").join("plugin.json");
     let text = std::fs::read_to_string(&manifest).unwrap().replace(r#""version""#, r#""api": 99, "version""#);
     std::fs::write(&manifest, text).unwrap();
-    plugins.load_dir(&tmp.0.join("plugins"));
+    plugins.load_dir(&tmp.0.join("plugins"), &openecraft_plugin_trust::Trust::signatures_only());
     assert_eq!(plugins.errors.len(), 1);
     st = tmp.installs();
     let out = drawn(&mut st, &plugins);

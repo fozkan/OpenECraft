@@ -6,6 +6,7 @@ use crate::session::Session;
 use openecraft_api::install::{Installed, Installer};
 use openecraft_api::{coded, ErrorKind, Origin};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
+use openecraft_plugin_trust::signature::SecretKey;
 use serde_json::{json, Value};
 
 pub static TOOLS: &[Tool] = &[Tool {
@@ -51,12 +52,24 @@ pub static TOOLS: &[Tool] = &[Tool {
     params: &[param("id", Kind::Str, tr_const!("Id of the plugin"))],
     needs_project: false,
     run: plugin_uninstall,
+}, Tool {
+    name: "plugin_key",
+    help: tr_const!("Makes a key that signs plugins: writes the secret key to a new file, which nobody else may get, and answers the public key"),
+    params: &[param("path", Kind::Str, tr_const!("New file of the secret key, outside the folder of the plugin"))],
+    needs_project: false,
+    run: plugin_key,
+}, Tool {
+    name: "plugin_sign",
+    help: tr_const!("Signs the plugin in a folder (plugin.sig.json), in a Git repository as it is committed; a plugin changed afterwards is refused until it is signed again"),
+    params: &[param("folder", Kind::Str, tr_const!("Folder of the plugin")), param("key", Kind::Str, tr_const!("File of the secret key (plugin_key)"))],
+    needs_project: false,
+    run: plugin_sign,
 }];
 
 const VERSION: &str = tr_const!("Tag of the Git repository (default: the highest version, without tags the default branch)");
 
-/// The tools that install and remove plugins: the command line starts no external plugin for them.
-pub const MANAGE: [&str; 4] = ["plugin_install", "plugin_list", "plugin_update", "plugin_uninstall"];
+/// The tools that install, remove and sign plugins: the command line starts no external plugin for them.
+pub const MANAGE: [&str; 6] = ["plugin_install", "plugin_list", "plugin_update", "plugin_uninstall", "plugin_key", "plugin_sign"];
 
 fn download(url: &str) -> Result<Vec<u8>, String> {
     let answer = Http.fetch(&openecraft_client::ehttp::Request::get(url)).map_err(|e| tr_fmt!("Cannot read {}: {}", url, e))?;
@@ -80,6 +93,49 @@ fn by_the_user(s: &Session) -> Result<(), String> {
     Ok(())
 }
 
+/// A signature says who stands for a plugin: an agent gives none and gets no key.
+fn signed_by_the_user(s: &Session) -> Result<(), String> {
+    if s.origin == openecraft_core::engine::Origin::Mcp {
+        return Err(coded(ErrorKind::Refused, tr("Only the command line makes keys and signs plugins").to_string()));
+    }
+    Ok(())
+}
+
+fn plugin_key(s: &mut Session, a: &Args) -> Result<Value, String> {
+    signed_by_the_user(s)?;
+    let path = std::path::absolute(a.req("path")).map_err(|e| e.to_string())?;
+    // Where the file will really be, also through a link.
+    let parent = path.parent().unwrap_or(&path);
+    let folder = std::fs::canonicalize(parent).map_err(|e| tr_fmt!("Cannot read {}: {}", parent.display(), openecraft_i18n::io_error(&e)))?;
+    if folder.ancestors().any(|d| d.join(openecraft_api::external::MANIFEST).is_file()) {
+        return Err(coded(ErrorKind::Refused, tr("A secret key must not be in the folder of a plugin: it would be passed on with it").to_string()));
+    }
+    let mut random = [0; 32];
+    getrandom::fill(&mut random).map_err(|e| e.to_string())?;
+    let key = SecretKey::new(random);
+    let mut file = std::fs::OpenOptions::new();
+    // Never over a key that signed something already.
+    file.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut file, 0o600);
+    let written = file.open(&path).and_then(|mut f| std::io::Write::write_all(&mut f, key.text().as_bytes()));
+    written.map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    Ok(json!({ "path": path.display().to_string(), "public_key": key.public().text() }))
+}
+
+fn plugin_sign(s: &mut Session, a: &Args) -> Result<Value, String> {
+    signed_by_the_user(s)?;
+    let read = |path: &str| std::fs::canonicalize(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)));
+    let (folder, file) = (read(a.req("folder"))?, read(a.req("key"))?);
+    if file.starts_with(&folder) {
+        return Err(coded(ErrorKind::Refused, tr("A secret key must not be in the folder of a plugin: it would be passed on with it").to_string()));
+    }
+    let text = std::fs::read_to_string(&file).map_err(|e| tr_fmt!("Cannot read {}: {}", a.req("key"), openecraft_i18n::io_error(&e)))?;
+    let key = SecretKey::parse(&text)?;
+    let digest = openecraft_plugin_trust::signature::sign(std::path::Path::new(a.req("folder")), &key)?;
+    Ok(json!({ "folder": a.req("folder"), "digest": digest, "public_key": key.public().text() }))
+}
+
 fn shown(installer: &Installer, plugin: &Installed) -> Value {
     let mut v = json!(plugin);
     v["path"] = installer.plugin_dir(&plugin.id).display().to_string().into();
@@ -98,7 +154,7 @@ fn plugin_list(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut out = Vec::new();
     for plugin in installer.installed()? {
         let mut v = shown(&installer, &plugin);
-        if let Err(e) = openecraft_api::external::External::open(&installer.plugin_dir(&plugin.id)) {
+        if let Err(e) = openecraft_api::trust::candidate(&installer.plugin_dir(&plugin.id)) {
             v["error"] = e.into();
         }
         // A source that does not answer does not hide the others.

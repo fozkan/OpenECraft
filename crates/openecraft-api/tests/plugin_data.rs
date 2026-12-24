@@ -118,5 +118,5 @@ fn the_example_plugin_does_the_same() {
         return;
     }
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/plugins/measuring_points");
-    whole_life(&External::open(&dir).unwrap());
+    whole_life(&External::open(&dir, openecraft_api::trust::may_change()).unwrap());
 }

@@ -33,6 +33,7 @@ openecraft-analysis = { path = "../openecraft-analysis" }
 openecraft-formats = { path = "../openecraft-formats" }
 openecraft-client = { path = "../openecraft-client" }
 openecraft-api = { path = "../openecraft-api" }
+openecraft-plugin-trust = { path = "../openecraft-plugin-trust" }
 openecraft-assistant = { path = "../openecraft-assistant" }
 openecraft-view = { path = "../openecraft-view" }
 openecraft-shell = { path = "../openecraft-shell" }

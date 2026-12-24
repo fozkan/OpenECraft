@@ -519,8 +519,47 @@ fn clone(url: &str, tag: Option<&str>, to: &Path) -> Result<String, String> {
     git(Some(to), &["rev-parse", "HEAD"])
 }
 
+/// A plugin as it is installed from the repository it is developed in; deleted when dropped.
+pub struct Committed(Staging);
+
+impl Committed {
+    pub fn dir(&self) -> PathBuf {
+        self.0 .0.join("new")
+    }
+}
+
+/// The plugin in `dir` as installing the last commit would place it: with the line endings of the repository and without
+/// the files git ignores. `None` when `dir` belongs to no repository; refused with changes that are not committed, except
+/// of the file `except`.
+pub fn committed(dir: &Path, except: &str) -> Result<Option<Committed>, String> {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    let dir = PathBuf::from(openecraft_core::fsys::display_path(&dir.canonicalize().map_err(unread(dir))?));
+    let Some(root) = dir.ancestors().find(|d| d.join(".git").exists()) else { return Ok(None) };
+    let but = format!(":(exclude){except}");
+    // The line endings of a working copy are no change, whatever the user's own setting for them is.
+    let changes = git_with(Some(&dir), &["core.autocrlf=input"], &["status", "--porcelain", "--untracked-files=all", "--", ".", &but])?;
+    if !changes.is_empty() {
+        return Err(refused(tr_fmt!("The plugin in {} has changes that are not committed; it is signed as it is committed", dir.display())));
+    }
+    // A folder the repository ignores is not part of it.
+    if git(Some(&dir), &["ls-files", "--", external::MANIFEST])?.is_empty() {
+        return Ok(None);
+    }
+    let staging = std::env::temp_dir().join(format!("openecraft-committed-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    std::fs::create_dir(&staging).map_err(failed(&staging))?;
+    let staging = Staging(staging);
+    let source = staging.0.join("source");
+    clone(&root.display().to_string(), None, &source)?;
+    copy(&inside(&source, dir.strip_prefix(root).unwrap_or(Path::new("")))?, &staging.0.join("new"))?;
+    Ok(Some(Committed(staging)))
+}
+
 /// Runs git without what could start a program of the repository or wait for the user; its output.
 fn git(dir: Option<&Path>, args: &[&str]) -> Result<String, String> {
+    git_with(dir, &[], args)
+}
+
+fn git_with(dir: Option<&Path>, settings: &[&str], args: &[&str]) -> Result<String, String> {
     let mut git = Command::new("git");
     for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE"] {
         git.env_remove(name);
@@ -528,7 +567,7 @@ fn git(dir: Option<&Path>, args: &[&str]) -> Result<String, String> {
     git.env("GIT_ALLOW_PROTOCOL", TRANSPORTS).env("GIT_TERMINAL_PROMPT", "0").env("LC_ALL", "C");
     // Hooks of the user for all repositories could run files of this one; the files stay as committed; a server that
     // stops answering ends the call.
-    for setting in ["core.hooksPath=/dev/null", "core.autocrlf=false", "core.longpaths=true", "advice.detachedHead=false", "http.lowSpeedLimit=1", "http.lowSpeedTime=60"] {
+    for setting in ["core.hooksPath=/dev/null", "core.fsmonitor=false", "core.autocrlf=false", "core.longpaths=true", "advice.detachedHead=false", "http.lowSpeedLimit=1", "http.lowSpeedTime=60"].iter().chain(settings) {
         git.args(["-c", setting]);
     }
     if let Some(dir) = dir {

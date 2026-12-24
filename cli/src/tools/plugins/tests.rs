@@ -1,5 +1,6 @@
 use crate::testing::*;
 use crate::tools::{lookup, Entry};
+use openecraft_i18n::tr_fmt;
 use serde_json::json;
 
 #[test]
@@ -207,4 +208,43 @@ fn an_agent_installs_and_removes_no_plugin_and_built_in_ids_are_taken() {
     s.origin = openecraft_core::engine::Origin::Cli;
     std::fs::write(dir.join("source").join("plugin.json"), r#"{ "id": "statistics", "name": "Mine", "run": ["x"] }"#).unwrap();
     assert_eq!(openecraft_api::kind_of(&run(&mut s, "plugin_install", json!({ "source": source })).unwrap_err()), openecraft_api::ErrorKind::NameConflict);
+}
+
+#[test]
+fn a_signed_plugin_that_was_changed_is_not_loaded() {
+    let (mut s, dir, source) = installing("plugin-sign");
+    let key = dir.join("company.key").display().to_string();
+    let public = run(&mut s, "plugin_key", json!({ "path": key })).unwrap()["public_key"].clone();
+    assert!(run(&mut s, "plugin_key", json!({ "path": key })).is_err(), "never over an existing key");
+    assert!(run(&mut s, "plugin_key", json!({ "path": dir.join("source").join("k") })).is_err(), "not where it would be passed on");
+    let signed = run(&mut s, "plugin_sign", json!({ "folder": source, "key": key })).unwrap();
+    assert_eq!((&signed["public_key"], signed["digest"].as_str().unwrap().len()), (&public, 64));
+    run(&mut s, "plugin_install", json!({ "source": source })).unwrap();
+
+    let load = || {
+        let mut plugins = openecraft_api::Plugins::default();
+        plugins.load_dir(&dir.join("plugins"), &openecraft_plugin_trust::Trust::signatures_only());
+        plugins.errors.join("\n")
+    };
+    let refused = tr_fmt!("The signature of the plugin in {} does not match its files: they were changed after it was signed", dir.join("plugins").join("notes").display());
+    assert!(!load().contains(&refused), "its program is missing, its signature fits: {}", load());
+    std::fs::write(dir.join("plugins").join("notes").join("added.py"), "").unwrap();
+    assert_eq!(load(), refused);
+
+    std::fs::write(dir.join("source").join("k"), std::fs::read(&key).unwrap()).unwrap();
+    assert!(run(&mut s, "plugin_sign", json!({ "folder": source, "key": dir.join("source").join("k") })).is_err());
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    for (tool, args) in [("plugin_key", json!({ "path": dir.join("agent.key") })), ("plugin_sign", json!({ "folder": source, "key": key }))] {
+        assert_eq!(openecraft_api::kind_of(&run(&mut s, tool, args).unwrap_err()), openecraft_api::ErrorKind::Refused, "{tool}");
+    }
+    assert!(!dir.join("agent.key").exists());
+}
+
+#[cfg(unix)]
+#[test]
+fn a_key_is_not_written_into_a_plugin_through_a_link() {
+    let (mut s, dir, source) = installing("plugin-key-link");
+    std::os::unix::fs::symlink(&source, dir.join("keys")).unwrap();
+    assert!(run(&mut s, "plugin_key", json!({ "path": dir.join("keys").join("k") })).is_err());
+    assert!(!dir.join("source").join("k").exists());
 }

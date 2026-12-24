@@ -2,6 +2,7 @@
 
 use crate::params::{self, Args};
 use crate::{Check, CheckRun, Command, DeviceModel, EventHandler, Exporter, Importer, LetterScheme, Merge, Merger, PlcBackend, Prompt, Registry, Report, ReportStep, ReportSteps, Translator};
+use crate::trust::{self, Gate, HeldBack, Verdict};
 use crate::{external, is_snake_case, Info, Plugin};
 use openecraft_core::engine::{Cause, Ctx, Origin as EngineOrigin};
 use openecraft_core::error_kind::{self, ErrorKind};
@@ -283,6 +284,8 @@ pub struct Plugins {
     loaded: Vec<Loaded>,
     /// Plugins that could not be loaded (message per plugin).
     pub errors: Vec<String>,
+    /// Plugins not loaded until the user answers for them.
+    pub held_plugins: Vec<HeldBack>,
     /// Command names of the front end itself, which plugins must not take.
     reserved: Vec<String>,
     /// Today's date for a revision a command starts (`start_revision`); the front end sets it, this crate reads no clock.
@@ -427,10 +430,10 @@ impl Plugins {
         }
     }
 
-    /// Loads a plugin folder or the plugins in its subfolders (each with a `plugin.json`).
-    pub fn load_dir(&mut self, dir: &Path) {
+    /// Loads a plugin folder or the plugins in its subfolders (each with a `plugin.json`), those `gate` lets in.
+    pub fn load_dir(&mut self, dir: &Path, gate: &dyn Gate) {
         if dir.join(external::MANIFEST).is_file() {
-            self.load_plugin_dir(dir);
+            self.load_plugin_dir(dir, gate);
             return;
         }
         let Ok(entries) = std::fs::read_dir(dir) else {
@@ -440,22 +443,40 @@ impl Plugins {
         let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
         dirs.sort();
         for d in dirs {
-            self.load_plugin_dir(&d);
+            self.load_plugin_dir(&d, gate);
         }
     }
 
-    fn load_plugin_dir(&mut self, dir: &Path) {
-        let result = external::External::open(dir).and_then(|plugin| self.add(&plugin, Origin::External(dir.to_path_buf())));
-        if let Err(e) = result {
+    fn load_plugin_dir(&mut self, dir: &Path, gate: &dyn Gate) {
+        self.held_plugins.retain(|h| h.plugin.dir != dir);
+        if let Err(e) = self.try_plugin_dir(dir, gate) {
             self.errors.push(e);
         }
     }
 
+    fn try_plugin_dir(&mut self, dir: &Path, gate: &dyn Gate) -> Result<(), String> {
+        let plugin = trust::candidate(dir)?;
+        let unchanged = match gate.verdict(&plugin) {
+            Verdict::Load(unchanged) => unchanged,
+            Verdict::Ask(question) => {
+                self.held_plugins.push(HeldBack { plugin, question });
+                return Ok(());
+            }
+            Verdict::Refuse(e) => return Err(e),
+        };
+        // Read again after the gate looked at the files: what starts is what it judged.
+        let external = external::External::open(dir, unchanged)?;
+        if external.info() != plugin.info || external.run != plugin.run {
+            return Err(tr_fmt!("Plugin {}: its files changed while it was loaded", plugin.info.id));
+        }
+        self.add(&external, Origin::External(dir.to_path_buf()))
+    }
+
     /// Loads the plugin folders of [`PLUGIN_PATH_VAR`].
-    pub fn load_env(&mut self) {
+    pub fn load_env(&mut self, gate: &dyn Gate) {
         if let Some(var) = std::env::var_os(PLUGIN_PATH_VAR) {
             for dir in std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()) {
-                self.load_dir(&dir);
+                self.load_dir(&dir, gate);
             }
         }
     }
@@ -474,6 +495,7 @@ impl Plugins {
     /// Takes the external plugin loaded from the folder `dir` out, as when it is uninstalled or replaced by a newer version;
     /// whether it was enabled, `None` when none was loaded from there.
     pub fn unload(&mut self, dir: &Path) -> Option<bool> {
+        self.held_plugins.retain(|h| h.plugin.dir != dir);
         let at = self.loaded.iter().position(|l| matches!(&l.origin, Origin::External(d) if d == dir))?;
         let gone = self.loaded.remove(at);
         self.refresh();

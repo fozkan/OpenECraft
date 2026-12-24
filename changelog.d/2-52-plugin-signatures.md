@@ -1,0 +1,2 @@
+- **Signed plugins:** `openecraft-cli plugin key` makes a key and `plugin sign` signs an external plugin with it. A plugin whose files were changed after it was signed is refused, and `author` in `plugin.json` names who made it.
+- **Programs of external plugins:** a program given by a relative path in `run` must now be a file in the folder of the plugin, also for a PLC gateway. A plugin that started one beside its folder (`../tool`) or from the current folder of OpENECraft is no longer loaded; a bare name such as `python3` and an absolute path still work.
