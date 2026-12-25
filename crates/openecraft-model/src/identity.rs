@@ -56,6 +56,7 @@ impl Project {
         // The bus ports of other devices (PR 5) and the racks (PR 3).
         ids.extend(self.plc.ports.iter().map(|p| p.id).filter(|id| *id != 0));
         ids.extend(self.plc.stations.iter().flat_map(|s| &s.racks).map(|r| r.id).filter(|id| *id != 0));
+        ids.extend(self.plc.configurations.iter().map(|c| c.id).filter(|id| *id != 0));
         ids
     }
 

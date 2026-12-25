@@ -365,9 +365,21 @@ impl Stations {
             Some(net) => to.plc.bus_id(&net.name),
             None => 0,
         };
+        // The configuration project of that name in `to`, or the source's under a new ID.
+        let configuration = match from.plc.configurations.iter().find(|c| source.configuration != 0 && c.id == source.configuration) {
+            Some(c) => match to.plc.configuration(&c.name) {
+                Some(have) => have.id,
+                None => {
+                    let id = to.new_id();
+                    to.plc.configurations.push(crate::model::plc_hw::Configuration { id, ..c.clone() });
+                    id
+                }
+            },
+            None => 0,
+        };
         let controller = self.take(from, to, source.controller, heads, copied).unwrap_or(0);
         let tag = heads.renamed.get(source.tag.as_str()).map_or(source.tag.as_str(), |t| t.as_str()).into();
-        let station = Station { controller, tag, bus, racks: from.plc.named(source).racks, ..source.clone() };
+        let station = Station { controller, tag, bus, configuration, racks: from.plc.named(source).racks, ..source.clone() };
         // Alike apart from the ID, which is each project's own, and the racks, which the cards make by number.
         let alike = |x: &&Station| Station { id: x.id, name: x.name.clone(), tag: x.tag.clone(), racks: x.racks.clone(), ..station.clone() } == **x;
         let same = to.plc.stations.iter().find(|x| x.name == name);

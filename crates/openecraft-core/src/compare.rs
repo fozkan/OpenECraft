@@ -200,6 +200,12 @@ impl Section {
                         id => id,
                     };
                 }
+                for c in &mut hw.configurations {
+                    c.id = match to.plc.configuration(&c.name) {
+                        Some(old) => old.id,
+                        None => to.new_id(),
+                    };
+                }
                 for s in &mut hw.stations {
                     s.id = match to.plc.station_id(&s.name) {
                         0 => to.new_id(),
