@@ -126,10 +126,14 @@ vers le bas, sur la grille de 4 mm, chacun avec un nom et un point qui lui sont 
 sa réponse indique ce qui manque encore au symbole. Les formes remplies d'un dessin ne
 restent remplies que si elles sont noires ou presque ; les plus claires deviennent des
 contours. Un fichier d'image peut peser jusqu'à 4 Mio.
-**DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier :
-lignes, contours, cercles et textes comme tels, tout le reste (remplissages, couleurs,
-conditions, champs, images) en blocs qui le contiennent, les points de connexion en blocs
-`OEC_PIN` avec des champs et les pontages en lignes du calque `OEC_BRIDGE`. *Importer…*
+**DXF :** *Exporter… › Le symbole sélectionné en dessin DXF* écrit le symbole entier
+pour d'autres programmes de CAO : lignes, contours, cercles, remplissages et textes avec leurs
+couleurs et épaisseurs de trait, un texte dynamique et chaque ligne d'un bloc d'attributs en texte
+tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et les pontages en
+lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
+est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
+dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
+fichier avec des emplacements réservés. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et

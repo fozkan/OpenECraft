@@ -49,7 +49,7 @@ pub struct DxfImport {
     pub source_max: P,
     /// Page position corresponding to the drawing's top-left bound.
     pub page_origin: P,
-    /// Entity types that are not imported (hatches, images, …).
+    /// Entity types that are not imported (images, hatches with boundaries of splines, …).
     pub skipped: Vec<String>,
 }
 

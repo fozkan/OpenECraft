@@ -33,7 +33,7 @@ const LAYERS: [(&str, u8); 8] = [
 const SYMBOL_LAYERS: [(&str, u8); 3] = [(LOGIC_LAYER, 3), (VIRTUAL_LAYER, 2), (BRIDGE_LAYER, 6)];
 
 pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
-use crate::dxf_geometry::{field_token, row_token};
+use crate::dxf_geometry::{field_token, is_token, row_token};
 use crate::dxf_header::header_with;
 
 /// Invisible attributes of every symbol block, on [`HIDDEN_LAYER`]: the full device tag and
@@ -641,8 +641,9 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
     let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).copied().collect();
     drawing_on(&layers, 0.0, |d| {
         d.exact_colours = true;
-        // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position in the list.
-        let (mut json, mut images) = (Vec::new(), Vec::new());
+        // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position among the
+        // objects of the drawing: an attribute block is one object a row.
+        let (mut json, mut images, mut at) = (Vec::new(), Vec::new(), 0);
         for (i, prim) in u.prims.iter().enumerate() {
             match (prim, pictures.iter().position(|f| f.prim == i)) {
                 (Prim::Image { name, data, corners } | Prim::PartPicture { name, data, corners, .. }, Some(k)) => {
@@ -651,8 +652,9 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
                     images.push((&pictures[k].name, name, data, source));
                 }
                 _ if is_object(prim) => symbol_graphic(d, prim, &inst),
-                _ => json.push((i, prim)),
+                _ => json.push((at, prim)),
             }
+            at += objects_of(prim);
         }
         logic_objects(d, u, &setting_text(&json), &if images.is_empty() { String::new() } else { setting_text(&images) });
     })
@@ -683,7 +685,22 @@ fn image_object(d: &mut DxfDraw, file: &PictureFile, k: usize, corners: &[P; 4])
 
 /// Whether a graphic is drawn as DXF objects or blocks of its own (the others are kept in the GRAPHICS field).
 fn is_object(prim: &Prim) -> bool {
-    matches!(prim, Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) | Prim::Image { .. } | Prim::PartPicture { .. }) || comes_back(prim)
+    match prim {
+        // A text that reads like the token of a dynamic text would come back as one.
+        Prim::Text { text, .. } => !is_token(text),
+        Prim::Poly { pts, closed, .. } => pts.len() > usize::from(*closed) + 1,
+        Prim::Path { .. } | Prim::When { .. } => false,
+        _ => true,
+    }
+}
+
+/// How many graphics the reader gets from what is written for a graphic (it passes over a text without characters).
+fn objects_of(prim: &Prim) -> usize {
+    match prim {
+        Prim::Text { text, .. } if is_token(text) => 1,
+        Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => texts_of(prim).iter().filter(|t| !t.text.trim_matches(' ').is_empty()).count(),
+        _ => 1,
+    }
 }
 
 /// A graphic of a symbol. A dynamic text and an attribute block are blocks at their position, a picture one at its first
@@ -750,23 +767,6 @@ fn text_object(d: &mut DxfDraw, t: &SymbolText) {
     let tail = text.len() - text.trim_end_matches(' ').len();
     let shown = if body.is_empty() { text.to_string() } else { format!("{}{body}{}", "\\U+0020".repeat(lead), "\\U+0020".repeat(tail)) };
     d.styled_text(t.pos, &shown, &t.style, ink);
-}
-
-/// Whether the DXF object drawn for a graphic holds all of it: no condition, fill, line width or colour of its own.
-fn comes_back(prim: &Prim) -> bool {
-    match prim {
-        Prim::Line { .. } => true,
-        // A filled polygon of three or four corners is a SOLID; more corners stay in the JSON of the symbol.
-        Prim::Poly { pts, closed, .. } => pts.len() > usize::from(*closed) + 1,
-        Prim::Circle { .. } => true,
-        Prim::Text { text, size, angle, color, .. } => {
-            // A text turned beyond upright is drawn the other way round, a text without an angle stays horizontal.
-            let upright = angle.is_none_or(|a| a.abs() > 0.01 && a > -89.9 && a <= 90.0);
-            let plain = !text.is_empty() && crate::dxf_geometry::clean_text(text) == *text && text.chars().all(|c| !c.is_control() && c as u32 <= 0xFFFF);
-            color.is_none() && *size > 0.0 && upright && plain
-        }
-        _ => false,
-    }
 }
 
 /// An INSERT of the logic block `name` at `pos` (editor coordinates), its ATTRIB fields `tags` set to `values`.

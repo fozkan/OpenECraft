@@ -107,10 +107,13 @@ the top left corner, y downwards, on the 4 mm grid, each with a name and a point
 own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
 filled only when they are black or nearly so; lighter ones become outlines. A picture
 file may hold up to 4 MiB.
-**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol: lines,
-outlines, circles and texts as such, everything else (fills, colours, conditions, fields,
-pictures) as blocks that carry it, the connection points as blocks `OEC_PIN` with fields
-and the bridges as lines of the layer `OEC_BRIDGE`. *Import…* reads such a drawing back,
+**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol for other CAD
+programs: lines, outlines, circles, fills and texts with their colours and line widths, a dynamic
+text and each row of an attribute block as a text such as `<LABEL>`, the connection points as
+blocks `OEC_PIN` with fields and the bridges as lines of the layer `OEC_BRIDGE`; what no object of
+a drawing holds, such as conditions, is kept in hidden fields. For a symbol with PNG or JPEG pictures a dialog
+asks whether they are written as files beside the drawing or the drawing is one file with
+placeholders. *Import…* reads such a drawing back,
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
