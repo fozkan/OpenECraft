@@ -1224,6 +1224,19 @@ ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
 
+Ein Makro kann mehrere Darstellungsarten enthalten (`representations`): mehrpolig
+(seine eigenen Elemente, wenn `representation` keine andere Art nennt), einpolig,
+Montageplan (`panel_2d`) und Vorplanung. `insert_macro` platziert die der Seite: die
+einpoligen Elemente auf einer Übersichtsseite, die Elemente des Montageplans auf einem
+Montageplan (in den Schaltschrank, den er zeigt, `items` der Antwort), die mehrpoligen
+Elemente auf jeder anderen Seite; mit `segment` statt `page` fügt es die geplanten
+Betriebsmittel diesem Vorplanungssegment hinzu (`planned` der Antwort). Eine Seite,
+deren Art das Makro nicht hat, erhält die eigenen Elemente des Makros; ein Montageplan
+oder ein Segment lehnt es ab. `representation` der Antwort nennt die platzierte Art.
+`set_macro_representation` gibt das Makro mit einer hinzugefügten Art aus Elementen
+einer Seite (`ids`), Elementen eines Montageplans oder den geplanten Betriebsmitteln
+eines `segment` zurück, ohne das Projekt zu ändern.
+
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
 laufenden Host ebenso prüfen wie eine getrennte Prüf-CLI, bevor sie Stromkreise mit

@@ -1224,6 +1224,19 @@ page après `page` (`page` de la réponse). `make_macro` renvoie la macro d'él�
 page (`ids`) ou de la page entière avec les définitions de symboles, appareils, câbles et
 articles qu'elle utilise, sans modifier le projet.
 
+Une macro peut contenir plusieurs types de représentation (`representations`) :
+multifilaire (ses propres éléments si `representation` ne nomme pas un autre type),
+unifilaire, implantation (`panel_2d`) et préplanification. `insert_macro` place celui
+de la page : les éléments unifilaires sur une page de vue d'ensemble, les éléments
+d'implantation sur une implantation (dans l'armoire qu'elle montre, `items` de la
+réponse), les éléments multifilaires sur toute autre page ; avec `segment` au lieu de
+`page`, il ajoute les appareils planifiés à ce segment de préplanification (`planned`
+de la réponse). Une page dont la macro n'a pas le type reçoit les propres éléments de la
+macro ; une implantation ou un segment la refuse. `representation` de la réponse nomme
+le type placé. `set_macro_representation` renvoie la macro avec un type ajouté à partir
+d'éléments d'une page (`ids`), d'éléments d'une implantation ou des appareils planifiés
+d'un `segment`, sans modifier le projet.
+
 La fonctionnalité d'hôte `parallel_cable_cores` confirme que les consommateurs de
 connexions physiques conservent des chemins d'âmes parallèles distincts tels qu'ils ont été
 dessinés. Les importateurs doivent vérifier l'hôte en cours d'exécution ainsi que toute CLI

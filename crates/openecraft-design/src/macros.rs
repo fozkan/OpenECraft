@@ -39,6 +39,48 @@ pub struct MacroVariant {
 /// Name of the variant a macro holds in its own items when none is given.
 pub const FIRST_VARIANT: &str = "A";
 
+/// The representation type of a macro's own items when it names none.
+pub const MULTI_LINE: &str = "multi_line";
+pub const SINGLE_LINE: &str = "single_line";
+pub const PANEL_2D: &str = "panel_2d";
+pub const PREPLANNING: &str = "preplanning";
+/// The representation types a macro can hold (roadmap 4.2), keys of `openecraft_model::representation`.
+pub const REPRESENTATIONS: [&str; 4] = [MULTI_LINE, SINGLE_LINE, PANEL_2D, PREPLANNING];
+
+/// A further representation type of a macro (roadmap 4.2): what placing it draws on another
+/// kind of page. The further types belong to the macro, for every variant.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct MacroRepresentation {
+    /// Key of the representation type ([`REPRESENTATIONS`]).
+    pub kind: String,
+    /// Items of a page: multi-line and single-line.
+    #[serde(skip_serializing_if = "Clip::is_empty")]
+    pub clip: Clip,
+    /// Items of the panel layout.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub panel: Option<crate::model::panel::PanelMacro>,
+    /// Planned devices of a pre-planning segment.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub planned: Vec<crate::model::preplanning::PlannedDevice>,
+}
+
+impl MacroRepresentation {
+    fn is_empty(&self) -> bool {
+        self.clip.is_empty() && self.panel.as_ref().is_none_or(|p| p.items.is_empty()) && self.planned.is_empty()
+    }
+}
+
+/// The representation type a macro draws on `page`: the panel layout on a mounting layout,
+/// single-line on an overview page, multi-line on every other.
+pub fn page_representation(page: &Page) -> &'static str {
+    match page.kind {
+        PageKind::Mounting(_) => PANEL_2D,
+        PageKind::Overview => SINGLE_LINE,
+        _ => MULTI_LINE,
+    }
+}
+
 /// A PXF window with several identified devices, or with connection symbols,
 /// interruption points, connection definition points or structure boxes, becomes a
 /// native multi-object macro; its wires are the automatic connections.
@@ -187,6 +229,12 @@ pub struct Macro {
     /// hold no wires).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub autoconnect: bool,
+    /// Representation type of `clip` (empty: [`MULTI_LINE`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub representation: String,
+    /// Its further representation types, one per type.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub representations: Vec<MacroRepresentation>,
 }
 
 /// The macro library (stored with the application, like the parts database).
@@ -332,6 +380,12 @@ fn each_named_tag(clip: &mut Clip, mut f: impl FnMut(&mut String)) {
     }
 }
 
+/// The texts of a planned device besides its tag that may hold placeholders (a tag is no
+/// `&mut` text: `conventions/structure_text.txt`).
+fn planned_texts(d: &mut crate::model::preplanning::PlannedDevice) -> [&mut String; 5] {
+    [&mut d.kind, &mut d.description, &mut d.voltage, &mut d.part, &mut d.macro_name]
+}
+
 /// Every other text of a clip that may hold placeholders.
 fn texts_mut(clip: &mut Clip) -> Vec<&mut String> {
     let mut v: Vec<&mut String> = Vec::new();
@@ -387,21 +441,105 @@ fn texts_mut(clip: &mut Clip) -> Vec<&mut String> {
 impl Macro {
     /// Placeholders used in the macro, sorted.
     pub fn placeholders(&self) -> Vec<String> {
-        let mut clip = self.clip.clone();
         let mut set = BTreeSet::new();
-        for t in texts_mut(&mut clip) {
-            scan(t, &mut set);
+        for clip in std::iter::once(&self.clip).chain(self.representations.iter().map(|r| &r.clip)) {
+            let mut clip = clip.clone();
+            for t in texts_mut(&mut clip) {
+                scan(t, &mut set);
+            }
+            each_named_tag(&mut clip, |t| scan(t, &mut set));
+            for tag in clip.devices.keys() {
+                scan(tag, &mut set);
+            }
+            for (tag,numbers) in &clip.device_part_additions {
+                scan(tag,&mut set);
+                for number in numbers {scan(number,&mut set);}
+            }
         }
-        each_named_tag(&mut clip, |t| scan(t, &mut set));
-        for tag in clip.devices.keys() {
-            scan(tag, &mut set);
-        }
-        for (tag,numbers) in &clip.device_part_additions {
-            scan(tag,&mut set);
-            for number in numbers {scan(number,&mut set);}
+        for r in &self.representations {
+            for i in r.panel.iter().flat_map(|p| &p.items) {
+                scan(&i.tag, &mut set);
+                scan(&i.part, &mut set);
+            }
+            for d in &r.planned {
+                scan(&d.tag, &mut set);
+                for t in planned_texts(&mut d.clone()) {
+                    scan(t, &mut set);
+                }
+            }
         }
         scan(&self.page_description, &mut set);
         set.into_iter().collect()
+    }
+
+    /// Key of the representation type of the macro's own items.
+    pub fn representation_key(&self) -> &str {
+        if self.representation.is_empty() { MULTI_LINE } else { &self.representation }
+    }
+
+    /// The representation types the macro holds, its own first.
+    pub fn representation_keys(&self) -> Vec<&str> {
+        std::iter::once(self.representation_key()).chain(self.representations.iter().map(|r| r.kind.as_str())).collect()
+    }
+
+    /// The macro drawing the representation type `key` on a page: its own items or those of
+    /// the further type; `None` if it holds no items of a page of that type.
+    pub fn as_representation(&self, key: &str) -> Option<Macro> {
+        if key == self.representation_key() {
+            return Some(self.clone());
+        }
+        let r = self.representations.iter().find(|r| r.kind == key && !r.clip.is_empty())?;
+        Some(Macro { clip: r.clip.clone(), representation: key.to_string(), ..self.clone() })
+    }
+
+    /// The macro as it is placed on `page` ([`page_representation`]): the items of the type of
+    /// the page, else its own, as a macro without further types is placed on every page.
+    pub fn for_page(&self, page: &Page) -> Macro {
+        self.as_representation(page_representation(page)).unwrap_or_else(|| self.clone())
+    }
+
+    /// The panel layout representation with the placeholders of its tags and parts filled in.
+    pub fn panel(&self, values: &BTreeMap<String, String>) -> Option<crate::model::panel::PanelMacro> {
+        let mut m = self.representations.iter().find(|r| r.kind == PANEL_2D)?.panel.clone().filter(|p| !p.items.is_empty())?;
+        m.name = self.name.clone();
+        for i in &mut m.items {
+            let tag = fill(&i.tag, values);
+            i.set_tag(tag);
+            i.part = fill(&i.part, values);
+        }
+        Some(m)
+    }
+
+    /// The planned devices of the pre-planning representation with the placeholders filled in.
+    pub fn planned(&self, values: &BTreeMap<String, String>) -> Option<Vec<crate::model::preplanning::PlannedDevice>> {
+        let r = self.representations.iter().find(|r| r.kind == PREPLANNING && !r.planned.is_empty())?;
+        Some(r.planned.iter().map(|d| {
+            let mut d = crate::model::preplanning::PlannedDevice { tag: fill(&d.tag, values), ..d.clone() };
+            for t in planned_texts(&mut d) {
+                *t = fill(t, values);
+            }
+            d
+        }).collect())
+    }
+
+    /// Sets the further representation `r` (or the macro's own items if they are of its type).
+    /// Returns whether the macro held that type.
+    pub fn set_representation(&mut self, r: MacroRepresentation) -> Result<bool, String> {
+        if !REPRESENTATIONS.contains(&r.kind.as_str()) {
+            return Err(tr_fmt!("Unknown representation type: {}", r.kind));
+        }
+        if r.is_empty() {
+            return Err(tr_fmt!("The representation {} holds nothing", r.kind));
+        }
+        if r.kind == self.representation_key() {
+            self.clip = r.clip;
+            return Ok(true);
+        }
+        let had = self.representations.iter().any(|x| x.kind == r.kind);
+        self.representations.retain(|x| x.kind != r.kind);
+        self.representations.push(r);
+        self.representations.sort_by_key(|x| REPRESENTATIONS.iter().position(|k| *k == x.kind));
+        Ok(had)
     }
 
     /// The macro's items with the placeholders filled in (unknown ones stay); also in the

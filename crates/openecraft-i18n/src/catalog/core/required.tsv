@@ -3038,6 +3038,7 @@ The report definition {} comes from the standard {}: to change the project's own
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Das Auswertungsschema {} kommt aus der Norm {}: Um das des Projekts zu ändern, entfernen Sie es aus der Norm oder nehmen Sie die Norm aus der Liste	Le schéma de rapport {} vient de la norme {} : pour modifier celui du projet, retirez-le de la norme ou retirez la norme de la liste	El esquema de informe {} viene de la norma {}: para cambiar el del proyecto, quítelo de la norma o quite la norma de la lista
 The report step {} gave a row with {} values for {} columns	Der Auswertungsschritt {} lieferte eine Zeile mit {} Werten für {} Spalten	L'étape de rapport {} a donné une ligne de {} valeurs pour {} colonnes	El paso de informe {} dio una fila con {} valores para {} columnas
 The representation type {} is not active in this project	Die Darstellungsart {} ist in diesem Projekt nicht aktiv	Le type de représentation {} n'est pas actif dans ce projet	El tipo de representación {} no está activo en este proyecto
+The representation {} holds nothing	Die Darstellungsart {} enthält nichts	La représentation {} ne contient rien	La representación {} no contiene nada
 The request does not carry the key of the session file	Die Anfrage trägt nicht den Schlüssel der Sitzungsdatei	La demande ne porte pas la clé du fichier de session	La petición no lleva la clave del archivo de sesión
 The request is of version {}, newer than this program reads ({})	Die Anfrage hat die Version {}, neuer als dieses Programm liest ({})	La demande est de la version {}, plus récente que ce que ce programme lit ({})	La petición es de la versión {}, más reciente de lo que este programa lee ({})
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Die geforderte Beleuchtungsstärke kann nicht negativ sein, die Gleichmäßigkeit liegt zwischen 0 und 1	L'éclairement requis ne peut pas être négatif, l'uniformité est comprise entre 0 et 1	La iluminancia requerida no puede ser negativa, la uniformidad está entre 0 y 1
@@ -3259,7 +3260,6 @@ Unknown paper format {}	Unbekanntes Papierformat {}	Format de papier inconnu {}	
 Unknown picture type {}, use {}	Unbekannter Bildtyp {}, möglich sind {}	Type d'image inconnu {}, utiliser {}	Tipo de imagen desconocido {}, use {}
 Unknown property {} in the format	Unbekannte Eigenschaft {} im Format	Propriété inconnue {} dans le format	Propiedad desconocida {} en el formato
 Unknown replacement table {} in the format	Unbekannte Ersetzungstabelle {} im Format	Table de remplacement {} inconnue dans le format	Tabla de sustitución {} desconocida en el formato
-Unknown representation type: {}	Unbekannte Darstellungsart: {}	Type de représentation inconnu : {}	Tipo de representación desconocido: {}
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida
 Unknown settings level: {}	Unbekannte Einstellungsebene: {}	Niveau de réglages inconnu : {}	Nivel de ajustes desconocido: {}
 Unknown symbol	Unbekanntes Symbol	Symbole inconnu	Símbolo desconocido

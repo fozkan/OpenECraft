@@ -1152,6 +1152,18 @@ inserted as a new page after `page` (the answer's `page`). `make_macro` returns 
 macro of items of a page (`ids`) or of the whole page with the symbol definitions,
 devices, cables and parts it uses, without changing the project.
 
+A macro may hold several representation types (`representations`): multi-line (its own
+items unless `representation` names another type), single-line, panel layout
+(`panel_2d`) and pre-planning. `insert_macro` places the one of the page: the
+single-line items on an overview page, the panel items on a mounting layout (into the
+enclosure it shows, the answer's `items`), the multi-line items on every other page;
+with `segment` instead of `page` it adds the planned devices to that pre-planning
+segment (the answer's `planned`). A page without its type in the macro takes the
+macro's own items; a mounting layout or a segment refuses it. The answer's
+`representation` names the type placed. `set_macro_representation` returns the macro
+with a type added from items of a page (`ids`), panel items of a mounting layout or the
+planned devices of a `segment`, without changing the project.
+
 The `parallel_cable_cores` host feature confirms that physical connection consumers
 retain distinct authored parallel core routes. Importers must check the running
 host as well as any separate verification CLI before accepting circuits containing

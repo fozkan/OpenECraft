@@ -198,3 +198,17 @@ fn items_mounted_on_an_item_gone_from_the_macro_stay_where_they_are() {
     let it = e.item(id).unwrap();
     assert_eq!((it.mounted_on, it.seated_on_rail, it.mounting_explicit, it.x, it.y), (0, false, true, outside.x, outside.y));
 }
+
+#[test]
+fn an_item_that_names_a_waiting_device_becomes_that_device() {
+    let mut prj = demo_project();
+    let k1 = prj.layout.find_device("-K1").unwrap().1.clone();
+    let parts = prj.devices.get("-K1").unwrap().parts.clone();
+    for tag in ["-K91", "-K92"] {
+        prj.devices.insert(tag.into(), openecraft_core::model::DeviceData { parts: parts.clone(), ..Default::default() });
+    }
+    let mut m = macro_from_items(&prj.layout.enclosures[0], &[k1.id], "Contactor").unwrap();
+    m.items[0].set_tag("-K92");
+    let new = insert_macro(&mut prj, 0, &m, Face::Plate, p(50.0, 650.0));
+    assert_eq!(prj.layout.enclosures[0].item(new[0]).unwrap().tag, "-K92");
+}

@@ -236,7 +236,7 @@ pub fn apply_template(prj: &mut Project, seg: u64, template: &str) -> Result<usi
 }
 
 /// A copy of a planned device for a template: no id, no container, no `refines` link.
-fn unlinked(d: PlannedDevice) -> PlannedDevice {
+pub fn unlinked(d: PlannedDevice) -> PlannedDevice {
     PlannedDevice { id: 0, refined: 0, parent: 0, transfer: 0, macro_key: String::new(), hash: Default::default(), ..d }
 }
 

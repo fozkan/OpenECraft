@@ -57,6 +57,14 @@ Makrokasten platziert, ein Seitenmakro wird eine neue Seite nach `page`. Ohne Da
 gibt `make_macro` ein Makro als JSON zurück, und `insert_macro` nimmt es oder eine
 Bibliothek als Text.
 
+**Darstellungsarten:** Ein Makro kann mehrpolige, einpolige, Montageplan- und
+Vorplanungselemente enthalten. Auf einer Übersichtsseite platziert zeichnet es seine
+einpoligen Elemente, auf einem Montageplan seine Elemente des Montageplans, in einem
+Vorplanungssegment fügt es seine geplanten Betriebsmittel hinzu
+(`insert_macro --segment`), auf jeder anderen Seite seine mehrpoligen Elemente.
+`set_macro_representation` fügt eine Art aus Elementen einer Seite, Elementen eines
+Montageplans oder den geplanten Betriebsmitteln eines Segments hinzu.
+
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.

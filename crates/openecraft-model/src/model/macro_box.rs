@@ -14,6 +14,10 @@ pub struct MacroBox {
     pub name: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub variant: String,
+    /// The representation type of the macro it placed when the macro named one (roadmap 4.2;
+    /// empty: the macro's own items).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub representation: String,
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub values: BTreeMap<String, String>,
     /// Ids of the items the macro placed (items deleted since are left out).

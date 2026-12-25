@@ -70,6 +70,10 @@ impl App {
     }
 
     fn window_macro_ready(&mut self, m: Macro) {
+        let m = match self.session.prj.pages.get(self.session.page) {
+            Some(page) => m.for_page(page),
+            None => m,
+        };
         self.editor.insert = Some(m.resolve(&self.eng.macro_values));
         self.editor.insert_macro = Some((m, self.eng.macro_values.clone()));
         self.editor.set_tool(Tool::Insert);

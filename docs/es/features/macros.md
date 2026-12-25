@@ -54,6 +54,15 @@ coloca en `x` / `y` como caja de macro, una macro de página se convierte en una
 nueva tras `page`. Sin archivo, `make_macro` devuelve una macro en JSON e
 `insert_macro` la toma, o una biblioteca, como texto.
 
+**Tipos de representación:** una macro puede contener elementos multifilares,
+unifilares, de distribución de montaje y de preplanificación. Colocada en una página de
+vista general dibuja sus elementos unifilares, en una distribución de montaje sus
+elementos de la distribución, en un segmento de preplanificación añade sus equipos
+planificados (`insert_macro --segment`), en cualquier otra página sus elementos
+multifilares. `set_macro_representation` añade un tipo a partir de elementos de una
+página, elementos de una distribución de montaje o los equipos planificados de un
+segmento.
+
 ## Configurador
 
 **Configurador** (*Datos de proyecto › Configurador…*): opciones con sus elecciones

@@ -1222,6 +1222,19 @@ colocarla en el editor; una macro de página se inserta como página nueva tras 
 (`ids`) o de la página entera con las definiciones de símbolos, dispositivos, cables y
 artículos que usa, sin cambiar el proyecto.
 
+Una macro puede contener varios tipos de representación (`representations`):
+multifilar (sus propios elementos si `representation` no nombra otro tipo), unifilar,
+distribución de montaje (`panel_2d`) y preplanificación. `insert_macro` coloca el de la
+página: los elementos unifilares en una página de vista general, los elementos de la
+distribución en una distribución de montaje (en el armario que muestra, `items` de la
+respuesta), los elementos multifilares en cualquier otra página; con `segment` en lugar
+de `page` añade los equipos planificados a ese segmento de preplanificación (`planned`
+de la respuesta). Una página cuyo tipo no tiene la macro recibe los elementos propios de
+la macro; una distribución de montaje o un segmento la rechaza. `representation` de la
+respuesta nombra el tipo colocado. `set_macro_representation` devuelve la macro con un
+tipo añadido a partir de elementos de una página (`ids`), elementos de una distribución
+de montaje o los equipos planificados de un `segment`, sin cambiar el proyecto.
+
 La característica de anfitrión `parallel_cable_cores` confirma que los consumidores de
 conexiones físicas conservan los caminos distintos de núcleos paralelos dibujados. Los
 importadores deben comprobar el anfitrión en ejecución además de cualquier CLI de

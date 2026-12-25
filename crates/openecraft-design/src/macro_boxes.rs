@@ -5,7 +5,7 @@
 //! saved back into the library.
 
 use crate::geom::{p, R};
-use crate::macros::{Macro, MacroLibrary};
+use crate::macros::{Macro, MacroLibrary, MacroRepresentation};
 use crate::model::{Page, Project};
 use crate::ops::{self, Clip};
 use crate::routing;
@@ -18,10 +18,11 @@ pub fn fingerprint(clip: &Clip) -> u64 {
     json.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0100_0000_01b3))
 }
 
-/// The macro of a box from the library (its variant if it has one).
+/// The macro of a box from the library (its variant and representation type if it has them).
 fn library_macro(lib: &MacroLibrary, b: &MacroBox) -> Option<Macro> {
     let m = lib.get(&b.name)?;
-    if b.variant.is_empty() { Some(m.clone()) } else { m.with_variant(&b.variant) }
+    let m = if b.variant.is_empty() { m.clone() } else { m.with_variant(&b.variant)? };
+    if b.representation.is_empty() { Some(m) } else { m.as_representation(&b.representation) }
 }
 
 /// Places a window macro at `at` on a page, records the box and draws the automatic
@@ -53,7 +54,7 @@ pub fn connect(prj: &mut Project, page_i: usize, id: u64, m: &Macro, ids: &BTree
 /// Records a box for items placed from a macro.
 pub fn record(prj: &mut Project, page_i: usize, m: &Macro, values: &BTreeMap<String, String>, ids: &BTreeSet<u64>) -> u64 {
     let id = prj.new_id();
-    let b = MacroBox { id, name: m.name.clone(), variant: m.variant.clone(), values: values.clone(), items: ids.iter().copied().collect(), source: fingerprint(&m.clip) };
+    let b = MacroBox { id, name: m.name.clone(), variant: m.variant.clone(), representation: m.representation.clone(), values: values.clone(), items: ids.iter().copied().collect(), source: fingerprint(&m.clip) };
     prj.pages[page_i].macro_boxes.push(b);
     id
 }
@@ -234,8 +235,9 @@ pub fn update_except(prj: &mut Project, lib: &MacroLibrary, name: Option<&str>, 
     res
 }
 
-/// Saves the items of a box back into the library as the box's macro (its variant if
-/// it has one); placeholder values of the box are not turned back into placeholders.
+/// Saves the items of a box back into the library as the box's macro (its variant, or its
+/// further representation type, if it has one); placeholder values of the box are not turned
+/// back into placeholders.
 pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut MacroLibrary) -> Result<(), String> {
     let b = prj.pages[page_i].macro_boxes.iter().find(|b| b.id == id).cloned().ok_or_else(|| openecraft_i18n::tr("Unknown macro box").to_string())?;
     let items = live_items(&prj.pages[page_i], &b);
@@ -246,14 +248,35 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
     crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     crate::line::give_shown(prj, &mut m.clip.wires);
     m.include_properties(prj);
+    let source = fingerprint(&m.clip);
+    // The box shows the macro's own items, not those of a further type.
+    let own = lib.get(&b.name).is_none_or(|old| b.representation.is_empty() || b.representation == old.representation_key());
+    m.representation = b.representation.clone();
     if let Some(old) = lib.get(&b.name) {
         m.category = old.category.clone();
         m.description = old.description.clone();
         m.value_sets = old.value_sets.clone();
         m.autoconnect = old.autoconnect;
+        m.representation = old.representation.clone();
+        m.representations = old.representations.clone();
+        m.variant = old.variant.clone();
+        m.variants = old.variants.clone();
+        // The definitions the further types and variants use stay.
+        let further = !old.representations.is_empty() || !old.variants.is_empty();
+        for d in &old.properties {
+            if further && !m.properties.iter().any(|e| e.key == d.key) {
+                m.properties.push(d.clone());
+            }
+        }
     }
-    let source = fingerprint(&m.clip);
-    if b.variant.is_empty() {
+    if !own {
+        // Only the drawing of its type changes, not the macro's own.
+        if let Some(mut changed) = lib.get(&b.name).cloned() {
+            changed.properties = m.properties;
+            changed.set_representation(MacroRepresentation { kind: b.representation.clone(), clip: m.clip, ..Default::default() })?;
+            lib.upsert(changed);
+        }
+    } else if b.variant.is_empty() {
         lib.upsert(m);
     } else {
         lib.upsert_variant(m, &b.variant);
