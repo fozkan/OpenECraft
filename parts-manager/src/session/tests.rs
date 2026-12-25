@@ -73,6 +73,24 @@ fn existing_or_empty_numbers_cannot_be_saved() {
 }
 
 #[test]
+fn incomplete_parts_can_be_saved_and_are_warned() {
+    let mut s = loaded(&["A"]);
+    s.select("A");
+    assert_eq!(s.save_problem(), None);
+    let found = s.consistency_findings();
+    assert!(found.iter().any(|f| f.template.contains("order number is missing")), "{found:?}");
+    assert!(found.iter().any(|f| f.template.contains("type number is missing")), "{found:?}");
+    assert!(found.iter().all(|f| f.severity == openecraft_parts::quality::Severity::Warning), "{found:?}");
+    s.draft.as_mut().unwrap().part.order_number = "A".into();
+    s.draft.as_mut().unwrap().part.type_number = "A".into();
+    s.draft.as_mut().unwrap().part.manufacturer = "ACME".into();
+    s.draft.as_mut().unwrap().part.description = "Contactor".into();
+    s.draft.as_mut().unwrap().part.number = "ACME.A".into();
+    assert_eq!(s.save_problem(), None);
+    assert!(s.consistency_findings().is_empty(), "{:?}", s.consistency_findings());
+}
+
+#[test]
 fn saving_a_renamed_part_deletes_the_old_number() {
     let mut s = loaded(&["A"]);
     s.select("A");

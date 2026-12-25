@@ -1,12 +1,12 @@
 {
   "id": "88a87347496a089ed52986d8ded9c8e9",
-  "name": "SCH.TM251MDESE",
+  "name": "SE.TM251MDESE",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.TM251MDESE",
+  "key": "SE.TM251MDESE",
   "item": {
-    "number": "SCH.TM251MDESE",
+    "number": "SE.TM251MDESE",
     "type_number": "TM251MDESE",
     "order_number": "TM251MDESE",
     "manufacturer": "Schneider Electric",

@@ -1,12 +1,12 @@
 {
   "id": "7fa9e773cb0acf85df30598eb9091fdf",
-  "name": "SCH.MTN6705-0008",
+  "name": "SE.MTN6705-0008",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.MTN6705-0008",
+  "key": "SE.MTN6705-0008",
   "item": {
-    "number": "SCH.MTN6705-0008",
+    "number": "SE.MTN6705-0008",
     "type_number": "SpaceLogic KNX Switch/Blind master",
     "order_number": "MTN6705-0008",
     "manufacturer": "Schneider Electric",

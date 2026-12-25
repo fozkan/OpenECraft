@@ -20,7 +20,25 @@ conservé exactement tel qu'il est donné, y compris un `/` que les numéros de 
 ont souvent (`TB.LNPG/M63`, `WAGO.750-306/000-005`). Le fichier de l'article écrit ce
 `/` en `%2F` (`parts/TB/LNPG%2FM63.json`) ; le numéro est lu dans le fichier, jamais
 dans son nom. Un numéro ne doit pas contenir de `\`, ni commencer ou finir par `/`,
-ni contenir `//` ou un segment de chemin `.` ou `..`. *Paramètres › Base
+ni contenir `//` ou un segment de chemin `.` ou `..`. Lorsque le fabricant a un code connu
+(`PXC` pour Phoenix Contact, `WAGO`, `SE` pour Schneider Electric), le numéro commence par
+ce code. Le numéro de commande et le numéro de type sont tous deux requis : le numéro est
+ce préfixe, un point et le numéro de commande. Chaque fabricant a un numéro de commande
+unique, le code de commande, donc le numéro d'article est toujours ce préfixe, un point et
+le numéro de commande. Certains fabricants, tels que Phoenix Contact, WAGO et Balluff,
+fournissent aussi un numéro de type distinct, la désignation descriptive du produit, qui
+encode souvent des caractéristiques du produit et peut devenir très long, mais pas toujours.
+Lorsqu'un fabricant n'a qu'un seul identifiant, le numéro de type reprend le numéro de
+commande. Les libellés, les totaux de nomenclature, l'analyse de série et de courbe de
+déclenchement, et les exports IFC et EPLAN peuvent utiliser le numéro de commande, le
+numéro de type ou les deux, il est donc plus sûr de copier la valeur dans les deux
+champs plutôt que de laisser `type_number` vide. Un `type_number` vide peut aussi
+ressembler à des données manquantes ou inconnues, tandis que copier `order_number`
+montre clairement que le fabricant n'a pas de numéro de type distinct. Le contrôle
+qualité des catalogues partagés refuse un article qui ne suit pas cela. Les articles
+personnels peuvent rester incomplets ; le contrôle avertit alors et
+l'article peut encore être saisi et enregistré. Le gestionnaire d'articles OpenECraft montre
+ces avertissements pendant que l'article est modifié. *Paramètres › Base
 d'articles* liste les dossiers d'articles : l'un est actif, un autre (un checkout git, un
 partage) peut être ajouté et activé. *Réinitialiser la base d'articles…* commence un
 nouveau dossier vide et garde le précédent. Le premier démarrage d'une version avec

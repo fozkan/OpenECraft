@@ -19,7 +19,24 @@ auch mit einem `/`, das Herstellerartikelnummern oft haben (`TB.LNPG/M63`,
 `WAGO.750-306/000-005`). Die Datei des Artikels schreibt dieses `/` als `%2F`
 (`parts/TB/LNPG%2FM63.json`); gelesen wird die Nummer aus der Datei, nie aus ihrem
 Namen. Eine Nummer darf keinen `\` enthalten, nicht mit `/` beginnen oder enden, kein
-`//` und kein Pfadsegment `.` oder `..` haben. *Einstellungen › Artikeldatenbank* listet die Artikelordner:
+`//` und kein Pfadsegment `.` oder `..` haben. Hat der Hersteller einen bekannten Code
+(`PXC` für Phoenix Contact, `WAGO`, `SE` für Schneider Electric), beginnt die Nummer mit
+diesem Code. Bestellnummer und Typnummer sind beide erforderlich: die Nummer ist dieses
+Präfix, ein Punkt und die Bestellnummer. Jeder Hersteller hat eine eindeutige Bestellnummer,
+den Bestellcode, daher ist die Artikelnummer immer dieses Präfix, ein Punkt und die
+Bestellnummer. Manche Hersteller, etwa Phoenix Contact, WAGO und Balluff, geben zusätzlich
+eine eigene Typnummer an, die beschreibende Produktbezeichnung, die oft Produkteigenschaften
+kodiert und sehr lang werden kann, allerdings nicht immer. Hat ein Hersteller nur eine
+Kennung, wiederholt die Typnummer die Bestellnummer. Beschriftungen, Stücklistensummen,
+die Auswertung von Baureihe und Auslösekurve sowie IFC- und EPLAN-Exporte können die
+Bestellnummer, die Typnummer oder beide verwenden, daher ist es sicherer, den Wert in
+beide Felder zu kopieren, statt `type_number` leer zu lassen. Eine leere `type_number`
+kann außerdem wie fehlende oder unbekannte Daten wirken, während das Kopieren von
+`order_number` klar macht, dass der Hersteller keine eigene Typnummer hat. Die
+Qualitätsprüfung der gemeinsamen Kataloge lehnt einen Artikel ab, der dem nicht folgt.
+Eigene Artikel dürfen unvollständig bleiben;
+die Prüfung warnt dann, und der Artikel lässt sich weiter eingeben und speichern. Die
+OpenECraft-Artikelverwaltung zeigt diese Warnungen, während der Artikel bearbeitet wird. *Einstellungen › Artikeldatenbank* listet die Artikelordner:
 einer ist aktiv, ein weiterer (ein Git-Checkout, eine Freigabe) lässt sich hinzufügen und
 aktivieren. *Artikeldatenbank zurücksetzen…* beginnt einen neuen leeren Ordner und behält
 den bisherigen. Der erste Start einer Version mit Artikelordnern verschiebt die Datenbank,

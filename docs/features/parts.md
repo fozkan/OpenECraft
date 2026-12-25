@@ -17,7 +17,23 @@ system in the browser). A part number is kept exactly as given, including a `/` 
 manufacturer numbers often have (`TB.LNPG/M63`, `WAGO.750-306/000-005`). The file of
 the part writes that `/` as `%2F` (`parts/TB/LNPG%2FM63.json`); readers take the number
 from the file, never from its name. A number must not hold a `\`, start or end with
-`/`, hold `//` or a path segment `.` or `..`. *Settings › Parts database* lists the parts folders: one is
+`/`, hold `//` or a path segment `.` or `..`. When the manufacturer has a known code
+(`PXC` for Phoenix Contact, `WAGO`, `SE` for Schneider Electric), the number starts with
+that code. The order number and the type number are both required: the number is that
+prefix, a dot and the order number. Every manufacturer has a unique order number, the
+ordering code, so the part number is always that prefix, a dot and the order number.
+Some manufacturers, such as Phoenix Contact, WAGO and Balluff, also provide a separate
+type number, the descriptive product designation, which often encodes product
+characteristics and can become very long, though not always. When a manufacturer has
+only one identifier, the type number duplicates the order number. Labels,
+bill-of-materials totals, series and trip-curve parsing, and IFC and EPLAN exports may
+use the order number, the type number, or both, so it is safer to duplicate the value
+into both fields rather than leave `type_number` empty. Leaving `type_number` empty
+can also look like missing or unknown data, whereas duplicating `order_number` makes
+it clear that the manufacturer has no separate type number. The quality gate of the
+shared catalogs refuses a part that does not follow this.
+Parts of one's own may stay incomplete; the gate then warns and the part can still be
+entered and saved. The parts manager shows those warnings while the part is edited. *Settings › Parts database* lists the parts folders: one is
 active, another (a git checkout, a share) can be added and switched to. *Reset parts
 database…* starts a new empty folder and keeps the one before. The first start of a
 version with parts folders moves the database an earlier version kept there. A parts

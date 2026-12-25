@@ -1,12 +1,12 @@
 {
   "id": "0d0620e43f2374ba4b7c8537199191c8",
-  "name": "SCH.MTN6500-0103",
+  "name": "SE.MTN6500-0103",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.MTN6500-0103",
+  "key": "SE.MTN6500-0103",
   "item": {
-    "number": "SCH.MTN6500-0103",
+    "number": "SE.MTN6500-0103",
     "type_number": "SpaceLogic KNX IP Router",
     "order_number": "MTN6500-0103",
     "manufacturer": "Schneider Electric",

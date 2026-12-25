@@ -1,22 +1,22 @@
 {
-  "id": "cf8fa02e4631af21199361719536db5d",
-  "name": "SCH.MTN644992",
+  "id": "04c01bbe560afffbd553f749faa31c4c",
+  "name": "SE.MTN6710-0004",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.MTN644992",
+  "key": "SE.MTN6710-0004",
   "item": {
-    "number": "SCH.MTN644992",
-    "type_number": "REG-K/4x230",
-    "order_number": "MTN644992",
+    "number": "SE.MTN6710-0004",
+    "type_number": "LL REG-K/4x230/250 W",
+    "order_number": "MTN6710-0004",
     "manufacturer": "Schneider Electric",
     "supplier": "",
-    "description": "KNX binary input REG-K 4 x 230 V AC, plug-in screw terminals, DIN rail",
+    "description": "KNX universal dimming actuator LL REG-K 4 x 230 V / 250 W, manual override, DIN rail",
     "note": "Contact designations are the channel order, not the device marking.",
     "top_group": "Electrical",
     "group": "Installation devices",
-    "subgroup": "KNX sensor",
-    "identifier": "B",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
     "price": 0,
     "currency": "EUR",
     "price_unit": 1,
@@ -24,11 +24,11 @@
     "quantity_unit": "pcs",
     "voltage": "230 V AC",
     "current": "",
-    "power": "",
+    "power": "4 x 250 W/VA",
     "tech_data": "Bus: KNX\nChannels: 4",
     "certificates": "",
     "datasheet": "",
-    "width": 45,
+    "width": 144,
     "height": 0,
     "depth": 0,
     "weight": 0,
@@ -41,22 +41,27 @@
       },
       {
         "kind": "Generic",
-        "pins": "A1 A2",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
         "description": "Channel A"
       },
       {
         "kind": "Generic",
-        "pins": "B1 B2",
+        "pins": "2.1 2.2",
         "description": "Channel B"
       },
       {
         "kind": "Generic",
-        "pins": "C1 C2",
+        "pins": "3.1 3.2",
         "description": "Channel C"
       },
       {
         "kind": "Generic",
-        "pins": "D1 D2",
+        "pins": "4.1 4.2",
         "description": "Channel D"
       }
     ],

@@ -1,12 +1,12 @@
 {
   "id": "4b26648717b3b5c5ecd4d190e7fe5bfe",
-  "name": "SCH.TM251MESE",
+  "name": "SE.TM251MESE",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.TM251MESE",
+  "key": "SE.TM251MESE",
   "item": {
-    "number": "SCH.TM251MESE",
+    "number": "SE.TM251MESE",
     "type_number": "TM251MESE",
     "order_number": "TM251MESE",
     "manufacturer": "Schneider Electric",

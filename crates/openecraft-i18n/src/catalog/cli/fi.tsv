@@ -380,7 +380,7 @@ The folder has no EPLAN window macros	Kansiossa ei ole EPLAN-ikkunamakroja
 The history of the project folder cannot be written: {}	Projektikansion historiaa ei voi kirjoittaa: {}
 The open project has unsaved changes: save it first or pass discard	Avoimessa projektissa on tallentamattomia muutoksia: tallenna se ensin tai anna discard
 The part number must not be empty	Osanumero ei saa olla tyhjä
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Osat on tarkoitettu OpenECraftin yhteisiin osiin: jokainen tarvitsee lisenssinsä
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Osat on tarkoitettu OpenECraftin yhteisiin osiin: jokainen tarvitsee lisenssinsä, tilausnumeronsa ja tyyppinumeronsa
 The parts have {} errors:	Osissa on {} virhettä:
 The parts server has no form library yet	Osapalvelimella ei ole vielä lomakekirjastoa
 The parts server has no grid operator profiles yet	Osapalvelimella ei ole vielä verkkoyhtiöprofiileja

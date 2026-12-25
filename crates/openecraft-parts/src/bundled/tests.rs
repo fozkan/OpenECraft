@@ -16,9 +16,10 @@ fn bundled_catalogs_are_consistent() {
         for p in &bundle.parts {
             assert!(!numbers.contains(&p.number), "duplicate {}", p.number);
             numbers.push(p.number.clone());
-            // MANUFACTURER.ORDER, or a number made from the type if the order number is unknown.
+            // MANUFACTURER.ORDER: the order number is required, and the type number too.
             let (prefix, rest) = p.number.split_once('.').unwrap_or_default();
-            assert!(!prefix.is_empty() && (rest == p.order_number || p.order_number.is_empty()), "{}: number is not MANUFACTURER.ORDER", p.number);
+            assert!(!prefix.is_empty() && !p.order_number.is_empty() && rest == p.order_number, "{}: number is not MANUFACTURER.ORDER", p.number);
+            assert!(!p.type_number.trim().is_empty(), "{}: type number", p.number);
             assert!(!rest.is_empty() && !rest.contains(' '), "{}: number", p.number);
             assert!(crate::quality::number_problems(&p.number).is_empty(), "{}: number", p.number);
             assert_eq!(p.manufacturer, c.manufacturer, "{}", p.number);
@@ -291,9 +292,8 @@ fn bundled_catalogs_link_to_the_manufacturer() {
     let siemens = load("siemens").unwrap();
     let contactor = siemens.parts.iter().find(|p| p.order_number == "3RT2015-1BB41").unwrap();
     assert_eq!(contactor.links[0], crate::PartLink::new(crate::LinkKind::ProductPage, "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2015-1BB41"));
-    // Parts without an order number get no link that needs one.
     let weidmueller = load("weidmueller").unwrap();
-    assert!(weidmueller.parts.iter().filter(|p| p.order_number.is_empty()).all(|p| p.links.is_empty()));
+    assert!(weidmueller.parts.iter().all(|p| !p.order_number.is_empty() && p.links.iter().any(|l| l.url.contains(&p.order_number))), "every Weidmüller part has its order number in a product link");
     let gira = load("gira").unwrap();
     assert_eq!(gira.parts[0].datasheet_url(), format!("https://api.katalog.gira.de/api/datasheet/getPDF/de_DE/{}", gira.parts[0].order_number));
     assert!(load("dehn").unwrap().catalog.links.iter().any(|l| l.kind == crate::LinkKind::Edz));

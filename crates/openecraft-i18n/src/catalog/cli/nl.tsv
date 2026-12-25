@@ -304,7 +304,7 @@ Text to search for	Te zoeken tekst
 The catalog needs a name	De catalogus heeft een naam nodig
 The open project has unsaved changes: save it first or pass discard	Het geopende project heeft niet-opgeslagen wijzigingen: sla het eerst op of geef discard op
 The part number must not be empty	Het artikelnummer mag niet leeg zijn
-The parts are meant for the shared parts of OpenECraft: each needs its licence	De artikelen zijn bedoeld voor de gedeelde artikelen van OpenECraft: elk heeft zijn licentie nodig
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	De artikelen zijn bedoeld voor de gedeelde artikelen van OpenECraft: elk heeft zijn licentie, bestelnummer en typenummer nodig
 The parts server has no form library yet	De onderdelenserver heeft nog geen formulierbibliotheek
 The project has no file yet: pass a path	Het project heeft nog geen bestand: geef een pad op
 The project has no title blocks, report schemes or plot frames of its own	Het project heeft geen eigen titelblokken, rapportschema's of plotkaders

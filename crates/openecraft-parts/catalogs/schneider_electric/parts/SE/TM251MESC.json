@@ -1,12 +1,12 @@
 {
   "id": "0cffb4b13b0eaab2aa86265fa746e846",
-  "name": "SCH.TM251MESC",
+  "name": "SE.TM251MESC",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.TM251MESC",
+  "key": "SE.TM251MESC",
   "item": {
-    "number": "SCH.TM251MESC",
+    "number": "SE.TM251MESC",
     "type_number": "TM251MESC",
     "order_number": "TM251MESC",
     "manufacturer": "Schneider Electric",

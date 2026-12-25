@@ -304,7 +304,7 @@ Text to search for	Aranacak metin
 The catalog needs a name	Katalog için bir ad gerekli
 The open project has unsaved changes: save it first or pass discard	Açık projede kaydedilmemiş değişiklikler var: önce kaydedin veya discard verin
 The part number must not be empty	Parça numarası boş olamaz
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Parçalar OpenECraft'ın ortak parçaları içindir: her birinin lisansı gerekir
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Parçalar OpenECraft'ın ortak parçaları içindir: her birinin lisansı, sipariş numarası ve tip numarası gerekir
 The parts server has no form library yet	Parça sunucusunda henüz form kütüphanesi yok
 The project has no file yet: pass a path	Projenin henüz dosyası yok: bir yol verin
 The project has no title blocks, report schemes or plot frames of its own	Projenin kendi antetleri, rapor şemaları veya çizim çerçeveleri yok

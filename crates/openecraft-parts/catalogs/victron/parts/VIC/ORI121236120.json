@@ -1,14 +1,14 @@
 {
   "id": "2d04cfcd42c06fbac2cfe357b56cf386",
-  "name": "VIC.ORION-TR-SMART-12-12-30-ISO",
+  "name": "VIC.ORI121236120",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "VIC.ORION-TR-SMART-12-12-30-ISO",
+  "key": "VIC.ORI121236120",
   "item": {
-    "number": "VIC.ORION-TR-SMART-12-12-30-ISO",
+    "number": "VIC.ORI121236120",
     "type_number": "Orion-Tr Smart 12/12-30 isolated",
-    "order_number": "",
+    "order_number": "ORI121236120",
     "manufacturer": "Victron Energy",
     "supplier": "",
     "description": "Isolated DC-DC charger Orion-Tr Smart 12/12-30 A with Bluetooth",

@@ -1,12 +1,12 @@
 {
   "id": "0b6d4fab47e60938ccee6a89e53a7429",
-  "name": "SCH.MTN6730-0002",
+  "name": "SE.MTN6730-0002",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.MTN6730-0002",
+  "key": "SE.MTN6730-0002",
   "item": {
-    "number": "SCH.MTN6730-0002",
+    "number": "SE.MTN6730-0002",
     "type_number": "SpaceLogic KNX Valve Drive Controller",
     "order_number": "MTN6730-0002",
     "manufacturer": "Schneider Electric",

@@ -712,13 +712,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `canonical`), una imagen o un modelo 3D dentro del archivo de artículo en lugar de al
   lado (`beside`), un archivo de artículo en el lugar de un modelo 3D (`clash`), una entrada de variante que no se puede leer o una ID repetida (`variant`), los
   archivos que no pertenecen a ningún artículo (`stray`), los artículos que el servidor de
-  artículos rechazaría (`part`), los números de artículo dados dos veces o con otras
+  artículos rechazaría (`part`), los números de
+  artículo dados dos veces o con otras
   mayúsculas (`duplicate`, `number_case`) y dos números que compartirían un archivo
   (`file_clash`); falla si hay alguno, con los hallazgos en JSON
   en la última línea. Son avisos los valores que no encajan entre sí, una corriente muy
-  superior a la potencia dividida por la tensión (`current_power`). `--check` muestra solo
-  los hallazgos de una comprobación. Una licencia ausente solo es un error con
-  `--shared true`, para artículos destinados a los artículos compartidos de OpenECraft.
+  superior a la potencia dividida por la tensión (`current_power`). Sin `--shared true`,
+  un número de pedido o de tipo ausente, un prefijo de fabricante que no es el código
+  conocido y un número de artículo que no es ese prefijo, un punto y el número de pedido
+  son avisos, para que los artículos propios puedan quedar incompletos. `--check` muestra
+  solo los hallazgos de una comprobación. Una licencia, un número de pedido o un número
+  de tipo ausente solo es un error con `--shared true`, para artículos destinados a los
+  artículos compartidos de OpenECraft.
 - `new_project --path` no sustituye un archivo existente salvo que se indique `overwrite`.
   `search_projects` busca en la carpeta actual salvo que se indique una base de datos o una
   carpeta.

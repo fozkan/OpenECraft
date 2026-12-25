@@ -2,7 +2,8 @@ use super::*;
 use openecraft_parts::{base64, Mesh3d, Shared};
 
 fn part(number: &str) -> Part {
-    Part { number: number.into(), description: "Contactor".into(), manufacturer: "ACME".into(), ..Default::default() }
+    let rest = number.split_once('.').map(|(_, rest)| rest).unwrap_or(number);
+    Part { number: number.into(), description: "Contactor".into(), manufacturer: "ACME".into(), order_number: rest.into(), type_number: rest.into(), ..Default::default() }
 }
 
 /// A parts folder with `catalog.json` (licence `CC0`), the parts and a datasheet of the first.

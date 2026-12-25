@@ -659,9 +659,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   in another case (`duplicate`, `number_case`) and two numbers that would share a file
   (`file_clash`); it fails if there are any, with the
   findings as JSON on the last line. Warnings are values that do not fit together, a
-  current far above power over voltage (`current_power`). `--check` shows the findings of
-  one check alone. A missing licence is an error only with `--shared true`, for parts
-  meant for the shared parts of OpenECraft.
+  current far above power over voltage (`current_power`). Without `--shared true`, a
+  missing order number or type number, a manufacturer prefix that is not the known code
+  and a part number that is not that prefix, a dot and the order number are warnings, so
+  parts of one's own can stay incomplete. `--check` shows the findings of
+  one check alone. A missing licence, order number or type number is an error only with
+  `--shared true`, for parts meant for the shared parts of OpenECraft.
 - `new_project --path` does not replace an existing file unless `overwrite` is given.
   `search_projects` searches the current folder unless a database or folder is given.
 - **Simulation**: `simulate` plays steps (`--steps "press -S3; wait 0.5; expect -M1 forward"`)

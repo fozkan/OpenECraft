@@ -1,12 +1,12 @@
 {
   "id": "1cc0848f09384bc274b8554a3aad07e9",
-  "name": "SCH.MTN649808",
+  "name": "SE.MTN649808",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "SCH.MTN649808",
+  "key": "SE.MTN649808",
   "item": {
-    "number": "SCH.MTN649808",
+    "number": "SE.MTN649808",
     "type_number": "REG-K/8x/10",
     "order_number": "MTN649808",
     "manufacturer": "Schneider Electric",

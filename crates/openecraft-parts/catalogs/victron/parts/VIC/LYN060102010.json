@@ -1,14 +1,14 @@
 {
   "id": "1994273bec0c5cfcdee87403d81916d0",
-  "name": "VIC.LYNX-DISTRIBUTOR-M10",
+  "name": "VIC.LYN060102010",
   "format": 1,
   "kind": "part",
   "standard": "general",
-  "key": "VIC.LYNX-DISTRIBUTOR-M10",
+  "key": "VIC.LYN060102010",
   "item": {
-    "number": "VIC.LYNX-DISTRIBUTOR-M10",
+    "number": "VIC.LYN060102010",
     "type_number": "Lynx Distributor (M10)",
-    "order_number": "",
+    "order_number": "LYN060102010",
     "manufacturer": "Victron Energy",
     "supplier": "",
     "description": "DC distribution busbar Lynx Distributor with four MEGA fuse holders, 1000 A, M10",

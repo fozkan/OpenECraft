@@ -731,9 +731,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   deux numéros qui auraient le même fichier (`file_clash`) ; il
   échoue s'il y en a, avec les constats en JSON sur la dernière ligne. Les avertissements
   sont des valeurs qui ne vont pas ensemble, un courant très supérieur à la puissance
-  divisée par la tension (`current_power`). `--check` montre les constats d'un seul
-  contrôle. Une licence manquante n'est une erreur qu'avec `--shared true`, pour des
-  articles destinés aux articles partagés d'OpenECraft.
+  divisée par la tension (`current_power`). Sans `--shared true`, un numéro de commande
+  ou de type manquant, un préfixe de fabricant qui n'est pas le code connu et un numéro
+  d'article qui n'est pas ce préfixe, un point et le numéro de commande sont des
+  avertissements, pour que les articles personnels puissent rester incomplets. `--check`
+  montre les constats d'un seul contrôle. Une licence, un numéro de commande ou un numéro
+  de type manquant n'est une erreur qu'avec `--shared true`, pour des articles destinés
+  aux articles partagés d'OpenECraft.
 - `new_project --path` ne remplace pas un fichier existant, sauf si `overwrite` est donné.
   `search_projects` cherche dans le dossier courant, sauf si une base de données ou un
   dossier est donné.

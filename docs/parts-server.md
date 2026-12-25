@@ -206,7 +206,11 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   other fields at most 256 (description, note, technical data, certificates and data sheet
   20000), the catalog a part names must exist, and an import refuses a file that has a
   part number twice. A `/` in the number is kept (`TB.LNPG/M63`); a `\`, a leading or
-  trailing `/`, `//` and a path segment `.` or `..` are refused. The file checks of the quality gate run on every import: a part whose
+  trailing `/`, `//` and a path segment `.` or `..` are refused. When the manufacturer
+  has a known code, the number starts with that code. A server of the shared parts also
+  requires an order number and a type number, and the number is that prefix, a dot and the
+  order number. When a manufacturer has only one identifier, the type number duplicates the
+  order number. A server of one's own accepts incomplete parts. The file checks of the quality gate run on every import: a part whose
   picture is no base64 or whose file would have the name of a 3D model is left out and
   listed in the answer (`failed`), the others are imported. A suggested part is checked
   again when it is approved, with the file checks.
@@ -262,7 +266,9 @@ ghcr.io/nilres/openecraft-parts-server` (see [installation](installation.md)).
   server runs its checks when the part is sent and again before it is approved:
   description and manufacturer are filled in, sizes, weight and price are plausible,
   voltage, current and power name their unit, the manufacturer is spelled as in the other
-  parts, the datasheet is a web address. A removal needs the part and a reason. An
+  parts, the datasheet is a web address. A server of the shared parts also requires an
+  order number and a type number, and a part number made of the manufacturer prefix, a dot
+  and the order number. A server of one's own accepts incomplete parts. A removal needs the part and a reason. An
   administrator approves or rejects the suggestions in *Administration › Submissions*,
   which shows all the data of a suggested part: approving adds the part as the user who
   suggested it (its history names that user), approving a removal removes the part with
