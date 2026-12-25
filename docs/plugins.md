@@ -929,6 +929,10 @@ A line bundles one medium (`media` of `add_cable` and `set_cable`: `cable`, `con
 `busbar`). The cores of a pipe or hose line carry hoses, by the `key` of `list_hoses`, and refuse an electrical
 connection, as a cable refuses a hose; a hose carried by a core takes the line's tag as its number (`-H1`, with
 the core, `-H1:2`, where the line has several). `cable_cores` reports a core on a connection of the other medium.
+A harness owns lines (D-AG26): its `lines` (IDs of lines) and its single `wires` (keys of connections no line carries)
+replace the `connections` of an older file, which are moved onto them when it is opened. `set_harness_line`
+(`harness`, `line`, `remove`) makes a line a member, so that the connections its cores carry are wires of the harness;
+`list_harnesses` lists its `lines`. A connection a core carries goes to a harness with its whole line.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a

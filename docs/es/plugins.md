@@ -969,6 +969,11 @@ Una línea agrupa un medio (`media` de `add_cable` y `set_cable`: `cable`, `cond
 y rechazan una conexión eléctrica, como un cable rechaza una manguera; una manguera en un conductor toma la
 identificación de la línea como número (`-H1`, con el conductor, `-H1:2`, donde la línea tiene varios).
 `cable_cores` informa de un conductor en una conexión del otro medio.
+Un mazo posee líneas (D-AG26): sus `lines` (ID de líneas) y sus `wires` sueltos (claves de conexiones que ninguna línea
+lleva) sustituyen las `connections` de un archivo más antiguo, que se trasladan a ellos al abrirlo. `set_harness_line`
+(`harness`, `line`, `remove`) hace de una línea un miembro, de modo que las conexiones que llevan sus conductores son
+hilos del mazo; `list_harnesses` lista sus `lines`. Una conexión que lleva un conductor entra en un mazo con toda su
+línea.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de

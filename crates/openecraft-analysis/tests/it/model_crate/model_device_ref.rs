@@ -1080,10 +1080,15 @@ fn harness_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
 }
 
 /// The demo project whose door harness -WH1 has its connectors -S1 and -P1 at a node, an end
-/// treatment at -S1, and whose motor cable -W1 has a gland at -M1.
+/// treatment at -S1, its wires also as the connections of an older file (texts the walks keep), and
+/// whose motor cable -W1 has a gland at -M1.
 fn harnessed() -> Project {
     let mut prj = sample::demo_project();
-    let h = prj.harnesses.iter_mut().find(|h| h.tag == "-WH1").unwrap();
+    let i = prj.harnesses.iter().position(|h| h.tag == "-WH1").unwrap();
+    let older: Vec<[DeviceText; 2]> = prj.harnesses[i].wires.iter().map(|&k| openecraft_core::harness::ends_of(&prj, k).map(Into::into)).collect();
+    let h = &mut prj.harnesses[i];
+    h.connections = older;
+    h.connections.iter_mut().for_each(openecraft_core::harness::sort_ends);
     h.nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), connectors: vec!["-S1".into(), "-P1".into()], ..Default::default() });
     h.ends.push(openecraft_core::model::harness::End { device: "-S1".into(), terminal: "CRIMP".into(), ..Default::default() });
     prj.field.accessories.push(openecraft_core::model::field::Accessory { id: 1, cable: "-W1".into(), at: "-M1".into(), count: 1, ..Default::default() });
@@ -1121,11 +1126,10 @@ fn every_example_agrees_on_its_harnesses_after_building_and_reading_and_its_exch
         for (kind, tag, id) in harness_holders(&back) {
             assert_eq!(id, back.names.get(tag.as_str()).copied(), "{key} {kind} {tag}");
         }
-        if key != "harnessed" {
-            bound += harness_holders(&prj).iter().filter(|h| h.2.is_some()).count();
-        }
+        // The members of the demo's harness are keys, not device texts (D-AG26): the holders are those `harnessed` adds.
+        bound += harness_holders(&prj).iter().filter(|h| h.2.is_some()).count();
     }
-    assert!(bound > 0, "an example or the demo has a bound harness holder");
+    assert!(bound > 0, "a project has a bound harness holder");
 }
 
 #[test]
@@ -1167,7 +1171,8 @@ fn renaming_a_device_row_shows_the_new_tag_on_its_harness_and_accessories_keepin
     for c in &before {
         let k = openecraft_core::harness::key(&renamed(c)[0], &renamed(c)[1]);
         assert!(after.contains(&k), "{c:?} kept its pins and is found under its key");
-        assert_eq!(openecraft_core::harness::of(&prj, &k[1], &k[0]), "-WH1");
+        let key = openecraft_core::netlist::keys_of(&prj, &[(k[1].clone(), k[0].clone())])[0].unwrap();
+        assert_eq!(openecraft_core::harness::of(&prj, key), "-WH1");
     }
     assert!(after.iter().all(|c| *c == openecraft_core::harness::key(&c[0], &c[1])), "{after:?}");
 }
@@ -1353,13 +1358,15 @@ fn id_and_text_of_the_harnesses_agree_after_every_step_of_a_random_run() {
                 prj.sync_device_ids();
             }
             3 => {
-                // Remove one connection and assign one by text, so the list keeps its length.
-                let k = wh1(&prj);
-                if !k.is_empty() {
-                    let c = &k[next() % k.len()];
-                    openecraft_core::harness::assign(&mut prj, &c[0], &c[1], "");
+                // Remove one connection of an older file and add one by text, so the list keeps its length.
+                let h = prj.harnesses.iter_mut().find(|h| h.tag == "-WH1").unwrap();
+                if !h.connections.is_empty() {
+                    let i = next() % h.connections.len();
+                    h.connections.remove(i);
                 }
-                openecraft_core::harness::assign(&mut prj, &format!("{tag}:{step}"), "-X1:1", "-WH1");
+                let mut c = [format!("{tag}:{step}").into(), "-X1:1".into()];
+                openecraft_core::harness::sort_ends(&mut c);
+                h.connections.push(c);
                 prj.sync_device_ids();
             }
             4 | 5 => {

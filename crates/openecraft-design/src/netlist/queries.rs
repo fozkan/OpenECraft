@@ -60,7 +60,7 @@ const CONN_PROJECT: Query<(), Project> = Query { name: "conn_project", run: conn
 const PLACES: Query<(), Vec<Vec<Place>>> = Query { name: "places", run: places };
 const OWNER_PLACES: Query<u64, HashMap<(usize, usize), Place>> = Query { name: "owner_places", run: owner_places };
 const PATHS: Query<(), paths::Paths> = Query { name: "scan_paths", run: scan_paths };
-const ASSIGNED: Query<(), HashSet<[String; 2]>> = Query { name: "assigned", run: assigned };
+const ASSIGNED: Query<(), HashMap<ConnectionKey, String>> = Query { name: "assigned", run: assigned };
 const JOINTS: Query<(), crate::strips::Joints> = Query { name: "joints", run: joints };
 const OWNERS: Query<(), BTreeMap<u64, Vec<usize>>> = Query { name: "net_owners", run: net_owners };
 const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "page_conns", run: page_conns };
@@ -225,7 +225,7 @@ fn scan_paths(db: &Db, (): ()) -> Result<paths::Paths, Error> {
     Ok(paths::Paths::new(&*db.get(&CONN_PROJECT, ())?, &*db.get(&NETLIST, 0)?))
 }
 
-fn assigned(db: &Db, (): ()) -> Result<HashSet<[String; 2]>, Error> {
+fn assigned(db: &Db, (): ()) -> Result<HashMap<ConnectionKey, String>, Error> {
     Ok(crate::harness::assigned(&*db.input::<(), Project>("rest", &())?))
 }
 
@@ -279,8 +279,8 @@ fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
     let mut nets: Vec<&(usize, Vec<Connection>)> = held.iter().flat_map(|h| h.iter()).collect();
     nets.sort_unstable_by_key(|(ni, _)| *ni);
     let mut out: Vec<Connection> = nets.into_iter().flat_map(|(_, c)| c.iter().cloned()).collect();
-    let (prj, nl, joints) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?);
-    out.extend(planned(&prj, &nl, &joints, &out));
+    let (prj, nl, joints, assigned) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?, db.get(&ASSIGNED, ())?);
+    out.extend(planned(&prj, &nl, &joints, &assigned, &out));
     by_core_rows(&prj, &mut out);
     Ok(out)
 }

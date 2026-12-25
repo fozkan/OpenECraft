@@ -7,7 +7,8 @@
 
 use crate::model::{natural_cmp, Project};
 use crate::netlist::{pin_designation, PinRef};
-use std::collections::{BTreeSet, HashSet};
+use crate::netlist::ConnectionKey;
+use std::collections::{BTreeSet, HashMap, HashSet};
 pub use crate::model::harness::{sort_ends, End, ExtraPart, Fixing, FixingKind, Harness, PartKind, Protection, ProtectionKind};
 
 pub mod topology;
@@ -47,38 +48,72 @@ pub fn key(a: &str, b: &str) -> [String; 2] {
     if natural_cmp(a, b) == std::cmp::Ordering::Greater { [b.into(), a.into()] } else { [a.into(), b.into()] }
 }
 
-/// Harness of the connection between two connection points (empty: none).
-pub fn of(prj: &Project, a: &str, b: &str) -> String {
-    let k = key(a, b);
-    prj.harnesses.iter().find(|h| h.connections.iter().any(|c| *c == k)).map(|h| h.tag.clone()).unwrap_or_default()
+/// The harness of each connection that is a wire of one (D-AG26): the single wires of the
+/// harnesses and the connections the cores of their lines carry. Of a connection in two
+/// harnesses the first counts.
+pub fn assigned(prj: &Project) -> HashMap<ConnectionKey, String> {
+    let mut out = HashMap::new();
+    for h in &prj.harnesses {
+        let lines = prj.cables.iter().filter(|c| h.lines.contains(&c.id)).flat_map(|c| c.core_rows.iter().filter_map(|r| r.connection));
+        for key in h.wires.iter().copied().chain(lines) {
+            out.entry(key).or_insert_with(|| h.tag.clone());
+        }
+    }
+    out
 }
 
-/// Assigns a connection to a harness (empty: to none).
-pub fn assign(prj: &mut Project, a: &str, b: &str, tag: &str) {
-    let k = key(a, b);
+/// Harness of the connection `key` (empty: none).
+pub fn of(prj: &Project, key: ConnectionKey) -> String {
+    assigned(prj).remove(&key).unwrap_or_default()
+}
+
+/// Assigns the connection `key` to the harness `tag` (empty: to none). A connection a core of a
+/// line carries takes its whole line along: the harness owns lines, not single cores of them.
+pub fn assign(prj: &mut Project, key: ConnectionKey, tag: &str) {
+    let line = prj.cables.iter().find(|c| c.core_of(key).is_some()).map(|c| c.id);
     for h in &mut prj.harnesses {
-        h.connections.retain(|c| *c != k);
+        h.wires.retain(|k| *k != key);
+        h.lines.retain(|id| Some(*id) != line);
     }
     if let Some(h) = prj.harnesses.iter_mut().find(|h| h.tag == tag) {
-        h.connections.push(k.map(Into::into));
+        match line {
+            Some(id) => h.lines.push(id),
+            None => h.wires.push(key),
+        }
     }
 }
 
-/// The connections assigned to any harness.
-pub fn assigned(prj: &Project) -> HashSet<[String; 2]> {
-    prj.harnesses.iter().flat_map(|h| h.connections.iter().map(texts)).collect()
+/// Adds the line `id` to the harness `tag` (empty: takes it out of its harness); it leaves any
+/// other harness, and so do the single wires its cores carry.
+pub fn assign_line(prj: &mut Project, id: u64, tag: &str) {
+    let carried: Vec<ConnectionKey> = prj.cables.iter().filter(|c| c.id == id).flat_map(|c| c.core_rows.iter().filter_map(|r| r.connection)).collect();
+    for h in &mut prj.harnesses {
+        h.lines.retain(|l| *l != id);
+        h.wires.retain(|k| !carried.contains(k));
+    }
+    if let Some(h) = prj.harnesses.iter_mut().find(|h| h.tag == tag) {
+        h.lines.push(id);
+    }
+}
+
+/// The designations of the two ends of a connection key, `<symbol id>:<pin>` for an end whose
+/// symbol is gone.
+pub fn ends_of(prj: &Project, key: ConnectionKey) -> [String; 2] {
+    key.ends().map(|(id, pin)| {
+        let at = prj.pages.iter().enumerate().find_map(|(page, pg)| pg.symbols.iter().position(|s| s.id == id).map(|sym| PinRef { page, sym, pin }));
+        at.map_or_else(|| format!("{id}:{pin}"), |p| pin_designation(prj, p))
+    })
 }
 
 /// Orders the connection points of a net (`pins`, in schematic order) so that the
 /// connections assigned to a harness stay connections: they are wires of the harness,
 /// so moving pages or symbols does not chain them anew. A run of assigned connections
 /// keeps together where its first point is; the other points keep their order.
-pub fn keep_assigned(prj: &Project, assigned: &HashSet<[String; 2]>, pins: Vec<PinRef>) -> Vec<PinRef> {
+pub fn keep_assigned(prj: &Project, assigned: &HashMap<ConnectionKey, String>, pins: Vec<PinRef>) -> Vec<PinRef> {
     let n = pins.len();
     if assigned.is_empty() || n < 3 {
         return pins;
     }
-    let names: Vec<String> = pins.iter().map(|&p| pin_designation(prj, p)).collect();
     fn root(group: &mut [usize], mut i: usize) -> usize {
         while group[i] != i {
             group[i] = group[group[i]];
@@ -93,7 +128,7 @@ pub fn keep_assigned(prj: &Project, assigned: &HashSet<[String; 2]>, pins: Vec<P
     for d in 1..n {
         for i in 0..n - d {
             let j = i + d;
-            if links[i].len() < 2 && links[j].len() < 2 && assigned.contains(&key(&names[i], &names[j])) {
+            if links[i].len() < 2 && links[j].len() < 2 && assigned.contains_key(&crate::netlist::connection_key(prj, pins[i], pins[j])) {
                 let (ri, rj) = (root(&mut group, i), root(&mut group, j));
                 if ri != rj {
                     group[ri] = rj;
@@ -146,12 +181,25 @@ pub trait Wired {
     fn routing(&self) -> &crate::routing3d::Routing;
 }
 
-/// Assigned connections that do not exist in the schematic (any more): (harness, ends).
+/// Assigned connections that do not exist in the schematic (any more): (harness, ends). The
+/// single wires of a harness and the connections of an older file not moved yet, by their texts;
+/// the rows of its lines are the business of the check `cable_cores`.
 pub fn stale(prj: &Project, an: &dyn Wired) -> Vec<(String, [String; 2])> {
-    let existing: Vec<[String; 2]> = an.connections().iter().map(|c| key(&pin_designation(prj, c.a), &pin_designation(prj, c.b))).collect();
+    let existing: HashSet<ConnectionKey> = an.connections().iter().map(|c| c.key).collect();
+    let named: HashSet<[String; 2]> = if prj.harnesses.iter().any(|h| !h.connections.is_empty()) {
+        an.connections().iter().map(|c| key(&pin_designation(prj, c.a), &pin_designation(prj, c.b))).collect()
+    } else {
+        HashSet::new()
+    };
     prj.harnesses
         .iter()
-        .flat_map(|h| h.connections.iter().filter(|c| !existing.iter().any(|e| *c == e)).map(|c| (h.tag.clone(), texts(c))))
+        .flat_map(|h| {
+            let wires = h.wires.iter().filter(|k| !existing.contains(k)).map(|&k| {
+                let [a, b] = ends_of(prj, k);
+                key(&a, &b)
+            });
+            wires.chain(h.connections.iter().map(texts).filter(|c| !named.contains(c))).map(|c| (h.tag.clone(), c))
+        })
         .collect()
 }
 

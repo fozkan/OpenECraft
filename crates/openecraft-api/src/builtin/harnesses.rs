@@ -129,6 +129,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         ],
         run: set_part,
     },
+    CtxSpec {
+        name: "set_harness_line",
+        help: tr_const!("Makes a line (cable, conduit, hose …) a member of a harness: the connections its cores carry are wires of the harness; it leaves any other harness. Or takes it out"),
+        params: &[HARNESS, param("line", Kind::Str, tr_const!("Cable tag, e.g. -W1")), REMOVE],
+        run: set_line,
+    },
 ];
 
 fn harness_mut<'a>(prj: &'a mut Project, tag: &str) -> Result<&'a mut Harness, String> {
@@ -149,6 +155,7 @@ fn list_harnesses(prj: &Project, _: &Args) -> Result<Value, String> {
             let t = topology::build(prj, &an, h, &ws);
             json!({
                 "tag": h.tag, "description": h.description, "part": h.part, "wires": ws.len(), "connectors": harness::connectors(&ws).len(),
+                "lines": prj.cables.iter().filter(|c| h.lines.contains(&c.id)).map(|c| c.tag.as_str()).collect::<Vec<_>>(),
                 "wire_length_m": round(ws.iter().map(|w| w.length).sum::<f32>() / 100.0) / 10.0,
                 "bundle_diameter_mm": round(if ws.is_empty() { 0.0 } else { harness::bundle_diameter(&ws) }),
                 "topology": t.source.key(), "nodes": t.nodes.len(), "segments": t.segments.len(),
@@ -216,6 +223,21 @@ fn store_topology(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let an = openecraft_analysis::checked_analysis(prj);
         let (nodes, segments) = topology::store(prj, &an, &tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No harness {}", tag)))?;
         Ok(json!({ "harness": tag, "nodes": nodes, "segments": segments }))
+    })
+}
+
+fn set_line(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let tag = a.req("harness").trim().to_string();
+        harness_mut(prj, &tag)?;
+        let line = a.req("line").trim().to_string();
+        let id = prj.cables.iter().find(|c| c.tag == line).map(|c| c.id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", line)))?;
+        if a.flag("remove") {
+            harness_mut(prj, &tag)?.lines.retain(|l| *l != id);
+        } else {
+            harness::assign_line(prj, id, &tag);
+        }
+        Ok(json!({ "harness": tag, "line": line, "member": !a.flag("remove") }))
     })
 }
 

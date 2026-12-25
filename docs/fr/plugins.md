@@ -975,6 +975,11 @@ Une ligne regroupe un milieu (`media` de `add_cable` et `set_cable` : `cable`, `
 `list_hoses`, et refusent une liaison électrique, comme un câble refuse un flexible ; un flexible porté par un
 conducteur prend le repère de la ligne comme numéro (`-H1`, avec le conducteur, `-H1:2`, quand la ligne en a
 plusieurs). `cable_cores` signale un conducteur sur une liaison de l'autre milieu.
+Un faisceau possède des lignes (D-AG26) : ses `lines` (ID de lignes) et ses `wires` isolés (clés de liaisons qu'aucune
+ligne ne porte) remplacent les `connections` d'un fichier plus ancien, qui y sont déplacées à l'ouverture.
+`set_harness_line` (`harness`, `line`, `remove`) fait d'une ligne un membre, de sorte que les liaisons que portent ses
+conducteurs sont des fils du faisceau ; `list_harnesses` liste ses `lines`. Une liaison portée par un conducteur entre
+dans un faisceau avec toute sa ligne.
 Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
 une liaison entre deux points de raccordement celui qui est le plus près de sa source le
 long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`

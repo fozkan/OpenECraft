@@ -4,23 +4,6 @@
     {
       "additionalProperties": {
         "properties": {
-          "connections": {
-            "items": {
-              "items": {
-                "properties": {
-                  "id": {
-                    "type": "number"
-                  },
-                  "pin": {
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            "type": "array"
-          },
           "description": {
             "type": "string"
           },
@@ -32,6 +15,12 @@
           },
           "tag": {
             "type": "string"
+          },
+          "wires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"
@@ -43,23 +32,6 @@
     },
     {
       "properties": {
-        "connections": {
-          "items": {
-            "items": {
-              "properties": {
-                "id": {
-                  "type": "number"
-                },
-                "pin": {
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "type": "array"
-        },
         "description": {
           "type": "string"
         },
@@ -71,6 +43,12 @@
         },
         "tag": {
           "type": "string"
+        },
+        "wires": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         }
       },
       "required": [
@@ -81,23 +59,6 @@
     {
       "items": {
         "properties": {
-          "connections": {
-            "items": {
-              "items": {
-                "properties": {
-                  "id": {
-                    "type": "number"
-                  },
-                  "pin": {
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              },
-              "type": "array"
-            },
-            "type": "array"
-          },
           "description": {
             "type": "string"
           },
@@ -109,6 +70,12 @@
           },
           "tag": {
             "type": "string"
+          },
+          "wires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "type": "object"

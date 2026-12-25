@@ -487,6 +487,8 @@ struct Links {
     strips: Vec<String>,
     /// The cables taken (ids), whose cores name the symbols by their ids in the other project.
     cables: Vec<u64>,
+    /// The harnesses taken (ids), whose single wires name symbols by ids in the other project.
+    harnesses: Vec<u64>,
     /// Whether a page was taken: its symbols, wires, connection and cable definitions name devices and cables
     /// by the ids of the other project.
     pages: bool,
@@ -510,6 +512,13 @@ impl Links {
         }
         if !self.cables.is_empty() {
             to.migrate_shields();
+        }
+        for h in to.harnesses.iter_mut().filter(|h| self.harnesses.contains(&h.id)) {
+            h.remap_wires(|id| Some(self.symbols.get(&id).copied().unwrap_or(id)));
+        }
+        // A harness of an older file names its connections by text: they become members here.
+        if !self.harnesses.is_empty() {
+            crate::line::migrate_harnesses(to);
         }
         for &(id, function) in &self.away {
             let Some(s) = to.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.id == id)).flat_map(|p| &mut p.symbols).find(|s| s.id == id) else { continue };
@@ -667,6 +676,7 @@ fn take_item(to: &mut Project, from: &Project, item: &Item, links: &mut Links) {
         Item::Harness(id) => {
             take_keyed(&mut to.harnesses, &from.harnesses, |h| h.id == *id);
             to.bind_devices_of("harnesses");
+            links.harnesses.push(*id);
         }
         Item::Enclosure(id) => {
             take_keyed(&mut to.layout.enclosures, &from.layout.enclosures, |e| e.id == *id);

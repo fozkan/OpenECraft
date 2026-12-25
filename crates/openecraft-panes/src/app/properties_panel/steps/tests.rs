@@ -118,7 +118,7 @@ fn connections_go_to_a_harness_and_back() {
     let ends = vec![("-K1:1".to_string(), "-X1:1".to_string())];
     let message = one_step(&mut session, "assign_connections_to_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH1".into() })).unwrap();
     assert_eq!(message.as_deref(), Some("1 connections assigned to -WH1"));
-    assert_eq!(openecraft_core::harness::of(&session.prj, "-X1:1", "-K1:1"), "-WH1");
+    assert_eq!(openecraft_core::harness::of(&session.prj, openecraft_core::netlist::keys_of(&session.prj, &[("-X1:1".into(), "-K1:1".into())])[0].unwrap()), "-WH1");
     let message = one_step(&mut session, "assign_connections_to_harness", |s| step(s, Step::Harness { ends: ends.clone(), tag: String::new() })).unwrap();
     assert_eq!(message.as_deref(), Some("1 connections removed from their harness"));
     refused(&mut session, |s| step(s, Step::Harness { ends: ends.clone(), tag: "-WH9".into() }));

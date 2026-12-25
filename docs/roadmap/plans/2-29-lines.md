@@ -211,12 +211,24 @@ As in the table. Harness units own their lines ([harness.md](../../architecture/
 - Test: `routing/tests.rs` (`a_hose_line_carries_hoses_and_numbers_them`), `checks/tests.rs`
   (`cable_cores_report_a_core_on_a_connection_of_another_medium`), `model/line/tests.rs` (round trip).
 
-**PR 4, part 2** (open): harness units own lines. `Harness::connections` (pairs of pin designations) become members by
-line id, an older file's pairs moved onto the lines that carry them (or a line made per pair) in `line::migrate`;
-`harness::of`, KBL, the harness export and the `harnesses` plugin read the members; `generate_lines` leaves a
-harness's connections alone by membership. Also left for part 2 or F17.x: hose numbers in the labels on the pages
-(`wirenum` still numbers the fluid net), a medium picker in the cable dialog and the cables pane, conduits that carry
-cables (their cores are channels without a connection today) and busbar systems read from busbar lines.
+**PR 4, part 2** (branch `feat/lines-4b`, Computer C, stacked on part 1): harness units own lines.
+`Harness::lines` (line ids) and `Harness::wires` (keys of connections no line carries: a single wire is a line of
+one core in the domain model, which has no row of its own yet, so no one-core cable is made per pair) replace
+`Harness::connections`, which stays for an older file only: `line::migrate` (after the rows are synced) and a
+harness taken over by the compare (`line::migrate_harnesses`) move each pair onto the line one of whose cores carries it,
+else onto the wires (`netlist::keys_of`: the two points of one open net those designations name); a pair that names
+no connection point stays and is reported by the check `harnesses`. `harness::assigned` maps keys to harness tags:
+`harness::of`, `Connection.harness` (so the harness wires, KBL, the harness export, nailboard and
+`generate_lines`, which leaves connections in a harness alone) and the chaining of nets (`keep_assigned`) read it.
+A connection a core carries goes to a harness with its whole line (`harness::assign`); command `set_harness_line`
+of the plugin `harnesses` adds or takes out a line, `list_harnesses` lists `lines`; the harness pane lists and
+removes both kinds of members. Wires follow symbols given new ids where cores do (`Harness::remap_wires`: macro
+update, working copy renumbering with its revisions, the compare's take-over) and a cut device pasted back (the
+symbols they name are gone); a copy joins no harness. Keys go stale where a symbol is deleted and placed again, as
+cores do (2.43). Test: `openecraft-analysis/tests/it/harness.rs` (older file, line with its cores, cut and paste,
+remap), `compare/tests.rs`, `harnesses/tests.rs`. Left for F17.x or later parts: hose numbers in the labels on the
+pages (`wirenum` still numbers the fluid net), a medium picker in the cable dialog and the cables pane, conduits that
+carry cables (their cores are channels without a connection today) and busbar systems read from busbar lines.
 
 **PR 6** (branch `feat/lines-6`, #1689): the Cables pane of the navigator
 (`crates/openecraft-panes/src/app/cables_pane.rs`) shows at each core its spare mark and the connection its row

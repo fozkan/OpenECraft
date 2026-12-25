@@ -973,6 +973,11 @@ oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, �
 und lehnen eine elektrische Verbindung ab, wie ein Kabel einen Schlauch ablehnt; ein Schlauch auf einer Ader
 nimmt die Kennzeichnung der Leitung als Nummer (`-H1`, mit der Ader, `-H1:2`, wo die Leitung mehrere hat).
 `cable_cores` meldet eine Ader auf einer Verbindung des anderen Mediums.
+Ein Kabelbaum besitzt Leitungen (D-AG26): seine `lines` (IDs von Leitungen) und seine einzelnen `wires` (Schlüssel von
+Verbindungen, die keine Leitung führt) ersetzen die `connections` einer älteren Datei, die beim Öffnen auf sie verschoben
+werden. `set_harness_line` (`harness`, `line`, `remove`) macht eine Leitung zum Mitglied, sodass die Verbindungen ihrer
+Adern Leitungen des Kabelbaums sind; `list_harnesses` listet seine `lines`. Eine Verbindung, die eine Ader führt, kommt
+mit ihrer ganzen Leitung in einen Kabelbaum.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,

@@ -1622,6 +1622,11 @@ pub fn paste_mapped(prj: &mut Project, page_i: usize, clip: &Clip, at: P) -> Pas
     link_pasted(prj, page_i, &new_ids, &symbols_out);
     let copied = |old: u64| new_ids.iter().rev().find(|(from, _)| *from == old).map(|(_, to)| *to);
     crate::model::terminal_blocks::remap(prj.pages[page_i].symbols.iter_mut().filter(|s| symbols_out.contains(&s.id)), copied);
+    // A clip cut from this project: the harness wires of its symbols go with them (the symbols they name are gone).
+    if prj.harnesses.iter().any(|h| !h.wires.is_empty()) {
+        let present: BTreeSet<u64> = prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.id).collect();
+        prj.harnesses.iter_mut().for_each(|h| h.remap_wires(|id| Some(if present.contains(&id) { id } else { copied(id).unwrap_or(id) })));
+    }
     paste_devices(prj,clip,&source,&target,&rename);
     let mapped=|tag:&str| {let full=target.complete(&source.relative(tag));rename.get(&full).cloned().unwrap_or(full)};
     paste_strip_plug_and_plc_data(prj, clip, &pasted, mapped, &existing, &new_ids);
@@ -2077,9 +2082,18 @@ pub fn rename_symbol_device(prj:&mut Project,id:u64,new:&str)->Result<bool,Strin
     rename_device(prj,&old,new);Ok(true)
 }
 
-/// Deletes a cable; its wires lose cable and core.
+/// Deletes a cable; its wires lose cable and core. The connections of a cable that was a line of a harness stay in
+/// the harness as single wires.
 pub fn remove_cable(prj: &mut Project, index: usize) -> Cable {
     let cable = prj.cables.remove(index);
+    for h in prj.harnesses.iter_mut().filter(|h| h.lines.contains(&cable.id)) {
+        h.lines.retain(|l| *l != cable.id);
+        for key in cable.core_rows.iter().filter_map(|r| r.connection) {
+            if !h.wires.contains(&key) {
+                h.wires.push(key);
+            }
+        }
+    }
     if !ordinary_device_identity(prj,&cable.tag) {edit_material_owner_references(prj,&cable.tag,"");}
     edit_cable_references(prj,&cable.tag,"");
     for c in prj.plc.connections.iter_mut().filter(|c| c.cable == cable.tag) {
