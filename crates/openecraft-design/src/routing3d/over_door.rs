@@ -195,6 +195,7 @@ fn places(prj: &Project, pos: &[V3], j: &Job, stripped: [bool; 2]) -> OnDoor {
 /// Leads the ends of the job on the door along it.
 fn lead(prj: &Project, pos: &[V3], j: &mut Job, on: OnDoor, control: Option<&RouteControl>) {
     let looped = prj.layout.routing.hinge_loop || control.is_some_and(|c| !c.points.is_empty() || c.follow.is_some());
+    let (_, radius) = j.area_radius(&prj.layout.routing);
     // Out of the connection points; from the end of a sheath the way its cores need not go.
     let axis = |j: &Job, i: usize| j.ends[i].leave;
     if let [Some((k, a)), Some((l, b))] = on {
@@ -203,7 +204,7 @@ fn lead(prj: &Project, pos: &[V3], j: &mut Job, on: OnDoor, control: Option<&Rou
             let axes = [axis(j, 0), axis(j, 1)];
             let mut route = Route { points: Vec::new(), plate_length: 0.0, via_ducts: false, runs: Vec::new(), space: Vec::new(), looped };
             if j.core.is_none() {
-                route = panel::route_along_door(e, [(a, axes[0]), (b, axes[1])], control, looped);
+                route = panel::route_along_door(e, [(a, axes[0]), (b, axes[1])], control, looped, radius);
                 let way = panel::door_jumper_path(e, a, b, (axes[0], axes[1]), &route);
                 j.fixed = Some(grid::simplify(way.into_iter().map(|q| add(q, pos[k])).collect()));
             }
@@ -216,7 +217,7 @@ fn lead(prj: &Project, pos: &[V3], j: &mut Job, on: OnDoor, control: Option<&Rou
     for (i, place) in on.into_iter().enumerate() {
         let Some((k, at)) = place else { continue };
         let axis = axis(j, i);
-        let (route, inside, length) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, control, i == 1, looped);
+        let (route, inside, length) = panel::cable_over_door(&prj.layout.enclosures[k], at, axis, control, i == 1, looped, radius);
         j.extra += length;
         let end = &mut j.ends[i];
         (end.point, end.leave) = (Some(add(inside, pos[k])), None);

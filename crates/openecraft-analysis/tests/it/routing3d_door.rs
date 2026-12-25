@@ -118,11 +118,35 @@ fn a_cable_and_a_wire_are_led_through_points_on_the_door() {
 fn the_way_between_two_points_on_the_door_does_not_turn_back() {
     let e = demo_project().layout.enclosures[0].clone();
     let p = openecraft_core::geom::p;
-    let r = panel::route_door_through(&e, p(400.0, 200.0), true, &[(p(300.0, 600.0), false), (p(300.0, 640.0), false), (p(200.0, 500.0), false)]);
+    let r = panel::route_door_through(&e, p(400.0, 200.0), true, &[(p(300.0, 600.0), false), (p(300.0, 640.0), false), (p(200.0, 500.0), false)], 0.0);
     for w in r.points.windows(3) {
         let (a, b) = ((w[1].x - w[0].x, w[1].y - w[0].y), (w[2].x - w[1].x, w[2].y - w[1].y));
         assert!(a.0 * b.0 + a.1 * b.1 > -0.1, "{:?}", r.points);
     }
+}
+
+#[test]
+fn points_a_little_off_a_line_make_no_hook_on_the_door() {
+    let e = demo_project().layout.enclosures[0].clone();
+    let p = openecraft_core::geom::p;
+    let way = |points: &[(f32, f32)]| {
+        let through: Vec<_> = points.iter().map(|q| (p(q.0, q.1), false)).collect();
+        panel::route_door_through(&e, p(300.0, 140.0), true, &through, 9.5).points
+    };
+    // Where two cable ducts meet: the second point a few millimetres higher and aside, or the
+    // third one back by them.
+    for corner in [&[(150.0, 190.0), (56.0, 186.0), (50.0, 400.0)], &[(150.0, 190.0), (50.0, 190.0), (54.0, 400.0)], &[(150.0, 190.0), (47.0, 194.0), (50.0, 400.0)]] {
+        let line = way(corner);
+        assert!(corner.iter().all(|q| line.contains(&p(q.0, q.1))), "{line:?}");
+        // Right along the one, then down along the other: nowhere up or back to the right.
+        let corner = line.iter().position(|q| *q == p(150.0, 190.0)).unwrap();
+        assert!(line[corner..].windows(2).all(|s| s[1].x <= s[0].x + 4.1 && s[1].y >= s[0].y - 4.1), "{line:?}");
+        let hooks = line.windows(4).filter(|w| (w[1].x - w[2].x).hypot(w[1].y - w[2].y) < 19.0 && (w[1].x - w[0].x) * (w[3].x - w[2].x) + (w[1].y - w[0].y) * (w[3].y - w[2].y) < 0.0);
+        assert_eq!(hooks.count(), 0, "{line:?}");
+    }
+    // With room for the bends it stays in right angles.
+    let line = way(&[(150.0, 190.0), (50.0, 230.0), (120.0, 400.0)]);
+    assert!(line.windows(2).all(|s| (s[0].x - s[1].x).abs() < 0.1 || (s[0].y - s[1].y).abs() < 0.1), "{line:?}");
 }
 
 #[test]

@@ -43,9 +43,6 @@ const UNFIT_COST: f32 = 1e6;
 /// How much farther (mm) than needed a route may run straight out of its ends to get past
 /// what is beside it.
 const FARTHER_OUT: [f32; 5] = [0.0, 6.0, 14.0, 25.0, 40.0];
-/// How far a stretch in right angles may lean (aside per length) to make up for an offset
-/// too small for two bends.
-const MOST_LEAN: f32 = 0.6;
 /// How many lanes out from the route followed a place is looked for, and how many places
 /// to join it.
 const RINGS: usize = 4;
@@ -1509,7 +1506,7 @@ fn corners(p: V3, q: V3, radius: f32) -> Vec<Vec<V3>> {
     let small = |k: usize| d[k].abs() < 2.0 * radius + 1.0;
     for &k in axes.iter().filter(|&&k| small(k)) {
         let rest: Vec<usize> = axes.iter().copied().filter(|&x| x != k).collect();
-        let leans = |on: &[usize]| length(on.iter().fold([0.0; 3], |mut v, &x| { v[x] = d[x]; v })) * MOST_LEAN >= d[k].abs();
+        let leans = |on: &[usize]| length(on.iter().fold([0.0; 3], |mut v, &x| { v[x] = d[x]; v })) * panel::MOST_LEAN >= d[k].abs();
         match rest[..] {
             [a] if leans(&[a]) => groups.push(vec![vec![a, k]]),
             [a, b] => {
@@ -1520,7 +1517,7 @@ fn corners(p: V3, q: V3, radius: f32) -> Vec<Vec<V3>> {
                     if leans(&[second]) {
                         groups.push(vec![vec![first], vec![second, k]]);
                     }
-                    if small(second) && leans(&[first]) && d[first].abs() * MOST_LEAN >= d[second].abs() {
+                    if small(second) && leans(&[first]) && d[first].abs() * panel::MOST_LEAN >= d[second].abs() {
                         groups.push(vec![vec![first, second, k]]);
                     }
                 }
@@ -1546,7 +1543,7 @@ fn corners(p: V3, q: V3, radius: f32) -> Vec<Vec<V3>> {
         [a, b] => across.extend([(a, vec![b]), (b, vec![a])]),
         [a, b, c] => {
             for (along, over, k) in [(a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)] {
-                if small(k) && d[over].abs() * MOST_LEAN >= d[k].abs() {
+                if small(k) && d[over].abs() * panel::MOST_LEAN >= d[k].abs() {
                     across.push((along, vec![over, k]));
                 }
             }
