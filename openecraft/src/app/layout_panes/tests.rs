@@ -119,14 +119,15 @@ fn what_the_ribbon_asks_of_a_route_is_an_edit_with_the_pointer_outside_the_view(
     let (ctx, mut app) = app();
     let mut prj = openecraft_core::sample::demo_project();
     let point = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [100.0, 100.0, 50.0], ..Default::default() };
-    prj.layout.controls.push(RouteControl { key: "-W1".into(), points: vec![point], ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "-W1".into(), points: vec![point], ..Default::default() }, id);
     app.replace_project(prj, None);
     draw(&ctx, &mut app, Vec::new(), all_views);
     assert!(!app.session.has_open_ops());
     app.panel_ui.selected_route = Some("-W1".into());
     app.panel_ui.route_automatically();
     draw(&ctx, &mut app, Vec::new(), all_views);
-    assert!(app.session.prj.layout.controls.is_empty());
+    assert!(app.session.prj.layout.laid().is_empty());
     assert!(app.session.has_open_ops(), "an edit to undo");
 }
 

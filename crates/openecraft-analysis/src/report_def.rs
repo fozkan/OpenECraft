@@ -90,7 +90,7 @@ pub(crate) fn declared(def: &ReportDef, step: Option<StepReads>) -> (Arc<ReadsFn
     (reads, areas, key)
 }
 
-/// The report definitions of a project as reports named by them, for
+/// The report definitions of a project, each as its standards have it, as reports named by them, for
 /// [`openecraft_core::ext::Registry::report_source`]; `steps` are the code steps they may
 /// name. `run` looks its definition up by name in the project it runs on, so a later version of
 /// the project runs the later definition; `reads` holds the definition as this version of the
@@ -101,9 +101,8 @@ pub(crate) fn declared(def: &ReportDef, step: Option<StepReads>) -> (Arc<ReadsFn
 /// step that no plugin has or that failed) gives a table that says why ([`Table::failed`]):
 /// an error would be shown as an empty report.
 pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
-    prj.forms
-        .report_defs
-        .iter()
+    openecraft_core::forms::report_definitions(prj)
+        .into_iter()
         .filter(|d| !d.name.is_empty())
         .map(|d| {
             let (name, steps) = (d.name.clone(), steps.clone());
@@ -115,7 +114,7 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
                 title: Text::Owned(title),
                 keywords: Vec::new(),
                 run: Arc::new(move |prj: &Project, an: &Analysis| {
-                    let table = match prj.forms.report_defs.iter().find(|d| d.name == name) {
+                    let table = match prj.library_report_definition(&name) {
                         Some(d) => run_with(prj, an, d, &steps),
                         None => Err(tr_fmt!("Unknown report: {}", name)),
                     };

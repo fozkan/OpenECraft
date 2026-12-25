@@ -279,6 +279,11 @@ pub fn convert(text: &str) -> Result<(Project, Conversion), String> {
         }
     }
     if from < FORMAT {
+        // 2026.12.24 holds the points of routes laid by hand in the routing rules (roadmap 2.27).
+        let laid = prj.layout.route_rules.iter().filter(|r| r.lays()).count();
+        if laid > 0 {
+            steps.push(tr_fmt!("{} routes laid by hand saved as routing rules", laid));
+        }
         // 2026.12.22 writes the device or cable a holder names by its id (roadmap 2.2b PR 5c).
         let mut bound = prj.complete().into_owned();
         bound.bind_devices();

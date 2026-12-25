@@ -1,0 +1,50 @@
+{
+  "id": "88a87347496a089ed52986d8ded9c8e9",
+  "name": "SE.TM251MDESE",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.TM251MDESE",
+  "item": {
+    "number": "SE.TM251MDESE",
+    "type_number": "TM251MDESE",
+    "order_number": "TM251MDESE",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "EAE - dPAC - Modicon M251 - Processor - 2+1 Ethernet ports - 1 Serial port",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "CPU",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "20,4…28,8 V",
+    "current": "",
+    "power": "32,6…40,4 W",
+    "tech_data": "",
+    "certificates": "",
+    "datasheet": "",
+    "width": 54,
+    "height": 90,
+    "depth": 95,
+    "weight": 0,
+    "mounting": "Mounting DIN rail",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "+24 0V",
+        "description": ""
+      },
+      {
+        "kind": "Generic",
+        "pins": "Ethernet_1.1 Ethernet_1.2 Ethernet_2 Serial USB MiniUSB",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

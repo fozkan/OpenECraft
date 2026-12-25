@@ -310,6 +310,7 @@ pub fn put_scheme(prj: &mut Project, mut scheme: ImportScheme) -> Result<(), Str
         }
     }
     check_scheme(&scheme)?;
+    prj.refuse_shadowed("import_scheme", &scheme.name)?;
     let schemes = &mut prj.integration.import_schemes;
     match schemes.iter_mut().find(|s| s.name == scheme.name) {
         Some(old) => *old = scheme,
@@ -318,16 +319,24 @@ pub fn put_scheme(prj: &mut Project, mut scheme: ImportScheme) -> Result<(), Str
     Ok(())
 }
 
-/// Removes the import scheme of the name; whether there was one.
-pub fn remove_scheme(prj: &mut Project, name: &str) -> bool {
+/// Removes the import scheme of the name from the project's own; whether there was one. Refused for one a standard
+/// shadows.
+pub fn remove_scheme(prj: &mut Project, name: &str) -> Result<bool, String> {
+    prj.refuse_shadowed("import_scheme", name)?;
     let before = prj.integration.import_schemes.len();
     prj.integration.import_schemes.retain(|s| s.name != name);
-    prj.integration.import_schemes.len() != before
+    prj.drop_general_pin("import_scheme", name);
+    Ok(prj.integration.import_schemes.len() != before)
 }
 
-/// The import scheme of the name in the project.
+/// The import schemes of the project, as its standards have them.
+pub fn schemes(prj: &Project) -> Vec<&ImportScheme> {
+    prj.resolved_items("import_scheme", |s| s.import_scheme)
+}
+
+/// The import scheme of the name, as the standards of the project have it.
 pub fn scheme<'a>(prj: &'a Project, name: &str) -> Result<&'a ImportScheme, String> {
-    prj.integration.import_schemes.iter().find(|s| s.name == name).ok_or_else(|| openecraft_i18n::tr_fmt!("No import scheme named {}", name))
+    prj.library_import_scheme(name).ok_or_else(|| openecraft_i18n::tr_fmt!("No import scheme named {}", name))
 }
 
 /// Adds the export profile to the project, or replaces the one of its name; options
@@ -346,6 +355,7 @@ pub fn put_profile(prj: &mut Project, mut profile: ExportProfile) -> Result<(), 
             return Err(openecraft_i18n::tr_fmt!("The replacement {} must be one of the accepted characters", c.replacement));
         }
     }
+    prj.refuse_shadowed("export_profile", &profile.name)?;
     let profiles = &mut prj.integration.export_profiles;
     match profiles.iter_mut().find(|p| p.name == profile.name) {
         Some(old) => *old = profile,
@@ -354,16 +364,24 @@ pub fn put_profile(prj: &mut Project, mut profile: ExportProfile) -> Result<(), 
     Ok(())
 }
 
-/// Removes the export profile of the name; whether there was one.
-pub fn remove_profile(prj: &mut Project, name: &str) -> bool {
+/// Removes the export profile of the name from the project's own; whether there was one. Refused for one a standard
+/// shadows.
+pub fn remove_profile(prj: &mut Project, name: &str) -> Result<bool, String> {
+    prj.refuse_shadowed("export_profile", name)?;
     let before = prj.integration.export_profiles.len();
     prj.integration.export_profiles.retain(|p| p.name != name);
-    prj.integration.export_profiles.len() != before
+    prj.drop_general_pin("export_profile", name);
+    Ok(prj.integration.export_profiles.len() != before)
 }
 
-/// The export profile of the name in the project.
+/// The export profiles of the project, as its standards have them.
+pub fn profiles(prj: &Project) -> Vec<&ExportProfile> {
+    prj.resolved_items("export_profile", |s| s.export_profile)
+}
+
+/// The export profile of the name, as the standards of the project have it.
 pub fn profile<'a>(prj: &'a Project, name: &str) -> Result<&'a ExportProfile, String> {
-    prj.integration.export_profiles.iter().find(|p| p.name == name).ok_or_else(|| openecraft_i18n::tr_fmt!("No export profile named {}", name))
+    prj.library_export_profile(name).ok_or_else(|| openecraft_i18n::tr_fmt!("No export profile named {}", name))
 }
 
 /// The arguments an exporter with the parameters `params` gets from a profile: its

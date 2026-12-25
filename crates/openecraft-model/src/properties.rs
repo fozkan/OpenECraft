@@ -850,6 +850,8 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
             v.trim().is_empty() || pd.is_none_or(|d| d.allows(OverrideLevel::Function))
         });
     }
+    // The table of a standard is the one the formats read: one of its name would change nothing.
+    lib.replacements.retain(|t| prj.shadowed("table", &t.name).is_none());
     // An id with rows but no definition is a removed property's: its rows stay hidden.
     for d in &mut lib.properties {
         if !d.id.is_none() && prj.property_rows.has_prop(d.id) && !prj.property_db.properties.iter().any(|x| x.id == d.id) {

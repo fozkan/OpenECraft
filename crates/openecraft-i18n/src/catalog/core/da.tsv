@@ -1052,6 +1052,7 @@ Kilowatt-hour	Kilowatttime
 Kitchen	Køkken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
+Labeling scheme {} comes from standard {}, further down the list than {}	Mærkningsskemaet {} kommer fra standarden {}, længere nede i listen end {}
 Lamp voltage	Lampespænding
 Languages and dictionary	Sprog og ordbog
 Last column of the page	Sidens sidste kolonne
@@ -1819,9 +1820,12 @@ Remote I/O {} has no controller	Den decentrale I/O {} har ingen controller
 Reopen the last project at start	Åbn det seneste projekt igen ved start
 Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
+Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
+Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
 Report form	Rapportformular
 Report kind	Rapporttype
 Report pages	Rapportsider
+Report scheme {} comes from standard {}, further down the list than {}	Rapportskemaet {} kommer fra standarden {}, længere nede i listen end {}
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} er ikke tilgængelig: plugin'et, der leverer den, er ikke indlæst
 Representation types	Repræsentationstyper
 Residual current circuit breaker 1-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 1-polet + N (RCBO)
@@ -2252,6 +2256,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Tegningen henviser til blokken {}, som den ikke definerer
 The embedded copy of the reference drawing is damaged	Referencetegningens indlejrede kopi er beskadiget
 The embedded document {} is damaged	Det integrerede dokument {} er beskadiget
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Eksportprofilen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	En observatørs øjne er mindst 300 mm over gulvet og under loftet i {} mm højde
 The file is damaged or not a project of Elektroplanung	Filen er beskadiget eller ikke et projekt fra Elektroplanung
 The file is empty	Filen er tom
@@ -2261,6 +2266,8 @@ The first column must be Key	Den første kolonne skal være Key
 The first value of a variable has to be a constant	En variabels startværdi skal være en konstant
 The folder {} already holds the project {}: a split project needs a folder of its own	Mappen {} indeholder allerede projektet {}: et opdelt projekt skal have sin egen mappe
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Mappen {} indeholder filer, der ikke hører til noget projekt ({}): et opdelt projekt skal have sin egen mappe
+The form of the report {} comes from standard {}, further down the list than {}	Formularen til rapporten {} kommer fra standarden {}, længere nede i listen end {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formularen til rapporten {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The format ended with an error	Formatet endte med en fejl
 The formula ends too early	Formlen slutter for tidligt
 The frame takes 0 to less than 1 of a window	Rammen optager 0 til mindre end 1 af et vindue
@@ -2269,6 +2276,7 @@ The function shown by {} is in an inactive option or outside this subproject	Fun
 The function shown by {} is not in the project	Funktionen vist af {} er ikke i projektet
 The glare from the windows at the seat with the most: DGP {}, {}	Blændingen fra vinduerne på pladsen med den kraftigste: DGP {}, {}
 The illuminance outside is above 0	Belysningsstyrken udenfor er over 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Importskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The index of the project names no file layout: it was not written by OpenECraft	Projektets indeks angiver intet fillayout: det er ikke skrevet af OpenECraft
 The input {} has no value	Indgangen {} har ingen værdi
 The input {} is there twice	Indgangen {} findes to gange
@@ -2277,6 +2285,7 @@ The item is no frame in an opening of a side wall	Elementet er ingen ramme i en 
 The key {} is no ID of the form client.counter	Nøglen {} er intet ID af formen client.counter
 The key {} is written more than once	Nøglen {} er skrevet mere end én gang
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Typen af de apparater, der er tegnet som {} i plantegninger: de står i deres rum som apparattilslutningsdåser
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Mærkningsskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The last page cannot be deleted	Den sidste side kan ikke slettes
 The letter code scheme needs a name	Skemaet for bogstavkoder skal have et navn
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Etagerne i etageklemmer: klemmer med samme nummer er lagt på etager i deres rækkefølge
@@ -2338,7 +2347,10 @@ The record of the key {} has the ID {}	Posten for nøglen {} har ID {}
 The record {} belongs in {}	Posten {} hører til i {}
 The reference drawing has no scale	Referencetegningen har ingen skala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Relækredsløbet fra niveau 2 indbygget i et skab med to monteringsniveauer: automatsikring og klemrække på monteringspladen, relæet på en plade på afstandsbolte foran den med egen monteringsskinne og kabelkanal, trykknapper og lamper i døren; ledningerne mellem de to niveauer føres i 3D rundt om pladen og giver deres længder, pladen har sit eget boremønster, og dens afstandsbolte bores i monteringspladen.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Erstatningstabellen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Rapportdefinitionen bruger {}, som denne version af OpenECraft ikke kender: den kræver muligvis en nyere version
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportdefinitionen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The report step {} gave a row with {} values for {} columns	Rapporttrinnet {} gav en række med {} værdier til {} kolonner
 The representation type {} is not active in this project	Repræsentationstypen {} er ikke aktiv i dette projekt
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Den krævede belysningsstyrke kan ikke være negativ, jævnheden ligger mellem 0 og 1
@@ -2348,6 +2360,7 @@ The revision is not approved	Revisionen er ikke godkendt
 The revision is not in review	Revisionen er ikke under gennemsyn
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Rummet med sammenbygningen og dens pumper: pumpemotorer forsynet gennem kabelforskruninger i skabenes tage, en pumpe og en tank på gulvet, kugleventiler og et manometer på væggen og vandkredsløbets DN25-rør ført i 3D langs et rørtracé på væggen.
 The row lies on a released page	Rækken ligger på en frigivet side
+The scheme needs a name	Skemaet skal have et navn
 The separator of join stays its first argument	Separatoren for join forbliver dens første argument
 The slanted walls of {} rooms: they got corners at right angles	De skrå vægge i {} rum: de har fået retvinklede hjørner
 The subproject needs a name	Delprojektet skal have et navn
@@ -2356,6 +2369,7 @@ The symbol has no inputs	Symbolet har ingen indgange
 The symbol has no name.	Symbolet har intet navn.
 The time of day is 0 to 24 hours	Klokkeslættet er 0 til 24 timer
 The time zone is -12 to 14 hours from UTC	Tidszonen er -12 til 14 timer fra UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tegningshovedet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The view {} has no input named {}	Visningen {} har intet input med navnet {}
 The wall zone and the distance of the points cannot be negative	Vægzonen og afstanden mellem punkterne kan ikke være negative
 The weather file has {} of the 8760 hours of a year	Vejrfilen har {} af et års 8760 timer
@@ -2411,6 +2425,7 @@ Timer coil, on- and off-delay	Tidsrelæspole, tiltræknings- og frafaldsforsinke
 Timer coil, on-delay	Tidsrelæspole, tiltrækningsforsinket
 Timer relay coil, off-delay	Spole til tidsrelæ, frafaldsforsinket
 Timer relay coil, on-delay	Spole til tidsrelæ, tiltrækningsforsinket
+Title block {} comes from standard {}, further down the list than {}	Tegningshovedet {} kommer fra standarden {}, længere nede i listen end {}
 Title blocks and report forms	Tegningshoveder og rapportformularer
 To order	Skal bestilles
 Tonne	Ton
@@ -2492,7 +2507,6 @@ Unknown letter-code class: {}	Ukendt bogstavkodeklasse: {}
 Unknown macro	Ukendt makro
 Unknown mounting point: {}	Ukendt monteringspunkt: {}
 Unknown object: {}	Ukendt objekt: {}
-Unknown representation type: {}	Ukendt repræsentationstype: {}
 Unknown revision	Ukendt revision
 Unknown settings level: {}	Ukendt indstillingsniveau: {}
 Unknown symbol '{}'	Ukendt symbol '{}'

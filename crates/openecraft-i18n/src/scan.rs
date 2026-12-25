@@ -34,7 +34,7 @@ pub fn area_of_member(member: &str) -> &'static str {
     let library = member.strip_prefix("crates/openecraft-");
     match member {
         "openecraft" => "editor",
-        "crates/openecraft-api" | "crates/openecraft-plugin-trust" => "plugins",
+        "crates/openecraft-api" | "crates/openecraft-plugin-trust" | "crates/openecraft-wasm" => "plugins",
         "cli" => "cli",
         "crates/openecraft-ui" => "ui",
         "crates/openecraft-i18n" => "common",

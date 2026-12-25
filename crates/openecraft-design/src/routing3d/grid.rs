@@ -202,6 +202,11 @@ struct DuctBox {
 }
 
 impl DuctBox {
+    /// The point lies in the box, `by` inside of its faces.
+    fn holds(&self, q: V3, by: f32) -> bool {
+        (0..3).all(|k| q[k] >= self.lo[k] + by && q[k] <= self.hi[k] - by)
+    }
+
     /// Height of a point above the bottom of the duct (the outside of its base).
     fn height(&self, q: V3) -> f32 {
         if self.down { self.hi[self.depth] - q[self.depth] } else { q[self.depth] - self.lo[self.depth] }
@@ -1557,6 +1562,18 @@ impl Space {
         self.cell_of(q).is_some_and(|i| self.channel(i, req))
     }
 
+    /// [`Space::in_channel`], and in the cable duct itself: not beside it in a cell that reaches
+    /// into it.
+    fn inside_channel(&self, q: V3, req: &Request) -> bool {
+        const TOLERANCE: f32 = 0.5;
+        let Some(idx) = self.cell_of(q).filter(|i| self.channel(*i, req)) else { return false };
+        let inside = |d: &DuctBox| {
+            let (lo, hi) = self.widened((d.lo, d.hi));
+            (0..3).all(|k| q[k] >= lo[k] - TOLERANCE && q[k] <= hi[k] + TOLERANCE)
+        };
+        self.duct_of[idx] == 0 || self.path_for(idx, req).is_some() || self.ducts.iter().any(inside)
+    }
+
     fn channel(&self, idx: usize, req: &Request) -> bool {
         (self.duct[idx] > 0.0 && req.kind != RouteKind::Tube) || self.path_for(idx, req).is_some()
     }
@@ -2417,11 +2434,67 @@ impl Space {
             }
             out.extend([d.lo[axis] - half - 0.1, d.hi[axis] + half + 0.1]);
         }
+        // Between two points in the same duct it stays in that, whatever stands beside it: past
+        // both of them up to its wall for the room of a bend.
+        let around: Vec<&DuctBox> = self.ducts.iter().filter(|d| d.holds(a, -0.1) && d.holds(b, -0.1)).collect();
+        out.retain(|v| around.is_empty() || around.iter().any(|d| *v >= d.lo[axis] && *v <= d.hi[axis]));
+        let past = |v: &f32| *v < a[axis].min(b[axis]) || *v > a[axis].max(b[axis]);
+        out.extend(around.iter().filter(|d| axis == 3 - d.axis - d.depth).flat_map(|d| [d.lo[axis] + half + 0.1, d.hi[axis] - half - 0.1]).filter(past));
         let off = |v: &f32| (v - a[axis]).abs().min((v - b[axis]).abs());
         out.sort_by(|x, y| off(x).total_cmp(&off(y)));
         out.dedup_by(|x, y| (*x - *y).abs() < 0.5);
         out.truncate(8);
         out
+    }
+
+    /// The cable duct `q` lies in between its walls (not in a slot of one) and `other` does not.
+    fn duct_of_point(&self, q: V3, other: V3) -> Option<&DuctBox> {
+        self.ducts.iter().find(|d| d.holds(q, 1.0) && !d.holds(other, -0.1))
+    }
+
+    /// Both points lie in the same cable duct.
+    pub(super) fn in_one_duct(&self, a: V3, b: V3) -> bool {
+        self.ducts.iter().any(|d| d.holds(a, -0.1) && d.holds(b, -0.1))
+    }
+
+    /// Where a route (half thickness `half`) from `from` goes into the cable duct its point `q`
+    /// lies in: before the slot next to where it comes from, and behind that between the walls;
+    /// level with the point (true), or along one of the walls for the room of a bend at it.
+    pub(super) fn duct_entries(&self, from: V3, q: V3, half: f32) -> Vec<([V3; 2], bool)> {
+        let Some(d) = self.duct_of_point(q, from) else { return Vec::new() };
+        let side = 3 - d.axis - d.depth;
+        let len = d.hi[d.axis] - d.lo[d.axis];
+        let along = d.lo[d.axis] + super::manual::slot_near(len, from[d.axis] - d.lo[d.axis]);
+        let height = d.height(q).max(d.rim + half + 0.5).min(d.top - half);
+        let place = |across: f32| {
+            let mut v = q;
+            v[d.axis] = along;
+            v[side] = across;
+            v[d.depth] = if d.down { d.hi[d.depth] - height } else { d.lo[d.depth] + height };
+            v
+        };
+        let walls = [(d.lo[side], -1.0, from[side] <= q[side]), (d.hi[side], 1.0, from[side] >= q[side])];
+        let within = [(q[side], true), (d.lo[side] + half + 0.1, false), (d.hi[side] - half - 0.1, false)];
+        walls.into_iter().filter(|w| w.2).flat_map(|(wall, out, _)| within.map(|(to, level)| ([place(wall + out * (half + 0.1)), place(to)], level))).collect()
+    }
+
+    /// How far a route along `points` runs close beside the cable duct one of its ends lies in,
+    /// along it instead of in it.
+    pub(super) fn along_duct(&self, points: &[V3]) -> f32 {
+        let (a, b) = (points[0], points[points.len() - 1]);
+        let Some(d) = self.duct_of_point(b, a).or_else(|| self.duct_of_point(a, b)) else { return 0.0 };
+        let beside = |s: &[V3]| {
+            // The part of it between the ends of the duct: before them it is not beside it.
+            let run = s[1][d.axis] - s[0][d.axis];
+            if run.abs() <= 0.9 * dist(s[0], s[1]) {
+                return 0.0;
+            }
+            let at = |v: f32| ((v - s[0][d.axis]) / run).clamp(0.0, 1.0);
+            let (t0, t1) = (at(d.lo[d.axis]), at(d.hi[d.axis]));
+            let middle = add(s[0], scale(sub(s[1], s[0]), 0.5 * (t0 + t1)));
+            if d.holds(middle, -self.cell) && !d.holds(middle, 0.0) { (t1 - t0).abs() * dist(s[0], s[1]) } else { 0.0 }
+        };
+        points.windows(2).map(beside).sum()
     }
 
     /// The stretch from `a` to `b` keeps off the cable duct `d` (number `i`), or runs in
@@ -2497,7 +2570,7 @@ impl Space {
         for s in points.windows(2) {
             let length = dist(s[0], s[1]);
             let n = (length / (self.cell * 0.5)).ceil().max(1.0) as usize;
-            let out = (0..n).filter(|i| !self.in_channel(add(s[0], scale(sub(s[1], s[0]), (*i as f32 + 0.5) / n as f32)), req)).count();
+            let out = (0..n).filter(|i| !self.inside_channel(add(s[0], scale(sub(s[1], s[0]), (*i as f32 + 0.5) / n as f32)), req)).count();
             free += length * out as f32 / n as f32;
         }
         Way { cells: self.cells_along(&points), points, free }
@@ -2781,7 +2854,8 @@ pub fn corner_radii(points: &[V3], radius: f32) -> Vec<f32> {
 /// Stretches of a polyline between two bends shorter than `least`: between corners
 /// of the grid (the short ways from the ends onto it and out of the nozzles are no
 /// bends), not counting the lane changes with an S-bend (a stretch between two bends
-/// that turn it back into the direction it came).
+/// that turn it back into the direction it came). A stretch that goes straight on out of a
+/// nozzle has one bend only: it needs half of `least`.
 pub fn close_bends(points: &[V3], least: f32) -> usize {
     let sign = |v: f32| if v > 1e-3 { 1 } else if v < -1e-3 { -1 } else { 0 };
     let heading = |a: V3, b: V3| [0, 1, 2].map(|i| sign(b[i] - a[i]));
@@ -2794,7 +2868,8 @@ pub fn close_bends(points: &[V3], least: f32) -> usize {
         .filter(|&i| {
             // The stretch from corner i to corner i + 1.
             let (before, along, after) = (heading(points[i - 1], points[i]), heading(points[i], points[i + 1]), heading(points[i + 1], points[i + 2]));
-            along_axis(before) && along_axis(along) && along_axis(after) && before != after && dist(points[i], points[i + 1]) < least
+            let bends = usize::from(before != along) + usize::from(along != after);
+            along_axis(before) && along_axis(along) && along_axis(after) && before != after && dist(points[i], points[i + 1]) < least * bends as f32 / 2.0
         })
         .count()
 }

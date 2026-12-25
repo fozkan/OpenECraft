@@ -42,12 +42,16 @@ impl System {
                 self.b.swap(k, pivot);
             }
             let inv = self.a[k * n + k].recip();
+            // A group of a potential over many pages has hundreds of nodes, each joined to a few:
+            // only the columns the pivot row has are eliminated. Every zero here is +0 (made by
+            // `add` from +0 and kept by `-=`), and x - f·(+0) is x for any x, so this is exact.
+            let cols: Vec<usize> = (k..n).filter(|&c| !self.a[k * n + c].is_zero()).collect();
             for r in k + 1..n {
                 let f = self.a[r * n + k] * inv;
                 if f.is_zero() {
                     continue;
                 }
-                for c in k..n {
+                for &c in &cols {
                     let v = self.a[k * n + c];
                     self.a[r * n + c] -= f * v;
                 }

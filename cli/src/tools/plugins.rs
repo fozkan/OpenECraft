@@ -4,10 +4,15 @@ use super::{optional, param, Args, Kind, Tool};
 use crate::parts_server::{Http, Transport};
 use crate::session::Session;
 use openecraft_api::install::{Installed, Installer};
+use openecraft_api::trust::{brief, candidate, one_line, Candidate, Gate, Verdict};
 use openecraft_api::{coded, ErrorKind, Origin};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-use openecraft_plugin_trust::signature::SecretKey;
+use openecraft_plugin_trust::answers::{self, Answer};
+use openecraft_plugin_trust::files::Files;
+use openecraft_plugin_trust::signature::{self, SecretKey};
+use openecraft_plugin_trust::Trust;
 use serde_json::{json, Value};
+use std::path::{Path, PathBuf};
 
 pub static TOOLS: &[Tool] = &[Tool {
     name: "plugins",
@@ -26,7 +31,7 @@ pub static TOOLS: &[Tool] = &[Tool {
     run: plugin_pane,
 }, Tool {
     name: "plugin_install",
-    help: tr_const!("Installs an external plugin on this computer from a Git repository (its newest version tag), a folder or a ZIP archive; it is loaded from the next start on and runs with the rights of the user"),
+    help: tr_const!("Installs an external plugin on this computer from a Git repository (its newest version tag), a folder or a ZIP archive; the command line loads it once the user trusts it (plugin_trust), and it runs with the rights of the user"),
     params: &[
         param("source", Kind::Str, tr_const!("Address or path of the Git repository (a folder of it may follow: <repository>/folder), folder or ZIP archive")),
         optional("folder", Kind::Str, tr_const!("Folder of the plugin in the source")).no_file(),
@@ -53,6 +58,16 @@ pub static TOOLS: &[Tool] = &[Tool {
     needs_project: false,
     run: plugin_uninstall,
 }, Tool {
+    name: "plugin_trust",
+    help: tr_const!("Shows the external plugins of this computer and what they may do, and keeps with digest that the user trusts one, or with decline that not; an update has another digest and asks again"),
+    params: &[
+        optional("id", Kind::Str, tr_const!("Id of the plugin (default: all)")),
+        optional("digest", Kind::Str, tr_const!("Digest of the plugin as shown: the answer is for exactly this content")),
+        optional("decline", Kind::Bool, tr_const!("Do not trust the plugin: it is not loaded, and no note asks again")),
+    ],
+    needs_project: false,
+    run: plugin_trust,
+}, Tool {
     name: "plugin_key",
     help: tr_const!("Makes a key that signs plugins: writes the secret key to a new file, which nobody else may get, and answers the public key"),
     params: &[param("path", Kind::Str, tr_const!("New file of the secret key, outside the folder of the plugin"))],
@@ -69,7 +84,7 @@ pub static TOOLS: &[Tool] = &[Tool {
 const VERSION: &str = tr_const!("Tag of the Git repository (default: the highest version, without tags the default branch)");
 
 /// The tools that install, remove and sign plugins: the command line starts no external plugin for them.
-pub const MANAGE: [&str; 6] = ["plugin_install", "plugin_list", "plugin_update", "plugin_uninstall", "plugin_key", "plugin_sign"];
+pub const MANAGE: [&str; 7] = ["plugin_install", "plugin_list", "plugin_update", "plugin_uninstall", "plugin_key", "plugin_sign", "plugin_trust"];
 
 fn download(url: &str) -> Result<Vec<u8>, String> {
     let answer = Http.fetch(&openecraft_client::ehttp::Request::get(url)).map_err(|e| tr_fmt!("Cannot read {}: {}", url, e))?;
@@ -91,6 +106,137 @@ fn by_the_user(s: &Session) -> Result<(), String> {
         return Err(coded(ErrorKind::Refused, tr("Only the command line installs, updates and removes plugins").to_string()));
     }
     Ok(())
+}
+
+/// The answers of the user; those of a file that cannot be read are missing, so its plugins ask.
+fn trust_of(s: &Session) -> (Trust, Option<String>) {
+    let read = s.trusted_plugins.as_deref().map_or(Ok(Vec::new()), answers::read);
+    let error = read.as_ref().err().cloned();
+    (Trust { answers: answers::by_digest(&read.unwrap_or_default()), ..Default::default() }, error)
+}
+
+/// The folders whose plugins need an answer of the user.
+fn folders(s: &Session) -> Vec<PathBuf> {
+    s.plugin_folders.iter().cloned().chain(s.plugins_dir.clone().filter(|d| d.is_dir())).collect()
+}
+
+/// Loads the external plugins the user trusts, and those of the folder `named` in the command itself, which is the answer
+/// for this run. What to tell the user: errors, and once for each plugin nobody answered for.
+pub fn load(s: &mut Session, named: Option<&Path>) -> Vec<String> {
+    let (trust, error) = trust_of(s);
+    for dir in folders(s) {
+        s.plugins.load_dir(&dir, &trust);
+    }
+    if let Some(dir) = named {
+        s.plugins.load_dir(dir, &Trust::signatures_only());
+    }
+    let asks = s.plugins.held_plugins.iter().filter(|h| !h.question.declined).map(|h| {
+        let id = brief(&h.plugin.info.id);
+        tr_fmt!("The plugin {} in {} is not loaded, because you have not said yet whether you trust it: openecraft-cli plugin trust {}", id, one_line(&h.plugin.dir.display().to_string()), id)
+    });
+    error.into_iter().chain(s.plugins.errors.iter().cloned()).chain(asks).collect()
+}
+
+/// What an agent must not write: a plugin of the folders loaded, and the answers of the user.
+pub fn kept_from_agents(s: &Session, named: Option<&Path>) -> crate::mcp::Limits {
+    let mut plugins: Vec<PathBuf> = s.plugins_dir.clone().into_iter().chain(s.plugin_folders.iter().cloned()).chain(named.map(Path::to_path_buf)).collect();
+    // A plugin linked into one of the folders lies elsewhere.
+    plugins.extend(plugins.clone().iter().filter_map(|d| openecraft_api::plugin_dirs(d).ok()).flatten());
+    crate::mcp::Limits { root: None, plugins, answers: s.trusted_plugins.clone() }
+}
+
+/// A plugin as `plugin_trust` shows it, without starting it.
+struct Look {
+    plugin: Candidate,
+    /// `trusted`, `declined`, `unanswered` or `refused`.
+    state: &'static str,
+    digest: Option<String>,
+    signed_by: Option<String>,
+    error: Option<String>,
+}
+
+fn look(trust: &Trust, dir: &Path) -> Result<Look, String> {
+    let plugin = candidate(dir)?;
+    let files = Files::read(dir);
+    let signed_by = files.as_ref().ok().and_then(|f| signature::signer(dir, f).ok().flatten()).map(|k| k.text());
+    let digest = files.ok().map(|f| f.digest().to_string());
+    let (state, error) = match trust.verdict(&plugin) {
+        Verdict::Load(_) => ("trusted", None),
+        Verdict::Ask(q) if q.declined => ("declined", None),
+        Verdict::Ask(_) => ("unanswered", None),
+        Verdict::Refuse(e) => ("refused", Some(e)),
+    };
+    Ok(Look { plugin, state, digest, signed_by, error })
+}
+
+fn plugin_trust(s: &mut Session, a: &Args) -> Result<Value, String> {
+    if s.origin == openecraft_core::engine::Origin::Mcp {
+        return Err(coded(ErrorKind::Refused, tr("Only the user says which plugins to trust, on the command line").to_string()));
+    }
+    let (trust, error) = trust_of(s);
+    if let Some(e) = error {
+        return Err(e);
+    }
+    let (mut found, mut errors) = (Vec::new(), Vec::new());
+    for dir in folders(s) {
+        let dirs = openecraft_api::plugin_dirs(&dir).unwrap_or_else(|e| {
+            errors.push(e);
+            Vec::new()
+        });
+        for dir in dirs {
+            match look(&trust, &dir) {
+                Ok(l) if a.str("id").is_none_or(|id| id == l.plugin.info.id) => found.push(l),
+                Ok(_) => {}
+                Err(e) => errors.push(e),
+            }
+        }
+    }
+    if let (Some(id), true) = (a.str("id"), found.is_empty()) {
+        return Err(coded(ErrorKind::NotFound, [vec![tr_fmt!("Unknown plugin: {}", id)], errors].concat().join("\n")));
+    }
+    let Some(digest) = a.str("digest").map(str::trim) else {
+        if a.flag("decline") {
+            return Err(tr("Name the digest of the plugin, which plugin trust shows").to_string());
+        }
+        let records = installer(s).and_then(|i| i.installed()).unwrap_or_default();
+        let source = |l: &Look| records.iter().find(|r| s.plugins_dir.as_ref().is_some_and(|d| d.join(&r.id) == l.plugin.dir)).map(|r| r.source.clone());
+        let list: Vec<Value> = found.iter().map(|l| question(l, source(l))).collect();
+        return Ok(json!({ "plugins": list, "errors": errors }));
+    };
+    let of = found.iter().find(|l| l.digest.as_deref().is_some_and(|d| d.eq_ignore_ascii_case(digest)));
+    let l = of.ok_or_else(|| coded(ErrorKind::NotFound, tr("No plugin has this digest: its files may have changed since it was shown").to_string()))?;
+    if let Some(e) = &l.error {
+        return Err(e.clone());
+    }
+    let path = s.trusted_plugins.as_ref().ok_or_else(|| tr("No data folder on this computer to keep the answer in").to_string())?;
+    let (id, trusted) = (brief(&l.plugin.info.id), !a.flag("decline"));
+    answers::keep(path, Answer { digest: l.digest.clone().unwrap_or_default(), trusted, id: id.clone(), version: brief(&l.plugin.info.version) })?;
+    Ok(json!({ "id": id, "digest": l.digest, "trust": if trusted { "trusted" } else { "declined" } }))
+}
+
+/// What the user has to know about a plugin to answer for it. All texts are those of the plugin.
+fn question(l: &Look, source: Option<String>) -> Value {
+    let (p, id) = (&l.plugin, brief(&l.plugin.info.id));
+    let mut v = json!({
+        "id": id,
+        "name": brief(openecraft_api::params::text(&p.info.name)),
+        "version": brief(&p.info.version),
+        "says_its_author_is": brief(&p.author),
+        "folder": one_line(&p.dir.display().to_string()),
+        "source": source.map(|s| one_line(&s)),
+        "starts": p.run.iter().map(|a| one_line(a)).collect::<Vec<_>>(),
+        "may": p.abilities.text(),
+        "signed_by_key": l.signed_by,
+        "digest": l.digest,
+        "trust": l.state,
+    });
+    match (&l.error, &l.digest) {
+        (Some(e), _) => v["error"] = json!(e),
+        (None, Some(digest)) if l.state != "trusted" => v["to_trust_it"] = json!(format!("openecraft-cli plugin trust {id} --digest {digest}")),
+        (None, Some(digest)) => v["to_withdraw_it"] = json!(format!("openecraft-cli plugin trust {id} --digest {digest} --decline")),
+        _ => {}
+    }
+    v
 }
 
 /// A signature says who stands for a plugin: an agent gives none and gets no key.
@@ -132,13 +278,23 @@ fn plugin_sign(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let text = std::fs::read_to_string(&file).map_err(|e| tr_fmt!("Cannot read {}: {}", a.req("key"), openecraft_i18n::io_error(&e)))?;
     let key = SecretKey::parse(&text)?;
-    let digest = openecraft_plugin_trust::signature::sign(std::path::Path::new(a.req("folder")), &key)?;
+    let digest = signature::sign(Path::new(a.req("folder")), &key)?;
     Ok(json!({ "folder": a.req("folder"), "digest": digest, "public_key": key.public().text() }))
 }
 
-fn shown(installer: &Installer, plugin: &Installed) -> Value {
+fn shown(s: &Session, installer: &Installer, plugin: &Installed) -> Value {
     let mut v = json!(plugin);
-    v["path"] = installer.plugin_dir(&plugin.id).display().to_string().into();
+    let dir = installer.plugin_dir(&plugin.id);
+    v["path"] = dir.display().to_string().into();
+    match look(&trust_of(s).0, &dir) {
+        Ok(l) => {
+            v["trust"] = l.state.into();
+            if let Some(e) = l.error {
+                v["error"] = e.into();
+            }
+        }
+        Err(e) => v["error"] = e.into(),
+    }
     v
 }
 
@@ -146,17 +302,14 @@ fn plugin_install(s: &mut Session, a: &Args) -> Result<Value, String> {
     by_the_user(s)?;
     let installer = installer(s)?;
     let plugin = installer.install(a.req("source"), a.str("folder").unwrap_or_default(), a.str("version"))?;
-    Ok(shown(&installer, &plugin))
+    Ok(shown(s, &installer, &plugin))
 }
 
 fn plugin_list(s: &mut Session, a: &Args) -> Result<Value, String> {
     let installer = installer(s)?;
     let mut out = Vec::new();
     for plugin in installer.installed()? {
-        let mut v = shown(&installer, &plugin);
-        if let Err(e) = openecraft_api::trust::candidate(&installer.plugin_dir(&plugin.id)) {
-            v["error"] = e.into();
-        }
+        let mut v = shown(s, &installer, &plugin);
         // A source that does not answer does not hide the others.
         if a.flag("check") {
             match installer.newer(&plugin.id) {
@@ -174,7 +327,7 @@ fn plugin_update(s: &mut Session, a: &Args) -> Result<Value, String> {
     let installer = installer(s)?;
     if let Some(id) = a.str("id") {
         let updated = installer.update(id, a.str("version"))?;
-        return Ok(json!({ "updated": updated.iter().map(|p| shown(&installer, p)).collect::<Vec<_>>() }));
+        return Ok(json!({ "updated": updated.iter().map(|p| shown(s, &installer, p)).collect::<Vec<_>>() }));
     }
     if a.str("version").is_some() {
         return Err(tr("Name the plugin the version is for").to_string());
@@ -182,7 +335,7 @@ fn plugin_update(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (mut updated, mut errors) = (Vec::new(), Vec::new());
     for plugin in installer.installed()? {
         match installer.update(&plugin.id, None) {
-            Ok(new) => updated.extend(new.iter().map(|p| shown(&installer, p))),
+            Ok(new) => updated.extend(new.iter().map(|p| shown(s, &installer, p))),
             Err(e) => errors.push(json!({ "id": plugin.id, "error": e })),
         }
     }
@@ -243,7 +396,12 @@ fn plugins(s: &mut Session, a: &Args) -> Result<Value, String> {
             })
         })
         .collect();
-    Ok(json!({ "plugins": list, "errors": s.plugins.errors }))
+    let held: Vec<Value> = s.plugins.held_plugins.iter().map(|h| json!({ "id": brief(&h.plugin.info.id), "folder": h.plugin.dir.display().to_string(), "trust": if h.question.declined { "declined" } else { "unanswered" } })).collect();
+    let mut out = json!({ "plugins": list, "errors": s.plugins.errors });
+    if !held.is_empty() {
+        out["not_trusted"] = held.into();
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

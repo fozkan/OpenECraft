@@ -97,8 +97,8 @@ fn renaming_keeps_blocks_schemes_and_pages_together() {
     assert!(rename_block(&mut prj, "Strips", "Terminals"));
     assert_eq!(report_pages(&prj, Some("Terminals")).len(), 1);
     assert!(report_pages(&prj, Some("Strips")).is_empty());
-    assert!(forms::rename_scheme(&mut prj, ReportKind::TerminalDiagram, "A", "Workshop"));
-    assert!(!forms::rename_scheme(&mut prj, ReportKind::DeviceList, "Workshop", "B"), "scheme of another report");
+    forms::rename_scheme(&mut prj, ReportKind::TerminalDiagram, "A", "Workshop").unwrap();
+    assert!(forms::rename_scheme(&mut prj, ReportKind::DeviceList, "Workshop", "B").is_err(), "scheme of another report");
     assert_eq!(prj.report_blocks[0].scheme, "Workshop");
     let page = report_pages(&prj, Some("Terminals"))[0];
     assert_eq!(prj.pages[page].report.as_ref().unwrap().scheme, "Workshop");

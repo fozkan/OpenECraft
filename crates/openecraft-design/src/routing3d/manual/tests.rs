@@ -10,7 +10,9 @@ fn led(key: &str, xs: &[f32], follow: Option<&str>) -> RouteControl {
 }
 
 fn layout(controls: Vec<RouteControl>) -> Layout {
-    Layout { controls, ..Default::default() }
+    let mut l = Layout::default();
+    controls.into_iter().zip(1..).for_each(|(c, id)| l.set_control(c, id));
+    l
 }
 
 fn xs(h: &Hand) -> Vec<f32> {
@@ -251,13 +253,29 @@ fn duct_frame() -> Project {
 }
 
 fn laid(ends: [V3; 2], leave: [V3; 2], straight: f32, half: f32, radius: f32, stops: &[V3]) -> (Led, f32) {
-    let prj = duct_frame();
+    laid_in(&duct_frame(), ends, leave, straight, half, radius, stops, None)
+}
+
+fn laid_beside(ends: [V3; 2], leave: [V3; 2], straight: f32, half: f32, radius: f32, stops: &[V3], beside: Option<&Beside>) -> (Led, f32) {
+    let mut prj = duct_frame();
+    if beside.is_some() {
+        // Devices up to the door between the ducts.
+        for (n, (x, y, w, h)) in [(80.0, 40.0, 170.0, 475.0), (310.0, 395.0, 130.0, 120.0), (482.0, 395.0, 90.0, 120.0), (310.0, 255.0, 260.0, 85.0)].into_iter().enumerate() {
+            prj.layout.enclosures[0].items.push(PanelItem { id: 300 + n as u64, kind: ItemKind::Device, x, y, z: 2.5, w, h, d: 330.0, ..Default::default() });
+        }
+    }
+    laid_in(&prj, ends, leave, straight, half, radius, stops, beside)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn laid_in(prj: &Project, ends: [V3; 2], leave: [V3; 2], straight: f32, half: f32, radius: f32, stops: &[V3], beside: Option<&Beside>) -> (Led, f32) {
     let rules = RoutingRules::default();
-    let mut space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &rules);
+    let mut space = Space::build(prj, &[0], &panel::positions(&prj.layout), &rules);
     let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[200], at: ends, leave, out: [0.0; 2], straight: [0.0, straight], area: 9.6, turn: radius, half, avoid: &[] };
     space.keep_ways_out(ends[0], ends[1], &req);
     let stops: Vec<Stop> = stops.iter().enumerate().map(|(number, at)| Stop { number, at: *at, slant: false, joint: None }).collect();
-    Laying { space: &space, req: &req, radius, rules: &rules, others: &[] }.best_through(ends[0], ends[1], &stops, false, None).unwrap()
+    let others: Vec<Laid> = beside.iter().map(|b| Laid { points: b.line.clone(), half: b.half }).collect();
+    Laying { space: &space, req: &req, radius, rules: &rules, others: &others }.best_through(ends[0], ends[1], &stops, false, beside.map_or(&[][..], std::slice::from_ref)).unwrap()
 }
 
 /// From a slot to a terminal beside it: where the bend has no room for its radius behind the
@@ -278,5 +296,105 @@ fn a_wire_runs_straight_through_the_duct_to_a_slot_beside_its_terminal() {
         let (l, _) = laid([[294.0, 346.0, 96.0], [347.3, 367.7, 72.8]], [[0.0; 3], [0.0, 0.0, 1.0]], 0.0, 1.75, 14.0, &[[299.0, 368.0, z], [299.0, 402.0, z], [354.0, 402.0, z], [353.1, 384.0, z]]);
         assert!(l.way.points.iter().all(|q| q[1] < 402.1), "z {z}: {:?}", l.way.points);
         assert!(l.tight.is_empty() && l.missed.is_empty(), "z {z}: {l:?}");
+    }
+}
+
+/// The other one begins between the devices outside of the ducts: the wire comes to it in the
+/// duct, not out of that to its start and back, and stays beside it up to its own end.
+#[test]
+fn a_wire_joins_the_one_it_follows_in_the_duct() {
+    let line = [[472.0, 446.0, 68.0], [472.0, 420.0, 68.0], [470.0, 396.0, 68.0], [536.0, 396.0, 69.0], [624.0, 396.0, 70.0], [624.0, 101.0, 70.0], [597.0, 101.0, 70.0], [467.0, 100.0, 70.0]];
+    for (half, leave) in [(1.0, [0.0; 3]), (1.25, [0.0; 3]), (1.25, [0.0, 0.0, 1.0]), (1.5, [0.0, 0.0, 1.0]), (2.0, [0.0; 3])] {
+        let beside = Beside { line: line.to_vec(), half, before: 0, from: None, to: None };
+        let (l, r) = laid_beside([[68.0, 483.0, 168.0], [467.0, 100.0, 90.0]], [[0.0, 0.0, 1.0], leave], 0.0, half, 8.0 * half, &[], Some(&beside));
+        let points = &l.way.points;
+        assert!(l.beside && r == 8.0 * half, "{half}: {l:?}");
+        let first = points.iter().position(|q| q[0] > 318.0 && q[1] > 384.0 && q[1] < 415.0).unwrap();
+        assert!(points[first..].iter().all(|q| q[1] < 416.0), "{half}: {points:?}");
+        assert!(points.windows(3).all(|p| angle(sub(p[1], p[0]), sub(p[2], p[1])) < 2.36), "{half}: {points:?}");
+        let along = nearest_along(points, [624.0, 396.0, 70.0])..nearest_along(points, [624.0, 101.0, 70.0]);
+        assert!(between(points, along.start, along.end).iter().all(|q| q[0] > 600.0), "{half}: {points:?}");
+    }
+}
+
+/// A slot that goes along with a device to about the middle of two slots takes the one beside
+/// the terminal, not the one a finger farther on.
+#[test]
+fn a_slot_between_two_goes_to_the_one_beside_the_connection_point() {
+    let (len, step) = (279.8, panel::duct_fingers(279.8).1);
+    let slot = |k: f32| slot_near(len, 35.6 + k * step);
+    assert_eq!(slot_beside(len, 55.6, None), slot(2.0));
+    assert_eq!(slot_beside(len, 55.6, Some(49.8)), slot(1.0));
+    assert_eq!(slot_beside(len, 55.6, Some(62.0)), slot(2.0));
+    // As near to the one as to the other.
+    assert_eq!(slot_beside(len, 55.6, Some(55.0)), slot(2.0));
+    // Near to a slot it stays that.
+    assert_eq!(slot_beside(len, slot(2.0) - 1.0, Some(49.8)), slot(2.0));
+}
+
+/// Between two points in the same duct a wire stays in it: it does not go out through the wall
+/// across from its slot and in again.
+#[test]
+fn a_wire_stays_in_the_duct_between_the_end_of_its_sheath_and_its_slot() {
+    let bare = duct_frame();
+    // A device beside the duct is nothing it has to get round.
+    let mut with = duct_frame();
+    with.layout.enclosures[0].items.push(PanelItem { id: 400, kind: ItemKind::Device, x: 310.0, y: 405.0, w: 130.0, h: 110.0, d: 100.0, ..Default::default() });
+    for (prj, (slot, end)) in [&bare, &with].into_iter().flat_map(|prj| [(379.2, 372.5), (392.2, 382.9), (366.1, 362.1)].map(|x| (prj, x))) {
+        let (l, r) = laid_in(prj, [[354.0, 400.0, 30.5], [end, 367.7, 72.8]], [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], 0.0, 1.75, 14.1, &[[slot, 384.0, 88.0]], None);
+        assert!(l.missed.is_empty() && l.way.points.iter().all(|q| q[1] < 415.0), "{slot}: {l:?}");
+        assert_eq!(r, 14.1, "{slot}: {l:?}");
+    }
+}
+
+/// Close beside a cable duct is not in it, though its first cells reach out to there.
+#[test]
+fn a_way_beside_a_duct_runs_outside_of_it() {
+    let prj = duct_frame();
+    let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &RoutingRules::default());
+    let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[], at: [[0.0; 3]; 2], leave: [[0.0; 3]; 2], out: [0.0; 2], straight: [0.0; 2], area: 9.6, turn: 11.8, half: 1.5, avoid: &[] };
+    let outside = |y: f32| space.way_along(vec![[62.5, y, 56.1], [262.5, y, 56.1]], &req).free;
+    assert_eq!([540.0, 550.0, 558.0].map(outside), [200.0; 3]);
+    assert_eq!([561.0, 592.7, 624.0].map(outside), [0.0; 3]);
+}
+
+/// To a point between the walls of a cable duct a wire runs in the duct, not close beside it to
+/// where the point is.
+#[test]
+fn a_wire_to_a_point_in_a_duct_runs_in_the_duct() {
+    let mut prj = duct_frame();
+    prj.layout.enclosures[0].items.push(PanelItem { id: 200, kind: ItemKind::Device, x: 40.0, y: 331.0, z: 17.5, w: 210.0, h: 170.0, d: 136.0, ..Default::default() });
+    for (x, y, z) in [(315.0, 592.7, 50.0), (250.0, 592.7, 80.0), (400.0, 580.0, 60.0)] {
+        let start = [68.0, 482.7, 167.5];
+        let (l, r) = laid_in(&prj, [start, [466.7, 100.0, 89.9]], [[0.0, 0.0, 1.0], [0.0; 3]], 0.0, 1.5, 11.8, &[[x, y, z]], None);
+        let points = &l.way.points;
+        let to = nearest_along(points, [x, y, z]);
+        let beside: f32 = between(points, 0.0, to).windows(2).filter(|s| s.iter().all(|q| q[1] > 530.0 && q[1] < 559.5)).map(|s| (s[1][0] - s[0][0]).abs()).sum();
+        assert!(l.missed.is_empty() && l.automatic.is_empty() && r == 11.8 && beside < 25.0, "{x} {y} {z}: {beside} {l:?}");
+    }
+}
+
+/// From a point in a cable duct close to its open end a wire runs straight out of that to a
+/// point behind it, not out and at once down beside the end.
+#[test]
+fn a_wire_runs_straight_out_of_the_end_of_a_duct() {
+    let stops = [[304.0, 592.0, 60.0], [70.0, 592.0, 60.0], [4.0, 660.0, 80.0], [4.0, 660.0, 330.0]];
+    let (l, _) = laid([[304.0, 396.0, 60.0], [110.0, 660.0, 330.0]], [[0.0; 3]; 2], 0.0, 1.5, 11.8, &stops);
+    let bend = l.way.points.iter().find(|q| q[0] < 70.0).unwrap();
+    assert!((bend[0] - 4.0).abs() < 0.1 && (bend[1] - 592.0).abs() < 0.1, "{:?}", l.way.points);
+}
+
+/// A route that begins on the lane already, with no room to join it farther on, has no way to
+/// it that could bend.
+#[test]
+fn a_way_onto_a_lane_from_its_own_start_needs_no_bend() {
+    let prj = duct_frame();
+    let rules = RoutingRules::default();
+    let space = Space::build(&prj, &[0], &panel::positions(&prj.layout), &rules);
+    let (start, end) = ([1000.0, 300.0, 200.0], [1040.0, 300.0, 200.0]);
+    let req = Request { kind: RouteKind::Wire, class: Default::default(), ignore: &[], at: [start, end], leave: [[0.0; 3]; 2], out: [0.0; 2], straight: [0.0; 2], area: 9.6, turn: 11.8, half: 1.5, avoid: &[] };
+    let laying = Laying { space: &space, req: &req, radius: 11.8, rules: &rules, others: &[] };
+    for i in [0, 1] {
+        assert!(laying.join(i, start, false, &[start, end], 0.0).is_none_or(|w| w.2 == 0.0));
     }
 }

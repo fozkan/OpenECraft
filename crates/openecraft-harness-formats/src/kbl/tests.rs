@@ -380,7 +380,8 @@ mod plug_housing {
         pair_circuit(&mut prj);
         assign(&mut prj, "-X10", plug_part("ACME.M12-4F", 4));
         prj.harnesses.push(Harness { id: 99, tag: "-WH1".into(), length: 1.0, ..Default::default() });
-        crate::harness::assign(&mut prj, "-X10:1", "-K1:A1", "-WH1");
+        let key = crate::netlist::keys_of(&prj, &[("-X10:1".into(), "-K1:A1".into())])[0].unwrap();
+    crate::harness::assign(&mut prj, key, "-WH1");
         let kbl = export(&prj, &Analysis::build(&prj), None).unwrap();
         let housing = kbl.split("<Connector_housing ").find(|h| h.contains("<Part_number>ACME.M12-4F</Part_number>")).expect(&kbl);
         // All four pins of the part are cavities, also the unused ones.

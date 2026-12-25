@@ -332,3 +332,45 @@ fn a_value_changed_on_both_sides_stays_unless_the_host_overwrites_it() {
     let unknown = json!({ "profile": "Nope" }).as_object().unwrap().clone();
     assert!(propose(&prj, &an, file.as_bytes(), &Args(&unknown)).unwrap_err().contains("Nope"));
 }
+
+#[test]
+fn an_export_finds_a_profile_only_a_standard_has_without_a_master_library() {
+    use openecraft_core::model::integration::{ExportProfile, ImportScheme};
+    let (p, mut prj) = crate::builtin::step_testing::setup();
+    let acme = prj.standards.libraries.entry("acme".into()).or_default();
+    acme.export_profile.push(ExportProfile { name: "Devices".into(), exporter: "device_list".into(), ..ExportProfile::default() });
+    acme.import_scheme.push(ImportScheme { name: "ERP".into(), system: "erp".into(), ..ImportScheme::default() });
+    let args = json!({ "profile": "Devices" }).as_object().unwrap().clone();
+    let export = |prj: &openecraft_core::model::Project| crate::output::export_content(&p, None, prj, &crate::params::Args(&args), None);
+    assert!(export(&prj).is_err(), "acme is not in the list");
+    prj.standards.order = vec!["acme".into()];
+    assert!(export(&prj).unwrap().text().unwrap().lines().next().unwrap().contains("tag"));
+
+    // The lists name the standard; what acme shadows is neither written nor removed.
+    let mut work = prj.clone();
+    let mut call = |name: &str, args: serde_json::Value| {
+        let command = p.command(name).unwrap().clone();
+        p.run(&command, &mut work, args.as_object().unwrap())
+    };
+    let listed = call("list_export_profiles", json!({})).unwrap();
+    assert_eq!((&listed["profiles"][0]["name"], &listed["profiles"][0]["standard"]), (&json!("Devices"), &json!("acme")));
+    assert_eq!(call("list_import_schemes", json!({})).unwrap()["schemes"][0]["standard"], "acme");
+    for (name, args) in [
+        ("set_export_profile", json!({ "profile": { "name": "Devices", "exporter": "plc_table" } })),
+        ("remove_export_profile", json!({ "name": "Devices" })),
+        ("set_import_scheme", json!({ "scheme": { "name": "ERP", "key": { "column": "Tag" } } })),
+        ("remove_import_scheme", json!({ "name": "ERP" })),
+    ] {
+        let refused = call(name, args).unwrap_err();
+        assert!(refused.contains("acme"), "{name}: {refused}");
+    }
+    // The count is that of the list: acme's and the project's own.
+    let set = call("set_export_profile", json!({ "profile": { "name": "Own", "exporter": "device_list" } })).unwrap();
+    assert_eq!(set["profiles"], 2);
+
+    // The standards of the project win over the master library of General.
+    let fs = openecraft_core::fsys::MemoryFs::default();
+    let dir = company_library(&fs);
+    prj.standards.masters.insert("general".into(), dir.to_string_lossy().into_owned());
+    assert_eq!(super::import_scheme(&fs, &prj, "ERP").unwrap().key.column, "", "acme's, not the master's");
+}

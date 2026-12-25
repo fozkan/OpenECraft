@@ -155,3 +155,17 @@ fn a_row_whose_designation_is_gone_takes_a_free_one() {
     assert!(!saved.contains("color") && !saved.contains("cross_section"), "{saved}");
     assert_eq!(serde_json::from_str::<Core>(&serde_json::to_string(&c.core_rows[0]).unwrap()).unwrap(), c.core_rows[0]);
 }
+
+/// Plan 2.29, PR 4: the medium of a line is stored by its key and left out for a cable, so a file
+/// of cables only is unchanged.
+#[test]
+fn the_medium_of_a_line_survives_a_round_trip_and_a_cable_writes_none() {
+    let mut c = cable();
+    assert!(!serde_json::to_string(&c).unwrap().contains("media"));
+    c.media = LineMedia::Hose;
+    let text = serde_json::to_string(&c).unwrap();
+    assert!(text.contains("\"media\":\"hose\""), "{text}");
+    assert_eq!(serde_json::from_str::<Cable>(&text).unwrap(), c);
+    assert_eq!(LineMedia::ALL.map(|m| LineMedia::from_key(m.key())), LineMedia::ALL.map(Some));
+    assert_eq!(LineMedia::ALL.map(LineMedia::is_fluid), [false, false, true, true, false]);
+}

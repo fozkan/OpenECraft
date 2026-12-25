@@ -212,6 +212,17 @@ groups as the `data/` files ([plan 3.25](3-25-readable-files.md)), devices by Ob
 properties) of their own; `of_typed` emits the record key. Connections become a query per page merged with early
 cut-off; "conns" is no longer reset on every build; `Durability::High` only for libraries and symbols. Test: a device
 edit recomputes the connections of the pages that show that device only.
+Status (2026-12-24): built but for two parts. The rows of the device table are inputs by record, and the connections read
+the parts of the devices placed part by part only (they place their symbols). The panel queries take the parts of the
+devices and the strips as inputs of their own, and an enclosure is wired and weighed from the rows of its own devices.
+What neither reads (project data, names, presentation, lengths of cables) is no part of "rest" (`netlist::queries::rest`).
+Edits at 2,000 pages with 127 enclosures of 200 devices, before and after: description of a device 51.8 s and 1.4 s, its
+parts 53.7 s and 1.4 s, length of a cable 62.0 s and 1.3 s, project data 56.3 s and 1.5 s; about 1 s of what is left is
+the 3D routing.
+Left: cables and strips are still one input each in "rest", so an edit of what the connections read of one (a cross
+section, a link) computes every page again; and the connections of a page read the whole netlist, so an edit that
+changes it computes those of every page and, where they differ, the wiring of every line-up (a symbol moved off its
+wires: 27 s there, 20 s of it the wiring).
 
 **PR E5 (M to L). Shared pages and groups.** Pages and record groups are held as `Arc` and copied on write
 (`Arc::make_mut`), so query inputs, `History`, `Snapshot` and the writer share them; `set_input` compares pointers
@@ -233,7 +244,8 @@ from the cached page results. Tests: reopening an unchanged 2,000-page project c
 **PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
 a number of revisions (they are recomputable) and inputs of removed pages are evicted (done in #763:
 `Db::remove_inputs` drops an input and every result read from it; the netlist, index and routing databases call it
-for the keys that disappeared, the panel and report databases do not yet). Decided 2026-12-03, replacing "decide in C1" of the risks. Test: removing
+for the keys that disappeared, since 2026-12-24 the panel database too; the report database has no input of a page).
+Left: the size accounting and the results of pages not shown. Decided 2026-12-03, replacing "decide in C1" of the risks. Test: removing
 500 pages frees their inputs; memory after an hour of edits stays within a bound.
 
 ## Parallelism and dependencies

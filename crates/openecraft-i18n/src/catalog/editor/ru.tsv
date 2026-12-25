@@ -3026,6 +3026,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Первая главная функция и блок устройства, а не список всех; вспомогательные контакты главной функции перечисляются всегда
 The folder holds no project folder (.oecproj file).	В папке нет папки проекта (файла .oecproj).
 The folder holds several project folders: choose the folder of one of them.	В папке несколько папок проектов: выберите папку одного из них.
+The form comes from the standard {}: make a new scheme of it to change it	Форма взята из стандарта {}: чтобы изменить её, создайте из неё новую схему
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
 The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего
@@ -3035,6 +3036,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Часы использования с жалюзи, как они заданы
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Освещённость снаружи, которой достигает половина светлых часов года в этом месте; 0: неизвестна, помещения требуют коэффициент естественной освещённости своего назначения
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Освещённость под открытым пасмурным небом, при которой помещения показаны со светильниками и дневным светом вместе
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Схема импорта взята из стандарта {}: дайте ей другое имя, чтобы сохранить её как собственную схему проекта
 The input reads its connection again, the output follows the program	Вход снова считывает своё подключение, выход управляется программой
 The installation file {} could not be read and switches nothing	Файл установки {} не удалось прочитать, он ничего не переключает
 The installation file {} has a value of update_check OpenECraft does not know: {}	Файл установки {} содержит значение update_check, которого OpenECraft не знает: {}
@@ -3042,6 +3044,7 @@ The installation file {} has settings OpenECraft does not know: {}	Файл ус
 The items are selected and moved together	Элементы выделяются и перемещаются вместе
 The items selected on the page go along with the request	Выделенные на листе элементы прилагаются к запросу
 The key {} cannot be written in a format.	Ключ {} нельзя записать в формате.
+The labeling scheme comes from the standard {}: copy it to change it	Схема маркировки взята из стандарта {}: чтобы изменить, скопируйте её
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Последнее сохранение не удалось: {}. Ваши изменения не сохранены на сервере проектов; автоматическое сохранение повторит попытку.
 The level whose rooms the lighting view shows, or all levels beside each other	Уровень, помещения которого показывает вид освещения, или все уровни рядом
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Уровни листов, сгруппированных по структуре: навигатор, закладки PDF, содержание и сортировка. Без уровней листы группируются по полному обозначению.
@@ -3152,6 +3155,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Отчёт «Итоги по каналам и рейкам (хлысты)» также перечисляет шины систем сборных шин
 The report as tables and report pages	Протокол в виде таблиц и страниц отчётов
 The report block has changed	Блок отчёта изменился
+The report definition comes from the standard {}: give it another name to store it as the project's own	Определение отчёта взято из стандарта {}: дайте ему другое имя, чтобы сохранить его как собственное определение проекта
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Лента с вкладкой Файл заменяет меню; Ctrl+Shift+P находит любую команду.
 The room has no window to the sky	У помещения нет окна на небо
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Помещение или светильник, выбранные на виде освещения: назначение, требуемая освещённость, рабочая плоскость и коэффициенты отражения помещения; место, подвес, поворот и свет светильника
@@ -3197,6 +3201,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	В тексте ошибка: исправьте её на вкладке «Текст», чтобы изменить его элементы.
 The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
 The timing diagram follows this value now	Временная диаграмма теперь отслеживает это значение
+The title block comes from the standard {}: copy it to change it	Основная надпись взята из стандарта {}: скопируйте её, чтобы изменить
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление
@@ -3628,6 +3633,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (заблокировано пользователем {})
 {} (no such device)	{} (нет такого устройства)
 {} (not placed in the layout)	{} (не размещено в компоновке)
+{} (profile of the standard {})	{} (профиль стандарта {})
 {} (project server, revision {})	{} (сервер проектов, ревизия {})
 {} (revision {})	{} (ревизия {})
 {} (standard {})	{} (стандарт {})

@@ -2928,6 +2928,7 @@ The face of the cabinet the sheet is parallel to: its place and its distance are
 The file could not be imported as parts.	无法将该文件作为部件导入。
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	该文件不属于读取部件所支持的任何格式：CSV、JSON、BMEcat、EPLAN XML、EDZ 或机柜配置器的 ZIP 包。
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	第一个主功能和设备框，而不是全部列表；主功能的辅助触点总是列出
+The form comes from the standard {}: make a new scheme of it to change it	表单来自标准 {}：要更改它，请用它新建方案
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
 The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级
@@ -2937,6 +2938,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	遮阳帘按设定时的使用小时数
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	当地一年中日光小时的一半所达到的室外照度；0：未知，房间按其用途要求采光系数
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	开阔阴天天空下的照度，房间据此连同灯具和日光一起显示
+The import scheme comes from the standard {}: give it another name to store it as the project's own	导入方案来自标准 {}：请为其指定其他名称，以便存为项目自己的方案
 The input reads its connection again, the output follows the program	输入重新读取其连接，输出跟随程序
 The installation file {} could not be read and switches nothing	无法读取安装文件 {}，它不会更改任何设置
 The installation file {} has a value of update_check OpenECraft does not know: {}	安装文件 {} 的 update_check 值 OpenECraft 不认识：{}
@@ -2944,6 +2946,7 @@ The installation file {} has settings OpenECraft does not know: {}	安装文件 
 The items are selected and moved together	这些元素将一起被选择和移动
 The items selected on the page go along with the request	页上所选对象随请求一起发送
 The key {} cannot be written in a format.	键 {} 无法写入格式。
+The labeling scheme comes from the standard {}: copy it to change it	标记方案来自标准 {}：复制后才能更改
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	上次保存失败：{}。您的更改未保存到项目服务器；自动保存将重试。
 The level whose rooms the lighting view shows, or all levels beside each other	照明视图显示其房间的楼层，或并排显示所有楼层
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	按结构分组的页的层级：导航器、PDF 书签、目录和排序。没有层级时，页按其完整标识分组。
@@ -3047,6 +3050,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	报表 线槽和导轨汇总 (定尺根数) 也列出母线系统的母线
 The report as tables and report pages	以表格和报表页显示报告
 The report block has changed	报表块已更改
+The report definition comes from the standard {}: give it another name to store it as the project's own	报表定义来自标准 {}：请为其指定其他名称，以便存为项目自己的定义
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	带“文件”选项卡的功能区取代了菜单；Ctrl+Shift+P 可查找任意命令。
 The room has no window to the sky	房间没有通向天空的窗
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	在照明视图中选取的房间或灯具：房间的用途、要求照度、工作面和反射率；灯具的位置、悬吊、旋转和光线
@@ -3091,6 +3095,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	文本有错误：请在“文本”选项卡中更正后再编辑其元素。
 The time on the clocks of the place: drag it through the day	当地时钟的时间：拖动它即可贯穿一天
 The timing diagram follows this value now	时序图现在跟踪此值
+The title block comes from the standard {}: copy it to change it	标题栏来自标准 {}：复制后再更改
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败
@@ -3510,6 +3515,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{}（已被 {} 锁定）
 {} (no such device)	{}（设备不存在）
 {} (not placed in the layout)	{}（未放置在布局中）
+{} (profile of the standard {})	{}（标准 {} 的配置）
 {} (project server, revision {})	{}（项目服务器，修订 {}）
 {} (revision {})	{}（修订 {}）
 {} (standard {})	{}（标准 {}）

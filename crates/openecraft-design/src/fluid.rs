@@ -233,19 +233,46 @@ pub fn config_of(prj: &Project, net: &Net) -> HoseConfig {
     crate::wirenum::wires_of(prj, net).iter().find_map(|w| w.hose.clone()).unwrap_or_default()
 }
 
+/// The keys of the hoses of the project (`open`: netlist with the terminal sides apart), one per
+/// pair of ports a hose joins: what the cores of hose and pipe lines carry.
+pub fn hose_keys(prj: &Project, open: &Netlist) -> Vec<crate::model::connection::ConnectionKey> {
+    let pairs = open.nets.iter().filter(|n| n.fluid && !n.mixed).flat_map(|net| chained_pins(prj, net).windows(2).map(|p| (p[0], p[1])).collect::<Vec<_>>());
+    pairs.map(|(a, b)| crate::netlist::connection_key(prj, a, b)).collect()
+}
+
+/// The hose number of each connection a core of a hose or pipe line carries (plan 2.29, PR 4):
+/// the line's tag, with the core's designation (`-H1:2`) where the line has several cores. The row of a
+/// core the line no longer has numbers nothing (`cable_cores` reports it).
+pub fn line_numbers(prj: &Project) -> std::collections::HashMap<crate::model::connection::ConnectionKey, String> {
+    let mut out = std::collections::HashMap::new();
+    for c in prj.cables.iter().filter(|c| c.media.is_fluid()) {
+        let cores = c.core_list();
+        let several = cores.len() > 1;
+        for r in c.core_rows.iter().filter(|r| cores.contains(&r.name)) {
+            if let Some(key) = r.connection {
+                out.entry(key).or_insert_with(|| if several { format!("{}:{}", c.tag, r.name) } else { c.tag.clone() });
+            }
+        }
+    }
+    out
+}
+
 /// All hoses of the project in schematic order (`open`: netlist with the terminal
 /// sides apart).
 pub fn hoses(prj: &Project, open: &Netlist) -> Vec<Hose> {
     let mut out = Vec::new();
     let points = crate::model::connection::Index::all(prj);
+    let lines = line_numbers(prj);
     for net in open.nets.iter().filter(|n| n.fluid && !n.mixed) {
         let pins = chained_pins(prj, net);
         let (medium, size, color, length) = props_of(prj, net);
         let config = config_of(prj, net);
         let number = crate::wirenum::number_in(prj, &points, net);
         for pair in pins.windows(2) {
+            let key = crate::netlist::connection_key(prj, pair[0], pair[1]);
             out.push(Hose {
-                number: number.clone(),
+                number: lines.get(&key).cloned().unwrap_or_else(|| number.clone()),
+                key,
                 net: net.name.clone(),
                 a: pair[0],
                 b: pair[1],
@@ -403,7 +430,11 @@ pub type Problem = (Severity, String, Option<(usize, u64)>);
 /// A hose (or tube, pipe) between two ports.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hose {
+    /// The line's tag where a core of a hose or pipe line carries the hose, otherwise
+    /// the number of its net.
     pub number: String,
+    /// The connection of its two ports, which a core of a line carries ([`line_numbers`]).
+    pub key: crate::model::connection::ConnectionKey,
     /// Fluid net (`F1` …).
     pub net: String,
     pub a: PinRef,

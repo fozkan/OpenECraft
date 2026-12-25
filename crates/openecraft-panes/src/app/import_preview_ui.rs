@@ -367,7 +367,7 @@ impl ImportPreviewUi {
 
     /// Removes the scheme of the name from the project as one undo step named `remove_import_scheme`.
     pub fn remove_scheme(&mut self, session: &mut Session, name: &str) -> Result<String, String> {
-        edit_copy(session, "remove_import_scheme", |prj| if interchange::remove_scheme(prj, name) { Ok(()) } else { Err(tr_fmt!("No import scheme named {}", name)) })?;
+        edit_copy(session, "remove_import_scheme", |prj| if interchange::remove_scheme(prj, name)? { Ok(()) } else { Err(tr_fmt!("No import scheme named {}", name)) })?;
         if self.scheme == name {
             self.choose_scheme("");
         }
@@ -698,8 +698,9 @@ fn scheme_bar(session: &mut Session, st: &mut ImportPreviewUi, ui: &mut egui::Ui
             if ui.selectable_label(st.scheme.is_empty(), tr("(none: columns tag, id, description, part)")).clicked() {
                 chosen = Some(String::new());
             }
-            for s in &session.prj.integration.import_schemes {
-                if ui.selectable_label(st.scheme == s.name, &s.name).clicked() {
+            for s in interchange::schemes(&session.prj) {
+                let label = session.prj.shadowed("import_scheme", &s.name).map_or_else(|| s.name.clone(), |standard| tr_fmt!("{} (standard {})", s.name, standard));
+                if ui.selectable_label(st.scheme == s.name, label).clicked() {
                     chosen = Some(s.name.clone());
                 }
             }
@@ -719,7 +720,13 @@ fn scheme_bar(session: &mut Session, st: &mut ImportPreviewUi, ui: &mut egui::Ui
     let mut save = false;
     let mut remove = None;
     if let Some(draft) = &mut st.draft {
-        match scheme_editor(ui, draft, &columns, session.prj.integration.import_schemes.iter().any(|s| s.name == draft.name)) {
+        let shadowed = session.prj.shadowed("import_scheme", draft.name.trim());
+        if let Some(standard) = shadowed {
+            ui.colored_label(crate::style::lock(), tr_fmt!("The import scheme comes from the standard {}: give it another name to store it as the project's own", standard));
+        }
+        // The project's own can be deleted, also one kept in front of a standard's by a pin.
+        let stored = shadowed.is_none() && interchange::scheme(&session.prj, &draft.name).is_ok();
+        match scheme_editor(ui, draft, &columns, stored) {
             Some(SchemeClick::Save) => save = true,
             Some(SchemeClick::Remove) => remove = Some(draft.name.clone()),
             Some(SchemeClick::Close) => st.draft = None,

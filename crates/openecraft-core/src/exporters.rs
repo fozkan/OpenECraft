@@ -31,7 +31,7 @@ pub const ROOM: Param = optional("room", Kind::Str, tr_const!("Room (location, e
 
 fn marking_scheme(prj: &Project, a: &Args) -> Result<crate::marking::Scheme, String> {
     let name = a.str("scheme").filter(|s| !s.trim().is_empty());
-    crate::marking::scheme(&prj.marking, name).ok_or_else(|| tr_fmt!("No labeling scheme named {}", name.unwrap_or_default()))
+    crate::marking::scheme(prj, name).ok_or_else(|| tr_fmt!("No labeling scheme named {}", name.unwrap_or_default()))
 }
 
 pub fn page_index(prj: &Project, a: &Args) -> Result<Option<usize>, String> {

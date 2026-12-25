@@ -81,6 +81,7 @@ pub fn enclosure_weight(prj: &Project, e: &Enclosure) -> Weight {
     if !e.is_assembly() && !e.is_room() {
         physical.insert((e.device_tag.as_str(), e.part.as_str()));
     }
+    let _strips = strips::keep_strips(prj, &e.items.iter().filter(|i| i.kind == ItemKind::Device).map(|i| i.tag.as_str()).collect());
     let mut devices: Vec<&str> = Vec::new();
     for it in &e.items {
         let item = |w: &mut Weight, qty: f32| match it.part.is_empty() {

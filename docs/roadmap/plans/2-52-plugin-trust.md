@@ -112,6 +112,8 @@ what it may do; a signature that does not match is refused; covered by tests.
 
 - **Trust is no sandbox.** It decides who may start. A process plugin that was trusted has all rights of the user, also to
   these files.
+- **An agent with a shell is the user.** The refusals hold for the MCP server. A program that can run commands as the user can
+  run `plugin trust` too.
 - **A signature has no end date.** For an id outside the set an old version signed by the company still loads. The company
   withdraws it by naming the plugin in the set, or by taking the key out, which ends the trust in everything the key signed.
 - **The check before a start guards against accidental and simple changes.** A program that already runs with the user's

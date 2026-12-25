@@ -169,6 +169,22 @@ fn a_plugin_whose_api_range_excludes_the_host_is_refused_and_the_installed_versi
 }
 
 #[test]
+fn a_wasm_plugin_is_installed_and_one_that_wants_an_unknown_capability_leaves_it() {
+    let tmp = Temp::new("wasm");
+    let (from, installer) = (tmp.0.join("source"), tmp.installer());
+    let write = |version: &str, capability: &str| {
+        std::fs::create_dir_all(&from).unwrap();
+        std::fs::write(from.join(external::MANIFEST), format!(r#"{{ "id": "notes", "name": "Test", "version": "{version}", "wasm": "notes.wasm", "capabilities": ["{capability}"] }}"#)).unwrap();
+    };
+    write("1", "read_project");
+    installer.install(&from.display().to_string(), "", None).unwrap();
+    write("2", "read_files");
+    let e = installer.update("notes", None).unwrap_err();
+    assert!(e.contains("read_files") && kind_of(&e) == ErrorKind::NeedsUpgrade, "{e}");
+    assert_eq!(installer.installed().unwrap()[0].version, "1");
+}
+
+#[test]
 fn ids_that_are_no_folder_of_their_own_are_refused() {
     let tmp = Temp::new("ids");
     let (from, installer) = (tmp.0.join("source"), tmp.installer());

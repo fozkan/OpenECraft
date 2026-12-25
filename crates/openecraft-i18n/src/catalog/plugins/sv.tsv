@@ -17,6 +17,7 @@ A report definition named {} exists already	Det finns redan en rapportdefinition
 A segment cannot be moved below itself	Ett segment kan inte flyttas under sig självt
 A segment needs two different nodes	Ett avsnitt behöver två olika noder
 A standard cannot hold {} yet: only {}	En standard kan inte innehålla {} ännu: bara {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	En standard kan inte innehålla {}: objekt av denna typ hör till anläggningen eller till detta projekt oavsett standard. Endast {} kan höra till en standard
 A view definition as JSON instead of view, as define_view takes it; it is not stored	En vydefinition som JSON i stället för view, så som define_view tar den; den lagras inte
 A wire needs at least two points	En ledning behöver minst två punkter
 A year without a file, made up of clear, partly cloudy and overcast days	Ett år utan fil, sammansatt av klara, delvis molniga och mulna dagar
@@ -565,6 +566,7 @@ Item ids	Objekt-ID:n
 Item numbers	Objektnummer
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Objekt {} finns i skåpslayouten: ändra det med set_panel_item eller place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Objekt som ritas markerade och som centre_view visar (i redigeraren: som standard markeringen)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Objekt av dessa typer hör till anläggningen eller till detta projekt oavsett standard: en ändring av listan får inte ändra delar, anslutningar eller data
 Its name	Dess namn
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Slå ihop med apparaten med den nya beteckningen om den finns: funktioner, artiklar och data går till den (standard av)
 Jumper number	Bygelnummer
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Projektets nyckeltal oc
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projektets nyckeltal: sidor, symboler, ledningar, apparater, artiklar, kablar och kontrollresultat
 Key of a project symbol (list_symbols)	Nyckel för en projektsymbol (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Nyckel för den inbyggda typ vars sidor får ta den (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Objektets nyckel: dess namn; project för plotstilstabellen; nyckeln till en symbol
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Objektets nyckel: dess namn; project för plotstilstabellen; nyckeln till en symbol; rapportens namn för dess formulär, <report>/<scheme> för ett rapportschema
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Nyckel för det dragna elementet: kabelns beteckning, hose:från|till för ett rör, från|till för en ledning
 Key of the type	Typens nyckel
 Key of the type (list_page_types)	Typens nyckel (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Kretskortets KiCad-nätlista (innehållet i .net-filen)
 KiCad symbol library: the content of a .kicad_sym	KiCad-symbolbibliotek (innehållet i .kicad_sym-filen)
 Kind of furniture: desk, shelf, partition or machine	Typ av möbel: desk, shelf, partition eller machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Typ av biblioteksobjekt som en standard kan innehålla: plot_frame, macro, page_template, plot_style_table eller symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Typ av biblioteksobjekt som en standard kan innehålla, så som can_hold i list_standards anger den: t.ex. plot_frame, title_block eller symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Typ av biblioteksobjekt som list_numbering_schemes kallar den, t.ex. symbol, function_definition, part, plot_frame (numren på makrona i en makrobiblioteksfil: list_macros)
 Kind: machining, punching or busbar	Typ: machining, punching eller busbar
 Known length of the cable in m (taken instead of the 3D route)	Känd längd på kabeln i m (används i stället för 3D-dragningen)
@@ -1466,6 +1468,7 @@ The items would leave the page	Objekten skulle hamna utanför sidan
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Objektets nyckel; för att lossa även fästningens ID, som list_library_items anger det
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektets nyckel i den här datorns register, under vilken uppgivna nummer antecknas (standard: projektet som dator-ID:t hör till)
 The kind of the item, e.g. part, symbol or title_block	Objektets typ, t.ex. part, symbol eller title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Märkningsschemat {} är valt för exporten av märkningen: efter denna ändring skulle ingen standard i projektet ha det
 The length must not be negative	Längden får inte vara negativ
 The library items of the project with their IDs and content hashes	Projektets biblioteksobjekt med deras ID:n och innehållshashar
 The line of a crossing is vertical or horizontal, not {}	En korsnings linje är vertical eller horizontal, inte {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	Den andra sidans pr
 The reference drawing {} has no layer {}	Referensritningen {} har inget lager {}
 The reference point of the plot has no latitude and longitude: give both	Tomtens referenspunkt saknar latitud och longitud: ange båda
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områdena som innehåller en punkt eller en symbol, det innersta först, och strukturen som gäller där
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Ersättningstabellen {} används av formatet för {}: efter denna ändring skulle ingen standard i projektet ha den
+The report definition {} is used by {}: after this change no standard of the project would have it	Rapportdefinitionen {} används av {}: efter denna ändring skulle ingen standard i projektet ha den
+The report scheme {} is used by {}: after this change no standard of the project would have it	Rapportschemat {} används av {}: efter denna ändring skulle ingen standard i projektet ha det
 The rotation must be 0, 90, 180 or 270	Rotationen måste vara 0, 90, 180 eller 270
 The scheme names columns the report does not have: {}	Schemat nämner kolumner som rapporten inte har: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel av dagsljuset som smutsen lämnar på fönstrens glas, över 0 upp till 1 (standard 0,9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	En ko
 The text height must be at least 0.5 mm	Texthöjden måste vara minst 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Texten som skrivits i varje inmatning i vyn, efter dess namn, t.ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Tiden för en rörelse måste ligga mellan 0,01 och 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Namnrutan {} används av sidorna {}: efter denna ändring skulle ingen standard i projektet ha den
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Ett hörns två armar, lodrät och vågrät, t.ex. down left (standard: efter ledarna där, annars down right)
 The value must be a number	Värdet måste vara ett tal
 The value of the input {} must be a text	Värdet på inmatningen {} måste vara en text

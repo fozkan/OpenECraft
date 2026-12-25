@@ -17,6 +17,7 @@ A report definition named {} exists already	{} adlı bir rapor tanımı zaten va
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Bir standart {} içeremez: bu türdeki öğeler, standart ne olursa olsun tesise veya bu projeye aittir. Bir standarda yalnızca {} ait olabilir
 A view definition as JSON instead of view, as define_view takes it; it is not stored	view yerine JSON olarak bir görünüm tanımı, define_view komutunun aldığı gibi; saklanmaz
 A wire needs at least two points	Bir tel en az iki nokta gerektirir
 A year without a file, made up of clear, partly cloudy and overcast days	Dosyasız bir yıl; açık, parçalı bulutlu ve kapalı günlerden oluşur
@@ -566,6 +567,7 @@ Item ids	Öğe kimlikleri
 Item numbers	Öğe numaraları
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	{} öğesi pano yerleşiminde: set_panel_item veya place_panel_device ile değiştirin
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Seçili olarak çizilen öğeler, centre_view bunları gösterir (düzenleyicide: varsayılan olarak seçim)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Bu türlerdeki öğeler, standart ne olursa olsun tesise veya bu projeye aittir: listenin değiştirilmesi parçaları, bağlantıları veya verileri değiştirmemelidir
 Its name	Adı
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Varsa yeni etiketin cihazıyla birleştirir: fonksiyonlar, parçalar ve veriler ona geçer (varsayılan kapalı)
 Jumper number	Köprü numarası
@@ -577,7 +579,7 @@ Key figures of the project and a list of its device tags	Projenin temel gösterg
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Projenin temel göstergeleri: sayfalar, semboller, teller, cihazlar, parçalar, kablolar ve kontrol sonuçları
 Key of a project symbol (list_symbols)	Bir proje sembolünün anahtarı (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sayfaları bu tipi alabilecek yerleşik tipin anahtarı (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Öğenin anahtarı: adı; çizim stili tablosu için project; bir sembolün anahtarı
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Öğenin anahtarı: adı; çizim stili tablosu için project; bir sembolün anahtarı; formu için raporun adı, rapor düzeni için <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Döşenen öğenin anahtarı: kablo etiketi, tüp için hose:nereden|nereye, tel için nereden|nereye
 Key of the type	Tipin anahtarı
 Key of the type (list_page_types)	Tipin anahtarı (list_page_types)
@@ -588,7 +590,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Kartın KiCad net listesi (.net dosyasının içeriği)
 KiCad symbol library: the content of a .kicad_sym	KiCad sembol kütüphanesi (.kicad_sym dosyasının içeriği)
 Kind of furniture: desk, shelf, partition or machine	Mobilya türü: desk, shelf, partition veya machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Bir standardın içerebileceği kütüphane öğesi türü: plot_frame, macro, page_template, plot_style_table veya symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Bir standardın içerebileceği kütüphane öğesi türü, list_standards içindeki can_hold alanındaki adıyla: örn. plot_frame, title_block veya symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes tarafından adlandırıldığı şekliyle kütüphane öğesi türü, ör. symbol, function_definition, part, plot_frame (bir makro kütüphanesi dosyasındaki makroların numaraları: list_macros)
 Kind: machining, punching or busbar	Tür: machining, punching veya busbar
 Known length of the cable in m (taken instead of the 3D route)	Kablonun m cinsinden bilinen uzunluğu (3D güzergah yerine kullanılır)
@@ -1469,6 +1471,7 @@ The items would leave the page	Öğeler sayfanın dışına çıkar
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Öğenin anahtarı; sabitlemeyi kaldırmak için list_library_items'ın verdiği sabitleme kimliği de
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Bırakılan numaraların kaydedildiği, bu bilgisayarın kaydındaki proje anahtarı (varsayılan: bilgisayar kimliğinin ait olduğu proje)
 The kind of the item, e.g. part, symbol or title_block	Öğenin türü, örn. part, symbol veya title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Etiketleme şeması {} işaretlemenin dışa aktarımı için seçili: bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The length must not be negative	Uzunluk negatif olamaz
 The library items of the project with their IDs and content hashes	Projenin kütüphane öğeleri, kimlikleri ve içerik özetleriyle
 The line of a crossing is vertical or horizontal, not {}	Bir kesişmenin çizgisi vertical veya horizontal olur, {} değil
@@ -1500,6 +1503,9 @@ The project of the other side, as the JSON of a project file	Diğer tarafın pro
 The reference drawing {} has no layer {}	{} referans çiziminde {} katmanı yok
 The reference point of the plot has no latitude and longitude: give both	Arsanın referans noktasının enlemi ve boylamı yok: ikisini de verin
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Bir noktayı veya sembolü içeren bölgeler, en içteki önce, ve orada geçerli olan yapı
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Değiştirme tablosu {} şunların biçiminde kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
+The report definition {} is used by {}: after this change no standard of the project would have it	Rapor tanımı {} şunlar tarafından kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
+The report scheme {} is used by {}: after this change no standard of the project would have it	Rapor düzeni {} şunlar tarafından kullanılıyor: {}. Bu değişiklikten sonra projenin hiçbir standardında bulunmaz
 The rotation must be 0, 90, 180 or 270	Döndürme 0, 90, 180 veya 270 olmalıdır
 The scheme names columns the report does not have: {}	Düzen, raporda olmayan sütunları adlandırıyor: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Pencerelerin camındaki kirin bıraktığı gün ışığı payı, 0'ın üzerinde 1'e kadar (varsayılan 0,9)
@@ -1514,6 +1520,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Bir k
 The text height must be at least 0.5 mm	Metin yüksekliği en az 0,5 mm olmalıdır
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Görünümün her girişine yazılan metin, girişin adına göre, ör. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Bir hareketin süresi 0,01 ile 3600 s arasında olmalıdır
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Antet {}, {} sayfaları tarafından kullanılıyor: bu değişiklikten sonra projenin hiçbir standardında olmazdı
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Bir köşenin dikey ve yatay iki kolu, örn. down left (varsayılan: oradaki tellere göre, yoksa down right)
 The value must be a number	Değer bir sayı olmalıdır
 The value of the input {} must be a text	{} girişinin değeri bir metin olmalıdır

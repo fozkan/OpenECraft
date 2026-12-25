@@ -258,7 +258,9 @@ pub struct FrozenLeg {
     pub points: Vec<V3>,
 }
 
-/// How a wire, cable or tube is laid by hand; one without it is laid by the automatic
+/// How a wire, cable or tube is laid by hand, as the routing reads it: put together from the
+/// routing rule that lays it ([`RouteRule::lays`]) and its [`RouteSetting`]
+/// ([`super::panel::Layout::control`]); one without it is laid by the automatic
 /// routing. Either it is led through control points (added on its route or placed one
 /// after the other in the panel layout), in order from its start to its end, or it
 /// follows another route side by side. It keeps its bend radius and clear of everything.
@@ -277,6 +279,10 @@ pub struct RouteControl {
     /// points it could take over.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub follow: Option<super::device_ref::RouteText>,
+    /// The routes it runs beside further on, after `follow`, in order: each between the next pair of joints of
+    /// `points` ([`joint_stretches`]); the automatic routing lays the way between two of these stretches.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub then: Vec<super::device_ref::RouteText>,
     /// Its layer in the cable ducts: it lies under the routes of higher layers and over those
     /// of lower ones. 0: that of all routes nothing is set for.
     #[serde(skip_serializing_if = "super::is_zero")]
@@ -291,9 +297,207 @@ fn unstripped(strip: &[Option<ControlPoint>; 2]) -> bool {
     *strip == [None; 2]
 }
 
+/// What is set for one route beside the routing rules: nothing of it leads the route.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RouteSetting {
+    pub key: super::device_ref::RouteText,
+    /// [`RouteControl::layer`].
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub layer: i32,
+    /// [`RouteControl::strip`].
+    #[serde(skip_serializing_if = "unstripped")]
+    pub strip: [Option<ControlPoint>; 2],
+    /// The points of files before format 2026.12.24, steps of a rule since ([`points_to_rules`]).
+    #[serde(skip_serializing)]
+    pub(crate) points: Vec<ControlPoint>,
+    #[serde(skip_serializing)]
+    pub(crate) slant_end: bool,
+    #[serde(skip_serializing)]
+    pub(crate) follow: Option<super::device_ref::RouteText>,
+}
+
+impl RouteSetting {
+    fn is_idle(&self) -> bool {
+        self.layer == 0 && unstripped(&self.strip) && !self.holds_points()
+    }
+
+    /// The keys of routes it holds.
+    pub(crate) fn keys_mut(&mut self) -> impl Iterator<Item = &mut super::device_ref::RouteText> {
+        std::iter::once(&mut self.key).chain(&mut self.follow)
+    }
+
+    /// It is of an older file and says how the route is laid.
+    pub fn holds_points(&self) -> bool {
+        !self.points.is_empty() || self.follow.is_some()
+    }
+}
+
+/// The points and routes to run beside of older files become rules at the head of the list, in the order of their
+/// keys (`id`: the ID of the rule for a route). The rules a wire has of its own come before the one that lays it, as they
+/// did; not where points on a door alone lead it, as the general rules hold for it too and keep their order with its own.
+pub fn points_to_rules(settings: &mut Vec<RouteSetting>, rules: &mut Vec<RouteRule>, id: &mut dyn FnMut(&super::device_ref::RouteText) -> u64) {
+    let mut old: Vec<RouteSetting> = settings.iter().filter(|s| s.holds_points()).cloned().collect();
+    old.sort_by(|a, b| a.key.as_str().cmp(b.key.as_str()));
+    let mut head = Vec::new();
+    for s in old {
+        let mut rule = RouteRule { id: id(&s.key), applies_to: RuleTarget::Route(s.key.clone()), ..Default::default() };
+        rule.lay(s.points, s.slant_end, s.follow, Vec::new());
+        if rule.stands_alone() {
+            let (own, others) = std::mem::take(rules).into_iter().partition(|r| r.wire().is_some_and(|k| same_wire(k.as_str(), s.key.as_str())));
+            head.extend::<Vec<RouteRule>>(own);
+            *rules = others;
+        }
+        head.push(rule);
+    }
+    rules.splice(0..0, head);
+    for s in settings.iter_mut() {
+        (s.points, s.slant_end, s.follow) = (Vec::new(), false, None);
+    }
+    settings.retain(|s| !s.is_idle());
+}
+
+impl super::panel::Layout {
+    /// The rule that lays the route `key` by hand.
+    pub fn laying_rule(&self, key: &str) -> Option<&RouteRule> {
+        self.route_rules.iter().find(|r| r.lays() && r.route().is_some_and(|k| *k == *key))
+    }
+
+    /// How the route `key` is laid by hand and what else is set for it; `None`: nothing.
+    pub fn control(&self, key: &str) -> Option<RouteControl> {
+        self.put_together(self.laying_rule(key), self.controls.iter().find(|c| c.key == *key))
+    }
+
+    /// [`Layout::control`](super::panel::Layout::control) of every route that has something set, in the order of their keys.
+    pub fn laid(&self) -> Vec<RouteControl> {
+        let settings: std::collections::BTreeMap<&str, &RouteSetting> = self.controls.iter().map(|c| (c.key.as_str(), c)).collect();
+        let mut rules: std::collections::BTreeMap<&str, &RouteRule> = Default::default();
+        for r in self.route_rules.iter().filter(|r| r.lays()) {
+            if let Some(k) = r.route() {
+                rules.entry(k.as_str()).or_insert(r);
+            }
+        }
+        let keys: std::collections::BTreeSet<&str> = settings.keys().chain(rules.keys()).copied().collect();
+        keys.into_iter().filter_map(|k| self.put_together(rules.get(k).copied(), settings.get(k).copied())).collect()
+    }
+
+    fn put_together(&self, rule: Option<&RouteRule>, setting: Option<&RouteSetting>) -> Option<RouteControl> {
+        let key = rule.and_then(|r| r.route()).or(setting.map(|s| &s.key))?.clone();
+        let (points, slant_end, follow) = rule.map(RouteRule::laid).unwrap_or_default();
+        let then = rule.map_or(Vec::new(), |r| r.leaders().skip(1).cloned().collect());
+        let (layer, strip) = setting.map_or((0, [None; 2]), |s| (s.layer, s.strip));
+        Some(RouteControl { key, points, slant_end, follow, then, layer, strip })
+    }
+
+    /// Whether a route is laid by hand at all.
+    pub fn lays_by_hand(&self) -> bool {
+        self.route_rules.iter().any(RouteRule::lays)
+    }
+
+    /// Whether a route is laid beside another one.
+    pub fn follows(&self) -> bool {
+        self.route_rules.iter().flat_map(|r| &r.steps).any(|s| matches!(s, RouteStep::Beside { .. }))
+    }
+
+    /// Sets how a route is laid by hand and what else is set for it. A route laid by hand for the first time gets a rule
+    /// of the ID `id`: at the head of the list, but below the rules of cable ducts the same wire has, which lead it before
+    /// its points do.
+    pub fn set_control(&mut self, c: RouteControl, id: u64) {
+        let setting = RouteSetting { key: c.key.clone(), layer: c.layer, strip: c.strip, ..Default::default() };
+        let at = self.controls.iter().position(|s| s.key == c.key);
+        match (at, setting.is_idle()) {
+            (Some(n), true) => drop(self.controls.remove(n)),
+            (Some(n), false) => self.controls[n] = setting,
+            (None, true) => {}
+            (None, false) => {
+                let n = self.controls.partition_point(|s| s.key.as_str() < setting.key.as_str());
+                self.controls.insert(n, setting);
+            }
+        }
+        let at = self.route_rules.iter().position(|r| r.lays() && r.route().is_some_and(|k| *k == c.key));
+        let leads = c.leads();
+        let mut rule = match at {
+            Some(n) => self.route_rules[n].clone(),
+            None if leads => RouteRule { id, applies_to: RuleTarget::Route(c.key.clone()), ..Default::default() },
+            None => return,
+        };
+        let stood_alone = rule.stands_alone();
+        rule.lay(c.points, c.slant_end, c.follow, c.then);
+        if at.is_some() && !leads && rule.steps.is_empty() {
+            self.route_rules.remove(at.unwrap_or(0));
+            return;
+        }
+        let below = |rules: &[RouteRule]| rules.iter().rposition(|r| r.wire().is_some_and(|k| same_wire(k.as_str(), c.key.as_str()))).map_or(0, |n| n + 1);
+        match at {
+            // With points on a door alone its place did not count.
+            Some(n) if rule.stands_alone() && !stood_alone && below(&self.route_rules) > n => {
+                let to = below(&self.route_rules) - 1;
+                self.route_rules.remove(n);
+                self.route_rules.insert(to, rule);
+            }
+            Some(n) => self.route_rules[n] = rule,
+            None => self.route_rules.insert(below(&self.route_rules), rule),
+        }
+    }
+
+    /// The ID of the rule that lays each route by hand.
+    pub fn route_ids(&self) -> std::collections::BTreeMap<String, u64> {
+        self.route_rules.iter().rev().filter(|r| r.lays()).filter_map(|r| Some((r.route()?.to_string(), r.id))).collect()
+    }
+
+    /// Gives the rules that lay the routes of `ids` by hand these IDs: those of a project of its own (a snapshot of a
+    /// revision), converted with other ones.
+    pub fn take_route_ids(&mut self, ids: &std::collections::BTreeMap<String, u64>) {
+        for r in self.route_rules.iter_mut().filter(|r| r.lays()) {
+            if let Some(id) = r.route().and_then(|k| ids.get(k.as_str())) {
+                r.id = *id;
+            }
+        }
+    }
+
+    /// The points of an older file become rules ([`points_to_rules`]).
+    pub fn upgrade_points(&mut self, id: &mut dyn FnMut(&super::device_ref::RouteText) -> u64) {
+        if self.controls.iter().any(RouteSetting::holds_points) {
+            points_to_rules(&mut self.controls, &mut self.route_rules, id);
+        }
+    }
+}
+
+impl super::Project {
+    /// Changes how the route `key` is laid by hand and what else is set for it.
+    pub fn edit_control<T>(&mut self, key: &str, change: impl FnOnce(&mut RouteControl) -> T) -> T {
+        let mut c = self.layout.control(key).unwrap_or_else(|| RouteControl { key: key.into(), ..Default::default() });
+        let out = change(&mut c);
+        let id = if c.leads() && self.layout.laying_rule(key).is_none() { self.new_id() } else { 0 };
+        self.layout.set_control(c, id);
+        out
+    }
+
+    /// The points laid by hand of files before format 2026.12.24 become routing rules, those of the revisions with the
+    /// IDs of the rules for the same routes here, so that a comparison finds only what changed.
+    pub fn upgrade_route_points(&mut self) {
+        let mut layout = std::mem::take(&mut self.layout);
+        layout.upgrade_points(&mut |_| self.new_id());
+        // The merge driver leaves the rule of a route no side had converted without one.
+        layout.route_rules.iter_mut().filter(|r| r.id == 0).for_each(|r| r.id = self.new_id());
+        self.layout = layout;
+        let ids = self.layout.route_ids();
+        let mut revisions = std::mem::take(&mut self.revisions);
+        for r in revisions.iter_mut().filter(|r| r.project.0.layout.controls.iter().any(RouteSetting::holds_points)) {
+            std::sync::Arc::make_mut(&mut r.project.0).layout.upgrade_points(&mut |k| ids.get(k.as_str()).copied().unwrap_or_else(|| self.new_id()));
+        }
+        self.revisions = revisions;
+    }
+}
+
+/// Two keys name the same wire, whichever end comes first.
+pub fn same_wire(a: &str, b: &str) -> bool {
+    a == b || a.split_once('|').zip(b.split_once('|')).is_some_and(|(x, y)| x == (y.1, y.0))
+}
+
 /// A rule of the ordered list of routing rules (`Layout::route_rules`, roadmap 2.27): the
-/// cable ducts and routing paths what it applies to takes, in order, or avoids. The order of
-/// the list is the priority. A step that cannot be followed is skipped and reported
+/// cable ducts and routing paths what it applies to takes, in order, or avoids, or how one
+/// route is laid by hand. The order of the list is the priority. A step that cannot be followed is skipped and reported
 /// (`crate::panel::route_rules`); it stays here until it is removed.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -301,13 +505,18 @@ pub struct RouteRule {
     pub id: u64,
     pub applies_to: RuleTarget,
     pub steps: Vec<RouteStep>,
+    /// The stretch from its last point to the end runs straight, at any angle.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub slant_end: bool,
 }
 
 /// What a routing rule applies to.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum RuleTarget {
-    /// One wire by its two ends (`-K1:2|-X1:1`, `crate::routing3d::wire_key`), either way round.
-    Wire(super::device_ref::RouteText),
+    /// One route by its key (`crate::routing3d::RoutedItem::key`): a wire by its two ends
+    /// (`-K1:2|-X1:1`; its cable ducts hold either way round), a cable, a core of a stripped one or a tube.
+    #[serde(alias = "Wire")]
+    Route(super::device_ref::RouteText),
     /// Every wire of the potential (as the wiring shows it), and a cable all of whose cores carry it.
     Potential(String),
     /// Every wire and cable of the class.
@@ -320,34 +529,177 @@ pub enum RuleTarget {
 
 impl Default for RuleTarget {
     fn default() -> Self {
-        RuleTarget::Wire(Default::default())
+        RuleTarget::Route(Default::default())
     }
 }
 
 impl RouteRule {
-    /// The key of the one wire it applies to, bound to its devices by id in memory; `None` for a general rule.
-    pub fn wire(&self) -> Option<&super::device_ref::RouteText> {
+    /// The key of the one route it applies to, bound to its devices or cable by id in memory; `None` for a general rule.
+    pub fn route(&self) -> Option<&super::device_ref::RouteText> {
         match &self.applies_to {
-            RuleTarget::Wire(key) => Some(key),
+            RuleTarget::Route(key) => Some(key),
             _ => None,
         }
     }
 
-    pub fn wire_mut(&mut self) -> Option<&mut super::device_ref::RouteText> {
-        match &mut self.applies_to {
-            RuleTarget::Wire(key) => Some(key),
+    /// The key of the one wire whose cable ducts it names; `None` for a general rule and for one that lays a route by hand.
+    pub fn wire(&self) -> Option<&super::device_ref::RouteText> {
+        self.route().filter(|_| !self.lays())
+    }
+
+    /// The keys of routes it holds: that of the route it applies to and of those it leads it beside.
+    pub fn keys(&self) -> impl Iterator<Item = &super::device_ref::RouteText> {
+        self.route().into_iter().chain(self.steps.iter().filter_map(|s| match s {
+            RouteStep::Beside { beside } => Some(&beside.route),
             _ => None,
+        }))
+    }
+
+    pub fn keys_mut(&mut self) -> impl Iterator<Item = &mut super::device_ref::RouteText> {
+        let own = match &mut self.applies_to {
+            RuleTarget::Route(key) => Some(key),
+            _ => None,
+        };
+        own.into_iter().chain(self.steps.iter_mut().filter_map(|s| match s {
+            RouteStep::Beside { beside } => Some(&mut beside.route),
+            _ => None,
+        }))
+    }
+
+    /// The steps through and round cable ducts and routing paths, each with its place among the steps.
+    pub fn objects(&self) -> impl DoubleEndedIterator<Item = (usize, Take, u64)> + '_ {
+        self.steps.iter().enumerate().filter_map(|(n, s)| match s {
+            RouteStep::Object { take, object } => Some((n, *take, *object)),
+            _ => None,
+        })
+    }
+
+    /// It lays a route by hand: through points or beside another one.
+    pub fn lays(&self) -> bool {
+        self.steps.iter().any(|s| !matches!(s, RouteStep::Object { .. }))
+    }
+
+    /// It says the whole way of its route: it has a point that is not on a door, or leads it beside another one.
+    pub fn stands_alone(&self) -> bool {
+        self.steps.iter().any(|s| match s {
+            RouteStep::Point { point } => !point.on_door(),
+            RouteStep::Beside { .. } => true,
+            RouteStep::Object { .. } => false,
+        })
+    }
+
+    /// The routes it runs beside, in order.
+    pub fn leaders(&self) -> impl Iterator<Item = &super::device_ref::RouteText> {
+        self.steps.iter().filter_map(|s| match s {
+            RouteStep::Beside { beside } => Some(&beside.route),
+            _ => None,
+        })
+    }
+
+    /// Its points, numbered as they are shown (where it goes over to another route and leaves it count), whether the
+    /// stretch to the end is slanted, and the first route it runs beside (the others: [`RouteRule::leaders`]).
+    pub fn laid(&self) -> (Vec<ControlPoint>, bool, Option<super::device_ref::RouteText>) {
+        let (mut points, mut follow) = (Vec::new(), None);
+        for s in &self.steps {
+            match s {
+                RouteStep::Object { .. } => {}
+                RouteStep::Point { point } => points.push(*point),
+                RouteStep::Beside { beside } => {
+                    points.extend(beside.from.map(|p| ControlPoint { joint: Some(Joint::From), ..p }));
+                    points.extend(beside.to.map(|p| ControlPoint { joint: Some(Joint::To), ..p }));
+                    follow.get_or_insert_with(|| beside.route.clone());
+                }
+            }
+        }
+        (points, self.slant_end, follow)
+    }
+
+    /// Lays its route through `points`, beside `follow` and further on beside the routes `then` from now on (the
+    /// reverse of [`RouteRule::laid`]): each between its pair of joints ([`joint_stretches`]).
+    pub fn lay(&mut self, points: Vec<ControlPoint>, slant_end: bool, follow: Option<super::device_ref::RouteText>, then: Vec<super::device_ref::RouteText>) {
+        self.steps.retain(|s| matches!(s, RouteStep::Object { .. }));
+        self.slant_end = slant_end;
+        let leaders: Vec<super::device_ref::RouteText> = follow.into_iter().chain(then).collect();
+        if leaders.is_empty() {
+            self.steps.extend(points.into_iter().map(|p| RouteStep::Point { point: ControlPoint { joint: None, ..p } }));
+            return;
+        }
+        let stretch = joint_stretches(&points);
+        let joint = |k: usize, joint: Joint| points.iter().zip(&stretch).find(|(p, s)| p.joint == Some(joint) && **s == Some(k)).map(|(p, _)| ControlPoint { joint: None, ..*p });
+        let mut placed = vec![false; leaders.len()];
+        // Between where it goes over to a route and leaves it its own points do not lead it.
+        let mut beside = false;
+        for (p, k) in points.iter().zip(&stretch) {
+            match (p.joint, *k) {
+                (Some(j), Some(k)) if k < leaders.len() => {
+                    if !placed[k] {
+                        self.steps.push(RouteStep::Beside { beside: Beside { route: leaders[k].clone(), from: joint(k, Joint::From), to: joint(k, Joint::To) } });
+                        placed[k] = true;
+                    }
+                    beside = j == Joint::From && joint(k, Joint::To).is_some();
+                }
+                (Some(_), _) => {}
+                _ if beside => {}
+                _ => self.steps.push(RouteStep::Point { point: *p }),
+            }
+        }
+        // Without a place to go over at, its points lead it only where the other route is gone.
+        for (route, _) in leaders.into_iter().zip(placed).filter(|(_, placed)| !placed) {
+            self.steps.push(RouteStep::Beside { beside: Beside { route, from: None, to: None } });
         }
     }
 }
 
+/// The stretch beside another route each of `points` is a joint of (`None`: no joint): the first stretch is 0, and a
+/// further one begins at the next joint that is a second one of its kind, or a place to go over at after one to leave
+/// at.
+pub fn joint_stretches(points: &[ControlPoint]) -> Vec<Option<usize>> {
+    let (mut k, mut from, mut to) = (0, false, false);
+    points
+        .iter()
+        .map(|p| {
+            let j = p.joint?;
+            if (j == Joint::From && (from || to)) || (j == Joint::To && to) {
+                (k, from, to) = (k + 1, false, false);
+            }
+            if j == Joint::From {
+                from = true;
+            } else {
+                to = true;
+            }
+            Some(k)
+        })
+        .collect()
+}
+
 /// A step of a routing rule.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum RouteStep {
+    /// Through a point laid by hand.
+    Point { point: ControlPoint },
+    /// Beside another route.
+    Beside { beside: Beside },
+    /// Through or round a cable duct or routing path.
+    Object {
+        #[serde(default)]
+        take: Take,
+        /// Id of the cable duct or routing path; it may outlive it.
+        object: u64,
+    },
+}
+
+/// A stretch of a route laid beside another one.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct RouteStep {
-    pub take: Take,
-    /// Id of the cable duct or routing path; it may outlive it.
-    pub object: u64,
+pub struct Beside {
+    pub route: super::device_ref::RouteText,
+    /// Where it goes over to that route: where that one comes nearest to this point; none: from its start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<ControlPoint>,
+    /// Where it leaves it; none: up to its end.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<ControlPoint>,
 }
 
 /// What a step does with its duct or path.
@@ -718,6 +1070,17 @@ impl RouteControl {
         self.points.iter().position(|p| p.joint == Some(joint))
     }
 
+    /// The number of the control point where it goes over to the route of its stretch `k` beside another one
+    /// ([`joint_stretches`]), or where it leaves it.
+    pub fn joint_in(&self, k: usize, joint: Joint) -> Option<usize> {
+        joint_stretches(&self.points).iter().zip(&self.points).position(|(s, p)| *s == Some(k) && p.joint == Some(joint))
+    }
+
+    /// The routes it runs beside, in order.
+    pub fn leaders(&self) -> impl Iterator<Item = &super::device_ref::RouteText> {
+        self.follow.iter().chain(&self.then)
+    }
+
     /// Turned round: the last control point first, each stretch as it ran.
     pub fn turn(&mut self) {
         let mut slants: Vec<bool> = self.points.iter().map(|p| p.slant).collect();
@@ -730,6 +1093,13 @@ impl RouteControl {
         }
         self.slant_end = slants[slants.len() - 1];
         self.strip.swap(0, 1);
+        // The routes it runs beside come the other way round too.
+        if !self.then.is_empty() {
+            let mut all: Vec<_> = self.follow.take().into_iter().chain(std::mem::take(&mut self.then)).collect();
+            all.reverse();
+            let mut all = all.into_iter();
+            (self.follow, self.then) = (all.next(), all.collect());
+        }
     }
 }
 

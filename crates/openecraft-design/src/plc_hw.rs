@@ -8,7 +8,7 @@ use crate::model::*;
 use crate::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, BusPort, BusSystem, Hardware, PortRef, Rack, Scheme, Station, StationKind};
+pub use crate::model::plc_hw::{Address, AddressArea, AreaSpace, BusConnection, BusPort, BusSystem, Configuration, Hardware, PortRef, Rack, Scheme, Station, StationKind, Subdevice, MAX_SUBDEVICES};
 
 /// Parses `I1.7`, `E1.7`, `%IX1.7`, `Q0.0`, `A0.0`, `%QX0.0`, `Local:3:I.Data.5`.
 pub fn parse_address(addr: &str) -> Option<Address> {
@@ -746,6 +746,7 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
             }
         }
     }
+    structure_problems(prj, &mut v);
     device_port_problems(prj, &mut v);
     network_problems(hw, &mut v);
     // Port -> cables on it, cables the port takes.
@@ -806,6 +807,111 @@ pub fn problems(prj: &Project) -> Vec<Issue> {
         v.push(crate::issue!(Severity::Warning, None, "Cable {} is used for {} bus connections", cable, n));
     }
     v
+}
+
+/// The cards on the rack of ID `rack` in the order of its rack table (E-10-095): those with a sort
+/// key by it, then the others by slot and tag.
+pub fn rack_cards(prj: &Project, rack: u64) -> Vec<String> {
+    let mut v: Vec<(&String, &PlcCard)> = prj.plc_cards.iter().filter(|(_, c)| rack != 0 && c.rack == rack).collect();
+    let slot = |c: &PlcCard| parse_num(&c.slot).unwrap_or(u32::MAX);
+    v.sort_by(|(ta, a), (tb, b)| {
+        (a.sort_key.is_empty(), &a.sort_key, slot(a)).cmp(&(b.sort_key.is_empty(), &b.sort_key, slot(b))).then_with(|| natural_cmp(ta, tb))
+    });
+    v.into_iter().map(|(t, _)| t.clone()).collect()
+}
+
+/// Puts `card` before `before` in the table of its rack (None: at the end); only sort keys change.
+pub fn move_card(prj: &mut Project, card: &str, before: Option<&str>) -> Result<(), String> {
+    let rack = prj.plc_cards.get(card).map(|c| c.rack).filter(|r| *r != 0).ok_or_else(|| tr_fmt!("PLC card {} is on no rack", card))?;
+    let order = rack_cards(prj, rack);
+    let at = |t: &str| order.iter().position(|o| o == t);
+    let before = match before {
+        Some(b) => Some(at(b).ok_or_else(|| tr_fmt!("PLC card {} is not on the rack of {}", b, card))?),
+        None => None,
+    };
+    let mut keys: Vec<String> = order.iter().map(|t| prj.plc_cards[t.as_str()].sort_key.clone()).collect();
+    openecraft_model::sort_key::place(&mut keys, at(card).unwrap_or_default(), before);
+    for (t, k) in order.iter().zip(keys) {
+        if let Some(c) = prj.plc_cards.get_mut(t.as_str()) {
+            c.sort_key = k;
+        }
+    }
+    Ok(())
+}
+
+/// Numbers the slots of the cards of the rack `rack` in the order of its table from `start` by
+/// `step`; `only` limits it to those cards (E-10-095). Returns the cards numbered.
+pub fn number_rack(prj: &mut Project, rack: u64, start: u32, step: u32, only: &[String]) -> usize {
+    let mut slot = start;
+    let mut n = 0;
+    for t in rack_cards(prj, rack).into_iter().filter(|t| only.is_empty() || only.contains(t)) {
+        if let Some(c) = prj.plc_cards.get_mut(t.as_str()) {
+            c.slot = slot.to_string();
+            slot = slot.saturating_add(step);
+            n += 1;
+        }
+    }
+    n
+}
+
+/// The PLC structure (F10.1): configuration projects, CPUs, head stations and subdevices.
+fn structure_problems(prj: &Project, v: &mut Vec<Issue>) {
+    let hw = &prj.plc;
+    let mut names = BTreeMap::new();
+    for c in &hw.configurations {
+        *names.entry(c.name.as_str()).or_insert(0) += 1;
+    }
+    for (name, n) in names.into_iter().filter(|(_, n)| *n > 1) {
+        v.push(crate::issue!(Severity::Error, None, "Configuration project name {} is used {} times", name, n));
+    }
+    for st in &hw.stations {
+        if !st.configuration_name.is_empty() {
+            v.push(crate::issue!(Severity::Error, None, "Station {}: configuration project {} does not exist", st.name, st.configuration_name));
+        } else if st.configuration != 0 && hw.configurations.iter().all(|c| c.id != st.configuration) {
+            v.push(crate::issue!(Severity::Error, None, "Station {}: its configuration project was deleted", st.name));
+        }
+    }
+    let rack_of = |c: &PlcCard| hw.card_rack(c).to_string();
+    // Every configuration project needs a CPU on a main rack (E-10-003); a card without rack counts as on it.
+    for conf in &hw.configurations {
+        let stations: Vec<u64> = hw.stations.iter().filter(|s| s.configuration == conf.id).map(|s| s.id).collect();
+        let cpu = prj.plc_cards.values().any(|c| c.cpu && stations.contains(&c.station) && matches!(rack_of(c).as_str(), "" | "0"));
+        if !stations.is_empty() && !cpu {
+            v.push(crate::issue!(Severity::Warning, None, "Configuration project {} has no CPU on a main rack", conf.name));
+        }
+    }
+    // A CPU by configuration project, station and CPU identifier (E-10-003).
+    let mut cpus: BTreeMap<(String, String, String), Vec<&str>> = BTreeMap::new();
+    for (tag, c) in prj.plc_cards.iter().filter(|(_, c)| c.cpu) {
+        if c.cpu_name.is_empty() {
+            v.push(crate::issue!(Severity::Warning, None, "PLC card {} is a CPU without a CPU name", tag));
+            continue;
+        }
+        let conf = hw.station_by_id(c.station).map(|s| hw.station_configuration(s).to_string()).unwrap_or_default();
+        cpus.entry((conf, hw.card_station(c).to_string(), c.cpu_name.clone())).or_default().push(tag);
+    }
+    for ((_, _, name), tags) in cpus.into_iter().filter(|(_, t)| t.len() > 1) {
+        v.push(crate::issue!(Severity::Error, None, "CPU name {} is used by {} and {}", name, tags[0], tags[1]));
+    }
+    for (tag, c) in &prj.plc_cards {
+        if c.on_head && !c.is_head() && (c.rack == 0 || !prj.plc_cards.values().any(|o| o.rack == c.rack && o.is_head())) {
+            v.push(crate::issue!(Severity::Warning, None, "PLC card {} is placed on a head station its rack does not have", tag));
+        }
+        for (i, s) in c.subdevices.iter().enumerate() {
+            if !(1..=MAX_SUBDEVICES).contains(&s.index) {
+                v.push(crate::issue!(Severity::Error, None, "PLC card {}: subdevice index {} is not between 1 and 12", tag, s.index));
+            }
+            if s.name.trim().is_empty() || s.position.trim().is_empty() {
+                v.push(crate::issue!(Severity::Error, None, "PLC card {}: subdevice {} needs a name and a position", tag, s.index));
+            }
+            if let Some(o) = c.subdevices[i + 1..].iter().find(|o| o.index == s.index) {
+                v.push(crate::issue!(Severity::Error, None, "PLC card {}: subdevice index {} is used twice", tag, o.index));
+            }
+            if let Some(o) = c.subdevices[i + 1..].iter().find(|o| !s.position.trim().is_empty() && o.position.trim() == s.position.trim()) {
+                v.push(crate::issue!(Severity::Error, None, "PLC card {}: subdevices {} and {} have the position {}", tag, s.index, o.index, o.position));
+            }
+        }
+    }
 }
 
 /// Behaviour of [`Hardware`] that needs more than the model.

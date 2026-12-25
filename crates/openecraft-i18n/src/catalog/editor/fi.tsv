@@ -546,7 +546,6 @@ Calculation	Laskenta
 Calculations	Laskelmat
 Calling {}…	Kutsutaan: {}…
 Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä valinta
-Cancelled	Peruutettu
 Cancelling	Peruutetaan
 Cannot keep the backup {}: {}	Varmuuskopiota {} ei voida säilyttää: {}
 Card	Kortti
@@ -3924,6 +3923,7 @@ The first main function and device box, not a list of all; the auxiliary contact
 The folder and its files stay where they are	Kansio ja sen tiedostot jäävät paikoilleen
 The folder holds no project folder (.oecproj file).	Kansiossa ei ole projektikansiota (.oecproj-tiedostoa).
 The folder holds several project folders: choose the folder of one of them.	Kansiossa on useita projektikansioita: valitse niistä yhden kansio.
+The form comes from the standard {}: make a new scheme of it to change it	Lomake tulee standardista {}: tee siitä uusi malli muuttaaksesi sitä
 The format changed while this dialog was open. Reopen it to edit the format.	Muoto muuttui, kun tämä ikkuna oli auki. Avaa se uudelleen muokataksesi muotoa.
 The format is empty: add its first part.	Muoto on tyhjä: lisää sen ensimmäinen osa.
 The glare rating of the luminaires at the seat where they glare most	Valaisimien häikäisyluku paikalla, jossa ne häikäisevät eniten
@@ -3937,6 +3937,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Käyttötunnit kaihtimet asetetulla tavalla
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Ulkoinen valaistusvoimakkuus, jonka vuoden päivänvalotuntien puolikas saavuttaa paikalla; 0: ei tiedossa, tilat vaativat käyttötarkoituksensa päivänvalokertoimen
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Avoimen, pilvisen taivaan alla oleva valaistusvoimakkuus, jolla tilat näytetään valaisimineen ja päivänvaloineen yhdessä
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Tuontimalli tulee standardista {}: anna sille toinen nimi tallentaaksesi sen projektin omana
 The input reads its connection again, the output follows the program	Tulo lukee jälleen liitäntäänsä, lähtö seuraa ohjelmaa
 The installation file {} could not be read and switches nothing	Asennustiedostoa {} ei voitu lukea, eikä se muuta mitään
 The installation file {} has a value of update_check OpenECraft does not know: {}	Asennustiedostossa {} on update_check-arvo, jota OpenECraft ei tunne: {}
@@ -3944,6 +3945,7 @@ The installation file {} has settings OpenECraft does not know: {}	Asennustiedos
 The items are selected and moved together	Kohteet valitaan ja siirretään yhdessä
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
+The labeling scheme comes from the standard {}: copy it to change it	Merkintäskeema tulee standardista {}: kopioi se muuttaaksesi sitä
 The last save failed: the changes are not saved on the project server	Viimeisin tallennus epäonnistui: muutoksia ei ole tallennettu projektipalvelimelle
 The last save failed: {}. Your changes are not saved on the project server.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle; automaattinen tallennus yrittää uudelleen.
@@ -4096,6 +4098,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportti Kourujen ja kiskojen summat (tangot) luettelee myös kokoojakiskojärjestelmien kiskot
 The report as tables and report pages	Raportti taulukkoina ja raporttisivuina
 The report block has changed	Raporttilohko on muuttunut
+The report definition comes from the standard {}: give it another name to store it as the project's own	Raporttimääritys tulee standardista {}: anna sille toinen nimi tallentaaksesi sen projektin omana
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Valintanauha Tiedosto-välilehtineen korvaa valikot; Ctrl+Shift+P löytää minkä tahansa komennon.
 The ribbon: File opens, saves, imports, exports and prints; the tabs hold the commands by topic. Alt shows the key tips, Ctrl+Shift+P finds any command, F6 moves between the panes, F1 opens the help of the pane in use.	Valintanauha: Tiedosto avaa, tallentaa, tuo, vie ja tulostaa; välilehdet ryhmittelevät komennot aiheittain. Alt näyttää näppäinvihjeet, Ctrl+Shift+P hakee minkä tahansa komennon, F6 siirtyy ruutujen välillä ja F1 avaa käytössä olevan ruudun ohjeen.
 The roofs of the building with their windows and PV arrays	Rakennuksen katot ikkunoineen ja aurinkopaneelikenttineen
@@ -4160,6 +4163,7 @@ The tessellation quality sets how finely the curved faces of STEP, IGES, Parasol
 The text has an error: correct it on the Text tab to edit its elements.	Tekstissä on virhe: korjaa se Teksti-välilehdellä muokataksesi sen elementtejä.
 The time on the clocks of the place: drag it through the day	Aika paikan kellossa: vedä sitä päivän läpi
 The timing diagram follows this value now	Ajoituskaavio seuraa nyt tätä arvoa
+The title block comes from the standard {}: copy it to change it	Nimiö tulee standardista {}: kopioi se muuttaaksesi sitä
 The town suggests {}	Paikkakunta viittaa verkkoyhtiöön {}
 The tutorial goes on with terminals, PLC, the panel layout, revisions and automation.	Opastus jatkuu riviliittimillä, PLC:llä, keskusasettelulla, revisioilla ja automaatiolla.
 The tutorial in 13 chapters, from the first project to the automation	13-lukuinen opastus ensimmäisestä projektista automaatioon
@@ -4693,6 +4697,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (not placed in the layout)	{} (ei sijoitettu asennukseen)
 {} (older link)	{} (vanhempi linkki)
 {} (original kept as {})	{} (alkuperäinen säilytetty nimellä {})
+{} (profile of the standard {})	{} (standardin {} profiili)
 {} (profile)	{} (profiili)
 {} (project server, revision {})	{} (projektipalvelin, revisio {})
 {} (revision {})	{} (revisio {})

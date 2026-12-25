@@ -161,6 +161,9 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
             }));
         }
     }
+    if path.replace('\\', "/").ends_with("data/layout.json") {
+        one_rule_per_route(base.iter_mut().chain([&mut ours, &mut theirs]).collect());
+    }
     let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
     // The order of a list, also that of a kind of the library (`library/general/part.order.json`).
     let index = name.ends_with(&format!(".{}", super::INDEX_EXT));
@@ -262,6 +265,79 @@ pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
     // side dropped as unused may be named by a page of the other side.
     let merged = if name == "structures.json" { keep_rows(merged, &[&ours, &theirs], base.as_ref()) } else { merged };
     Ok(Merged { content: rewritten(through, typed, merged), conflicts: m.conflicts })
+}
+
+/// The routes laid by hand of the panel layouts `sides` (the base, if any, ours, theirs): the points a side before
+/// format 2026.12.24 holds become routing rules once another side has the new form, and the rules that lay the same
+/// route get one ID, so that a project converted in two copies apart has one rule for each route. A rule no side has
+/// converted keeps the ID 0 and is named by its route; it gets one when the project is opened.
+fn one_rule_per_route(mut sides: Vec<&mut Node>) {
+    use crate::model::routing3d::{points_to_rules, RouteRule, RouteSetting};
+    fn list<T: DeserializeOwned>(side: &Node, name: &str) -> Option<Vec<T>> {
+        field_named(side, name).map_or(Some(Vec::new()), |list| serde_json::from_str(&serde_json::to_string(list).ok()?).ok())
+    }
+    let write = |side: &mut Node, name: &str, list: Option<Node>| {
+        let Node::Map(fields) = side else { return };
+        let Some(list) = list else { return };
+        let empty = matches!(&list, Node::List(l) if l.is_empty());
+        match fields.iter().position(|(k, _)| k == name) {
+            Some(n) if empty => drop(fields.remove(n)),
+            Some(n) => fields[n].1 = list,
+            None if empty => {}
+            None => fields.push((name.into(), list)),
+        }
+    };
+    let lays = |rule: &Node| matches!(field_named(rule, "steps"), Some(Node::List(steps)) if steps.iter().any(|s| field_named(s, "point").or(field_named(s, "beside")).is_some()));
+    let old = |side: &Node| matches!(field_named(side, "controls"), Some(Node::List(list)) if list.iter().any(|c| field_named(c, "points").or(field_named(c, "follow")).is_some()));
+    let new = |side: &Node| matches!(field_named(side, "route_rules"), Some(Node::List(list)) if list.iter().any(lays));
+    if sides.iter().any(|side| new(side)) {
+        for side in sides.iter_mut().filter(|side| old(side)) {
+            let (Some(mut settings), Some(mut rules)) = (list::<RouteSetting>(side, "controls"), list::<RouteRule>(side, "route_rules")) else { continue };
+            points_to_rules(&mut settings, &mut rules, &mut |_| 0);
+            let nodes = structure_refs::store_form(&Rows::default(), || structure_refs::holders_scope(|| (node_of(&settings, true), node_of(&rules, true))));
+            write(side, "controls", nodes.0);
+            write(side, "route_rules", nodes.1);
+        }
+    }
+    // The ID of the rule for each route: that of the base, else the smaller one of both sides.
+    let mut ids: BTreeMap<String, u64> = BTreeMap::new();
+    let of = |side: &Node| match field_named(side, "route_rules") {
+        Some(Node::List(rules)) => rules.iter().filter(|r| lays(r)).filter_map(|r| Some((route_of(r)?, number(r, "id")))).collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    let based = sides.len() == 3;
+    for (n, side) in sides.iter().enumerate() {
+        for (route, id) in of(side).into_iter().filter(|(_, id)| *id != 0) {
+            let known = ids.entry(route).or_insert(id);
+            if n > 0 && !(based && of(sides[0]).iter().any(|(_, base)| base == known)) {
+                *known = id.min(*known);
+            }
+        }
+    }
+    for side in sides {
+        let Node::Map(fields) = side else { continue };
+        let Some((_, Node::List(rules))) = fields.iter_mut().find(|(k, _)| k == "route_rules") else { continue };
+        let mut done = BTreeSet::new();
+        for rule in rules.iter_mut().filter(|r| lays(r)) {
+            let Some(route) = route_of(rule).filter(|r| done.insert(r.clone())) else { continue };
+            if let (Some(id), Node::Map(fields)) = (ids.get(&route), rule) {
+                if let Some((_, value)) = fields.iter_mut().find(|(k, _)| k == "id") {
+                    *value = Node::Value((*id).into());
+                }
+            }
+        }
+    }
+}
+
+/// The key of the one route a routing rule is for.
+fn route_of(rule: &Node) -> Option<String> {
+    let target = field_named(rule, "applies_to")?;
+    match field_named(target, "Route").or(field_named(target, "Wire"))? {
+        Node::Value(Value::String(key)) => Some(key.clone()),
+        // A cable: its ID in the store form.
+        Node::Map(_) => field_named(target, "Route").map(|key| format!("cable {}", number(key, "id"))),
+        _ => None,
+    }
 }
 
 /// Whether `path` is a file of a record of a plugin, `data/records/<x>/<id>.json`.
@@ -866,6 +942,8 @@ fn by_id(list: &[Node]) -> Option<Entries<'_>> {
                 _ => None,
             };
             let id = match number("id") {
+                // A routing rule no side has given an ID yet ([`one_rule_per_route`]).
+                Some(id) if id == "0" && route_of(node).is_some() => format!("route:{}", route_of(node)?),
                 Some(id) => id,
                 None => format!("row:{}.{}.{}", number("object")?, prop()?, number("index").unwrap_or_else(|| "0".into())),
             };

@@ -66,7 +66,9 @@ pub fn sync(prj: &mut Project) -> bool {
 /// Once, for a project read from files: [`sync`] when a wire names a core of a cable whose
 /// row carries no connection, then the core fields of the wires are cleared where the rows
 /// read the same ([`settle`]); the `shielded` and `shield_ends` of a cable of an older file go
-/// onto its shield rows ([`Project::migrate_shields`]). Whether a row or a wire changed.
+/// onto its shield rows ([`Project::migrate_shields`]), and the connections of its harnesses
+/// onto their lines and wires ([`migrate_harnesses`], once the rows carry theirs). Whether a
+/// row, a wire or a harness changed.
 pub fn migrate(prj: &mut Project) -> bool {
     let shields = prj.migrate_shields();
     let cables: HashMap<&str, &crate::model::Cable> = prj.cables.iter().map(|c| (c.tag.as_str(), c)).collect();
@@ -75,7 +77,37 @@ pub fn migrate(prj: &mut Project) -> bool {
     });
     let synced = unsynced && sync(prj);
     let cored = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.wires.iter().filter(|w| !w.cable.is_empty() && !w.core.is_empty()).map(move |w| (pi, w.id))).collect();
-    settle(prj, cored) || synced || shields
+    let settled = settle(prj, cored) || synced || shields;
+    migrate_harnesses(prj) || settled
+}
+
+/// Moves the connections of a file written before the members ([`crate::model::harness::Harness::connections`]) onto
+/// the lines that carry them and the single wires: when a project read from files is opened and
+/// where harnesses come in from another project. One whose ends name no connection point stays
+/// (reported by `harness::stale`). Whether anything moved.
+pub fn migrate_harnesses(prj: &mut Project) -> bool {
+    if prj.harnesses.iter().all(|h| h.connections.is_empty()) {
+        return false;
+    }
+    let mut moved = false;
+    for i in 0..prj.harnesses.len() {
+        let pairs: Vec<(String, String)> = prj.harnesses[i].connections.iter().map(|c| (c[0].to_string(), c[1].to_string())).collect();
+        let keys = crate::netlist::keys_of(prj, &pairs);
+        let lines: Vec<Option<u64>> = keys.iter().map(|k| k.and_then(|k| prj.cables.iter().find(|c| c.core_of(k).is_some()).map(|c| c.id))).collect();
+        let h = &mut prj.harnesses[i];
+        let mut kept = Vec::new();
+        for ((c, key), line) in std::mem::take(&mut h.connections).into_iter().zip(keys).zip(lines) {
+            match (key, line) {
+                (_, Some(id)) if !h.lines.contains(&id) => h.lines.push(id),
+                (Some(key), None) if !h.wires.contains(&key) => h.wires.push(key),
+                (None, _) => kept.push(c),
+                _ => {}
+            }
+        }
+        moved |= kept.len() < pairs.len();
+        h.connections = kept;
+    }
+    moved
 }
 
 /// The wires of cable `tag` (page index, wire id, core) with the core each shows: that of the

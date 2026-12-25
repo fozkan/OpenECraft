@@ -1,0 +1,2 @@
+- **The first control point keeps the way of a route:** a wire, cable or tube laid by the automatic routing no longer leaves its cable ducts, or runs across the devices on the door, when it gets its first control point in the views; only the place clicked changes.
+- **Wires to the door stay in the cabinet when it closes:** the 3D view no longer draws them through the side of the enclosure at the hinge.

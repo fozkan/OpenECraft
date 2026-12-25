@@ -321,6 +321,22 @@ pub fn wire_numbers(prj: &Project, open: &Netlist, page: Option<usize>) -> HashM
     out
 }
 
+/// [`wire_numbers`] of every page (by page index) with each connection numbered once, not once
+/// per page it runs over: for what reads the wires of all pages one page at a time.
+pub fn wire_numbers_by_page(prj: &Project, open: &Netlist) -> Vec<HashMap<u64, String>> {
+    let index = crate::model::connection::Index::all(prj);
+    let mut out = vec![HashMap::new(); prj.pages.len()];
+    for unit in open.nets.iter().flat_map(|n| units_of(prj, n)) {
+        let number = number_in(prj, &index, &unit);
+        if !number.is_empty() {
+            for &(page, id) in &unit.wires {
+                out[page].insert(id, number.clone());
+            }
+        }
+    }
+    out
+}
+
 /// Where a connection starts: page, column (1-based) and row label.
 /// Schematic order: page, column, top to bottom, left to right.
 type Order = (usize, usize, i64, i64);

@@ -872,7 +872,6 @@ The reference drawing {} has no linked file	参照図面 {} にリンクされ�
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	敷地の基準点に緯度と経度がありません: 太陽の位置を決められません
 The required values are not reached	求められた値に達していません
 The required values are reached	求められた値に達しています
-The scheme needs a name	スキームには名前が必要です
 The sign-in was cancelled	サインインはキャンセルされました
 The template has no parameter {}	テンプレートにパラメーター {} はありません
 There is a connection symbol at this point already	この点にはすでに接続シンボルがあります
@@ -919,6 +918,7 @@ Unknown part: {}	不明な部品: {}
 Unknown property: {}	不明なプロパティ: {}
 Unknown report step: {}	不明なレポートステップ: {}
 Unknown report: {}	不明なレポート: {}
+Unknown representation type: {}	不明な表現タイプ: {}
 Unknown scheme: {}	不明なスキーム: {}
 Unknown segment	不明なセグメント
 Unknown segment: {}	不明な区間: {}

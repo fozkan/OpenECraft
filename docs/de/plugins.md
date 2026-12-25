@@ -136,7 +136,7 @@ schreibt seine Namen in ihnen statt in seinen eigenen. Importschemata und
 Exportprofile sind Bibliothekselemente (`import_scheme`, `export_profile`; `library/general/`):
 ein Bibliotheksabgleich übernimmt sie aus der Stammbibliothek der Firma (`set_library_master`,
 `sync_library`), und auf der Kommandozeile finden `import_into` und `export` auch eines der Stammbibliothek, das dem
-Projekt fehlt (das eigene des Projekts mit demselben Namen hat Vorrang). Ein Ordner eines älteren
+Projekt fehlt (das des Projekts mit demselben Namen, sein eigenes oder das einer seiner Normen, hat Vorrang). Auch eine Norm des Projekts kann sie enthalten. Ein Ordner eines älteren
 Layouts hält sie bis zum nächsten Speichern in seinem Index.
 
 Die Zeichnungsexporte PDF, SVG, HTML, DXF und DWG nehmen eine eigene Revisionsmarkierung:
@@ -327,17 +327,45 @@ openecraft-cli plugin uninstall my_plugin
   `plugin update` nimmt das nächsthöhere, ohne Id für alle Plugins; `--check true` fragt nur nach. Ein Ordner oder
   Archiv gilt als neuer, wenn die `version` in seiner `plugin.json` abweicht.
 - **Sicherheit.** Das Installieren startet nichts vom Plugin: Seine Dateien werden ohne Hooks und Submodule kopiert,
-  und seine `plugin.json` wird gelesen. Ab dem nächsten Start läuft es mit den Rechten des Benutzers: Installieren Sie
-  nur Plugins, denen Sie vertrauen. Eine Id, die nicht snake_case ist, ein Pfad, der die Quelle verlässt, ein
+  und seine `plugin.json` wird gelesen. Sobald Sie ihm vertrauen ([Vertrauen](#vertrauen)), läuft es mit den
+  Rechten des Benutzers. Eine Id, die nicht snake_case ist, ein Pfad, der die Quelle verlässt, ein
   symbolischer Link und eine Adresse mit Passwort werden abgelehnt. Ein KI-Agent (MCP) kann die installierten Plugins
   auflisten, aber nicht ändern.
 - **Dateien.** Eine Aktualisierung ersetzt den ganzen Ordner des Plugins: Es darf dort keine eigenen Daten ablegen. Der
   Ordner ist `plugins` im Datenordner dieses Rechners (Windows: `%LOCALAPPDATA%\OpenECraft\data`) oder der in der
   Umgebungsvariable `OPENECRAFT_INSTALLED_PLUGINS`.
 
-Die Werkzeuge heißen auch `plugin_install`, `plugin_list`, `plugin_update` und `plugin_uninstall`.
+Die Werkzeuge heißen auch `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` und `plugin_trust`.
 
 Der Bereich Plugins des Editors tut dasselbe: Quelle eingeben und Installieren wählen, Nach Updates suchen zeigt für jede neuere Version eine Schaltfläche, und Deinstallieren entfernt ein Plugin. Ein eben installiertes Plugin startet mit Plugin laden oder beim nächsten Start; die Aktualisierung eines geladenen Plugins lädt die neue Version sofort.
+
+### Vertrauen
+
+Ein externes Plugin ist ein Programm mit allen Ihren Rechten: Es kann alle Dateien lesen, ändern und versenden, auf die Sie
+Zugriff haben. Die Befehlszeile startet deshalb keines, bevor Sie gesagt haben, dass Sie ihm vertrauen. Bis dahin nennt ein
+Hinweis das Plugin, und alles andere funktioniert wie gewohnt:
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+Die erste Zeile zeigt das Plugin, ohne es zu starten: wen es als Autor nennt, woher es kam, die Befehlszeile, die es startet,
+was es darf, den Schlüssel, der es signiert hat, und seinen Digest. Die zweite vertraut diesen Dateien, die dritte lehnt sie
+ab; nach einem abgelehnten Plugin wird nicht erneut gefragt. Die Antwort lässt sich auf demselben Weg ändern.
+Auch ein [WASM-Plugin](#wasm-plugins) braucht eine Antwort, startet aber kein Programm: Es läuft in einer Sandbox und darf nur,
+was angezeigt wird.
+
+- **Die Antwort gilt für den Digest**, also für die Namen und Inhalte aller Dateien: Nach einer Aktualisierung oder jeder
+  anderen Änderung fragt die Befehlszeile erneut.
+- **`--plugins <folder>`** gilt als Antwort für diesen einen Befehl, passend für ein Plugin, das Sie entwickeln. Die Ordner von
+  `OPENECRAFT_PLUGINS` und die installierten Plugins brauchen eine Antwort.
+- **Wo sie steht:** in `trusted-plugins.json` im Datenordner dieses Rechners, nie in einem Projekt.
+- **Ein KI-Agent (MCP)** kann weder antworten noch eine Datei in den Ordnern der Plugins oder die Datei der Antworten nennen,
+  was immer `OPENECRAFT_MCP_ROOT` sagt. Einen Agenten, der auf diesem Rechner selbst Befehle ausführt, hält das nicht auf.
+
+Der Bereich Plugins des Editors fragt noch nicht.
 
 ### API-Versionen
 
@@ -372,7 +400,7 @@ Zeilenenden oder ignorierten Dateien passt selbst nicht zu dieser Signatur.
 
 Ein Plugin, dessen Dateien nicht zu seiner Signatur passen, wird nicht geladen, und ein signiertes Plugin, dessen Dateien
 sich ändern, während es geladen ist, hält an, bis es erneut geladen wird; es darf also nicht in seinen eigenen Ordner
-schreiben. Symbolische Links können nicht signiert werden. Ein Plugin ohne Signatur wird wie bisher geladen. Ein KI-Agent
+schreiben. Symbolische Links können nicht signiert werden. Eine Signatur allein macht ein Plugin nicht vertrauenswürdig. Ein KI-Agent
 (MCP) kann weder Schlüssel erzeugen noch signieren.
 
 Der erste Eintrag von `run`, auch bei einem SPS-Gateway, ist das Programm. Als relativer Pfad (`bin/tool`) muss es eine
@@ -800,6 +828,39 @@ Leiter zeigen standardmäßig Beschriftungen.
 
 Ein vollständiges Beispiel liegt in [`examples/plugins/page_notes`](../../examples/plugins/page_notes). [`examples/plugins/measuring_points`](../../examples/plugins/measuring_points) führt eigene Datensätze, fügt eine Operation hinzu und lehnt eine Löschung ab.
 
+### WASM-Plugins
+
+Ein Plugin kann auch ein WebAssembly-Modul sein, das in einer Sandbox läuft: Es erreicht keine Dateien, kein Netzwerk, keine Uhr und keine Zufallszahlen, nur die Anfragen, die es bekommt. Es ist eine Datei für alle Betriebssysteme. Seine `plugin.json` hat `wasm` statt `run`:
+
+```json
+{
+  "id": "my_plugin",
+  "name": "My plugin",
+  "version": "1.0",
+  "api": 2,
+  "wasm": "my_plugin.wasm",
+  "capabilities": ["read_project"]
+}
+```
+
+`wasm` ist der Name einer Datei im Plugin-Ordner, der auf `.wasm` endet; eine Signatur des Plugins umfasst sie. Die Anfragen und Antworten sind die des Protokolls oben. Das Modul exportiert seinen Speicher `memory` und zwei Funktionen: `oec_alloc(len: i32) -> i32` gibt die Adresse, an die der Host eine Anfrage von `len` Bytes schreibt, `oec_request(address: i32, len: i32) -> i64` beantwortet sie mit der Adresse der Antwort in den oberen 32 Bits und ihrer Länge in den unteren 32 Bits. Ein Modul, das irgendetwas importiert, auch WASI, wird mit den verlangten Namen abgelehnt. Jede Anfrage bekommt eine neue Instanz, es bleibt also nichts von einer zur nächsten im Speicher.
+
+`capabilities` nennt, was das Plugin darf:
+
+| Fähigkeit | Nötig für |
+| --- | --- |
+| `read_project` | jeden Eintrag, dessen Anfrage das Projekt enthält: Prüfungen, Auswertungen, Auswertungsschritte, Exporter, Fenster, Prompts, Operationen, `before_removal`, `report_source` und Befehle ohne `"needs_project": false` |
+| `edit_project` | Befehle mit einem anderen `effect` als `read`, Operationen, `mergers` und Ereignisse mit `edits` |
+
+Ein Plugin, das einen Eintrag ohne die nötige Fähigkeit beschreibt, wird nicht geladen, ebenso eines mit einer Fähigkeit, die der Host nicht kennt. Eine zu importierende Datei hat der Benutzer gewählt, sie braucht keine Fähigkeit.
+
+- **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`): Das Plugin bekommt nur diese Teile des Projekts, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert.
+- **Grenzen:** ein Modul von 16 MB, 3 GB Speicher und 250 Milliarden Schritte je Anfrage (gezählt, nicht gestoppt: Das Ergebnis ist auf jedem Computer gleich), 30 Milliarden für ein Ereignis und 20 Milliarden für `before_removal`. Das Beispiel liest ein Projekt mit 5.000 Seiten und allen Zeichnungen in 110 Milliarden Schritten und 2 GB, ohne sie in 24 Milliarden und 0,4 GB. Eine Anfrage, die eine Grenze erreicht, schlägt mit einer Meldung fehl, die sie nennt, und läuft nicht noch einmal, solange sie gleich bleibt. Prüfungen enden, wenn ihr Lauf abgebrochen wird, `before_removal` nach 2 Sekunden.
+- **Nicht verfügbar:** `plc_gateways` und das `interval` von Ereignissen.
+- Der Web-Editor lädt WASM-Plugins noch nicht.
+
+Ein vollständiges Beispiel mit seinem Quelltext in Rust liegt in [`examples/plugins/wasm_sample`](../../examples/plugins/wasm_sample).
+
 ### CAD-Zeichnungskoordinaten
 
 Die CLI/MCP-Werkzeuge `import_dxf` und `import_dwg` liefern `source_bounds` (Punkte
@@ -907,6 +968,16 @@ eine freie. `generate_lines` erzeugt für jedes Gerätepaar, dessen Verbindungen
 ein Kabel mit dem nächsten freien BMK und einer Ader je Verbindung (die angegebenen
 `connections`, sonst die zwischen Geräten verschiedener Einbauorte, die in keinem Kabelbaum sind), mit `dry_run`. Die Prüfung
 `core_count_mismatch` meldet ein Kabel, dessen Aderzahl von den Adern seines Artikels abweicht.
+Eine Leitung bündelt ein Medium (`media` von `add_cable` und `set_cable`: `cable`, `conduit`, `pipe`, `hose`
+oder `busbar`). Die Adern einer Rohr- oder Schlauchleitung führen Schläuche, über den `key` von `list_hoses`,
+und lehnen eine elektrische Verbindung ab, wie ein Kabel einen Schlauch ablehnt; ein Schlauch auf einer Ader
+nimmt die Kennzeichnung der Leitung als Nummer (`-H1`, mit der Ader, `-H1:2`, wo die Leitung mehrere hat).
+`cable_cores` meldet eine Ader auf einer Verbindung des anderen Mediums.
+Ein Kabelbaum besitzt Leitungen (D-AG26): seine `lines` (IDs von Leitungen) und seine einzelnen `wires` (Schlüssel von
+Verbindungen, die keine Leitung führt) ersetzen die `connections` einer älteren Datei, die beim Öffnen auf sie verschoben
+werden. `set_harness_line` (`harness`, `line`, `remove`) macht eine Leitung zum Mitglied, sodass die Verbindungen ihrer
+Adern Leitungen des Kabelbaums sind; `list_harnesses` listet seine `lines`. Eine Verbindung, die eine Ader führt, kommt
+mit ihrer ganzen Leitung in einen Kabelbaum.
 Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
 einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
 sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,
@@ -953,6 +1024,8 @@ Artikel, die vollständige SPS-Module darstellen, verwenden ein `FunctionTemplat
 `set_plc_card` erhält gestaltete Kanaladressen bei Änderungen, die nur Metadaten betreffen. Die Angabe von `start_byte`, `output_byte`, `readdress:true` oder eines Rockwell-`slot` baut die Adressen aus der Konfiguration neu auf. Eine importierte Kopfbeschreibung mit leeren Ports und ohne konfigurierten Bus behält eine leere Portliste; sie erhält keine abgeleitete PROFINET-Schnittstelle.
 
 Baugruppenträger sind Zeilen ihrer Station (`racks` einer Station in `get_plc_hardware`: Nummer, Steckplätze, Teil). `set_rack` legt einen an oder ändert ihn, `remove_rack` entfernt ihn und lässt seine Karten ohne Baugruppenträger an der Station. Eine Karte verweist über eine verborgene ID auf ihren Baugruppenträger; `set_plc_card` nimmt die Nummer des Baugruppenträgers der Station der Karte und legt ihn an, wenn die Station keinen mit dieser Nummer hat. `plc_hardware` meldet eine Karte auf einem Baugruppenträger, den ihre Station nicht hat, und einen Steckplatz jenseits der Steckplätze ihres Baugruppenträgers.
+
+Die SPS-Struktur (F10.1): `set_configuration_project` legt ein Konfigurationsprojekt an, benennt es um oder entfernt es; es fasst Stationen für einen Austausch zusammen (`configurations` in `get_plc_hardware`). `set_station` nimmt es als `configuration` beim Namen, und eine Station verweist über eine verborgene ID darauf. `set_plc_card` setzt die Strukturdaten einer Karte: `cpu` mit ihrem `cpu_name`, `bus_coupler`, `power_supply`, `bus_distributor` und `on_head` (auf der Kopfstation ihres Baugruppenträgers; eine Kopfstation ist eine Karte mit der CPU oder dem Buskoppler), und weist eine Kennzeichnung zurück, die kein SPS-Gerät ist (ein SPS-Kasten des Schaltplans, eine eingerichtete Karte oder ein Betriebsmittel mit einem SPS-Artikel). `set_plc_subdevice` bearbeitet bis zu 12 Untergeräte einer Karte über ihren Index (Name, Position, Startbytes, Datenlängen, Sicherheitsadressen, Typbezeichnung, Index in der Datei mit seinem Präfix `D/`, `R/`, `DAP/` oder `M/`). Die Karten eines Baugruppenträgers stehen in der Reihenfolge seiner Tabelle (`cards` eines Baugruppenträgers): `move_plc_card` setzt eine vor eine andere, `number_rack` nummeriert ihre Steckplätze in dieser Reihenfolge ab `start` mit `step`. Namen von Konfigurationsprojekten und CPUs enthalten keinen Punkt. `plc_hardware` meldet ein Konfigurationsprojekt ohne CPU auf einem Hauptbaugruppenträger, eine CPU ohne Namen, einen doppelt verwendeten CPU-Namen, eine Karte auf einer Kopfstation, die ihr Baugruppenträger nicht hat, und Untergeräte ohne Name oder Position oder mit doppeltem Index oder doppelter Position.
 
 Adressbereiche (`areas` eines Moduls in `get_plc_hardware`, als `I0:16`: Eingänge oder Ausgänge, Anfangsbyte, Größe in Bit) werden aus den Anfangsbytes und der Beschreibung einer Karte abgeleitet. `set_plc_card` nimmt `areas`, um sie zu speichern, was auch die Anfangsbytes setzt; ein neues Anfangsbyte verschiebt gespeicherte Bereiche mit, und ein leerer Text kehrt zu den abgeleiteten zurück. `plc_hardware` meldet zwei Karten eines Adressraums, deren Bereiche ein Bit teilen. `terminal_strips_and_plc` meldet eine symbolische Adresse, die von mehr als einem Punkt eines Adressraums verwendet wird, ohne Rücksicht auf Groß- und Kleinschreibung.
 
@@ -1152,6 +1225,19 @@ ein Seitenmakro wird als neue Seite nach `page` eingefügt (`page` der Antwort).
 `make_macro` gibt das Makro aus Elementen einer Seite (`ids`) oder der ganzen Seite mit
 den Symboldefinitionen, Betriebsmitteln, Kabeln und Artikeln zurück, die es verwendet,
 ohne das Projekt zu ändern.
+
+Ein Makro kann mehrere Darstellungsarten enthalten (`representations`): mehrpolig
+(seine eigenen Elemente, wenn `representation` keine andere Art nennt), einpolig,
+Montageplan (`panel_2d`) und Vorplanung. `insert_macro` platziert die der Seite: die
+einpoligen Elemente auf einer Übersichtsseite, die Elemente des Montageplans auf einem
+Montageplan (in den Schaltschrank, den er zeigt, `items` der Antwort), die mehrpoligen
+Elemente auf jeder anderen Seite; mit `segment` statt `page` fügt es die geplanten
+Betriebsmittel diesem Vorplanungssegment hinzu (`planned` der Antwort). Eine Seite,
+deren Art das Makro nicht hat, erhält die eigenen Elemente des Makros; ein Montageplan
+oder ein Segment lehnt es ab. `representation` der Antwort nennt die platzierte Art.
+`set_macro_representation` gibt das Makro mit einer hinzugefügten Art aus Elementen
+einer Seite (`ids`), Elementen eines Montageplans oder den geplanten Betriebsmitteln
+eines `segment` zurück, ohne das Projekt zu ändern.
 
 Das Host-Merkmal `parallel_cable_cores` bestätigt, dass Verbraucher physischer
 Verbindungen getrennte gestaltete parallele Aderwege behalten. Importer müssen den
@@ -1474,9 +1560,9 @@ Gegenstecker (Roadmap 2.21): eine Zeile von `project.plugs` kann `mate` haben, d
 
 ### Geordnete Normen
 
-Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template` und `plot_style_table`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.22 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
+Hosts, die `library_standards` bekannt geben, halten `standards` im Projekt: `order` (die Normen vor General, die erste mit einem Schlüssel gewinnt), `kinds` (Listen einzelner Arten), `pins` (nach Art und Schlüssel die Norm, bei der ein Element bleibt) und `libraries` (nach Norm ihre `plot_frame`, `macro`, `page_template`, `plot_style_table`, `title_block`, `report_form` (ein Objekt nach dem Namen der Auswertung), `report_scheme`, `report_definition`, `table`, `labeling_scheme`, `import_scheme` und `export_profile`). Ein Plotrahmen, ein 3D-Makro, eine Seitenvorlage, ein Schriftfeld, ein Berichtsformular (Schlüssel: der Name der Auswertung), ein Auswertungsschema (Schlüssel: `<report>/<name>`), eine Auswertungsdefinition, eine globale Ersetzungstabelle (`table`), ein Beschriftungsschema, ein Importschema, ein Exportprofil oder die Plotstiltabelle wird über seinen Schlüssel in den Normen der Liste bis hinunter zu General, den eigenen Elementen des Projekts, gesucht. Ein Projekt, dessen Normen Elemente enthielten, wurde im Dateiformat 9 geschrieben, eines ohne im Format 8; seit dem Format 2026.12.22 wird jedes Projekt im neuesten Format geschrieben. Ein Plugin, das mit einem Projekt antwortet, behält `standards`, wie es sie bekommen hat; Felder und Arten, die der Host nicht kennt, bleiben ebenfalls erhalten.
 
-Das eingebaute Plugin `standards` hat die Befehle `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (ein leeres `standard` nimmt das Anheften zurück; abgelehnt, wenn es keines gibt) und `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; leer nimmt sie zurück) legt die Stammbibliothek von General fest, einen Ordner des Unternehmens, den `sync_library` als `source` nimmt, wenn keine genannt ist, und mit dem der Editor beim Öffnen des Projekts vergleicht (`masters` von `list_standards`). `set_library_follow` (`mode`: `offer` oder `apply`; `followed` von `list_standards`) legt fest, wie das Projekt dieser Stammbibliothek folgt: Mit `apply` übernimmt der Editor die in der Stammbibliothek neueren Elemente ohne Rückfrage als ein Rückgängig-Schritt, wenn das Projekt geöffnet wird und bei *Bibliothek abgleichen…*, und bietet nur den Rest an (nie ein neues Element, ein auf beiden Seiten geändertes, eine neuere Kopie des Projekts oder ein angeheftetes Element); ohne Stammbibliothek abgelehnt, und das Zurücknehmen der Stammbibliothek nimmt den Modus mit. `set_standards` und `remove_library_item` werden unter Nennung der Seiten abgelehnt, wenn ein Plotrahmen, den die Seiten verwenden, nicht mehr gefunden würde. Das Bearbeiten oder Löschen eines Elements, das eine Norm verdeckt, lehnen `set_frame`, `delete_frame`, `save_page_template`, `delete_page_template`, `save_panel_macro` und `import_plot_styles` ab; `list_page_templates` gibt `standard` an (die Norm, aus der eine Vorlage kommt) und zählt eine Vorlage nur als `builtin`, solange keine Norm sie hat; `parts_company_forms` lässt die Plotrahmen aus, die eine Norm verdeckt, und nennt sie in `shadowed`. Die Prüfung `standards` listet die Plotrahmen der Seiten, die aus einer Norm weiter unten in der Liste kommen als die erste, die ihre Art hat. Namen von Normen werden kleingeschrieben und enthalten nur Buchstaben, Ziffern, `_`, `-` und `.`; Namen in einer Projektdatei werden beim Lesen ebenso vereinheitlicht (`general` ist General: seine Elemente in `libraries` entfallen). `copy_library_item` kopiert nur in eine Norm der Liste der Art. Ein geteiltes Projekt geht auf dem Projektserver nur in das Format 9 über, solange keine andere Sitzung es geöffnet hat (das Speichern wird abgelehnt, bis sie schließen), da Sitzungen älterer Versionen die Änderung nicht bemerken würden. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Das eingebaute Plugin `standards` hat die Befehle `list_standards`, `set_standards` (`order`, `kind`), `copy_library_item`, `remove_library_item`, `pin_library_item` (ein leeres `standard` nimmt das Anheften zurück; abgelehnt, wenn es keines gibt) und `resolve_library_item` (`kind`, `key`). `set_library_master` (`folder`; leer nimmt sie zurück) legt die Stammbibliothek von General fest, einen Ordner des Unternehmens, den `sync_library` als `source` nimmt, wenn keine genannt ist, und mit dem der Editor beim Öffnen des Projekts vergleicht (`masters` von `list_standards`). `set_library_follow` (`mode`: `offer` oder `apply`; `followed` von `list_standards`) legt fest, wie das Projekt dieser Stammbibliothek folgt: Mit `apply` übernimmt der Editor die in der Stammbibliothek neueren Elemente ohne Rückfrage als ein Rückgängig-Schritt, wenn das Projekt geöffnet wird und bei *Bibliothek abgleichen…*, und bietet nur den Rest an (nie ein neues Element, ein auf beiden Seiten geändertes, eine neuere Kopie des Projekts oder ein angeheftetes Element); ohne Stammbibliothek abgelehnt, und das Zurücknehmen der Stammbibliothek nimmt den Modus mit. `list_standards` nennt die Arten, die eine Norm enthalten kann, in `can_hold` und die, die bei General bleiben, in `general_only` (`kinds` und `reason`). `set_standards`, `pin_library_item`, `copy_library_item` und `remove_library_item` antworten mit `changed`: den Plotrahmen, Schriftfeldern, Berichtsformularen, Auswertungsschemata und Auswertungsdefinitionen, den globalen Ersetzungstabellen, die die Formate nennen, und dem gewählten Beschriftungsschema, die sich nach der Änderung unterscheiden (`kind`, `key`, `from` und `to`: die Normen, null für ein eingebautes Element), ihren Seiten (`pages`), welche davon freigegeben sind (`released`) und ihren Berichtsblöcken (`report_blocks`); auch freigegebene Seiten ändern sich. `set_standards` und `remove_library_item` werden unter Nennung der Seiten abgelehnt, wenn ein Plotrahmen, ein Schriftfeld, ein Auswertungsschema oder eine Auswertungsdefinition, die die Seiten (oder Berichtsblöcke) verwenden, nicht mehr gefunden würde (ein Schriftfeld mit dem Namen eines eingebauten fällt auf dieses zurück; eine Auswertung ohne eigenes Formular zeigt alle ihre Spalten), und wenn ein Format seine Ersetzungstabelle oder die Beschriftung das gewählte Beschriftungsschema verlöre. Das Bearbeiten oder Löschen eines Elements, das eine Norm verdeckt, lehnen `set_frame`, `delete_frame`, `set_title_block`, `title_block_from_dxf`, `add_title_block_image`, `rename_title_block`, `delete_title_block`, `set_report_scheme`, `move_report_column`, `define_report`, `delete_report`, `save_page_template`, `delete_page_template`, `save_panel_macro`, `import_plot_styles`, `define_replacement_table` und `remove_replacement_table` (Ebene `global`), `set_marking_scheme` (die Auswahl wird nicht abgelehnt), `move_marking_column`, `set_import_scheme`, `remove_import_scheme`, `set_export_profile` und `remove_export_profile` ab; `list_page_templates` und `list_title_blocks` geben `standard` an (die Norm, aus der ein Element kommt, null für ein eingebautes) und zählen ein Element nur als `builtin`, solange keine Norm es hat; auch `list_report_schemes`, `list_report_definitions`, `marking_schemes`, `list_import_schemes` und `list_export_profiles` geben `standard` an; eine geladene Eigenschaftsbibliothek lässt die Ersetzungstabellen aus, die eine Norm verdeckt; `parts_company_forms` lässt die Plotrahmen, Schriftfelder, Auswertungsschemata und Auswertungsdefinitionen aus, die eine Norm verdeckt, und nennt sie in `shadowed`. Die Prüfung `standards` listet die Plotrahmen, Schriftfelder, Berichtsformulare, Auswertungsschemata und Auswertungsdefinitionen der Seiten, die Ersetzungstabellen der Formate und das gewählte Beschriftungsschema, die aus einer Norm weiter unten in der Liste kommen als die erste, die ihre Art hat. Namen von Normen werden kleingeschrieben und enthalten nur Buchstaben, Ziffern, `_`, `-` und `.`; Namen in einer Projektdatei werden beim Lesen ebenso vereinheitlicht (`general` ist General: seine Elemente in `libraries` entfallen). `copy_library_item` kopiert nur in eine Norm der Liste der Art. Ein geteiltes Projekt geht auf dem Projektserver nur in das Format 9 über, solange keine andere Sitzung es geöffnet hat (das Speichern wird abgelehnt, bis sie schließen), da Sitzungen älterer Versionen die Änderung nicht bemerken würden. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 ### Elementnummern des Projekts
 
@@ -1484,7 +1570,7 @@ Die Symbole und Funktionsdefinitionen des Projekts haben eine eigene Elementnumm
 
 Der Befehl `edit_routing_path` (Plugin `routing`; `enclosure`, `id` und wahlweise `points`, `height`, `width`, `kind`, `classes`, `reserve`, `name`, `closed`, `length`) ändert einen Verlegeweg in einem Rückgängig-Schritt (Roadmap 2.27); was nicht angegeben ist, bleibt, leere `classes` erlauben alle. `closed` und `length` sind neue Felder eines Wegs in der Projektdatei, weggelassen, wenn sie nichts sagen (sie brauchen das Format 2026.12.22, in dem jedes Projekt geschrieben wird). Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
-Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen und Verlegewegen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Wire": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
+Die Befehle `add_route_rule` (Plugin `routing`; `wire` als `from|to`, `through` und `avoid` mit IDs von Kabelkanälen und Verlegewegen, wahlweise `position`), `edit_route_rule` (`id`), `move_route_rule` (`id`, `position`) und `remove_route_rule` (`id`) ändern die geordnete Liste der Verlegeregeln, je ein Rückgängig-Schritt; `list_route_rules` gibt die Regeln mit ihren Schritten und Problemen (Roadmap 2.27). Die erste Regel hat den höchsten Vorrang. Die Prüfung `route_rules` meldet jeden übersprungenen Schritt. `route_rules` ist ein neues Feld des Layouts in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird): `{"id": 7, "applies_to": {"Route": "-K1:2|-X1:1"}, "steps": [{"take": "Through", "object": 12}]}`. Statt `wire` hat eine allgemeine Regel `potential` (ein Name), `class` (`power`, `control` oder `signal`) oder `all` (`cables` oder `wires`), genau eines davon; `list_route_rules` gibt denselben Schlüssel zurück, und in der Projektdatei steht `{"Potential": "24V"}`, `{"Class": "Signal"}`, `"Cables"` oder `"Wires"` in `applies_to`. Seit dem Format 2026.12.24 steht in der Liste auch, wie ein Weg von Hand verlegt ist: eine Regel mit dem Ziel `{"Route": "<route>"}` (als das `{"Wire": …}` weiterhin gelesen wird), deren Schritte `{"point": {…}}` und `{"beside": {"route": …, "from": {…}, "to": {…}}}` sind. Das Feld `controls` des Layouts behält nur die Lage und die abgesetzten Enden eines Wegs; seine älteren `points`, `slant_end` und `follow` werden gelesen und zu solchen Regeln. Die Befehle für Wege behalten Namen, Parameter und Antworten; `list_route_rules` gibt diese Regeln unter dem Schlüssel `route`, und `edit_route_rule` lehnt sie ab. Eine solche Regel kann mehrere Schritte `beside` haben, in ihrer Reihenfolge: Die Verlegung verläuft neben jeder zwischen deren `from` und `to`, und die automatische Verlegung legt den Weg zwischen zweien; `follow_route` nimmt `stretch` (ab 1) für einen weiteren und gibt die Verlegungen, denen sie weiter folgt, unter `further` zurück. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 
 Die Befehle `add_door_crossing` (Plugin `routing`; `enclosure`, `y` und wahlweise `leaf`, `width`, `length`, `kind`, `classes`, `name`), `edit_door_crossing` (`enclosure`, `id` und was sich ändert) und `remove_door_crossing` (`enclosure`, `id`) ändern die Übergänge der Türflügel, je ein Rückgängig-Schritt; `list_door_crossings` gibt sie mit ihren Problemen, die auch die Prüfung `door_crossings` meldet (Roadmap 2.27). Sie werden nur gespeichert: Noch wird nichts durch sie verlegt. `leaf` zählt in den Befehlen ab 1. `door_crossings` ist ein neues Feld eines Schranks in der Projektdatei, weggelassen, wenn es leer ist (es braucht das Format 2026.12.22, in dem jedes Projekt geschrieben wird); dort zählt `leaf` ab 0: `{"id": 7, "name": "C1", "leaf": 0, "y": 700, "width": 50, "kind": "Wires"}`. Die Ergänzungen sind abwärtskompatibel; `API_VERSION` bleibt unverändert.
 

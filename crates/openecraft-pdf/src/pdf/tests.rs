@@ -824,3 +824,18 @@ fn links_beyond_the_sheet_do_not_reach_the_margin() {
     assert!(!kept.is_empty() && kept.len() < rects(&full).len());
     assert!(kept.iter().all(|r| r[0] >= left - 0.02 && r[1] >= bottom - 0.02 && r[2] <= right + 0.02 && r[3] <= top + 0.02), "{kept:?}");
 }
+
+#[test]
+fn a_title_block_of_a_standard_is_printed() {
+    use openecraft_core::forms::{Form, FormItem};
+    let block = |text: &str| Form { name: "Client".into(), items: vec![FormItem::text(p(5.0, 9.0), text, 4.0, openecraft_core::symbols::Anchor::Left)] };
+    let mut prj = demo_project();
+    prj.forms.title_blocks.push(block("of General"));
+    prj.pages[1].title_block = "Client".into();
+    prj.standards.libraries.entry("acme".into()).or_default().title_block.push(block("of ACME"));
+    let general = document(&prj);
+    assert!(general.contains("(of General) Tj") && !general.contains("(of ACME) Tj"));
+    prj.standards.order = vec!["acme".into()];
+    let acme = document(&prj);
+    assert!(acme.contains("(of ACME) Tj") && !acme.contains("(of General) Tj"));
+}

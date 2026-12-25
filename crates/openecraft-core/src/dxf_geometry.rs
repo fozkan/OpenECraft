@@ -276,7 +276,6 @@ fn round_mm(q: P) -> P {
     p((q.x * 1000.0).round() / 1000.0, (q.y * 1000.0).round() / 1000.0)
 }
 
-/// The colour an object holds of its own (true colour, group 420); none when it is by layer.
 /// A boundary path of a HATCH: vertices with their bulges, a circle, or points along its edges.
 enum HatchPath {
     Outline(Vec<(P, f32)>),
@@ -403,12 +402,37 @@ fn hatch_geo(e: &Entity, dash: bool, geo: &mut Vec<Geo>) -> bool {
     true
 }
 
+/// Whether one closed element lies inside another: the boundaries of a HATCH with holes, which one filled shape for each
+/// boundary would cover.
+fn has_island(geo: &[Geo]) -> bool {
+    let rings: Vec<(R, Vec<P>)> = geo
+        .iter()
+        .map(|g| {
+            let pts = match g {
+                Geo::Poly(pts, ..) => pts.clone(),
+                Geo::Circle(c, r, _) => arc_points(*c, *r, 0.0, 360.0),
+                Geo::Ellipse(c, m, ratio, _) => ellipse_points(*c, *m, *ratio, 0.0, std::f32::consts::TAU),
+                _ => Vec::new(),
+            };
+            let mut bounds = R::nothing();
+            pts.iter().for_each(|q| bounds.extend(*q));
+            (bounds, pts)
+        })
+        .collect();
+    rings.iter().enumerate().any(|(i, (outer, ring))| {
+        rings.iter().enumerate().any(|(j, (inner, pts))| {
+            i != j && !pts.is_empty() && outer.contains_rect(inner) && pts.iter().all(|q| crate::model::region::contains(ring, *q))
+        })
+    })
+}
+
 /// The line width of an entity (370, in 1/100 mm); none when ByLayer or ByBlock.
 fn lineweight(e: &Entity) -> f32 {
     let v = num(e, 370, -3.0);
     if v >= 0.0 { v / 100.0 } else { 0.0 }
 }
 
+/// The colour an object holds of its own (true colour, group 420, or colour index, 62); none when it is by layer.
 fn colour_of(e: &Entity) -> Option<[u8; 3]> {
     let v = num(e, 420, -1.0);
     if v >= 0.0 {
@@ -910,7 +934,8 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 skipped.insert(other.to_string());
             }
         }
-        let look = Look { color, width, fill: kind == "SOLID" || (kind == "HATCH" && get(e, 2) == Some("SOLID")) };
+        // A hatch with a pattern or with holes is its boundaries only.
+        let look = Look { color, width, fill: kind == "SOLID" || (kind == "HATCH" && get(e, 2) == Some("SOLID") && !has_island(&geo)) };
         for g in geo {
             let g = if matches!(g, Geo::Text { .. }) { g } else { Geo::Styled(Box::new(g), look) };
             out.push((layer.to_string(), tf.geo(g)));
@@ -1574,6 +1599,12 @@ fn token_prim(prim: Prim) -> Prim {
         None => return Prim::Text { pos, text, size, anchor, angle, color },
     };
     Prim::Field { kind, pos, size, anchor, angle }
+}
+
+/// Whether a text reads back as a dynamic text or property row ([`token_prim`]).
+pub(crate) fn is_token(text: &str) -> bool {
+    let prim = Prim::Text { pos: P::default(), text: text.to_string(), size: 1.0, anchor: Anchor::Left, angle: None, color: None };
+    !matches!(token_prim(prim), Prim::Text { .. })
 }
 
 /// The file of a path, which a CAD program may have made absolute.

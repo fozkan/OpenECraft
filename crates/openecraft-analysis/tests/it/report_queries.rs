@@ -1118,13 +1118,16 @@ fn a_definition_is_kept_by_an_unrelated_edit_and_computed_again_by_its_own() {
     let before = first.report(&prj, id).unwrap();
     assert_eq!(first.reports_computed(), 1);
 
-    let unrelated: [Edit; 6] = [
+    let unrelated: [Edit; 9] = [
         ("a revision", |p| p.revisions.push(Default::default())),
         ("a report block", |p| p.report_blocks.push(Default::default())),
         ("a layer", |p| p.layers.push(Default::default())),
         ("the counter of ids", |p| p.next_id += 10),
         ("another definition", |p| p.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "def_more".into(), ..Default::default() })),
         ("a title block", |p| p.forms.title_blocks.push(Default::default())),
+        ("a title block of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().title_block.push(Default::default())),
+        ("a report scheme of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().report_scheme.push(Default::default())),
+        ("a report definition of a standard", |p| p.standards.libraries.entry("acme".into()).or_default().report_definition.push(openecraft_core::forms::ReportDef { name: "def_other".into(), ..Default::default() })),
     ];
     for (what, edit) in unrelated {
         edit(&mut prj);

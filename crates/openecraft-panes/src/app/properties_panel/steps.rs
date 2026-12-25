@@ -307,8 +307,8 @@ fn assign_harness(prj: &mut Project, ends: &[(String, String)], tag: &str) -> Re
     if !tag.is_empty() && prj.harnesses.iter().all(|h| h.tag != tag) {
         return Err(tr_fmt!("No harness {}", tag));
     }
-    for (a, b) in ends {
-        harness::assign(prj, a, b, tag);
+    for key in openecraft_core::netlist::keys_of(prj, ends) {
+        harness::assign(prj, key.ok_or_else(|| tr("Unknown connection").to_string())?, tag);
     }
     Ok(())
 }

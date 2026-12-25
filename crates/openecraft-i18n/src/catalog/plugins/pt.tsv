@@ -17,6 +17,7 @@ A report definition named {} exists already	Já existe uma definição de relat�
 A segment cannot be moved below itself	Um segmento não pode ser movido para baixo de si mesmo
 A segment needs two different nodes	Um trecho precisa de dois nós diferentes
 A standard cannot hold {} yet: only {}	Uma norma ainda não pode conter {}: apenas {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Uma norma não pode conter {}: os itens deste tipo pertencem à instalação ou a este projeto, qualquer que seja a norma. Só {} podem pertencer a uma norma
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Uma definição de vista como JSON em vez de view, como define_view a recebe; não é armazenada
 A wire needs at least two points	Um fio precisa de pelo menos dois pontos
 A year without a file, made up of clear, partly cloudy and overcast days	Um ano sem arquivo, composto de dias de céu limpo, parcialmente nublado e nublado
@@ -565,6 +566,7 @@ Item ids	IDs dos itens
 Item numbers	Números de item
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	O item {} está no layout do painel: altere-o com set_panel_item ou place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Itens desenhados selecionados, que centre_view mostra (no editor: por padrão a seleção)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Os itens destes tipos pertencem à instalação ou a este projeto, qualquer que seja a norma: uma alteração da lista não deve alterar peças, conexões nem dados
 Its name	Seu nome
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Unir ao dispositivo da nova identificação, se existir: funções, peças e dados passam para ele (padrão: desligado)
 Jumper number	Número da ponte
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Indicadores do projeto 
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Indicadores do projeto: páginas, símbolos, fios, dispositivos, peças, cabos e resultados de verificação
 Key of a project symbol (list_symbols)	Chave de um símbolo do projeto (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Chave do tipo integrado cujas páginas podem recebê-lo (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Chave do item: o seu nome; project para a tabela de estilos de plotagem; a chave de um símbolo
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Chave do item: o seu nome; project para a tabela de estilos de plotagem; a chave de um símbolo; o nome do relatório para o seu formulário, <report>/<scheme> para um esquema de relatório
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Chave do item roteado: a identificação do cabo, hose:de|para de um tubo, de|para de um fio
 Key of the type	Chave do tipo
 Key of the type (list_page_types)	Chave do tipo (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Netlist do KiCad da placa (conteúdo do arquivo .net)
 KiCad symbol library: the content of a .kicad_sym	Biblioteca de símbolos do KiCad (conteúdo do arquivo .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Tipo de mobília: desk, shelf, partition ou machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Tipo de item de biblioteca que uma norma pode conter: plot_frame, macro, page_template, plot_style_table ou symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Tipo de item de biblioteca que uma norma pode conter, como can_hold de list_standards o nomeia: p. ex. plot_frame, title_block ou symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Tipo de item de biblioteca como list_numbering_schemes o chama, ex.: symbol, function_definition, part, plot_frame (os números das macros de um arquivo de biblioteca de macros: list_macros)
 Kind: machining, punching or busbar	Tipo: machining, punching ou busbar
 Known length of the cable in m (taken instead of the 3D route)	Comprimento conhecido do cabo em m (usado em vez da rota 3D)
@@ -1466,6 +1468,7 @@ The items would leave the page	Os itens sairiam da página
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	A chave do item; para soltar, também o ID da fixação, como list_library_items o fornece
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	A chave do projeto no registro deste computador, sob a qual os números abandonados são anotados (padrão: o projeto ao qual o ID do computador pertence)
 The kind of the item, e.g. part, symbol or title_block	O tipo do item, p. ex. part, symbol ou title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	O esquema de etiquetagem {} está selecionado para a exportação da marcação: após esta alteração nenhuma norma do projeto o teria
 The length must not be negative	O comprimento não pode ser negativo
 The library items of the project with their IDs and content hashes	Os itens de biblioteca do projeto com seus IDs e hashes de conteúdo
 The line of a crossing is vertical or horizontal, not {}	A linha de um cruzamento é vertical ou horizontal, não {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	O projeto do outro 
 The reference drawing {} has no layer {}	O desenho de referência {} não tem a camada {}
 The reference point of the plot has no latitude and longitude: give both	O ponto de referência do terreno não tem latitude nem longitude: informe ambas
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	As regiões que contêm um ponto ou um símbolo, a mais interna primeiro, e a estrutura vigente ali
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	A tabela de substituição {} é usada pelo formato de {}: após esta alteração nenhuma norma do projeto a teria
+The report definition {} is used by {}: after this change no standard of the project would have it	A definição de relatório {} é usada por {}: após esta alteração nenhuma norma do projeto a teria
+The report scheme {} is used by {}: after this change no standard of the project would have it	O esquema de relatório {} é usado por {}: após esta alteração nenhuma norma do projeto o teria
 The rotation must be 0, 90, 180 or 270	A rotação deve ser 0, 90, 180 ou 270
 The scheme names columns the report does not have: {}	O esquema cita colunas que o relatório não tem: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A parcela da luz do dia que a sujeira deixa passar no vidro das janelas, acima de 0 até 1 (padrão 0,9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	A lin
 The text height must be at least 0.5 mm	A altura do texto deve ser de pelo menos 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	O texto digitado em cada entrada da vista, pelo seu nome, p. ex. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	O tempo de um movimento deve estar entre 0,01 e 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	O selo {} é usado pelas páginas {}: após esta alteração nenhuma norma do projeto o teria
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Os dois braços de um canto, vertical e horizontal, p. ex. down left (padrão: conforme os fios no local, senão down right)
 The value must be a number	O valor deve ser um número
 The value of the input {} must be a text	O valor da entrada {} deve ser um texto

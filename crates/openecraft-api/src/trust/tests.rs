@@ -148,3 +148,13 @@ fn a_program_of_the_plugin_starts_until_it_is_gone() {
     let e = plugins.run(plugins.command("say_note").unwrap(), &mut Default::default(), &Default::default()).unwrap_err();
     assert!(e.contains("no file in the folder of the plugin"), "also at a later start: {e}");
 }
+
+#[test]
+fn the_texts_of_a_plugin_cannot_look_like_the_question() {
+    assert_eq!(one_line("a\nb\r\u{1b}[2J\u{202e}c\u{200b}d"), "a b  [2J c d");
+    assert_eq!(one_line("Schütz 接触器"), "Schütz 接触器");
+    assert_eq!(brief(&"x".repeat(500)).chars().count(), 101);
+    let tmp = Temp::new("id");
+    std::fs::write(tmp.0.join(MANIFEST), r#"{ "id": "notes; other", "name": "Notes", "run": ["x"] }"#).unwrap();
+    assert!(candidate(&tmp.0).unwrap_err().contains("snake_case"));
+}

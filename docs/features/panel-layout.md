@@ -1475,14 +1475,18 @@ of the enclosure, a mounting plane, a slot in the wall of a cable duct), numbere
 it. A right click keeps the wire, cable or tube selected where it runs there: in a cable
 duct, where wires lie on top of each other, click the wire first (again for the next
 one), then right-click it. A wire with control points is routed in 3D from connection
-point to connection point like a cable (one laid in the cable ducts leaves them),
-without them it goes back to the ducts. The wire of a device on the door is led along the
+point to connection point like a cable, without them it goes back to the ducts. A route
+laid by the automatic routing keeps its way when it gets its first point here: control
+points at its corners hold the rest of it in place. The wire of a device on the door is led along the
 door by control points there, and through the cabinet by those in it: between them it runs
 in a loop round the hinge, at the height of the last point on the door, long enough for
 the door turned right round. With *Work out the loop at the door hinge* in the routing rules
 (`hinge_loop` of `routing_rules`, off in a new project) every wire to the door runs straight
 out of its connection point there and in such a loop; without it the loop of a wire not
-laid by hand counts as 150 mm. Points in the cabinet are not possible where it runs on into
+laid by hand counts as 150 mm. A cable to a device on the door runs along it and over the
+hinge in the same way, through the cable ducts there, and its sheath can be stripped on the
+door. In the 3D view the points on the door are set, added and dragged on it while it is
+open. Points in the cabinet are not possible where it runs on into
 another enclosure (the routing reports an error for it). Drag a control point to move it: in the front view on the face
 shown (it keeps its distance from the face), in the 3D view over the surfaces under the
 pointer. A control point free in space (given by a command without a face, or in a
@@ -1511,7 +1515,9 @@ automatic routing; what is laid by hand goes before it, and the other routes mak
 This holds for wires, cables, pneumatic hoses and hydraulic pipes, in cabinets and in
 rooms. *Layout space › Routing › Route by hand* sets the control points one after the
 other, in the front view and in the 3D view: select the wire, cable or tube (or click it
-first), then click the surfaces it passes.
+first), then click the surfaces it passes. The automatic way before the first and after the
+last of these points stays, held by points at its corners; those the new points lead the
+route past go. *Route automatically* removes them all.
 
 - **On a surface:** a control point lies on a face of the enclosure, on a mounting plane,
   on the floor of a cable duct or in a slot of its wall, and goes along when the plane or
@@ -1550,8 +1556,8 @@ context menu let a route run beside the other one on a part of its way only. The
 are control points that can be moved like the others; they lie where the other route comes
 nearest to them, also when it is laid another way. Control points added before and after
 them are its own. One added on the stretch beside the other route ends the following: it
-keeps its way as control points. A wire to the door can follow another one along the door,
-in the cabinet or both; from and to where is set by command.
+keeps its way as control points. A wire or cable to the door can follow another one along the
+door, in the cabinet or both.
 
 Commands: `add_control_point` and `move_control_point` take `face` (and `z`, how far the
 point is lifted off it) or `duct` and `side`, `add_control_point` also `before` and `slant`; `set_route_slant`
@@ -1567,7 +1573,8 @@ wire is named by its ends in either order or by its number.
 
 A wire or cable the automatic routing finds no way for can be laid by hand too. Where it
 has no room for its bend radius, or only a long way round, it is laid with a smaller one and a message tells which
-(`laid_radius_mm` in the answers of the commands).
+(`laid_radius_mm` in the answers of the commands). Where a stretch keeps going a long way round because the bends at its
+control points have no room on the short one, a message names that stretch.
 
 **Stripping a cable.** A cable too thick for the slots of a cable duct can end before the
 device: *Strip the sheath from here* in the context menu of a cable ends its sheath where it

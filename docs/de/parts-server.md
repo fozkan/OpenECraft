@@ -221,7 +221,11 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   Zertifikate und Datenblatt 20000), der Katalog, den ein Artikel nennt, muss existieren,
   und ein Import lehnt eine Datei ab, die eine Artikelnummer doppelt enthält. Ein `/` in
   der Nummer bleibt (`TB.LNPG/M63`); ein `\`, ein `/` am Anfang oder Ende, `//` und ein
-  Pfadsegment `.` oder `..` werden abgelehnt. Die
+  Pfadsegment `.` oder `..` werden abgelehnt. Hat der Hersteller einen bekannten Code,
+  beginnt die Nummer mit diesem Code. Ein Server der gemeinsamen Artikel verlangt außerdem
+  eine Bestellnummer und eine Typnummer, und die Nummer ist dieses Präfix, ein Punkt und
+  die Bestellnummer. Hat ein Hersteller nur eine Kennung, wiederholt die Typnummer die
+  Bestellnummer. Ein eigener Server nimmt unvollständige Artikel an. Die
   Dateiprüfungen der Qualitätsprüfung laufen bei jedem Import: ein Artikel, dessen Bild
   kein Base64 ist oder dessen Datei den Namen eines 3D-Modells hätte, wird ausgelassen und
   in der Antwort aufgelistet (`failed`), die anderen werden importiert. Ein
@@ -287,7 +291,9 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   einmal vor der Freigabe aus: Beschreibung und Hersteller sind ausgefüllt, Maße, Gewicht
   und Preis sind plausibel, Spannung, Strom und Leistung nennen ihre Einheit, der
   Hersteller ist geschrieben wie bei den anderen Artikeln, das Datenblatt ist eine
-  Webadresse. Eine Entfernung braucht den Artikel und einen Grund. Ein Administrator gibt
+  Webadresse. Ein Server der gemeinsamen Artikel verlangt außerdem eine Bestellnummer und
+  eine Typnummer und eine Artikelnummer aus dem Herstellerpräfix, einem Punkt und der
+  Bestellnummer. Ein eigener Server nimmt unvollständige Artikel an. Eine Entfernung braucht den Artikel und einen Grund. Ein Administrator gibt
   die Vorschläge in *Verwaltung › Vorschläge*, wo alle Daten eines vorgeschlagenen
   Artikels stehen, frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer
   hinzu, der ihn vorgeschlagen hat (sein Verlauf nennt diesen Benutzer), die Freigabe

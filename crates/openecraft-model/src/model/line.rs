@@ -61,6 +61,46 @@ impl ShieldExtent {
     }
 }
 
+/// The medium a line bundles (domain model `lines.media`): its cores are cores of a cable or a
+/// busbar, the channels of a conduit or the hoses of a pipe or hose line.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LineMedia {
+    #[default]
+    Cable,
+    Conduit,
+    Pipe,
+    Hose,
+    Busbar,
+}
+
+impl LineMedia {
+    pub const ALL: [LineMedia; 5] = [LineMedia::Cable, LineMedia::Conduit, LineMedia::Pipe, LineMedia::Hose, LineMedia::Busbar];
+
+    pub fn key(self) -> &'static str {
+        match self {
+            LineMedia::Cable => "cable",
+            LineMedia::Conduit => "conduit",
+            LineMedia::Pipe => "pipe",
+            LineMedia::Hose => "hose",
+            LineMedia::Busbar => "busbar",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<LineMedia> {
+        LineMedia::ALL.into_iter().find(|m| m.key() == key.trim())
+    }
+
+    pub fn is_cable(&self) -> bool {
+        *self == LineMedia::Cable
+    }
+
+    /// Its cores carry the hoses of fluid nets, not electrical connections.
+    pub fn is_fluid(self) -> bool {
+        matches!(self, LineMedia::Pipe | LineMedia::Hose)
+    }
+}
+
 /// A shield of a line.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]

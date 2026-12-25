@@ -227,7 +227,11 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   techniques, homologations et fiche technique 20000), le catalogue qu'un article nomme
   doit exister, et un import refuse un fichier qui contient deux fois un numéro d'article.
   Un `/` dans le numéro est conservé (`TB.LNPG/M63`) ; un `\`, un `/` au début ou à la
-  fin, `//` et un segment de chemin `.` ou `..` sont refusés.
+  fin, `//` et un segment de chemin `.` ou `..` sont refusés. Lorsque le fabricant a un
+  code connu, le numéro commence par ce code. Un serveur des articles partagés exige aussi
+  un numéro de commande et un numéro de type, et le numéro est ce préfixe, un point et le
+  numéro de commande. Lorsqu'un fabricant n'a qu'un seul identifiant, le numéro de type
+  reprend le numéro de commande. Un serveur à soi accepte les articles incomplets.
   Les contrôles de fichiers du contrôle qualité s'appliquent à chaque import : un article
   dont l'image n'est pas en base64 ou dont le fichier porterait le nom d'un modèle 3D est
   laissé de côté et listé dans la réponse (`failed`), les autres sont importés. Un article
@@ -295,7 +299,9 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   nouveau avant l'approbation : la description et le fabricant sont remplis, les
   dimensions, le poids et le prix sont plausibles, la tension, le courant et la puissance
   nomment leur unité, le fabricant s'écrit comme dans les autres articles, la fiche
-  technique est une adresse web. Un retrait exige l'article et un motif. Un administrateur
+  technique est une adresse web. Un serveur des articles partagés exige aussi un numéro de
+  commande et un numéro de type, et un numéro d'article formé du préfixe du fabricant, d'un
+  point et du numéro de commande. Un serveur à soi accepte les articles incomplets. Un retrait exige l'article et un motif. Un administrateur
   approuve ou refuse les propositions dans *Administration › Propositions*, qui montre
   toutes les données d'un article proposé : approuver ajoute l'article comme l'utilisateur
   qui l'a proposé (son historique nomme cet utilisateur), approuver une demande de retrait

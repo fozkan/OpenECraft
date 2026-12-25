@@ -255,6 +255,5 @@ Los **esquemas de marcado** eligen los marcadores, las columnas y su orden, el
 separador, el encabezado y una fila por etiqueta impresa, para la exportación CSV /
 texto y Excel; tablas de importación integradas para Phoenix Contact CLIP PROJECT,
 Weidmüller M-Print PRO, Brady, Murrplastik y Partex (puntos de partida – cópielos y
-ajústelos a la versión del programa), los esquemas propios se guardan en el proyecto
-(comandos `marking_schemes`, `set_marking_scheme`, `move_marking_column`,
+ajústelos a la versión del programa), los esquemas propios se guardan en el proyecto; el de una norma del proyecto tiene prioridad y se copia para cambiarlo (comandos `marking_schemes`, `set_marking_scheme`, `move_marking_column`,
 exportadores `marking` / `marking_xlsx` con `scheme`).

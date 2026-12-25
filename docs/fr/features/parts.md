@@ -20,7 +20,25 @@ conservé exactement tel qu'il est donné, y compris un `/` que les numéros de 
 ont souvent (`TB.LNPG/M63`, `WAGO.750-306/000-005`). Le fichier de l'article écrit ce
 `/` en `%2F` (`parts/TB/LNPG%2FM63.json`) ; le numéro est lu dans le fichier, jamais
 dans son nom. Un numéro ne doit pas contenir de `\`, ni commencer ou finir par `/`,
-ni contenir `//` ou un segment de chemin `.` ou `..`. *Paramètres › Base
+ni contenir `//` ou un segment de chemin `.` ou `..`. Lorsque le fabricant a un code connu
+(`PXC` pour Phoenix Contact, `WAGO`, `SE` pour Schneider Electric), le numéro commence par
+ce code. Le numéro de commande et le numéro de type sont tous deux requis : le numéro est
+ce préfixe, un point et le numéro de commande. Chaque fabricant a un numéro de commande
+unique, le code de commande, donc le numéro d'article est toujours ce préfixe, un point et
+le numéro de commande. Certains fabricants, tels que Phoenix Contact, WAGO et Balluff,
+fournissent aussi un numéro de type distinct, la désignation descriptive du produit, qui
+encode souvent des caractéristiques du produit et peut devenir très long, mais pas toujours.
+Lorsqu'un fabricant n'a qu'un seul identifiant, le numéro de type reprend le numéro de
+commande. Les libellés, les totaux de nomenclature, l'analyse de série et de courbe de
+déclenchement, et les exports IFC et EPLAN peuvent utiliser le numéro de commande, le
+numéro de type ou les deux, il est donc plus sûr de copier la valeur dans les deux
+champs plutôt que de laisser `type_number` vide. Un `type_number` vide peut aussi
+ressembler à des données manquantes ou inconnues, tandis que copier `order_number`
+montre clairement que le fabricant n'a pas de numéro de type distinct. Le contrôle
+qualité des catalogues partagés refuse un article qui ne suit pas cela. Les articles
+personnels peuvent rester incomplets ; le contrôle avertit alors et
+l'article peut encore être saisi et enregistré. Le gestionnaire d'articles OpenECraft montre
+ces avertissements pendant que l'article est modifié. *Paramètres › Base
 d'articles* liste les dossiers d'articles : l'un est actif, un autre (un checkout git, un
 partage) peut être ajouté et activé. *Réinitialiser la base d'articles…* commence un
 nouveau dossier vide et garde le précédent. Le premier démarrage d'une version avec
@@ -356,3 +374,169 @@ Les variantes partielles peuvent être inspectées et placées. Les symboles ma�
 Les définitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` n'ont pas à être dessinées à la main : `import_eplan_symbols --path <export.epj>` les lit dans un export de projet (PXF) d'EPLAN (reconnu à son contenu, quelle que soit l'extension du fichier), qui contient les bibliothèques de symboles des données de base du projet : les points de connexion (avec leurs directions) et le graphisme de chaque variante. Il lit aussi l'export d'une seule bibliothèque de symboles (`.esl`, *Données de base › Symboles › Exporter* dans EPLAN), nommée par sa racine ; un export de projet enregistré sans ses données de base liste les bibliothèques sans leurs symboles. `--symbols` nomme les symboles à lire (`IEC_symbol/20/0`, ou `IEC_symbol/20` pour toutes les variantes) ; sans cela, l'outil lit les maîtres que les macros de ses articles n'ont pas pu associer et dont le projet n'a pas de définition, si bien que les définitions dessinées ou corrigées à la main restent ; `--refresh` relit aussi les définitions du projet. Une définition de même clé est remplacée, de sorte qu'un symbole de bibliothèque modifié est actualisé, et le résultat liste les clés remplacées. La même importation est la commande `import_eplan_symbol_definitions` du plugin de dessin, qui prend le texte de l'export (`xml`). Seuls les symboles demandés sont analysés, si bien qu'un gros export est lu en quelques secondes. Les macros de fenêtre et les articles importés auparavant gardent leurs placements non résolus : importez-les de nouveau pour les associer aux nouvelles définitions.
 
 Sur le bureau, l'éditeur prend ces définitions lui-même dans un dossier de tels exports de bibliothèques de symboles : *Paramètres › Général › Bibliothèques de symboles EPLAN › Choisir le dossier…* (ou la même ligne dans le dialogue *Import des articles*). Une importation d'un fichier EDZ, d'un fichier d'articles ou d'une macro de fenêtre ajoute alors au projet, depuis ce dossier, les définitions qui manquent à ses macros. OpenECraft ne fournit aucune bibliothèque de symboles EPLAN ; le dossier contient les exports de votre propre EPLAN, et `parts_import --master_data <dossier>` fait de même en ligne de commande.
+
+## Préfixes de fabricant
+
+Un numéro d'article s'écrit `<prefix>.<rest>` : le préfixe du fabricant, un point et le
+reste du numéro (`SIE.3RT2015-1BB41`, `WAGO.221-412`, `PXC.2904600`). Le préfixe est le
+texte avant le premier `.`. Un numéro sans `.` n'a pas de préfixe, et son fichier se
+trouve dans le dossier `_`. Le fichier de l'article est `<prefix>/<rest>.json` sous le
+dossier d'articles (`crates/openecraft-parts/src/part_file.rs`). Le dossier du préfixe
+est écrit en majuscules et contient au plus 16 caractères ASCII, de sorte que `sie.x` et
+`SIE.y` partagent le dossier `SIE`. Le numéro est lu dans le fichier, jamais dans son nom.
+
+Le champ fabricant d'un article lu dans un fichier d'articles EPLAN est écrit comme le
+code fabricant EPLAN (`SIE` pour Siemens). `MANUFACTURERS` et `ALIASES` dans
+`crates/openecraft-parts/src/tidy.rs` tiennent ces codes, les noms que la recherche
+trouve, et les autres graphies qui deviennent le code (`Moeller` et `Eaton` deviennent
+`MOE`). Un import BMEcat construit un nouveau numéro à partir du premier mot du nom du
+fabricant ou du fournisseur, lettres et chiffres ASCII seulement, en majuscules
+(`Phoenix Contact GmbH` donne `PHOENIX.2904600`). Un catalogue contribué au dépôt utilise
+le préfixe revendiqué du fabricant.
+
+### Codes utilisés
+
+| Code | Fabricant |
+| --- | --- |
+| `A-B` | Allen-Bradley |
+| `ABB` | ABB |
+| `AVE` | AVENTICS |
+| `BAL` | Balluff |
+| `BEL` | Belden |
+| `BEN` | Bender |
+| `CDF` | Cardiff Cable |
+| `CG` | Carlo Gavazzi |
+| `CHT` | Chint |
+| `DAN` | Danfoss |
+| `DOLD` | E. Dold & Söhne |
+| `EKF` | EKF Elektrotechnica |
+| `FBK` | Faber Kabel |
+| `FES` | Festo |
+| `FIN` | Finder |
+| `GCC` | General Cable |
+| `GE` | General Electric |
+| `HELU` | Helukabel |
+| `ISK` | Iskra |
+| `JAN` | Janitza electronics |
+| `JFC` | Jinfeng Cable |
+| `KLM` | Klemsan |
+| `LAPP` | Lapp Kabel |
+| `LOV` | Lovato Electric |
+| `LSIS` | LS Industrial Systems |
+| `MIT` | Mitsubishi Electric |
+| `MOE` | Eaton (Moeller) |
+| `MOL` | Molex |
+| `NEX` | Nexans |
+| `OEZ` | OEZ |
+| `OMR` | Omron |
+| `P+F` | Pepperl+Fuchs |
+| `PILZ` | Pilz |
+| `PXC` | Phoenix Contact |
+| `RIT` | Rittal |
+| `RXT` | Roxtec |
+| `SAN` | Sassin |
+| `SBA` | SBA-TrafoTech |
+| `SCHM` | Schmersal |
+| `SCHR` | Schrack Technik |
+| `SE` | Schneider Electric |
+| `SEW` | SEW-Eurodrive |
+| `SICK` | SICK |
+| `SIE` | Siemens |
+| `SIG` | Sigmatek |
+| `SIN` | Sinomags |
+| `SKF` | SKF |
+| `SMC` | SMC Corporation |
+| `SNK` | Schunk |
+| `STA` | R. Stahl |
+| `TE` | TE Connectivity |
+| `VAC` | Vacon |
+| `VEGA` | VEGA |
+| `VSY` | Vishay ESTA |
+| `WAGO` | WAGO |
+| `WEI` | Weidmüller |
+| `WIE` | Wieland Electric |
+| `ZIE` | Ziehl industrie-elektronik |
+
+| Graphie | Code |
+| --- | --- |
+| Schneider | `SE` |
+| Weidmueller | `WEI` |
+| Moeller | `MOE` |
+| Eaton | `MOE` |
+| Pepperl Fuchs | `P+F` |
+| Dold | `DOLD` |
+| Stahl | `STA` |
+| Lapp | `LAPP` |
+| Iskra MIS | `ISK` |
+
+Les catalogues fournis (`crates/openecraft-parts/catalogs/`) utilisent ces préfixes dans
+leurs numéros d'article : `ABB`, `BECK`, `COSMO`, `DEH`, `GIRA`, `HAG`, `JAN`, `JINKO`,
+`JUNG`, `LDV`, `LONGI`, `LOX`, `MDT`, `MEN`, `MER`, `PXC`, `PYL`, `SCH`, `SIE`, `SIG`,
+`SJ`, `SPE`, `THEB`, `VIC`, `WAGO`, `WEI`. Les articles d'exemple génériques utilisent
+`GEN`. Un préfixe déjà utilisé là est pris, même lorsque `MANUFACTURERS` ne le liste
+pas. Schneider Electric est `SE` dans `MANUFACTURERS` ; les numéros du catalogue fourni
+utilisent `SCH`. Le catalogue Signify fourni utilise `SIG` ; `MANUFACTURERS` liste `SIG`
+comme Sigmatek. Ces numéros publiés restent tels quels.
+
+### Choisir un préfixe
+
+Un fabricant qui n'est pas encore listé reçoit un préfixe dans la même pull request qui
+ajoute ses premiers articles :
+
+1. Choisir un code ASCII court, sans ambiguïté, en majuscules, que `tidy.rs`, les
+   catalogues fournis, `GEN` et `_` laissent libre. Un code doit identifier une marque.
+2. Un code fabricant établi du portail de données EPLAN, s'il en existe un (`SIE`,
+   `PXC`, `WAGO`), peut servir de référence utile pour l'interopérabilité. En principe,
+   OpenECraft peut traduire entre les codes fabricant des fichiers `.edz` EPLAN et ses
+   propres codes. Les contournements EPLAN tels que `A-B_N` restent inutilisés.
+3. Ajouter le code et le nom du fabricant à `MANUFACTURERS`. Nommer une marque acquise
+   ou une sous-marque `<Brand> by <Parent>`, y compris une chaîne à plusieurs niveaux
+   (`Allen-Bradley by Rockwell Automation`, `SolaHD by Appleton by Emerson`). Ajouter
+   les autres graphies du même fabricant à `ALIASES` lorsque les articles importés les
+   portent, le nom de la marque seul aussi (`SolaHD`) : de `MANUFACTURERS`, seul le nom
+   entier est reconnu.
+4. Utiliser ce préfixe dans chaque nouveau numéro d'article du fabricant (`HAG.HTG911H`).
+
+Le dossier du préfixe contient au plus 16 caractères ASCII. Préférer les lettres et les
+chiffres. Garder un trait d'union ou un plus lorsque le code choisi en a un (`A-B`,
+`P+F`).
+
+### Acquisitions, fusions et sous-marques
+
+Lorsqu'un fabricant en acquiert un autre, les préfixes des numéros d'article déjà publiés
+restent. Renommer `MOE.…` en un nouveau préfixe Eaton laisserait derrière chaque projet
+et chaque fichier EDZ, CSV et JSON qui nomme déjà l'ancien numéro.
+
+Nommer une marque acquise ou une sous-marque `<Brand> by <Parent>`, y compris une chaîne
+à plusieurs niveaux : `Allen-Bradley by Rockwell Automation`, `Moeller by Eaton`,
+`Tripp-Lite by Eaton`, `SolaHD by Appleton by Emerson`, `Red Dot by ABB`,
+`Thomas & Betts by ABB`, `Pass & Seymour by Legrand`.
+
+Un code fabricant doit identifier une marque, de sorte qu'une sous-marque reste distincte
+de son groupe parent. Eaton vend aussi des articles sous son propre nom (par exemple
+`ETN.2050A11G25`). Les entrées actuelles de `tidy.rs` (`Allen-Bradley`,
+`Eaton (Moeller)`, et la correspondance de `Moeller` et d'`Eaton` vers `MOE`) sont les
+entrées héritées d'aujourd'hui ; les nouveaux codes suivent la convention ci-dessus.
+
+- Les autres graphies du même fabricant vont dans `ALIASES`. Les articles Moeller déjà
+  publiés portent `MOE`, de sorte que les graphies héritées `Moeller` et `Eaton`
+  correspondent encore à `MOE`.
+- Une marque encore vendue activement sous son propre nom reçoit un préfixe distinct.
+  Les articles Merten du catalogue fourni sont `MER.…` ; les articles Schneider Electric
+  de ce catalogue sont `SCH.…`. Il en va de même pour Red Dot by ABB, Thomas & Betts by
+  ABB, Pass & Seymour by Legrand, Tripp-Lite by Eaton et SolaHD by Appleton by Emerson.
+- Seuls les articles vraiment publiés uniquement sous le nom de la maison mère utilisent
+  le préfixe de la maison mère.
+- Les graphies historiques du nom acquis correspondent encore, par `ALIASES`, au code
+  que les articles utilisent.
+
+### Codes lisibles
+
+OpenECraft garde des codes fabricant lisibles tels que `WAGO`, `SIE` et `PXC` dans le
+numéro d'article. Une personne qui lit une nomenclature, un fichier CSV ou un dossier
+d'articles voit le fabricant d'un coup d'œil, et une personne qui contribue peut vérifier
+un préfixe sans chercher un identifiant. Des GUID opaques rendraient un renommage
+ultérieur d'un code moins coûteux, et ils rendraient chaque fichier d'article plus
+difficile à lire. Si un code change un jour, les anciens forks et les fichiers EDZ, CSV
+et JSON gardent leur préfixe historique. Garder les fichiers lisibles et simples est le
+bon équilibre pour l'instant.

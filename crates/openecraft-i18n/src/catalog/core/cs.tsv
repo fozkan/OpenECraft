@@ -1052,6 +1052,7 @@ Kilowatt-hour	Kilowatthodina
 Kitchen	Kuchyně
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
+Labeling scheme {} comes from standard {}, further down the list than {}	Schéma popisování {} pochází z normy {}, níže v seznamu než {}
 Lamp voltage	Napětí žárovky
 Languages and dictionary	Jazyky a slovník
 Last column of the page	Poslední sloupec stránky
@@ -1819,9 +1820,12 @@ Remote I/O {} has no controller	Decentrální periferie {} nemá řídicí syst�
 Reopen the last project at start	Při spuštění znovu otevřít poslední projekt
 Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
+Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
+Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
 Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
+Report scheme {} comes from standard {}, further down the list than {}	Schéma výkazu {} pochází z normy {}, níže v seznamu než {}
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
 Representation types	Typy zobrazení
 Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
@@ -2252,6 +2256,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	Výkres odkazuje na blok {}, který nedefinuje
 The embedded copy of the reference drawing is damaged	Vložená kopie referenčního výkresu je poškozena
 The embedded document {} is damaged	Vložený dokument {} je poškozen
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Profil exportu {} pochází z normy {}: chcete-li změnit profil projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oči pozorovatele jsou alespoň 300 mm nad podlahou a pod stropem ve výšce {} mm
 The file is damaged or not a project of Elektroplanung	Soubor je poškozený nebo to není projekt programu Elektroplanung
 The file is empty	Soubor je prázdný
@@ -2261,6 +2266,8 @@ The first column must be Key	První sloupec musí být Key
 The first value of a variable has to be a constant	Počáteční hodnota proměnné musí být konstanta
 The folder {} already holds the project {}: a split project needs a folder of its own	Složka {} již obsahuje projekt {}: rozdělený projekt potřebuje vlastní složku
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Složka {} obsahuje soubory, které nepatří k žádnému projektu ({}): rozdělený projekt potřebuje vlastní složku
+The form of the report {} comes from standard {}, further down the list than {}	Formulář výkazu {} pochází z normy {}, níže v seznamu než {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Formulář výkazu {} pochází z normy {}: chcete-li změnit formulář projektu, odeberte jej z normy nebo odeberte normu ze seznamu
 The format ended with an error	Formát skončil chybou
 The formula ends too early	Vzorec končí příliš brzy
 The frame takes 0 to less than 1 of a window	Rám zabírá 0 až méně než 1 okna
@@ -2269,6 +2276,7 @@ The function shown by {} is in an inactive option or outside this subproject	Fun
 The function shown by {} is not in the project	Funkce zobrazená symbolem {} není v projektu
 The glare from the windows at the seat with the most: DGP {}, {}	Oslnění od oken na místě s nejvyšší hodnotou: DGP {}, {}
 The illuminance outside is above 0	Venkovní osvětlenost je nad 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma importu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The index of the project names no file layout: it was not written by OpenECraft	Index projektu neuvádí rozložení souborů: nebyl zapsán aplikací OpenECraft
 The input {} has no value	Vstup {} nemá hodnotu
 The input {} is there twice	Vstup {} existuje dvakrát
@@ -2277,6 +2285,7 @@ The item is no frame in an opening of a side wall	Prvek není rámeček v otvoru
 The key {} is no ID of the form client.counter	Klíč {} není ID ve tvaru client.counter
 The key {} is written more than once	Klíč {} je zapsán vícekrát
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Druh přístrojů nakreslených v půdorysech jako {}: stojí ve svých místnostech jako přípojné krabice přístrojů
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma popisování {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The last page cannot be deleted	Poslední stránku nelze odstranit
 The letter code scheme needs a name	Systém písmenných kódů potřebuje název
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Patra vícepatrových svorek: svorky se stejným číslem byly umístěny do pater v jejich pořadí
@@ -2338,7 +2347,10 @@ The record of the key {} has the ID {}	Záznam klíče {} má ID {}
 The record {} belongs in {}	Záznam {} patří do {}
 The reference drawing has no scale	Referenční výkres nemá měřítko
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Reléový obvod z úrovně 2 zabudovaný do rozváděče na dvou montážních úrovních: jistič a svorkovnice na montážní desce, relé na desce na distančních sloupcích před ní s vlastní montážní lištou a kabelovým žlabem, tlačítka a signálky ve dveřích; vodiče mezi oběma úrovněmi se vedou ve 3D kolem desky a udávají své délky, deska má vlastní vrtací plán a její distanční sloupky se vrtají do montážní desky.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Tabulka náhrad {} pochází z normy {}: chcete-li změnit tabulku projektu, odeberte ji z normy nebo odeberte normu ze seznamu
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Definice výkazu používá {}, které tato verze OpenECraft nezná: možná vyžaduje novější verzi
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definice výkazu {} pochází z normy {}: chcete-li změnit definici projektu, odeberte ji z normy nebo odeberte normu ze seznamu
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma výkazu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The report step {} gave a row with {} values for {} columns	Krok výkazu {} vrátil řádek s počtem hodnot {} pro počet sloupců {}
 The representation type {} is not active in this project	Typ zobrazení {} není v tomto projektu aktivní
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Požadovaná osvětlenost nemůže být záporná, rovnoměrnost leží mezi 0 a 1
@@ -2348,6 +2360,7 @@ The revision is not approved	Revize není schválena
 The revision is not in review	Revize není v kontrole
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Místnost s řadou skříní a jejími čerpadly: motory čerpadel napájené kabelovými vývodkami ve střechách skříní, čerpadlo a nádrž stojící na podlaze, kulové kohouty a manometr na stěně a potrubí DN25 vodního okruhu vedené ve 3D podél potrubní trasy na stěně.
 The row lies on a released page	Řádek leží na uvolněné stránce
+The scheme needs a name	Schéma potřebuje název
 The separator of join stays its first argument	Oddělovač funkce join zůstává jejím prvním argumentem
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy
 The subproject needs a name	Podprojekt potřebuje název
@@ -2356,6 +2369,7 @@ The symbol has no inputs	Symbol nemá vstupy
 The symbol has no name.	Symbol nemá název.
 The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
 The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rohové razítko {} pochází z normy {}: chcete-li změnit razítko projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The view {} has no input named {}	Pohled {} nemá vstup s názvem {}
 The wall zone and the distance of the points cannot be negative	Okrajová zóna a vzdálenost bodů nemohou být záporné
 The weather file has {} of the 8760 hours of a year	Soubor počasí má {} z 8760 hodin roku
@@ -2411,6 +2425,7 @@ Timer coil, on- and off-delay	Cívka časového relé, zpožděný přítah i od
 Timer coil, on-delay	Cívka časového relé, zpožděný přítah
 Timer relay coil, off-delay	Cívka časového relé, zpožděný odpad
 Timer relay coil, on-delay	Cívka časového relé, zpožděný přítah
+Title block {} comes from standard {}, further down the list than {}	Rohové razítko {} pochází z normy {}, níže v seznamu než {}
 Title blocks and report forms	Rohová razítka a formuláře výkazů
 To order	K objednání
 Tonne	Tuna
@@ -2493,7 +2508,6 @@ Unknown letter-code class: {}	Neznámá třída písmenného kódu: {}
 Unknown macro	Neznámé makro
 Unknown mounting point: {}	Neznámý montážní bod: {}
 Unknown object: {}	Neznámý objekt: {}
-Unknown representation type: {}	Neznámý typ zobrazení: {}
 Unknown revision	Neznámá revize
 Unknown settings level: {}	Neznámá úroveň nastavení: {}
 Unknown symbol '{}'	Neznámý symbol '{}'

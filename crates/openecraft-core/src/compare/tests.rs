@@ -513,3 +513,26 @@ fn records_whose_ids_are_taken_get_new_ones_and_none_is_lost() {
     assert_eq!(names, ["B", "A"]);
     assert!(!to.records.contains_key(&page) && to.records.contains_key(&next));
 }
+
+#[test]
+fn a_harness_taken_from_another_project_keeps_its_members_and_an_older_ones_connections_become_members() {
+    let to = demo_project();
+    let wh1 = to.harnesses.iter().find(|h| h.tag == "-WH1").unwrap().clone();
+    let w1 = to.cables.iter().find(|c| c.tag == "-W1").unwrap().id;
+    // `from` gives -WH1 the line -W1 and two harnesses of an older file, by the texts of its wires.
+    let mut from = to.clone();
+    crate::harness::assign_line(&mut from, w1, "-WH1");
+    let older: Vec<[crate::model::device_ref::DeviceText; 2]> = wh1.wires.iter().map(|&k| crate::harness::ends_of(&from, k).map(Into::into)).collect();
+    let id = from.new_id();
+    from.harnesses.push(crate::harness::Harness { id, tag: "-WH8".into(), connections: older, ..Default::default() });
+    from.sync_device_ids();
+    let mut taken = to.clone();
+    for item in [Item::Harness(wh1.id), Item::Harness(id)] {
+        take(&mut taken, &from, &item);
+    }
+    let h = |prj: &Project, tag: &str| prj.harnesses.iter().find(|h| h.tag == tag).unwrap().clone();
+    assert_eq!((h(&taken, "-WH1").lines, h(&taken, "-WH1").wires), (vec![w1], wh1.wires.clone()));
+    let wh8 = h(&taken, "-WH8");
+    assert!(wh8.connections.is_empty(), "{:?}", wh8.connections);
+    assert_eq!(wh8.wires, wh1.wires);
+}

@@ -304,7 +304,7 @@ Text to search for	Testo da cercare
 The catalog needs a name	Il catalogo richiede un nome
 The open project has unsaved changes: save it first or pass discard	Il progetto aperto contiene modifiche non salvate: salvalo prima o indica discard
 The part number must not be empty	Il codice articolo non può essere vuoto
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Gli articoli sono destinati agli articoli condivisi di OpenECraft: ognuno ha bisogno della sua licenza
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Gli articoli sono destinati agli articoli condivisi di OpenECraft: ognuno ha bisogno della sua licenza, del suo codice d'ordine e del suo codice tipo
 The parts server has no form library yet	Il server articoli non ha ancora una libreria dei moduli
 The project has no file yet: pass a path	Il progetto non ha ancora un file: indica un percorso
 The project has no title blocks, report schemes or plot frames of its own	Il progetto non ha cartigli, schemi di report o cornici propri

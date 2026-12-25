@@ -1377,3 +1377,35 @@ fn a_graphic_in_a_block_of_an_older_drawing_is_read() {
     assert!(turned.len() == 2 && turned.contains(&first), "{turned:?}");
     assert!(turned.iter().any(|q| matches!(q, Prim::Line { a, b, dashed: false, .. } if (a.x - b.x).abs() < 0.01 && ((a.y - b.y).abs() - 3.0).abs() < 0.01)), "{turned:?}");
 }
+
+#[test]
+fn a_hatch_with_a_hole_or_a_pattern_covers_nothing() {
+    let ring = |at: f32, r: f32| format!("92 1 93 1 72 2 10 {at:.1} 20 5.0 40 {r:.1} 50 0.0 51 360.0 73 1 97 0");
+    let hatch = |name: &str, paths: &[String]| format!("0 HATCH 8 0 62 5 2 {name} 70 1 91 {} {} 75 0 76 1 98 0", paths.len(), paths.join(" "));
+    let fills = |hatch: &str| drawn(&[hatch]).iter().map(|q| matches!(q, Prim::Circle { fill: true, .. })).collect::<Vec<_>>();
+    assert_eq!(fills(&hatch("SOLID", &[ring(5.0, 5.0), ring(5.0, 2.0)])), [false, false], "a ring");
+    assert_eq!(fills(&hatch("SOLID", &[ring(5.0, 5.0), ring(25.0, 2.0)])), [true, true], "two discs beside each other");
+    assert_eq!(fills(&hatch("ANSI31", &[ring(5.0, 5.0)])), [false]);
+}
+
+#[test]
+fn a_kept_graphic_comes_back_to_its_place_after_an_attribute_block() {
+    use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
+    let line = |y: f32| Prim::Line { a: p(0.0, y), b: p(9.0, y), dashed: false, color: None, width: 0.0 };
+    let rows = ["A", "", "C"].map(|t| BlockRow::Text(t.into())).to_vec();
+    let block = PropertyBlock { rows, pos: p(0.0, 20.0), step: p(0.0, 4.0), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
+    let kept = Prim::Path { pts: vec![p(0.0, 5.0), p(9.0, 5.0), p(9.0, 8.0)], closed: false, fill: false, color: None, width: 0.5, dashed: true, paint: Default::default() };
+    let prims = vec![Prim::PropertyBlock(block), line(1.0), kept.clone(), line(2.0)];
+    let u = UserSymbol { key: "dxf_order".into(), name: "Order".into(), prims, pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let back = round_trip(&u).prims;
+    assert_eq!(back.len(), 5, "the block is a text for each of its two rows: {back:?}");
+    assert_eq!(back[2..], [line(1.0), kept, line(2.0)]);
+}
+
+#[test]
+fn a_text_that_reads_like_a_token_stays_a_text() {
+    let text = |text: &str| Prim::Text { pos: p(1.0, 1.0), text: text.into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None };
+    let prims = vec![text("<LABEL>"), text("<PROPERTY X>"), text("<L1>")];
+    let u = UserSymbol { key: "dxf_literal".into(), name: "Literal".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    assert_eq!(round_trip(&u).prims, prims);
+}

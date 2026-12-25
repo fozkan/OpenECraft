@@ -17,6 +17,7 @@ A report definition named {} exists already	Er bestaat al een rapportdefinitie m
 A segment cannot be moved below itself	Een segment kan niet onder zichzelf worden verplaatst
 A segment needs two different nodes	Een segment heeft twee verschillende knooppunten nodig
 A standard cannot hold {} yet: only {}	Een norm kan {} nog niet bevatten: alleen {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Een norm kan {} niet bevatten: items van deze soort horen bij de installatie of bij dit project, ongeacht de norm. Alleen {} kunnen bij een norm horen
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Een weergavedefinitie als JSON in plaats van view, zoals define_view die aanneemt; ze wordt niet opgeslagen
 A wire needs at least two points	Een draad heeft minstens twee punten nodig
 A year without a file, made up of clear, partly cloudy and overcast days	Een jaar zonder bestand, samengesteld uit heldere, half bewolkte en bewolkte dagen
@@ -565,6 +566,7 @@ Item ids	Element-id's
 Item numbers	Itemnummers
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Element {} staat in de kastopbouw: wijzig het met set_panel_item of place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Geselecteerd getekende elementen, die centre_view toont (in de editor: standaard de selectie)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Items van deze soorten horen bij de installatie of bij dit project, ongeacht de norm: een wijziging van de lijst mag geen artikelen, verbindingen of gegevens wijzigen
 Its name	Zijn naam
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Samenvoegen met het apparaat van de nieuwe codering als dat bestaat: functies, artikelen en gegevens gaan daarheen (standaard uit)
 Jumper number	Brugnummer
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Kengetallen van het pro
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Kengetallen van het project: pagina's, symbolen, draden, apparaten, artikelen, kabels en controleresultaten
 Key of a project symbol (list_symbols)	Sleutel van een projectsymbool (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sleutel van het ingebouwde type waarvan de pagina's het mogen aannemen (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Sleutel van het item: de naam; project voor de plotstijltabel; de sleutel van een symbool
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Sleutel van het item: de naam; project voor de plotstijltabel; de sleutel van een symbool; de naam van het rapport voor het formulier, <report>/<scheme> voor een rapportschema
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Sleutel van het gerouteerde element: de kabelaanduiding, hose:van|naar van een buis, van|naar van een draad
 Key of the type	Sleutel van het type
 Key of the type (list_page_types)	Sleutel van het type (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	KiCad-netlijst van de printplaat (inhoud van het .net-bestand)
 KiCad symbol library: the content of a .kicad_sym	KiCad-symboolbibliotheek (inhoud van het .kicad_sym-bestand)
 Kind of furniture: desk, shelf, partition or machine	Soort meubel: desk, shelf, partition of machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Soort bibliotheekitem dat een norm kan bevatten: plot_frame, macro, page_template, plot_style_table of symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Soort bibliotheekitem dat een norm kan bevatten, zoals can_hold van list_standards het noemt: bijv. plot_frame, title_block of symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Soort bibliotheekitem zoals list_numbering_schemes het noemt, bijv. symbol, function_definition, part, plot_frame (de nummers van de macro's van een macrobibliotheekbestand: list_macros)
 Kind: machining, punching or busbar	Type: machining, punching of busbar
 Known length of the cable in m (taken instead of the 3D route)	Bekende lengte van de kabel in m (gebruikt in plaats van de 3D-route)
@@ -1466,6 +1468,7 @@ The items would leave the page	De elementen zouden buiten de pagina komen
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	De sleutel van het element; om los te maken ook de ID van de vastzetting, zoals list_library_items die geeft
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	De sleutel van het project in het register van deze computer, waaronder de opgegeven nummers worden vastgelegd (standaard: het project waartoe de computer-ID behoort)
 The kind of the item, e.g. part, symbol or title_block	De soort van het element, bijv. part, symbol of title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Het markeringsschema {} is gekozen voor de export van de markering: na deze wijziging zou geen norm van het project het hebben
 The length must not be negative	De lengte mag niet negatief zijn
 The library items of the project with their IDs and content hashes	De bibliotheekitems van het project met hun ID's en inhoudshashes
 The line of a crossing is vertical or horizontal, not {}	De lijn van een kruising is vertical of horizontal, niet {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	Het project van de 
 The reference drawing {} has no layer {}	De referentietekening {} heeft geen laag {}
 The reference point of the plot has no latitude and longitude: give both	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: geef beide op
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	De gebieden die een punt of een symbool bevatten, het binnenste eerst, en de structuur die daar geldt
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	De vervangingstabel {} wordt gebruikt door de opmaak van {}: na deze wijziging zou geen norm van het project deze hebben
+The report definition {} is used by {}: after this change no standard of the project would have it	De rapportdefinitie {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project deze hebben
+The report scheme {} is used by {}: after this change no standard of the project would have it	Het rapportschema {} wordt gebruikt door {}: na deze wijziging zou geen norm van het project het hebben
 The rotation must be 0, 90, 180 or 270	De draaiing moet 0, 90, 180 of 270 zijn
 The scheme names columns the report does not have: {}	Het schema noemt kolommen die het rapport niet heeft: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Het aandeel van het daglicht dat vuil op het glas van de ramen overlaat, boven 0 tot 1 (standaard 0,9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	De re
 The text height must be at least 0.5 mm	De teksthoogte moet minstens 0,5 mm zijn
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	De tekst die in elke invoer van de weergave is getypt, op naam, bijv. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	De tijd van een beweging moet tussen 0,01 en 3600 s liggen
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Titelblok {} wordt gebruikt door de pagina's {}: na deze wijziging zou geen norm van het project het hebben
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	De twee armen van een hoek, verticaal en horizontaal, bv. down left (standaard: volgens de draden daar, anders down right)
 The value must be a number	De waarde moet een getal zijn
 The value of the input {} must be a text	De waarde van de invoer {} moet een tekst zijn

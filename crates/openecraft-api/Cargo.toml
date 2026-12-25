@@ -18,8 +18,12 @@ openecraft-dxf = { path = "../openecraft-dxf" }
 openecraft-harness-formats = { path = "../openecraft-harness-formats" }
 openecraft-integration = { path = "../openecraft-integration" }
 openecraft-view = { path = "../openecraft-view" }
+# The sandbox of the WASM plugins.
+openecraft-wasm = { path = "../openecraft-wasm" }
 
 [dev-dependencies]
 # The time limits of tests, skipped in release builds (timing).
 openecraft-base = { path = "../openecraft-base" }
 openecraft-pdf = { path = "../openecraft-pdf", features = ["test-support"] }
+# WASM modules of the tests, written as text.
+wat = "1"

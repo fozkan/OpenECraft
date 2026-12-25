@@ -78,7 +78,21 @@ Stable Rust only: no WASM threads (they need nightly `-Z build-std` and a cross-
 
 1. **This PR:** the plan, `openecraft_jobs::remote`, the check job, the session protocol, `JobWorker`, `run_job`,
    `worker.js`, Cancel in the status bar.
-2. Later PRs, one per point below.
+2. **The measurement in a browser:** `openecraft/jobs-test.js` (Node.js, no packages) serves the built page
+   (`openecraft/dist`), drives the runner's headless Chrome over its DevTools pipe (`--remote-debugging-pipe`) and runs
+   the editor's `JobWorker` through the probe `JobProbe` of `openecraft/src/main.rs`: the input of the check job of a
+   generated project (`sample::bench_project`, 100 pages; `JOBS_PAGES`) written on the page's thread as after an edit,
+   the job run with a new worker and with the warm one while every frame of the page is timed, a job cancelled half way
+   and the time to the next frame taken, and a last job after the cancel. It fails when a frame waits longer than 50 ms
+   (the long task of the browser) while the worker checks, or when Cancel takes 100 ms or more; CI job `web` runs it
+   after `trunk build --release`. Measured 2026-12-25 (Chrome, Windows 11, `trunk build --cargo-profile web`): at 100
+   pages the check took 2.3 s with a new worker and 0.84 s with the warm one, the longest frame meanwhile 16.8 ms (one
+   frame at 60 Hz), Cancel 0.2 ms in the call and 0.5 ms to the next frame; at 300 pages 7.5 s and 5.2 s, the longest
+   frame 16.9 ms, Cancel 0.3 ms. Cancel needs no check inside the checks: `Worker::terminate` stops the job wherever it
+   is. What still blocks the page is the input written on its thread: 32 ms at 100 and 42 ms at 300 pages, the
+   serialising of the project left for later below. A run at 2,000 pages gave no result within 25 minutes (the project
+   generated on the page and three checks in the worker, with `cargo test` running beside it); CI keeps 100 pages.
+3. Later PRs, one per point below.
 
 ## Left for later
 
@@ -96,7 +110,3 @@ Stable Rust only: no WASM threads (they need nightly `-Z build-std` and a cross-
   bar.
 - **A warm pool:** a stopped worker loads and compiles the module again; passing the compiled `WebAssembly.Module` to the
   new worker, or keeping a spare one, shortens that.
-- **Measurement in the browser:** a test in a headless browser (`wasm-bindgen-test` or a Playwright script) that edits a
-  2,000-page project, measures the frame times while the worker checks and the time from Cancel to the terminated
-  worker. `cargo test` runs no browser: the unit tests cover the platform-free parts (the job kinds, the input and output
-  of the check job, the issues read back, the session's protocol); the worker itself was only built (`trunk build`).

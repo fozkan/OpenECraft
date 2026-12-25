@@ -252,18 +252,25 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   definition, a shipped one) has, or whose connection points segment differs from the
   item's connection points is refused, and the check `item_numbers` reports such a number
   written into the files by hand.
-- **Standards**: a project lists its standards in order, and the plot frames, 3D macros,
-  page templates and the plot style table are looked up by their key in the first standard
-  that has it, down to General (the other library items are General's alone for now).
+- **Standards**: a project lists its standards in order, and the plot frames, title blocks,
+  report forms, report schemes, report definitions, 3D macros, page templates, the plot style table, global replacement tables, labeling schemes,
+  import schemes and export profiles are looked up by their key in the first
+  standard that has it, down to General. Parts, properties, function definitions and seven
+  other kinds stay General's alone, since they belong to the plant and not to a way of drawing
+  it (`general_only` of `list_standards`); the rest follows.
   `set_standards --order "acme, nfpa"` sets the list (`--kind plot_frame` a list of one kind
   of its own, `--order general` General alone for it), `list_standards` shows it with the
   pinned items and how many items each standard holds, `copy_library_item --kind plot_frame
   --key "Client A3" --standard acme` copies an item into a standard (the key is its name,
-  `project` for the plot style table) and `remove_library_item` takes it out again,
+  `project` for the plot style table, the name of the report for its form,
+  `device_list/Compact` for a report scheme) and `remove_library_item` takes it out again,
   `pin_library_item` keeps an item with a standard of its list whatever stands in front of
-  it and `resolve_library_item` tells where a key comes from. An item a standard shadows is
-  not edited in the project: the edit is refused. The check `standards` lists the plot frames
-  of the pages taken from a standard further down the list than the first that has their
+  it and `resolve_library_item` tells where a key comes from. The commands that change
+  standards answer with `changed`: the plot frames, title blocks, report forms, schemes and definitions, the replacement tables of the formats and the labeling scheme chosen that differ, with their pages, which of these are released (they change too) and their report blocks. A change that would leave a page
+  without its plot frame, title block, report scheme or report definition, a format without its replacement table or
+  the marking without the labeling scheme chosen is refused. An item a standard shadows is
+  not edited in the project: the edit is refused. The check `standards` lists the plot frames,
+  title blocks, report forms, schemes and definitions of the pages, the replacement tables of the formats and the labeling scheme chosen taken from a standard further down the list than the first that has their
   kind. Names of standards are folder names: letters, digits, `_`, `-` and `.`, in lower case
   (`ACME` becomes `acme`, also in a file); an item is copied only into a standard of its
   kind's list. A project without a list has General alone; one whose standards
@@ -652,9 +659,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   in another case (`duplicate`, `number_case`) and two numbers that would share a file
   (`file_clash`); it fails if there are any, with the
   findings as JSON on the last line. Warnings are values that do not fit together, a
-  current far above power over voltage (`current_power`). `--check` shows the findings of
-  one check alone. A missing licence is an error only with `--shared true`, for parts
-  meant for the shared parts of OpenECraft.
+  current far above power over voltage (`current_power`). Without `--shared true`, a
+  missing order number or type number, a manufacturer prefix that is not the known code
+  and a part number that is not that prefix, a dot and the order number are warnings, so
+  parts of one's own can stay incomplete. `--check` shows the findings of
+  one check alone. A missing licence, order number or type number is an error only with
+  `--shared true`, for parts meant for the shared parts of OpenECraft.
 - `new_project --path` does not replace an existing file unless `overwrite` is given.
   `search_projects` searches the current folder unless a database or folder is given.
 - **Simulation**: `simulate` plays steps (`--steps "press -S3; wait 0.5; expect -M1 forward"`)
@@ -834,7 +844,7 @@ code in `crates/openecraft-api`; external plugins are programs in any language t
 answer JSON requests on stdin / stdout:
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 

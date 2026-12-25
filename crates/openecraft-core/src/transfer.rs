@@ -150,12 +150,12 @@ fn page_layers(pg: &Page) -> impl Iterator<Item = &String> {
         .chain(pg.wires.iter().flat_map(crate::graphics::wire_text_layers))
 }
 
-/// Copies the title block `name` of `from` when `to` has none of that name.
+/// Copies the title block `name`, the one the standards of `from` find, when `to` has none of that name.
 fn copy_title_block(from: &Project, to: &mut Project, name: &str, copied: &mut Copied) {
     if name.is_empty() || crate::forms::names(to).iter().any(|n| n == name) {
         return;
     }
-    if let Some(form) = from.forms.title_blocks.iter().find(|f| f.name == name) {
+    if let Some(form) = from.library_title_block(name) {
         to.forms.title_blocks.push(form.clone());
         copied.title_blocks.push(name.to_string());
     }
@@ -175,8 +175,8 @@ fn copy_page_forms(from: &Project, to: &mut Project, page: &Page, copied: &mut C
     copy_title_block(from, to, &page.title_block, copied);
     if let PageKind::Report(kind) = page.kind {
         let frozen = page.report.as_ref().is_some_and(|r| r.frozen.is_some());
-        if !frozen && !to.forms.report_defs.iter().any(|d| d.name == kind.as_str()) {
-            if let Some(d) = from.forms.report_defs.iter().find(|d| d.name == kind.as_str()) {
+        if !frozen && to.library_report_definition(kind.as_str()).is_none() {
+            if let Some(d) = from.library_report_definition(kind.as_str()) {
                 to.forms.report_defs.push(d.clone());
                 copied.report_defs.push(d.name.clone());
             }
@@ -184,9 +184,8 @@ fn copy_page_forms(from: &Project, to: &mut Project, page: &Page, copied: &mut C
     }
     let scheme = page.report.as_ref().map(|r| r.scheme.as_str()).unwrap_or_default();
     if let (PageKind::Report(kind), false) = (page.kind, scheme.is_empty()) {
-        let of = |s: &&crate::model::forms::ReportScheme| s.kind == kind && s.name == scheme;
-        if !to.forms.schemes.iter().any(|s| of(&s)) {
-            if let Some(s) = from.forms.schemes.iter().find(of) {
+        if to.library_report_scheme(kind, scheme).is_none() {
+            if let Some(s) = from.library_report_scheme(kind, scheme) {
                 to.forms.schemes.push(s.clone());
                 copied.schemes.push(s.name.clone());
             }
@@ -366,9 +365,21 @@ impl Stations {
             Some(net) => to.plc.bus_id(&net.name),
             None => 0,
         };
+        // The configuration project of that name in `to`, or the source's under a new ID.
+        let configuration = match from.plc.configurations.iter().find(|c| source.configuration != 0 && c.id == source.configuration) {
+            Some(c) => match to.plc.configuration(&c.name) {
+                Some(have) => have.id,
+                None => {
+                    let id = to.new_id();
+                    to.plc.configurations.push(crate::model::plc_hw::Configuration { id, ..c.clone() });
+                    id
+                }
+            },
+            None => 0,
+        };
         let controller = self.take(from, to, source.controller, heads, copied).unwrap_or(0);
         let tag = heads.renamed.get(source.tag.as_str()).map_or(source.tag.as_str(), |t| t.as_str()).into();
-        let station = Station { controller, tag, bus, racks: from.plc.named(source).racks, ..source.clone() };
+        let station = Station { controller, tag, bus, configuration, racks: from.plc.named(source).racks, ..source.clone() };
         // Alike apart from the ID, which is each project's own, and the racks, which the cards make by number.
         let alike = |x: &&Station| Station { id: x.id, name: x.name.clone(), tag: x.tag.clone(), racks: x.racks.clone(), ..station.clone() } == **x;
         let same = to.plc.stations.iter().find(|x| x.name == name);

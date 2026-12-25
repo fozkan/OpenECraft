@@ -385,6 +385,7 @@ fn scheme_step(session: &mut Session, plugins: &Plugins, click: SchemeClick, wir
                 return run_named(session, plugins, "set_marking_scheme", scheme_args(&after)).map(|_| None);
             }
             edit_copy(session, "edit_marking_scheme", |prj| {
+                prj.refuse_shadowed("labeling_scheme", &before.name)?;
                 let x = prj.marking.schemes.iter_mut().find(|x| **x == before).ok_or_else(|| stale_list().to_string())?;
                 *x = after;
                 Ok(())
@@ -403,7 +404,7 @@ fn repeating(error: &str) -> bool {
 
 /// The names of the labeling schemes there are.
 fn marking_names(prj: &Project) -> Vec<String> {
-    openecraft_core::marking::schemes(&prj.marking).into_iter().map(|s| s.name).collect()
+    openecraft_core::marking::schemes(prj).into_iter().map(|s| s.name).collect()
 }
 
 #[cfg(test)]

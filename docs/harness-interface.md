@@ -161,4 +161,5 @@ the `Specified_…` occurrences of assembly parts.
 | `set_harness_protection`, `set_harness_fixing` | protections and fixings |
 | `set_harness_end` | terminal, seal, cavity plug, stripping length and KBL usage of a connector or pin |
 | `set_harness_part` | accessories, co-pack parts, assemblies, components |
+| `set_harness_line` | a line (cable, conduit, hose …) as a member of the harness: the connections its cores carry are its wires |
 | `harness_nailboard` | the nailboard layout (plugin `wiring`) |

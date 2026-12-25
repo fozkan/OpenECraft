@@ -304,7 +304,7 @@ Text to search for	Hledaný text
 The catalog needs a name	Katalog potřebuje název
 The open project has unsaved changes: save it first or pass discard	Otevřený projekt obsahuje neuložené změny: nejprve jej uložte nebo zadejte discard
 The part number must not be empty	Číslo artiklu nesmí být prázdné
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Díly jsou určeny pro sdílené díly OpenECraft: každý potřebuje svou licenci
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Díly jsou určeny pro sdílené díly OpenECraft: každý potřebuje svou licenci, objednací číslo a typové číslo
 The parts server has no form library yet	Server dílů zatím nemá knihovnu formulářů
 The project has no file yet: pass a path	Projekt zatím nemá soubor: zadejte cestu
 The project has no title blocks, report schemes or plot frames of its own	Projekt nemá vlastní razítka, schémata sestav ani rámečky

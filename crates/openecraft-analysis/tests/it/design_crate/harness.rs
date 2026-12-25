@@ -1,9 +1,12 @@
 use openecraft_core::analysis::Analysis;
 use openecraft_core::harness::*;
 // uses of the module
-use openecraft_core::model::Project;
-use openecraft_core::netlist::pin_designation;
-use std::collections::BTreeSet;
+use openecraft_core::model::Project;
+
+use openecraft_core::netlist::pin_designation;
+
+use std::collections::BTreeSet;
+
 use openecraft_core::model::harness::{End, FixingKind, PartKind, ProtectionKind};
 use openecraft_core::sample::demo_project;
 
@@ -35,7 +38,8 @@ fn only_the_assigned_connections_belong_to_the_harness() {
 fn assignment_by_selected_wires() {
     let mut prj = demo_project();
     for h in &mut prj.harnesses {
-        h.connections.clear();
+        h.wires.clear();
+        h.lines.clear();
     }
     let an = Analysis::build(&prj);
     // The wires of one connection that lies on a single page.
@@ -48,15 +52,16 @@ fn assignment_by_selected_wires() {
     // No wires selected: no connection.
     assert!(connections_at(&prj, &an, page, &BTreeSet::new()).is_empty());
     let (a, b) = (pin_designation(&prj, c.a), pin_designation(&prj, c.b));
-    assign(&mut prj, &a, &b, "-WH1");
-    assert_eq!(of(&prj, &b, &a), "-WH1");
+    assert_eq!(openecraft_core::netlist::keys_of(&prj, &[(b, a)]), vec![Some(c.key)], "found by its designations in either order");
+    assign(&mut prj, c.key, "-WH1");
+    assert_eq!(of(&prj, c.key), "-WH1");
     let an = Analysis::build(&prj);
     assert_eq!(an.connections.iter().filter(|c| c.harness == "-WH1").count(), 1);
     // The connections of a wire: those of its potential section.
     let wire = prj.pages[page].wires[0].id;
     assert!(!connections_of_wire(&an, wire).is_empty());
-    assign(&mut prj, &a, &b, "");
-    assert_eq!(of(&prj, &a, &b), "");
+    assign(&mut prj, c.key, "");
+    assert_eq!(of(&prj, c.key), "");
 }
 
 #[test]

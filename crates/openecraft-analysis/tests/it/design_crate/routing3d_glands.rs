@@ -58,6 +58,35 @@ fn a_new_cable_out_of_an_enclosure_gets_a_gland_of_its_size() {
 }
 
 #[test]
+fn an_edit_of_pages_beside_the_cores_adds_no_gland_and_one_of_their_wires_does() {
+    let before = openecraft_core::sample::demo_project();
+    let mut prj = before.clone();
+    split(&mut prj);
+    let added = follow(&mut prj, &before, None).added;
+    assert_eq!(added.len(), 1);
+    // The gland of -W2 removed by hand: the next edit that changes what its cores join brings it back.
+    prj.layout.enclosures[0].items.retain(|i| i.id != added[0]);
+    let page = prj.pages.iter().position(|p| p.name == "2").unwrap();
+    let ids = [prj.pages[page].id];
+    // A wire drawn apart from everything: no net of a core changes, the netlists are not built.
+    let mut beside = prj.clone();
+    let id = beside.new_id();
+    beside.pages[page].wires.push(openecraft_core::model::Wire { id, a: p(1000.0, 1000.0), b: p(1020.0, 1000.0), ..Default::default() });
+    let mut moved = beside.clone();
+    assert!(follow(&mut beside, &prj, Some(&ids)).added.is_empty());
+    // The same edit with one of the layout in its step: the gland comes back, as before.
+    moved.layout.enclosures[0].name.push('X');
+    assert_eq!(follow(&mut moved, &prj, Some(&ids)).added.len(), 1);
+    // One wire of -W2 taken off it: the same glands as a comparison of the whole project gives.
+    let mut cored = prj.clone();
+    cored.pages[page].wires.iter_mut().find(|w| w.cable == "-W2").unwrap().set_cable("");
+    let mut whole = cored.clone();
+    assert_eq!(follow(&mut cored, &prj, Some(&ids)).added.len(), 1);
+    assert_eq!(follow(&mut whole, &prj, None).added.len(), 1);
+    assert_eq!(cored.layout, whole.layout);
+}
+
+#[test]
 fn without_the_option_glands_are_added_only_on_request() {
     let mut before = openecraft_core::sample::demo_project();
     before.layout.auto_glands = false;

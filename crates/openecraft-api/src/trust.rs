@@ -1,9 +1,9 @@
-//! Whether an external plugin may start (roadmap 2.52). Its program runs with the rights of the user from the first
+//! Whether an external plugin may start (roadmap 2.52). A program runs with the rights of the user from the first
 //! `describe` on, so [`crate::Plugins::load_dir`] asks a [`Gate`] after it read `plugin.json` and before it starts
 //! anything. The gate of the applications is in `openecraft-plugin-trust`.
 
 use crate::Info;
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -12,12 +12,17 @@ use std::sync::Arc;
 pub enum Abilities {
     /// A program: everything the user may, also outside OpENECraft.
     Everything,
+    /// A WASM module: no files and no network, only what it declares to do with the open project.
+    Sandbox { read: bool, edit: bool },
 }
 
 impl Abilities {
     pub fn text(self) -> &'static str {
         match self {
             Abilities::Everything => tr("It runs with your rights: it can read, change and send all files you have access to"),
+            Abilities::Sandbox { edit: true, .. } => tr("It runs in a sandbox without files and network: it can read and change the open project"),
+            Abilities::Sandbox { read: true, .. } => tr("It runs in a sandbox without files and network: it can read the open project"),
+            Abilities::Sandbox { .. } => tr("It runs in a sandbox without files and network and does not see the project"),
         }
     }
 }
@@ -28,7 +33,7 @@ pub struct Candidate {
     pub dir: PathBuf,
     pub info: Info,
     pub author: String,
-    /// The command line that starts: its program may lie outside the plugin, where the digest does not reach.
+    /// The command line that starts, none for a WASM module: its program may lie outside the plugin, where the digest does not reach.
     pub run: Vec<String>,
     pub abilities: Abilities,
 }
@@ -77,10 +82,29 @@ pub struct HeldBack {
     pub question: Question,
 }
 
+/// A text of a plugin on one line, without characters that steer the output or turn its direction: it cannot look like a
+/// line of the question it is shown in.
+pub fn one_line(text: &str) -> String {
+    let steers = |c: char| c.is_control() || matches!(c, '\u{61c}' | '\u{200b}'..='\u{200f}' | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}');
+    text.chars().map(|c| if steers(c) { ' ' } else { c }).collect()
+}
+
+/// [`one_line`], shortened: for a name, not for what is started.
+pub fn brief(text: &str) -> String {
+    const LONGEST: usize = 100;
+    let text = one_line(text);
+    if text.chars().count() <= LONGEST { text } else { text.chars().take(LONGEST).collect::<String>() + "…" }
+}
+
 /// Reads the plugin in the folder `dir`, without starting it; an error when it does not run with this API version.
 pub fn candidate(dir: &Path) -> Result<Candidate, String> {
     let m = crate::external::manifest(dir)?;
-    Ok(Candidate { dir: dir.to_path_buf(), info: m.info, author: m.author, run: m.run, abilities: Abilities::Everything })
+    // Before it is shown: the id is part of a command the user may copy.
+    if !crate::is_snake_case(&m.info.id) {
+        return Err(tr_fmt!("Plugin id '{}' is not snake_case", brief(&m.info.id)));
+    }
+    let abilities = m.abilities();
+    Ok(Candidate { dir: dir.to_path_buf(), info: m.info, author: m.author, run: m.run, abilities })
 }
 
 #[cfg(test)]

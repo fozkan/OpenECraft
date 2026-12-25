@@ -122,7 +122,10 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "list_import_schemes",
         help: tr_const!("Lists the import schemes of the project: how the columns of a file of another system become devices (import_into scheme)"),
         params: &[],
-        run: |c, _| Ok(json!({ "schemes": c.project().integration.import_schemes })),
+        run: |c, _| {
+            let prj = c.project();
+            interchange::schemes(prj).into_iter().map(|s| with_standard(prj, "import_scheme", &s.name, s)).collect::<Result<Vec<_>, _>>().map(|all| json!({ "schemes": all }))
+        },
     },
     CtxSpec {
         name: "set_import_scheme",
@@ -140,14 +143,17 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("name", Kind::Str, tr_const!("Name of the import scheme"))],
         run: |c, a| {
             let name = a.req("name").to_string();
-            c.edit(|prj| if openecraft_core::interchange::remove_scheme(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No import scheme named {}", name))) })
+            c.edit(|prj| if openecraft_core::interchange::remove_scheme(prj, &name)? { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No import scheme named {}", name))) })
         },
     },
     CtxSpec {
         name: "list_export_profiles",
         help: tr_const!("Lists the export profiles of the project: an export with its language, parameters and the characters its target accepts (export profile)"),
         params: &[],
-        run: |c, _| Ok(json!({ "profiles": c.project().integration.export_profiles })),
+        run: |c, _| {
+            let prj = c.project();
+            interchange::profiles(prj).into_iter().map(|p| with_standard(prj, "export_profile", &p.name, p)).collect::<Result<Vec<_>, _>>().map(|all| json!({ "profiles": all }))
+        },
     },
     CtxSpec {
         name: "set_export_profile",
@@ -165,27 +171,34 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("name", Kind::Str, tr_const!("Name of the export profile"))],
         run: |c, a| {
             let name = a.req("name").to_string();
-            c.edit(|prj| if openecraft_core::interchange::remove_profile(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No export profile named {}", name))) })
+            c.edit(|prj| if openecraft_core::interchange::remove_profile(prj, &name)? { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No export profile named {}", name))) })
         },
     },
 ];
+
+/// A library item as JSON with the standard it comes from.
+fn with_standard(prj: &Project, kind: &str, key: &str, item: &impl serde::Serialize) -> Result<Value, String> {
+    let mut v = serde_json::to_value(item).map_err(|e| e.to_string())?;
+    v["standard"] = json!(prj.resolve(kind, key).map(|r| r.standard));
+    Ok(v)
+}
 
 fn set_export_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let value = a.value("profile").cloned().unwrap_or_default();
     let profile: openecraft_core::model::integration::ExportProfile = serde_json::from_value(value).map_err(|e| tr_fmt!("Parameter {} has the wrong type", format!("profile: {e}")))?;
     let name = profile.name.trim().to_string();
-    ctx.edit(|prj| openecraft_core::interchange::put_profile(prj, profile).map(|()| json!({ "profile": name, "profiles": prj.integration.export_profiles.len() })))
+    ctx.edit(|prj| openecraft_core::interchange::put_profile(prj, profile).map(|()| json!({ "profile": name, "profiles": interchange::profiles(prj).len() })))
 }
 
 fn set_import_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let value = a.value("scheme").cloned().unwrap_or_default();
     let scheme: openecraft_core::model::integration::ImportScheme = serde_json::from_value(value).map_err(|e| tr_fmt!("Parameter {} has the wrong type", format!("scheme: {e}")))?;
     let name = scheme.name.clone();
-    ctx.edit(|prj| openecraft_core::interchange::put_scheme(prj, scheme).map(|()| json!({ "scheme": name, "schemes": prj.integration.import_schemes.len() })))
+    ctx.edit(|prj| openecraft_core::interchange::put_scheme(prj, scheme).map(|()| json!({ "scheme": name, "schemes": interchange::schemes(prj).len() })))
 }
 
-/// The import scheme `name` of the project, else that of its company library
-/// (`library_sync::company_items` on `fs`): the project's own wins. `import_into` reads it.
+/// The import scheme `name` as the standards of the project have it, else that of its company library
+/// (`library_sync::company_items` on `fs`): the project's wins. `import_into` reads it.
 pub fn import_scheme(fs: &dyn FileSystem, prj: &Project, name: &str) -> Result<ImportScheme, String> {
     let own = interchange::scheme(prj, name);
     if own.is_ok() {
@@ -197,8 +210,8 @@ pub fn import_scheme(fs: &dyn FileSystem, prj: &Project, name: &str) -> Result<I
     }
 }
 
-/// The export profile `name` of the project, else that of its company library: the project's own
-/// wins. `export` reads it.
+/// The export profile `name` as the standards of the project have it, else that of its company library: the
+/// project's wins. `export` reads it.
 pub fn export_profile(fs: &dyn FileSystem, prj: &Project, name: &str) -> Result<ExportProfile, String> {
     let own = interchange::profile(prj, name);
     if own.is_ok() {

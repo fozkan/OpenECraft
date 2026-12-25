@@ -89,6 +89,7 @@ Cables	Kaapelit
 Calculate	Laske
 Calculating …	Lasketaan …
 Cancel	Peruuta
+Cancelled	Peruutettu
 Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
@@ -964,7 +965,6 @@ The reference point of the plot has no latitude and longitude: the sun cannot be
 The required values are not reached	Vaadittuja arvoja ei saavuteta
 The required values are reached	Vaaditut arvot saavutetaan
 The ridge (or the slope of a shed roof) runs along z instead of x	Harja (tai pulpettikaton kallistus) kulkee z-akselin suuntaisesti x-akselin sijaan
-The scheme needs a name	Skeema tarvitsee nimen
 The selected symbols are drawn with different symbols	Valitut symbolit on piirretty eri symboleilla
 The sign-in was cancelled	Kirjautuminen peruttiin
 The template has no parameter {}	Mallissa ei ole parametria {}
@@ -1017,6 +1017,7 @@ Unknown part: {}	Tuntematon osa: {}
 Unknown property: {}	Tuntematon ominaisuus: {}
 Unknown report step: {}	Tuntematon raporttivaihe: {}
 Unknown report: {}	Tuntematon raportti: {}
+Unknown representation type: {}	Tuntematon esitystyyppi: {}
 Unknown scheme: {}	Tuntematon skeema: {}
 Unknown segment	Tuntematon segmentti
 Unknown segment: {}	Tuntematon osuus: {}

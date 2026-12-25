@@ -66,7 +66,7 @@ pub fn builtin() -> Vec<Check> {
             v.extend(openecraft_core::conndef::drawn_plans(prj, rd.connections()));
             v
         }),
-        reading("cable_cores", tr_const!("Cable cores and shields"), &[Area::Rest, Area::Connections], |prj, rd| check_cable_cores(prj, rd.connections())),
+        reading("cable_cores", tr_const!("Cable cores and shields"), &[Area::Pages, Area::Rest, Area::Open, Area::Connections], |prj, rd| check_cable_cores(prj, rd.open(), rd.connections())),
         reading("core_count_mismatch", tr_const!("Cores against the cable part"), &[Area::Rest], |prj, _| check_core_count(prj)).explained(tr_const!("The cable has another number of cores than its part names: a core was added or removed by hand, or the part was changed in the parts database. Fix: select the part again (select_line or apply_cable_part), or correct the cores of the cable.")),
         reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)).explained(tr_const!("A connection definition point gives a wire its data (cross-section, colour, number) only where it sits on the wire. This one sits on no wire, so its data is not used. Fix: move it onto its wire, or delete it.")),
         reading("connection_symbols", tr_const!("Connection symbols"), &[Area::Pages, Area::Rest, Area::Open], |prj, rd| openecraft_core::netlist::junctions::problems(prj, rd.open())),
@@ -135,7 +135,7 @@ pub fn builtin() -> Vec<Check> {
         })
         .on_pages(|prj, an, pages| {
             let limits = readability_limits(prj);
-            Ok(pages.iter().flat_map(|p| readability_on(prj, &an.index, &an.netlist, &an.open, *p, limits)).collect())
+            Ok(pages.iter().flat_map(|p| readability_on(prj, &an.index, &an.netlist, &an.open, *p, limits, None)).collect())
         })
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
@@ -173,7 +173,7 @@ fn check_representation_types(found: &[(usize, u64, String, &'static str)]) -> V
 
 /// The plot frames of the project with path areas of their own, each with the first page that uses it.
 fn frames_with_areas(prj: &Project) -> Vec<(PlotFrame, Option<usize>)> {
-    let frames = prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name);
+    let frames = prj.resolved_items("plot_frame", |s| s.plot_frame);
     let used = |name: &str| (0..prj.pages.len()).find(|&pi| openecraft_core::frame::page_frame_name(prj, pi) == name);
     frames.into_iter().filter(|f| !f.column_areas.is_empty() || !f.row_areas.is_empty()).map(|f| (f.clone(), used(&f.name))).collect()
 }
@@ -278,13 +278,31 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 }
 
 /// The library items a standard can hold that the project uses, by kind and key, as far as the
-/// check can tell one taken from further down: the plot frames of its pages. Macros and page
-/// templates are copied where they are used; the plot style table has one key, so the first
+/// check can tell one taken from further down: the plot frames and the title blocks of its pages, the forms, schemes
+/// and definitions of its report pages and report blocks, the replacement tables its formats name, the labeling scheme
+/// chosen. An import scheme or export profile is named by whoever imports or exports, not by the project.
+/// Macros and page templates are copied where they are used; the plot style table has one key, so the first
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
+    // Pages of one frame, page type and choice take one title block.
+    let alike: std::collections::BTreeMap<_, usize> = prj.pages.iter().enumerate().map(|(i, p)| ((openecraft_core::frame::page_frame_name(prj, i), openecraft_core::forms::page_type(p.kind), &p.title_block), i)).collect();
+    let title_blocks = alike.into_values().map(|i| ("title_block", openecraft_core::forms::title_block_name(prj, i)));
     let frames = (0..prj.pages.len()).map(|i| ("plot_frame", openecraft_core::frame::page_frame_name(prj, i).to_string()));
     let symbols = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !s.sym.starts_with(openecraft_core::symlib::PREFIX)).map(|s| ("symbol", s.library_key().to_string()));
-    frames.chain(symbols).collect()
+    let pages = prj.pages.iter().filter_map(|p| match (&p.kind, &p.report) {
+        (PageKind::Report(kind), None) => Some((*kind, "")),
+        (PageKind::Report(kind), Some(r)) if r.frozen.is_none() => Some((*kind, r.scheme.as_str())),
+        _ => None,
+    });
+    let reports: std::collections::BTreeSet<_> = pages.chain(prj.report_blocks.iter().map(|b| (b.kind, b.scheme.as_str()))).collect();
+    let reports = reports.into_iter().flat_map(|(kind, scheme)| {
+        let named = !scheme.is_empty() && prj.library_report_scheme(kind, scheme).is_some();
+        let form = if named { ("report_scheme", openecraft_core::model::standards::scheme_key(kind, scheme)) } else { ("report_form", kind.as_str().to_string()) };
+        [form, ("report_definition", kind.as_str().to_string())]
+    });
+    let tables = openecraft_core::block_format::tables::used_global(prj).into_iter().map(|table| ("table", table));
+    let labeling = openecraft_core::marking::scheme(prj, None).map(|s| ("labeling_scheme", s.name));
+    frames.chain(title_blocks).chain(symbols).chain(reports).chain(tables).chain(labeling).collect()
 }
 
 /// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
@@ -294,7 +312,9 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
 /// the item it runs into; an error for a text below the least height.
 fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist) -> Vec<Issue> {
     let limits = readability_limits(prj);
-    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, page_i, limits)).collect()
+    // A potential runs over every page: its number is found once, not on each of them.
+    let numbers = openecraft_core::wirenum::wire_numbers_by_page(prj, open);
+    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, page_i, limits, Some(&numbers[page_i]))).collect()
 }
 
 /// The height of the capitals below which a text is warned of and the least one, and the
@@ -305,7 +325,8 @@ fn readability_limits(prj: &Project) -> (f32, f32, f32) {
 }
 
 /// The readability warnings of one page ([`check_readability`]): the entry of a run on some pages.
-fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, page_i: usize, (min_height, floor, clearance): (f32, f32, f32)) -> Vec<Issue> {
+/// `numbers`: the wire numbers of the page, when known.
+fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<&HashMap<u64, String>>) -> Vec<Issue> {
     use openecraft_core::issue;
     use openecraft_core::geom::P;
     use openecraft_core::render::readability::{drawn, faults, findings, sheet, Clash, FaultKind};
@@ -321,7 +342,14 @@ fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, pa
         // first of items sharing an id is the one named (collected backwards, it is kept).
         let symbols: HashMap<u64, &SymbolInst> = page.symbols.iter().rev().map(|s| (s.id, s)).collect();
         let wires: HashMap<u64, &Wire> = page.wires.iter().rev().map(|w| (w.id, w)).collect();
-        let numbers = openecraft_core::wirenum::wire_numbers(prj, open, Some(page_i));
+        let own;
+        let numbers = match numbers {
+            Some(n) => n,
+            None => {
+                own = openecraft_core::wirenum::wire_numbers(prj, open, Some(page_i));
+                &own
+            }
+        };
         let number_of = |w: &Wire| numbers.get(&w.id).cloned().unwrap_or_default();
         let first_text: HashMap<(u64, bool), usize> = d.texts.iter().enumerate().rev().map(|(i, t)| ((t.owner, t.symbol), i)).collect();
         let wire = |(owner, symbol): (u64, bool)| if symbol { None } else { wires.get(&owner).copied() };
@@ -394,6 +422,12 @@ fn check_standards(prj: &Project, used: &std::collections::BTreeSet<(&'static st
         .into_iter()
         .map(|l| match l.kind {
             "symbol" => issue!(Severity::Warning, None, "Symbol {} is drawn as in standard {}, which comes after {} in the list of symbols or is not in it", l.key, l.standard, l.first),
+            "title_block" => issue!(Severity::Warning, None, "Title block {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_form" => issue!(Severity::Warning, None, "The form of the report {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_scheme" => issue!(Severity::Warning, None, "Report scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "report_definition" => issue!(Severity::Warning, None, "Report definition {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "table" => issue!(Severity::Warning, None, "Replacement table {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
+            "labeling_scheme" => issue!(Severity::Warning, None, "Labeling scheme {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
             _ => issue!(Severity::Warning, None, "Plot frame {} comes from standard {}, further down the list than {}", l.key, l.standard, l.first),
         })
         .collect()
@@ -1058,9 +1092,12 @@ pub fn check_wires(prj: &Project, nl: &Netlist, open: &Netlist, connections: &[o
 }
 
 /// The core rows and shields of the cables: a row of a core the cable lacks, a core that carries a connection
-/// not drawn, a connection carried by two cores and a group shield over a core the cable lacks.
-fn check_cable_cores(prj: &Project, connections: &[openecraft_core::netlist::Connection]) -> Vec<Issue> {
+/// not drawn, a connection carried by two cores, a core of a hose or pipe line on an electrical connection or of
+/// another line on a hose, and a group shield over a core the cable lacks.
+fn check_cable_cores(prj: &Project, open: &Netlist, connections: &[openecraft_core::netlist::Connection]) -> Vec<Issue> {
     let drawn: BTreeSet<connection::ConnectionKey> = connections.iter().map(|c| c.key).collect();
+    // The hoses only where a line is one: they cost a walk of every fluid net.
+    let hoses: BTreeSet<connection::ConnectionKey> = if prj.cables.iter().any(|c| c.media.is_fluid()) { openecraft_core::fluid::hose_keys(prj, open).into_iter().collect() } else { BTreeSet::new() };
     let mut carried: BTreeMap<connection::ConnectionKey, Vec<u64>> = BTreeMap::new();
     let mut v = Vec::new();
     for c in &prj.cables {
@@ -1070,7 +1107,10 @@ fn check_cable_cores(prj: &Project, connections: &[openecraft_core::netlist::Con
                 v.push(openecraft_core::issue!(Severity::Warning, None, "{}: core {} has data but is not a core of the cable", c.tag, r.name).about([c.id, r.id]).discriminated(r.id.to_string()));
             }
             let Some(key) = r.connection else { continue };
-            if !drawn.contains(&key) {
+            let (own, other) = if c.media.is_fluid() { (&hoses, &drawn) } else { (&drawn, &hoses) };
+            if other.contains(&key) {
+                v.push(openecraft_core::issue!(Severity::Warning, None, "{}: core {} carries connection {} of another medium than the line", c.tag, r.name, key).about([c.id, r.id]).discriminated(r.id.to_string()));
+            } else if !own.contains(&key) {
                 v.push(openecraft_core::issue!(Severity::Warning, None, "{}: core {} carries connection {}, which is not drawn", c.tag, r.name, key).about([c.id, r.id]).discriminated(r.id.to_string()));
             }
             carried.entry(key).or_default().push(r.id);

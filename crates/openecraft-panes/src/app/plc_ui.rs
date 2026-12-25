@@ -42,7 +42,7 @@ pub enum Action {
     Rename(String, String),
     Scheme(usize, Scheme),
     AddCard(String),
-    Card(String, PlcCard),
+    Card(String, Box<PlcCard>),
     /// A rack with the next free number for the station.
     AddRack(String),
     /// The station and the number of a rack to remove.

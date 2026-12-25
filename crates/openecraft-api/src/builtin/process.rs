@@ -165,7 +165,7 @@ fn list_hoses(prj: &Project, _: &Args) -> Result<Value, String> {
         .map(|h| {
             let c = &h.config;
             json!({
-                "number": h.number, "net": h.net, "from": h.from, "to": h.to, "medium": h.medium.code(), "size": h.size, "color": h.color, "length_m": h.length,
+                "number": h.number, "key": h.key.to_string(), "net": h.net, "from": h.from, "to": h.to, "medium": h.medium.code(), "size": h.size, "color": h.color, "length_m": h.length,
                 "line": c.line.code(), "part": c.part, "fitting_a": c.fitting_a, "fitting_b": c.fitting_b, "max_pressure_bar": c.pressure, "bend_radius_mm": c.bend_radius,
                 "routed_m": h.routed.as_ref().map(|r| r.length), "cut_length_m": h.cut_length(f.allowance),
             })

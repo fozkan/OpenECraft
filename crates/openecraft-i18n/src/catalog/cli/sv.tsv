@@ -304,7 +304,7 @@ Text to search for	Text att söka efter
 The catalog needs a name	Katalogen behöver ett namn
 The open project has unsaved changes: save it first or pass discard	Det öppna projektet har osparade ändringar: spara det först eller ange discard
 The part number must not be empty	Artikelnumret får inte vara tomt
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Delarna är avsedda för de gemensamma delarna i OpenECraft: varje del behöver sin licens
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Delarna är avsedda för de gemensamma delarna i OpenECraft: varje del behöver sin licens, sitt beställningsnummer och sitt typnummer
 The parts server has no form library yet	Artikelservern har inget formulärbibliotek än
 The project has no file yet: pass a path	Projektet har ingen fil ännu: ange en sökväg
 The project has no title blocks, report schemes or plot frames of its own	Projektet har inga egna namnrutor, rapportscheman eller ritningsramar

@@ -16,7 +16,7 @@ fn a_packed_catalog_unpacks_with_its_files_under_the_ids_of_their_content() {
     let catalog = Catalog { id: "acme".into(), name: "ACME".into(), licence: "CC0".into(), ..Default::default() };
     let sheet = Attachment { id: "abc".into(), name: "sheet.pdf".into(), kind: AttachmentKind::Datasheet, size: 8 };
     let lost = Attachment { id: "gone".into(), name: "lost.pdf".into(), kind: AttachmentKind::Datasheet, size: 1 };
-    let part = Part { number: "ACME.K1".into(), description: "Relay".into(), manufacturer: "ACME".into(), catalog: "acme".into(), attachments: vec![sheet, lost], ..Default::default() };
+    let part = Part { number: "ACME.K1".into(), description: "Relay".into(), manufacturer: "ACME".into(), catalog: "acme".into(), order_number: "K1".into(), type_number: "K1".into(), attachments: vec![sheet, lost], ..Default::default() };
     let zip = pack(&catalog, vec![part], &|id| (id == "abc").then(|| b"%PDF-1.4".to_vec()), "2026-12-20").unwrap();
     let unpacked = unpack(&zip, "", true).unwrap();
     assert!(unpacked.failed.is_empty(), "{:?}", unpacked.failed);

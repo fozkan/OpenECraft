@@ -3033,6 +3033,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Az első főfunkció és eszközdoboz, nem az összes listája; a főfunkció segédérintkezői mindig szerepelnek
 The folder holds no project folder (.oecproj file).	A mappa nem tartalmaz projektmappát (.oecproj fájlt).
 The folder holds several project folders: choose the folder of one of them.	A mappa több projektmappát tartalmaz: válassza ki az egyikük mappáját.
+The form comes from the standard {}: make a new scheme of it to change it	Az űrlap a(z) {} szabványból származik: a módosításához készítsen belőle új sémát
 The format changed while this dialog was open. Reopen it to edit the format.	A formátum megváltozott, amíg ez az ablak nyitva volt. Nyissa meg újra a formátum szerkesztéséhez.
 The format is empty: add its first part.	A formátum üres: adja hozzá az első részét.
 The glare rating of the luminaires at the seat where they glare most	A lámpatestek káprázási értéke azon az ülésen, ahol a legjobban kápráztatnak
@@ -3042,6 +3043,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	A használati órák az árnyékolókkal a beállítás szerint
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	A kinti megvilágítás, amelyet egy év nappali óráinak fele elér a helyen; 0: nem ismert, a helyiségek a használatuk nappali fénytényezőjét kérik
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	A megvilágítás nyílt, borult ég alatt, amelynél a helyiségeket a lámpatesteikkel és a nappali fénnyel együtt mutatják
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Az importálási séma a(z) {} szabványból származik: adjon neki másik nevet, hogy a projekt sajátjaként tárolja
 The input reads its connection again, the output follows the program	A bemenet ismét a csatlakozását olvassa, a kimenet a programot követi
 The installation file {} could not be read and switches nothing	A(z) {} telepítési fájl nem olvasható, és semmit sem kapcsol
 The installation file {} has a value of update_check OpenECraft does not know: {}	A(z) {} telepítési fájlban az update_check értéke olyan, amelyet az OpenECraft nem ismer: {}
@@ -3049,6 +3051,7 @@ The installation file {} has settings OpenECraft does not know: {}	A(z) {} telep
 The items are selected and moved together	Az elemek kijelölése és mozgatása együtt történik
 The items selected on the page go along with the request	Az oldalon kijelölt elemek a kéréssel együtt mennek
 The key {} cannot be written in a format.	A(z) {} kulcs nem írható formátumba.
+The labeling scheme comes from the standard {}: copy it to change it	A feliratozási séma a(z) {} szabványból származik: a módosításhoz másolja le
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Az utolsó mentés sikertelen volt: {}. A módosításai nincsenek mentve a projektszerverre; az automatikus mentés újra megpróbálja.
 The level whose rooms the lighting view shows, or all levels beside each other	A szint, amelynek helyiségeit a világítási nézet mutatja, vagy az összes szint egymás mellett
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	A struktúra szerint csoportosított oldalak szintjei: navigátor, PDF-könyvjelzők, tartalomjegyzék és rendezés. Szintek nélkül az oldalak a teljes jelölésük szerint csoportosulnak.
@@ -3158,6 +3161,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	A(z) Csatornák és sínek összesítője (szálak) jelentés a gyűjtősínrendszerek sínjeit is felsorolja
 The report as tables and report pages	A jegyzőkönyv táblázatként és kimutatásoldalakként
 The report block has changed	A kimutatásblokk megváltozott
+The report definition comes from the standard {}: give it another name to store it as the project's own	A kimutatásdefiníció a(z) {} szabványból származik: adjon neki másik nevet, hogy a projekt sajátjaként tárolja
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	A Fájl lappal rendelkező menüszalag felváltja a menüket; a Ctrl+Shift+P bármely parancsot megtalál.
 The room has no window to the sky	A helyiségnek nincs égre néző ablaka
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	A világítási nézetben kiválasztott helyiség vagy lámpatest: egy helyiség használata, előírt megvilágítása, munkasíkja és reflexiós tényezői; egy lámpatest helye, felfüggesztése, elforgatása és fénye
@@ -3203,6 +3207,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	A szöveg hibás: javítsa a Szöveg lapon az elemei szerkesztéséhez.
 The time on the clocks of the place: drag it through the day	A hely óráin mért idő: húzza végig a napon
 The timing diagram follows this value now	Az idődiagram mostantól ezt az értéket követi
+The title block comes from the standard {}: copy it to change it	A szövegmező a(z) {} szabványból származik: a módosításhoz másolja le
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	A lámpatestek egységes káprázási értéke (UGR) azon az ülésen, ahol a legjobban kápráztatnak
 The unified glare rating (UGR) of the luminaires the observer sees, as new	A megfigyelő által látott lámpatestek egységes káprázási értéke (UGR), újállapotban
 The update failed	A frissítés nem sikerült
@@ -3634,6 +3639,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (zárolta: {})
 {} (no such device)	{} (nincs ilyen eszköz)
 {} (not placed in the layout)	{} (nincs elhelyezve az elrendezésben)
+{} (profile of the standard {})	{} (a(z) {} szabvány profilja)
 {} (project server, revision {})	{} (projektszerver, {}. revízió)
 {} (revision {})	{} ({}. revízió)
 {} (standard {})	{} ({} szabvány)

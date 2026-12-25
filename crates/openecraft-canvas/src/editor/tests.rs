@@ -4372,3 +4372,120 @@ fn text_mode_applies_the_texts_of_the_object_selected_first_to_the_selection() {
     ed.first_selected = None;
     assert_eq!(ed.text_template(&prj, 0), Some((7, "-X1:7".to_string())));
 }
+
+/// A page with a tool in use, its line begun at 40/40 and the pointer 60 mm right of it.
+fn drawing(tool: Tool) -> (egui::Context, Editor, Project) {
+    let mut prj = Project::default();
+    let (ctx, mut ed) = (egui::Context::default(), Editor::default());
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(tool);
+    ed.typed = Some(p(40.0, 40.0));
+    let at = ed.to_screen(p(100.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+    (ctx, ed, prj)
+}
+
+fn text(t: &str) -> Event {
+    Event::Text(t.into())
+}
+
+#[test]
+fn a_length_typed_over_the_page_draws_the_line() {
+    let (ctx, mut ed, mut prj) = drawing(Tool::Line);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("5")]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("5"), "the first digit opens the field");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("0")]);
+    // Tab goes on to the angle and stays in the field.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Tab)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("90")]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("50<90"));
+    assert!(prj.pages[0].graphics().shapes().is_empty());
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    let shapes = prj.pages[0].graphics().shapes().to_vec();
+    assert_eq!(shapes.len(), 1);
+    assert!(shapes[0].a.same(p(40.0, 40.0)) && (shapes[0].b.x - 40.0).abs() < 0.01 && (shapes[0].b.y + 10.0).abs() < 0.01, "{:?}", shapes[0]);
+    assert!(ed.dynamic.typing.is_none() && ed.tool == Tool::Line);
+}
+
+#[test]
+fn wires_go_on_from_one_length_typed_to_the_next() {
+    let (ctx, mut ed, mut prj) = drawing(Tool::Wire);
+    // All in one frame, as a slow frame gives it.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("2"), text("0"), key(Key::Enter)]);
+    assert_eq!(prj.pages[0].wires.len(), 1);
+    assert!(prj.pages[0].wires[0].b.same(p(60.0, 40.0)) || prj.pages[0].wires[0].a.same(p(60.0, 40.0)), "{:?}", prj.pages[0].wires);
+    // The next begins in the frame after an Enter that ended the field.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("12")]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("8")]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("8"));
+    let end = prj.pages[0].wires.iter().flat_map(|w| [w.a.x, w.b.x]).fold(0.0, f32::max);
+    assert!((end - 72.0).abs() < 0.01, "{:?}", prj.pages[0].wires);
+}
+
+#[test]
+fn escape_and_a_click_end_the_field_and_not_the_shape() {
+    let (ctx, mut ed, mut prj) = drawing(Tool::Rect);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("4")]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    assert!(ed.dynamic.typing.is_none() && ed.pts.len() == 1);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("4")]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("0")]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    assert!(ed.dynamic.typing.is_none() && ed.pts.len() == 1, "also later than its first frame");
+    // Tab right after the first digit stays in the field.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("4")]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Tab)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("2")]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("4 2"));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    assert!(ed.pts.len() == 1);
+    // With the field closed Esc is the page's again.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Escape)]);
+    assert!(ed.pts.is_empty());
+    ed.typed = Some(p(40.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    // No point: it is said, and the text stays to be corrected.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("4x")]);
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert!(out.message.is_some() && ed.dynamic.typing.as_deref() == Some("4x"));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    // The keys of the page stay with the field.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Backspace)]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("4"));
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 60.0));
+    assert!(ed.dynamic.typing.is_none());
+    let shapes = prj.pages[0].graphics().shapes().to_vec();
+    assert!(shapes.len() == 1 && shapes[0].b.same(p(80.0, 60.0)), "the click counts: {shapes:?}");
+}
+
+#[test]
+fn digits_stay_with_the_page_where_nothing_waits_for_a_point() {
+    let (ctx, mut ed, mut prj) = drawing(Tool::Line);
+    // A character with a command of the user is no entry.
+    ed.shortcuts.set("fit_page", vec![crate::shortcuts::Shortcut::parse("5").unwrap()]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("5")]);
+    assert!(ed.dynamic.typing.is_none());
+    ed.dynamic.on = false;
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("6")]);
+    assert!(ed.dynamic.typing.is_none(), "switched off");
+    ed.dynamic.on = true;
+    ed.set_tool(Tool::Select);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("6")]);
+    assert!(ed.dynamic.typing.is_none(), "the pointer waits for no point");
+    ed.set_tool(Tool::Line);
+    prj.pages[0].locked = true;
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("6")]);
+    assert!(ed.dynamic.typing.is_none(), "a released page");
+    // The setting goes along to a second page.
+    ed.dynamic.on = false;
+    assert!(!ed.for_second_page().dynamic.on);
+}
+
+#[test]
+fn a_minus_typed_over_the_page_opens_the_field() {
+    let (ctx, mut ed, mut prj) = drawing(Tool::Line);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![text("-")]);
+    assert_eq!(ed.dynamic.typing.as_deref(), Some("-"));
+}

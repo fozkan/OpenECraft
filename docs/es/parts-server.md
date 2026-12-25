@@ -220,7 +220,12 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   técnicos, certificados y hoja de datos 20000), el catálogo que nombra un artículo debe
   existir, y una importación rechaza un archivo que contiene dos veces un número de
   artículo. Un `/` en el número se conserva (`TB.LNPG/M63`); un `\`, un `/` al principio
-  o al final, `//` y un segmento de ruta `.` o `..` se rechazan. Las comprobaciones de archivos del control de calidad se aplican en cada
+  o al final, `//` y un segmento de ruta `.` o `..` se rechazan. Cuando el fabricante
+  tiene un código conocido, el número empieza por ese código. Un servidor de los artículos
+  compartidos exige además un número de pedido y un número de tipo, y el número es ese
+  prefijo, un punto y el número de pedido. Cuando un fabricante solo tiene un
+  identificador, el número de tipo duplica el número de pedido. Un servidor propio acepta
+  artículos incompletos. Las comprobaciones de archivos del control de calidad se aplican en cada
   importación: un artículo cuya imagen no está en base64 o cuyo archivo tendría el nombre
   de un modelo 3D se omite y se lista en la respuesta (`failed`), los demás se importan.
   Un artículo propuesto se comprueba de nuevo al aprobarlo, con las comprobaciones de
@@ -287,7 +292,9 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   de aprobarlo: la descripción y el fabricante están rellenados, las dimensiones, el peso
   y el precio son plausibles, la tensión, la corriente y la potencia nombran su unidad, el
   fabricante se escribe como en los demás artículos, la hoja de datos es una dirección
-  web. Una eliminación exige el artículo y un motivo. Un administrador aprueba o rechaza
+  web. Un servidor de los artículos compartidos exige además un número de pedido y un
+  número de tipo, y un número de artículo formado por el prefijo del fabricante, un punto y
+  el número de pedido. Un servidor propio acepta artículos incompletos. Una eliminación exige el artículo y un motivo. Un administrador aprueba o rechaza
   las propuestas en *Administración › Propuestas*, que muestra todos los datos de un
   artículo propuesto: aprobar añade el artículo como el usuario que lo propuso (su
   historial nombra a ese usuario), aprobar una solicitud de eliminación elimina el

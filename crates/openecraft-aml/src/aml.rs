@@ -518,7 +518,7 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     for st in stations {
         match prj.plc.stations.iter_mut().find(|s| s.name == st.name) {
             // The file has no rack rows: the station keeps its own.
-            Some(s) => *s = Station { id: s.id, racks: std::mem::take(&mut s.racks), ..st },
+            Some(s) => *s = Station { id: s.id, racks: std::mem::take(&mut s.racks), configuration: s.configuration, configuration_name: std::mem::take(&mut s.configuration_name), ..st },
             None => {
                 let id = prj.new_id();
                 prj.plc.stations.push(Station { id, ..st });

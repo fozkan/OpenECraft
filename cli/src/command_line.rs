@@ -45,21 +45,15 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     let mut session = Session::new(parts_server::Server::from_options(&inv.options));
     session.vault = vault::Vault::from_env();
     session.plugins_dir = openecraft_client::places::plugins_dir();
-    let gate = openecraft_plugin_trust::Trust::signatures_only();
+    session.plugin_folders = openecraft_api::env_dirs();
+    session.trusted_plugins = openecraft_client::places::trusted_plugins_file();
     // The tools that install and remove plugins start none, so that a broken one can be updated or removed.
     let external = !tools::plugins::MANAGE.contains(&command);
-    if external {
-        session.plugins.load_env(&gate);
-        if let Some(dir) = session.plugins_dir.clone().filter(|d| d.is_dir()) {
-            session.plugins.load_dir(&dir, &gate);
-        }
-    }
     session.templates = inv.options.templates.as_ref().map(std::path::PathBuf::from).or_else(openecraft_client::places::templates_dir);
-    if let Some(dir) = inv.options.plugins.as_ref().filter(|_| external) {
-        session.plugins.load_dir(std::path::Path::new(dir), &gate);
-    }
-    for e in &session.plugins.errors {
-        eprintln!("{e}");
+    if external {
+        for note in tools::plugins::load(&mut session, inv.options.plugins.as_deref().map(std::path::Path::new)) {
+            eprintln!("{note}");
+        }
     }
     // Read the words again knowing the command's parameters: `--token` or `--version`
     // after the name of a command that has a parameter of that name belongs to the
@@ -113,6 +107,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             }
             (session.mcp_tools, session.mcp_tools_restricted) = mcp::tools_from_env();
             session.mcp_root = mcp::root_from_env();
+            session.mcp_kept = tools::plugins::kept_from_agents(&session, inv.options.plugins.as_deref().map(std::path::Path::new));
             mcp::serve(&mut session, std::io::BufReader::new(std::io::stdin()), std::io::stdout().lock())?;
             Ok(String::new())
         }

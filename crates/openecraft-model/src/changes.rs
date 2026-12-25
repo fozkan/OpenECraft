@@ -253,6 +253,11 @@ impl ChangeSet {
         self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages | Input::Record(..)))
     }
 
+    /// Whether something beyond the pages and the rows of the device table changed.
+    pub fn beyond_devices(&self) -> bool {
+        self.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages | Input::Record(..) | Input::Device(_) | Input::Area("devices")))
+    }
+
     /// The records of `group` that may differ, by id; `None`: any (everything changed, a row
     /// not named, or the group changed without naming its rows).
     pub fn records(&self, group: &str) -> Option<BTreeSet<u64>> {

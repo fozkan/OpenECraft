@@ -542,7 +542,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "twin_ferrules" => check_twin_ferrules(prj, &an.ends),
         "open_wire_ends" => check_open_wire_ends(prj),
         "orphan_definition_point" => openecraft_core::conndef::orphans(prj),
-        "cable_cores" => check_cable_cores(prj, &an.connections),
+        "cable_cores" => check_cable_cores(prj, &an.open, &an.connections),
         "core_count_mismatch" => check_core_count(prj),
         "conflicting_definition_points" => [openecraft_core::conndef::conflicts(prj, &an.open), openecraft_core::conndef::drawn_plans(prj, &an.connections)].concat(),
         "fluid_and_process" => check_fluid_and_process(prj, &an.index, &an.open),
@@ -593,8 +593,8 @@ fn odd_demo() -> Project {
     let an = Analysis::build(&odd);
     let at = an.ends.points().find(|p| an.ends.wires_at(p).len() == 2).expect("a point with two wires").to_string();
     odd.layout.ferrules = true;
-    let applies_to = openecraft_core::routing3d::RuleTarget::Wire("-K99:1|-K99:2".into());
-    odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, steps: Vec::new() });
+    let applies_to = openecraft_core::routing3d::RuleTarget::Route("-K99:1|-K99:2".into());
+    odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, ..Default::default() });
     odd.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id: 999_002, name: "C1".into(), leaf: 9, ..Default::default() });
     let to = an.ends.wires_at(&at)[0].0.clone();
     openecraft_core::production::set_termination(&mut odd, &at, &to, Some(openecraft_core::production::Termination::TwinFerrule));
@@ -689,7 +689,7 @@ fn the_core_rows_of_the_samples_equal_the_cores_of_their_wires() {
         for (core, k) in &rows {
             assert!(wires[core].contains(k), "{key}: {core:?}");
         }
-        assert_eq!(check_cable_cores(&prj, &an.connections), [], "{key}");
+        assert_eq!(check_cable_cores(&prj, &an.open, &an.connections), [], "{key}");
     }
 }
 
@@ -737,6 +737,29 @@ fn the_connections_read_from_the_core_rows_equal_those_read_from_the_wires() {
         }
     }
     assert!(carried > 0);
+}
+
+/// Speed 1.1: what reads the cables or the wires of one page at a time takes the connections of
+/// fewer nets and the same values as the connections of the whole project gives them.
+#[test]
+fn the_connections_of_some_nets_are_those_of_the_whole_project() {
+    for (key, mut prj) in projects() {
+        openecraft_core::line::sync(&mut prj);
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        let all = openecraft_core::netlist::connections(&prj, &nl, &open);
+        let cabled = |c: &[openecraft_core::netlist::Connection]| c.iter().filter(|c| !c.cable.is_empty()).cloned().collect::<Vec<_>>();
+        assert_eq!(cabled(&openecraft_core::netlist::cored(&prj, &nl, &open)), cabled(&all), "{key}");
+        let some = openecraft_core::netlist::cored_and(&prj, &nl, &open, |i| i % 3 == 0);
+        let mut rest = all.iter();
+        assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
+        let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
+        for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
+            let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();
+            let page = openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi);
+            assert_eq!(openecraft_core::netlist::wire_cores_on_page(&page, pi), openecraft_core::netlist::wire_cores_on_page(&before, pi), "{key} page {pi}");
+        }
+    }
 }
 
 /// Plan 2.29, PR 3b-2: every sample read as a file with the cores on its wires (as written before)
@@ -1477,14 +1500,36 @@ fn cable_cores_report_stale_rows_keys_and_shields_and_a_connection_carried_twice
     let names = c.core_list();
     c.core_row_mut(&names[0], || 90001).unwrap().connection = Some(key);
     c.shields.push(line::Shield { id: 90002, extent: line::ShieldExtent::Group, cores: vec![90001], ..Default::default() });
-    assert!(check_cable_cores(&prj, &connections).is_empty());
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty());
     let c = prj.cables.iter_mut().find(|c| c.tag == "-W1").unwrap();
     c.core_row_mut(&names[1], || 90003).unwrap().connection = Some(key);
     c.core_rows.push(line::Core { id: 90004, name: "ZZ".into(), connection: Some("999:0-998:0".parse().unwrap()), ..Default::default() });
     c.shields[0].cores.push(90004);
-    let found: Vec<String> = check_cable_cores(&prj, &connections).iter().map(|i| i.message()).collect();
+    let found: Vec<String> = check_cable_cores(&prj, &open, &connections).iter().map(|i| i.message()).collect();
     assert_eq!(found.len(), 4, "{found:?}");
     assert!(found.iter().any(|m| m.contains("is carried by 2 cores")) && found.iter().any(|m| m.contains("is not drawn")), "{found:?}");
+}
+
+/// Plan 2.29, PR 4: a core of a hose line carries a hose, one of a cable an electrical connection; a core on
+/// a connection of the other medium is reported, not as one that is not drawn.
+#[test]
+fn cable_cores_report_a_core_on_a_connection_of_another_medium() {
+    let mut prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap().build)();
+    prj.normalize();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let connections = openecraft_core::netlist::connections(&prj, &nl, &open);
+    let (hose, wire) = (openecraft_core::fluid::hose_keys(&prj, &open)[0], connections[0].key);
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty());
+    prj.cables.push(Cable { id: 90010, tag: "-H1".into(), cores: "1 2".into(), media: line::LineMedia::Hose, ..Default::default() });
+    prj.cables.push(Cable { id: 90011, tag: "-W90".into(), cores: "1".into(), ..Default::default() });
+    let n = prj.cables.len();
+    prj.cables[n - 2].core_row_mut("1", || 90012).unwrap().connection = Some(hose);
+    assert!(check_cable_cores(&prj, &open, &connections).is_empty(), "a hose on a hose line");
+    prj.cables[n - 2].core_row_mut("2", || 90013).unwrap().connection = Some(wire);
+    prj.cables.last_mut().unwrap().core_row_mut("1", || 90014).unwrap().connection = Some(hose);
+    let found: Vec<String> = check_cable_cores(&prj, &open, &connections).iter().map(|i| i.message()).collect();
+    assert_eq!(found.iter().filter(|m| m.contains("of another medium than the line")).count(), 2, "{found:?}");
+    assert!(!found.iter().any(|m| m.contains("is not drawn")), "{found:?}");
 }
 
 /// Plan 2.29, PR 5: a cable with another number of cores than its part names is reported, one without

@@ -1,0 +1,70 @@
+{
+  "id": "04c01bbe560afffbd553f749faa31c4c",
+  "name": "SE.MTN6710-0004",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.MTN6710-0004",
+  "item": {
+    "number": "SE.MTN6710-0004",
+    "type_number": "LL REG-K/4x230/250 W",
+    "order_number": "MTN6710-0004",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "KNX universal dimming actuator LL REG-K 4 x 230 V / 250 W, manual override, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "",
+    "power": "4 x 250 W/VA",
+    "tech_data": "Bus: KNX\nChannels: 4",
+    "certificates": "",
+    "datasheet": "",
+    "width": 144,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "Generic",
+        "pins": "L N",
+        "description": "Supply 230 V AC"
+      },
+      {
+        "kind": "Generic",
+        "pins": "1.1 1.2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "Generic",
+        "pins": "2.1 2.2",
+        "description": "Channel B"
+      },
+      {
+        "kind": "Generic",
+        "pins": "3.1 3.2",
+        "description": "Channel C"
+      },
+      {
+        "kind": "Generic",
+        "pins": "4.1 4.2",
+        "description": "Channel D"
+      }
+    ],
+    "accessories": []
+  }
+}

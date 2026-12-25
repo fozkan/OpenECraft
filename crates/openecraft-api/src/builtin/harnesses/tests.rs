@@ -102,6 +102,7 @@ fn the_harness_commands_make_typed_steps_that_undo() {
     let prj = step(&p, &prj, "set_harness_fixing", json!({ "harness": "-WH1", "id": "F1", "kind": "cable_tie", "segment": "SX" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_end", json!({ "harness": "-WH1", "device": "-S1", "terminal": "RING-M4", "strip": 6.0, "usage": "ring terminal" }), true, &[]);
     let prj = step(&p, &prj, "set_harness_part", json!({ "harness": "-WH1", "part": "BAG-1", "kind": "co_pack", "count": 3 }), true, &[]);
+    let prj = step(&p, &prj, "set_harness_line", json!({ "harness": "-WH1", "line": "-W1" }), true, &[]);
     let prj = step(&p, &prj, "clear_harness_topology", json!({ "harness": "-WH1" }), true, &[]);
     step(&p, &prj, "set_harness_node", json!({ "harness": "-WH1", "id": "NY", "x": 1.0 }), true, &[]);
 }
@@ -131,4 +132,23 @@ fn the_context_commands_of_the_area_are_typed() {
     for name in ["list_harnesses", "harness_data", "harness_topology"] {
         assert!(crate::builtin::TYPED.contains(&name) && p.command(name).unwrap().ctx.is_some(), "{name}");
     }
+}
+
+#[test]
+fn a_line_member_makes_the_connections_of_its_cores_wires_of_the_harness() {
+    let mut s = demo_session();
+    let wh1 = |s: &mut Session| run(s, "list_harnesses", json!({})).unwrap()["harnesses"][0].clone();
+    let before = wh1(&mut s);
+    assert_eq!(before["lines"], json!([]));
+    let carried = s.project().unwrap().cables.iter().find(|c| c.tag == "-W1").unwrap().core_rows.iter().filter(|r| r.connection.is_some()).count() as u64;
+    assert!(carried > 0, "the cores of -W1 carry connections");
+    let got = run(&mut s, "set_harness_line", json!({ "harness": "-WH1", "line": "-W1" })).unwrap();
+    assert_eq!(got["member"], true);
+    let after = wh1(&mut s);
+    assert_eq!(after["lines"], json!(["-W1"]));
+    assert_eq!(after["wires"].as_u64().unwrap(), before["wires"].as_u64().unwrap() + carried);
+    run(&mut s, "set_harness_line", json!({ "harness": "-WH1", "line": "-W1", "remove": true })).unwrap();
+    assert_eq!(wh1(&mut s), before);
+    assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH1", "line": "-W99" })).unwrap_err().contains("No cable -W99"));
+    assert!(run(&mut s, "set_harness_line", json!({ "harness": "-WH9", "line": "-W1" })).unwrap_err().contains("-WH9"));
 }

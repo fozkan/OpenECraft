@@ -388,3 +388,23 @@ fn a_file_of_an_erp_system_is_shown_and_applied_as_one_step_without_its_conflict
     st.refresh(&session);
     assert!(matches!(&st.proposal, Some(Err(e)) if e.contains("no import scheme")));
 }
+
+#[test]
+fn a_scheme_of_a_standard_reads_the_file_and_is_stored_only_under_another_name() {
+    let mut prj = Project::default();
+    prj.standards.order = vec!["acme".into()];
+    let scheme = ImportScheme { name: "ERP".into(), system: "erp".into(), key: ColumnMap { column: "Kennzeichen".into(), convert: String::new() }, ..Default::default() };
+    prj.standards.libraries.entry("acme".into()).or_default().import_scheme.push(scheme);
+    let mut session = Session::new(prj, None);
+    let mut st = preview(&session, ERP);
+    st.choose_scheme("ERP");
+    st.refresh(&session);
+    assert!(matches!(st.proposal, Some(Ok(_))), "the columns of acme's scheme");
+    st.edit_scheme(&session);
+    assert_eq!(st.draft.as_ref().unwrap().system, "erp");
+    assert!(st.save_draft(&mut session).unwrap_err().contains("acme"));
+    st.draft.as_mut().unwrap().name = "Own ERP".into();
+    st.save_draft(&mut session).unwrap();
+    assert_eq!(session.prj.integration.import_schemes.len(), 1);
+    assert!(st.remove_scheme(&mut session, "ERP").unwrap_err().contains("acme"));
+}

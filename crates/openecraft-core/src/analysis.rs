@@ -246,6 +246,7 @@ impl Analysis {
         step(Step::Wiring);
         panels.sync_changed(prj, &conns, changes.as_ref());
         let (mut wiring, open_wires) = panels.wiring(prj, &conns);
+        crate::routing3d::over_door::wires_beside_cables(prj, &mut wiring, &conns, &open);
         // The queries are not shared between threads: these run before the routing.
         let (field, changes, weights) = (panels.field(prj, &conns), panels.changes(prj), panels.weights(prj));
         step(Step::Routing);

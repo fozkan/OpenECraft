@@ -305,7 +305,7 @@ Text to search for	Keresendő szöveg
 The catalog needs a name	A katalógushoz név szükséges
 The open project has unsaved changes: save it first or pass discard	A megnyitott projektnek nem mentett változtatásai vannak: előbb mentse, vagy adja meg a discard paramétert
 The part number must not be empty	A cikkszám nem lehet üres
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Az alkatrészek az OpenECraft közös alkatrészei közé készülnek: mindegyiknek kell licenc
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Az alkatrészek az OpenECraft közös alkatrészei közé készülnek: mindegyiknek kell licenc, rendelési szám és típusszám
 The parts server has no form library yet	Az alkatrészkiszolgálón még nincs űrlapkönyvtár
 The project has no file yet: pass a path	A projektnek még nincs fájlja: adjon meg elérési utat
 The project has no title blocks, report schemes or plot frames of its own	A projektnek nincsenek saját szövegmezői, jelentéssémái vagy rajzkeretei

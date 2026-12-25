@@ -138,6 +138,7 @@ pub enum Cmd {
     ResetBasePoint,
     Increment,
     GridUnits,
+    DynamicInput,
     KeyboardCursor,
     TextMode,
     AutoConnectSelection,
@@ -802,6 +803,9 @@ pub static ALL: &[Def] = &[
     d(C::ResetBasePoint, "reset_base_point", tr_const!("Reset base point"), I::Home).tip(tr_const!("The coordinates start from the page origin again")),
     d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection or the keyboard cursor: the grid size or a step of its own")),
     d(C::GridUnits, "grid_units", tr_const!("Coordinates in grid units"), I::Grid).toggle().tip(tr_const!("The status bar counts the coordinates in steps of the grid instead of mm")),
+    d(C::DynamicInput, "dynamic_input", tr_const!("Dynamic input"), I::Dimension)
+        .toggle()
+        .tip(tr_const!("Shows the length and the angle or the size beside the cursor while a wire or a shape is drawn; a number typed over the page opens a field there: 50 towards the cursor, 50<30 at an angle, 40 20 across and down, Enter places the point")),
     d(C::KeyboardCursor, "keyboard_cursor", tr_const!("Keyboard cursor"), I::Select)
         .toggle()
         .keys("F9")

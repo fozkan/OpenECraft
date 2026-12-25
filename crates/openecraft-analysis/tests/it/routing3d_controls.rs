@@ -151,11 +151,11 @@ fn control_points_close_together_or_off_the_way_are_errors() {
     let an2 = openecraft_analysis::checked_analysis(&prj);
     assert!(control_errors(&an2).is_empty());
     add_control(&mut prj, &an2.routing, "-W1", [300.0, 650.0, 150.0]).unwrap();
-    let points = &mut prj.layout.controls[0].points;
-    assert_eq!(points.len(), 2);
-    let first = points[0].at;
-    points[1].at = [first[0], first[1] + 25.0, first[2]];
-    points[0].at = [first[0], first[1], first[2]];
+    prj.edit_control("-W1", |c| {
+        assert_eq!(c.points.len(), 2);
+        let first = c.points[0].at;
+        c.points[1].at = [first[0], first[1] + 25.0, first[2]];
+    });
     let an3 = openecraft_analysis::checked_analysis(&prj);
     let w1 = an3.routing.item("-W1").unwrap();
     assert!(!control_errors(&an3).is_empty() || w1.controls.len() == 2, "{:?}", control_errors(&an3));
@@ -163,7 +163,7 @@ fn control_points_close_together_or_off_the_way_are_errors() {
     let other = openecraft_core::panel::new_enclosure(&mut prj, openecraft_core::panel::ENCLOSURE_PART, "+CAB9");
     let id = other.id;
     prj.layout.enclosures.push(other);
-    prj.layout.controls[0].points = vec![ControlPoint { enclosure: id, at: [100.0, 100.0, 100.0], ..Default::default() }];
+    prj.edit_control("-W1", |c| c.points = vec![ControlPoint { enclosure: id, at: [100.0, 100.0, 100.0], ..Default::default() }]);
     let an4 = openecraft_analysis::checked_analysis(&prj);
     assert!(control_errors(&an4).iter().any(|m| m.contains("Control point 1 of Cable -W1 lies off its way")), "{:?}", control_errors(&an4));
     assert!(an4.routing.item("-W1").unwrap().routed());

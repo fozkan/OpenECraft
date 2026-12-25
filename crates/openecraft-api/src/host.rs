@@ -315,6 +315,23 @@ pub struct Plugins {
     held_back: std::sync::Arc<std::sync::Mutex<Vec<Script>>>,
 }
 
+/// The plugins of `dir`: itself, or its subfolders with a `plugin.json`.
+pub fn plugin_dirs(dir: &Path) -> Result<Vec<PathBuf>, String> {
+    if dir.join(external::MANIFEST).is_file() {
+        return Ok(vec![dir.to_path_buf()]);
+    }
+    let entries = std::fs::read_dir(dir).map_err(|_| tr_fmt!("Cannot read the plugin folder {}", dir.display()))?;
+    let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
+    dirs.sort();
+    Ok(dirs)
+}
+
+/// The plugin folders of [`PLUGIN_PATH_VAR`].
+pub fn env_dirs() -> Vec<PathBuf> {
+    let var = std::env::var_os(PLUGIN_PATH_VAR).unwrap_or_default();
+    std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()).collect()
+}
+
 impl Plugins {
     /// The built-in plugins.
     pub fn new(reserved: impl IntoIterator<Item = impl Into<String>>) -> Plugins {
@@ -432,18 +449,9 @@ impl Plugins {
 
     /// Loads a plugin folder or the plugins in its subfolders (each with a `plugin.json`), those `gate` lets in.
     pub fn load_dir(&mut self, dir: &Path, gate: &dyn Gate) {
-        if dir.join(external::MANIFEST).is_file() {
-            self.load_plugin_dir(dir, gate);
-            return;
-        }
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            self.errors.push(tr_fmt!("Cannot read the plugin folder {}", dir.display()));
-            return;
-        };
-        let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
-        dirs.sort();
-        for d in dirs {
-            self.load_plugin_dir(&d, gate);
+        match plugin_dirs(dir) {
+            Ok(dirs) => dirs.iter().for_each(|d| self.load_plugin_dir(d, gate)),
+            Err(e) => self.errors.push(e),
         }
     }
 
@@ -466,7 +474,7 @@ impl Plugins {
         };
         // Read again after the gate looked at the files: what starts is what it judged.
         let external = external::External::open(dir, unchanged)?;
-        if external.info() != plugin.info || external.run != plugin.run {
+        if external.info() != plugin.info || external.run != plugin.run || external.abilities != plugin.abilities {
             return Err(tr_fmt!("Plugin {}: its files changed while it was loaded", plugin.info.id));
         }
         self.add(&external, Origin::External(dir.to_path_buf()))
@@ -474,10 +482,8 @@ impl Plugins {
 
     /// Loads the plugin folders of [`PLUGIN_PATH_VAR`].
     pub fn load_env(&mut self, gate: &dyn Gate) {
-        if let Some(var) = std::env::var_os(PLUGIN_PATH_VAR) {
-            for dir in std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()) {
-                self.load_dir(&dir, gate);
-            }
+        for dir in env_dirs() {
+            self.load_dir(&dir, gate);
         }
     }
 
@@ -1382,6 +1388,7 @@ pub fn run_checks_until<'a>(queries: &mut CheckQueries, checks: impl IntoIterato
 
 /// [`run_checks_until`], with the queries or without (each check runs its function).
 fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis, cancelled: &(dyn Fn() -> bool + Sync)) -> Option<Vec<Issue>> {
+    use openecraft_core::ext::cancel;
     let checks: Vec<&Check> = checks.into_iter().filter(|c| c.runs(prj)).collect();
     if cancelled() {
         return None;
@@ -1397,10 +1404,22 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             stopped.store(true, std::sync::atomic::Ordering::Relaxed);
             return None;
         }
-        Some(queries.and_then(|q| q.ask(c, prj, an)).unwrap_or_else(|| match (c.run)(prj, an) {
-            Ok(found) => found,
-            Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
-        }))
+        let (found, ended) = cancel::until(cancelled, || {
+            let kept = queries.and_then(|q| q.ask(c, prj, an));
+            // A check that was ended is not run again.
+            if cancel::seen() {
+                return Vec::new();
+            }
+            kept.unwrap_or_else(|| match (c.run)(prj, an) {
+                Ok(found) => found,
+                Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
+            })
+        });
+        if ended {
+            stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+            return None;
+        }
+        Some(found)
     }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {

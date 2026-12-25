@@ -73,6 +73,91 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 "));
 }
 
+/// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
+/// `Project::library_title_block`). Only these files name the field that holds General's own: they edit, count,
+/// convert or store it.
+const GENERAL_TITLE_BLOCKS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/sheets.rs",
+    "crates/openecraft-core/src/forms.rs",
+    "crates/openecraft-core/src/storage/library.rs",
+    "crates/openecraft-core/src/transfer.rs",
+    "crates/openecraft-epr/src/epr/convert.rs",
+    "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/text_sizes.rs",
+    "crates/openecraft-panes/src/app/forms_ui.rs",
+    "openecraft/src/app/forms_ui.rs",
+];
+
+#[test]
+fn title_blocks_are_read_through_the_standards() {
+    let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains("forms.title_blocks"));
+    let found: Vec<String> = all_rust_files()
+        .iter()
+        .filter(|f| !is_test_file(f) && names(&std::fs::read_to_string(f).unwrap()))
+        .map(|f| display(f))
+        .filter(|n| !GENERAL_TITLE_BLOCKS.contains(&n.as_str()))
+        .collect();
+    assert_pins_in_use(GENERAL_TITLE_BLOCKS, names);
+    assert!(found.is_empty(), "read title blocks with forms::find, forms::names or Project::library_title_block in: {found:?}");
+}
+
+/// Plan 3.6: the report forms, schemes and definitions are read through the standards of the project too
+/// (`forms::report_form`, `forms::schemes`, `forms::report_definitions`, `Project::library_report_*`). Only these
+/// files name the fields that hold General's own.
+const GENERAL_REPORT_FORMS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/reports.rs",
+    "crates/openecraft-core/src/forms.rs",
+    "crates/openecraft-core/src/storage/library.rs",
+    "crates/openecraft-core/src/transfer.rs",
+    "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-model/src/schema.rs",
+    "crates/openecraft-model/src/text_sizes.rs",
+    "crates/openecraft-panes/src/app/forms_ui.rs",
+    "openecraft/src/app/forms_ui.rs",
+];
+
+#[test]
+fn report_forms_are_read_through_the_standards() {
+    let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && ["forms.reports", "forms.schemes", "forms.report_defs"].iter().any(|f| l.contains(f)));
+    let found: Vec<String> = all_rust_files()
+        .iter()
+        .filter(|f| !is_test_file(f) && names(&std::fs::read_to_string(f).unwrap()))
+        .map(|f| display(f))
+        .filter(|n| !GENERAL_REPORT_FORMS.contains(&n.as_str()))
+        .collect();
+    assert_pins_in_use(GENERAL_REPORT_FORMS, names);
+    assert!(found.is_empty(), "read report forms with forms::report_form, forms::schemes, forms::report_definitions or Project::library_report_* in: {found:?}");
+}
+
+/// Plan 3.6: the global replacement tables, the labeling schemes, the import schemes and the export profiles are read
+/// through the standards of the project too (`tables::lookup`, `marking::schemes`, `interchange::schemes`,
+/// `interchange::profiles`, `Project::library_*`). Only these files name the fields that hold General's own.
+const GENERAL_NAMED_KINDS: &[&str] = &[
+    "crates/openecraft-api/src/builtin/wiring.rs",
+    "crates/openecraft-core/src/storage/library.rs",
+    "crates/openecraft-core/src/storage/merge.rs",
+    "crates/openecraft-design/src/interchange.rs",
+    "crates/openecraft-model/src/identity.rs",
+    "crates/openecraft-model/src/model/standards.rs",
+    "crates/openecraft-panes/src/app/engineering/steps.rs",
+];
+
+#[test]
+fn kinds_chosen_by_name_are_read_through_the_standards() {
+    let fields = ["property_db.replacements", "marking.schemes", "integration.import_schemes", "integration.export_profiles"];
+    let names = |text: &str| text.lines().any(|l| !l.trim_start().starts_with("//") && fields.iter().any(|f| l.contains(f)));
+    let found: Vec<String> = all_rust_files()
+        .iter()
+        .filter(|f| !is_test_file(f) && names(&std::fs::read_to_string(f).unwrap()))
+        .map(|f| display(f))
+        .filter(|n| !GENERAL_NAMED_KINDS.contains(&n.as_str()))
+        .collect();
+    assert_pins_in_use(GENERAL_NAMED_KINDS, names);
+    assert!(found.is_empty(), "read these kinds with tables::lookup, marking::schemes, interchange::schemes, interchange::profiles or Project::library_* in: {found:?}");
+}
+
 /// Plan 2.20 PR 4: the number of a connection is on its definition points. `Wire::number` and
 /// `Wire::number_fixed` are deprecated, so a new write warns (and clippy fails); only these files
 /// may allow it: the load migration of older files and the wire fallback of the read funnel.
@@ -552,7 +637,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("climate", &["issue", "model", "panel", "parts", "properties", "sizing", "strips", "table"]),
     ("manufacturing", &["geom", "model", "panel", "parts", "production"]),
     ("routing", &["cabledef", "conndef", "device_boxes", "frame", "geom", "model", "netlist", "ops", "settings", "symbols", "symlib"]),
-    ("routing3d", &["fluid", "geom", "harness", "issue", "model", "netlist", "panel", "parallel", "parts", "plc_hw", "potentials", "production"]),
+    ("routing3d", &["engine", "fluid", "geom", "harness", "issue", "model", "netlist", "panel", "parallel", "parts", "plc_hw", "potentials", "production"]),
     ("field", &["geom", "issue", "model", "netlist", "panel", "parts", "production", "render", "routing3d", "shortest", "structure", "svg", "symbols"]),
     // strips, plugs, tables: the potential shown, passed on through poles (`potentials::potential_at`)
     ("strips", &["frame", "model", "netlist", "parts", "potentials", "symbols", "text"]),

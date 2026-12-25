@@ -17,7 +17,23 @@ system in the browser). A part number is kept exactly as given, including a `/` 
 manufacturer numbers often have (`TB.LNPG/M63`, `WAGO.750-306/000-005`). The file of
 the part writes that `/` as `%2F` (`parts/TB/LNPG%2FM63.json`); readers take the number
 from the file, never from its name. A number must not hold a `\`, start or end with
-`/`, hold `//` or a path segment `.` or `..`. *Settings › Parts database* lists the parts folders: one is
+`/`, hold `//` or a path segment `.` or `..`. When the manufacturer has a known code
+(`PXC` for Phoenix Contact, `WAGO`, `SE` for Schneider Electric), the number starts with
+that code. The order number and the type number are both required: the number is that
+prefix, a dot and the order number. Every manufacturer has a unique order number, the
+ordering code, so the part number is always that prefix, a dot and the order number.
+Some manufacturers, such as Phoenix Contact, WAGO and Balluff, also provide a separate
+type number, the descriptive product designation, which often encodes product
+characteristics and can become very long, though not always. When a manufacturer has
+only one identifier, the type number duplicates the order number. Labels,
+bill-of-materials totals, series and trip-curve parsing, and IFC and EPLAN exports may
+use the order number, the type number, or both, so it is safer to duplicate the value
+into both fields rather than leave `type_number` empty. Leaving `type_number` empty
+can also look like missing or unknown data, whereas duplicating `order_number` makes
+it clear that the manufacturer has no separate type number. The quality gate of the
+shared catalogs refuses a part that does not follow this.
+Parts of one's own may stay incomplete; the gate then warns and the part can still be
+entered and saved. The parts manager shows those warnings while the part is edited. *Settings › Parts database* lists the parts folders: one is
 active, another (a git checkout, a share) can be added and switched to. *Reset parts
 database…* starts a new empty folder and keeps the one before. The first start of a
 version with parts folders moves the database an earlier version kept there. A parts
@@ -307,3 +323,163 @@ Partial variants can be inspected and placed. Missing master symbols, unsupporte
 The definitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` need not be drawn by hand: `import_eplan_symbols --path <export.epj>` reads them from a project export (PXF) of EPLAN (known by its content, whatever the extension of the file), which carries the symbol libraries of the project's master data: the connection points (with their directions) and graphics of each variant. It also reads the export of a single symbol library (`.esl`, *Master data › Symbols › Export* in EPLAN), named by its root; a project export saved without its master data lists the libraries without their symbols. `--symbols` names the symbols to read (`IEC_symbol/20/0`, or `IEC_symbol/20` for all variants); without it the tool reads the masters its parts' macros could not map that the project has no definition of, so definitions drawn or corrected by hand stay; `--refresh` reads the project's definitions again too. A definition of the same key is replaced, so a changed library symbol is refreshed, and the result lists the replaced keys. The same import is the command `import_eplan_symbol_definitions` of the drawing plugin, which takes the text of the export (`xml`). Only the symbols asked for are parsed, so a large export is read in seconds. Window macros and parts imported before keep their unresolved placements: import them again to map them with the new definitions.
 
 On the desktop the editor takes these definitions by itself from a folder of such symbol library exports: *Settings › General › EPLAN symbol libraries › Choose folder…* (or the same row in the *Parts import* dialog). An import of an EDZ file, a parts file or a window macro then adds the definitions its macros lack from that folder to the project. OpenECraft ships no EPLAN symbol libraries; the folder holds the exports of your own EPLAN, and `parts_import --master_data <folder>` does the same on the command line.
+
+## Manufacturer prefixes
+
+A part number is written `<prefix>.<rest>`: the manufacturer prefix, a dot and the rest of
+the number (`SIE.3RT2015-1BB41`, `WAGO.221-412`, `PXC.2904600`). The prefix is the text
+before the first `.`. A number without a `.` has no prefix, and its file sits in the folder
+`_`. The file of the part is `<prefix>/<rest>.json` below the parts folder
+(`crates/openecraft-parts/src/part_file.rs`). The prefix folder is written in upper case
+and holds at most 16 ASCII characters, so `sie.x` and `SIE.y` share the folder `SIE`.
+Readers take the number from the file, never from its name.
+
+The manufacturer field of a part read from an EPLAN parts file is written as the EPLAN
+manufacturer code (`SIE` for Siemens). `MANUFACTURERS` and `ALIASES` in
+`crates/openecraft-parts/src/tidy.rs` hold those codes, the names the search finds, and
+other spellings that become the code (`Moeller` and `Eaton` become `MOE`). A BMEcat import
+builds a new number from the first word of the manufacturer or supplier name, ASCII
+letters and digits only, in upper case (`Phoenix Contact GmbH` gives `PHOENIX.2904600`).
+A catalog contributed to the repository uses the claimed prefix of the manufacturer.
+
+### Codes in use
+
+| Code | Manufacturer |
+| --- | --- |
+| `A-B` | Allen-Bradley |
+| `ABB` | ABB |
+| `AVE` | AVENTICS |
+| `BAL` | Balluff |
+| `BEL` | Belden |
+| `BEN` | Bender |
+| `CDF` | Cardiff Cable |
+| `CG` | Carlo Gavazzi |
+| `CHT` | Chint |
+| `DAN` | Danfoss |
+| `DOLD` | E. Dold & Söhne |
+| `EKF` | EKF Elektrotechnica |
+| `FBK` | Faber Kabel |
+| `FES` | Festo |
+| `FIN` | Finder |
+| `GCC` | General Cable |
+| `GE` | General Electric |
+| `HELU` | Helukabel |
+| `ISK` | Iskra |
+| `JAN` | Janitza electronics |
+| `JFC` | Jinfeng Cable |
+| `KLM` | Klemsan |
+| `LAPP` | Lapp Kabel |
+| `LOV` | Lovato Electric |
+| `LSIS` | LS Industrial Systems |
+| `MIT` | Mitsubishi Electric |
+| `MOE` | Eaton (Moeller) |
+| `MOL` | Molex |
+| `NEX` | Nexans |
+| `OEZ` | OEZ |
+| `OMR` | Omron |
+| `P+F` | Pepperl+Fuchs |
+| `PILZ` | Pilz |
+| `PXC` | Phoenix Contact |
+| `RIT` | Rittal |
+| `RXT` | Roxtec |
+| `SAN` | Sassin |
+| `SBA` | SBA-TrafoTech |
+| `SCHM` | Schmersal |
+| `SCHR` | Schrack Technik |
+| `SE` | Schneider Electric |
+| `SEW` | SEW-Eurodrive |
+| `SICK` | SICK |
+| `SIE` | Siemens |
+| `SIG` | Sigmatek |
+| `SIN` | Sinomags |
+| `SKF` | SKF |
+| `SMC` | SMC Corporation |
+| `SNK` | Schunk |
+| `STA` | R. Stahl |
+| `TE` | TE Connectivity |
+| `VAC` | Vacon |
+| `VEGA` | VEGA |
+| `VSY` | Vishay ESTA |
+| `WAGO` | WAGO |
+| `WEI` | Weidmüller |
+| `WIE` | Wieland Electric |
+| `ZIE` | Ziehl industrie-elektronik |
+
+| Spelling | Code |
+| --- | --- |
+| Schneider | `SE` |
+| Weidmueller | `WEI` |
+| Moeller | `MOE` |
+| Eaton | `MOE` |
+| Pepperl Fuchs | `P+F` |
+| Dold | `DOLD` |
+| Stahl | `STA` |
+| Lapp | `LAPP` |
+| Iskra MIS | `ISK` |
+
+The bundled catalogs (`crates/openecraft-parts/catalogs/`) use these prefixes in their
+part numbers: `ABB`, `BECK`, `COSMO`, `DEH`, `GIRA`, `HAG`, `JAN`, `JINKO`, `JUNG`,
+`LDV`, `LONGI`, `LOX`, `MDT`, `MEN`, `MER`, `PXC`, `PYL`, `SCH`, `SIE`, `SIG`, `SJ`,
+`SPE`, `THEB`, `VIC`, `WAGO`, `WEI`. The generic example parts use `GEN`. A prefix
+already used there is taken, even when `MANUFACTURERS` does not list it. Schneider
+Electric is `SE` in `MANUFACTURERS`; the bundled catalog numbers use `SCH`. The bundled
+Signify catalog uses `SIG`; `MANUFACTURERS` lists `SIG` as Sigmatek. Those published
+numbers stay as they are.
+
+### Choosing a prefix
+
+A manufacturer that is not yet listed gets a prefix in the same pull request that adds its
+first parts:
+
+1. Choose a short, unambiguous, uppercase ASCII code that `tidy.rs`, the bundled catalogs,
+   `GEN` and `_` leave free. A code should identify one brand.
+2. An established EPLAN Data Portal manufacturer code, when one exists (`SIE`, `PXC`,
+   `WAGO`), can be a useful reference for interoperability. In principle OpenECraft can
+   translate between EPLAN `.edz` manufacturer codes and its own codes. Leave EPLAN
+   workarounds such as `A-B_N` unused.
+3. Add the code and the manufacturer name to `MANUFACTURERS`. Name an acquired brand or a
+   sub-brand as `<Brand> by <Parent>`, including a multi-level chain
+   (`Allen-Bradley by Rockwell Automation`, `SolaHD by Appleton by Emerson`). Add other
+   spellings of the same manufacturer to `ALIASES` when imported parts carry them, the name
+   of the brand alone too (`SolaHD`): only the whole name in `MANUFACTURERS` is recognized.
+4. Use that prefix in every new part number of the manufacturer (`HAG.HTG911H`).
+
+The prefix folder holds at most 16 ASCII characters. Prefer letters and digits. Keep a
+hyphen or a plus when the chosen code has one (`A-B`, `P+F`).
+
+### Acquisitions, mergers and sub-brands
+
+When one manufacturer acquires another, keep the prefixes of part numbers that are already
+published. Renaming `MOE.…` to a new Eaton prefix would leave every project, EDZ, CSV and
+JSON file that already names the old number behind.
+
+Name an acquired brand or a sub-brand as `<Brand> by <Parent>`, including a multi-level
+chain: `Allen-Bradley by Rockwell Automation`, `Moeller by Eaton`, `Tripp-Lite by Eaton`,
+`SolaHD by Appleton by Emerson`, `Red Dot by ABB`, `Thomas & Betts by ABB`,
+`Pass & Seymour by Legrand`.
+
+A manufacturer code should identify one brand, so that a sub-brand stays distinct from
+its parent conglomerate. Eaton also sells parts under its own name (for example
+`ETN.2050A11G25`). The existing `tidy.rs` entries (`Allen-Bradley`, `Eaton (Moeller)`,
+and both `Moeller` and `Eaton` mapping to `MOE`) are the current legacy entries; new
+codes follow the convention above.
+
+- Other spellings of the same manufacturer go in `ALIASES`. The published Moeller parts
+  already carry `MOE`, so the legacy aliases `Moeller` and `Eaton` still map to `MOE`.
+- A brand that is still actively sold under its own name gets its own distinct prefix.
+  Merten parts of the bundled catalog are `MER.…`; Schneider Electric parts of that
+  catalog are `SCH.…`. The same holds for Red Dot by ABB, Thomas & Betts by ABB,
+  Pass & Seymour by Legrand, Tripp-Lite by Eaton, and SolaHD by Appleton by Emerson.
+- Only parts genuinely published solely under the parent name use the parent prefix.
+- Historical spellings of the acquired name still map through `ALIASES` to the code the
+  parts use.
+
+### Human-readable codes
+
+OpenECraft keeps human-readable manufacturer codes such as `WAGO`, `SIE` and `PXC` in the
+part number. A person reading a bill of materials, a CSV file or a parts folder sees the
+manufacturer at a glance, and a contributor can check a prefix without looking up an
+identifier. Opaque GUIDs would make a later rename of a code cheaper, and they would make
+every part file harder to read. If a code ever changes, old forks and EDZ, CSV and JSON
+files keep their historical prefix. Keeping the files readable and simple is the right
+balance for now.

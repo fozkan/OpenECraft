@@ -172,3 +172,21 @@ fn the_cores_the_drawing_names_are_known() {
     (w.cable, w.core) = ("-W1".into(), "BK".into());
     assert_eq!(named_cores(&prj).into_iter().collect::<Vec<_>>(), [("-W1".to_string(), "BK".to_string())]);
 }
+
+/// Plan 2.29, PR 4: a hose line is offered the hoses no other core carries, which its command takes.
+#[test]
+fn a_core_of_a_hose_line_is_offered_hoses() {
+    let mut s = Session::new((sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap().build)(), None);
+    s.analysis = openecraft_core::analysis::Analysis::build(&s.prj);
+    assert!(hose_labels(&s.prj, &s.analysis.open).is_empty(), "no line carries hoses");
+    let plugins = plugins();
+    let run = |s: &mut Session, (name, args): (&str, Value)| super::super::plugins_ui::run_named(s, &plugins, name, args).unwrap();
+    run(&mut s, ("add_cable", json!({ "tag": "-H1", "cores": "1 2", "media": "hose" })));
+    let hoses = hose_labels(&s.prj, &s.analysis.open);
+    let (key, label) = hose_choices(&s.prj, &hoses, "-H1", "1").first().cloned().expect("a hose");
+    assert!(label.contains(" - "), "{label}");
+    run(&mut s, assign("-H1", "1", Some(key)));
+    assert_eq!(s.prj.cable("-H1").unwrap().core_row("1").unwrap().connection, Some(key));
+    assert!(hose_choices(&s.prj, &hoses, "-H1", "1").iter().any(|h| h.0 == key), "its own stays offered");
+    assert!(hose_choices(&s.prj, &hoses, "-H1", "2").iter().all(|h| h.0 != key), "another core carries it");
+}

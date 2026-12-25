@@ -36,7 +36,7 @@ pub enum Area {
     /// The pages and the sections of the project, with the page types that say how their pages are analysed.
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
-    /// the plot frames and the default frame, report blocks, revisions, review, baselines, workflow,
+    /// the plot frames and the default frame, General's and those of the standards, report blocks, revisions, review, baselines, workflow,
     /// templates, layers, subprojects, imported sources, check settings) and without the counter of new
     /// ids: [`Reader::view`] gives these empty. The plot frames stay: they place the cross references.
     Rest,
@@ -50,7 +50,7 @@ pub enum Area {
     Index,
     /// `Analysis::ends`: the wires ending at each connection point.
     Ends,
-    /// The title blocks, plot frames and report forms (`Project::forms`) with the standards the plot frames resolve through, not part of [`Area::Rest`].
+    /// The title blocks, plot frames and report forms (`Project::forms`) with the standards they resolve through, not part of [`Area::Rest`].
     Forms,
     /// The project template: its parameters and formulas (`Project::template`), not part of [`Area::Rest`].
     Template,
@@ -87,6 +87,8 @@ fn rest(prj: &Project) -> Project {
     r.info = Default::default();
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
+    // The standards hold items of the forms left out here too.
+    r.standards.forget(&["title_block", "report_form", "report_scheme", "report_definition"]);
     r.report_blocks.clear();
     r.revisions.clear();
     r.review = Default::default();
@@ -356,7 +358,7 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
 /// The copies of what the declared reports or checks read, as they were last compared.
 #[derive(Clone, Default)]
 struct Copies {
-    // The macros of the layout and the plot frames of the forms resolve through the standards
+    // The macros of the layout, the plot frames and the title blocks of the forms resolve through the standards
     // (`Project::resolve_with`): they are compared with them.
     layout: Option<Arc<(Layout, Standards)>>,
     parts: Option<Arc<Vec<Part>>>,

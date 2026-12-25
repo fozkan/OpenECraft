@@ -1,0 +1,9 @@
+{
+  "id": "wasm_sample",
+  "name": "WASM sample",
+  "version": "1.0",
+  "description": "Example WASM plugin: checks for parts without manufacturer, counts the symbols of the pages, tidies page names",
+  "api": 2,
+  "wasm": "wasm_sample.wasm",
+  "capabilities": ["read_project", "edit_project"]
+}

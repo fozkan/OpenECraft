@@ -272,3 +272,72 @@ fn a_route_that_cannot_be_laid_costs_its_own_component_the_straight_ways_out_onl
         assert!(routing.item(&j.key) == clean.item(&j.key), "{}: the other component keeps its straight ways out", j.key);
     }
 }
+
+/// The demo with a wire beside one route and further on beside another one, as in
+/// `routing3d_manual::a_wire_follows_one_route_and_further_on_another_one`.
+fn beside_two() -> (Project, [&'static str; 3]) {
+    use openecraft_core::analysis::Analysis;
+    use openecraft_core::model::routing3d::{ControlPoint, Joint, Surface};
+    use openecraft_core::routing3d::manual;
+    let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
+    let mut prj = openecraft_core::sample::demo_project();
+    let plate = |prj: &Project, x: f32, y: f32| ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(panel::Face::Plate)), slant: false, joint: None };
+    for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
+        let an = Analysis::build(&prj);
+        for (n, &(x, y)) in points.iter().enumerate() {
+            let p = plate(&prj, x, y);
+            manual::insert(&mut prj, &an.routing, key, n, p).unwrap();
+        }
+    }
+    let an = Analysis::build(&prj);
+    manual::follow(&mut prj, &an.routing, &an.wiring, first, lead).unwrap();
+    let an = Analysis::build(&prj);
+    for (joint, x) in [(Joint::From, 140.0), (Joint::To, 300.0)] {
+        let p = plate(&prj, x, 460.0);
+        manual::join(&mut prj, &an.routing, first, joint, Some(p), 0).unwrap();
+    }
+    let an = Analysis::build(&prj);
+    let (on, off) = (plate(&prj, 420.0, 460.0), plate(&prj, 420.0, 560.0));
+    assert_eq!(manual::follow_further(&mut prj, &an.routing, &an.wiring, first, second, on, Some(off)), Ok(1));
+    (prj, [lead, first, second])
+}
+
+/// A route beside several others is routed with all of them, also when one of those it runs beside further on
+/// is in another component, and kept from routing to routing as the router routes it (#1688).
+#[test]
+fn a_route_beside_several_others_routes_as_the_router_does() {
+    let (prj, [lead, first, second]) = beside_two();
+    let mut q = RouteQueries::default();
+    let (new, old) = both(&prj, &mut q);
+    same(&new.0, &old.0, "beside two");
+    assert!(new.1 == old.1, "wires");
+    // The second one laid another way: what follows it is routed again, as the router does.
+    let mut moved = prj.clone();
+    let an = openecraft_core::analysis::Analysis::build(&moved);
+    for (n, y) in [(0, 460.0), (1, 560.0)] {
+        let p = openecraft_core::model::routing3d::ControlPoint { at: [460.0, y, 0.0], ..openecraft_core::routing3d::manual::control(&moved.layout, second).unwrap().points[n] };
+        openecraft_core::routing3d::manual::put(&mut moved, &an.routing, second, n, p).unwrap();
+    }
+    let (new, old) = both(&moved, &mut q);
+    same(&new.0, &old.0, "second moved");
+    assert!(new.0.item(first) != both(&prj, &mut RouteQueries::default()).0 .0.item(first), "the follower goes along");
+    // The second one ends in an enclosure of its own: it is still routed with the one beside it.
+    let mut apart = prj.clone();
+    let mut other = apart.layout.enclosures[0].clone();
+    (other.id, other.name, other.bayed_to, other.room) = (apart.new_id(), "+APART".into(), 0, 0);
+    (other.items, other.paths, other.reservations, other.door_crossings) = Default::default();
+    apart.layout.enclosures.push(other);
+    let mut jobs = jobs_of(&apart);
+    let at = apart.layout.enclosures.len() - 1;
+    jobs.iter_mut().filter(|j| j.key == second).flat_map(|j| j.ends.iter_mut()).for_each(|e| e.enclosure = Some(at));
+    let (of_job, _) = components(&apart, &jobs);
+    let of = |key: &str| of_job[jobs.iter().position(|j| j.key == key).unwrap()];
+    assert!(of(lead) == of(first) && of(first) == of(second), "{of_job:?}");
+    let (wiring, _, _) = inputs(&apart);
+    let mut old = wiring.clone();
+    let oracle = openecraft_core::routing3d::route_straight_out(&apart, &mut old, jobs.clone(), &|_, _| {}, openecraft_core::parallel::threads().min(ROUTING_THREADS));
+    let mut new = wiring;
+    let routing = RouteQueries::default().routing(&apart, &mut new, jobs, &|_, _| {});
+    same(&routing, &oracle, "apart");
+    assert!(new == old, "wires apart");
+}

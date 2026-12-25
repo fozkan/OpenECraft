@@ -261,7 +261,7 @@ Les **schémas de repérage** choisissent les repères, les colonnes et leur ord
 séparateur, l'en-tête et une ligne par étiquette imprimée, pour l'export CSV / texte et
 Excel ; tables d'import intégrées pour Phoenix Contact CLIP PROJECT, Weidmüller M-Print
 PRO, Brady, Murrplastik et Partex (points de départ – à copier et à adapter à la version
-du programme), les schémas personnels sont enregistrés dans le projet (commandes
+du programme), les schémas personnels sont enregistrés dans le projet ; celui d'une norme du projet passe avant et se copie pour être modifié (commandes
 `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporteurs `marking` / `marking_xlsx` avec
 `scheme`).

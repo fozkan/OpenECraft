@@ -108,8 +108,8 @@ pub(super) fn cables_first(jobs: &[Job], order: &[usize], hands: &BTreeMap<Strin
     let by_hand: BTreeSet<&str> = super::manual::by_hand(hands).map(|(k, _)| k.as_str()).collect();
     let mine = |i: usize| by_hand.contains(jobs[i].key.as_str());
     let before = |i: usize| {
-        let leader = hands.get(&jobs[i].key).and_then(|h| h.leader.as_deref());
-        [leader, jobs[i].core.as_ref().map(|c| c.cable.as_str())].into_iter().flatten().filter_map(|k| at.get(k).copied())
+        let leaders = hands.get(&jobs[i].key).into_iter().flat_map(|h| h.leaders()).map(|l| l.as_str());
+        leaders.chain(jobs[i].core.as_ref().map(|c| c.cable.as_str())).filter_map(|k| at.get(k).copied())
     };
     // A route with all it waits for, the farthest first.
     let with_those_before = |i: usize| {

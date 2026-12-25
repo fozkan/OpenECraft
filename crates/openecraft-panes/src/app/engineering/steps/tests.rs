@@ -189,7 +189,7 @@ fn the_marking_settings_are_typed_and_clicked() {
 #[test]
 fn the_scheme_clicks_run_the_commands_of_wiring() {
     let mut session = session();
-    let current = openecraft_core::marking::scheme(&session.prj.marking, None).unwrap_or_default();
+    let current = openecraft_core::marking::scheme(&session.prj, None).unwrap_or_default();
     let copy = Scheme { name: "Mine".into(), bom: true, ..current };
     one_step(&mut session, "copy_marking_scheme", |s| step(s, Step::Scheme(SchemeClick::Copy(copy.clone())))).unwrap();
     assert_eq!(session.prj.marking.scheme, "Mine");
@@ -208,7 +208,7 @@ fn the_scheme_clicks_run_the_commands_of_wiring() {
     let codes: Vec<&str> = bom.columns.iter().map(|c| c.code()).collect();
     one_step(&mut session, "move_marking_column", |s| step(s, Step::Scheme(SchemeClick::Move { scheme: "Mine".into(), column: codes[0].into(), before: None }))).unwrap();
     assert_eq!(session.prj.marking.schemes.iter().find(|x| x.name == "Mine").unwrap().columns.last().map(|c| c.code()), Some(codes[0]));
-    let builtin = openecraft_core::marking::schemes(&session.prj.marking).into_iter().find(|x| x.name != "Mine").unwrap().name;
+    let builtin = openecraft_core::marking::schemes(&session.prj).into_iter().find(|x| x.name != "Mine").unwrap().name;
     one_step(&mut session, "set_marking_scheme", |s| step(s, Step::Scheme(SchemeClick::Select(builtin.clone())))).unwrap();
     assert_eq!(session.prj.marking.scheme, builtin);
     one_step(&mut session, "set_marking_scheme", |s| step(s, Step::Scheme(SchemeClick::Remove("Mine".into())))).unwrap();
@@ -344,7 +344,7 @@ fn a_strip_whose_tag_has_blanks_around_it_takes_the_clicks() {
 #[test]
 fn a_scheme_whose_name_has_blanks_around_it_is_selected_moved_and_removed() {
     let mut prj = openecraft_core::sample::demo_project();
-    let base = openecraft_core::marking::scheme(&prj.marking, None).unwrap_or_default();
+    let base = openecraft_core::marking::scheme(&prj, None).unwrap_or_default();
     prj.marking.schemes.push(Scheme { name: "Mine ".into(), ..base });
     let mut session = Session::new(prj, None);
     let n = session.prj.marking.schemes.len();
@@ -361,7 +361,7 @@ fn a_scheme_whose_name_has_blanks_around_it_is_selected_moved_and_removed() {
 #[test]
 fn a_scheme_with_a_column_listed_twice_takes_its_settings_as_a_step_of_the_pane() {
     let mut prj = openecraft_core::sample::demo_project();
-    let base = openecraft_core::marking::scheme(&prj.marking, None).unwrap_or_default();
+    let base = openecraft_core::marking::scheme(&prj, None).unwrap_or_default();
     let before = Scheme { name: "Old".into(), columns: vec![Column::Text, Column::Text], ..base };
     prj.marking.schemes.push(before.clone());
     let mut session = Session::new(prj, None);
@@ -375,7 +375,7 @@ fn copying_a_scheme_is_refused_with_the_wiring_plugin_off() {
     let mut session = session();
     let mut plugins = plugins();
     plugins.set_enabled("wiring", false);
-    let copy = Scheme { name: "Mine".into(), ..openecraft_core::marking::scheme(&session.prj.marking, None).unwrap_or_default() };
+    let copy = Scheme { name: "Mine".into(), ..openecraft_core::marking::scheme(&session.prj, None).unwrap_or_default() };
     assert_eq!(refused(&mut session, |s| step_with(s, &plugins, Step::Scheme(SchemeClick::Copy(copy)))), wiring_off());
 }
 
@@ -399,4 +399,27 @@ fn renumbering_and_readdressing_work_in_an_old_project_whose_page_ids_repeat() {
     session.commit(true);
     let message = one_step(&mut session, "readdress_plc_card", |s| step(s, Step::Readdress(point.card.clone()))).unwrap().unwrap();
     assert!(message.starts_with(&format!("{}: ", point.card)), "{message}");
+}
+
+#[test]
+fn a_scheme_of_a_standard_is_copied_to_change_it() {
+    let mut session = session();
+    let house = Scheme { name: "House".into(), columns: vec![Column::Text], ..Scheme::default() };
+    {
+        let mut prj = session.prj.test_edit();
+        // General's own of the name is shadowed.
+        prj.marking.schemes.push(house.clone());
+        prj.marking.scheme = "House".into();
+        prj.standards.order = vec!["acme".into()];
+        prj.standards.libraries.entry("acme".into()).or_default().labeling_scheme.push(Scheme { header: false, ..house.clone() });
+    }
+    session.commit(true);
+    // With and without the byte order mark: by the command and by the pane's own step.
+    for after in [Scheme { separator: ",".into(), ..house.clone() }, Scheme { bom: !house.bom, ..house.clone() }] {
+        refused(&mut session, |s| step(s, Step::Scheme(SchemeClick::Set(house.clone(), after.clone()))));
+    }
+    let shown = openecraft_core::marking::scheme(&session.prj, None).unwrap();
+    assert!(!shown.header);
+    one_step(&mut session, "copy_marking_scheme", |s| step(s, Step::Scheme(SchemeClick::Copy(Scheme { name: "Mine".into(), ..shown.clone() })))).unwrap();
+    assert_eq!(session.prj.marking.scheme, "Mine");
 }

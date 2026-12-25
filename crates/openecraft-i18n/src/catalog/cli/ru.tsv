@@ -304,7 +304,7 @@ Text to search for	Искомый текст
 The catalog needs a name	Для каталога требуется имя
 The open project has unsaved changes: save it first or pass discard	В открытом проекте есть несохранённые изменения: сначала сохраните его или укажите discard
 The part number must not be empty	Номер изделия не может быть пустым
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Изделия предназначены для общих изделий OpenECraft: каждому нужна лицензия
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Изделия предназначены для общих изделий OpenECraft: каждому нужны лицензия, номер для заказа и номер типа
 The parts server has no form library yet	На сервере изделий ещё нет библиотеки форм
 The project has no file yet: pass a path	У проекта ещё нет файла: укажите путь
 The project has no title blocks, report schemes or plot frames of its own	У проекта нет собственных основных надписей, схем отчётов или рамок

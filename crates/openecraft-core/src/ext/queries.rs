@@ -56,7 +56,12 @@ fn check_query(db: &Db, _: ()) -> Result<Result<Vec<Issue>, String>, Error> {
     let (prj, an) = CONTEXT.with(Cell::get).expect("a check query runs inside CheckQueries::issues");
     // SAFETY: `CheckQueries::ask` sets the context from references that outlive the call and clears it before returning.
     let (prj, an) = unsafe { (&*prj, &*an) };
-    Ok((d.run)(&Reader::recording(prj, an, db, &d.areas, slice.as_deref())))
+    let found = (d.run)(&Reader::recording(prj, an, db, &d.areas, slice.as_deref()));
+    // Ended before it was done: nothing to keep.
+    if super::cancel::seen() {
+        return Err(Error::Cancelled);
+    }
+    Ok(found)
 }
 
 /// The issues of the checks that declare their reads, kept from run to run. A clone goes on

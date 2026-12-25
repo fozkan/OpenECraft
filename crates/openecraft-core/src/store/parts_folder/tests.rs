@@ -3,7 +3,8 @@ use crate::fsys::MemoryFs;
 use openecraft_parts::quality::Severity;
 
 fn part(number: &str) -> Part {
-    Part { number: number.into(), description: "Contactor".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), ..Default::default() }
+    let rest = number.split_once('.').map(|(_, rest)| rest).unwrap_or(number);
+    Part { number: number.into(), description: "Contactor".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), order_number: rest.into(), type_number: rest.into(), ..Default::default() }
 }
 
 /// A parts folder with `parts` in a new memory file system.
@@ -21,7 +22,7 @@ fn checks(fs: &MemoryFs, dir: &Path) -> Vec<(String, &'static str)> {
 
 #[test]
 fn a_folder_written_as_a_project_writes_its_parts_passes() {
-    let (fs, dir) = folder(&[part("ACME.K1"), part("ACME.k2"), part("CON")]);
+    let (fs, dir) = folder(&[part("ACME.K1"), part("ACME.k2"), part("ACME.CON")]);
     assert_eq!(fs.read(&dir.join("parts/ACME/K1.json")).ok().and_then(|b| library::read_parts(&b)).map(|mut p| p.remove(0).number), Some("ACME.K1".into()));
     assert_eq!(check(&fs, dir, true), Vec::new());
 }
@@ -323,7 +324,10 @@ fn every_bundled_part_is_read_alone_as_the_folder_reads_it() {
 /// A part with values in fields a variant can set back, and three variants of it.
 fn family() -> Vec<Part> {
     let k1 = Part { weight: 0.4, width: 45.0, price: 12.5, voltage: "24 V".into(), accessories: vec!["ACME.AUX".into()], datasheet: "k1.pdf".into(), revision: 7, ..with_files() };
-    let of = |id: &str, number: &str, p: &Part| Part { number: number.into(), variant_of: "ACME.K1".into(), variant: id.into(), revision: 3, ..p.clone() };
+    let of = |id: &str, number: &str, p: &Part| {
+        let rest = number.split_once('.').map(|(_, rest)| rest).unwrap_or(number);
+        Part { number: number.into(), order_number: rest.into(), type_number: rest.into(), variant_of: "ACME.K1".into(), variant: id.into(), revision: 3, ..p.clone() }
+    };
     let v2 = Part { voltage: "230 V".into(), ..of("2", "ACME.K1-V2", &k1) };
     // Everything the base has and this one does not.
     let v3 = Part { weight: 0.0, accessories: Vec::new(), datasheet: String::new(), description: String::new(), picture: String::new(), model_3d: None, attachments: Vec::new(), ..of("10", "ACME.K1-V10", &k1) };
@@ -353,7 +357,7 @@ fn the_variants_of_a_part_are_in_its_file_with_only_what_differs() {
     let file = raw(&fs, dir, "parts/ACME/K1.json");
     assert_eq!(file["format"], 2);
     let variants = file["variants"].as_array().unwrap();
-    assert_eq!(variants[0], serde_json::json!({ "variant": "2", "number": "ACME.K1-V2", "voltage": "230 V", "revision": 3 }));
+    assert_eq!(variants[0], serde_json::json!({ "variant": "2", "number": "ACME.K1-V2", "order_number": "K1-V2", "type_number": "K1-V2", "voltage": "230 V", "revision": 3 }));
     assert_eq!(variants[1]["number"], "ACME.K1-V10", "sorted as people count");
     for key in ["picture", "model_3d"] {
         assert!(variants[1][key].is_null() && variants[1].as_object().unwrap().contains_key(key), "{key}");
@@ -430,8 +434,8 @@ fn sync_takes_variants_into_the_file_of_their_base() {
 #[test]
 fn the_files_in_the_folder_of_a_part_are_those_of_its_variants_too() {
     let k1 = part("ACME.K1");
-    let v2 = Part { number: "ACME.K1-V2".into(), variant_of: "ACME.K1".into(), variant: "2".into(), ..k1.clone() };
-    let v3 = Part { number: "ACME.K1-V3".into(), variant: "3".into(), ..v2.clone() };
+    let v2 = Part { number: "ACME.K1-V2".into(), order_number: "K1-V2".into(), type_number: "K1-V2".into(), variant_of: "ACME.K1".into(), variant: "2".into(), ..k1.clone() };
+    let v3 = Part { number: "ACME.K1-V3".into(), order_number: "K1-V3".into(), type_number: "K1-V3".into(), variant: "3".into(), ..v2.clone() };
     let (fs, dir) = folder(&[k1, v2, v3]);
     for (rel, bytes) in [("files/ACME/K1/sheet.pdf", b"sheet"), ("files/ACME/K1/notes.txt", b"notes")] {
         fs.create_dir_all(&dir.join("files/ACME/K1")).unwrap();
