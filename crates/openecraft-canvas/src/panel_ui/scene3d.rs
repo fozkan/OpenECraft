@@ -1193,10 +1193,10 @@ fn out_of_terminal(along: &mut Vec<V3>, terminal: V3, axis: Option<V3>, lead: f3
 }
 
 /// The tip of a wire end in the opening of the connection point `at` of a door device that
-/// opens along the door ([`panel::door_way_out`]).
-fn in_door_terminal(at: V3, axis: Option<V3>, look: &EndLook) -> Option<V3> {
-    panel::door_way_out(at, axis)?;
-    axis.map(|x| sub(at, vec3::scale(x, look.inserted())))
+/// opens along the door (its wire comes straight out of it with the loop only,
+/// [`panel::Route::looped`]) or to the rear.
+fn in_door_terminal(at: V3, axis: Option<V3>, look: &EndLook, looped: bool) -> Option<V3> {
+    axis.filter(|x| looped || x[2] < -0.9).map(|x| sub(at, vec3::scale(x, look.inserted())))
 }
 
 /// The openings of the connection points of a device drawn as a box (its part has no
@@ -2366,7 +2366,7 @@ impl PanelUi {
                 let door_end = |at: V3, axis: Option<V3>, look: &EndLook, route: &Option<panel::Route>, plate: Option<&openecraft_core::geom::P>, z: f32| -> (Vec<V3>, Vec<(f32, usize)>) {
                     let (Some(q), Some(route)) = (plate, route) else { return (Vec::new(), Vec::new()) };
                     let mut path = panel::door_path(e, at, axis, route, e.plate_point(*q, z));
-                    if let Some(tip) = in_door_terminal(at, axis, look).filter(|_| route.looped) {
+                    if let Some(tip) = in_door_terminal(at, axis, look, route.looped) {
                         path.insert(0, (tip, 1.0));
                     }
                     let leaf = leaf_at(at[0]);
@@ -2393,11 +2393,10 @@ impl PanelUi {
                     (Some(a), Some(b)) if wire.on_door() => match &wire.door_routes.0 {
                         Some(r) => {
                             let leaf = leaf_at(a[0]);
-                            let v: Vec<V3> = in_door_terminal(a, wire.axes.0, &end[0])
-                                .filter(|_| r.looped)
+                            let v: Vec<V3> = in_door_terminal(a, wire.axes.0, &end[0], r.looped)
                                 .into_iter()
                                 .chain(panel::door_jumper_path(e, a, b, wire.axes, r))
-                                .chain(in_door_terminal(b, wire.axes.1, &end[1]).filter(|_| r.looped))
+                                .chain(in_door_terminal(b, wire.axes.1, &end[1], r.looped))
                                 .map(|v| open(leaf, up(v)))
                                 .collect();
                             let shares = vec![(1.0, leaf); v.len()];

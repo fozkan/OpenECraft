@@ -381,6 +381,31 @@ pub(super) fn fan_out(way: &[[f32; 3]], bends: &[f32], at: &[([f32; 3], [f32; 3]
     (keep, tail, ways)
 }
 
+/// [`fan_out`] at a device on the door with its connection points `at` on the rear: the way ends
+/// with its edge, behind that, behind the middle of the connection points and there. The cable ends
+/// at the edge, its cores run on behind the device, those to connection points farther on behind
+/// those to nearer ones.
+pub(super) fn fan_behind(way: &[[f32; 3]], at: &[([f32; 3], [f32; 3])], core: f32) -> Option<Fan> {
+    use openecraft_core::parts::vec3::{cross, dot, scale};
+    let [.., before, edge, behind, over, middle] = way else { return None };
+    let (dir, out) = (norm(sub(*edge, *before)), norm(sub(*over, *middle)));
+    if dot(dir, out).abs() > 0.1 || at.iter().any(|(_, x)| dot(norm(*x), out) < 0.9) {
+        return None;
+    }
+    let (split, depth) = (sub(*edge, scale(dir, (0.1 * dist(*before, *edge)).min(3.0))), dist(*over, *middle));
+    let aside = cross(dir, out);
+    let mut order: Vec<usize> = (0..at.len()).collect();
+    order.sort_by(|&a, &b| dot(at[a].0, dir).total_cmp(&dot(at[b].0, dir)));
+    let mut rank = vec![0.0; at.len()];
+    order.iter().enumerate().for_each(|(n, &k)| rank[k] = n as f32);
+    let ways = at.iter().enumerate().map(|(k, &(tip, _))| {
+        let off = scale(aside, (k as f32 - (at.len() - 1) as f32 / 2.0) * core);
+        let deep = scale(out, 1.1 * core * rank[k]);
+        vec![add(split, off), add(*edge, off), add(add(*behind, off), deep), add(add(tip, scale(out, depth)), deep), tip]
+    }).collect();
+    Some((way.len() - 4, vec![split], ways))
+}
+
 /// Lines passing the same cable gland or wall penetration (`through`: line and the
 /// point before it, see [`PanelUi::routing_lines_3d`]) pass it side by side, in rows
 /// across it as far apart as the thickest is thick, in the order they come from.
@@ -1133,7 +1158,7 @@ impl PanelUi {
                 // The cores part a little before the devices at the ends of the first and the
                 // last stretch, each into its connection point.
                 let mut cores: Vec<Vec<[f32; 3]>> = Vec::new();
-                let mut core_pins: Vec<(String, Option<Turn>)> = Vec::new();
+                let mut core_pins: Vec<(String, Option<Turn>, f32)> = Vec::new();
                 for (end, at_end) in [(0, s == 0), (1, s == last)] {
                     let n = points.len();
                     if !at_end || it.ends[end].cores.is_empty() || n <= 2 {
@@ -1149,8 +1174,10 @@ impl PanelUi {
                     // In a cabinet the cable ends clear of the device and the cores pass its
                     // other terminals in front of it.
                     let device = it.ends[end].enclosure.zip(it.ends[end].item).filter(|_| rest != [0.0; 3] && doors[end].is_none()).and_then(|(k, id)| Some((fan_device(prj, &pos, k, id, &|q| to_view(leg, q))?, rest)));
-                    let (keep, tail, fan) = fan_out(&points, &bends, &at, &it.ends[end].pins.iter().map(|pin| core_end(prj, an, &it.key, pin).straight).collect::<Vec<_>>(), diameter, core_diameter(it, diameter), device);
-                    core_pins.extend((0..fan.len()).map(|c| (it.ends[end].pins.get(c).cloned().unwrap_or_default(), doors[end].map(|d| d.0))));
+                    let round = it.ends[end].door.as_ref().filter(|d| d.axis.is_some_and(|x| x[2] < -0.9)).and_then(|_| fan_behind(&points, &at, core_diameter(it, diameter)));
+                    let bend = if round.is_some() { 3.0 * core_diameter(it, diameter) } else { 0.0 };
+                    let (keep, tail, fan) = round.unwrap_or_else(|| fan_out(&points, &bends, &at, &it.ends[end].pins.iter().map(|pin| core_end(prj, an, &it.key, pin).straight).collect::<Vec<_>>(), diameter, core_diameter(it, diameter), device));
+                    core_pins.extend((0..fan.len()).map(|c| (it.ends[end].pins.get(c).cloned().unwrap_or_default(), doors[end].map(|d| d.0), bend)));
                     cores.extend(fan);
                     points.truncate(keep);
                     bends.truncate(keep);
@@ -1166,9 +1193,9 @@ impl PanelUi {
                         turns.reverse();
                     }
                 }
-                for (c, (pin, turn)) in cores.into_iter().zip(core_pins) {
+                for (c, (pin, turn, bend)) in cores.into_iter().zip(core_pins) {
                     let (color, stripe, looks) = fan_look(prj, an, &it.key, &pin, (color, looks));
-                    out.push(RouteLine { turns: turn.map_or_else(Vec::new, |t| vec![t; c.len()]), bends: vec![0.0; c.len()], points: c, color, stripe, width: width * 0.5, diameter: core_diameter(it, diameter), rest: [0.0; 3], below: f32::INFINITY, on_top: false, target: target.clone(), looks, as_is: true, tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0, core_end(prj, an, &it.key, &pin).inserted()], ends: [Default::default(), core_end(prj, an, &it.key, &pin)] });
+                    out.push(RouteLine { turns: turn.map_or_else(Vec::new, |t| vec![t; c.len()]), bends: vec![bend; c.len()], points: c, color, stripe, width: width * 0.5, diameter: core_diameter(it, diameter), rest: [0.0; 3], below: f32::INFINITY, on_top: false, target: target.clone(), looks, as_is: true, tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0, core_end(prj, an, &it.key, &pin).inserted()], ends: [Default::default(), core_end(prj, an, &it.key, &pin)] });
                 }
                 let index = match joined {
                     Some((prev, index)) if prev + 1 == s => {

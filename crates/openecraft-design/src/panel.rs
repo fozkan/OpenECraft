@@ -2239,10 +2239,44 @@ pub fn door_jumper_path(e: &Enclosure, a: V3, b: V3, axes: (Option<V3>, Option<V
     let bundle = door_bundle(e, route.via_ducts);
     let mut v = vec![a];
     v.extend(door_way_out(a, axes.0).filter(|_| route.looped));
-    v.extend(route.points.iter().map(|q| [q.x, q.y, bundle]));
+    let mut along: Vec<V3> = route.points.iter().map(|q| [q.x, q.y, bundle]).collect();
+    round_device(e, a, axes.0, &mut along);
+    along.reverse();
+    round_device(e, b, axes.1, &mut along);
+    along.reverse();
+    v.extend(along);
     v.extend(door_way_out(b, axes.1).filter(|_| route.looped));
     v.push(b);
     v
+}
+
+/// The way `along` the door that starts at the connection point `at` on the rear of its device
+/// (`axis`: the direction it leaves it in) runs behind the device up to its edge, not through it.
+fn round_device(e: &Enclosure, at: V3, axis: Option<V3>, along: &mut Vec<V3>) {
+    // How far past the edge of the device it turns to the door.
+    const PAST: f32 = 5.0;
+    if !axis.is_some_and(|x| x[2] < -0.9) {
+        return;
+    }
+    let holds = |i: &&PanelItem| i.face == Face::Door && i.kind == ItemKind::Device && (i.x..=i.x + i.w).contains(&at[0]) && (i.y..=i.y + i.h).contains(&at[1]);
+    let Some(it) = e.items.iter().find(holds) else { return };
+    let (lo, hi) = ([it.x - PAST, it.y - PAST], [it.x + it.w + PAST, it.y + it.h + PAST]);
+    let inside = |q: &V3| (0..2).all(|k| q[k] >= lo[k] && q[k] <= hi[k]);
+    let behind = (at[2] - DOOR_OUT).max(0.0);
+    let n = along.iter().take_while(|q| inside(q)).count();
+    let (Some(last), Some(next)) = (n.checked_sub(1).map(|n| along[n]), along.get(n).copied()) else { return };
+    if last[2] <= behind {
+        return;
+    }
+    // Where it passes the edge.
+    let share = |k: usize| {
+        let d = next[k] - last[k];
+        if d.abs() < 1e-3 { f32::INFINITY } else { ((if d > 0.0 { hi[k] } else { lo[k] }) - last[k]) / d }
+    };
+    let t = share(0).min(share(1)).clamp(0.0, 1.0);
+    let edge = [last[0] + (next[0] - last[0]) * t, last[1] + (next[1] - last[1]) * t];
+    along[..n].iter_mut().for_each(|q| q[2] = behind);
+    along.splice(n..n, [[edge[0], edge[1], behind], [edge[0], edge[1], last[2]]]);
 }
 
 /// The wires of a door cross over to the cabinet in a loop round its hinge: from `from` on
@@ -2287,7 +2321,9 @@ pub fn door_path(e: &Enclosure, at: V3, axis: Option<V3>, route: &Route, plate: 
     let bundle = door_bundle(e, route.via_ducts);
     let mut pts = vec![at];
     pts.extend(door_way_out(at, axis).filter(|_| route.looped));
-    pts.extend(route.points.iter().map(|q| [q.x, q.y, bundle]));
+    let mut along: Vec<V3> = route.points.iter().map(|q| [q.x, q.y, bundle]).collect();
+    round_device(e, at, axis, &mut along);
+    pts.extend(along);
     let hinge = pts.last().copied().unwrap_or(at);
     let mut out: Vec<(V3, f32)> = pts.into_iter().map(|q| (q, 1.0)).collect();
     if !route.looped {

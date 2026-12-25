@@ -1885,7 +1885,10 @@ fn points_along(prj: &Project, it: &RoutedItem) -> (Vec<ControlPoint>, bool) {
     let near = 1.5 * it.bend_radius + 10.0;
     for way in it.ways(&prj.layout, &pos) {
         let Some(first) = way.leg.or(it.enclosures.first().copied()).or(way.door.map(|d| d.0)) else { continue };
-        let points = main_corners(&way.points, 1.25 * it.bend_radius + 2.0);
+        // (Seen from the front of a door: behind a device or in front of it leads it no other way.)
+        let level = way.door.and(way.points.last()).map(|q| q[2]);
+        let seen: Vec<V3> = way.points.iter().map(|q| [q[0], q[1], level.unwrap_or(q[2])]).collect();
+        let points = main_corners(&grid::simplify(seen), 1.25 * it.bend_radius + 2.0);
         for (i, q) in points.iter().enumerate() {
             if i > 0 {
                 let d = sub(*q, points[i - 1]);

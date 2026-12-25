@@ -3905,6 +3905,27 @@ fn the_cores_of_a_stripped_cable_are_drawn_in_their_colours() {
     }
 }
 
+/// At the screws on the rear of a push button on the door the sheath ends at its edge and the
+/// cores go on behind it, the one to the farther screw behind the other.
+#[test]
+fn the_cores_of_a_cable_come_to_the_rear_of_a_door_device_from_behind() {
+    // Up along the door (z: out of the device to its rear) to a housing from y 40 on, 50 deep.
+    let way = [[0.0, 0.0, 20.0], [0.0, 40.0, 20.0], [0.0, 40.0, 75.0], [0.0, 60.0, 75.0], [0.0, 60.0, 50.0]];
+    let out = [0.0, 0.0, 1.0];
+    let at = [([0.0, 67.0, 50.0], out), ([0.0, 53.0, 50.0], out)];
+    let (keep, tail, cores) = routing_ui::fan_behind(&way, &at, 2.0).unwrap();
+    assert!(keep == 1 && tail.len() == 1 && tail[0][1] < 40.0 && tail[0][1] > 30.0, "{keep} {tail:?}");
+    for (core, (tip, _)) in cores.iter().zip(&at) {
+        assert_eq!(core.last(), Some(tip));
+        let housed = |q: &[f32; 3]| q[1] > 40.0 && q[2] < 50.0;
+        assert!(core.windows(2).all(|s| (0..=20).all(|t| !housed(&std::array::from_fn(|k| s[0][k] + (s[1][k] - s[0][k]) * t as f32 / 20.0)))), "{core:?}");
+    }
+    let deepest = |c: &[[f32; 3]]| c.iter().map(|q| q[2]).fold(0.0, f32::max);
+    assert!(deepest(&cores[0]) > deepest(&cores[1]) + 2.0);
+    // Not where the connection points open along the door.
+    assert!(routing_ui::fan_behind(&way, &[(at[0].0, [0.0, -1.0, 0.0])], 2.0).is_none());
+}
+
 /// The cores that part at the device of a cable that is not stripped.
 #[test]
 fn the_cores_of_a_cable_that_fan_out_are_drawn_in_their_colours() {

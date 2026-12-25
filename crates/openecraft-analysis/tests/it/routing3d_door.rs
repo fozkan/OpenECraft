@@ -176,6 +176,32 @@ fn what_follows_on_the_door_runs_beside_it() {
     }
 }
 
+/// The screws of a push button are on its rear: what ends there comes to them from behind, not
+/// through its housing.
+#[test]
+fn a_way_to_the_rear_of_a_door_device_runs_behind_it() {
+    let prj = with_cable("-K1", "-P1");
+    let an = Analysis::build(&prj);
+    let e = &prj.layout.enclosures[0];
+    let origin = panel::positions(&prj.layout)[0];
+    let mut seen = 0;
+    for it in an.routing.items.iter().filter(|it| it.routed()) {
+        let along: Vec<V3> = on_door(&prj, it).iter().map(|q| std::array::from_fn(|k| q[k] - origin[k])).collect();
+        for i in e.items.iter().filter(|i| i.kind == ItemKind::Device && i.face == Face::Door && it.ends.iter().any(|x| x.tag.split(':').next() == Some(i.tag.as_str()))) {
+            let (lo, hi) = panel::item_box(e, i);
+            for s in along.windows(2) {
+                let n = dist(s[0], s[1]).ceil().max(1.0);
+                for t in 0..=n as usize {
+                    let q: V3 = std::array::from_fn(|k| s[0][k] + (s[1][k] - s[0][k]) * t as f32 / n);
+                    assert!(!(0..3).all(|k| q[k] > lo[k] + 1.0 && q[k] < hi[k] - 1.0), "{} through {}: {along:?} {lo:?} {hi:?}", it.key, i.tag);
+                }
+            }
+            seen += 1;
+        }
+    }
+    assert!(seen > 10, "{seen}");
+}
+
 #[test]
 fn what_follows_on_the_door_keeps_clear_of_the_other_devices() {
     let mut prj = with_cable("-K1", "-P1");
