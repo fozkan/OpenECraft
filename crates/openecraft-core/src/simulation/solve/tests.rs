@@ -55,9 +55,23 @@ fn a_node_without_an_equation_stays_at_zero() {
     assert!(close(v[0], 2.0, 0.0) && close(v[1], 0.0, 0.0), "{v:?}");
 }
 
-/// The elimination over every column, as before the columns of the pivot row were picked.
-fn dense(mut s: System) -> Vec<Phasor> {
+/// The equations of `s` as a dense matrix, the way they were kept before.
+struct Dense {
+    a: Vec<Phasor>,
+    b: Vec<Phasor>,
+}
+
+/// The elimination of the dense matrix over every column, as before the columns of the pivot
+/// row were picked and the matrix was kept sparse.
+fn dense(s: System) -> Vec<Phasor> {
     let n = s.n;
+    let mut a = vec![Phasor::ZERO; n * n];
+    for (r, row) in s.rows.iter().enumerate() {
+        for (&c, &v) in row {
+            a[r * n + c] = v;
+        }
+    }
+    let mut s = Dense { a, b: s.b };
     let mut free = vec![false; n];
     for (k, undetermined) in free.iter_mut().enumerate() {
         let pivot = (k..n).max_by(|&i, &j| s.a[i * n + k].abs().total_cmp(&s.a[j * n + k].abs())).unwrap_or(k);
@@ -99,8 +113,17 @@ fn dense(mut s: System) -> Vec<Phasor> {
     x
 }
 
+/// The voltages agree to rounding: the order of elimination differs. These groups are as badly
+/// conditioned as a circuit (leaks of 1e-9, links of 1e6), so the rounding shows in the seventh digit.
+fn same(a: Vec<Phasor>, b: Vec<Phasor>) {
+    assert_eq!(a.len(), b.len());
+    for (i, (x, y)) in a.iter().zip(&b).enumerate() {
+        assert!((*x - *y).abs() <= 1e-6 * (1.0 + y.abs()), "node {i}: {x:?} against {y:?}");
+    }
+}
+
 #[test]
-fn a_sparse_group_is_solved_to_the_bit_as_over_every_column() {
+fn a_sparse_group_is_solved_as_over_every_column() {
     // A ladder of 60 nodes with impedances, some links across and a node no equation determines.
     let build = || {
         let mut s = System::new(61);
@@ -123,6 +146,80 @@ fn a_sparse_group_is_solved_to_the_bit_as_over_every_column() {
         s.feed(30, Phasor::real(-2.0));
         s
     };
-    let bits = |v: Vec<Phasor>| v.into_iter().map(|p| (p.re.to_bits(), p.im.to_bits())).collect::<Vec<_>>();
-    assert_eq!(bits(build().solve()), bits(dense(build())));
+    same(build().solve(), dense(build()));
+}
+
+#[test]
+fn a_large_group_with_exchanged_rows_is_solved_as_dense() {
+    // A potential over many pages: 400 nodes in a ring with spurs, the equations added in an
+    // order that leaves zeros and small values on the diagonal (rows exchanged), entries that
+    // cancel to zero and a node no equation determines.
+    let n = 404;
+    let build = || {
+        let mut s = System::new(n);
+        let join = |s: &mut System, a: usize, b: usize, y: Phasor| {
+            s.add(b, a, -y);
+            s.add(a, b, -y);
+            s.add(b, b, y);
+            s.add(a, a, y);
+        };
+        for i in 0..400 {
+            let y = Phasor::new(1.0 / (1.0 + (i * 13 % 11) as f64), 0.1 * (i % 5) as f64 - 0.2);
+            join(&mut s, i, (i + 1) % 400, y);
+        }
+        for i in (0..400).step_by(17) {
+            join(&mut s, i, (i * 7 + 3) % 400, Phasor::real(1e6));
+        }
+        // Equal conductances that cancel, and a row whose pivot is tiny.
+        s.add(5, 9, Phasor::real(2.0));
+        s.add(5, 9, Phasor::real(-2.0));
+        s.add(100, 100, Phasor::real(1e-12));
+        for i in (0..400).step_by(41) {
+            s.feed(i, Phasor::new(230.0 - i as f64, (i % 7) as f64));
+        }
+        s.add(399, 399, Phasor::real(1e-9));
+        // Node 401 has no entry on its diagonal: its row changes place with the one of 402.
+        s.add(401, 402, Phasor::real(1.0));
+        s.feed(401, Phasor::real(3.0));
+        s.add(402, 401, Phasor::real(1.0));
+        s.add(402, 402, Phasor::real(1.0));
+        s.add(402, 403, Phasor::real(0.5));
+        s.add(403, 403, Phasor::real(2.0));
+        join(&mut s, 403, 0, Phasor::real(0.75));
+        s
+    };
+    let solved = build().solve();
+    assert!(solved.iter().take(400).any(|v| !v.is_zero()));
+    assert_eq!(solved[400], Phasor::ZERO);
+    same(solved, dense(build()));
+}
+
+#[test]
+fn a_potential_joined_to_thousands_of_nodes_fills_no_matrix() {
+    // A potential (node 0, first in the order of the nodes) fed through a resistance, with 3,000
+    // loads to earth behind a contact each: eliminated first, it would join all of them.
+    let n = 6001;
+    let mut s = System::new(n);
+    s.add(0, 0, Phasor::real(10.0));
+    s.feed(0, Phasor::real(2300.0));
+    for i in 0..3000 {
+        let (contact, load) = (1 + 2 * i, 2 + 2 * i);
+        let y = Phasor::real(1e3);
+        s.add(0, 0, y);
+        s.add(0, contact, -y);
+        s.add(contact, contact, y);
+        s.add(contact, 0, -y);
+        let g = Phasor::real(1.0 / (100.0 + i as f64));
+        s.add(contact, contact, g);
+        s.add(contact, load, -g);
+        s.add(load, load, g);
+        s.add(load, contact, -g);
+        s.add(load, load, Phasor::real(0.01));
+    }
+    let (mut ordered, _) = s.ordered();
+    let written: usize = ordered.rows.iter().map(BTreeMap::len).sum();
+    let v = ordered.eliminate();
+    assert!(v.iter().all(|v| v.re > 0.0 && v.re < 230.0), "{:?}", &v[..3]);
+    let after: usize = ordered.rows.iter().map(BTreeMap::len).sum();
+    assert!(after < 2 * written, "{written} entries became {after}");
 }

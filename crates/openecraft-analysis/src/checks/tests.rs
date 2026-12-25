@@ -753,7 +753,9 @@ fn the_connections_of_some_nets_are_those_of_the_whole_project() {
         let mut rest = all.iter();
         assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
         let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
+        let cored = openecraft_core::netlist::CoredPages::new(&prj, &nl, &open);
         for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(cored.on_page(pi), openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi), "{key} page {pi}: read with the reads of the project found once");
             assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
             let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();
             let page = openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi);

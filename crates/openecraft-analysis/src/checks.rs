@@ -135,7 +135,8 @@ pub fn builtin() -> Vec<Check> {
         })
         .on_pages(|prj, an, pages| {
             let limits = readability_limits(prj);
-            Ok(pages.iter().flat_map(|p| readability_on(prj, &an.index, &an.netlist, &an.open, *p, limits, None)).collect())
+            let cored = openecraft_core::netlist::CoredPages::new(prj, &an.netlist, &an.open);
+            Ok(pages.iter().flat_map(|p| readability_on(prj, &an.index, &an.netlist, &an.open, &cored, *p, limits, None)).collect())
         })
         .comparing(readability_limits),
         reading("moved_lines", tr_const!("Lines left by a move"), &[Area::Pages, Area::Rest], |prj, _| check_moved_lines(prj)),
@@ -314,7 +315,8 @@ fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist)
     let limits = readability_limits(prj);
     // A potential runs over every page: its number is found once, not on each of them.
     let numbers = openecraft_core::wirenum::wire_numbers_by_page(prj, open);
-    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, page_i, limits, Some(&numbers[page_i]))).collect()
+    let cored = openecraft_core::netlist::CoredPages::new(prj, nets, open);
+    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, &cored, page_i, limits, Some(&numbers[page_i]))).collect()
 }
 
 /// The height of the capitals below which a text is warned of and the least one, and the
@@ -325,14 +327,16 @@ fn readability_limits(prj: &Project) -> (f32, f32, f32) {
 }
 
 /// The readability warnings of one page ([`check_readability`]): the entry of a run on some pages.
-/// `numbers`: the wire numbers of the page, when known.
-fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<&HashMap<u64, String>>) -> Vec<Issue> {
+/// `numbers`: the wire numbers of the page, when known; `cored`: the connections of the cable cores
+/// of each page, read with what they need of the project found once for all pages.
+#[allow(clippy::too_many_arguments)]
+fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, cored: &openecraft_core::netlist::CoredPages, page_i: usize, (min_height, floor, clearance): (f32, f32, f32), numbers: Option<&HashMap<u64, String>>) -> Vec<Issue> {
     use openecraft_core::issue;
     use openecraft_core::geom::P;
-    use openecraft_core::render::readability::{drawn, faults, findings, sheet, Clash, FaultKind};
+    use openecraft_core::render::readability::{drawn_with, faults, findings, sheet, Clash, FaultKind};
     let mut v: Vec<Issue> = Vec::new();
     if let Some(page) = prj.pages.get(page_i).filter(|pg| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
-        let d = drawn(prj, idx, nets, open, page_i);
+        let d = drawn_with(prj, idx, nets, open, page_i, &cored.on_page(page_i));
         let found = findings(&d, clearance);
         let faults = faults(&d, &sheet(prj, page_i), min_height, floor);
         if found.is_empty() && faults.is_empty() {

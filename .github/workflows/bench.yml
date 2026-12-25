@@ -5,7 +5,10 @@ name: Bench
 # when a pull request gets the label `bench-5000`; ci.yml runs the 500-page one on every push.
 # Each size of the speed benchmark runs in a job of its own, so that a runner lost on 5,000 pages
 # does not lose the 2,000-page results. A size fails only over a CI limit; its times against the
-# budgets of speed.md (`over target`) are reported in the summary of the run.
+# budgets of speed.md (`over target`) are reported in the summary of the run. Both should fit a
+# standard runner (4 cores, 16 GB; not run there yet): on 2026-12-25 the run took 16 min and 1.0 GB at 2,000 pages and 22 min
+# and 2.4 GB at 5,000 on a 20-thread Windows machine (docs/architecture/speed.md); the timeouts stop
+# a job that grew far beyond that, before the 6 hours of GitHub's limit.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -20,6 +23,7 @@ jobs:
   speed:
     if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'bench-5000' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +53,7 @@ jobs:
   frame:
     if: ${{ github.event_name != 'pull_request' || github.event.label.name == 'bench-5000' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.97.0

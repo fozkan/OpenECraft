@@ -1550,3 +1550,7 @@ below the table):
   with the builds, so those three are no measurement. An open from the files writes the cache without the index of
   normalising since master's merge (only a save writes it): the open from the cache after one normalises again
   (659 ms of the store's 3.3 s under that load) until a save writes the index.
+- On the `scale` projects of the speed benchmark since 2026-12-25 (`sample::scale_project`, Windows, 20 threads,
+  other builds running): the open from the cache took 172 to 175 ms at 2,000 pages and 330 to
+  412 ms at 5,000, with one page shown 265 to 311 ms and 400 to 499 ms, the open project 66.9 MB and 170.9 MB
+  (183.1 MB with one page shown); the limits of CI at 5,000 pages are 620 and 750 ms.

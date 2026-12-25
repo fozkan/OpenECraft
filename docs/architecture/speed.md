@@ -44,6 +44,36 @@ an edit of pages that leaves every net a cable core can be on as it was, told fr
 (`netlist::same_cored`), builds none, and the own edit takes 1.7 ms (2.2 ms on a page with a cable) and the edit frame 7.4 ms on the worker. The save of the project folder is near its limit
 (577 to 638 ms against 600, writing the files).
 
+The 2,000- and 5,000-page runs were first measured on 2026-12-25 (same machine, other builds running). Two costs grew
+much faster than the project. The simulation solved each group of conducting nodes as a dense matrix
+(`simulation::solve`), and a potential running over every page joins thousands of nodes into one group: its
+elimination in the order of the nodes took the potential first and filled the whole matrix. The four simulation
+reports took 14 to 16 s each at 500 pages and 93 to 136 s at 1,000; the open of the 2,000-page project spent 319 s
+in its analysis and 1.5 GB. Now the matrix is sparse and the nodes with the fewest neighbours go first, the
+potentials last: 1.4 s per report at 1,000 pages, the results the same to rounding (the seventh digit in the
+badly conditioned groups the tests build), not to the bit. The readability check also read the connections of
+the cable cores page by page, each time building the harness assignments, the T-junctions and the paths of the whole
+project (`netlist::cored_on_page`); it now builds them once for all pages (`netlist::CoredPages`). The open's analysis
+then took 36 s at 2,000 pages and 289 s at 5,000.
+
+| 2026-12-25, Windows, i7-12700 (20 threads), release | 2,000 pages | 5,000 pages |
+| --- | --- | --- |
+| Whole run (`-- 2000`, `-- 5000`), with the cases before the projects | 16 min | 22 min |
+| Peak working set | 1.0 GB | 2.4 GB |
+| Open (JSON and analysis) / folder from the cache / page shown | 1.1 to 1.7 s / 172 to 175 ms / 265 to 311 ms | 3.7 to 4.2 s / 330 to 412 ms / 400 to 499 ms |
+| Open folder from the files / save, cache written | 3.5 to 10.3 s / 4.9 to 11.0 s | 8.6 to 15.4 s / 18.5 to 69.3 s |
+| Edit + analysis refresh / edit frame, analysis on the worker | 250 to 292 ms / 45 to 116 ms | 2.8 to 3.3 s / 118 ms |
+| Page drawn / switched | 66 to 69 ms / 74 to 75 ms | 292 ms / 294 ms |
+| Full checks / the analysis of the open with every check and report | 38.6 s / 36 s | 242 s / 289 s |
+
+Over their limit at 5,000 pages: the page drawn (limit 100 ms) and switched (250 ms) and the full checks (120 s).
+Both still grow faster than the project, for one cause of the benchmark projects: an interruption point names every
+point of its name, and the copies keep the names, so each one's cross reference has an entry for every copy
+(`interruption_xref`); the readability check draws every page with them (31 s of the checks at 2,000 pages). The
+terminal diagram and terminal strip overview reports and the inspection reports grow about with the square of the
+pages too (12 s, 9 s and 4 s at 2,000 pages). The nightly run skips no case: by these times both sizes should fit
+a runner of CI (4 cores, 16 GB), which no run has confirmed yet.
+
 How the canvas meets them, as in a CAD program:
 
 - A retained GPU scene with instanced symbols and a glyph atlas, so a frame redraws only what changed.

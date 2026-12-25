@@ -663,10 +663,11 @@ CI (`bench` in `.github/workflows/ci.yml`) runs the 500-page project on every pu
 request (not in a release) and fails over a limit. `.github/workflows/bench.yml` runs the 2,000-
 and 5,000-page projects, each in a job of its own, nightly, by hand (workflow dispatch) and when a
 pull request gets the label `bench-5000`, and writes their times against the targets into the
-summary of the run; it fails only over a limit. The 5,000-page project takes minutes and many GB
-of memory (more than 12 GB at the time of writing, never measured to completion on a runner: the
-nightly runs of 2026-12-07 to 12-10 lost their runner before it; a runner with less memory needs a
-larger one).
+summary of the run; it fails only over a limit. The nightly runs of 2026-12-07 to 12-10 lost their
+runner on the 5,000-page project (more than 12 GB then: the simulation solved a dense matrix); measured
+on 2026-12-25 the run takes 16 min and 1.0 GB at 2,000 pages and 22 min and 2.4 GB at 5,000 on a
+20-thread machine ([speed.md](architecture/speed.md)), which should fit a standard runner (not run there yet), and each
+job stops after two hours.
 
 Deliberate deviation from "CI fails a pull request over a budget": many limits of `speed.rs` are above
 the targets (open on 500 pages 8.5 times, more on the larger projects), because the editor is not at the targets yet (open and edit cost about as
