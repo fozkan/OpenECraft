@@ -112,7 +112,8 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it"),
         params: &[
             param("macros", Kind::Str, tr_const!("Macro library file (JSON, exported by the editor)")),
-            param("page", Kind::Str, tr_const!("Page name as shown by list_pages")),
+            optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (a mounting layout takes the panel layout of the macro)")),
+            optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
             optional("values", Kind::Object, tr_const!("Macro placeholder values by name")),
@@ -261,6 +262,7 @@ fn list_macros(_: &mut Session, a: &Args) -> Result<Value, String> {
                 "description": m.description,
                 "kind": kind_name(m),
                 "variants": m.variant_names(),
+                "representations": m.representation_keys(),
                 "placeholders": m.placeholders(),
                 "value_sets": m.value_sets.iter().map(|v| v.name.as_str()).collect::<Vec<_>>(),
                 "symbols": m.clip.symbols.len(),

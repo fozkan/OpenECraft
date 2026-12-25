@@ -1123,7 +1123,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Maskine (eksempelbetegnelser)
 Machine frame	Maskinramme
 Machine number	Maskinnummer
-Macro	Makro
 Macro {} has no variant {}	Makroen {} har ingen variant {}
 Magnetic sensor	Magnetsensor
 Magnetic trip current	Magnetisk udløsestrøm
@@ -1829,7 +1828,6 @@ Report kind	Rapporttype
 Report pages	Rapportsider
 Report scheme {} comes from standard {}, further down the list than {}	Rapportskemaet {} kommer fra standarden {}, længere nede i listen end {}
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} er ikke tilgængelig: plugin'et, der leverer den, er ikke indlæst
-Representation types	Repræsentationstyper
 Residual current circuit breaker 1-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 1-polet + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 2-polet (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 3-polet + N (RCBO)
@@ -2506,7 +2504,6 @@ Unknown handle: {}	Ukendt grebspunkt: {}
 Unknown job {}	Ukendt ordre {}
 Unknown kind of furniture: {}	Ukendt type møbel: {}
 Unknown letter-code class: {}	Ukendt bogstavkodeklasse: {}
-Unknown macro	Ukendt makro
 Unknown mounting point: {}	Ukendt monteringspunkt: {}
 Unknown object: {}	Ukendt objekt: {}
 Unknown revision	Ukendt revision

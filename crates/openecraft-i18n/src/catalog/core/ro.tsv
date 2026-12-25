@@ -1123,7 +1123,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Mașină (identificatori exemplu)
 Machine frame	Cadrul mașinii
 Machine number	Număr mașină
-Macro	Macro
 Macro {} has no variant {}	Macro-ul {} nu are varianta {}
 Magnetic sensor	Senzor magnetic
 Magnetic trip current	Curent de declanșare electromagnetică
@@ -1829,7 +1828,6 @@ Report kind	Tip de raport
 Report pages	Pagini de raport
 Report scheme {} comes from standard {}, further down the list than {}	Schema de raport {} provine din standardul {}, mai jos în listă decât {}
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
-Representation types	Tipuri de reprezentare
 Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Întrerupător automat diferențial tripolar + N (RCBO)
@@ -2507,7 +2505,6 @@ Unknown handle: {}	Punct de prindere necunoscut: {}
 Unknown job {}	Comandă de lucru necunoscută {}
 Unknown kind of furniture: {}	Tip de mobilier necunoscut: {}
 Unknown letter-code class: {}	Clasă a codului de litere necunoscută: {}
-Unknown macro	Macro necunoscut
 Unknown mounting point: {}	Punct de montaj necunoscut: {}
 Unknown object: {}	Obiect necunoscut: {}
 Unknown revision	Revizie necunoscută

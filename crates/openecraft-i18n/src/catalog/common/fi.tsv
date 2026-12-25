@@ -437,6 +437,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Valovirta
 MTTFd (years)	MTTFd (vuotta)
 Machine	Kone
+Macro	Makro
 Macro name	Makron nimi
 Macro of the library (default: its only macro)	Kirjaston makro (oletus: sen ainoa makro)
 Macro placeholder values by name	Makron paikkamerkkien arvot nimen mukaan
@@ -789,6 +790,7 @@ Report blocks	Raporttilohkot
 Report data and visual inspection	Pöytäkirjan tiedot ja silmämääräinen tarkastus
 Report: {}	Raportti: {}
 Reports	Raportit
+Representation types	Esitystyypit
 Represented by	Edustaja
 Required	Vaadittu
 Required illuminance	Vaadittu valaistusvoimakkuus
@@ -1006,6 +1008,7 @@ Unknown function definition: {}	Tuntematon toimintomäärittely: {}
 Unknown kind of library item: {}	Tuntematon kirjaston nimikkeen laji: {}
 Unknown kind of library item: {} (kinds: {})	Tuntematon kirjaston kohteen laji: {} (lajit: {})
 Unknown language: {}	Tuntematon kieli: {}
+Unknown macro	Tuntematon makro
 Unknown macro box	Tuntematon makrolaatikko
 Unknown name {} in the formula	Tuntematon nimi {} kaavassa
 Unknown node: {}	Tuntematon solmu: {}

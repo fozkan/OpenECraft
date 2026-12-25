@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Световой поток
 MTTFd (years)	MTTFd (лет)
 Machine	Машина
+Macro	Макрос
 Macro name	Имя макроса
 Macro of the library (default: its only macro)	Макрос библиотеки (по умолчанию: её единственный макрос)
 Main	Главн.
@@ -715,6 +716,7 @@ Report blocks	Блоки отчётов
 Report data and visual inspection	Данные протокола и визуальный осмотр
 Report: {}	Отчёт: {}
 Reports	Отчёты
+Representation types	Типы представления
 Represented by	Представитель
 Required	Требуется
 Required illuminance	Требуемая освещённость
@@ -916,6 +918,7 @@ Unknown function definition: {}	Неизвестное определение ф
 Unknown kind of library item: {}	Неизвестный вид элемента библиотеки: {}
 Unknown kind of library item: {} (kinds: {})	Неизвестный вид элемента библиотеки: {} (виды: {})
 Unknown language: {}	Неизвестный язык: {}
+Unknown macro	Неизвестный макрос
 Unknown macro box	Неизвестная рамка макроса
 Unknown name {} in the formula	Неизвестное имя {} в формуле
 Unknown node: {}	Неизвестный узел: {}

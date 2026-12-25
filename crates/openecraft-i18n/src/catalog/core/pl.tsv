@@ -1133,7 +1133,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Maszyna (przykładowe identyfikatory)
 Machine frame	Rama maszyny
 Machine number	Numer maszyny
-Macro	Makro
 Macro {} has no variant {}	Makro {} nie ma wariantu {}
 Magnetic sensor	Czujnik magnetyczny
 Magnetic trip current	Prąd wyzwalania elektromagnetycznego
@@ -1842,7 +1841,6 @@ Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report scheme {} comes from standard {}, further down the list than {}	Wzorzec raportu {} pochodzi z normy {}, niżej na liście niż {}
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
-Representation types	Typy reprezentacji
 Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 3-biegunowy + N (RCBO)
@@ -2526,7 +2524,6 @@ Unknown handle: {}	Nieznany punkt chwytu: {}
 Unknown job {}	Nieznane zlecenie {}
 Unknown kind of furniture: {}	Nieznany rodzaj mebla: {}
 Unknown letter-code class: {}	Nieznana klasa kodu literowego: {}
-Unknown macro	Nieznane makro
 Unknown mounting point: {}	Nieznany punkt montażowy: {}
 Unknown object: {}	Nieznany obiekt: {}
 Unknown revision	Nieznana rewizja

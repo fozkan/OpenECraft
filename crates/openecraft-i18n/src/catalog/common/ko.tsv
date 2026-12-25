@@ -387,6 +387,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	광속
 MTTFd (years)	MTTFd(년)
 Machine	기계
+Macro	매크로
 Macro name	매크로 이름
 Macro of the library (default: its only macro)	라이브러리의 매크로(기본값: 유일한 매크로)
 Main	주
@@ -707,6 +708,7 @@ Report blocks	보고서 블록
 Report data and visual inspection	보고서 데이터 및 외관 검사
 Report: {}	보고서: {}
 Reports	보고서
+Representation types	표현 유형
 Represented by	대표자
 Required	필요
 Required illuminance	필요 조도
@@ -908,6 +910,7 @@ Unknown function definition: {}	알 수 없는 기능 정의: {}
 Unknown kind of library item: {}	알 수 없는 라이브러리 항목 종류: {}
 Unknown kind of library item: {} (kinds: {})	알 수 없는 라이브러리 항목 종류: {} (종류: {})
 Unknown language: {}	알 수 없는 언어: {}
+Unknown macro	알 수 없는 매크로
 Unknown macro box	알 수 없는 매크로 박스
 Unknown name {} in the formula	수식에 알 수 없는 이름 {}이(가) 있습니다
 Unknown node: {}	알 수 없는 노드: {}

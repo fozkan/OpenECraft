@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Světelný tok
 MTTFd (years)	MTTFd (roky)
 Machine	Stroj
+Macro	Makro
 Macro name	Název makra
 Macro of the library (default: its only macro)	Makro knihovny (výchozí: její jediné makro)
 Main	Hlavní
@@ -715,6 +716,7 @@ Report blocks	Bloky výkazů
 Report data and visual inspection	Údaje zprávy a prohlídka
 Report: {}	Výkaz: {}
 Reports	Výkazy
+Representation types	Typy zobrazení
 Represented by	Zastoupen
 Required	Požadováno
 Required illuminance	Požadovaná osvětlenost
@@ -916,6 +918,7 @@ Unknown function definition: {}	Neznámá definice funkce: {}
 Unknown kind of library item: {}	Neznámý druh položky knihovny: {}
 Unknown kind of library item: {} (kinds: {})	Neznámý druh položky knihovny: {} (druhy: {})
 Unknown language: {}	Neznámý jazyk: {}
+Unknown macro	Neznámé makro
 Unknown macro box	Neznámý rámeček makra
 Unknown name {} in the formula	Neznámý název {} ve vzorci
 Unknown node: {}	Neznámý uzel: {}

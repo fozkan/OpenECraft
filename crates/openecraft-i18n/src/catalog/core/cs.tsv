@@ -1123,7 +1123,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Stroj (ukázkové identifikátory)
 Machine frame	Rám stroje
 Machine number	Číslo stroje
-Macro	Makro
 Macro {} has no variant {}	Makro {} nemá variantu {}
 Magnetic sensor	Magnetický senzor
 Magnetic trip current	Magnetický vybavovací proud
@@ -1829,7 +1828,6 @@ Report kind	Druh výkazu
 Report pages	Stránky výkazů
 Report scheme {} comes from standard {}, further down the list than {}	Schéma výkazu {} pochází z normy {}, níže v seznamu než {}
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
-Representation types	Typy zobrazení
 Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Proudový chránič s nadproudovou ochranou 2pólový (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 3pólový + N (RCBO)
@@ -2507,7 +2505,6 @@ Unknown handle: {}	Neznámý úchopový bod: {}
 Unknown job {}	Neznámá zakázka {}
 Unknown kind of furniture: {}	Neznámý druh nábytku: {}
 Unknown letter-code class: {}	Neznámá třída písmenného kódu: {}
-Unknown macro	Neznámé makro
 Unknown mounting point: {}	Neznámý montážní bod: {}
 Unknown object: {}	Neznámý objekt: {}
 Unknown revision	Neznámá revize

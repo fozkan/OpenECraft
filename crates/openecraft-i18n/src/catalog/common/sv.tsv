@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Ljusflöde
 MTTFd (years)	MTTFd (år)
 Machine	Maskin
+Macro	Makro
 Macro name	Makronamn
 Macro of the library (default: its only macro)	Bibliotekets makro (standard: dess enda makro)
 Main	Huvud
@@ -715,6 +716,7 @@ Report blocks	Rapportblock
 Report data and visual inspection	Protokolldata och okulär besiktning
 Report: {}	Rapport: {}
 Reports	Rapporter
+Representation types	Representationstyper
 Represented by	Företrädd av
 Required	Krävs
 Required illuminance	Krävd belysningsstyrka
@@ -916,6 +918,7 @@ Unknown function definition: {}	Okänd funktionsdefinition: {}
 Unknown kind of library item: {}	Okänd typ av biblioteksobjekt: {}
 Unknown kind of library item: {} (kinds: {})	Okänd typ av biblioteksobjekt: {} (typer: {})
 Unknown language: {}	Okänt språk: {}
+Unknown macro	Okänt makro
 Unknown macro box	Okänd makroruta
 Unknown name {} in the formula	Okänt namn {} i formeln
 Unknown node: {}	Okänd nod: {}

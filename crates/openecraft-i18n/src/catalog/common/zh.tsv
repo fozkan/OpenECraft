@@ -387,6 +387,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	光通量
 MTTFd (years)	MTTFd（年）
 Machine	机器
+Macro	宏
 Macro name	宏名称
 Macro of the library (default: its only macro)	库中的宏（默认：库中仅有的宏）
 Main	主
@@ -707,6 +708,7 @@ Report blocks	报表块
 Report data and visual inspection	报告数据和目视检查
 Report: {}	报表：{}
 Reports	报表
+Representation types	表示类型
 Represented by	代表人
 Required	要求
 Required illuminance	要求照度
@@ -908,6 +910,7 @@ Unknown function definition: {}	未知功能定义：{}
 Unknown kind of library item: {}	未知的库条目类型：{}
 Unknown kind of library item: {} (kinds: {})	未知的库条目类型: {}（类型: {}）
 Unknown language: {}	未知语言：{}
+Unknown macro	未知宏
 Unknown macro box	未知宏边框
 Unknown name {} in the formula	公式中有未知名称 {}
 Unknown node: {}	未知节点：{}

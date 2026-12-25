@@ -65,6 +65,19 @@ Vorplanungssegment fügt es seine geplanten Betriebsmittel hinzu
 `set_macro_representation` fügt eine Art aus Elementen einer Seite, Elementen eines
 Montageplans oder den geplanten Betriebsmitteln eines Segments hinzu.
 
+Im Fenster **Makros** nennt die Karte eines Makros seine **Darstellungsarten**.
+**Mehrpolig aus der offenen Seite übernehmen** (auf einer Übersichtsseite einpolig, auf
+einem Montageplan den Schaltschrankaufbau) fügt die Art aus der Auswahl hinzu, oder aus
+der ganzen Seite, wenn nichts gewählt ist; **Vorplanung aus dem gewählten Segment
+übernehmen** übernimmt die geplanten Betriebsmittel des im Fenster **Vorplanung**
+gewählten Segments. Bei offenem Montageplan eingefügt öffnet das Makro den **Layoutbereich**
+seines Gehäuses, und ein Klick platziert seine Elemente. Im Fenster **Vorplanung** fügt
+**Makro einfügen** die geplanten Betriebsmittel eines Makros zum gewählten Segment hinzu.
+Die eigene Zeichnung des Makros wird so nicht übernommen: Speichern Sie die Auswahl oder
+die Seite als Makro mit demselben Namen, um sie in der genannten Variante zu ersetzen.
+Auf der Kommandozeile nimmt `insert_library_macro` ein `segment` statt einer `page`, und
+`list_macros` nennt die Darstellungsarten jedes Makros (`representations`).
+
 ## Konfigurator
 
 **Konfigurator** (*Projektdaten › Konfigurator…*): Optionen mit ihren Auswahlwerten (z. B.

@@ -388,6 +388,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	光束
 MTTFd (years)	MTTFd (年)
 Machine	機械
+Macro	マクロ
 Macro name	マクロ名
 Macro of the library (default: its only macro)	ライブラリのマクロ (既定: ライブラリ内の 1 つだけのマクロ)
 Main	メイン
@@ -708,6 +709,7 @@ Report blocks	レポートブロック
 Report data and visual inspection	報告書データと目視点検
 Report: {}	レポート: {}
 Reports	レポート
+Representation types	表現タイプ
 Represented by	代表者
 Required	必要
 Required illuminance	必要照度
@@ -909,6 +911,7 @@ Unknown function definition: {}	不明な機能定義: {}
 Unknown kind of library item: {}	不明なライブラリ項目の種類: {}
 Unknown kind of library item: {} (kinds: {})	不明なライブラリ項目の種類: {}（種類: {}）
 Unknown language: {}	不明な言語: {}
+Unknown macro	不明なマクロ
 Unknown macro box	不明なマクロボックス
 Unknown name {} in the formula	数式に不明な名前 {} があります
 Unknown node: {}	不明なノード: {}

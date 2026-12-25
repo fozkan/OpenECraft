@@ -1077,7 +1077,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	機械 (識別子の例)
 Machine frame	機械フレーム
 Machine number	機械番号
-Macro	マクロ
 Macro {} has no variant {}	マクロ {} にはバリアント {} がありません
 Magnetic sensor	磁気センサー
 Magnetic trip current	瞬時引き外し電流
@@ -1766,7 +1765,6 @@ Report kind	レポートの種類
 Report pages	レポートページ
 Report scheme {} comes from standard {}, further down the list than {}	レポートスキーム {} は規格 {} からのもので、リストで {} より下にあります
 Report {} is not available: the plugin that provides it is not loaded	レポート {} は使用できません：提供するプラグインが読み込まれていません
-Representation types	表現タイプ
 Residual current circuit breaker 1-pole + N (RCBO)	過電流保護付漏電遮断器 1 極 + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	過電流保護付漏電遮断器 2 極 (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	過電流保護付漏電遮断器 3 極 + N (RCBO)
@@ -2413,7 +2411,6 @@ Unknown handle: {}	不明な基準点: {}
 Unknown job {}	不明なジョブ {}
 Unknown kind of furniture: {}	不明な家具の種類: {}
 Unknown letter-code class: {}	不明な英字コードのクラス: {}
-Unknown macro	不明なマクロ
 Unknown mounting point: {}	不明な取付点: {}
 Unknown object: {}	不明なオブジェクト: {}
 Unknown revision	不明なリビジョン

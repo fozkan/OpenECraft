@@ -1444,7 +1444,6 @@ MTTFd	MTTFd	MTTFd	MTTFd
 Machine (example identifiers)	Maschine (Beispielkennzeichen)	Machine (identificateurs d'exemple)	Máquina (identificadores de ejemplo)
 Machine frame	Maschinengestell	Bâti de machine	Bastidor de máquina
 Machine number	Maschinennummer	Numéro de machine	Número de máquina
-Macro	Makro	Macro	Macro
 Macro {} has no variant {}	Makro {} hat keine Variante {}	La macro {} n'a pas de variante {}	La macro {} no tiene variante {}
 Magnetic sensor	Magnetsensor	Capteur magnétique	Sensor magnético
 Magnetic trip current	Magnetischer Auslösestrom	Courant de déclenchement magnétique	Corriente de disparo magnético
@@ -2315,7 +2314,6 @@ Report kind	Berichtsart	Type de rapport	Tipo de informe
 Report pages	Auswertungsseiten	Pages de rapport	Páginas de informe
 Report scheme {} comes from standard {}, further down the list than {}	Auswertungsschema {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le schéma de rapport {} vient de la norme {}, plus bas dans la liste que {}	El esquema de informe {} viene de la norma {}, más abajo en la lista que {}
 Report {} is not available: the plugin that provides it is not loaded	Auswertung {} ist nicht verfügbar: Das Plugin, das sie liefert, ist nicht geladen	Le rapport {} n'est pas disponible : le plugin qui le fournit n'est pas chargé	El informe {} no está disponible: el plugin que lo proporciona no está cargado
-Representation types	Darstellungsarten	Types de représentation	Tipos de representación
 Require explicit wire junctions	Explizite Drahtverbindungen verlangen	Exiger des jonctions explicites	Exigir uniones explícitas
 Required accessories	Erforderliches Zubehör	Accessoires obligatoires	Accesorios obligatorios
 Residual current circuit breaker 1-pole + N (RCBO)	FI/LS-Schalter 1-polig + N (RCBO)	Disjoncteur différentiel 1 pôle + N (RCBO)	Interruptor diferencial combinado 1 polo + N (RCBO)
@@ -3268,7 +3266,6 @@ Unknown handle: {}	Unbekannter Anfasspunkt: {}	Point d'accroche inconnu : {}	Pun
 Unknown job {}	Unbekannter Auftrag {}	Ordre inconnu {}	Orden desconocida {}
 Unknown kind of furniture: {}	Unbekannte Art von Möbelstück: {}	Type de meuble inconnu : {}	Tipo de mueble desconocido: {}
 Unknown letter-code class: {}	Unbekannte Kennbuchstabenklasse: {}	Classe des codes lettres inconnue : {}	Clase del código de letras desconocida: {}
-Unknown macro	Unbekanntes Makro	Macro inconnue	Macro desconocida
 Unknown mounting point: {}	Unbekannter Montagepunkt: {}	Point de montage inconnu : {}	Punto de montaje desconocido: {}
 Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido: {}
 Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw

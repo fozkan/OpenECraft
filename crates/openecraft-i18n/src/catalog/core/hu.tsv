@@ -1122,7 +1122,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Gép (példaazonosítók)
 Machine frame	Gépváz
 Machine number	Gépszám
-Macro	Makró
 Macro {} has no variant {}	A(z) {} makrónak nincs {} változata
 Magnetic sensor	Mágneses érzékelő
 Magnetic trip current	Mágneses kioldóáram
@@ -1827,7 +1826,6 @@ Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
 Report scheme {} comes from standard {}, further down the list than {}	A(z) {} kimutatásséma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
-Representation types	Ábrázolástípusok
 Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 2 pólusú (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 3 pólusú + N (RCBO)
@@ -2505,7 +2503,6 @@ Unknown handle: {}	Ismeretlen fogópont: {}
 Unknown job {}	Ismeretlen megbízás: {}
 Unknown kind of furniture: {}	A bútor ismeretlen fajtája: {}
 Unknown letter-code class: {}	Ismeretlen betűkód-osztály: {}
-Unknown macro	Ismeretlen makró
 Unknown mounting point: {}	Ismeretlen szerelési pont: {}
 Unknown object: {}	Ismeretlen objektum: {}
 Unknown revision	Ismeretlen revízió

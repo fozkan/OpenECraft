@@ -20,6 +20,8 @@ pub struct PreplanningUi {
     pub open: bool,
     pub selected: Option<u64>,
     pub template: String,
+    /// The macro "Insert macro" adds the planned devices of.
+    pub macro_name: String,
     pub message: String,
 }
 
@@ -58,6 +60,8 @@ pub enum Action {
     SaveTemplate(u64, String),
     /// Generates the pages of the segment and below (`None`: of all segments).
     Generate(Option<u64>),
+    /// Adds the planned devices of the pre-planning representation of the macro (name) to the segment (roadmap 4.2).
+    InsertMacro(u64, String),
 }
 
 /// Draws the pane; `macros` are the page macros generated pages come from.
@@ -237,8 +241,21 @@ pub fn preplanning_action(session: &mut Session, plugins: &Plugins, st: &mut Pre
             .map(|v| tr_fmt!("{} devices added", v["added"].as_u64().unwrap_or(0))),
         Action::SaveTemplate(id, name) => path_of(&session.prj, id).and_then(|path| command(session, plugins, "save_segment_template", json!({ "segment": path, "name": name }))).map(|_| String::new()),
         Action::Generate(root) => generate(session, macros, root),
+        Action::InsertMacro(id, name) => path_of(&session.prj, id)
+            .and_then(|path| insert_macro(session, plugins, macros, &path, &name))
+            .map(|v| tr_fmt!("{} devices added", v["planned"].as_array().map_or(0, Vec::len))),
     };
     st.message = done.unwrap_or_else(|e| e);
+}
+
+/// Runs `insert_macro` of the drawing plugin with the macro `name` into the segment `path` as one undo step.
+fn insert_macro(session: &mut Session, plugins: &Plugins, macros: &MacroLibrary, path: &str, name: &str) -> Result<Value, String> {
+    if plugins.command("insert_macro").is_none() {
+        return Err(tr("The plugin of this command is switched off").into());
+    }
+    let m = macros.get(name).ok_or_else(|| tr("Unknown macro").to_string())?;
+    let text = serde_json::to_string(m).map_err(|e| e.to_string())?;
+    super::plugins_ui::run_named(session, plugins, "insert_macro", json!({ "segment": path, "macro": text }))
 }
 
 /// Adds a segment below `parent` (`None`: at the top level) with the first free name; gives its id.
@@ -442,6 +459,24 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &M
                 }
             });
         });
+        // The macros with a pre-planning representation (roadmap 4.2).
+        let planned: Vec<&str> = macros.macros.iter().filter(|m| m.representation_keys().contains(&openecraft_core::macros::PREPLANNING)).map(|m| m.name.as_str()).collect();
+        if !planned.is_empty() {
+            ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Macro"));
+                    egui::ComboBox::from_id_salt("pp_insert_macro").selected_text(st.macro_name.as_str()).show_ui(ui, |ui| {
+                        for n in &planned {
+                            ui.selectable_value(&mut st.macro_name, n.to_string(), *n);
+                        }
+                    });
+                    if ui.add_enabled(planned.contains(&st.macro_name.as_str()), egui::Button::new(tr("Insert macro"))).on_hover_text(tr("Adds the planned devices of the macro to the segment; a tag the segment has is left out")).clicked() {
+                        actions.push(Action::InsertMacro(id, st.macro_name.clone()));
+                    }
+                });
+            });
+        }
     });
 }
 

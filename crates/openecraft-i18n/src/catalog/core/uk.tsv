@@ -1122,7 +1122,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Машина (приклади позначень)
 Machine frame	Рама машини
 Machine number	Номер машини
-Macro	Макрос
 Macro {} has no variant {}	Макрос {} не має варіанта {}
 Magnetic sensor	Магнітний датчик
 Magnetic trip current	Струм електромагнітного розчеплення
@@ -1827,7 +1826,6 @@ Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report scheme {} comes from standard {}, further down the list than {}	Схема звіту {} походить зі стандарту {}, нижче у списку, ніж {}
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
-Representation types	Типи подання
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 3-полюсний + N (RCBO)
@@ -2505,7 +2503,6 @@ Unknown handle: {}	Невідома точка захоплення: {}
 Unknown job {}	Невідоме завдання {}
 Unknown kind of furniture: {}	Невідомий вид меблів: {}
 Unknown letter-code class: {}	Невідомий клас літерного коду: {}
-Unknown macro	Невідомий макрос
 Unknown mounting point: {}	Невідома точка монтажу: {}
 Unknown object: {}	Невідомий об’єкт: {}
 Unknown revision	Невідома ревізія

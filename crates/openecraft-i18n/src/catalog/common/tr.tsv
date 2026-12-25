@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Işık akısı
 MTTFd (years)	MTTFd (yıl)
 Machine	Makine
+Macro	Makro
 Macro name	Makro adı
 Macro of the library (default: its only macro)	Kütüphanenin makrosu (varsayılan: tek makrosu)
 Main	Ana
@@ -715,6 +716,7 @@ Report blocks	Rapor blokları
 Report data and visual inspection	Rapor verileri ve gözle muayene
 Report: {}	Rapor: {}
 Reports	Raporlar
+Representation types	Gösterim türleri
 Represented by	Temsilci
 Required	Gerekli
 Required illuminance	Gerekli aydınlık şiddeti
@@ -916,6 +918,7 @@ Unknown function definition: {}	Bilinmeyen fonksiyon tanımı: {}
 Unknown kind of library item: {}	Bilinmeyen kütüphane öğesi türü: {}
 Unknown kind of library item: {} (kinds: {})	Bilinmeyen kütüphane öğesi türü: {} (türler: {})
 Unknown language: {}	Bilinmeyen dil: {}
+Unknown macro	Bilinmeyen makro
 Unknown macro box	Bilinmeyen makro kutusu
 Unknown name {} in the formula	Formülde bilinmeyen ad {}
 Unknown node: {}	Bilinmeyen düğüm: {}

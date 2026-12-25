@@ -217,3 +217,30 @@ fn an_identity_set_on_the_user_level_names_the_next_lines_of_the_open_project() 
         assert_eq!(s.writer.author, "Bob", "--author wins");
     });
 }
+
+#[test]
+fn a_library_macro_names_its_representation_types_and_reaches_a_segment() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let file = temp_dir("library-representations").join("macros.json");
+    let path = file.to_str().unwrap();
+    let page = s.project().unwrap().pages[1].clone();
+    let motor = page.symbols.iter().find(|x| x.tag == "-M1").unwrap().id;
+    run(&mut s, "save_macro", json!({ "macros": path, "page": page.name, "ids": [motor], "name": "Motor" })).unwrap();
+    run(&mut s, "add_segment", json!({ "name": "Plant" })).unwrap();
+    run(&mut s, "add_segment", json!({ "name": "Hall" })).unwrap();
+    run(&mut s, "plan_device", json!({ "segment": "Plant", "tag": "-M{N}", "kind": "motor" })).unwrap();
+    let text = std::fs::read_to_string(&file).unwrap();
+    let out = run(&mut s, "set_macro_representation", json!({ "macro": text, "representation": "preplanning", "segment": "Plant" })).unwrap();
+    std::fs::write(&file, json!({ "macros": [out["macro"]] }).to_string()).unwrap();
+
+    let list = run(&mut s, "list_macros", json!({ "macros": path })).unwrap();
+    assert_eq!(list["macros"][0]["representations"], json!(["multi_line", "preplanning"]));
+    assert_eq!(list["macros"][0]["placeholders"], json!(["N"]));
+
+    let placed = run(&mut s, "insert_library_macro", json!({ "macros": path, "segment": "Hall", "values": { "N": "7" } })).unwrap();
+    assert_eq!(placed["planned"], json!(["-M7"]));
+    let hall = s.project().unwrap().preplanning.segments.iter().find(|x| x.name == "Hall").unwrap().clone();
+    assert_eq!(hall.devices.iter().map(|d| (d.tag.as_str(), d.kind.as_str())).collect::<Vec<_>>(), [("-M7", "motor")]);
+    assert!(run(&mut s, "insert_library_macro", json!({ "macros": path })).is_err(), "neither a page nor a segment");
+}

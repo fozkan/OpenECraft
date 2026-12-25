@@ -1060,7 +1060,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	机器（示例标识符）
 Machine frame	机器框架
 Machine number	机器编号
-Macro	宏
 Macro {} has no variant {}	宏 {} 没有变体 {}
 Magnetic sensor	磁性传感器
 Magnetic trip current	电磁脱扣电流
@@ -1741,7 +1740,6 @@ Report kind	报表类型
 Report pages	报表页
 Report scheme {} comes from standard {}, further down the list than {}	报表方案 {} 来自标准 {}，在列表中位于 {} 之后
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
-Representation types	表示类型
 Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	带过电流保护的剩余电流断路器，2 极 (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	带过电流保护的剩余电流断路器，3 极 + N (RCBO)
@@ -2386,7 +2384,6 @@ Unknown handle: {}	未知的固定点：{}
 Unknown job {}	未知作业 {}
 Unknown kind of furniture: {}	未知的家具类型：{}
 Unknown letter-code class: {}	未知的字母代码类别：{}
-Unknown macro	未知宏
 Unknown mounting point: {}	未知的安装点：{}
 Unknown object: {}	未知对象：{}
 Unknown revision	未知修订

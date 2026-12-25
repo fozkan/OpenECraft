@@ -1123,7 +1123,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Máquina (identificadores de exemplo)
 Machine frame	Estrutura da máquina
 Machine number	Número da máquina
-Macro	Macro
 Macro {} has no variant {}	A macro {} não tem a variante {}
 Magnetic sensor	Sensor magnético
 Magnetic trip current	Corrente de disparo magnético
@@ -1830,7 +1829,6 @@ Report kind	Tipo de relatório
 Report pages	Páginas de relatório
 Report scheme {} comes from standard {}, further down the list than {}	O esquema de relatório {} vem da norma {}, mais abaixo na lista que {}
 Report {} is not available: the plugin that provides it is not loaded	O relatório {} não está disponível: o plugin que o fornece não está carregado
-Representation types	Tipos de representação
 Residual current circuit breaker 1-pole + N (RCBO)	Disjuntor DR unipolar + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Disjuntor DR bipolar (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Disjuntor DR tripolar + N (RCBO)
@@ -2508,7 +2506,6 @@ Unknown handle: {}	Ponto de fixação desconhecido: {}
 Unknown job {}	Ordem desconhecida {}
 Unknown kind of furniture: {}	Tipo de mobília desconhecido: {}
 Unknown letter-code class: {}	Classe do código de letras desconhecida: {}
-Unknown macro	Macro desconhecida
 Unknown mounting point: {}	Ponto de montagem desconhecido: {}
 Unknown object: {}	Objeto desconhecido: {}
 Unknown revision	Revisão desconhecida

@@ -272,6 +272,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Fügt neue Artikel hinzu und aktualisiert vorhandene in der lokalen Artikeldatenbank	Ajoute de nouveaux articles et met à jour ceux qui existent dans la base d'articles locale	Añade artículos nuevos y actualiza los existentes en la base de datos de artículos local
 Adds parts that only exist in the project to the database	Fügt Artikel, die nur im Projekt vorhanden sind, zur Datenbank hinzu	Ajoute à la base les articles qui n'existent que dans le projet	Añade a la base de datos los artículos que solo existen en el proyecto
 Adds the identifiers used on pages and in device tags	Fügt die auf Seiten und in Betriebsmittelkennzeichen verwendeten Kennzeichen hinzu	Ajoute les identificateurs utilisés sur les pages et dans les repères d'appareils	Añade los identificadores usados en páginas y en las referencias de dispositivos
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Fügt die geplanten Betriebsmittel des Makros zum Segment hinzu; ein Kennzeichen, das das Segment hat, wird ausgelassen	Ajoute les appareils planifiés de la macro au segment ; un repère que le segment a déjà est omis	Añade los equipos planificados de la macro al segmento; se omite una identificación que el segmento ya tiene
 Adds the project files and archives of a folder and its subfolders	Fügt die Projektdateien und Archive eines Ordners und seiner Unterordner hinzu	Ajoute les fichiers de projet et les archives d'un dossier et de ses sous-dossiers	Añade los archivos de proyecto y los archivos comprimidos de una carpeta y sus subcarpetas
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Fügt die Arbeitsbereiche einer auf diesem oder einem anderen Computer exportierten Datei hinzu; ein vergebener Name erhält eine Nummer	Ajoute les espaces de travail d'un fichier exporté sur cet ordinateur ou un autre ; un nom déjà pris reçoit un numéro	Añade los espacios de trabajo de un archivo exportado en este u otro equipo; un nombre en uso recibe un número
 Adds up the prices per currency in the total row below the last row of the report	Addiert die Preise je Währung in der Summenzeile unter der letzten Zeile des Berichts	Additionne les prix par devise dans la ligne de total sous la dernière ligne du rapport	Suma los precios por moneda en la fila de total debajo de la última fila del informe
@@ -789,6 +790,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Im Lageplan an seine Stelle klicken	Cliquer à son emplacement sur le plan de masse	Haga clic en su posición en el plano de situación
 Click where the air-termination rods go on the roofs in the site plan	Im Lageplan klicken, wo die Fangstangen auf den Dächern stehen	Cliquer dans le plan de situation à l'emplacement des tiges captrices sur les toits	Haga clic en el plano de situación donde van las puntas captadoras en los tejados
 Click where the earth rods go in the site plan	Im Lageplan klicken, wo die Tiefenerder stehen	Cliquer dans le plan de situation à l'emplacement des piquets de terre	Haga clic en el plano de situación donde van las picas de tierra
+Click where the macro {} goes	Klicken, wo das Makro {} hin soll	Cliquez à l'emplacement de la macro {}	Haga clic donde va la macro {}
 Click where the middle of a freestanding PV array goes in the site plan	Im Lageplan klicken, wo die Mitte einer Freiflächenanlage liegt	Cliquer sur le plan de masse à l'emplacement du milieu d'un champ au sol	Haga clic en el plano de situación donde va el centro de un campo sobre suelo
 Click where the middle of a freestanding PV array goes · Esc: stop	Klicken, wo die Mitte einer Freiflächenanlage liegt · Esc: beenden	Cliquer à l'emplacement du milieu d'un champ au sol · Échap : arrêter	Haga clic donde va el centro de un campo sobre suelo · Esc: terminar
 Click where the reference point is	Dort klicken, wo der Bezugspunkt liegt	Cliquer à l'emplacement du point de référence	Haga clic donde está el punto de referencia
@@ -1902,6 +1904,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Als Berichtsseite einfügen	Insérer comme page de rapport	Insertar como página de informe
 Insert center	Einfügezentrum	Centre d'insertion	Centro de inserción
 Insert edited subproject…	Bearbeitetes Teilprojekt einfügen…	Insérer le sous-projet modifié…	Insertar subproyecto editado…
+Insert macro	Makro einfügen	Insérer la macro	Insertar macro
 Insert mounting layout page	Montageplan-Seite einfügen	Insérer une page d'implantation	Insertar página de distribución de montaje
 Insert page	Seite einfügen	Insérer la page	Insertar página
 Insert placeholder…	Platzhalter einfügen…	Insérer un espace réservé…	Insertar marcador…
@@ -2312,6 +2315,7 @@ Moving	Verschieben	Déplacement	Mover
 Moving a device leaves its lines where they are; the check "Lines left by a move" lists each one that still ends open.	Beim Verschieben eines Geräts bleiben seine Linien stehen; die Prüfung "Durch Verschieben zurückgelassene Linien" listet jede, die noch offen endet.	Déplacer un appareil laisse ses lignes en place ; la vérification "Lignes laissées par un déplacement" liste chacune qui se termine encore ouverte.	Al mover un aparato sus líneas se quedan donde estaban; la comprobación "Líneas dejadas por un movimiento" lista cada una que aún termina abierta.
 Moving a device never changes its tag: Device numbering brings the tags in line with their places again.	Das Verschieben eines Betriebsmittels ändert nie sein Kennzeichen: Betriebsmittel nummerieren bringt die Kennzeichen wieder in Einklang mit ihren Plätzen.	Déplacer un appareil ne change jamais son repère : la numérotation des appareils remet les repères en accord avec leurs emplacements.	Mover un dispositivo nunca cambia su designación: la numeración de dispositivos vuelve a ajustar las designaciones a sus lugares.
 Moving {}…	{} wird verschoben…	Déplacement de {}…	Moviendo {}…
+Multi-line	Mehrpolig	Multifilaire	Multifilar
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Allpolige Leistungssymbole und Leiter für die einpoligen Symbole der aktuellen Seite, auf einer neuen Seite	Symboles de puissance multifilaires et conducteurs pour les symboles unifilaires de la page courante, sur une nouvelle page	Símbolos de potencia multifilares y conductores para los símbolos unifilares de la página actual, en una página nueva
 Multiple copy	Mehrfach kopieren	Copie multiple	Copia múltiple
 Multiple copy…	Mehrfach kopieren…	Copie multiple…	Copia múltiple…
@@ -3331,6 +3335,8 @@ Report name (page heading)	Name der Auswertung (Seitenüberschrift)	Nom du rappo
 Report page	Berichtsseite	Page de rapport	Página de informe
 Report with all harness wires	Bericht mit allen Kabelbaum-Leitungen	Rapport avec tous les fils du faisceau	Informe con todos los hilos del mazo
 Representation	Darstellung	Représentation	Representación
+Representation {} added to macro {}	Darstellungsart {} zum Makro {} hinzugefügt	Type de représentation {} ajouté à la macro {}	Tipo de representación {} añadido a la macro {}
+Representation {} of macro {} replaced	Darstellungsart {} des Makros {} ersetzt	Type de représentation {} de la macro {} remplacé	Tipo de representación {} de la macro {} reemplazado
 Representations	Darstellungsarten	Représentations	Representaciones
 Request to join	Beitrittsanfrage	Demande d'adhésion	Solicitud de unión
 Requester	Antragsteller	Demandeur	Solicitante
@@ -3588,6 +3594,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Wählen Sie ein Projekt in der Liste	Sélectionnez un projet dans la liste	Seleccione un proyecto de la lista
 Select a report block.	Einen Auswertungsblock wählen.	Sélectionnez un bloc de rapports.	Seleccione un bloque de informes.
 Select a request.	Einen Antrag auswählen.	Sélectionnez une demande.	Seleccione una solicitud.
+Select a segment in the pre-planning pane	Ein Segment im Fenster Vorplanung wählen	Sélectionnez un segment dans le volet Préplanification	Seleccione un segmento en el panel Preplanificación
 Select a segment.	Ein Segment wählen.	Choisissez un segment.	Seleccione un segmento.
 Select a wire in the list or in the 3D view.	Wählen Sie einen Draht in der Liste oder in der 3D-Ansicht.	Sélectionnez un fil dans la liste ou dans la vue 3D.	Seleccione un cable en la lista o en la vista 3D.
 Select all	Alles auswählen	Tout sélectionner	Seleccionar todo
@@ -3980,6 +3987,7 @@ Tag placed by hand	Kennzeichen von Hand platziert	Repère placé manuellement	Id
 Tags shown as	BMK anzeigen als	Repères affichés	Identificadores mostrados como
 Take	Übernehmen	Reprendre	Tomar
 Take it	Übernehmen	Le prendre	Tomarla
+Take multi-line from the open page	Mehrpolig aus der offenen Seite übernehmen	Reprendre le multifilaire de la page ouverte	Tomar multifilar de la página abierta
 Take off all plastic covers	Alle Kunststoffabdeckungen abnehmen	Retirer tous les capots plastiques	Quitar todas las cubiertas de plástico
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Die Kunststoffabdeckungen aller Felder der Feldraster jedes Gehäuses abnehmen: die Rahmen, die Schienen und die Verdrahtung dahinter werden sichtbar; erneut, um alle wieder anzubringen	Retirer les capots plastiques de tous les champs des grilles de champs de chaque enveloppe : les cadres, les rails et le câblage derrière eux sont visibles ; à nouveau pour tous les reposer	Quitar las cubiertas de plástico de todos los campos de las retículas de campos de cada envolvente: se ven los bastidores, los carriles y el cableado detrás de ellos; de nuevo para colocarlas todas
 Take out a subproject	Teilprojekt auslagern	Extraire un sous-projet	Extraer un subproyecto
@@ -3992,10 +4000,13 @@ Take over cut lengths	Schnittlängen übernehmen	Reprendre les longueurs de coup
 Take over selected ({})	Ausgewählte übernehmen ({})	Reprendre la sélection ({})	Adoptar seleccionadas ({})
 Take over {} changes	{} Änderungen übernehmen	Reprendre {} modifications	Aplicar {} cambios
 Take page out of its option	Seite aus ihrer Option nehmen	Retirer la page de son option	Sacar la página de su opción
+Take pre-planning from the selected segment	Vorplanung aus dem gewählten Segment übernehmen	Reprendre la préplanification du segment sélectionné	Tomar la preplanificación del segmento seleccionado
 Take selection out of its option	Auswahl aus ihrer Option nehmen	Retirer la sélection de son option	Sacar la selección de su opción
+Take single-line from the open page	Einpolig aus der offenen Seite übernehmen	Reprendre l'unifilaire de la page ouverte	Tomar unifilar de la página abierta
 Take the acceptance back	Akzeptanz zurücknehmen	Annuler l'acceptation	Deshacer la aceptación
 Take the branch's	Die des Zweigs übernehmen	Prendre ceux de la branche	Tomar los de la rama
 Take the branch's changes into the project as one undo step	Die Änderungen des Zweigs als ein Rückgängig-Schritt ins Projekt übernehmen	Reprendre les modifications de la branche dans le projet en une seule étape d'annulation	Llevar los cambios de la rama al proyecto como un solo paso de deshacer
+Take the panel layout from the open mounting layout	Schaltschrankaufbau aus dem offenen Montageplan übernehmen	Reprendre l'implantation d'armoire de l'implantation ouverte	Tomar el diseño del armario de la distribución de montaje abierta
 Take the room out of the building; it stays where it stands	Raum aus dem Gebäude nehmen; er bleibt, wo er steht	Retirer la pièce du bâtiment ; elle reste où elle est	Sacar la sala del edificio; queda donde está
 Taken into the drawing: drawn faded	In die Zeichnung übernommen: blass dargestellt	Reprise dans le dessin : affichée en pâle	Adoptada en el dibujo: se muestra atenuada
 Takes over the layers of a settings scheme, e.g. exported from another project	Übernimmt die Ebenen eines Einstellungsschemas, z. B. aus einem anderen Projekt exportiert	Reprend les calques d'un schéma de paramètres, p. ex. exporté d'un autre projet	Adopta las capas de un esquema de ajustes, p. ej. exportado de otro proyecto
@@ -4198,6 +4209,7 @@ The machine translation runs beside the window; the Languages pane shows when it
 The macro library has no page macros (Macros › Save page as macro…).	Die Makrobibliothek hat keine Seitenmakros (Makros › Seite als Makro speichern…).	La bibliothèque de macros n'a pas de macros de page (Macros › Enregistrer la page comme macro…).	La biblioteca de macros no tiene macros de página (Macros › Guardar página como macro…).
 The macro {} is not a page macro	Das Makro {} ist kein Seitenmakro	La macro {} n'est pas une macro de page	La macro {} no es una macro de página
 The macro {} uses {} property definitions the project does not have:	Das Makro {} verwendet {} Eigenschaftsdefinitionen, die das Projekt nicht hat:	La macro {} utilise {} définitions de propriétés que le projet n'a pas :	La macro {} usa {} definiciones de propiedades que el proyecto no tiene:
+The macro's own drawing: save the selection or the page as a macro of the same name to replace it	Die eigene Zeichnung des Makros: Speichern Sie die Auswahl oder die Seite als Makro mit demselben Namen, um sie zu ersetzen	Le dessin propre à la macro : enregistrez la sélection ou la page comme macro du même nom pour le remplacer	El dibujo propio de la macro: guarde la selección o la página como macro con el mismo nombre para reemplazarlo
 The main project is closed: nothing can be copied into it.	Das Hauptprojekt ist geschlossen: Es kann nichts hineinkopiert werden.	Le projet principal est fermé : rien ne peut y être copié.	El proyecto principal está cerrado: no se puede copiar nada en él.
 The master library could not be read: {}	Die Stammbibliothek konnte nicht gelesen werden: {}	La bibliothèque maître n'a pas pu être lue : {}	No se pudo leer la biblioteca maestra: {}
 The master library has newer library items: check them before you synchronize	Die Stammbibliothek hat neuere Bibliothekselemente: Prüfen Sie sie, bevor Sie abgleichen	La bibliothèque maître a des éléments de bibliothèque plus récents : vérifiez-les avant de synchroniser	La biblioteca maestra tiene elementos de biblioteca más recientes: revíselos antes de sincronizar
@@ -4360,6 +4372,7 @@ The selected symbol as DXF drawing	Das ausgewählte Symbol als DXF-Zeichnung	Le 
 The selected symbols are drawn with {} now, a symbol of the project	Die ausgewählten Symbole sind jetzt mit {} gezeichnet, einem Symbol des Projekts	Les symboles sélectionnés sont maintenant dessinés avec {}, un symbole du projet	Los símbolos seleccionados se dibujan ahora con {}, un símbolo del proyecto
 The selected symbols changed while this dialog was open. Select them again.	Die ausgewählten Symbole haben sich geändert, während dieser Dialog offen war. Wählen Sie sie erneut aus.	Les symboles sélectionnés ont changé pendant que cette boîte de dialogue était ouverte. Sélectionnez-les à nouveau.	Los símbolos seleccionados cambiaron mientras este diálogo estaba abierto. Selecciónelos de nuevo.
 The selected symbols have different numbers of connection points	Die ausgewählten Symbole haben unterschiedlich viele Anschlüsse	Les symboles sélectionnés ont des nombres de points de connexion différents	Los símbolos seleccionados tienen distintos números de puntos de conexión
+The selection, or the whole page when nothing is selected	Die Auswahl, oder die ganze Seite, wenn nichts gewählt ist	La sélection, ou toute la page si rien n'est sélectionné	La selección, o toda la página si no hay nada seleccionado
 The service answered with an error ({}): {}	Der Dienst antwortete mit einem Fehler ({}): {}	Le service a répondu par une erreur ({}) : {}	El servicio respondió con un error ({}): {}
 The service answered with an error: {}	Der Dienst antwortete mit einem Fehler: {}	Le service a répondu par une erreur : {}	El servicio respondió con un error: {}
 The service cannot be reached: {}	Der Dienst ist nicht erreichbar: {}	Le service est injoignable : {}	No se puede acceder al servicio: {}

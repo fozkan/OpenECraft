@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Lichtstroom
 MTTFd (years)	MTTFd (jaar)
 Machine	Machine
+Macro	Macro
 Macro name	Macronaam
 Macro of the library (default: its only macro)	Macro van de bibliotheek (standaard: de enige macro)
 Main	Hoofd
@@ -715,6 +716,7 @@ Report blocks	Rapportblokken
 Report data and visual inspection	Rapportgegevens en visuele inspectie
 Report: {}	Rapport: {}
 Reports	Rapporten
+Representation types	Weergavetypen
 Represented by	Vertegenwoordigd door
 Required	Vereist
 Required illuminance	Vereiste verlichtingssterkte
@@ -915,6 +917,7 @@ Unknown function definition: {}	Onbekende functiedefinitie: {}
 Unknown kind of library item: {}	Onbekende soort bibliotheekitem: {}
 Unknown kind of library item: {} (kinds: {})	Onbekende soort bibliotheekitem: {} (soorten: {})
 Unknown language: {}	Onbekende taal: {}
+Unknown macro	Onbekende macro
 Unknown macro box	Onbekend macrokader
 Unknown name {} in the formula	Onbekende naam {} in de formule
 Unknown node: {}	Onbekend knooppunt: {}

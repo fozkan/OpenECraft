@@ -398,6 +398,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Strumień świetlny
 MTTFd (years)	MTTFd (lata)
 Machine	Maszyna
+Macro	Makro
 Macro name	Nazwa makra
 Macro of the library (default: its only macro)	Makro z biblioteki (domyślnie: jej jedyne makro)
 Main	Główny
@@ -719,6 +720,7 @@ Report blocks	Bloki raportów
 Report data and visual inspection	Dane protokołu i oględziny
 Report: {}	Raport: {}
 Reports	Raporty
+Representation types	Typy reprezentacji
 Represented by	Reprezentowany przez
 Required	Wymagany
 Required illuminance	Wymagane natężenie oświetlenia
@@ -920,6 +922,7 @@ Unknown function definition: {}	Nieznana definicja funkcji: {}
 Unknown kind of library item: {}	Nieznany rodzaj elementu biblioteki: {}
 Unknown kind of library item: {} (kinds: {})	Nieznany rodzaj elementu biblioteki: {} (rodzaje: {})
 Unknown language: {}	Nieznany język: {}
+Unknown macro	Nieznane makro
 Unknown macro box	Nieznana ramka makra
 Unknown name {} in the formula	Nieznana nazwa {} w formule
 Unknown node: {}	Nieznany węzeł: {}

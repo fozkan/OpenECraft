@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Світловий потік
 MTTFd (years)	MTTFd (роки)
 Machine	Машина
+Macro	Макрос
 Macro name	Назва макросу
 Macro of the library (default: its only macro)	Макрос бібліотеки (за замовчуванням: її єдиний макрос)
 Main	Головн.
@@ -715,6 +716,7 @@ Report blocks	Блоки звітів
 Report data and visual inspection	Дані протоколу та візуальний огляд
 Report: {}	Звіт: {}
 Reports	Звіти
+Representation types	Типи подання
 Represented by	Представник
 Required	Потрібно
 Required illuminance	Потрібна освітленість
@@ -916,6 +918,7 @@ Unknown function definition: {}	Невідоме визначення функц
 Unknown kind of library item: {}	Невідомий вид елемента бібліотеки: {}
 Unknown kind of library item: {} (kinds: {})	Невідомий вид елемента бібліотеки: {} (види: {})
 Unknown language: {}	Невідома мова: {}
+Unknown macro	Невідомий макрос
 Unknown macro box	Невідома рамка макросу
 Unknown name {} in the formula	Невідома назва {} у формулі
 Unknown node: {}	Невідомий вузол: {}

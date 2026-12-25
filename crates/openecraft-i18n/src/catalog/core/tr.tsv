@@ -1122,7 +1122,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Makine (örnek tanımlayıcılar)
 Machine frame	Makine şasisi
 Machine number	Makine numarası
-Macro	Makro
 Macro {} has no variant {}	{0} makrosunun {1} varyantı yok
 Magnetic sensor	Manyetik sensör
 Magnetic trip current	Manyetik açma akımı
@@ -1827,7 +1826,6 @@ Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report scheme {} comes from standard {}, further down the list than {}	Rapor düzeni {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
-Representation types	Gösterim türleri
 Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 3 kutuplu + N (RCBO)
@@ -2504,7 +2502,6 @@ Unknown handle: {}	Bilinmeyen tutma noktası: {}
 Unknown job {}	Bilinmeyen iş emri {}
 Unknown kind of furniture: {}	Bilinmeyen mobilya türü: {}
 Unknown letter-code class: {}	Bilinmeyen harf kodu sınıfı: {}
-Unknown macro	Bilinmeyen makro
 Unknown mounting point: {}	Bilinmeyen montaj noktası: {}
 Unknown object: {}	Bilinmeyen nesne: {}
 Unknown revision	Bilinmeyen revizyon

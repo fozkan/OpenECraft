@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Flusso luminoso
 MTTFd (years)	MTTFd (anni)
 Machine	Macchina
+Macro	Macro
 Macro name	Nome macro
 Macro of the library (default: its only macro)	Macro della libreria (predefinito: la sua unica macro)
 Main	Princ.
@@ -715,6 +716,7 @@ Report blocks	Blocchi di report
 Report data and visual inspection	Dati del rapporto ed esame a vista
 Report: {}	Report: {}
 Reports	Report
+Representation types	Tipi di rappresentazione
 Represented by	Rappresentato da
 Required	Richiesto
 Required illuminance	Illuminamento richiesto
@@ -916,6 +918,7 @@ Unknown function definition: {}	Definizione di funzione sconosciuta: {}
 Unknown kind of library item: {}	Tipo di elemento di libreria sconosciuto: {}
 Unknown kind of library item: {} (kinds: {})	Tipo di elemento di libreria sconosciuto: {} (tipi: {})
 Unknown language: {}	Lingua sconosciuta: {}
+Unknown macro	Macro sconosciuta
 Unknown macro box	Riquadro macro sconosciuto
 Unknown name {} in the formula	Nome {} sconosciuto nella formula
 Unknown node: {}	Nodo sconosciuto: {}

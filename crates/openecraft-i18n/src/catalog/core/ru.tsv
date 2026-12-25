@@ -1122,7 +1122,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Машина (примеры идентификаторов)
 Machine frame	Станина машины
 Machine number	Номер машины
-Macro	Макрос
 Macro {} has no variant {}	У макроса {} нет варианта {}
 Magnetic sensor	Магнитный датчик
 Magnetic trip current	Ток срабатывания электромагнитного расцепителя
@@ -1828,7 +1827,6 @@ Report kind	Вид отчёта
 Report pages	Листы отчётов
 Report scheme {} comes from standard {}, further down the list than {}	Схема отчёта {} взята из стандарта {}, ниже по списку, чем {}
 Report {} is not available: the plugin that provides it is not loaded	Отчёт {} недоступен: плагин, который его предоставляет, не загружен
-Representation types	Типы представления
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматический выключатель дифференциального тока 1-полюсный + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Автоматический выключатель дифференциального тока 2-полюсный (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Автоматический выключатель дифференциального тока 3-полюсный + N (RCBO)
@@ -2506,7 +2504,6 @@ Unknown handle: {}	Неизвестная точка захвата: {}
 Unknown job {}	Неизвестное задание {}
 Unknown kind of furniture: {}	Неизвестный вид мебели: {}
 Unknown letter-code class: {}	Неизвестный класс буквенного кода: {}
-Unknown macro	Неизвестный макрос
 Unknown mounting point: {}	Неизвестная точка монтажа: {}
 Unknown object: {}	Неизвестный объект: {}
 Unknown revision	Неизвестная ревизия

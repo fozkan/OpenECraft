@@ -1123,7 +1123,6 @@ MTTFd	MTTFd
 Machine (example identifiers)	Machine (voorbeeldaanduidingen)
 Machine frame	Machineframe
 Machine number	Machinenummer
-Macro	Macro
 Macro {} has no variant {}	Macro {} heeft geen variant {}
 Magnetic sensor	Magnetische sensor
 Magnetic trip current	Magnetische uitschakelstroom
@@ -1831,7 +1830,6 @@ Report kind	Rapportsoort
 Report pages	Rapportpagina's
 Report scheme {} comes from standard {}, further down the list than {}	Rapportschema {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
-Representation types	Weergavetypen
 Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aardlekautomaat 2-polig (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Aardlekautomaat 3-polig + N (RCBO)
@@ -2509,7 +2507,6 @@ Unknown handle: {}	Onbekend grijppunt: {}
 Unknown job {}	Onbekende opdracht {}
 Unknown kind of furniture: {}	Onbekend soort meubel: {}
 Unknown letter-code class: {}	Onbekende lettercodeklasse: {}
-Unknown macro	Onbekende macro
 Unknown mounting point: {}	Onbekend montagepunt: {}
 Unknown object: {}	Onbekend object: {}
 Unknown revision	Onbekende revisie

@@ -394,6 +394,7 @@ Luminaires without a light distribution and without a luminous flux stay dark: {
 Luminous flux	Flux luminos
 MTTFd (years)	MTTFd (ani)
 Machine	Mașină
+Macro	Macro
 Macro name	Nume macro
 Macro of the library (default: its only macro)	Macro-ul bibliotecii (implicit: singurul ei macro)
 Main	Principal
@@ -715,6 +716,7 @@ Report blocks	Blocuri de raport
 Report data and visual inspection	Datele raportului și examinare vizuală
 Report: {}	Raport: {}
 Reports	Rapoarte
+Representation types	Tipuri de reprezentare
 Represented by	Reprezentat de
 Required	Necesar
 Required illuminance	Iluminare necesară
@@ -916,6 +918,7 @@ Unknown function definition: {}	Definiție de funcție necunoscută: {}
 Unknown kind of library item: {}	Tip de element de bibliotecă necunoscut: {}
 Unknown kind of library item: {} (kinds: {})	Tip de element de bibliotecă necunoscut: {} (tipuri: {})
 Unknown language: {}	Limbă necunoscută: {}
+Unknown macro	Macro necunoscut
 Unknown macro box	Casetă macro necunoscută
 Unknown name {} in the formula	Nume necunoscut {} în formulă
 Unknown node: {}	Nod necunoscut: {}

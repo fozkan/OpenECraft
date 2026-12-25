@@ -17,6 +17,8 @@ use egui::{vec2, RichText};
 pub(crate) use openecraft_panes::app::engineering::*;
 use openecraft_panes::app::engineering::steps::{self, Open, Step};
 
+mod representations;
+
 impl App {
     /// Opens the save dialog for the selection (window macro) or the page (page macro).
     pub(super) fn save_as_macro(&mut self, whole_page: bool) {
@@ -43,11 +45,11 @@ impl App {
             }
         } else if accept {
             match insert_center_step(&mut self.session, InsertStep::TakeProperties(m.clone())) {
-                Ok(_) => self.window_macro_ready(m),
+                Ok(_) => self.window_macro_ready(ctx, m),
                 Err(e) => self.notify_warning(ctx, e),
             }
         } else {
-            self.window_macro_ready(m);
+            self.window_macro_ready(ctx, m);
         }
     }
 
@@ -59,7 +61,7 @@ impl App {
         match insert_center_step(&mut self.session, InsertStep::Macro(page, m.clone(), self.eng.macro_values.clone())) {
             Ok(Done::Missing(missing)) => self.eng.accepting = Some((m, missing)),
             Ok(Done::Page(at)) => self.macro_page_inserted(ctx, &m, at),
-            Ok(_) => self.window_macro_ready(m),
+            Ok(_) => self.window_macro_ready(ctx, m),
             Err(e) => self.notify_warning(ctx, e),
         }
     }
@@ -69,7 +71,10 @@ impl App {
         self.notify(ctx, tr_fmt!("Page macro {} inserted as page {}", m.name, self.session.prj.pages[at].name));
     }
 
-    fn window_macro_ready(&mut self, m: Macro) {
+    fn window_macro_ready(&mut self, ctx: &egui::Context, m: Macro) {
+        if self.place_on_mounting(ctx, &m, &self.eng.macro_values.clone()) {
+            return;
+        }
         let m = match self.session.prj.pages.get(self.session.page) {
             Some(page) => m.for_page(page),
             None => m,
@@ -192,6 +197,7 @@ impl App {
         let mut action = None;
         let can_save_selection = !self.editor.selection.is_empty() && self.session.prj.pages[self.session.page].kind == PageKind::Schematic;
         let mut save = None;
+        let mut take = None;
         ui.scope(|ui| {
             toolbar(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -292,6 +298,7 @@ impl App {
                     });
                     return;
                 };
+                let source = self.representation_source();
                 let values = &mut self.eng.macro_values;
                 let variant = &mut self.eng.macro_variant;
                 let m = &mut self.macro_lib.macros[i];
@@ -337,6 +344,7 @@ impl App {
                             }
                         });
                         ui.weak(shown.summary());
+                        take = representations::card(ui, m, &source).map(|key| (i, key));
                     });
                     ui.add_space(6.0);
                     card(ui, |ui| {
@@ -412,6 +420,9 @@ impl App {
         });
         if let Some(whole_page) = save {
             self.save_as_macro(whole_page);
+        }
+        if let Some((i, key)) = take {
+            self.add_macro_representation(ctx, i, key);
         }
         match action {
             Some(MacroAction::Insert(i)) => self.insert_listed_macro(ctx, i),

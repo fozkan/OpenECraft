@@ -3978,6 +3978,35 @@ fn the_views_of_the_layout_draw_nothing_dark_on_the_canvas_of_the_dark_theme() {
 }
 
 #[test]
+fn the_panel_layout_of_a_native_macro_is_placed_once_where_it_is_clicked() {
+    let mut prj = Project { next_id: 10, ..Default::default() };
+    prj.layout.enclosures.push(Enclosure { mounting_origin: Some([0.0; 3]), ..Default::default() });
+    let an = Analysis::build(&prj);
+    let device = PanelItem { id: 1, kind: ItemKind::Device, tag: "-K7".into(), w: 20.0, h: 80.0, ..Default::default() };
+    let mut ui = PanelUi::default();
+    ui.place_macro(&prj, 0, panel::PanelMacro { name: "Motor".into(), items: vec![device], ..Default::default() });
+    assert!(matches!(&ui.tool, Tool::PlaceMacro(m) if m.name == "Motor"));
+    (ui.offset, ui.zoom, ui.fit_pending) = (egui::Vec2::ZERO, 1.0, false);
+    let ctx = egui::Context::default();
+    let at = egui::pos2(300.0, 200.0);
+    for (t, events) in [
+        vec![egui::Event::PointerMoved(at)],
+        vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: true, modifiers: Default::default() }],
+        vec![egui::Event::PointerButton { pos: at, button: PointerButton::Primary, pressed: false, modifiers: Default::default() }],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), time: Some(t as f64 * 0.05), events, ..Default::default() };
+        ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &an, &PartsDb::default())).textures_delta.clear();
+    }
+    let e = &prj.layout.enclosures[0];
+    // No device -K7 waits in the schematic: the item is placed as an accessory of the macro's group.
+    assert_eq!((e.items.len(), e.groups.iter().map(|g| g.source.as_str()).collect::<Vec<_>>()), (1, vec!["Motor"]));
+    assert_eq!(ui.tool, Tool::Select, "placed once");
+}
+
+#[test]
 fn the_context_menu_of_a_cable_duct_hides_the_covers_of_all_ducts() {
     let mut prj = openecraft_core::sample::demo_project();
     let an = Analysis::build(&prj);

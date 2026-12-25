@@ -75,6 +75,8 @@ pub enum Tool {
     Accessory(String),
     /// 3D macro of this name.
     Macro(String),
+    /// The panel layout of a native macro, its placeholders filled in (roadmap 4.2): placed once.
+    PlaceMacro(Box<panel::PanelMacro>),
     /// Routing path over the mounting plate: click the corners.
     RoutingPath,
     /// Routing reservation over the mounting plate: click two corners.
@@ -3762,6 +3764,15 @@ impl PanelUi {
         }
     }
 
+    /// Shows enclosure `i` with the tool that places the panel layout `m` of a native macro at the next click.
+    pub fn place_macro(&mut self, prj: &Project, i: usize, m: panel::PanelMacro) {
+        self.show_enclosure(prj, i);
+        self.view = View::Front;
+        self.face = m.face;
+        self.status = tr_fmt!("Click where the macro {} goes", m.name);
+        self.set_tool(Tool::PlaceMacro(Box::new(m)));
+    }
+
     /// Shows the site: its site plan, or all of the plant when the 3D view is shown.
     pub fn show_site(&mut self) {
         self.show_site_plan(None);
@@ -4830,10 +4841,16 @@ impl PanelUi {
                     }
                 }
             }
-            Tool::Macro(name) => {
+            tool @ (Tool::Macro(_) | Tool::PlaceMacro(_)) => {
                 if let (true, Some(sn)) = (resp.clicked_by(PointerButton::Primary), snapped) {
                     let prj = prj.write();
-                    if let Some(m) = panel::all_macros(prj).into_iter().find(|m| m.name == name) {
+                    let once = matches!(tool, Tool::PlaceMacro(_));
+                    let m = match tool {
+                        Tool::PlaceMacro(m) => Some(*m),
+                        Tool::Macro(name) => panel::all_macros(prj).into_iter().find(|m| m.name == name),
+                        _ => None,
+                    };
+                    if let Some(m) = m {
                         for it in m.items.iter().filter(|i| !i.part.is_empty()) {
                             if db.get(&it.part).is_some() {
                                 parts::ensure_in_project(prj, db, &it.part);
@@ -4842,6 +4859,9 @@ impl PanelUi {
                         let ids = panel::insert_macro(prj, ei, &m, self.face, sn);
                         self.selection = ids.into_iter().collect();
                         self.status = tr_fmt!("3D macro {} inserted", m.title());
+                        if once {
+                            self.set_tool(Tool::Select);
+                        }
                     }
                 }
             }
