@@ -45,7 +45,8 @@ fn pages_side_by_side_and_unicode() {
 
 #[test]
 fn characters_beyond_the_basic_plane() {
-    assert_eq!(dxf_text("Ω \u{1F600}"), "\\U+03A9 ?");
+    // The code has four digits: a surrogate pair.
+    assert_eq!(dxf_text("Ω \u{1F600}"), "\\U+03A9 \\U+D83D\\U+DE00");
 }
 
 #[test]
@@ -531,7 +532,7 @@ fn junction_dots_are_filled_and_rings_stay_open() {
     let prj = junction_page(TeeStyle::Dot, false);
     let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[0], false);
     let geo = crate::dxf_geometry::geometry(&dxf).unwrap().0;
-    let circles = geo.iter().filter(|g| matches!(g.1, crate::dxf_geometry::Geo::Circle(..))).count();
+    let circles = geo.iter().filter(|g| matches!(g.1.clone().plain(), crate::dxf_geometry::Geo::Circle(..))).count();
     assert_eq!(circles, frame_circles.len() + frame_donuts.len() + 2 + 1);
 }
 
@@ -697,7 +698,7 @@ fn an_unsupported_object_of_a_symbol_is_reported_as_skipped() {
 }
 
 #[test]
-fn symbol_and_pin_fields_and_marker_text_have_height_one() {
+fn symbol_and_pin_fields_have_height_one() {
     let p = crate::geom::p;
     let u = crate::model::symlib::UserSymbol {
         key: "dxf_height".into(),
@@ -710,11 +711,10 @@ fn symbol_and_pin_fields_and_marker_text_have_height_one() {
     assert!(!dxf.contains("40\n2.5000\n"));
     assert!(dxf.contains("40\n1.0000\n1\n\n3\nNAME\n2\nNAME\n70\n1\n"));
     assert!(dxf.contains("40\n1.0000\n1\n\n3\nDESIGNATION\n2\nDESIGNATION\n70\n1\n"), "pin fields");
-    assert!(dxf.contains("40\n1.0000\n1\nSYMBOL\n"), "marker text");
 }
 
 #[test]
-fn the_symbol_block_sits_below_the_objects_and_is_inserted_at_its_centre() {
+fn the_symbol_block_sits_above_the_objects_and_is_inserted_at_its_centre() {
     let p = crate::geom::p;
     let u = crate::model::symlib::UserSymbol {
         key: "dxf_block".into(),
@@ -723,8 +723,12 @@ fn the_symbol_block_sits_below_the_objects_and_is_inserted_at_its_centre() {
         ..Default::default()
     };
     let dxf = symbol_dxf(&u);
-    // The lowest object is at y 0 (DXF y 0): the block's top edge is 10 mm lower; its centre is the insertion point.
-    assert!(dxf.contains("2\nOEC_SYMBOL\n10\n10.5000\n20\n-42.5000\n"), "{dxf}");
+    // The highest object is at y 0: the last field is 10 mm higher; the centre of the fields is the insertion point.
+    assert!(dxf.contains("2\nOEC_SYMBOL\n10\n10.5000\n20\n43.7500\n"), "{dxf}");
+    // The block draws nothing: its definition holds hidden fields only.
+    let block = dxf.split("0\nBLOCK\n8\n0\n2\nOEC_SYMBOL\n").nth(1).unwrap().split("0\nENDBLK").next().unwrap();
+    assert_eq!(block.matches("0\nATTDEF\n").count(), crate::dxf::SYMBOL_FIELDS.len());
+    assert!(!block.contains("0\nLINE\n") && !block.contains("0\nTEXT\n"), "{block}");
 }
 
 #[test]
@@ -740,7 +744,7 @@ fn a_dynamic_text_comes_back_as_a_field_of_its_kind() {
         ..Default::default()
     };
     let dxf = symbol_dxf(&u);
-    assert!(dxf.contains("2\nOEC_TEXT\n"));
+    assert!(dxf.contains("1\n<CONNECTION POINT 2>\n"), "a TEXT with the token");
     let mut back = crate::model::symlib::UserSymbol { key: "dxf_field".into(), name: "file".into(), ..Default::default() };
     crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
     assert_eq!(back.prims, vec![field]);
@@ -768,17 +772,45 @@ fn an_attribute_block_comes_back_with_its_rows_and_layout() {
         ..Default::default()
     };
     let dxf = symbol_dxf(&u);
-    assert!(dxf.contains("2\nOEC_BLOCK\n"));
+    assert!(dxf.contains("1\n<PROPERTY DESIGNATION>\n") && dxf.contains("1\nMotor\n") && !dxf.contains("OEC_BLOCK"), "one TEXT a row");
     let mut back = crate::model::symlib::UserSymbol { key: "dxf_block_rows".into(), name: "file".into(), ..Default::default() };
     crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
-    assert!(back.prims.contains(&Prim::PropertyBlock(block)), "{:?}", back.prims);
+    let row = |i: usize| block.row_pos(i, block.rows.len());
+    let color = Some([10, 20, 30]);
+    assert_eq!(back.prims, vec![
+        Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property("DESIGNATION".into())], pos: row(0), step: p(0.0, 0.0), size: 1.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color }),
+        Prim::Text { pos: row(1), text: "Motor".into(), size: 1.5, anchor: Anchor::Left, angle: None, color },
+        Prim::Field { kind: FieldKind::Tag, pos: row(2), size: 1.5, anchor: Anchor::Left, angle: None },
+    ]);
 }
 
 #[test]
-fn logic_blocks_show_a_marker_box_in_their_definition() {
+fn texts_and_attribute_blocks_are_no_blocks_of_the_drawing() {
     let dxf = symbol_dxf(&crate::model::symlib::UserSymbol { key: "dxf_markers".into(), name: "Markers".into(), ..Default::default() });
-    assert!(dxf.contains("\n1\nTEXT\n72\n1\n"), "text block marker");
-    assert!(dxf.contains("\n1\nBLOCK\n72\n1\n"), "attribute block marker");
+    // OEC_TEXT is a layer name here; no block of that name is defined.
+    assert!(dxf.match_indices("\n2\nOEC_TEXT\n").all(|(i, _)| dxf[..i].ends_with("LAYER")) && !dxf.contains("\n2\nOEC_BLOCK\n"), "only the pin, symbol and picture blocks");
+}
+
+#[test]
+fn every_field_kind_and_property_is_written_as_its_token_and_comes_back() {
+    use crate::symbols::{Anchor, FieldKind, Prim};
+    let p = crate::geom::p;
+    let kinds = [FieldKind::Tag, FieldKind::TagName, FieldKind::Label, FieldKind::FunctionText, FieldKind::Pin(1), FieldKind::Product(2)];
+    let prims: Vec<Prim> = kinds.iter().enumerate().map(|(i, kind)| Prim::Field { kind: *kind, pos: p(i as f32 * 4.0, 0.0), size: 2.0, anchor: Anchor::Left, angle: None }).collect();
+    let u = crate::model::symlib::UserSymbol {
+        key: "dxf_tokens".into(),
+        name: "Tokens".into(),
+        prims: prims.clone(),
+        pins: vec![crate::symlib::UserPin { pos: p(0.0, 0.0), label: "1".into(), ..Default::default() }],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    for token in ["<DEVICE TAG>", "<DEVICE NAME ONLY>", "<LABEL>", "<FUNCTION TEXT>", "<CONNECTION POINT 1>", "<PRODUCT DESIGNATION LEVELS 2>"] {
+        assert!(dxf.contains(&format!("1\n{token}\n")), "{token}");
+    }
+    let mut back = crate::model::symlib::UserSymbol { key: "dxf_tokens".into(), name: "file".into(), ..Default::default() };
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+    assert_eq!(back.prims, prims);
 }
 
 #[test]
@@ -993,9 +1025,10 @@ fn blocks_that_multiply_or_measures_that_are_not_finite_are_refused() {
     assert!(crate::dxf_geometry::symbol_parts(&bomb).is_err());
     let filled = Prim::Circle { c: p(4.0, 4.0), r: 2.5, fill: true, color: None };
     let dxf = symbol_dxf(&UserSymbol { key: "dxf_inf".into(), prims: vec![filled], ..Default::default() });
-    assert!(dxf.contains("\"r\":2.5"));
-    let parts = crate::dxf_geometry::symbol_parts(&dxf.replace("\"r\":2.5", "\"r\":1e300")).expect("a DXF drawing");
-    assert!(!parts.prims.is_empty() && parts.prims.iter().all(|x| !matches!(x, Prim::Circle { r, .. } if !r.is_finite())), "read as it is drawn: {:?}", parts.prims);
+    let at = dxf.find("\n72\n2\n10\n").expect("the arc centre") + "\n72\n2\n10\n".len();
+    let end = at + dxf[at..].find('\n').unwrap();
+    let parts = crate::dxf_geometry::symbol_parts(&format!("{}1e39{}", &dxf[..at], &dxf[end..])).expect("a DXF drawing");
+    assert!(parts.prims.is_empty() && parts.skipped == 1, "a graphic that is not finite is not read: {:?}", parts.prims);
 }
 
 #[test]
@@ -1026,4 +1059,322 @@ fn a_dxf_drawing_is_scaled_to_the_width_and_keeps_its_proportions() {
     let low = crate::dxf_geometry::drawing_symbol(&[], "Part", DXF, 20.0, Some(5.0), Vec::new()).unwrap();
     assert!(matches!(&low.prims[1], Prim::Circle { r, .. } if (r - 1.0).abs() < 1e-3));
     assert!(crate::dxf_geometry::drawing_symbol(&[], "Part", "no drawing", 20.0, None, Vec::new()).is_err());
+}
+
+#[test]
+fn outlines_keep_their_colour_width_and_fill() {
+    let prims = vec![
+        Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: Some([255, 0, 0]), width: 0.25 },
+        Prim::Poly { pts: vec![p(0.0, 0.0), p(5.0, 0.0), p(0.0, 5.0)], closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0 },
+        Prim::Circle { c: p(20.0, 0.0), r: 2.0, fill: false, color: Some([0, 128, 0]) },
+    ];
+    let u = UserSymbol { key: "dxf_outline".into(), name: "Outline".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    // Drawn as objects the CAD program shows (a SOLID for the fill), not kept only in the JSON of the symbol.
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("0\nSOLID\n") && dxf.contains("420\n") && dxf.contains("370\n25\n"), "{dxf}");
+    assert_eq!(round_trip(&u).prims, prims);
+}
+
+#[test]
+fn a_filled_circle_is_a_solid_hatch_and_comes_back_filled() {
+    let u = UserSymbol {
+        key: "dxf_dot".into(),
+        name: "Dot".into(),
+        prims: vec![Prim::Circle { c: p(20.0, 5.0), r: 2.0, fill: true, color: Some([255, 0, 0]) }],
+        pins: vec![pin(0.0, 0.0, "1", "")],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("0\nHATCH\n") && dxf.contains("2\nSOLID\n") && !dxf.contains("0\nPOLYLINE\n"), "{dxf}");
+    assert_eq!(round_trip(&u).prims, u.prims);
+}
+
+#[test]
+fn a_filled_polygon_of_five_corners_is_a_solid_hatch_and_comes_back_filled() {
+    let pts = vec![p(0.0, 0.0), p(6.0, 0.0), p(7.0, 4.0), p(3.0, 7.0), p(-1.0, 4.0)];
+    let u = UserSymbol {
+        key: "dxf_pent".into(),
+        name: "Pentagon".into(),
+        prims: vec![Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0 }],
+        pins: vec![pin(0.0, 0.0, "1", "")],
+        ..Default::default()
+    };
+    let dxf = symbol_dxf(&u);
+    assert!(dxf.contains("0\nHATCH\n") && !dxf.contains("0\nPOLYLINE\n"), "{dxf}");
+    assert_eq!(round_trip(&u).prims, u.prims);
+}
+
+#[test]
+fn a_cad_hatch_with_rounded_corners_is_one_filled_polygon() {
+    // A rectangle of 20 × 14 with two corners rounded outwards and one cut inwards (a clockwise bulge).
+    let dxf = "0\nSECTION\n2\nENTITIES\n0\nHATCH\n8\n0\n62\n1\n10\n0.0\n20\n0.0\n30\n0.0\n2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n6\n72\n1\n73\n1\n93\n7\n\
+               10\n0.0\n20\n0.0\n42\n0.0\n10\n15.0\n20\n0.0\n42\n0.41421356\n10\n20.0\n20\n5.0\n42\n0.0\n10\n20.0\n20\n9.0\n42\n0.41421356\n\
+               10\n15.0\n20\n14.0\n42\n0.0\n10\n5.0\n20\n14.0\n42\n-0.41421356\n10\n0.0\n20\n9.0\n42\n0.0\n97\n0\n75\n0\n76\n1\n98\n0\n0\nENDSEC\n0\nEOF\n";
+    let parts = crate::dxf_geometry::symbol_parts(dxf).expect("a DXF drawing");
+    let [Prim::Poly { pts, closed: true, fill: true, color: Some([255, 0, 0]), .. }] = parts.prims.as_slice() else {
+        panic!("one filled polygon: {:?}", parts.prims);
+    };
+    let area = pts.iter().zip(pts.iter().cycle().skip(1)).map(|(a, b)| a.x * b.y - b.x * a.y).sum::<f32>().abs() / 2.0;
+    let quarter = std::f32::consts::PI * 25.0 / 4.0;
+    let expected = 20.0 * 14.0 - 2.0 * (25.0 - quarter) - quarter;
+    assert!((area - expected).abs() < 0.2, "{area} instead of {expected}");
+    assert!(pts.iter().zip(pts.iter().cycle().skip(1)).all(|(a, b)| a.dist(*b) > 1e-3), "a corner twice: {pts:?}");
+}
+
+/// The graphics of the symbol read from a drawing with these entities (codes and values by blanks).
+fn drawn(entities: &[&str]) -> Vec<Prim> {
+    let codes = entities.iter().flat_map(|e| e.split_whitespace()).map(|x| format!("{x}\n")).collect::<String>();
+    let dxf = format!("0\nSECTION\n2\nENTITIES\n{codes}0\nENDSEC\n0\nEOF\n");
+    crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").prims
+}
+
+#[test]
+fn an_outline_and_the_hatch_in_it_are_one_graphic_in_the_colour_of_the_hatch() {
+    let circle = "0 CIRCLE 8 0 62 1 10 5.0 20 5.0 40 5.0";
+    let round = "0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 1 93 1 72 2 10 5.0 20 5.0 40 5.0 50 0.0 51 360.0 73 1 97 0 75 0 76 1 98 0";
+    let prims = drawn(&[circle, round]);
+    assert!(matches!(prims.as_slice(), [Prim::Circle { fill: true, color: Some([0, 0, 255]), .. }]), "{prims:?}");
+    // An outline over the hatch shows in its own colour: both stay.
+    let prims = drawn(&[round, circle]);
+    assert!(matches!(prims.as_slice(), [Prim::Circle { fill: true, .. }, Prim::Circle { fill: false, color: Some([255, 0, 0]), .. }]), "{prims:?}");
+    // The hatch begins at another corner and runs the other way round; the width is that of the outline.
+    let rect = "0 LWPOLYLINE 8 0 62 1 370 50 90 4 70 1 10 0.0 20 0.0 10 9.0 20 0.0 10 9.0 20 4.0 10 0.0 20 4.0";
+    let fill = "0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 2 72 0 73 1 93 4 10 9.0 20 4.0 10 9.0 20 0.0 10 0.0 20 0.0 10 0.0 20 4.0 97 0 75 0 76 1 98 0";
+    let prims = drawn(&[rect, fill]);
+    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: Some([0, 0, 255]), width, .. }] if *width == 0.5), "{prims:?}");
+}
+
+#[test]
+fn a_rounded_outline_is_one_polygon_and_merges_with_its_hatch() {
+    let corners = "10 0.0 20 0.0 42 0.0 10 15.0 20 0.0 42 0.41421356 10 20.0 20 5.0 42 0.0 10 20.0 20 14.0 42 0.0 10 0.0 20 14.0 42 0.0";
+    let outline = format!("0 LWPOLYLINE 8 0 90 5 70 1 {corners}");
+    let fill = format!("0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 2 72 1 73 1 93 5 {corners} 97 0 75 0 76 1 98 0");
+    let prims = drawn(&[&outline]);
+    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: false, .. }]), "{prims:?}");
+    let prims = drawn(&[&outline, &fill]);
+    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: Some([0, 0, 255]), .. }]), "{prims:?}");
+}
+
+#[test]
+fn a_hatch_of_another_size_stays_beside_the_outline() {
+    let prims = drawn(&[
+        "0 CIRCLE 8 0 10 5.0 20 5.0 40 5.0",
+        "0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 1 93 1 72 2 10 5.0 20 5.0 40 3.0 50 0.0 51 360.0 73 1 97 0 75 0 76 1 98 0",
+    ]);
+    assert_eq!(prims.len(), 2, "{prims:?}");
+}
+
+#[test]
+fn the_symbol_block_sits_above_the_texts_too() {
+    use crate::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, PropertyBlock};
+    let p = crate::geom::p;
+    let rows = vec![BlockRow::Property("DESIGNATION".into()), BlockRow::Text("Motor".into()), BlockRow::Field(FieldKind::Tag)];
+    let block = PropertyBlock { rows, pos: p(0.0, -26.0), step: p(0.0, -5.0), size: 3.0, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
+    let turned = Prim::Text { pos: p(0.0, -20.0), text: "A long text upwards".into(), size: 3.0, anchor: Anchor::Center, angle: Some(90.0), color: None };
+    let half = crate::text::drawn_width("A long text upwards", 3.0, false) / 2.0;
+    let field = Prim::Field { kind: FieldKind::Label, pos: p(0.0, -30.0), size: 3.0, anchor: Anchor::Left, angle: None };
+    // The height each text reaches at least, in the drawing (y up).
+    for (prim, highest) in [(Prim::PropertyBlock(block), 36.0), (turned, 20.0 + half), (field, 30.0)] {
+        let line = Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: None, width: 0.0 };
+        let dxf = symbol_dxf(&crate::model::symlib::UserSymbol { key: "dxf_above".into(), name: "Above".into(), prims: vec![line, prim.clone()], ..Default::default() });
+        let y: f32 = dxf.split("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_SYMBOL\n10\n").nth(1).unwrap().lines().nth(2).unwrap().parse().unwrap();
+        // The insertion point is 33.75 mm above the last field, that 10 mm above the highest object.
+        let bottom = y - 33.75;
+        assert!(bottom >= highest + 10.0 && bottom < highest + 14.0, "{prim:?}: {bottom} above {highest}");
+    }
+}
+
+#[test]
+fn black_and_white_graphics_of_a_symbol_keep_their_colour() {
+    use crate::geom::p;
+    let square = vec![p(0.0, 0.0), p(5.0, 0.0), p(5.0, 5.0), p(0.0, 5.0)];
+    let prims: Vec<Prim> = [[0, 0, 0], [255, 255, 255], [1, 2, 3]]
+        .into_iter()
+        .flat_map(|c| {
+            let text = Prim::Text { pos: p(1.0, 9.0), text: "x".into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: Some(c) };
+            [Prim::Poly { pts: square.clone(), closed: true, fill: true, color: Some(c), width: 0.0 }, text]
+        })
+        .collect();
+    let u = crate::model::symlib::UserSymbol { key: "dxf_black".into(), name: "Black".into(), prims, ..Default::default() };
+    let colours = |prims: &[Prim]| prims.iter().map(|q| match q { Prim::Poly { color, .. } | Prim::Text { color, .. } => *color, _ => None }).collect::<Vec<_>>();
+    let back = crate::dxf_geometry::symbol_parts(&symbol_dxf(&u)).expect("a DXF drawing").prims;
+    assert_eq!(colours(&back), colours(&u.prims));
+}
+
+#[test]
+fn a_png_of_a_symbol_is_an_image_object_a_cad_program_can_move() {
+    use crate::geom::p;
+    let mut bytes = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x03\0\0\0\x07".to_vec();
+    bytes.resize(600, 9);
+    let data = crate::document::Document::new("", &bytes).data;
+    // Turned by 90 degrees, between two lines: the order of the graphics is kept.
+    let corners = [p(10.0, 1.0), p(10.0, 7.0), p(4.0, 7.0), p(4.0, 1.0)];
+    let line = |y| Prim::Line { a: p(0.0, y), b: p(9.0, y), dashed: false, color: None, width: 0.0 };
+    let prims = vec![line(1.0), Prim::Image { name: "logo ü.png".into(), data: data.clone(), corners }, line(2.0)];
+    let u = crate::model::symlib::UserSymbol { key: "dxf_png".into(), name: "Png".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    // A name another file has is left out.
+    let files = crate::dxf::symbol_pictures(&u, "part", |name, _| name == "part_1.png");
+    assert_eq!(files.iter().map(|f| (f.name.as_str(), f.pixels)).collect::<Vec<_>>(), [("part_2.png", [3, 7])]);
+    assert_eq!(files[0].bytes, bytes);
+    let dxf = crate::dxf::symbol_dxf_with(&u, &files);
+    assert!(!dxf.contains("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_IMAGE\n"));
+    let read = |dxf: &str| crate::dxf_geometry::symbol_parts(dxf).expect("a DXF drawing");
+    assert_eq!(read(&dxf).prims, prims);
+    // Moved in the CAD program, which wrote the whole path of the file.
+    let moved = dxf.replace("10\n4.0000\n20\n-1.0000\n30\n0.0\n11\n", "10\n14.0000\n20\n4.0000\n30\n0.0\n11\n").replace("1\npart_2.png\n", "1\nC:\\Work\\PART_2.png\n");
+    let back = read(&moved);
+    assert_eq!(back.prims[1], Prim::Image { name: "logo ü.png".into(), data, corners: corners.map(|q| q + p(10.0, -5.0)) });
+    // A picture the drawing does not hold is reported.
+    let other = read(&dxf.replace("1\npart_2.png\n", "1\nother.png\n"));
+    assert_eq!((other.prims.len(), other.skipped), (2, 1));
+    // One placed in the CAD program comes from its file beside the drawing, asked for without its folder.
+    let placed = dxf.replace("1\npart_2.png\n", "1\n/home/user/other.png\n");
+    let beside = |content: &[u8]| {
+        let content = content.to_vec();
+        crate::dxf_geometry::symbol_parts_beside(&placed, move |name| (name == "other.png").then(|| content.clone())).expect("a DXF drawing")
+    };
+    let read = beside(&bytes);
+    assert_eq!((read.prims.len(), read.skipped), (3, 0));
+    assert!(matches!(&read.prims[1], Prim::Image { name, data, .. } if name == "other.png" && *data == files_data(&bytes)));
+    assert_eq!(beside(b"no picture").skipped, 1);
+    // A picture replaced by another one of the same name is the new one; a file that is no picture replaces nothing.
+    let replaced = |content: Vec<u8>| crate::dxf_geometry::symbol_parts_beside(&dxf, move |_| Some(content.clone())).expect("a DXF drawing").prims;
+    let mut new = bytes.clone();
+    new.push(1);
+    assert!(matches!(&replaced(new.clone())[1], Prim::Image { name, data, .. } if name == "part_2.png" && *data == files_data(&new)));
+    assert_eq!(replaced(bytes.clone()), prims);
+    assert_eq!(replaced(b"no picture".to_vec()), prims);
+}
+
+fn files_data(bytes: &[u8]) -> openecraft_parts::Shared<String> {
+    crate::document::Document::new("", bytes).data
+}
+
+#[test]
+fn a_hatch_boundary_with_a_clockwise_arc_or_ellipse_bulges_the_right_way() {
+    // The lower half of a disc: a line from (10, 0) to (0, 0) below which the boundary runs back. A clockwise edge
+    // (73 = 0) counts its angles clockwise too: from (10, 0) at 0 degrees by 180 degrees over (5, -5).
+    let hatch = |arc: &str| format!("0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 1 93 2 72 1 10 0.0 20 0.0 11 10.0 21 0.0 {arc} 97 0 75 0 76 1 98 0");
+    for (arc, depth) in [
+        ("72 2 10 5.0 20 0.0 40 5.0 50 0.0 51 180.0 73 0", 5.0),
+        ("72 3 10 5.0 20 0.0 11 5.0 21 0.0 40 0.4 50 0.0 51 180.0 73 0", 2.0),
+    ] {
+        let prims = drawn(&[&hatch(arc)]);
+        let [Prim::Poly { pts, fill: true, .. }] = prims.as_slice() else { panic!("{prims:?}") };
+        // The graphics begin at the origin, y down: the straight side is at the top.
+        let top: Vec<f32> = pts.iter().filter(|q| q.y.abs() < 1e-3).map(|q| q.x).collect();
+        let width = top.iter().copied().fold(0.0, f32::max) - top.iter().copied().fold(f32::MAX, f32::min);
+        assert!((width - 10.0).abs() < 0.01, "{pts:?}");
+        assert!((pts.iter().map(|q| q.y).fold(0.0, f32::max) - depth).abs() < 0.05, "{pts:?}");
+        // The way along the boundary has no jump: every step of the arc is short.
+        assert!(pts.windows(2).filter(|w| w[0].dist(w[1]) > 2.0).count() <= 1, "{pts:?}");
+    }
+}
+
+#[test]
+fn graphics_of_a_drawing_take_the_colour_and_width_of_their_layer() {
+    let layers = "0\nLAYER\n2\nRED\n70\n0\n62\n1\n370\n50\n0\nLAYER\n2\nORANGE\n70\n0\n62\n-30\n0\nLAYER\n2\nWHITE\n70\n0\n62\n7\n0\nLAYER\n2\nOEC_LINES\n70\n0\n62\n3\n";
+    let line = |layer: &str, y: u32, codes: &str| format!("0\nLINE\n8\n{layer}\n{codes}10\n0.0\n20\n{y}.0\n11\n9.0\n21\n{y}.0\n");
+    let entities = [
+        line("RED", 0, ""),
+        line("RED", 1, "62\n256\n370\n-1\n"),
+        line("RED", 2, "62\n5\n370\n25\n"),
+        line("RED", 3, "62\n7\n370\n-3\n"),
+        line("ORANGE", 4, ""),
+        line("WHITE", 5, ""),
+        line("OEC_LINES", 6, ""),
+        "0\nINSERT\n8\nRED\n2\nPART\n10\n0.0\n20\n7.0\n".to_string(),
+        "0\nTEXT\n8\nRED\n10\n0.0\n20\n9.0\n40\n2.0\n1\nabc\n".to_string(),
+    ];
+    let dxf = format!(
+        "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n{layers}0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nPART\n10\n0.0\n20\n0.0\n{}0\nENDBLK\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n{}0\nENDSEC\n0\nEOF\n",
+        line("0", 0, ""),
+        entities.concat()
+    );
+    let red = Some([255, 0, 0]);
+    let looks: Vec<_> = crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").prims.iter().map(|q| match q {
+        Prim::Line { color, width, .. } => (*color, *width),
+        Prim::Text { color, .. } => (*color, -1.0),
+        q => panic!("{q:?}"),
+    }).collect();
+    // The layers of a symbol drawing (OEC_…) are the look of the drawing, not of the graphics.
+    let orange = Some(crate::graphics::aci_rgb(30));
+    assert_eq!(looks, [(red, 0.5), (red, 0.5), (Some([0, 0, 255]), 0.25), (None, 0.0), (orange, 0.0), (None, 0.0), (None, 0.0), (red, 0.5), (red, -1.0)]);
+}
+
+#[test]
+fn the_picture_a_part_picture_shows_without_a_part_is_an_image_object() {
+    use crate::geom::p;
+    use crate::symbols::PictureSource;
+    let mut bytes = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x03\0\0\0\x07".to_vec();
+    bytes.resize(600, 9);
+    let data = crate::document::Document::new("", &bytes).data;
+    let corners = |x: f32| [p(x, 1.0), p(x + 6.0, 1.0), p(x + 6.0, 5.0), p(x, 5.0)];
+    let prims = vec![
+        Prim::PartPicture { source: PictureSource::Part(2), name: "logo.png".into(), data, corners: corners(1.0) },
+        // Without a picture of its own there is nothing to show: it stays a block.
+        Prim::PartPicture { source: PictureSource::Function, name: String::new(), data: Default::default(), corners: corners(11.0) },
+    ];
+    let u = crate::model::symlib::UserSymbol { key: "dxf_part_png".into(), name: "Png".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let files = crate::dxf::symbol_pictures(&u, "part", |_, _| false);
+    assert_eq!(files.iter().map(|f| (f.prim, f.name.as_str())).collect::<Vec<_>>(), [(0, "part_1.png")]);
+    let dxf = crate::dxf::symbol_dxf_with(&u, &files);
+    assert_eq!((dxf.matches("0\nIMAGE\n").count(), dxf.matches("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_IMAGE\n").count()), (1, 1));
+    assert_eq!(crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").prims, prims);
+}
+
+#[test]
+fn a_graphic_in_a_block_of_an_older_drawing_is_read() {
+    use crate::geom::p;
+    let line = |a, b, dashed| Prim::Line { a, b, dashed, color: Some([255, 0, 0]), width: 0.5 };
+    let (first, graphic) = (line(p(0.0, 0.0), p(9.0, 0.0), false), line(p(1.0, 2.0), p(4.0, 2.0), true));
+    let u = crate::model::symlib::UserSymbol { key: "dxf_old".into(), name: "Old".into(), prims: vec![first.clone()], pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let block = "0\nBLOCK\n8\n0\n2\nOEC_$GRAPHIC_1\n70\n2\n10\n0.0\n20\n0.0\n0\nLINE\n8\n0\n10\n1.0\n20\n-2.0\n11\n4.0\n21\n-2.0\n0\nENDBLK\n8\n0\n";
+    let insert = |angle: &str| format!(
+        "0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_$GRAPHIC_1\n10\n5.0\n20\n-3.0\n50\n{angle}\n66\n1\n0\nATTRIB\n8\nOEC_LOGIC\n10\n0.0\n20\n0.0\n40\n1.0\n1\n{}\n2\nPRIM\n70\n1\n0\nSEQEND\n8\nOEC_LOGIC\n",
+        crate::dxf::setting_text(&graphic)
+    );
+    let read = |angle: &str| {
+        let dxf = crate::dxf::symbol_dxf(&u).replacen("2\nBLOCKS\n", &format!("2\nBLOCKS\n{block}"), 1).replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{}", insert(angle)), 1);
+        crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing")
+    };
+    // Moved in the CAD program: the graphic of the field with all it has.
+    let moved = read("0.0");
+    assert_eq!((moved.prims, moved.skipped), (vec![line(p(6.0, 5.0), p(9.0, 5.0), true), first.clone()], 0));
+    // Turned: as it is drawn.
+    let turned = read("90.0").prims;
+    assert!(turned.len() == 2 && turned.contains(&first), "{turned:?}");
+    assert!(turned.iter().any(|q| matches!(q, Prim::Line { a, b, dashed: false, .. } if (a.x - b.x).abs() < 0.01 && ((a.y - b.y).abs() - 3.0).abs() < 0.01)), "{turned:?}");
+}
+
+#[test]
+fn a_hatch_with_a_hole_or_a_pattern_covers_nothing() {
+    let ring = |at: f32, r: f32| format!("92 1 93 1 72 2 10 {at:.1} 20 5.0 40 {r:.1} 50 0.0 51 360.0 73 1 97 0");
+    let hatch = |name: &str, paths: &[String]| format!("0 HATCH 8 0 62 5 2 {name} 70 1 91 {} {} 75 0 76 1 98 0", paths.len(), paths.join(" "));
+    let fills = |hatch: &str| drawn(&[hatch]).iter().map(|q| matches!(q, Prim::Circle { fill: true, .. })).collect::<Vec<_>>();
+    assert_eq!(fills(&hatch("SOLID", &[ring(5.0, 5.0), ring(5.0, 2.0)])), [false, false], "a ring");
+    assert_eq!(fills(&hatch("SOLID", &[ring(5.0, 5.0), ring(25.0, 2.0)])), [true, true], "two discs beside each other");
+    assert_eq!(fills(&hatch("ANSI31", &[ring(5.0, 5.0)])), [false]);
+}
+
+#[test]
+fn a_kept_graphic_comes_back_to_its_place_after_an_attribute_block() {
+    use crate::symbols::{BlockAlign, BlockRow, PropertyBlock};
+    let line = |y: f32| Prim::Line { a: p(0.0, y), b: p(9.0, y), dashed: false, color: None, width: 0.0 };
+    let rows = ["A", "", "C"].map(|t| BlockRow::Text(t.into())).to_vec();
+    let block = PropertyBlock { rows, pos: p(0.0, 20.0), step: p(0.0, 4.0), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
+    let kept = Prim::Path { pts: vec![p(0.0, 5.0), p(9.0, 5.0), p(9.0, 8.0)], closed: false, fill: false, color: None, width: 0.5, dashed: true };
+    let prims = vec![Prim::PropertyBlock(block), line(1.0), kept.clone(), line(2.0)];
+    let u = UserSymbol { key: "dxf_order".into(), name: "Order".into(), prims, pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let back = round_trip(&u).prims;
+    assert_eq!(back.len(), 5, "the block is a text for each of its two rows: {back:?}");
+    assert_eq!(back[2..], [line(1.0), kept, line(2.0)]);
+}
+
+#[test]
+fn a_text_that_reads_like_a_token_stays_a_text() {
+    let text = |text: &str| Prim::Text { pos: p(1.0, 1.0), text: text.into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None };
+    let prims = vec![text("<LABEL>"), text("<PROPERTY X>"), text("<L1>")];
+    let u = UserSymbol { key: "dxf_literal".into(), name: "Literal".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    assert_eq!(round_trip(&u).prims, prims);
 }

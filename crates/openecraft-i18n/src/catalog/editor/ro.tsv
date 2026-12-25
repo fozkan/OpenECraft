@@ -271,6 +271,7 @@ Arrow at the end	Săgeată la sfârșit
 Arrow at the start	Săgeată la început
 As a click on the page: a switch changes over, a push button is pressed for a moment	Ca un clic în pagină: un comutator comută, un buton este apăsat scurt
 As defined by the check	Așa cum este definit de verificare
+As files beside the drawing	Ca fișiere lângă desen
 As in the project	Ca în proiect
 As set all year	Așa cum sunt setate, tot anul
 As set for the device	Conform dispozitivului
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Sisteme de bare colectoare în totalu
 By placement: the end placed first	După plasare: capătul plasat primul
 By tag order: the end whose device tag comes first	După ordinea marcajelor: capătul al cărui marcaj de echipament vine primul
 Byte order mark	Marcaj de ordine a octeților (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	Programele CAD afișează un chenar în locul imaginii, OpenECraft citește imaginea înapoi
+CAD programs show the pictures and can move them	Programele CAD afișează imaginile și le pot muta
 CCF	CCF
 CSV or Excel	CSV sau Excel
 CSV or JSON from another system; known numbers are updated	CSV sau JSON din alt sistem; numerele cunoscute se actualizează
@@ -1344,6 +1347,7 @@ In development: not released yet	În dezvoltare: încă nelansată
 In emergency operation	În funcționare de siguranță
 In every section counting starts again after the section number (2.3.1).	În fiecare secțiune numărarea reîncepe după numărul secțiunii (2.3.1).
 In half of the hours	În jumătate din ore
+In one file with placeholders	Într-un singur fișier cu substituenți
 In review	În verificare
 In strip order; PE and other non-numeric terminals keep their designation	În ordinea din șir; PE și alte borne nenumerice își păstrează denumirea
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	În browser funcționează doar serviciile care permit cereri de la pagini web (Anthropic le permite; pentru Ollama setați OLLAMA_ORIGINS).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Alegeți mai întâi o încăpere în viz
 Pick a room or a luminaire in the lighting view	Alegeți o încăpere sau un corp de iluminat în vizualizarea iluminatului
 Picks it in the lighting view	Îl alege în vizualizarea iluminatului
 Picture of	Imaginea din
+Pictures of the symbol	Imaginile simbolului
 Pie of a circle: centre, start point and end point	Sector de cerc: centru, punct de început și punct de sfârșit
 Pin to the top of the list	Fixare în partea de sus a listei
 Pin-out	Configurația pinilor

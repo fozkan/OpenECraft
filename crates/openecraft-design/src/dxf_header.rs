@@ -40,7 +40,7 @@ pub fn header(out: &mut String, layers: &[(String, u8)]) {
 
 /// [`header`] where `attrs` give the line type and further group codes of layers.
 pub fn header_with(out: &mut String, layers: &[(String, u8)], attrs: &HashMap<String, String>) {
-    out.push_str("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n");
+    out.push_str("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$FILLMODE\n70\n1\n0\nENDSEC\n");
     out.push_str("0\nSECTION\n2\nTABLES\n");
     out.push_str("0\nTABLE\n2\nLTYPE\n70\n3\n");
     out.push_str("0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n");

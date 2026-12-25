@@ -500,20 +500,20 @@ fn a_dxf_drawing_is_a_new_symbol_or_appended_in_one_step_and_refused_without_a_c
     let shown = app.session.prj.symbols[0].clone();
     let dxf = openecraft_core::dxf::symbol_dxf(&shown);
     app.symed.show_symbol(None);
-    one_step(&mut app, "import_dxf_symbol", |app| app.import_dxf_symbol(&ctx, "file", &dxf));
+    one_step(&mut app, "import_dxf_symbol", |app| app.import_dxf_symbol(&ctx, "file", &dxf, |_| None));
     let new = app.session.prj.symbols.last().unwrap().clone();
     assert_eq!(app.symed.sel.as_ref(), Some(&new.key));
     assert_eq!((&new.inputs, new.pins.len(), new.prims.len()), (&shown.inputs, shown.pins.len(), shown.prims.len()));
     assert!(new.name != shown.name && new.number.is_empty() && new.sort_key.is_empty(), "beside the exported symbol");
     // With a symbol open that has objects, the pane asks first.
     let rev = app.session.history.rev;
-    app.import_dxf_symbol(&ctx, "file", &dxf);
+    app.import_dxf_symbol(&ctx, "file", &dxf, |_| None);
     assert_eq!(app.session.history.rev, rev);
     assert!(!app.symed.drawing_ask.as_ref().expect("asked").parts.scalable(), "connection points stay on their grid");
     one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
     assert_eq!(app.session.prj.symbols.last().unwrap().pins.len(), 2 * shown.pins.len());
     let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
-    app.import_dxf_symbol(&ctx, "file", "no drawing");
+    app.import_dxf_symbol(&ctx, "file", "no drawing", |_| None);
     assert!(app.symed.drawing_ask.is_none());
     assert_eq!((app.session.prj.clone(), app.session.history.rev), (before, rev));
 }
@@ -549,4 +549,27 @@ fn a_plain_drawing_is_imported_at_the_scale_chosen_from_dxf_dwg_and_svg() {
     one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
     let added = openecraft_core::dxf_geometry::SymbolParts::of(app.session.prj.symbols[0].prims[before..].to_vec());
     assert!(added.size().dist(p(20.0, 10.0)) < 0.01, "{:?}", added.size());
+}
+
+#[test]
+fn the_dxf_of_a_symbol_holds_its_pictures_as_chosen() {
+    let mut bytes = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x03\0\0\0\x07".to_vec();
+    bytes.resize(600, 9);
+    let data = openecraft_core::document::Document::new("", &bytes).data;
+    let corners = [p(1.0, 1.0), p(7.0, 1.0), p(7.0, 5.0), p(1.0, 5.0)];
+    let u = symlib::UserSymbol { key: "png".into(), name: "Png".into(), prims: vec![symbols::Prim::Image { name: "logo.png".into(), data, corners }], ..Default::default() };
+    for (inside, images) in [(false, 1), (true, 0)] {
+        let set = super::symbol_dxf_files(&u, inside, "part", &|_, _| false).unwrap();
+        let dxf = String::from_utf8(set.content).unwrap();
+        // The objects only: the classes of the drawing name IMAGE too.
+        let objects = openecraft_core::dxf_geometry::pairs(&dxf).unwrap().iter().filter(|(code, value)| *code == 0 && value == "IMAGE").count();
+        assert_eq!((objects, set.beside.len()), (images, images), "inside: {inside}");
+        // Either way the drawing alone gives the picture back.
+        assert_eq!(openecraft_core::dxf_geometry::symbol_parts(&dxf).unwrap().prims, u.prims, "inside: {inside}");
+    }
+    // The dialog draws and waits for the answer.
+    let (ctx, mut app) = app_with_symbols();
+    app.symed.export_ask = Some("png".into());
+    frame(&mut app, &ctx);
+    assert!(app.symed.export_ask.is_some());
 }

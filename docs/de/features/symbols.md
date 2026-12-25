@@ -120,9 +120,12 @@ was dem Symbol noch fehlt. Gefüllte Formen einer Zeichnung bleiben nur gefüllt
 schwarz oder fast schwarz sind; hellere werden zu Umrissen. Eine Bilddatei darf bis zu
 4 MiB groß sein.
 **DXF:** *Exportieren… › Das ausgewählte Symbol als DXF-Zeichnung* schreibt das ganze
-Symbol: Linien, Umrisse, Kreise und Texte als solche, alles andere (Füllungen, Farben,
-Bedingungen, Felder, Bilder) als Blöcke, die es enthalten, die Anschlusspunkte als Blöcke
-`OEC_PIN` mit Feldern und die Brücken als Linien der Ebene `OEC_BRIDGE`. *Importieren…*
+Symbol für andere CAD-Programme: Linien, Umrisse, Kreise, Füllungen und Texte mit ihren Farben und
+Linienbreiten, einen dynamischen Text und jede Zeile eines Attributblocks als Text wie `<LABEL>`,
+die Anschlusspunkte als Blöcke `OEC_PIN` mit Feldern und die Brücken als Linien der Ebene
+`OEC_BRIDGE`; was kein Objekt einer Zeichnung aufnimmt, etwa Bedingungen, steht in verborgenen
+Feldern. Bei einem Symbol mit PNG- oder JPEG-Bildern fragt ein Dialog, ob sie als Dateien neben der
+Zeichnung geschrieben werden oder die Zeichnung eine Datei mit Platzhaltern ist. *Importieren…*
 liest eine solche Zeichnung zurück, auch nach Änderungen in einem CAD-Programm, und die
 Zeichnung jedes anderen Programms als Grafik eines neuen Symbols; enthält das geöffnete
 Symbol Objekte, fragt der Editor, ob die Zeichnung daran angehängt wird. Eine Zeichnung

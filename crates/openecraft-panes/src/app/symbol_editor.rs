@@ -95,6 +95,8 @@ pub struct SymbolEditor {
     /// A drawing or picture waiting for its size and the answer whether it is imported as a new symbol or appended to
     /// the open one.
     pub drawing_ask: Option<DrawingAsk>,
+    /// The symbol (key) with pictures waiting for the answer how its DXF drawing holds them.
+    pub export_ask: Option<String>,
     /// Pixels per millimetre.
     pub zoom: f32,
     /// Where the symbol origin lies from the middle of the canvas, in pixels.
@@ -328,7 +330,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
     }
 }
 

@@ -271,6 +271,7 @@ Arrow at the end	Pijl aan het eind
 Arrow at the start	Pijl aan het begin
 As a click on the page: a switch changes over, a push button is pressed for a moment	Zoals een klik op de pagina: een schakelaar schakelt om, een drukknop wordt kort ingedrukt
 As defined by the check	Zoals gedefinieerd door de controle
+As files beside the drawing	Als bestanden naast de tekening
 As in the project	Zoals in het project
 As set all year	Zoals het hele jaar ingesteld
 As set for the device	Zoals ingesteld voor het apparaat
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Stroomrailsystemen in de totalen van 
 By placement: the end placed first	Op plaatsing: het eerst geplaatste uiteinde
 By tag order: the end whose device tag comes first	Op volgorde van codes: het uiteinde waarvan de apparaatcode eerst komt
 Byte order mark	Bytevolgordemarkering (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-programma's tonen een kader in plaats van een afbeelding, OpenECraft leest de afbeelding weer in
+CAD programs show the pictures and can move them	CAD-programma's tonen de afbeeldingen en kunnen ze verplaatsen
 CCF	CCF
 CSV or Excel	CSV of Excel
 CSV or JSON from another system; known numbers are updated	CSV of JSON uit een ander systeem; bekende nummers worden bijgewerkt
@@ -1344,6 +1347,7 @@ In development: not released yet	In ontwikkeling: nog niet uitgebracht
 In emergency operation	In noodbedrijf
 In every section counting starts again after the section number (2.3.1).	In elke sectie begint de telling opnieuw na het sectienummer (2.3.1).
 In half of the hours	In de helft van de uren
+In one file with placeholders	In één bestand met plaatshouders
 In review	In beoordeling
 In strip order; PE and other non-numeric terminals keep their designation	In volgorde van de klemmenstrook; PE en andere niet-numerieke klemmen behouden hun benaming
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	In de browser werken alleen diensten die aanvragen van webpagina's toestaan (Anthropic doet dat; stel voor Ollama OLLAMA_ORIGINS in).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Kies eerst een ruimte in de verlichtingsw
 Pick a room or a luminaire in the lighting view	Kies een ruimte of een armatuur in de verlichtingsweergave
 Picks it in the lighting view	Kiest het in de verlichtingsweergave
 Picture of	Afbeelding van
+Pictures of the symbol	Afbeeldingen van het symbool
 Pie of a circle: centre, start point and end point	Cirkelsector: middelpunt, beginpunt en eindpunt
 Pin to the top of the list	Bovenaan de lijst vastmaken
 Pin-out	Pinbezetting

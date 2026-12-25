@@ -272,6 +272,7 @@ Arrow at the end	Nyíl a végén
 Arrow at the start	Nyíl az elején
 As a click on the page: a switch changes over, a push button is pressed for a moment	Mint egy kattintás az oldalon: a kapcsoló átvált, a nyomógomb rövid időre lenyomódik
 As defined by the check	Ahogy az ellenőrzés meghatározza
+As files beside the drawing	Fájlokként a rajz mellett
 As in the project	Ahogy a projektben
 As set all year	Egész évben a beállítás szerint
 As set for the device	Az eszköz beállítása szerint
@@ -382,6 +383,8 @@ Busbar systems in the duct and rail totals	Gyűjtősínrendszerek a csatornák �
 By placement: the end placed first	Elhelyezés szerint: az elsőként elhelyezett vég
 By tag order: the end whose device tag comes first	Jelölési sorrend szerint: az a vég, amelynek eszközjelölése előbb következik
 Byte order mark	Bájtsorrendjel (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	A CAD-programok a kép helyén keretet mutatnak, az OpenECraft visszaolvassa a képet
+CAD programs show the pictures and can move them	A CAD-programok megjelenítik és áthelyezhetik a képeket
 CCF	CCF
 CSV or Excel	CSV vagy Excel
 CSV or JSON from another system; known numbers are updated	CSV vagy JSON egy másik rendszerből; az ismert számok frissülnek
@@ -1347,6 +1350,7 @@ In development: not released yet	Fejlesztés alatt: még nem jelent meg
 In emergency operation	Biztonsági üzemben
 In every section counting starts again after the section number (2.3.1).	Minden szakaszban a számozás újrakezdődik a szakasz száma után (2.3.1).
 In half of the hours	Az órák felében
+In one file with placeholders	Egy fájlban helyőrzőkkel
 In review	Ellenőrzés alatt
 In strip order; PE and other non-numeric terminals keep their designation	Lécsorrendben; a PE és más nem numerikus sorkapcsok megtartják a megnevezésüket
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	A böngészőben csak azok a szolgáltatások működnek, amelyek engedélyezik a weboldalakról érkező kéréseket (az Anthropic igen; Ollamához állítsa be az OLLAMA_ORIGINS változót).
@@ -2124,6 +2128,7 @@ Pick a room in the lighting view first	Először válasszon helyiséget a világ
 Pick a room or a luminaire in the lighting view	Válasszon helyiséget vagy lámpatestet a világítási nézetben
 Picks it in the lighting view	Kiválasztja a világítási nézetben
 Picture of	Kép forrása
+Pictures of the symbol	A szimbólum képei
 Pie of a circle: centre, start point and end point	Körcikk: középpont, kezdőpont és végpont
 Pin to the top of the list	Rögzítés a lista tetején
 Pin-out	Lábkiosztás

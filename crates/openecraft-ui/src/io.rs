@@ -475,6 +475,27 @@ impl<K> FileIo<K> {
         Ok(Some(suggested.to_string()))
     }
 
+    /// Asks where to save a file that refers to others beside it and writes them all; in the browser each is a download.
+    /// `make` gets the name of the file without its extension and whether a name is taken by a file with other content.
+    pub fn save_with_files(&self, suggested: &str, filter: (&str, &str), make: impl FnOnce(&str, &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String>) -> Result<Option<String>, String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let Some(path) = self.pick_save(suggested, filter) else { return Ok(None) };
+            write_with_files(std::path::Path::new(&path), make)?;
+            Ok(Some(path))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let stem = suggested.rsplit_once('.').map_or(suggested, |(stem, _)| stem);
+            let set = make(stem, &|_, _| false)?;
+            download(suggested, mime_type(filter.1), &set.content).map_err(|e| format!("{e:?}"))?;
+            for (name, content) in &set.beside {
+                download(name, mime_type(name.rsplit('.').next().unwrap_or_default()), content).map_err(|e| format!("{e:?}"))?;
+            }
+            Ok(Some(suggested.to_string()))
+        }
+    }
+
     /// Asks where to save without writing anything (desktop only): for content that
     /// is more than one file.
     pub fn pick_save(&self, suggested: &str, filter: (&str, &str)) -> Option<String> {
@@ -514,6 +535,27 @@ impl<K> FileIo<K> {
     pub fn has_own_window() -> bool {
         cfg!(not(target_arch = "wasm32"))
     }
+}
+
+/// A file and those it refers to by name.
+pub struct FileSet {
+    pub content: Vec<u8>,
+    pub beside: Vec<(String, Vec<u8>)>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn write_with_files(path: &std::path::Path, make: impl FnOnce(&str, &dyn Fn(&str, &[u8]) -> bool) -> Result<FileSet, String>) -> Result<(), String> {
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    // The dialog asked about replacing `path` only.
+    let taken = |name: &str, content: &[u8]| {
+        let file = path.with_file_name(name);
+        file.exists() && std::fs::read(&file).ok().as_deref() != Some(content)
+    };
+    let set = make(&stem, &taken)?;
+    for (name, content) in &set.beside {
+        std::fs::write(path.with_file_name(name), content).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(path, &set.content).map_err(|e| e.to_string())
 }
 
 /// MIME type of a download by file extension.
@@ -1026,6 +1068,17 @@ pub fn files_in(folder: &str, keep: impl Fn(&str) -> bool) -> Vec<String> {
         let _ = (folder, keep);
         Vec::new()
     }
+}
+
+/// The file `name` in the folder of the file `path`, up to `max` bytes; none in the browser, which has no folder.
+pub fn read_beside(path: &str, name: &str, max: usize) -> Option<Vec<u8>> {
+    let folder = std::path::Path::new(path).parent()?;
+    if !has_file_system() || std::path::Path::new(name).components().count() != 1 {
+        return None;
+    }
+    let file = folder.join(name);
+    let found = std::fs::metadata(&file).ok()?;
+    (found.is_file() && found.len() <= max as u64).then(|| std::fs::read(&file).ok()).flatten()
 }
 
 /// Reads a file by path (desktop only).

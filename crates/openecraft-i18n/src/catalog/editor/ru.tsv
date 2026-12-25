@@ -271,6 +271,7 @@ Arrow at the end	Стрелка в конце
 Arrow at the start	Стрелка в начале
 As a click on the page: a switch changes over, a push button is pressed for a moment	Как щелчок на листе: выключатель переключается, кнопка нажимается на мгновение
 As defined by the check	Как задано проверкой
+As files beside the drawing	Файлами рядом с чертежом
 As in the project	Как в проекте
 As set all year	Как задано, весь год
 As set for the device	Как задано для устройства
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Системы сборных шин 
 By placement: the end placed first	По размещению: конец, размещённый первым
 By tag order: the end whose device tag comes first	По порядку обозначений: конец, обозначение устройства которого идёт первым
 Byte order mark	Метка порядка байтов (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	Программы САПР показывают рамку вместо изображения, OpenECraft снова считывает изображение
+CAD programs show the pictures and can move them	Программы САПР показывают изображения и могут их перемещать
 CCF	CCF
 CSV or Excel	CSV или Excel
 CSV or JSON from another system; known numbers are updated	CSV или JSON из другой системы; известные номера обновляются
@@ -1343,6 +1346,7 @@ In development: not released yet	В разработке: ещё не выпущ
 In emergency operation	В аварийном режиме
 In every section counting starts again after the section number (2.3.1).	В каждом разделе счёт начинается заново после номера раздела (2.3.1).
 In half of the hours	В половине часов
+In one file with placeholders	В одном файле с заполнителями
 In review	На проверке
 In strip order; PE and other non-numeric terminals keep their designation	В порядке колодки; PE и другие нечисловые клеммы сохраняют своё обозначение
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	В браузере работают только службы, которые разрешают запросы с веб-страниц (Anthropic разрешает; для Ollama задайте OLLAMA_ORIGINS).
@@ -2118,6 +2122,7 @@ Pick a room in the lighting view first	Сначала выберите поме�
 Pick a room or a luminaire in the lighting view	Выберите помещение или светильник на виде освещения
 Picks it in the lighting view	Выбирает его на виде освещения
 Picture of	Изображение из
+Pictures of the symbol	Изображения символа
 Pie of a circle: centre, start point and end point	Сектор круга: центр, начальная точка и конечная точка
 Pin to the top of the list	Закрепить вверху списка
 Pin-out	Распиновка

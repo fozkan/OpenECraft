@@ -33,7 +33,8 @@ const LAYERS: [(&str, u8); 8] = [
 const SYMBOL_LAYERS: [(&str, u8); 3] = [(LOGIC_LAYER, 3), (VIRTUAL_LAYER, 2), (BRIDGE_LAYER, 6)];
 
 pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
-use crate::dxf_header::{header_with, MARKER_BLOCKS};
+use crate::dxf_geometry::{field_token, is_token, row_token};
+use crate::dxf_header::header_with;
 
 /// Invisible attributes of every symbol block, on [`HIDDEN_LAYER`]: the full device tag and
 /// the symbol.
@@ -53,16 +54,16 @@ fn layer(ink: Ink) -> &'static str {
 }
 
 /// Text for DXF: non-ASCII characters as `\U+XXXX`; the code has four digits, so
-/// characters beyond U+FFFF become `?`.
+/// characters beyond U+FFFF are two codes (a surrogate pair).
 fn dxf_text(s: &str) -> String {
     let mut out = String::new();
     for c in s.chars() {
         if (' '..='~').contains(&c) {
             out.push(c);
-        } else if (c as u32) <= 0xFFFF {
-            let _ = write!(out, "\\U+{:04X}", c as u32);
         } else {
-            out.push('?');
+            for unit in c.encode_utf16(&mut [0; 2]) {
+                let _ = write!(out, "\\U+{unit:04X}");
+            }
         }
     }
     out
@@ -135,6 +136,10 @@ pub struct DxfDraw {
     /// From the page to the drawing of a reference drawing (y up, mm): the page is
     /// written in its coordinates.
     place: Option<Affine>,
+    /// Black and white are written as true colours too: a symbol is read back with the colours it has.
+    exact_colours: bool,
+    /// The OBJECTS section: the definitions of the pictures.
+    objects: String,
 }
 
 /// DXF layer of a project layer (the default layer has none of its own).
@@ -250,8 +255,29 @@ fn baseline_at(pos: P, st: &TextStyle) -> P {
 }
 
 impl DxfDraw {
+    /// A filled polygon of a symbol with more than four corners as a solid HATCH with straight edges.
+    fn filled_polygon(&mut self, pts: &[P], ink: Ink) {
+        self.entity("HATCH", ink, false);
+        self.target().push_str("100\nAcDbEntity\n100\nAcDbHatch\n210\n0.0\n220\n0.0\n230\n1.0\n");
+        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n1\n93\n{}\n", pts.len());
+        for q in pts {
+            self.pt2(10, *q);
+        }
+        self.target().push_str("97\n0\n75\n0\n76\n1\n98\n0\n");
+    }
+
+    /// A filled circle of a symbol as a solid HATCH: its boundary one arc of 360 degrees (an edge path, as CAD writes it).
+    fn filled_circle(&mut self, c: P, r: f32, ink: Ink) {
+        self.entity("HATCH", ink, false);
+        self.target().push_str("100\nAcDbEntity\n100\nAcDbHatch\n210\n0.0\n220\n0.0\n230\n1.0\n");
+        let r = r * self.placed().0;
+        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n0\n93\n1\n72\n2\n");
+        self.pt2(10, c);
+        let _ = write!(self.target(), "40\n{r:.4}\n50\n0.0\n51\n360.0\n73\n1\n97\n0\n75\n0\n76\n1\n98\n0\n");
+    }
+
     fn new(user_layers: HashMap<String, String>, h: f32, blocks: bool) -> DxfDraw {
-        DxfDraw { out: String::new(), dx: 0.0, h, user_layer: None, user_layers, dashed_layers: HashSet::new(), blocks, defs: Vec::new(), symbol: None, sink: Sink::Out, field: None, place: None }
+        DxfDraw { out: String::new(), dx: 0.0, h, user_layer: None, user_layers, dashed_layers: HashSet::new(), blocks, defs: Vec::new(), symbol: None, sink: Sink::Out, field: None, place: None, exact_colours: false, objects: String::new() }
     }
 
     fn target(&mut self) -> &mut String {
@@ -263,15 +289,25 @@ impl DxfDraw {
     }
 
     fn pt(&mut self, code: u16, q: P) {
-        let (x, y) = match (&self.symbol, self.sink, &self.place) {
+        let (x, y) = self.xy(q);
+        let _ = write!(self.target(), "{}\n{}\n{}\n{}\n{}\n0.0\n", code, num(x), code + 10, num(y), code + 20);
+    }
+
+    /// A point in two dimensions only (the vertices and centres of a HATCH boundary have no 30).
+    fn pt2(&mut self, code: u16, q: P) {
+        let (x, y) = self.xy(q);
+        let _ = write!(self.target(), "{}\n{}\n{}\n{}\n", code, num(x), code + 10, num(y));
+    }
+
+    fn xy(&self, q: P) -> (f32, f32) {
+        match (&self.symbol, self.sink, &self.place) {
             (Some(s), Sink::Def, _) => (q.x - s.pos.x, s.pos.y - q.y),
             (_, _, Some(m)) => {
                 let q = m.apply(q);
                 (q.x, q.y)
             }
             _ => (q.x + self.dx, self.h - q.y),
-        };
-        let _ = write!(self.target(), "{}\n{}\n{}\n{}\n{}\n0.0\n", code, num(x), code + 10, num(y), code + 20);
+        }
     }
 
     /// Scale and turn of what is written now: those of the reference drawing's
@@ -293,16 +329,9 @@ impl DxfDraw {
     fn entity(&mut self, kind: &str, ink: Ink, dashed: bool) {
         let name = self.layer_name(ink);
         let solid_on_dashed = !dashed && matches!(kind, "LINE" | "POLYLINE" | "CIRCLE") && self.dashed_layers.contains(&name);
+        let colour = colour_codes(ink, self.exact_colours);
         let out = self.target();
-        let _ = write!(out, "0\n{kind}\n8\n{name}\n");
-        // A colour of its own (a coloured wire, a revision mark): the nearest colour index and the true colour.
-        // Black only as index 7, which CAD programs show in the line colour of their background.
-        if let Ink::Color(rgb @ [r, g, b]) = ink {
-            match crate::graphics::aci_of(rgb) {
-                7 => out.push_str("62\n7\n"),
-                aci => { let _ = write!(out, "62\n{aci}\n420\n{}\n", (r as u32) << 16 | (g as u32) << 8 | b as u32); }
-            }
-        }
+        let _ = write!(out, "0\n{kind}\n8\n{name}\n{colour}");
         if dashed {
             out.push_str("6\nDASHED\n");
         } else if solid_on_dashed {
@@ -414,7 +443,11 @@ impl DxfDraw {
         }
         out.push_str("0\nSECTION\n2\nENTITIES\n");
         out.push_str(&self.out);
-        out.push_str("0\nENDSEC\n0\nEOF\n");
+        out.push_str("0\nENDSEC\n");
+        if !self.objects.is_empty() {
+            let _ = write!(out, "0\nSECTION\n2\nOBJECTS\n{}0\nENDSEC\n", self.objects);
+        }
+        out.push_str("0\nEOF\n");
         out
     }
 }
@@ -456,13 +489,14 @@ impl Draw for DxfDraw {
         self.field = name.map(String::from);
     }
 
-    fn line(&mut self, a: P, b: P, _width: f32, ink: Ink, dashed: bool) {
+    fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool) {
         self.entity("LINE", ink, dashed);
+        self.target().push_str(&weight_code(width));
         self.pt(10, a);
         self.pt(11, b);
     }
 
-    fn poly(&mut self, pts: &[P], closed: bool, _width: f32, ink: Ink, fill: bool) {
+    fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         if fill && (pts.len() == 3 || pts.len() == 4) {
             // SOLID corners are given in the order 1, 2, 4, 3.
             self.entity("SOLID", ink, false);
@@ -473,6 +507,7 @@ impl Draw for DxfDraw {
             return;
         }
         self.entity("POLYLINE", ink, false);
+        self.target().push_str(&weight_code(width));
         let _ = write!(self.target(), "66\n1\n70\n{}\n10\n0.0\n20\n0.0\n30\n0.0\n", if closed || fill { 1 } else { 0 });
         for q in pts {
             self.entity("VERTEX", ink, false);
@@ -487,8 +522,9 @@ impl Draw for DxfDraw {
         }
     }
 
-    fn circle(&mut self, c: P, r: f32, _width: f32, ink: Ink, fill: bool) {
+    fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
         self.entity("CIRCLE", ink, false);
+        self.target().push_str(&weight_code(width));
         self.pt(10, c);
         let k = self.placed().0;
         let _ = write!(self.target(), "40\n{:.3}\n", r * k);
@@ -524,6 +560,24 @@ impl Draw for DxfDraw {
     }
 }
 
+/// The line width of an entity (370: the standard width nearest to `mm`); none when 0.
+fn weight_code(mm: f32) -> String {
+    if mm > 0.0 { format!("370\n{}\n", lineweight(mm)) } else { String::new() }
+}
+
+/// The colour codes of an object: a colour of its own (a coloured wire, a revision mark, a text) as the nearest colour
+/// index and the true colour. Black and white only as index 7, which CAD programs show in the line colour of their
+/// background, unless `exact`.
+fn colour_codes(ink: Ink, exact: bool) -> String {
+    match ink {
+        Ink::Color(rgb @ [r, g, b]) => match crate::graphics::aci_of(rgb) {
+            7 if !exact => "62\n7\n".into(),
+            aci => format!("62\n{aci}\n420\n{}\n", (r as u32) << 16 | (g as u32) << 8 | b as u32),
+        },
+        _ => String::new(),
+    }
+}
+
 /// A free drawing `h` mm high as a DXF drawing (DXF y runs upwards): a symbol alone,
 /// as [`crate::svg::drawing_svg`] draws it as a picture.
 pub fn drawing_dxf(h: f32, f: impl FnOnce(&mut DxfDraw)) -> String {
@@ -539,23 +593,114 @@ fn drawing_on(layers: &[(&str, u8)], h: f32, f: impl FnOnce(&mut DxfDraw)) -> St
 
 /// The ATTRIB fields of the settings of a symbol (`OEC_SYMBOL`), of a connection point (`OEC_PIN`), of a dynamic text
 /// (`OEC_TEXT`) and of an attribute block (`OEC_BLOCK`).
-pub const SYMBOL_FIELDS: [&str; 18] = ["NAME", "LIBRARY", "SORT_KEY", "LETTER", "NUMBER", "CLASS", "FUNC", "DOMAIN", "SHOW_TAG", "SHOW_PIN_LABELS", "DEFAULT_LABEL", "DEFAULT_FUNCTION_TEXT", "SINGLE_LINE", "LATCHING", "DIRECTED_JUNCTION", "CATEGORY", "FUNCTION_KIND", "PROPERTIES"];
+pub const SYMBOL_FIELDS: [&str; 20] = ["NAME", "LIBRARY", "SORT_KEY", "LETTER", "NUMBER", "CLASS", "FUNC", "DOMAIN", "SHOW_TAG", "SHOW_PIN_LABELS", "DEFAULT_LABEL", "DEFAULT_FUNCTION_TEXT", "SINGLE_LINE", "LATCHING", "DIRECTED_JUNCTION", "CATEGORY", "FUNCTION_KIND", "PROPERTIES", "GRAPHICS", "IMAGES"];
 pub const PIN_FIELDS: [&str; 7] = ["DESIGNATION", "DESIGNATION_SIDE", "CONTACT_DIRECTION", "INTERNAL", "FLUID_PORT", "WHEN", "INDEX"];
-const TEXT_FIELDS: [&str; 4] = ["KIND", "SIZE", "ANCHOR", "ANGLE"];
-const BLOCK_FIELDS: [&str; 7] = ["SIZE", "ANCHOR", "ANGLE", "ALIGN", "STEP", "COLOR", "ROWS"];
 
 /// The user symbol `u` as a DXF drawing that `dxf_geometry::symbol_parts` reads back: its graphics in their order, lines,
 /// outlines, circles and texts as such, what these cannot hold as blocks with fields; then its settings, connection
 /// points and bridges ([`logic_objects`]).
 pub fn symbol_dxf(u: &UserSymbol) -> String {
+    symbol_dxf_with(u, &symbol_pictures(u, "symbol", |_, _| false))
+}
+
+/// A picture of a symbol as the file beside its DXF drawing that an IMAGE object names.
+pub struct PictureFile {
+    /// The graphic of the symbol.
+    pub prim: usize,
+    pub name: String,
+    pub pixels: [u32; 2],
+    pub bytes: Vec<u8>,
+}
+
+/// The PNG and JPEG pictures of a symbol, also those its part pictures show without a part, as files `stem_1.png`, …; a name that is `taken` by another file is left out.
+/// Any other picture stays in its block `OEC_IMAGE`.
+pub fn symbol_pictures(u: &UserSymbol, stem: &str, taken: impl Fn(&str, &[u8]) -> bool) -> Vec<PictureFile> {
+    let mut number = 0;
+    let mut files = Vec::new();
+    for (prim, graphic) in u.prims.iter().enumerate() {
+        let (Prim::Image { name, data, .. } | Prim::PartPicture { name, data, .. }) = graphic else { continue };
+        let Ok(bytes) = (crate::model::document::Document { name: name.clone(), data: data.clone() }).bytes() else { continue };
+        let Some(pixels) = crate::graphics::image_pixels(&bytes).filter(|[w, h]| *w > 0 && *h > 0) else { continue };
+        let kind = if bytes.starts_with(&[0xFF, 0xD8]) { "jpg" } else { "png" };
+        let name = loop {
+            number += 1;
+            let name = format!("{stem}_{number}.{kind}");
+            if !taken(&name, &bytes) {
+                break name;
+            }
+        };
+        files.push(PictureFile { prim, name, pixels, bytes });
+    }
+    files
+}
+
+/// [`symbol_dxf`] with its pictures as IMAGE objects that name the files `pictures`. These objects cannot hold a picture:
+/// the `IMAGES` field of the symbol does, so that the drawing alone gives the whole symbol back.
+pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
     let inst = SymbolInst { sym: u.key.clone(), ..Default::default() };
     let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).copied().collect();
     drawing_on(&layers, 0.0, |d| {
-        for prim in &u.prims {
-            symbol_graphic(d, prim, &inst);
+        d.exact_colours = true;
+        // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position among the
+        // objects of the drawing: an attribute block is one object a row.
+        let (mut json, mut images, mut at) = (Vec::new(), Vec::new(), 0);
+        for (i, prim) in u.prims.iter().enumerate() {
+            match (prim, pictures.iter().position(|f| f.prim == i)) {
+                (Prim::Image { name, data, corners } | Prim::PartPicture { name, data, corners, .. }, Some(k)) => {
+                    image_object(d, &pictures[k], k, corners);
+                    let source = if let Prim::PartPicture { source, .. } = prim { Some(source) } else { None };
+                    images.push((&pictures[k].name, name, data, source));
+                }
+                _ if is_object(prim) => symbol_graphic(d, prim, &inst),
+                _ => json.push((at, prim)),
+            }
+            at += objects_of(prim);
         }
-        logic_objects(d, u);
+        logic_objects(d, u, &setting_text(&json), &if images.is_empty() { String::new() } else { setting_text(&images) });
     })
+}
+
+/// Handles of the picture definitions, beyond those a reader gives the objects without one.
+const PICTURE_HANDLE: usize = 0x1000_0000;
+
+/// The `k`th picture as an IMAGE object with its definition: the lower left corner and the vectors of one pixel.
+fn image_object(d: &mut DxfDraw, file: &PictureFile, k: usize, corners: &[P; 4]) {
+    let [w, h] = file.pixels;
+    let def = PICTURE_HANDLE + k;
+    let [top, _, right, at] = corners.map(|q| p(q.x, -q.y));
+    let per = |to: P, n: u32| (f64::from(to.x - at.x) / f64::from(n), f64::from(to.y - at.y) / f64::from(n));
+    let ((ux, uy), (vx, vy)) = (per(right, w), per(top, h));
+    d.entity("IMAGE", Ink::Line, false);
+    let _ = write!(
+        d.out,
+        "90\n0\n10\n{:.4}\n20\n{:.4}\n30\n0.0\n11\n{ux:.12}\n21\n{uy:.12}\n31\n0.0\n12\n{vx:.12}\n22\n{vy:.12}\n32\n0.0\n13\n{w}.0\n23\n{h}.0\n340\n{def:X}\n70\n7\n280\n0\n281\n50\n282\n50\n283\n0\n71\n1\n91\n2\n14\n-0.5\n24\n-0.5\n14\n{:.1}\n24\n{:.1}\n",
+        at.x, at.y, f64::from(w) - 0.5, f64::from(h) - 0.5
+    );
+    let _ = write!(
+        d.objects,
+        "0\nIMAGEDEF\n5\n{def:X}\n100\nAcDbRasterImageDef\n90\n0\n1\n{}\n10\n{w}.0\n20\n{h}.0\n11\n1.0\n21\n1.0\n280\n1\n281\n0\n",
+        dxf_text(&file.name)
+    );
+}
+
+/// Whether a graphic is drawn as DXF objects or blocks of its own (the others are kept in the GRAPHICS field).
+fn is_object(prim: &Prim) -> bool {
+    match prim {
+        // A text that reads like the token of a dynamic text would come back as one.
+        Prim::Text { text, .. } => !is_token(text),
+        Prim::Poly { pts, closed, .. } => pts.len() > usize::from(*closed) + 1,
+        Prim::Path { .. } | Prim::When { .. } => false,
+        _ => true,
+    }
+}
+
+/// How many graphics the reader gets from what is written for a graphic (it passes over a text without characters).
+fn objects_of(prim: &Prim) -> usize {
+    match prim {
+        Prim::Text { text, .. } if is_token(text) => 1,
+        Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => texts_of(prim).iter().filter(|t| !t.text.trim_matches(' ').is_empty()).count(),
+        _ => 1,
+    }
 }
 
 /// A graphic of a symbol. A dynamic text and an attribute block are blocks at their position, a picture one at its first
@@ -566,53 +711,62 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
         logic_block(d, "OEC_IMAGE", corners[0], &["NAME", "CORNERS", "SOURCE", "DATA"], &[name.to_string(), setting_text(&flipped), source, data.to_string()]);
     };
     match prim {
-        Prim::Field { kind, pos, size, anchor, angle } => {
-            let values = [setting_text(kind), size.to_string(), setting_text(anchor), angle.map_or(String::new(), |a| a.to_string())];
-            logic_block(d, "OEC_TEXT", *pos, &TEXT_FIELDS, &values);
-        }
-        Prim::PropertyBlock(block) => {
-            let values = [
-                block.size.to_string(), setting_text(&block.anchor), block.angle.to_string(), setting_text(&block.align),
-                setting_text(&block.step), setting_text(&block.color), setting_text(&block.rows),
-            ];
-            logic_block(d, "OEC_BLOCK", block.pos, &BLOCK_FIELDS, &values);
-        }
+        Prim::Text { .. } | Prim::Field { .. } | Prim::PropertyBlock(_) => texts_of(prim).iter().for_each(|t| text_object(d, t)),
         Prim::Image { name, data, corners } => image(d, name, data, corners, String::new()),
         Prim::PartPicture { source, name, data, corners } => image(d, name, data, corners, setting_text(source)),
-        prim if comes_back(prim) => crate::render::draw_prims(d, std::slice::from_ref(prim), inst, Ink::Line),
-        prim => graphic_block(d, prim, inst),
+        Prim::Line { a, b, dashed, color, width } => d.line(*a, *b, *width, look(*color), *dashed),
+        Prim::Poly { pts, closed: _, fill: true, color, .. } if pts.len() > 4 => d.filled_polygon(pts, look(*color)),
+        Prim::Poly { pts, closed, fill, color, width } => d.poly(pts, *closed, *width, look(*color), *fill),
+        Prim::Circle { c, r, fill: true, color } => d.filled_circle(*c, *r, look(*color)),
+        Prim::Circle { c, r, fill: false, color } => d.circle(*c, *r, 0.0, look(*color), false),
+        prim => crate::render::draw_prims(d, std::slice::from_ref(prim), inst, Ink::Line),
     }
 }
 
-/// Whether the DXF object drawn for a graphic holds all of it: no condition, fill, line width or colour of its own.
-fn comes_back(prim: &Prim) -> bool {
+/// The ink of an object of a symbol: its own colour, else the line colour.
+fn look(color: Option<[u8; 3]>) -> Ink {
+    color.map_or(Ink::Line, Ink::Color)
+}
+
+/// A TEXT object of a symbol.
+struct SymbolText {
+    pos: P,
+    text: String,
+    style: TextStyle,
+    color: Option<[u8; 3]>,
+}
+
+/// The TEXT objects of a graphic: a text, the token of a dynamic text, the rows of an attribute block. They have the
+/// angle and anchor the model holds: no turn to upright as the page drawing makes.
+fn texts_of(prim: &Prim) -> Vec<SymbolText> {
+    let of = |pos, text, size, anchor, angle: f32, color| SymbolText { pos, text, style: TextStyle { angle, ..TextStyle::plain(size, anchor, VAnchor::Middle) }, color };
     match prim {
-        Prim::Line { color, width, .. } => color.is_none() && *width == 0.0,
-        Prim::Poly { pts, closed, fill, color, width } => !fill && color.is_none() && *width == 0.0 && pts.len() > usize::from(*closed) + 1,
-        Prim::Circle { fill, color, .. } => !fill && color.is_none(),
-        Prim::Text { text, size, angle, color, .. } => {
-            // A text turned beyond upright is drawn the other way round, a text without an angle stays horizontal.
-            let upright = angle.is_none_or(|a| a.abs() > 0.01 && a > -89.9 && a <= 90.0);
-            let plain = !text.is_empty() && crate::dxf_geometry::clean_text(text) == *text && text.chars().all(|c| !c.is_control() && c as u32 <= 0xFFFF);
-            color.is_none() && *size > 0.0 && upright && plain
+        Prim::Text { pos, text, size, anchor, angle, color } => vec![of(*pos, text.clone(), *size, *anchor, angle.unwrap_or_default(), *color)],
+        Prim::Field { kind, pos, size, anchor, angle } => vec![of(*pos, field_token(kind), *size, *anchor, angle.unwrap_or_default(), None)],
+        Prim::PropertyBlock(b) => {
+            let rows = b.rows.iter().enumerate().map(|(i, row)| of(b.row_pos(i, b.rows.len()), row_token(row), b.size, b.anchor, b.angle, b.color));
+            rows.filter(|t| !t.text.is_empty()).collect()
         }
-        _ => false,
+        _ => Vec::new(),
     }
 }
 
-/// A graphic as a block reference at the origin of the symbol: its block shows it, its field `PRIM` is the graphic (JSON).
-fn graphic_block(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
-    d.symbol = Some(Symbol { name: String::new(), pos: P::default(), def: String::new(), attribs: String::new(), tags: Vec::new() });
-    d.sink = Sink::Def;
-    crate::render::draw_prims(d, std::slice::from_ref(prim), inst, Ink::Line);
-    d.sink = Sink::Out;
-    let mut def = d.symbol.take().map(|s| s.def).unwrap_or_default();
-    if def.is_empty() {
-        // A dynamic text shows nothing without a device.
-        def = centred_marker("GRAPHIC");
-    }
-    let name = d.block("$GRAPHIC", def);
-    logic_block(d, &name, P::default(), &["PRIM"], &[setting_text(prim)]);
+/// The corners of the box of a text: its width along the baseline, its capitals above and its descenders below it.
+fn text_corners(t: &SymbolText) -> [P; 4] {
+    let (start, size) = (text_start(t.pos, &t.text, &t.style), t.style.size);
+    let width = t.style.width * crate::text::drawn_width(&t.text, size, false);
+    [p(0.0, -size), p(width, -size), p(width, 0.3 * size), p(0.0, 0.3 * size)].map(|q| start + crate::text::rotate(q, t.style.angle))
+}
+
+fn text_object(d: &mut DxfDraw, t: &SymbolText) {
+    let text = t.text.as_str();
+    let ink = t.color.map_or(Ink::Text, Ink::Color);
+    // The reader trims the blanks at the ends of a value: they are written as their code.
+    let body = text.trim_matches(' ');
+    let lead = text.len() - text.trim_start_matches(' ').len();
+    let tail = text.len() - text.trim_end_matches(' ').len();
+    let shown = if body.is_empty() { text.to_string() } else { format!("{}{body}{}", "\\U+0020".repeat(lead), "\\U+0020".repeat(tail)) };
+    d.styled_text(t.pos, &shown, &t.style, ink);
 }
 
 /// An INSERT of the logic block `name` at `pos` (editor coordinates), its ATTRIB fields `tags` set to `values`.
@@ -629,11 +783,6 @@ fn logic_block(d: &mut DxfDraw, name: &str, pos: P, tags: &[&str], values: &[Str
 fn centred_marker(name: &str) -> String {
     let w = name.chars().count() as f32 * FIELD_HEIGHT;
     marker(name, -w / 2.0, -FIELD_HEIGHT / 2.0)
-}
-
-/// The attribute definitions of a logic block, one under the other from its insertion point.
-fn stacked_attdefs(tags: &[&str]) -> String {
-    tags.iter().enumerate().map(|(i, tag)| attdef(tag, 0.0, -(i as f32) * FIELD_STEP)).collect()
 }
 
 /// The marker of a virtual block, as static geometry of its block definition: its name in a box
@@ -656,33 +805,29 @@ fn marker(name: &str, x: f32, y: f32) -> String {
 /// The settings, connection points and bridges of a symbol as DXF objects. A connection point is an `OEC_PIN` INSERT at its
 /// position with ATTRIB fields ([`PIN_FIELDS`]); a bridge is a LINE on [`BRIDGE_LAYER`] between the connection points it
 /// links.
-fn logic_objects(d: &mut DxfDraw, u: &UserSymbol) {
+fn logic_objects(d: &mut DxfDraw, u: &UserSymbol, graphics: &str, images: &str) {
     // A connection point is the circle the editor draws for it (render.rs: radius 0.6),
     // its fields stacked to its right, in the order of PIN_FIELDS.
     let pin_def = format!(
         "0\nCIRCLE\n8\n{LOGIC_LAYER}\n10\n0.0000\n20\n0.0000\n40\n0.6000\n{}",
         PIN_FIELDS.iter().enumerate().map(|(i, tag)| attdef(tag, PIN_FIELD_X, PIN_FIELD_Y - i as f32 * FIELD_STEP)).collect::<String>()
     );
-    // The symbol's fields stacked below its marker, left aligned, in the order of SYMBOL_FIELDS. The block's
-    // top edge lies BLOCK_GAP below the lowest object (DXF y is the editor's y mirrored), and its insertion
-    // point is the centre of the block: its definition is drawn relative to that point.
+    // The symbol's hidden fields stacked left aligned in the order of SYMBOL_FIELDS; the block draws nothing. The last
+    // field lies BLOCK_GAP above the highest object (DXF y is the editor's y mirrored), clear of the drawing when a CAD
+    // program shows hidden fields. The insertion point is the centre of the block.
     // bounds_of adds a 0.5 mm margin to the objects; the block is placed from the objects themselves.
-    let bounds = crate::symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos)).expand(-0.5);
-    let (left, top) = if bounds.is_valid() { (bounds.min.x, -bounds.max.y - BLOCK_GAP) } else { (0.0, 0.0) };
+    let mut bounds = crate::symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos)).expand(-0.5);
+    // bounds_of leaves out the texts.
+    u.prims.iter().flat_map(texts_of).flat_map(|t| text_corners(&t)).for_each(|q| bounds.extend(q));
+    let (left, bottom) = if bounds.is_valid() { (bounds.min.x, -bounds.min.y + BLOCK_GAP) } else { (0.0, 0.0) };
     let n = SYMBOL_FIELDS.len() as f32;
-    let my = top - FIELD_HEIGHT - MARKER_MARGIN;
-    let bottom = my - SYMBOL_FIELD_GAP - (n - 1.0) * FIELD_STEP;
+    let top = bottom + (n - 1.0) * FIELD_STEP + FIELD_HEIGHT;
     let width = SYMBOL_FIELDS.iter().map(|tag| tag.len()).max().unwrap_or(0) as f32 * FIELD_HEIGHT;
     let (cx, cy) = (left + width / 2.0, (top + bottom) / 2.0);
-    let stack = |i: usize| (left, my - SYMBOL_FIELD_GAP - i as f32 * FIELD_STEP);
-    let symbol_def = marker("SYMBOL", left - cx, my - cy)
-        + &SYMBOL_FIELDS.iter().enumerate().map(|(i, tag)| { let (x, y) = stack(i); attdef(tag, x - cx, y - cy) }).collect::<String>();
-    // A dynamic text (field) and an attribute block are logic blocks at their position, with their settings as ATTRIB fields.
-    // Their fields are hidden, so each block shows a marker box at its insertion point, as the virtual blocks do.
-    let text_def = centred_marker("TEXT") + &stacked_attdefs(&TEXT_FIELDS);
-    let block_def = centred_marker("BLOCK") + &stacked_attdefs(&BLOCK_FIELDS);
+    let stack = |i: usize| (left, bottom + (n - 1.0 - i as f32) * FIELD_STEP);
+    let symbol_def = SYMBOL_FIELDS.iter().enumerate().map(|(i, tag)| { let (x, y) = stack(i); attdef(tag, x - cx, y - cy) }).collect::<String>();
     let image_def = centred_marker("IMAGE");
-    for (name, def) in MARKER_BLOCKS.into_iter().zip([pin_def, symbol_def, text_def, block_def, image_def]) {
+    for (name, def) in [("OEC_PIN", pin_def), ("OEC_SYMBOL", symbol_def), ("OEC_IMAGE", image_def)] {
         if !d.defs.iter().any(|(n, _)| n == name) {
             d.defs.push((name.to_string(), def));
         }
@@ -697,6 +842,8 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol) {
             plc_channels: u.plc_channels.clone(), based_on: u.based_on.clone(), ema_revision: u.ema_revision.clone(), source_data: u.source_data.clone(),
             inputs: u.inputs.clone(), bridges: u.bridges.clone(),
         }),
+        graphics.to_string(),
+        images.to_string(),
     ];
     let _ = write!(d.out, "0\nINSERT\n8\n{LOGIC_LAYER}\n2\nOEC_SYMBOL\n10\n{cx:.4}\n20\n{cy:.4}\n66\n1\n");
     for (i, (tag, value)) in SYMBOL_FIELDS.iter().zip(settings).enumerate() {
@@ -733,16 +880,15 @@ fn logic_objects(d: &mut DxfDraw, u: &UserSymbol) {
     }
 }
 
-/// Height, line step and offsets of the visible attribute fields of a connection point and of a symbol.
+/// Height, line step and offsets of the hidden attribute fields of a connection point and of a symbol.
 const FIELD_HEIGHT: f32 = 1.0;
 /// Space between a virtual block's marker text and the border of its box.
 const MARKER_MARGIN: f32 = 0.5;
-/// Distance between the lowest object of a symbol and the top of its `OEC_SYMBOL` block.
+/// Distance between the highest object of a symbol and the bottom of its `OEC_SYMBOL` block.
 const BLOCK_GAP: f32 = 10.0;
 const FIELD_STEP: f32 = 3.5;
 const PIN_FIELD_X: f32 = 1.5;
 const PIN_FIELD_Y: f32 = 1.0;
-const SYMBOL_FIELD_GAP: f32 = 4.0;
 
 /// An ATTDEF of a block definition at `(x, y)` in block coordinates.
 fn attdef(tag: &str, x: f32, y: f32) -> String {

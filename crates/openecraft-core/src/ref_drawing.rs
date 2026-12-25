@@ -69,17 +69,18 @@ impl Geometry {
         let mut bounds = R::nothing();
         let mut items = Vec::with_capacity(geo.len());
         for (layer, g) in geo {
-            let element = match g {
+            let element = match g.plain() {
                 Geo::Line(a, b, dash) => Element::Line(a, b, dash),
                 Geo::Poly(pts, closed, dash) => Element::Path(pts, closed, dash),
                 Geo::Circle(c, r, _) => Element::Circle(c, r),
+                Geo::Styled(..) => unreachable!("plain element"),
                 Geo::Arc(c, r, start, sweep, dash) => Element::Path(dxf_geometry::arc_points(c, r, start, start + sweep), false, dash),
                 Geo::Ellipse(c, m, ratio, dash) => {
                     let mut pts = dxf_geometry::ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU);
                     pts.pop();
                     Element::Path(pts, true, dash)
                 }
-                Geo::Text { pos, text, height, angle, align } => Element::Text { pos, text, height, angle, align },
+                Geo::Text { pos, text, height, angle, align, .. } => Element::Text { pos, text, height, angle, align },
             };
             let r = extent(&element);
             if !r.is_valid() {

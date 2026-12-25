@@ -123,10 +123,13 @@ izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un pun
 propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
 dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
 contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
-**DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero:
-líneas, contornos, círculos y textos como tales, todo lo demás (rellenos, colores,
-condiciones, campos, imágenes) como bloques que lo contienen, los puntos de conexión como
-bloques `OEC_PIN` con campos y los puentes como líneas de la capa `OEC_BRIDGE`.
+**DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero
+para otros programas CAD: líneas, contornos, círculos, rellenos y textos con sus colores y anchos
+de línea, un texto dinámico y cada fila de un bloque de atributos como un texto del tipo `<LABEL>`,
+los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
+`OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
+ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y

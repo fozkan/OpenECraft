@@ -271,6 +271,7 @@ Arrow at the end	Pil i slutet
 Arrow at the start	Pil i början
 As a click on the page: a switch changes over, a push button is pressed for a moment	Som ett klick på sidan: en brytare slår om, en tryckknapp trycks in ett ögonblick
 As defined by the check	Som kontrollen definierar
+As files beside the drawing	Som filer bredvid ritningen
 As in the project	Som i projektet
 As set all year	Som inställt hela året
 As set for the device	Som inställt för enheten
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Samlingsskenesystem i summorna för k
 By placement: the end placed first	Efter placering: änden som placerades först
 By tag order: the end whose device tag comes first	Efter beteckningsordning: änden vars apparatbeteckning kommer först
 Byte order mark	Byteordningsmarkering (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-program visar en ruta i stället för en bild, OpenECraft läser tillbaka bilden
+CAD programs show the pictures and can move them	CAD-program visar bilderna och kan flytta dem
 CCF	CCF
 CSV or Excel	CSV eller Excel
 CSV or JSON from another system; known numbers are updated	CSV eller JSON från ett annat system; kända nummer uppdateras
@@ -1344,6 +1347,7 @@ In development: not released yet	Under utveckling: inte släppt ännu
 In emergency operation	Vid nöddrift
 In every section counting starts again after the section number (2.3.1).	I varje avsnitt börjar räkningen om efter avsnittsnumret (2.3.1).
 In half of the hours	Under hälften av timmarna
+In one file with placeholders	I en fil med platshållare
 In review	Under granskning
 In strip order; PE and other non-numeric terminals keep their designation	I plintradsordning; PE och andra icke-numeriska plintar behåller sin beteckning
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	I webbläsaren fungerar bara tjänster som tillåter förfrågningar från webbsidor (Anthropic gör det; för Ollama ange OLLAMA_ORIGINS).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Välj först ett rum i belysningsvyn
 Pick a room or a luminaire in the lighting view	Välj ett rum eller en armatur i belysningsvyn
 Picks it in the lighting view	Väljer den i belysningsvyn
 Picture of	Bild av
+Pictures of the symbol	Symbolens bilder
 Pie of a circle: centre, start point and end point	Cirkelsektor: mittpunkt, startpunkt och slutpunkt
 Pin to the top of the list	Fäst högst upp i listan
 Pin-out	Stiftbeläggning
