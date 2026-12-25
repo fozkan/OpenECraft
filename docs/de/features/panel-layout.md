@@ -1771,7 +1771,8 @@ Eine Leitung wird mit ihren Enden in beliebiger Reihenfolge oder mit ihrer Numme
 Auch eine Leitung oder ein Kabel, für das die automatische Verlegung keinen Weg findet,
 lässt sich von Hand verlegen. Wo der Platz für den Biegeradius fehlt oder nur ein langer Umweg bliebe, wird mit einem
 kleineren verlegt, und eine Meldung nennt ihn (`laid_radius_mm` in den Antworten der
-Befehle).
+Befehle). Macht ein Teilstück trotzdem einen Umweg, weil die Bögen an seinen Stützpunkten auf dem
+kurzen Weg keinen Platz haben, nennt eine Meldung dieses Teilstück.
 
 **Ein Kabel abmanteln.** Ein Kabel, das für die Schlitze eines Kabelkanals zu dick ist, kann
 vor dem Gerät enden: *Ab hier abmanteln* im Kontextmenü eines Kabels lässt seinen Mantel dort

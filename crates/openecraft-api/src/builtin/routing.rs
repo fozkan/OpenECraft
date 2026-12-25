@@ -1139,6 +1139,8 @@ fn key_of(an: &Analysis, given: &str) -> Result<String, String> {
 fn route_json(prj: &Project, an: &Analysis, key: &str) -> Value {
     let Some(it) = an.routing.item(key) else { return Value::Null };
     let numbers = |list: &[usize]| list.iter().map(|n| n + 1).collect::<Vec<_>>();
+    // Why it has no way, as the routing reports it.
+    let no_way = || an.routing.problems.iter().find(|p| !it.routed() && p.level == routing3d::Level::Error && p.message.contains(&format!(" {} ", it.label))).map(|p| p.message.clone());
     json!({
         "key": it.key,
         "kind": it.kind.key(),
@@ -1160,7 +1162,7 @@ fn route_json(prj: &Project, an: &Analysis, key: &str) -> Value {
         "stripped_mm": it.stripped,
         "cores": an.routing.items.iter().filter_map(|i| i.core.as_ref().filter(|c| c.cable == key).map(|c| json!({ "key": i.key, "core": c.core, "end": c.end + 1, "status": i.status_text(), "length_mm": i.length.round() }))).collect::<Vec<_>>(),
         "core_of": it.core.as_ref().map(|c| c.cable.clone()),
-        "problem": it.control_error,
+        "problem": it.control_error.clone().or_else(no_way),
         "way": way_json(prj, it),
         "on_door": it.wire.and_then(|wi| an.wiring.get(wi)).map(|w| door_way(prj, w)).unwrap_or_default(),
     })

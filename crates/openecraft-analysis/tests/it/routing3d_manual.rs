@@ -48,6 +48,37 @@ fn a_slot_goes_along_from_where_it_was_when_the_device_began_to_move() {
     assert_eq!(at(&prj), start);
 }
 
+/// However far a device is moved, the slot beside its connection point stays beside it: where the
+/// way of the device ends between two slots, it is not the farther one of them.
+#[test]
+fn a_slot_beside_a_connection_point_is_beside_it_after_the_device_was_moved() {
+    let mut prj = demo_project();
+    let e = prj.layout.enclosures[0].clone();
+    let duct = e.items.iter().find(|i| i.kind == panel::ItemKind::Duct && i.w > i.h && i.y > 400.0).unwrap().clone();
+    let device = e.items.iter().find(|i| i.tag == "-K1").unwrap().clone();
+    let pin = |prj: &Project| {
+        let item = prj.layout.enclosures[0].items.iter().find(|i| i.tag == "-K1").unwrap();
+        panel::device_points(prj, item).into_iter().find(|p| p.pin == "2").unwrap().pos[0] - duct.x
+    };
+    let step = panel::duct_fingers(duct.w).1;
+    let slot = |x: f32| ControlPoint { enclosure: e.id, at: [manual::slot_near(duct.w, x), 30.0, 0.0], on: Some(Surface::Duct(duct.id, 0)), slant: false, joint: None };
+    let put = |prj: &mut Project, x: f32| prj.layout.enclosures[0].items.iter_mut().find(|i| i.tag == "-K1").unwrap().x = x;
+    let an = Analysis::build(&prj);
+    for start in 0..13 {
+        put(&mut prj, device.x + start as f32);
+        let points = vec![slot(pin(&prj)), slot(280.0)];
+        manual::lay(&mut prj, &an.routing, LEAD, points, false).unwrap();
+        for by in 1..=40 {
+            let mut prj = prj.clone();
+            let before = manual::Before::of(&prj, 0).unwrap();
+            put(&mut prj, device.x + (start + by) as f32);
+            manual::go_along(&mut prj, &an.routing, &before);
+            let off = manual::control(&prj.layout, LEAD).unwrap().points[0].at[0] - pin(&prj);
+            assert!(off.abs() <= 0.76 * step, "from {start} by {by} mm: the slot is {off} mm beside the connection point");
+        }
+    }
+}
+
 /// The demo with a wire laid round a corner of the plate and two that follow it.
 fn followed() -> Project {
     let mut prj = demo_project();
@@ -490,6 +521,52 @@ fn a_wire_that_follows_makes_no_way_back_to_the_start_of_the_other_one() {
     let start = it.ends[0].point.unwrap();
     let back = it.points.iter().map(|q| q[0]).fold(f32::INFINITY, f32::min);
     assert!(it.follows.is_some() && back > start[0] - 45.0, "from {start:?}: {:?}", it.points);
+}
+
+/// Out of the terminal strip to a point below its connections: the cable is bent tighter to get
+/// round the strip, and that is told; it does not turn back on the spot and run through it.
+#[test]
+fn a_cable_does_not_turn_back_through_the_strip_it_comes_from() {
+    let mut prj = demo_project();
+    lay(&mut prj, "-W1", &[(200.0, 570.0), (400.0, 570.0)]);
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let it = an.routing.item("-W1").unwrap();
+    let back = |p: &[V3]| { let (u, v): (V3, V3) = (std::array::from_fn(|k| p[1][k] - p[0][k]), std::array::from_fn(|k| p[2][k] - p[1][k])); (0..3).map(|k| u[k] * v[k]).sum::<f32>() / (dist(p[0], p[1]) * dist(p[1], p[2])) < -0.7 };
+    assert!(!it.points.windows(3).any(back), "{:?}", it.points);
+    assert!(it.control_error.as_ref().is_some_and(|m| m.contains("it is laid with 16 mm")), "{:?}", it.control_error);
+}
+
+/// A cable over a mounting rail between two points close to it: its bends have no room there, it
+/// goes round the end of the rail, and that is told. Along the rail there is nothing to tell.
+#[test]
+fn a_detour_for_the_bends_at_the_control_points_is_told() {
+    let told = |points: [(f32, f32); 2]| {
+        let mut prj = demo_project();
+        lay(&mut prj, "-W1", &points);
+        let an = openecraft_analysis::checked_analysis(&prj);
+        an.routing.item("-W1").unwrap().control_error.clone().unwrap_or_default()
+    };
+    let message = told([(300.0, 560.0), (300.0, 680.0)]);
+    assert!(message.contains("control point 2 goes a long way round") && message.contains("33 mm"), "{message}");
+    assert_eq!(told([(200.0, 690.0), (400.0, 690.0)]), "");
+}
+
+/// Laid by hand another way than the short one, the other route is led round: the wire that
+/// follows it goes round with it, level as well as upright, and does not take the short way.
+#[test]
+fn a_wire_that_follows_goes_the_long_way_of_the_other_one() {
+    for points in [[(140.0, 456.0), (400.0, 456.0)], [(300.0, 320.0), (300.0, 456.0)], [(300.0, 310.0), (300.0, 570.0)]] {
+        let mut prj = demo_project();
+        lay(&mut prj, LEAD, &points);
+        let an = Analysis::build(&prj);
+        manual::follow(&mut prj, &an.routing, &an.wiring, FIRST, LEAD).unwrap();
+        let an = openecraft_analysis::checked_analysis(&prj);
+        let (it, lead) = (an.routing.item(FIRST).unwrap(), an.routing.item(LEAD).unwrap());
+        assert!(beside(lead, it, 25.0) > 0.9, "{points:?}: {:?} beside {:?}", it.points, lead.points);
+        // Nowhere back in itself.
+        let turns = |p: &[V3]| { let (u, v): (V3, V3) = (std::array::from_fn(|k| p[1][k] - p[0][k]), std::array::from_fn(|k| p[2][k] - p[1][k])); (0..3).map(|k| u[k] * v[k]).sum::<f32>() / (dist(p[0], p[1]) * dist(p[1], p[2])) };
+        assert!(it.points.windows(3).all(|p| turns(p) > -0.8), "{points:?}: {:?}", it.points);
+    }
 }
 
 #[test]

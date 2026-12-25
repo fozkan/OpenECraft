@@ -1567,7 +1567,8 @@ wire is named by its ends in either order or by its number.
 
 A wire or cable the automatic routing finds no way for can be laid by hand too. Where it
 has no room for its bend radius, or only a long way round, it is laid with a smaller one and a message tells which
-(`laid_radius_mm` in the answers of the commands).
+(`laid_radius_mm` in the answers of the commands). Where a stretch keeps going a long way round because the bends at its
+control points have no room on the short one, a message names that stretch.
 
 **Stripping a cable.** A cable too thick for the slots of a cable duct can end before the
 device: *Strip the sheath from here* in the context menu of a cable ends its sheath where it

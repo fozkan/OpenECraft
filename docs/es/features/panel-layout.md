@@ -1767,7 +1767,8 @@ de cada uno. Un hilo se nombra por sus extremos en cualquier orden o por su núm
 
 También se puede tender a mano un hilo o un cable para el que el enrutado automático no
 encuentra camino. Donde falta sitio para su radio de curvatura, o solo queda un largo rodeo, se tiende con uno menor y
-un mensaje lo indica (`laid_radius_mm` en las respuestas de los comandos).
+un mensaje lo indica (`laid_radius_mm` en las respuestas de los comandos). Si aun así un tramo da un
+rodeo, porque las curvas de sus puntos de paso no tienen sitio en el camino corto, un mensaje nombra ese tramo.
 
 **Quitar la cubierta de un cable.** Un cable demasiado grueso para las ranuras de una canaleta
 puede terminar antes del aparato: *Quitar la cubierta desde aquí* en el menú contextual de un

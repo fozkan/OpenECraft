@@ -1880,6 +1880,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         let mut no_zone = false;
         let mut followed = false;
         let mut tight: Vec<usize> = Vec::new();
+        let mut detours: Vec<usize> = Vec::new();
         // The least radius it is bent with where it has no room for its own; the ends it
         // cannot leave straight on far enough and how far it can.
         let mut tighter_bends: Option<f32> = None;
@@ -1979,6 +1980,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                         item.automatic.extend(led.automatic);
                         item.missed.extend(led.missed);
                         tight.extend(led.tight);
+                        detours.extend(led.detours);
                         followed |= led.beside;
                         Some(led.way)
                     }
@@ -2069,6 +2071,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             let mut told: Vec<String> = tighter_bends.map(|r| manual::tighter_message(job.kind, &job.label, r, radius)).into_iter().collect();
             told.extend(item.missed.iter().map(|&n| manual::missed_message(job.kind, &job.label, n)));
             told.extend(item.automatic.iter().map(|&n| manual::automatic_message(job.kind, &job.label, n, h.points.len())));
+            told.extend(detours.iter().map(|&n| manual::detour_message(job.kind, &job.label, n, h.points.len(), radius)));
             told.extend(tight.iter().map(|&n| manual::tight_message(job.kind, &job.label, n, radius)));
             told.extend(blocked.iter().map(|&(i, have)| manual::blocked_message(job.kind, &job.label, &job.ends[i].tag, have, job.straight[i] + radius)));
             if let Some(l) = h.leader.as_ref().filter(|_| inside && !followed) {

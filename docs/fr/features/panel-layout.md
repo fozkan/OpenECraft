@@ -1814,7 +1814,9 @@ extrémités dans un ordre quelconque ou par son numéro.
 
 Un fil ou un câble pour lequel le routage automatique ne trouve aucun chemin peut aussi
 être posé à la main. Là où la place manque pour son rayon de courbure, ou s'il ne reste qu'un long détour, il est posé avec un
-rayon plus petit, qu'un message indique (`laid_radius_mm` dans les réponses des commandes).
+rayon plus petit, qu'un message indique (`laid_radius_mm` dans les réponses des commandes). Si un tronçon
+fait malgré tout un détour, parce que les courbures à ses points de passage n'ont pas la place sur le chemin court,
+un message nomme ce tronçon.
 
 **Dégainer un câble.** Un câble trop épais pour les fentes d'une goulotte peut finir avant
 l'appareil : *Dégainer à partir d'ici* dans le menu contextuel d'un câble arrête sa gaine là où

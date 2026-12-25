@@ -56,6 +56,10 @@ fn close_bends_leave_out_the_ends_and_lane_changes() {
     let nozzle = [[0.0, 100.0, 0.0], [0.0, 50.0, 0.0], [15.0, 45.0, 0.0], [15.0, -5.0, 0.0], [60.0, -5.0, 0.0], [60.0, -5.0, 300.0], [40.0, 20.0, 310.0]];
     assert_eq!(close_bends(&nozzle, 40.0), 0);
     assert_eq!(close_bends(&nozzle, 50.0), 1);
+    // Straight on out of a nozzle (50) to the first bend: room for one bend is enough.
+    let straight_on = [[0.0, 0.0, 0.0], [50.0, 0.0, 0.0], [88.0, 0.0, 0.0], [88.0, 0.0, 300.0], [388.0, 0.0, 300.0]];
+    assert_eq!(close_bends(&straight_on, 75.0), 0);
+    assert_eq!(close_bends(&straight_on, 80.0), 1);
 }
 
 #[test]

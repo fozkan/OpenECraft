@@ -661,6 +661,22 @@ fn a_cable_is_stripped_and_its_cores_run_on_one_by_one() {
     }
 }
 
+/// A sheath does not end in front of the closed door, and a cable with no way tells why.
+#[test]
+fn a_sheath_ends_inside_of_the_cabinet_and_a_cable_without_a_way_tells_why() {
+    let mut s = demo();
+    let depth = s.project().unwrap().layout.enclosures[0].depth;
+    let mut strip = |z: f32| run(&mut s, "strip_cable", json!({ "key": "-W1", "end": 1, "point": { "face": "plate", "x": 130, "y": 690, "z": z } }));
+    let e = strip(depth + 40.0).unwrap_err();
+    assert!(e.contains("outside of +CAB1"), "{e}");
+    assert!(strip(30.0).is_ok());
+    let before = run(&mut s, "show_route", json!({ "key": "-W1", "surfaces": false })).unwrap();
+    assert_eq!(before["problem"], Value::Null);
+    run(&mut s, "set_cable_shield", json!({ "cable": "-W1", "diameter": 400 })).unwrap();
+    let route = run(&mut s, "show_route", json!({ "key": "-W1", "surfaces": false })).unwrap();
+    assert!(route["length_mm"] == json!(0.0) && route["problem"].as_str().is_some_and(|p| p.contains("-W1 cannot be routed")), "{route}");
+}
+
 #[test]
 fn a_route_that_follows_from_a_place_on_keeps_its_points_before_it() {
     let mut s = demo();
