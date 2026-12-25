@@ -1307,3 +1307,54 @@ fn a_route_follows_a_further_route_by_command() {
     let out = run(&mut s, "follow_route", json!({ "key": f, "stretch": 2 })).unwrap();
     assert_eq!((&out["follows"], out.get("further")), (&json!(l), None), "{out}");
 }
+
+/// A wire beside one route and further on beside another one, laid by command as in
+/// `a_wire_follows_one_route_and_further_on_another_one` (#1688).
+fn beside_two() -> (Session, [&'static str; 3]) {
+    let (lead, first, second) = ("-K1:2|-X1:1", "-K1:4|-X1:2", "-K1:6|-X1:3");
+    let mut s = demo();
+    let plate = |x: f32, y: f32| json!({ "enclosure": "+CAB1", "face": "plate", "x": x, "y": y });
+    for (key, points) in [(lead, &[(140.0, 460.0), (300.0, 460.0), (300.0, 560.0)][..]), (second, &[(420.0, 460.0), (420.0, 560.0)])] {
+        for &(x, y) in points {
+            let mut a = plate(x, y);
+            a["key"] = json!(key);
+            run(&mut s, "add_control_point", a).unwrap();
+        }
+    }
+    run(&mut s, "follow_route", json!({ "key": first, "leader": lead })).unwrap();
+    run(&mut s, "follow_route", json!({ "key": first, "from": plate(140.0, 460.0), "to": plate(300.0, 460.0) })).unwrap();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "stretch": 2, "leader": second, "from": plate(420.0, 460.0), "to": plate(420.0, 560.0) })).unwrap();
+    assert_eq!((out["follows"].clone(), out["further"].clone()), (json!(lead), json!([second])));
+    (s, [lead, first, second])
+}
+
+#[test]
+fn a_further_stretch_beside_another_route_by_command() {
+    let (mut s0, [lead, first, second]) = beside_two();
+    // Every stretch beside another route is a step of the rule that lays the wire.
+    let rules = run(&mut s0, "list_route_rules", json!({})).unwrap();
+    let rule = rules["rules"].as_array().unwrap().iter().find(|r| r["route"] == json!(first)).unwrap().clone();
+    let besides: Vec<Value> = rule["steps"].as_array().unwrap().iter().filter_map(|st| st.get("beside").cloned()).collect();
+    assert_eq!(besides, [json!(lead), json!(second)], "{rule}");
+    assert!(rule["steps"].as_array().unwrap().iter().filter(|st| st.get("beside").is_some()).all(|st| !st["from"].is_null() && !st["to"].is_null()), "{rule}");
+    assert!(run(&mut s0, "follow_route", json!({ "key": first, "stretch": 0, "leader": second })).unwrap_err().contains("no stretch 0"));
+    // Another route for the first stretch, named with its places or its number, keeps the further one.
+    let other = "-Q1:2|-K1:1";
+    for extra in [json!({ "stretch": 1 }), json!({ "from": {} }), json!({ "to": { "enclosure": "+CAB1", "face": "plate", "x": 300, "y": 460 } })] {
+        let (mut s, _) = beside_two();
+        let mut a = json!({ "key": first, "leader": other });
+        a.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        let out = run(&mut s, "follow_route", a).unwrap();
+        assert_eq!((out["follows"].clone(), out["further"].clone()), (json!(other), json!([second])), "{extra}");
+    }
+    // A leader alone replaces the whole way.
+    let (mut s, _) = beside_two();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "leader": other })).unwrap();
+    assert!(out["follows"] == json!(other) && out.get("further").is_none(), "{out}");
+    // The further stretch without leader and places is removed; the first one stays.
+    let (mut s, _) = beside_two();
+    let out = run(&mut s, "follow_route", json!({ "key": first, "stretch": 2 })).unwrap();
+    assert!(out["follows"] == json!(lead) && out.get("further").is_none(), "{out}");
+    let c = s.project().unwrap().layout.control(first).unwrap();
+    assert!(c.then.is_empty() && c.follow.as_deref() == Some(lead), "{c:?}");
+}

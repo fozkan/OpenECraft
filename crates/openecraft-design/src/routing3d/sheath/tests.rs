@@ -168,6 +168,11 @@ fn a_cable_is_laid_before_its_cores() {
     assert_eq!(order(&[hand("-X1:1|-X2:1", None), hand("-W3", None)]), [4, 1, 2, 0, 3]);
     // The cable follows another one, which is laid before it.
     assert_eq!(order(&[hand("-X1:1|-X2:1", None), hand("-W1", Some("-W3"))]), [4, 1, 2, 0, 3]);
+    // It follows one cable and further on another one: it waits for both (#1688).
+    let further = (String::from("-W1"), manual::Hand { leader: Some("-W2".into()), then: vec![Some("-W3".into())], slant_end: true, ..Default::default() });
+    let laid = order(&[hand("-X1:1|-X2:1", None), further]);
+    let at = |i: usize| laid.iter().position(|&k| k == i).unwrap();
+    assert!(at(0) < at(1) && at(4) < at(1) && at(1) < at(2), "{laid:?}");
 }
 
 /// Where the cable ends heading into something its cores are laid all the same, and it is told.
