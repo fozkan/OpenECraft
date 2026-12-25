@@ -3976,3 +3976,53 @@ fn the_views_of_the_layout_draw_nothing_dark_on_the_canvas_of_the_dark_theme() {
     draw("floor plan", &mut |ui, prj| plan.plan_view(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), room));
     draw("installation in the site plan", &mut |ui, prj| site_plan::paint_installation(ui, ui.max_rect(), prj, &site_plan::SitePlan::default(), &[], None));
 }
+
+#[test]
+fn the_context_menu_of_a_cable_duct_hides_the_covers_of_all_ducts() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let an = Analysis::build(&prj);
+    let mut ui = PanelUi::default();
+    let ctx = egui::Context::default();
+    let mut time = 0.0;
+    let mut frame = |ui: &mut PanelUi, prj: &mut Project, events: Vec<egui::Event>| {
+        time += 0.5;
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 1000.0))), time: Some(time), events, ..Default::default() };
+        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &an)).textures_delta.clear();
+    };
+    let click = |at, button| {
+        let press = move |pressed| vec![egui::Event::PointerButton { pos: at, button, pressed, modifiers: Default::default() }];
+        [vec![egui::Event::PointerMoved(at)], press(true), press(false), Vec::new()]
+    };
+    let menu = || ctx.memory(|m| m.areas().visible_layer_ids().into_iter().filter(|l| l.order == egui::Order::Foreground).find_map(|l| m.area_rect(l.id)));
+    frame(&mut ui, &mut prj, Vec::new());
+    // Right-clicked across the cabinet: on some places a duct, on others not.
+    let (mut on, mut off) = (None, None);
+    for n in 0..24 {
+        let at = egui::pos2(450.0, 150.0 + 30.0 * n as f32);
+        for events in click(at, egui::PointerButton::Secondary) {
+            frame(&mut ui, &mut prj, events);
+        }
+        // (Where a wire in the duct is picked, its entries come first.)
+        let seen = if ui.menu_on_duct && ui.route_menu.is_none() { &mut on } else if !ui.menu_on_duct { &mut off } else { &mut None };
+        seen.get_or_insert(at);
+        frame(&mut ui, &mut prj, vec![egui::Event::Key { key: egui::Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+        frame(&mut ui, &mut prj, Vec::new());
+    }
+    let (on, _) = (on.expect("a duct"), off.expect("no duct"));
+    // Its entry hides the covers of all ducts, and shows them again.
+    for open in [true, false] {
+        ui.menu_on_duct = false;
+        for events in click(on, egui::PointerButton::Secondary) {
+            frame(&mut ui, &mut prj, events);
+        }
+        assert!(ui.menu_on_duct);
+        let area = menu().expect("the menu");
+        for events in click(egui::pos2(area.min.x + 30.0, area.min.y + 14.0), egui::PointerButton::Primary) {
+            frame(&mut ui, &mut prj, events);
+        }
+        assert_eq!(ui.open_ducts, open);
+    }
+    // A device and a rail are no ducts.
+    let items = &prj.layout.enclosures[0].items;
+    assert!(items.iter().all(|i| PanelUi::covered_duct(&prj, (0, i.id)) == (i.kind == openecraft_core::panel::ItemKind::Duct)));
+}

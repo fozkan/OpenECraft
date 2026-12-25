@@ -377,6 +377,11 @@ plus long) autour des tronçons qu'ils rempliraient au-delà de la limite ; les 
 et tubes routés en 3D font de même autour des tronçons que les fils et les câbles
 précédents remplissent déjà ; l'appareil sélectionné montre ses points de connexion.
 
+*Masquer tous les couvercles de goulotte* dans le menu contextuel d'une goulotte dans la vue 3D omet
+les couvercles de toutes les goulottes, de sorte que les fils qu'elles contiennent sont visibles, et
+*Afficher tous les couvercles de goulotte* les remet, comme *Ouvrir les goulottes* dans la rangée de
+boutons et dans le ruban.
+
 ## Climatisation
 
 IEC/TR 60890, dans les propriétés de l'armoire : puissance dissipée des appareils

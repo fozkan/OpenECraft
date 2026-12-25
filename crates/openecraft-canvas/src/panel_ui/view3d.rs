@@ -34,6 +34,26 @@ impl PanelUi {
         }
     }
 
+    /// Whether the 3D view draws item `id` of enclosure `k` as a cable duct with a cover.
+    pub(super) fn covered_duct(prj: &Project, (k, id): (usize, u64)) -> bool {
+        let e = &prj.layout.enclosures[k];
+        !e.is_room() && e.item(id).is_some_and(|i| i.kind == ItemKind::Duct)
+    }
+
+    /// The entry of the context menu of a cable duct for the covers of all ducts
+    /// (Layout space › Show › Open cable ducts).
+    fn covers_entry(&mut self, ui: &mut egui::Ui) {
+        if !self.menu_on_duct {
+            return;
+        }
+        let text = if self.open_ducts { tr("Show all duct covers") } else { tr("Hide all duct covers") };
+        if ui.button(text).clicked() {
+            self.toggle_view_setting(Cmd::LayoutOpenDucts);
+            ui.close();
+        }
+        ui.separator();
+    }
+
     /// 3D view of the current enclosure without the toolbar (wiring assistant).
     pub fn view_3d_current(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis) {
         if let Some(ei) = self.enclosure_index(prj) {
@@ -490,6 +510,8 @@ impl PanelUi {
         // point of the selected wire, cable or tube, or a wire, cable or tube to add one to.
         if let Some(ptr) = resp.interact_pointer_pos().filter(|_| menu_pick && placing.is_none()) {
             (self.route_menu, self.ferrule_clicked) = (None, None);
+            // The duct itself, also where a wire in it is picked.
+            self.menu_on_duct = pick_face(&scene, &camera, rect, ptr).and_then(|t| t.0).is_some_and(|at| Self::covered_duct(prj, at));
             let shown: Vec<(Pos2, super::routing_ui::Handle)> = self.handles_3d.iter().map(|(s, h, ..)| (*s, h.clone())).collect();
             let near = super::routing_ui::handle_near(&shown, ptr);
             match (near, self.control_key(an)) {
@@ -623,6 +645,7 @@ impl PanelUi {
     fn menu_3d(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis) {
         self.ferrule_menu(ui, prj, an);
         self.control_menu(ui, prj, an);
+        self.covers_entry(ui);
         // A room has no door to swing.
         if !self.in_room && !self.whole_site() {
             ui.horizontal(|ui| self.door_button(ui));

@@ -374,6 +374,10 @@ para evitar los tramos que llenarían por encima del límite; los cables y los t
 tendidos en 3D hacen lo mismo alrededor de los tramos que ya llenan los hilos y los
 cables anteriores; el dispositivo seleccionado muestra sus puntos de conexión.
 
+*Ocultar todas las tapas de canaleta* en el menú contextual de una canaleta en la vista 3D omite las
+tapas de todas las canaletas, de modo que se ven los cables que contienen, y *Mostrar todas las tapas
+de canaleta* las vuelve a poner, como *Abrir las canaletas* en la fila de botones y en la cinta.
+
 ## Climatización
 
 IEC/TR 60890, en las propiedades de la envolvente: potencia disipada de los dispositivos

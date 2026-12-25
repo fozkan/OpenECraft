@@ -380,6 +380,10 @@ zu 10 × länger) um Stücke, die sie über den Grenzwert füllen würden; in 3D
 Kabel und Schläuche tun dasselbe um die Stücke, die die Drähte und die Kabel vor ihnen
 bereits füllen; das ausgewählte Betriebsmittel zeigt seine Anschlusspunkte.
 
+*Alle Deckel ausblenden* im Kontextmenü eines Kabelkanals in der 3D-Ansicht lässt die Deckel aller
+Kabelkanäle weg, so dass die Verbindungen darin sichtbar werden, und *Alle Deckel einblenden* zeigt
+sie wieder, wie *Kabelkanäle öffnen* in der Schaltflächenreihe und im Menüband.
+
 ## Klima
 
 IEC/TR 60890, in den Gehäuseeigenschaften: Verlustleistung der platzierten

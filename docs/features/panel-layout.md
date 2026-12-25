@@ -328,6 +328,10 @@ and wires take a detour (up to 10 × longer) around stretches they would fill ab
 limit; cables and tubes routed in 3D do the same around the stretches the wires and the
 cables before them already fill; the selected device shows its connection points.
 
+*Hide all duct covers* in the context menu of a cable duct in the 3D view leaves out the covers of
+all cable ducts, so that the wires in them are seen, and *Show all duct covers* puts them back,
+like *Open cable ducts* in the row of buttons and in the ribbon.
+
 ## Climate
 
 IEC/TR 60890, in the enclosure properties: power loss of the placed devices from the
