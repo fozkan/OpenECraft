@@ -2,7 +2,7 @@ use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::model::routing3d::{ControlPoint, Joint, RouteKind, Surface};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, EnclosureExt, Face};
-use openecraft_core::parts::vec3::{dist, V3};
+use openecraft_core::parts::vec3::{add, dist, scale, sub, V3};
 use openecraft_core::routing3d::{controls, grid, manual, RoutedItem};
 use openecraft_core::sample::demo_project;
 
@@ -362,7 +362,7 @@ fn a_hose_follows_another_one() {
     manual::follow(&mut prj, &an.routing, &an.wiring, &next.key, &lead.key).unwrap();
     let after = Analysis::build(&prj);
     let (a, b) = (after.routing.item(&lead.key).unwrap(), after.routing.item(&next.key).unwrap());
-    assert!(a.routed() && b.routed() && a.controls.len() == 1 && a.control_error.is_none(), "{:?}", a.control_error);
+    assert!(a.routed() && b.routed() && !a.controls.is_empty() && a.control_error.is_none(), "{:?}", a.control_error);
     assert!(b.follows.as_deref() == Some(lead.key.as_str()) && b.control_error.is_none(), "{:?}", b.control_error);
 }
 
@@ -649,6 +649,93 @@ fn the_cores_of_a_cable_go_along_when_its_way_changes() {
     for k in &cores {
         assert_eq!(kept.routing.item(k).map(|i| &i.points), fresh.routing.item(k).map(|i| &i.points), "{k}");
     }
+}
+
+/// How far the way `line` of a route runs beside `other`, both seen along `axis`.
+fn strays(line: &[V3], other: &[V3], axis: usize) -> f32 {
+    let flat = |q: &V3| std::array::from_fn(|k| if k == axis { 0.0 } else { q[k] });
+    let other: Vec<V3> = other.iter().map(flat).collect();
+    let steps = line.windows(2).flat_map(|s| (0..=20).map(|k| add(s[0], scale(sub(s[1], s[0]), k as f32 / 20.0))));
+    steps.map(|q| other.windows(2).map(|s| grid::dist_to_segment(flat(&q), s[0], s[1])).fold(f32::INFINITY, f32::min)).fold(0.0, f32::max)
+}
+
+/// The first control point changes the way of an automatic route only where it is: it stays in
+/// the cable ducts and runs round the devices as before, in the cabinet and on the door.
+#[test]
+fn the_first_control_point_leaves_the_rest_of_the_way_as_it_was() {
+    let prj = demo_project();
+    let an = Analysis::build(&prj);
+    let pos = panel::positions(&prj.layout);
+    let way = |it: &RoutedItem| it.ways(&prj.layout, &pos).into_iter().flat_map(|w| w.points).collect::<Vec<V3>>();
+    // A wire in the ducts, one over the hinge along the door, one on the door, the cable.
+    for key in ["-K1:84|-A1:I0.2", "-S3:14|-Q1:21", "-K1:83|-S4:13", "-W1"] {
+        let it = an.routing.item(key).unwrap();
+        let was = way(it);
+        let mut stretches: Vec<&[V3]> = was.windows(2).collect();
+        stretches.sort_by(|a, b| dist(b[0], b[1]).total_cmp(&dist(a[0], a[1])));
+        for s in &stretches[..3] {
+            let mut prj = prj.clone();
+            let at = add(s[0], scale(sub(s[1], s[0]), 0.4));
+            let n = manual::insert_near(&mut prj, &an.routing, key, at).unwrap();
+            let after = Analysis::build(&prj);
+            let now = after.routing.item(key).unwrap();
+            assert!(!now.controls.is_empty() && now.control_error.is_none(), "{key}: {:?}", now.control_error);
+            assert!(strays(&[now.controls[n]; 2], &[at; 2], 2) < 2.5 * it.bend_radius, "{key}: {:?} {at:?}", now.controls[n]);
+            let (now, off) = (way(now), 3.0 * it.bend_radius);
+            assert!(strays(&now, &was, 2) < off && strays(&was, &now, 2) < off, "{key} at {at:?}: {was:?} {now:?}");
+            // Removed, they all go.
+            controls::remove_control(&mut prj, key, None).unwrap();
+            assert_eq!(way(Analysis::build(&prj).routing.item(key).unwrap()), was);
+        }
+    }
+}
+
+/// So does one through the passage between two cabinets, and a thick cable that ends a little
+/// beside its run: they have room for their bends.
+#[test]
+fn the_first_control_point_leaves_the_way_through_a_passage_and_to_a_gland() {
+    let prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "cabinet_lineup").unwrap().build)();
+    let an = Analysis::build(&prj);
+    let pos = panel::positions(&prj.layout);
+    for key in ["=P1+CAB1-Q2:13|=P2+CAB2-T1:11", "=PLC+CAB1-A1:I0.3|=P2+CAB2-T1:14", "=P2-W1"] {
+        let it = an.routing.item(key).unwrap();
+        let way = |it: &RoutedItem| it.ways(&prj.layout, &pos).into_iter().flat_map(|w| w.points).collect::<Vec<V3>>();
+        let was = way(it);
+        let longest = was.windows(2).max_by(|a, b| dist(a[0], a[1]).total_cmp(&dist(b[0], b[1]))).unwrap();
+        let mut prj = prj.clone();
+        manual::insert_near(&mut prj, &an.routing, key, add(longest[0], scale(sub(longest[1], longest[0]), 0.45))).unwrap();
+        let after = Analysis::build(&prj);
+        let now = after.routing.item(key).unwrap();
+        assert!(now.routed() && now.control_error.is_none(), "{key}: {:?}", now.control_error);
+        let (now, off) = (way(now), 3.5 * it.bend_radius);
+        assert!(strays(&now, &was, 2) < off && strays(&was, &now, 2) < off, "{key}: {} {} {was:?} {now:?}", strays(&now, &was, 2), strays(&was, &now, 2));
+    }
+}
+
+/// Laid click by click the new points take the place of what they lead the route past.
+#[test]
+fn the_points_of_the_way_a_route_is_led_past_go() {
+    let mut prj = demo_project();
+    let key = "-K1:84|-A1:I0.2";
+    let an = Analysis::build(&prj);
+    let mut kept = Vec::new();
+    let place = |prj: &mut Project, x: f32, y: f32, beside: Option<usize>, kept: &mut Vec<ControlPoint>| {
+        let an = Analysis::build(prj);
+        let p = plate(prj, x, y);
+        manual::place_beside(prj, &an.routing, key, p, beside.map(|n| (n, false)), kept).unwrap()
+    };
+    let last = *an.routing.item(key).unwrap().points.last().unwrap();
+    let v = panel::point_on_face(&prj.layout.enclosures[0], Face::Plate, last);
+    let first = place(&mut prj, 60.0, 470.0, None, &mut kept);
+    assert!(!kept.is_empty());
+    let own = manual::control(&prj.layout, key).unwrap().points.len();
+    let second = place(&mut prj, v[0], v[1] + 70.0, Some(first), &mut kept);
+    let points = manual::control(&prj.layout, key).unwrap().points.clone();
+    assert_eq!(second, first + 1);
+    assert!(points.len() <= own && points[second + 1..].iter().all(|p| kept.contains(p)), "{points:?}");
+    let an = Analysis::build(&prj);
+    let it = an.routing.item(key).unwrap();
+    assert!(it.control_error.is_none() && it.missed.is_empty(), "{:?}", it.control_error);
 }
 
 /// A wire follows one route out of a full duct, the automatic routing takes over, and further on it follows a second

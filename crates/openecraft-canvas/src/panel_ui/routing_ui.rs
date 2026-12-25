@@ -872,8 +872,13 @@ impl PanelUi {
         }
         let add = ui.button(tr("Add control point")).on_hover_text(tr("Lead the route through a point here: drag it to route the wire, cable or tube again, keeping its bend radius and clear of everything"));
         if add.clicked() {
+            let automatic = routing3d::manual::hand_of(prj, &an.routing, &menu.key).is_none();
             self.status = match routing3d::manual::insert_near(prj.write(), &an.routing, &menu.key, menu.at) {
                 Ok(n) => {
+                    if automatic {
+                        self.hand.kept = routing3d::manual::control(&prj.layout, &menu.key).map_or(Vec::new(), |c| c.points.clone());
+                        self.hand.kept.remove(n);
+                    }
                     self.control_watch = Some((menu.key.clone(), an.id));
                     self.hand.marker = Some(n);
                     tr_fmt!("Control point {} added to {}: routing again…", n + 1, menu.key)

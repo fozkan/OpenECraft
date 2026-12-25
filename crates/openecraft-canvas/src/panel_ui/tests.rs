@@ -1265,10 +1265,12 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
             continue;
         }
         turned += 1;
-        // Its end on the door moves, the end on the plate does not; inside the enclosure
-        // the wire keeps its distance to the hinge.
+        // Its end on the door moves, the end on the plate does not; it keeps its distance to
+        // the hinge but where it bends over it, and does not come out through the side of the
+        // enclosure (the piece over the hinge did, turned about it part of the way).
         for (p, q) in a.iter().zip(b) {
-            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 && (p[1] - q[1]).abs() < 0.01, "way {n} turns about the hinge: {p:?} {q:?}");
+            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 || off_hinge(*p) < 70.0, "way {n} turns about the hinge: {p:?} {q:?}");
+            assert!((p[1] - q[1]).abs() < 0.01 && (q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {p:?} {q:?}");
         }
         assert!(a.iter().zip(b).any(|(p, q)| vec3::dist(*p, *q) > 10.0), "way {n} turns with the door");
         let jumper = matches!(t, routing_ui::RouteRef::Wire(wi) if an.wiring[*wi].on_door());
@@ -2831,7 +2833,9 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     an = Analysis::build(&prj);
     frame(&mut ui, &mut prj, &an, vec![egui::Event::PointerMoved(egui::pos2(880.0, 990.0))]);
     assert_eq!(ui.wire_index(&an).map(|wi| an.wiring[wi].key()), Some(an.wiring[chosen].key()));
-    assert_eq!(ui.control_handles(&prj, &an).len(), 1);
+    // (Among those that keep the rest of its way.)
+    let points = prj.layout.control(&key).unwrap().points;
+    assert!(points.len() > 1 && ui.control_handles(&prj, &an).len() == points.len(), "{points:?}");
     // Moved into a device: once routed again the status tells why it is not passed.
     let t1 = prj.layout.enclosures[0].items.iter().find(|i| i.tag == "-T1").unwrap().clone();
     let (lo, hi) = panel::item_box(&prj.layout.enclosures[0], &t1);

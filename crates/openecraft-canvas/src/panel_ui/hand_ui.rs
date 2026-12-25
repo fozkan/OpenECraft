@@ -52,6 +52,9 @@ pub(super) struct Hand {
     back: bool,
     /// The next stretches run slanted.
     slant: bool,
+    /// The points that keep the way the automatic routing gave the route, but where it is led
+    /// past them ([`manual::place_beside`]).
+    pub kept: Vec<ControlPoint>,
     /// The route last laid by hand or followed, offered to follow.
     leader: Option<String>,
     /// The route that is to follow the one clicked next ([`Tool::FollowRoute`]).
@@ -434,7 +437,7 @@ impl PanelUi {
             self.hand.back = ends.is_some_and(|[first, last]| dist(at, last) < dist(at, first));
         }
         let beside = self.hand.marker.map(|n| (n, self.hand.back));
-        match manual::place_beside(prj, &an.routing, key, point, beside) {
+        match manual::place_beside(prj, &an.routing, key, point, beside, &mut self.hand.kept) {
             Ok(n) => {
                 // The stretch laid now: to the point, from the end of the route on.
                 let _ = manual::set_slant(prj, &an.routing, key, if self.hand.back { n + 1 } else { n }, self.hand.slant);

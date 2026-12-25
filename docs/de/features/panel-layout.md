@@ -1665,8 +1665,9 @@ Montageebene, ein Schlitz in der Wand eines Kabelkanals), nummeriert entlang ihr
 Rechtsklick behält die gewählte Leitung, das Kabel oder den Schlauch, wo sie dort
 verlaufen: In einem Kabelkanal, wo Leitungen übereinander liegen, zuerst die Leitung
 anklicken (nochmals für die nächste), dann rechts klicken. Eine Leitung mit Stützpunkten
-wird wie ein Kabel in 3D von Anschlusspunkt zu Anschlusspunkt verlegt (eine in den
-Kabelkanälen verlässt sie), ohne sie kehrt sie in die Kanäle zurück. Die Leitung
+wird wie ein Kabel in 3D von Anschlusspunkt zu Anschlusspunkt verlegt, ohne sie kehrt sie
+in die Kanäle zurück. Ein automatisch verlegter Weg bleibt, wie er ist, wenn er hier seinen
+ersten Punkt bekommt: Stützpunkte an seinen Ecken halten den Rest an seinem Platz. Die Leitung
 eines Betriebsmittels auf der Tür wird von Stützpunkten dort über die Tür geführt und von
 denen im Schrank durch ihn: Dazwischen läuft sie in einer Schlaufe um das Scharnier, in der
 Höhe des letzten Punkts auf der Tür und lang genug für die ganz herumgedrehte Tür. Mit
@@ -1709,7 +1710,9 @@ Platz. Das gilt für Leitungen, Kabel, Pneumatikschläuche und Hydraulikrohre, i
 Schränken und in Räumen. *Layoutbereich › Verlegung › Von Hand verlegen* setzt die
 Stützpunkte nacheinander, in der Vorderansicht und in der 3D-Ansicht: Leitung, Kabel
 oder Schlauch auswählen (oder zuerst anklicken), dann die Flächen anklicken, über die der
-Weg geht.
+Weg geht. Der automatische Weg vor dem ersten und nach dem letzten dieser Punkte bleibt,
+gehalten von Punkten an seinen Ecken; die, an denen die neuen Punkte vorbeiführen, fallen
+weg. *Automatisch verlegen* entfernt sie alle.
 
 - **Auf einer Fläche:** Ein Stützpunkt liegt auf einer Fläche des Gehäuses, auf einer
   Montageebene, auf dem Boden eines Kabelkanals oder in einem Schlitz seiner Wand und geht

@@ -1475,8 +1475,9 @@ of the enclosure, a mounting plane, a slot in the wall of a cable duct), numbere
 it. A right click keeps the wire, cable or tube selected where it runs there: in a cable
 duct, where wires lie on top of each other, click the wire first (again for the next
 one), then right-click it. A wire with control points is routed in 3D from connection
-point to connection point like a cable (one laid in the cable ducts leaves them),
-without them it goes back to the ducts. The wire of a device on the door is led along the
+point to connection point like a cable, without them it goes back to the ducts. A route
+laid by the automatic routing keeps its way when it gets its first point here: control
+points at its corners hold the rest of it in place. The wire of a device on the door is led along the
 door by control points there, and through the cabinet by those in it: between them it runs
 in a loop round the hinge, at the height of the last point on the door, long enough for
 the door turned right round. With *Work out the loop at the door hinge* in the routing rules
@@ -1514,7 +1515,9 @@ automatic routing; what is laid by hand goes before it, and the other routes mak
 This holds for wires, cables, pneumatic hoses and hydraulic pipes, in cabinets and in
 rooms. *Layout space › Routing › Route by hand* sets the control points one after the
 other, in the front view and in the 3D view: select the wire, cable or tube (or click it
-first), then click the surfaces it passes.
+first), then click the surfaces it passes. The automatic way before the first and after the
+last of these points stays, held by points at its corners; those the new points lead the
+route past go. *Route automatically* removes them all.
 
 - **On a surface:** a control point lies on a face of the enclosure, on a mounting plane,
   on the floor of a cable duct or in a slot of its wall, and goes along when the plane or

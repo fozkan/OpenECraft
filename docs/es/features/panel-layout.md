@@ -1669,8 +1669,9 @@ montaje, una ranura de la pared de una canaleta), numerado a lo largo de él. Un
 derecho mantiene el hilo, cable o tubo seleccionado donde pasa por ahí: en una canaleta,
 donde los hilos se superponen, haga clic primero en el hilo (otra vez para el siguiente)
 y luego clic derecho. Un hilo con puntos de paso se tiende en 3D de punto de conexión a
-punto de conexión como un cable (uno en las canaletas sale de ellas), sin ellos vuelve a
-las canaletas. El hilo de un aparato de la puerta se lleva por la puerta con los puntos de
+punto de conexión como un cable, sin ellos vuelve a las canaletas. Un recorrido tendido por
+el enrutado automático conserva su trazado cuando recibe aquí su primer punto: unos puntos
+de paso en sus esquinas mantienen el resto en su sitio. El hilo de un aparato de la puerta se lleva por la puerta con los puntos de
 paso que hay en ella, y por el armario con los del armario: entre ellos hace un bucle
 alrededor de la bisagra, a la altura del último punto de la puerta, suficiente para la
 puerta girada del todo. Con *Calcular el bucle en la bisagra de la puerta* en las reglas de
@@ -1709,7 +1710,10 @@ tiende el enrutado automático; lo tendido a mano va antes, y los demás recorri
 sitio. Esto vale para hilos, cables, mangueras neumáticas y tuberías hidráulicas, en
 armarios y en salas. *Espacio de montaje › Tendido › Enrutar a mano* pone los puntos de
 paso uno tras otro, en la vista frontal y en la vista 3D: seleccione el hilo, cable o
-tubo (o haga clic primero en él) y luego haga clic en las superficies por las que pasa.
+tubo (o haga clic primero en él) y luego haga clic en las superficies por las que pasa. El
+trazado automático antes del primero y después del último de estos puntos se queda, sujeto
+por puntos en sus esquinas; los que los puntos nuevos dejan a un lado desaparecen. *Enrutar
+automáticamente* los quita todos.
 
 - **Sobre una superficie:** un punto de paso está sobre una cara de la envolvente, sobre
   un plano de montaje, sobre el fondo de una canaleta o en una ranura de su pared, y la

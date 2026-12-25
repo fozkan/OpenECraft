@@ -396,7 +396,7 @@ fn a_cable_between_two_devices_on_a_leaf_stays_on_it() {
     let q = line[line.len() / 2];
     manual::insert_near(&mut prj, &an.routing, &key, q).unwrap();
     let an = Analysis::build(&prj);
-    passes_its_points(&prj, an.routing.item(&key).unwrap(), 1);
+    passes_its_points(&prj, an.routing.item(&key).unwrap(), manual::control(&prj.layout, &key).unwrap().points.len());
 }
 
 /// Over a double door each leaf has its own hinge.
@@ -417,6 +417,23 @@ fn a_cable_crosses_the_hinge_of_the_leaf_its_device_is_on() {
     let point = door(&prj, 100.0, 500.0);
     let an = lay(&mut prj, CABLE, vec![point]);
     assert_eq!(an.routing.item(CABLE).unwrap().missed, vec![0]);
+}
+
+/// The first control point of a cable leaves it where it crosses the hinge.
+#[test]
+fn the_first_control_point_of_a_cable_leaves_its_height_at_the_hinge() {
+    let mut prj = with_cable("-K1", "-S1");
+    let an = Analysis::build(&prj);
+    let height = |prj: &Project, an: &Analysis| on_door(prj, an.routing.item(CABLE).unwrap()).last().unwrap()[1];
+    let before = height(&prj, &an);
+    // In the cable duct on the door, 70 mm below that.
+    let way = on_door(&prj, an.routing.item(CABLE).unwrap());
+    let along = way.windows(2).max_by(|a, b| dist(a[0], a[1]).total_cmp(&dist(b[0], b[1]))).unwrap();
+    assert!((along[0][1] - before).abs() > 60.0);
+    manual::insert_near(&mut prj, &an.routing, CABLE, std::array::from_fn(|k| (along[0][k] + along[1][k]) / 2.0)).unwrap();
+    let an = Analysis::build(&prj);
+    assert!((height(&prj, &an) - before).abs() < 0.5, "{before}: {:?}", on_door(&prj, an.routing.item(CABLE).unwrap()));
+    assert!(an.routing.item(CABLE).unwrap().control_error.is_none());
 }
 
 #[test]

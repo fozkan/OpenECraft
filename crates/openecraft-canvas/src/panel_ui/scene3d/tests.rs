@@ -178,13 +178,32 @@ fn ways_to_the_door_turn_with_it_and_bend_over_the_hinge() {
     let door: Vec<DoorPoint> = door.iter().map(|d| DoorPoint { looped: false, ..*d }).collect();
     assert_eq!((with_door(&at, &door, 0.0), with_door(&at, &door, -DOOR_OPEN_ANGLE).len()), (at.to_vec(), at.len()));
     let bent = with_door(&[mid], &door, -DOOR_OPEN_ANGLE)[0];
-    let half = door_swing_dir(&left, -DOOR_OPEN_ANGLE / 2.0, mid);
-    assert!(vec3::dist(bent, half) < 1e-3, "{bent:?} {half:?}");
+    // Closed in an arc round the hinge, on the side of the cabinet.
+    assert!((bent[0].hypot(bent[2]) - (25.0 + 2425.0_f32.sqrt()) / 2.0).abs() < 1e-2 && bent[0] > 0.0 && bent[2] < 0.0, "{bent:?}");
+    // Opened further it turns part of the way.
+    let bent = with_door(&[mid], &door, 0.4)[0];
+    assert!(vec3::dist(bent, door_swing_dir(&left, 0.2, mid)) < 1e-3, "{bent:?}");
     // Right hinge: mirrored.
     let q = door_swing_dir(&right, 0.5, [-100.0, 0.0, -10.0]);
     let m = door_swing_dir(&left, 0.5, [100.0, 0.0, -10.0]);
     assert!(vec3::dist(q, [-m[0], m[1], m[2]]) < 1e-4);
     assert!(vec3::dist(turn_about([-100.0, 0.0, -10.0], [0.0; 3], [0.0, 1.0, 0.0], 0.5), q) < 1e-3);
+}
+
+#[test]
+fn a_way_without_a_loop_stays_in_the_cabinet_as_the_door_closes() {
+    // Straight behind the closed door from the hinge to the plate, 18 mm deep to its edge.
+    let left = panel::DoorLeaf { x: 0.0, w: 600.0, hinge: panel::DoorHinge::Left };
+    let right = panel::DoorLeaf { x: -600.0, w: 600.0, hinge: panel::DoorHinge::Right };
+    for (leaf, side) in [(left, 1.0), (right, -1.0)] {
+        let at = [door_swing_dir(&leaf, DOOR_OPEN_ANGLE, [side * 48.0, 500.0, -14.0]), [side * 10.0, 500.0, -45.0], [side * 10.0, 500.0, -190.0]];
+        let door: Vec<DoorPoint> = at.iter().zip([1.0, 0.0, 0.0]).map(|(&at, share)| DoorPoint { at, share, hinge: [0.0; 3], axis: [0.0, -side, 0.0], looped: false }).collect();
+        let way: Vec<V3> = (0..=20).map(|i| vec3::add(at[0], vec3::scale(vec3::sub(at[1], at[0]), i as f32 / 20.0))).chain([at[2]]).collect();
+        for angle in [0.0, 0.2, 0.5, 0.8] {
+            let now = with_door(&way, &door, angle - DOOR_OPEN_ANGLE);
+            assert!(now.iter().all(|q| q[2] > 0.0 || side * q[0] > 5.0), "{side} {angle}: {now:?}");
+        }
+    }
 }
 
 #[test]

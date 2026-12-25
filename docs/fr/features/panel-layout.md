@@ -1707,8 +1707,9 @@ l'enveloppe, un plan de montage, une fente de la paroi d'une goulotte), numérot
 de celui-ci. Un clic droit garde le fil, le câble ou le tube sélectionné là où il passe :
 dans une goulotte, où les fils se superposent, cliquez d'abord sur le fil (encore pour
 le suivant), puis faites un clic droit. Un fil avec des points de passage est routé en
-3D d'un point de connexion à l'autre comme un câble (un fil dans les goulottes les
-quitte), sans eux il revient dans les goulottes. Le fil d'un appareil
+3D d'un point de connexion à l'autre comme un câble, sans eux il revient dans les
+goulottes. Un parcours posé par le routage automatique garde son tracé quand il reçoit ici
+son premier point : des points de passage à ses angles maintiennent le reste en place. Le fil d'un appareil
 de la porte est conduit sur la porte par les points de passage qui y sont, et dans
 l'armoire par ceux de l'armoire : entre eux, il fait une boucle autour de la charnière, à la
 hauteur du dernier point de la porte, assez longue pour la porte entièrement retournée.
@@ -1752,7 +1753,10 @@ parcours font de la place. Cela vaut pour les fils, les câbles, les flexibles
 pneumatiques et les tuyaux hydrauliques, dans les armoires et dans les salles. *Espace de
 montage › Cheminement › Router à la main* pose les points de passage l'un après l'autre,
 dans la vue de face et dans la vue 3D : sélectionnez le fil, câble ou tube (ou cliquez
-d'abord dessus), puis cliquez sur les surfaces où il passe.
+d'abord dessus), puis cliquez sur les surfaces où il passe. Le tracé automatique avant le
+premier et après le dernier de ces points reste, maintenu par des points à ses angles ;
+ceux que les nouveaux points font contourner disparaissent. *Router automatiquement* les
+retire tous.
 
 - **Sur une surface :** un point de passage est sur une face de l'enveloppe, sur un plan
   de montage, sur le fond d'une goulotte ou dans une fente de sa paroi, et suit quand le
