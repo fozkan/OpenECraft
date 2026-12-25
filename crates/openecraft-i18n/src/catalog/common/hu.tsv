@@ -30,10 +30,6 @@ Add link	Hivatkozás hozzáadása
 Add to favorites	Hozzáadás a kedvencekhez
 Address	Cím
 Administrator	Rendszergazda
-Align bottom	Igazítás alulra
-Align left	Igazítás balra
-Align right	Igazítás jobbra
-Align top	Igazítás felülre
 Aluminium	Alumínium
 Ambient temperature	Környezeti hőmérséklet
 Angle	Szög
@@ -174,6 +170,7 @@ Data type	Adattípus
 Datasheet	Adatlap
 Date	Dátum
 Daylight factor	Nappali fénytényező
+Default	Alapértelmezett
 Default value	Alapértelmezett érték
 Degree of protection	Védettségi fokozat
 Delete	Törlés
@@ -283,6 +280,7 @@ Fuse	Biztosító
 General	Általános
 Generate	Generálás
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátor csatlakozódoboz (eszköz), amelyhez a stringek futnak, onnan egy DC fővezeték minden inverterhez; üres: nincs
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Elvet egy alprojektet: oldalai zárolása feloldódik
 Gland plate	Kábelbevezető lemez
 Glare rating	Káprázási érték
@@ -990,7 +988,6 @@ left	balra
 missing	hiányzik
 mm	mm
 none	nincs
-normal	normál
 not bonded	nincs bekötve
 not connected	nincs csatlakoztatva
 open	nyitott

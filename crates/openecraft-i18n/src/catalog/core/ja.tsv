@@ -99,6 +99,10 @@ Alarm limit H	警報限界 H
 Alarm limit HH	警報限界 HH
 Alarm limit L	警報限界 L
 Alarm limit LL	警報限界 LL
+Align bottom	下揃え
+Align left	左揃え
+Align right	右揃え
+Align top	上揃え
 All aspects (with product)	すべてのアスペクト (製品を含む)
 All devices of page {} are in the schematic already	ページ {} のすべてのデバイスはすでに回路図にあります
 Ammeter	電流計
@@ -812,7 +816,6 @@ Generic digital module 8 inputs / 8 outputs	汎用デジタルモジュール �
 Generic digital output module 16 channels	汎用デジタル出力モジュール 16 チャンネル
 Generic digital output module 8 channels	汎用デジタル出力モジュール 8 チャンネル
 Generic function	汎用機能
-Geometry	ジオメトリ
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	グレアは評価されません: 照明器具の発光面が1.5 m²を超えており、評価の対象より大きいです
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	グレアは評価されません: 照明器具の発光面が0.005 m²未満で、評価の対象より小さいです
 Glare is not rated: a luminaire lights the room by way of the ceiling	グレアは評価されません: 照明器具が天井を介して部屋を照らしています
@@ -2581,6 +2584,7 @@ no list	リストなし
 no path through the route network	ルートネットワークを通る経路がありません
 no way through the enclosure	エンクロージャーを通る経路がありません
 no way through the installation zones	設置ゾーンを通る経路がありません
+normal	標準
 not in the panel layout	盤レイアウトにありません
 not in the same line-up or room	同じ列盤または部屋にありません
 not reached	未達

@@ -29,10 +29,6 @@ Add link	Aggiungi link
 Add to favorites	Aggiungi ai preferiti
 Address	Indirizzo
 Administrator	Amministratore
-Align bottom	Allinea in basso
-Align left	Allinea a sinistra
-Align right	Allinea a destra
-Align top	Allinea in alto
 Aluminium	Alluminio
 Ambient temperature	Temperatura ambiente
 Angle	Angolo
@@ -173,6 +169,7 @@ Data type	Tipo di dati
 Datasheet	Scheda tecnica
 Date	Data
 Daylight factor	Fattore di luce diurna
+Default	Predefinito
 Default value	Valore predefinito
 Degree of protection	Grado di protezione
 Delete	Elimina
@@ -281,6 +278,7 @@ Fuse	Fusibile
 General	Generale
 Generate	Genera
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Quadro di campo (apparecchio) a cui vanno le stringhe, da lì un cavo principale DC verso ogni inverter; vuoto: nessuno
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Abbandona un sottoprogetto: le sue pagine vengono sbloccate di nuovo
 Gland plate	Piastra passacavi
 Glare rating	Indice di abbagliamento
@@ -987,7 +985,6 @@ left	verso sinistra
 missing	mancante
 mm	mm
 none	nessuno
-normal	normale
 not bonded	non collegato
 not connected	non collegato
 open	aperto

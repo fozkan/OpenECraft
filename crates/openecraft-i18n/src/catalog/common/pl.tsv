@@ -29,10 +29,6 @@ Add link	Dodaj link
 Add to favorites	Dodaj do ulubionych
 Address	Adres
 Administrator	Administrator
-Align bottom	Wyrównaj do dołu
-Align left	Wyrównaj do lewej
-Align right	Wyrównaj do prawej
-Align top	Wyrównaj do góry
 Aluminium	Aluminium
 Ambient temperature	Temperatura otoczenia
 Angle	Kąt
@@ -174,6 +170,7 @@ Data type	Typ danych
 Datasheet	Karta katalogowa
 Date	Data
 Daylight factor	Współczynnik światła dziennego
+Default	Domyślne
 Default value	Wartość domyślna
 Degree of protection	Stopień ochrony
 Delete	Usuń
@@ -285,6 +282,7 @@ Fuse	Bezpiecznik
 General	Ogólne
 Generate	Generuj
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Skrzynka przyłączeniowa generatora (urządzenie), do której biegną stringi, stamtąd główny kabel DC do każdego falownika; puste: brak
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Porzuca podprojekt: jego strony zostają ponownie odblokowane
 Gland plate	Płyta dławicowa
 Glare rating	Wskaźnik olśnienia
@@ -991,7 +989,6 @@ left	w lewo
 missing	brak
 mm	mm
 none	brak
-normal	normalny
 not bonded	nieprzyłączone
 not connected	niepodłączony
 open	otwarty

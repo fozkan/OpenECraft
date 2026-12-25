@@ -265,17 +265,23 @@ pub fn segment_table(ui: &mut egui::Ui, s: &mut Shape, origin: openecraft_core::
     }
 }
 
-/// Own colour of an item (none: the layer's or the normal colour).
-pub fn color_field(ui: &mut egui::Ui, color: &mut Option<[u8; 3]>) {
+/// The colour of an item (none: `inherited`, the colour of its layer, or the normal colour).
+pub fn color_field(ui: &mut egui::Ui, color: &mut Option<[u8; 3]>, inherited: Option<[u8; 3]>) {
     ui.horizontal(|ui| {
-        let mut own = color.is_some();
-        if ui.checkbox(&mut own, tr("Own colour")).changed() {
-            *color = own.then_some([200, 30, 30]);
-        }
-        if let Some(c) = color {
-            ui.color_edit_button_srgb(c);
-        }
+        ui.label(tr("Colour"));
+        color_button(ui, color, inherited);
     });
+}
+
+/// The button of [`color_field`] without its label.
+pub fn color_button(ui: &mut egui::Ui, color: &mut Option<[u8; 3]>, inherited: Option<[u8; 3]>) {
+    paint_button(ui, None, None, color, inherited);
+}
+
+/// [`color_button`] of an outline or a fill, which can be switched off (`on`) unless `locked` says why not.
+pub fn paint_button(ui: &mut egui::Ui, on: Option<&mut bool>, locked: Option<&str>, color: &mut Option<[u8; 3]>, inherited: Option<[u8; 3]>) {
+    let drawn = inherited.map_or_else(|| crate::editor::Palette::new(ui.visuals().dark_mode).line, |[r, g, b]| egui::Color32::from_rgb(r, g, b));
+    openecraft_ui::ui_kit::paint_button(ui, on, locked, color, drawn);
 }
 
 pub fn corner_title(c: structure::BoxCorner) -> &'static str {
@@ -430,7 +436,8 @@ pub fn text_properties(ui: &mut egui::Ui, prj: &crate::session::Prj, t: &mut Tex
     });
     ui.checkbox(&mut t.path_function, tr("Path function text"))
         .on_hover_text(tr("Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)"));
-    color_field(ui, &mut t.color);
+    let inherited = graphics::color(prj, &t.layer);
+    color_field(ui, &mut t.color, inherited);
     chosen
 }
 

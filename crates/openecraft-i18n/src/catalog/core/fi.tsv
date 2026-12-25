@@ -167,6 +167,10 @@ Alarm limit H	Hälytysraja H
 Alarm limit HH	Hälytysraja HH
 Alarm limit L	Hälytysraja L
 Alarm limit LL	Hälytysraja LL
+Align bottom	Tasaa alas
+Align left	Tasaa vasemmalle
+Align right	Tasaa oikealle
+Align top	Tasaa ylös
 All aspects (with product)	Kaikki aspektit (tuotteen kanssa)
 All devices of page {} are in the schematic already	Kaikki sivun {} laitteet ovat jo piirikaaviossa
 All harnesses as KBL files (ZIP)	Kaikki johtosarjat KBL-tiedostoina (ZIP)
@@ -1043,7 +1047,6 @@ Generic digital output module 16 channels	Yleinen digitaalilähtömoduuli 16 kan
 Generic digital output module 8 channels	Yleinen digitaalilähtömoduuli 8 kanavaa
 Generic function	Yleinen toiminto
 Generic parts where the chosen manufacturer has none: {}	Yleisosat kohteissa, joille valitulla valmistajalla ei ole osaa: {}
-Geometry	Geometria
 Give the property to compare	Anna verrattava ominaisuus
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Häikäisyä ei arvioida: valaisimen valoalue on yli 1,5 m², suurempi kuin mitä arviointi on tehty
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Häikäisyä ei arvioida: valaisimen valoalue on alle 0,005 m², pienempi kuin mitä arviointi on tehty
@@ -3348,6 +3351,7 @@ no path through the route network	ei reittiä reittiverkon kautta
 no wall penetration leads from room to room	mikään seinäläpivienti ei johda tilasta toiseen
 no way through the enclosure	ei reittiä kotelon läpi
 no way through the installation zones	ei reittiä asennusvyöhykkeiden kautta
+normal	normaali
 not in the panel layout	ei kaappiasennuksessa
 not in the same line-up or room	ei samassa rivityksessä tai huoneessa
 not reached	ei saavutettu

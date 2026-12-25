@@ -29,10 +29,6 @@ Add link	Link toevoegen
 Add to favorites	Toevoegen aan favorieten
 Address	Adres
 Administrator	Beheerder
-Align bottom	Onder uitlijnen
-Align left	Links uitlijnen
-Align right	Rechts uitlijnen
-Align top	Boven uitlijnen
 Aluminium	Aluminium
 Ambient temperature	Omgevingstemperatuur
 Angle	Hoek
@@ -173,6 +169,7 @@ Data type	Gegevenstype
 Datasheet	Gegevensblad
 Date	Datum
 Daylight factor	Daglichtfactor
+Default	Standaard
 Default value	Standaardwaarde
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
@@ -281,6 +278,7 @@ Fuse	Zekering
 General	Algemeen
 Generate	Genereren
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoraansluitkast (apparaat) waar de strings naartoe lopen, van daar een DC-hoofdkabel naar elke omvormer; leeg: geen
+Geometry	Geometrie
 Gives up a subproject: its pages are unlocked again	Verwerpt een deelproject: de pagina's ervan worden weer ontgrendeld
 Gland plate	Wartelplaat
 Glare rating	Verblindingswaarde
@@ -986,7 +984,6 @@ left	naar links
 missing	ontbreekt
 mm	mm
 none	geen
-normal	normaal
 not bonded	niet aangesloten
 not connected	niet aangesloten
 open	open

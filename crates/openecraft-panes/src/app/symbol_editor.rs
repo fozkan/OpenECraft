@@ -2,6 +2,7 @@
 //! function), copies of built-in symbols and symbol library files.
 
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::ui_kit;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
 use openecraft_core::geom::{p, P, R, GRID};
@@ -56,22 +57,31 @@ impl SymTool {
         }
     }
 
-    pub const ALL: [(SymTool, &'static str, &'static str); 15] = [
-        (SymTool::Select, tr_const!("⬉ Select"), tr_const!("Select and drag elements; the grips of the selected one change its size, its round handle turns it; Del deletes")),
-        (SymTool::Line, tr_const!("— Line"), tr_const!("Click start and end point")),
-        (SymTool::Polyline, tr_const!("Polyline"), tr_const!("Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it")),
-        (SymTool::Polygon, tr_const!("Polygon"), tr_const!("Click the corner points; double click, Enter, right click or a click on its first point closes the polygon")),
-        (SymTool::Arc, tr_const!("Arc"), tr_const!("Click start and end point, then a point on the arc")),
-        (SymTool::HalfCircle, tr_const!("Semicircle"), tr_const!("Click both ends of the diameter, then the side of the semicircle")),
-        (SymTool::Rect, tr_const!("☐ Rect"), tr_const!("Click two corners")),
-        (SymTool::Circle, tr_const!("○ Circle"), tr_const!("Click centre, then a point on the circle")),
-        (SymTool::Text, tr_const!("T Text"), tr_const!("Click to place the text from the field below")),
-        (SymTool::Pin, tr_const!("• Connection point"), tr_const!("Click on the 4 mm grid")),
-        (SymTool::TagField, tr_const!("Tag field"), tr_const!("Position of the device tag (instead of the tag block)")),
-        (SymTool::LabelField, tr_const!("Label field"), tr_const!("Position of the label (terminal number, address …)")),
-        (SymTool::AttributeBlock, tr_const!("Attribute block"), tr_const!("Click to place an attribute block with flowing property rows")),
-        (SymTool::PartPicture, tr_const!("Part picture"), tr_const!("Click two corners of the area the picture of the device's part fills")),
-        (SymTool::TextMode, tr_const!("Text mode"), tr_const!("Shows the texts of the symbol to place, turn and format them (Shift+T); Esc ends")),
+    /// The tools in the groups of the toolbar: icon, name and hint.
+    pub const GROUPS: [&[(SymTool, Icon, &'static str, &'static str)]; 4] = [
+        &[
+            (SymTool::Select, Icon::Select, tr_const!("Select"), tr_const!("Select and drag elements; the grips of the selected one change its size, its round handle turns it; Del deletes")),
+            (SymTool::TextMode, Icon::TextMode, tr_const!("Text mode"), tr_const!("Shows the texts of the symbol to place, turn and format them (Shift+T); Esc ends")),
+        ],
+        &[
+            (SymTool::Line, Icon::Line, tr_const!("Line"), tr_const!("Click start and end point")),
+            (SymTool::Polyline, Icon::Polyline, tr_const!("Polyline"), tr_const!("Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it")),
+            (SymTool::Polygon, Icon::Polygon, tr_const!("Polygon"), tr_const!("Click the corner points; double click, Enter, right click or a click on its first point closes the polygon")),
+            (SymTool::Arc, Icon::Arc, tr_const!("Arc"), tr_const!("Click start and end point, then a point on the arc")),
+            (SymTool::HalfCircle, Icon::HalfCircle, tr_const!("Semicircle"), tr_const!("Click both ends of the diameter, then the side of the semicircle")),
+            (SymTool::Rect, Icon::Rect, tr_const!("Rectangle"), tr_const!("Click two corners")),
+            (SymTool::Circle, Icon::Circle, tr_const!("Circle"), tr_const!("Click centre, then a point on the circle")),
+        ],
+        &[
+            (SymTool::Text, Icon::Text, tr_const!("Text"), tr_const!("Click to place the text from the field below")),
+            (SymTool::TagField, Icon::Marking, tr_const!("Tag field"), tr_const!("Position of the device tag (instead of the tag block)")),
+            (SymTool::LabelField, Icon::LabelField, tr_const!("Label field"), tr_const!("Position of the label (terminal number, address …)")),
+            (SymTool::AttributeBlock, Icon::Properties, tr_const!("Attribute block"), tr_const!("Click to place an attribute block with flowing property rows")),
+        ],
+        &[
+            (SymTool::Pin, Icon::ConnectionPoint, tr_const!("Connection point"), tr_const!("Click on the 4 mm grid")),
+            (SymTool::PartPicture, Icon::Image, tr_const!("Part picture"), tr_const!("Click two corners of the area the picture of the device's part fills")),
+        ],
     ];
 }
 
@@ -410,6 +420,11 @@ pub fn props_max(available: f32, spacing: f32) -> f32 {
 }
 
 impl SymbolEditor {
+    /// Whether the panel shows elements or a drawing tool; otherwise it shows the symbol.
+    pub fn shows_elements(&self) -> bool {
+        self.tool.draws().is_some() || !moved(self).is_empty()
+    }
+
     /// The pane is drawn in `frame`: after a frame without it (closed, hidden behind another tab) the quick filter of
     /// the list starts empty again and a name not taken over ([`NameDraft`]) is dropped, the name being what it was.
     pub fn shown(&mut self, ctx: &egui::Context, frame: u64) {
@@ -655,8 +670,7 @@ pub fn left_message(done: &openecraft_core::ops::CopiedForAll) -> Option<String>
 /// *Copy into project and edit all N placements* and *Place in schematic*.
 pub fn builtin_properties(ui: &mut egui::Ui, prj: &Project, def: &symbols::SymbolDef, count: usize) -> Option<Action> {
     let mut action = None;
-    ui.label(RichText::new(tr(def.name)).strong());
-    ui.weak(def.key);
+    ui_kit::identity_header(ui, Icon::Symbol, tr(def.name), def.key, None, |_| ());
     crate::editor::symbol_icon(ui, prj, def.key, vec2(160.0, 120.0));
     ui.label(tr("Built-in symbol: read only. Copy it into the project to change it."));
     ui.label(tr_fmt!("Placed {}× in the project", count));
@@ -754,7 +768,6 @@ pub struct NameDraft {
 pub const NAME_DRAFT_SECONDS: f64 = 3.0;
 
 pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
-    ui.label(RichText::new(tr("Symbol")).strong());
     // A name another symbol of the library has is typed into a draft and not taken over ([`open_symbol`] refuses it
     // too); it stays [`NAME_DRAFT_SECONDS`] to be changed, then the name is what it was. A project read with such a
     // name is told.
@@ -765,10 +778,12 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     if taken {
         ui.add(egui::Label::new(RichText::new(tr("Another symbol of the library has this name")).color(openecraft_ui::style::warning())).wrap());
     }
-    egui::Grid::new("symprops_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+    // A narrow panel makes the fields narrower instead of growing with them.
+    let width = |ui: &egui::Ui| ui.available_width().clamp(60.0, 180.0);
+    attrs::property_grid(ui, "symbol", |ui| {
         ui.label(tr("Name"));
         // Its own id: the warning above it must not take the focus away by moving it.
-        let field = ui.add(egui::TextEdit::singleline(&mut name).id(draft_id.with("field")).desired_width(180.0));
+        let field = ui.add(egui::TextEdit::singleline(&mut name).id(draft_id.with("field")).desired_width(width(ui)));
         let taken = name_taken_as(prj, u, &name);
         let now = ui.input(|i| i.time);
         // The time runs from the moment the name is taken, also while the field is being typed in.
@@ -788,10 +803,10 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         }
         ui.end_row();
         ui.label(tr("Library"));
-        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut u.library, 180.0)).on_hover_text(tr("Group in the symbol list, e.g. your company"));
+        ui.add(openecraft_ui::ui_kit::text_field(ui, &mut u.library, width(ui))).on_hover_text(tr("Group in the symbol list, e.g. your company"));
         ui.end_row();
         ui.label(tr("Function"));
-        egui::ComboBox::from_id_salt("symfunc").selected_text(u.func.title()).width(180.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("symfunc").selected_text(u.func.title()).width(width(ui)).truncate().show_ui(ui, |ui| {
             for f in Func::ALL {
                 ui.selectable_value(&mut u.func, f, f.title());
             }
@@ -800,7 +815,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         if u.func == Func::Plc && u.plc_channel.is_none() && u.plc_channels.is_empty() {
             ui.label(tr("Signal type"));
             let shown = u.plc_point.unwrap_or(PlcPoint::DigitalInput);
-            egui::ComboBox::from_id_salt("symplcpoint").selected_text(shown.title()).width(180.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("symplcpoint").selected_text(shown.title()).width(width(ui)).truncate().show_ui(ui, |ui| {
                 for point in PlcPoint::ALL {
                     if ui.selectable_label(shown == point, point.title()).clicked() {
                         u.plc_point = Some(point);
@@ -816,7 +831,8 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         let shown = if u.class.is_empty() { tr("None").to_string() } else { letter_codes::class_title_in(prj, &u.class) };
         egui::ComboBox::from_id_salt("symclass")
             .selected_text(shown)
-            .width(180.0)
+            .width(width(ui))
+            .truncate()
             .show_ui(ui, |ui| {
                 ui.selectable_value(&mut u.class, String::new(), tr("None"));
                 for (key, title) in letter_codes::classes(prj) {
@@ -830,7 +846,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         ui.add(egui::TextEdit::singleline(&mut u.default_label).desired_width(80.0)).on_hover_text(tr("Terminal number, PLC address, potential name …"));
         ui.end_row();
         ui.label(tr("Default function text"));
-        ui.add(egui::TextEdit::multiline(&mut u.default_function_text).desired_width(180.0));
+        ui.add(egui::TextEdit::multiline(&mut u.default_function_text).desired_width(width(ui)));
         ui.end_row();
     });
     ui.checkbox(&mut u.show_tag, tr("Show device tag and cross references"));
@@ -910,17 +926,19 @@ pub fn point_edit(ui: &mut egui::Ui, label: &str, q: &mut P, speed: f32) -> P {
 /// The properties of an attribute block; gives the key of a property whose format is to be edited.
 pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) -> Option<String> {
     let mut format = None;
-    point_edit(ui, tr("Position"), &mut block.pos, 0.1);
     let mut remove = None;
     for (i, row) in block.rows.iter_mut().enumerate() {
         ui.push_id(i, |ui| {
-            egui::ComboBox::from_id_salt("block_row_kind").selected_text(match row { BlockRow::Property(_) => tr("Property"), BlockRow::Field(_) => tr("Field"), BlockRow::Text(_) => tr("Text") }).show_ui(ui, |ui| {
-                if ui.selectable_label(matches!(row, BlockRow::Property(_)), tr("Property")).clicked() { *row = BlockRow::Property("function.manufacturer".into()); }
-                if ui.selectable_label(matches!(row, BlockRow::Field(_)), tr("Field")).clicked() { *row = BlockRow::Field(FieldKind::FunctionText); }
-                if ui.selectable_label(matches!(row, BlockRow::Text(_)), tr("Text")).clicked() { *row = BlockRow::Text(String::new()); }
+            ui.horizontal(|ui| {
+                egui::ComboBox::from_id_salt("block_row_kind").selected_text(match row { BlockRow::Property(_) => tr("Property"), BlockRow::Field(_) => tr("Field"), BlockRow::Text(_) => tr("Text") }).show_ui(ui, |ui| {
+                    if ui.selectable_label(matches!(row, BlockRow::Property(_)), tr("Property")).clicked() { *row = BlockRow::Property("function.manufacturer".into()); }
+                    if ui.selectable_label(matches!(row, BlockRow::Field(_)), tr("Field")).clicked() { *row = BlockRow::Field(FieldKind::FunctionText); }
+                    if ui.selectable_label(matches!(row, BlockRow::Text(_)), tr("Text")).clicked() { *row = BlockRow::Text(String::new()); }
+                });
+                if ui.small_button(tr("Delete")).clicked() { remove = Some(i); }
             });
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             match row {
                 BlockRow::Property(key) => {
                     let title = properties::valid_key(prj, key).map(|d| d.title_of(key)).unwrap_or_else(|| key.clone());
@@ -941,18 +959,13 @@ pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBl
                     }
                 }
             }
-            if ui.small_button(tr("Delete")).clicked() { remove = Some(i); }
         });
-        ui.end_row();
     }
     if let Some(i) = remove { block.rows.remove(i); }
     if ui.button(tr("Add row")).clicked() { block.rows.push(BlockRow::Property("function.manufacturer".into())); }
-    ui.end_row();
     format
 }
 
-/// The properties of the selected element; gives what the pane is to do: choose the fallback
-/// image of a part picture or edit the format of a block property.
 /// Moves every element of `group` by `d`.
 fn translate_group(u: &mut UserSymbol, group: &[Hit], d: P) {
     if d.x != 0.0 || d.y != 0.0 {
@@ -962,20 +975,60 @@ fn translate_group(u: &mut UserSymbol, group: &[Hit], d: P) {
     }
 }
 
-/// Several elements selected: their common properties only, each change applied to all of them.
-fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
-    let group = se.group.clone();
-    ui.label(RichText::new(tr_fmt!("{} elements selected", group.len())).strong());
-    let bounds = group.iter().filter_map(|&h| symlib::hit_bounds(u, h)).reduce(|mut a, b| {
-        a.union(b);
-        a
-    });
-    if let Some(b) = bounds {
-        let mut at = b.min;
-        let d = egui::Grid::new("commonprops").num_columns(2).show(ui, |ui| point_edit(ui, tr("Position"), &mut at, 0.1)).inner;
-        translate_group(u, &group, d);
+/// The icon and the name of an element.
+fn element_title(prim: &Prim) -> (Icon, &'static str) {
+    match prim.plain() {
+        Prim::Image { .. } => (Icon::Image, tr("Image")),
+        Prim::PartPicture { .. } => (Icon::Image, tr("Part picture")),
+        Prim::Line { .. } => (Icon::Line, tr("Line")),
+        Prim::Poly { closed: true, .. } | Prim::Path { closed: true, .. } => (Icon::Polygon, tr("Polygon")),
+        Prim::Poly { .. } | Prim::Path { .. } => (Icon::Polyline, tr("Polyline")),
+        Prim::Circle { .. } => (Icon::Circle, tr("Circle")),
+        Prim::Text { .. } => (Icon::Text, tr("Text")),
+        Prim::Field { .. } => (Icon::LabelField, tr("Field")),
+        Prim::PropertyBlock(_) | Prim::When { .. } => (Icon::Properties, tr("Attribute block")),
     }
-    egui::Grid::new("commonattrs").num_columns(2).show(ui, |ui| attrs::edit(ui, u, &group));
+}
+
+/// The rows of the place of the selection: the points of one graphic, the corner of several elements.
+fn place_rows(ui: &mut egui::Ui, u: &mut UserSymbol, group: &[Hit]) {
+    match *group {
+        [Hit::Pin(i)] => {
+            point_edit(ui, tr("Position"), &mut u.pins[i].pos, GRID);
+            u.pins[i].pos = symlib::snap(u.pins[i].pos, GRID);
+        }
+        [Hit::Prim(i)] => match u.prims[i].plain_mut() {
+            Prim::Image { corners, .. } => {
+                for corner in corners {
+                    point_edit(ui, tr("Position"), corner, 0.1);
+                }
+            }
+            Prim::Line { a, b, .. } => {
+                point_edit(ui, tr("Start"), a, 0.1);
+                point_edit(ui, tr("End"), b, 0.1);
+            }
+            Prim::Poly { pts, .. } | Prim::Path { pts, .. } => {
+                ui.label(tr("Points"));
+                ui.label(pts.len().to_string());
+                ui.end_row();
+            }
+            Prim::Circle { c, .. } => _ = point_edit(ui, tr("Centre"), c, 0.1),
+            Prim::Text { pos, .. } | Prim::Field { pos, .. } => _ = point_edit(ui, tr("Position"), pos, 0.1),
+            Prim::PropertyBlock(block) => _ = point_edit(ui, tr("Position"), &mut block.pos, 0.1),
+            Prim::PartPicture { .. } | Prim::When { .. } => {}
+        },
+        _ => {
+            let bounds = group.iter().filter_map(|&h| symlib::hit_bounds(u, h)).reduce(|mut a, b| {
+                a.union(b);
+                a
+            });
+            if let Some(b) = bounds {
+                let mut at = b.min;
+                let d = point_edit(ui, tr("Position"), &mut at, 0.1);
+                translate_group(u, group, d);
+            }
+        }
+    }
 }
 
 /// The paths of a junction: which other connection points the connection point `i` is bridged to.
@@ -990,88 +1043,62 @@ fn junction_paths(ui: &mut egui::Ui, u: &mut UserSymbol, i: usize) {
     }
 }
 
+/// The properties of the selected elements, or of what the chosen tool draws; gives what the pane is to do: choose the
+/// fallback image of a part picture or edit the format of a block property.
 pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u: &mut UserSymbol) -> Option<Action> {
     // A drawing tool: the look of what it draws next.
     if let Some(sample) = se.tool.draws() {
-        if let Some((_, label, _)) = SymTool::ALL.iter().find(|(tool, ..)| *tool == se.tool) {
-            ui.label(RichText::new(tr(label)).strong());
+        if let Some((_, icon, label, _)) = SymTool::GROUPS.iter().copied().flatten().find(|(tool, ..)| *tool == se.tool) {
+            ui_kit::identity_header(ui, *icon, tr(label), "", None, |_| ());
         }
-        egui::Grid::new("toolattrs").num_columns(2).show(ui, |ui| se.pen.rows(ui, sample));
+        se.pen.cards(ui, sample);
         return None;
     }
-    let mut delete = false;
+    let group = moved(se);
+    let (icon, title) = match group[..] {
+        [] => return None,
+        [Hit::Pin(i)] => (Icon::ConnectionPoint, tr_fmt!("Connection point {}", i + 1)),
+        [Hit::Prim(i)] => {
+            let (icon, name) = element_title(&u.prims[i]);
+            (icon, name.to_string())
+        }
+        _ => (Icon::SelectAll, tr_fmt!("{} elements selected", group.len())),
+    };
+    if ui_kit::identity_header(ui, icon, &title, "", None, |ui| icons::button(ui, Icon::Delete, tr("Delete")).clicked()) {
+        delete_hit(se, u);
+        return None;
+    }
+    let condition = super::symbol_inputs_ui::condition_field(ui, u, &group).map(Action::Inputs);
     let mut choose = false;
     let mut format = None;
-    let condition = super::symbol_inputs_ui::condition_field(ui, u, &moved(se)).map(Action::Inputs);
-    if se.group.len() > 1 {
-        common_properties(ui, se, u);
-        return condition;
-    }
-    match se.hit {
-        Some(Hit::Pin(i)) if i < u.pins.len() => {
-            ui.label(RichText::new(tr_fmt!("Connection point {}", i + 1)).strong());
-            egui::Grid::new("pinprops").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Designation"));
-                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut u.pins[i].label, 120.0));
-                ui.end_row();
-                point_edit(ui, tr("Position"), &mut u.pins[i].pos, GRID);
-            });
-            u.pins[i].pos = symlib::snap(u.pins[i].pos, GRID);
-            egui::Grid::new("pinattrs").num_columns(2).show(ui, |ui| attrs::edit(ui, u, &[Hit::Pin(i)]));
-            if u.func == Func::Junction {
-                junction_paths(ui, u, i);
-            }
-            delete = icons::text_button(ui, Icon::Delete, tr("Delete connection point")).clicked();
-        }
-        Some(Hit::Prim(i)) if i < u.prims.len() => {
-            let kind = match u.prims[i].plain() {
-                Prim::Image { .. } => tr("Image"),
-                Prim::PartPicture { .. } => tr("Part picture"),
-                Prim::Line { .. } => tr("Line"),
-                Prim::Poly { .. } | Prim::Path {..} => tr("Polyline / rectangle"),
-                Prim::Circle { .. } => tr("Circle"),
-                Prim::Text { .. } => tr("Text"),
-                Prim::Field { .. } => tr("Field"),
-                Prim::PropertyBlock(_) | Prim::When { .. } => tr("Attribute block"),
-            };
-            ui.label(RichText::new(kind).strong());
-            egui::Grid::new("primprops").num_columns(2).show(ui, |ui| {
-                match u.prims[i].plain_mut() {
-                Prim::PropertyBlock(block) => format = block_properties(ui, prj, block),
-                Prim::Image { corners, .. } => {
-                    for corner in corners {
-                        point_edit(ui, tr("Position"), corner, 0.1);
-                    }
-                }
-                Prim::PartPicture { name, data, .. } => choose = fallback_image(ui, name, data),
-                Prim::Line { a, b, .. } => {
-                    point_edit(ui, tr("Start"), a, 0.1);
-                    point_edit(ui, tr("End"), b, 0.1);
-                }
-                Prim::Poly { pts, .. } | Prim::Path { pts, .. } => {
-                    ui.label(tr("Points"));
-                    ui.label(pts.len().to_string());
+    match group[..] {
+        [Hit::Pin(i)] => {
+            ui_kit::card(ui, |ui| {
+                attrs::property_grid(ui, "pin", |ui| {
+                    ui.label(tr("Designation"));
+                    ui.add(ui_kit::text_field(ui, &mut u.pins[i].label, 120.0));
                     ui.end_row();
+                });
+                if u.func == Func::Junction {
+                    junction_paths(ui, u, i);
                 }
-                Prim::Circle { c: pos, .. } => {
-                    point_edit(ui, tr("Centre"), pos, 0.1);
-                }
-                Prim::Text { pos, .. } | Prim::Field { pos, .. } => {
-                    point_edit(ui, tr("Position"), pos, 0.1);
-                }
-                Prim::When { .. } => {}
-                }
-                attrs::edit(ui, u, &[Hit::Prim(i)]);
             });
-            delete = icons::text_button(ui, Icon::Delete, tr("Delete element")).clicked();
         }
-        _ => {
-            ui.weak(tr("Click an element in the drawing to edit it."));
-        }
+        [Hit::Prim(i)] => match u.prims[i].plain_mut() {
+            Prim::PropertyBlock(block) => {
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header(ui, tr("Rows"));
+                    format = block_properties(ui, prj, block);
+                });
+            }
+            Prim::PartPicture { name, data, .. } => {
+                ui_kit::card(ui, |ui| choose = attrs::property_grid(ui, "picture", |ui| fallback_image(ui, name, data)));
+            }
+            _ => {}
+        },
+        _ => {}
     }
-    if delete {
-        delete_hit(se, u);
-    }
+    attrs::edit(ui, u, &group, |ui, u| place_rows(ui, u, &group));
     if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat).or(condition) }
 }
 
@@ -1340,64 +1367,116 @@ pub fn paste(se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
     se.group = all;
 }
 
-/// The right-click menu of the select tool: copy, paste, delete, align and distribute the selection.
-fn context_menu(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
-    let count = if se.group.is_empty() { usize::from(se.hit.is_some()) } else { se.group.len() };
-    if ui.add_enabled(count > 0, egui::Button::new(tr("Copy"))).clicked() {
-        if copy_selection(se, u) {
-            to_clipboard(ui.ctx(), se);
+/// A label of a menu with room for the icon [`menu_icon`] draws.
+fn menu_label(label: &str) -> (egui::Atom<'_>, &str) {
+    (egui::Atom::custom(egui::IdSalt::new("icon"), egui::Vec2::splat(14.0)), label)
+}
+
+fn menu_icon(ui: &egui::Ui, response: &egui::Response, icon: Icon) {
+    let at = egui::pos2(response.rect.left() + ui.spacing().button_padding.x + 7.0, response.rect.center().y);
+    let color = if response.enabled() { ui.visuals().text_color() } else { ui.visuals().weak_text_color() };
+    icons::paint(ui.painter(), egui::Rect::from_center_size(at, egui::Vec2::splat(14.0)), icon, color);
+}
+
+/// Changes the drawing order of the selection, which stays selected.
+fn reorder_selection(se: &mut SymbolEditor, u: &mut UserSymbol, to: symlib::Order) {
+    let new = symlib::reorder(u, &moved(se), to);
+    for hit in se.group.iter_mut().chain(se.hit.iter_mut()) {
+        if let Hit::Prim(i) = hit {
+            *i = new.get(*i).copied().unwrap_or(*i);
         }
-        ui.close();
-    }
-    if ui.add_enabled(count > 0, egui::Button::new(tr("Cut"))).clicked() {
-        if cut_selection(se, u) {
-            to_clipboard(ui.ctx(), se);
-        }
-        ui.close();
-    }
-    if ui.add_enabled(count > 0, egui::Button::new(tr("Duplicate"))).clicked() {
-        duplicate_selection(se, u);
-        ui.close();
-    }
-    if ui.add_enabled(se.clip.is_some(), egui::Button::new(tr("Paste"))).clicked() {
-        paste(se, u, at);
-        ui.close();
-    }
-    if ui.add_enabled(count > 0, egui::Button::new(tr("Delete"))).clicked() {
-        delete_hit(se, u);
-        ui.close();
-    }
-    ui.separator();
-    let group = moved(se);
-    for (label, how) in [
-        (tr("Align left"), symlib::Align::Left),
-        (tr("Align right"), symlib::Align::Right),
-        (tr("Align top"), symlib::Align::Top),
-        (tr("Align bottom"), symlib::Align::Bottom),
-        (tr("Centre on vertical axis"), symlib::Align::HCentre),
-        (tr("Centre on horizontal axis"), symlib::Align::VCentre),
-    ] {
-        if ui.add_enabled(group.len() > 1, egui::Button::new(label)).clicked() {
-            symlib::align(u, &group, how);
-            ui.close();
-        }
-    }
-    if ui.add_enabled(group.len() > 2, egui::Button::new(tr("Distribute horizontally"))).clicked() {
-        symlib::distribute(u, &group, false);
-        ui.close();
-    }
-    if ui.add_enabled(group.len() > 2, egui::Button::new(tr("Distribute vertically"))).clicked() {
-        symlib::distribute(u, &group, true);
-        ui.close();
     }
 }
 
-/// The selected elements as outlines, and the window being dragged out.
+/// The right-click menu of the select tool: copy, paste, delete, order, align and distribute the selection.
+fn context_menu(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at: Option<P>) {
+    let group = moved(se);
+    let any = !group.is_empty();
+    let entry = |ui: &mut egui::Ui, on: bool, icon: Icon, label: &str, keys: &str| {
+        let response = ui.add_enabled(on, egui::Button::new(menu_label(label)).shortcut_text(keys));
+        menu_icon(ui, &response, icon);
+        if response.clicked() {
+            ui.close();
+        }
+        response.clicked()
+    };
+    if entry(ui, any, Icon::Copy, tr("Copy"), "Ctrl+C") && copy_selection(se, u) {
+        to_clipboard(ui.ctx(), se);
+    }
+    if entry(ui, any, Icon::Cut, tr("Cut"), "Ctrl+X") && cut_selection(se, u) {
+        to_clipboard(ui.ctx(), se);
+    }
+    if entry(ui, any, Icon::MultiCopy, tr("Duplicate"), "") {
+        duplicate_selection(se, u);
+    }
+    if entry(ui, se.clip.is_some(), Icon::Paste, tr("Paste"), "Ctrl+V") {
+        paste(se, u, at);
+    }
+    if entry(ui, any, Icon::Delete, tr("Delete"), "Del") {
+        delete_hit(se, u);
+        return;
+    }
+    ui.separator();
+    let submenu = |ui: &mut egui::Ui, on: bool, icon: Icon, label: &str, body: &mut dyn FnMut(&mut egui::Ui)| {
+        let response = ui.add_enabled_ui(on, |ui| ui.menu_button(menu_label(label), |ui| body(ui)).response).inner;
+        menu_icon(ui, &response, icon);
+    };
+    let row = |ui: &mut egui::Ui, label: &str| {
+        let clicked = ui.button(label).clicked();
+        if clicked {
+            ui.close();
+        }
+        clicked
+    };
+    // Connection points are drawn over all graphics.
+    submenu(ui, group.iter().any(|h| matches!(h, Hit::Prim(_))), Icon::Layer, tr("Order"), &mut |ui| {
+        for (label, to) in [
+            (tr("Bring to front"), symlib::Order::Front),
+            (tr("Bring forward"), symlib::Order::Forward),
+            (tr("Send backward"), symlib::Order::Backward),
+            (tr("Send to back"), symlib::Order::Back),
+        ] {
+            if row(ui, label) {
+                reorder_selection(se, u, to);
+            }
+        }
+    });
+    submenu(ui, group.len() > 1, Icon::Align, tr("Align"), &mut |ui| {
+        ui.weak(tr("To the element selected first"));
+        for (label, how) in [
+            (tr("Left edges"), symlib::Align::Left),
+            (tr("Right edges"), symlib::Align::Right),
+            (tr("Top edges"), symlib::Align::Top),
+            (tr("Bottom edges"), symlib::Align::Bottom),
+            (tr("Centre on vertical axis"), symlib::Align::HCentre),
+            (tr("Centre on horizontal axis"), symlib::Align::VCentre),
+        ] {
+            if row(ui, label) {
+                symlib::align(u, &group, how);
+            }
+        }
+    });
+    submenu(ui, group.len() > 2, Icon::Distribute, tr("Distribute"), &mut |ui| {
+        for (label, vertical, centres) in [
+            (tr("Equal gaps horizontally"), false, false),
+            (tr("Equal gaps vertically"), true, false),
+            (tr("Equal centre distances horizontally"), false, true),
+            (tr("Equal centre distances vertically"), true, true),
+        ] {
+            if row(ui, label) {
+                if centres { symlib::distribute_centres(u, &group, vertical) } else { symlib::distribute(u, &group, vertical) }
+            }
+        }
+    });
+}
+
+/// Frames around the selected elements, which keep their colours and their place in the drawing order, and the window
+/// being dragged out.
 fn draw_selection(se: &SymbolEditor, u: &UserSymbol, painter: &egui::Painter, pal: &Palette, to_screen: impl Fn(P) -> Pos2) {
     let outline = |b: R| egui::Rect::from_min_max(to_screen(b.min), to_screen(b.max)).expand(3.0);
-    for h in &se.group {
-        let b = match *h {
-            Hit::Prim(_) => symlib::hit_bounds(u, *h),
+    for h in moved(se) {
+        let b = match h {
+            Hit::Prim(_) => symlib::hit_bounds(u, h),
             Hit::Pin(i) => u.pins.get(i).map(|pin| R::from_points(pin.pos, pin.pos).expand(0.5)),
         };
         if let Some(b) = b.filter(|b| b.is_valid()) {
@@ -1614,11 +1693,6 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
     let inst = symbol_preview(u);
     let (pins_there, prims_there) = symlib::inputs::shown(u, &se.preview);
     draw_graphics(&mut d, u, &prims_there, &inst);
-    if let Some(Hit::Prim(i)) = se.hit {
-        if let Some(prim) = u.prims.get(i) {
-            render::draw_prims(&mut d, std::slice::from_ref(prim), &inst, Ink::Selected);
-        }
-    }
     if se.tool == SymTool::TextMode {
         let screen = Screen { to_screen: &to_screen, to_world: &to_mm };
         let mut host = SymbolTexts { inst: symbol_preview(u), u };
@@ -1644,7 +1718,8 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
     if let (Some(q), Some(at)) = (snapped, ptr) {
         draw_points(&mut g, se, q, at);
     }
-    if se.tool == SymTool::Select {
+    // The text mode frames its texts itself.
+    if se.tool != SymTool::TextMode {
         draw_selection(se, u, &painter, &pal, to_screen);
     }
     if let (Some(q), true) = (snapped, se.tool != SymTool::Select) {

@@ -104,6 +104,10 @@ Alarm limit H	Mez alarmu H
 Alarm limit HH	Mez alarmu HH
 Alarm limit L	Mez alarmu L
 Alarm limit LL	Mez alarmu LL
+Align bottom	Zarovnat dolů
+Align left	Zarovnat doleva
+Align right	Zarovnat doprava
+Align top	Zarovnat nahoru
 All aspects (with product)	Všechny aspekty (s produktem)
 All devices of page {} are in the schematic already	Všechny přístroje stránky {} už jsou ve schématu zapojení
 All symbols of the library instead of those the project uses	Všechny symboly knihovny místo těch, které projekt používá
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Obecný digitální modul 8 vstupů 
 Generic digital output module 16 channels	Obecný modul digitálních výstupů 16 kanálů
 Generic digital output module 8 channels	Obecný modul digitálních výstupů 8 kanálů
 Generic function	Obecná funkce
-Geometry	Geometrie
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Oslnění se nehodnotí: svítidlo má svítivou plochu nad 1,5 m², větší, než pro jakou je hodnocení určeno
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Oslnění se nehodnotí: svítidlo má svítivou plochu pod 0,005 m², menší, než pro jakou je hodnocení určeno
 Glare is not rated: a luminaire lights the room by way of the ceiling	Oslnění se nehodnotí: svítidlo osvětluje místnost přes strop
@@ -2676,6 +2679,7 @@ no list	žádný seznam
 no path through the route network	žádná cesta sítí tras
 no way through the enclosure	žádná cesta skříní
 no way through the installation zones	žádná cesta instalačními zónami
+normal	normální
 not in the panel layout	není v rozvržení rozváděče
 not in the same line-up or room	není ve stejné řadě ani místnosti
 not reached	nedosaženo

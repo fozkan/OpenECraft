@@ -29,10 +29,6 @@ Add link	Tilføj link
 Add to favorites	Føj til favoritter
 Address	Adresse
 Administrator	Administrator
-Align bottom	Juster nederst
-Align left	Venstrejuster
-Align right	Højrejuster
-Align top	Juster øverst
 Aluminium	Aluminium
 Ambient temperature	Omgivelsestemperatur
 Angle	Vinkel
@@ -173,6 +169,7 @@ Data type	Datatype
 Datasheet	Datablad
 Date	Dato
 Daylight factor	Dagslysfaktor
+Default	Standard
 Default value	Standardværdi
 Degree of protection	Kapslingsklasse
 Delete	Slet
@@ -281,6 +278,7 @@ Fuse	Sikring
 General	Generelt
 Generate	Generer
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatortilslutningsboks (apparat), som strengene går til, derfra et DC-hovedkabel til hver inverter; tom: ingen
+Geometry	Geometri
 Gives up a subproject: its pages are unlocked again	Opgiver et delprojekt: dets sider låses op igen
 Gland plate	Flangeplade
 Glare rating	Blændingsvurdering
@@ -986,7 +984,6 @@ left	venstre
 missing	mangler
 mm	mm
 none	ingen
-normal	normal
 not bonded	ikke tilsluttet
 not connected	ikke tilsluttet
 open	åben

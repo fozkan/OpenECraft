@@ -1,4 +1,5 @@
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::ui_kit;
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
 use crate::editor::Tool;
@@ -53,19 +54,22 @@ impl App {
                 let panel = egui::Panel::right("symbol_editor_props").resizable(true).default_size(default).size_range(min..=max).show(ui, |ui| {
                     let usage = counts.get(&prj.symbols[si].key).copied().unwrap_or(0);
                     egui::ScrollArea::vertical().id_salt("symprops").show(ui, |ui| {
-                        symbol_properties(ui, prj, u);
-                        if let Some(a) = input_properties(ui, se, u) {
-                            action = Some(a);
-                        }
-                        ui.separator();
-                        if let Some(a) = element_properties(ui, prj, se, u) {
-                            action = Some(a);
-                        }
-                        ui.separator();
+                        ui.spacing_mut().item_spacing.y = 8.0;
                         for msg in symlib::problems(u) {
                             ui.colored_label(crate::style::lock(), format!("⚠ {msg}"));
                         }
-                        ui.label(tr_fmt!("Placed {}× in the project", usage));
+                        if se.shows_elements() {
+                            if let Some(a) = element_properties(ui, prj, se, u) {
+                                action = Some(a);
+                            }
+                            return;
+                        }
+                        ui_kit::identity_header(ui, Icon::Symbol, &u.name, &tr_fmt!("Placed {}× in the project", usage), None, |_| ());
+                        ui.weak(tr("Click an element in the drawing to edit it."));
+                        ui_kit::card(ui, |ui| symbol_properties(ui, prj, u));
+                        if let Some(a) = ui_kit::card(ui, |ui| input_properties(ui, se, u)) {
+                            action = Some(a);
+                        }
                         ui.horizontal_wrapped(|ui| {
                             if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
                                 action = Some(Action::Place(u.key.clone()));
@@ -207,12 +211,18 @@ impl App {
                 if let Some(u) = edited.as_mut() {
                     ui.vertical(|ui| {
                         ui.horizontal_wrapped(|ui| {
-                            for (t, label, tip) in SymTool::ALL {
-                                if ui.selectable_label(se.tool == t, tr(label)).on_hover_text(tr(tip)).clicked() {
-                                    se.set_tool(t);
+                            for group in SymTool::GROUPS {
+                                for &(t, icon, label, tip) in group {
+                                    if icons::toggle_button(ui, icon, tr(label), se.tool == t).on_hover_text(tr(tip)).clicked() {
+                                        se.set_tool(t);
+                                    }
                                 }
+                                ui.separator();
                             }
-                            ui.checkbox(&mut se.snap, tr("Snap to grid")).on_hover_text(tr("Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement"));
+                            let snap = icons::toggle_button(ui, Icon::Grid, tr("Snap to grid"), se.snap).on_hover_text(tr("Graphics snap to 0.5 mm, connection points to the 4 mm grid; off: free placement"));
+                            if snap.clicked() {
+                                se.snap = !se.snap;
+                            }
                         });
                         if se.tool == SymTool::Text {
                             ui.horizontal(|ui| {

@@ -104,6 +104,10 @@ Alarm limit H	Аварийный предел H
 Alarm limit HH	Аварийный предел HH
 Alarm limit L	Аварийный предел L
 Alarm limit LL	Аварийный предел LL
+Align bottom	Выровнять по нижнему краю
+Align left	Выровнять по левому краю
+Align right	Выровнять по правому краю
+Align top	Выровнять по верхнему краю
 All aspects (with product)	Все аспекты (с изделием)
 All devices of page {} are in the schematic already	Все устройства листа {} уже есть на схеме
 All symbols of the library instead of those the project uses	Все символы библиотеки вместо тех, что используются в проекте
@@ -842,7 +846,6 @@ Generic digital module 8 inputs / 8 outputs	Типовой дискретный 
 Generic digital output module 16 channels	Типовой модуль дискретных выходов, 16 каналов
 Generic digital output module 8 channels	Типовой модуль дискретных выходов, 8 каналов
 Generic function	Общая функция
-Geometry	Геометрия
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Блескость не оценивается: светящаяся площадь светильника больше 1.5 m², больше, чем рассчитана оценка
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Блескость не оценивается: светящаяся площадь светильника меньше 0.005 m², меньше, чем рассчитана оценка
 Glare is not rated: a luminaire lights the room by way of the ceiling	Блескость не оценивается: светильник освещает помещение через потолок
@@ -2675,6 +2678,7 @@ no list	нет списка
 no path through the route network	нет пути через сеть трасс
 no way through the enclosure	нет пути через шкаф
 no way through the installation zones	нет пути через монтажные зоны
+normal	обычный
 not in the panel layout	нет в компоновке шкафа
 not in the same line-up or room	не в одном ряду или помещении
 not reached	не достигнуто

@@ -104,6 +104,10 @@ Alarm limit H	Alarmgrænse H
 Alarm limit HH	Alarmgrænse HH
 Alarm limit L	Alarmgrænse L
 Alarm limit LL	Alarmgrænse LL
+Align bottom	Juster nederst
+Align left	Venstrejuster
+Align right	Højrejuster
+Align top	Juster øverst
 All aspects (with product)	Alle aspekter (med produkt)
 All devices of page {} are in the schematic already	Alle enheder på side {} er allerede i diagrammet
 All symbols of the library instead of those the project uses	Alle bibliotekets symboler i stedet for dem, projektet bruger
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Generisk digitalt modul 8 indgange /
 Generic digital output module 16 channels	Generisk digitalt udgangsmodul 16 kanaler
 Generic digital output module 8 channels	Generisk digitalt udgangsmodul 8 kanaler
 Generic function	Generisk funktion
-Geometry	Geometri
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Blænding vurderes ikke: en armatur har en lysende flade over 1.5 m², større end vurderingen er lavet til
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Blænding vurderes ikke: en armatur har en lysende flade under 0.005 m², mindre end vurderingen er lavet til
 Glare is not rated: a luminaire lights the room by way of the ceiling	Blænding vurderes ikke: en armatur belyser rummet via loftet
@@ -2675,6 +2678,7 @@ no list	ingen liste
 no path through the route network	ingen vej gennem føringsnettet
 no way through the enclosure	ingen vej gennem kapslingen
 no way through the installation zones	ingen vej gennem installationszonerne
+normal	normal
 not in the panel layout	ikke i tavlelayoutet
 not in the same line-up or room	ikke i samme sammenbygning eller rum
 not reached	ikke nået

@@ -362,6 +362,7 @@ Boundary	Grænse
 Boxes	Dåser
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brydeevne mod kortslutningsstrømmen ved hver beskyttelsesenhed i forsyningsnettet, udkobling ved den laveste fejlstrøm i slutningen af dens kreds, kablernes kortslutningsstyrke og selektivitet med den foranliggende enhed.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Bro: fire ledere; forbindelsen kommer ind på én side og går til de tre andre, den modsatte side først
+Bring forward	Flyt fremad
 Bring to front	Placer forrest
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Henter panelernes vinduer til hovedvinduets skærm (efter at en skærm er koblet fra)
 Build {}	Build {}
@@ -467,6 +468,7 @@ Choices	Valgmuligheder
 Choices (separated by commas)	Valgmuligheder (adskilt af kommaer)
 Choose	Vælg
 Choose a cabinet first: mounting planes divide its inside.	Vælg først et skab: monteringsplaner opdeler dets indre.
+Choose a fill first: a shape without a fill needs its outline	Vælg først en udfyldning: en form uden udfyldning skal have sin kontur
 Choose a model of the service	Vælg en model fra tjenesten
 Choose a revision, a checkpoint or a project file to compare the project with.	Vælg en revision, et kontrolpunkt eller en projektfil, som projektet skal sammenlignes med.
 Choose a room first: floor-standing parts go on its floor.	Vælg først et rum: gulvstående artikler står på dets gulv.
@@ -736,7 +738,6 @@ Daylight of the plot	Grundens dagslys
 Daylight over the year	Dagslys over året
 Dead	Spændingsløs
 Decimals	Decimaler
-Default	Standard
 Default ({})	Standard ({})
 Default for new projects	Standard for nye projekter
 Default label	Standardetiket
@@ -753,9 +754,7 @@ Delete air-termination rod	Slet fangstang
 Delete cable (its wires are removed from it)	Slet kabel (dets ledninger fjernes fra det)
 Delete comment	Slet kommentar
 Delete completely	Slet helt
-Delete connection point	Slet tilslutningspunkt
 Delete earth electrode	Slet jordelektrode
-Delete element	Slet element
 Delete enclosure	Slet kapsling
 Delete enclosure {} with everything placed in it?	Slet kapslingen {} med alt, der er placeret i den?
 Delete group	Slet gruppe
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Angiv et brugernavn: Andre 
 Enter coordinates	Indtast koordinater
 Enter coordinates…	Indtast koordinater…
 Entry	Post
+Equal centre distances horizontally	Ens centerafstand vandret
+Equal centre distances vertically	Ens centerafstand lodret
+Equal gaps horizontally	Ens mellemrum vandret
+Equal gaps vertically	Ens mellemrum lodret
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Anslået lufttemperatur foran monteringspladen (enhedernes effekttab, klima)
 Estimated from the luminous flux of its part	Estimeret ud fra lysstrømmen for dens artikel
@@ -1083,6 +1086,7 @@ File of another system (connector)	Fil fra et andet system (connector)
 File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer fra andre systemer (CSV, JSON, KiCad, FreeCAD)
 Fill	Udfyld
+Fill and stroke	Udfyldning og streg
 Fill:	Udfyldning:
 Filled	Udfyldt
 Filled arrow	Udfyldt pil
@@ -2002,6 +2006,7 @@ Optional	Valgfri
 Options	Indstillinger
 Orbit direction	Rotationsretning
 Orbit the 3D view	Rotér 3D-visningen
+Order	Rækkefølge
 Ordinary cable	Almindeligt kabel
 Origin	Oprindelse
 Origin of the plant	Anlæggets origo
@@ -2197,7 +2202,6 @@ Points	Punkter
 Points of the centre line	Punkter på midterlinjen
 Polygon	Polygon
 Polyline	Polylinje
-Polyline / rectangle	Polylinje / rektangel
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2658,6 +2662,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Halvcirkel
 Semicolon	Semikolon
 Send	Send
+Send backward	Flyt bagud
 Send to back	Placer bagerst
 Separator	Separator
 Separator text	Skilletekst
@@ -2917,7 +2922,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Synkroniser
 Synchronize function texts	Synkronisér funktionstekster
 Synchronize project parts from database	Synkroniser projektartikler fra databasen
-T Text	T Tekst
 T-connections	T-forbindelser
 Tab	Tabulator
 Table import failed: {}	Tabelimporten mislykkedes: {}
@@ -3251,6 +3255,7 @@ Title blocks, plot frames and page templates	Tegningshoveder, plotrammer og side
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tegningshoveder, rapportskemaer og tegningsrammer, som alle projekter deler på komponentserveren (Komponenter › Komponentserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, f.eks. VDE 0100-600
 To do	Mangler
+To the element selected first	Efter det først valgte element
 Toggle corner direction while drawing wires	Skift hjørneretning, mens der tegnes ledninger
 Toggle routing around symbols (wire tool)	Slå føring uden om symboler til/fra (ledningsværktøj)
 Too bright	For lyst
@@ -3884,10 +3889,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} slots, porte {}
 {}: {} terminals renumbered	{}: {} klemmer omnummereret
 {}: {} wires, {} m wire in total	{}: {} ledninger, i alt {} m ledning
-— Line	— Linje
-• Connection point	• Tilslutningspunkt
-○ Circle	○ Cirkel
-☐ Rect	☐ Rekt.
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Konflikter: ændret i projektet og i det andet system siden den seneste eksport; markerede konflikter overskrives
 ⚠ conflict	⚠ konflikt
 ✔ All items are mounted.	✔ Alle elementer er monteret.
@@ -3905,7 +3906,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-kode
 ➕ Rectangle	➕ Rektangel
 ➕ Text	➕ Tekst
-⬉ Select	⬉ Markér
 🌐 Parts server	🌐 Artikelserver
 📁 Project parts ({})	📁 Projektartikler ({})
 📊 Fluid netlist	📊 Fluidnetliste

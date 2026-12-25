@@ -352,6 +352,7 @@ Boundary	边界
 Boxes	接线盒
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	电网中每个保护设备的分断能力与短路电流的对比、其电路末端最小故障电流时的切断、电缆的短路耐受能力以及与上级设备的选择性。
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	桥接：四条连接线；连接从一侧进入并通往另外三侧，先到对侧
+Bring forward	上移一层
 Bring to front	置于顶层
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	将窗格的窗口移到主窗口所在的显示器上（在断开某台显示器之后）
 Build {}	构建 {}
@@ -454,6 +455,7 @@ Choices	选项值
 Choices (separated by commas)	选项值（以逗号分隔）
 Choose	选择
 Choose a cabinet first: mounting planes divide its inside.	请先选择一个机柜：安装平面划分其内部。
+Choose a fill first: a shape without a fill needs its outline	请先选择填充：没有填充的形状需要描边
 Choose a model of the service	选择服务的模型
 Choose a revision, a checkpoint or a project file to compare the project with.	选择要与项目进行比较的修订、检查点或项目文件。
 Choose a room first: floor-standing parts go on its floor.	请先选择房间：落地式部件放在其地面上。
@@ -715,7 +717,6 @@ Daylight of the plot	场地的日光
 Daylight over the year	全年日光
 Dead	不带电
 Decimals	小数位数
-Default	默认
 Default ({})	默认（{}）
 Default label	默认标签
 Default medium	默认介质
@@ -731,9 +732,7 @@ Delete air-termination rod	删除接闪杆
 Delete cable (its wires are removed from it)	删除电缆（其导线将从中移除）
 Delete comment	删除批注
 Delete completely	完全删除
-Delete connection point	删除连接点
 Delete earth electrode	删除接地极
-Delete element	删除元素
 Delete enclosure	删除机柜
 Delete enclosure {} with everything placed in it?	删除机柜 {} 及其中放置的所有内容？
 Delete group	删除组
@@ -981,6 +980,10 @@ Enter a user name: other users see it on your locks.	输入用户名：其他用
 Enter coordinates	输入坐标
 Enter coordinates…	输入坐标…
 Entry	条目
+Equal centre distances horizontally	水平等中心距
+Equal centre distances vertically	垂直等中心距
+Equal gaps horizontally	水平等间隙
+Equal gaps vertically	垂直等间隙
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	安装板前方的估算空气温度（设备功率损耗、温控）
 Estimated from the luminous flux of its part	根据其部件的光通量估算
@@ -1053,6 +1056,7 @@ File of another system (connector)	其他系统的文件（接口）
 File {}	文件 {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	其他系统的文件 (CSV, JSON, KiCad, FreeCAD)
 Fill	填充
+Fill and stroke	填充与描边
 Fill:	填充:
 Filled	已填充
 Filter…	筛选…
@@ -1940,6 +1944,7 @@ Optional	可选
 Options	选项
 Orbit direction	旋转方向
 Orbit the 3D view	旋转 3D 视图
+Order	顺序
 Ordinary cable	普通电缆
 Origin	来源
 Origin of the plant	设施原点
@@ -2129,7 +2134,6 @@ Points	点
 Points of the centre line	中心线的点
 Polygon	多边形
 Polyline	多段线
-Polyline / rectangle	多段线 / 矩形
 Port	端口
 Port A	端口 A
 Port B	端口 B
@@ -2572,6 +2576,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	半圆
 Semicolon	分号
 Send	发送
+Send backward	下移一层
 Send to back	置于底层
 Separator	分离器
 Separator text	分隔文本
@@ -2822,7 +2827,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	同步
 Synchronize function texts	同步功能文本
 Synchronize project parts from database	从数据库同步项目部件
-T Text	T 文本
 T-connections	T 形连接
 Tab	制表符
 Table import failed: {}	表格导入失败：{}
@@ -3144,6 +3148,7 @@ Title blocks, plot frames and page templates	标题栏、图框和页模板
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	零件服务器上所有项目共享的标题栏、报表方案和图框（零件 › 零件服务器）
 Title or standard, e.g. VDE 0100-600	标题或标准，例如 VDE 0100-600
 To do	待完成
+To the element selected first	以最先选择的元素为准
 Toggle corner direction while drawing wires	绘制导线时切换拐角方向
 Toggle routing around symbols (wire tool)	切换绕开符号布线（导线工具）
 Too bright	过亮
@@ -3756,10 +3761,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}：{} 个插槽，端口 {}
 {}: {} terminals renumbered	{}：已为 {} 个端子重新编号
 {}: {} wires, {} m wire in total	{}：{} 条导线，导线总长 {} m
-— Line	— 线
-• Connection point	• 连接点
-○ Circle	○ 圆
-☐ Rect	☐ 矩形
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ 冲突：自上次导出以来在项目和其他系统中均已更改；勾选的冲突将被覆盖
 ⚠ conflict	⚠ 冲突
 ✔ All items are mounted.	✔ 所有元件均已安装。
@@ -3777,7 +3778,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ 二维码
 ➕ Rectangle	➕ 矩形
 ➕ Text	➕ 文本
-⬉ Select	⬉ 选择
 🌐 Parts server	🌐 部件服务器
 📁 Project parts ({})	📁 项目部件（{}）
 📊 Fluid netlist	📊 流体网络表

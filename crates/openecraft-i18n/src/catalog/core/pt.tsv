@@ -104,6 +104,10 @@ Alarm limit H	Limite de alarme H
 Alarm limit HH	Limite de alarme HH
 Alarm limit L	Limite de alarme L
 Alarm limit LL	Limite de alarme LL
+Align bottom	Alinhar abaixo
+Align left	Alinhar à esquerda
+Align right	Alinhar à direita
+Align top	Alinhar acima
 All aspects (with product)	Todos os aspectos (com produto)
 All devices of page {} are in the schematic already	Todos os dispositivos da página {} já estão no esquema elétrico
 All symbols of the library instead of those the project uses	Todos os símbolos da biblioteca em vez dos que o projeto usa
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Módulo digital genérico 8 entradas
 Generic digital output module 16 channels	Módulo de saída digital genérico 16 canais
 Generic digital output module 8 channels	Módulo de saída digital genérico 8 canais
 Generic function	Função genérica
-Geometry	Geometria
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	O ofuscamento não é avaliado: uma luminária tem uma área luminosa acima de 1,5 m², maior do que aquela para a qual a avaliação foi feita
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	O ofuscamento não é avaliado: uma luminária tem uma área luminosa abaixo de 0,005 m², menor do que aquela para a qual a avaliação foi feita
 Glare is not rated: a luminaire lights the room by way of the ceiling	O ofuscamento não é avaliado: uma luminária ilumina a sala por meio do teto
@@ -2677,6 +2680,7 @@ no list	nenhuma lista
 no path through the route network	nenhum caminho pela rede de rotas
 no way through the enclosure	nenhum caminho pelo gabinete
 no way through the installation zones	nenhum caminho pelas zonas de instalação
+normal	normal
 not in the panel layout	não está no layout do painel
 not in the same line-up or room	não está na mesma fileira nem na mesma sala
 not reached	não atingido

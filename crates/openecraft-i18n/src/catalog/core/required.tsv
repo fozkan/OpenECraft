@@ -176,6 +176,10 @@ Alarm limit H	Alarmgrenze H	Seuil d'alarme H	Límite de alarma H
 Alarm limit HH	Alarmgrenze HH	Seuil d'alarme HH	Límite de alarma HH
 Alarm limit L	Alarmgrenze L	Seuil d'alarme L	Límite de alarma L
 Alarm limit LL	Alarmgrenze LL	Seuil d'alarme LL	Límite de alarma LL
+Align bottom	Unten ausrichten	Aligner en bas	Alinear abajo
+Align left	Links ausrichten	Aligner à gauche	Alinear a la izquierda
+Align right	Rechts ausrichten	Aligner à droite	Alinear a la derecha
+Align top	Oben ausrichten	Aligner en haut	Alinear arriba
 All aspects (with product)	Alle Aspekte (mit Produkt)	Tous les aspects (avec produit)	Todos los aspectos (con producto)
 All devices of page {} are in the schematic already	Alle Geräte der Seite {} sind bereits im Stromlaufplan	Tous les appareils de la page {} sont déjà dans le schéma développé	Todos los equipos de la página {} ya están en el esquema desarrollado
 All harnesses as KBL files (ZIP)	Alle Kabelbäume als KBL-Dateien (ZIP)	Tous les faisceaux en fichiers KBL (ZIP)	Todos los mazos como archivos KBL (ZIP)
@@ -1079,7 +1083,6 @@ Generic digital output module 16 channels	Generische Digitalausgabebaugruppe 16 
 Generic digital output module 8 channels	Generische Digitalausgabebaugruppe 8 Kanäle	Module de sorties TOR générique 8 voies	Módulo de salidas digitales genérico 8 canales
 Generic function	Allgemeine Funktion	Fonction générique	Función genérica
 Generic parts where the chosen manufacturer has none: {}	Generische Artikel, wo der gewählte Hersteller keinen hat: {}	Articles génériques là où le fabricant choisi n'en a pas : {}	Artículos genéricos donde el fabricante elegido no tiene ninguno: {}
-Geometry	Geometrie	Géométrie	Geometría
 Give the property to compare	Die zu vergleichende Eigenschaft angeben	Indiquez la propriété à comparer	Indique la propiedad que se va a comparar
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche über 1,5 m², größer als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse supérieure à 1,5 m², plus grande que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa superior a 1,5 m², mayor que aquellas para las que está pensado el índice
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Die Blendung wird nicht bewertet: Eine Leuchte hat eine leuchtende Fläche unter 0,005 m², kleiner als die, für die die Bewertung gedacht ist	L'éblouissement n'est pas évalué : un luminaire a une surface lumineuse inférieure à 0,005 m², plus petite que celles pour lesquelles l'indice est prévu	El deslumbramiento no se evalúa: una luminaria tiene una superficie luminosa inferior a 0,005 m², menor que aquellas para las que está pensado el índice
@@ -3470,6 +3473,7 @@ no path through the route network	kein Weg durch das Trassennetz	aucun chemin da
 no wall penetration leads from room to room	kein Wanddurchbruch führt von Raum zu Raum	aucune traversée de mur ne mène d'une salle à l'autre	ningún pasamuros lleva de una sala a otra
 no way through the enclosure	kein Weg durch den Schrank	aucun chemin à travers l'armoire	ningún camino a través del armario
 no way through the installation zones	kein Weg durch die Installationszonen	aucun chemin par les zones d'installation	ningún camino por las zonas de instalación
+normal	normal	normale	normal
 not in the panel layout	nicht im Schaltschrankaufbau	pas dans l'implantation	no está en el montaje del armario
 not in the same line-up or room	nicht in derselben Anreihung oder demselben Raum	pas dans la même juxtaposition ni la même salle	no está en la misma alineación ni en la misma sala
 not reached	nicht erreicht	non atteint	no alcanzado

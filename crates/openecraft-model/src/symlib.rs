@@ -1000,6 +1000,67 @@ pub fn distribute(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
     }
 }
 
+/// Spaces the middles of the elements of `group` evenly along `x` (or `y`), keeping the outermost two.
+pub fn distribute_centres(u: &mut UserSymbol, group: &[Hit], vertical: bool) {
+    let middle = |b: &R| if vertical { b.center().y } else { b.center().x };
+    let mut items: Vec<(Hit, f32)> = group.iter().filter_map(|&h| hit_bounds(u, h).map(|b| (h, middle(&b)))).collect();
+    if items.len() < 3 {
+        return;
+    }
+    items.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let first = items[0].1;
+    let step = (items[items.len() - 1].1 - first) / (items.len() - 1) as f32;
+    for (i, (h, at)) in items.into_iter().enumerate() {
+        let d = first + step * i as f32 - at;
+        translate_hit(u, h, if vertical { p(0.0, d) } else { p(d, 0.0) });
+    }
+}
+
+/// Where [`reorder`] takes the graphics of a selection: later ones are drawn over earlier ones.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Order {
+    Front,
+    /// Over the next graphic that overlaps the selection.
+    Forward,
+    /// Under the next graphic that overlaps the selection.
+    Backward,
+    Back,
+}
+
+/// Moves the graphics of `group` in the drawing order; they keep the order among themselves. Gives the new index of every
+/// graphic by its old one. Connection points have no order: they are drawn over all graphics.
+pub fn reorder(u: &mut UserSymbol, group: &[Hit], to: Order) -> Vec<usize> {
+    let chosen: std::collections::BTreeSet<usize> = group.iter().filter_map(|h| if let Hit::Prim(i) = h { Some(*i) } else { None }).collect();
+    let bounds: Vec<Option<R>> = (0..u.prims.len()).map(|i| hit_bounds(u, Hit::Prim(i))).collect();
+    let overlap = |i: usize, j: usize| matches!((&bounds[i], &bounds[j]), (Some(a), Some(b)) if a.overlaps(b));
+    let mut order: Vec<usize> = (0..u.prims.len()).collect();
+    // Backwards is forwards in the list the other way round.
+    let back = matches!(to, Order::Backward | Order::Back);
+    if back {
+        order.reverse();
+    }
+    let passed = |&at: &usize| !chosen.contains(&order[at]) && order[..at].iter().any(|i| chosen.contains(i));
+    let target = match to {
+        Order::Front | Order::Back => (0..order.len()).rev().find(passed),
+        Order::Forward | Order::Backward => (0..order.len()).filter(passed).find(|&at| order[..at].iter().any(|&i| chosen.contains(&i) && overlap(i, order[at]))),
+    };
+    if let Some(at) = target {
+        let (moved, mut rest): (Vec<usize>, Vec<usize>) = order[..=at].iter().partition(|i| chosen.contains(i));
+        rest.extend(moved);
+        order.splice(..=at, rest);
+    }
+    if back {
+        order.reverse();
+    }
+    let mut old: Vec<Option<Prim>> = std::mem::take(&mut u.prims).into_iter().map(Some).collect();
+    u.prims = order.iter().filter_map(|&i| old[i].take()).collect();
+    let mut new = vec![0; order.len()];
+    for (at, i) in order.into_iter().enumerate() {
+        new[i] = at;
+    }
+    new
+}
+
 /// Moves a primitive by `d`.
 pub fn translate(prim: &mut Prim, d: P) {
     match prim {

@@ -354,6 +354,7 @@ Boundary	境界
 Boxes	ボックス
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	電源系統の各保護機器における短絡電流に対する遮断容量、回路末端の最小故障電流での遮断、ケーブルの短絡耐量、上位機器との選択遮断。
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	ブリッジ：4本の接続線。接続は一方の側から入り、他の3方向へ、まず反対側へ向かいます
+Bring forward	前面へ移動
 Bring to front	最前面へ移動
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	ペインのウィンドウをメインウィンドウのモニターに集めます（モニターを外した後）
 Build {}	ビルド {}
@@ -456,6 +457,7 @@ Choices	選択肢
 Choices (separated by commas)	選択肢 (カンマ区切り)
 Choose	選択
 Choose a cabinet first: mounting planes divide its inside.	先にエンクロージャーを選択してください: 取付面はその内部を仕切ります。
+Choose a fill first: a shape without a fill needs its outline	先にフィルを選択してください：フィルのない図形にはストロークが必要です
 Choose a model of the service	サービスのモデルを選択
 Choose a revision, a checkpoint or a project file to compare the project with.	プロジェクトの比較対象として、リビジョン、チェックポイント、またはプロジェクトファイルを選択してください。
 Choose a room first: floor-standing parts go on its floor.	まず部屋を選択してください: 床置き部品はその床に設置します。
@@ -717,7 +719,6 @@ Daylight of the plot	敷地の昼光
 Daylight over the year	年間の昼光
 Dead	無電圧
 Decimals	小数点以下の桁数
-Default	既定
 Default ({})	既定（{}）
 Default label	既定のラベル
 Default medium	既定の媒体
@@ -733,9 +734,7 @@ Delete air-termination rod	突針を削除
 Delete cable (its wires are removed from it)	ケーブルを削除 (その電線はケーブルから外されます)
 Delete comment	コメントを削除
 Delete completely	完全に削除
-Delete connection point	接続ポイントを削除
 Delete earth electrode	接地極を削除
-Delete element	要素を削除
 Delete enclosure	エンクロージャーを削除
 Delete enclosure {} with everything placed in it?	エンクロージャー {} を配置済みの内容ごと削除しますか?
 Delete group	グループを削除
@@ -983,6 +982,10 @@ Enter a user name: other users see it on your locks.	ユーザー名を入力し
 Enter coordinates	座標を入力
 Enter coordinates…	座標を入力…
 Entry	エントリ
+Equal centre distances horizontally	水平方向に中心間隔を均等
+Equal centre distances vertically	垂直方向に中心間隔を均等
+Equal gaps horizontally	水平方向に等間隔
+Equal gaps vertically	垂直方向に等間隔
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	取付板前面の推定空気温度 (デバイスの損失電力、気候)
 Estimated from the luminous flux of its part	その部品の光束から推定
@@ -1055,6 +1058,7 @@ File of another system (connector)	他のシステムのファイル (コネク�
 File {}	ファイル {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	他のシステムのファイル (CSV、JSON, KiCad, FreeCAD)
 Fill	入力
+Fill and stroke	フィルとストローク
 Fill:	フィル:
 Filled	塗りつぶし
 Filled arrow	塗りつぶし矢印
@@ -1945,6 +1949,7 @@ Optional	任意
 Options	オプション
 Orbit direction	回転方向
 Orbit the 3D view	3D ビューを回転
+Order	順序
 Ordinary cable	通常のケーブル
 Origin	発生元
 Origin of the plant	設備の原点
@@ -2134,7 +2139,6 @@ Points	点
 Points of the centre line	中心線の点
 Polygon	多角形
 Polyline	ポリライン
-Polyline / rectangle	ポリライン / 四角形
 Port	ポート
 Port A	ポート A
 Port B	ポート B
@@ -2578,6 +2582,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	半円
 Semicolon	セミコロン
 Send	送信
+Send backward	背面へ移動
 Send to back	最背面へ移動
 Separator	分離器
 Separator text	区切りテキスト
@@ -2828,7 +2833,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	同期
 Synchronize function texts	機能テキストを同期
 Synchronize project parts from database	データベースからプロジェクト部品を同期
-T Text	T テキスト
 T-connections	T 接続
 Tab	タブ
 Table import failed: {}	表のインポートに失敗しました: {}
@@ -3150,6 +3154,7 @@ Title blocks, plot frames and page templates	表題欄、図枠、ページテ�
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	部品サーバー上ですべてのプロジェクトが共有する表題欄、レポートスキーム、図枠（部品 › 部品サーバー）
 Title or standard, e.g. VDE 0100-600	タイトルまたは規格 (例: VDE 0100-600)
 To do	未完了
+To the element selected first	最初に選択した要素を基準
 Toggle corner direction while drawing wires	電線描画中にコーナーの向きを切り替え
 Toggle routing around symbols (wire tool)	シンボル回避ルーティングの切り替え (電線ツール)
 Too bright	明るすぎる
@@ -3763,10 +3768,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: スロット {} 個、ポート {}
 {}: {} terminals renumbered	{}: {} 個の端子の番号を振り直しました
 {}: {} wires, {} m wire in total	{}: 電線 {} 本、合計 {} m
-— Line	— 線
-• Connection point	• 接続ポイント
-○ Circle	○ 円
-☐ Rect	☐ 四角形
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ 競合: 前回のエクスポート以降にプロジェクトと相手システムの両方で変更されています。選択した競合は上書きされます
 ⚠ conflict	⚠ 競合
 ✔ All items are mounted.	✔ すべてのアイテムが取付済みです。
@@ -3784,7 +3785,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR コード
 ➕ Rectangle	➕ 四角形
 ➕ Text	➕ テキスト
-⬉ Select	⬉ 選択
 🌐 Parts server	🌐 部品サーバー
 📁 Project parts ({})	📁 プロジェクト部品 ({})
 📊 Fluid netlist	📊 流体ネットリスト

@@ -104,6 +104,10 @@ Alarm limit H	Limite di allarme H
 Alarm limit HH	Limite di allarme HH
 Alarm limit L	Limite di allarme L
 Alarm limit LL	Limite di allarme LL
+Align bottom	Allinea in basso
+Align left	Allinea a sinistra
+Align right	Allinea a destra
+Align top	Allinea in alto
 All aspects (with product)	Tutti gli aspetti (con prodotto)
 All devices of page {} are in the schematic already	Tutti i dispositivi della pagina {} sono già nello schema
 All symbols of the library instead of those the project uses	Tutti i simboli della libreria invece di quelli usati dal progetto
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Modulo digitale generico 8 ingressi 
 Generic digital output module 16 channels	Modulo di uscite digitali generico 16 canali
 Generic digital output module 8 channels	Modulo di uscite digitali generico 8 canali
 Generic function	Funzione generica
-Geometry	Geometria
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	L'abbagliamento non viene valutato: un apparecchio di illuminazione ha una superficie luminosa superiore a 1,5 m², più grande di quelle per cui è previsto l'indice
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	L'abbagliamento non viene valutato: un apparecchio di illuminazione ha una superficie luminosa inferiore a 0,005 m², più piccola di quelle per cui è previsto l'indice
 Glare is not rated: a luminaire lights the room by way of the ceiling	L'abbagliamento non viene valutato: un apparecchio di illuminazione illumina il locale tramite il soffitto
@@ -2677,6 +2680,7 @@ no list	nessun elenco
 no path through the route network	nessun percorso attraverso la rete dei percorsi cavi
 no way through the enclosure	nessun percorso attraverso l'armadio
 no way through the installation zones	nessun percorso attraverso le zone di installazione
+normal	normale
 not in the panel layout	non nel layout quadro
 not in the same line-up or room	non nello stesso affiancamento né nello stesso locale
 not reached	non raggiunto

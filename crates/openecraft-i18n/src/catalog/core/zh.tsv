@@ -98,6 +98,10 @@ Alarm limit H	报警限值 H
 Alarm limit HH	报警限值 HH
 Alarm limit L	报警限值 L
 Alarm limit LL	报警限值 LL
+Align bottom	底端对齐
+Align left	左对齐
+Align right	右对齐
+Align top	顶端对齐
 All aspects (with product)	所有方面（含产品）
 All devices of page {} are in the schematic already	页 {} 的所有设备都已在原理图中
 Ammeter	电流表
@@ -807,7 +811,6 @@ Generic digital module 8 inputs / 8 outputs	通用数字量模块 8 输入 / 8 �
 Generic digital output module 16 channels	通用数字量输出模块 16 通道
 Generic digital output module 8 channels	通用数字量输出模块 8 通道
 Generic function	通用功能
-Geometry	几何
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	不评定眩光：灯具的发光面积大于 1.5 m²，超出评级适用范围
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	不评定眩光：灯具的发光面积小于 0.005 m²，小于评级适用范围
 Glare is not rated: a luminaire lights the room by way of the ceiling	不评定眩光：灯具通过天花板照亮房间
@@ -2552,6 +2555,7 @@ no list	无列表
 no path through the route network	布线网络中没有路径
 no way through the enclosure	无法穿过机柜
 no way through the installation zones	没有穿过安装区的路径
+normal	普通
 not in the panel layout	不在安装板布局中
 not in the same line-up or room	不在同一并柜排列或同一房间内
 not reached	未达到

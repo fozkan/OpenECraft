@@ -104,6 +104,10 @@ Alarm limit H	H riasztási határ
 Alarm limit HH	HH riasztási határ
 Alarm limit L	L riasztási határ
 Alarm limit LL	LL riasztási határ
+Align bottom	Igazítás alulra
+Align left	Igazítás balra
+Align right	Igazítás jobbra
+Align top	Igazítás felülre
 All aspects (with product)	Minden aspektus (termékkel)
 All devices of page {} are in the schematic already	A(z) {} oldal összes készüléke már szerepel a kapcsolási rajzon
 All symbols of the library instead of those the project uses	A könyvtár összes szimbóluma a projekt által használtak helyett
@@ -842,7 +846,6 @@ Generic digital module 8 inputs / 8 outputs	Általános digitális modul, 8 beme
 Generic digital output module 16 channels	Általános digitális kimeneti modul, 16 csatorna
 Generic digital output module 8 channels	Általános digitális kimeneti modul, 8 csatorna
 Generic function	Általános funkció
-Geometry	Geometria
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	A káprázás nincs értékelve: egy lámpatest fényes felülete 1,5 m² fölött van, nagyobb annál, amelyre az értékelés készült
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	A káprázás nincs értékelve: egy lámpatest fényes felülete 0,005 m² alatt van, kisebb annál, amelyre az értékelés készült
 Glare is not rated: a luminaire lights the room by way of the ceiling	A káprázás nincs értékelve: egy lámpatest a mennyezeten át világítja meg a helyiséget
@@ -2674,6 +2677,7 @@ no list	nincs lista
 no path through the route network	nincs útvonal a nyomvonalhálózaton át
 no way through the enclosure	nincs út a szekrényen át
 no way through the installation zones	nincs út a szerelési zónákon át
+normal	normál
 not in the panel layout	nincs a szekrényelrendezésben
 not in the same line-up or room	nem ugyanabban a szekrénysorban vagy helyiségben
 not reached	nem teljesül

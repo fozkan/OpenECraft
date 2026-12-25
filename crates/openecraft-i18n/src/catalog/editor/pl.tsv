@@ -362,6 +362,7 @@ Boundary	Granica
 Boxes	Puszki
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Zdolność wyłączania w odniesieniu do prądu zwarciowego w każdym urządzeniu zabezpieczającym sieci, wyłączenie przy najmniejszym prądzie zwarcia na końcu jego obwodu, wytrzymałość zwarciowa kabli i selektywność względem urządzenia zabezpieczającego przed nim.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Mostek: cztery przewody; połączenie wchodzi z jednej strony i idzie do trzech pozostałych, najpierw do przeciwległej
+Bring forward	Przesuń do przodu
 Bring to front	Przesuń na wierzch
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Przenosi okna paneli na monitor okna głównego (po odłączeniu monitora)
 Build {}	Kompilacja {}
@@ -467,6 +468,7 @@ Choices	Wartości do wyboru
 Choices (separated by commas)	Wartości do wyboru (oddzielone przecinkami)
 Choose	Wybierz
 Choose a cabinet first: mounting planes divide its inside.	Najpierw wybierz szafę: płaszczyzny montażowe dzielą jej wnętrze.
+Choose a fill first: a shape without a fill needs its outline	Najpierw wybierz wypełnienie: kształt bez wypełnienia potrzebuje konturu
 Choose a model of the service	Wybierz model usługi
 Choose a revision, a checkpoint or a project file to compare the project with.	Wybierz rewizję, punkt kontrolny lub plik projektu, z którym ma zostać porównany projekt.
 Choose a room first: floor-standing parts go on its floor.	Najpierw wybierz pomieszczenie: artykuły stojące na podłodze stawia się na jego podłodze.
@@ -736,7 +738,6 @@ Daylight of the plot	Światło dzienne działki
 Daylight over the year	Światło dzienne w ciągu roku
 Dead	Bez napięcia
 Decimals	Miejsca dziesiętne
-Default	Domyślne
 Default ({})	Domyślnie ({})
 Default for new projects	Domyślnie dla nowych projektów
 Default label	Domyślna etykieta
@@ -753,9 +754,7 @@ Delete air-termination rod	Usuń iglicę odgromową
 Delete cable (its wires are removed from it)	Usuń kabel (jego przewody zostaną z niego usunięte)
 Delete comment	Usuń komentarz
 Delete completely	Usuń całkowicie
-Delete connection point	Usuń punkt połączenia
 Delete earth electrode	Usuń uziom
-Delete element	Usuń element
 Delete enclosure	Usuń obudowę
 Delete enclosure {} with everything placed in it?	Usunąć obudowę {} ze wszystkim, co w niej umieszczono?
 Delete group	Usuń grupę
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Wprowadź nazwę użytkowni
 Enter coordinates	Wprowadź współrzędne
 Enter coordinates…	Wprowadź współrzędne…
 Entry	Wpis
+Equal centre distances horizontally	Równe odległości środków w poziomie
+Equal centre distances vertically	Równe odległości środków w pionie
+Equal gaps horizontally	Równe odstępy w poziomie
+Equal gaps vertically	Równe odstępy w pionie
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Szacowana temperatura powietrza przed płytą montażową (straty mocy urządzeń, klimat)
 Estimated from the luminous flux of its part	Oszacowany na podstawie strumienia świetlnego jej artykułu
@@ -1083,6 +1086,7 @@ File of another system (connector)	Plik innego systemu (konektor)
 File {}	Plik {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Pliki innych systemów (CSV, JSON, KiCad, FreeCAD)
 Fill	Wypełnij
+Fill and stroke	Wypełnienie i kontur
 Fill:	Wypełnienie:
 Filled	Wypełniony
 Filled arrow	Strzałka wypełniona
@@ -2003,6 +2007,7 @@ Optional	Opcjonalna
 Options	Opcje
 Orbit direction	Kierunek obrotu
 Orbit the 3D view	Obracanie widoku 3D
+Order	Kolejność
 Ordinary cable	Zwykły kabel
 Origin	Pochodzenie
 Origin of the plant	Początek układu instalacji
@@ -2198,7 +2203,6 @@ Points	Punkty
 Points of the centre line	Punkty osi
 Polygon	Wielokąt
 Polyline	Polilinia
-Polyline / rectangle	Polilinia / prostokąt
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2659,6 +2663,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Półokrąg
 Semicolon	Średnik
 Send	Wyślij
+Send backward	Przesuń do tyłu
 Send to back	Przesuń na spód
 Separator	Separator
 Separator text	Tekst separatora
@@ -2918,7 +2923,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Synchronizuj
 Synchronize function texts	Synchronizuj teksty funkcji
 Synchronize project parts from database	Synchronizuj artykuły projektu z bazą danych
-T Text	T Tekst
 T-connections	Połączenia T
 Tab	Tabulator
 Table import failed: {}	Import tabeli nie powiódł się: {}
@@ -3253,6 +3257,7 @@ Title blocks, plot frames and page templates	Tabliczki rysunkowe, ramki rysunku 
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tabliczki, schematy raportów i ramki wspólne dla wszystkich projektów na serwerze części (Części › Serwer części)
 Title or standard, e.g. VDE 0100-600	Tytuł lub norma, np. VDE 0100-600
 To do	Do zrobienia
+To the element selected first	Względem elementu wybranego jako pierwszy
 Toggle corner direction while drawing wires	Przełącz kierunek narożnika podczas rysowania przewodów
 Toggle routing around symbols (wire tool)	Włącz / wyłącz prowadzenie wokół symboli (narzędzie przewodu)
 Too bright	Za jasno
@@ -3889,10 +3894,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: gniazda: {}, porty {}
 {}: {} terminals renumbered	{}: przenumerowane zaciski: {}
 {}: {} wires, {} m wire in total	{}: przewody: {}, łącznie {} m przewodu
-— Line	— Linia
-• Connection point	• Punkt połączenia
-○ Circle	○ Okrąg
-☐ Rect	☐ Prostokąt
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Konflikty: zmienione w projekcie i w innym systemie od ostatniego eksportu; zaznaczone konflikty zostaną nadpisane
 ⚠ conflict	⚠ konflikt
 ✔ All items are mounted.	✔ Wszystkie elementy są zamontowane.
@@ -3910,7 +3911,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ Kod QR
 ➕ Rectangle	➕ Prostokąt
 ➕ Text	➕ Tekst
-⬉ Select	⬉ Zaznacz
 🌐 Parts server	🌐 Serwer artykułów
 📁 Project parts ({})	📁 Artykuły projektu ({})
 📊 Fluid netlist	📊 Lista sieci płynowych

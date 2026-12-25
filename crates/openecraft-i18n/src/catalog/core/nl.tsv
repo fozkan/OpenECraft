@@ -104,6 +104,10 @@ Alarm limit H	Alarmgrens H
 Alarm limit HH	Alarmgrens HH
 Alarm limit L	Alarmgrens L
 Alarm limit LL	Alarmgrens LL
+Align bottom	Onder uitlijnen
+Align left	Links uitlijnen
+Align right	Rechts uitlijnen
+Align top	Boven uitlijnen
 All aspects (with product)	Alle aspecten (met product)
 All devices of page {} are in the schematic already	Alle apparaten van pagina {} staan al in het schema
 All symbols of the library instead of those the project uses	Alle symbolen van de bibliotheek in plaats van de symbolen die het project gebruikt
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Generieke digitale module 8 ingangen
 Generic digital output module 16 channels	Generieke digitale uitgangsmodule 16 kanalen
 Generic digital output module 8 channels	Generieke digitale uitgangsmodule 8 kanalen
 Generic function	Generieke functie
-Geometry	Geometrie
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Verblinding wordt niet beoordeeld: een armatuur heeft een lichtgevend oppervlak boven 1,5 m², groter dan waarvoor de beoordeling is gemaakt
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Verblinding wordt niet beoordeeld: een armatuur heeft een lichtgevend oppervlak onder 0,005 m², kleiner dan waarvoor de beoordeling is gemaakt
 Glare is not rated: a luminaire lights the room by way of the ceiling	Verblinding wordt niet beoordeeld: een armatuur verlicht de ruimte via het plafond
@@ -2678,6 +2681,7 @@ no list	geen lijst
 no path through the route network	geen weg door het tracénetwerk
 no way through the enclosure	geen weg door de behuizing
 no way through the installation zones	geen weg door de installatiezones
+normal	normaal
 not in the panel layout	niet in de kastlay-out
 not in the same line-up or room	niet in dezelfde koppeling of ruimte
 not reached	niet bereikt

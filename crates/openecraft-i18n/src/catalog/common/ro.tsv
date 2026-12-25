@@ -29,10 +29,6 @@ Add link	Adaugă link
 Add to favorites	Adăugare la favorite
 Address	Adresă
 Administrator	Administrator
-Align bottom	Aliniere jos
-Align left	Aliniere la stânga
-Align right	Aliniere la dreapta
-Align top	Aliniere sus
 Aluminium	Aluminiu
 Ambient temperature	Temperatură ambiantă
 Angle	Unghi
@@ -173,6 +169,7 @@ Data type	Tip de date
 Datasheet	Fișă tehnică
 Date	Dată
 Daylight factor	Factor de lumină naturală
+Default	Implicit
 Default value	Valoare implicită
 Degree of protection	Grad de protecție
 Delete	Ștergere
@@ -281,6 +278,7 @@ Fuse	Siguranță fuzibilă
 General	General
 Generate	Generare
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Cutie de joncțiune a generatorului (aparat) la care merg șirurile, de acolo un cablu principal CC la fiecare invertor; gol: niciuna
+Geometry	Geometrie
 Gives up a subproject: its pages are unlocked again	Renunță la un subproiect: paginile sale sunt deblocate din nou
 Gland plate	Placă pentru presetupe
 Glare rating	Indice de orbire
@@ -987,7 +985,6 @@ left	spre stânga
 missing	lipsește
 mm	mm
 none	niciuna
-normal	normală
 not bonded	nelegat
 not connected	neconectat
 open	deschis

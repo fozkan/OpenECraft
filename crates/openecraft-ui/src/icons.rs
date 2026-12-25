@@ -207,11 +207,15 @@ pub enum Icon {
     Timing,
     Lighting,
     ReplaceSymbol,
+    HalfCircle,
+    ConnectionPoint,
+    LabelField,
+    TextMode,
 }
 
 impl Icon {
     /// Every icon, for the tests.
-    pub const ALL: [Icon; 194] = [
+    pub const ALL: [Icon; 198] = [
         Icon::File, Icon::FileNew, Icon::SchematicPage, Icon::FolderOpen, Icon::Save, Icon::SaveAs, Icon::Download, Icon::Upload, Icon::Print, Icon::Template,
         Icon::Info, Icon::Settings, Icon::Help, Icon::Quit, Icon::Home, Icon::Undo, Icon::Redo, Icon::Cut, Icon::Copy, Icon::Paste,
         Icon::Delete, Icon::Rotate, Icon::Mirror, Icon::Align, Icon::Distribute, Icon::Move, Icon::MultiCopy, Icon::Find, Icon::Select,
@@ -254,6 +258,10 @@ impl Icon {
         Icon::Timing,
         Icon::Lighting,
         Icon::ReplaceSymbol,
+        Icon::HalfCircle,
+        Icon::ConnectionPoint,
+        Icon::LabelField,
+        Icon::TextMode,
     ];
 
     /// The path of the icon (see the module documentation).
@@ -334,6 +342,10 @@ impl Icon {
             Icon::Circle => "C 8 8 6",
             Icon::Ellipse => "E 8 8 6.5 4",
             Icon::Arc => "A 8 11 6 180 360",
+            Icon::HalfCircle => "A 8 11 6 180 360 ; M 2 11 4.5 11 ; M 6.75 11 9.25 11 ; M 11.5 11 14 11",
+            Icon::ConnectionPoint => "M 1.5 8 8 8 ; C 11 8 3",
+            Icon::LabelField => "R 1.5 4 13 8 ; M 4.5 6.5 4.5 9.5 ; M 7 8 11.5 8",
+            Icon::TextMode => "M 2 5 2 2 5 2 ; M 11 2 14 2 14 5 ; M 14 11 14 14 11 14 ; M 5 14 2 14 2 11 ; M 5 5 11 5 ; M 8 5 8 11.5",
             Icon::Sector => "A 3 13 10 270 360 ; M 3 3 3 13 13 13",
             Icon::Spline => "A 4.75 8 3.25 180 360 ; A 11.25 8 3.25 0 180 ; D 1.5 8 1 ; D 4.75 4.75 1 ; D 11.25 11.25 1 ; D 14.5 8 1",
             Icon::Polyline => "M 2 13 5 4 10 11 14 3",

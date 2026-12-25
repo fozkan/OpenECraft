@@ -213,3 +213,37 @@ fn a_shape_names_its_paint_only_where_it_is_set() {
     let parts = all[3].one_coloured();
     assert!(matches!(parts.as_slice(), [Prim::Circle { fill: true, color: Some([1, 2, 3]), .. }, Prim::Circle { fill: false, color: None, .. }]), "{parts:?}");
 }
+
+#[test]
+fn distributed_centres_have_the_same_distance() {
+    let circle = |x: f32, r: f32| Prim::Circle { c: p(x, 1.0), r, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
+    let mut u = UserSymbol { prims: vec![circle(20.0, 1.0), circle(0.0, 5.0), circle(3.0, 2.0)], ..Default::default() };
+    distribute_centres(&mut u, &[Hit::Prim(0), Hit::Prim(1), Hit::Prim(2)], false);
+    assert_eq!(u.prims, [circle(20.0, 1.0), circle(0.0, 5.0), circle(10.0, 2.0)]);
+}
+
+#[test]
+fn graphics_move_in_the_drawing_order_and_keep_theirs() {
+    // Four circles over each other and, third, one far away.
+    let circle = |i: usize| Prim::Circle { c: p(if i == 2 { 90.0 } else { 0.0 }, 0.0), r: 1.0 + i as f32, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() };
+    let moved = |group: &[usize], to: Order| {
+        let mut u = UserSymbol { prims: (0..5).map(circle).collect(), ..Default::default() };
+        let hits: Vec<Hit> = group.iter().map(|&i| Hit::Prim(i)).chain([Hit::Pin(0)]).collect();
+        let new = reorder(&mut u, &hits, to);
+        for (old, &at) in new.iter().enumerate() {
+            assert_eq!(u.prims[at], circle(old), "the new index of graphic {old}");
+        }
+        let mut order = vec![0; 5];
+        new.iter().enumerate().for_each(|(old, &at)| order[at] = old);
+        order
+    };
+    assert_eq!(moved(&[2, 0], Order::Front), [1, 3, 4, 0, 2]);
+    assert_eq!(moved(&[4, 1], Order::Back), [1, 4, 0, 2, 3]);
+    assert_eq!(moved(&[0], Order::Forward), [1, 0, 2, 3, 4]);
+    assert_eq!(moved(&[1], Order::Forward), [0, 2, 3, 1, 4], "past the graphic it does not overlap");
+    assert_eq!(moved(&[3], Order::Backward), [0, 3, 1, 2, 4]);
+    assert_eq!(moved(&[0, 1], Order::Forward), [2, 3, 0, 1, 4]);
+    for (group, to) in [(&[4][..], Order::Forward), (&[0], Order::Backward), (&[2], Order::Forward), (&[], Order::Front), (&[0, 1, 2, 3, 4], Order::Back)] {
+        assert_eq!(moved(group, to), [0, 1, 2, 3, 4], "{group:?} {to:?}");
+    }
+}

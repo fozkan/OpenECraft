@@ -362,6 +362,7 @@ Boundary	Межа
 Boxes	Коробки
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Відключна здатність щодо струму короткого замикання на кожному захисному пристрої мережі, вимкнення за найменшого струму замикання в кінці його кола, стійкість кабелів до короткого замикання та селективність із пристроєм, розташованим вище за схемою.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Міст: чотири проводи; з'єднання надходить з одного боку і йде до трьох інших, спочатку до протилежного
+Bring forward	Перемістити вперед
 Bring to front	На передній план
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Переносить вікна панелей на монітор головного вікна (після від'єднання монітора)
 Build {}	Збірка {}
@@ -467,6 +468,7 @@ Choices	Варіанти вибору
 Choices (separated by commas)	Варіанти вибору (через кому)
 Choose	Вибрати
 Choose a cabinet first: mounting planes divide its inside.	Спочатку виберіть шафу: монтажні площини ділять її внутрішній простір.
+Choose a fill first: a shape without a fill needs its outline	Спочатку виберіть заповнення: фігурі без заповнення потрібен контур
 Choose a model of the service	Виберіть модель служби
 Choose a revision, a checkpoint or a project file to compare the project with.	Виберіть ревізію, контрольну точку або файл проєкту для порівняння з проєктом.
 Choose a room first: floor-standing parts go on its floor.	Спочатку виберіть приміщення: вироби, що стоять на підлозі, ставляться на його підлогу.
@@ -735,7 +737,6 @@ Daylight of the plot	Денне світло ділянки
 Daylight over the year	Денне світло протягом року
 Dead	Без напруги
 Decimals	Десяткові знаки
-Default	За замовчуванням
 Default ({})	За замовчуванням ({})
 Default for new projects	Типово для нових проєктів
 Default label	Стандартна мітка
@@ -752,9 +753,7 @@ Delete air-termination rod	Видалити блискавкоприймальн
 Delete cable (its wires are removed from it)	Видалити кабель (його проводи буде вилучено з нього)
 Delete comment	Видалити коментар
 Delete completely	Видалити повністю
-Delete connection point	Видалити точку підключення
 Delete earth electrode	Видалити заземлювач
-Delete element	Видалити елемент
 Delete enclosure	Видалити корпус
 Delete enclosure {} with everything placed in it?	Видалити корпус {} з усім, що в ньому розміщено?
 Delete group	Видалити групу
@@ -1009,6 +1008,10 @@ Enter a user name: other users see it on your locks.	Введіть ім’я к
 Enter coordinates	Ввести координати
 Enter coordinates…	Ввести координати…
 Entry	Запис
+Equal centre distances horizontally	Рівні відстані між центрами по горизонталі
+Equal centre distances vertically	Рівні відстані між центрами по вертикалі
+Equal gaps horizontally	Рівні проміжки по горизонталі
+Equal gaps vertically	Рівні проміжки по вертикалі
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Розрахункова температура повітря перед монтажною панеллю (втрати потужності пристроїв, клімат)
 Estimated from the luminous flux of its part	Оцінено за світловим потоком його виробу
@@ -1082,6 +1085,7 @@ File of another system (connector)	Файл іншої системи (коне�
 File {}	Файл {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Файли інших систем (CSV, JSON, KiCad, FreeCAD)
 Fill	Заповнити
+Fill and stroke	Заповнення та штрих
 Fill:	Заповнення:
 Filled	Заповнений
 Filled arrow	Залита стрілка
@@ -2001,6 +2005,7 @@ Optional	Необов'язковий
 Options	Параметри
 Orbit direction	Напрямок обертання
 Orbit the 3D view	Обертати 3D-вигляд
+Order	Порядок
 Ordinary cable	Звичайний кабель
 Origin	Походження
 Origin of the plant	Початок координат установки
@@ -2196,7 +2201,6 @@ Points	Точки
 Points of the centre line	Точки осьової лінії
 Polygon	Багатокутник
 Polyline	Ламана
-Polyline / rectangle	Ламана / прямокутник
 Port	Порт
 Port A	Порт A
 Port B	Порт B
@@ -2657,6 +2661,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Півколо
 Semicolon	Крапка з комою
 Send	Надіслати
+Send backward	Перемістити назад
 Send to back	На задній план
 Separator	Сепаратор
 Separator text	Текст-роздільник
@@ -2916,7 +2921,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Синхронізувати
 Synchronize function texts	Синхронізувати тексти функцій
 Synchronize project parts from database	Синхронізувати вироби проєкту з бази даних
-T Text	T Текст
 T-connections	T-з'єднання
 Tab	Табуляція
 Table import failed: {}	Помилка імпорту таблиці: {}
@@ -3250,6 +3254,7 @@ Title blocks, plot frames and page templates	Основні написи, рам
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основні написи, схеми звітів і рамки, спільні для всіх проєктів на сервері виробів (Вироби › Сервер виробів)
 Title or standard, e.g. VDE 0100-600	Назва або стандарт, наприклад VDE 0100-600
 To do	До виконання
+To the element selected first	За елементом, вибраним першим
 Toggle corner direction while drawing wires	Перемикати напрямок кута під час малювання проводів
 Toggle routing around symbols (wire tool)	Увімкнути / вимкнути обхід символів (інструмент «Провід»)
 Too bright	Занадто яскраво
@@ -3883,10 +3888,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: слотів – {}, порти {}
 {}: {} terminals renumbered	{}: перенумеровано клем: {}
 {}: {} wires, {} m wire in total	{}: проводів – {}, усього {} м проводу
-— Line	— Лінія
-• Connection point	• Точка підключення
-○ Circle	○ Коло
-☐ Rect	☐ Прямокутник
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Конфлікти: змінено в проєкті та в іншій системі після останнього експорту; позначені конфлікти буде перезаписано
 ⚠ conflict	⚠ конфлікт
 ✔ All items are mounted.	✔ Усі елементи встановлено.
@@ -3904,7 +3905,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-код
 ➕ Rectangle	➕ Прямокутник
 ➕ Text	➕ Текст
-⬉ Select	⬉ Вибрати
 🌐 Parts server	🌐 Сервер виробів
 📁 Project parts ({})	📁 Вироби проєкту ({})
 📊 Fluid netlist	📊 Список гідропневматичних мереж

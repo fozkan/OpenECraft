@@ -362,6 +362,7 @@ Boundary	Gräns
 Boxes	Dosor
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brytförmåga mot kortslutningsströmmen vid varje skyddsdon i nätet, frånkoppling vid den lägsta felströmmen i slutet av dess krets, kablarnas kortslutningshållfasthet och selektivitet mot skyddsdonet före.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brygga: fyra ledare; förbindelsen kommer in på en sida och går till de tre andra, den motsatta sidan först
+Bring forward	Flytta framåt
 Bring to front	Flytta längst fram
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Hämtar panelernas fönster till huvudfönstrets skärm (efter att en skärm kopplats bort)
 Build {}	Bygge {}
@@ -467,6 +468,7 @@ Choices	Val
 Choices (separated by commas)	Val (åtskilda med kommatecken)
 Choose	Välj
 Choose a cabinet first: mounting planes divide its inside.	Välj först ett skåp: monteringsplan delar dess inre.
+Choose a fill first: a shape without a fill needs its outline	Välj först en fyllning: en form utan fyllning behöver sin kontur
 Choose a model of the service	Välj en modell från tjänsten
 Choose a revision, a checkpoint or a project file to compare the project with.	Välj en revision, en kontrollpunkt eller en projektfil att jämföra projektet med.
 Choose a room first: floor-standing parts go on its floor.	Välj först ett rum: golvstående artiklar ställs på dess golv.
@@ -736,7 +738,6 @@ Daylight of the plot	Tomtens dagsljus
 Daylight over the year	Dagsljus över året
 Dead	Spänningslös
 Decimals	Decimaler
-Default	Standard
 Default ({})	Standard ({})
 Default for new projects	Standard för nya projekt
 Default label	Standardetikett
@@ -753,9 +754,7 @@ Delete air-termination rod	Ta bort spetsledare
 Delete cable (its wires are removed from it)	Ta bort kabel (dess ledningar tas bort från den)
 Delete comment	Ta bort kommentar
 Delete completely	Ta bort helt
-Delete connection point	Ta bort anslutningspunkt
 Delete earth electrode	Ta bort jordtag
-Delete element	Ta bort element
 Delete enclosure	Ta bort kapsling
 Delete enclosure {} with everything placed in it?	Ta bort kapslingen {} med allt som är placerat i den?
 Delete group	Ta bort grupp
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Ange ett användarnamn: and
 Enter coordinates	Ange koordinater
 Enter coordinates…	Ange koordinater…
 Entry	Post
+Equal centre distances horizontally	Lika centrumavstånd vågrätt
+Equal centre distances vertically	Lika centrumavstånd lodrätt
+Equal gaps horizontally	Lika mellanrum vågrätt
+Equal gaps vertically	Lika mellanrum lodrätt
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Uppskattad lufttemperatur framför monteringsplåten (apparaternas effektförlust, klimat)
 Estimated from the luminous flux of its part	Uppskattad utifrån ljusflödet för dess artikel
@@ -1083,6 +1086,7 @@ File of another system (connector)	Fil från ett annat system (anslutning)
 File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer från andra system (CSV, JSON, KiCad, FreeCAD)
 Fill	Fyll
+Fill and stroke	Fyllning och linje
 Fill:	Fyllning:
 Filled	Fylld
 Filled arrow	Fylld pil
@@ -2002,6 +2006,7 @@ Optional	Valfri
 Options	Alternativ
 Orbit direction	Rotationsriktning
 Orbit the 3D view	Rotera 3D-vyn
+Order	Ordning
 Ordinary cable	Vanlig kabel
 Origin	Ursprung
 Origin of the plant	Anläggningens origo
@@ -2197,7 +2202,6 @@ Points	Punkter
 Points of the centre line	Mittlinjens punkter
 Polygon	Polygon
 Polyline	Polylinje
-Polyline / rectangle	Polylinje / rektangel
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2658,6 +2662,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Halvcirkel
 Semicolon	Semikolon
 Send	Skicka
+Send backward	Flytta bakåt
 Send to back	Flytta längst bak
 Separator	Avskiljare
 Separator text	Avgränsartext
@@ -2917,7 +2922,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Synkronisera
 Synchronize function texts	Synkronisera funktionstexter
 Synchronize project parts from database	Synkronisera projektartiklar från databasen
-T Text	T Text
 T-connections	T-förbindelser
 Tab	Tabb
 Table import failed: {}	Tabellimporten misslyckades: {}
@@ -3251,6 +3255,7 @@ Title blocks, plot frames and page templates	Namnrutor, ritningsramar och sidmal
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Namnrutor, rapportscheman och ritningsramar som alla projekt delar på artikelservern (Artiklar › Artikelserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, t.ex. VDE 0100-600
 To do	Att göra
+To the element selected first	Efter det först valda elementet
 Toggle corner direction while drawing wires	Växla hörnriktning när ledningar ritas
 Toggle routing around symbols (wire tool)	Växla dragning runt symboler (ledningsverktyg)
 Too bright	För ljust
@@ -3884,10 +3889,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} kortplatser, portar {}
 {}: {} terminals renumbered	{}: {} plintar omnumrerade
 {}: {} wires, {} m wire in total	{}: {} ledningar, totalt {} m ledning
-— Line	— Linje
-• Connection point	• Anslutningspunkt
-○ Circle	○ Cirkel
-☐ Rect	☐ Rektangel
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Konflikter: ändrade i projektet och i det andra systemet sedan den senaste exporten; markerade konflikter skrivs över
 ⚠ conflict	⚠ konflikt
 ✔ All items are mounted.	✔ Alla objekt är monterade.
@@ -3905,7 +3906,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-kod
 ➕ Rectangle	➕ Rektangel
 ➕ Text	➕ Text
-⬉ Select	⬉ Markera
 🌐 Parts server	🌐 Artikelserver
 📁 Project parts ({})	📁 Projektartiklar ({})
 📊 Fluid netlist	📊 Fluidnätlista

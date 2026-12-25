@@ -362,6 +362,7 @@ Boundary	Limită
 Boxes	Doze
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacitatea de rupere față de curentul de scurtcircuit la fiecare dispozitiv de protecție al rețelei, deconectarea la cel mai mic curent de defect la capătul circuitului său, rezistența la scurtcircuit a cablurilor și selectivitatea față de dispozitivul din amonte.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Punte: patru fire; conexiunea intră pe o latură și merge spre celelalte trei, întâi spre latura opusă
+Bring forward	Adu mai în față
 Bring to front	Adu în față
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Aduce ferestrele panourilor pe monitorul ferestrei principale (după deconectarea unui monitor)
 Build {}	Compilare {}
@@ -467,6 +468,7 @@ Choices	Opțiuni de alegere
 Choices (separated by commas)	Opțiuni de alegere (separate prin virgule)
 Choose	Alegeți
 Choose a cabinet first: mounting planes divide its inside.	Alegeți mai întâi un dulap: planurile de montaj îi împart interiorul.
+Choose a fill first: a shape without a fill needs its outline	Alegeți mai întâi o umplere: o formă fără umplere are nevoie de contur
 Choose a model of the service	Alegeți un model al serviciului
 Choose a revision, a checkpoint or a project file to compare the project with.	Alegeți o revizie, un punct de control sau un fișier de proiect cu care să comparați proiectul.
 Choose a room first: floor-standing parts go on its floor.	Alegeți mai întâi o încăpere: articolele care stau pe pardoseală se pun pe pardoseala ei.
@@ -736,7 +738,6 @@ Daylight of the plot	Lumina naturală a terenului
 Daylight over the year	Lumina naturală pe parcursul anului
 Dead	Fără tensiune
 Decimals	Zecimale
-Default	Implicit
 Default ({})	Implicit ({})
 Default for new projects	Implicit pentru proiecte noi
 Default label	Etichetă implicită
@@ -753,9 +754,7 @@ Delete air-termination rod	Șterge tija de captare
 Delete cable (its wires are removed from it)	Ștergere cablu (conductoarele sale sunt eliminate din el)
 Delete comment	Ștergere comentariu
 Delete completely	Șterge complet
-Delete connection point	Ștergere punct de conexiune
 Delete earth electrode	Șterge priza de pământ
-Delete element	Ștergere element
 Delete enclosure	Ștergere carcasă
 Delete enclosure {} with everything placed in it?	Ștergeți carcasa {} cu tot ce este plasat în ea?
 Delete group	Ștergere grup
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Introduceți un nume de uti
 Enter coordinates	Introduceți coordonate
 Enter coordinates…	Introduceți coordonate…
 Entry	Intrare
+Equal centre distances horizontally	Distanțe egale între centre pe orizontală
+Equal centre distances vertically	Distanțe egale între centre pe verticală
+Equal gaps horizontally	Spații egale pe orizontală
+Equal gaps vertically	Spații egale pe verticală
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Temperatura estimată a aerului în fața plăcii de montaj (puterea disipată a dispozitivelor, climat)
 Estimated from the luminous flux of its part	Estimat din fluxul luminos al articolului său
@@ -1083,6 +1086,7 @@ File of another system (connector)	Fișier al unui alt sistem (conector)
 File {}	Fișierul {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Fișiere ale altor sisteme (CSV, JSON, KiCad, FreeCAD)
 Fill	Completare
+Fill and stroke	Umplere și contur
 Fill:	Umplere:
 Filled	Umplut
 Filled arrow	Săgeată plină
@@ -2002,6 +2006,7 @@ Optional	Opțională
 Options	Opțiuni
 Orbit direction	Direcția de rotire
 Orbit the 3D view	Rotirea vederii 3D
+Order	Ordine
 Ordinary cable	Cablu obișnuit
 Origin	Origine
 Origin of the plant	Originea instalației
@@ -2197,7 +2202,6 @@ Points	Puncte
 Points of the centre line	Punctele axei
 Polygon	Poligon
 Polyline	Polilinie
-Polyline / rectangle	Polilinie / dreptunghi
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2658,6 +2662,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Semicerc
 Semicolon	Punct și virgulă
 Send	Trimite
+Send backward	Trimite mai în spate
 Send to back	Trimite în spate
 Separator	Separator
 Separator text	Text separator
@@ -2917,7 +2922,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Sincronizare
 Synchronize function texts	Sincronizare texte de funcție
 Synchronize project parts from database	Sincronizare articole proiect din baza de date
-T Text	T Text
 T-connections	Joncțiuni în T
 Tab	Tabulator
 Table import failed: {}	Importul tabelului nu a reușit: {}
@@ -3250,6 +3254,7 @@ Title blocks, plot frames and page templates	Cartușe, chenare și șabloane de 
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartușe, scheme de rapoarte și chenare partajate de toate proiectele pe serverul de piese (Piese › Server de piese)
 Title or standard, e.g. VDE 0100-600	Titlu sau standard, de ex. VDE 0100-600
 To do	De făcut
+To the element selected first	Față de primul element selectat
 Toggle corner direction while drawing wires	Comutare direcție colț la desenarea conductoarelor
 Toggle routing around symbols (wire tool)	Comutare pozare în jurul simbolurilor (instrument conductor)
 Too bright	Prea luminos
@@ -3883,10 +3888,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} sloturi, porturi {}
 {}: {} terminals renumbered	{}: {} borne renumerotate
 {}: {} wires, {} m wire in total	{}: {} conductoare, în total {} m de conductor
-— Line	— Linie
-• Connection point	• Punct de conexiune
-○ Circle	○ Cerc
-☐ Rect	☐ Dreptunghi
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Conflicte: modificate în proiect și în celălalt sistem de la ultimul export; conflictele bifate sunt suprascrise
 ⚠ conflict	⚠ conflict
 ✔ All items are mounted.	✔ Toate elementele sunt montate.
@@ -3904,7 +3905,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ Cod QR
 ➕ Rectangle	➕ Dreptunghi
 ➕ Text	➕ Text
-⬉ Select	⬉ Selectare
 🌐 Parts server	🌐 Server de articole
 📁 Project parts ({})	📁 Articole proiect ({})
 📊 Fluid netlist	📊 Listă de rețele de fluid

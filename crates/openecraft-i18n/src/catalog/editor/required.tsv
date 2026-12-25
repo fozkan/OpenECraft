@@ -513,6 +513,7 @@ Branch {} of the project folder	Zweig {} des Projektordners	Branche {} du dossie
 Branches of the project folder: changes kept apart, reviewed and merged	Zweige des Projektordners: Änderungen getrennt gehalten, geprüft und zusammengeführt	Branches du dossier de projet : modifications gardées à part, revues et fusionnées	Ramas de la carpeta de proyecto: cambios mantenidos aparte, revisados y fusionados
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Schaltvermögen gegen den Kurzschlussstrom an jedem Schutzorgan des Netzes, Abschaltung beim kleinsten Fehlerstrom am Ende seines Stromkreises, Kurzschlussfestigkeit der Leitungen und Selektivität zum vorgeschalteten Schutzorgan.	Pouvoir de coupure face au courant de court-circuit à chaque appareil de protection du réseau, coupure au courant de défaut minimal en bout de circuit, tenue au court-circuit des câbles et sélectivité avec l'appareil amont.	Poder de corte frente a la corriente de cortocircuito en cada dispositivo de protección de la red, desconexión con la corriente de defecto mínima al final de su circuito, resistencia al cortocircuito de los cables y selectividad con el dispositivo aguas arriba.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brücke: vier Verbindungslinien; die Verbindung kommt an einer Seite an und geht zu den drei anderen, zuerst zur gegenüberliegenden	Pont : quatre fils ; la liaison arrive d'un côté et va vers les trois autres, le côté opposé d'abord	Puente: cuatro cables; la conexión entra por un lado y va a los otros tres, primero al lado opuesto
+Bring forward	Eine Ebene nach vorn	Avancer	Traer adelante
 Bring to front	In den Vordergrund	Mettre au premier plan	Traer al frente
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Holt die Programmfenster der Fenster auf den Monitor des Hauptfensters (nachdem ein Monitor getrennt wurde)	Ramène les fenêtres des panneaux sur l'écran de la fenêtre principale (après la déconnexion d'un écran)	Trae las ventanas de los paneles al monitor de la ventana principal (tras desconectar un monitor)
 Build {}	Build {}	Compilation {}	Compilación {}
@@ -657,6 +658,7 @@ Choose	Wählen	Choisir	Elegir
 Choose a 19-inch rack first: 19-inch parts go on its rails.	Zuerst ein 19-Zoll-Rack wählen: 19-Zoll-Teile kommen auf seine Profilschienen.	Choisissez d'abord une baie 19 pouces : les pièces 19 pouces se montent sur ses montants.	Elija primero un rack de 19 pulgadas: las piezas de 19 pulgadas van en sus perfiles.
 Choose a cabinet first: mounting planes divide its inside.	Zuerst einen Schaltschrank wählen: Montageebenen unterteilen sein Inneres.	Choisissez d'abord une armoire : les plans de montage divisent son intérieur.	Elija primero un armario: los planos de montaje dividen su interior.
 Choose a file of another system, e.g. a device list, to see what importing it into the open project would change.	Wähle eine Datei eines anderen Systems, z. B. eine Betriebsmittelliste, um zu sehen, was ihr Import im offenen Projekt ändern würde.	Choisissez un fichier d'un autre système, par exemple une liste d'appareils, pour voir ce que son importation changerait dans le projet ouvert.	Elija un archivo de otro sistema, por ejemplo una lista de dispositivos, para ver qué cambiaría su importación en el proyecto abierto.
+Choose a fill first: a shape without a fill needs its outline	Zuerst eine Füllung wählen: Eine Form ohne Füllung braucht ihre Kontur	Choisissez d’abord un fond : une forme sans fond a besoin de son contour	Elija primero un relleno: una forma sin relleno necesita su trazo
 Choose a level to put a floor plan on paper (a scan or drawing) under it.	Eine Ebene wählen, um einen Grundriss auf Papier (Scan oder Zeichnung) darunterzulegen.	Choisissez un niveau pour placer un plan sur papier (scan ou dessin) en dessous.	Elija un nivel para colocar debajo un plano en papel (escaneo o dibujo).
 Choose a model of the service	Wählen Sie ein Modell des Dienstes	Choisissez un modèle du service	Elija un modelo del servicio
 Choose a revision, a checkpoint or a project file to compare the project with.	Wählen Sie eine Revision, einen Zwischenstand oder eine Projektdatei zum Vergleich.	Choisissez une révision, un point de contrôle ou un fichier de projet à comparer.	Elija una revisión, un punto de control o un archivo de proyecto para comparar el proyecto.
@@ -1042,7 +1044,6 @@ Daylight over the year	Tageslicht über das Jahr	Lumière du jour sur l'année	L
 Dead	Spannungsfrei	Hors tension	Sin tensión
 Decimal places	Nachkommastellen	Décimales	Decimales
 Decimals	Nachkommastellen	Décimales	Decimales
-Default	Vorgabe	Par défaut	Predeterminado
 Default ({})	Standard ({})	Par défaut ({})	Predeterminado ({})
 Default for new projects	Standard für neue Projekte	Par défaut pour les nouveaux projets	Predeterminado para proyectos nuevos
 Default for this symbol kind	Standard für diese Symbolart	Par défaut pour ce type de symbole	Predeterminado para este tipo de símbolo
@@ -1064,9 +1065,7 @@ Delete building; its rooms stay where they stand	Gebäude löschen; seine Räume
 Delete cable (its wires are removed from it)	Kabel löschen (seine Leitungen werden entfernt)	Supprimer le câble (ses fils en sont retirés)	Eliminar cable (sus hilos se quitan de él)
 Delete comment	Kommentar löschen	Supprimer le commentaire	Eliminar comentario
 Delete completely	Vollständig löschen	Supprimer entièrement	Eliminar por completo
-Delete connection point	Anschlusspunkt löschen	Supprimer le point de connexion	Eliminar punto de conexión
 Delete earth electrode	Erder löschen	Supprimer la prise de terre	Eliminar el electrodo de tierra
-Delete element	Element löschen	Supprimer l'élément	Eliminar elemento
 Delete enclosure	Gehäuse löschen	Supprimer l'enveloppe	Eliminar envolvente
 Delete enclosure {} with everything placed in it?	Gehäuse {} mit allem, was darin platziert ist, löschen?	Supprimer l'enveloppe {} avec tout ce qui y est placé ?	¿Eliminar la envolvente {} con todo lo colocado en ella?
 Delete folder	Ordner löschen	Supprimer le dossier	Eliminar carpeta
@@ -1407,6 +1406,10 @@ Enter a user name: other users see it on your locks.	Geben Sie einen Benutzernam
 Enter coordinates	Koordinaten eingeben	Saisir des coordonnées	Introducir coordenadas
 Enter coordinates…	Koordinaten eingeben…	Saisir des coordonnées…	Introducir coordenadas…
 Entry	Eintrag	Entrée	Entrada
+Equal centre distances horizontally	Gleiche Mittenabstände waagerecht	Entraxes égaux horizontalement	Distancias iguales entre centros en horizontal
+Equal centre distances vertically	Gleiche Mittenabstände senkrecht	Entraxes égaux verticalement	Distancias iguales entre centros en vertical
+Equal gaps horizontally	Gleiche Lücken waagerecht	Espaces égaux horizontalement	Espacios iguales en horizontal
+Equal gaps vertically	Gleiche Lücken senkrecht	Espaces égaux verticalement	Espacios iguales en vertical
 Esc	Esc	Échap	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Geschätzte Lufttemperatur vor der Montageplatte (Verlustleistung der Geräte, Klima)	Température de l'air estimée devant la plaque de montage (puissance dissipée des appareils, climat)	Temperatura del aire estimada delante de la placa de montaje (pérdidas de los aparatos, clima)
 Estimated along the installation zones: not all connections are routed in 3D yet	Entlang der Installationszonen geschätzt: noch nicht alle Verbindungen sind in 3D verlegt	Estimée le long des zones d'installation : toutes les connexions ne sont pas encore tracées en 3D	Estimada a lo largo de las zonas de instalación: todavía no todas las conexiones están trazadas en 3D
@@ -1499,6 +1502,7 @@ File {}	Datei {}	Fichier {}	Archivo {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Dateien anderer Systeme (CSV, JSON, KiCad, FreeCAD)	Fichiers d'autres systèmes (CSV, JSON, KiCad, FreeCAD)	Archivos de otros sistemas (CSV, JSON, KiCad, FreeCAD)
 File…	Datei…	Fichier…	Archivo…
 Fill	Füllen	Remplir	Rellenar
+Fill and stroke	Füllung und Kontur	Fond et contour	Relleno y trazo
 Fill cable ducts from the floor up	Kabelkanäle vom Boden her füllen	Remplir les goulottes depuis le fond	Llenar las canaletas desde el fondo
 Fill the gaps of deleted devices	Lücken gelöschter Betriebsmittel füllen	Combler les trous des appareils supprimés	Rellenar los huecos de dispositivos borrados
 Fill:	Füllung:	Fond :	Relleno:
@@ -2717,6 +2721,7 @@ Optional on this computer: the sign-in token is protected by Windows Credential 
 Options	Optionen	Options	Opciones
 Orbit direction	Drehrichtung	Sens de rotation	Dirección de giro
 Orbit the 3D view	3D-Ansicht drehen	Faire pivoter la vue 3D	Orbitar la vista 3D
+Order	Reihenfolge	Ordre	Orden
 Order follows the line start. Existing assignments stay in place.	Die Reihenfolge beginnt am Linienanfang. Vorhandene Zuordnungen bleiben bestehen.	L'ordre suit le début de la ligne. Les affectations existantes sont conservées.	El orden sigue el inicio de la línea. Las asignaciones existentes se conservan.
 Ordinary cable	Normales Kabel	Câble ordinaire	Cable normal
 Origin	Herkunft	Origine	Origen
@@ -2970,7 +2975,6 @@ Points	Punkte	Points	Puntos
 Points of the centre line	Punkte der Mittellinie	Points de l'axe	Puntos del eje
 Polygon	Polygon	Polygone	Polígono
 Polyline	Polylinie	Polyligne	Polilínea
-Polyline / rectangle	Polylinie / Rechteck	Polyligne / rectangle	Polilínea / rectángulo
 Port	Port	Port	Puerto
 Port A	Port A	Port A	Puerto A
 Port B	Port B	Port B	Puerto B
@@ -3584,6 +3588,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Halbkreis	Demi-cercle	Semicírculo
 Semicolon	Semikolon	Point-virgule	Punto y coma
 Send	Senden	Envoyer	Enviar
+Send backward	Eine Ebene nach hinten	Reculer	Enviar atrás
 Send to back	In den Hintergrund	Mettre à l'arrière-plan	Enviar al fondo
 Sends the {} lines without a translation to {}; what it answers is marked as machine-made	Sendet die {} Zeilen ohne Übersetzung an {}; was er antwortet, wird als maschinell markiert	Envoie les {} lignes sans traduction à {} ; ce qu'il répond est marqué comme automatique	Envía las {} líneas sin traducción a {}; lo que responde se marca como automático
 Separator	Abscheider	Collecteur	Colector
@@ -3938,7 +3943,6 @@ Synchronize library…	Bibliothek abgleichen…	Synchroniser la bibliothèque…
 Synchronize project parts from database	Projektartikel aus der Datenbank synchronisieren	Synchroniser les articles du projet depuis la base	Sincronizar los artículos del proyecto desde la base de datos
 Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)	Gleicht die Bibliothekselemente des Projekts anhand ihrer Hashes und Historien mit seiner Stammbibliothek oder einem anderen Projektordner ab, mit den Feldern, die jedes Element ändert: neuere Elemente werden übernommen, ältere bleiben (nur Desktop)	Synchronise les éléments de bibliothèque du projet depuis sa bibliothèque maître ou un autre dossier de projet selon leurs empreintes et historiques, avec les champs que chaque élément modifie : les éléments plus récents sont repris, les plus anciens conservés (bureau uniquement)	Sincroniza los elementos de biblioteca del proyecto desde su biblioteca maestra u otra carpeta de proyecto según sus hashes e historiales, con los campos que cambia cada elemento: los elementos más recientes se toman, los más antiguos se conservan (solo escritorio)
 System {}: {} new, {} changed, {} unchanged, {} ambiguous	System {}: {} neu, {} geändert, {} unverändert, {} nicht eindeutig	Système {} : {} nouveaux, {} modifiés, {} inchangés, {} ambigus	Sistema {}: {} nuevos, {} modificados, {} sin cambios, {} ambiguos
-T Text	T Text	T Texte	T Texto
 T-connections	T-Verbindungen	Jonctions en T	Uniones en T
 Tab	Tabulator	Tabulation	Tabulador
 Table	Tabelle	Tableau	Tabla
@@ -4437,6 +4441,7 @@ Title blocks, report schemes and plot frames shared by all projects on the parts
 Title or standard, e.g. VDE 0100-600	Titel oder Norm, z. B. VDE 0100-600	Titre ou norme, p. ex. VDE 0100-600	Título o norma, p. ej. VDE 0100-600
 To do	Offen	À faire	Pendiente
 To the bottom	Ganz nach unten	Tout en bas	Abajo del todo
+To the element selected first	Am zuerst gewählten Element	Sur l'élément sélectionné en premier	Respecto al primer elemento seleccionado
 To the top	Ganz nach oben	Tout en haut	Arriba del todo
 Today	Heute	Aujourd'hui	Hoy
 Toggle corner direction while drawing wires	Eckrichtung beim Zeichnen von Leitungen umschalten	Changer le sens du coin pendant le tracé des fils	Cambiar la dirección de la esquina al dibujar hilos
@@ -5273,10 +5278,6 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: {} wires, {} m wire in total	{}: {} Leitungen, insgesamt {} m Leitung	{} : {} fils, {} m de fil au total	{}: {} hilos, {} m de hilo en total
 {}: {} °C, limit {} °C	{}: {} °C, Grenze {} °C	{} : {} °C, limite {} °C	{}: {} °C, límite {} °C
 {}: {} – {} m	{}: {} – {} m	{} : {} – {} m	{}: {} – {} m
-— Line	— Linie	— Ligne	— Línea
-• Connection point	• Anschlusspunkt	• Point de connexion	• Punto de conexión
-○ Circle	○ Kreis	○ Cercle	○ Círculo
-☐ Rect	☐ Rechteck	☐ Rect.	☐ Rect.
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Konflikte: seit dem letzten Export im Projekt und im anderen System geändert; ausgewählte Konflikte werden überschrieben	⚠ Conflits : modifiés dans le projet et dans l'autre système depuis le dernier export ; les conflits cochés sont écrasés	⚠ Conflictos: cambiados en el proyecto y en el otro sistema desde la última exportación; los conflictos marcados se sobrescriben
 ⚠ conflict	⚠ Konflikt	⚠ conflit	⚠ conflicto
 ✔ All items are mounted.	✔ Alle Teile sind montiert.	✔ Tous les éléments sont montés.	✔ Todos los elementos están montados.
@@ -5295,7 +5296,6 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 ➕ QR code	➕ QR-Code	➕ Code QR	➕ Código QR
 ➕ Rectangle	➕ Rechteck	➕ Rectangle	➕ Rectángulo
 ➕ Text	➕ Text	➕ Texte	➕ Texto
-⬉ Select	⬉ Auswählen	⬉ Sélectionner	⬉ Seleccionar
 🌐 Parts server	🌐 Artikelserver	🌐 Serveur d'articles	🌐 Servidor de artículos
 📁 Project parts ({})	📁 Projektartikel ({})	📁 Articles du projet ({})	📁 Artículos del proyecto ({})
 📊 Fluid netlist	📊 Fluid-Netzliste	📊 Liste des réseaux fluidiques	📊 Lista de redes de fluidos

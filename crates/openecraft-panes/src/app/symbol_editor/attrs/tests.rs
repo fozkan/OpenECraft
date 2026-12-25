@@ -106,3 +106,49 @@ fn the_pen_gives_a_graphic_the_attributes_it_has() {
     let open = |color, width, dashed| Prim::Poly { pts: pts.clone(), closed: false, fill: false, color, width, dashed, paint: Paint::default() };
     assert_eq!(pen.draw(open(None, 0.0, false)), open(RED, 0.5, true), "an open line is not filled");
 }
+
+#[test]
+fn the_default_width_of_a_path_is_written_out() {
+    let path = |width| Prim::Path { pts: vec![p(0.0, 0.0), p(1.0, 1.0)], closed: false, fill: false, color: None, width, dashed: false, paint: Paint::default() };
+    let mut u = symbol(vec![path(0.7), line(0.0, false)]);
+    set(&mut u, &[Hit::Prim(0), Hit::Prim(1)], &[Attr::LineWidth(0.0)]);
+    assert_eq!(u.prims, [path(render::SYMBOL_W), line(0.0, false)]);
+}
+
+#[test]
+fn the_panel_draws_every_kind_of_element_and_changes_nothing() {
+    let pts = vec![p(0.0, 0.0), p(1.0, 1.0)];
+    let mut before = symbol(vec![
+        text("A", 2.0),
+        line(0.0, true),
+        rect(),
+        circle(true, Paint { fill_color: BLUE, no_stroke: true }),
+        Prim::Path { pts, closed: false, fill: false, color: RED, width: 0.7, dashed: true, paint: Paint::default() },
+        Prim::Field { kind: FieldKind::Tag, pos: p(0.0, 0.0), size: 2.2, anchor: Anchor::Left, angle: None },
+        Prim::PropertyBlock(openecraft_core::symbols::PropertyBlock {
+            rows: vec![openecraft_core::symbols::BlockRow::Text("B".into())],
+            pos: p(0.0, 0.0),
+            step: p(0.0, 3.0),
+            size: 2.5,
+            anchor: Anchor::Left,
+            angle: 0.0,
+            align: BlockAlign::Start,
+            color: None,
+        }),
+    ]);
+    before.pins = vec![UserPin { pos: p(4.0, 8.0), ..Default::default() }];
+    let prj = openecraft_core::model::Project::default();
+    let single = all(&before).into_iter().chain([Hit::Pin(0)]).map(|hit| vec![hit]);
+    for group in single.chain([all(&before), vec![Hit::Prim(1), Hit::Prim(2)]]) {
+        let mut u = before.clone();
+        let mut se = super::super::SymbolEditor { hit: group.first().copied(), group: group.clone(), ..Default::default() };
+        assert!(se.shows_elements());
+        let ctx = egui::Context::default();
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            assert!(super::super::element_properties(ui, &prj, &mut se, &mut u).is_none());
+        });
+        out.textures_delta.clear();
+        assert_eq!(u, before, "{group:?}");
+    }
+    assert!(!super::super::SymbolEditor::default().shows_elements(), "nothing selected: the symbol");
+}

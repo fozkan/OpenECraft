@@ -29,10 +29,6 @@ Add link	Lägg till länk
 Add to favorites	Lägg till i favoriter
 Address	Adress
 Administrator	Administratör
-Align bottom	Justera nederkant
-Align left	Vänsterjustera
-Align right	Högerjustera
-Align top	Justera överkant
 Aluminium	Aluminium
 Ambient temperature	Omgivningstemperatur
 Angle	Vinkel
@@ -173,6 +169,7 @@ Data type	Datatyp
 Datasheet	Datablad
 Date	Datum
 Daylight factor	Dagsljusfaktor
+Default	Standard
 Default value	Standardvärde
 Degree of protection	Kapslingsklass
 Delete	Ta bort
@@ -281,6 +278,7 @@ Fuse	Säkring
 General	Allmänt
 Generate	Generera
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranslutningslåda (apparat) som strängarna går till, därifrån en DC-huvudkabel till varje växelriktare; tom: ingen
+Geometry	Geometri
 Gives up a subproject: its pages are unlocked again	Överger ett delprojekt: dess sidor låses upp igen
 Gland plate	Genomföringsplåt
 Glare rating	Bländningsvärdering
@@ -987,7 +985,6 @@ left	vänster
 missing	saknas
 mm	mm
 none	inget
-normal	normal
 not bonded	inte ansluten
 not connected	inte ansluten
 open	öppen

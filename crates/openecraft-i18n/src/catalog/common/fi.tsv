@@ -33,10 +33,6 @@ Add link	Lisää linkki
 Add to favorites	Lisää suosikkeihin
 Address	Osoite
 Administrator	Järjestelmänvalvoja
-Align bottom	Tasaa alas
-Align left	Tasaa vasemmalle
-Align right	Tasaa oikealle
-Align top	Tasaa ylös
 Aluminium	Alumiini
 Ambient temperature	Ympäristön lämpötila
 Angle	Kulma
@@ -188,6 +184,7 @@ Data type	Tietotyyppi
 Datasheet	Tietolehti
 Date	Päivämäärä
 Daylight factor	Päivänvalokerroin
+Default	Oletus
 Default value	Oletusarvo
 Degree of protection	Kotelointiluokka
 Delete	Poista
@@ -308,6 +305,7 @@ Fuse	Sulake
 General	Yleiset
 Generate	Luo
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
+Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
 Glare rating	Häikäisyluku
@@ -1087,7 +1085,6 @@ left	vasemmalle
 missing	puuttuu
 mm	mm
 none	ei mitään
-normal	normaali
 not bonded	ei liitetty
 not connected	ei liitetty
 open	avoin

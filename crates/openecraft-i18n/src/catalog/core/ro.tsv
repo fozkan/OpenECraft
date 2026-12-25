@@ -104,6 +104,10 @@ Alarm limit H	Limită de alarmă H
 Alarm limit HH	Limită de alarmă HH
 Alarm limit L	Limită de alarmă L
 Alarm limit LL	Limită de alarmă LL
+Align bottom	Aliniere jos
+Align left	Aliniere la stânga
+Align right	Aliniere la dreapta
+Align top	Aliniere sus
 All aspects (with product)	Toate aspectele (cu produs)
 All devices of page {} are in the schematic already	Toate dispozitivele paginii {} sunt deja în schemă
 All symbols of the library instead of those the project uses	Toate simbolurile bibliotecii în locul celor folosite de proiect
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Modul digital generic, 8 intrări / 
 Generic digital output module 16 channels	Modul de ieșiri digitale generic, 16 canale
 Generic digital output module 8 channels	Modul de ieșiri digitale generic, 8 canale
 Generic function	Funcție generică
-Geometry	Geometrie
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Orbirea nu este evaluată: un corp de iluminat are o suprafață luminoasă de peste 1,5 m², mai mare decât cele pentru care este făcut indicele
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Orbirea nu este evaluată: un corp de iluminat are o suprafață luminoasă sub 0,005 m², mai mică decât cele pentru care este făcut indicele
 Glare is not rated: a luminaire lights the room by way of the ceiling	Orbirea nu este evaluată: un corp de iluminat luminează încăperea prin intermediul tavanului
@@ -2676,6 +2679,7 @@ no list	nicio listă
 no path through the route network	niciun traseu prin rețeaua de trasee
 no way through the enclosure	nicio cale prin carcasă
 no way through the installation zones	niciun traseu prin zonele de instalare
+normal	normală
 not in the panel layout	nu este în amplasarea în tablou
 not in the same line-up or room	nu sunt în același rând de carcase sau aceeași încăpere
 not reached	neatins
