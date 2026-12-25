@@ -271,6 +271,7 @@ Arrow at the end	Pil i slutningen
 Arrow at the start	Pil i starten
 As a click on the page: a switch changes over, a push button is pressed for a moment	Som et klik på siden: en afbryder skifter, en trykknap trykkes kortvarigt
 As defined by the check	Som defineret af kontrollen
+As files beside the drawing	Som filer ved siden af tegningen
 As in the project	Som i projektet
 As set all year	Som indstillet hele året
 As set for the device	Som indstillet for enheden
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Samleskinnesystemer i summerne for ka
 By placement: the end placed first	Efter placering: den ende, der blev placeret først
 By tag order: the end whose device tag comes first	Efter betegnelsesrækkefølge: den ende, hvis apparatbetegnelse kommer først
 Byte order mark	Byte order mark
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-programmer viser en ramme i stedet for et billede, OpenECraft læser billedet tilbage
+CAD programs show the pictures and can move them	CAD-programmer viser billederne og kan flytte dem
 CCF	CCF
 CSV or Excel	CSV eller Excel
 CSV or JSON from another system; known numbers are updated	CSV eller JSON fra et andet system; kendte numre opdateres
@@ -1344,6 +1347,7 @@ In development: not released yet	Under udvikling: endnu ikke udgivet
 In emergency operation	I nøddrift
 In every section counting starts again after the section number (2.3.1).	I hvert afsnit starter tællingen forfra efter afsnitsnummeret (2.3.1).
 In half of the hours	I halvdelen af timerne
+In one file with placeholders	I én fil med pladsholdere
 In review	Til gennemgang
 In strip order; PE and other non-numeric terminals keep their designation	I klemrækkefølge; PE og andre ikke-numeriske klemmer bevarer deres betegnelse
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	I browseren virker kun tjenester, der tillader anmodninger fra websider (Anthropic gør; for Ollama skal OLLAMA_ORIGINS sættes).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Vælg først et rum i belysningsvisningen
 Pick a room or a luminaire in the lighting view	Vælg et rum eller en armatur i belysningsvisningen
 Picks it in the lighting view	Vælger det i belysningsvisningen
 Picture of	Billede af
+Pictures of the symbol	Symbolets billeder
 Pie of a circle: centre, start point and end point	Cirkeludsnit: centrum, startpunkt og slutpunkt
 Pin to the top of the list	Fastgør øverst på listen
 Pin-out	Benforbindelse

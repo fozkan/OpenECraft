@@ -273,6 +273,7 @@ Arrow at the end	Sonda ok
 Arrow at the start	Başta ok
 As a click on the page: a switch changes over, a push button is pressed for a moment	Sayfadaki bir tıklama gibi: şalter konum değiştirir, butona kısa süre basılır
 As defined by the check	Kontrolün tanımladığı gibi
+As files beside the drawing	Çizimin yanında dosyalar olarak
 As in the project	Projedeki gibi
 As set all year	Yıl boyunca ayarlandığı gibi
 As set for the device	Cihaz için ayarlandığı gibi
@@ -386,6 +387,8 @@ Busbar systems in the duct and rail totals	Kanal ve ray toplamlarında bara sist
 By placement: the end placed first	Yerleşime göre: ilk yerleştirilen uç
 By tag order: the end whose device tag comes first	Etiket sırasına göre: cihaz etiketi önce gelen uç
 Byte order mark	Bayt sırası işareti
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD programları resmin yerine bir kutu gösterir, OpenECraft resmi geri okur
+CAD programs show the pictures and can move them	CAD programları resimleri gösterir ve taşıyabilir
 CCF	CCF
 CSV or Excel	CSV veya Excel
 CSV or JSON from another system; known numbers are updated	Başka bir sistemden CSV veya JSON; bilinen numaralar güncellenir
@@ -1352,6 +1355,7 @@ In development: not released yet	Geliştiriliyor: henüz yayınlanmadı
 In emergency operation	Acil durum işletiminde
 In every section counting starts again after the section number (2.3.1).	Her bölümde sayım, bölüm numarasından sonra yeniden başlar (2.3.1).
 In half of the hours	Saatlerin yarısında
+In one file with placeholders	Yer tutucularla tek dosyada
 In review	İncelemede
 In strip order; PE and other non-numeric terminals keep their designation	Şerit sırasına göre; PE ve sayısal olmayan diğer klemensler tanımlarını korur
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	Tarayıcıda yalnızca web sayfalarından gelen isteklere izin veren hizmetler çalışır (Anthropic izin verir; Ollama için OLLAMA_ORIGINS ayarlayın).
@@ -2129,6 +2133,7 @@ Pick a room in the lighting view first	Önce aydınlatma görünümünde bir oda
 Pick a room or a luminaire in the lighting view	Aydınlatma görünümünde bir oda veya armatür seçin
 Picks it in the lighting view	Onu aydınlatma görünümünde seçer
 Picture of	Resmin kaynağı
+Pictures of the symbol	Sembolün resimleri
 Pie of a circle: centre, start point and end point	Daire dilimi: merkez, başlangıç noktası ve bitiş noktası
 Pin to the top of the list	Listenin en üstüne sabitle
 Pin-out	Pin dizilimi

@@ -271,6 +271,7 @@ Arrow at the end	Šipka na konci
 Arrow at the start	Šipka na začátku
 As a click on the page: a switch changes over, a push button is pressed for a moment	Jako kliknutí na stránce: spínač se přepne, tlačítko se krátce stiskne
 As defined by the check	Podle definice kontroly
+As files beside the drawing	Jako soubory vedle výkresu
 As in the project	Jako v projektu
 As set all year	Celoročně podle nastavení
 As set for the device	Podle nastavení zařízení
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Přípojnicové systémy v součtech 
 By placement: the end placed first	Podle umístění: konec umístěný jako první
 By tag order: the end whose device tag comes first	Podle pořadí označení: konec, jehož označení zařízení je první
 Byte order mark	Značka pořadí bajtů (BOM)
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	Programy CAD zobrazí místo obrázku rámeček, OpenECraft obrázek opět načte
+CAD programs show the pictures and can move them	Programy CAD obrázky zobrazí a mohou je přesouvat
 CCF	CCF
 CSV or Excel	CSV nebo Excel
 CSV or JSON from another system; known numbers are updated	CSV nebo JSON z jiného systému; známá čísla se aktualizují
@@ -1344,6 +1347,7 @@ In development: not released yet	Ve vývoji: dosud nevydáno
 In emergency operation	V nouzovém provozu
 In every section counting starts again after the section number (2.3.1).	V každém oddílu začíná číslování znovu za číslem oddílu (2.3.1).
 In half of the hours	V polovině hodin
+In one file with placeholders	V jednom souboru se zástupnými symboly
 In review	V kontrole
 In strip order; PE and other non-numeric terminals keep their designation	V pořadí na svorkovnici; PE a ostatní nečíselné svorky si ponechají své označení
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	V prohlížeči fungují jen služby, které povolují požadavky z webových stránek (Anthropic ano; pro Ollama nastavte OLLAMA_ORIGINS).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Nejprve vyberte místnost v zobrazení os
 Pick a room or a luminaire in the lighting view	Vyberte místnost nebo svítidlo v zobrazení osvětlení
 Picks it in the lighting view	Vybere ho v zobrazení osvětlení
 Picture of	Obrázek z
+Pictures of the symbol	Obrázky symbolu
 Pie of a circle: centre, start point and end point	Kruhová výseč: střed, počáteční bod a koncový bod
 Pin to the top of the list	Připnout na začátek seznamu
 Pin-out	Zapojení pinů

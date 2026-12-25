@@ -271,6 +271,7 @@ Arrow at the end	Freccia alla fine
 Arrow at the start	Freccia all'inizio
 As a click on the page: a switch changes over, a push button is pressed for a moment	Come un clic sulla pagina: un interruttore commuta, un pulsante viene premuto per un istante
 As defined by the check	Come definito dalla verifica
+As files beside the drawing	Come file accanto al disegno
 As in the project	Come nel progetto
 As set all year	Come impostate tutto l'anno
 As set for the device	Come impostato per il dispositivo
@@ -381,6 +382,8 @@ Busbar systems in the duct and rail totals	Sistemi di sbarre nei totali di canal
 By placement: the end placed first	Per posizionamento: l'estremità posizionata per prima
 By tag order: the end whose device tag comes first	Per ordine delle sigle: l'estremità la cui sigla viene prima
 Byte order mark	Byte order mark
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	I programmi CAD mostrano un riquadro al posto di un'immagine, OpenECraft rilegge l'immagine
+CAD programs show the pictures and can move them	I programmi CAD mostrano le immagini e possono spostarle
 CCF	CCF
 CSV or Excel	CSV o Excel
 CSV or JSON from another system; known numbers are updated	CSV o JSON da un altro sistema; i numeri noti vengono aggiornati
@@ -1344,6 +1347,7 @@ In development: not released yet	In sviluppo: non ancora rilasciata
 In emergency operation	In funzionamento di emergenza
 In every section counting starts again after the section number (2.3.1).	In ogni sezione il conteggio ricomincia dopo il numero della sezione (2.3.1).
 In half of the hours	Nella metà delle ore
+In one file with placeholders	In un unico file con segnaposto
 In review	In revisione
 In strip order; PE and other non-numeric terminals keep their designation	Nell'ordine della morsettiera; PE e gli altri morsetti non numerici mantengono la loro designazione
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	Nel browser funzionano solo i servizi che accettano richieste da pagine web (Anthropic sì; per Ollama imposta OLLAMA_ORIGINS).
@@ -2119,6 +2123,7 @@ Pick a room in the lighting view first	Scegliere prima un locale nella vista ill
 Pick a room or a luminaire in the lighting view	Scegliere un locale o un apparecchio di illuminazione nella vista illuminazione
 Picks it in the lighting view	Lo sceglie nella vista illuminazione
 Picture of	Immagine di
+Pictures of the symbol	Immagini del simbolo
 Pie of a circle: centre, start point and end point	Settore circolare: centro, punto iniziale e punto finale
 Pin to the top of the list	Fissa in cima all'elenco
 Pin-out	Piedinatura

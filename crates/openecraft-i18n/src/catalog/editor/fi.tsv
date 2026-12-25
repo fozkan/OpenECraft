@@ -379,6 +379,7 @@ Arrow at the start	Nuoli alussa
 As a click on the page: a switch changes over, a push button is pressed for a moment	Kuten napsautus sivulla: kytkin vaihtaa tilaa, painiketta painetaan hetken
 As a tree: every device below the one it is fed from	Puuna: jokainen laite sitä syöttävän laitteen alla
 As defined by the check	Tarkistuksen määrittämä
+As files beside the drawing	Tiedostoina piirustuksen vieressä
 As in the project	Kuten projektissa
 As set all year	Kuten asetettu koko vuoden
 As set for the device	Laitteen asetuksen mukaan
@@ -516,6 +517,8 @@ Busbar systems in the duct and rail totals	Kokoojakiskojärjestelmät kourujen j
 By placement: the end placed first	Sijoituksen mukaan: ensin sijoitettu pää
 By tag order: the end whose device tag comes first	Tunnusjärjestyksen mukaan: pää, jonka laitetunnus tulee ensin
 Byte order mark	Tavujärjestysmerkki
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD-ohjelmat näyttävät kuvan tilalla kehyksen, OpenECraft lukee kuvan takaisin
+CAD programs show the pictures and can move them	CAD-ohjelmat näyttävät kuvat ja voivat siirtää niitä
 CCF	CCF
 CSV or Excel	CSV tai Excel
 CSV or JSON from another system; known numbers are updated	CSV tai JSON toisesta järjestelmästä; tunnetut numerot päivitetään
@@ -1784,6 +1787,7 @@ In development: not released yet	Kehitteillä: ei vielä julkaistu
 In emergency operation	Hätäkäytössä
 In every section counting starts again after the section number (2.3.1).	Jokaisessa osiossa laskenta alkaa alusta osion numeron jälkeen (2.3.1).
 In half of the hours	Puolella tunneista
+In one file with placeholders	Yhdessä tiedostossa paikkamerkein
 In review	Tarkastettavana
 In step	Tahdissa
 In strip order; PE and other non-numeric terminals keep their designation	Rimajärjestyksessä; PE ja muut ei-numeeriset riviliittimet säilyttävät nimityksensä
@@ -2755,6 +2759,7 @@ Pick a room in the lighting view first	Valitse ensin tila valaistusnäkymässä
 Pick a room or a luminaire in the lighting view	Valitse tila tai valaisin valaistusnäkymässä
 Picks it in the lighting view	Valitsee sen valaistusnäkymässä
 Picture of	Kuva kohteesta
+Pictures of the symbol	Symbolin kuvat
 Pie of a circle: centre, start point and end point	Ympyrän sektori: keskipiste, alkupiste ja loppupiste
 Pin to the top of the list	Kiinnitä luettelon alkuun
 Pin view	Liitinnäkymä

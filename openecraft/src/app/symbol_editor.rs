@@ -10,12 +10,22 @@ use openecraft_core::symlib::{self, SymbolLibrary, UserPin, UserSymbol};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::symbol_editor::*;
 
+/// The DXF drawing of a symbol with the files of its pictures, none when the drawing holds them `inside`.
+fn symbol_dxf_files(u: &UserSymbol, inside: bool, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<io::FileSet, String> {
+    let pictures = if inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
+    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures)?.into_bytes();
+    Ok(io::FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
+}
+
 impl App {
     #[allow(clippy::too_many_lines)]
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
         if self.symed.drawing_ask.is_some() {
             self.drawing_import_ask(ctx);
+        }
+        if self.symed.export_ask.is_some() {
+            self.symbol_export_ask(ctx);
         }
         let mut action = None;
         let (prj, se): (&openecraft_core::model::Project, _) = (&self.session.prj, &mut self.symed);
@@ -238,16 +248,11 @@ impl App {
                 self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
             }
             Some(Action::ExportDxf(key)) => {
-                if let Some(u) = self.session.prj.symbols.iter().find(|u| u.key == key) {
-                    // A name such as "Motor 3/4" is no file name.
-                    let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
-                    let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
-                    let u = u.clone();
-                    self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| {
-                        let pictures = openecraft_core::dxf::symbol_pictures(&u, stem, taken);
-                        let content = openecraft_dwg::dwg::symbol_dxf_2004(&u, &pictures)?.into_bytes();
-                        Ok(io::FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
-                    });
+                let has_pictures = |u: &UserSymbol| !openecraft_core::dxf::symbol_pictures(u, "symbol", |_, _| false).is_empty();
+                if self.session.prj.symbols.iter().any(|u| u.key == key && has_pictures(u)) {
+                    self.symed.export_ask = Some(key);
+                } else {
+                    self.export_symbol_dxf(ctx, &key);
                 }
             }
             Some(Action::Place(key)) => {
@@ -308,6 +313,39 @@ impl App {
             }
             Err(e) => self.notify_error(ctx, e),
         }
+    }
+
+    /// Asks how the DXF drawing of a symbol holds its pictures; the choice is kept for the next export.
+    fn symbol_export_ask(&mut self, ctx: &egui::Context) {
+        let (mut export, mut cancel) = (false, false);
+        egui::Modal::new(egui::Id::unique("symbol_dxf_export")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(RichText::new(tr("Pictures of the symbol")).strong());
+            let inside = &mut self.shell.symbol_pictures_inside;
+            ui.radio_value(inside, false, tr("As files beside the drawing")).on_hover_text(tr("CAD programs show the pictures and can move them"));
+            ui.radio_value(inside, true, tr("In one file with placeholders")).on_hover_text(tr("CAD programs show a box in place of a picture, OpenECraft reads the picture back"));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                export = ui.button(tr("Export…")).clicked();
+                cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
+            });
+        });
+        if export || cancel {
+            let key = self.symed.export_ask.take();
+            if let Some(key) = key.filter(|_| export) {
+                self.export_symbol_dxf(ctx, &key);
+            }
+        }
+    }
+
+    /// Exports the symbol `key` as a DXF drawing, its pictures as chosen in [`Self::symbol_export_ask`].
+    fn export_symbol_dxf(&mut self, ctx: &egui::Context, key: &str) {
+        let Some(u) = self.session.prj.symbols.iter().find(|u| u.key == key).cloned() else { return };
+        // A name such as "Motor 3/4" is no file name.
+        let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
+        let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
+        let inside = self.shell.symbol_pictures_inside;
+        self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| symbol_dxf_files(&u, inside, stem, taken));
     }
 
     /// Imports the DXF or DWG drawing of the path `file`, told apart by its content, with the pictures beside it ([`Self::import_dxf_symbol`]).

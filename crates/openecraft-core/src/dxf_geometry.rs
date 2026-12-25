@@ -3,7 +3,7 @@
 //! reference drawings (`crate::ref_drawing`) and by the DXF import of `openecraft-dxf`.
 
 use openecraft_i18n::{tr, tr_fmt};
-use crate::dxf_header::{BRIDGE_LAYER, LOGIC_LAYER, MARKER_BLOCKS, VIRTUAL_LAYER};
+use crate::dxf_header::{BRIDGE_LAYER, GRAPHIC_BLOCK, LOGIC_LAYER, MARKER_BLOCKS, VIRTUAL_LAYER};
 use crate::geom::{p, P, GRID, R};
 use crate::model::symlib::{SymbolProperties, UserPin, UserSymbol};
 use crate::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, LabelSide, PictureSource, PortKind, Prim, PropertyBlock};
@@ -1346,6 +1346,19 @@ pub fn symbol_parts_beside(text: &str, beside: impl Fn(&str) -> Option<Vec<u8>>)
             "OEC_TEXT" => graphics.push(text_field(at, &attribs_after(&d, &mut k))),
             "OEC_BLOCK" => graphics.push(property_block(at, &attribs_after(&d, &mut k))),
             "OEC_IMAGE" => graphics.push(picture(&attribs_after(&d, &mut k))),
+            // Drawings of symbols before their graphics were plain objects.
+            name if name.starts_with(GRAPHIC_BLOCK) => {
+                let attribs = attribs_after(&d, &mut k);
+                // One turned or scaled in the CAD program is read as it is drawn.
+                let moved_only = num(e, 41, 1.0) == 1.0 && num(e, 42, 1.0) == 1.0 && num(e, 50, 0.0) == 0.0;
+                match read_measures::<Prim>(&field(&attribs, "PRIM")).filter(|_| moved_only) {
+                    Some(mut prim) => {
+                        translate(&mut prim, at);
+                        graphics.push(Some(prim));
+                    }
+                    None => graphics.plain.push(e.clone()),
+                }
+            }
             _ if layer == BRIDGE_LAYER && kind == "LINE" => lines.push(e.clone()),
             _ if layer == LOGIC_LAYER || layer == VIRTUAL_LAYER => {}
             _ if kind == "IMAGE" => graphics.push_image(e),

@@ -1322,3 +1322,27 @@ fn the_picture_a_part_picture_shows_without_a_part_is_an_image_object() {
     assert_eq!((dxf.matches("0\nIMAGE\n").count(), dxf.matches("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_IMAGE\n").count()), (1, 1));
     assert_eq!(crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").prims, prims);
 }
+
+#[test]
+fn a_graphic_in_a_block_of_an_older_drawing_is_read() {
+    use crate::geom::p;
+    let line = |a, b, dashed| Prim::Line { a, b, dashed, color: Some([255, 0, 0]), width: 0.5 };
+    let (first, graphic) = (line(p(0.0, 0.0), p(9.0, 0.0), false), line(p(1.0, 2.0), p(4.0, 2.0), true));
+    let u = crate::model::symlib::UserSymbol { key: "dxf_old".into(), name: "Old".into(), prims: vec![first.clone()], pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
+    let block = "0\nBLOCK\n8\n0\n2\nOEC_$GRAPHIC_1\n70\n2\n10\n0.0\n20\n0.0\n0\nLINE\n8\n0\n10\n1.0\n20\n-2.0\n11\n4.0\n21\n-2.0\n0\nENDBLK\n8\n0\n";
+    let insert = |angle: &str| format!(
+        "0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_$GRAPHIC_1\n10\n5.0\n20\n-3.0\n50\n{angle}\n66\n1\n0\nATTRIB\n8\nOEC_LOGIC\n10\n0.0\n20\n0.0\n40\n1.0\n1\n{}\n2\nPRIM\n70\n1\n0\nSEQEND\n8\nOEC_LOGIC\n",
+        crate::dxf::setting_text(&graphic)
+    );
+    let read = |angle: &str| {
+        let dxf = crate::dxf::symbol_dxf(&u).replacen("2\nBLOCKS\n", &format!("2\nBLOCKS\n{block}"), 1).replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{}", insert(angle)), 1);
+        crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing")
+    };
+    // Moved in the CAD program: the graphic of the field with all it has.
+    let moved = read("0.0");
+    assert_eq!((moved.prims, moved.skipped), (vec![line(p(6.0, 5.0), p(9.0, 5.0), true), first.clone()], 0));
+    // Turned: as it is drawn.
+    let turned = read("90.0").prims;
+    assert!(turned.len() == 2 && turned.contains(&first), "{turned:?}");
+    assert!(turned.iter().any(|q| matches!(q, Prim::Line { a, b, dashed: false, .. } if (a.x - b.x).abs() < 0.01 && ((a.y - b.y).abs() - 3.0).abs() < 0.01)), "{turned:?}");
+}

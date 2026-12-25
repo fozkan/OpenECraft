@@ -262,6 +262,7 @@ Arrange	排列
 Array	阵列
 As a click on the page: a switch changes over, a push button is pressed for a moment	如同在页上单击：开关切换，按钮被短时按下
 As defined by the check	按检查的定义
+As files beside the drawing	作为图纸旁的文件
 As in the project	与项目相同
 As set all year	全年按设定
 As set for the device	按设备设置
@@ -370,6 +371,8 @@ Busbar systems in the duct and rail totals	在线槽和导轨汇总中包含母�
 By placement: the end placed first	按放置：先放置的一端
 By tag order: the end whose device tag comes first	按标识顺序：设备标识在前的一端
 Byte order mark	字节顺序标记
+CAD programs show a box in place of a picture, OpenECraft reads the picture back	CAD 程序在图片位置显示方框，OpenECraft 可重新读取图片
+CAD programs show the pictures and can move them	CAD 程序显示图片并可移动图片
 CCF	CCF
 CSV or Excel	CSV 或 Excel
 CSV or JSON from another system; known numbers are updated	来自其他系统的 CSV 或 JSON；已知编号将被更新
@@ -1307,6 +1310,7 @@ In development: not released yet	开发中：尚未发布
 In emergency operation	应急运行时
 In every section counting starts again after the section number (2.3.1).	在每个分节中，编号在分节号之后重新开始 (2.3.1)。
 In half of the hours	在一半的小时内
+In one file with placeholders	在一个带占位符的文件中
 In review	审阅中
 In strip order; PE and other non-numeric terminals keep their designation	按端子排顺序；PE 和其他非数字端子保留其标识
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	在浏览器中，只有允许网页请求的服务才可用（Anthropic 允许；Ollama 需设置 OLLAMA_ORIGINS）。
@@ -2055,6 +2059,7 @@ Pick a room in the lighting view first	请先在照明视图中选取房间
 Pick a room or a luminaire in the lighting view	请在照明视图中选取房间或灯具
 Picks it in the lighting view	在照明视图中选取它
 Picture of	图片来源
+Pictures of the symbol	符号的图片
 Pie of a circle: centre, start point and end point	扇形：圆心、起点和终点
 Pin to the top of the list	固定到列表顶部
 Pin-out	引脚分配
