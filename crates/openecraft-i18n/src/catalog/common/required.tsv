@@ -520,6 +520,7 @@ No circuits found	Keine Stromkreise gefunden	Aucun circuit trouvé	No se encontr
 No connection point {}	Kein Anschlusspunkt {}	Pas de point de connexion {}	No hay punto de conexión {}
 No connection {}	Keine Verbindung {}	Aucune liaison {}	No hay conexión {}
 No core {} on cable {}	Keine Ader {} am Kabel {}	Aucun conducteur {} sur le câble {}	No hay conductor {} en la manguera {}
+No data folder on this computer to keep the answer in	Kein Datenordner auf diesem Rechner, um die Antwort zu speichern	Aucun dossier de données sur cet ordinateur pour garder la réponse	No hay carpeta de datos en este equipo para guardar la respuesta
 No device {}	Kein Betriebsmittel {}	Aucun appareil {}	No existe el equipo {}
 No editable symbol of this type was found	Kein bearbeitbares Symbol dieses Typs gefunden	Aucun symbole modifiable de ce type n'a été trouvé	No se encontró ningún símbolo editable de este tipo
 No enclosure {}	Kein Gehäuse {}	Aucune armoire {}	No hay armario {}
@@ -877,6 +878,7 @@ Sign out	Abmelden	Se déconnecter	Cerrar sesión
 Sign the report	Protokoll unterschreiben	Signer le rapport	Firmar el informe
 Signal lamp	Meldeleuchte	Témoin d'avertissement	Luz de aviso
 Signal type	Signalart	Type de signal	Tipo de señal
+Signature	Unterschrift	Signature	Firma
 Signed	Unterschrieben	Signé	Firmado
 Signed by {} on {}	Unterschrieben von {} am {}	Signé par {} le {}	Firmado por {} el {}
 Signed in as {}	Angemeldet als {}	Connecté en tant que {}	Sesión iniciada como {}

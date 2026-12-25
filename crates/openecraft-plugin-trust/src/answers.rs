@@ -42,6 +42,19 @@ pub fn keep(path: &Path, answer: Answer) -> Result<(), String> {
     let mut plugins = read(path)?;
     plugins.retain(|a| a.digest != answer.digest);
     plugins.push(answer);
+    write(path, plugins)
+}
+
+/// Turns every yes for the plugin `id` into a no and keeps `now`, the answer for its files as they are.
+pub fn withdraw(path: &Path, id: &str, now: Option<Answer>) -> Result<(), String> {
+    let mut plugins = read(path)?;
+    plugins.retain(|a| now.as_ref().is_none_or(|n| n.digest != a.digest));
+    plugins.iter_mut().filter(|a| a.id == id).for_each(|a| a.trusted = false);
+    plugins.extend(now);
+    write(path, plugins)
+}
+
+fn write(path: &Path, plugins: Vec<Answer>) -> Result<(), String> {
     let failed = |e: std::io::Error| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e));
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(failed)?;

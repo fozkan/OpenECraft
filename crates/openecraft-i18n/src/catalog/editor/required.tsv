@@ -364,6 +364,7 @@ Another tab of the browser edits this project – read only	Ein anderer Tab des 
 Another tab of the browser holds the folder	Ein anderer Tab des Browsers hält den Ordner	Un autre onglet du navigateur détient le dossier	Otra pestaña del navegador tiene la carpeta
 Another variant of an existing macro with this name (e.g. B), chosen when inserting	Weitere Variante eines vorhandenen Makros mit diesem Namen (z. B. B), beim Einfügen wählbar	Autre variante d'une macro existante de ce nom (p. ex. B), choisie à l'insertion	Otra variante de una macro existente con este nombre (p. ej. B), elegida al insertar
 Answer the open question first, then drop the project again	Beantworten Sie zuerst die offene Frage und ziehen Sie das Projekt dann erneut hierher	Répondez d'abord à la question ouverte, puis déposez de nouveau le projet	Responda primero a la pregunta abierta y suelte de nuevo el proyecto
+Answer…	Antworten…	Répondre…	Responder…
 Any	Beliebig	Toutes	Cualquiera
 Any project file: its settings, forms, structure, potentials and pages start the new project	Jede Projektdatei: ihre Einstellungen, Formulare, Struktur, Potenziale und Seiten beginnen das neue Projekt	Tout fichier projet : ses réglages, formulaires, structure, potentiels et pages démarrent le nouveau projet	Cualquier archivo de proyecto: sus ajustes, formularios, estructura, potenciales y páginas inician el nuevo proyecto
 Appearance	Erscheinungsbild	Apparence	Apariencia
@@ -1176,6 +1177,7 @@ Diameter of the rod	Durchmesser der Stange	Diamètre de la tige	Diámetro de la 
 Dictionary for translators: one column per language	Wörterbuch für Übersetzer: eine Spalte je Sprache	Dictionnaire pour les traducteurs : une colonne par langue	Diccionario para traductores: una columna por idioma
 Differences	Unterschiede	Différences	Diferencias
 Different conditions	Verschiedene Bedingungen	Conditions différentes	Condiciones diferentes
+Digest	Digest	Condensat	Resumen
 Digits	Stellen	Chiffres	Dígitos
 Dimension	Bemaßung	Cotation	Cota
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gerichtetes T-Stück: wo drei Verbindungslinien zusammentreffen, benennt es das Gerät, von dem die beiden Drähte der Verbindung ausgehen, und die Reihenfolge ihrer Ziele	Pièce en T dirigée : là où trois fils se rejoignent, elle nomme l'appareil d'où partent les deux fils de la liaison et l'ordre de leurs cibles	Pieza en T dirigida: donde se unen tres cables, indica el dispositivo del que parten los dos hilos de la conexión y el orden de sus destinos
@@ -1212,6 +1214,8 @@ Do not allow	Nicht erlauben	Ne pas autoriser	No permitir
 Do not look for updates	Nicht nach Updates suchen	Ne pas rechercher de mises à jour	No buscar actualizaciones
 Do not take over	Nicht übernehmen	Ne pas reprendre	No adoptar
 Do not translate	Nicht übersetzen	Ne pas traduire	No traducir
+Do not trust	Nicht vertrauen	Ne pas faire confiance	No confiar
+Do not trust any more	Nicht mehr vertrauen	Ne plus faire confiance	Dejar de confiar
 Do the gesture…	Geste ausführen…	Faites le geste…	Haga el gesto…
 Dock	Andocken	Ancrer	Acoplar
 Dock pane	Fenster andocken	Ancrer le panneau	Acoplar panel
@@ -2323,6 +2327,7 @@ Name, parameters, formulas and page conditions of the project as a template	Name
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Name; Datentyp; Logische Adresse; Kommentar – für SPS-Programmierwerkzeuge	Nom ; Type de données ; Adresse logique ; Commentaire – pour les outils de programmation API	Nombre; Tipo de datos; Dirección lógica; Comentario – para herramientas de programación PLC
 Named copy of this form, for report blocks	Benannte Kopie dieses Formulars, für Auswertungsblöcke	Copie nommée de ce formulaire, pour les blocs de rapports	Copia con nombre de este formulario, para bloques de informes
 Named {} in the project	Im Projekt {} genannt	Nommé {} dans le projet	Llamado {} en el proyecto
+Names as its author	Nennt als Autor	Nomme comme auteur	Nombra como autor
 Names: letter (identifying letters), n (counter), page, column and row (where the device is placed), joined with &; pad_digits(page, 2) writes page 9 as 09. Without n, a second device in the same place gets .2.	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort, an dem das Betriebsmittel platziert wird), verbunden mit &; pad_digits(page, 2) schreibt Seite 9 als 09. Ohne n erhält ein zweites Betriebsmittel am selben Ort .2.	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement où l'appareil est placé), reliés par & ; pad_digits(page, 2) écrit la page 9 comme 09. Sans n, un deuxième appareil au même emplacement reçoit .2.	Nombres: letter (letras de código), n (contador), page, column y row (lugar donde se coloca el dispositivo), unidos con &; pad_digits(page, 2) escribe la página 9 como 09. Sin n, un segundo dispositivo en el mismo lugar recibe .2.
 Names: letter (identifying letters), n (counter), page, column and row (where the main function stands), joined with &	Namen: letter (Kennbuchstaben), n (Zähler), page, column und row (Ort der Hauptfunktion), verbunden mit &	Noms : letter (lettres repères), n (compteur), page, column et row (emplacement de la fonction principale), reliés par &	Nombres: letter (letras de código), n (contador), page, column y row (donde está la función principal), unidos con &
 Navigators	Navigatoren	Navigateurs	Navegadores
@@ -2516,6 +2521,7 @@ No segments yet: add one, or import a CSV / Excel file.	Noch keine Segmente: ein
 No segments yet: draw them in the plant layout.	Noch keine Abschnitte: im Anlagenlayout zeichnen.	Aucun tronçon : dessinez-les dans le plan d'installation.	Aún no hay tramos: dibújelos en el plano de la instalación.
 No shaft yet: cables, tubes and pipes run through shafts from level to level.	Noch kein Schacht: Kabel, Schläuche und Rohre laufen durch Schächte von Ebene zu Ebene.	Aucune gaine : câbles, flexibles et tuyaux passent d'un niveau à l'autre par les gaines.	Aún no hay patinillos: cables, mangueras y tuberías pasan de nivel a nivel por los patinillos.
 No shortcut	Kein Tastenkürzel	Aucun raccourci	Sin atajo
+No signature	Keine Signatur	Aucune signature	Sin firma
 No single-line symbols and no power devices in the schematic.	Keine einpoligen Symbole und keine Leistungsgeräte im Stromlaufplan.	Aucun symbole unifilaire et aucun appareil de puissance dans le schéma développé.	No hay símbolos unifilares ni equipos de potencia en el esquema desarrollado.
 No socket outlets, switches, lights or heating elements behind the protective devices of the schematic yet.	Noch keine Steckdosen, Schalter, Leuchten oder Heizelemente hinter den Schutzorganen des Schaltplans.	Pas encore de prises, interrupteurs, luminaires ou éléments chauffants derrière les appareils de protection du schéma.	Todavía no hay tomas de corriente, interruptores, luminarias ni elementos calefactores detrás de los dispositivos de protección del esquema.
 No stair yet: stairs lead from the floor of one level up to the floor of another.	Noch keine Treppe: Treppen führen vom Boden einer Ebene hinauf zum Boden einer anderen.	Pas encore d'escalier : les escaliers mènent du sol d'un niveau au sol d'un autre.	Aún no hay escalera: las escaleras llevan del suelo de un nivel al suelo de otro.
@@ -2961,6 +2967,7 @@ Plot style table (CTB, STB)	Plotstiltabelle (CTB, STB)	Table de styles de tracé
 Plot style table taken over; the PDF and SVG exports use it	Plotstiltabelle übernommen; PDF- und SVG-Export verwenden sie	Table de styles de tracé reprise ; les exports PDF et SVG l'utilisent	Tabla de estilos de trazado adoptada; las exportaciones PDF y SVG la usan
 Plot, {}	Grundstück, {}	Terrain, {}	Parcela, {}
 Plug in card	Karte stecken	Insérer une carte	Insertar tarjeta
+Plugin	Plugin	Plugin	Plugin
 Plugin commands	Plugin-Befehle	Commandes de plugin	Comandos de plugin
 Plugin folder	Plugin-Ordner	Dossier des plugins	Carpeta de plugins
 Plugin panes	Plugin-Fenster	Panneaux de plugin	Paneles de plugin
@@ -2969,6 +2976,7 @@ Plugin {} is up to date	Das Plugin {} ist aktuell	Le plugin {} est à jour	El pl
 Plugin {} is updated to {}	Das Plugin {} ist auf {} aktualisiert	Le plugin {} est mis à jour vers {}	El plugin {} se ha actualizado a {}
 Plugin {} {} is installed. It is loaded at the next start, or now with Load plugin.	Das Plugin {} {} ist installiert. Es wird beim nächsten Start geladen oder jetzt mit „Plugin laden“.	Le plugin {} {} est installé. Il est chargé au prochain démarrage, ou maintenant avec « Charger le plugin ».	El plugin {} {} está instalado. Se carga en el próximo inicio, o ahora con «Cargar plugin».
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Plugins fügen Befehle, Prüfungen, Berichte und Exporte hinzu. Externe Plugins werden aus den Ordnern der Umgebungsvariable {} geladen (ein Unterordner mit einer plugin.json je Plugin).	Les plugins ajoutent des commandes, des vérifications, des rapports et des exports. Les plugins externes sont chargés depuis les dossiers de la variable d'environnement {} (un sous-dossier avec un plugin.json par plugin).	Los plugins añaden comandos, comprobaciones, informes y exportaciones. Los plugins externos se cargan desde las carpetas de la variable de entorno {} (una subcarpeta con un plugin.json por plugin).
+Plugins not started	Nicht gestartete Plugins	Plugins non lancés	Plugins no iniciados
 Plus and minus leads from the modules to the inverter	Plus- und Minusleitung von den Modulen zum Wechselrichter	Câbles plus et moins des modules à l'onduleur	Cables positivo y negativo de los módulos al inversor
 Point	Punkt	Point	Punto
 Point at a project to see where it is kept.	Zeigen Sie auf ein Projekt, um zu sehen, wo es gespeichert ist.	Pointez un projet pour voir où il est enregistré.	Señale un proyecto para ver dónde está guardado.
@@ -3754,6 +3762,7 @@ Signed out of Vault	Von Vault abgemeldet	Déconnecté de Vault	Sesión de Vault 
 Signed out on the project server.	Vom Projektserver abgemeldet.	Déconnecté du serveur de projets.	Sesión cerrada en el servidor de proyectos.
 Signed out on this device.	Auf diesem Gerät abgemeldet.	Déconnecté sur cet appareil.	Sesión cerrada en este dispositivo.
 Signed out on this device. The server sign-in could not be ended; check the connection.	Auf diesem Gerät abgemeldet. Die Anmeldung am Server konnte nicht beendet werden; prüfen Sie die Verbindung.	Déconnecté sur cet appareil. La session sur le serveur n'a pas pu être fermée ; vérifiez la connexion.	Sesión cerrada en este dispositivo. No se pudo cerrar la sesión en el servidor; compruebe la conexión.
+Signed with a key that nobody here confirmed: {}	Mit einem Schlüssel signiert, den hier niemand bestätigt hat: {}	Signé avec une clé que personne ici n'a confirmée : {}	Firmado con una clave que nadie aquí ha confirmado: {}
 Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it.	Meldet im Webbrowser mit Cloudflare Access an und speichert die Anmeldung für diesen Windows-Benutzer; Abmelden entfernt sie.	Se connecte avec Cloudflare Access dans le navigateur web et enregistre la connexion pour cet utilisateur Windows ; la déconnexion la supprime.	Inicia sesión con Cloudflare Access en el navegador web y guarda el inicio de sesión para este usuario de Windows; al cerrar sesión se elimina.
 Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays	Die Stromkreise des Projekts simulieren: Taster und Schalter auf der Seite betätigen und Leitungen, Leuchten und Relais beobachten	Simuler les circuits du projet : actionner les boutons et les interrupteurs sur la page et observer les fils, les voyants et les relais	Simular los circuitos del proyecto: accionar los pulsadores e interruptores en la página y observar los hilos, los pilotos y los relés
 Simulation control	Simulationssteuerung	Commande de la simulation	Control de la simulación
@@ -4416,6 +4425,7 @@ This installation is updated by its package manager or by hand: OpenECraft only 
 This page	Diese Seite	Cette page	Esta página
 This page contains schematic content which is not evaluated on non-schematic pages.	Diese Seite enthält Schaltplaninhalte, die auf Nicht-Schaltplanseiten nicht ausgewertet werden.	Cette page contient des éléments de schéma qui ne sont pas évalués sur les pages autres que les schémas.	Esta página contiene contenido de esquema que no se evalúa en páginas que no son de esquema.
 This page in the simulated state (SVG)	Diese Seite im simulierten Zustand (SVG)	Cette page dans l'état simulé (SVG)	Esta página en el estado simulado (SVG)
+This plugin is not started before you allow it. What it says about itself is not proven.	Dieses Plugin wird erst gestartet, wenn Sie es erlauben. Was es über sich selbst sagt, ist nicht belegt.	Ce plugin n'est pas lancé avant votre accord. Ce qu'il dit de lui-même n'est pas prouvé.	Este plugin no se inicia hasta que usted lo permita. Lo que dice de sí mismo no está demostrado.
 This project folder looks like a copy of {}. Give it a new project ID?	Dieser Projektordner scheint eine Kopie von {} zu sein. Eine neue Projekt-ID vergeben?	Ce dossier de projet semble être une copie de {}. Lui donner un nouvel ID de projet ?	Esta carpeta de proyecto parece una copia de {}. ¿Darle un nuevo ID de proyecto?
 This project has a stored script that is to run by itself after changes of the project:	Dieses Projekt hat ein gespeichertes Skript, das nach Änderungen des Projekts von selbst laufen soll:	Ce projet contient un script enregistré qui doit s'exécuter de lui-même après des modifications du projet :	Este proyecto tiene un script guardado que debe ejecutarse solo tras los cambios del proyecto:
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Dieses Projekt ist Teilprojekt {} von {} (ausgelagert {}). Speichern Sie es und fügen Sie es nach getaner Arbeit in das Hauptprojekt ein.	Ce projet est le sous-projet {} de {} (extrait le {}). Enregistrez-le et insérez-le dans le projet principal une fois le travail terminé.	Este proyecto es el subproyecto {} de {} (extraído el {}). Guárdelo e insértelo en el proyecto principal cuando termine el trabajo.
@@ -4476,6 +4486,9 @@ Translation	Übersetzung	Traduction	Traducción
 Translations of texts that are gone ({})	Übersetzungen von Texten, die es nicht mehr gibt ({})	Traductions de textes disparus ({})	Traducciones de textos que ya no existen ({})
 Transmittance	Transmissionsgrad	Facteur de transmission	Transmitancia
 Transparency: how much of the paper shows through	Transparenz: wie viel vom Papier durchscheint	Transparence : part du papier qui transparaît	Transparencia: cuánto del papel se ve a través
+Trust and start	Vertrauen und starten	Faire confiance et lancer	Confiar e iniciar
+Trust it only if you know who made it. This computer remembers the answer for exactly these files: after an update it asks again.	Vertrauen Sie ihm nur, wenn Sie wissen, wer es gemacht hat. Dieser Rechner merkt sich die Antwort für genau diese Dateien: Nach einer Aktualisierung fragt er erneut.	Ne lui faites confiance que si vous savez qui l'a créé. Cet ordinateur retient la réponse pour exactement ces fichiers : après une mise à jour, il demande de nouveau.	Confíe en él solo si sabe quién lo hizo. Este equipo recuerda la respuesta para exactamente estos archivos: tras una actualización pregunta de nuevo.
+Trust this plugin?	Diesem Plugin vertrauen?	Faire confiance à ce plugin ?	¿Confiar en este plugin?
 Try again	Erneut versuchen	Réessayer	Reintentar
 Try again now	Jetzt erneut versuchen	Réessayer maintenant	Intentar de nuevo ahora
 Turn	Drehung	Rotation	Giro
@@ -4870,6 +4883,7 @@ no electrical data of the module	keine elektrischen Daten des Moduls	pas de donn
 no rooms	keine Räume	aucune pièce	ninguna sala
 no valid levels	keine gültigen Ebenen	pas de niveaux valides	sin niveles válidos
 no wires	keine Verbindungen	aucun fil	sin cables
+not answered	nicht beantwortet	sans réponse	sin respuesta
 not available, drawn by the processor	nicht verfügbar, Zeichnen durch den Prozessor	non disponible, dessinée par le processeur	no disponible, la dibuja el procesador
 not compared with the documents	nicht mit den Dokumenten abgeglichen	non comparées aux documents	no comparadas con los documentos
 not defined	nicht definiert	non défini	no definido
@@ -4879,6 +4893,7 @@ not in the schematic	nicht im Schaltplan	absent du schéma	no está en el esquem
 not numbered	nicht nummeriert	non numéroté	sin numerar
 not through: {}	nicht durch: {}	sans passer par : {}	sin pasar por: {}
 not translated into {}	nicht übersetzt in {}	non traduit en {}	sin traducir al {}
+not trusted	nicht vertraut	pas de confiance	sin confianza
 of the line type	des Linientyps	du type de trait	del tipo de línea
 of {}	von {}	sur {}	de {}
 only here: taking over removes it	nur hier: Übernehmen entfernt es	seulement ici : la reprise le supprime	solo aquí: adoptar lo elimina

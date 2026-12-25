@@ -366,7 +366,11 @@ et ne peut faire que ce qui est affiché.
 - **Un agent IA (MCP)** ne peut ni répondre ni nommer un fichier des dossiers des plugins ou le fichier des réponses, quoi que
   dise `OPENECRAFT_MCP_ROOT`. Un agent qui exécute lui-même des commandes sur cet ordinateur n'est pas retenu par cela.
 
-Le volet Plugins de l'éditeur ne demande pas encore.
+L'éditeur demande dans une fenêtre, à son démarrage ou quand vous chargez un plugin, avec les mêmes indications ; ses boutons
+n'acceptent un clic qu'après une seconde. Les réponses sont dans le même fichier : un plugin approuvé dans l'éditeur
+fonctionne aussi en ligne de commande. Le volet Plugins liste les plugins non lancés : **Répondre…** rouvre la question, même
+après un non, et **Ne plus faire confiance** retire un plugin chargé. L'assistant IA et les autres agents reliés à l'éditeur ne
+peuvent ni répondre à la question ni l'ouvrir.
 
 ### Versions de l'API
 

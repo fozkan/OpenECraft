@@ -1,6 +1,7 @@
 //! The installed plugins in the Plugins pane: install from a source, look for newer versions, update and uninstall,
 //! beside the window (`openecraft_api::install`).
 
+use super::trust::Asks;
 use crate::jobs::Job;
 use egui::RichText;
 use openecraft_api::trust::candidate;
@@ -41,6 +42,13 @@ struct Row {
     plugin: Installed,
     /// Why it cannot be loaded, such as an API range without this version.
     error: Option<String>,
+}
+
+impl Row {
+    fn origin(&self) -> String {
+        let p = &self.plugin;
+        if p.folder.is_empty() { p.source.clone() } else { format!("{} ({})", p.source, p.folder) }
+    }
 }
 
 pub struct Installs {
@@ -94,6 +102,14 @@ impl Installs {
         self.job.is_some()
     }
 
+    /// Where the installed plugin of the folder `dir` came from.
+    pub fn source_of(&mut self, dir: &std::path::Path) -> Option<String> {
+        self.read();
+        let all = self.dir.as_ref()?;
+        let row = self.rows.iter().flatten().flatten().find(|r| all.join(&r.plugin.id) == dir)?;
+        Some(row.origin())
+    }
+
     /// The answer to the last step.
     pub fn message(&self) -> Option<&Result<String, String>> {
         self.message.as_ref()
@@ -105,11 +121,14 @@ impl Installs {
 
     /// Does `step`: beside the window, except loading a plugin. [`Installs::finish`] takes the answer. True when
     /// `plugins` changed.
-    pub fn start(&mut self, step: Step, plugins: &mut Plugins, ctx: &egui::Context) -> bool {
+    pub fn start(&mut self, step: Step, plugins: &mut Plugins, asks: &mut Asks, ctx: &egui::Context) -> bool {
         let Some(dir) = self.dir.clone().filter(|_| !self.busy()) else { return false };
         (self.message, self.asked) = (None, None);
         if let Step::Load(id) = &step {
-            return self.load(id, plugins);
+            let loaded = self.load(id, plugins, asks);
+            // The user wants it: asked also after a no.
+            asks.open(&self.folder_of(id), plugins);
+            return loaded;
         }
         let built_in: Vec<String> = plugins.list().iter().filter(|l| l.origin == Origin::BuiltIn).map(|l| l.info.id.clone()).collect();
         let (source, lang) = (self.source.trim().to_string(), openecraft_i18n::lang());
@@ -118,21 +137,21 @@ impl Installs {
         false
     }
 
-    fn load(&mut self, id: &str, plugins: &mut Plugins) -> bool {
+    /// Loads the plugin if the user trusts it; else it is held back and `asks` asks.
+    fn load(&mut self, id: &str, plugins: &mut Plugins, asks: &mut Asks) -> bool {
         let errors = plugins.errors.len();
-        plugins.load_dir(&self.folder_of(id), &openecraft_plugin_trust::Trust::signatures_only());
+        let loaded = asks.load(&self.folder_of(id), plugins);
         // Shown here instead of below the list of the plugins.
         let failed = plugins.errors.split_off(errors.min(plugins.errors.len()));
-        let ok = failed.is_empty();
-        if !ok {
+        if !failed.is_empty() {
             self.message = Some(Err(failed.join("\n")));
         }
-        ok
+        loaded
     }
 
     /// Takes the answer of a step that is done. A plugin uninstalled leaves `plugins`; one updated that was loaded is
     /// loaded again, switched on or off as before. True when `plugins` changed.
-    pub fn finish(&mut self, plugins: &mut Plugins) -> bool {
+    pub fn finish(&mut self, plugins: &mut Plugins, asks: &mut Asks) -> bool {
         let Some(done) = self.job.as_ref().and_then(|j| j.take()) else { return false };
         self.job = None;
         let done = match done.unwrap_or_else(Err) {
@@ -162,11 +181,15 @@ impl Installs {
                 });
                 if new.is_some() {
                     self.forget_error(&id, plugins);
-                    if let Some(on) = plugins.unload(&self.folder_of(&id)) {
+                    let dir = self.folder_of(&id);
+                    let held = plugins.held_plugins.iter().any(|h| h.plugin.dir == dir);
+                    if let Some(on) = plugins.unload(&dir) {
                         changed = true;
-                        if self.load(&id, plugins) {
-                            plugins.set_enabled(&id, on);
-                        }
+                        self.load(&id, plugins, asks);
+                        asks.keep_switch(&id, on, plugins);
+                    } else if held {
+                        // The new version is another plugin: it asks also after a no to the old one.
+                        changed = self.load(&id, plugins, asks);
                     }
                 }
             }
@@ -278,7 +301,7 @@ fn plugin_row(ui: &mut egui::Ui, row: &Row, newer: &Newer, asked: &mut Option<St
             *asked = None;
         }
     });
-    ui.weak(if p.folder.is_empty() { p.source.clone() } else { format!("{} ({})", p.source, p.folder) });
+    ui.weak(row.origin());
     for e in row.error.iter().chain(newer.and_then(|n| n.as_ref().err())) {
         ui.colored_label(crate::style::error(), e);
     }

@@ -365,7 +365,11 @@ was angezeigt wird.
 - **Ein KI-Agent (MCP)** kann weder antworten noch eine Datei in den Ordnern der Plugins oder die Datei der Antworten nennen,
   was immer `OPENECRAFT_MCP_ROOT` sagt. Einen Agenten, der auf diesem Rechner selbst Befehle ausführt, hält das nicht auf.
 
-Der Bereich Plugins des Editors fragt noch nicht.
+Der Editor fragt in einem Fenster, wenn er startet oder wenn Sie ein Plugin laden, mit denselben Angaben; seine Schaltflächen
+nehmen erst nach einer Sekunde einen Klick an. Die Antworten stehen in derselben Datei: Ein Plugin, dem Sie im Editor
+vertrauen, läuft auch auf der Befehlszeile. Der Bereich Plugins führt die nicht gestarteten Plugins auf: **Antworten…** öffnet
+die Frage erneut, auch nach einem Nein, und **Nicht mehr vertrauen** nimmt ein geladenes Plugin heraus. Der KI-Assistent und
+andere mit dem Editor verbundene Agenten können die Frage weder beantworten noch öffnen.
 
 ### API-Versionen
 

@@ -199,3 +199,34 @@ fn the_editor_asks_before_a_script_runs_by_itself() {
     app.session.refresh(&app.plugins, false);
     assert!(!ran(&app) && asked(&app).is_some_and(|s| s.help == "Another"));
 }
+
+/// An external plugin starts in the editor only after the user said yes.
+#[test]
+fn the_editor_asks_before_an_external_plugin_starts() {
+    let dir = std::env::temp_dir().join(format!("openecraft-editor-trust-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let plugin = dir.join("plugins").join("trust_test");
+    std::fs::create_dir_all(&plugin).unwrap();
+    let program = if cfg!(windows) { r#"["cmd", "/C", "type describe.json"]"# } else { r#"["cat", "describe.json"]"# };
+    std::fs::write(plugin.join("plugin.json"), format!(r#"{{ "id": "trust_test", "name": "Test", "version": "1", "run": {program} }}"#)).unwrap();
+    std::fs::write(plugin.join("describe.json"), "{}").unwrap();
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    // Those of this computer do not count here.
+    app.plugins.held_plugins.clear();
+    app.plugins_ui.trust = trust::Asks::in_file(Some(dir.join("trusted-plugins.json")));
+    let gate = app.plugins_ui.trust.gate();
+    app.plugins.load_dir(&dir.join("plugins"), &gate);
+    let asks = |app: &mut App| {
+        let mut asked = false;
+        ctx.run_ui(egui::RawInput::default(), |ui| asked = app.plugin_trust_window(ui.ctx())).textures_delta.clear();
+        asked
+    };
+    assert!(asks(&mut app), "also on the welcome page and without a click");
+    let loaded = |app: &App| app.plugins.list().iter().any(|l| l.info.id == "trust_test");
+    assert!(!loaded(&app));
+    let held = app.plugins_ui.trust.asked(&app.plugins).cloned().unwrap();
+    assert!(app.plugins_ui.trust.answer(&held, true, &mut app.plugins));
+    assert!(loaded(&app) && !asks(&mut app));
+    std::fs::remove_dir_all(dir).unwrap();
+}

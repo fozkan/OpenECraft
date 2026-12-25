@@ -430,3 +430,19 @@ fn the_editor_host_runs_no_translator() {
     let batch = args(json!({ "steps": [{ "command": "machine_translate", "args": { "language": "de" } }] }));
     assert_eq!(openecraft_api::kind_of(&host.call("batch", &batch).unwrap_err()), openecraft_api::ErrorKind::Refused);
 }
+
+/// Only the user says which plugins start: an agent has no tool that answers the question or opens it, also not as a step.
+#[test]
+fn the_editor_host_has_no_way_to_answer_for_a_plugin() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let mut host = EditorHost::new(&plugins, &mut prj, 0, Vec::new());
+    let named: Vec<String> = host.tools().iter().map(|t| t.name.clone()).filter(|n| n.contains("trust") || n.starts_with("plugin")).collect();
+    assert!(named.is_empty(), "{named:?}");
+    for tool in ["plugin_trust", "plugin_install", "plugin_update", "plugin_sign", "plugin_key", "plugins"] {
+        assert!(plugins.command(tool).is_none() && elsewhere(host.elsewhere(), tool).is_some(), "{tool}");
+        assert!(host.call(tool, &args(json!({ "id": "notes", "digest": "00" }))).is_err(), "{tool}");
+        let batch = args(json!({ "steps": [{ "command": tool, "args": { "id": "notes", "digest": "00" } }] }));
+        assert!(host.call("batch", &batch).is_err(), "{tool}");
+    }
+}

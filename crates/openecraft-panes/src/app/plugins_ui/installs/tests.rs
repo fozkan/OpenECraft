@@ -11,6 +11,10 @@ impl Temp {
         Temp(dir)
     }
 
+    fn asks(&self) -> Asks {
+        Asks::in_file(Some(self.0.join("trusted-plugins.json")))
+    }
+
     fn installs(&self) -> Installs {
         Installs::in_folder(Some(self.0.join("plugins")))
     }
@@ -32,13 +36,23 @@ impl Drop for Temp {
     }
 }
 
-/// Does `step` and waits for its answer; whether the plugins changed.
-fn step(st: &mut Installs, plugins: &mut Plugins, step: Step) -> bool {
-    let mut changed = st.start(step, plugins, &egui::Context::default());
+/// Does `step` and waits for its answer, with a yes to the question whether the plugin may start; whether the plugins changed.
+fn step(tmp: &Temp, st: &mut Installs, plugins: &mut Plugins, step: Step) -> bool {
+    let mut asks = tmp.asks();
+    let mut changed = unanswered(st, plugins, &mut asks, step);
+    if let Some(held) = asks.asked(plugins).cloned() {
+        changed |= asks.answer(&held, true, plugins);
+    }
+    changed
+}
+
+/// Does `step` and answers nothing.
+fn unanswered(st: &mut Installs, plugins: &mut Plugins, asks: &mut Asks, step: Step) -> bool {
+    let mut changed = st.start(step, plugins, asks, &egui::Context::default());
     let start = std::time::Instant::now();
     while st.busy() {
         assert!(start.elapsed() < std::time::Duration::from_secs(60), "the step does not end");
-        changed |= st.finish(plugins);
+        changed |= st.finish(plugins, asks);
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     changed
@@ -63,29 +77,29 @@ fn a_plugin_is_installed_loaded_updated_and_uninstalled_in_the_pane() {
     let tmp = Temp::new("steps");
     let (mut st, mut plugins) = (tmp.installs(), Plugins::default());
     st.source = format!("  {} ", tmp.source("1.0", ""));
-    assert!(!step(&mut st, &mut plugins, Step::Install));
+    assert!(!step(&tmp, &mut st, &mut plugins, Step::Install));
     assert!(matches!(st.message(), Some(Ok(_))), "{:?}", st.message());
     assert!(st.source.is_empty() && version(&plugins).is_none(), "installing starts nothing of the plugin");
     let out = drawn(&mut st, &plugins);
     assert!(out.contains("notes") && out.contains("1.0") && out.contains(tr("Load plugin")), "{out}");
 
-    assert!(step(&mut st, &mut plugins, Step::Load("notes".into())), "{:?}", st.message());
+    assert!(step(&tmp, &mut st, &mut plugins, Step::Load("notes".into())), "{:?}", st.message());
     assert_eq!(version(&plugins), Some(("1.0", true)));
     assert!(!drawn(&mut st, &plugins).contains(tr("Load plugin")));
 
-    step(&mut st, &mut plugins, Step::Check);
+    step(&tmp, &mut st, &mut plugins, Step::Check);
     assert_eq!(st.message(), Some(&Ok(tr("All installed plugins are up to date").to_string())));
     tmp.source("1.1", "");
-    step(&mut st, &mut plugins, Step::Check);
+    step(&tmp, &mut st, &mut plugins, Step::Check);
     assert!(drawn(&mut st, &plugins).contains(&tr_fmt!("Update to {}", "1.1")));
 
     plugins.set_enabled("notes", false);
-    assert!(step(&mut st, &mut plugins, Step::Update("notes".into())), "{:?}", st.message());
+    assert!(step(&tmp, &mut st, &mut plugins, Step::Update("notes".into())), "{:?}", st.message());
     assert_eq!(version(&plugins), Some(("1.1", false)), "the new version runs, switched off as before");
     let out = drawn(&mut st, &plugins);
     assert!(out.contains("1.1") && !out.contains(&tr_fmt!("Update to {}", "1.1")), "{out}");
 
-    assert!(step(&mut st, &mut plugins, Step::Uninstall("notes".into())));
+    assert!(step(&tmp, &mut st, &mut plugins, Step::Uninstall("notes".into())));
     assert_eq!(version(&plugins), None);
     assert!(!tmp.0.join("plugins").join("notes").exists());
     let out = drawn(&mut st, &plugins);
@@ -97,11 +111,11 @@ fn a_refused_update_leaves_the_loaded_plugin_and_names_the_range() {
     let tmp = Temp::new("range");
     let (mut st, mut plugins) = (tmp.installs(), Plugins::default());
     st.source = tmp.source("1.0", "");
-    step(&mut st, &mut plugins, Step::Install);
-    step(&mut st, &mut plugins, Step::Load("notes".into()));
+    step(&tmp, &mut st, &mut plugins, Step::Install);
+    step(&tmp, &mut st, &mut plugins, Step::Load("notes".into()));
     let future = openecraft_api::API_VERSION + 1;
     tmp.source("2.0", &format!(r#", "api": {future}, "api_max": {future}"#));
-    assert!(!step(&mut st, &mut plugins, Step::Update("notes".into())));
+    assert!(!step(&tmp, &mut st, &mut plugins, Step::Update("notes".into())));
     assert!(matches!(st.message(), Some(Err(e)) if e.contains(&future.to_string())), "{:?}", st.message());
     assert_eq!(version(&plugins), Some(("1.0", true)));
 }
@@ -111,7 +125,7 @@ fn an_installed_plugin_that_cannot_load_says_why_until_it_is_uninstalled() {
     let tmp = Temp::new("error");
     let (mut st, mut plugins) = (tmp.installs(), Plugins::default());
     st.source = tmp.source("1.0", "");
-    step(&mut st, &mut plugins, Step::Install);
+    step(&tmp, &mut st, &mut plugins, Step::Install);
     // As after an update of OpENECraft to a version outside the range of the plugin.
     let manifest = Path::new(&tmp.0).join("plugins").join("notes").join("plugin.json");
     let text = std::fs::read_to_string(&manifest).unwrap().replace(r#""version""#, r#""api": 99, "version""#);
@@ -121,7 +135,7 @@ fn an_installed_plugin_that_cannot_load_says_why_until_it_is_uninstalled() {
     st = tmp.installs();
     let out = drawn(&mut st, &plugins);
     assert!(out.contains(&plugins.errors[0]) && !out.contains(tr("Load plugin")), "{out}");
-    step(&mut st, &mut plugins, Step::Uninstall("notes".into()));
+    step(&tmp, &mut st, &mut plugins, Step::Uninstall("notes".into()));
     assert!(plugins.errors.is_empty(), "{:?}", plugins.errors);
 }
 
@@ -129,4 +143,28 @@ fn an_installed_plugin_that_cannot_load_says_why_until_it_is_uninstalled() {
 fn a_browser_without_a_folder_shows_no_installed_plugins() {
     let plugins = Plugins::default();
     assert_eq!(drawn(&mut Installs::in_folder(None), &plugins), "");
+}
+
+#[test]
+fn an_update_of_a_plugin_not_trusted_asks_at_once() {
+    let tmp = Temp::new("held");
+    let (mut st, mut plugins, mut asks) = (tmp.installs(), Plugins::default(), tmp.asks());
+    st.source = tmp.source("1.0", "");
+    unanswered(&mut st, &mut plugins, &mut asks, Step::Install);
+    assert!(!unanswered(&mut st, &mut plugins, &mut asks, Step::Load("notes".into())));
+    let held = asks.asked(&plugins).cloned().expect("asked");
+    assert_eq!(st.source_of(&held.plugin.dir), Some(tmp.source("1.0", "")));
+    asks.answer(&held, false, &mut plugins);
+    assert!(asks.asked(&plugins).is_none());
+    // Load plugin asks also after a no.
+    unanswered(&mut st, &mut plugins, &mut asks, Step::Load("notes".into()));
+    let held = asks.asked(&plugins).cloned().expect("asked again");
+    asks.answer(&held, false, &mut plugins);
+
+    tmp.source("1.1", "");
+    assert!(!unanswered(&mut st, &mut plugins, &mut asks, Step::Update("notes".into())), "{:?}", st.message());
+    let held = asks.asked(&plugins).cloned().expect("the new version asks");
+    assert_eq!(held.plugin.info.version, "1.1");
+    assert!(asks.answer(&held, true, &mut plugins));
+    assert_eq!(version(&plugins), Some(("1.1", true)));
 }

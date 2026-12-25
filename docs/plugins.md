@@ -369,7 +369,10 @@ answer too, but it starts no program: it runs in a sandbox and may only do what 
 - **An AI agent (MCP)** can neither answer nor name a file in the folders of the plugins or the file of the answers,
   whatever `OPENECRAFT_MCP_ROOT` says. An agent that runs commands on this computer by itself is not held back by this.
 
-The Plugins pane of the editor does not ask yet.
+The editor asks in a window when it starts or when you load a plugin, with the same facts; its buttons take a click only after
+a second. The answers are the same file, so a plugin trusted in the editor also runs on the command line. The Plugins pane
+lists the plugins not started: **Answer…** opens the question again, also after a no, and **Do not trust any more** takes a
+loaded plugin out. The AI assistant and other agents connected to the editor can neither answer nor open the question.
 
 ### API versions
 

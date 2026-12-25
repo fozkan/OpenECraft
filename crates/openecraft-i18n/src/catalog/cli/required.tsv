@@ -243,7 +243,6 @@ New accounts wait for the approval of an administrator (true) or sign in at once
 New file name (save as)	Neuer Dateiname (speichern unter)	Nouveau nom de fichier (enregistrer sous)	Nuevo nombre de archivo (guardar como)
 New file of the secret key, outside the folder of the plugin	Neue Datei des geheimen Schlüssels, außerhalb des Plugin-Ordners	Nouveau fichier de la clé secrète, hors du dossier du plugin	Archivo nuevo de la clave secreta, fuera de la carpeta del plugin
 No computer waits with the code {}	Kein Computer wartet mit dem Code {}	Aucun ordinateur n'attend avec le code {}	Ningún equipo espera con el código {}
-No data folder on this computer to keep the answer in	Kein Datenordner auf diesem Rechner, um die Antwort zu speichern	Aucun dossier de données sur cet ordinateur pour garder la réponse	No hay carpeta de datos en este equipo para guardar la respuesta
 No folder for installed plugins: name one in {}	Kein Ordner für installierte Plugins: nennen Sie einen in {}	Aucun dossier pour les plugins installés : indiquez-en un dans {}	No hay carpeta para los plugins instalados: indique una en {}
 No grant of {} found	Keine Zuweisung für {} gefunden	Aucune attribution pour {} trouvée	No se encontró ninguna asignación de {}
 No import named {} (imports: {})	Kein Import namens {} (Importe: {})	Aucun import nommé {} (imports : {})	Ninguna importación llamada {} (importaciones: {})

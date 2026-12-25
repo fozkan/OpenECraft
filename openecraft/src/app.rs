@@ -650,7 +650,8 @@ impl App {
             shell.docks.iter().filter_map(|(k, json)| Some((Workspace::from_key(k)?, crate::dock::from_json(json)?))).filter(|(w, _)| *w != workspace).collect();
         // The tools of the AI assistant beside the commands keep their names.
         let mut plugins = openecraft_session::worker::plugins(Some(openecraft_ui::io::today));
-        let gate = openecraft_plugin_trust::Trust::signatures_only();
+        let mut asks = plugins_ui::trust::Asks::default();
+        let gate = asks.gate();
         plugins.load_env(&gate);
         if let Some(dir) = openecraft_client::places::plugins_dir().filter(|d| d.is_dir()) {
             plugins.load_dir(&dir, &gate);
@@ -658,9 +659,7 @@ impl App {
         for folder in &plugin_folders {
             plugins.load_dir(std::path::Path::new(folder), &gate);
         }
-        for id in &disabled_plugins {
-            plugins.set_enabled(id, false);
-        }
+        asks.switch_off(&disabled_plugins, &mut plugins);
         plugins.asks_for_triggers = true;
         for key in &script_triggers {
             plugins.trust_trigger(key.clone());
@@ -831,7 +830,7 @@ impl App {
             branches_ui: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
-            plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers),
+            plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_asks(asks),
             autosave,
             browser,
             browser_read_only: false,
@@ -2401,7 +2400,7 @@ impl eframe::App for App {
         stored::set(storage, parts_import_ui::MASTER_DATA_KEY, &self.master_data_dir().map(|d| d.display().to_string()).unwrap_or_default());
         stored::set(storage, "vault_name", &self.vault.vault_name);
         stored::set(storage, "vault_user", &self.vault.user);
-        stored::set(storage, plugins_ui::STORAGE_KEY, &self.plugins.disabled());
+        stored::set(storage, plugins_ui::STORAGE_KEY, &self.plugins_ui.trust.disabled(&self.plugins));
         stored::set(storage, library_sync_ui::TRUSTED_KEY, &self.library_masters.trusted);
         stored::set(storage, plugins_ui::FOLDERS_KEY, &self.plugins_ui.folders());
         stored::set(storage, plugins_ui::TRIGGERS_KEY, &self.plugins_ui.trusted);
