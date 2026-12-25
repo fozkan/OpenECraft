@@ -7,11 +7,13 @@
 //! symbols are block references with their fields as attributes, unless exploded.
 
 use openecraft_dxf::dxf_import::{self, DxfImport, DxfOptions};
+use openecraft_core::dxf::PictureFile;
 use openecraft_core::interchange::Proposal;
+use openecraft_core::model::symlib::UserSymbol;
 use openecraft_core::model::Project;
 use acadrust::io::dwg::{checksum::magic_sequence, crc::crc32};
 use acadrust::io::dxf::code_page::{self, LegacyEncoding};
-use acadrust::objects::ObjectType;
+use acadrust::objects::{Dictionary, ImageDefinitionReactor, ObjectType};
 use acadrust::types::{DxfVersion, Handle};
 use acadrust::{BlockRecord, CadDocument, DwgReadOptions, DwgReader, DwgWriter, DxfReader, DxfWriter, EntityType, Layer};
 use openecraft_i18n::{tr, tr_fmt};
@@ -145,24 +147,67 @@ fn written_dxf(doc: &CadDocument) -> Result<String, acadrust::DxfError> {
     Ok(decode(&bytes, legacy_encoding(doc.version, &doc.header.code_page)).replace("\r\n", "\n"))
 }
 
-/// Pages as one drawing of AutoCAD 2004 in millimetres, side by side in model space as
-/// [`openecraft_core::dxf::pages_dxf_with`] draws them (`blocks`: the symbols as block references).
-pub fn pages_drawing(prj: &Project, an: &openecraft_core::analysis::Analysis, pages: &[usize], blocks: bool) -> Result<CadDocument, String> {
-    let dxf = openecraft_core::dxf::pages_dxf_with(prj, an, pages, blocks);
+/// A DXF drawing of [`openecraft_core::dxf`] as a drawing of AutoCAD 2004 in millimetres.
+fn drawing_2004(dxf: String) -> Result<CadDocument, String> {
     let mut doc = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).and_then(|r| r.read()).map_err(|e| tr_fmt!("DXF export failed: {}", e))?;
     doc.version = VERSION;
     (doc.header.insertion_units, doc.header.measurement) = (4, 1);
     Ok(doc)
 }
 
+/// The user symbol `u` as an ASCII DXF drawing of AutoCAD 2004 ([`openecraft_core::dxf::symbol_dxf`]): its hatches, true
+/// colours and line weights are no part of older versions.
+/// `pictures`: the files its IMAGE objects name ([`openecraft_core::dxf::symbol_pictures`]), to be written beside it.
+pub fn symbol_dxf_2004(u: &UserSymbol, pictures: &[PictureFile]) -> Result<String, String> {
+    let mut doc = drawing_2004(openecraft_core::dxf::symbol_dxf_with(u, pictures))?;
+    link_pictures(&mut doc);
+    ascii_dxf(&doc)
+}
+
+/// Enters the picture definitions into the dictionary of the drawing and links each picture with its definition, as
+/// AutoCAD expects them.
+fn link_pictures(doc: &mut CadDocument) {
+    let mut defs: Vec<Handle> = doc.objects.iter().filter(|(_, o)| matches!(o, ObjectType::ImageDefinition(_))).map(|(h, _)| *h).collect();
+    if defs.is_empty() {
+        return;
+    }
+    defs.sort_by_key(|h| h.value());
+    let root = doc.header.named_objects_dict_handle;
+    let mut names = Dictionary::new();
+    (names.handle, names.owner) = (doc.allocate_handle(), root);
+    for def in defs {
+        if let Some(ObjectType::ImageDefinition(d)) = doc.objects.get_mut(&def) {
+            d.owner = names.handle;
+            names.add_entry(d.file_name.rsplit_once('.').map_or(d.file_name.as_str(), |(stem, _)| stem), def);
+        }
+    }
+    if let Some(ObjectType::Dictionary(root)) = doc.objects.get_mut(&root) {
+        root.add_entry("ACAD_IMAGE_DICT", names.handle);
+    }
+    doc.objects.insert(names.handle, ObjectType::Dictionary(names));
+    let images: Vec<Handle> = doc.entities().filter(|e| matches!(e, EntityType::RasterImage(_))).map(|e| e.common().handle).collect();
+    for image in images {
+        let mut reactor = ImageDefinitionReactor::new(image);
+        (reactor.handle, reactor.owner) = (doc.allocate_handle(), image);
+        if let Some(EntityType::RasterImage(i)) = doc.get_entity_mut(image) {
+            i.definition_reactor_handle = Some(reactor.handle);
+        }
+        doc.objects.insert(reactor.handle, ObjectType::ImageDefinitionReactor(reactor));
+    }
+}
+
+/// Pages as one drawing of AutoCAD 2004 in millimetres, side by side in model space as
+/// [`openecraft_core::dxf::pages_dxf_with`] draws them (`blocks`: the symbols as block references).
+pub fn pages_drawing(prj: &Project, an: &openecraft_core::analysis::Analysis, pages: &[usize], blocks: bool) -> Result<CadDocument, String> {
+    let dxf = openecraft_core::dxf::pages_dxf_with(prj, an, pages, blocks);
+    drawing_2004(dxf)
+}
+
 /// The page `page` in the coordinates of its reference drawing `id` as a drawing of
 /// AutoCAD 2004 ([`openecraft_core::dxf::page_dxf_in_reference`]).
 pub fn reference_drawing(prj: &Project, an: &openecraft_core::analysis::Analysis, page: usize, id: u64, with_reference: bool, blocks: bool) -> Result<CadDocument, String> {
     let dxf = openecraft_core::dxf::page_dxf_in_reference(prj, an, page, id, with_reference, blocks)?;
-    let mut doc = DxfReader::from_reader(Cursor::new(dxf.into_bytes())).and_then(|r| r.read()).map_err(|e| tr_fmt!("DXF export failed: {}", e))?;
-    doc.version = VERSION;
-    (doc.header.insertion_units, doc.header.measurement) = (4, 1);
-    Ok(doc)
+    drawing_2004(dxf)
 }
 
 /// [`reference_drawing`] as a DWG file.
@@ -308,18 +353,32 @@ pub fn sheets_dxf(prj: &Project, an: &openecraft_core::analysis::Analysis, pages
 }
 
 /// A drawing as an ASCII DXF file: characters beyond ASCII as `\U+XXXX`, so the text
-/// means the same in the code page the drawing names.
+/// means the same in the code page the drawing names. The blanks at the ends of a text
+/// (group code 1) are written as their code too: readers trim the values.
 pub fn ascii_dxf(doc: &CadDocument) -> Result<String, String> {
     let dxf = written_dxf(doc).map_err(|e| tr_fmt!("DXF export failed: {}", e))?;
     let mut out = String::with_capacity(dxf.len());
-    for c in dxf.chars() {
-        if c.is_ascii() {
-            out.push(c);
-        } else {
-            for unit in c.encode_utf16(&mut [0; 2]) {
-                out.push_str(&format!("\\U+{unit:04X}"));
+    let mut lines = dxf.lines();
+    while let Some(code) = lines.next() {
+        out.push_str(code);
+        out.push('\n');
+        let Some(value) = lines.next() else { break };
+        let body = value.trim_matches(' ');
+        let blanks = |n: usize| if code.trim() == "1" && !body.is_empty() { "\\U+0020".repeat(n) } else { " ".repeat(n) };
+        out.push_str(&blanks(value.len() - value.trim_start_matches(' ').len()));
+        for c in body.chars() {
+            if c.is_ascii() {
+                out.push(c);
+            } else {
+                for unit in c.encode_utf16(&mut [0; 2]) {
+                    out.push_str(&format!("\\U+{unit:04X}"));
+                }
             }
         }
+        if !body.is_empty() {
+            out.push_str(&blanks(value.len() - value.trim_end_matches(' ').len()));
+        }
+        out.push('\n');
     }
     Ok(out)
 }

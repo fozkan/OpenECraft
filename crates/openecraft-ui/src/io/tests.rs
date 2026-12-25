@@ -404,3 +404,40 @@ fn the_worker_of_the_private_file_system_is_asked_for_by_the_build() {
     assert_eq!(opfs_script(Some(" ")), "opfs.js");
     assert_eq!(opfs_script(None), "opfs.js");
 }
+
+#[test]
+fn files_beside_a_saved_one_replace_no_other_file() {
+    let dir = std::env::temp_dir().join(format!("openecraft-ui-beside-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("part_1.png"), b"of the user").unwrap();
+    let save = || {
+        write_with_files(&dir.join("part.dxf"), |stem, taken| {
+            let name = (1..).map(|i| format!("{stem}_{i}.png")).find(|name| !taken(name, b"picture")).unwrap();
+            Ok(FileSet { content: name.clone().into_bytes(), beside: vec![(name, b"picture".to_vec())] })
+        })
+    };
+    // Saved again, its own file is no other one.
+    for _ in 0..2 {
+        save().unwrap();
+        assert_eq!(std::fs::read(dir.join("part.dxf")).unwrap(), b"part_2.png");
+    }
+    assert_eq!(std::fs::read(dir.join("part_1.png")).unwrap(), b"of the user");
+    assert_eq!(std::fs::read(dir.join("part_2.png")).unwrap(), b"picture");
+    assert!(!dir.join("part_3.png").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn only_files_of_the_same_folder_are_read_beside_one() {
+    let dir = std::env::temp_dir().join(format!("openecraft-ui-read-beside-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    std::fs::write(dir.join("logo.png"), b"picture").unwrap();
+    std::fs::write(dir.join("sub/part.dxf"), b"").unwrap();
+    let read = |drawing: &str, name: &str, max| read_beside(&dir.join(drawing).to_string_lossy(), name, max);
+    assert_eq!(read("part.dxf", "logo.png", 7).as_deref(), Some(&b"picture"[..]));
+    assert_eq!(read("part.dxf", "logo.png", 6), None);
+    assert_eq!(read("sub/part.dxf", "logo.png", 7), None);
+    assert_eq!(read("sub/part.dxf", "../logo.png", 7), None);
+    assert_eq!(read("part.dxf", "sub", 7), None);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

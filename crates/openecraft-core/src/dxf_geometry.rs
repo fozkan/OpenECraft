@@ -3,16 +3,26 @@
 //! reference drawings (`crate::ref_drawing`) and by the DXF import of `openecraft-dxf`.
 
 use openecraft_i18n::{tr, tr_fmt};
-use crate::dxf_header::{BRIDGE_LAYER, GRAPHIC_BLOCK, LOGIC_LAYER, MARKER_BLOCKS, VIRTUAL_LAYER};
+use crate::dxf_header::{BRIDGE_LAYER, LOGIC_LAYER, MARKER_BLOCKS, VIRTUAL_LAYER};
 use crate::geom::{p, P, GRID, R};
 use crate::model::symlib::{SymbolProperties, UserPin, UserSymbol};
-use crate::symbols::{Anchor, BlockAlign, BlockRow, LabelSide, PictureSource, PortKind, Prim, PropertyBlock};
+use crate::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, LabelSide, PictureSource, PortKind, Prim, PropertyBlock};
 use crate::symlib::{self, inputs::moved_fields, translate};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+/// The look an object of a CAD drawing has of its own: colour, line width (mm) and fill (SOLID).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Look {
+    pub color: Option<[u8; 3]>,
+    pub width: f32,
+    pub fill: bool,
+}
 
 /// Drawing elements in DXF coordinates (y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Geo {
+    /// A line, outline or circle with the look its entity gives it (symbols only; the page import ignores it).
+    Styled(Box<Geo>, Look),
     Line(P, P, bool),
     /// Straight segments through the points, closed back to the first.
     Poly(Vec<P>, bool, bool),
@@ -21,7 +31,25 @@ pub enum Geo {
     Arc(P, f32, f32, f32, bool),
     /// Centre, end of the major axis from the centre and the ratio of the minor axis.
     Ellipse(P, P, f32, bool),
-    Text { pos: P, text: String, height: f32, angle: f32, align: Anchor },
+    Text { pos: P, text: String, height: f32, angle: f32, align: Anchor, color: Option<[u8; 3]> },
+}
+
+impl Geo {
+    /// The look of the element (none for an element without one).
+    pub fn look(&self) -> Look {
+        match self {
+            Geo::Styled(_, look) => *look,
+            _ => Look::default(),
+        }
+    }
+
+    /// The element without its look.
+    pub fn plain(self) -> Geo {
+        match self {
+            Geo::Styled(g, _) => g.plain(),
+            g => g,
+        }
+    }
 }
 
 /// A layer of the drawing's layer table.
@@ -42,6 +70,10 @@ pub struct Drawing {
     pub entities: Vec<Entity>,
     pub blocks: HashMap<String, (P, Vec<Entity>)>,
     pub layers: Vec<DxfLayer>,
+    /// The colour and line width of the layers as the CAD program shows them; none for black or white.
+    pub looks: HashMap<String, Look>,
+    /// The picture files of the IMAGEDEF objects by handle.
+    pub picture_files: HashMap<String, String>,
     /// Drawing units in mm ($INSUNITS), 1 if unknown.
     pub unit: f32,
 }
@@ -100,18 +132,28 @@ pub fn parse(text: &str) -> Result<Drawing, String> {
             "ENDSEC" => section.clear(),
             // Off (negative colour) or frozen layers are hidden, locked ones locked;
             // 290 = 0: not plotted.
-            "LAYER" if section == "TABLES" => d.layers.push(DxfLayer {
+            "LAYER" if section == "TABLES" => {
+                let own = get(&ent, 420).map_or_else(|| vec![(62, (num(&ent, 62, 7.0).abs()).to_string())], |v| vec![(420, v.to_string())]);
+                let color = colour_of(&own).filter(|c| *c != [255, 255, 255]);
+                d.looks.insert(get(&ent, 2).unwrap_or_default().to_string(), Look { color, width: lineweight(&ent), fill: false });
+                d.layers.push(DxfLayer {
                 name: get(&ent, 2).unwrap_or_default().to_string(),
                 visible: num(&ent, 62, 7.0) >= 0.0 && num(&ent, 70, 0.0) as i32 & 1 == 0,
                 locked: num(&ent, 70, 0.0) as i32 & 4 != 0,
                 print: get(&ent, 290) != Some("0"),
                 color: layer_color(&ent),
                 weight: Some(num(&ent, 370, -3.0)).filter(|w| *w > 0.0).map(|w| w / 100.0),
-            }),
+                });
+            }
             "BLOCK" if section == "BLOCKS" => block = Some((get(&ent, 2).unwrap_or_default().to_string(), point(&ent, 10), Vec::new())),
             "ENDBLK" => {
                 if let Some((name, base, ents)) = block.take() {
                     d.blocks.insert(name, (base, ents));
+                }
+            }
+            "IMAGEDEF" if section == "OBJECTS" => {
+                if let (Some(handle), Some(file)) = (get(&ent, 5), get(&ent, 1)) {
+                    d.picture_files.insert(handle.to_uppercase(), file.to_string());
                 }
             }
             _ if section == "ENTITIES" => d.entities.push(ent),
@@ -165,13 +207,23 @@ pub fn dashed(e: &Entity) -> bool {
 /// DXF text codes: `\P` line breaks, `%%c` diameter, `%%d` degree, `%%p` plus/minus,
 /// `\U+00B0` characters; MTEXT formatting (`{\fArial;…}`, `\H2.5;`) is dropped.
 pub fn clean_text(s: &str) -> String {
+    clean_codes(s, false)
+}
+
+/// The text of a TEXT object of a symbol: the codes of [`clean_text`], but angle brackets are characters (a token such as
+/// `<DEVICE TAG>`) and the blanks at its ends stay.
+pub fn clean_entity_text(s: &str) -> String {
+    clean_codes(s, true)
+}
+
+fn clean_codes(s: &str, entity: bool) -> String {
     let s = s.replace("%%c", "Ø").replace("%%C", "Ø").replace("%%d", "°").replace("%%D", "°").replace("%%p", "±").replace("%%P", "±");
     let chars: Vec<char> = s.chars().collect();
     let mut out = String::new();
     let mut i = 0;
     while i < chars.len() {
         match chars[i] {
-            '{' | '}' => i += 1,
+            '{' | '}' if !entity => i += 1,
             '\\' if i + 1 < chars.len() => {
                 let c = chars[i + 1];
                 match c {
@@ -180,9 +232,18 @@ pub fn clean_text(s: &str) -> String {
                         i += 2;
                     }
                     'U' | 'u' if chars.get(i + 2) == Some(&'+') => {
-                        let hex: String = chars[i + 3..(i + 7).min(chars.len())].iter().collect();
-                        if let Some(ch) = u32::from_str_radix(&hex, 16).ok().and_then(char::from_u32) {
+                        let unit = |at: usize| {
+                            let code = chars.get(at..at + 7).filter(|c| c[0] == '\\' && matches!(c[1], 'U' | 'u') && c[2] == '+')?;
+                            u16::from_str_radix(&code[3..].iter().collect::<String>(), 16).ok()
+                        };
+                        let one = unit(i).and_then(|u| char::from_u32(u.into()));
+                        // A character beyond U+FFFF is two codes, a surrogate pair.
+                        let pair = || char::decode_utf16([unit(i)?, unit(i + 7)?]).next()?.ok();
+                        if let Some(ch) = one {
                             out.push(ch);
+                        } else if let Some(ch) = pair() {
+                            out.push(ch);
+                            i += 7;
                         }
                         i += 7;
                     }
@@ -207,7 +268,158 @@ pub fn clean_text(s: &str) -> String {
             }
         }
     }
-    out.trim().to_string()
+    if entity { out } else { out.trim().to_string() }
+}
+
+/// A position written with four decimals, read to the micrometre (the baseline of a text moves by its rounding).
+fn round_mm(q: P) -> P {
+    p((q.x * 1000.0).round() / 1000.0, (q.y * 1000.0).round() / 1000.0)
+}
+
+/// The colour an object holds of its own (true colour, group 420); none when it is by layer.
+/// A boundary path of a HATCH: vertices with their bulges, a circle, or points along its edges.
+enum HatchPath {
+    Outline(Vec<(P, f32)>),
+    Circle(P, f32),
+    Ellipse(P, P, f32),
+    Points(Vec<P>),
+}
+
+/// Reads the codes of a HATCH in their order; a code that is not asked for is passed over.
+struct Codes<'a> {
+    e: &'a Entity,
+    at: usize,
+}
+
+impl Codes<'_> {
+    fn take(&mut self, code: i32) -> Option<&str> {
+        while self.at < self.e.len() {
+            let (c, v) = &self.e[self.at];
+            self.at += 1;
+            if *c == code {
+                return Some(v);
+            }
+        }
+        None
+    }
+
+    fn f(&mut self, code: i32) -> Option<f32> {
+        self.take(code)?.parse().ok().filter(|v: &f32| v.is_finite())
+    }
+
+    fn int(&mut self, code: i32) -> Option<i32> {
+        self.take(code)?.parse().ok()
+    }
+}
+
+/// The points of a curved edge of a HATCH in the direction of its boundary. `points` gives them counterclockwise from an
+/// angle; a clockwise edge counts its angles clockwise.
+fn edge_points(start: f32, sweep: f32, clockwise: bool, points: impl Fn(f32) -> Vec<P>) -> Vec<P> {
+    if !clockwise {
+        return points(start);
+    }
+    let mut pts = points(-start - sweep);
+    pts.reverse();
+    pts
+}
+
+/// The boundary paths of a HATCH: polyline paths (92 with bit 2) and edge paths of lines and arcs
+/// (ellipses and splines leave the whole HATCH out).
+fn hatch_paths(e: &Entity) -> Option<Vec<HatchPath>> {
+    let mut c = Codes { e, at: 0 };
+    let n = c.int(91)?;
+    let mut out = Vec::new();
+    for _ in 0..n {
+        let kind = c.int(92)?;
+        if kind & 2 != 0 {
+            let bulged = c.int(72)? != 0;
+            c.int(73)?;
+            let k = c.int(93)?;
+            let mut v = Vec::new();
+            for _ in 0..k {
+                let q = p(c.f(10)?, c.f(20)?);
+                let b = if bulged { c.f(42)? } else { 0.0 };
+                v.push((q, b));
+            }
+            out.push(HatchPath::Outline(v));
+            continue;
+        }
+        let k = c.int(93)?;
+        let mut pts: Vec<P> = Vec::new();
+        for _ in 0..k {
+            match c.int(72)? {
+                1 => {
+                    let (a, b) = (p(c.f(10)?, c.f(20)?), p(c.f(11)?, c.f(21)?));
+                    pts.extend([a, b]);
+                }
+                2 => {
+                    let (centre, r) = (p(c.f(10)?, c.f(20)?), c.f(40)?);
+                    let (start, end) = (c.f(50)?, c.f(51)?);
+                    let clockwise = c.int(73)? == 0;
+                    let sweep = (end - start).rem_euclid(360.0);
+                    if k == 1 && sweep == 0.0 {
+                        out.push(HatchPath::Circle(centre, r));
+                        pts.clear();
+                        break;
+                    }
+                    let sweep = if sweep == 0.0 { 360.0 } else { sweep };
+                    pts.extend(edge_points(start, sweep, clockwise, |from| arc_points(centre, r, from, from + sweep)));
+                }
+                3 => {
+                    let (centre, major, ratio) = (p(c.f(10)?, c.f(20)?), p(c.f(11)?, c.f(21)?), c.f(40)?);
+                    let (start, end) = (c.f(50)?, c.f(51)?);
+                    let clockwise = c.int(73)? == 0;
+                    let sweep = (end - start).rem_euclid(360.0);
+                    let full = sweep == 0.0;
+                    if k == 1 && full {
+                        out.push(HatchPath::Ellipse(centre, major, ratio));
+                        pts.clear();
+                        break;
+                    }
+                    let sweep = if full { 360.0 } else { sweep };
+                    pts.extend(edge_points(start, sweep, clockwise, |from| ellipse_points(centre, major, ratio, from.to_radians(), sweep.to_radians())));
+                }
+                _ => return None,
+            }
+        }
+        if !pts.is_empty() {
+            out.push(HatchPath::Points(pts));
+        }
+    }
+    Some(out)
+}
+
+/// The elements of a HATCH's boundaries; false when it has a boundary of another kind.
+fn hatch_geo(e: &Entity, dash: bool, geo: &mut Vec<Geo>) -> bool {
+    let Some(paths) = hatch_paths(e) else { return false };
+    for path in paths {
+        match path {
+            HatchPath::Circle(c, r) => geo.push(Geo::Circle(c, r, dash)),
+            HatchPath::Ellipse(c, m, ratio) => geo.push(Geo::Ellipse(c, m, ratio, dash)),
+            HatchPath::Points(pts) => polyline(geo, &pts, true, dash),
+            HatchPath::Outline(v) => closed_outline(geo, &v, dash),
+        }
+    }
+    true
+}
+
+/// The line width of an entity (370, in 1/100 mm); none when ByLayer or ByBlock.
+fn lineweight(e: &Entity) -> f32 {
+    let v = num(e, 370, -3.0);
+    if v >= 0.0 { v / 100.0 } else { 0.0 }
+}
+
+fn colour_of(e: &Entity) -> Option<[u8; 3]> {
+    let v = num(e, 420, -1.0);
+    if v >= 0.0 {
+        let v = v as u32;
+        return Some([(v >> 16) as u8, (v >> 8) as u8, v as u8]);
+    }
+    // A colour index of the CAD program (62): 0 by block, 256 by layer and 7 (black or white) are the layer's colour.
+    match num(e, 62, 0.0) as u8 {
+        index @ (1..=6 | 8..=255) if num(e, 62, 0.0) < 256.0 => Some(crate::graphics::aci_rgb(index)),
+        _ => None,
+    }
 }
 
 /// The colour of a layer: its true colour (420), else the colours of the AutoCAD colour
@@ -297,6 +509,35 @@ fn bulge_polyline_wide(out: &mut Vec<Geo>, v: &[(P, f32)], closed: bool, width: 
         out.extend(bulge_arc(a, b, bulge, dash));
     }
     polyline(out, &run, false, dash);
+}
+
+/// A closed outline through vertices with the bulges of their segments in one piece: a circle (two half circles) or a polygon.
+fn closed_outline(out: &mut Vec<Geo>, v: &[(P, f32)], dash: bool) {
+    match v {
+        [(a, ba), (b, bb)] if (ba.abs() - 1.0).abs() < 1e-3 && (ba - bb).abs() < 1e-3 => out.push(Geo::Circle((*a + *b) * 0.5, a.dist(*b) / 2.0, dash)),
+        _ => polyline(out, &bulge_points(v), true, dash),
+    }
+}
+
+/// The points of a closed outline through vertices with the bulges of their segments, its arcs as points.
+fn bulge_points(v: &[(P, f32)]) -> Vec<P> {
+    let mut pts = Vec::new();
+    for (i, &(a, bulge)) in v.iter().enumerate() {
+        let b = v[(i + 1) % v.len()].0;
+        pts.push(a);
+        if bulge == 0.0 {
+            continue;
+        }
+        if let Some(Geo::Arc(c, r, start, sweep, _)) = bulge_arc(a, b, bulge, false) {
+            let mut arc = arc_points(c, r, start, start + sweep);
+            if bulge < 0.0 {
+                arc.reverse();
+            }
+            // The ends of the arc are the vertices.
+            pts.extend_from_slice(&arc[1..arc.len() - 1]);
+        }
+    }
+    pts
 }
 
 /// The arc from `a` to `b` of a bulge.
@@ -449,10 +690,11 @@ impl Tf {
                     self.geo(Geo::Poly(pts, true, dash))
                 }
             },
-            Geo::Text { pos, text, height, angle, align } => {
+            Geo::Text { pos, text, height, angle, align, color } => {
                 let (angle, height) = self.text(angle, height);
-                Geo::Text { pos: self.apply(pos), text, height, angle, align }
+                Geo::Text { pos: self.apply(pos), text, height, angle, align, color }
             }
+            Geo::Styled(g, look) => Geo::Styled(Box::new(self.geo(*g)), look),
         }
     }
 
@@ -483,17 +725,53 @@ type Ends = [(i64, i64); 2];
 /// What reading an object costs of the work allowed for the drawing of a symbol, besides its size.
 const OBJECT_WORK: usize = 20;
 
-/// The elements of `ents` with their layers; those on layer 0 take `layer0`, the layer
-/// of the block reference around them (0 at the top).
-pub fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
+/// The elements of `ents` with their layers and their look ([`Geo::Styled`]); those on layer 0 take
+/// `layer0`, the layer of the block reference around them (0 at the top). A closed polyline with arcs is one outline.
+pub fn entities_looked(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
     let mut work = usize::MAX;
-    entities_within(d, ents, tf, depth, layer0, out, skipped, &mut work);
+    entities_within(d, ents, tf, depth, layer0, out, skipped, &mut work, Reading::Whole);
 }
 
-/// [`entities`] that stops when `work` is used up (0): every object read takes from it, by its size too, whether it
-/// draws anything or not.
+/// [`entities_looked`] without the look, a closed polyline with arcs as its lines and arcs.
+pub fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>) {
+    let (from, mut work) = (out.len(), usize::MAX);
+    entities_within(d, ents, tf, depth, layer0, out, skipped, &mut work, Reading::Parts);
+    let plain: Vec<(String, Geo)> = out.drain(from..).map(|(layer, g)| (layer, g.plain())).collect();
+    out.extend(plain);
+}
+
+/// How [`entities_within`] gives the objects of a drawing.
+#[derive(Clone, Copy, PartialEq)]
+enum Reading {
+    /// A closed polyline with arcs as its lines and arcs.
+    Parts,
+    /// A closed polyline with arcs as one outline.
+    Whole,
+    /// [`Reading::Whole`] for a symbol, which has no layers: the objects take the colour and line width of theirs.
+    Symbol,
+}
+
+/// The colour and line width of an object. Those by layer are none, except for a symbol: there the layer gives them,
+/// unless it is one of our own drawings (`OEC_`), whose colours are not those of the graphics.
+fn look_of(d: &Drawing, e: &Entity, layer: &str, reading: Reading) -> (Option<[u8; 3]>, f32) {
+    let (mut color, mut width) = (colour_of(e), lineweight(e));
+    let of_layer = d.looks.get(layer).filter(|_| reading == Reading::Symbol && !layer.starts_with("OEC_"));
+    if let Some(look) = of_layer {
+        if get(e, 420).is_none() && matches!(num(e, 62, 256.0) as i32, 0 | 256) {
+            color = look.color;
+        }
+        if matches!(num(e, 370, -1.0) as i32, -1 | -2) {
+            width = look.width;
+        }
+    }
+    (color, width)
+}
+
+/// [`entities_looked`] that stops when `work` is used up (0): every object read takes from it, by its size too, whether
+/// it draws anything or not. `reading`: what becomes of outlines and layers.
 #[allow(clippy::too_many_arguments)]
-fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>, work: &mut usize) {
+fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str, out: &mut Vec<(String, Geo)>, skipped: &mut BTreeSet<String>, work: &mut usize, reading: Reading) {
+    let whole = reading != Reading::Parts;
     let size = |e: &Entity| e.iter().map(|(_, v)| v.len() + 8).sum::<usize>() / 16;
     let mut k = 0;
     while k < ents.len() {
@@ -508,13 +786,19 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
             own => own,
         };
         let dash = dashed(e);
+        let (color, width) = look_of(d, e, layer, reading);
         let mut geo = Vec::new();
         match kind {
             "LINE" => geo.push(Geo::Line(point(e, 10), point(e, 11), dash)),
             "LWPOLYLINE" => {
                 // Its width: constant (43) or that of the first vertex (40, as DWG files give it).
                 let width = num(e, 43, 0.0).max(num(e, 40, 0.0));
-                bulge_polyline_wide(&mut geo, &bulged(e), num(e, 70, 0.0) as i32 & 1 == 1, width, dash)
+                let (v, closed) = (bulged(e), num(e, 70, 0.0) as i32 & 1 == 1);
+                if whole && closed && width <= 0.0 {
+                    closed_outline(&mut geo, &v, dash);
+                } else {
+                    bulge_polyline_wide(&mut geo, &v, closed, width, dash);
+                }
             }
             "POLYLINE" => {
                 let closed = num(e, 70, 0.0) as i32 & 1 == 1;
@@ -527,7 +811,12 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 if k + 1 < ents.len() && ents[k + 1][0].1 == "SEQEND" {
                     k += 1;
                 }
-                bulge_polyline_wide(&mut geo, &pts, closed, num(e, 40, 0.0), dash);
+                let width = num(e, 40, 0.0);
+                if whole && closed && width <= 0.0 {
+                    closed_outline(&mut geo, &pts, dash);
+                } else {
+                    bulge_polyline_wide(&mut geo, &pts, closed, width, dash);
+                }
             }
             "CIRCLE" => geo.push(Geo::Circle(point(e, 10), num(e, 40, 0.0), dash)),
             "ARC" => {
@@ -554,7 +843,11 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 polyline(&mut geo, &pts, !curve && num(e, 70, 0.0) as i32 & 1 == 1, dash);
             }
             "SOLID" | "TRACE" | "3DFACE" => {
-                let pts = [point(e, 10), point(e, 11), point(e, 13), point(e, 12)];
+                // A triangle is written with its last corner twice.
+                let mut pts = vec![point(e, 10), point(e, 11), point(e, 13), point(e, 12)];
+                if pts[2] == pts[3] {
+                    pts.pop();
+                }
                 polyline(&mut geo, &pts, true, dash);
             }
             // Invisible attributes are data, not drawing.
@@ -564,14 +857,14 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 // Attributes keep their vertical alignment in 74 (73 is their field length).
                 let aligned = num(e, 72, 0.0) != 0.0 || num(e, if kind == "TEXT" { 73 } else { 74 }, 0.0) != 0.0;
                 let base = if aligned && get(e, 11).is_some() { point(e, 11) } else { point(e, 10) };
-                let text = clean_text(get(e, 1).unwrap_or(""));
+                let text = clean_entity_text(get(e, 1).unwrap_or(""));
                 if !text.is_empty() {
                     let align = match num(e, 72, 0.0) as i32 {
                         1 | 4 => Anchor::Center,
                         2 => Anchor::Right,
                         _ => Anchor::Left,
                     };
-                    geo.push(Geo::Text { pos: p(base.x, base.y + h / 2.0), text, height: h, angle: num(e, 50, 0.0), align });
+                    geo.push(Geo::Text { pos: p(base.x, base.y + h / 2.0), text, height: h, angle: num(e, 50, 0.0), align, color });
                 }
             }
             "MTEXT" => {
@@ -586,7 +879,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                         7..=9 => at.y + h / 2.0 + (text.lines().count().max(1) - 1) as f32 * h * 1.4,
                         _ => at.y - h / 2.0,
                     };
-                    geo.push(Geo::Text { pos: p(at.x, y), text, height: h, angle: num(e, 50, 0.0), align: Anchor::Left });
+                    geo.push(Geo::Text { pos: p(at.x, y), text, height: h, angle: num(e, 50, 0.0), align: Anchor::Left, color });
                 }
             }
             // The settings of the drawing of a symbol are data too, with the marker they show.
@@ -604,15 +897,22 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                     // The block's base point lies at the insertion point.
                     let shift = Tf { at: p(-base.x, -base.y), ..Tf::ID };
                     let inner = shift.then(&local).then(&tf);
-                    entities_within(d, block, inner, depth + 1, layer, out, skipped, work);
+                    entities_within(d, block, inner, depth + 1, layer, out, skipped, work, reading);
                 }
             }
             "VERTEX" | "SEQEND" | "ATTDEF" | "POINT" | "VIEWPORT" => {}
+            "HATCH" => {
+                if !hatch_geo(e, dash, &mut geo) {
+                    skipped.insert(kind.to_string());
+                }
+            }
             other => {
                 skipped.insert(other.to_string());
             }
         }
+        let look = Look { color, width, fill: kind == "SOLID" || (kind == "HATCH" && get(e, 2) == Some("SOLID")) };
         for g in geo {
+            let g = if matches!(g, Geo::Text { .. }) { g } else { Geo::Styled(Box::new(g), look) };
             out.push((layer.to_string(), tf.geo(g)));
         }
         k += 1;
@@ -637,12 +937,18 @@ pub fn geometry(text: &str) -> Result<Decoded, String> {
 /// symbol, `scale` sizes the circles and texts; curves become polylines.
 pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
     match g {
+        Geo::Styled(g, look) => match symbol_prim(*g, local, scale) {
+            Prim::Line { a, b, dashed, .. } => Prim::Line { a, b, dashed, color: look.color, width: look.width },
+            Prim::Poly { pts, closed, .. } => Prim::Poly { pts, closed, fill: look.fill, color: look.color, width: look.width },
+            Prim::Circle { c, r, .. } => Prim::Circle { c, r, fill: look.fill, color: look.color },
+            prim => prim,
+        },
         Geo::Line(a, b, dashed) => Prim::Line { a: local(a), b: local(b), dashed, color: None, width: 0.0 },
         Geo::Poly(pts, closed, _) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false, color: None, width: 0.0 },
         Geo::Circle(c, r, _) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None },
         Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false, color: None, width: 0.0 },
         Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false, color: None, width: 0.0 },
-        Geo::Text { pos, text, height, angle, align } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color: None },
+        Geo::Text { pos, text, height, angle, align, color } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color },
     }
 }
 
@@ -658,7 +964,7 @@ fn own_prim(g: Geo) -> Prim {
     if let (Prim::Text { pos, size, angle, .. }, Some((base, height))) = (&mut prim, base) {
         *size = height.max(0.1);
         let down = p(0.0, *size * crate::draw::baseline(crate::model::VAnchor::Middle));
-        *pos = page(base) - down.turned(angle.unwrap_or_default());
+        *pos = round_mm(page(base) - down.turned(angle.unwrap_or_default()));
     }
     prim
 }
@@ -872,12 +1178,75 @@ fn is_finite(prim: &Prim) -> bool {
     }
 }
 
+/// Whether the corners of two closed outlines are the same, whatever corner they begin at and way round they run.
+pub fn same_ring(a: &[P], b: &[P]) -> bool {
+    let near = |p: P, q: P| p.dist(q) < 0.01;
+    let n = a.len();
+    n == b.len()
+        && (0..n).filter(|&k| near(a[0], b[k])).any(|k| {
+            (0..n).all(|i| near(a[i], b[(k + i) % n])) || (0..n).all(|i| near(a[i], b[(k + n - i) % n]))
+        })
+}
+
+/// Whether two graphics have the same closed outline, whatever corner it begins at and way round it runs.
+fn same_outline(a: &Prim, b: &Prim) -> bool {
+    let near = |p: P, q: P| p.dist(q) < 0.01;
+    match (a, b) {
+        (Prim::Circle { c, r, .. }, Prim::Circle { c: d, r: s, .. }) => near(*c, *d) && (r - s).abs() < 0.01,
+        (Prim::Poly { pts: a, closed: true, .. }, Prim::Poly { pts: b, closed: true, .. }) => same_ring(a, b),
+        _ => false,
+    }
+}
+
+/// A CAD drawing holds a filled shape as its outline and a hatch in it, a symbol as one graphic: the outline goes into
+/// the fill drawn over it, which keeps its place in the order and its colour and takes the line width of the outline. An
+/// outline drawn over a fill stays: it shows in its own colour and width.
+fn merge_fills(prims: &mut Vec<Prim>) {
+    let outline = |i: usize| match &prims[i] {
+        Prim::Circle { c, r, fill, .. } => Some((c.x - r, *fill)),
+        Prim::Poly { pts, closed: true, fill, .. } => Some((pts.iter().map(|q| q.x).reduce(f32::min)?, *fill)),
+        _ => None,
+    };
+    let merged = outlines_of_fills(prims.len(), outline, |a, b| same_outline(&prims[a], &prims[b]));
+    for (&outline, &fill) in &merged {
+        let of_outline = if let Prim::Poly { width, .. } = &prims[outline] { *width } else { 0.0 };
+        if let Prim::Poly { width, .. } = &mut prims[fill] {
+            *width = width.max(of_outline);
+        }
+    }
+    let mut i = 0;
+    prims.retain(|_| {
+        i += 1;
+        !merged.contains_key(&(i - 1))
+    });
+}
+
+/// The outlines among `n` graphics that a fill of the same boundary is drawn over, each with that fill. `outline`: the
+/// left edge of a closed graphic and whether it is filled; `same`: whether two graphics have the same boundary.
+pub fn outlines_of_fills(n: usize, outline: impl Fn(usize) -> Option<(f32, bool)>, same: impl Fn(usize, usize) -> bool) -> BTreeMap<usize, usize> {
+    let closed: Vec<(usize, f32, bool)> = (0..n).filter_map(|i| outline(i).map(|(x, fill)| (i, x, fill))).collect();
+    // By their left edge, so that a fill is compared with the outlines beside it only.
+    let mut outlines: Vec<(f32, usize)> = closed.iter().filter(|c| !c.2).map(|c| (c.1, c.0)).collect();
+    outlines.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut merged = BTreeMap::new();
+    for &(fill, x, _) in closed.iter().filter(|c| c.2) {
+        let from = outlines.partition_point(|o| o.0 < x - 0.02);
+        let mut beside = outlines[from..].iter().take_while(|o| o.0 <= x + 0.02).map(|o| o.1);
+        if let Some(outline) = beside.find(|o| *o < fill && !merged.contains_key(o) && same(fill, *o)) {
+            merged.insert(outline, fill);
+        }
+    }
+    merged
+}
+
 /// The graphics of a symbol in the order of the drawing, and what is read of it on the way.
 struct Graphics<'a> {
     d: &'a Drawing,
     prims: Vec<Prim>,
     /// Plain objects not read yet: a polyline and its vertices are read together.
     plain: Vec<Entity>,
+    /// The IMAGE objects among `prims` with their files: the IMAGES field of the symbol has the pictures.
+    placed: Vec<(usize, String)>,
     skipped: usize,
     work: usize,
 }
@@ -888,7 +1257,7 @@ impl Graphics<'_> {
         let ents = std::mem::take(&mut self.plain);
         let (mut geo, mut types) = (Vec::new(), BTreeSet::new());
         let unit = Tf::new(self.d.unit, self.d.unit, 0.0, p(0.0, 0.0));
-        entities_within(self.d, &ents, unit, 0, "0", &mut geo, &mut types, &mut self.work);
+        entities_within(self.d, &ents, unit, 0, "0", &mut geo, &mut types, &mut self.work, Reading::Symbol);
         self.skipped += ents.iter().filter(|e| get(e, 0).is_some_and(|t| types.contains(t))).count();
         for prim in geo.into_iter().map(|(_, g)| own_prim(g)) {
             if is_finite(&prim) {
@@ -896,6 +1265,22 @@ impl Graphics<'_> {
             } else {
                 self.skipped += 1;
             }
+        }
+    }
+
+    /// An IMAGE object: its place here, its picture follows from the symbol's fields.
+    fn push_image(&mut self, e: &Entity) {
+        let Some(file) = get(e, 340).and_then(|h| self.d.picture_files.get(&h.to_uppercase())) else {
+            self.skipped += 1;
+            return;
+        };
+        let (at, u, v, size) = (point(e, 10), point(e, 11), point(e, 12), point(e, 13));
+        let (right, up) = (u * size.x, v * size.y);
+        let corners = [at + up, at + right + up, at + right, at].map(|q| round_mm(p(q.x, -q.y) * self.d.unit));
+        let before = self.skipped;
+        self.push(Some(Prim::Image { name: String::new(), data: Default::default(), corners }));
+        if self.skipped == before {
+            self.placed.push((self.prims.len() - 1, file_name(&decoded(file))));
         }
     }
 
@@ -915,6 +1300,12 @@ impl Graphics<'_> {
 /// holds, the lines of [`BRIDGE_LAYER`] the bridges; other objects of their layers are the drawing of these. Such a
 /// drawing keeps its coordinates, any other has the least corner of its graphics at the origin.
 pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
+    symbol_parts_beside(text, |_| None)
+}
+
+/// [`symbol_parts`] with the PNG and JPEG pictures the drawing only names: `beside` gives the content of the file of a
+/// name (without its folder) next to the drawing.
+pub fn symbol_parts_beside(text: &str, beside: impl Fn(&str) -> Option<Vec<u8>>) -> Result<SymbolParts, String> {
     let too_many = || tr_fmt!("The drawing has more than {} objects", MAX_OBJECTS);
     if text.len() > MAX_SYMBOL_BYTES {
         return Err(tr_fmt!("The drawing has more than {} MB", MAX_SYMBOL_BYTES >> 20));
@@ -929,7 +1320,7 @@ pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
             return Err(tr_fmt!("The drawing refers to the block {}, which it does not define", name));
         }
     }
-    let mut graphics = Graphics { d: &d, prims: Vec::new(), plain: Vec::new(), skipped: 0, work: MAX_OBJECTS * OBJECT_WORK * 2 };
+    let mut graphics = Graphics { d: &d, prims: Vec::new(), plain: Vec::new(), placed: Vec::new(), skipped: 0, work: MAX_OBJECTS * OBJECT_WORK * 2 };
     let mut pin_objs: Vec<(usize, P, HashMap<String, String>)> = Vec::new();
     let mut lines: Vec<Entity> = Vec::new();
     let mut settings = HashMap::new();
@@ -955,20 +1346,9 @@ pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
             "OEC_TEXT" => graphics.push(text_field(at, &attribs_after(&d, &mut k))),
             "OEC_BLOCK" => graphics.push(property_block(at, &attribs_after(&d, &mut k))),
             "OEC_IMAGE" => graphics.push(picture(&attribs_after(&d, &mut k))),
-            name if name.starts_with(GRAPHIC_BLOCK) => {
-                let attribs = attribs_after(&d, &mut k);
-                // One turned or scaled in the CAD program is read as it is drawn.
-                let moved_only = num(e, 41, 1.0) == 1.0 && num(e, 42, 1.0) == 1.0 && num(e, 50, 0.0) == 0.0;
-                match read_measures::<Prim>(&field(&attribs, "PRIM")).filter(|_| moved_only) {
-                    Some(mut prim) => {
-                        translate(&mut prim, at);
-                        graphics.push(Some(prim));
-                    }
-                    None => graphics.plain.push(e.clone()),
-                }
-            }
             _ if layer == BRIDGE_LAYER && kind == "LINE" => lines.push(e.clone()),
             _ if layer == LOGIC_LAYER || layer == VIRTUAL_LAYER => {}
+            _ if kind == "IMAGE" => graphics.push_image(e),
             _ => graphics.plain.push(e.clone()),
         }
     }
@@ -1021,8 +1401,42 @@ pub fn symbol_parts(text: &str) -> Result<SymbolParts, String> {
     if graphics.work == 0 {
         return Err(too_many());
     }
-    out.prims = graphics.prims;
     out.skipped = graphics.skipped;
+    // The file beside the drawing is what the CAD program shows, also when it was replaced by another picture of its name.
+    // Without it the picture the symbol holds is taken.
+    let pictures: Vec<(String, String, String, Option<PictureSource>)> = read_setting(&field(&out.settings, "IMAGES")).unwrap_or_default();
+    for (i, file) in graphics.placed.into_iter().rev() {
+        let Prim::Image { corners, .. } = graphics.prims[i] else { continue };
+        let held = pictures.iter().find(|(f, ..)| f.eq_ignore_ascii_case(&file));
+        let placed = beside(&file)
+            .filter(|b| crate::graphics::image_pixels(b).is_some_and(|[w, h]| w > 0 && h > 0))
+            .map(|b| crate::model::document::Document::new(&file, &b).data);
+        let (name, data) = match (held, placed) {
+            (Some((_, name, data, _)), placed) if placed.as_ref().is_none_or(|p| **p == *data) => (name.clone(), data.clone().into()),
+            (_, Some(placed)) => (file, placed),
+            _ => {
+                graphics.prims.remove(i);
+                out.skipped += 1;
+                continue;
+            }
+        };
+        graphics.prims[i] = match held.and_then(|(.., source)| *source) {
+            Some(source) => Prim::PartPicture { source, name, data, corners },
+            None => Prim::Image { name, data, corners },
+        };
+    }
+    out.prims = graphics.prims.into_iter().map(token_prim).collect();
+    // The graphics of the GRAPHICS field go back to their positions in the list they were written from.
+    let mut kept: Vec<(usize, serde_json::Value)> = read_setting(&field(&out.settings, "GRAPHICS")).unwrap_or_default();
+    kept.sort_by_key(|(i, _)| *i);
+    for (i, value) in kept {
+        match read_measures::<Prim>(&value.to_string()) {
+            Some(prim) => out.prims.insert(i.min(out.prims.len()), prim),
+            None => out.skipped += 1,
+        }
+    }
+    // After the graphics above: their positions count the outlines too.
+    merge_fills(&mut out.prims);
     // Connection points taken out in the CAD program: the fields that show the others follow them.
     if out.places.iter().any(|(old, new)| old != new) {
         out.prims = out.prims.iter().filter_map(|prim| moved_fields(prim, &|i| out.places.get(&i).copied())).collect();
@@ -1073,6 +1487,60 @@ fn property_block(pos: P, attribs: &HashMap<String, String>) -> Option<Prim> {
         align: read_setting::<BlockAlign>(&text("ALIGN"))?,
         color: read_setting::<Option<[u8; 3]>>(&text("COLOR")).flatten(),
     }))
+}
+
+/// The text of a dynamic field as written in a TEXT object: its token, read back by [`token_prim`].
+pub(crate) fn field_token(kind: &FieldKind) -> String {
+    match kind {
+        FieldKind::Label => "<LABEL>".into(),
+        FieldKind::Tag => "<DEVICE TAG>".into(),
+        FieldKind::TagName => "<DEVICE NAME ONLY>".into(),
+        FieldKind::FunctionText => "<FUNCTION TEXT>".into(),
+        FieldKind::Pin(n) => format!("<CONNECTION POINT {n}>"),
+        FieldKind::Product(n) => format!("<PRODUCT DESIGNATION LEVELS {n}>"),
+    }
+}
+
+/// The text of a row of an attribute block as a TEXT object: the token of a property or field, the text itself.
+pub(crate) fn row_token(row: &BlockRow) -> String {
+    match row {
+        BlockRow::Property(key) => format!("<PROPERTY {key}>"),
+        BlockRow::Field(kind) => field_token(kind),
+        BlockRow::Text(text) => text.clone(),
+    }
+}
+
+/// A TEXT object whose whole text is a token becomes the field or property row it names; any other text stays text.
+fn token_prim(prim: Prim) -> Prim {
+    let Prim::Text { pos, text, size, anchor, angle, color } = prim else { return prim };
+    let inner = text.strip_prefix('<').and_then(|t| t.strip_suffix('>'));
+    let kind = match inner {
+        Some("LABEL") => FieldKind::Label,
+        Some("DEVICE TAG") => FieldKind::Tag,
+        Some("DEVICE NAME ONLY") => FieldKind::TagName,
+        Some("FUNCTION TEXT") => FieldKind::FunctionText,
+        Some(token) => {
+            if let Some(key) = token.strip_prefix("PROPERTY ") {
+                let rows = vec![BlockRow::Property(key.to_string())];
+                let angle = angle.unwrap_or_default();
+                return Prim::PropertyBlock(PropertyBlock { rows, pos, step: P::default(), size, anchor, angle, align: BlockAlign::Start, color });
+            }
+            if let Some(n) = token.strip_prefix("CONNECTION POINT ").and_then(|n| n.parse().ok()) {
+                FieldKind::Pin(n)
+            } else if let Some(n) = token.strip_prefix("PRODUCT DESIGNATION LEVELS ").and_then(|n| n.parse().ok()) {
+                FieldKind::Product(n)
+            } else {
+                return Prim::Text { pos, text, size, anchor, angle, color };
+            }
+        }
+        None => return Prim::Text { pos, text, size, anchor, angle, color },
+    };
+    Prim::Field { kind, pos, size, anchor, angle }
+}
+
+/// The file of a path, which a CAD program may have made absolute.
+fn file_name(path: &str) -> String {
+    path.rsplit(['/', '\\']).next().unwrap_or(path).to_string()
 }
 
 /// An image, or with a source a part picture, from the fields of its block `OEC_IMAGE`.

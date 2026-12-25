@@ -332,3 +332,103 @@ fn a_dwg_is_proposed_like_its_dxf() {
     assert_eq!((prj.pages[r.page].name.as_str(), prj.symbols[0].name.as_str(), prj.pages[r.page].symbols[0].tag.as_str()), ("2", "MOTOR", "-M1"));
     assert!(propose_drawing(&prj, b"AC1018 damaged", "x", 0, opts()).unwrap_err().contains("DWG"));
 }
+
+/// A file with the header of a PNG picture.
+fn png(w: u32, h: u32, len: usize) -> Vec<u8> {
+    let mut bytes = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+    bytes.extend(w.to_be_bytes().into_iter().chain(h.to_be_bytes()));
+    bytes.resize(len, 7);
+    bytes
+}
+
+/// A symbol with every kind of graphic, a long picture and settings with characters beyond ASCII.
+fn full_symbol() -> UserSymbol {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::symlib::UserPin;
+    use openecraft_core::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, PictureSource, Prim, PropertyBlock};
+    let rect = |x: f32, fill, color, width| Prim::Poly { pts: vec![p(x, 0.0), p(x + 9.0, 0.0), p(x + 9.0, 6.0), p(x, 6.0)], closed: true, fill, color, width };
+    let five = vec![p(0.0, 20.0), p(6.0, 20.0), p(8.0, 24.0), p(4.0, 28.0), p(0.0, 26.0)];
+    let text = |y, text: &str, anchor, angle| Prim::Text { pos: p(30.0, y), text: text.into(), size: 3.0, anchor, angle, color: Some([200, 30, 90]) };
+    UserSymbol {
+        key: "full".into(),
+        name: "Şalter ğü € 电".into(),
+        letter: "Q".into(),
+        prims: vec![
+            rect(0.0, false, Some([12, 34, 56]), 0.7),
+            rect(10.0, true, Some([0, 160, 0]), 0.0),
+            rect(20.0, false, None, 0.0),
+            Prim::Poly { pts: five, closed: true, fill: true, color: Some([1, 2, 3]), width: 0.0 },
+            Prim::Poly { pts: vec![p(0.0, 40.0), p(5.0, 45.0), p(10.0, 40.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.35 },
+            Prim::Line { a: p(0.0, 10.0), b: p(30.0, 10.0), dashed: true, color: Some([255, 0, 0]), width: 0.5 },
+            Prim::Line { a: p(0.0, 12.0), b: p(30.0, 12.0), dashed: false, color: None, width: 0.0 },
+            Prim::Circle { c: p(20.0, 25.0), r: 4.0, fill: true, color: Some([9, 99, 199]) },
+            Prim::Circle { c: p(40.0, 25.0), r: 4.0, fill: false, color: Some([255, 128, 0]) },
+            text(30.0, " Şönt <x> 5 % ", Anchor::Center, Some(30.0)),
+            text(34.0, "right", Anchor::Right, None),
+            Prim::Field { kind: FieldKind::Label, pos: p(30.0, 38.0), size: 3.0, anchor: Anchor::Left, angle: Some(90.0) },
+            Prim::PropertyBlock(PropertyBlock {
+                rows: vec![BlockRow::Property("DESIGNATION".into())],
+                pos: p(0.0, 50.0), step: p(0.0, 0.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: Some([0, 0, 255]),
+            }),
+            Prim::Image { corners: [p(50.0, 0.0), p(70.0, 0.0), p(70.0, 10.0), p(50.0, 10.0)], name: "ölçü.png".into(), data: openecraft_core::document::Document::new("", &png(30, 15, 15_000)).data },
+            Prim::PartPicture { corners: [p(50.0, 20.0), p(70.0, 20.0), p(70.0, 30.0), p(50.0, 30.0)], source: PictureSource::Part(1), name: String::new(), data: Default::default() },
+        ],
+        pins: vec![UserPin { pos: p(0.0, -5.0), label: "1".into(), ..Default::default() }, UserPin { pos: p(10.0, -5.0), label: "ü".into(), ..Default::default() }],
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_symbol_as_dxf_2004_reads_back_like_the_dxf_it_is_made_from() {
+    let read = |dxf: &str| {
+        let parts = openecraft_core::dxf_geometry::symbol_parts(dxf).expect("a DXF drawing");
+        assert_eq!(parts.skipped, 0);
+        let mut u = UserSymbol::default();
+        parts.apply_to(&mut u);
+        u
+    };
+    let u = full_symbol();
+    let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false)).unwrap();
+    assert_eq!(header(dxf.as_bytes()).0, VERSION);
+    assert!(dxf.is_ascii());
+    // The picture is an object of its own, linked with its definition.
+    let doc = DxfReader::from_reader(Cursor::new(dxf.clone().into_bytes())).and_then(|r| r.read()).unwrap();
+    let image = doc.entities().find_map(|e| if let EntityType::RasterImage(i) = e { Some(i) } else { None }).expect("an IMAGE");
+    let Some(ObjectType::ImageDefinition(def)) = image.definition_handle.and_then(|h| doc.objects.get(&h)) else { panic!("no definition") };
+    assert_eq!((def.file_name.as_str(), def.size_in_pixels), ("Şalter 1_1.png", (30, 15)));
+    assert!(matches!(doc.objects.get(&def.owner), Some(ObjectType::Dictionary(d)) if d.entries.len() == 1), "in the dictionary of the pictures");
+    assert!(image.definition_reactor_handle.is_some_and(|h| matches!(doc.objects.get(&h), Some(ObjectType::ImageDefinitionReactor(_)))));
+    let (direct, back) = (read(&openecraft_core::dxf::symbol_dxf(&u)), read(&dxf));
+    assert_eq!(direct.prims.len(), u.prims.len());
+    for (a, b) in direct.prims.iter().zip(&back.prims) {
+        let show = |q| format!("{q:?}").chars().take(300).collect::<String>();
+        assert!(a == b, "\n{}\n{}", show(a), show(b));
+    }
+    assert!(serde_json::to_string(&direct).unwrap() == serde_json::to_string(&back).unwrap(), "the settings or connection points differ");
+}
+
+#[test]
+fn texts_of_every_language_come_back_from_a_symbol_as_dxf_2004() {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::symlib::UserPin;
+    use openecraft_core::symbols::{Anchor, Prim};
+    // The languages of the app, then scripts and signs a user can type: Greek, Arabic, Hebrew, Hindi, Thai, units, a
+    // character beyond the 16 bit range.
+    let words = [
+        "Motor switch", "Schütz Größe", "Départ câblé œuvre", "Señal año", "Proteção ligação", "Unità così", "Coëfficiënt",
+        "Wyłącznik źródło", "Příkon žluťoučký", "Двигатель ёж", "Живлення їжак ґ", "Şalter ığdır İ", "Överström åtgärd", "Strømforsyning æ",
+        "Sähkö käyttö", "Működtető tűrés", "Întrerupător țară", "电动机 保护", "モーター 漏電", "전동기 차단기",
+        "Κινητήρας", "\u{645}\u{62d}\u{631}\u{643}", "\u{5de}\u{5e0}\u{5d5}\u{5e2}", "\u{92e}\u{94b}\u{91f}\u{930}", "\u{e21}\u{e2d}", "10 µF ±5 % Ω °C €", "\u{26a1}\u{1f50c}",
+    ];
+    for word in words {
+        let text = Prim::Text { pos: p(0.0, 0.0), text: word.into(), size: 3.0, anchor: Anchor::Left, angle: None, color: None };
+        let pin = UserPin { pos: p(0.0, 5.0), label: word.into(), ..Default::default() };
+        let u = UserSymbol { key: "word".into(), name: word.into(), prims: vec![text], pins: vec![pin], ..Default::default() };
+        let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false)).unwrap();
+        assert!(dxf.is_ascii(), "{word}");
+        let mut back = UserSymbol::default();
+        openecraft_core::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
+        let shown = back.prims.iter().find_map(|q| if let Prim::Text { text, .. } = q { Some(text.as_str()) } else { None });
+        assert_eq!((back.name.as_str(), shown, back.pins[0].label.as_str()), (word, Some(word), word));
+    }
+}

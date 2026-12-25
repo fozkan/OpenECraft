@@ -4,7 +4,7 @@ use super::App;
 use crate::editor::Tool;
 use openecraft_core::geom::p;
 use openecraft_core::letter_codes;
-use crate::io::Purpose;
+use crate::io::{self, Purpose};
 use openecraft_core::symbols::Prim;
 use openecraft_core::symlib::{self, SymbolLibrary, UserPin, UserSymbol};
 use egui::RichText;
@@ -242,8 +242,12 @@ impl App {
                     // A name such as "Motor 3/4" is no file name.
                     let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
                     let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
-                    let dxf = openecraft_core::dxf::symbol_dxf(u);
-                    self.export(ctx, name, (tr("DXF drawing"), "dxf"), dxf);
+                    let u = u.clone();
+                    self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| {
+                        let pictures = openecraft_core::dxf::symbol_pictures(&u, stem, taken);
+                        let content = openecraft_dwg::dwg::symbol_dxf_2004(&u, &pictures)?.into_bytes();
+                        Ok(io::FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
+                    });
                 }
             }
             Some(Action::Place(key)) => {
@@ -306,10 +310,14 @@ impl App {
         }
     }
 
-    /// Imports the DXF or DWG drawing `file`, told apart by its content ([`Self::import_dxf_symbol`]).
+    /// Imports the DXF or DWG drawing of the path `file`, told apart by its content, with the pictures beside it ([`Self::import_dxf_symbol`]).
     pub(super) fn import_drawing_symbol(&mut self, ctx: &egui::Context, file: &str, bytes: &[u8]) {
         match openecraft_dwg::dwg::drawing_dxf(bytes) {
-            Ok(dxf) => self.import_dxf_symbol(ctx, file.rsplit_once('.').map_or(file, |(stem, _)| stem), &dxf),
+            Ok(dxf) => {
+                let name = io::short_name(file);
+                let beside = |picture: &str| openecraft_ui::io::read_beside(file, picture, openecraft_core::symbol_image::MAX_BYTES);
+                self.import_dxf_symbol(ctx, name.rsplit_once('.').map_or(name, |(stem, _)| stem), &dxf, beside);
+            }
             Err(e) => self.notify_error(ctx, tr_fmt!("DWG import failed: {}", e)),
         }
     }
@@ -321,8 +329,8 @@ impl App {
 
     /// Imports a DXF drawing as a user symbol of the project: asks for its size, unless it has connection points, and
     /// whether to append it when the open symbol has objects. A drawing that cannot be read changes nothing and says why.
-    pub(super) fn import_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str) {
-        match openecraft_core::dxf_geometry::symbol_parts(text) {
+    pub(super) fn import_dxf_symbol(&mut self, ctx: &egui::Context, name: &str, text: &str, beside: impl Fn(&str) -> Option<Vec<u8>>) {
+        match openecraft_core::dxf_geometry::symbol_parts_beside(text, beside) {
             Ok(parts) => {
                 if parts.skipped > 0 {
                     self.notify(ctx, tr_fmt!("Not imported: {} objects", parts.skipped));

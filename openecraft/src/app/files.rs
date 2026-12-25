@@ -903,6 +903,17 @@ impl App {
         }
     }
 
+    /// [`Self::export_bytes`] of a file with others beside it ([`io::FileIo::save_with_files`]).
+    pub(super) fn export_with_files(&mut self, ctx: &egui::Context, name: String, filter: (&str, &str), make: impl FnOnce(&str, &dyn Fn(&str, &[u8]) -> bool) -> Result<io::FileSet, String>) {
+        if self.may_export(ctx) {
+            match self.io.save_with_files(&name, filter, make) {
+                Ok(Some(path)) => self.notify_ok(ctx, tr_fmt!("Exported {}", io::short_name(&path))),
+                Ok(None) => {}
+                Err(e) => self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
+            }
+        }
+    }
+
     /// Writes a file that is not of the open project: settings of the user, parts, a file of the vault.
     pub(super) fn save_bytes(&mut self, ctx: &egui::Context, name: String, filter: (&str, &str), content: &[u8]) {
         match self.io.save_bytes_as(&name, filter, content) {
@@ -1121,7 +1132,7 @@ impl App {
             }
             Purpose::Macros => self.import_macros(ctx, &loaded.text()),
             Purpose::Symbols if openecraft_kicad::kicad::is_kind(&loaded.text(), "kicad_symbol_lib") => self.import_kicad_symbols(ctx, &loaded),
-            Purpose::Symbols | Purpose::SymbolImage if is_drawing(&loaded) => self.import_drawing_symbol(ctx, io::short_name(&loaded.name), &loaded.bytes),
+            Purpose::Symbols | Purpose::SymbolImage if is_drawing(&loaded) => self.import_drawing_symbol(ctx, &loaded.name, &loaded.bytes),
             Purpose::Symbols => match openecraft_core::symlib::SymbolLibrary::from_json(&loaded.text()) {
                 Ok(lib) => match step(&mut self.session, "import_symbols", |prj| Ok(openecraft_core::symlib::merge(&mut prj.symbols, lib))) {
                     Ok((added, replaced)) => {

@@ -1,7 +1,7 @@
 //! Files of the editor. Dialogs, the browser file picker and downloads are
 //! implemented in `openecraft_ui::io`.
 
-pub use openecraft_ui::io::short_name;
+pub use openecraft_ui::io::{short_name, FileSet};
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
 use openecraft_core::engine::Origin;

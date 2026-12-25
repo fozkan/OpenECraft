@@ -500,20 +500,20 @@ fn a_dxf_drawing_is_a_new_symbol_or_appended_in_one_step_and_refused_without_a_c
     let shown = app.session.prj.symbols[0].clone();
     let dxf = openecraft_core::dxf::symbol_dxf(&shown);
     app.symed.show_symbol(None);
-    one_step(&mut app, "import_dxf_symbol", |app| app.import_dxf_symbol(&ctx, "file", &dxf));
+    one_step(&mut app, "import_dxf_symbol", |app| app.import_dxf_symbol(&ctx, "file", &dxf, |_| None));
     let new = app.session.prj.symbols.last().unwrap().clone();
     assert_eq!(app.symed.sel.as_ref(), Some(&new.key));
     assert_eq!((&new.inputs, new.pins.len(), new.prims.len()), (&shown.inputs, shown.pins.len(), shown.prims.len()));
     assert!(new.name != shown.name && new.number.is_empty() && new.sort_key.is_empty(), "beside the exported symbol");
     // With a symbol open that has objects, the pane asks first.
     let rev = app.session.history.rev;
-    app.import_dxf_symbol(&ctx, "file", &dxf);
+    app.import_dxf_symbol(&ctx, "file", &dxf, |_| None);
     assert_eq!(app.session.history.rev, rev);
     assert!(!app.symed.drawing_ask.as_ref().expect("asked").parts.scalable(), "connection points stay on their grid");
     one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
     assert_eq!(app.session.prj.symbols.last().unwrap().pins.len(), 2 * shown.pins.len());
     let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
-    app.import_dxf_symbol(&ctx, "file", "no drawing");
+    app.import_dxf_symbol(&ctx, "file", "no drawing", |_| None);
     assert!(app.symed.drawing_ask.is_none());
     assert_eq!((app.session.prj.clone(), app.session.history.rev), (before, rev));
 }
