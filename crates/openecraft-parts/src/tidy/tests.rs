@@ -74,3 +74,14 @@ fn a_part_is_tidied_and_found_by_the_name_of_its_manufacturer() {
     part(&mut p);
     assert_eq!(p, before);
 }
+
+#[test]
+fn the_manufacturer_codes_are_documented() {
+    let docs = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/features/parts.md")).unwrap();
+    for (code, name) in MANUFACTURERS {
+        assert!(docs.contains(&format!("| `{code}` | {name} |")), "{code}");
+    }
+    for (alias, code) in ALIASES {
+        assert!(docs.contains(&format!("| {alias} | `{code}` |")), "{alias}");
+    }
+}

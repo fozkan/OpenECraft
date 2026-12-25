@@ -355,3 +355,169 @@ Las variantes parciales se pueden inspeccionar y colocar. Se notifican los símb
 Las definiciones `user:eplan-lib:LIBRARY:NUMBER:VARIANT` no tienen que dibujarse a mano: `import_eplan_symbols --path <export.epj>` las lee de una exportación de proyecto (PXF) de EPLAN (reconocida por su contenido, sea cual sea la extensión del archivo), que contiene las bibliotecas de símbolos de los datos maestros del proyecto: los puntos de conexión (con sus direcciones) y la gráfica de cada variante. También lee la exportación de una sola biblioteca de símbolos (`.esl`, *Datos maestros › Símbolos › Exportar* en EPLAN), nombrada por su raíz; una exportación de proyecto guardada sin sus datos maestros enumera las bibliotecas sin sus símbolos. `--symbols` indica los símbolos que se leerán (`IEC_symbol/20/0`, o `IEC_symbol/20` para todas las variantes); sin ello, la herramienta lee los maestros que las macros de sus artículos no pudieron asignar y de los que el proyecto no tiene definición, de modo que las definiciones dibujadas o corregidas a mano se conservan; `--refresh` vuelve a leer también las definiciones del proyecto. Una definición con la misma clave se sustituye, de modo que un símbolo de biblioteca modificado se actualiza, y el resultado lista las claves sustituidas. La misma importación es el comando `import_eplan_symbol_definitions` del plugin de dibujo, que toma el texto de la exportación (`xml`). Solo se analizan los símbolos pedidos, por lo que una exportación grande se lee en segundos. Las macros de ventana y los artículos importados antes conservan sus colocaciones sin resolver: impórtelos de nuevo para asignarlos con las nuevas definiciones.
 
 En el escritorio, el editor toma estas definiciones por sí mismo de una carpeta con tales exportaciones de bibliotecas de símbolos: *Ajustes › General › Bibliotecas de símbolos de EPLAN › Elegir carpeta…* (o la misma fila en el diálogo *Importación de artículos*). Una importación de un archivo EDZ, un archivo de artículos o una macro de ventana añade entonces al proyecto, desde esa carpeta, las definiciones que faltan a sus macros. OpenECraft no incluye bibliotecas de símbolos de EPLAN; la carpeta contiene las exportaciones de su propio EPLAN, y `parts_import --master_data <carpeta>` hace lo mismo en la línea de comandos.
+
+## Prefijos de fabricante
+
+Un número de artículo se escribe `<prefix>.<rest>`: el prefijo del fabricante, un punto y
+el resto del número (`SIE.3RT2015-1BB41`, `WAGO.221-412`, `PXC.2904600`). El prefijo es
+el texto anterior al primer `.`. Un número sin `.` no tiene prefijo, y su archivo está en
+la carpeta `_`. El archivo del artículo es `<prefix>/<rest>.json` bajo la carpeta de
+artículos (`crates/openecraft-parts/src/part_file.rs`). La carpeta del prefijo se escribe
+en mayúsculas y admite como máximo 16 caracteres ASCII, de modo que `sie.x` y `SIE.y`
+comparten la carpeta `SIE`. El número se lee del archivo, nunca de su nombre.
+
+El campo de fabricante de un artículo leído de un archivo de artículos de EPLAN se escribe
+como el código de fabricante de EPLAN (`SIE` para Siemens). `MANUFACTURERS` y `ALIASES` en
+`crates/openecraft-parts/src/tidy.rs` guardan esos códigos, los nombres que encuentra la
+búsqueda y otras grafías que pasan a ser el código (`Moeller` y `Eaton` pasan a ser
+`MOE`). Una importación BMEcat construye un número nuevo a partir de la primera palabra
+del nombre del fabricante o del proveedor, solo letras y dígitos ASCII, en mayúsculas
+(`Phoenix Contact GmbH` da `PHOENIX.2904600`). Un catálogo aportado al repositorio usa el
+prefijo reclamado del fabricante.
+
+### Códigos en uso
+
+| Código | Fabricante |
+| --- | --- |
+| `A-B` | Allen-Bradley |
+| `ABB` | ABB |
+| `AVE` | AVENTICS |
+| `BAL` | Balluff |
+| `BEL` | Belden |
+| `BEN` | Bender |
+| `CDF` | Cardiff Cable |
+| `CG` | Carlo Gavazzi |
+| `CHT` | Chint |
+| `DAN` | Danfoss |
+| `DOLD` | E. Dold & Söhne |
+| `EKF` | EKF Elektrotechnica |
+| `FBK` | Faber Kabel |
+| `FES` | Festo |
+| `FIN` | Finder |
+| `GCC` | General Cable |
+| `GE` | General Electric |
+| `HELU` | Helukabel |
+| `ISK` | Iskra |
+| `JAN` | Janitza electronics |
+| `JFC` | Jinfeng Cable |
+| `KLM` | Klemsan |
+| `LAPP` | Lapp Kabel |
+| `LOV` | Lovato Electric |
+| `LSIS` | LS Industrial Systems |
+| `MIT` | Mitsubishi Electric |
+| `MOE` | Eaton (Moeller) |
+| `MOL` | Molex |
+| `NEX` | Nexans |
+| `OEZ` | OEZ |
+| `OMR` | Omron |
+| `P+F` | Pepperl+Fuchs |
+| `PILZ` | Pilz |
+| `PXC` | Phoenix Contact |
+| `RIT` | Rittal |
+| `RXT` | Roxtec |
+| `SAN` | Sassin |
+| `SBA` | SBA-TrafoTech |
+| `SCHM` | Schmersal |
+| `SCHR` | Schrack Technik |
+| `SE` | Schneider Electric |
+| `SEW` | SEW-Eurodrive |
+| `SICK` | SICK |
+| `SIE` | Siemens |
+| `SIG` | Sigmatek |
+| `SIN` | Sinomags |
+| `SKF` | SKF |
+| `SMC` | SMC Corporation |
+| `SNK` | Schunk |
+| `STA` | R. Stahl |
+| `TE` | TE Connectivity |
+| `VAC` | Vacon |
+| `VEGA` | VEGA |
+| `VSY` | Vishay ESTA |
+| `WAGO` | WAGO |
+| `WEI` | Weidmüller |
+| `WIE` | Wieland Electric |
+| `ZIE` | Ziehl industrie-elektronik |
+
+| Grafía | Código |
+| --- | --- |
+| Schneider | `SE` |
+| Weidmueller | `WEI` |
+| Moeller | `MOE` |
+| Eaton | `MOE` |
+| Pepperl Fuchs | `P+F` |
+| Dold | `DOLD` |
+| Stahl | `STA` |
+| Lapp | `LAPP` |
+| Iskra MIS | `ISK` |
+
+Los catálogos incluidos (`crates/openecraft-parts/catalogs/`) usan estos prefijos en sus
+números de artículo: `ABB`, `BECK`, `COSMO`, `DEH`, `GIRA`, `HAG`, `JAN`, `JINKO`,
+`JUNG`, `LDV`, `LONGI`, `LOX`, `MDT`, `MEN`, `MER`, `PXC`, `PYL`, `SCH`, `SIE`, `SIG`,
+`SJ`, `SPE`, `THEB`, `VIC`, `WAGO`, `WEI`. Los artículos de ejemplo genéricos usan
+`GEN`. Un prefijo ya usado allí está tomado, aunque `MANUFACTURERS` no lo liste.
+Schneider Electric es `SE` en `MANUFACTURERS`; los números del catálogo incluido usan
+`SCH`. El catálogo Signify incluido usa `SIG`; `MANUFACTURERS` lista `SIG` como
+Sigmatek. Esos números publicados se quedan como están.
+
+### Elegir un prefijo
+
+Un fabricante que aún no está listado recibe un prefijo en la misma pull request que
+añade sus primeros artículos:
+
+1. Elegir un código ASCII corto, inequívoco y en mayúsculas que `tidy.rs`, los
+   catálogos incluidos, `GEN` y `_` dejen libre. Un código debe identificar una marca.
+2. Un código de fabricante establecido del portal de datos de EPLAN, si existe uno
+   (`SIE`, `PXC`, `WAGO`), puede ser una referencia útil para la interoperabilidad. En
+   principio, OpenECraft puede traducir entre los códigos de fabricante de los archivos
+   `.edz` de EPLAN y sus propios códigos. Los apaños de EPLAN como `A-B_N` quedan sin
+   usar.
+3. Añadir el código y el nombre del fabricante a `MANUFACTURERS`. Nombrar una marca
+   adquirida o una submarca como `<Brand> by <Parent>`, también en una cadena de varios
+   niveles (`Allen-Bradley by Rockwell Automation`, `SolaHD by Appleton by Emerson`).
+   Añadir otras grafías del mismo fabricante a `ALIASES` cuando los artículos importados
+   las lleven, también el nombre de la marca solo (`SolaHD`): de `MANUFACTURERS` solo se
+   reconoce el nombre completo.
+4. Usar ese prefijo en cada número de artículo nuevo del fabricante (`HAG.HTG911H`).
+
+La carpeta del prefijo admite como máximo 16 caracteres ASCII. Preferir letras y dígitos.
+Conservar un guion o un más cuando el código elegido lo tenga (`A-B`, `P+F`).
+
+### Adquisiciones, fusiones y submarcas
+
+Cuando un fabricante adquiere a otro, se conservan los prefijos de los números de
+artículo ya publicados. Cambiar `MOE.…` a un prefijo nuevo de Eaton dejaría atrás cada
+proyecto y cada archivo EDZ, CSV y JSON que ya nombra el número antiguo.
+
+Nombrar una marca adquirida o una submarca como `<Brand> by <Parent>`, también en una
+cadena de varios niveles: `Allen-Bradley by Rockwell Automation`, `Moeller by Eaton`,
+`Tripp-Lite by Eaton`, `SolaHD by Appleton by Emerson`, `Red Dot by ABB`,
+`Thomas & Betts by ABB`, `Pass & Seymour by Legrand`.
+
+Un código de fabricante debe identificar una marca, de modo que una submarca siga
+siendo distinta de su conglomerado matriz. Eaton también vende artículos con su propio
+nombre (por ejemplo `ETN.2050A11G25`). Las entradas actuales de `tidy.rs`
+(`Allen-Bradley`, `Eaton (Moeller)` y la asignación de `Moeller` y `Eaton` a `MOE`)
+son las entradas heredadas de hoy; los códigos nuevos siguen la convención de arriba.
+
+- Las otras grafías del mismo fabricante van en `ALIASES`. Los artículos Moeller ya
+  publicados llevan `MOE`, de modo que las grafías heredadas `Moeller` y `Eaton` siguen
+  asignándose a `MOE`.
+- Una marca que se sigue vendiendo de forma activa con su propio nombre recibe un
+  prefijo distinto. Los artículos Merten del catálogo incluido son `MER.…`; los
+  artículos Schneider Electric de ese catálogo son `SCH.…`. Lo mismo vale para Red Dot
+  by ABB, Thomas & Betts by ABB, Pass & Seymour by Legrand, Tripp-Lite by Eaton y
+  SolaHD by Appleton by Emerson.
+- Solo los artículos publicados de verdad únicamente con el nombre de la matriz usan el
+  prefijo de la matriz.
+- Las grafías históricas del nombre adquirido siguen asignándose mediante `ALIASES` al
+  código que usan los artículos.
+
+### Códigos legibles
+
+OpenECraft conserva códigos de fabricante legibles como `WAGO`, `SIE` y `PXC` en el
+número de artículo. Quien lee una lista de materiales, un archivo CSV o una carpeta de
+artículos ve el fabricante de un vistazo, y quien contribuye puede comprobar un prefijo
+sin buscar un identificador. Unos GUID opacos abaratarían un cambio posterior de un
+código, y harían más difícil de leer cada archivo de artículo. Si un código llega a
+cambiar, los forks antiguos y los archivos EDZ, CSV y JSON conservan su prefijo
+histórico. Mantener los archivos legibles y simples es el equilibrio adecuado por ahora.

@@ -63,6 +63,8 @@ A contribution that breaks the pledge is removed, also after it was merged.
 - **Parts and catalogs:** the *Parts or catalog request* form asks for the
   manufacturer, the part numbers and the public data sheets. The bundled catalogs
   (`crates/openecraft-parts/catalogs/`) are compiled from public data sheets only.
+  Manufacturer prefix codes, how to claim a new one and how acquisitions keep published
+  part numbers: [Manufacturer prefixes](docs/features/parts.md#manufacturer-prefixes).
 - For larger changes, open an issue first, so that the design can be agreed before the
   work starts.
 
@@ -122,6 +124,17 @@ put the file into the folder of its standard, give it its item number
 languages (a catalog line), and open a pull request with that. The clean room pledge holds for drawings as for code: draw the symbol from the
 standard, never trace a vendor's library. Details:
 [Contributing a symbol](docs/features/symbols.md#contributing-a-symbol).
+
+## Contributing a catalog
+
+A bundled catalog is a folder under `crates/openecraft-parts/catalogs/` with
+`catalog.json` and one file per part. Part numbers are `<prefix>.<rest>`, with the
+manufacturer prefix claimed as [Manufacturer prefixes](docs/features/parts.md#manufacturer-prefixes)
+describes: a short, unambiguous uppercase ASCII code registered in
+`crates/openecraft-parts/src/tidy.rs` in the same pull request. An EPLAN Data Portal
+code can be a useful reference for interoperability. The
+clean room pledge holds: compile the catalog from public data sheets, never from an
+export of a commercial parts database.
 
 ## Pull requests
 
