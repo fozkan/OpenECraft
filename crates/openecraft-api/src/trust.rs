@@ -1,4 +1,4 @@
-//! Whether an external plugin may start (roadmap 2.52). Its program runs with the rights of the user from the first
+//! Whether an external plugin may start (roadmap 2.52). A program runs with the rights of the user from the first
 //! `describe` on, so [`crate::Plugins::load_dir`] asks a [`Gate`] after it read `plugin.json` and before it starts
 //! anything. The gate of the applications is in `openecraft-plugin-trust`.
 
@@ -12,12 +12,17 @@ use std::sync::Arc;
 pub enum Abilities {
     /// A program: everything the user may, also outside OpENECraft.
     Everything,
+    /// A WASM module: no files and no network, only what it declares to do with the open project.
+    Sandbox { read: bool, edit: bool },
 }
 
 impl Abilities {
     pub fn text(self) -> &'static str {
         match self {
             Abilities::Everything => tr("It runs with your rights: it can read, change and send all files you have access to"),
+            Abilities::Sandbox { edit: true, .. } => tr("It runs in a sandbox without files and network: it can read and change the open project"),
+            Abilities::Sandbox { read: true, .. } => tr("It runs in a sandbox without files and network: it can read the open project"),
+            Abilities::Sandbox { .. } => tr("It runs in a sandbox without files and network and does not see the project"),
         }
     }
 }
@@ -28,7 +33,7 @@ pub struct Candidate {
     pub dir: PathBuf,
     pub info: Info,
     pub author: String,
-    /// The command line that starts: its program may lie outside the plugin, where the digest does not reach.
+    /// The command line that starts, none for a WASM module: its program may lie outside the plugin, where the digest does not reach.
     pub run: Vec<String>,
     pub abilities: Abilities,
 }
@@ -80,7 +85,8 @@ pub struct HeldBack {
 /// Reads the plugin in the folder `dir`, without starting it; an error when it does not run with this API version.
 pub fn candidate(dir: &Path) -> Result<Candidate, String> {
     let m = crate::external::manifest(dir)?;
-    Ok(Candidate { dir: dir.to_path_buf(), info: m.info, author: m.author, run: m.run, abilities: Abilities::Everything })
+    let abilities = m.abilities();
+    Ok(Candidate { dir: dir.to_path_buf(), info: m.info, author: m.author, run: m.run, abilities })
 }
 
 #[cfg(test)]

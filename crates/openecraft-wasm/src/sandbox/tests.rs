@@ -64,6 +64,18 @@ fn an_endless_loop_ends_with_the_fuel() {
 }
 
 #[test]
+fn a_request_has_the_fuel_it_is_given() {
+    let sandbox = Sandbox::open(&module("", ENDLESS), Limits { fuel: u64::MAX, ..small() }).unwrap();
+    let portions = Cell::new(0);
+    let asked = || {
+        portions.set(portions.get() + 1);
+        false
+    };
+    assert_eq!(sandbox.ask_within(b"x", 3 * PORTION, &asked), Err(Error::Fuel));
+    assert_eq!(portions.get(), 3);
+}
+
+#[test]
 fn a_cancelled_request_ends_long_before_its_fuel() {
     let sandbox = Sandbox::open(&module("", ENDLESS), Limits { fuel: u64::MAX, ..small() }).unwrap();
     let asked = Cell::new(0);

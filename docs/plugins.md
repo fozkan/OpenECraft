@@ -769,6 +769,39 @@ automatic labels; new wires show labels by default.
 
 A complete example is in [`examples/plugins/page_notes`](../examples/plugins/page_notes). [`examples/plugins/measuring_points`](../examples/plugins/measuring_points) keeps records of its own, adds an operation and refuses a deletion.
 
+### WASM plugins
+
+A plugin can also be a WebAssembly module, which runs in a sandbox: it reaches no files, no network, no clock and no random numbers, only the requests it gets. It is one file for every operating system. Its `plugin.json` has `wasm` instead of `run`:
+
+```json
+{
+  "id": "my_plugin",
+  "name": "My plugin",
+  "version": "1.0",
+  "api": 2,
+  "wasm": "my_plugin.wasm",
+  "capabilities": ["read_project"]
+}
+```
+
+`wasm` is the name of a file in the plugin folder that ends in `.wasm`; a signature of the plugin covers it. The requests and answers are those of the protocol above. The module exports its `memory` and two functions: `oec_alloc(len: i32) -> i32` gives the address the host writes a request of `len` bytes to, `oec_request(address: i32, len: i32) -> i64` answers it with the address of the answer in the upper 32 bits and its length in the lower 32 bits. A module that imports anything, WASI included, is refused with the names it asks for. Every request gets a new instance, so nothing stays in memory from one to the next.
+
+`capabilities` names what the plugin may do:
+
+| Capability | Needed for |
+| --- | --- |
+| `read_project` | every entry whose request carries the project: checks, reports, report steps, exporters, panes, prompts, operations, `before_removal`, `report_source` and commands without `"needs_project": false` |
+| `edit_project` | commands with another `effect` than `read`, operations, `mergers` and events with `edits` |
+
+A plugin that describes an entry without the capability it needs is not loaded, nor is one with a capability the host does not know. A file to import is the one the user chose and needs no capability.
+
+- **`reads` is required** of every check, report and report step (`layout`, `parts`, `pages`, `rest`): the plugin gets only those parts of the project, and its result is kept until one of them, the language or the plugin changes.
+- **Limits:** a module of 16 MB, 3 GB of memory and 250 billion steps per request (counted, not timed: the result is the same on every computer), 30 billion for an event and 20 billion for `before_removal`. The sample reads a project of 5,000 pages with all drawings in 110 billion steps and 2 GB, without them in 24 billion and 0.4 GB. A request that reaches a limit fails with a message that names it and is not run again while it stays the same. Checks end when their run is cancelled, `before_removal` after 2 seconds.
+- **Not available:** `plc_gateways` and the `interval` of events.
+- The web editor does not load WASM plugins yet.
+
+A complete example with its source in Rust is in [`examples/plugins/wasm_sample`](../examples/plugins/wasm_sample).
+
 ### CAD drawing coordinates
 
 The CLI/MCP `import_dxf` and `import_dwg` tools return `source_bounds` (`min` and

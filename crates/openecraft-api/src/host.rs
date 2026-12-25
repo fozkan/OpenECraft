@@ -466,7 +466,7 @@ impl Plugins {
         };
         // Read again after the gate looked at the files: what starts is what it judged.
         let external = external::External::open(dir, unchanged)?;
-        if external.info() != plugin.info || external.run != plugin.run {
+        if external.info() != plugin.info || external.run != plugin.run || external.abilities != plugin.abilities {
             return Err(tr_fmt!("Plugin {}: its files changed while it was loaded", plugin.info.id));
         }
         self.add(&external, Origin::External(dir.to_path_buf()))
@@ -1382,6 +1382,7 @@ pub fn run_checks_until<'a>(queries: &mut CheckQueries, checks: impl IntoIterato
 
 /// [`run_checks_until`], with the queries or without (each check runs its function).
 fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis, cancelled: &(dyn Fn() -> bool + Sync)) -> Option<Vec<Issue>> {
+    use openecraft_core::ext::cancel;
     let checks: Vec<&Check> = checks.into_iter().filter(|c| c.runs(prj)).collect();
     if cancelled() {
         return None;
@@ -1397,10 +1398,22 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             stopped.store(true, std::sync::atomic::Ordering::Relaxed);
             return None;
         }
-        Some(queries.and_then(|q| q.ask(c, prj, an)).unwrap_or_else(|| match (c.run)(prj, an) {
-            Ok(found) => found,
-            Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
-        }))
+        let (found, ended) = cancel::until(cancelled, || {
+            let kept = queries.and_then(|q| q.ask(c, prj, an));
+            // A check that was ended is not run again.
+            if cancel::seen() {
+                return Vec::new();
+            }
+            kept.unwrap_or_else(|| match (c.run)(prj, an) {
+                Ok(found) => found,
+                Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
+            })
+        });
+        if ended {
+            stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+            return None;
+        }
+        Some(found)
     }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {

@@ -102,11 +102,28 @@ that describes one is refused.
 | | Limit | When reached |
 | --- | --- | --- |
 | Module | 16 MiB | Refused when opened |
-| Memory of an instance, request and answer included | 512 MiB | The request fails and says so |
-| Fuel of a request | 50 billion, about 50 s of an endless loop on the desktop | The same |
+| Memory of an instance, request and answer included | 3 GiB | The request fails and says so |
+| Fuel of a request | 250 billion, about 4 minutes of an endless loop on the desktop (a process has 5) | The same |
 | Fuel of an `event` or `events` request | 30 billion, for the 30 s of a process | The same |
-| Fuel of a `before_removal` request | 2 billion, for the 2 s of a process: the user waits for it | The same as for a process that takes too long |
+| Fuel of a `before_removal` request | 20 billion, and the 2 s of a process: the user waits for it | The same as for a process that takes too long |
 | Cancel | Asked every 10 million fuel, about 10 ms | The request ends, nothing is kept |
+
+Measured on 2026-12-24 with the sample of PR 2, which reads the request with `serde_json`, on the projects of the nightly
+benchmark (`bench_project`) with 200 drawn lines on every page (Windows, release, shared computer):
+
+| Pages | Read | Request | Fuel | Memory | Time |
+| --- | --- | --- | --- | --- | --- |
+| 500 | `pages` without drawings | 3 MB | 2.4 billion | 38 MB | 0.3 s |
+| 500 | `pages` with drawings | 14 MB | 10.8 billion | 189 MB | 1.3 s |
+| 2,000 | `pages` without drawings | 13 MB | 9.7 billion | 150 MB | 1.2 s |
+| 2,000 | `pages` with drawings | 55 MB | 43 billion | 754 MB | 5.0 s |
+| 5,000 | `pages` without drawings | 32 MB | 24 billion | 376 MB | 3.0 s |
+| 5,000 | `pages` with drawings | 137 MB | 108 billion | 1,884 MB | 11.9 s |
+| 5,000 | everything | 142 MB | 112 billion | 1,959 MB | 12.0 s |
+
+The limits leave about double the fuel and one and a half times the memory of the largest one. 2 billion for
+`before_removal` would have ended a check of 500 pages after 0.3 s: reading takes about 9 billion a second, an endless loop
+one, which the 2 seconds end.
 
 One request of a plugin runs at a time, so checks that run in parallel do not multiply its memory. A failed check shows
 the message "Check … failed" as today.
@@ -161,10 +178,8 @@ PR 2 needs PR 1; PR 3, 4 and 5 need PR 2 and nothing of each other.
   runtime behind `Sandbox`, with fuel counted differently.
 - **Fuel is part of the runtime.** A new version of `wasmi` may count differently, so a request near the limit may pass in
   one release and fail in the next.
-- **The largest projects may not fit.** The measured 2,000-page project takes up to half of the fuel and up to all of the
-  memory of a request. In proportion, one of 5,000 pages, which the nightly benchmark covers (D-R8), needs 40 to 60 billion
-  fuel and 640 MB to 1.3 GB when an entry reads `pages` with the drawings. PR 2 measures it too, with and without
-  drawings, and sets the limits from that.
+- **Larger projects may not fit.** 5,000 pages, the largest of the nightly benchmark (D-R8), fit with all drawings. Beyond
+  about 7,500 of them the memory ends; the message then names the limit and `reads` and `"graphics": false`.
 - **Large plugins.** `EnforcedLimits::strict` allows 10,000 functions and 32 parameters. Languages that bring a runtime of
   their own (Go, C#) may not fit.
 - **Browser memory.** The page has 4 GB for everything; PR 3 decides whether the worker needs a lower limit for all.

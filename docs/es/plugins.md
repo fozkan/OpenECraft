@@ -798,6 +798,39 @@ etiquetas por defecto.
 
 Hay un ejemplo completo en [`examples/plugins/page_notes`](../../examples/plugins/page_notes). [`examples/plugins/measuring_points`](../../examples/plugins/measuring_points) guarda registros propios, añade una operación y rechaza una eliminación.
 
+### Plugins WASM
+
+Un plugin también puede ser un módulo WebAssembly, que se ejecuta en un entorno aislado: no alcanza archivos, red, reloj ni números aleatorios, solo las solicitudes que recibe. Es un único archivo para todos los sistemas operativos. Su `plugin.json` tiene `wasm` en lugar de `run`:
+
+```json
+{
+  "id": "my_plugin",
+  "name": "My plugin",
+  "version": "1.0",
+  "api": 2,
+  "wasm": "my_plugin.wasm",
+  "capabilities": ["read_project"]
+}
+```
+
+`wasm` es el nombre de un archivo de la carpeta del plugin que termina en `.wasm`; una firma del plugin lo cubre. Las solicitudes y respuestas son las del protocolo anterior. El módulo exporta su memoria `memory` y dos funciones: `oec_alloc(len: i32) -> i32` da la dirección en la que el host escribe una solicitud de `len` bytes, `oec_request(address: i32, len: i32) -> i64` la responde con la dirección de la respuesta en los 32 bits superiores y su longitud en los 32 bits inferiores. Un módulo que importa algo, WASI incluido, se rechaza con los nombres que pide. Cada solicitud recibe una instancia nueva, así que nada queda en memoria de una a otra.
+
+`capabilities` nombra lo que puede hacer el plugin:
+
+| Capacidad | Necesaria para |
+| --- | --- |
+| `read_project` | cada entrada cuya solicitud lleva el proyecto: comprobaciones, informes, pasos de informe, exportadores, paneles, prompts, operaciones, `before_removal`, `report_source` y comandos sin `"needs_project": false` |
+| `edit_project` | comandos con un `effect` distinto de `read`, operaciones, `mergers` y eventos con `edits` |
+
+Un plugin que describe una entrada sin la capacidad necesaria no se carga, y tampoco uno con una capacidad que el host no conoce. Un archivo para importar lo ha elegido el usuario y no necesita ninguna capacidad.
+
+- **`reads` es obligatorio** para cada comprobación, informe y paso de informe (`layout`, `parts`, `pages`, `rest`): el plugin recibe solo esas partes del proyecto, y su resultado se conserva hasta que cambia una de ellas, el idioma o el plugin.
+- **Límites:** un módulo de 16 MB, 3 GB de memoria y 250 mil millones de pasos por solicitud (contados, no cronometrados: el resultado es el mismo en cada ordenador), 30 mil millones para un evento y 20 mil millones para `before_removal`. El ejemplo lee un proyecto de 5.000 páginas con todos los dibujos en 110 mil millones de pasos y 2 GB, sin ellos en 24 mil millones y 0,4 GB. Una solicitud que alcanza un límite falla con un mensaje que lo nombra y no se repite mientras siga siendo la misma. Las comprobaciones terminan cuando se cancela su ejecución, `before_removal` a los 2 segundos.
+- **No disponibles:** `plc_gateways` y el `interval` de los eventos.
+- El editor web todavía no carga plugins WASM.
+
+Hay un ejemplo completo con su código fuente en Rust en [`examples/plugins/wasm_sample`](../../examples/plugins/wasm_sample).
+
 ### Coordenadas de los dibujos CAD
 
 Las herramientas `import_dxf` e `import_dwg` de CLI/MCP devuelven `source_bounds` (los
