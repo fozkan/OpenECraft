@@ -209,7 +209,7 @@ fn rules_of(db: &Db, k: u64) -> Result<Vec<RouteRule>, Error> {
     let layout = crate::model::Layout { route_rules: (*rules).clone(), ..Default::default() };
     let by = WireRules::new(&layout);
     let applies = |n: usize| sub.iter().zip(&wires).any(|(c, (a, b))| by.applies(n, a, b, &c.potential, || panel::network::class_of_net(&prj, &c.net)));
-    Ok((0..rules.len()).filter(|&n| applies(n)).map(|n| rules[n].clone()).collect())
+    Ok((0..rules.len()).filter(|&n| applies(n) || rules[n].lays()).map(|n| rules[n].clone()).collect())
 }
 
 /// The project as the wiring of line-up `k` reads it and the connections of the line-up

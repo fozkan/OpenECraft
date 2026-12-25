@@ -219,9 +219,9 @@ fn the_network_and_the_rules_of_a_large_cabinet_are_shown_in_time() {
                 0 => RuleTarget::Wires,
                 1 => RuleTarget::Class(Class::Control),
                 2 => RuleTarget::Potential(potentials[n as usize % potentials.len()].clone()),
-                _ => RuleTarget::Wire(format!("{}|{}", an.wiring[n as usize].from, an.wiring[n as usize].to).into()),
+                _ => RuleTarget::Route(format!("{}|{}", an.wiring[n as usize].from, an.wiring[n as usize].to).into()),
             };
-            RouteRule { id: 9500 + n, applies_to, steps: vec![routing3d::RouteStep { take: Take::Avoid, object: 9100 + n }] }
+            RouteRule { id: 9500 + n, applies_to, steps: vec![routing3d::RouteStep::Object { take: Take::Avoid, object: 9100 + n }], ..Default::default() }
         })
         .collect();
     let mut ui = PanelUi { show_network: true, ..Default::default() };

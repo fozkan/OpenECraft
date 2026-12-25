@@ -593,8 +593,8 @@ fn odd_demo() -> Project {
     let an = Analysis::build(&odd);
     let at = an.ends.points().find(|p| an.ends.wires_at(p).len() == 2).expect("a point with two wires").to_string();
     odd.layout.ferrules = true;
-    let applies_to = openecraft_core::routing3d::RuleTarget::Wire("-K99:1|-K99:2".into());
-    odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, steps: Vec::new() });
+    let applies_to = openecraft_core::routing3d::RuleTarget::Route("-K99:1|-K99:2".into());
+    odd.layout.route_rules.push(openecraft_core::routing3d::RouteRule { id: 999_001, applies_to, ..Default::default() });
     odd.layout.enclosures[0].door_crossings.push(openecraft_core::routing3d::DoorCrossing { id: 999_002, name: "C1".into(), leaf: 9, ..Default::default() });
     let to = an.ends.wires_at(&at)[0].0.clone();
     openecraft_core::production::set_termination(&mut odd, &at, &to, Some(openecraft_core::production::Termination::TwinFerrule));

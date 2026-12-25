@@ -155,12 +155,13 @@ fn exchange_turns_the_route_of_the_wire_round() {
     use crate::model::routing3d::{ControlPoint, FrozenRoute, RouteControl};
     let mut prj = two(["-K1", "-K2"], SourceBy::Placement);
     let point = |x: f32| ControlPoint { enclosure: 1, at: [x, 0.0, 0.0], ..Default::default() };
-    prj.layout.controls.push(RouteControl { key: "-K1:A1|-K2:A1".into(), points: vec![point(1.0), point(2.0)], ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "-K1:A1|-K2:A1".into(), points: vec![point(1.0), point(2.0)], ..Default::default() }, id);
     prj.layout.frozen.push(FrozenRoute { key: "-K1:A1|-K2:A1".into(), points: vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]], ..Default::default() });
     let before = prj.layout.clone();
     exchange(&mut prj, "-K1:A1", "-K2:A1").unwrap();
-    assert_eq!(prj.layout.controls[0].key, "-K2:A1|-K1:A1");
-    assert_eq!(prj.layout.controls[0].points, vec![point(2.0), point(1.0)]);
+    assert_eq!(prj.layout.laid()[0].key, "-K2:A1|-K1:A1");
+    assert_eq!(prj.layout.laid()[0].points, vec![point(2.0), point(1.0)]);
     assert_eq!(prj.layout.frozen[0].key, "-K2:A1|-K1:A1");
     assert_eq!(prj.layout.frozen[0].points[0], [2.0, 0.0, 0.0]);
     exchange(&mut prj, "-K1:A1", "-K2:A1").unwrap();
@@ -174,7 +175,8 @@ fn routed() -> Project {
     let mut prj = two(["-K2", "-K1"], SourceBy::Placement);
     let key = "-K2:A1|-K1:A1".to_string();
     let point = |x: f32| ControlPoint { enclosure: 1, at: [x, 0.0, 0.0], ..Default::default() };
-    prj.layout.controls.push(RouteControl { key: key.as_str().into(), points: vec![point(1.0), point(2.0)], ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: key.as_str().into(), points: vec![point(1.0), point(2.0)], ..Default::default() }, id);
     prj.layout.frozen.push(FrozenRoute { key: key.as_str().into(), points: vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]], ..Default::default() });
     prj.layout.laying.insert(key.into(), Laying::Wall);
     prj
@@ -186,8 +188,8 @@ fn turned(prj: &Project, key: &str, first: f32) {
     use crate::model::routing3d::Laying;
     let l = &prj.layout;
     assert_eq!(ends(prj), pair(key.split('|').next().unwrap(), key.split('|').nth(1).unwrap()));
-    assert_eq!(l.controls.len(), 1);
-    assert_eq!((l.controls[0].key.as_str(), l.controls[0].points[0].at[0]), (key, first));
+    assert_eq!(l.laid().len(), 1);
+    assert_eq!((l.laid()[0].key.as_str(), l.laid()[0].points[0].at[0]), (key, first));
     assert_eq!(l.frozen.len(), 1);
     assert_eq!((l.frozen[0].key.as_str(), l.frozen[0].points[0][0]), (key, first));
     assert_eq!(l.laying.iter().map(|(k, v)| (k.as_str(), *v)).collect::<Vec<_>>(), vec![(key, Laying::Wall)]);
@@ -232,12 +234,12 @@ fn the_cores_of_a_cable_keep_their_ends_when_the_connection_turns_round() {
     (prj.pages[0].wires[0].cable, prj.pages[0].wires[0].core) = ("-W1".into(), "1".into());
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     assert_eq!(connections(&prj, &nl, &open)[0].cable, "-W1");
-    let before = prj.layout.controls.clone();
+    let before = prj.layout.laid();
     prj.wire_settings.source_by = SourceBy::TagOrder;
     align_routes(&mut prj);
-    assert_eq!(prj.layout.controls, before);
+    assert_eq!(prj.layout.laid(), before);
     exchange(&mut prj, "-K1:A1", "-K2:A1").unwrap();
-    assert_eq!(prj.layout.controls, before);
+    assert_eq!(prj.layout.laid(), before);
 }
 
 #[test]

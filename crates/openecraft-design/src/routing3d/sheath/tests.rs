@@ -65,7 +65,8 @@ fn routing_by(mut prj: Project, c: &Case, steps: Vec<Step>) -> Routing {
     let from = add(c.at, scale(c.along, -200.0));
     if c.by_hand {
         let points = [150.0, 75.0].map(|by| manual::point_at(&prj, 0, add(c.at, scale(c.along, -by)), 5.0, 0.0)).map(|p| ControlPoint { slant: true, ..p });
-        prj.layout.controls.push(RouteControl { key: "-W1".into(), points: points.to_vec(), slant_end: true, ..Default::default() });
+        let id = prj.new_id();
+        prj.layout.set_control(RouteControl { key: "-W1".into(), points: points.to_vec(), slant_end: true, ..Default::default() }, id);
     }
     let end = |point: V3, leave: V3| End { tag: "-W1".into(), enclosure: Some(0), point: Some(point), leave: (leave != [0.0; 3]).then_some(leave), ..Default::default() };
     let core = CoreOf { cable: "-W1".into(), core: "1".into(), color: String::new(), end: 1 };
@@ -133,7 +134,7 @@ fn a_cable_led_by_a_rule_ends_straight() {
     for (take, object, directions) in [(Take::Avoid, 99, &STRAIGHT[..]), (Take::Through, 98, &[right, down, up])] {
         for &along in directions {
             let c = Case { at: [502.5; 3], along, to: scale(across(along)[0], 120.0), exit: scale(along, -1.0), by_hand: false };
-            let r = routing_by(prj.clone(), &c, vec![Step { rule: 1, index: 0, take, object, at: 0.0 }]);
+            let r = routing_by(prj.clone(), &c, vec![Step { rule: 1, index: 0, take, object, at: 0.0, below: false }]);
             let cable = &r.items[0];
             assert!(cable.ruled.led && cable.ruled.skipped.is_empty(), "{take:?} {along:?}: {:?}", cable.ruled);
             let [.., before, at] = cable.points[..] else { panic!("{:?}", cable.points) };
@@ -193,7 +194,8 @@ fn a_control_point_beside_the_end_of_the_sheath_leads_the_core() {
     let c = Case { at: [502.5; 3], along: [1.0, 0.0, 0.0], to: [0.0, 120.0, 0.0], exit: [0.0; 3], by_hand: true };
     let q = [502.5, 510.5, 502.5];
     let point = ControlPoint { slant: true, ..manual::point_at(&prj, 0, q, 1.75, 0.0) };
-    prj.layout.controls = vec![RouteControl { key: "-X1:1|-X2:1".into(), points: vec![point], slant_end: true, ..Default::default() }];
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "-X1:1|-X2:1".into(), points: vec![point], slant_end: true, ..Default::default() }, id);
     let r = routing_of(prj, &c);
     let core = r.items.iter().find(|i| i.core.is_some()).unwrap();
     assert!(core.missed.is_empty() && core.points.windows(2).any(|s| grid::dist_to_segment(q, s[0], s[1]) < 0.5), "{:?} {:?}", core.missed, core.points);

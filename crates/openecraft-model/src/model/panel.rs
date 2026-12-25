@@ -52,9 +52,9 @@ pub struct Layout {
     /// Routes frozen for production.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub frozen: Vec<super::routing3d::FrozenRoute>,
-    /// Control points cables and tubes are led through, by the key of their route.
+    /// What is set for single routes beside the rules, by the key of their route: their layer in the ducts, where a sheath ends.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub controls: Vec<super::routing3d::RouteControl>,
+    pub controls: Vec<super::routing3d::RouteSetting>,
     /// The routing rules, the first with the highest priority.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub route_rules: Vec<super::routing3d::RouteRule>,

@@ -1,6 +1,6 @@
 use super::*;
 use crate::geom::p;
-use crate::model::routing3d::{ControlPoint, PathKind, RouteControl, RouteStep, RoutingPath};
+use crate::model::routing3d::{ControlPoint, PathKind, RouteStep, RoutingPath, Surface};
 use crate::panel::network::{Carried, Network};
 use crate::panel::{PanelItem, Route, WireEnd};
 
@@ -34,7 +34,7 @@ fn wire<'a>(from: &'a str, to: &'a str) -> RuledWire<'a> {
 }
 
 fn rule(id: u64, wire: &str, steps: &[(Take, u64)]) -> RouteRule {
-    RouteRule { id, applies_to: RuleTarget::Wire(wire.into()), steps: steps.iter().map(|&(take, object)| RouteStep { take, object }).collect() }
+    RouteRule { id, applies_to: RuleTarget::Route(wire.into()), steps: steps.iter().map(|&(take, object)| RouteStep::Object { take, object }).collect(), ..Default::default() }
 }
 
 #[test]
@@ -156,16 +156,41 @@ fn a_general_rule_holds_for_what_it_names_in_its_line_up() {
     assert_eq!(cable("", Class::Signal), [2, 3]);
 }
 
+/// Laid by hand by the rule `id`, with one point on `on`.
+fn laid(id: u64, key: &str, on: Option<Surface>) -> RouteRule {
+    let mut r = RouteRule { id, applies_to: RuleTarget::Route(key.into()), ..Default::default() };
+    r.lay(vec![ControlPoint { on, ..Default::default() }], false, None, Vec::new());
+    r
+}
+
 #[test]
-fn a_general_rule_leaves_what_is_led_by_hand() {
-    let mut layout = two_cabinets(vec![general(51, RuleTarget::Wires, &[(Take::Avoid, 1)]), general(52, RuleTarget::Cables, &[(Take::Avoid, 1)]), rule(53, "-K1:2|-X1:1", &[(Take::Avoid, 2)])]);
-    let control = |key: &str, on: Option<crate::model::routing3d::Surface>| RouteControl { key: key.into(), points: vec![ControlPoint { on, ..Default::default() }], ..Default::default() };
-    layout.controls = vec![control("-K1:2|-X1:1", None), control("-W1", None)];
-    assert_eq!(objects(&layout, &wire("-K1:2", "-X1:1")), [2], "the rule for the one wire still holds");
+fn a_rule_that_lays_a_route_by_hand_stands_alone() {
+    let key = "-K1:2|-X1:1";
+    let general = || vec![general(51, RuleTarget::Wires, &[(Take::Avoid, 1)]), general(52, RuleTarget::Cables, &[(Take::Avoid, 1)])];
+    let steps = |rules: Vec<RouteRule>| WireRules::new(&two_cabinets(rules)).steps(&wire("-K1:2", "-X1:1")).iter().map(|s| (s.object, s.below)).collect::<Vec<_>>();
+    // Its own rule above the points leads it, and the general ones hold beside that one.
+    let own = || rule(53, key, &[(Take::Avoid, 2)]);
+    let mut rules = vec![own(), laid(61, key, None)];
+    rules.extend(general());
+    assert_eq!(steps(rules), [(2, false), (1, true)]);
+    // Above the points, a general rule leads it as well.
+    let mut rules = general();
+    rules.extend([own(), laid(61, key, None)]);
+    assert_eq!(steps(rules), [(1, false), (2, false)]);
+    let mut rules = vec![laid(61, key, None), laid(62, "-W1", None)];
+    rules.extend(general());
+    let layout = two_cabinets(rules);
     assert_eq!(objects(&layout, &wire("-K1:4", "-X1:2")), [1]);
     assert!(cable_steps(&layout, "-W1", "", Class::Power).is_empty() && !cable_steps(&layout, "-W2", "", Class::Power).is_empty());
-    layout.controls = vec![control("-K1:2|-X1:1", Some(crate::model::routing3d::Surface::Face(Face::Door)))];
-    assert_eq!(objects(&layout, &wire("-K1:2", "-X1:1")), [1, 2], "points on the door say nothing of the plate");
+    // A general rule above the points leads the cable too.
+    let mut rules = general();
+    rules.push(laid(62, "-W1", None));
+    assert!(!cable_steps(&two_cabinets(rules), "-W1", "", Class::Power).is_empty());
+    // Points on the door say nothing of the plate.
+    let mut rules = vec![laid(61, key, Some(Surface::Face(Face::Door)))];
+    rules.extend(general());
+    rules.push(own());
+    assert_eq!(steps(rules), [(1, false), (2, false)]);
 }
 
 #[test]
@@ -220,24 +245,26 @@ fn a_general_rule_is_reported_once_for_each_reason() {
     ]);
     layout.enclosures[0].paths.push(RoutingPath { id: 9, name: "P1".into(), kind: PathKind::Wires, ..Default::default() });
     // The second one is in the other cabinet, which the rules have nothing to do with.
-    layout.controls = ["-K9:1|-X1:9", "-K8:1|-X1:8"].map(|key| RouteControl { key: key.into(), points: vec![ControlPoint::default()], ..Default::default() }).into();
-    let step = |rule: u64, index: usize, take: Take, object: u64| Step { rule, index, take, object, at: 0.0 };
+    layout.route_rules.splice(0..0, [laid(61, "-K9:1|-X1:9", None), laid(62, "-K8:1|-X1:8", None)]);
+    let step = |rule: u64, index: usize, take: Take, object: u64| Step { rule, index, take, object, at: 0.0, below: false };
     let mut wiring: Vec<RoutedWire> = (1..=5).map(|n| routed(&format!("-K{n}:2"), &format!("-X1:{n}"), "24V", vec![(step(51, 1, Take::Avoid, 1), None)])).collect();
     wiring[0].ruled.skipped.push((step(51, 0, Take::Through, 3), Some(50)));
     wiring.push(routed("-K9:1", "-X1:9", "24V", Vec::new()));
     wiring.push(RoutedWire { enclosure: 1, ..routed("-K8:1", "-X1:8", "24V", Vec::new()) });
+    // What lays them by hand leads them, no rule for ducts.
+    wiring[5..].iter_mut().for_each(|w| w.ruled.led = false);
     let refused = Ruled { led: false, skipped: vec![(step(53, 0, Take::Through, 9), None)] };
     let prj = Project { layout, ..Default::default() };
     let cables = [RuledCable { tag: "-W1", class: Class::Power, enclosures: &[0], ruled: &refused }];
-    let said: Vec<String> = problems(&prj, &wiring, &cables, &|_| false).iter().map(|i| i.message()).filter(|m| !m.starts_with("Routing rule 1:")).collect();
+    let said: Vec<String> = problems(&prj, &wiring, &cables, &|_| false).iter().map(|i| i.message()).filter(|m| !m.starts_with("Routing rule 3:")).collect();
     let name = prj.layout.enclosures[0].name.clone();
     assert_eq!(said, [
-        "Routing rule 2: what has control points or follows another route is not led by it: -K9:1 – -X1:9".to_string(),
-        "Routing rule 2: step 1 is overruled by routing rule 1 for -K1:2 – -X1:1".to_string(),
-        format!("Routing rule 2: no way avoids the cable duct at 300 / 120 mm ({name}), step 2 is skipped for -K1:2 – -X1:1, -K2:2 – -X1:2, -K3:2 – -X1:3, … (+2)"),
-        "Routing rule 2: the cable duct or routing path of step 3 is gone, the step is skipped".to_string(),
-        "Routing rule 3: it applies to nothing in the panel layout (potential N14)".to_string(),
-        format!("Routing rule 4: the routing path P1 ({name}) does not admit them, step 1 is skipped for -W1"),
+        "Routing rule 4: what has control points or follows another route is not led by it: -K9:1 – -X1:9".to_string(),
+        "Routing rule 4: step 1 is overruled by routing rule 3 for -K1:2 – -X1:1".to_string(),
+        format!("Routing rule 4: no way avoids the cable duct at 300 / 120 mm ({name}), step 2 is skipped for -K1:2 – -X1:1, -K2:2 – -X1:2, -K3:2 – -X1:3, … (+2)"),
+        "Routing rule 4: the cable duct or routing path of step 3 is gone, the step is skipped".to_string(),
+        "Routing rule 5: it applies to nothing in the panel layout (potential N14)".to_string(),
+        format!("Routing rule 6: the routing path P1 ({name}) does not admit them, step 1 is skipped for -W1"),
     ]);
 }
 
@@ -248,14 +275,14 @@ fn the_rules_that_decided_a_way_are_told() {
         general(52, RuleTarget::Potential("N14".into()), &[(Take::Avoid, 1)]),
         rule(53, "-X1:1|-K1:2", &[(Take::Through, 4), (Take::Through, 3)]),
     ]);
-    let step = |rule: u64, index: usize, take: Take, object: u64| Step { rule, index, take, object, at: 0.0 };
+    let step = |rule: u64, index: usize, take: Take, object: u64| Step { rule, index, take, object, at: 0.0, below: false };
     let ruled = Ruled { led: true, skipped: vec![(step(51, 1, Take::Through, 5), None), (step(53, 1, Take::Through, 3), Some(51))] };
     let told = |layout: &Layout, ruled: &Ruled| held(layout, &Laid { kind: RouteKind::Wire, key: "-K1:2|-X1:1", potential: "24V", class: Class::Control, enclosures: &[0], ruled });
     assert_eq!(told(&layout, &ruled), [step(51, 0, Take::Avoid, 3), step(53, 0, Take::Through, 4)]);
     assert!(told(&layout, &Ruled { led: false, ..ruled.clone() }).is_empty());
-    // Led by hand, only its own rule counts.
-    layout.controls = vec![RouteControl { key: "-K1:2|-X1:1".into(), points: vec![ControlPoint::default()], ..Default::default() }];
-    assert_eq!(told(&layout, &ruled), [step(53, 0, Take::Through, 4)]);
+    // The points of a rule below them change nothing.
+    layout.route_rules.push(laid(61, "-K1:2|-X1:1", None));
+    assert_eq!(told(&layout, &ruled), [step(51, 0, Take::Avoid, 3), step(53, 0, Take::Through, 4)]);
 }
 
 #[test]
@@ -266,26 +293,27 @@ fn a_wire_is_led_by_choosing_a_duct() {
     // The same wire from its other end: its rule gets the step.
     assert_eq!(lead_wire(&mut prj, "-X1:1|-K1:2", ("24V", Class::Control), Take::Avoid, 3), id);
     assert_eq!(lead_wire(&mut prj, "-K1:2|-X1:1", ("24V", Class::Control), Take::Avoid, 4), id);
-    let steps: Vec<_> = prj.layout.route_rules[0].steps.iter().map(|s| (s.take, s.object)).collect();
+    let steps: Vec<_> = prj.layout.route_rules[0].objects().map(|(_, t, o)| (t, o)).collect();
     assert_eq!(steps, [(Take::Avoid, 4), (Take::Avoid, 3)]);
 }
 
 #[test]
 fn the_rule_of_a_wire_moves_up_only_past_a_rule_that_disagrees() {
-    let lead = |above: RouteRule, by_hand: bool| {
+    let lead = |above: RouteRule, by_hand: Option<usize>| {
         let layout = two_cabinets(vec![above, general(52, RuleTarget::Cables, &[(Take::Avoid, 4)]), rule(53, "-X1:1|-K1:2", &[(Take::Avoid, 5)])]);
         let mut prj = Project { layout, ..Default::default() };
-        if by_hand {
-            prj.layout.controls = vec![RouteControl { key: "-K1:2|-X1:1".into(), points: vec![ControlPoint::default()], ..Default::default() }];
+        if let Some(n) = by_hand {
+            prj.layout.route_rules.insert(n, laid(61, "-K1:2|-X1:1", None));
         }
         assert_eq!(lead_wire(&mut prj, "-K1:2|-X1:1", ("24V", Class::Control), Take::Through, 4), 53);
         let r = prj.layout.route_rules.iter().find(|r| r.id == 53).unwrap();
-        assert_eq!(r.steps.iter().map(|s| (s.take, s.object)).collect::<Vec<_>>(), [(Take::Avoid, 5), (Take::Through, 4)]);
+        assert_eq!(r.objects().map(|(_, t, o)| (t, o)).collect::<Vec<_>>(), [(Take::Avoid, 5), (Take::Through, 4)]);
         prj.layout.route_rules.iter().map(|r| r.id).collect::<Vec<_>>()
     };
     let wires = |potential: &str, steps: &[(Take, u64)]| general(51, RuleTarget::Potential(potential.into()), steps);
-    assert_eq!(lead(wires("24V", &[(Take::Avoid, 4)]), false), [53, 51, 52], "the others keep their order");
-    assert_eq!(lead(wires("24V", &[(Take::Through, 4), (Take::Avoid, 3)]), false), [51, 52, 53], "it agrees about the duct");
-    assert_eq!(lead(wires("N14", &[(Take::Avoid, 4)]), false), [51, 52, 53], "for other wires");
-    assert_eq!(lead(wires("24V", &[(Take::Avoid, 4)]), true), [51, 52, 53], "general rules leave a wire laid by hand alone");
+    assert_eq!(lead(wires("24V", &[(Take::Avoid, 4)]), None), [53, 51, 52], "the others keep their order");
+    assert_eq!(lead(wires("24V", &[(Take::Through, 4), (Take::Avoid, 3)]), None), [51, 52, 53], "it agrees about the duct");
+    assert_eq!(lead(wires("N14", &[(Take::Avoid, 4)]), None), [51, 52, 53], "for other wires");
+    assert_eq!(lead(wires("24V", &[(Take::Avoid, 4)]), Some(3)), [53, 51, 52, 61], "above what lays it by hand too");
+    assert_eq!(lead(wires("N14", &[(Take::Avoid, 4)]), Some(0)), [53, 61, 51, 52], "before its points");
 }

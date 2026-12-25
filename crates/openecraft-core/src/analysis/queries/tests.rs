@@ -167,9 +167,9 @@ fn a_routing_rule_wires_its_line_up_only() {
     let first = q.wiring(&prj, &conns_of(&prj));
     let runs = q.recomputed("wiring_of");
     let w = first.0.iter().find(|w| w.route.runs.len() > 1 && w.cable.is_empty() && w.legs.is_empty()).unwrap();
-    let steps = vec![RouteStep { take: Take::Through, object: w.route.runs[0].duct }];
+    let steps = vec![RouteStep::Object { take: Take::Through, object: w.route.runs[0].duct }];
     let id = prj.new_id();
-    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Wire(wire_key(w).into()), steps });
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Route(wire_key(w).into()), steps, ..Default::default() });
     assert_queries(&mut q, &prj, "rule");
     assert_eq!(q.recomputed("wiring_of") - runs, 1, "the wiring of its line-up only");
     let ruled = q.wiring(&prj, &conns_of(&prj));
@@ -322,9 +322,9 @@ fn a_general_rule_wires_the_line_ups_with_what_it_names() {
     assert_queries(&mut q, &prj, "before");
     let first = q.wiring(&prj, &conns_of(&prj));
     let w = first.0.iter().find(|w| w.route.runs.len() > 1 && w.cable.is_empty() && w.legs.is_empty() && !w.potential.is_empty()).unwrap();
-    let steps = vec![RouteStep { take: Take::Avoid, object: w.route.runs[1].duct }];
+    let steps = vec![RouteStep::Object { take: Take::Avoid, object: w.route.runs[1].duct }];
     let id = prj.new_id();
-    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Potential("no such potential".into()), steps });
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Potential("no such potential".into()), steps, ..Default::default() });
     let runs = q.recomputed("wiring_of");
     assert_queries(&mut q, &prj, "a rule for nothing");
     assert_eq!(q.recomputed("wiring_of"), runs, "no line-up is wired again");

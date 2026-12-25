@@ -162,19 +162,22 @@ pub const DATED_FORMAT: FileFormat = FileFormat::dated(2026, 12, 20);
 /// refer to their station by its ID (roadmap 2.30 PR 2), which 0.1.7 would read as unassigned;
 /// opening an older file gives its stations IDs ([`Project::upgrade_plc_ids`]).
 pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
-/// The newest file format this version reads and writes: 2026.12.22 names the device or cable of a
+/// The newest file format this version reads and writes. 2026.12.22 names the device or cable of a
 /// holder by its id in the store form (`{"id": 17}`, roadmap 2.2b PR 5c: symbols, wires, connection
 /// and cable definitions, the layout, harnesses, side tables). The builds before would read the ids
 /// as no tag, so they refuse the file; every project is written in it. They would also drop the
 /// routing rules ([`panel::Layout::route_rules`]) and the crossings of the doors
 /// ([`panel::Enclosure::door_crossings`]) on a save.
+/// 2026.12.24 writes the points of routes laid by hand as steps of the routing rules (roadmap 2.27): the builds
+/// before would refuse the steps or drop them. Opening an older file converts its points
+/// ([`Project::upgrade_route_points`]).
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
 /// until a change needs a new one, which is named after the date of that change until its own
 /// release renames it after the release's date (`docs/releasing.md`). Development builds thus
 /// write a format every later release reads (as older, upgraded with a backup) and no earlier
 /// one does.
-pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 22);
+pub const NEWEST_FORMAT: FileFormat = FileFormat::dated(2026, 12, 24);
 /// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
 /// counter, and the drawn IDs the source of the pages on disk read after the open.
 #[derive(Clone, Debug, Default)]
@@ -4295,6 +4298,7 @@ impl Project {
                 }
                 self.sync_device_ids();
                 self.upgrade_plc_ids();
+                self.upgrade_route_points();
                 let floor = self.property_rows.next_prop_of(self.client);
                 self.property_db.assign_ids_above(self.client, floor);
                 // Values of files before format 4, and of built-in quantities before #1211, become rows.

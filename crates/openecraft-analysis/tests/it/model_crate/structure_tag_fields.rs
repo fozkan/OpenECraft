@@ -10,7 +10,7 @@ use openecraft_core::history::History;
 use openecraft_core::model::harness::{End, Harness, Node};
 use openecraft_core::model::inspection::{SourceResult, TestResult};
 use openecraft_core::model::panel::{Building, Electrode, PvArray, PvString, Roof};
-use openecraft_core::model::routing3d::{FrozenRoute, Laying, RouteControl};
+use openecraft_core::model::routing3d::{ControlPoint, FrozenRoute, Laying, RouteControl};
 use openecraft_core::model::wiring::WiringMark;
 use openecraft_core::model::preplanning::Segment;
 use openecraft_core::model::report_blocks::ReportBlock;
@@ -97,7 +97,8 @@ fn project() -> Project {
     let mut prj = openecraft_core::sample::demo_project();
     assert!(prj.pages.iter().any(|p| p.symbols.iter().any(|s| s.tag == "-K1")));
     prj.layout.frozen.push(FrozenRoute { key: "-K1:13|-X1:1".into(), ..Default::default() });
-    prj.layout.controls.push(RouteControl { key: "hose:-X1:2|-K1:14".into(), ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "hose:-X1:2|-K1:14".into(), points: vec![ControlPoint::default()], layer: 1, ..Default::default() }, id);
     prj.layout.laying.insert("-X1:5|-K1:A1".into(), Laying::Wall);
     {
         use openecraft_core::model::simulation::{Cam, Motion, Scenario, Step};
@@ -115,7 +116,8 @@ fn project() -> Project {
     let values = [("cable.source".to_string(), "-K1".to_string()), ("cable.target".to_string(), "-K1".to_string())];
     prj.cables.push(Cable { id: 91, tag: "-W91".into(), values: values.into_iter().collect(), ..Default::default() });
     prj.layout.frozen.insert(0, FrozenRoute { key: "-W91".into(), ..Default::default() });
-    prj.layout.controls.insert(0, RouteControl { key: "-W91".into(), ..Default::default() });
+    let id = prj.new_id();
+    prj.layout.set_control(RouteControl { key: "-W91".into(), points: vec![ControlPoint::default()], layer: 1, ..Default::default() }, id);
     prj.layout.laying.insert("-W91".into(), Laying::Wall);
     prj.harnesses.push(Harness {
         id: 90,
@@ -217,7 +219,7 @@ fn each_missed_field_is_renamed() {
     let m = prj.wiring_marks.last().unwrap();
     assert_eq!((m.from.as_str(), m.to.as_str()), ("-K10:13", "-X1:1"));
     assert_eq!(prj.layout.frozen.last().unwrap().key, "-K10:13|-X1:1");
-    assert_eq!(prj.layout.controls.last().unwrap().key, "hose:-X1:2|-K10:14");
+    assert_eq!(prj.layout.laid().last().unwrap().key, "hose:-X1:2|-K10:14");
     assert_eq!(prj.inspection.results.last().unwrap().circuit, "-K10");
     assert_eq!(prj.inspection.sources.last().unwrap().device, "-K10");
     let a = prj.layout.plot.solar.last().unwrap();
@@ -305,7 +307,7 @@ fn renaming_each_level_leaves_no_field_with_the_old_one() {
     rename_each_level("every kind", &prj);
     openecraft_core::ops::rename_level(&mut prj, Aspect::Function, "A1", "B1").unwrap();
     assert!(prj.layout.frozen.iter().any(|r| r.key == "=B1.P2-W91"));
-    assert!(prj.layout.controls.iter().any(|r| r.key == "=B1.P2-W91"));
+    assert!(prj.layout.laid().iter().any(|r| r.key == "=B1.P2-W91"));
     assert_eq!(prj.layout.laying.get("=B1.P2-W91"), Some(&Laying::Wall));
     assert_eq!((prj.report_blocks.last().unwrap().function.as_str(), prj.preplanning.segments.last().unwrap().function.as_str()), ("B1", "B1"));
     assert_eq!(prj.structures.entry(Aspect::Function, "B1").map(|e| e.description.as_str()), Some("Press"));

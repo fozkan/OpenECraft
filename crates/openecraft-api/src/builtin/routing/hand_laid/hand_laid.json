@@ -9,7 +9,7 @@
 "133": [5.0,6,6],
 "134": [3.0,4,5]
 },
-"messages": ["Routing rule 1: it leads the wire -K1:84 – -A1:I0.2, whose control points are not used","Routing rule 2: what has control points or follows another route is not led by it: -Q1:2 – -K1:1, -K1:2 – -X1:1"],
+"messages": ["Routing rule 12: what has control points or follows another route is not led by it: -Q1:2 – -K1:1, -K1:2 – -X1:1","Routing rule 5: it leads the wire -K1:84 – -A1:I0.2, whose control points are not used"],
 "routes": {
 "-A2:Q0.1|-P2:X1": {"core_of":null,"length_mm":1679.0,"status":"in the cable ducts"},
 "-F1:2|-T1:L": {"core_of":null,"length_mm":1522.0,"status":"in the cable ducts"},

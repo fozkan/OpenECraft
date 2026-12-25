@@ -380,19 +380,27 @@ impl PanelUi {
                         }
                     });
                     ui.indent("steps", |ui| {
-                        for (k, s) in r.steps.iter().enumerate() {
+                        if r.lays() {
+                            let (points, _, beside) = r.laid();
+                            let routes: Vec<String> = r.leaders().map(|l| l.as_str().replace('|', " – ")).collect();
+                            ui.label(match beside {
+                                Some(_) => tr_fmt!("laid by hand beside {}", routes.join(", ")),
+                                None => tr_fmt!("laid by hand, control points: {}", points.len()),
+                            });
+                        }
+                        for (k, take, object) in r.objects() {
                             ui.horizontal(|ui| {
-                                ui.label(step_text(prj, s.take, s.object));
+                                ui.label(step_text(prj, take, object));
                                 if icons::button(ui, Icon::Close, tr("Remove this step")).clicked() {
                                     asked = Some(Asked::RemoveStep(n, k));
                                 }
                             });
                         }
-                        ui.horizontal(|ui| {
+                        ui.add_enabled_ui(!r.lays(), |ui| ui.horizontal(|ui| {
                             for (take, text) in [(Take::Through, tr("Lead through")), (Take::Avoid, tr("Keep out of"))] {
                                 self.step_menu(ui, prj, ei, text, &RulePick { of: Led::Rule(r.id), take });
                             }
-                        });
+                        }));
                         for i in problems.iter().filter(|i| i.objects.contains(&r.id)) {
                             let text = RichText::new(i.message());
                             ui.label(if i.severity == Severity::Info { text.weak() } else { text.color(crate::style::warning()) });
@@ -446,7 +454,7 @@ impl PanelUi {
             }
             Some(Asked::Add(applies_to)) => {
                 let id = prj.new_id();
-                prj.layout.route_rules.push(RouteRule { id, applies_to, steps: Vec::new() });
+                prj.layout.route_rules.push(RouteRule { id, applies_to, ..Default::default() });
             }
             None => {}
         }

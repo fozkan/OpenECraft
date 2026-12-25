@@ -117,7 +117,7 @@ fn a_route_is_laid_click_by_click_on_the_plate() {
     // Automatic again.
     b.ui.route_automatically();
     b.frame(vec![]);
-    assert!(b.prj.layout.controls.is_empty());
+    assert!(b.prj.layout.laid().is_empty());
 }
 
 #[test]
@@ -189,7 +189,7 @@ fn a_route_follows_the_one_clicked() {
     let far = |b: &Bench| b.an.routing.item(OTHER).unwrap().points.iter().map(|q| q[0]).fold(0.0, f32::max);
     let before = far(&b);
     // The one followed is moved: it goes along.
-    b.prj.layout.controls.iter_mut().find(|c| c.key == LEAD).unwrap().points.iter_mut().skip(1).for_each(|p| p.at[0] = 400.0);
+    b.prj.edit_control(LEAD, |c| c.points.iter_mut().skip(1).for_each(|p| p.at[0] = 400.0));
     b.route();
     assert!((far(&b) - before - 100.0).abs() < 5.0, "{before} {}", far(&b));
 }
@@ -206,7 +206,7 @@ fn a_route_is_put_under_the_one_clicked() {
     b.ui.select_key(&b.an, OTHER);
     b.ui.choose_tool(Tool::LayUnder);
     b.click(b.plate(230.0, 460.0));
-    let c = b.prj.layout.controls.iter().find(|c| c.key == OTHER).unwrap();
+    let c = b.prj.layout.control(OTHER).unwrap();
     assert_eq!((&b.ui.tool, c.layer, c.points.len(), &c.follow), (&Tool::Select, -1, 0, &None), "{}", b.ui.status);
 }
 

@@ -1974,6 +1974,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
     let pos = positions(&prj.layout);
     let networks = Networks::new(&prj.layout);
     let rules = WireRules::new(&prj.layout);
+    let by_hand = prj.layout.lays_by_hand();
     // The links of one device made already (a schematic may run through one twice).
     let mut linked: HashSet<(String, String)> = HashSet::new();
     // Terminals joined by a jumper or the mounting rail take no wire.
@@ -2000,7 +2001,9 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
         if busbar_system(&prj.layout, &pos, ea, ia).is_some_and(|system| busbar_system(&prj.layout, &pos, eb, ib) == Some(system)) {
             continue; // connected by the bars of the busbar system both are mounted on
         }
-        let control = led.or_else(|| prj.layout.controls.iter().find(|c| c.key.strip_prefix(from.as_str()).and_then(|k| k.strip_prefix('|')) == Some(to.as_str())));
+        let key = format!("{from}|{to}");
+        let own = if led.is_none() && by_hand { prj.layout.control(&key) } else { None };
+        let control = led.or(own.as_ref());
         let looped = prj.layout.routing.hinge_loop || control.is_some_and(|c| !c.points.is_empty() || c.follow.is_some());
         let mut end = |ei: usize, it: &PanelItem, s, pin, last: bool| {
             let e = &prj.layout.enclosures[ei];
@@ -2033,13 +2036,13 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
             (Some(a), Some(b)) if ea == eb && doors::leaf_index(e, a[0]) == doors::leaf_index(e, b[0]) => {
                 let on_door = route_along_door(e, [(a, xa), (b, xb)], control, looped);
                 let bundle = door_bundle(e, on_door.via_ducts);
-                ruled = route_rules::follow(&steps, false, |_| None::<()>).1;
+                ruled = route_rules::follow_first(&steps, false, |_| None::<()>).1;
                 let length = (a[2] - bundle).abs() + on_door.plate_length + (b[2] - bundle).abs();
                 (Route { points: Vec::new(), plate_length: 0.0, via_ducts: false, runs: Vec::new(), space: Vec::new(), looped: false }, length, (Some(on_door), None), Vec::new())
             }
             _ if ea == eb => {
                 let net = networks.of(ea);
-                let (led, by) = route_rules::follow(&steps, usable, |s| net.led(pa, pb, carried, &|_, _, _| 1.0, s));
+                let (led, by) = route_rules::follow_first(&steps, usable, |s| net.led(pa, pb, carried, &|_, _, _| 1.0, s));
                 ruled = by;
                 let r = led.unwrap_or_else(|| net.route(pa, pb, carried, &|_, _, _| 1.0));
                 let length = r.plate_length + la + lb;
@@ -2048,7 +2051,7 @@ fn wire_with(prj: &Project, conns: &[Connection], led: Option<&crate::model::rou
             // Into another enclosure of the line-up through the cable passages.
             _ => {
                 let through = |s: &network::Steps| lineup::route_through(&networks, &pos, (ea, pa), (eb, pb), carried, s);
-                let (led, by) = route_rules::follow(&steps, usable, |s| through(s).ok());
+                let (led, by) = route_rules::follow_first(&steps, usable, |s| through(s).ok());
                 ruled = by;
                 match led.map_or_else(|| through(&network::Steps::default()), Ok) {
                     Ok((r, legs)) => {

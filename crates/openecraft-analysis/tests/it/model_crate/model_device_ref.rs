@@ -2100,7 +2100,8 @@ fn side_pointed() -> Project {
     prj.layout.connection_sources.push(ConnectionSource { source: "-S1:14".into(), target: "-K1:A1".into() });
     for key in ["-K1:A1|-S1:13", "hose:-M1:1|-K1:2", "-WT1"] {
         prj.layout.frozen.push(FrozenRoute { key: key.into(), ..Default::default() });
-        prj.layout.controls.push(RouteControl { key: key.into(), points: vec![ControlPoint::default()], ..Default::default() });
+        let id = prj.new_id();
+        prj.layout.set_control(RouteControl { key: key.into(), points: vec![ControlPoint::default()], ..Default::default() }, id);
     }
     prj.layout.laying.insert("-S1:14|-M1:1".into(), Laying::Wall);
     prj.layout.laying.insert("-K1:1|-M1:1".into(), Laying::Floor);
@@ -2121,7 +2122,8 @@ fn point_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
     prj.layout.connection_sources.iter().flat_map(|c| [&c.source, &c.target]).for_each(|t| point("source", t));
     prj.fluid.links.keys().for_each(|t| point("link_key", t));
     let l = &prj.layout;
-    let keys = l.frozen.iter().map(|f| ("frozen", &f.key)).chain(l.controls.iter().map(|c| ("control", &c.key))).chain(l.laying.keys().map(|k| ("laying", k)));
+    let laid = l.laid();
+    let keys = l.frozen.iter().map(|f| ("frozen", &f.key)).chain(laid.iter().map(|c| ("control", &c.key))).chain(l.laying.keys().map(|k| ("laying", k)));
     for (kind, key) in keys {
         let r = key.reference();
         match key.strip_prefix("hose:").unwrap_or(key).split_once('|') {
@@ -2136,8 +2138,9 @@ fn point_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
 /// The texts of the connection points and route keys.
 fn point_texts(prj: &Project) -> Vec<String> {
     let l = &prj.layout;
+    let laid = l.laid();
     let points = prj.wiring_marks.iter().flat_map(|m| [&m.from, &m.to]).chain(l.terminations.iter().flat_map(|t| [&t.at, &t.to])).chain(l.connection_sources.iter().flat_map(|c| [&c.source, &c.target]));
-    let keys = l.frozen.iter().map(|f| &f.key).chain(l.controls.iter().map(|c| &c.key)).chain(l.laying.keys());
+    let keys = l.frozen.iter().map(|f| &f.key).chain(laid.iter().map(|c| &c.key)).chain(l.laying.keys());
     points.map(|t| t.to_string()).chain(keys.map(|k| k.to_string())).chain(prj.fluid.links.keys().map(|k| k.to_string())).collect()
 }
 
@@ -2348,7 +2351,7 @@ fn undo_and_redo_of_a_rename_keep_the_points_with_their_devices() {
 /// typed, devices and cables renamed (also into each other), rows renamed alone, undo and redo.
 #[test]
 fn id_and_text_of_the_points_and_route_keys_agree_after_every_step_of_a_random_run() {
-    use openecraft_core::model::routing3d::{Laying, RouteControl};
+    use openecraft_core::model::routing3d::{ControlPoint, Laying, RouteControl};
     let mut prj = side_pointed();
     let mut history = History::new(&prj);
     let mut seed = 29u64;
@@ -2374,8 +2377,8 @@ fn id_and_text_of_the_points_and_route_keys_agree_after_every_step_of_a_random_r
             2 => {
                 let key = if next() % 3 == 0 { "-WT2".to_string() } else { format!("{tag}:1|{other}:2") };
                 prj.layout.laying.insert(key.as_str().into(), [Laying::Wall, Laying::Floor][next() % 2]);
-                prj.layout.controls.retain(|c| c.key != key);
-                prj.layout.controls.push(RouteControl { key: key.into(), points: Vec::new(), ..Default::default() });
+                let id = prj.new_id();
+                prj.layout.set_control(RouteControl { key: key.into(), points: vec![ControlPoint::default()], layer: 1, ..Default::default() }, id);
                 prj.sync_device_ids();
             }
             3 => {

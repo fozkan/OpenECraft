@@ -105,7 +105,7 @@ pub fn exchange(prj: &mut Project, a: &str, b: &str) -> Result<[String; 2], Stri
 /// cores of a stripped cable: their keys end at the device the core runs to.
 pub fn align_routes(prj: &mut Project) {
     let l = &prj.layout;
-    if l.frozen.is_empty() && l.controls.is_empty() && l.laying.is_empty() {
+    if l.frozen.is_empty() && l.controls.is_empty() && !l.lays_by_hand() && l.laying.is_empty() {
         return;
     }
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
@@ -114,7 +114,7 @@ pub fn align_routes(prj: &mut Project) {
         [format!("{s}|{t}"), format!("{t}|{s}")]
     }).collect();
     let now: std::collections::HashSet<&str> = keys.iter().map(|[k, _]| k.as_str()).collect();
-    let held = |l: &crate::model::Layout, k: &str| l.frozen.iter().any(|f| f.key == k) || l.controls.iter().any(|c| c.key == k) || l.laying.contains_key(k);
+    let held = |l: &crate::model::Layout, k: &str| l.frozen.iter().any(|f| f.key == k) || l.controls.iter().any(|c| c.key == *k) || l.laying_rule(k).is_some() || l.laying.contains_key(k);
     for [key, turned] in &keys {
         if now.contains(turned.as_str()) {
             continue;
@@ -123,8 +123,17 @@ pub fn align_routes(prj: &mut Project) {
             turn_route(&mut prj.layout, turned, key);
         }
         // Also of a route that has no data of its own but is followed by others.
-        for c in prj.layout.controls.iter_mut().filter(|c| c.follow.as_ref().is_some_and(|f| *f == *turned)) {
-            c.follow = Some(key.as_str().into());
+        beside(&mut prj.layout, turned, key);
+    }
+}
+
+/// The routes laid beside the one keyed `before` run beside the one keyed `after`.
+fn beside(layout: &mut crate::model::Layout, before: &str, after: &str) {
+    for s in layout.route_rules.iter_mut().flat_map(|r| &mut r.steps) {
+        if let crate::model::routing3d::RouteStep::Beside { beside } = s {
+            if beside.route == before {
+                beside.route = after.into();
+            }
         }
     }
 }
@@ -141,11 +150,17 @@ fn turn_route(layout: &mut crate::model::Layout, before: &str, after: &str) {
     }
     for c in layout.controls.iter_mut().filter(|c| c.key == before) {
         c.key = after.into();
+        c.strip.swap(0, 1);
+    }
+    for r in layout.route_rules.iter_mut().filter(|r| r.lays() && r.route().is_some_and(|k| *k == before)) {
+        let (points, slant_end, follow) = r.laid();
+        let then = r.leaders().skip(1).cloned().collect();
+        let mut c = crate::model::routing3d::RouteControl { points, slant_end, follow, then, ..Default::default() };
         c.turn();
+        r.lay(c.points, c.slant_end, c.follow, c.then);
+        r.applies_to = crate::model::routing3d::RuleTarget::Route(after.into());
     }
-    for c in layout.controls.iter_mut().filter(|c| c.follow.as_ref().is_some_and(|f| *f == before)) {
-        c.follow = Some(after.into());
-    }
+    beside(layout, before, after);
     if let Some(l) = layout.laying.remove(before) {
         layout.laying.insert(after.into(), l);
     }

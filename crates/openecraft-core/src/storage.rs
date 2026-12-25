@@ -753,7 +753,7 @@ pub(crate) fn text_keys(files: &mut Files, prj: &Project) {
     let exchange = serde_json::to_value(prj).unwrap();
     if let Some(old) = files.get("data/layout.json").cloned() {
         let mut node: serde_json::Value = serde_json::from_slice(&old).unwrap();
-        for key in ["laying", "frozen", "controls"] {
+        for key in ["laying", "frozen", "controls", "route_rules"] {
             if node.get(key).is_some() {
                 node[key] = exchange["layout"][key].clone();
             }

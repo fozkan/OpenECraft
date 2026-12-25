@@ -233,10 +233,10 @@ pub(super) fn lead_jobs(prj: &Project, pos: &[V3], wiring: &[RoutedWire], jobs: 
         let on = places(prj, pos, j, [0, 1].map(|i| j.core.is_none() && stripped.contains(&(j.key.clone(), i))));
         if on != [None; 2] {
             plain.insert(n, (j.clone(), on));
-            lead(prj, pos, j, on, manual::control(&prj.layout, &j.key));
+            lead(prj, pos, j, on, manual::control(&prj.layout, &j.key).as_ref());
         }
     }
-    if plain.is_empty() || prj.layout.controls.iter().all(|c| c.follow.is_none()) {
+    if plain.is_empty() || !prj.layout.follows() {
         return;
     }
     let hands = manual::hands(&prj.layout, &|k| jobs.iter().any(|j| j.key == k));
@@ -269,7 +269,7 @@ pub(super) fn lead_jobs(prj: &Project, pos: &[V3], wiring: &[RoutedWire], jobs: 
 /// [`manual::follow_doors`]).
 pub fn wires_beside_cables(prj: &Project, wiring: &mut [RoutedWire], conns: &[Connection], open: &Netlist) {
     let follows = |c: &RouteControl| c.follow.as_ref().is_some_and(|f| prj.cable(f).is_some());
-    if !prj.layout.controls.iter().any(follows) {
+    if !prj.layout.laid().iter().any(follows) {
         return;
     }
     let jobs = super::jobs(prj, wiring, conns, open);

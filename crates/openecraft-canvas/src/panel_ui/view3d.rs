@@ -430,9 +430,9 @@ impl PanelUi {
         let space = |ptr: Pos2| super::hand_ui::Space3d { to_view: &hand_view, through: &through, door_angle, shown: &shown, screen: &hand_screen, eye, toward: vec3::norm(sub(camera.unproject(ptr - rect.center(), 1000.0), eye)) };
         if let Some(d) = self.control_drag.clone() {
             let ptr = ui.input(|i| i.pointer.hover_pos()).or_else(|| resp.interact_pointer_pos());
-            let dragged = prj.layout.controls.iter().find(|c| c.key == d.key).and_then(|c| c.points.get(d.index));
+            let dragged = prj.layout.control(&d.key).and_then(|c| c.points.get(d.index).copied());
             let within = dragged.and_then(|p| prj.layout.enclosures.iter().position(|e| e.id == p.enclosure));
-            let leaf = dragged.and_then(|p| super::routing_ui::leaf_of(prj, p));
+            let leaf = dragged.and_then(|p| super::routing_ui::leaf_of(prj, &p));
             if let (Some((v0, z)), Some(ptr)) = (d.view, ptr) {
                 let moved = sub(camera.unproject(ptr - rect.center(), z), v0);
                 // Back to layout coordinates along the axes of the view there.

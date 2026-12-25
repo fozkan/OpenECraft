@@ -2827,7 +2827,7 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     for events in click(egui::PointerButton::Primary)(egui::pos2(menu.min.x + 30.0, menu.min.y + 14.0)) {
         frame(&mut ui, &mut prj, &an, events);
     }
-    assert_eq!(prj.layout.controls.iter().map(|c| c.key.clone()).collect::<Vec<_>>(), vec![key.clone()]);
+    assert_eq!(prj.layout.laid().iter().map(|c| c.key.clone()).collect::<Vec<_>>(), vec![key.clone()]);
     an = Analysis::build(&prj);
     frame(&mut ui, &mut prj, &an, vec![egui::Event::PointerMoved(egui::pos2(880.0, 990.0))]);
     assert_eq!(ui.wire_index(&an).map(|wi| an.wiring[wi].key()), Some(an.wiring[chosen].key()));
@@ -2837,7 +2837,7 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     let (lo, hi) = panel::item_box(&prj.layout.enclosures[0], &t1);
     let inside = std::array::from_fn(|k| (lo[k] + hi[k]) / 2.0 + panel::positions(&prj.layout)[0][k]);
     // (A point free in space: one on a surface would lie in front of the device.)
-    prj.layout.controls[0].points[0].on = None;
+    prj.edit_control(&key, |c| c.points[0].on = None);
     ui.control_drag = Some(routing_ui::ControlDrag { key: key.clone(), index: 0, at: inside, from: inside, view: None, point: None });
     ui.drop_control(&mut prj, &an);
     ui.control_feedback(&an);
