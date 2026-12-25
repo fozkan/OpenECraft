@@ -1,0 +1,2 @@
+- **Control points on the door:** a wire led through a control point on the door comes to its push button past the devices beside it, not through them.
+- **Following on the door:** a wire between two devices on the door can go over to another wire, and leave it, at a place you choose (Follow from here, Follow up to here); it was refused before.

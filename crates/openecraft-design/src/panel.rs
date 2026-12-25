@@ -1629,15 +1629,22 @@ pub fn route_door(e: &Enclosure, from: P, to: P) -> Route {
 /// first up or down where it leaves `from` like that (`upright`), then on as it came. Where
 /// that turns back on the spot or leaves no room for bends of `radius`, a stretch turns the
 /// other way round or, over an offset too small for two bends, leans as in the cabinet
-/// (`routing3d::manual`).
+/// (`routing3d::manual`). It turns the other way round too where it would run through a device.
 pub fn route_door_through(e: &Enclosure, from: P, upright: bool, through: &[(P, bool)], radius: f32) -> Route {
     let small = |d: [f32; 2]| d[0].min(d[1]) < 2.0 * radius + 1.0 && d[0].max(d[1]) * MOST_LEAN >= d[0].min(d[1]);
+    // How many devices a stretch runs through, without those it begins or ends at.
+    let devices: Vec<R> = e.items.iter().filter(|i| i.kind == ItemKind::Device && i.face == Face::Door).map(|i| i.rect()).collect();
+    let met = |a: P, corner: P, b: P| {
+        let at = |r: &R, q: P| q.x >= r.min.x && q.x <= r.max.x && q.y >= r.min.y && q.y <= r.max.y;
+        let within = |r: &R, a: P, b: P| a.x.min(b.x) < r.max.x && a.x.max(b.x) > r.min.x && a.y.min(b.y) < r.max.y && a.y.max(b.y) > r.min.y;
+        devices.iter().filter(|r| !at(r, a) && !at(r, b) && (within(r, a, corner) || within(r, corner, b))).count()
+    };
     // The best way so far for each way the last stretch may run: what speaks against it (bends
-    // without room, stretches that lean, turns other than it came), its points, whether it
-    // arrives up or down.
-    let mut best = vec![([0; 3], vec![from], upright)];
+    // without room, devices in the way, stretches that lean, turns other than it came), its
+    // points, whether it arrives up or down.
+    let mut best = vec![([0; 4], vec![from], upright)];
     for &(q, slant) in through {
-        let mut next: Vec<([usize; 3], Vec<P>, bool)> = Vec::new();
+        let mut next: Vec<([usize; 4], Vec<P>, bool)> = Vec::new();
         for (cost, line, upright) in &best {
             let at = line[line.len() - 1];
             let d = [(q.x - at.x).abs(), (q.y - at.y).abs()];
@@ -1654,7 +1661,8 @@ pub fn route_door_through(e: &Enclosure, from: P, upright: bool, through: &[(P, 
             for (n, (over, against)) in ways.into_iter().chain((square && small(d)).then_some((None, [1, 0]))).enumerate() {
                 let line: Vec<P> = line.iter().copied().chain(over).chain([q]).collect();
                 let [a, b] = [line[line.len() - 2], q];
-                let way = ([tight_turns(&line, radius), cost[1] + against[0], cost[2] + against[1]], line, (b.y - a.y).abs() > (b.x - a.x).abs());
+                let through = cost[1] + over.map_or(0, |c| met(at, c, q));
+                let way = ([tight_turns(&line, radius), through, cost[2] + against[0], cost[3] + against[1]], line, (b.y - a.y).abs() > (b.x - a.x).abs());
                 match next.get_mut(n) {
                     Some(w) if w.0 <= way.0 => {}
                     Some(w) => *w = way,

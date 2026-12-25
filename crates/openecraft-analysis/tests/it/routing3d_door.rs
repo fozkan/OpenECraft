@@ -403,3 +403,47 @@ fn a_long_way_round_beside_the_hinge_is_told() {
     assert!(none.is_empty(), "{none}");
     assert!(long > short + 200.0 && told.contains("goes a long way round"), "{short} {long} {told}");
 }
+
+/// Led through one point in a cable duct on the door a wire comes to its push button along the
+/// duct, not across the buttons beside it.
+#[test]
+fn a_way_through_a_point_on_the_door_keeps_clear_of_the_devices_there() {
+    let prj = demo_project();
+    let an = Analysis::build(&prj);
+    let from_door = |i: &&RoutedItem| i.wire.is_some() && i.ends.iter().filter(|e| e.door.is_some()).count() == 1;
+    let keys: Vec<&str> = an.routing.items.iter().filter(from_door).map(|i| i.key.as_str()).collect();
+    assert!(keys.len() > 5, "{keys:?}");
+    let ducts: Vec<f32> = prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Door && i.w > i.h).map(|i| i.center().y).collect();
+    assert_eq!(ducts.len(), 2);
+    for (key, x, y) in keys.iter().flat_map(|k| [100.0, 176.0, 230.0].map(|x| (k, x))).flat_map(|(k, x)| ducts.iter().map(move |y| (*k, x, *y))) {
+        let mut p = prj.clone();
+        let an = lay(&mut p, key, vec![door(&prj, x, y)]);
+        let it = an.routing.item(key).unwrap();
+        let way = on_door(&p, it);
+        for i in prj.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Device && i.face == Face::Door && !it.ends.iter().any(|e| e.tag.split(':').next() == Some(i.tag.as_str()))) {
+            let inside = |q: V3| q[0] > i.x && q[0] < i.x + i.w && q[1] > i.y && q[1] < i.y + i.h;
+            let hit = way.windows(2).any(|s| (0..=100).any(|n| inside(std::array::from_fn(|k| s[0][k] + (s[1][k] - s[0][k]) * n as f32 / 100.0))));
+            assert!(!hit, "{key} through a point at {x}, {y} runs through {}: {way:.0?}", i.tag);
+        }
+    }
+}
+
+/// A wire between two devices on the door goes over to another one, and leaves it, where it is
+/// told to, as the wires into the cabinet do.
+#[test]
+fn a_wire_between_two_devices_on_the_door_joins_another_one_at_a_place() {
+    let (key, leader) = ("-P1:X2|-P2:X2", "-A2:Q0.1|-P2:X1");
+    let mut prj = demo_project();
+    let an = Analysis::build(&prj);
+    manual::follow(&mut prj, &an.routing, &an.wiring, key, leader).unwrap();
+    let an = Analysis::build(&prj);
+    let place = manual::joint_at(&prj, &an.routing, leader, [400.0, 190.0, 235.0]).unwrap();
+    assert!(place.on_door());
+    manual::join(&mut prj, &an.routing, key, Joint::From, Some(place), 0).unwrap();
+    let an = Analysis::build(&prj);
+    let it = an.routing.item(key).unwrap();
+    assert!(it.routed() && it.control_error.is_none(), "{:?}", it.control_error);
+    // Not in the cabinet: it stays on the door.
+    let inside = ControlPoint { enclosure: prj.layout.enclosures[0].id, at: [20.0, 300.0, 20.0], ..Default::default() };
+    assert!(manual::join(&mut prj, &an.routing, key, Joint::To, Some(inside), 0).is_err());
+}

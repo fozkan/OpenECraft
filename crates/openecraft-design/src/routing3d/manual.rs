@@ -1980,7 +1980,7 @@ pub(super) fn beside_joints(layout: &Layout, key: &str, index: usize) -> bool {
 /// that one comes nearest to `point`; without one at the place nearest to its own end. The control points before and
 /// after are its own.
 pub fn join(prj: &mut Project, routing: &Routing, key: &str, joint: Joint, point: Option<ControlPoint>, stretch: usize) -> Result<(), String> {
-    routed(routing, key)?;
+    let it = led(routing, key)?;
     let mut c = control(&prj.layout, key).filter(|c| c.follow.is_some()).ok_or_else(|| tr_fmt!("{} follows no other route", key))?;
     if stretch > c.then.len() {
         return Err(tr_fmt!("Route {} has no stretch {} beside another route", key, stretch + 1));
@@ -2002,6 +2002,7 @@ pub fn join(prj: &mut Project, routing: &Routing, key: &str, joint: Joint, point
     let at = c.joint_in(stretch, joint);
     match (point, at) {
         (Some(p), at) => {
+            takes(it, &p)?;
             let p = ControlPoint { joint: Some(joint), slant: false, ..p };
             match (at, joint) {
                 (Some(n), _) => c.points[n] = p,
