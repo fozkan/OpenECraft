@@ -15,7 +15,10 @@ The speed budgets that the benchmark gate of the merge train enforces and how th
 Analysis is the largest cost: a full analysis grows faster than the project (4 times the pages took about 10 times
 as long), so incremental analysis (2.4) and analysis on worker threads (1.3, on the jobs of 2.5) come before any
 other speed work. Checks and reports that still read the whole project are converted in order of their measured
-cost, the most expensive first; until then they run as a background job after an edit, not on the UI thread.
+cost, the most expensive first; until then they run as a background job after an edit, not on the UI thread. The web
+editor, with one thread, runs them in a Web Worker (1.6); `openecraft/jobs-test.js` (CI job `web`) measures the
+built page in headless Chrome and fails when a frame waits more than 50 ms while the worker checks or Cancel takes
+100 ms.
 
 **How the budgets are held.** The 500-page benchmark runs on every push (`bench` in `ci.yml`) and in the merge
 train's gates; the 2,000- and 5,000-page ones run nightly (`bench.yml`) and report their times against the budgets
