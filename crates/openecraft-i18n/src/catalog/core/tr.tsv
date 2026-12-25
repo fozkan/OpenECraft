@@ -104,6 +104,10 @@ Alarm limit H	Alarm sınırı H
 Alarm limit HH	Alarm sınırı HH
 Alarm limit L	Alarm sınırı L
 Alarm limit LL	Alarm sınırı LL
+Align bottom	Alta hizala
+Align left	Sola hizala
+Align right	Sağa hizala
+Align top	Üste hizala
 All aspects (with product)	Tüm yönler (ürünle birlikte)
 All devices of page {} are in the schematic already	{} sayfasının tüm cihazları zaten şemada
 All symbols of the library instead of those the project uses	Projenin kullandıkları yerine kütüphanenin tüm sembolleri
@@ -842,7 +846,6 @@ Generic digital module 8 inputs / 8 outputs	Genel dijital modül 8 giriş / 8 ç
 Generic digital output module 16 channels	Genel dijital çıkış modülü 16 kanal
 Generic digital output module 8 channels	Genel dijital çıkış modülü 8 kanal
 Generic function	Genel fonksiyon
-Geometry	Geometri
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 1,5 m²'nin üzerindedir, değerlendirmenin öngördüğünden büyüktür
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 0,005 m²'nin altındadır, değerlendirmenin öngördüğünden küçüktür
 Glare is not rated: a luminaire lights the room by way of the ceiling	Kamaşma değerlendirilmez: bir armatür odayı tavan üzerinden aydınlatır
@@ -2687,6 +2690,7 @@ no list	liste yok
 no path through the route network	güzergâh ağında yol yok
 no way through the enclosure	pano içinden yol yok
 no way through the installation zones	tesisat bölgelerinden geçen yol yok
+normal	normal
 not in the panel layout	pano yerleşiminde değil
 not in the same line-up or room	aynı dizilimde veya odada değil
 not reached	ulaşılmadı

@@ -1,0 +1,6 @@
+- **Toolbar of the symbol editor:** the tools are icon buttons in groups; name and hint show on hover (#1748).
+- **Colour field:** the colour of texts, shapes, structure boxes and symbol graphics is one button: its menu has "Default" with the colour that is drawn, a small palette and the colour picker. For the outline and the fill of a symbol graphic it also has "None" (#1748).
+- **Line width field:** the line width of shapes and symbol graphics is one button too: its menu has "Default", the usual widths of ISO 128 and a field for any other (#1748).
+- **Right-click menu of the symbol editor:** the drawing order of graphics can be changed (to the front, forward, backward, to the back), Align and Distribute are submenus, and Distribute also gives the centres equal distances (#1748).
+- **Property panel of the symbol editor:** it shows the selected elements in cards (geometry, text, fill and stroke, connection point) like the Properties pane, and the symbol itself while nothing is selected (#1748).
+- **Selection in the symbol editor:** a selected graphic has a frame and keeps its colour and its place in the drawing order; it was drawn over the others in the colour of the selection (#1748).

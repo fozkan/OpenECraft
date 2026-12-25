@@ -99,6 +99,10 @@ Alarm limit H	경보 한계 H
 Alarm limit HH	경보 한계 HH
 Alarm limit L	경보 한계 L
 Alarm limit LL	경보 한계 LL
+Align bottom	아래쪽 맞춤
+Align left	왼쪽 맞춤
+Align right	오른쪽 맞춤
+Align top	위쪽 맞춤
 All aspects (with product)	모든 측면(제품 포함)
 All devices of page {} are in the schematic already	{} 페이지의 모든 장치가 이미 회로도에 있습니다
 Ammeter	전류계
@@ -810,7 +814,6 @@ Generic digital module 8 inputs / 8 outputs	일반 디지털 모듈 입력 8점 
 Generic digital output module 16 channels	일반 디지털 출력 모듈 16채널
 Generic digital output module 8 channels	일반 디지털 출력 모듈 8채널
 Generic function	일반 기능
-Geometry	형상
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 1.5 m²를 넘어 평가 대상 크기보다 큽니다
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 0.005 m² 미만으로 평가 대상 크기보다 작습니다
 Glare is not rated: a luminaire lights the room by way of the ceiling	눈부심을 평가하지 않음: 조명기구가 천장을 거쳐 방을 비춥니다
@@ -2576,6 +2579,7 @@ no list	목록 없음
 no path through the route network	경로 네트워크를 통과하는 경로가 없음
 no way through the enclosure	외함을 통과하는 경로 없음
 no way through the installation zones	설치 구역을 지나는 경로가 없습니다
+normal	보통
 not in the panel layout	패널 레이아웃에 없음
 not in the same line-up or room	같은 열 배치 또는 방에 있지 않음
 not reached	도달하지 못함

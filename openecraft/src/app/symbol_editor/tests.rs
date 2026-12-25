@@ -440,7 +440,7 @@ fn a_symbol_with_inputs_is_drawn_without_writing_and_fits_its_panel() {
                 for _ in 0..3 {
                     ctx.run_ui(screen(width, 900.0), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
                 }
-                assert!(app.symed.props.max.x <= width + 0.5, "{width}: {:?}", app.symed.props);
+                assert!(app.symed.props.max.x <= width + 0.5, "{width}, {hit:?}: {:?}", app.symed.props);
             }
         }
         assert_eq!((app.session.prj.writes(), app.session.history.rev), (writes, rev));

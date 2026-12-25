@@ -1,15 +1,16 @@
 //! The attributes of the elements of a symbol as sets: each element has the ones [`visit`] names for its kind, a selection
-//! those that all of its elements have. The rows of the property panel are drawn from such a set, for one element, a
+//! those that all of its elements have. The cards of the property panel are drawn from such a set, for one element, a
 //! selection or a drawing tool.
 
 use super::{anchor_edit, field_kind_edit, picture_source_edit, point_edit, symbol_grips};
-use crate::app::drawing_ui::{color_field, side_title};
+use crate::app::drawing_ui::{paint_button, side_title};
 use openecraft_core::fluid::PortKind;
 use openecraft_core::geom::P;
 use openecraft_core::render;
 use openecraft_core::symbols::{Anchor, BlockAlign, FieldKind, LabelSide, Paint, PictureSource, Prim, SymbolDomain};
 use openecraft_core::symlib::{Hit, UserSymbol};
 use openecraft_i18n::tr;
+use openecraft_ui::ui_kit::{card, card_header};
 
 /// An attribute with its value; the same attribute of two elements is the same variant.
 #[derive(Clone, Debug, PartialEq)]
@@ -113,11 +114,17 @@ fn visit_prim(prim: &mut Prim, f: &mut dyn FnMut(&mut Attr)) {
             symbol_grips::set_length(prim, length);
         }
     }
+    let path = matches!(prim, Prim::Path { .. });
     match prim {
         Prim::Line { color, width, dashed, .. } => visit_line(color, width, dashed, f),
         Prim::Poly { closed, fill, color, width, dashed, paint, .. } | Prim::Path { closed, fill, color, width, dashed, paint, .. } => {
             field!(f, Closed, *closed);
+            let before = *width;
             visit_shape((color, width, dashed), fill, paint, f);
+            // A path names its width, also the default.
+            if path && *width == 0.0 && before != 0.0 {
+                *width = render::SYMBOL_W;
+            }
         }
         Prim::Circle { r, fill, color, width, dashed, paint, .. } => {
             field!(f, Radius, *r);
@@ -228,47 +235,143 @@ impl Pen {
         prim
     }
 
-    /// The rows of the attributes a graphic like `sample` takes from the pen.
-    pub fn rows(&mut self, ui: &mut egui::Ui, mut sample: Prim) {
+    /// The cards of the attributes a graphic like `sample` takes from the pen.
+    pub fn cards(&mut self, ui: &mut egui::Ui, mut sample: Prim) {
         let mut attrs = intersection(self.0.clone(), &collect(|f| visit_prim(&mut sample, f)));
-        for changed in rows(ui, &mut attrs) {
+        for changed in cards(ui, &mut attrs, None) {
             self.0.iter_mut().filter(|a| a.same(&changed)).for_each(|a| *a = changed.clone());
         }
     }
 }
 
-/// The rows of the attributes the elements of `group` share, in a grid of two columns; a change goes to all of them.
-pub fn edit(ui: &mut egui::Ui, u: &mut UserSymbol, group: &[Hit]) {
-    let changed = rows(ui, &mut shared(u, group));
+/// The cards of the attributes the elements of `group` share; a change goes to all of them. `place` draws the rows of
+/// their place at the top of the geometry.
+pub fn edit(ui: &mut egui::Ui, u: &mut UserSymbol, group: &[Hit], place: impl FnOnce(&mut egui::Ui, &mut UserSymbol)) {
+    let mut attrs = shared(u, group);
+    let changed = cards(ui, &mut attrs, Some(Box::new(|ui: &mut egui::Ui| place(ui, u))));
     if !changed.is_empty() {
         set(u, group, &changed);
     }
 }
 
-/// Draws a row for each attribute and gives those that were changed.
-fn rows(ui: &mut egui::Ui, attrs: &mut [Attr]) -> Vec<Attr> {
-    let filled = !attrs.contains(&Attr::Fill(false));
-    let drawn = !(filled && attrs.contains(&Attr::Stroke(false)));
+/// The cards of the panel, in their order.
+#[derive(Clone, Copy, Debug, PartialEq, Hash)]
+enum Section {
+    Geometry,
+    Text,
+    Paint,
+    Connection,
+}
+
+impl Section {
+    const ALL: [Section; 4] = [Section::Geometry, Section::Text, Section::Paint, Section::Connection];
+
+    /// The heading over the attributes `of`.
+    fn title(self, of: &[&mut Attr]) -> &'static str {
+        let has = |test: fn(&Attr) -> bool| of.iter().any(|a| test(a));
+        match self {
+            Section::Geometry => tr("Geometry"),
+            Section::Text => tr("Text"),
+            Section::Paint if has(|a| matches!(a, Attr::Fill(_))) => tr("Fill and stroke"),
+            Section::Paint if has(|a| matches!(a, Attr::LineWidth(_))) => name(tr("Stroke:")),
+            Section::Paint => tr("Colour"),
+            Section::Connection => tr("Connection point"),
+        }
+    }
+
+    /// The card of `attr`; the colour is the one of the text in a set of `texts`.
+    fn of(attr: &Attr, texts: bool) -> Section {
+        match attr {
+            Attr::Length(_) | Attr::Width(_) | Attr::Height(_) | Attr::Radius(_) | Attr::Closed(_) | Attr::Picture(_) => Section::Geometry,
+            Attr::Text(_) | Attr::Field(_) | Attr::TextSize(_) | Attr::Align(_) | Attr::Angle(_) | Attr::RowStep(_) | Attr::Flow(_) => Section::Text,
+            Attr::Color(_) if texts => Section::Text,
+            Attr::Stroke(_) | Attr::Color(_) | Attr::LineWidth(_) | Attr::Dashed(_) | Attr::Fill(_) | Attr::FillColor(_) => Section::Paint,
+            Attr::Internal(_) | Attr::Directions(_) | Attr::Side(_) | Attr::Port(_) => Section::Connection,
+        }
+    }
+}
+
+/// A label without the colon the catalog has it with ("Stroke" alone is the one of a cylinder, "Fill" a command).
+fn name(label: &'static str) -> &'static str {
+    label.trim_end_matches([':', '：', ' ', '\u{a0}'])
+}
+
+/// Draws the rows of the place of a selection.
+type PlaceRows<'a> = Box<dyn FnOnce(&mut egui::Ui) + 'a>;
+
+/// Draws a card for each section of the attributes and gives those that were changed.
+fn cards(ui: &mut egui::Ui, attrs: &mut [Attr], mut place: Option<PlaceRows<'_>>) -> Vec<Attr> {
+    let find = |test: fn(&Attr) -> Option<bool>| attrs.iter().find_map(test);
+    let fill = find(|a| if let Attr::Fill(on) = a { Some(*on) } else { None });
+    let stroke = find(|a| if let Attr::Stroke(on) = a { Some(*on) } else { None });
+    // Only a filled shape can be without its outline.
+    let filled = fill == Some(true);
+    let drawn = !(filled && stroke == Some(false));
+    let (mut fill_on, mut stroke_on) = (filled, stroke != Some(false));
+    let outline = attrs.iter().find_map(|a| if let Attr::Color(color) = a { *color } else { None });
+    let texts = attrs.iter().any(|a| matches!(a, Attr::TextSize(_)));
     let mut changed = Vec::new();
-    for attr in attrs.iter_mut() {
-        let hidden = match attr {
-            Attr::Color(_) | Attr::LineWidth(_) | Attr::Dashed(_) => !drawn,
-            Attr::FillColor(_) => !filled,
-            _ => false,
-        };
-        if hidden {
+    for section in Section::ALL {
+        let mut of: Vec<&mut Attr> = attrs.iter_mut().filter(|a| Section::of(a, texts) == section).collect();
+        let place = if section == Section::Geometry { place.take() } else { None };
+        if of.is_empty() && place.is_none() {
             continue;
         }
-        let before = attr.clone();
-        row(ui, attr, filled);
-        if *attr != before {
-            changed.push(attr.clone());
+        let before: Vec<Attr> = of.iter().map(|a| (**a).clone()).collect();
+        card(ui, |ui| {
+            card_header(ui, section.title(&of));
+            property_grid(ui, section, |ui| {
+                if let Some(place) = place {
+                    place(ui);
+                }
+                for attr in &mut of {
+                    match attr {
+                        Attr::Color(color) => {
+                            ui.label(if fill.is_some() { name(tr("Stroke:")) } else { tr("Colour") });
+                            // Only a shape that can be filled can be without its outline.
+                            let mut on = drawn;
+                            let switch = (fill.is_some() && stroke.is_some()).then_some(&mut on);
+                            let locked = (!filled).then(|| tr("Choose a fill first: a shape without a fill needs its outline"));
+                            paint_button(ui, switch, locked, color, None);
+                            if on != drawn {
+                                stroke_on = on;
+                            }
+                            ui.end_row();
+                        }
+                        Attr::FillColor(color) => {
+                            ui.label(name(tr("Fill:")));
+                            ui.push_id("fill", |ui| paint_button(ui, Some(&mut fill_on), None, color, outline));
+                            ui.end_row();
+                        }
+                        // The menus of the colours switch these.
+                        Attr::Stroke(_) | Attr::Fill(_) => {}
+                        Attr::LineWidth(_) | Attr::Dashed(_) if !drawn => {}
+                        _ => row(ui, attr),
+                    }
+                }
+            });
+        });
+        for attr in &mut of {
+            match attr {
+                Attr::Stroke(on) => *on = stroke_on,
+                Attr::Fill(on) => *on = fill_on,
+                _ => {}
+            }
         }
+        // What is switched on takes the colour chosen with it in the whole selection.
+        let (stroke_chosen, fill_chosen) = (stroke == Some(false) && stroke_on, fill == Some(false) && fill_on);
+        let chosen = |a: &Attr| matches!(a, Attr::Color(_)) && stroke_chosen || matches!(a, Attr::FillColor(_)) && fill_chosen;
+        changed.extend(of.iter().zip(before).filter(|(a, b)| ***a != *b || chosen(a)).map(|(a, _)| (**a).clone()));
     }
     changed
 }
 
-fn row(ui: &mut egui::Ui, attr: &mut Attr, filled: bool) {
+/// The rows of a card: names on the left, values on the right.
+pub fn property_grid<R>(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, rows: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    egui::Grid::new(("property_grid", id)).num_columns(2).min_col_width(96.0).spacing([8.0, 6.0]).striped(true).show(ui, rows).inner
+}
+
+fn row(ui: &mut egui::Ui, attr: &mut Attr) {
     let length = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).range(0.01..=1000.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
     match attr {
         // These draw their label and end their row.
@@ -291,16 +394,13 @@ fn row(ui: &mut egui::Ui, attr: &mut Attr, filled: bool) {
         Attr::TextSize(_) => tr("Size"),
         Attr::Angle(_) => tr("Angle"),
         Attr::Flow(_) => tr("Flow alignment"),
-        Attr::Stroke(_) => tr("Stroke:"),
-        Attr::Color(_) | Attr::FillColor(_) => tr("Colour"),
         Attr::LineWidth(_) => tr("Line width"),
         Attr::Dashed(_) => tr("Dashed"),
-        Attr::Fill(_) => tr("Fill:"),
         Attr::Internal(_) => tr("Internal bridge attachment"),
         Attr::Directions(_) => tr("Side contact directions"),
         Attr::Side(_) => tr("Designation side"),
         Attr::Port(_) => tr("Port function"),
-        Attr::Field(_) | Attr::Picture(_) | Attr::Align(_) | Attr::RowStep(_) => "",
+        Attr::Field(_) | Attr::Picture(_) | Attr::Align(_) | Attr::RowStep(_) | Attr::Stroke(_) | Attr::Color(_) | Attr::Fill(_) | Attr::FillColor(_) => "",
     });
     match attr {
         Attr::Length(v) | Attr::Width(v) | Attr::Height(v) => {
@@ -330,22 +430,11 @@ fn row(ui: &mut egui::Ui, attr: &mut Attr, filled: bool) {
                 }
             });
         }
-        // Only a filled shape can be without its outline.
-        Attr::Stroke(on) => {
-            ui.add_enabled(filled, egui::Checkbox::without_text(on));
-        }
-        Attr::Closed(on) | Attr::Dashed(on) | Attr::Fill(on) | Attr::Internal(on) => {
+        Attr::Closed(on) | Attr::Dashed(on) | Attr::Internal(on) => {
             ui.checkbox(on, "");
         }
-        Attr::Color(color) => color_field(ui, color),
-        Attr::FillColor(color) => {
-            ui.push_id("fill", |ui| color_field(ui, color));
-        }
         Attr::LineWidth(width) => {
-            let mut shown = if *width > 0.0 { *width } else { render::SYMBOL_W };
-            if ui.add(egui::DragValue::new(&mut shown).speed(0.05).range(0.01..=10.0).clamp_existing_to_range(false).max_decimals(2).suffix(" mm")).changed() {
-                *width = shown;
-            }
+            openecraft_ui::ui_kit::width_button(ui, width, render::SYMBOL_W);
         }
         Attr::Directions(mask) => {
             ui.vertical(|ui| {
@@ -377,7 +466,8 @@ fn row(ui: &mut egui::Ui, attr: &mut Attr, filled: bool) {
                 }
             });
         }
-        Attr::Field(_) | Attr::Picture(_) | Attr::Align(_) | Attr::RowStep(_) => {}
+        // [`cards`] draws the colours with their switches.
+        Attr::Field(_) | Attr::Picture(_) | Attr::Align(_) | Attr::RowStep(_) | Attr::Stroke(_) | Attr::Color(_) | Attr::Fill(_) | Attr::FillColor(_) => {}
     }
     ui.end_row();
 }

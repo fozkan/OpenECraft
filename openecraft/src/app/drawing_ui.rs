@@ -126,7 +126,7 @@ impl App {
             }
             ui.end_row();
         });
-        color_field(ui, &mut b.color);
+        color_field(ui, &mut b.color, None);
         ui.separator();
         if devices.is_empty() {
             ui.weak(tr("No device has its main function in the box."));
@@ -308,12 +308,8 @@ impl App {
             ui.label(RichText::new(shape_title(s)).strong());
             egui::Grid::new("shprops").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Line width"));
-                ui.horizontal(|ui| {
-                    ui.add(egui::DragValue::new(&mut s.width).range(0.0..=5.0).clamp_existing_to_range(false).speed(0.05).suffix(" mm"));
-                    if s.width == 0.0 {
-                        ui.weak(tr("normal"));
-                    }
-                });
+                let default = render::shape_width(&Shape { width: 0.0, ..s.clone() }, graphics::Look::of(&self.session.prj, &s.layer));
+                openecraft_ui::ui_kit::width_button(ui, &mut s.width, default);
                 ui.end_row();
                 line_type_rows(ui, s, &line_types);
                 spline_closed_row(ui, s);
@@ -334,7 +330,7 @@ impl App {
                 layer_combo(ui, "slayer", &mut s.layer, &names);
                 ui.end_row();
             });
-            color_field(ui, &mut s.color);
+            color_field(ui, &mut s.color, graphics::color(&self.session.prj, &s.layer));
             if matches!(s.kind, ShapeKind::Polyline | ShapeKind::Polygon) {
                 ui.weak(if s.spline { tr_fmt!("Runs through {} points", s.pts.len()) } else { tr_fmt!("{} corner points", s.pts.len()) });
             }

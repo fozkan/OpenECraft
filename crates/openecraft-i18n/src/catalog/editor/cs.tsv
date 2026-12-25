@@ -362,6 +362,7 @@ Boundary	Hranice
 Boxes	Krabice
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Vypínací schopnost vůči zkratovému proudu u každého ochranného přístroje sítě, odpojení při nejnižším poruchovém proudu na konci jeho obvodu, zkratová odolnost kabelů a selektivita s předřazeným přístrojem.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Most: čtyři vodiče; spojení přichází z jedné strany a jde ke třem ostatním, nejprve k protilehlé
+Bring forward	Posunout dopředu
 Bring to front	Přenést dopředu
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Přenese okna panelů na monitor hlavního okna (po odpojení monitoru)
 Build {}	Sestavení {}
@@ -467,6 +468,7 @@ Choices	Možnosti výběru
 Choices (separated by commas)	Možnosti výběru (oddělené čárkami)
 Choose	Vybrat
 Choose a cabinet first: mounting planes divide its inside.	Nejprve vyberte rozváděč: montážní roviny dělí jeho vnitřek.
+Choose a fill first: a shape without a fill needs its outline	Nejprve zvolte výplň: tvar bez výplně potřebuje svůj obrys
 Choose a model of the service	Vyberte model služby
 Choose a revision, a checkpoint or a project file to compare the project with.	Vyberte revizi, kontrolní bod nebo soubor projektu, se kterým se projekt porovná.
 Choose a room first: floor-standing parts go on its floor.	Nejprve zvolte místnost: artikly stojící na podlaze patří na její podlahu.
@@ -736,7 +738,6 @@ Daylight of the plot	Denní světlo pozemku
 Daylight over the year	Denní světlo během roku
 Dead	Bez napětí
 Decimals	Desetinná místa
-Default	Výchozí
 Default ({})	Výchozí ({})
 Default for new projects	Výchozí pro nové projekty
 Default label	Výchozí popisek
@@ -753,9 +754,7 @@ Delete air-termination rod	Smazat jímací tyč
 Delete cable (its wires are removed from it)	Odstranit kabel (jeho vodiče z něj budou odebrány)
 Delete comment	Odstranit komentář
 Delete completely	Odstranit úplně
-Delete connection point	Odstranit přípojný bod
 Delete earth electrode	Smazat zemnič
-Delete element	Odstranit prvek
 Delete enclosure	Odstranit skříň
 Delete enclosure {} with everything placed in it?	Odstranit skříň {} se vším, co je v ní umístěno?
 Delete group	Odstranit skupinu
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Zadejte uživatelské jmén
 Enter coordinates	Zadat souřadnice
 Enter coordinates…	Zadat souřadnice…
 Entry	Položka
+Equal centre distances horizontally	Stejné rozteče středů vodorovně
+Equal centre distances vertically	Stejné rozteče středů svisle
+Equal gaps horizontally	Stejné mezery vodorovně
+Equal gaps vertically	Stejné mezery svisle
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Odhadovaná teplota vzduchu před montážní deskou (ztrátový výkon přístrojů, klima)
 Estimated from the luminous flux of its part	Odhadnuto ze světelného toku jeho artiklu
@@ -1083,6 +1086,7 @@ File of another system (connector)	Soubor jiného systému (konektor)
 File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
+Fill and stroke	Výplň a tah
 Fill:	Výplň:
 Filled	Vyplněné
 Filled arrow	Vyplněná šipka
@@ -2002,6 +2006,7 @@ Optional	Volitelný
 Options	Volby
 Orbit direction	Směr otáčení
 Orbit the 3D view	Otáčet 3D pohled
+Order	Pořadí
 Ordinary cable	Běžný kabel
 Origin	Původ
 Origin of the plant	Počátek zařízení
@@ -2197,7 +2202,6 @@ Points	Body
 Points of the centre line	Body osy
 Polygon	Mnohoúhelník
 Polyline	Lomená čára
-Polyline / rectangle	Lomená čára / obdélník
 Port	Port
 Port A	Port A
 Port B	Port B
@@ -2658,6 +2662,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Půlkruh
 Semicolon	Středník
 Send	Odeslat
+Send backward	Posunout dozadu
 Send to back	Přesunout dozadu
 Separator	Odlučovač
 Separator text	Oddělovací text
@@ -2917,7 +2922,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Synchronizovat
 Synchronize function texts	Synchronizovat texty funkcí
 Synchronize project parts from database	Synchronizovat artikly projektu z databáze
-T Text	T Text
 T-connections	Spojení T
 Tab	Tabulátor
 Table import failed: {}	Import tabulky se nezdařil: {}
@@ -3256,6 +3260,7 @@ Title blocks, plot frames and page templates	Rohová razítka, rámečky výkres
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Razítka, schémata sestav a rámečky sdílené všemi projekty na serveru dílů (Díly › Server dílů)
 Title or standard, e.g. VDE 0100-600	Název nebo norma, např. VDE 0100-600
 To do	K provedení
+To the element selected first	Podle prvku vybraného jako první
 Toggle corner direction while drawing wires	Přepnout směr rohu při kreslení vodičů
 Toggle routing around symbols (wire tool)	Přepnout vedení kolem symbolů (nástroj pro vodiče)
 Too bright	Příliš světlé
@@ -3890,10 +3895,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: slotů: {}, porty {}
 {}: {} terminals renumbered	{}: přečíslováno svorek: {}
 {}: {} wires, {} m wire in total	{}: vodiče: {}, celkem {} m vodiče
-— Line	— Čára
-• Connection point	• Přípojný bod
-○ Circle	○ Kružnice
-☐ Rect	☐ Obdélník
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Konflikty: od posledního exportu změněno v projektu i v jiném systému; zaškrtnuté konflikty se přepíšou
 ⚠ conflict	⚠ konflikt
 ✔ All items are mounted.	✔ Všechny prvky jsou namontovány.
@@ -3911,7 +3912,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR kód
 ➕ Rectangle	➕ Obdélník
 ➕ Text	➕ Text
-⬉ Select	⬉ Vybrat
 🌐 Parts server	🌐 Server artiklů
 📁 Project parts ({})	📁 Artikly projektu ({})
 📊 Fluid netlist	📊 Seznam sítí tekutin

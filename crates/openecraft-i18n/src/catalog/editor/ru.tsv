@@ -362,6 +362,7 @@ Boundary	Граница
 Boxes	Коробки
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Отключающая способность по отношению к току короткого замыкания на каждом защитном устройстве сети, отключение при наименьшем токе замыкания в конце его цепи, стойкость кабелей к короткому замыканию и селективность с вышестоящим устройством.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Мост: четыре провода; соединение приходит с одной стороны и идёт к трём другим, сначала к противоположной
+Bring forward	Переместить вперёд
 Bring to front	На передний план
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Переносит окна панелей на монитор главного окна (после отключения монитора)
 Build {}	Сборка {}
@@ -467,6 +468,7 @@ Choices	Варианты выбора
 Choices (separated by commas)	Варианты выбора (через запятую)
 Choose	Выбрать
 Choose a cabinet first: mounting planes divide its inside.	Сначала выберите шкаф: монтажные плоскости делят его внутреннее пространство.
+Choose a fill first: a shape without a fill needs its outline	Сначала выберите заливку: фигуре без заливки нужен контур
 Choose a model of the service	Выберите модель службы
 Choose a revision, a checkpoint or a project file to compare the project with.	Выберите ревизию, контрольную точку или файл проекта для сравнения с проектом.
 Choose a room first: floor-standing parts go on its floor.	Сначала выберите помещение: напольные изделия ставятся на его пол.
@@ -735,7 +737,6 @@ Daylight of the plot	Дневной свет участка
 Daylight over the year	Дневной свет за год
 Dead	Без напряжения
 Decimals	Знаков после запятой
-Default	По умолчанию
 Default ({})	По умолчанию ({})
 Default for new projects	По умолчанию для новых проектов
 Default label	Подпись по умолчанию
@@ -752,9 +753,7 @@ Delete air-termination rod	Удалить молниеприёмный стер�
 Delete cable (its wires are removed from it)	Удалить кабель (его провода отвязываются от него)
 Delete comment	Удалить комментарий
 Delete completely	Удалить полностью
-Delete connection point	Удалить точку подключения
 Delete earth electrode	Удалить заземлитель
-Delete element	Удалить элемент
 Delete enclosure	Удалить корпус
 Delete enclosure {} with everything placed in it?	Удалить корпус {} со всем, что в нём размещено?
 Delete group	Удалить группу
@@ -1009,6 +1008,10 @@ Enter a user name: other users see it on your locks.	Введите имя по�
 Enter coordinates	Ввести координаты
 Enter coordinates…	Ввести координаты…
 Entry	Запись
+Equal centre distances horizontally	Равные расстояния между центрами по горизонтали
+Equal centre distances vertically	Равные расстояния между центрами по вертикали
+Equal gaps horizontally	Равные промежутки по горизонтали
+Equal gaps vertically	Равные промежутки по вертикали
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Расчётная температура воздуха перед монтажной панелью (потери мощности устройств, климат)
 Estimated from the luminous flux of its part	Оценено по световому потоку его изделия
@@ -1082,6 +1085,7 @@ File of another system (connector)	Файл другой системы (кон�
 File {}	Файл {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Файлы других систем (CSV, JSON, KiCad, FreeCAD)
 Fill	Заполнить
+Fill and stroke	Заливка и обводка
 Fill:	Заливка:
 Filled	С заливкой
 Filled arrow	Залитая стрелка
@@ -2001,6 +2005,7 @@ Optional	Необязательный
 Options	Параметры
 Orbit direction	Направление вращения
 Orbit the 3D view	Вращать 3D-вид
+Order	Порядок
 Ordinary cable	Обычный кабель
 Origin	Источник
 Origin of the plant	Начало координат установки
@@ -2196,7 +2201,6 @@ Points	Точки
 Points of the centre line	Точки осевой линии
 Polygon	Многоугольник
 Polyline	Полилиния
-Polyline / rectangle	Полилиния / прямоугольник
 Port	Порт
 Port A	Порт A
 Port B	Порт B
@@ -2657,6 +2661,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Полуокружность
 Semicolon	Точка с запятой
 Send	Отправить
+Send backward	Переместить назад
 Send to back	На задний план
 Separator	Сепаратор
 Separator text	Текст-разделитель
@@ -2916,7 +2921,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Синхронизировать
 Synchronize function texts	Синхронизировать тексты функций
 Synchronize project parts from database	Синхронизировать изделия проекта из базы данных
-T Text	T Текст
 T-connections	T-соединения
 Tab	Табуляция
 Table import failed: {}	Ошибка импорта таблицы: {}
@@ -3255,6 +3259,7 @@ Title blocks, plot frames and page templates	Основные надписи, р
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основные надписи, схемы отчётов и рамки, общие для всех проектов на сервере изделий (Изделия › Сервер изделий)
 Title or standard, e.g. VDE 0100-600	Название или стандарт, например VDE 0100-600
 To do	Осталось
+To the element selected first	По элементу, выбранному первым
 Toggle corner direction while drawing wires	Переключать направление угла при рисовании проводов
 Toggle routing around symbols (wire tool)	Обход символов вкл. / выкл. (инструмент «Соединение»)
 Too bright	Слишком ярко
@@ -3889,10 +3894,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: слотов – {}, порты {}
 {}: {} terminals renumbered	{}: перенумеровано клемм: {}
 {}: {} wires, {} m wire in total	{}: проводов – {}, всего {} м провода
-— Line	— Линия
-• Connection point	• Точка подключения
-○ Circle	○ Окружность
-☐ Rect	☐ Прямоуг.
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Конфликты: изменено в проекте и в другой системе после последнего экспорта; отмеченные конфликты будут перезаписаны
 ⚠ conflict	⚠ конфликт
 ✔ All items are mounted.	✔ Все элементы смонтированы.
@@ -3910,7 +3911,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-код
 ➕ Rectangle	➕ Прямоугольник
 ➕ Text	➕ Текст
-⬉ Select	⬉ Выбрать
 🌐 Parts server	🌐 Сервер изделий
 📁 Project parts ({})	📁 Изделия проекта ({})
 📊 Fluid netlist	📊 Список цепей гидропневматики

@@ -141,6 +141,8 @@ Ein Rechteck, Polygon oder Kreis hat eine **Kontur** und eine **Füllung** mit j
 Kontur hat eine Linienbreite, kann gestrichelt sein und bei einer gefüllten Form entfallen. Solange ein
 Zeichenwerkzeug gewählt ist, gelten die Eigenschaften für das, was es als Nächstes zeichnet; bei
 mehreren ausgewählten Elementen zeigen sie, was alle haben, und eine Änderung gilt für alle.
+Das Kontextmenü der Auswahl ändert ihren Platz in der Zeichenreihenfolge (**Reihenfolge**) und richtet sie
+aus (**Ausrichten**, **Verteilen**); solange nichts ausgewählt ist, zeigt der Bereich die Eigenschaften des Symbols selbst.
 Ein **Artikelbild** (Werkzeug *Artikelbild*, zwei Ecken seines Bereichs) hält den Platz
 für das Produktbild eines Artikels des Betriebsmittels frei, wie ein Feld den eines
 Textes: das Bild seines Hauptartikels, des Artikels an einer Position seiner

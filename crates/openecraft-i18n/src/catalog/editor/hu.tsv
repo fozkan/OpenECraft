@@ -363,6 +363,7 @@ Boundary	Határ
 Boxes	Dobozok
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Megszakítóképesség a zárlati árammal szemben a hálózat minden védőkészülékénél, lekapcsolás a legkisebb hibaáramnál az áramkör végén, a kábelek zárlati szilárdsága és szelektivitás az előtte kapcsolt készülékkel.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Híd: négy vezeték; a kapcsolat egy oldalon érkezik, és a három másikhoz megy, először a szemköztihez
+Bring forward	Előrébb hozás
 Bring to front	Előtérbe hozás
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	A panelek ablakait a főablak monitorára hozza (miután egy monitort leválasztottak)
 Build {}	Build {}
@@ -468,6 +469,7 @@ Choices	Választható értékek
 Choices (separated by commas)	Választható értékek (vesszővel elválasztva)
 Choose	Kiválasztás
 Choose a cabinet first: mounting planes divide its inside.	Előbb válasszon szekrényt: a szerelősíkok a belsejét osztják fel.
+Choose a fill first: a shape without a fill needs its outline	Először válasszon kitöltést: a kitöltés nélküli alakzatnak szüksége van a körvonalára
 Choose a model of the service	Válassza ki a szolgáltatás egy modelljét
 Choose a revision, a checkpoint or a project file to compare the project with.	Válasszon egy revíziót, ellenőrzőpontot vagy projektfájlt, amellyel a projektet össze kívánja hasonlítani.
 Choose a room first: floor-standing parts go on its floor.	Először válasszon helyiséget: a padlón álló alkatrészek a padlójára kerülnek.
@@ -737,7 +739,6 @@ Daylight of the plot	A telek nappali fénye
 Daylight over the year	Nappali fény az év során
 Dead	Feszültségmentes
 Decimals	Tizedesjegyek
-Default	Alapértelmezett
 Default ({})	Alapértelmezett ({})
 Default for new projects	Alapértelmezés új projektekhez
 Default label	Alapértelmezett felirat
@@ -754,9 +755,7 @@ Delete air-termination rod	Felfogórúd törlése
 Delete cable (its wires are removed from it)	Kábel törlése (a vezetékei lekerülnek róla)
 Delete comment	Megjegyzés törlése
 Delete completely	Teljes törlés
-Delete connection point	Csatlakozási pont törlése
 Delete earth electrode	Földelő törlése
-Delete element	Elem törlése
 Delete enclosure	Szekrény törlése
 Delete enclosure {} with everything placed in it?	Törli a(z) {} szekrényt mindennel, ami benne van?
 Delete group	Csoport törlése
@@ -1013,6 +1012,10 @@ Enter a user name: other users see it on your locks.	Adjon meg egy felhasználó
 Enter coordinates	Koordináták megadása
 Enter coordinates…	Koordináták megadása…
 Entry	Bejegyzés
+Equal centre distances horizontally	Egyenlő középtávolságok vízszintesen
+Equal centre distances vertically	Egyenlő középtávolságok függőlegesen
+Equal gaps horizontally	Egyenlő hézagok vízszintesen
+Equal gaps vertically	Egyenlő hézagok függőlegesen
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Becsült léghőmérséklet a szerelőlap előtt (a készülékek veszteségi teljesítménye, klíma)
 Estimated from the luminous flux of its part	Az alkatrésze fényáramából becsült
@@ -1086,6 +1089,7 @@ File of another system (connector)	Más rendszer fájlja (összekötő)
 File {}	{} fájl
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Más rendszerek fájljai (CSV, JSON, KiCad, FreeCAD)
 Fill	Kitöltés
+Fill and stroke	Kitöltés és körvonal
 Fill:	Kitöltés:
 Filled	Kitöltött
 Filled arrow	Kitöltött nyíl
@@ -2007,6 +2011,7 @@ Optional	Választható
 Options	Opciók
 Orbit direction	Forgatási irány
 Orbit the 3D view	A 3D nézet forgatása
+Order	Sorrend
 Ordinary cable	Normál kábel
 Origin	Eredet
 Origin of the plant	A létesítmény origója
@@ -2202,7 +2207,6 @@ Points	Pontok
 Points of the centre line	A középvonal pontjai
 Polygon	Sokszög
 Polyline	Vonallánc
-Polyline / rectangle	Vonallánc / téglalap
 Port	Port
 Port A	A port
 Port B	B port
@@ -2663,6 +2667,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Félkör
 Semicolon	Pontosvessző
 Send	Küldés
+Send backward	Hátrébb küldés
 Send to back	Háttérbe küldés
 Separator	Leválasztó
 Separator text	Elválasztó szöveg
@@ -2922,7 +2927,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Szinkronizálás
 Synchronize function texts	Funkciószövegek szinkronizálása
 Synchronize project parts from database	Projektalkatrészek szinkronizálása az adatbázisból
-T Text	T Szöveg
 T-connections	T-csatlakozások
 Tab	Tabulátor
 Table import failed: {}	Sikertelen táblázatimportálás: {}
@@ -3261,6 +3265,7 @@ Title blocks, plot frames and page templates	Szövegmezők, rajzkeretek és olda
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Az összes projekt által megosztott szövegmezők, jelentéssémák és rajzkeretek az alkatrészkiszolgálón (Alkatrészek › Alkatrészkiszolgáló)
 Title or standard, e.g. VDE 0100-600	Cím vagy szabvány, pl. VDE 0100-600
 To do	Teendő
+To the element selected first	Az elsőként kijelölt elemhez
 Toggle corner direction while drawing wires	Sarokirány váltása vezetékrajzolás közben
 Toggle routing around symbols (wire tool)	Szimbólumok kikerülésének be- és kikapcsolása (vezetékeszköz)
 Too bright	Túl világos
@@ -3897,10 +3902,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} slot, portok: {}
 {}: {} terminals renumbered	{}: {} sorkapocs újraszámozva
 {}: {} wires, {} m wire in total	{}: {} vezeték, összesen {} m vezeték
-— Line	— Vonal
-• Connection point	• Csatlakozási pont
-○ Circle	○ Kör
-☐ Rect	☐ Téglalap
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Ütközések: a legutóbbi export óta a projektben és a másik rendszerben is módosultak; a bejelölt ütközések felülíródnak
 ⚠ conflict	⚠ ütközés
 ✔ All items are mounted.	✔ Minden elem fel van szerelve.
@@ -3918,7 +3919,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-kód
 ➕ Rectangle	➕ Téglalap
 ➕ Text	➕ Szöveg
-⬉ Select	⬉ Kijelölés
 🌐 Parts server	🌐 Alkatrészszerver
 📁 Project parts ({})	📁 Projektalkatrészek ({})
 📊 Fluid netlist	📊 Fluid-hálózatlista

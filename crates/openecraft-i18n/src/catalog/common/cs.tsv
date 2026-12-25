@@ -29,10 +29,6 @@ Add link	Přidat odkaz
 Add to favorites	Přidat k oblíbeným
 Address	Adresa
 Administrator	Správce
-Align bottom	Zarovnat dolů
-Align left	Zarovnat doleva
-Align right	Zarovnat doprava
-Align top	Zarovnat nahoru
 Aluminium	Hliník
 Ambient temperature	Okolní teplota
 Angle	Úhel
@@ -173,6 +169,7 @@ Data type	Datový typ
 Datasheet	Katalogový list
 Date	Datum
 Daylight factor	Činitel denní osvětlenosti
+Default	Výchozí
 Default value	Výchozí hodnota
 Degree of protection	Stupeň krytí
 Delete	Odstranit
@@ -281,6 +278,7 @@ Fuse	Pojistka
 General	Obecné
 Generate	Vytvořit
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátorová přípojková skříň (zařízení), ke které vedou stringy, odtud hlavní kabel DC ke každému střídači; prázdné: žádná
+Geometry	Geometrie
 Gives up a subproject: its pages are unlocked again	Zruší podprojekt: jeho stránky se opět odemknou
 Gland plate	Přírubová deska
 Glare rating	Hodnocení oslnění
@@ -987,7 +985,6 @@ left	doleva
 missing	chybí
 mm	mm
 none	žádná
-normal	normální
 not bonded	nepospojeno
 not connected	nepřipojeno
 open	otevřený

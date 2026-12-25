@@ -167,3 +167,66 @@ fn a_text_field_grows_with_its_text_up_to_a_limit() {
     assert_eq!(huge, FIELD_MAX_WIDTH, "but not wider than the limit");
     assert_eq!(wide, 600.0, "a field asked wider than the limit keeps its width");
 }
+
+#[test]
+fn a_colour_button_shows_a_colour_and_leaves_it() {
+    for before in [None, Some([200, 30, 30])] {
+        let ctx = egui::Context::default();
+        let mut color = before;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            assert!(!color_button(ui, &mut color, Color32::BLACK));
+        });
+        out.textures_delta.clear();
+        assert_eq!(color, before);
+    }
+}
+
+#[test]
+fn a_width_button_shows_a_width_and_leaves_it() {
+    for before in [0.0, 0.35, 0.42] {
+        let ctx = egui::Context::default();
+        let mut width = before;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            assert!(!width_button(ui, &mut width, 0.25));
+        });
+        out.textures_delta.clear();
+        assert_eq!(width, before);
+    }
+}
+
+#[test]
+fn the_menu_of_a_paint_switches_it_off_and_on() {
+    fn texts(shape: &egui::Shape, out: &mut Vec<(String, egui::Pos2)>) {
+        match shape {
+            egui::Shape::Vec(all) => all.iter().for_each(|s| texts(s, out)),
+            egui::Shape::Text(t) => out.push((t.galley.text().to_string(), t.visual_bounding_rect().center())),
+            _ => {}
+        }
+    }
+    let ctx = egui::Context::default();
+    let (mut on, mut color) = (true, Some([200, 30, 30]));
+    // Clicks the last text `label` on the screen, the one of an open menu.
+    let mut click = |label: &str, locked: Option<&str>| {
+        let mut frame = |events: Vec<egui::Event>| {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 600.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| _ = paint_button(ui, Some(&mut on), locked, &mut color, Color32::BLACK));
+            out.textures_delta.clear();
+            let mut all = Vec::new();
+            out.shapes.iter().for_each(|s| texts(&s.shape, &mut all));
+            all
+        };
+        frame(Vec::new());
+        let all = frame(Vec::new());
+        let at = all.iter().rev().find(|(text, _)| text == label).unwrap_or_else(|| panic!("{label} in {all:?}")).1;
+        let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        frame(vec![egui::Event::PointerMoved(at)]);
+        frame(vec![button(true)]);
+        frame(vec![button(false)]);
+        (on, color)
+    };
+    click("#C81E1E", None);
+    assert_eq!(click("None", Some("why")), (true, Some([200, 30, 30])), "locked");
+    assert_eq!(click("None", None), (false, Some([200, 30, 30])), "the colour is kept");
+    click("None", None);
+    assert_eq!(click("Default", None), (true, None));
+}

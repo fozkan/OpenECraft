@@ -29,10 +29,6 @@ Add link	링크 추가
 Add to favorites	즐겨찾기에 추가
 Address	주소
 Administrator	관리자
-Align bottom	아래쪽 맞춤
-Align left	왼쪽 맞춤
-Align right	오른쪽 맞춤
-Align top	위쪽 맞춤
 Aluminium	알루미늄
 Ambient temperature	주위 온도
 Angle	각도
@@ -168,6 +164,7 @@ Data type	데이터 유형
 Datasheet	데이터시트
 Date	날짜
 Daylight factor	주광률
+Default	기본
 Default value	기본값
 Degree of protection	보호 등급
 Delete	삭제
@@ -275,6 +272,7 @@ Fuse	퓨즈
 General	일반
 Generate	생성
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	스트링이 연결되는 접속함 (장치), 거기서 각 인버터로 직류 간선이 갑니다; 비어 있음: 없음
+Geometry	형상
 Gives up a subproject: its pages are unlocked again	하위 프로젝트를 포기합니다. 해당 페이지의 잠금이 다시 해제됩니다
 Gland plate	글랜드 플레이트
 Glare rating	눈부심 등급
@@ -977,7 +975,6 @@ landscape	가로
 left	왼쪽
 missing	누락됨
 mm	mm
-normal	보통
 not bonded	본딩 안 됨
 not connected	연결되지 않음
 open	열림

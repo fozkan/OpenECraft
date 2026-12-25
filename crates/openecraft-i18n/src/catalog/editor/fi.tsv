@@ -491,6 +491,7 @@ Box width; the text wraps at it (0: as wide as the text)	Tekstikehyksen leveys; 
 Boxes	Rasiat
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Katkaisukyky oikosulkuvirtaa vastaan verkon jokaisessa suojalaitteessa, poiskytkentä pienimmällä vikavirralla piirin lopussa, kaapelien oikosulkukestoisuus ja selektiivisyys edeltävään laitteeseen.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Silta: neljä johdinta; liitos tulee yhdeltä sivulta ja jatkuu kolmelle muulle, ensin vastakkaiselle
+Bring forward	Siirrä eteenpäin
 Bring to front	Tuo eteen
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Tuo ruutujen ikkunat pääikkunan näytölle (kun näyttö on irrotettu)
 Build {}	Koontiversio {}
@@ -631,6 +632,7 @@ Choose	Valitse
 Choose a 19-inch rack first: 19-inch parts go on its rails.	Valitse ensin 19 tuuman laitekaappi: 19 tuuman osat sijoitetaan sen kiskoille.
 Choose a cabinet first: mounting planes divide its inside.	Valitse ensin kaappi: asennustasot jakavat sen sisätilan.
 Choose a file of another system, e.g. a device list, to see what importing it into the open project would change.	Valitse toisen järjestelmän tiedosto, esim. laiteluettelo, nähdäksesi mitä sen tuonti muuttaisi avoimessa projektissa.
+Choose a fill first: a shape without a fill needs its outline	Valitse ensin täyttö: täytötön muoto tarvitsee ääriviivansa
 Choose a level to put a floor plan on paper (a scan or drawing) under it.	Valitse kerros, jonka alle paperinen pohjapiirros (skannaus tai piirustus) asetetaan.
 Choose a model of the service	Valitse palvelun malli
 Choose a revision, a checkpoint or a project file to compare the project with.	Valitse revisio, tarkistuspiste tai projektitiedosto, johon projektia verrataan.
@@ -997,7 +999,6 @@ Daylight over the year	Päivänvalo vuoden aikana
 Dead	Jännitteetön
 Decimal places	Desimaalit
 Decimals	Desimaalit
-Default	Oletus
 Default ({})	Oletus ({})
 Default for new projects	Oletus uusille projekteille
 Default for this symbol kind	Oletus tälle symbolilajille
@@ -1019,9 +1020,7 @@ Delete building; its rooms stay where they stand	Poista rakennus; sen tilat jä�
 Delete cable (its wires are removed from it)	Poista kaapeli (sen johdot poistetaan siitä)
 Delete comment	Poista kommentti
 Delete completely	Poista kokonaan
-Delete connection point	Poista liitäntäpiste
 Delete earth electrode	Poista maadoituselektrodi
-Delete element	Poista elementti
 Delete enclosure	Poista kotelo
 Delete enclosure {} with everything placed in it?	Poistetaanko kotelo {} kaikkineen, mitä siihen on sijoitettu?
 Delete folder	Poista kansio
@@ -1351,6 +1350,10 @@ Enter a user name: other users see it on your locks.	Kirjoita käyttäjänimi: m
 Enter coordinates	Syötä koordinaatit
 Enter coordinates…	Syötä koordinaatit…
 Entry	Merkintä
+Equal centre distances horizontally	Yhtä suuret keskipistevälit vaakasuunnassa
+Equal centre distances vertically	Yhtä suuret keskipistevälit pystysuunnassa
+Equal gaps horizontally	Yhtä suuret välit vaakasuunnassa
+Equal gaps vertically	Yhtä suuret välit pystysuunnassa
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Arvioitu ilman lämpötila asennuslevyn edessä (laitteiden tehohäviö, ilmasto)
 Estimated along the installation zones: not all connections are routed in 3D yet	Arvioitu asennusvyöhykkeitä pitkin: kaikkia kytkentöjä ei ole vielä reititetty 3D:ssä
@@ -1440,6 +1443,7 @@ File {}	Tiedosto {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Muiden järjestelmien tiedostot (CSV, JSON, KiCad, FreeCAD)
 File…	Tiedosto…
 Fill	Täytä
+Fill and stroke	Täyttö ja viiva
 Fill the gaps of deleted devices	Täytä poistettujen laitteiden aukot
 Fill:	Täyttö:
 Filled	Täytetty
@@ -2601,6 +2605,7 @@ Optional on this computer: the sign-in token is protected by Windows Credential 
 Options	Vaihtoehdot
 Orbit direction	Kiertosuunta
 Orbit the 3D view	Kierrä 3D-näkymää
+Order	Järjestys
 Order follows the line start. Existing assignments stay in place.	Järjestys seuraa viivan alkupäätä. Aiemmat kohdistukset säilyvät.
 Ordinary cable	Tavallinen kaapeli
 Origin	Alkuperä
@@ -2843,7 +2848,6 @@ Points	Pisteet
 Points of the centre line	Keskilinjan pisteet
 Polygon	Monikulmio
 Polyline	Murtoviiva
-Polyline / rectangle	Murtoviiva / suorakulmio
 Port	Portti
 Port A	Portti A
 Port B	Portti B
@@ -3427,6 +3431,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Puoliympyrä
 Semicolon	Puolipiste
 Send	Lähetä
+Send backward	Siirrä taaksepäin
 Send to back	Vie taakse
 Sends the {} lines without a translation to {}; what it answers is marked as machine-made	Lähettää {} käännöstä vailla olevaa riviä palveluun {}; sen vastaus merkitään konekäännökseksi
 Separator	Erotin
@@ -3768,7 +3773,6 @@ Synchronize library…	Synkronoi kirjasto…
 Synchronize project parts from database	Synkronoi projektin osat tietokannasta
 Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)	Synkronoi projektin kirjastokohteet pääkirjastosta tai toisesta projektikansiosta tiivisteiden ja historian perusteella muuttuvine kenttineen: uudemmat otetaan käyttöön ja vanhemmat säilytetään (vain työpöytäversio)
 System {}: {} new, {} changed, {} unchanged, {} ambiguous	Järjestelmä {}: {} uutta, {} muuttunutta, {} muuttumatonta, {} moniselitteistä
-T Text	T Teksti
 T-connections	T-liitokset
 Tab	Sarkain
 Table	Taulukko
@@ -4230,6 +4234,7 @@ Title blocks, plot frames and page templates	Nimiöt, piirustuskehykset ja sivum
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Kaikkien projektien jakamat nimiöt, raporttimallit ja piirustuskehykset osapalvelimella (Osat › Osapalvelin)
 Title or standard, e.g. VDE 0100-600	Otsikko tai standardi, esim. VDE 0100-600
 To do	Tekemättä
+To the element selected first	Ensin valitun elementin mukaan
 Today	Tänään
 Toggle corner direction while drawing wires	Vaihda kulman suuntaa johtoja piirrettäessä
 Toggle routing around symbols (wire tool)	Symbolien kiertävä reititys päälle / pois (johtotyökalu)
@@ -5021,10 +5026,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {}: {} wires, {} m wire in total	{}: {} johtoa, yhteensä {} m johtoa
 {}: {} °C, limit {} °C	{}: {} °C, raja {} °C
 {}: {} – {} m	{}: {} – {} m
-— Line	— Viiva
-• Connection point	• Liitäntäpiste
-○ Circle	○ Ympyrä
-☐ Rect	☐ Suorakulmio
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Ristiriidat: muutettu sekä projektissa että toisessa järjestelmässä edellisen viennin jälkeen; valitut ristiriidat korvataan
 ⚠ conflict	⚠ ristiriita
 ✔ All items are mounted.	✔ Kaikki kohteet on asennettu.
@@ -5043,7 +5044,6 @@ x {} mm, z {} mm	x {} mm, z {} mm
 ➕ QR code	➕ QR-koodi
 ➕ Rectangle	➕ Suorakulmio
 ➕ Text	➕ Teksti
-⬉ Select	⬉ Valitse
 🌐 Parts server	🌐 Osapalvelin
 📁 Project parts ({})	📁 Projektin osat ({})
 📊 Fluid netlist	📊 Fluidiverkkoluettelo

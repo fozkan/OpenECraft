@@ -35,10 +35,6 @@ Add to favorites	Zu Favoriten hinzufügen	Ajouter aux favoris	Añadir a favorito
 Address	Adresse	Adresse	Dirección
 Administrator	Administrator	Administrateur	Administrador
 Advanced	Erweitert	Avancé	Avanzado
-Align bottom	Unten ausrichten	Aligner en bas	Alinear abajo
-Align left	Links ausrichten	Aligner à gauche	Alinear a la izquierda
-Align right	Rechts ausrichten	Aligner à droite	Alinear a la derecha
-Align top	Oben ausrichten	Aligner en haut	Alinear arriba
 Aluminium	Aluminium	Aluminium	Aluminio
 Ambient temperature	Umgebungstemperatur	Température ambiante	Temperatura ambiente
 Angle	Winkel	Angle	Ángulo
@@ -193,6 +189,7 @@ Data type	Datentyp	Type de données	Tipo de datos
 Datasheet	Datenblatt	Fiche technique	Hoja de datos
 Date	Datum	Date	Fecha
 Daylight factor	Tageslichtquotient	Facteur de lumière du jour	Factor de luz diurna
+Default	Vorgabe	Par défaut	Predeterminado
 Default value	Vorgabewert	Valeur par défaut	Valor por defecto
 Degree of protection	Schutzart	Indice de protection	Grado de protección
 Delete	Löschen	Supprimer	Eliminar
@@ -313,6 +310,7 @@ Fuse	Sicherung	Fusible	Fusible
 General	Allgemein	Général	General
 Generate	Erzeugen	Générer	Generar
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranschlusskasten (Gerät), zu dem die Strings führen, von dort eine DC-Hauptleitung zu jedem Wechselrichter; leer: keiner	Boîte de jonction générateur (appareil) vers laquelle vont les chaînes, de là un câble principal DC vers chaque onduleur ; vide : aucune	Caja de conexión del generador (equipo) a la que van los strings, desde allí un cable principal de CC a cada inversor; vacío: ninguna
+Geometry	Geometrie	Géométrie	Geometría
 Gives up a subproject: its pages are unlocked again	Verwirft ein Teilprojekt: Seine Seiten werden wieder entsperrt	Abandonne un sous-projet : ses pages sont à nouveau déverrouillées	Descarta un subproyecto: sus páginas se desbloquean de nuevo
 Gland plate	Flanschplatte	Plaque passe-câbles	Placa pasacables
 Glare rating	Blendungsbewertung	Indice d'éblouissement	Índice de deslumbramiento
@@ -1106,7 +1104,6 @@ left	nach links	vers la gauche	hacia la izquierda
 missing	fehlt	manquant	falta
 mm	mm	mm	mm
 none	keins	aucun	ninguno
-normal	normal	normale	normal
 not bonded	nicht angeschlossen	non relié	no conectado
 not connected	nicht angeschlossen	non raccordé	no conectado
 open	offen	ouvert	abierto

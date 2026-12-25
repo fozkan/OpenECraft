@@ -29,10 +29,6 @@ Add link	Додати посилання
 Add to favorites	Додати до вибраного
 Address	Адреса
 Administrator	Адміністратор
-Align bottom	Вирівняти вниз
-Align left	Вирівняти ліворуч
-Align right	Вирівняти праворуч
-Align top	Вирівняти вгору
 Aluminium	Алюміній
 Ambient temperature	Температура навколишнього середовища
 Angle	Кут
@@ -173,6 +169,7 @@ Data type	Тип даних
 Datasheet	Технічний паспорт
 Date	Дата
 Daylight factor	Коефіцієнт денного світла
+Default	За замовчуванням
 Default value	Значення за замовчуванням
 Degree of protection	Ступінь захисту
 Delete	Видалити
@@ -281,6 +278,7 @@ Fuse	Запобіжник
 General	Загальні
 Generate	Згенерувати
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Генераторна з'єднувальна коробка (пристрій), до якої йдуть стринги, звідти головний кабель DC до кожного інвертора; порожньо: немає
+Geometry	Геометрія
 Gives up a subproject: its pages are unlocked again	Скасовує підпроєкт: його сторінки знову розблоковуються
 Gland plate	Фланцева панель
 Glare rating	Оцінка засліплення
@@ -987,7 +985,6 @@ left	ліворуч
 missing	відсутній
 mm	мм
 none	немає
-normal	звичайний
 not bonded	не підключено
 not connected	не підключено
 open	відкрито

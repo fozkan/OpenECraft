@@ -149,6 +149,8 @@ Un rectangle, un polygone ou un cercle a un **contour** et un **fond**, chacun a
 contour a une épaisseur de trait, peut être en tirets et, sur une forme remplie, être omis. Tant qu'un
 outil de dessin est choisi, les propriétés sont celles de ce qu'il dessine ensuite ; avec plusieurs
 éléments sélectionnés, elles montrent ce que tous possèdent, et une modification s'applique à tous.
+Le menu contextuel de la sélection change sa place dans l'ordre de dessin (**Ordre**) et l'aligne
+(**Aligner**, **Répartir**) ; tant que rien n'est sélectionné, le volet montre les propriétés du symbole lui-même.
 Une **image de l'article** (outil *Image de l'article*, deux coins de sa zone) réserve la
 place de la photo produit d'un article du matériel, comme un champ celle d'un texte :
 l'image de son article principal, de l'article à une position de sa liste d'articles ou

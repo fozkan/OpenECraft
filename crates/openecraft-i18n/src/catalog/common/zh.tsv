@@ -29,10 +29,6 @@ Add link	添加链接
 Add to favorites	添加到收藏夹
 Address	地址
 Administrator	管理员
-Align bottom	底端对齐
-Align left	左对齐
-Align right	右对齐
-Align top	顶端对齐
 Aluminium	铝
 Ambient temperature	环境温度
 Angle	角度
@@ -168,6 +164,7 @@ Data type	数据类型
 Datasheet	数据手册
 Date	日期
 Daylight factor	采光系数
+Default	默认
 Default value	默认值
 Degree of protection	防护等级
 Delete	删除
@@ -275,6 +272,7 @@ Fuse	熔断器
 General	常规
 Generate	生成
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	组串所连接的光伏汇流箱（设备），从那里有一根直流主电缆通往每台逆变器；空：无
+Geometry	几何
 Gives up a subproject: its pages are unlocked again	放弃子项目：其页重新解锁
 Gland plate	法兰板
 Glare rating	眩光评级
@@ -977,7 +975,6 @@ landscape	横向
 left	向左
 missing	缺失
 mm	mm
-normal	普通
 not bonded	未联结
 not connected	未连接
 open	开放

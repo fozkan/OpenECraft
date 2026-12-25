@@ -104,6 +104,10 @@ Alarm limit H	Larmgräns H
 Alarm limit HH	Larmgräns HH
 Alarm limit L	Larmgräns L
 Alarm limit LL	Larmgräns LL
+Align bottom	Justera nederkant
+Align left	Vänsterjustera
+Align right	Högerjustera
+Align top	Justera överkant
 All aspects (with product)	Alla aspekter (med produkt)
 All devices of page {} are in the schematic already	Alla apparater på sidan {} finns redan i kretsschemat
 All symbols of the library instead of those the project uses	Alla symboler i biblioteket i stället för dem som projektet använder
@@ -843,7 +847,6 @@ Generic digital module 8 inputs / 8 outputs	Generisk digital modul 8 ingångar /
 Generic digital output module 16 channels	Generisk digital utgångsmodul 16 kanaler
 Generic digital output module 8 channels	Generisk digital utgångsmodul 8 kanaler
 Generic function	Allmän funktion
-Geometry	Geometri
 Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Bländning värderas inte: en armatur har en ljusyta över 1,5 m², större än värderingen är avsedd för
 Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Bländning värderas inte: en armatur har en ljusyta under 0,005 m², mindre än värderingen är avsedd för
 Glare is not rated: a luminaire lights the room by way of the ceiling	Bländning värderas inte: en armatur belyser rummet via taket
@@ -2690,6 +2693,7 @@ no list	ingen lista
 no path through the route network	ingen väg genom kabelvägsnätet
 no way through the enclosure	ingen väg genom kapslingen
 no way through the installation zones	ingen väg genom installationszonerna
+normal	normal
 not in the panel layout	inte i skåplayouten
 not in the same line-up or room	inte i samma skåprad eller rum
 not reached	inte uppnådd

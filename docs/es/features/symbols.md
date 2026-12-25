@@ -146,6 +146,8 @@ Un rectángulo, un polígono o un círculo tiene un **trazo** y un **relleno**, 
 trazo tiene un ancho de línea, puede ser discontinuo y, en una forma rellena, omitirse. Mientras hay una
 herramienta de dibujo elegida, las propiedades son las de lo que dibuja a continuación; con varios
 elementos seleccionados muestran lo que todos tienen, y un cambio se aplica a todos.
+El menú contextual de la selección cambia su lugar en el orden de dibujo (**Orden**) y la alinea
+(**Alinear**, **Distribuir**); mientras no hay nada seleccionado, el panel muestra las propiedades del propio símbolo.
 Una **imagen del artículo** (herramienta *Imagen del artículo*, dos esquinas de su área)
 reserva el sitio de la foto de producto de un artículo del equipo, como un campo el de un
 texto: la imagen de su artículo principal, del artículo en una posición de su lista de

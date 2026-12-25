@@ -374,3 +374,47 @@ fn the_polygon_tool_closes_what_the_polyline_tool_leaves_open() {
         }
     }
 }
+
+#[test]
+fn every_tool_has_an_icon_and_a_name_of_its_own() {
+    let tools: Vec<_> = SymTool::GROUPS.iter().copied().flatten().collect();
+    for (i, a) in tools.iter().enumerate() {
+        assert!(tools[i + 1..].iter().all(|b| a.0 != b.0 && a.1 != b.1 && a.2 != b.2), "{a:?}");
+    }
+    assert_eq!(tools.len(), 15);
+}
+
+#[test]
+fn a_reordered_selection_stays_selected() {
+    let circle = |r: f32| Prim::Circle { c: P::default(), r, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() };
+    let mut u = UserSymbol { prims: vec![circle(1.0), circle(2.0), circle(3.0)], ..Default::default() };
+    let mut se = SymbolEditor { group: vec![Hit::Prim(1), Hit::Prim(0), Hit::Pin(0)], hit: Some(Hit::Prim(0)), ..Default::default() };
+    reorder_selection(&mut se, &mut u, symlib::Order::Front);
+    assert_eq!(u.prims, [circle(3.0), circle(1.0), circle(2.0)]);
+    assert_eq!((se.group, se.hit), (vec![Hit::Prim(2), Hit::Prim(1), Hit::Pin(0)], Some(Hit::Prim(1))));
+}
+
+#[test]
+fn a_selected_graphic_keeps_its_colour_and_its_place_in_the_order() {
+    fn circles(shape: &egui::Shape, out: &mut Vec<(egui::Color32, egui::Color32)>) {
+        match shape {
+            egui::Shape::Vec(all) => all.iter().for_each(|s| circles(s, out)),
+            // The grips are smaller.
+            egui::Shape::Circle(c) if c.radius > 20.0 => out.push((c.fill, c.stroke.color)),
+            _ => {}
+        }
+    }
+    let circle = |x: f32, color| Prim::Circle { c: P { x, y: 0.0 }, r: 4.0, fill: true, color: Some(color), width: 0.0, dashed: false, paint: Default::default() };
+    let drawn = |hit: Option<Hit>| {
+        let mut u = UserSymbol { prims: vec![circle(0.0, [200, 30, 30]), circle(2.0, [0, 80, 200])], ..Default::default() };
+        let mut se = SymbolEditor { hit, group: hit.into_iter().collect(), ..Default::default() };
+        let mut out = egui::Context::default().run_ui(egui::RawInput::default(), |ui| canvas(ui, &mut se, &mut u, vec2(600.0, 400.0)));
+        out.textures_delta.clear();
+        let mut all = Vec::new();
+        out.shapes.iter().for_each(|s| circles(&s.shape, &mut all));
+        all
+    };
+    let plain = drawn(None);
+    assert!(plain.len() >= 2, "{plain:?}");
+    assert_eq!(drawn(Some(Hit::Prim(0))), plain);
+}

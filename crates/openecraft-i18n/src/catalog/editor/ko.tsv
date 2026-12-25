@@ -354,6 +354,7 @@ Boundary	경계
 Boxes	박스
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	전원의 각 보호 장치에서 단락 전류 대비 차단 용량, 회로 끝의 최소 고장 전류에서의 차단, 케이블의 단락 내량 및 상위 장치와의 선택 차단.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	브리지: 네 연결선. 연결은 한쪽에서 들어와 다른 세 쪽으로, 먼저 반대쪽으로 갑니다
+Bring forward	앞으로 가져오기
 Bring to front	앞으로 가져오기
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	창의 별도 창을 기본 창이 있는 모니터로 가져옵니다(모니터를 분리한 후)
 Build {}	컴파일 {}
@@ -455,6 +456,7 @@ Choices	선택 항목
 Choices (separated by commas)	선택 항목(쉼표로 구분)
 Choose	선택
 Choose a cabinet first: mounting planes divide its inside.	먼저 외함을 선택하십시오: 장착면은 그 내부를 구분합니다.
+Choose a fill first: a shape without a fill needs its outline	먼저 채움을 선택하세요: 채움이 없는 도형에는 자획이 필요합니다
 Choose a model of the service	서비스의 모델 선택
 Choose a revision, a checkpoint or a project file to compare the project with.	프로젝트와 비교할 개정, 체크포인트 또는 프로젝트 파일을 선택하세요.
 Choose a room first: floor-standing parts go on its floor.	먼저 방을 선택하십시오: 바닥 설치형 부품은 방 바닥에 설치합니다.
@@ -716,7 +718,6 @@ Daylight of the plot	부지의 주광
 Daylight over the year	연간 주광
 Dead	무전압
 Decimals	소수 자릿수
-Default	기본
 Default ({})	기본값({})
 Default label	기본 레이블
 Default medium	기본 매체
@@ -732,9 +733,7 @@ Delete air-termination rod	피뢰침 삭제
 Delete cable (its wires are removed from it)	케이블 삭제(케이블의 전선은 케이블에서 제거됨)
 Delete comment	주석 삭제
 Delete completely	완전히 삭제
-Delete connection point	연결 지점 삭제
 Delete earth electrode	접지극 삭제
-Delete element	요소 삭제
 Delete enclosure	외함 삭제
 Delete enclosure {} with everything placed in it?	외함 {}을(를) 그 안에 배치된 모든 것과 함께 삭제하시겠습니까?
 Delete group	그룹 삭제
@@ -981,6 +980,10 @@ Enter a user name: other users see it on your locks.	사용자 이름을 입력�
 Enter coordinates	좌표 입력
 Enter coordinates…	좌표 입력…
 Entry	항목
+Equal centre distances horizontally	가로 중심 거리 같게
+Equal centre distances vertically	세로 중심 거리 같게
+Equal gaps horizontally	가로 간격 같게
+Equal gaps vertically	세로 간격 같게
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	장착 플레이트 앞의 추정 공기 온도(장치의 전력 손실, 기후)
 Estimated from the luminous flux of its part	부품의 광속으로 추정
@@ -1053,6 +1056,7 @@ File of another system (connector)	다른 시스템의 파일(커넥터)
 File {}	파일 {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	다른 시스템의 파일(CSV, JSON, KiCad, FreeCAD)
 Fill	채우기
+Fill and stroke	채움 및 자획
 Fill:	채움:
 Filled	채움
 Filled arrow	채운 화살표
@@ -1943,6 +1947,7 @@ Optional	선택 사항
 Options	옵션
 Orbit direction	회전 방향
 Orbit the 3D view	3D 보기 회전
+Order	순서
 Ordinary cable	일반 케이블
 Origin	출처
 Origin of the plant	설비 원점
@@ -2131,7 +2136,6 @@ Points	점
 Points of the centre line	중심선의 점
 Polygon	다각형
 Polyline	폴리라인
-Polyline / rectangle	폴리라인 / 사각형
 Port	포트
 Port A	포트 A
 Port B	포트 B
@@ -2575,6 +2579,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	반원
 Semicolon	세미콜론
 Send	보내기
+Send backward	뒤로 보내기
 Send to back	뒤로 보내기
 Separator	분리기
 Separator text	구분 텍스트
@@ -2825,7 +2830,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	동기화
 Synchronize function texts	기능 텍스트 동기화
 Synchronize project parts from database	데이터베이스에서 프로젝트 부품 동기화
-T Text	T 텍스트
 T-connections	T 연결
 Tab	탭
 Table import failed: {}	표 가져오기 실패: {}
@@ -3151,6 +3155,7 @@ Title blocks, plot frames and page templates	표제란, 플롯 프레임 및 페
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	부품 서버에서 모든 프로젝트가 공유하는 표제란, 보고서 체계, 플롯 프레임(부품 › 부품 서버)
 Title or standard, e.g. VDE 0100-600	제목 또는 표준 (예: VDE 0100-600)
 To do	할 일
+To the element selected first	먼저 선택한 요소 기준
 Toggle corner direction while drawing wires	전선을 그리는 동안 꺾임 방향 전환
 Toggle routing around symbols (wire tool)	심볼 우회 경로 설정 켜기/끄기(전선 도구)
 Too bright	너무 밝음
@@ -3764,10 +3769,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: 슬롯 {}개, 포트 {}
 {}: {} terminals renumbered	{}: 단자 {}개 번호 다시 지정됨
 {}: {} wires, {} m wire in total	{}: 전선 {}개, 전선 총 {} m
-— Line	— 선
-• Connection point	• 연결 지점
-○ Circle	○ 원
-☐ Rect	☐ 사각형
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ 충돌: 마지막 내보내기 이후 프로젝트와 다른 시스템 양쪽에서 변경되었습니다. 선택한 충돌은 덮어씁니다
 ⚠ conflict	⚠ 충돌
 ✔ All items are mounted.	✔ 모든 항목이 장착되었습니다.
@@ -3785,7 +3786,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR 코드
 ➕ Rectangle	➕ 사각형
 ➕ Text	➕ 텍스트
-⬉ Select	⬉ 선택
 🌐 Parts server	🌐 부품 서버
 📁 Project parts ({})	📁 프로젝트 부품({})
 📊 Fluid netlist	📊 유체 네트 목록

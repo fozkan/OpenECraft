@@ -29,10 +29,6 @@ Add link	Bağlantı ekle
 Add to favorites	Sık kullanılanlara ekle
 Address	Adres
 Administrator	Yönetici
-Align bottom	Alta hizala
-Align left	Sola hizala
-Align right	Sağa hizala
-Align top	Üste hizala
 Aluminium	Alüminyum
 Ambient temperature	Ortam sıcaklığı
 Angle	Açı
@@ -173,6 +169,7 @@ Data type	Veri tipi
 Datasheet	Veri sayfası
 Date	Tarih
 Daylight factor	Gün ışığı faktörü
+Default	Varsayılan
 Default value	Varsayılan değer
 Degree of protection	Koruma derecesi
 Delete	Sil
@@ -281,6 +278,7 @@ Fuse	Sigorta
 General	Genel
 Generate	Oluştur
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Dizilerin gittiği jeneratör bağlantı kutusu (cihaz), oradan her invertere bir DC ana kablo; boş: yok
+Geometry	Geometri
 Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: sayfalarının kilidi yeniden açılır
 Gland plate	Rakor plakası
 Glare rating	Kamaşma değerlendirmesi
@@ -987,7 +985,6 @@ left	sola
 missing	eksik
 mm	mm
 none	yok
-normal	normal
 not bonded	kuşaklanmadı
 not connected	bağlı değil
 open	açık

@@ -127,6 +127,8 @@ A rectangle, polygon or circle has an **outline** and a **fill** with a colour o
 has a line width, can be dashed and, on a filled shape, be left out. While a drawing tool is chosen,
 the properties are those of what it draws next; with several elements selected they show what all of
 them have, and a change goes to all of them.
+The right-click menu of the selection changes its place in the drawing order (**Order**) and lines it up
+(**Align**, **Distribute**); while nothing is selected, the panel shows the properties of the symbol itself.
 A **part picture** (tool *Part picture*, two corners of its area) holds the place of the
 product picture of a part of the device, as a field holds that of a text: the picture of
 its main part, of the part at a position of its parts list or of the part of the

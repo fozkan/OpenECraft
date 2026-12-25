@@ -365,6 +365,7 @@ Boundary	Sınır
 Boxes	Kutular
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Şebekenin her koruma cihazında kısa devre akımına karşı kesme kapasitesi, devresinin sonundaki en düşük arıza akımında açma, kabloların kısa devre dayanımı ve üst kademedeki cihazla seçicilik.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Köprü: dört tel; bağlantı bir taraftan gelir ve diğer üçüne gider, önce karşı tarafa
+Bring forward	Bir öne getir
 Bring to front	Öne getir
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Panel pencerelerini ana pencerenin monitörüne getirir (bir monitörün bağlantısı kesildikten sonra)
 Build {}	Derleme {}
@@ -472,6 +473,7 @@ Choices	Seçenekler
 Choices (separated by commas)	Seçenekler (virgülle ayrılmış)
 Choose	Seç
 Choose a cabinet first: mounting planes divide its inside.	Önce bir pano seçin: montaj düzlemleri onun içini böler.
+Choose a fill first: a shape without a fill needs its outline	Önce bir dolgu seçin: dolgusuz bir şeklin konturu olmalıdır
 Choose a model of the service	Hizmetin bir modelini seçin
 Choose a revision, a checkpoint or a project file to compare the project with.	Projeyi karşılaştırmak için bir revizyon, bir kontrol noktası veya bir proje dosyası seçin.
 Choose a room first: floor-standing parts go on its floor.	Önce bir oda seçin: zemine konan parçalar onun zeminine yerleştirilir.
@@ -743,7 +745,6 @@ Daylight of the plot	Arsanın gün ışığı
 Daylight over the year	Yıl boyunca gün ışığı
 Dead	Gerilimsiz
 Decimals	Ondalık basamak
-Default	Varsayılan
 Default ({})	Varsayılan ({})
 Default for new projects	Yeni projeler için varsayılan
 Default label	Varsayılan yazı
@@ -760,9 +761,7 @@ Delete air-termination rod	Paratoner çubuğunu sil
 Delete cable (its wires are removed from it)	Kabloyu sil (telleri kablodan çıkarılır)
 Delete comment	Yorumu sil
 Delete completely	Tamamen sil
-Delete connection point	Bağlantı noktasını sil
 Delete earth electrode	Topraklama elektrodunu sil
-Delete element	Öğeyi sil
 Delete enclosure	Panoyu sil
 Delete enclosure {} with everything placed in it?	{} panosu içine yerleştirilen her şeyle birlikte silinsin mi?
 Delete group	Grubu sil
@@ -1017,6 +1016,10 @@ Enter a user name: other users see it on your locks.	Bir kullanıcı adı girin:
 Enter coordinates	Koordinat gir
 Enter coordinates…	Koordinat gir…
 Entry	Giriş
+Equal centre distances horizontally	Yatayda eşit merkez aralığı
+Equal centre distances vertically	Dikeyde eşit merkez aralığı
+Equal gaps horizontally	Yatayda eşit boşluk
+Equal gaps vertically	Dikeyde eşit boşluk
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Montaj plakasının önündeki tahmini hava sıcaklığı (cihazların güç kaybı, iklim)
 Estimated from the luminous flux of its part	Parçasının ışık akısından tahmin edilmiştir
@@ -1091,6 +1094,7 @@ File of another system (connector)	Başka bir sistemin dosyası (bağlayıcı)
 File {}	Dosya {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Diğer sistemlerin dosyaları (CSV, JSON, KiCad, FreeCAD)
 Fill	Doldur
+Fill and stroke	Dolgu ve kontur
 Fill:	Dolgu:
 Filled	Dolu
 Filled arrow	Dolu ok
@@ -2012,6 +2016,7 @@ Optional	İsteğe bağlı
 Options	Seçenekler
 Orbit direction	Döndürme yönü
 Orbit the 3D view	3B görünümü döndür
+Order	Sıra
 Ordinary cable	Normal kablo
 Origin	Köken
 Origin of the plant	Tesisin orijini
@@ -2207,7 +2212,6 @@ Points	Noktalar
 Points of the centre line	Orta çizginin noktaları
 Polygon	Çokgen
 Polyline	Çoklu çizgi
-Polyline / rectangle	Çoklu çizgi / dikdörtgen
 Port	Bağlantı noktası
 Port A	Port A
 Port B	Port B
@@ -2670,6 +2674,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Yarım daire
 Semicolon	Noktalı virgül
 Send	Gönder
+Send backward	Bir arkaya gönder
 Send to back	Arkaya gönder
 Separator	Ayırıcı
 Separator text	Ayırıcı metin
@@ -2929,7 +2934,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Eşitle
 Synchronize function texts	Fonksiyon metinlerini eşitle
 Synchronize project parts from database	Proje parçalarını veritabanından eşitle
-T Text	T Metin
 T-connections	T bağlantıları
 Tab	Sekme
 Table import failed: {}	Tablo içe aktarma başarısız oldu: {}
@@ -3268,6 +3272,7 @@ Title blocks, plot frames and page templates	Antetler, çizim çerçeveleri ve s
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Parça sunucusunda tüm projelerin paylaştığı antetler, rapor şemaları ve çizim çerçeveleri (Parçalar › Parça sunucusu)
 Title or standard, e.g. VDE 0100-600	Başlık veya standart, ör. VDE 0100-600
 To do	Yapılacak
+To the element selected first	İlk seçilen öğeye göre
 Toggle corner direction while drawing wires	Tel çizerken köşe yönünü değiştir
 Toggle routing around symbols (wire tool)	Sembollerin etrafından yönlendirmeyi aç / kapat (tel aracı)
 Too bright	Çok parlak
@@ -3903,10 +3908,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} slot, portlar {}
 {}: {} terminals renumbered	{}: {} klemens yeniden numaralandırıldı
 {}: {} wires, {} m wire in total	{}: {} tel, toplam {} m tel
-— Line	— Çizgi
-• Connection point	• Bağlantı noktası
-○ Circle	○ Daire
-☐ Rect	☐ Dikdörtgen
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Çakışmalar: son dışa aktarımdan bu yana hem projede hem diğer sistemde değiştirildi; işaretlenen çakışmaların üzerine yazılır
 ⚠ conflict	⚠ çakışma
 ✔ All items are mounted.	✔ Tüm öğeler monte edildi.
@@ -3924,7 +3925,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR kodu
 ➕ Rectangle	➕ Dikdörtgen
 ➕ Text	➕ Metin
-⬉ Select	⬉ Seç
 🌐 Parts server	🌐 Parça sunucusu
 📁 Project parts ({})	📁 Proje parçaları ({})
 📊 Fluid netlist	📊 Akışkan ağ listesi

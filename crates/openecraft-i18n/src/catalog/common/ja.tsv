@@ -29,10 +29,6 @@ Add link	リンクを追加
 Add to favorites	お気に入りに追加
 Address	アドレス
 Administrator	管理者
-Align bottom	下揃え
-Align left	左揃え
-Align right	右揃え
-Align top	上揃え
 Aluminium	アルミニウム
 Ambient temperature	周囲温度
 Angle	角度
@@ -169,6 +165,7 @@ Data type	データ型
 Datasheet	データシート
 Date	日付
 Daylight factor	昼光率
+Default	既定
 Default value	既定値
 Degree of protection	保護等級
 Delete	削除
@@ -276,6 +273,7 @@ Fuse	ヒューズ
 General	全般
 Generate	生成
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	ストリングの接続先の接続箱 (デバイス)。そこから各インバーターへ直流幹線が通ります。空欄: なし
+Geometry	ジオメトリ
 Gives up a subproject: its pages are unlocked again	サブプロジェクトを破棄します。そのページのロックが再び解除されます
 Gland plate	グランドプレート
 Glare rating	グレア評価
@@ -977,7 +975,6 @@ landscape	横
 left	左
 missing	なし
 mm	mm
-normal	標準
 not bonded	未ボンディング
 not connected	未接続
 open	開

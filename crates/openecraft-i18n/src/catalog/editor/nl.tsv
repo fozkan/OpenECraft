@@ -362,6 +362,7 @@ Boundary	Grens
 Boxes	Dozen
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Uitschakelvermogen ten opzichte van de kortsluitstroom bij elk beveiligingsapparaat van het net, uitschakeling bij de laagste foutstroom aan het einde van de stroomkring, kortsluitvastheid van de kabels en selectiviteit met het voorgeschakelde apparaat.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brug: vier draden; de verbinding komt aan één zijde binnen en gaat naar de drie andere, eerst de tegenoverliggende
+Bring forward	Naar voren
 Bring to front	Naar voorgrond
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Haalt de vensters van de deelvensters naar de monitor van het hoofdvenster (nadat een monitor is losgekoppeld)
 Build {}	Build {}
@@ -467,6 +468,7 @@ Choices	Keuzes
 Choices (separated by commas)	Keuzes (gescheiden door komma's)
 Choose	Kiezen
 Choose a cabinet first: mounting planes divide its inside.	Kies eerst een kast: montagevlakken verdelen het inwendige ervan.
+Choose a fill first: a shape without a fill needs its outline	Kies eerst een vulling: een vorm zonder vulling heeft zijn omtrek nodig
 Choose a model of the service	Kies een model van de dienst
 Choose a revision, a checkpoint or a project file to compare the project with.	Kies een revisie, een controlepunt of een projectbestand om het project mee te vergelijken.
 Choose a room first: floor-standing parts go on its floor.	Kies eerst een ruimte: vloerstaande artikelen komen op de vloer.
@@ -736,7 +738,6 @@ Daylight of the plot	Daglicht van het perceel
 Daylight over the year	Daglicht over het jaar
 Dead	Spanningsloos
 Decimals	Decimalen
-Default	Standaard
 Default ({})	Standaard ({})
 Default for new projects	Standaard voor nieuwe projecten
 Default label	Standaardlabel
@@ -753,9 +754,7 @@ Delete air-termination rod	Opvangstaaf verwijderen
 Delete cable (its wires are removed from it)	Kabel verwijderen (de draden worden eruit verwijderd)
 Delete comment	Opmerking verwijderen
 Delete completely	Volledig verwijderen
-Delete connection point	Aansluitpunt verwijderen
 Delete earth electrode	Aardelektrode verwijderen
-Delete element	Element verwijderen
 Delete enclosure	Behuizing verwijderen
 Delete enclosure {} with everything placed in it?	Behuizing {} verwijderen met alles wat erin geplaatst is?
 Delete group	Groep verwijderen
@@ -1010,6 +1009,10 @@ Enter a user name: other users see it on your locks.	Voer een gebruikersnaam in:
 Enter coordinates	Coördinaten invoeren
 Enter coordinates…	Coördinaten invoeren…
 Entry	Item
+Equal centre distances horizontally	Gelijke hartafstand horizontaal
+Equal centre distances vertically	Gelijke hartafstand verticaal
+Equal gaps horizontally	Gelijke tussenruimte horizontaal
+Equal gaps vertically	Gelijke tussenruimte verticaal
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Geschatte luchttemperatuur voor de montageplaat (verliesvermogen van de apparaten, klimaat)
 Estimated from the luminous flux of its part	Geschat uit de lichtstroom van zijn artikel
@@ -1083,6 +1086,7 @@ File of another system (connector)	Bestand van een ander systeem (connector)
 File {}	Bestand {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Bestanden van andere systemen (CSV, JSON, KiCad, FreeCAD)
 Fill	Vullen
+Fill and stroke	Vulling en streek
 Fill:	Vulling:
 Filled	Gevuld
 Filled arrow	Gevulde pijl
@@ -2002,6 +2006,7 @@ Optional	Optioneel
 Options	Opties
 Orbit direction	Draairichting
 Orbit the 3D view	De 3D-weergave draaien
+Order	Volgorde
 Ordinary cable	Gewone kabel
 Origin	Herkomst
 Origin of the plant	Oorsprong van de installatie
@@ -2197,7 +2202,6 @@ Points	Punten
 Points of the centre line	Punten van de hartlijn
 Polygon	Veelhoek
 Polyline	Polylijn
-Polyline / rectangle	Polylijn / rechthoek
 Port	Poort
 Port A	Poort A
 Port B	Poort B
@@ -2658,6 +2662,7 @@ Selectivity and back-up protection of device pairs as tested by the manufacturer
 Semicircle	Halve cirkel
 Semicolon	Puntkomma
 Send	Verzenden
+Send backward	Naar achteren
 Send to back	Naar achtergrond
 Separator	Afscheider
 Separator text	Scheidingstekst
@@ -2917,7 +2922,6 @@ Symbols, macros, devices and unplaced functions: search, favorites, recently use
 Synchronize	Synchroniseren
 Synchronize function texts	Functieteksten synchroniseren
 Synchronize project parts from database	Projectartikelen synchroniseren vanuit de database
-T Text	T Tekst
 T-connections	T-verbindingen
 Tab	Tab
 Table import failed: {}	Tabel importeren mislukt: {}
@@ -3256,6 +3260,7 @@ Title blocks, plot frames and page templates	Titelblokken, plotkaders en paginas
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Titelblokken, rapportschema's en plotkaders die alle projecten op de onderdelenserver delen (Onderdelen › Onderdelenserver)
 Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600
 To do	Te doen
+To the element selected first	Ten opzichte van het eerst gekozen element
 Toggle corner direction while drawing wires	Hoekrichting wisselen bij het tekenen van draden
 Toggle routing around symbols (wire tool)	Routering om symbolen aan / uit (draadgereedschap)
 Too bright	Te helder
@@ -3890,10 +3895,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: {} slots, ports {}	{}: {} slots, poorten {}
 {}: {} terminals renumbered	{}: {} klemmen opnieuw genummerd
 {}: {} wires, {} m wire in total	{}: {} draden, in totaal {} m draad
-— Line	— Lijn
-• Connection point	• Aansluitpunt
-○ Circle	○ Cirkel
-☐ Rect	☐ Rechthoek
 ⚠ Conflicts: changed in the project and in the other system since the last export; checked conflicts are overwritten	⚠ Conflicten: sinds de laatste export gewijzigd in het project en in het andere systeem; aangevinkte conflicten worden overschreven
 ⚠ conflict	⚠ conflict
 ✔ All items are mounted.	✔ Alle elementen zijn gemonteerd.
@@ -3911,7 +3912,6 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 ➕ QR code	➕ QR-code
 ➕ Rectangle	➕ Rechthoek
 ➕ Text	➕ Tekst
-⬉ Select	⬉ Selecteren
 🌐 Parts server	🌐 Artikelserver
 📁 Project parts ({})	📁 Projectartikelen ({})
 📊 Fluid netlist	📊 Fluïdumnetlijst
