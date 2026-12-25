@@ -2030,7 +2030,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                 // automatic routing are too large for them.
                 let others = laid.get(&leg.lineup).cloned().unwrap_or_default();
                 let laying = manual::Laying { space, req: &req, radius, rules, others: &others };
-                let led = job.core.as_ref().filter(|_| thawed.get(i).is_none()).and_then(|_| laying.core_or(leg.a, leg.b, along.filter(|_| i == 0).map(|_| &free)));
+                let led = job.core.as_ref().filter(|_| job.fixed.is_none() && thawed.get(i).is_none()).and_then(|_| laying.core_or(leg.a, leg.b, along.filter(|_| i == 0).map(|_| &free)));
                 led.map(|(led, r)| {
                     if r < radius {
                         tighter_bends = Some(r);

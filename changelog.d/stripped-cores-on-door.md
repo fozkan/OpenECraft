@@ -1,0 +1,1 @@
+- **Cores of a cable stripped on the door:** where the sheath of a cable ends in a cable duct on the door, its cores run on in the duct and leave it through the slots beside their device, instead of through its cover. A control point on the door leads such a core now too.

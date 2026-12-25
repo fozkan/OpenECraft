@@ -281,6 +281,44 @@ fn a_cable_is_stripped_on_the_door() {
     assert_eq!(manual::end_near(&prj, an.routing.item(CABLE).unwrap(), from), end);
 }
 
+/// The cores of a sheath that ends in a cable duct on the door run on in it and leave it beside
+/// their device, not through its cover.
+#[test]
+fn the_cores_of_a_cable_stripped_in_a_duct_on_the_door_stay_under_its_cover() {
+    let base = with_cable("-K1", "-P1");
+    let an = Analysis::build(&base);
+    let end = usize::from(an.routing.item(CABLE).unwrap().ends[1].tag == "-P1");
+    let ducts: Vec<_> = base.layout.enclosures[0].items.iter().filter(|i| i.kind == ItemKind::Duct && i.face == Face::Door).map(|i| panel::item_box(&base.layout.enclosures[0], i)).collect();
+    let below = duct(&base, |d| d.w > d.h && d.y > 250.0).clone();
+    let ways = |prj: &Project| -> Vec<(String, Vec<V3>)> {
+        let an = Analysis::build(prj);
+        let cores = an.routing.items.iter().filter(|i| i.core.is_some());
+        cores.inspect(|i| assert!(i.routed() && i.control_error.is_none(), "{:?}", i.control_error)).map(|i| (i.key.clone(), on_door(prj, i))).collect()
+    };
+    for x in [80.0, 220.0, 312.0] {
+        let mut prj = base.clone();
+        let mark = door(&prj, x, below.y + below.h / 2.0 + 1.0);
+        manual::strip(&mut prj, &an.routing, CABLE, end, Some(mark)).unwrap();
+        let laid = ways(&prj);
+        assert_eq!(laid.len(), 2);
+        for (key, way) in &laid {
+            let along = way.windows(2).flat_map(|s| (0..=20).map(move |n| std::array::from_fn::<f32, 3, _>(|k| s[0][k] + n as f32 / 20.0 * (s[1][k] - s[0][k]))));
+            for q in along {
+                let over = |(lo, hi): &(V3, V3)| (0..2).all(|k| q[k] > lo[k] + 0.5 && q[k] < hi[k] - 0.5) && q[2] < lo[2];
+                assert!(!ducts.iter().any(over), "{key} at {q:?}: {way:?}");
+            }
+            // Not round by the other duct either.
+            assert!(way.iter().all(|q| q[0] >= x - 0.5 && q[1] > 220.0), "{way:?}");
+        }
+        // A control point on one of them leaves it where it is.
+        let an = Analysis::build(&prj);
+        let (key, way) = &laid[0];
+        manual::insert_near(&mut prj, &an.routing, key, std::array::from_fn(|k| (way[0][k] + way[1][k]) / 2.0)).unwrap();
+        let after = ways(&prj);
+        assert!(way.iter().all(|q| off(&after.iter().find(|w| w.0 == *key).unwrap().1, *q) < 1.5), "{way:?} {after:?}");
+    }
+}
+
 #[test]
 fn a_slot_of_a_duct_on_the_door_goes_along_with_its_device_and_the_duct() {
     let mut prj = with_cable("-K1", "-P1");
