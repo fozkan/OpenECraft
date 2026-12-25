@@ -188,6 +188,8 @@ pub struct ShellState {
     pub xref_page: openecraft_core::model::XrefPage,
     /// Extend the schematic placement crosshair to the edges of the canvas.
     pub full_crosshair: bool,
+    /// Lengths and angles are shown and typed at the cursor (Edit › Coordinates › Dynamic input).
+    pub dynamic_input: bool,
     /// What switched-off options keep on the pages is hidden, not drawn faint (View › Switched-off options).
     pub hide_switched_off: bool,
     /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
@@ -269,6 +271,7 @@ impl Default for ShellState {
             frame_stats: false,
             xref_page: openecraft_core::model::XrefPage::Full,
             full_crosshair: false,
+            dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
             cross_select: false,

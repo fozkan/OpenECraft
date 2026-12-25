@@ -428,6 +428,19 @@ Rastereinheiten gehören wie der Zoom zum Editor und werden nicht im Projekt ges
 eine Seite im Hauptfenster und sind aus, solange die bearbeitete Seite in einem eigenen
 Fenster ist; dort dient das Koordinatenfeld der Statusleiste.
 
+**Dynamische Eingabe** (*Bearbeiten › Koordinaten › Dynamische Eingabe*, an, solange sie
+nicht ausgeschaltet wird): Während ein Draht oder eine Form gezeichnet wird, stehen Länge und
+Winkel, Größe, Radius oder der Winkel eines Bogens neben dem Mauszeiger. Eine über der Seite
+getippte Zahl öffnet dort ein Feld, und die Vorschau folgt der Eingabe. Gemessen wird von dem
+Punkt, an dem Draht oder Form weitergehen: `50` sind 50 mm in Richtung des Mauszeigers (ein
+Draht läuft entlang der Achse), `50<30` 50 mm unter 30 Grad, `<30` unter 30 Grad so weit wie
+der Mauszeiger, `40 20` 40 mm nach rechts und 20 mm nach unten. Bei einem Rechteck, einer
+Ellipse oder einem Kasten ist `40 20` die Breite und Höhe in Richtung des Mauszeigers, beim
+Ende eines Bogens ist `90` der Winkel, den er überstreicht. `@dx dy` und `!x y` gelten wie im
+Koordinatenfenster, ebenso jede Eingabe vor dem ersten Punkt. Tab geht zum zweiten Wert, Enter
+setzt den Punkt, Esc oder ein Klick auf die Seite schließt das Feld und lässt die Form stehen.
+Ein Zeichen, das die Taste eines Befehls ist, bleibt bei dem Befehl.
+
 **Tastaturcursor** (*Bearbeiten › Koordinaten › Tastaturcursor*, F9): ein Punkt auf der
 Seite, den die Tasten bewegen, gezeichnet als Quadrat mit vier Armen, unterscheidbar vom
 Fadenkreuz des Mauszeigers. Die Pfeiltasten bewegen ihn um die Schrittweite. Ist etwas

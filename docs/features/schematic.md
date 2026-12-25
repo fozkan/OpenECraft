@@ -377,6 +377,18 @@ zoom, and are not saved in the project; opening or creating a project forgets th
 point. F8 and the window work for a page in the main window and are off while the page
 worked in is in a window of its own; there, use the coordinate field of the status bar.
 
+**Dynamic input** (*Edit › Coordinates › Dynamic input*, on unless switched off): while a
+wire or a shape is drawn, its length and angle, its size, its radius or the angle of an arc
+stand beside the cursor. A number typed over the page opens a field there, and the preview
+follows what is typed. It is measured from the point the wire or shape goes on from: `50`
+is 50 mm towards the cursor (a wire runs along the axis), `50<30` 50 mm at 30 degrees, `<30`
+at 30 degrees as far as the cursor, `40 20` 40 mm to the right and 20 mm down. For a
+rectangle, an ellipse or a box `40 20` is its width and height towards the cursor, for the
+end of an arc `90` is the angle it runs over. `@dx dy` and `!x y` are those of the
+coordinate window, as is every entry before the first point. Tab goes on to the second
+value, Enter places the point, Esc or a click on the page closes the field and keeps the
+shape. A character that is the key of a command stays with the command.
+
 **Keyboard cursor** (*Edit › Coordinates › Keyboard cursor*, F9): a point on the page
 that the keys move, drawn as a square with four arms, apart from the crosshair of the
 pointer. The arrow keys move it by the increment. While something is selected and the

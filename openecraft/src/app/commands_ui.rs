@@ -241,6 +241,7 @@ impl App {
             Cmd::SnapTangent => self.editor.snap_kinds.has(SnapKind::Tangent),
             Cmd::SnapCentre => self.editor.snap_kinds.has(SnapKind::Centre),
             Cmd::GridUnits => self.editor.coords.grid_units,
+            Cmd::DynamicInput => self.shell.dynamic_input,
             Cmd::KeyboardCursor => self.editor.key_cursor.active(),
             Cmd::TextMode if self.active_doc == Pane::LayoutView => self.panel_ui.text_mode(),
             Cmd::TextMode => self.editor.text_mode,
@@ -768,6 +769,7 @@ impl App {
                 self.editor.coords.picking_base = false;
             }
             Cmd::GridUnits => self.editor.coords.grid_units = !self.editor.coords.grid_units,
+            Cmd::DynamicInput => self.shell.dynamic_input = !self.shell.dynamic_input,
             Cmd::KeyboardCursor => self.editor.key_cursor.toggle(),
             Cmd::TextMode if self.active_doc == Pane::LayoutView => {
                 let on = !self.panel_ui.text_mode();

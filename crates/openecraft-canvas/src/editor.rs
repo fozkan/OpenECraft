@@ -38,6 +38,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 mod views;
+mod dynamic_input;
 mod text_frame;
 mod text_mode;
 pub use text_frame::TextFrame;
@@ -905,6 +906,8 @@ pub struct Editor {
     pub coords: crate::coords::Coords,
     /// The keyboard cursor: the arrow keys move it, Enter clicks there.
     pub key_cursor: crate::key_cursor::KeyCursor,
+    /// Lengths, angles and coordinates shown and typed at the cursor.
+    pub dynamic: dynamic_input::DynamicInput,
     /// The free text edited in place on the page (#1149), opened by a double-click on it.
     pub text_frame: Option<TextFrame>,
     /// Text mode (Edit › Text mode): the text fields of the selection are shown with their
@@ -1075,6 +1078,7 @@ impl Default for Editor {
             linked: BTreeSet::new(),
             coords: crate::coords::Coords::default(),
             key_cursor: crate::key_cursor::KeyCursor::default(),
+            dynamic: Default::default(),
             text_frame: None,
             text_mode: false,
             text_active: Vec::new(),
@@ -1243,6 +1247,7 @@ impl Editor {
         self.place_part = None;
         self.pts.clear();
         self.coords.picking_base = false;
+        self.dynamic.typing = None;
         if self.tool != Tool::Select {
             self.selection.clear();
         }
@@ -1421,6 +1426,7 @@ impl Editor {
         self.drag = Drag::None;
         self.coords.picking_base = false;
         self.text_frame = None;
+        self.dynamic.typing = None;
     }
 
     /// Another page is shown: the operation in progress, the selection and the keyboard
@@ -1566,6 +1572,7 @@ impl Editor {
         self.clip_text = from.clip_text.clone();
         self.clip_page = from.clip_page;
         self.coords.take_settings(&from.coords);
+        self.dynamic.on = from.dynamic.on;
     }
 
     /// Another page becomes the one worked in (a second page was clicked): `to` takes
@@ -1973,6 +1980,12 @@ impl Editor {
         // has given up the keys; a question over the window and a button held keep them too.
         let typed_elsewhere = std::mem::replace(&mut self.key_cursor.typing, ui.ctx().egui_wants_keyboard_input());
         let cursor_kb = kb && !typed_elsewhere && ui.ctx().memory(|m| m.top_modal_layer().is_none()) && !ui.input(|i| i.pointer.any_down());
+        // The tool of the page (or Set base point) waits for a point: it can be typed at the cursor.
+        let waits = editable && pointer_tools && !self.text_mode && self.text_frame.is_none() && (self.coords.picking_base || (self.tool != Tool::Select && !self.tool.is_review()));
+        // While the field is open its keys are not those of the page, also an Esc that took its focus.
+        let typing = self.dynamic.typing.is_some();
+        let started = self.start_typing(ui, prj.pages[page_i].id, waits && kb && !typed_elsewhere && ui.ctx().memory(|m| m.top_modal_layer().is_none()), &mut out);
+        let (kb, cursor_kb) = (kb && !started && !typing, cursor_kb && !started && !typing);
         self.cursor_keys(ui, prj, page_i, rect, ptr.map(|s| self.s2w(rect, s)), cursor_kb, &mut out);
         let key_at = self.key_cursor.on(prj.pages[page_i].id);
         // Where the mouse is, and where the tools work: at the keyboard cursor while it is shown.
@@ -2245,6 +2258,8 @@ impl Editor {
             // While something is dragged in, only it is previewed, not the tool.
             if let (Some(sn), true, false) = (snapped, editable, placement_drag) {
                 let mut g = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: Some(Ink::Ghost), mirror: None, textures: None, links: Vec::new() };
+                // While a point is typed, what it would draw.
+                let sn = self.typing_point(prj.pages[page_i].id, snapped).unwrap_or(sn);
                 self.previews(&mut g, prj, an, page_i, w, sn);
             }
             if (self.tool != Tool::Select || self.full_crosshair || placement_drag)
@@ -2460,6 +2475,7 @@ impl Editor {
         } else {
             self.text_frame = None;
         }
+        self.dynamic_input_ui(ui, prj.pages[page_i].id, rect, snapped, waits, &mut out);
         out
     }
 
