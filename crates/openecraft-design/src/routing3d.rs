@@ -2113,7 +2113,8 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             told.extend(detours.iter().map(|&n| manual::detour_message(job.kind, &job.label, n, h.points.len(), radius)));
             told.extend(tight.iter().map(|&n| manual::tight_message(job.kind, &job.label, n, radius)));
             told.extend(blocked.iter().map(|&(i, have)| manual::blocked_message(job.kind, &job.label, &job.ends[i].tag, have, job.straight[i] + radius)));
-            if let Some(l) = h.leader.as_ref().filter(|_| beside_on.first().is_some_and(|b| b.0) && !followed && !item.ruled.led) {
+            let alone = |l: &&String| beside_on.first().is_some_and(|b| b.0) && !followed && !item.ruled.led && !over_door::beside_there(prj, wiring, &jobs, around, job, l, h);
+            if let Some(l) = h.leader.as_ref().filter(alone) {
                 told.push(manual::alone_message(job.kind, &job.label, l));
             }
             item.control_error = (!told.is_empty()).then(|| told.join("\n"));
