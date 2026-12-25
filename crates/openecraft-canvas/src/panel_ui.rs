@@ -5139,10 +5139,8 @@ impl PanelUi {
             let x = q.x + fm.x;
             Pos2::new(rect.min.x + offset.x + mirror.map(|m| m - x).unwrap_or(x) * zoom, rect.min.y + offset.y + (q.y + fm.y) * zoom)
         };
-        let lineup = panel::lineup_of(&prj.layout, ei);
-        let handles: Vec<(Pos2, routing_ui::Handle)> = if routes_here { self.control_handles(prj, an) } else { Vec::new() }
+        let handles: Vec<(Pos2, routing_ui::Handle)> = if routes_here { self.handles_2d(prj, an, ei) } else { Vec::new() }
             .into_iter()
-            .filter(|h| lineup.contains(&h.enclosure))
             .map(|h| (to_screen(routing_ui::face_xy(prj, &pos, ei, face, h.at)), h))
             .collect();
         let handle_at = |s: Pos2| routing_ui::handle_near(&handles, s);

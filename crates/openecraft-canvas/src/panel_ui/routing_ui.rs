@@ -771,8 +771,7 @@ impl PanelUi {
                 }
             }
         }
-        let lineup = panel::lineup_of(&prj.layout, ei);
-        for h in self.control_handles(prj, an).into_iter().filter(|h| lineup.contains(&h.enclosure)) {
+        for h in self.handles_2d(prj, an, ei) {
             draw_handle(painter, face(&h.at), &h);
         }
     }
@@ -855,6 +854,13 @@ impl PanelUi {
                 Some(Handle { index, at, enclosure, leaf: leaf_of(prj, p), ok: pending || (shown && !missed.contains(&index)), moving: moved.is_some(), pending, selected, joint: p.joint })
             })
             .collect()
+    }
+
+    /// Those of enclosure `ei` and its line-up on the front view of a face with routes
+    /// ([`Self::routes_on_face`]): the ones on a door are not in front of its plate.
+    pub(super) fn handles_2d(&self, prj: &Project, an: &Analysis, ei: usize) -> Vec<Handle> {
+        let lineup = panel::lineup_of(&prj.layout, ei);
+        self.control_handles(prj, an).into_iter().filter(|h| h.leaf.is_none() && lineup.contains(&h.enclosure)).collect()
     }
 
     /// The menu entries of the control points of a wire, cable or tube right-clicked

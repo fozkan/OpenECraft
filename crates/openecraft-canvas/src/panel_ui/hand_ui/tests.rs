@@ -351,3 +351,27 @@ fn a_wire_to_the_door_is_laid_on_the_open_door() {
     let p = b.points(DOOR);
     assert!(p.len() == 2 && near(&p[0], 250.0, 620.0), "{} {p:?}", b.ui.status);
 }
+
+#[test]
+fn control_points_on_the_door_are_not_moved_on_the_plate() {
+    let mut b = Bench::new(View::Front);
+    let key = "-S3:14|-Q1:21";
+    let e = b.prj.layout.enclosures[0].id;
+    let points = [[300.0, 580.0, 0.0], [90.0, 580.0, 0.0]].map(|at| ControlPoint { enclosure: e, at, on: Some(Surface::Face(Face::Door)), ..Default::default() });
+    manual::lay(&mut b.prj, &b.an.routing, key, points.to_vec(), false).unwrap();
+    b.route();
+    b.ui.select_key(&b.an, key);
+    b.frame(vec![]);
+    let handles = b.ui.control_handles(&b.prj, &b.an);
+    assert!(handles.len() == 2 && handles.iter().all(|h| h.leaf == Some(0)) && b.ui.handles_2d(&b.prj, &b.an, 0).is_empty());
+    let pos = panel::positions(&b.prj.layout);
+    let q = routing_ui::face_xy(&b.prj, &pos, 0, Face::Plate, handles[0].at);
+    let at = b.plate(q.x, q.y);
+    b.drag(at, at + vec2(60.0, 30.0));
+    assert_eq!(b.points(key), points);
+    // One in the cabinet is, as before.
+    b.ui.select_key(&b.an, LEAD);
+    b.ui.choose_tool(Tool::RouteByHand);
+    b.click(b.plate(140.0, 460.0));
+    assert_eq!(b.ui.handles_2d(&b.prj, &b.an, 0).len(), 1);
+}
