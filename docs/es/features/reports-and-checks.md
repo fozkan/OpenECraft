@@ -175,7 +175,8 @@ QR** codifican un texto con marcadores de posición (p. ej. un enlace al proyect
 gestión documental con `{project}` y `{page}`). El cajetín de una página es el suyo
 propio, si no el de su tipo de página (*Cajetín por tipo de página*), el de su marco
 (p. ej. uno más estrecho para A4 vertical) o el predeterminado del proyecto.
-`{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
+Un cajetín de una norma (*Normas* abajo) se lista con su norma y no se puede editar:
+cópielo para cambiarlo. `{rev.status}`, `{rev.approved_by}` y `{rev.approved_date}` muestran el estado del flujo
 de trabajo de revisiones y quién aprobó la última revisión.
 **Marcos de impresión**: fijan el papel, la distancia del marco al borde del papel
 (izquierda y derecha, arriba y abajo por separado si hace falta), las columnas y filas de
@@ -201,7 +202,7 @@ Sello*, `set_stamp`).
 **Biblioteca de la empresa**: los cajetines, los esquemas de informe, las definiciones de informe y los marcos
 propios del proyecto se publican en el servidor de artículos y se cargan en otros
 proyectos (*Cajetines › Biblioteca de la empresa*, `parts_company_forms` (`publish`);
-publicar requiere el derecho a editar catálogos); los marcos que tiene una norma del
+publicar requiere el derecho a editar catálogos); los marcos, cajetines, esquemas y definiciones de informe que tiene una norma del
 proyecto se dejan fuera de la carga y se nombran. Los formularios de informe eligen las
 columnas, su orden (comando `move_report_column` para los informes integrados), el
 encabezado y las filas por página de informe, la alineación de
@@ -333,11 +334,19 @@ de un punto definido como entrante en la primera página de su nombre o como sal
 entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
 notifica la comprobación *Dispositivos y puntos de conexión*.
 
-**Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, macros 3D,
-plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
-delante de General (`set_standards`). La comprobación avisa cuando un marco que usan las
-páginas viene de una norma más abajo en la lista que la
-primera que tiene elementos de su tipo, para que no se tome por error un marco de una norma
+**Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
+formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de
+sustitución globales, esquemas de marcado, esquemas de importación y perfiles de exportación en una lista ordenada de normas
+delante de General (`set_standards`): con la norma del cliente delante, una página que nombra el
+cajetín `Client` se dibuja con el del cliente, también en el PDF, y una lista de materiales muestra las
+columnas del formulario del cliente. Los esquemas se encuentran por informe y nombre: `Compact` de la lista de
+dispositivos y `Compact` de la lista de materiales son dos. Una definición de informe que solo tiene una norma
+es un informe del proyecto. Los paneles *Formularios* y *Diseñador de informes* muestran los elementos de una
+norma con su nombre y de solo lectura: cree un nuevo esquema, o dé otro nombre a la definición, para
+cambiarlos. Un cambio de la lista cambia
+también las páginas liberadas; el comando las nombra. La comprobación avisa cuando un marco, un cajetín, un formulario, un esquema o una definición de informe que usan las páginas, una tabla de
+sustitución que nombra un formato o el esquema de marcado elegido viene de una norma más abajo en la lista que la
+primera que tiene elementos de su tipo, para que no se tome por error un elemento de una norma
 inferior; un elemento fijado a una norma (`pin_library_item`), también a General, es
 intencionado y no se notifica.
 

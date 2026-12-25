@@ -1,0 +1,50 @@
+{
+  "id": "0cffb4b13b0eaab2aa86265fa746e846",
+  "name": "SE.TM251MESC",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.TM251MESC",
+  "item": {
+    "number": "SE.TM251MESC",
+    "type_number": "TM251MESC",
+    "order_number": "TM251MESC",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Modicon M251, controller, ports Ethernet+CANopen master+serial, 24VCC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "CPU",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "20,4…28,8 V",
+    "current": "",
+    "power": "32,6…40,4 W",
+    "tech_data": "",
+    "certificates": "",
+    "datasheet": "",
+    "width": 54,
+    "height": 90,
+    "depth": 95,
+    "weight": 0,
+    "mounting": "Mounting DIN rail",
+    "functions": [
+      {
+        "kind": "PowerSupply",
+        "pins": "+24 0V",
+        "description": ""
+      },
+      {
+        "kind": "Generic",
+        "pins": "Ethernet_1.1 Ethernet_1.2 CANopen Serial USB MiniUSB",
+        "description": ""
+      }
+    ],
+    "accessories": []
+  }
+}

@@ -287,21 +287,21 @@ fn harness_nailboard(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "harness": nb.tag, "wires": nb.wires, "diameter": (nb.diameter * 10.0).round() / 10.0, "scale": format!("1:{}", openecraft_core::nailboard::scale(&nb)), "branches": branches }))
 }
 
-fn scheme_json(s: &marking::Scheme) -> Value {
+fn scheme_json(prj: &Project, s: &marking::Scheme) -> Value {
     let separator = match s.separator.as_str() {
         "\t" => "tab",
         "," => "comma",
         _ => "semicolon",
     };
     json!({
-        "name": s.name, "builtin": marking::is_builtin(&s.name), "columns": s.columns.iter().map(|c| c.code()).collect::<Vec<_>>(), "separator": separator,
+        "name": s.name, "builtin": marking::is_builtin(&s.name), "standard": prj.resolve("labeling_scheme", &s.name).map(|r| r.standard), "columns": s.columns.iter().map(|c| c.code()).collect::<Vec<_>>(), "separator": separator,
         "header": s.header, "one_row_per_label": s.one_row_per_label, "categories": s.categories.iter().map(|c| c.code()).collect::<Vec<_>>()
     })
 }
 
 fn marking_schemes(prj: &Project, _: &Args) -> Result<Value, String> {
-    let selected = marking::scheme(&prj.marking, None).map(|s| s.name).unwrap_or_default();
-    Ok(json!({ "selected": selected, "schemes": marking::schemes(&prj.marking).iter().map(scheme_json).collect::<Vec<_>>() }))
+    let selected = marking::scheme(prj, None).map(|s| s.name).unwrap_or_default();
+    Ok(json!({ "selected": selected, "schemes": marking::schemes(prj).iter().map(|s| scheme_json(prj, s)).collect::<Vec<_>>() }))
 }
 
 fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -311,18 +311,24 @@ fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Parameter {} has the wrong type", "name"));
         }
         if a.flag("remove") {
+            prj.refuse_shadowed("labeling_scheme", &name)?;
             let before = prj.marking.schemes.len();
             prj.marking.schemes.retain(|s| s.name != name);
             if prj.marking.schemes.len() == before {
                 return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No labeling scheme named {}", name)));
             }
-            if prj.marking.scheme == name && !marking::is_builtin(&name) {
+            prj.drop_general_pin("labeling_scheme", &name);
+            if prj.marking.scheme == name && marking::scheme(prj, Some(&name)).is_none() {
                 prj.marking.scheme.clear();
             }
             return marking_schemes(prj, a);
         }
-        let mut s = marking::scheme(&prj.marking, Some(&name)).unwrap_or_else(|| marking::Scheme { name: name.clone(), ..Default::default() });
-        let changes = ["columns", "separator", "header", "one_row_per_label", "categories"].iter().any(|k| a.value(k).is_some());
+        let known = marking::scheme(prj, Some(&name));
+        let changes = known.is_none() || ["columns", "separator", "header", "one_row_per_label", "categories"].iter().any(|k| a.value(k).is_some());
+        if changes {
+            prj.refuse_shadowed("labeling_scheme", &name)?;
+        }
+        let mut s = known.unwrap_or_else(|| marking::Scheme { name: name.clone(), ..Default::default() });
         if let Some(cols) = a.str("columns") {
             s.columns = crate::builtin::common::words(cols).into_iter().map(|c| marking::Column::parse(c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown column: {}", c)))).collect::<Result<_, _>>()?;
             if s.columns.is_empty() {
@@ -351,7 +357,8 @@ fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(cats) = a.str("categories") {
             s.categories = crate::builtin::common::words(cats).into_iter().map(|c| marking::Category::parse(c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown marker category: {}", c)))).collect::<Result<_, _>>()?;
         }
-        if changes || !marking::is_builtin(&name) {
+        // One only chosen stays as it is.
+        if changes {
             match prj.marking.schemes.iter_mut().find(|x| x.name == name) {
                 Some(x) => *x = s,
                 None => prj.marking.schemes.push(s),
@@ -364,18 +371,19 @@ fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
-/// The labeling scheme `raw` names: a project scheme of that name as stored (one with blanks around it, typed or
-/// from an old file), else the trimmed name.
+/// The labeling scheme `raw` names: a scheme of the project or its standards of that name as stored (one with blanks
+/// around it, typed or from an old file), else the trimmed name.
 fn scheme_name(prj: &Project, raw: &str) -> String {
-    if prj.marking.schemes.iter().any(|s| s.name == raw) { raw.to_string() } else { raw.trim().to_string() }
+    if prj.resolve("labeling_scheme", raw).is_some() { raw.to_string() } else { raw.trim().to_string() }
 }
 
 fn move_marking_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = match a.str("name").map(|n| scheme_name(prj, n)).filter(|n| !n.is_empty()) {
             Some(n) => n,
-            None => marking::scheme(&prj.marking, None).map(|s| s.name).unwrap_or_default(),
+            None => marking::scheme(prj, None).map(|s| s.name).unwrap_or_default(),
         };
+        prj.refuse_shadowed("labeling_scheme", &name)?;
         let column = |c: &str| marking::Column::parse(c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown column: {}", c)));
         // An empty `before`: at the end, as an omitted one.
         let (col, before) = (column(a.req("column"))?, a.str("before").map(str::trim).filter(|b| !b.is_empty()).map(column).transpose()?);

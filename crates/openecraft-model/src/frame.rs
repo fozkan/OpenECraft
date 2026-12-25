@@ -383,7 +383,7 @@ pub fn display_name(name: &str) -> String {
 
 /// Names of all frames of a project (its own first, those of its standards with them).
 pub fn names(prj: &Project) -> Vec<String> {
-    let mut v: Vec<String> = prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name).into_iter().map(|f| f.name.clone()).collect();
+    let mut v: Vec<String> = prj.resolved_items("plot_frame", |s| s.plot_frame).into_iter().map(|f| f.name.clone()).collect();
     for (name, ..) in BUILTIN {
         if !v.iter().any(|n| n == name) {
             v.push(name.to_string());
@@ -395,12 +395,18 @@ pub fn names(prj: &Project) -> Vec<String> {
 /// A frame by name as the list of standards finds it (the first standard that has it, or
 /// its pin), then the built-in ones; unknown names give the default frame.
 pub fn find(prj: &Project, name: &str) -> PlotFrame {
+    found(prj, name).into_owned()
+}
+
+/// [`find`] without a copy of the frame: for what reads it for every reference.
+fn found<'a>(prj: &'a Project, name: &str) -> std::borrow::Cow<'a, PlotFrame> {
+    static MADE: std::sync::LazyLock<Vec<PlotFrame>> = std::sync::LazyLock::new(builtin);
     if let Some(f) = prj.library_plot_frame(name) {
-        return f.clone();
+        return std::borrow::Cow::Borrowed(f);
     }
-    match BUILTIN.iter().find(|b| b.0 == name) {
-        Some(b) => made(b),
-        None => PlotFrame::default(),
+    match BUILTIN.iter().position(|b| b.0 == name) {
+        Some(i) => std::borrow::Cow::Borrowed(&MADE[i]),
+        None => std::borrow::Cow::Owned(PlotFrame::default()),
     }
 }
 
@@ -420,6 +426,11 @@ pub fn page_frame_name(prj: &Project, page_i: usize) -> &str {
 /// Frame of a page.
 pub fn of_page(prj: &Project, page_i: usize) -> PlotFrame {
     find(prj, page_frame_name(prj, page_i))
+}
+
+/// [`of_page`] without a copy of the frame.
+pub fn page_frame(prj: &Project, page_i: usize) -> std::borrow::Cow<'_, PlotFrame> {
+    found(prj, page_frame_name(prj, page_i))
 }
 
 /// Whether two pages have the same identifiers of `aspect` and the aspects above it, so
@@ -549,7 +560,7 @@ fn scoped_offsets(prj: &Project) -> Option<Scoped> {
 /// Column designation of a position on a page, counted after the numbering of its frame; the
 /// rung on a ladder frame.
 pub fn column_of(prj: &Project, page_i: usize, pos: P) -> String {
-    let frame = of_page(prj, page_i);
+    let frame = page_frame(prj, page_i);
     if let Some(rung) = frame.rung(&prj.pages[page_i].name, pos) {
         return rung;
     }
@@ -563,7 +574,7 @@ pub fn rungs_name_page(prj: &Project, page_i: usize) -> bool {
 
 /// [`column_of`] as a cross reference shows it: none outside the border of the frame.
 pub fn column_at(prj: &Project, page_i: usize, pos: P) -> Option<String> {
-    of_page(prj, page_i).inside(pos).then(|| column_of(prj, page_i, pos))
+    page_frame(prj, page_i).inside(pos).then(|| column_of(prj, page_i, pos))
 }
 
 /// Designations of the first and the last column of a page; empty on pages without
@@ -601,7 +612,7 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
 /// [`reference`] with `page` in place of the page name.
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let x = &prj.xref;
-    let frame = of_page(prj, page_i);
+    let frame = page_frame(prj, page_i);
     // A rung names its place alone (and the page, if numbered after it): no row.
     match (frame.rung(page, pos), frame.ladder) {
         (Some(rung), Some(l)) if l.page_prefix => return format!("{}{rung}", x.prefix),
@@ -616,7 +627,7 @@ pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> Stri
 /// [`reference_named`] as a cross reference shows it: a position outside the plot frame
 /// has no column (nor row), `/3`. Lists of locations keep the column of the nearest one.
 pub fn cross_reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
-    if !of_page(prj, page_i).inside(pos) {
+    if !page_frame(prj, page_i).inside(pos) {
         return format!("{}{page}", prj.xref.prefix);
     }
     reference_named(prj, page_i, page, pos)

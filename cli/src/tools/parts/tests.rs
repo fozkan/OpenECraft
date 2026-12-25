@@ -864,13 +864,13 @@ fn check_parts_of_a_folder_and_a_catalog_file() {
     use openecraft_core::store::parts_folder;
     let mut s = new_session();
     let dir = temp_dir("check-parts");
-    let good = Part { description: "Contactor".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), ..part("ACME.K1", "Contactors") };
+    let good = Part { description: "Contactor".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), order_number: "K1".into(), type_number: "K1".into(), ..part("ACME.K1", "Contactors") };
     parts_folder::write(&openecraft_core::fsys::Native, &dir, std::slice::from_ref(&good)).unwrap();
     let path = dir.to_string_lossy().to_string();
     assert_eq!(run(&mut s, "check_parts", json!({ "path": path })).unwrap(), json!({ "errors": 0, "warnings": 0, "findings": [] }));
     // A warning alone passes; an error fails with the findings as JSON on the last line.
-    let warned = Part { number: "ACME.K2".into(), voltage: "24 V".into(), current: "50 A".into(), power: "40 W".into(), ..good.clone() };
-    let refused = Part { number: "acme.k1".into(), ..good.clone() };
+    let warned = Part { number: "ACME.K2".into(), order_number: "K2".into(), type_number: "K2".into(), voltage: "24 V".into(), current: "50 A".into(), power: "40 W".into(), ..good.clone() };
+    let refused = Part { number: "acme.k1".into(), order_number: "k1".into(), type_number: "k1".into(), ..good.clone() };
     let catalog = dir.join("catalog.json");
     std::fs::write(&catalog, json!({ "catalog": { "id": "acme" }, "parts": [good, warned] }).to_string()).unwrap();
     let file = catalog.to_string_lossy().to_string();
@@ -884,10 +884,17 @@ fn check_parts_of_a_folder_and_a_catalog_file() {
     assert_eq!(run(&mut s, "check_parts", json!({ "path": path, "check": "part" })).unwrap()["findings"], json!([]));
     // Only parts meant for the shared parts of OpenECraft need a licence.
     let own = temp_dir("check-parts-own");
-    parts_folder::write(&openecraft_core::fsys::Native, &own, &[Part { licence: String::new(), ..good }]).unwrap();
+    parts_folder::write(&openecraft_core::fsys::Native, &own, &[Part { licence: String::new(), ..good.clone() }]).unwrap();
     let own = own.to_string_lossy().to_string();
     assert_eq!(run(&mut s, "check_parts", json!({ "path": own })).unwrap()["errors"], json!(0));
     assert!(run(&mut s, "check_parts", json!({ "path": own, "shared": true })).unwrap_err().contains("licence"));
+    // Parts of one's own may stay incomplete: the gate warns, it does not refuse them.
+    let incomplete = temp_dir("check-parts-incomplete");
+    parts_folder::write(&openecraft_core::fsys::Native, &incomplete, &[Part { order_number: String::new(), type_number: String::new(), ..good.clone() }]).unwrap();
+    let incomplete = incomplete.to_string_lossy().to_string();
+    let found = run(&mut s, "check_parts", json!({ "path": incomplete.clone() })).unwrap();
+    assert_eq!((found["errors"].clone(), found["warnings"].as_u64().unwrap() >= 2), (json!(0), true));
+    assert!(run(&mut s, "check_parts", json!({ "path": incomplete, "shared": true })).unwrap_err().contains("order number is missing"));
     // A folder without parts/ (one level too deep) and a check that does not exist fail instead
     // of passing with nothing checked.
     let deep = dir.join("parts").to_string_lossy().to_string();
@@ -895,7 +902,7 @@ fn check_parts_of_a_folder_and_a_catalog_file() {
     assert!(run(&mut s, "check_parts", json!({ "path": path, "check": "duplicates" })).unwrap_err().contains("number_case"));
     // A `/` in the part number is kept; the file name writes it `%2F`.
     let slash = temp_dir("check-parts-slash");
-    let gland = Part { description: "Cable gland".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), ..part("TB.LNPG/M63", "Contactors") };
+    let gland = Part { description: "Cable gland".into(), manufacturer: "ACME".into(), licence: "Datasheet of ACME".into(), order_number: "LNPG/M63".into(), type_number: "LNPG/M63".into(), ..part("TB.LNPG/M63", "Contactors") };
     parts_folder::write(&openecraft_core::fsys::Native, &slash, std::slice::from_ref(&gland)).unwrap();
     assert!(slash.join("parts/TB/LNPG%2FM63.json").is_file());
     let slash_path = slash.to_string_lossy().to_string();

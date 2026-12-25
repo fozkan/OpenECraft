@@ -3031,6 +3031,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Prima funcție principală și casetă de dispozitiv, nu o listă a tuturor; contactele auxiliare ale unei funcții principale sunt listate mereu
 The folder holds no project folder (.oecproj file).	Dosarul nu conține niciun dosar de proiect (fișier .oecproj).
 The folder holds several project folders: choose the folder of one of them.	Dosarul conține mai multe dosare de proiect: alegeți dosarul unuia dintre ele.
+The form comes from the standard {}: make a new scheme of it to change it	Formularul provine din standardul {}: creați din el o schemă nouă pentru a-l modifica
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare
@@ -3040,6 +3041,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Orele de utilizare cu jaluzelele așa cum sunt setate
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Iluminarea exterioară pe care o atinge jumătate din orele de zi ale unui an în acel loc; 0: necunoscută, încăperile cer factorul de lumină naturală al utilizării lor
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Iluminarea sub cerul liber și înnorat la care sunt afișate încăperile cu corpurile lor de iluminat și lumina naturală împreună
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Schema de import provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The input reads its connection again, the output follows the program	Intrarea își citește din nou conexiunea, ieșirea urmează programul
 The installation file {} could not be read and switches nothing	Fișierul de instalare {} nu a putut fi citit și nu comută nimic
 The installation file {} has a value of update_check OpenECraft does not know: {}	Fișierul de instalare {} are o valoare a update_check pe care OpenECraft nu o cunoaște: {}
@@ -3047,6 +3049,7 @@ The installation file {} has settings OpenECraft does not know: {}	Fișierul de 
 The items are selected and moved together	Elementele se selectează și se mută împreună
 The items selected on the page go along with the request	Elementele selectate pe pagină însoțesc cererea
 The key {} cannot be written in a format.	Cheia {} nu poate fi scrisă într-un format.
+The labeling scheme comes from the standard {}: copy it to change it	Schema de marcare provine din standardul {}: copiați-o pentru a o modifica
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ultima salvare a eșuat: {}. Modificările dvs. nu sunt salvate pe serverul de proiecte; salvarea automată încearcă din nou.
 The level whose rooms the lighting view shows, or all levels beside each other	Nivelul ale cărui încăperi le afișează vizualizarea iluminatului sau toate nivelurile unul lângă altul
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Nivelurile paginilor grupate după structură: navigator, marcaje PDF, cuprins și sortare. Fără niveluri, paginile sunt grupate după denumirea lor completă.
@@ -3156,6 +3159,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Raportul Totaluri canale și șine (bare) listează și barele sistemelor de bare colectoare
 The report as tables and report pages	Raportul ca tabele și pagini de raport
 The report block has changed	Blocul de raport s-a schimbat
+The report definition comes from the standard {}: give it another name to store it as the project's own	Definiția de raport provine din standardul {}: dați-i alt nume pentru a o salva ca proprie proiectului
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Panglica cu fila Fișier înlocuiește meniurile; Ctrl+Shift+P găsește orice comandă.
 The room has no window to the sky	Încăperea nu are nicio fereastră către cer
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Încăperea sau corpul de iluminat ales în vizualizarea iluminatului: utilizarea, iluminarea necesară, planul util și factorii de reflexie ai unei încăperi; locul, suspendarea, rotirea și lumina unui corp de iluminat
@@ -3201,6 +3205,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	Textul are o eroare: corectați-o în fila Text pentru a-i edita elementele.
 The time on the clocks of the place: drag it through the day	Ora de pe ceasurile locului: trageți-o de-a lungul zilei
 The timing diagram follows this value now	Diagrama de timp urmărește acum această valoare
+The title block comes from the standard {}: copy it to change it	Cartușul provine din standardul {}: copiați-l pentru a-l modifica
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Indicele unificat de orbire (UGR) al corpurilor de iluminat la locul unde orbesc cel mai tare
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Indicele unificat de orbire (UGR) al corpurilor de iluminat pe care le vede observatorul, în stare nouă
 The update failed	Actualizarea a eșuat
@@ -3633,6 +3638,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (blocat de {})
 {} (no such device)	{} (aparat inexistent)
 {} (not placed in the layout)	{} (neplasat în amplasare)
+{} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
 {} (revision {})	{} (revizia {})
 {} (standard {})	{} (standard {})

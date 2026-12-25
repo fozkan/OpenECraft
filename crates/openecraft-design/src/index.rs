@@ -48,7 +48,7 @@ impl Loc {
 
     /// Schematic order: page, column, top to bottom, left to right.
     pub fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
-        let col = crate::frame::of_page(prj, self.page).column_index(self.pos);
+        let col = crate::frame::page_frame(prj, self.page).column_index(self.pos);
         (self.page, col, (self.pos.y * 10.0) as i64, (self.pos.x * 10.0) as i64)
     }
 }
@@ -159,7 +159,8 @@ impl Index {
     pub fn interruption_targets(&self, prj: &Project, name: &str, me: u64) -> Vec<Loc> {
         let Some(locs) = self.interruptions.get(name) else { return Vec::new() };
         let mut all: Vec<Loc> = locs.clone();
-        all.sort_by_key(|l| l.order(prj));
+        // The order reads the frame of the page: once per point, not once per comparison.
+        all.sort_by_cached_key(|l| l.order(prj));
         let Some(at) = all.iter().position(|l| l.sym_id == me) else { return Vec::new() };
         match prj.xref.interruptions {
             InterruptionMode::All => all.into_iter().filter(|l| l.sym_id != me).collect(),

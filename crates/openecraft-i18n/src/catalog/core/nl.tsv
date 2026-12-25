@@ -1055,6 +1055,7 @@ Kilowatt-hour	Kilowattuur
 Kitchen	Keuken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
+Labeling scheme {} comes from standard {}, further down the list than {}	Markeringsschema {} komt uit norm {}, verder omlaag in de lijst dan {}
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
 Last column of the page	Laatste kolom van de pagina
@@ -1824,9 +1825,12 @@ Remote I/O {} has no controller	Decentrale I/O {} heeft geen controller
 Reopen the last project at start	Het laatste project bij het starten opnieuw openen
 Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
+Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
+Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report form	Rapportformulier
 Report kind	Rapportsoort
 Report pages	Rapportpagina's
+Report scheme {} comes from standard {}, further down the list than {}	Rapportschema {} komt uit norm {}, verder omlaag in de lijst dan {}
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
 Representation types	Weergavetypen
 Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
@@ -2257,6 +2261,7 @@ The drawing of {} sheets is larger than the drawing area of the page: the option
 The drawing refers to the block {}, which it does not define	De tekening verwijst naar het blok {}, dat zij niet definieert
 The embedded copy of the reference drawing is damaged	De ingesloten kopie van de referentietekening is beschadigd
 The embedded document {} is damaged	Het ingesloten document {} is beschadigd
+The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het exportprofiel {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	De ogen van een waarnemer zijn minstens 300 mm boven de vloer en onder het plafond op {} mm
 The file is damaged or not a project of Elektroplanung	Het bestand is beschadigd of geen project van Elektroplanung
 The file is empty	Het bestand is leeg
@@ -2266,6 +2271,8 @@ The first column must be Key	De eerste kolom moet Key zijn
 The first value of a variable has to be a constant	De beginwaarde van een variabele moet een constante zijn
 The folder {} already holds the project {}: a split project needs a folder of its own	De map {} bevat al het project {}: een gesplitst project heeft een eigen map nodig
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	De map {} bevat bestanden die bij geen project horen ({}): een gesplitst project heeft een eigen map nodig
+The form of the report {} comes from standard {}, further down the list than {}	Het formulier van rapport {} komt uit norm {}, verder omlaag in de lijst dan {}
+The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het formulier van rapport {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The format ended with an error	Het formaat eindigde met een fout
 The formula ends too early	De formule eindigt te vroeg
 The frame takes 0 to less than 1 of a window	Het kozijn neemt 0 tot minder dan 1 van een raam in
@@ -2274,6 +2281,7 @@ The function shown by {} is in an inactive option or outside this subproject	De 
 The function shown by {} is not in the project	De functie die {} toont staat niet in het project
 The glare from the windows at the seat with the most: DGP {}, {}	De verblinding door de ramen op de zitplaats met de meeste: DGP {}, {}
 The illuminance outside is above 0	De verlichtingssterkte buiten is boven 0
+The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het importschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The index of the project names no file layout: it was not written by OpenECraft	De index van het project noemt geen bestandsindeling: hij is niet door OpenECraft geschreven
 The input {} has no value	De invoer {} heeft geen waarde
 The input {} is there twice	De invoer {} bestaat twee keer
@@ -2282,6 +2290,7 @@ The item is no frame in an opening of a side wall	Het element is geen frame in e
 The key {} is no ID of the form client.counter	De sleutel {} is geen ID van de vorm client.counter
 The key {} is written more than once	De sleutel {} staat er meer dan eens
 The kind of the devices drawn as {} in floor plans: they stand in their rooms as device connection boxes	Het soort van de apparaten die in plattegronden als {} zijn getekend: ze staan in hun ruimtes als apparaataansluitdozen
+The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het markeringsschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The last page cannot be deleted	De laatste pagina kan niet worden verwijderd
 The letter code scheme needs a name	Het lettercodeschema heeft een naam nodig
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	De niveaus van etageklemmen: klemmen met hetzelfde nummer zijn in hun volgorde op niveaus gezet
@@ -2343,7 +2352,10 @@ The record of the key {} has the ID {}	Het record van de sleutel {} heeft het ID
 The record {} belongs in {}	Het record {} hoort in {}
 The reference drawing has no scale	De referentietekening heeft geen schaal
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	De relaisschakeling van niveau 2 ingebouwd in een kast met twee montageniveaus: installatieautomaat en klemmenstrook op de montageplaat, het relais op een plaat op afstandsbouten ervoor met een eigen montagerail en kabelgoot, drukknoppen en lampen in de deur; de draden tussen de twee niveaus worden in 3D om de plaat heen gelegd en geven hun lengtes, de plaat heeft een eigen boorpatroon en de afstandsbouten worden in de montageplaat geboord.
+The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De vervangingstabel {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
 The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	De rapportdefinitie gebruikt {}, dat deze versie van OpenECraft niet kent: mogelijk is een nieuwere versie nodig
+The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De rapportdefinitie {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
+The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het rapportschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The report step {} gave a row with {} values for {} columns	De rapportstap {} gaf een rij met {} waarden voor {} kolommen
 The representation type {} is not active in this project	Het weergavetype {} is niet actief in dit project
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	De vereiste verlichtingssterkte kan niet negatief zijn, de gelijkmatigheid ligt tussen 0 en 1
@@ -2353,6 +2365,7 @@ The revision is not approved	De revisie is niet goedgekeurd
 The revision is not in review	De revisie is niet in review
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	De ruimte van de koppeling met de pompen: pompmotoren gevoed via kabelwartels in de daken van de kasten, een pomp en een tank op de vloer, kogelkranen en een manometer aan de wand, en de DN25-leidingen van het watercircuit in 3D gelegd langs een leidingtracé aan de wand.
 The row lies on a released page	De rij ligt op een vrijgegeven pagina
+The scheme needs a name	Het schema heeft een naam nodig
 The separator of join stays its first argument	Het scheidingsteken van join blijft zijn eerste argument
 The slanted walls of {} rooms: they got corners at right angles	De schuine wanden van {} ruimtes: ze hebben rechte hoeken gekregen
 The subproject needs a name	Het deelproject heeft een naam nodig
@@ -2361,6 +2374,7 @@ The symbol has no inputs	Het symbool heeft geen invoeren
 The symbol has no name.	Het symbool heeft geen naam.
 The time of day is 0 to 24 hours	De tijd van de dag is 0 tot 24 uur
 The time zone is -12 to 14 hours from UTC	De tijdzone is -12 tot 14 uur ten opzichte van UTC
+The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Titelblok {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The view {} has no input named {}	De weergave {} heeft geen invoer met de naam {}
 The wall zone and the distance of the points cannot be negative	De wandstrook en de afstand van de punten kunnen niet negatief zijn
 The weather file has {} of the 8760 hours of a year	Het weerbestand heeft {} van de 8760 uren van een jaar
@@ -2416,6 +2430,7 @@ Timer coil, on- and off-delay	Tijdrelaisspoel, opkom- en afvalvertraagd
 Timer coil, on-delay	Tijdrelaisspoel, opkomvertraagd
 Timer relay coil, off-delay	Spoel tijdrelais, afvalvertraagd
 Timer relay coil, on-delay	Spoel tijdrelais, opkomvertraagd
+Title block {} comes from standard {}, further down the list than {}	Titelblok {} komt uit norm {}, verder omlaag in de lijst dan {}
 Title blocks and report forms	Titelblokken en rapportformulieren
 To order	Te bestellen
 Tonne	Ton
@@ -2498,7 +2513,6 @@ Unknown letter-code class: {}	Onbekende lettercodeklasse: {}
 Unknown macro	Onbekende macro
 Unknown mounting point: {}	Onbekend montagepunt: {}
 Unknown object: {}	Onbekend object: {}
-Unknown representation type: {}	Onbekend weergavetype: {}
 Unknown revision	Onbekende revisie
 Unknown settings level: {}	Onbekend instellingenniveau: {}
 Unknown symbol '{}'	Onbekend symbool '{}'

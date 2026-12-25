@@ -17,6 +17,7 @@ A report definition named {} exists already	Definice výkazu s názvem {} již e
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Norma nemůže obsahovat {}: položky tohoto druhu patří k zařízení nebo k tomuto projektu bez ohledu na normu. K normě mohou patřit jen {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Definice pohledu jako JSON místo view, jak ji přijímá define_view; neuloží se
 A wire needs at least two points	Vodič potřebuje alespoň dva body
 A year without a file, made up of clear, partly cloudy and overcast days	Rok bez souboru, složený z jasných, polojasných a zatažených dnů
@@ -565,6 +566,7 @@ Item ids	ID prvků
 Item numbers	Čísla položek
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Prvek {} je v sestavě rozváděče: změňte ho pomocí set_panel_item nebo place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Prvky kreslené jako vybrané, které ukazuje centre_view (v editoru: výchozí výběr)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Položky těchto druhů patří k zařízení nebo k tomuto projektu bez ohledu na normu: změna seznamu nesmí změnit díly, spoje ani data
 Its name	Její název
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Sloučit s přístrojem nového označení, pokud existuje: funkce, díly a data přejdou na něj (výchozí: vypnuto)
 Jumper number	Číslo propojky
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Klíčové ukazatele pr
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Klíčové ukazatele projektu: stránky, symboly, vodiče, přístroje, artikly, kabely a výsledky kontrol
 Key of a project symbol (list_symbols)	Klíč symbolu projektu (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Klíč vestavěného typu, jehož stránky ho mohou převzít (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Klíč položky: její název; project pro tabulku stylů tisku; klíč symbolu; název výkazu pro jeho formulář, <report>/<scheme> pro schéma výkazu
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Klíč vedeného prvku: označení kabelu, hose:od|do trubky, od|do vodiče
 Key of the type	Klíč typu
 Key of the type (list_page_types)	Klíč typu (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Seznam sítí KiCad desky (obsah souboru .net)
 KiCad symbol library: the content of a .kicad_sym	Knihovna symbolů KiCad (obsah souboru .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Druh nábytku: desk, shelf, partition nebo machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Druh položky knihovny, kterou může norma obsahovat: plot_frame, macro, page_template, plot_style_table nebo symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Druh položky knihovny, kterou může norma obsahovat, jak jej uvádí can_hold příkazu list_standards: např. plot_frame, title_block nebo symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Druh položky knihovny, jak jej uvádí list_numbering_schemes, např. symbol, function_definition, part, plot_frame (čísla maker souboru knihovny maker: list_macros)
 Kind: machining, punching or busbar	Druh: machining, punching nebo busbar
 Known length of the cable in m (taken instead of the 3D route)	Známá délka kabelu v m (použije se místo 3D trasy)
@@ -1466,6 +1468,7 @@ The items would leave the page	Prvky by opustily stránku
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Klíč položky; při odepnutí také ID připnutí, jak je uvádí list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Klíč projektu v záznamu tohoto počítače, pod kterým se zapisují opuštěná čísla (výchozí: projekt, ke kterému patří ID počítače)
 The kind of the item, e.g. part, symbol or title_block	Druh položky, např. part, symbol nebo title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Schéma popisování {} je vybráno pro export značení: po této změně by je neměla žádná norma projektu
 The length must not be negative	Délka nesmí být záporná
 The library items of the project with their IDs and content hashes	Položky knihovny projektu s jejich ID a hashi obsahu
 The line of a crossing is vertical or horizontal, not {}	Čára křížení je vertical nebo horizontal, nikoli {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	Projekt druhé stra
 The reference drawing {} has no layer {}	Referenční výkres {} nemá vrstvu {}
 The reference point of the plot has no latitude and longitude: give both	Vztažný bod pozemku nemá zeměpisnou šířku a délku: zadejte obě
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Oblasti, které obsahují bod nebo symbol, nejvnitřnější první, a struktura, která tam platí
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Tabulku náhrad {} používá formát {}: po této změně by ji neměla žádná norma projektu
+The report definition {} is used by {}: after this change no standard of the project would have it	Definici výkazu {} používají {}: po této změně by ji neměla žádná norma projektu
+The report scheme {} is used by {}: after this change no standard of the project would have it	Schéma výkazu {} používají {}: po této změně by je neměla žádná norma projektu
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270
 The scheme names columns the report does not have: {}	Schéma uvádí sloupce, které výkaz nemá: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Pří
 The text height must be at least 0.5 mm	Výška textu musí být alespoň 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Text zadaný do každého vstupu pohledu podle jeho názvu, např. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Doba pohybu musí být mezi 0,01 a 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Rohové razítko {} používají stránky {}: po této změně by je neměla žádná norma projektu
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Dvě ramena rohu, svislé a vodorovné, např. down left (výchozí: podle vodičů v místě, jinak down right)
 The value must be a number	Hodnota musí být číslo
 The value of the input {} must be a text	Hodnota vstupu {} musí být text

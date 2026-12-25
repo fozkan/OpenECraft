@@ -877,7 +877,6 @@ The reference drawing {} has no linked file	{} referans çiziminin ilişkilendir
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Arsanın referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The required values are not reached	Gerekli değerlere ulaşılmadı
 The required values are reached	Gerekli değerlere ulaşıldı
-The scheme needs a name	Şema için bir ad gerekli
 The sign-in was cancelled	Oturum açma iptal edildi
 The template has no parameter {}	Şablonda {} parametresi yok
 There is a connection symbol at this point already	Bu noktada zaten bir bağlantı sembolü var
@@ -924,6 +923,7 @@ Unknown part: {}	Bilinmeyen parça: {}
 Unknown property: {}	Bilinmeyen özellik: {}
 Unknown report step: {}	Bilinmeyen rapor adımı: {}
 Unknown report: {}	Bilinmeyen rapor: {}
+Unknown representation type: {}	Bilinmeyen gösterim türü: {}
 Unknown scheme: {}	Bilinmeyen şema: {}
 Unknown segment	Bilinmeyen segment
 Unknown segment: {}	Bilinmeyen segment: {}

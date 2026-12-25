@@ -1707,15 +1707,19 @@ l'enveloppe, un plan de montage, une fente de la paroi d'une goulotte), numérot
 de celui-ci. Un clic droit garde le fil, le câble ou le tube sélectionné là où il passe :
 dans une goulotte, où les fils se superposent, cliquez d'abord sur le fil (encore pour
 le suivant), puis faites un clic droit. Un fil avec des points de passage est routé en
-3D d'un point de connexion à l'autre comme un câble (un fil dans les goulottes les
-quitte), sans eux il revient dans les goulottes. Le fil d'un appareil
+3D d'un point de connexion à l'autre comme un câble, sans eux il revient dans les
+goulottes. Un parcours posé par le routage automatique garde son tracé quand il reçoit ici
+son premier point : des points de passage à ses angles maintiennent le reste en place. Le fil d'un appareil
 de la porte est conduit sur la porte par les points de passage qui y sont, et dans
 l'armoire par ceux de l'armoire : entre eux, il fait une boucle autour de la charnière, à la
 hauteur du dernier point de la porte, assez longue pour la porte entièrement retournée.
 Avec *Calculer la boucle à la charnière de la porte* dans les règles de routage
 (`hinge_loop` de `routing_rules`, désactivé dans un nouveau projet), chaque fil vers la
 porte y sort droit de sa borne et fait une telle boucle ; sans cela, la boucle d'un fil non
-posé à la main compte pour 150 mm. Les
+posé à la main compte pour 150 mm. Un câble vers un appareil de la porte passe de la même façon
+sur la porte et autour de la charnière, par les goulottes qui s'y trouvent, et il peut être
+dégainé sur la porte. Dans la vue 3D, les points sur la porte se placent, s'ajoutent et se
+déplacent sur elle quand elle est ouverte. Les
 points dans l'armoire ne sont pas possibles s'il continue dans une autre enveloppe (le
 routage signale une erreur pour lui). Faites glisser un point de passage pour le
 déplacer : dans la vue de face sur la face affichée (il garde sa distance à la face),
@@ -1749,7 +1753,10 @@ parcours font de la place. Cela vaut pour les fils, les câbles, les flexibles
 pneumatiques et les tuyaux hydrauliques, dans les armoires et dans les salles. *Espace de
 montage › Cheminement › Router à la main* pose les points de passage l'un après l'autre,
 dans la vue de face et dans la vue 3D : sélectionnez le fil, câble ou tube (ou cliquez
-d'abord dessus), puis cliquez sur les surfaces où il passe.
+d'abord dessus), puis cliquez sur les surfaces où il passe. Le tracé automatique avant le
+premier et après le dernier de ces points reste, maintenu par des points à ses angles ;
+ceux que les nouveaux points font contourner disparaissent. *Router automatiquement* les
+retire tous.
 
 - **Sur une surface :** un point de passage est sur une face de l'enveloppe, sur un plan
   de montage, sur le fond d'une goulotte ou dans une fente de sa paroi, et suit quand le
@@ -1796,8 +1803,7 @@ endroits sont des points de passage que l'on déplace comme les autres ; ils se 
 où l'autre parcours en passe le plus près, même quand il est posé autrement. Les points de
 passage placés avant et après sont les siens. Un point placé sur le tronçon à côté de
 l'autre parcours met fin au suivi : il garde son chemin sous forme de points de passage. Un
-fil vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux ; à
-partir d'où et jusqu'où se règle par commande.
+fil ou un câble vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux.
 
 Commandes : `add_control_point` et `move_control_point` acceptent `face` (et `z`, de
 combien le point en est écarté) ou `duct` et `side`, `add_control_point` aussi `before` et `slant` ;
@@ -1814,7 +1820,9 @@ extrémités dans un ordre quelconque ou par son numéro.
 
 Un fil ou un câble pour lequel le routage automatique ne trouve aucun chemin peut aussi
 être posé à la main. Là où la place manque pour son rayon de courbure, ou s'il ne reste qu'un long détour, il est posé avec un
-rayon plus petit, qu'un message indique (`laid_radius_mm` dans les réponses des commandes).
+rayon plus petit, qu'un message indique (`laid_radius_mm` dans les réponses des commandes). Si un tronçon
+fait malgré tout un détour, parce que les courbures à ses points de passage n'ont pas la place sur le chemin court,
+un message nomme ce tronçon.
 
 **Dégainer un câble.** Un câble trop épais pour les fentes d'une goulotte peut finir avant
 l'appareil : *Dégainer à partir d'ici* dans le menu contextuel d'un câble arrête sa gaine là où

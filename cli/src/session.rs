@@ -141,12 +141,18 @@ pub struct Session {
     /// Folder the files of the MCP tools must be in; `None` = anywhere (the command
     /// line). See `mcp::root_from_env`.
     pub mcp_root: Option<PathBuf>,
+    /// Files no agent touches: the folders of external plugins and the answers of the user for them (`mcp::Limits`).
+    pub mcp_kept: crate::mcp::Limits,
     /// Folder of the project templates of the user (`--templates`,
     /// `OPENECRAFT_TEMPLATES`, otherwise in the data folder of the editor); `None` in
     /// the tests.
     pub templates: Option<PathBuf>,
     /// The folder plugins are installed in (`plugin_install`).
     pub plugins_dir: Option<PathBuf>,
+    /// Further folders of external plugins (`OPENECRAFT_PLUGINS`).
+    pub plugin_folders: Vec<PathBuf>,
+    /// The file of the plugins the user trusts (`plugin_trust`).
+    pub trusted_plugins: Option<PathBuf>,
     /// Where the changes of `edit` come from; the MCP server sets `Mcp`.
     pub origin: openecraft_core::engine::Origin,
     /// The running simulation of the open project (`simulation_step`).
@@ -247,8 +253,11 @@ impl Session {
             mcp_tools: Vec::new(),
             mcp_tools_restricted: false,
             mcp_root: None,
+            mcp_kept: Default::default(),
             templates: None,
             plugins_dir: None,
+            plugin_folders: Vec::new(),
+            trusted_plugins: None,
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
@@ -259,6 +268,12 @@ impl Session {
             branch: None,
             mcp_branch: None,
         }
+    }
+
+    /// Which files the calls of an agent may name; `None` for the command line.
+    pub fn mcp_limits(&self) -> Option<crate::mcp::Limits> {
+        let limits = crate::mcp::Limits { root: self.mcp_root.clone(), ..self.mcp_kept.clone() };
+        (!limits.none()).then_some(limits)
     }
 
     /// A session of its own for one project of `run_script`: it has the parts server, the vault and the plugins of
@@ -273,6 +288,7 @@ impl Session {
         run.mcp_tools = self.mcp_tools.clone();
         run.mcp_tools_restricted = self.mcp_tools_restricted;
         run.mcp_root = self.mcp_root.clone();
+        run.mcp_kept = self.mcp_kept.clone();
         run.mcp_branch = self.mcp_branch.clone();
         run.origin = self.origin;
         run
@@ -1502,14 +1518,14 @@ impl Session {
         let dry_run = dry_run || self.dry_run;
         let sync_ids = self.is_folder();
         let offer = crate::mcp::offer_of(self);
-        let root = self.mcp_root.clone();
+        let limits = self.mcp_limits();
         let tools = openecraft_assistant::host::project_tools(&self.plugins);
         let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
         let before = h.state();
         let mut batch = openecraft_api::DynamicBatch::begin(h, prj, self.origin, sync_ids, false);
         let mut confine = |prj: &openecraft_core::model::Project, name: &str, args: &mut serde_json::Map<String, serde_json::Value>| -> Result<(), String> {
-            if let Some(r) = &root {
-                crate::mcp::confine_call(r, Some(prj), name, &crate::tools::params_of(&self.plugins, name), args)?;
+            if let Some(limits) = &limits {
+                crate::mcp::confine_call(limits, Some(prj), name, &crate::tools::params_of(&self.plugins, name), args)?;
             }
             Ok(())
         };

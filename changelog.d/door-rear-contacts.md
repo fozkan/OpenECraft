@@ -1,0 +1,1 @@
+- **Wires at the rear of door devices:** the wires and cables to push buttons, lamps and other devices on the door whose connection points are on the rear come to them from behind, with their ferrules in the terminals, instead of running through the housing of the device.

@@ -3027,3 +3027,25 @@ fn the_area_of_a_contact_image_follows_the_height_of_its_layer() {
     let (at, ..) = d.styled.iter().find(|(_, t, st)| t == "95" && st.size == 2.0 * SMALL_SIZE).unwrap();
     assert!(image.bounds().contains(*at) && at.y == image.row_at(0).y, "{at:?} {:?}", image.bounds());
 }
+
+#[test]
+fn the_fill_of_a_circle_is_a_circle() {
+    #[derive(Default)]
+    struct Circles(Vec<(f32, Ink, bool)>);
+    impl Draw for Circles {
+        fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+        fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, fill: bool) {
+            assert!(!fill, "the fill as a polygon");
+        }
+        fn circle(&mut self, _: P, r: f32, _: f32, ink: Ink, fill: bool) {
+            self.0.push((r, ink, fill));
+        }
+        fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+        fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+    }
+    let paint = crate::symbols::Paint { fill_color: Some([0, 0, 255]), no_stroke: false };
+    let circle = Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some([255, 0, 0]), width: 0.5, dashed: false, paint };
+    let mut d = Circles::default();
+    draw_prims(&mut d, &[circle], &SymbolInst::default(), Ink::Line);
+    assert_eq!(d.0, [(4.0, Ink::Color([0, 0, 255]), true), (4.0, Ink::Color([255, 0, 0]), false)]);
+}

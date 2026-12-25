@@ -1,0 +1,1 @@
+- **Manufacturer prefixes:** the parts documentation lists the manufacturer codes and aliases, how a part number uses `<prefix>.<rest>`, and how to claim a prefix for a new manufacturer. An EPLAN Data Portal code is a useful reference; an acquired brand is named `<Brand> by <Parent>`, and a brand still sold under its own name keeps its own prefix.

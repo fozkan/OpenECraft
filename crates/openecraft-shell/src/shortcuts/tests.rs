@@ -116,3 +116,12 @@ fn keys_stored_under_a_former_id_keep_working() {
     assert_eq!(s.cmd_text(Cmd::SaveWorkspace), "Ctrl+Alt+S");
     assert_eq!(s.to_storage().keys().collect::<Vec<_>>(), ["workspace_save"], "saved under the current id");
 }
+
+#[test]
+fn a_key_of_the_3d_view_is_free_on_the_page() {
+    let mut s = Shortcuts::default();
+    assert!(!s.uses_key(Key::Minus), "zooms out in the 3D view");
+    assert!(s.uses_key(Key::Space), "the corner of a wire");
+    s.set("fit_page", vec![Shortcut::parse("5").unwrap()]);
+    assert!(s.uses_key(Key::Num5) && !s.uses_key(Key::Num6));
+}

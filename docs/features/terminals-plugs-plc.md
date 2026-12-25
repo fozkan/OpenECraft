@@ -234,6 +234,6 @@ bill of materials. Texts and materials are project settings (`marking`).
 header and one row per printed label, for CSV / text and Excel export; built-in
 import tables for Phoenix Contact CLIP PROJECT, Weidmüller M-Print PRO, Brady,
 Murrplastik and Partex (starting points – copy and adjust to the program version),
-own schemes are stored in the project (commands `marking_schemes`,
+own schemes are stored in the project; one of a standard of the project comes first and is copied to change it (commands `marking_schemes`,
 `set_marking_scheme`, `move_marking_column`, exporters `marking` / `marking_xlsx` with
 `scheme`).

@@ -211,12 +211,15 @@ pub fn fold(prj: &Project, files: &mut Files, beside: &dyn Fn() -> Files, presen
 /// name (the file check names a missing list).
 pub fn fill(prj: &mut Project, read: &dyn Fn(&str) -> Option<Vec<u8>>, open: &dyn Fn(&Files) -> Result<Project, String>) {
     let mut read_ids: BTreeMap<String, Arc<Project>> = BTreeMap::new();
+    let laid = prj.layout.route_ids();
     let mut project = |id: &str| -> Option<Arc<Project>> {
         if let Some(found) = read_ids.get(id) {
             return Some(found.clone());
         }
         let kept = Some(id).filter(|id| is_id(id)).and_then(|id| files(id, read).ok())?;
-        let opened = Arc::new(open(&kept).ok()?);
+        let mut opened = open(&kept).ok()?;
+        opened.layout.take_route_ids(&laid);
+        let opened = Arc::new(opened);
         read_ids.insert(id.to_string(), opened.clone());
         Some(opened)
     };

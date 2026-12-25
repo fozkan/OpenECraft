@@ -3,7 +3,7 @@
 //!
 //! Inputs are the pages (by key), the list of them, the symbol library, the jumpers of the
 //! terminal strips, the coupled plugs, the rows of the device table (by the id of the device) with
-//! the list of their ids and the rest of the project (everything but the pages and the device table).
+//! the list of their ids and the rest of the project ([`rest`] without what only the panel layout reads).
 //! On them:
 //!
 //! - `page_scan(page, bridge)`: what [`PageScan::new`] finds on one schematic page; reads the
@@ -15,9 +15,9 @@
 //! - `page_connections(page)`: the page as the connections read it, the placement of the
 //!   symbols none of which connects to anything set aside, so that moving one does not
 //!   change it.
-//! - `device_reads`: what [`connections`] reads of the device table, the parts of each device
-//!   (the part a placed symbol selects, which places it in the panel layout); an edit of a device
-//!   that leaves them equal (its description, its values) stops there.
+//! - `device_reads`: what [`connections`] reads of the device table, the parts of each device the panel
+//!   layout places part by part (the part a placed symbol selects places it); an edit of another device
+//!   or one that leaves them equal (its description, its values) stops there.
 //! - `conn_project`: the project the connections read, those pages and the rest, without the device table: they
 //!   read it for the places below only, so that no edit of a device row, a new or deleted one among them, reaches it.
 //! - `places` and `owner_places(page)`: where the panel layout has the devices of the connection points
@@ -35,7 +35,7 @@
 //! the equality tests and the answer when a query is cancelled.
 
 use super::*;
-use crate::changes::{ChangeSet, Input};
+use crate::changes::ChangeSet;
 use crate::model::by_device::{is_pending, ByDevice};
 use crate::model::DeviceData;
 use std::collections::{BTreeMap, BTreeSet};
@@ -60,11 +60,47 @@ const CONN_PROJECT: Query<(), Project> = Query { name: "conn_project", run: conn
 const PLACES: Query<(), Vec<Vec<Place>>> = Query { name: "places", run: places };
 const OWNER_PLACES: Query<u64, HashMap<(usize, usize), Place>> = Query { name: "owner_places", run: owner_places };
 const PATHS: Query<(), paths::Paths> = Query { name: "scan_paths", run: scan_paths };
-const ASSIGNED: Query<(), HashSet<[String; 2]>> = Query { name: "assigned", run: assigned };
+const ASSIGNED: Query<(), HashMap<ConnectionKey, String>> = Query { name: "assigned", run: assigned };
 const JOINTS: Query<(), crate::strips::Joints> = Query { name: "joints", run: joints };
 const OWNERS: Query<(), BTreeMap<u64, Vec<usize>>> = Query { name: "net_owners", run: net_owners };
 const PAGE_CONNS: Query<u64, Vec<(usize, Vec<Connection>)>> = Query { name: "page_conns", run: page_conns };
 const CONNECTIONS: Query<(), Vec<Connection>> = Query { name: "connections", run: connections_query };
+
+/// What the connections and the panel layout can read of a project beside its pages and its device table: not what only
+/// presents or administers it, the names of the devices, the property values of the project and its devices, or the
+/// length and description of a cable, so that an edit of those is no change of it.
+pub fn rest(prj: &Project) -> Project {
+    let mut r = prj.without_pages();
+    r.devices = ByDevice::new();
+    // Object 0 is the project.
+    r.property_rows.remove_where(|object| object == 0 || prj.names.row(object).is_some());
+    r.names = Default::default();
+    r.info = Default::default();
+    r.sections.clear();
+    r.scripts.clear();
+    r.forms = Default::default();
+    r.report_blocks.clear();
+    r.revisions.clear();
+    r.review = Default::default();
+    r.workflow = Default::default();
+    r.template = Default::default();
+    r.page_templates.clear();
+    r.layers.clear();
+    r.default_layers = Default::default();
+    r.plot_table = None;
+    r.subprojects = Default::default();
+    r.import_sources.clear();
+    r.check_settings = Default::default();
+    r.revision_marking = Default::default();
+    r.numbering = Default::default();
+    r.wire_colors = false;
+    r.next_id = 0;
+    for c in &mut r.cables {
+        c.length = 0.0;
+        c.description.clear();
+    }
+    r
+}
 
 /// The pages in project order: (key, schematic).
 type Pages = Vec<(u64, bool)>;
@@ -141,13 +177,20 @@ fn page_connections(db: &Db, (key, schematic): (u64, u64)) -> Result<Page, Error
     Ok(page)
 }
 
-/// The device table as [`connections`] reads it: the parts of each device, through
-/// [`crate::model::SymbolInst::selected_part_number`] (`panel::locate_symbol`); nothing else of a row.
+/// The device table as [`connections`] reads it: the parts of each device placed part by part, through
+/// [`crate::model::SymbolInst::selected_part_number`] (`panel::locate_symbol`); nothing else of a row, no other row.
 fn device_reads(db: &Db, (): ()) -> Result<ByDevice<DeviceData>, Error> {
-    let ids = db.input::<(), BTreeSet<u64>>("device_ids", &())?;
+    let (ids, rest) = (db.input::<(), BTreeSet<u64>>("device_ids", &())?, db.input::<(), Project>("rest", &())?);
+    let single: HashSet<&str> = rest.layout.enclosures.iter().flat_map(|e| &e.items).filter(|i| i.single_part).map(|i| i.tag.as_str()).collect();
     let mut out = ByDevice::new();
+    if single.is_empty() {
+        return Ok(out);
+    }
     for id in ids.iter() {
         let row = db.input::<u64, (String, DeviceData)>("device", id)?;
+        if !single.contains(row.0.as_str()) {
+            continue;
+        }
         out.insert(row.0.clone(), DeviceData { parts: row.1.parts.clone(), ..DeviceData::default() });
     }
     Ok(out)
@@ -157,15 +200,7 @@ fn device_reads(db: &Db, (): ()) -> Result<ByDevice<DeviceData>, Error> {
 fn conn_project(db: &Db, (): ()) -> Result<Project, Error> {
     let pages = db.input::<(), Pages>("pages", &())?;
     let mut prj = Project::clone(&*db.input::<(), Project>("rest", &())?);
-    for &(key, schematic) in pages.iter() {
-        prj.pages.push(if schematic {
-            let held = db.get(&PAGE_CONNECTIONS, (key, 1))?;
-            Page::clone(&held)
-        } else {
-            let held = page(db, key)?;
-            Page::clone(&held)
-        });
-    }
+    prj.pages = pages.iter().map(|&(key, schematic)| if schematic { db.get(&PAGE_CONNECTIONS, (key, 1)) } else { Ok(Arc::clone(&*page(db, key)?)) }).collect::<Result<_, Error>>()?;
     Ok(prj)
 }
 
@@ -190,7 +225,7 @@ fn scan_paths(db: &Db, (): ()) -> Result<paths::Paths, Error> {
     Ok(paths::Paths::new(&*db.get(&CONN_PROJECT, ())?, &*db.get(&NETLIST, 0)?))
 }
 
-fn assigned(db: &Db, (): ()) -> Result<HashSet<[String; 2]>, Error> {
+fn assigned(db: &Db, (): ()) -> Result<HashMap<ConnectionKey, String>, Error> {
     Ok(crate::harness::assigned(&*db.input::<(), Project>("rest", &())?))
 }
 
@@ -244,8 +279,8 @@ fn connections_query(db: &Db, (): ()) -> Result<Vec<Connection>, Error> {
     let mut nets: Vec<&(usize, Vec<Connection>)> = held.iter().flat_map(|h| h.iter()).collect();
     nets.sort_unstable_by_key(|(ni, _)| *ni);
     let mut out: Vec<Connection> = nets.into_iter().flat_map(|(_, c)| c.iter().cloned()).collect();
-    let (prj, nl, joints) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?);
-    out.extend(planned(&prj, &nl, &joints, &out));
+    let (prj, nl, joints, assigned) = (db.get(&CONN_PROJECT, ())?, db.get(&NETLIST, 1)?, db.get(&JOINTS, ())?, db.get(&ASSIGNED, ())?);
+    out.extend(planned(&prj, &nl, &joints, &assigned, &out));
     by_core_rows(&prj, &mut out);
     Ok(out)
 }
@@ -303,16 +338,17 @@ impl NetQueries {
     pub fn sync_changed(&mut self, prj: &Project, changes: Option<&ChangeSet>) {
         self.mark = self.db.recomputed(SCAN.name);
         self.compared = 0;
-        // The device table is an input of its own (`sync_devices`): an edit of it alone leaves the rest alone.
-        let beyond = changes.is_none_or(|c| c.iter().any(|i| !matches!(i, Input::Page(_) | Input::Pages | Input::Record(..) | Input::Device(_) | Input::Area("devices"))));
         if self.symbols.as_ref().is_none_or(|s| !s.same_snapshot(&prj.symbols)) {
             self.symbols = Some(prj.symbols.clone());
             self.db.set_input("symbols", &(), prj.symbols.clone(), Durability::High);
         }
         self.sync_devices(prj, changes);
-        if beyond {
-            let mut rest = prj.without_pages();
-            rest.devices = ByDevice::new();
+        // The device table is an input of its own (`sync_devices`): an edit of it alone leaves the rest alone.
+        if changes.is_none_or(ChangeSet::beyond_devices) {
+            let mut rest = rest(prj);
+            // The spare terminals and end brackets of a strip and the thickness of a cable take room in the panel only.
+            rest.strips.values_mut().for_each(|d| (d.spares, d.manual_accessories) = (0, false));
+            rest.cables.iter_mut().for_each(|c| c.diameter = 0.0);
             self.db.set_input("rest", &(), rest, Durability::High);
         }
         if changes.is_none_or(ChangeSet::beyond_pages) {

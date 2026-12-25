@@ -69,7 +69,8 @@ fn needed(prj: &Project) -> BTreeMap<usize, Vec<Need>> {
         return need;
     }
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    let conns = netlist::connections(prj, &nl, &open);
+    // Only connections of a cable are read: those of the nets a cable core can be on.
+    let conns = netlist::cored(prj, &nl, &open);
     let layout = &prj.layout;
     let (poses, links) = (panel::site_poses(prj), panel::wall_links(prj));
     for c in &prj.cables {
@@ -223,8 +224,10 @@ pub fn put_into(prj: &mut Project, k: usize, part: &str, face: Face) -> Option<u
 /// After a change of the cables or of the schematic since `before` (with
 /// [`crate::panel::Layout::auto_glands`]): a cable gland for every cable that needs a
 /// way into an enclosure and finds none ([`add_missing`]). A change of the layout alone
-/// adds none (a gland deleted by hand stays deleted). Gives the glands added and the
-/// cables that found no place for one. `pages`: the change touched these pages among the pages.
+/// adds none (a gland deleted by hand stays deleted), nor does an edit of pages that leaves
+/// every connection a cable core can be on as it was (a symbol moved beside the cables). Gives
+/// the glands added and the cables that found no place for one. `pages`: the change touched
+/// these pages among the pages.
 pub fn follow(prj: &mut Project, before: &Project, pages: Option<&[u64]>) -> Glands {
     // Called after every edit in the editor: without cables there is nothing to do.
     let same = |prj: &Project| match pages {
@@ -232,10 +235,27 @@ pub fn follow(prj: &mut Project, before: &Project, pages: Option<&[u64]>) -> Gla
         Some(ids) => ids.iter().all(|id| prj.pages.iter().find(|p| p.id == *id) == before.pages.iter().find(|p| p.id == *id)),
         None => prj.pages == before.pages,
     };
-    if !prj.layout.auto_glands || prj.cables.is_empty() || (prj.cables == before.cables && same(prj)) {
+    if !prj.layout.auto_glands || prj.cables.is_empty() || (prj.cables == before.cables && (same(prj) || cores_kept(prj, before, pages))) {
         return Glands::default();
     }
     add_missing(prj)
+}
+
+/// Whether an edit of `pages` alone left every connection a cable core can be on as it was,
+/// and nothing else beside them, told from those pages without the netlists
+/// ([`netlist::same_cored`]); no where they do not tell.
+fn cores_kept(prj: &Project, before: &Project, pages: Option<&[u64]>) -> bool {
+    let Some(ids) = pages else { return false };
+    // Nothing beside the pages that the ends of a cable or the layout read changed with them (the counter of ids reads none).
+    let beside = crate::engine::op::changed_beside_objects(before, prj);
+    if prj.pages.len() != before.pages.len() || beside.iter().any(|c| c.field() != "next_id") || prj.devices != before.devices || prj.names != before.names || prj.parts != before.parts {
+        return false;
+    }
+    // The ends of the connections the core rows carry and of the pre-planned points, wherever they are drawn.
+    let rows = prj.cables.iter().flat_map(|c| &c.core_rows).filter_map(|r| r.connection).flat_map(|k| k.ends());
+    let planned = [prj, before].into_iter().flat_map(|p| &p.pages).flat_map(|pg| &pg.conn_defs).filter_map(|cd| cd.planned()).flat_map(|(a, b)| [(a.0, a.1), (b.0, b.1)]);
+    let ends = rows.chain(planned).collect();
+    before.pages.iter().zip(&prj.pages).filter(|(was, _)| ids.contains(&was.id)).all(|(was, now)| was.id == now.id && (was == now || netlist::same_cored(prj, was, now, &ends)))
 }
 
 /// Adds a cable gland for every cable that needs a way into an enclosure and finds no

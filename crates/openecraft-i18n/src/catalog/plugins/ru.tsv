@@ -17,6 +17,7 @@ A report definition named {} exists already	Определение отчёта 
 A segment cannot be moved below itself	Сегмент нельзя переместить под самого себя
 A segment needs two different nodes	Для участка требуются два разных узла
 A standard cannot hold {} yet: only {}	Стандарт пока не может содержать {}: только {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Стандарт не может содержать {}: элементы этого вида относятся к установке или к этому проекту независимо от стандарта. К стандарту могут относиться только {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Определение представления в формате JSON вместо view, как его принимает define_view; оно не сохраняется
 A wire needs at least two points	Проводу нужны как минимум две точки
 A year without a file, made up of clear, partly cloudy and overcast days	Год без файла, составленный из ясных, переменно облачных и пасмурных дней
@@ -565,6 +566,7 @@ Item ids	ID элементов
 Item numbers	Номера элементов
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Элемент {} находится в компоновке шкафа: измените его с помощью set_panel_item или place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Элементы, отрисованные выделенными, которые показывает centre_view (в редакторе: по умолчанию выделение)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Элементы этих видов относятся к установке или к этому проекту независимо от стандарта: изменение списка не должно менять изделия, соединения и данные
 Its name	Его имя
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Объединить с устройством нового обозначения, если оно существует: функции, изделия и данные переходят к нему (по умолчанию выкл.)
 Jumper number	Номер перемычки
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Ключевые пок
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключевые показатели проекта: листы, символы, провода, устройства, изделия, кабели и результаты проверок
 Key of a project symbol (list_symbols)	Ключ символа проекта (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ встроенного типа, листы которого могут его принять (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Ключ элемента: его имя; project для таблицы стилей печати; ключ символа
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Ключ элемента: его имя; project для таблицы стилей печати; ключ символа; имя отчёта для его формы, <report>/<scheme> для схемы отчёта
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ проложенного элемента: обозначение кабеля, hose:от|до для трубки, от|до для провода
 Key of the type	Ключ типа
 Key of the type (list_page_types)	Ключ типа (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Список цепей KiCad платы (содержимое файла .net)
 KiCad symbol library: the content of a .kicad_sym	Библиотека символов KiCad (содержимое файла .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Вид мебели: desk, shelf, partition или machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Вид элемента библиотеки, который может содержать стандарт: plot_frame, macro, page_template, plot_style_table или symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Вид элемента библиотеки, который может содержать стандарт, как его называет can_hold команды list_standards: например, plot_frame, title_block или symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Вид элемента библиотеки, как его называет list_numbering_schemes, например, symbol, function_definition, part, plot_frame (номера макросов файла библиотеки макросов: list_macros)
 Kind: machining, punching or busbar	Тип: machining, punching или busbar
 Known length of the cable in m (taken instead of the 3D route)	Известная длина кабеля в m (берётся вместо 3D-трассы)
@@ -1466,6 +1468,7 @@ The items would leave the page	Элементы вышли бы за преде�
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Ключ элемента; для открепления также ID закрепления, как его выдаёт list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Ключ проекта в записи этого компьютера, под которым отмечаются отданные номера (по умолчанию: проект, которому принадлежит ID компьютера)
 The kind of the item, e.g. part, symbol or title_block	Вид элемента, например part, symbol или title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Схема маркировки {} выбрана для экспорта маркировки: после этого изменения её не будет ни в одном стандарте проекта
 The length must not be negative	Длина не может быть отрицательной
 The library items of the project with their IDs and content hashes	Элементы библиотеки проекта с их ID и хешами содержимого
 The line of a crossing is vertical or horizontal, not {}	Линия пересечения – vertical или horizontal, а не {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	Проект дру
 The reference drawing {} has no layer {}	У опорного чертежа {} нет слоя {}
 The reference point of the plot has no latitude and longitude: give both	У опорной точки участка нет широты и долготы: задайте обе
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Области, содержащие точку или символ, сначала самая внутренняя, и действующая там структура
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Таблицу замен {} использует формат {}: после этого изменения её не будет ни в одном стандарте проекта
+The report definition {} is used by {}: after this change no standard of the project would have it	Определение отчёта {} используют {}: после этого изменения его не будет ни в одном стандарте проекта
+The report scheme {} is used by {}: after this change no standard of the project would have it	Схему отчёта {} используют {}: после этого изменения её не будет ни в одном стандарте проекта
 The rotation must be 0, 90, 180 or 270	Поворот должен быть 0, 90, 180 или 270
 The scheme names columns the report does not have: {}	Схема называет столбцы, которых нет в отчёте: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Доля дневного света, которую загрязнение оставляет на стекле окон, больше 0 до 1 (по умолчанию 0.9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Пр�
 The text height must be at least 0.5 mm	Высота текста должна быть не меньше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введённый в каждое поле ввода представления, по имени поля, например {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Время движения должно быть от 0,01 до 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Основная надпись {} используется листами {}: после этого изменения её не было бы ни в одном стандарте проекта
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Два плеча угла, вертикальное и горизонтальное, например down left (по умолчанию: по проводам в этой точке, иначе down right)
 The value must be a number	Значение должно быть числом
 The value of the input {} must be a text	Значение поля ввода {} должно быть текстом

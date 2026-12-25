@@ -284,6 +284,8 @@ impl App {
                         rack_combo(ui, ("plcrack", &m.card), &mut data.rack, &st);
                         if data.rack != before.rack {
                             data.rack_number.clear();
+                            // Its place in the table of the rack it left.
+                            data.sort_key.clear();
                         }
                         ui.add(egui::DragValue::new(&mut slot).range(0..=999).clamp_existing_to_range(false));
                         data.slot = slot.to_string();
@@ -317,7 +319,7 @@ impl App {
                             self.session.prj.plc.leave_station(&mut data);
                         }
                         if data != before {
-                            actions.push(Action::Card(m.card.clone(), data));
+                            actions.push(Action::Card(m.card.clone(), Box::new(data)));
                         }
                         ui.end_row();
                     }
@@ -667,7 +669,7 @@ impl App {
                 _ = self.plc_run(ctx, "remove_rack", json!({ "station": station, "number": number }));
             }
             Action::Card(card, data) => {
-                if let Err(e) = open_card(&mut self.session, &card, data) {
+                if let Err(e) = open_card(&mut self.session, &card, *data) {
                     self.notify_error(ctx, e);
                 }
             }

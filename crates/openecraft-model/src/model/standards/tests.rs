@@ -3,7 +3,17 @@ use serde_json::{json, Value};
 
 /// The key of the test item of `kind`.
 fn key_of(kind: &str) -> &'static str {
-    if kind == "plot_style_table" { ONE } else { "user:k" }
+    match kind {
+        "plot_style_table" => ONE,
+        "report_form" => "device_list",
+        "report_scheme" => "device_list/user:k",
+        _ => "user:k",
+    }
+}
+
+/// An element of a title block that shows `text`.
+fn block_text(text: &str) -> Value {
+    json!({ "type": "Text", "pos": { "x": 1.0, "y": 2.0 }, "text": text, "size": 2.0, "anchor": "Left" })
 }
 
 /// A library with one item of every kind a standard holds, `text` telling them apart.
@@ -13,6 +23,14 @@ fn library(text: &str) -> Library {
         "macro": [{ "name": "user:k", "description": text }],
         "page_template": [{ "name": "user:k", "description": text }],
         "plot_style_table": { "color_dependent": true, "styles": [] },
+        "title_block": [{ "name": "user:k", "items": [block_text(text)] }],
+        "report_form": { "device_list": { "title": text } },
+        "report_scheme": [{ "name": "user:k", "kind": "device_list", "form": { "title": text } }],
+        "report_definition": [{ "name": "user:k", "title": text }],
+        "table": [{ "name": "user:k", "entries": [{ "value": "PE", "text": text }] }],
+        "labeling_scheme": [{ "name": "user:k", "separator": text }],
+        "import_scheme": [{ "name": "user:k", "system": text }],
+        "export_profile": [{ "name": "user:k", "exporter": text }],
     });
     serde_json::from_value(value).unwrap()
 }
@@ -21,6 +39,14 @@ fn library(text: &str) -> Library {
 fn with_general(lib: Library) -> Project {
     let mut prj = Project { page_templates: lib.page_template, plot_table: lib.plot_style_table, ..Default::default() };
     prj.forms.frames = lib.plot_frame;
+    prj.forms.title_blocks = lib.title_block;
+    prj.forms.reports = lib.report_form;
+    prj.forms.schemes = lib.report_scheme;
+    prj.forms.report_defs = lib.report_definition;
+    prj.property_db.replacements = lib.table;
+    prj.marking.schemes = lib.labeling_scheme;
+    prj.integration.import_schemes = lib.import_scheme;
+    prj.integration.export_profiles = lib.export_profile;
     prj.layout.macros = lib.macros;
     prj
 }
@@ -29,9 +55,18 @@ fn with_general(lib: Library) -> Project {
 fn lookups_from(prj: &Project, standard: &str) {
     let s = prj.shelf(standard).unwrap();
     assert!(std::ptr::eq(prj.library_plot_frame("user:k").unwrap(), &s.plot_frame[0]));
-    assert!(std::ptr::eq(prj.library_plot_table().unwrap(), s.plot_style_table.unwrap()));
-    assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros, |m| &m.name)[0], &s.macros[0]));
-    assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template, |t| &t.name)[0], &s.page_template[0]));
+    assert!(std::ptr::eq(prj.library_plot_table().unwrap(), s.plot_style_table.as_ref().unwrap()));
+    assert!(std::ptr::eq(prj.library_title_block("user:k").unwrap(), &s.title_block[0]));
+    let report = ReportId::new("device_list");
+    assert!(std::ptr::eq(prj.library_report_form(report).unwrap(), &s.report_form[&report]));
+    assert!(std::ptr::eq(prj.library_report_scheme(report, "user:k").unwrap(), &s.report_scheme[0]));
+    assert!(std::ptr::eq(prj.library_report_definition("user:k").unwrap(), &s.report_definition[0]));
+    assert!(std::ptr::eq(prj.library_table("user:k").unwrap(), &s.table[0]));
+    assert!(std::ptr::eq(prj.library_import_scheme("user:k").unwrap(), &s.import_scheme[0]));
+    assert!(std::ptr::eq(prj.library_export_profile("user:k").unwrap(), &s.export_profile[0]));
+    assert!(std::ptr::eq(prj.resolved_items("labeling_scheme", |s| s.labeling_scheme)[0], &s.labeling_scheme[0]));
+    assert!(std::ptr::eq(prj.resolved_items("macro", |s| s.macros)[0], &s.macros[0]));
+    assert!(std::ptr::eq(prj.resolved_items("page_template", |s| s.page_template)[0], &s.page_template[0]));
 }
 
 #[test]
@@ -51,7 +86,7 @@ fn lookups_follow_the_list_for_every_kind() {
         assert!(prj.refuse_shadowed(kind, key_of(kind)).unwrap_err().contains("iec"));
     }
     lookups_from(&prj, "iec");
-    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name).len(), 1);
+    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame).len(), 1);
 
     // A key only General has still resolves, and can be edited; one no standard has does not resolve.
     prj.forms.frames.push(serde_json::from_value(json!({ "name": "only-general" })).unwrap());
@@ -116,7 +151,7 @@ fn the_first_standard_of_the_list_that_has_the_key_wins() {
     assert_eq!(prj.resolve("macro", "user:k").unwrap().standard, "nfpa");
     assert_eq!(prj.library_plot_frame("user:k").unwrap().title_block, "acme");
     // The list of a kind: each key once, as it resolves.
-    let macros = prj.resolved_items("macro", |s| s.macros, |m| &m.name);
+    let macros = prj.resolved_items("macro", |s| s.macros);
     assert_eq!(macros.len(), 1);
     assert_eq!(macros[0].description, "nfpa");
     // Switching standards is editing the list: the frames resolve again at once.
@@ -137,7 +172,7 @@ fn generals_items_stay_as_they_are_while_no_standard_has_their_key() {
     iec.macros.push(iec_only);
     prj.standards.libraries.insert("iec".into(), iec);
     prj.standards.order = vec!["iec".into()];
-    let names: Vec<(&str, &str)> = prj.resolved_items("macro", |s| s.macros, |m| &m.name).into_iter().map(|m| (m.name.as_str(), m.description.as_str())).collect();
+    let names: Vec<(&str, &str)> = prj.resolved_items("macro", |s| s.macros).into_iter().map(|m| (m.name.as_str(), m.description.as_str())).collect();
     // user:k of IEC in General's place, both of General's "twice", then what IEC alone has.
     assert_eq!(names, [("user:k", "iec"), ("twice", "first"), ("twice", "second"), ("iec-only", "")]);
 }
@@ -154,10 +189,10 @@ fn a_pinned_item_stays_when_a_standard_in_front_gains_its_key() {
     prj.standards.libraries.insert("acme".into(), library("acme"));
     assert_eq!(prj.resolve("plot_frame", "user:k"), Some(Resolved { standard: "nfpa", pinned: true }));
     assert_eq!(prj.library_plot_frame("user:k").unwrap().title_block, "nfpa");
-    assert_eq!(prj.resolved_items("macro", |s| s.macros, |m| &m.name)[0].description, "general");
+    assert_eq!(prj.resolved_items("macro", |s| s.macros)[0].description, "general");
     assert!(prj.refuse_shadowed("macro", "user:k").is_ok());
     // What is not pinned follows the list.
-    assert_eq!(prj.resolved_items("page_template", |s| s.page_template, |t| &t.name)[0].description, "acme");
+    assert_eq!(prj.resolved_items("page_template", |s| s.page_template)[0].description, "acme");
     // A pin to a standard that lost the item falls back to the list.
     prj.standards.libraries.get_mut("nfpa").unwrap().plot_frame.clear();
     assert_eq!(prj.resolve("plot_frame", "user:k"), Some(Resolved { standard: "acme", pinned: false }));
@@ -174,12 +209,12 @@ fn a_pin_to_a_standard_outside_the_list_counts_for_nothing() {
     // Every path gives the frame of IEC: the lookup and the list of frames.
     assert_eq!(prj.resolve("plot_frame", "user:k"), Some(Resolved { standard: "iec", pinned: false }));
     assert_eq!(prj.library_plot_frame("user:k").unwrap().title_block, "iec");
-    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name)[0].title_block, "iec");
+    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame)[0].title_block, "iec");
     assert_eq!(prj.standards.pin("plot_frame", "user:k"), None);
     // With NFPA in the list the pin counts again.
     prj.standards.order.push("nfpa".into());
     assert_eq!(prj.resolve("plot_frame", "user:k"), Some(Resolved { standard: "nfpa", pinned: true }));
-    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame, |f| &f.name)[0].title_block, "nfpa");
+    assert_eq!(prj.resolved_items("plot_frame", |s| s.plot_frame)[0].title_block, "nfpa");
 }
 
 #[test]
@@ -417,4 +452,46 @@ fn the_items_of_a_standard_are_kept_on_a_save() {
     for (what, library) in held {
         kept(what, library);
     }
+}
+
+#[test]
+fn every_held_kind_goes_through_the_one_table() {
+    let mut sentences = BTreeSet::new();
+    for kind in HELD {
+        let key = key_of(kind);
+        let lib = library("acme");
+        let keys = lib.shelf().keys();
+        assert_eq!(keys.iter().find(|(k, _)| *k == kind).map(|(_, keys)| keys.iter().map(|k| k.to_string()).collect::<Vec<_>>()), Some(vec![key.to_string()]), "{kind}: keys");
+        assert!(lib.shelf().has(kind, key) && !lib.shelf().has(kind, "") && lib.shelf().holds(kind), "{kind}: has and holds");
+        let item = lib.shelf().item(kind, key).unwrap().unwrap_or_else(|| panic!("{kind}: item"));
+        assert_eq!(lib.shelf().item(kind, "nowhere").unwrap(), None, "{kind}");
+
+        // The item alone in another standard, replaced, merged with one of the same key, taken out.
+        let mut other = Library::default();
+        other.put(kind, key, Some(item.clone())).unwrap();
+        other.put(kind, key, Some(item.clone())).unwrap();
+        assert_eq!(other.shelf().keys().iter().map(|(_, keys)| keys.len()).sum::<usize>(), 1, "{kind}: put replaces");
+        assert_eq!(other.shelf().item(kind, key).unwrap(), Some(item), "{kind}: put and item");
+        assert!(!other.is_empty(), "{kind}: is_empty");
+        let (alone, mut merged) = (other.clone(), other.clone());
+        merged.absorb(library("later"));
+        assert_eq!(merged.shelf().item(kind, key).unwrap(), alone.shelf().item(kind, key).unwrap(), "{kind}: the first library wins");
+        assert!(HELD.iter().all(|k| merged.shelf().holds(k)), "{kind}: the other kinds are taken");
+        assert!(serde_json::to_value(&other).unwrap().get(kind).is_some(), "{kind}: the file names the field as the kind");
+        other.put(kind, key, None).unwrap();
+        assert!(other.is_empty(), "{kind}: taken out");
+
+        let mut prj = Project::default();
+        prj.standards.order = vec!["acme".into()];
+        prj.standards.libraries.insert("acme".into(), alone);
+        prj.standards.pins.entry(kind.into()).or_default().insert(key.into(), "acme".into());
+        // Each kind has a sentence of its own.
+        let refused = prj.refuse_shadowed(kind, key).unwrap_err();
+        assert!(sentences.insert(refused.replace(key, "")), "{kind}: {refused}");
+        prj.standards.kinds.insert(kind.into(), vec!["acme".into()]);
+        prj.standards.forget(&[kind]);
+        assert_eq!(prj.standards, Standards { order: vec!["acme".into()], ..Default::default() }, "{kind}: forget");
+    }
+    assert!(Library::default().put("part", "x", None).is_err());
+    assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::lists_kind(k)));
 }

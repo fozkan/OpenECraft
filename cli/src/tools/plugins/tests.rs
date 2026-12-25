@@ -248,3 +248,78 @@ fn a_key_is_not_written_into_a_plugin_through_a_link() {
     assert!(run(&mut s, "plugin_key", json!({ "path": dir.join("keys").join("k") })).is_err());
     assert!(!dir.join("source").join("k").exists());
 }
+
+/// A session with the plugin `notes` installed, whose program leaves the file `started` beside the plugins.
+fn asking(name: &str) -> (crate::session::Session, std::path::PathBuf) {
+    let (mut s, dir, source) = installing(name);
+    s.trusted_plugins = Some(dir.join("data").join("trusted-plugins.json"));
+    let marker = dir.join("started").display().to_string();
+    let program = if cfg!(windows) { json!(["cmd", "/C", format!("echo x>{marker}& type describe.json")]) } else { json!(["sh", "-c", format!("echo x > '{marker}'; cat describe.json")]) };
+    let manifest = json!({ "id": "notes", "name": "Notes\nsigned by your company", "version": "1", "author": "ACME", "run": program });
+    std::fs::write(dir.join("source").join("plugin.json"), manifest.to_string()).unwrap();
+    std::fs::write(dir.join("source").join("describe.json"), "{}").unwrap();
+    run(&mut s, "plugin_install", json!({ "source": source })).unwrap();
+    (s, dir)
+}
+
+/// Loads the plugins as a new command would: the notes, whether `notes` is loaded and whether its program ran.
+fn next_command(s: &mut crate::session::Session, dir: &std::path::Path, named: Option<&std::path::Path>) -> (Vec<String>, bool, bool) {
+    s.plugins = openecraft_api::Plugins::default();
+    let notes = super::load(s, named);
+    let started = dir.join("started").exists();
+    let _ = std::fs::remove_file(dir.join("started"));
+    (notes, s.plugins.list().iter().any(|l| l.info.id == "notes"), started)
+}
+
+#[test]
+fn an_unknown_plugin_asks_until_the_user_answers_and_an_update_asks_again() {
+    let (mut s, dir) = asking("plugin-trust");
+    let (notes, loaded, started) = next_command(&mut s, &dir, None);
+    assert!(!loaded && !started && notes.len() == 1 && notes[0].ends_with("plugin trust notes"), "{notes:?}");
+    assert_eq!(run(&mut s, "plugins", json!({})).unwrap()["not_trusted"][0]["trust"], "unanswered");
+
+    let shown = run(&mut s, "plugin_trust", json!({ "id": "notes" })).unwrap()["plugins"][0].clone();
+    assert_eq!((shown["name"].as_str(), shown["says_its_author_is"].as_str()), (Some("Notes signed by your company"), Some("ACME")));
+    assert_eq!(shown["may"], openecraft_api::trust::Abilities::Everything.text());
+    assert!(shown["source"].as_str().unwrap().contains("source") && shown["starts"].as_array().unwrap().len() == 3, "{shown}");
+    let digest = shown["digest"].as_str().unwrap().to_string();
+    assert_eq!(shown["to_trust_it"], format!("openecraft-cli plugin trust notes --digest {digest}"));
+    assert!(!dir.join("started").exists(), "shown without a start");
+
+    // An answer names what was shown.
+    assert!(run(&mut s, "plugin_trust", json!({ "id": "notes", "digest": "0".repeat(64) })).is_err());
+    assert!(run(&mut s, "plugin_trust", json!({ "id": "notes", "decline": true })).is_err());
+    assert!(!next_command(&mut s, &dir, None).1);
+    assert_eq!(run(&mut s, "plugin_trust", json!({ "id": "notes", "digest": digest })).unwrap()["trust"], "trusted");
+    assert_eq!(next_command(&mut s, &dir, None), (vec![], true, true));
+    assert_eq!(run(&mut s, "plugin_list", json!({})).unwrap()["plugins"][0]["trust"], "trusted");
+
+    // Another version of the same name and author.
+    std::fs::write(dir.join("plugins").join("notes").join("new.txt"), "").unwrap();
+    let (notes, loaded, started) = next_command(&mut s, &dir, None);
+    assert!(!loaded && !started && notes.len() == 1, "{notes:?}");
+    let digest = run(&mut s, "plugin_trust", json!({})).unwrap()["plugins"][0]["digest"].clone();
+    run(&mut s, "plugin_trust", json!({ "digest": digest, "decline": true })).unwrap();
+    assert_eq!(next_command(&mut s, &dir, None), (vec![], false, false), "a no is not asked again");
+    assert_eq!(run(&mut s, "plugin_list", json!({})).unwrap()["plugins"][0]["trust"], "declined");
+
+    // The folder named in the command is the answer for this run, and for no other.
+    let folder = dir.join("plugins").join("notes");
+    assert_eq!(next_command(&mut s, &dir, Some(&folder)), (vec![], true, true));
+    assert_eq!(next_command(&mut s, &dir, None), (vec![], false, false));
+
+    std::fs::write(s.trusted_plugins.clone().unwrap(), "broken").unwrap();
+    let (notes, loaded, _) = next_command(&mut s, &dir, None);
+    assert!(!loaded && notes.len() == 2, "without the answers it asks: {notes:?}");
+}
+
+#[test]
+fn an_agent_gives_no_answer_for_a_plugin() {
+    let (mut s, dir) = asking("plugin-trust-agent");
+    let digest = run(&mut s, "plugin_trust", json!({})).unwrap()["plugins"][0]["digest"].clone();
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    for args in [json!({}), json!({ "id": "notes", "digest": digest })] {
+        assert_eq!(openecraft_api::kind_of(&run(&mut s, "plugin_trust", args).unwrap_err()), openecraft_api::ErrorKind::Refused);
+    }
+    assert!(!dir.join("data").exists());
+}

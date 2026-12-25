@@ -270,18 +270,26 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   definición de función, uno suministrado) o cuyo segmento de puntos de conexión difiere
   de los puntos de conexión del elemento, y la comprobación `item_numbers` informa de un
   número así escrito a mano en los archivos.
-- **Normas**: un proyecto lista sus normas en un orden, y los marcos, las macros 3D, las
-  plantillas de página y la tabla de estilos de trazado se buscan por su clave en la primera
-  norma que los tiene, hasta General (los demás elementos de biblioteca son por ahora solo
-  de General). `set_standards --order "acme, nfpa"` establece la lista (`--kind plot_frame`
+- **Normas**: un proyecto lista sus normas en un orden, y los marcos, los cajetines, los
+  formularios, esquemas y definiciones de informe, las macros 3D, las plantillas de página, la tabla de estilos de trazado, las tablas de
+  sustitución globales, los esquemas de marcado, los esquemas de importación y los perfiles de exportación se buscan por su clave en la
+  primera norma que los tiene, hasta General. Los artículos, las propiedades, las definiciones
+  de función y otros siete tipos siguen siendo solo de General, porque pertenecen a la
+  instalación y no a una forma de dibujarla (`general_only` de `list_standards`); los demás
+  seguirán. `set_standards --order "acme, nfpa"` establece la lista (`--kind plot_frame`
   una lista propia de un tipo, `--order general` solo General para él), `list_standards` la
   muestra con los elementos fijados y cuántos elementos tiene cada norma, `copy_library_item
   --kind plot_frame --key "Client A3" --standard acme` copia un elemento en una norma (la
-  clave es su nombre, `project` para la tabla de estilos de trazado) y `remove_library_item`
+  clave es su nombre, `project` para la tabla de estilos de trazado, el nombre del informe
+  para su formulario, `device_list/Compact` para un esquema de informe) y `remove_library_item`
   lo quita, `pin_library_item` mantiene un elemento con una norma de su lista sea lo que sea
-  lo que esté delante y `resolve_library_item` dice de dónde viene una clave. Un elemento
-  que una norma oculta no se edita en el proyecto: el cambio se rechaza. La comprobación
-  `standards` lista los marcos de las páginas tomados de una norma más abajo en la lista que
+  lo que esté delante y `resolve_library_item` dice de dónde viene una clave. Los comandos que
+  cambian las normas responden con `changed`: los marcos, cajetines, formularios, esquemas y
+  definiciones de informe, las tablas de sustitución de los formatos y el esquema de marcado elegido que difieren, con sus páginas, cuáles de ellas están liberadas (también cambian) y sus
+  bloques de informe. Un cambio que dejaría una página sin su marco, su cajetín, su esquema de informe o su
+  definición de informe, un formato sin su tabla de sustitución o el marcado sin el esquema de marcado elegido se rechaza. Un elemento que una norma oculta no se edita en el proyecto: el cambio se rechaza. La comprobación
+  `standards` lista los marcos, cajetines, formularios, esquemas y definiciones de informe
+  de las páginas, las tablas de sustitución de los formatos y el esquema de marcado elegido tomados de una norma más abajo en la lista que
   la primera que tiene su tipo. Los nombres de normas son nombres de carpeta: letras,
   dígitos, `_`, `-` y `.`, en minúsculas (`ACME` pasa a ser `acme`, también en un archivo);
   un elemento solo se copia en una norma de la lista de su tipo. Un proyecto sin lista
@@ -704,13 +712,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `canonical`), una imagen o un modelo 3D dentro del archivo de artículo en lugar de al
   lado (`beside`), un archivo de artículo en el lugar de un modelo 3D (`clash`), una entrada de variante que no se puede leer o una ID repetida (`variant`), los
   archivos que no pertenecen a ningún artículo (`stray`), los artículos que el servidor de
-  artículos rechazaría (`part`), los números de artículo dados dos veces o con otras
+  artículos rechazaría (`part`), los números de
+  artículo dados dos veces o con otras
   mayúsculas (`duplicate`, `number_case`) y dos números que compartirían un archivo
   (`file_clash`); falla si hay alguno, con los hallazgos en JSON
   en la última línea. Son avisos los valores que no encajan entre sí, una corriente muy
-  superior a la potencia dividida por la tensión (`current_power`). `--check` muestra solo
-  los hallazgos de una comprobación. Una licencia ausente solo es un error con
-  `--shared true`, para artículos destinados a los artículos compartidos de OpenECraft.
+  superior a la potencia dividida por la tensión (`current_power`). Sin `--shared true`,
+  un número de pedido o de tipo ausente, un prefijo de fabricante que no es el código
+  conocido y un número de artículo que no es ese prefijo, un punto y el número de pedido
+  son avisos, para que los artículos propios puedan quedar incompletos. `--check` muestra
+  solo los hallazgos de una comprobación. Una licencia, un número de pedido o un número
+  de tipo ausente solo es un error con `--shared true`, para artículos destinados a los
+  artículos compartidos de OpenECraft.
 - `new_project --path` no sustituye un archivo existente salvo que se indique `overwrite`.
   `search_projects` busca en la carpeta actual salvo que se indique una base de datos o una
   carpeta.
@@ -903,7 +916,7 @@ plugins externos son programas en cualquier lenguaje que responden a peticiones 
 stdin / stdout:
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 

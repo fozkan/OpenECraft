@@ -173,7 +173,7 @@ fn the_settings_of_a_card_are_one_step_when_the_dragging_ends() {
     for start in [20, 24, 28] {
         let mut data = app.session.prj.plc_cards[&card].clone();
         data.start_byte = start;
-        app.plc_action(&ctx, Action::Card(card.clone(), data));
+        app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data)));
     }
     assert_eq!(app.session.history.rev, rev, "still open");
     app.session.commit(true);
@@ -194,7 +194,7 @@ fn a_new_start_byte_readdresses_the_points_of_the_card_in_the_same_step() {
     let before = labels(&app);
     let mut data = app.session.prj.plc_cards[&card].clone();
     data.start_byte += 40;
-    app.plc_action(&ctx, Action::Card(card.clone(), data));
+    app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data)));
     app.session.commit(true);
     assert_ne!(labels(&app), before);
     app.session.undo();
@@ -207,7 +207,7 @@ fn the_same_settings_again_are_no_edit() {
     app.session.commit(true);
     let rev = app.session.history.rev;
     let data = app.session.prj.plc_cards[&card].clone();
-    app.plc_action(&ctx, Action::Card(card.clone(), data));
+    app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data)));
     assert!(!app.session.has_open_ops());
     assert_eq!(app.session.history.rev, rev);
 }
@@ -219,7 +219,7 @@ fn a_card_taken_out_of_its_station_is_one_step_and_keeps_its_other_settings() {
     let before = app.session.prj.plc_cards[&card].clone();
     let mut data = before.clone();
     data.station = 0;
-    app.plc_action(&ctx, Action::Card(card.clone(), data));
+    app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data)));
     app.session.commit(true);
     let after = &app.session.prj.plc_cards[&card];
     assert_eq!(after.station, 0);
@@ -236,7 +236,7 @@ fn a_card_setting_that_readdresses_nothing_changes_only_the_cards() {
     let mut data = app.session.prj.plc_cards[&card].clone();
     data.description.push('x');
     data.rack_number = "3".into();
-    app.plc_action(&ctx, Action::Card(card.clone(), data.clone()));
+    app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data.clone())));
     app.session.commit(true);
     assert_eq!(app.session.prj.plc_cards[&card], data);
     assert_eq!(app.session.prj.pages, before.pages);
@@ -263,7 +263,7 @@ fn a_card_put_into_a_rockwell_station_with_a_new_slot_is_readdressed_as_set_card
     data.slot = "7".into();
     let mut expected = project(&app.session);
     openecraft_core::plc::set_card(&mut expected, &card, data.clone());
-    app.plc_action(&ctx, Action::Card(card.clone(), data));
+    app.plc_action(&ctx, Action::Card(card.clone(), Box::new(data)));
     app.session.commit(true);
     assert_eq!(app.session.prj.plc_cards, expected.plc_cards);
     assert_eq!(app.session.prj.pages, expected.pages);

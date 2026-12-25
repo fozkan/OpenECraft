@@ -335,3 +335,50 @@ fn every_reference_is_linked_where_it_is_drawn() {
         }
     }
 }
+
+#[test]
+fn a_back_end_without_links_draws_the_cross_reference_without_placing_them() {
+    #[derive(Default)]
+    struct Texts {
+        links: bool,
+        texts: Vec<String>,
+        measured: std::cell::Cell<usize>,
+        linked: usize,
+    }
+    impl Draw for Texts {
+        fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+        fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, _: bool) {}
+        fn circle(&mut self, _: P, _: f32, _: f32, _: Ink, _: bool) {}
+        fn text(&mut self, _: P, text: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {
+            self.texts.push(text.to_string());
+        }
+        fn link(&mut self, _: P, _: P, _: usize) {
+            self.linked += 1;
+        }
+        fn links(&self) -> bool {
+            self.links
+        }
+        fn measure(&self, part: &str, _: &str, size: f32) -> f32 {
+            self.measured.set(self.measured.get() + 1);
+            crate::text::drawn_width(part, size, false)
+        }
+    }
+    let mut prj = Project::default();
+    for name in ["2", "3", "4"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    for (page, id) in prj.pages.iter_mut().zip(100..) {
+        page.symbols.push(SymbolInst { id, ..point(0, false) });
+    }
+    let (def, idx) = (prj.symbol("intr").unwrap(), Index::build(&prj));
+    let drawn = |links: bool| {
+        let mut d = Texts { links, ..Default::default() };
+        draw_xref(&mut d, &prj, &idx, 0, &def, &prj.pages[0].symbols[0]);
+        d
+    };
+    let (with, without) = (drawn(true), drawn(false));
+    assert_eq!(with.texts, without.texts);
+    assert!(with.linked > 0);
+    assert_eq!((without.linked, without.measured.get()), (0, 0));
+}

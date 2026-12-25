@@ -90,7 +90,7 @@ pub fn builtin_macros(prj: &Project) -> Vec<PanelMacro> {
 
 /// All macros: the project's own and those of its standards, then the built-in ones.
 pub fn all_macros(prj: &Project) -> Vec<PanelMacro> {
-    let mut v: Vec<PanelMacro> = prj.resolved_items("macro", |s| s.macros, |m| &m.name).into_iter().cloned().collect();
+    let mut v: Vec<PanelMacro> = prj.resolved_items("macro", |s| s.macros).into_iter().cloned().collect();
     v.extend(builtin_macros(prj));
     v
 }
@@ -190,7 +190,11 @@ fn fill(prj: &mut Project, enc: usize, m: &PanelMacro, face: Face, at: P, group:
             it.set_tag(o.tag.clone());
             it.set_owner_device(o.owner_device.clone());
         } else if it.kind == ItemKind::Device {
-            let free = super::devices_to_place(prj).into_iter().find(|d| d.part == it.part && !taken.contains(&d.tag));
+            let waiting: Vec<_> = super::devices_to_place(prj).into_iter().filter(|d| d.part == it.part && !taken.contains(&d.tag)).collect();
+            // The device the item names, else the first one that no item names.
+            let named = waiting.iter().position(|d| d.tag == it.tag);
+            let at = named.or_else(|| waiting.iter().position(|d| m.items.iter().all(|o| o.tag != d.tag)));
+            let free = at.and_then(|at| waiting.into_iter().nth(at));
             match free {
                 Some(d) => {
                     taken.insert(d.tag.clone());

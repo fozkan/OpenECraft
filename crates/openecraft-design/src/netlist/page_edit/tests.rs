@@ -103,3 +103,53 @@ fn an_id_there_twice_is_left_to_the_netlist() {
     prj.pages[0].symbols[2].id = prj.pages[0].symbols[0].id;
     assert!(!same(&prj, |_| {}));
 }
+
+/// [`same_cored`] of the first page after `edit`, with the connection points `ends` of core rows and pre-planned points.
+fn same_cores(prj: &Project, ends: &[End], edit: impl FnOnce(&mut Project)) -> bool {
+    let mut now = prj.clone();
+    edit(&mut now);
+    same_cored(&now, &prj.pages[0], &now.pages[0], &ends.iter().copied().collect())
+}
+
+#[test]
+fn the_cores_are_kept_by_an_edit_beside_every_net_a_core_can_be_on() {
+    let prj = project();
+    assert!(same_cores(&prj, &[], |_| {}));
+    assert!(same_cores(&prj, &[], |now| move_second(now, 150.0)));
+    // -K3 moved, and wired to a device of its own: no net of a cable.
+    assert!(same_cores(&prj, &[], |now| now.pages[0].symbols[2].pos.x = 230.0));
+    assert!(same_cores(&prj, &[], |now| {
+        let device = symbol(now, "coil", p(300.0, 70.0), 0, "-K5");
+        let (a, b) = (first_pin(now, 2), first_pin(now, device));
+        wire(now, a, b, "");
+    }));
+    // What the wires of the cable join, as `same_connections` sees it.
+    assert!(!same_cores(&prj, &[], |now| now.pages[0].symbols[1].pos.x = 150.0));
+    assert!(!same_cores(&prj, &[], |now| now.pages[0].wires[0].set_cable("-W2")));
+}
+
+#[test]
+fn an_edit_of_a_core_row_end_a_potential_or_a_pre_planned_point_is_seen() {
+    let prj = project();
+    let k3 = (prj.pages[0].symbols[2].id, 0);
+    // A core row carries a connection of -K3: moving it off its place may change it.
+    let wired = |now: &mut Project| {
+        let device = symbol(now, "coil", p(300.0, 70.0), 0, "-K5");
+        let (a, b) = (first_pin(now, 2), first_pin(now, device));
+        wire(now, a, b, "");
+    };
+    assert!(!same_cores(&prj, &[k3], wired));
+    // A potential joins the other places of it, which may be on a cable.
+    let at = |now: &mut Project| {
+        let pot = symbol(now, "pot_24", p(220.0, 30.0), 3, "");
+        now.pages[0].symbols[pot].label = "+24V".into();
+        let (a, b) = (first_pin(now, pot), first_pin(now, 2));
+        wire(now, a, b, "");
+    };
+    assert!(!same_cores(&prj, &[], at));
+    // A pre-planned point added.
+    assert!(!same_cores(&prj, &[], |now| {
+        let id = now.new_id();
+        now.pages[0].conn_defs.push(crate::model::ConnDef { id, ..Default::default() });
+    }));
+}

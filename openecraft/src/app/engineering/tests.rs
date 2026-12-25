@@ -129,7 +129,7 @@ fn showing_a_scheme_selected_by_a_name_with_blanks_around_it_writes_nothing() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     let mut prj = openecraft_core::sample::demo_project();
-    let base = marking::scheme(&prj.marking, None).unwrap_or_default();
+    let base = marking::scheme(&prj, None).unwrap_or_default();
     prj.marking.schemes.push(marking::Scheme { name: " Mine".into(), ..base });
     prj.marking.scheme = " Mine".into();
     app.session = crate::session::Session::new(prj, None);

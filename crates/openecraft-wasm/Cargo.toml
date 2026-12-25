@@ -1,0 +1,13 @@
+[package]
+name = "openecraft-wasm"
+version.workspace = true
+edition = "2021"
+description = "Sandbox of the WASM plugins of OpENECraft: a module answers a request within limits of fuel and memory, without files, network or clock"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+# `deterministic`: a NaN has the same bits on every computer. `auto-dispatch`: the fast loop where the target allows it.
+wasmi = { version = "2.0.6", default-features = false, features = ["std", "stable", "validate", "auto-dispatch", "deterministic"] }
+
+[dev-dependencies]
+wat = "1"

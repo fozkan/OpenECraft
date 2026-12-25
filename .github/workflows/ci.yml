@@ -381,6 +381,10 @@ jobs:
       - run: node openecraft/opfs-test.js
       - run: trunk build --release
         working-directory: openecraft
+      # The check job of the built editor in the runner's headless Chrome (roadmap 1.6):
+      # the page draws its frames while the worker checks, and Cancel stops the job in
+      # less than 100 ms.
+      - run: node openecraft/jobs-test.js
       - run: trunk build --release --public-url ./ --dist "$GITHUB_WORKSPACE/target/website-editor"
         working-directory: openecraft
       - run: trunk build --release

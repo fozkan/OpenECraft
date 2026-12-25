@@ -302,7 +302,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             param("path", Kind::Str, tr_const!("Parts folder or catalog file (JSON)")),
             optional("check", Kind::Str, tr_const!("Only the findings of this check: part, duplicate, number_case, file_clash, current_power, read, file_name, canonical, beside, clash or stray")).no_file(),
-            optional("shared", Kind::Bool, tr_const!("The parts are meant for the shared parts of OpenECraft: each needs its licence")),
+            optional("shared", Kind::Bool, tr_const!("The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number")),
         ],
         needs_project: false,
         run: check_parts,

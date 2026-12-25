@@ -919,9 +919,6 @@ pub fn field_text(s: &SymbolInst, kind: FieldKind, notation: Option<&crate::stru
     }
 }
 
-/// Symbol graphics, with or without the label fields (`labels`). Graphics with a colour
-/// of their own keep it in the line and frame inks (a coloured logo in the artwork of a
-/// plot frame), not when highlighted or greyed.
 /// A polygon of a symbol with its outline in `pen` and its fill. One with a fill in the colour of its outline is a single
 /// polygon, its outline solid.
 #[allow(clippy::too_many_arguments)]
@@ -946,6 +943,9 @@ fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink
     }
 }
 
+/// Symbol graphics, with or without the label fields (`labels`). Graphics with a colour
+/// of their own keep it in the line and frame inks (a coloured logo in the artwork of a
+/// plot frame), not when highlighted or greyed.
 fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: Ink, (property, refs, pictures, notation): Resolve, labels: bool) {
     let tf = |q: P| s.pos + q.transform(s.rot, s.mirror);
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
@@ -970,14 +970,15 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                     d.circle(c, *r, width, pen, *fill);
                     continue;
                 }
-                let ring: Vec<P> = (0..72).map(|i| c + p(*r, 0.0).turned(i as f32 * 5.0)).collect();
+                // A circle, not a polygon: the DXF export of a page fills it.
                 if *fill {
-                    d.poly(&ring, true, 0.0, own(&paint.fill_color.or(*color), ink), true);
+                    d.circle(c, *r, 0.0, own(&paint.fill_color.or(*color), ink), true);
                 }
                 if *fill && paint.no_stroke {
                     continue;
                 }
                 if *dashed {
+                    let ring: Vec<P> = (0..72).map(|i| c + p(*r, 0.0).turned(i as f32 * 5.0)).collect();
                     patterned(d, &ring, true, width, pen, 2.5, &[(0.0, 1.5)]);
                 } else {
                     d.circle(c, *r, width, pen, false);

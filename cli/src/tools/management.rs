@@ -273,7 +273,7 @@ fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> 
     }
     let mut files: Vec<PathBuf> = a.str("files").unwrap_or_default().split(';').map(str::trim).filter(|s| !s.is_empty()).map(PathBuf::from).collect();
     if let Some(folder) = a.str("folder") {
-        files.extend(project_files(Path::new(folder))?);
+        files.extend(project_files(Path::new(folder))?.into_iter().filter(|f| open_to(s, f)));
     }
     if files.is_empty() {
         return Err(tr("Pass files or a folder").into());
@@ -354,8 +354,8 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
         };
         openecraft_api::params::check(entry.params(), &openecraft_api::builtin::current_names(name, &args)).map_err(|e| openecraft_api::coded(openecraft_api::kind_of(&e), tr_fmt!("Step {} ({}): {}", i, name, e)))?;
         // The steps name their files as they would alone; the scheme of `check` when the project it may name is open.
-        if let Some(root) = s.mcp_root.as_ref().filter(|_| name != "check") {
-            crate::mcp::confine_call(root, None, name, entry.params(), &mut args)?;
+        if let Some(limits) = s.mcp_limits().filter(|_| name != "check") {
+            crate::mcp::confine_call(&limits, None, name, entry.params(), &mut args)?;
         }
         out.push((name.to_string(), args));
     }
@@ -369,7 +369,7 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
     // different subfolders keep their own.
     let mut files: Vec<(PathBuf, PathBuf)> = a.str("files").unwrap_or_default().split(';').map(str::trim).filter(|f| !f.is_empty()).map(|f| (PathBuf::from(f), PathBuf::from(Path::new(f).file_name().unwrap_or_default()))).collect();
     if let Some(folder) = a.str("folder").filter(|f| !f.trim().is_empty()) {
-        files.extend(run_files(Path::new(folder))?);
+        files.extend(run_files(Path::new(folder))?.into_iter().filter(|(f, _)| open_to(s, f)));
     }
     if files.is_empty() {
         return Err(tr("Pass files or a folder").into());
@@ -426,6 +426,12 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
+/// Whether the file found in a folder may be changed: an agent names no file in the folders of the plugins, so one
+/// that names a folder around them does not reach those files either.
+fn open_to(s: &Session, file: &Path) -> bool {
+    s.mcp_limits().is_none_or(|limits| !limits.keeps(file))
+}
+
 /// The projects of `folder` and its subfolders for `run_script`, with their paths in it; not the kept originals of
 /// upgraded projects (`.bak`), hidden folders (`.git`, `.cache`) and archives, which are not written back.
 fn run_files(folder: &Path) -> Result<Vec<(PathBuf, PathBuf)>, String> {
@@ -465,8 +471,8 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], upgrade: bool)
                 return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("The file name {} cannot name the files of the steps", project)));
             }
             // The files named after the project and those of the steps of a batch stay in the folder of the MCP server too.
-            if let Some(root) = run.mcp_root.clone() {
-                crate::mcp::confine_files(run, &root, name, &mut args)?;
+            if let Some(limits) = run.mcp_limits() {
+                crate::mcp::confine_files(run, &limits, name, &mut args)?;
             }
             answers.push(super::call(run, entry, &args)?);
             log.push(format!("{name}: ok"));

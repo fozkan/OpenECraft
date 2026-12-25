@@ -62,7 +62,7 @@ and the plan (`docs/roadmap/`). `docs/archive/` holds finished plans: do not rea
   - `openecraft-shell`, `openecraft-session` and `openecraft-canvas` hold what the
     editor and the website both run: a view of the editor the website is to show
     moves there instead of being copied. They must not depend on an application crate.
-  - `openecraft-api` depends only on `openecraft-core`, `openecraft-i18n`, `serde` and
+  - `openecraft-api` depends only on `openecraft-core`, `openecraft-i18n`, `openecraft-wasm`, `serde` and
     `serde_json`: no UI, no application crate, no `cfg(target_arch)` branches.
 - API types and request paths of the parts server live in `openecraft_parts::api`, the requests in
   `openecraft-client`; change server and client together. The same holds for the project server with

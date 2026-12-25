@@ -2,7 +2,8 @@
 //! three levels, the most specific first. A table written in the format is the local level
 //! (a list of pairs, see `format_lang`); the tables of the project (`Library::project_replacements`)
 //! come next and the global ones (`Library::replacements`, which travel with the property
-//! library file) last. A project table may fall back to the global one of the same name for the
+//! library file) last, each as the first standard of the project that has it writes it
+//! (`Project::library_table`, roadmap 3.6). A project table may fall back to the global one of the same name for the
 //! values it does not list; a value no table lists stays as it is.
 //!
 //! A table a format names with a text literal is in use: it cannot be removed while it is
@@ -11,7 +12,9 @@
 
 use crate::format_lang;
 use crate::model::properties::{Library, ReplacementTable};
+use crate::model::Project;
 use openecraft_i18n::tr_fmt;
+use std::collections::BTreeSet;
 
 /// Where a table is kept.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -66,12 +69,17 @@ fn entry(table: &ReplacementTable, key: &str) -> Option<String> {
     table.entries.iter().find(|e| e.value == key).map(|e| e.text.clone())
 }
 
+/// Whether a format finds a table of this name: the project's, or a global one of its standards.
+pub fn exists(prj: &Project, name: &str) -> bool {
+    find(&prj.property_db, Level::Project, name).is_some() || prj.library_table(name).is_some()
+}
+
 /// What the tables of the model give a key: the project's table of this name first, then
-/// the global one when the project has none or its table falls back. `Err(NoTable)`: no table of
+/// the global one of its standards when the project has none or its table falls back. `Err(NoTable)`: no table of
 /// that name at any level; `Ok(None)`: the table does not list the key.
-pub fn lookup(db: &Library, name: &str, key: &str) -> Result<Option<String>, NoTable> {
-    let global = || find(db, Level::Global, name);
-    match find(db, Level::Project, name) {
+pub fn lookup(prj: &Project, name: &str, key: &str) -> Result<Option<String>, NoTable> {
+    let global = || prj.library_table(name);
+    match find(&prj.property_db, Level::Project, name) {
         Some(t) => match entry(t, key) {
             Some(to) => Ok(Some(to)),
             None if t.fallback => Ok(global().and_then(|g| entry(g, key))),
@@ -102,34 +110,59 @@ pub fn define(db: &mut Library, level: Level, table: ReplacementTable) -> Result
     Ok(())
 }
 
-/// The tables the formats of the definitions name with a text literal, with the keys of the
-/// properties that name them: a table, then a property, in the order of the definitions.
-pub fn used(db: &Library) -> Vec<(String, String)> {
+/// The tables the formats name with a text literal, with the keys of the properties and the names of the report
+/// definitions (as the standards of the project have them) and view definitions that name them: a table, then who
+/// names it, in the order of the definitions.
+pub fn used(prj: &Project) -> Vec<(String, String)> {
+    let properties = prj.property_db.properties.iter().map(|d| (&d.key, &d.format.text));
+    let reports = prj.resolved_items("report_definition", |s| s.report_definition).into_iter().flat_map(|d| d.formats().map(move |f| (&d.name, f)));
+    let views = prj.forms.view_defs.iter().flat_map(|v| v.formats().map(move |f| (&v.name, f)));
     let mut out = Vec::new();
-    for d in db.properties.iter().filter(|d| !d.format.is_empty()) {
-        let Ok(tree) = super::parse(&d.format.text) else { continue };
+    // Few formats name a table: the others are not parsed.
+    for (owner, text) in properties.chain(reports).chain(views).filter(|(_, text)| text.contains("replace")) {
+        let Ok(tree) = super::parse(text) else { continue };
         for table in format_lang::replacement_tables(&tree) {
-            out.push((table, d.key.clone()));
+            let found = (table, owner.clone());
+            if !out.contains(&found) {
+                out.push(found);
+            }
         }
     }
     out
 }
 
+/// The names of the global tables the formats read ([`used`]): not one the project's own table hides whole.
+pub fn used_global(prj: &Project) -> BTreeSet<String> {
+    let hidden = |name: &str| find(&prj.property_db, Level::Project, name).is_some_and(|t| !t.fallback);
+    used(prj).into_iter().map(|(table, _)| table).filter(|t| !hidden(t)).collect()
+}
+
 /// Removes the table of this name at a level; returns the number of entries it had. A table
-/// a format names is kept as long as no table of that name stays at the other level.
-pub fn remove(db: &mut Library, level: Level, name: &str) -> Result<usize, String> {
-    let Some(at) = at(db, level).iter().position(|t| t.name == name) else {
+/// a format names is kept as long as no table of that name stays at the other level or in a standard; a global one
+/// a standard shadows is not removed.
+pub fn remove(prj: &mut Project, level: Level, name: &str) -> Result<usize, String> {
+    if level == Level::Global {
+        prj.refuse_shadowed("table", name)?;
+    }
+    let Some(at) = at(&prj.property_db, level).iter().position(|t| t.name == name) else {
         return Err(tr_fmt!("No {} replacement table {}", level.key(), name));
     };
-    let other = if level == Level::Project { Level::Global } else { Level::Project };
-    if find(db, other, name).is_none() {
-        let mut readers: Vec<String> = used(db).into_iter().filter(|(t, _)| t == name).map(|(_, key)| key).collect();
+    let stays = match level {
+        Level::Project => prj.library_table(name).is_some(),
+        Level::Global => find(&prj.property_db, Level::Project, name).is_some() || prj.in_other_standard("table", name),
+    };
+    if !stays {
+        let mut readers: Vec<String> = used(prj).into_iter().filter(|(t, _)| t == name).map(|(_, key)| key).collect();
         readers.dedup();
         if !readers.is_empty() {
             return Err(tr_fmt!("The replacement table {} is used by the format of {}", name, readers.join(", ")));
         }
     }
-    Ok(at_mut(db, level).remove(at).entries.len())
+    let n = at_mut(&mut prj.property_db, level).remove(at).entries.len();
+    if level == Level::Global {
+        prj.drop_general_pin("table", name);
+    }
+    Ok(n)
 }
 
 #[cfg(test)]

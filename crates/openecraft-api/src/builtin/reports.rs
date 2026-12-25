@@ -8,6 +8,7 @@ use super::common::{report_named, section_id};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::forms::{self, ReportDef, ReportForm, ReportScheme};
+use openecraft_core::model::standards::scheme_key;
 use openecraft_core::model::{Page, PageKind, Project};
 use openecraft_core::report_blocks::{self, BlockLevel, ReportBlock};
 use openecraft_core::structure::Aspect;
@@ -178,7 +179,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "list_report_definitions",
         help: tr_const!("Lists the report definitions stored in the project"),
         params: &[],
-        run: |c, _| Ok(json!(c.project().forms.report_defs)),
+        run: |c, _| list_report_definitions(c.project()),
     },
     CtxSpec {
         name: "delete_report",
@@ -187,6 +188,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: delete_report,
     },
 ];
+
+/// The definitions with the standard each comes from.
+fn list_report_definitions(prj: &Project) -> Result<Value, String> {
+    let one = |d: &ReportDef| {
+        let mut v = serde_json::to_value(d).map_err(|e| e.to_string())?;
+        v["standard"] = json!(prj.resolve("report_definition", &d.name).map(|r| r.standard));
+        Ok(v)
+    };
+    forms::report_definitions(prj).into_iter().map(one).collect::<Result<Vec<_>, String>>().map(Value::Array)
+}
 
 /// Stores a definition after running it once, so that one which does not parse or names an
 /// unknown property is refused before it is kept.
@@ -224,18 +235,25 @@ pub fn check_item(prj: &Project, def: &ReportDef) -> Result<(), String> {
 
 /// Stores a checked definition in the place of the one named `replacing` (`define_report`, the report designer):
 /// that one renamed and changed, else a definition of the same name, else a new one at the end. Another
-/// definition of the new name is refused, and so is renaming one that report blocks or pages use.
+/// definition of the new name is refused, and so are renaming one that report blocks or pages use and one a standard
+/// shadows ([`Project::refuse_shadowed`]).
 pub fn store_definition(prj: &mut Project, replacing: &str, def: ReportDef) -> Result<(), String> {
+    prj.refuse_shadowed("report_definition", &def.name)?;
     if def.name != replacing && prj.forms.report_defs.iter().any(|d| d.name == replacing) {
+        prj.refuse_shadowed("report_definition", replacing)?;
         unused(prj, replacing)?;
     }
     let defs = &mut prj.forms.report_defs;
     if def.name != replacing && defs.iter().any(|d| d.name == def.name) {
         return Err(tr_fmt!("A report definition named {} exists already", def.name));
     }
+    let name = def.name.clone();
     match defs.iter().position(|d| d.name == replacing).or_else(|| defs.iter().position(|d| d.name == def.name)) {
         Some(i) => defs[i] = def,
         None => defs.push(def),
+    }
+    if name != replacing {
+        prj.move_pin("report_definition", replacing, &name);
     }
     Ok(())
 }
@@ -271,11 +289,16 @@ fn unused(prj: &Project, name: &str) -> Result<(), String> {
     }
 }
 
-/// Deletes the definition `name` (`delete_report`, the report designer); one that report blocks or pages use is refused.
+/// Deletes the project's definition `name` (`delete_report`, the report designer); one that report blocks or pages use
+/// is refused unless a standard has one of the name, which they take then, and so is one a standard shadows.
 pub fn delete_definition(prj: &mut Project, name: &str) -> Result<(), String> {
-    unused(prj, name)?;
+    prj.refuse_shadowed("report_definition", name)?;
+    if !prj.in_other_standard("report_definition", name) {
+        unused(prj, name)?;
+    }
     let i = prj.forms.report_defs.iter().position(|d| d.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No report definition named {}", name)))?;
     prj.forms.report_defs.remove(i);
+    prj.drop_general_pin("report_definition", name);
     Ok(())
 }
 
@@ -376,6 +399,7 @@ fn set_report_scheme(ctx: &mut Ctx, a: &Args, list: &ReportList) -> Result<Value
     let form: ReportForm = serde_json::from_value(a.value("form").cloned().unwrap_or_default()).map_err(|e| tr_fmt!("Invalid form: {}", e))?;
     let scheme = ReportScheme { name: name.clone(), kind, form: form.clone() };
     let mut out = ctx.edit(|prj| {
+        prj.refuse_shadowed("report_scheme", &scheme_key(kind, &name))?;
         match prj.forms.schemes.iter_mut().find(|s| s.kind == kind && s.name == name) {
             Some(s) => *s = scheme,
             None => prj.forms.schemes.push(scheme),
@@ -464,8 +488,10 @@ fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let before = a.str("before").map(str::trim).filter(|b| !b.is_empty());
     ctx.edit(|prj| {
         let form = if scheme.is_empty() {
+            prj.refuse_shadowed("report_form", id.as_str())?;
             prj.forms.reports.entry(id).or_default()
         } else {
+            prj.refuse_shadowed("report_scheme", &scheme_key(id, &scheme))?;
             &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report scheme: {}", scheme)))?.form
         };
         forms::move_report_column(form, &table, a.req("column").trim(), before)?;
@@ -478,7 +504,8 @@ fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn list_report_schemes(prj: &Project, _: &Args) -> Result<Value, String> {
-    Ok(Value::Array(prj.forms.schemes.iter().map(|s| json!({ "name": s.name, "kind": s.kind.as_str(), "form": s.form })).collect()))
+    let standard = |s: &ReportScheme| prj.resolve("report_scheme", &scheme_key(s.kind, &s.name)).map(|r| r.standard);
+    Ok(Value::Array(forms::schemes(prj).into_iter().map(|s| json!({ "name": s.name, "kind": s.kind.as_str(), "standard": standard(s), "form": s.form })).collect()))
 }
 
 fn report_page(prj: &Project, a: &Args) -> Result<(usize, openecraft_core::model::ReportId), String> {

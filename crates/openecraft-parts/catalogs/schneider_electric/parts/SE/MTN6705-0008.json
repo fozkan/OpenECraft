@@ -1,0 +1,85 @@
+{
+  "id": "7fa9e773cb0acf85df30598eb9091fdf",
+  "name": "SE.MTN6705-0008",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.MTN6705-0008",
+  "item": {
+    "number": "SE.MTN6705-0008",
+    "type_number": "SpaceLogic KNX Switch/Blind master",
+    "order_number": "MTN6705-0008",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "SpaceLogic KNX switch actuator 8-channel / blind actuator 4-channel, 16 A AC1, DIN rail",
+    "note": "Contact designations are the channel order, not the device marking.",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX actuator",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "250 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Bus: KNX\nChannels: 8",
+    "certificates": "",
+    "datasheet": "",
+    "width": 0,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX-",
+        "description": "KNX bus"
+      },
+      {
+        "kind": "No",
+        "pins": "1 2",
+        "description": "Channel A"
+      },
+      {
+        "kind": "No",
+        "pins": "3 4",
+        "description": "Channel B"
+      },
+      {
+        "kind": "No",
+        "pins": "5 6",
+        "description": "Channel C"
+      },
+      {
+        "kind": "No",
+        "pins": "7 8",
+        "description": "Channel D"
+      },
+      {
+        "kind": "No",
+        "pins": "9 10",
+        "description": "Channel E"
+      },
+      {
+        "kind": "No",
+        "pins": "11 12",
+        "description": "Channel F"
+      },
+      {
+        "kind": "No",
+        "pins": "13 14",
+        "description": "Channel G"
+      },
+      {
+        "kind": "No",
+        "pins": "15 16",
+        "description": "Channel H"
+      }
+    ],
+    "accessories": []
+  }
+}

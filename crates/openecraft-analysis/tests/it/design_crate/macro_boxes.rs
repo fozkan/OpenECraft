@@ -279,3 +279,61 @@ fn an_updated_box_with_device_data_leaves_no_device_behind() {
     assert_eq!(prj.devices.get("-K2").unwrap().description, "Mine");
     assert_eq!(prj.next_tag("", "K"), "-K3");
 }
+
+#[test]
+fn a_box_of_a_further_representation_type_is_updated_from_that_type() {
+    use openecraft_core::macros::MacroRepresentation;
+    let (mut prj, mut lib) = setup();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(id, "100", "Overview", openecraft_core::model::PageKind::Overview));
+    let pi = prj.pages.len() - 1;
+    let mut m = lib.get("Unit").unwrap().clone();
+    let single = Clip { texts: vec![openecraft_core::model::TextItem { id: 1, text: "SINGLE".into(), size: 3.0, ..Default::default() }], ..Default::default() };
+    assert!(!m.set_representation(MacroRepresentation { kind: "single_line".into(), clip: single.clone(), ..Default::default() }).unwrap());
+    lib.upsert(m.clone());
+    let placed = m.for_page(&prj.pages[pi]);
+    assert_eq!(placed.representation_key(), "single_line");
+    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0));
+    assert_eq!(prj.pages[pi].texts.len(), 1);
+    let b = prj.pages[pi].macro_boxes[0].clone();
+    assert_eq!((b.representation.as_str(), state(&lib, &b)), ("single_line", State::Current));
+    // A change of the multi-line drawing leaves it current; one of the single-line drawing reaches it.
+    m.clip.texts.push(openecraft_core::model::TextItem { id: 2, text: "MULTI".into(), size: 3.0, ..Default::default() });
+    lib.upsert(m.clone());
+    assert_eq!(state(&lib, &b), State::Current);
+    let mut changed = single;
+    changed.texts[0].text = "SINGLE 2".into();
+    m.set_representation(MacroRepresentation { kind: "single_line".into(), clip: changed, ..Default::default() }).unwrap();
+    lib.upsert(m);
+    assert_eq!(state(&lib, &b), State::Outdated);
+    assert_eq!(update(&mut prj, &lib).updated, 1);
+    assert_eq!(prj.pages[pi].texts.iter().map(|t| t.text.as_str()).collect::<Vec<_>>(), ["SINGLE 2"]);
+}
+
+#[test]
+fn a_box_of_a_further_representation_type_is_saved_back_to_that_type() {
+    use openecraft_core::macros::MacroRepresentation;
+    let (mut prj, mut lib) = setup();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page::new(id, "100", "Overview", openecraft_core::model::PageKind::Overview));
+    let pi = prj.pages.len() - 1;
+    let mut m = lib.get("Unit").unwrap().clone();
+    let single = Clip { texts: vec![openecraft_core::model::TextItem { id: 1, text: "SINGLE".into(), size: 3.0, ..Default::default() }], ..Default::default() };
+    m.set_representation(MacroRepresentation { kind: "single_line".into(), clip: single, ..Default::default() }).unwrap();
+    lib.upsert(m.clone());
+    let placed = m.for_page(&prj.pages[pi]);
+    place(&mut prj, pi, &placed, &BTreeMap::new(), p(100.0, 100.0));
+    prj.pages[pi].texts[0].text = "EDITED".into();
+    let b = prj.pages[pi].macro_boxes[0].id;
+    save_to_library(&mut prj, pi, b, &mut lib).unwrap();
+    let saved = lib.get("Unit").unwrap();
+    assert_eq!(saved.clip, m.clip);
+    assert_eq!(saved.representation_keys(), ["multi_line", "single_line"]);
+    assert_eq!(saved.representations[0].clip.texts[0].text, "EDITED");
+    assert_eq!(state(&lib, &prj.pages[pi].macro_boxes[0]), State::Current);
+    // A box of the macro's own items leaves the further type.
+    place(&mut prj, pi - 1, &m, &BTreeMap::new(), p(50.0, 50.0));
+    let b = prj.pages[pi - 1].macro_boxes[0].id;
+    save_to_library(&mut prj, pi - 1, b, &mut lib).unwrap();
+    assert_eq!(lib.get("Unit").unwrap().representations[0].clip.texts[0].text, "EDITED");
+}

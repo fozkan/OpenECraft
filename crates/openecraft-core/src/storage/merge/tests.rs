@@ -1565,3 +1565,89 @@ fn crossings_two_branches_change_on_one_door_merge_by_their_id() {
     assert_eq!(merged.layout.enclosures[0].door_crossings, expected);
     assert!(ids.iter().all(|id| merged.object_ids().contains(id)));
 }
+
+/// The split files of `prj` as a version before format 2026.12.24 wrote them: the routes laid by hand beside the rules.
+fn with_points_beside_the_rules(prj: &Project) -> crate::storage::Files {
+    use serde_json::{json, Value};
+    let mut files = split(prj).unwrap();
+    let mut layout: Value = serde_json::from_slice(&files["data/layout.json"]).unwrap();
+    let (laid, rules): (Vec<Value>, Vec<Value>) = layout["route_rules"].as_array().unwrap().iter().cloned().partition(|r| r["steps"][0].get("point").is_some());
+    layout["controls"] = laid.iter().map(|r| json!({ "key": r["applies_to"]["Route"], "points": r["steps"].as_array().unwrap().iter().map(|s| s["point"].clone()).collect::<Vec<_>>() })).collect();
+    layout["route_rules"] = rules.into();
+    files.insert("data/layout.json".into(), canon(&layout.to_string()).into_bytes());
+    files
+}
+
+const LAID: [&str; 2] = ["-Q1:2|-K1:1", "-Q1:4|-K1:3"];
+
+fn with_routes_laid_by_hand() -> Project {
+    use crate::model::routing3d::{ControlPoint, RouteRule, RouteStep, RuleTarget, Take};
+    let mut prj = demo_project();
+    let (id, enclosure) = (prj.new_id(), prj.layout.enclosures[0].id);
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Wires, steps: vec![RouteStep::Object { take: Take::Avoid, object: 1 }], ..Default::default() });
+    for (key, x) in LAID.into_iter().zip([100.0, 200.0]) {
+        prj.edit_control(key, |c| c.points = vec![ControlPoint { enclosure, at: [x, 300.0, 0.0], ..Default::default() }]);
+    }
+    prj.sync_device_ids();
+    prj
+}
+
+/// The rules that lay a route by hand: their routes and where their first point is.
+fn laid(prj: &Project) -> Vec<(String, f32)> {
+    let mut all: Vec<_> = prj.layout.route_rules.iter().filter(|r| r.lays()).map(|r| (r.route().unwrap().to_string(), r.laid().0[0].at[0])).collect();
+    all.sort_by(|a, b| a.0.cmp(&b.0));
+    all
+}
+
+#[test]
+fn copies_that_converted_their_points_apart_merge_into_one_rule_for_each_route() {
+    let base = with_points_beside_the_rules(&with_routes_laid_by_hand());
+    // Ours, opened by this version: a device renamed. Theirs, opened apart, so its rules have other IDs: a point moved.
+    let mut ours = join(&base).unwrap().0;
+    crate::ops::rename_device(&mut ours, "-K1", "-K77");
+    let mut theirs = join(&base).unwrap().0;
+    for _ in 0..5 {
+        theirs.new_id();
+    }
+    for n in 0..theirs.layout.route_rules.len() {
+        if theirs.layout.route_rules[n].lays() {
+            theirs.layout.route_rules[n].id = theirs.new_id();
+        }
+    }
+    theirs.edit_control(LAID[1], |c| c.points[0].at[0] = 250.0);
+    assert!(ours.layout.route_ids().values().all(|id| !theirs.layout.route_ids().values().any(|x| x == id)));
+    let expected = [("-Q1:2|-K77:1".to_string(), 100.0), ("-Q1:4|-K77:3".to_string(), 250.0)];
+    // The other way round, and with a side no version has converted yet, too.
+    let (ours, theirs, unopened) = (split(&ours).unwrap(), split(&theirs).unwrap(), with_points_beside_the_rules(&theirs));
+    for (a, b) in [(&ours, &theirs), (&theirs, &ours), (&ours, &unopened), (&unopened, &ours)] {
+        let (out, conflicts) = merge_files(&base, a, b);
+        assert!(conflicts.is_empty(), "{conflicts:?}");
+        let merged = join(&out).unwrap().0;
+        assert_eq!(laid(&merged), expected);
+        assert_eq!(merged.layout.route_rules.len(), 3);
+        assert!(merged.layout.route_rules.iter().all(|r| r.id != 0) && merged.layout.laid().len() == 2);
+    }
+}
+
+#[test]
+fn a_route_laid_by_hand_on_two_branches_is_a_conflict_in_its_rule() {
+    let base = demo_project();
+    let side = |x: f32, skip: usize| {
+        let mut prj = base.clone();
+        for _ in 0..skip {
+            prj.new_id();
+        }
+        let enclosure = prj.layout.enclosures[0].id;
+        prj.edit_control(LAID[0], |c| c.points = vec![crate::model::routing3d::ControlPoint { enclosure, at: [x, 300.0, 0.0], ..Default::default() }]);
+        prj.sync_device_ids();
+        prj
+    };
+    let (ours, theirs) = (side(100.0, 0), side(200.0, 3));
+    let (merged, conflicts) = merge_projects(&base, &ours, &theirs);
+    assert!(conflicts.len() == 1 && conflicts[0].starts_with("data/layout.json: route_rules["), "{conflicts:?}");
+    assert_eq!(laid(&merged), [(LAID[0].to_string(), 100.0)]);
+    // Laid the same way on both, there is nothing to decide.
+    let (merged, conflicts) = merge_projects(&base, &ours, &side(100.0, 3));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    assert_eq!(merged.layout.route_rules.len(), 1);
+}

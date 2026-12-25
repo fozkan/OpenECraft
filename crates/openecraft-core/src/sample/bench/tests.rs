@@ -69,3 +69,23 @@ fn layout_bench_places_every_device_in_line_ups() {
     let problems: Vec<String> = Analysis::build(&prj).issues.iter().filter(|i| i.severity <= Severity::Error).map(|i| i.message()).collect();
     assert!(problems.is_empty(), "{problems:#?}");
 }
+
+#[test]
+fn scale_projects_have_the_pages_and_devices_of_each_size() {
+    let demo = demo_project();
+    let templates = demo.pages.iter().filter(|p| p.kind == PageKind::Schematic).count();
+    assert_eq!((demo.pages.len(), templates, demo.all_tags().len()), (8, 3, 16));
+    // 500, 2,000 and 5,000 pages: whole copies of the 3 schematic pages, each with 16 device tags of its own.
+    for (pages, tags, symbols) in [(500, 2_640, 6_600), (2_000, 10_640, 26_600), (5_000, 26_640, 66_600)] {
+        let prj = scale_project(pages);
+        assert_eq!(prj.pages.len(), pages);
+        assert_eq!(prj.all_tags().len(), tags, "{pages} pages");
+        assert_eq!(prj.pages.iter().map(|p| p.symbols.len()).sum::<usize>(), symbols, "{pages} pages");
+        let mut ids: Vec<u64> = prj.pages.iter().flat_map(|p| p.symbols.iter().map(|s| s.id).chain(p.wires.iter().map(|w| w.id))).collect();
+        let all = ids.len();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), all, "every copy has ids of its own");
+    }
+    assert_eq!(scale_project(500).to_json(), scale_project(500).to_json());
+}

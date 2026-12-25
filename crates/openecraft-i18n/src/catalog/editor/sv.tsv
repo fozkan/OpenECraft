@@ -3031,6 +3031,7 @@ The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XM
 The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Den första huvudfunktionen och apparatboxen, inte en lista över alla; huvudfunktionens hjälpkontakter listas alltid
 The folder holds no project folder (.oecproj file).	Mappen innehåller ingen projektmapp (.oecproj-fil).
 The folder holds several project folders: choose the folder of one of them.	Mappen innehåller flera projektmappar: välj mappen för en av dem.
+The form comes from the standard {}: make a new scheme of it to change it	Formuläret kommer från standarden {}: gör ett nytt schema av det för att ändra det
 The format changed while this dialog was open. Reopen it to edit the format.	Formatet ändrades medan dialogrutan var öppen. Öppna den igen för att redigera formatet.
 The format is empty: add its first part.	Formatet är tomt: lägg till dess första del.
 The glare rating of the luminaires at the seat where they glare most	Armaturernas bländningsvärdering vid den plats där de bländar mest
@@ -3040,6 +3041,7 @@ The hours of a year the sun shines on the working plane through the bare windows
 The hours of use with the blinds as they are set	Användningstimmarna med solskydden som de är inställda
 The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Belysningsstyrkan utomhus som hälften av årets dagsljustimmar når på platsen; 0: okänd, rummen kräver dagsljusfaktorn för sin användning
 The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Belysningsstyrkan under öppen, mulen himmel vid vilken rummen visas med sina armaturer och dagsljuset tillsammans
+The import scheme comes from the standard {}: give it another name to store it as the project's own	Importschemat kommer från standarden {}: ge det ett annat namn för att spara det som projektets eget
 The input reads its connection again, the output follows the program	Ingången läser sin anslutning igen, utgången följer programmet
 The installation file {} could not be read and switches nothing	Installationsfilen {} kunde inte läsas och ändrar ingenting
 The installation file {} has a value of update_check OpenECraft does not know: {}	Installationsfilen {} har ett värde för update_check som OpenECraft inte känner till: {}
@@ -3047,6 +3049,7 @@ The installation file {} has settings OpenECraft does not know: {}	Installations
 The items are selected and moved together	Objekten markeras och flyttas tillsammans
 The items selected on the page go along with the request	Objekten som är markerade på sidan följer med förfrågan
 The key {} cannot be written in a format.	Nyckeln {} kan inte skrivas i ett format.
+The labeling scheme comes from the standard {}: copy it to change it	Märkningsschemat kommer från standarden {}: kopiera det för att ändra det
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Den senaste sparningen misslyckades: {}. Dina ändringar är inte sparade på projektservern; den automatiska sparningen försöker igen.
 The level whose rooms the lighting view shows, or all levels beside each other	Nivån vars rum belysningsvyn visar, eller alla nivåer bredvid varandra
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Nivåerna för sidorna grupperade efter struktur: navigator, PDF-bokmärken, innehållsförteckning och sortering. Utan nivåer grupperas sidorna efter hela sin beteckning.
@@ -3157,6 +3160,7 @@ The recovery copy of the last session could not be opened; it is kept until the 
 The report Duct and rail totals (stock bars) lists the bars of the busbar systems too	Rapporten Summor för kabelkanaler och skenor (stänger) tar även med skenorna i samlingsskenesystemen
 The report as tables and report pages	Rapporten som tabeller och rapportsidor
 The report block has changed	Rapportblocket har ändrats
+The report definition comes from the standard {}: give it another name to store it as the project's own	Rapportdefinitionen kommer från standarden {}: ge den ett annat namn för att spara den som projektets egen
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Menyfliksområdet med fliken Arkiv ersätter menyerna; Ctrl+Shift+P hittar alla kommandon.
 The room has no window to the sky	Rummet har inget fönster mot himlen
 The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Rummet eller armaturen som valts i belysningsvyn: användning, krävd belysningsstyrka, arbetsplan och reflektanser för ett rum; plats, upphängning, vridning och ljus för en armatur
@@ -3202,6 +3206,7 @@ The terminal parts name no end brackets or end plates (tech data End bracket, En
 The text has an error: correct it on the Text tab to edit its elements.	Texten har ett fel: rätta det på fliken Text för att redigera dess element.
 The time on the clocks of the place: drag it through the day	Tiden enligt platsens klockor: dra den genom dagen
 The timing diagram follows this value now	Tidsdiagrammet följer nu det här värdet
+The title block comes from the standard {}: copy it to change it	Namnrutan kommer från standarden {}: kopiera den för att ändra den
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armaturernas enhetliga bländningsvärdering (UGR) vid den plats där de bländar mest
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Enhetlig bländningsvärdering (UGR) för de armaturer observatören ser, som nya
 The update failed	Uppdateringen misslyckades
@@ -3634,6 +3639,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (låst av {})
 {} (no such device)	{} (ingen sådan apparat)
 {} (not placed in the layout)	{} (inte placerad i layouten)
+{} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
 {} (revision {})	{} (revision {})
 {} (standard {})	{} (standard {})

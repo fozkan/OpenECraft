@@ -1,5 +1,6 @@
 //! Times the analysis and the checks of a large project made of copies of the demo
-//! schematic pages: `cargo run --release -p openecraft-api --example scale -- 1000`.
+//! schematic pages (`sample::scale_project`, also the speed benchmark's projects):
+//! `cargo run --release -p openecraft-api --example scale -- 1000`.
 
 use openecraft_api::Plugins;
 use openecraft_core::analysis::QueryDb;
@@ -8,7 +9,7 @@ use std::time::Instant;
 
 fn main() {
     let pages: usize = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(1000);
-    let prj = large_project(pages);
+    let prj = openecraft_core::sample::scale_project(pages);
     let wires: usize = prj.pages.iter().map(|p| p.wires.len()).sum();
     let symbols: usize = prj.pages.iter().map(|p| p.symbols.len()).sum();
     println!("{} pages, {symbols} symbols, {wires} wires", prj.pages.len());
@@ -79,33 +80,4 @@ fn profile(prj: &Project) {
     let t = Instant::now();
     let _ = openecraft_core::revision::pending(prj);
     step("revision", t);
-}
-
-/// The demo project with its schematic pages copied until it has `pages` pages;
-/// every copy gets new ids and device tags of its own (not placed in the panel).
-fn large_project(pages: usize) -> Project {
-    let mut prj = openecraft_core::sample::demo_project();
-    let templates: Vec<_> = prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).cloned().collect();
-    let mut n = 0;
-    while prj.pages.len() < pages {
-        n += 1;
-        for t in &templates {
-            let mut p = t.clone();
-            p.id = prj.new_id();
-            p.name = format!("{}.{n}", t.name);
-            p.function = format!("C{n}");
-            for s in &mut p.symbols {
-                s.id = prj.new_id();
-                if s.tag.starts_with('-') {
-                    s.set_tag(format!("=C{n}{}", s.tag));
-                }
-            }
-            for w in &mut p.wires {
-                w.id = prj.new_id();
-            }
-            prj.pages.push(p);
-        }
-    }
-    prj.normalize();
-    prj
 }

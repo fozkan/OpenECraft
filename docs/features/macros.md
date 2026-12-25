@@ -46,6 +46,13 @@ as a macro box, a page macro becomes a new page after `page`. Without a file,
 `make_macro` returns a macro as JSON and `insert_macro` takes it, or a library, as
 text.
 
+**Representation types:** one macro can hold multi-line, single-line, panel layout
+and pre-planning items. Placed on an overview page it draws its single-line items, on
+a mounting layout its panel items, in a pre-planning segment it adds its planned
+devices (`insert_macro --segment`), on every other page its multi-line items.
+`set_macro_representation` adds a type from items of a page, panel items of a mounting
+layout or the planned devices of a segment.
+
 ## Configurator
 
 **Configurator** (*Project data › Configurator…*): options with their choices (e.g.

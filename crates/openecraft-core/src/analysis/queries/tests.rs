@@ -24,8 +24,12 @@ fn assert_same(q: &mut PanelQueries, prj: &Project, what: &str) {
 }
 
 fn assert_queries(q: &mut PanelQueries, prj: &Project, what: &str) {
+    assert_changed(q, prj, None, what);
+}
+
+fn assert_changed(q: &mut PanelQueries, prj: &Project, changes: Option<&ChangeSet>, what: &str) {
     let conns = conns_of(prj);
-    q.sync(prj, &conns);
+    q.sync_changed(prj, &Arc::new(conns.clone()), changes);
     let (wiring, open) = panel::virtual_wiring(prj, &conns);
     let (qw, qo) = q.wiring(prj, &conns);
     assert!(qw == wiring, "{what}: wiring");
@@ -163,9 +167,9 @@ fn a_routing_rule_wires_its_line_up_only() {
     let first = q.wiring(&prj, &conns_of(&prj));
     let runs = q.recomputed("wiring_of");
     let w = first.0.iter().find(|w| w.route.runs.len() > 1 && w.cable.is_empty() && w.legs.is_empty()).unwrap();
-    let steps = vec![RouteStep { take: Take::Through, object: w.route.runs[0].duct }];
+    let steps = vec![RouteStep::Object { take: Take::Through, object: w.route.runs[0].duct }];
     let id = prj.new_id();
-    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Wire(wire_key(w).into()), steps });
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Route(wire_key(w).into()), steps, ..Default::default() });
     assert_queries(&mut q, &prj, "rule");
     assert_eq!(q.recomputed("wiring_of") - runs, 1, "the wiring of its line-up only");
     let ruled = q.wiring(&prj, &conns_of(&prj));
@@ -243,12 +247,25 @@ fn an_edit_in_one_hall_lays_the_cables_of_that_hall_only() {
     let (longer, runs) = plan(&mut q, &prj, "name and drop");
     assert_eq!((runs, longer.cable(&near).unwrap().length), (5, first.cable(&near).unwrap().length + 3.0));
 
+    // The rows of the devices at the ends are not read.
+    let jobs = q.recomputed("field_jobs");
+    prj.devices.values_mut().for_each(|d| d.parts.push(Default::default()));
+    assert_eq!((plan(&mut q, &prj, "parts of the devices").1, q.recomputed("field_jobs")), (5, jobs));
+
+    // The diameter of a cable is.
+    let i = prj.cables.iter().position(|c| c.tag == near).unwrap();
+    let diameter = std::mem::replace(&mut prj.cables[i].diameter, 77.0);
+    let (thick, runs) = plan(&mut q, &prj, "diameter");
+    assert_eq!((runs, thick.cable(&near).unwrap().diameter), (6, 77.0));
+    prj.cables[i].diameter = diameter;
+    assert_eq!(plan(&mut q, &prj, "diameter back").1, 7);
+
     // Joined by a segment the halls are one part, laid together.
     let id = prj.new_id();
     let (a, b) = (prj.field.nodes[0].id, prj.field.nodes[2].id);
     prj.field.segments.push(Segment { id, a, b, ..Default::default() });
     let (joined, runs) = plan(&mut q, &prj, "joined halls");
-    assert_eq!((runs, joined.islands), (6, 1));
+    assert_eq!((runs, joined.islands), (8, 1));
 }
 
 #[test]
@@ -305,9 +322,9 @@ fn a_general_rule_wires_the_line_ups_with_what_it_names() {
     assert_queries(&mut q, &prj, "before");
     let first = q.wiring(&prj, &conns_of(&prj));
     let w = first.0.iter().find(|w| w.route.runs.len() > 1 && w.cable.is_empty() && w.legs.is_empty() && !w.potential.is_empty()).unwrap();
-    let steps = vec![RouteStep { take: Take::Avoid, object: w.route.runs[1].duct }];
+    let steps = vec![RouteStep::Object { take: Take::Avoid, object: w.route.runs[1].duct }];
     let id = prj.new_id();
-    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Potential("no such potential".into()), steps });
+    prj.layout.route_rules.push(RouteRule { id, applies_to: RuleTarget::Potential("no such potential".into()), steps, ..Default::default() });
     let runs = q.recomputed("wiring_of");
     assert_queries(&mut q, &prj, "a rule for nothing");
     assert_eq!(q.recomputed("wiring_of"), runs, "no line-up is wired again");
@@ -315,4 +332,241 @@ fn a_general_rule_wires_the_line_ups_with_what_it_names() {
         prj.layout.route_rules[0].applies_to = target;
         assert_queries(&mut q, &prj, "a general rule");
     }
+}
+
+/// `prj` becomes `after`, synced with what differs between them, against the legacy functions.
+fn assert_becomes(q: &mut PanelQueries, prj: &mut Project, after: Project, what: &str) {
+    let changes = ChangeSet::of_patch(&crate::engine::Patch::between(prj, &after).unwrap());
+    *prj = after;
+    assert_changed(q, prj, Some(&changes), what);
+}
+
+/// A device that stands in one enclosure only and the index of it.
+fn device_of_one_enclosure(prj: &Project) -> (usize, String) {
+    let stands = |tag: &str| prj.layout.enclosures.iter().filter(|e| e.items.iter().any(|i| i.kind == ItemKind::Device && i.tag == tag)).count();
+    prj.layout.enclosures.iter().enumerate().find_map(|(ei, e)| e.items.iter().find(|i| i.kind == ItemKind::Device && stands(&i.tag) == 1 && prj.devices.get(&i.tag).is_some_and(|d| !d.parts.is_empty())).map(|i| (ei, i.tag.clone()))).unwrap()
+}
+
+#[test]
+fn a_device_edit_runs_the_queries_of_its_enclosure_only() {
+    let mut prj = example("building_services");
+    assert!(prj.layout.enclosures.len() > 2);
+    let (_, tag) = device_of_one_enclosure(&prj);
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let names = ["placed", "ends", "rules_of", "field_jobs", "wiring_of", "enclosure_weight"];
+    let ran = names.map(|n| q.recomputed(n));
+
+    let mut after = prj.clone();
+    after.devices.get_mut(&tag).unwrap().description.push('x');
+    assert_becomes(&mut q, &mut prj, after, "description");
+    assert_eq!(names.map(|n| q.recomputed(n)), ran, "no query reads the description");
+
+    let mut after = prj.clone();
+    let parts = &mut after.devices.get_mut(&tag).unwrap().parts;
+    parts.push(parts[0].clone());
+    assert_becomes(&mut q, &mut prj, after, "part");
+    let now = names.map(|n| q.recomputed(n));
+    assert_eq!(now[..4], ran[..4], "nothing of the whole project");
+    assert!(now[4] - ran[4] <= 1, "its line-up at most");
+    assert_eq!(now[5] - ran[5], 1, "its enclosure weighed");
+}
+
+/// An edit with what it is.
+type Edit = (&'static str, fn(&mut Project));
+
+#[test]
+fn an_edit_of_what_the_panels_do_not_read_computes_nothing() {
+    let mut prj = example("cabinet_lineup");
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let names = ["placed", "wiring_of", "wiring", "ends", "field_plan", "pending", "enclosure_weight"];
+    let ran = names.map(|n| q.recomputed(n));
+    let edits: [Edit; 3] = [("project description", |p| p.info.description.push('x')), ("wire colours shown", |p| p.wire_colors = !p.wire_colors), ("cable length", |p| p.cables.iter_mut().for_each(|c| c.length += 1.0))];
+    for (what, edit) in edits {
+        let mut after = prj.clone();
+        edit(&mut after);
+        assert_becomes(&mut q, &mut prj, after, what);
+        assert_eq!(names.map(|n| q.recomputed(n)), ran, "{what}");
+    }
+}
+
+/// The parts of a device placed part by part tell where its symbols are.
+#[test]
+fn a_part_that_places_its_symbols_wires_them() {
+    let mut prj = crate::sample::demo_project();
+    let (ei, base) = prj.layout.find_device("-K1").map(|(ei, it)| (ei, it.clone())).unwrap();
+    let items = &mut prj.layout.enclosures[ei].items;
+    items.retain(|i| i.id != base.id);
+    items.push(PanelItem { single_part: true, ..base.clone() });
+    let id = prj.new_id();
+    prj.layout.enclosures[ei].items.push(PanelItem { id, single_part: true, x: base.x + 100.0, part: "SECOND.PART".into(), ..base.clone() });
+    let part = panel::part_by_number(&prj, &base.part).unwrap().into_owned();
+    prj.parts.push(crate::parts::Part { number: "SECOND.PART".into(), ..part });
+    for s in prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| s.tag == "-K1") {
+        s.values.insert("function.part_number".into(), "SECOND.PART".into());
+    }
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "part not in the row");
+    let wires = |q: &PanelQueries, prj: &Project| q.wiring(prj, &[]).0.iter().filter(|w| [w.items.0, w.items.1].contains(&id)).count();
+    assert_eq!(wires(&q, &prj), 0);
+    let mut after = prj.clone();
+    after.devices.get_mut("-K1").unwrap().parts.push(crate::parts::PartRef { number: "SECOND.PART".into(), count: 1, ..Default::default() });
+    assert_becomes(&mut q, &mut prj, after, "part in the row");
+    assert!(wires(&q, &prj) > 0, "wired to the second part");
+}
+
+/// The openings of the connection points are those of the parts in the rows, placed or not.
+#[test]
+fn the_depth_of_an_opening_follows_the_parts_of_the_device() {
+    let mut prj = crate::sample::demo_project();
+    let mut deep = panel::part_by_number(&prj, &prj.devices["-K1"].parts[0].number).unwrap().into_owned();
+    deep.number = "DEEP".into();
+    deep.connection_points = deep.connection_points_or_default().0;
+    deep.connection_points.iter_mut().for_each(|c| c.depth = 11.0);
+    prj.parts.push(deep);
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let before = q.ends(&prj, &[]);
+    let mut after = prj.clone();
+    after.devices.get_mut("-K1").unwrap().parts[0].number = "DEEP".into();
+    assert_becomes(&mut q, &mut prj, after, "deep openings");
+    assert!(q.ends(&prj, &[]) != before, "the depths are read");
+}
+
+/// A strip weighs its end brackets unless they are left to the parts list, and only the terminals of analysed pages.
+#[test]
+fn a_strip_weighs_what_its_row_and_its_pages_say() {
+    let mut prj = crate::sample::demo_project();
+    let on_pages = |prj: &Project, tag: &str| prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == tag);
+    let (ei, tag) = prj.layout.enclosures.iter().enumerate().find_map(|(ei, e)| e.items.iter().find(|i| i.kind == ItemKind::Device && i.terminal.is_empty() && on_pages(&prj, &i.tag) && crate::strips::is_strip(&prj, &i.tag)).map(|i| (ei, i.tag.clone()))).unwrap();
+    for r in prj.devices[&tag].parts.clone() {
+        let part = panel::part_by_number(&prj, &r.number).unwrap().into_owned();
+        prj.parts.retain(|p| p.number != r.number);
+        prj.parts.push(crate::parts::Part { weight: 1.0, ..part });
+    }
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let before = q.weights(&prj)[ei].clone();
+    let mut after = prj.clone();
+    after.strips.entry(tag.clone()).or_default().spares += 3;
+    assert_becomes(&mut q, &mut prj, after, "spare terminals");
+    let spares = q.weights(&prj)[ei].clone();
+    assert!(spares != before, "the row is read");
+    let mut after = prj.clone();
+    for p in after.pages.iter_mut().filter(|p| p.symbols.iter().any(|s| s.tag == tag)) {
+        p.kind = crate::model::PageKind::Overview;
+    }
+    assert_becomes(&mut q, &mut prj, after, "overview pages");
+    assert!(q.weights(&prj)[ei] != spares, "the kind of the page is read");
+}
+
+/// Of the property values the changes since a revision read those of the pages and their symbols, not those of the devices.
+#[test]
+fn a_value_of_a_symbol_is_a_change_of_its_page_and_one_of_a_device_is_none() {
+    use crate::properties::{define, set, Object, ObjectClass, PropDef};
+    let mut prj = crate::sample::demo_project();
+    for (key, class) in [("user.fn", ObjectClass::Function), ("user.dev", ObjectClass::Device)] {
+        define(&mut prj, PropDef { key: key.into(), name: key.into(), class, ..Default::default() }).unwrap();
+    }
+    prj.sync_device_ids();
+    crate::revision::create(&mut prj, "A", "2026-12-24", "ann", "first", false);
+    prj.revision_marking.since = "A".into();
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let (before, runs) = (q.changes(&prj), q.recomputed("pending"));
+    let mut after = prj.clone();
+    set(&mut after, &Object::Device("-K1".into()), "user.dev", "x").unwrap();
+    assert!(after.property_rows != prj.property_rows);
+    assert_becomes(&mut q, &mut prj, after, "value of a device");
+    assert_eq!(q.recomputed("pending"), runs);
+    let mut after = prj.clone();
+    let id = after.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-K1").unwrap().id;
+    set(&mut after, &Object::Function(id), "user.fn", "x").unwrap();
+    assert_becomes(&mut q, &mut prj, after, "value of a symbol");
+    assert!(q.changes(&prj) != before, "the page changed");
+}
+
+/// Rows, strips, cables, items, enclosures and pages changed at random, some steps taken back.
+#[test]
+fn random_edits_give_what_the_legacy_functions_give() {
+    for key in ["cabinet_lineup", "building_services", "electrical_room"] {
+        let mut prj = example(key);
+        // A device placed part by part, whose parts tell where its symbols are.
+        let (ei, tag) = device_of_one_enclosure(&prj);
+        prj.layout.enclosures[ei].items.iter_mut().filter(|i| i.tag == tag).for_each(|i| i.single_part = true);
+        let mut q = PanelQueries::default();
+        assert_queries(&mut q, &prj, key);
+        let mut seed: u64 = 11;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (seed >> 33) as usize % n.max(1)
+        };
+        let mut undo = prj.clone();
+        for step in 0..24 {
+            let mut after = prj.clone();
+            let kind = next(9);
+            match kind {
+                0 | 1 if !after.devices.is_empty() => {
+                    let tag = if kind == 0 { tag.clone() } else { after.devices.keys().nth(next(after.devices.len())).unwrap().clone() };
+                    let number = after.parts[next(after.parts.len())].number.clone();
+                    let row = after.devices.entry(tag).or_default();
+                    if next(2) == 0 {
+                        row.parts.pop();
+                    } else {
+                        row.parts.push(crate::parts::PartRef { number, count: 1, ..Default::default() });
+                    }
+                }
+                2 if !after.strips.is_empty() => {
+                    let tag = after.strips.keys().nth(next(after.strips.len())).unwrap().clone();
+                    after.strips.get_mut(&tag).unwrap().spares += 1;
+                }
+                3 if !after.cables.is_empty() => {
+                    let i = next(after.cables.len());
+                    after.cables[i].diameter += 1.0;
+                }
+                4 if after.pages.len() > 1 => {
+                    after.pages.remove(next(prj.pages.len()));
+                }
+                5 if after.layout.enclosures.len() > 1 => {
+                    after.layout.enclosures.remove(next(prj.layout.enclosures.len()));
+                }
+                6 | 7 => after = undo.clone(),
+                _ => {
+                    let ei = next(after.layout.enclosures.len());
+                    if let Some(i) = after.layout.enclosures[ei].items.first_mut() {
+                        i.x += 5.0;
+                    }
+                }
+            }
+            undo = prj.clone();
+            assert_becomes(&mut q, &mut prj, after, &format!("{key}, step {step}, kind {kind}"));
+        }
+    }
+}
+
+#[test]
+fn removed_pages_and_enclosures_take_their_inputs_and_results_along() {
+    let mut prj = example("building_services");
+    crate::revision::create(&mut prj, "A", "2026-12-24", "ann", "first", false);
+    prj.revision_marking.since = "A".into();
+    let run = |q: &mut PanelQueries, prj: &Project, what: &str| {
+        assert_queries(q, prj, what);
+        let wiring = panel::virtual_wiring(prj, &conns_of(prj)).0;
+        q.duct_fill(prj, &wiring, &[]);
+        q.entries()
+    };
+    let mut q = PanelQueries::default();
+    let before = run(&mut q, &prj, "before");
+    prj.pages.truncate(prj.pages.len() / 2);
+    prj.layout.enclosures.truncate(2);
+    let after = run(&mut q, &prj, "removed");
+    assert!(after.0 < before.0 && after.1 < before.1, "{before:?}, then {after:?}");
+    let fresh = run(&mut PanelQueries::default(), &prj, "fresh");
+    assert_eq!(after.0, fresh.0, "inputs");
+    // Without a revision to mark the changes since, no page is kept.
+    prj.revision_marking.since.clear();
+    prj.revisions.clear();
+    let unmarked = run(&mut q, &prj, "unmarked");
+    assert_eq!(unmarked.0, run(&mut PanelQueries::default(), &prj, "fresh, unmarked").0);
 }

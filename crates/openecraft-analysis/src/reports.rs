@@ -790,7 +790,8 @@ pub(crate) fn bom_groups(prj: &Project, idx: &Index, wiring: &[RoutedWire], conn
 fn bom_part_columns(prj: &Project, own: &[Text]) -> Vec<&'static openecraft_core::properties::PropDef> {
     use openecraft_core::forms;
     let id = ReportId::from(ReportKind::BillOfMaterials);
-    let named = prj.forms.reports.get(&id).into_iter().chain(prj.forms.schemes.iter().filter(|s| s.kind == id).map(|s| &s.form)).flat_map(forms::named_columns);
+    let schemes = forms::schemes(prj).into_iter().filter(|s| s.kind == id).map(|s| &s.form);
+    let named = prj.library_report_form(id).into_iter().chain(schemes).flat_map(forms::named_columns);
     let mut out: Vec<&'static openecraft_core::properties::PropDef> = Vec::new();
     for d in named.filter(|n| !own.iter().any(|h| openecraft_core::table::header_matches(h, n))).filter_map(forms::part_column) {
         if !out.iter().any(|o| o.key == d.key) {

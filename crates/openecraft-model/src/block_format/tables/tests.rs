@@ -93,9 +93,9 @@ fn the_local_table_wins_and_falls_through_to_the_project_and_the_global_one() {
 #[test]
 fn lookup_gives_nothing_for_a_table_no_level_has() {
     let prj = coloured();
-    assert_eq!(lookup(&prj.property_db, "nothing", "PE"), Err(NoTable));
-    assert_eq!(lookup(&prj.property_db, "colours", "PE"), Ok(Some("gn-ye".to_string())));
-    assert_eq!(lookup(&prj.property_db, "colours", "X"), Ok(None));
+    assert_eq!(lookup(&prj, "nothing", "PE"), Err(NoTable));
+    assert_eq!(lookup(&prj, "colours", "PE"), Ok(Some("gn-ye".to_string())));
+    assert_eq!(lookup(&prj, "colours", "X"), Ok(None));
 }
 
 #[test]
@@ -121,14 +121,14 @@ fn a_format_naming_a_table_nobody_has_is_found_by_the_check_and_gives_an_error_v
 fn a_table_a_format_names_cannot_be_removed_while_it_is_the_last_of_its_name() {
     let mut prj = coloured();
     // The project's table goes: the global one of the name stays.
-    assert_eq!(remove(&mut prj.property_db, Level::Project, "colours"), Ok(1));
+    assert_eq!(remove(&mut prj, Level::Project, "colours"), Ok(1));
     // The global one is the last now.
-    let e = remove(&mut prj.property_db, Level::Global, "colours").unwrap_err();
+    let e = remove(&mut prj, Level::Global, "colours").unwrap_err();
     assert!(e.contains("colours") && e.contains("user.colour"), "{e}");
     assert_eq!(prj.property_db.replacements.len(), 1, "kept");
     // Without the format it goes.
     properties::undefine(&mut prj, "user.colour").unwrap();
-    assert_eq!(remove(&mut prj.property_db, Level::Global, "colours"), Ok(3));
+    assert_eq!(remove(&mut prj, Level::Global, "colours"), Ok(3));
     assert!(prj.property_db.replacements.is_empty());
 }
 
@@ -138,14 +138,14 @@ fn a_table_a_format_names_in_the_third_value_is_in_use_too() {
     define(&mut prj, user("user.core")).unwrap();
     define_table(&mut prj, Level::Global, table("colours", &[("PE", "green")], false));
     define(&mut prj, block("user.colour", "replace(user.core, [[\"N\", \"blue\"]], \"colours\")")).unwrap();
-    assert_eq!(used(&prj.property_db), [("colours".to_string(), "user.colour".to_string())]);
-    assert!(remove(&mut prj.property_db, Level::Global, "colours").is_err());
+    assert_eq!(used(&prj), [("colours".to_string(), "user.colour".to_string())]);
+    assert!(remove(&mut prj, Level::Global, "colours").is_err());
 }
 
 #[test]
 fn removing_a_table_that_does_not_exist_is_an_error() {
     let mut prj = project();
-    let e = remove(&mut prj.property_db, Level::Project, "none").unwrap_err();
+    let e = remove(&mut prj, Level::Project, "none").unwrap_err();
     assert!(e.contains("none"), "{e}");
 }
 
@@ -216,4 +216,79 @@ fn the_library_file_has_the_global_tables_and_not_the_projects() {
     // The same table imported again replaces it, it is not doubled.
     properties::merge_library(&mut other, Library::from_json(&json).unwrap());
     assert_eq!(other.property_db.replacements.len(), 1);
+}
+
+/// Puts a table into the library of `standard`.
+fn in_standard(prj: &mut Project, standard: &str, t: ReplacementTable) {
+    prj.standards.libraries.entry(standard.into()).or_default().table.push(t);
+}
+
+#[test]
+fn a_format_reads_the_table_of_a_standard_and_the_projects_own_level_still_wins() {
+    let mut prj = coloured();
+    in_standard(&mut prj, "acme", table("colours", &[("PE", "GNYE"), ("N", "BU")], false));
+    prj.property_db.project_replacements.clear();
+    assert_eq!(colour(&mut prj, "N"), "blue", "acme is not in the list");
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!(colour(&mut prj, "N"), "BU");
+    assert_eq!(colour(&mut prj, "L1"), "L1", "acme's table is taken whole, not mixed with General's");
+    define_table(&mut prj, Level::Project, table("colours", &[("PE", "gn-ye")], false));
+    assert_eq!(colour(&mut prj, "PE"), "gn-ye");
+    define_table(&mut prj, Level::Project, table("colours", &[("PE", "gn-ye")], true));
+    assert_eq!(colour(&mut prj, "PE"), "gn-ye");
+    assert_eq!(colour(&mut prj, "N"), "BU", "the fallback asks the standards");
+}
+
+#[test]
+fn a_format_may_name_a_table_only_a_standard_has() {
+    let mut prj = project();
+    define(&mut prj, user("user.core")).unwrap();
+    let text = "replace(user.core, \"colours\")";
+    define(&mut prj, block("user.colour", text)).unwrap();
+    let errors = |prj: &Project| crate::block_format::check(prj, ObjectClass::Device, text).errors;
+    assert_eq!(errors(&prj).len(), 1);
+    in_standard(&mut prj, "acme", table("colours", &[("PE", "GNYE")], false));
+    prj.standards.order = vec!["acme".into()];
+    assert!(errors(&prj).is_empty());
+    assert_eq!(colour(&mut prj, "PE"), "GNYE");
+}
+
+#[test]
+fn a_shadowed_global_table_is_not_removed_and_a_project_table_may_go_while_a_standard_has_it() {
+    let mut prj = coloured();
+    prj.property_db.replacements.clear();
+    in_standard(&mut prj, "acme", table("colours", &[("PE", "GNYE")], false));
+    prj.standards.order = vec!["acme".into()];
+    assert_eq!(remove(&mut prj, Level::Project, "colours"), Ok(1));
+    define_table(&mut prj, Level::Global, table("colours", &[("PE", "green-yellow")], false));
+    assert!(remove(&mut prj, Level::Global, "colours").unwrap_err().contains("acme"));
+}
+
+#[test]
+fn tables_named_by_report_and_view_definitions_are_in_use() {
+    let mut prj = project();
+    define_table(&mut prj, Level::Global, table("colours", &[("PE", "green-yellow")], false));
+    let format = "replace(core, \"colours\")";
+    prj.forms.report_defs.push(serde_json::from_value(serde_json::json!({ "name": "cores", "columns": [{ "title": "Colour", "format": format }, { "title": "Again", "format": format }] })).unwrap());
+    prj.forms.view_defs.push(serde_json::from_value(serde_json::json!({ "name": "tree", "filter": format })).unwrap());
+    let used_by = |by: &str| ("colours".to_string(), by.to_string());
+    assert_eq!(used(&prj), [used_by("cores"), used_by("tree")]);
+    assert!(remove(&mut prj, Level::Global, "colours").unwrap_err().contains("cores"));
+    // The project's own table hides the global one whole unless it falls back.
+    define_table(&mut prj, Level::Project, table("colours", &[], false));
+    assert!(used_global(&prj).is_empty());
+    define_table(&mut prj, Level::Project, table("colours", &[], true));
+    assert_eq!(used_global(&prj).len(), 1);
+}
+
+#[test]
+fn a_loaded_property_library_leaves_out_the_tables_a_standard_shadows() {
+    let mut prj = project();
+    in_standard(&mut prj, "acme", table("colours", &[("PE", "GNYE")], false));
+    prj.standards.order = vec!["acme".into()];
+    let mut lib = Library::default();
+    define_in(&mut lib, Level::Global, table("colours", &[("PE", "green-yellow")], false));
+    define_in(&mut lib, Level::Global, table("other", &[("a", "b")], false));
+    properties::merge_library(&mut prj, lib);
+    assert_eq!(prj.property_db.replacements.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["other"]);
 }

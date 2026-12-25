@@ -17,6 +17,7 @@ A report definition named {} exists already	Визначення звіту з �
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Стандарт не може містити {}: елементи цього виду належать до установки або до цього проєкту незалежно від стандарту. До стандарту можуть належати лише {}
 A view definition as JSON instead of view, as define_view takes it; it is not stored	Визначення подання у форматі JSON замість view, як його приймає define_view; воно не зберігається
 A wire needs at least two points	Провід потребує щонайменше двох точок
 A year without a file, made up of clear, partly cloudy and overcast days	Рік без файлу, складений із ясних, частково хмарних і похмурих днів
@@ -565,6 +566,7 @@ Item ids	Ідентифікатори елементів
 Item numbers	Номери елементів
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Елемент {} знаходиться в компонуванні шафи: змініть його за допомогою set_panel_item або place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Елементи, намальовані виділеними, які показує centre_view (у редакторі: типово виділення)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Елементи цих видів належать до установки або до цього проєкту незалежно від стандарту: зміна списку не повинна змінювати вироби, з'єднання чи дані
 Its name	Його назва
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	Об'єднати з пристроєм нового позначення, якщо він існує: функції, вироби й дані переходять до нього (типово вимкнено)
 Jumper number	Номер перемички
@@ -576,7 +578,7 @@ Key figures of the project and a list of its device tags	Ключові пока
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	Ключові показники проєкту: сторінки, символи, проводи, пристрої, вироби, кабелі та результати перевірок
 Key of a project symbol (list_symbols)	Ключ символу проєкту (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Ключ вбудованого типу, сторінки якого можуть його прийняти (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Ключ елемента: його назва; project для таблиці стилів друку; ключ символу; назва звіту для його форми, <report>/<scheme> для схеми звіту
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Ключ прокладеного елемента: позначення кабелю, hose:від|до для трубки, від|до для проводу
 Key of the type	Ключ типу
 Key of the type (list_page_types)	Ключ типу (list_page_types)
@@ -587,7 +589,7 @@ KiCad board: the content of its .kicad_pcb, whose outline gives the size of the 
 KiCad netlist of the board: the content of its .net export	Список з’єднань KiCad плати (вміст файлу .net)
 KiCad symbol library: the content of a .kicad_sym	Бібліотека символів KiCad (вміст файлу .kicad_sym)
 Kind of furniture: desk, shelf, partition or machine	Вид меблів: desk, shelf, partition або machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Вид елемента бібліотеки, який може містити стандарт: plot_frame, macro, page_template, plot_style_table або symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Вид елемента бібліотеки, який може містити стандарт, як його називає can_hold команди list_standards: наприклад, plot_frame, title_block або symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Вид елемента бібліотеки, як його називає list_numbering_schemes, напр. symbol, function_definition, part, plot_frame (номери макросів файлу бібліотеки макросів: list_macros)
 Kind: machining, punching or busbar	Тип: machining, punching або busbar
 Known length of the cable in m (taken instead of the 3D route)	Відома довжина кабелю в m (береться замість 3D-траси)
@@ -1466,6 +1468,7 @@ The items would leave the page	Елементи вийшли б за межі с
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	Ключ елемента; для відкріплення також ID закріплення, як його видає list_library_items
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Ключ проєкту в записі цього комп'ютера, під яким позначаються віддані номери (типово: проєкт, якому належить ID комп'ютера)
 The kind of the item, e.g. part, symbol or title_block	Вид елемента, наприклад part, symbol або title_block
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Схему маркування {} вибрано для експорту маркування: після цієї зміни її не матиме жоден стандарт проєкту
 The length must not be negative	Довжина не може бути від'ємною
 The library items of the project with their IDs and content hashes	Елементи бібліотеки проєкту з їхніми ID та хешами вмісту
 The line of a crossing is vertical or horizontal, not {}	Лінія перехрестя – vertical або horizontal, а не {}
@@ -1497,6 +1500,9 @@ The project of the other side, as the JSON of a project file	Проєкт інш
 The reference drawing {} has no layer {}	В опорного креслення {} немає шару {}
 The reference point of the plot has no latitude and longitude: give both	Опорна точка ділянки не має широти та довготи: вкажіть обидві
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Області, що містять точку або символ, спочатку найвнутрішніша, і структура, що там діє
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Таблицю замін {} використовує формат {}: після цієї зміни її не матиме жоден стандарт проєкту
+The report definition {} is used by {}: after this change no standard of the project would have it	Визначення звіту {} використовують {}: після цієї зміни його не матиме жоден стандарт проєкту
+The report scheme {} is used by {}: after this change no standard of the project would have it	Схему звіту {} використовують {}: після цієї зміни її не матиме жоден стандарт проєкту
 The rotation must be 0, 90, 180 or 270	Поворот має бути 0, 90, 180 або 270
 The scheme names columns the report does not have: {}	Схема називає стовпці, яких немає у звіті: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Частка денного світла, яку забруднення залишає на склі вікон, понад 0 до 1 (типово 0,9)
@@ -1511,6 +1517,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	Пр�
 The text height must be at least 0.5 mm	Висота тексту має бути щонайменше 0,5 мм
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Текст, введений у кожне поле введення подання, за назвою поля, наприклад {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Час руху має бути від 0,01 до 3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Основний напис {} використовують сторінки {}: після цієї зміни його не мав би жоден стандарт проєкту
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Два плечі кута, вертикальне й горизонтальне, наприклад down left (типово: за проводами в цій точці, інакше down right)
 The value must be a number	Значення має бути числом
 The value of the input {} must be a text	Значення поля введення {} має бути текстом

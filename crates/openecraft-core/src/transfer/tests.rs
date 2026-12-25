@@ -1015,3 +1015,53 @@ fn copied_cables_get_new_row_ids_and_carry_the_connections_of_the_copies() {
     assert_eq!(copy.shields[0].cores, vec![copy.core_row("BN").unwrap().id]);
     assert!(prj.cable("-W1").unwrap().core_of(key).is_some(), "the original keeps its connection");
 }
+
+#[test]
+fn a_report_page_takes_the_definition_and_scheme_its_standards_find() {
+    use crate::model::forms::{ReportDef, ReportForm, ReportScheme};
+    use crate::model::report_blocks::ReportPart;
+    use crate::model::{PageKind, ReportId};
+    let (mut src, _) = source();
+    let kind = ReportId::new("own_list");
+    let scheme = |title: &str| ReportScheme { name: "Short".into(), kind, form: ReportForm { title: title.into(), ..Default::default() } };
+    let def = |title: &str| ReportDef { name: "own_list".into(), title: title.into(), ..Default::default() };
+    let id = src.new_id();
+    let mut page = Page::new(id, "R1", "Own", PageKind::Report(kind));
+    page.report = Some(ReportPart { scheme: "Short".into(), ..Default::default() });
+    src.pages.push(page);
+    (src.forms.schemes, src.forms.report_defs) = (vec![scheme("general")], vec![def("general")]);
+    let acme = src.standards.libraries.entry("acme".into()).or_default();
+    (acme.report_scheme, acme.report_definition) = (vec![scheme("acme")], vec![def("acme")]);
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[id], &mut to, 1).unwrap();
+    assert_eq!((r.schemes, r.report_defs), (vec!["Short".to_string()], vec!["own_list".to_string()]));
+    assert_eq!((&to.forms.schemes, &to.forms.report_defs), (&vec![scheme("acme")], &vec![def("acme")]));
+    // A target whose own standard has them gets no copies its standard would shadow.
+    let mut to = target();
+    let client = to.standards.libraries.entry("client".into()).or_default();
+    (client.report_scheme, client.report_definition) = (vec![scheme("client")], vec![def("client")]);
+    to.standards.order = vec!["client".into()];
+    let r = copy_pages(&src, &[id], &mut to, 1).unwrap();
+    assert!(r.schemes.is_empty() && r.report_defs.is_empty() && to.forms.schemes.is_empty() && to.forms.report_defs.is_empty());
+}
+
+#[test]
+fn a_title_block_is_copied_and_looked_for_through_the_standards() {
+    let (mut src, page) = source();
+    // The source draws the page with the block of its standard, not with General's.
+    let line = crate::forms::FormItem::line(p(0.0, 0.0), p(9.0, 0.0), 0.5);
+    let acme = Form { name: "Source block".into(), items: vec![line] };
+    src.standards.libraries.entry("acme".into()).or_default().title_block.push(acme.clone());
+    src.standards.order = vec!["acme".into()];
+    let mut to = target();
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(r.title_blocks, ["Source block"]);
+    assert_eq!(to.forms.title_blocks, [acme]);
+    // A target whose own standard has one of the name gets no copy its standard would shadow.
+    let mut to = target();
+    to.standards.libraries.entry("client".into()).or_default().title_block.push(Form { name: "Source block".into(), items: Vec::new() });
+    to.standards.order = vec!["client".into()];
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert!(r.title_blocks.is_empty() && to.forms.title_blocks.is_empty());
+}

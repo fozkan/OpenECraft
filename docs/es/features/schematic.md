@@ -425,6 +425,18 @@ en el proyecto; abrir o crear un proyecto olvida el punto base. F8 y la ventana 
 para una página de la ventana principal y están desactivados mientras la página en uso
 está en una ventana propia; allí, use el campo de coordenadas de la barra de estado.
 
+**Entrada dinámica** (*Edición › Coordenadas › Entrada dinámica*, activa mientras no se
+desactive): mientras se dibuja un hilo o una forma, su longitud y su ángulo, su tamaño, su radio o
+el ángulo de un arco aparecen junto al cursor. Un número escrito sobre la página abre allí un
+campo, y la vista previa sigue lo escrito. Se mide desde el punto en que continúa el hilo o la
+forma: `50` son 50 mm hacia el cursor (un hilo sigue el eje), `50<30` 50 mm a 30 grados, `<30` a 30
+grados hasta donde llega el cursor, `40 20` 40 mm a la derecha y 20 mm hacia abajo. En un
+rectángulo, una elipse o un cuadro, `40 20` es su ancho y su alto hacia el cursor; en el final de
+un arco, `90` es el ángulo que recorre. `@dx dy` y `!x y` son los de la ventana de coordenadas,
+igual que toda entrada antes del primer punto. Tab pasa al segundo valor, Intro coloca el punto,
+Esc o un clic en la página cierra el campo y conserva la forma. Un carácter que es la tecla de un
+comando sigue siendo de ese comando.
+
 **Cursor de teclado** (*Edición › Coordenadas › Cursor de teclado*, F9): un punto de la
 página que mueven las teclas, dibujado como un cuadrado con cuatro brazos, distinto de la
 cruz del puntero. Las teclas de flecha lo mueven el incremento. Mientras haya algo

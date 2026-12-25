@@ -5,14 +5,14 @@
 //!
 //! A rule names one wire or, as a general rule, a potential, a class, all cables or all wires. A
 //! step of a general rule holds where its duct or path is in the line-up (or room) the wire or
-//! cable runs through; the others have nothing to do with it. General rules do not lead what is
-//! led by hand ([`by_hand`]).
+//! cable runs through; the others have nothing to do with it. A rule that lays a route by hand
+//! ([`by_hand`]) stands alone: those below it add nothing, unless one above it leads the route.
 
 use super::network::{class_of_net, Steps};
 use super::{item_box, lineup_of, lineups, positions, Enclosure, Face, ItemKind, Layout, RoutedWire};
 use crate::geom::P;
 use crate::issue::{Issue, Severity};
-use crate::model::routing3d::{Class, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
+use crate::model::routing3d::{same_wire, Class, RouteKind, RouteRule, RouteStep, RuleTarget, Take};
 use crate::model::Project;
 use crate::panel::EnclosureExt;
 use crate::parts::vec3::{add, dist, dot, scale, sub, V3};
@@ -32,6 +32,9 @@ pub struct Step {
     /// ducts and paths of several rules are run through. 0: in the order of the list.
     #[serde(skip)]
     pub at: f32,
+    /// Its rule is below the one that lays the route by hand.
+    #[serde(skip)]
+    pub below: bool,
 }
 
 /// How the routing rules led a wire.
@@ -84,7 +87,7 @@ fn ends<'a>(a: &'a str, b: &'a str) -> [&'a str; 2] {
 fn names(r: &RouteRule, kind: RouteKind, potential: &str, class: Class) -> bool {
     kind != RouteKind::Tube
         && match &r.applies_to {
-            RuleTarget::Wire(_) => false,
+            RuleTarget::Route(_) => false,
             RuleTarget::Potential(p) => !p.is_empty() && p == potential,
             RuleTarget::Class(c) => *c == class,
             RuleTarget::Cables => kind == RouteKind::Cable,
@@ -92,13 +95,14 @@ fn names(r: &RouteRule, kind: RouteKind, potential: &str, class: Class) -> bool 
         }
 }
 
-/// The route `key` has control points in the cabinet or follows another one.
-pub fn by_hand(layout: &Layout, key: &str) -> bool {
-    layout.controls.iter().any(|c| c.key == key && (c.follow.is_some() || c.points.iter().any(|p| !p.on_door())))
+/// The place in the list of the rule that lays the route `key` by hand: it has control points in the cabinet or follows
+/// another one.
+pub fn by_hand(layout: &Layout, key: &str) -> Option<usize> {
+    layout.route_rules.iter().position(|r| r.stands_alone() && r.route().is_some_and(|k| *k == *key))
 }
 
-fn steps_of(r: &RouteRule) -> impl DoubleEndedIterator<Item = Step> + ExactSizeIterator + '_ {
-    r.steps.iter().enumerate().map(|(index, s)| Step { rule: r.id, index, take: s.take, object: s.object, at: 0.0 })
+fn steps_of(r: &RouteRule) -> impl DoubleEndedIterator<Item = Step> + '_ {
+    r.objects().map(|(index, take, object)| Step { rule: r.id, index, take, object, at: 0.0, below: false })
 }
 
 impl<'a> WireRules<'a> {
@@ -107,7 +111,8 @@ impl<'a> WireRules<'a> {
         let mut general = Vec::new();
         for (n, r) in layout.route_rules.iter().enumerate() {
             match r.wire() {
-                None => general.push(n),
+                None if r.route().is_none() => general.push(n),
+                None => {}
                 Some(key) => {
                     if let Some((a, b)) = key.as_str().split_once('|') {
                         of.entry(ends(a, b)).or_default().push(n);
@@ -117,7 +122,7 @@ impl<'a> WireRules<'a> {
         }
         let mut rules = WireRules { layout, of, general, places: Places::default(), lineup: Vec::new(), pos: Vec::new() };
         if !rules.general.is_empty() {
-            rules.places = Places::new(layout, layout.route_rules.iter().flat_map(|r| &r.steps).map(|s| s.object));
+            rules.places = Places::new(layout, layout.route_rules.iter().flat_map(|r| r.objects()).map(|(.., object)| object));
             rules.lineup = vec![0; layout.enclosures.len()];
             for (k, lu) in lineups(layout).iter().enumerate() {
                 lu.iter().for_each(|&ei| rules.lineup[ei] = k);
@@ -135,7 +140,7 @@ impl<'a> WireRules<'a> {
     pub fn applies(&self, n: usize, from: &str, to: &str, potential: &str, class: impl FnOnce() -> Class) -> bool {
         let r = &self.layout.route_rules[n];
         match &r.applies_to {
-            RuleTarget::Wire(_) => self.of.get(&ends(from, to)).is_some_and(|of| of.contains(&n)),
+            RuleTarget::Route(_) => self.of.get(&ends(from, to)).is_some_and(|of| of.contains(&n)),
             RuleTarget::Class(_) => names(r, RouteKind::Wire, potential, class()),
             _ => names(r, RouteKind::Wire, potential, Class::default()),
         }
@@ -153,12 +158,9 @@ impl<'a> WireRules<'a> {
         if w.usable {
             list.extend(self.general.iter().copied().filter(|&n| names(&rules[n], RouteKind::Wire, w.potential, w.class)));
         }
-        if list.len() > own.map_or(0, Vec::len) && by_hand(self.layout, &format!("{}|{}", w.from, w.to)) {
-            list.truncate(own.map_or(0, Vec::len));
-        }
         let mixed = list.len() > own.map_or(0, Vec::len);
         list.sort_unstable();
-        let mut out = Vec::new();
+        let mut out: Vec<Step> = Vec::new();
         for n in list {
             let r = &rules[n];
             match r.wire().and_then(|k| k.as_str().split_once('|')) {
@@ -166,6 +168,7 @@ impl<'a> WireRules<'a> {
                 _ => out.extend(steps_of(r)),
             }
         }
+        mark_below(self.layout, &format!("{}|{}", w.from, w.to), &mut out);
         if !mixed {
             return out;
         }
@@ -175,13 +178,20 @@ impl<'a> WireRules<'a> {
     }
 }
 
+/// Marks the steps whose rule is below the one that lays the route `key` by hand ([`Step::below`]).
+fn mark_below(layout: &Layout, key: &str, steps: &mut [Step]) {
+    let Some(hand) = by_hand(layout, key).filter(|_| !steps.is_empty()) else { return };
+    let above: Vec<u64> = layout.route_rules[..hand].iter().map(|r| r.id).collect();
+    steps.iter_mut().for_each(|s| s.below = !above.contains(&s.rule));
+}
+
 /// The steps of the general rules for the cable `tag`, those of the highest rule first, in
 /// whichever line-up or room their ducts and paths are ([`Places::on_way`] takes those of one).
 pub fn cable_steps(layout: &Layout, tag: &str, potential: &str, class: Class) -> Vec<Step> {
-    if layout.route_rules.iter().all(|r| r.wire().is_some()) || by_hand(layout, tag) {
-        return Vec::new();
-    }
-    layout.route_rules.iter().filter(|r| names(r, RouteKind::Cable, potential, class)).flat_map(steps_of).filter(|s| object(layout, s.object).is_some()).collect()
+    let mut steps: Vec<Step> = layout.route_rules.iter().filter(|r| names(r, RouteKind::Cable, potential, class)).flat_map(steps_of).filter(|s| object(layout, s.object).is_some()).collect();
+    // Those below its points hold only where one above them leads it.
+    mark_below(layout, tag, &mut steps);
+    if steps.first().is_some_and(|s| s.below) { Vec::new() } else { steps }
 }
 
 /// The ducts and paths steps name: the line-up (its place in [`lineups`]) and the middle line
@@ -244,13 +254,13 @@ pub fn follow<T>(steps: &[Step], usable: bool, mut attempt: impl FnMut(&Steps) -
         return (None, ruled);
     }
     if !usable {
-        ruled.skipped = steps.iter().map(|s| (Step { at: 0.0, ..*s }, None)).collect();
+        ruled.skipped = steps.iter().map(|s| (Step { at: 0.0, below: false, ..*s }, None)).collect();
         return (None, ruled);
     }
     let mut agreed: Vec<Step> = Vec::new();
     for s in steps {
         match agreed.iter().find(|h| h.object == s.object) {
-            Some(h) if h.take != s.take => ruled.skipped.push((Step { at: 0.0, ..*s }, Some(h.rule))),
+            Some(h) if h.take != s.take => ruled.skipped.push((Step { at: 0.0, below: false, ..*s }, Some(h.rule))),
             Some(_) => {}
             None => agreed.push(*s),
         }
@@ -264,13 +274,21 @@ pub fn follow<T>(steps: &[Step], usable: bool, mut attempt: impl FnMut(&Steps) -
                 Some(way) => found = Some(way),
                 None => {
                     kept.pop();
-                    ruled.skipped.push((Step { at: 0.0, ..s }, None));
+                    ruled.skipped.push((Step { at: 0.0, below: false, ..s }, None));
                 }
             }
         }
     }
     ruled.led = found.is_some();
     (found, ruled)
+}
+
+/// [`follow`] for a route that may be laid by hand: the steps below the rule that does it ([`Step::below`]) hold only
+/// where one above it leads the route.
+pub fn follow_first<T>(steps: &[Step], usable: bool, mut attempt: impl FnMut(&Steps) -> Option<T>) -> (Option<T>, Ruled) {
+    let before = steps.iter().position(|s| s.below).unwrap_or(steps.len());
+    let first = follow(&steps[..before], usable, &mut attempt);
+    if before == steps.len() || !first.1.led { first } else { follow(steps, usable, attempt) }
 }
 
 /// What the rules led, to ask which of them did ([`held`]).
@@ -291,12 +309,11 @@ pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
     if !laid.ruled.led {
         return Vec::new();
     }
-    let hand = by_hand(layout, laid.key);
     let near: Vec<usize> = laid.enclosures.iter().flat_map(|&ei| lineup_of(layout, ei)).collect();
     let mut out: Vec<Step> = Vec::new();
     for r in &layout.route_rules {
         let own = laid.kind == RouteKind::Wire && r.wire().is_some_and(|k| same_wire(k.as_str(), laid.key));
-        if !own && (hand || !names(r, laid.kind, laid.potential, laid.class)) {
+        if !own && !names(r, laid.kind, laid.potential, laid.class) {
             continue;
         }
         for s in steps_of(r) {
@@ -310,17 +327,15 @@ pub fn held(layout: &Layout, laid: &Laid) -> Vec<Step> {
     out
 }
 
-/// Two keys name the same wire, whichever end comes first.
-fn same_wire(a: &str, b: &str) -> bool {
-    a == b || a.split_once('|').zip(b.split_once('|')).is_some_and(|(x, y)| x == (y.1, y.0))
-}
-
 /// Sets what rule `id` does with the duct or path `object`: a further step, or the step there is.
 pub fn set_step(layout: &mut Layout, id: u64, take: Take, object: u64) {
     let Some(r) = layout.route_rules.iter_mut().find(|r| r.id == id) else { return };
-    match r.steps.iter_mut().find(|s| s.object == object) {
-        Some(s) => s.take = take,
-        None => r.steps.push(RouteStep { take, object }),
+    match r.steps.iter_mut().find_map(|s| match s {
+        RouteStep::Object { take, object: o } if *o == object => Some(take),
+        _ => None,
+    }) {
+        Some(t) => *t = take,
+        None => r.steps.push(RouteStep::Object { take, object }),
     }
 }
 
@@ -331,10 +346,11 @@ pub fn lead_wire(prj: &mut Project, key: &str, (potential, class): (&str, Class)
     let own = prj.layout.route_rules.iter().position(|r| r.wire().is_some_and(|k| same_wire(k.as_str(), key)));
     let id = match own {
         Some(n) => {
-            let hand = by_hand(&prj.layout, key);
+            // One that lays it by hand above its rule would keep it from its ducts.
+            let hand = by_hand(&prj.layout, key).is_some_and(|h| h < n);
             let rules = &mut prj.layout.route_rules;
-            let against = |r: &RouteRule| !hand && names(r, RouteKind::Wire, potential, class) && r.steps.iter().any(|s| s.object == object && s.take != take);
-            if rules[..n].iter().any(against) {
+            let against = |r: &RouteRule| names(r, RouteKind::Wire, potential, class) && r.objects().any(|(_, t, o)| o == object && t != take);
+            if hand || rules[..n].iter().any(against) {
                 rules[..=n].rotate_right(1);
                 rules[0].id
             } else {
@@ -343,7 +359,7 @@ pub fn lead_wire(prj: &mut Project, key: &str, (potential, class): (&str, Class)
         }
         None => {
             let id = prj.new_id();
-            prj.layout.route_rules.insert(0, RouteRule { id, applies_to: RuleTarget::Wire(key.to_string().into()), steps: Vec::new() });
+            prj.layout.route_rules.insert(0, RouteRule { id, applies_to: RuleTarget::Route(key.to_string().into()), ..Default::default() });
             id
         }
     };
@@ -401,6 +417,10 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
     let mut out = Vec::new();
     for (n, r) in layout.route_rules.iter().enumerate() {
         let n = n + 1;
+        // How a route is laid by hand: [`laid_problems`].
+        if r.lays() {
+            continue;
+        }
         let Some(key) = r.wire() else {
             general_problems(prj, (n, r), &number, wiring, cables, &mut out);
             continue;
@@ -419,10 +439,11 @@ pub fn problems(prj: &Project, wiring: &[RoutedWire], cables: &[RuledCable], lea
                 say(crate::issue!(Severity::Warning, None, "Routing rule {}: the wire {} is not laid through the cable ducts of the mounting plate, the rule does not lead it", n, label), "wire".into());
                 continue;
             }
-            Some(w) if w.ruled.led && leads_inside(w) => say(crate::issue!(Severity::Warning, None, "Routing rule {}: it leads the wire {}, whose control points are not used", n, label), "control points".into()),
+            Some(w) if first_led(prj, w) == Some(r.id) && leads_inside(w) => say(crate::issue!(Severity::Warning, None, "Routing rule {}: it leads the wire {}, whose control points are not used", n, label), "control points".into()),
             Some(_) => {}
         }
-        for (index, s) in r.steps.iter().enumerate() {
+        for s in steps_of(r) {
+            let index = s.index;
             let step = index + 1;
             let what = format!("step {step}");
             let Some((ei, name)) = object_name(layout, s.object) else {
@@ -467,6 +488,39 @@ enum Why {
     NoWay,
 }
 
+/// The highest rule that leads the wire.
+fn first_led(prj: &Project, w: &RoutedWire) -> Option<u64> {
+    let (key, enclosures) = (format!("{}|{}", w.from, w.to), [w.enclosure, w.last_enclosure()]);
+    held(&prj.layout, &Laid { kind: RouteKind::Wire, key: &key, potential: &w.potential, class: class_of_net(prj, &w.net), enclosures: &enclosures, ruled: &w.ruled }).first().map(|s| s.rule)
+}
+
+/// The problems of the rules that lay a route by hand: the route is gone (`exists`), or the duct a point lies in.
+pub fn laid_problems(layout: &Layout, exists: &dyn Fn(&str) -> bool) -> Vec<Issue> {
+    let mut out = Vec::new();
+    for (n, r) in layout.route_rules.iter().enumerate().filter(|(_, r)| r.lays()) {
+        let Some(key) = r.route() else { continue };
+        let label = key.as_str().trim_start_matches("hose:").replace('|', " – ");
+        if !exists(key) {
+            out.push(crate::issue!(Severity::Info, None, "Routing rule {}: {} is no longer in the panel layout, its control points are kept", n + 1, label).about([r.id]).discriminated("route"));
+            continue;
+        }
+        // A further route it runs beside that is gone ([`crate::routing3d::manual::hands`]); where the first one is
+        // gone the routes that run beside it take over its points.
+        let further = r.steps.iter().enumerate().filter_map(|(i, s)| if let RouteStep::Beside { beside } = s { Some((i, &beside.route)) } else { None }).skip(1);
+        for (i, route) in further.filter(|(_, route)| !exists(route)) {
+            let other = route.as_str().trim_start_matches("hose:").replace('|', " – ");
+            out.push(crate::issue!(Severity::Warning, None, "Routing rule {}: step {} runs beside {}, which is no longer in the panel layout; its places lead the route as control points", n + 1, i + 1, other).about([r.id]).discriminated(format!("step {}", i + 1)));
+        }
+        for (i, p) in r.laid().0.iter().enumerate() {
+            let Some(crate::model::routing3d::Surface::Duct(id, _)) = p.on else { continue };
+            if object(layout, id).is_none() {
+                out.push(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct of control point {} of {} is gone, the point is skipped", n + 1, i + 1, label).about([r.id]).discriminated(format!("point {}", i + 1)));
+            }
+        }
+    }
+    out
+}
+
 /// The first three of `labels`, and how many more there are.
 fn some(labels: &[String]) -> String {
     let more = labels.len().saturating_sub(3);
@@ -477,7 +531,7 @@ fn some(labels: &[String]) -> String {
 /// What a general rule applies to, as a message names it.
 pub fn target_text(r: &RouteRule) -> String {
     match &r.applies_to {
-        RuleTarget::Wire(key) => key.as_str().replace('|', " – "),
+        RuleTarget::Route(key) => key.as_str().replace('|', " – "),
         RuleTarget::Potential(p) => tr_fmt!("potential {}", p),
         RuleTarget::Class(c) => tr_fmt!("class {}", c.title()),
         RuleTarget::Cables => tr("all cables").into(),
@@ -501,9 +555,19 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
     }
     // Only in the line-ups the ducts and paths of the rule are in: it has nothing to do with the others.
     let lineups = lineups(layout);
-    let near: Vec<usize> = r.steps.iter().filter_map(|s| object(layout, s.object)).filter_map(|(ei, _)| lineups.iter().find(|l| l.contains(&ei))).flatten().copied().collect();
-    let mut hand: Vec<String> = wires.iter().filter(|w| near.contains(&w.enclosure) && by_hand(layout, &format!("{}|{}", w.from, w.to))).map(|w| format!("{} – {}", w.from, w.to)).collect();
-    hand.extend(cables.iter().filter(|c| names(r, RouteKind::Cable, "", c.class) && c.enclosures.iter().any(|ei| near.contains(ei)) && by_hand(layout, c.tag)).map(|c| c.tag.to_string()));
+    let near: Vec<usize> = r.objects().filter_map(|(.., o)| object(layout, o)).filter_map(|(ei, _)| lineups.iter().find(|l| l.contains(&ei))).flatten().copied().collect();
+    // Those a rule above lays by hand, and those it leads though they are laid by hand further down.
+    let place = layout.route_rules.iter().position(|x| x.id == r.id).unwrap_or(0);
+    let of_cables = || cables.iter().filter(|c| names(r, RouteKind::Cable, "", c.class) && c.enclosures.iter().any(|ei| near.contains(ei)));
+    let above = |key: &str, ruled: &Ruled| !ruled.led && by_hand(layout, key).is_some_and(|h| h < place);
+    let mut hand: Vec<String> = wires.iter().filter(|w| near.contains(&w.enclosure) && above(&format!("{}|{}", w.from, w.to), &w.ruled)).map(|w| format!("{} – {}", w.from, w.to)).collect();
+    hand.extend(of_cables().filter(|c| above(c.tag, c.ruled)).map(|c| c.tag.to_string()));
+    let mut unused: Vec<String> = wires.iter().filter(|w| by_hand(layout, &format!("{}|{}", w.from, w.to)).is_some() && first_led(prj, w) == Some(r.id)).map(|w| format!("{} – {}", w.from, w.to)).collect();
+    let leads = |c: &RuledCable| c.ruled.led && by_hand(layout, c.tag).is_some_and(|h| h > place) && steps_of(r).any(|s| c.ruled.skipped.iter().all(|(x, _)| (x.rule, x.index) != (s.rule, s.index)));
+    unused.extend(of_cables().filter(|c| leads(c)).map(|c| c.tag.to_string()));
+    if !unused.is_empty() {
+        say(crate::issue!(Severity::Warning, None, "Routing rule {}: it leads routes laid by hand, whose control points are not used: {}", n, some(&unused)), "control points".into());
+    }
     if !hand.is_empty() {
         say(crate::issue!(Severity::Info, None, "Routing rule {}: what has control points or follows another route is not led by it: {}", n, some(&hand)), "by hand".into());
     }
@@ -513,7 +577,8 @@ fn general_problems(prj: &Project, (n, r): (usize, &RouteRule), number: &HashMap
         .chain(cables.iter().map(|c| (c.tag.to_string(), RouteKind::Cable, c.class, c.ruled)))
         .filter(|l| !l.3.skipped.is_empty())
         .collect();
-    for (index, s) in r.steps.iter().enumerate() {
+    for s in steps_of(r) {
+        let index = s.index;
         let step = index + 1;
         let Some((ei, name)) = object_name(layout, s.object) else {
             say(crate::issue!(Severity::Warning, None, "Routing rule {}: the cable duct or routing path of step {} is gone, the step is skipped", n, step), format!("step {step}"));

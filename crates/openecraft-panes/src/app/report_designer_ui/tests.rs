@@ -62,6 +62,25 @@ fn saving_replaces_the_definition_loaded_also_under_a_new_name_and_refuses_what_
     assert!(reports::delete_definition(&mut prj, "parts").is_err());
 }
 
+#[test]
+fn a_definition_of_a_standard_is_shown_and_saved_as_the_projects_own_under_another_name() {
+    let mut prj = demo_project();
+    prj.standards.libraries.entry("acme".into()).or_default().report_definition.push(parts_by_number());
+    prj.standards.order = vec!["acme".into()];
+    let mut st = Edit::default();
+    st.load(&prj, "parts_by_number");
+    assert_eq!((st.from.as_str(), &st.draft), ("parts_by_number", &parts_by_number()));
+    st.follow(&prj);
+    assert_eq!(st.from, "parts_by_number", "it is stored");
+    st.draft.title = "Ours".into();
+    assert!(save(&mut prj, &st).unwrap_err().contains("acme"));
+    assert!(reports::delete_definition(&mut prj, "parts_by_number").unwrap_err().contains("acme"));
+    st.draft.name = "our_parts".into();
+    save(&mut prj, &st).unwrap();
+    assert_eq!(prj.forms.report_defs, [st.draft.clone()]);
+    assert_eq!(prj.standards.libraries["acme"].report_definition, [parts_by_number()]);
+}
+
 /// The preview of the draft, asked for at the time `now` until its job is done.
 fn settled<'a>(st: &'a mut Edit, prj: &Project, generation: u64, plugins: &Plugins, now: f64) -> Result<&'a Preview, &'a String> {
     let ctx = egui::Context::default();

@@ -51,7 +51,7 @@ the CIS (GOST) and Japan (JIS) carry the device letters of GB/T 7159 (`KM`, `KA`
 draws the terminal, the PE and N terminals and the terminal with four connection points
 with a square outline instead of the circle; they keep the letter `X` and work like the
 IEC terminals in strips, numbering and reports. Own symbols are drawn in the symbol editor
-(lines, polylines, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
+(lines, polylines, polygons, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
 
@@ -107,10 +107,13 @@ the top left corner, y downwards, on the 4 mm grid, each with a name and a point
 own); it answers with what the symbol still lacks. Filled shapes of a drawing stay
 filled only when they are black or nearly so; lighter ones become outlines. A picture
 file may hold up to 4 MiB.
-**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol: lines,
-outlines, circles and texts as such, everything else (fills, colours, conditions, fields,
-pictures) as blocks that carry it, the connection points as blocks `OEC_PIN` with fields
-and the bridges as lines of the layer `OEC_BRIDGE`. *Import…* reads such a drawing back,
+**DXF:** *Export… › The selected symbol as DXF drawing* writes the whole symbol for other CAD
+programs: lines, outlines, circles, fills and texts with their colours and line widths, a dynamic
+text and each row of an attribute block as a text such as `<LABEL>`, the connection points as
+blocks `OEC_PIN` with fields and the bridges as lines of the layer `OEC_BRIDGE`; what no object of
+a drawing holds, such as conditions, is kept in hidden fields. For a symbol with PNG or JPEG pictures a dialog
+asks whether they are written as files beside the drawing or the drawing is one file with
+placeholders. *Import…* reads such a drawing back,
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.
@@ -120,6 +123,12 @@ corner points of lines and polylines, the ends and middle of an arc, four points
 **turning handle** turns it in steps of 15° (1° with Alt held): graphics and images
 about their middle, texts, fields and attribute blocks about their position. Width and
 height of rectangles and images and the length of lines can be typed in its properties.
+A rectangle, polygon or circle has an **outline** and a **fill** with a colour of their own; the outline
+has a line width, can be dashed and, on a filled shape, be left out. While a drawing tool is chosen,
+the properties are those of what it draws next; with several elements selected they show what all of
+them have, and a change goes to all of them.
+The right-click menu of the selection changes its place in the drawing order (**Order**) and lines it up
+(**Align**, **Distribute**); while nothing is selected, the panel shows the properties of the symbol itself.
 A **part picture** (tool *Part picture*, two corners of its area) holds the place of the
 product picture of a part of the device, as a field holds that of a text: the picture of
 its main part, of the part at a position of its parts list or of the part of the

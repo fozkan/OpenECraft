@@ -10,10 +10,10 @@
 use super::circuit::Node;
 use super::Uf;
 use crate::model::Project;
-use crate::netlist::{connections, Connection, Netlist, PinRef};
+use crate::netlist::{cored, cored_and, Connection, Netlist, PinRef};
 use crate::production::cross_section_mm2;
 use crate::symbols::Func;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// A core of a cable between two nodes.
 #[derive(Clone, Debug, PartialEq)]
@@ -74,13 +74,17 @@ pub(super) fn split(prj: &Project, nl: &Netlist, nodes: &mut Vec<Node>) -> Split
         return out;
     }
     let open = Netlist::build(prj, false);
-    let conns = connections(prj, nl, &open);
-    let cores = cores(prj, &conns);
-    if cores.is_empty() {
-        return out;
-    }
     let key = |p: PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
     let net_of = |p: PinRef| nl.pin_net.get(&key(p)).copied();
+    // The cores are on the nets a cable can be on; the nets they split need the connections of
+    // all their parts, the others none (a potential without a cable runs over every page).
+    let cored = cored(prj, nl, &open);
+    let split_nets: HashSet<usize> = cores(prj, &cored).iter().filter_map(|&(i, ..)| net_of(cored[i].a).filter(|a| net_of(cored[i].b) == Some(*a))).collect();
+    if split_nets.is_empty() {
+        return out;
+    }
+    let conns = cored_and(prj, nl, &open, |o| open.nets[o].pins.first().and_then(|p| net_of(*p)).is_some_and(|n| split_nets.contains(&n)));
+    let cores = cores(prj, &conns);
     let mut by_net: HashMap<usize, Vec<(usize, f64, f64)>> = HashMap::new();
     for &(i, length, mm2) in &cores {
         if let (Some(a), Some(b)) = (net_of(conns[i].a), net_of(conns[i].b)) {

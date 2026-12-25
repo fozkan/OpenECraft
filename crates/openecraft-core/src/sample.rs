@@ -26,7 +26,7 @@ mod site;
 mod star_delta;
 mod workflow;
 
-pub use bench::{big_page_project, bench_project, layout_bench_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
+pub use bench::{big_page_project, bench_project, layout_bench_project, scale_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
 
 /// An example project of the gallery.
 pub struct Example {
@@ -530,13 +530,13 @@ fn add_door_harness(prj: &mut Project) {
     let nl = crate::netlist::Netlist::build(prj, true);
     let open = crate::netlist::Netlist::build(prj, false);
     let door: Vec<&str> = DOOR_DEVICES.iter().map(|d| d.0).collect();
-    let ends: Vec<(String, String)> = crate::netlist::connections(prj, &nl, &open)
+    let keys: Vec<_> = crate::netlist::connections(prj, &nl, &open)
         .into_iter()
         .filter(|c| [c.a, c.b].iter().any(|p| door.contains(&prj.pages[p.page].symbols[p.sym].tag.as_str())))
-        .map(|c| (crate::netlist::pin_designation(prj, c.a), crate::netlist::pin_designation(prj, c.b)))
+        .map(|c| c.key)
         .collect();
-    for (a, b) in ends {
-        crate::harness::assign(prj, &a, &b, "-WH1");
+    for key in keys {
+        crate::harness::assign(prj, key, "-WH1");
     }
 }
 

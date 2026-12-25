@@ -128,6 +128,37 @@ fn bench(pages: usize, seed: u64, structured: bool) -> Project {
     prj
 }
 
+/// The demo project with its schematic pages copied until it has at least `pages` pages (whole
+/// copies of all of them); every copy gets new ids and device tags of its own (`=C1-K1`, not
+/// placed in the panel). The benchmark projects of the speed budgets (roadmap 1.1) and of the
+/// `scale` example of `openecraft-api`, the reference by decision 0.12.
+pub fn scale_project(pages: usize) -> Project {
+    let mut prj = demo_project();
+    let templates: Vec<_> = prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).cloned().collect();
+    let mut n = 0;
+    while prj.pages.len() < pages {
+        n += 1;
+        for t in &templates {
+            let mut p = t.clone();
+            p.id = prj.new_id();
+            p.name = format!("{}.{n}", t.name);
+            p.function = format!("C{n}");
+            for s in &mut p.symbols {
+                s.id = prj.new_id();
+                if s.tag.starts_with('-') {
+                    s.set_tag(format!("=C{n}{}", s.tag));
+                }
+            }
+            for w in &mut p.wires {
+                w.id = prj.new_id();
+            }
+            prj.pages.push(p);
+        }
+    }
+    prj.normalize();
+    prj
+}
+
 /// Entities of the page of [`big_page_project`]: symbols, wires, texts and the elements of
 /// its reference drawing.
 pub const BIG_PAGE_ENTITIES: usize = 100_000;

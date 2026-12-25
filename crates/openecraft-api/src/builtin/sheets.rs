@@ -455,7 +455,8 @@ fn title_block_json(prj: &Project, f: &Form) -> Value {
     let used = (0..prj.pages.len()).filter(|&i| forms::title_block(prj, i).name == f.name).count();
     json!({
         "name": f.name,
-        "builtin": !prj.forms.title_blocks.iter().any(|x| x.name == f.name),
+        "builtin": prj.library_title_block(&f.name).is_none(),
+        "standard": prj.resolve("title_block", &f.name).map(|r| r.standard),
         "pages": used,
         "height": forms::height(f),
         "items": f.items,
@@ -482,6 +483,7 @@ fn set_title_block_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
         if name.is_empty() {
             return Err(tr("The name must not be empty").into());
         }
+        prj.refuse_shadowed("title_block", name)?;
         let own = prj.forms.title_blocks.iter().position(|f| f.name == name);
         if own.is_none() && forms::names(prj).iter().any(|n| n == name) {
             return Err(tr_fmt!("{} is a built-in title block; give the title block a new name", name));
@@ -522,6 +524,7 @@ pub fn add_title_block_image(prj: &mut Project, a: &Args, picture: Option<forms:
         return Err(tr("Width and height must be greater than 0").into());
     }
     let name = a.req("title_block");
+    prj.refuse_shadowed("title_block", name)?;
     let Some(f) = prj.forms.title_blocks.iter_mut().find(|f| f.name == name) else {
         return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block of the project named {}", name)));
     };
@@ -557,7 +560,7 @@ fn delete_title_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
         let pages = prj.pages.iter().filter(|pg| pg.title_block == name).count();
-        if !forms::delete_title_block(prj, name) {
+        if !forms::delete_title_block(prj, name)? {
             return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block of the project named {}", name)));
         }
         Ok(json!({ "deleted": name, "pages": pages }))

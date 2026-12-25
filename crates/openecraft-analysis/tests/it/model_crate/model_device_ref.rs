@@ -1080,10 +1080,15 @@ fn harness_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
 }
 
 /// The demo project whose door harness -WH1 has its connectors -S1 and -P1 at a node, an end
-/// treatment at -S1, and whose motor cable -W1 has a gland at -M1.
+/// treatment at -S1, its wires also as the connections of an older file (texts the walks keep), and
+/// whose motor cable -W1 has a gland at -M1.
 fn harnessed() -> Project {
     let mut prj = sample::demo_project();
-    let h = prj.harnesses.iter_mut().find(|h| h.tag == "-WH1").unwrap();
+    let i = prj.harnesses.iter().position(|h| h.tag == "-WH1").unwrap();
+    let older: Vec<[DeviceText; 2]> = prj.harnesses[i].wires.iter().map(|&k| openecraft_core::harness::ends_of(&prj, k).map(Into::into)).collect();
+    let h = &mut prj.harnesses[i];
+    h.connections = older;
+    h.connections.iter_mut().for_each(openecraft_core::harness::sort_ends);
     h.nodes.push(openecraft_core::model::harness::Node { id: "N1".into(), connectors: vec!["-S1".into(), "-P1".into()], ..Default::default() });
     h.ends.push(openecraft_core::model::harness::End { device: "-S1".into(), terminal: "CRIMP".into(), ..Default::default() });
     prj.field.accessories.push(openecraft_core::model::field::Accessory { id: 1, cable: "-W1".into(), at: "-M1".into(), count: 1, ..Default::default() });
@@ -1121,11 +1126,10 @@ fn every_example_agrees_on_its_harnesses_after_building_and_reading_and_its_exch
         for (kind, tag, id) in harness_holders(&back) {
             assert_eq!(id, back.names.get(tag.as_str()).copied(), "{key} {kind} {tag}");
         }
-        if key != "harnessed" {
-            bound += harness_holders(&prj).iter().filter(|h| h.2.is_some()).count();
-        }
+        // The members of the demo's harness are keys, not device texts (D-AG26): the holders are those `harnessed` adds.
+        bound += harness_holders(&prj).iter().filter(|h| h.2.is_some()).count();
     }
-    assert!(bound > 0, "an example or the demo has a bound harness holder");
+    assert!(bound > 0, "a project has a bound harness holder");
 }
 
 #[test]
@@ -1167,7 +1171,8 @@ fn renaming_a_device_row_shows_the_new_tag_on_its_harness_and_accessories_keepin
     for c in &before {
         let k = openecraft_core::harness::key(&renamed(c)[0], &renamed(c)[1]);
         assert!(after.contains(&k), "{c:?} kept its pins and is found under its key");
-        assert_eq!(openecraft_core::harness::of(&prj, &k[1], &k[0]), "-WH1");
+        let key = openecraft_core::netlist::keys_of(&prj, &[(k[1].clone(), k[0].clone())])[0].unwrap();
+        assert_eq!(openecraft_core::harness::of(&prj, key), "-WH1");
     }
     assert!(after.iter().all(|c| *c == openecraft_core::harness::key(&c[0], &c[1])), "{after:?}");
 }
@@ -1353,13 +1358,15 @@ fn id_and_text_of_the_harnesses_agree_after_every_step_of_a_random_run() {
                 prj.sync_device_ids();
             }
             3 => {
-                // Remove one connection and assign one by text, so the list keeps its length.
-                let k = wh1(&prj);
-                if !k.is_empty() {
-                    let c = &k[next() % k.len()];
-                    openecraft_core::harness::assign(&mut prj, &c[0], &c[1], "");
+                // Remove one connection of an older file and add one by text, so the list keeps its length.
+                let h = prj.harnesses.iter_mut().find(|h| h.tag == "-WH1").unwrap();
+                if !h.connections.is_empty() {
+                    let i = next() % h.connections.len();
+                    h.connections.remove(i);
                 }
-                openecraft_core::harness::assign(&mut prj, &format!("{tag}:{step}"), "-X1:1", "-WH1");
+                let mut c = [format!("{tag}:{step}").into(), "-X1:1".into()];
+                openecraft_core::harness::sort_ends(&mut c);
+                h.connections.push(c);
                 prj.sync_device_ids();
             }
             4 | 5 => {
@@ -2093,7 +2100,8 @@ fn side_pointed() -> Project {
     prj.layout.connection_sources.push(ConnectionSource { source: "-S1:14".into(), target: "-K1:A1".into() });
     for key in ["-K1:A1|-S1:13", "hose:-M1:1|-K1:2", "-WT1"] {
         prj.layout.frozen.push(FrozenRoute { key: key.into(), ..Default::default() });
-        prj.layout.controls.push(RouteControl { key: key.into(), points: vec![ControlPoint::default()], ..Default::default() });
+        let id = prj.new_id();
+        prj.layout.set_control(RouteControl { key: key.into(), points: vec![ControlPoint::default()], ..Default::default() }, id);
     }
     prj.layout.laying.insert("-S1:14|-M1:1".into(), Laying::Wall);
     prj.layout.laying.insert("-K1:1|-M1:1".into(), Laying::Floor);
@@ -2114,7 +2122,8 @@ fn point_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
     prj.layout.connection_sources.iter().flat_map(|c| [&c.source, &c.target]).for_each(|t| point("source", t));
     prj.fluid.links.keys().for_each(|t| point("link_key", t));
     let l = &prj.layout;
-    let keys = l.frozen.iter().map(|f| ("frozen", &f.key)).chain(l.controls.iter().map(|c| ("control", &c.key))).chain(l.laying.keys().map(|k| ("laying", k)));
+    let laid = l.laid();
+    let keys = l.frozen.iter().map(|f| ("frozen", &f.key)).chain(laid.iter().map(|c| ("control", &c.key))).chain(l.laying.keys().map(|k| ("laying", k)));
     for (kind, key) in keys {
         let r = key.reference();
         match key.strip_prefix("hose:").unwrap_or(key).split_once('|') {
@@ -2129,8 +2138,9 @@ fn point_holders(prj: &Project) -> Vec<(&'static str, String, Option<u64>)> {
 /// The texts of the connection points and route keys.
 fn point_texts(prj: &Project) -> Vec<String> {
     let l = &prj.layout;
+    let laid = l.laid();
     let points = prj.wiring_marks.iter().flat_map(|m| [&m.from, &m.to]).chain(l.terminations.iter().flat_map(|t| [&t.at, &t.to])).chain(l.connection_sources.iter().flat_map(|c| [&c.source, &c.target]));
-    let keys = l.frozen.iter().map(|f| &f.key).chain(l.controls.iter().map(|c| &c.key)).chain(l.laying.keys());
+    let keys = l.frozen.iter().map(|f| &f.key).chain(laid.iter().map(|c| &c.key)).chain(l.laying.keys());
     points.map(|t| t.to_string()).chain(keys.map(|k| k.to_string())).chain(prj.fluid.links.keys().map(|k| k.to_string())).collect()
 }
 
@@ -2341,7 +2351,7 @@ fn undo_and_redo_of_a_rename_keep_the_points_with_their_devices() {
 /// typed, devices and cables renamed (also into each other), rows renamed alone, undo and redo.
 #[test]
 fn id_and_text_of_the_points_and_route_keys_agree_after_every_step_of_a_random_run() {
-    use openecraft_core::model::routing3d::{Laying, RouteControl};
+    use openecraft_core::model::routing3d::{ControlPoint, Laying, RouteControl};
     let mut prj = side_pointed();
     let mut history = History::new(&prj);
     let mut seed = 29u64;
@@ -2367,8 +2377,8 @@ fn id_and_text_of_the_points_and_route_keys_agree_after_every_step_of_a_random_r
             2 => {
                 let key = if next() % 3 == 0 { "-WT2".to_string() } else { format!("{tag}:1|{other}:2") };
                 prj.layout.laying.insert(key.as_str().into(), [Laying::Wall, Laying::Floor][next() % 2]);
-                prj.layout.controls.retain(|c| c.key != key);
-                prj.layout.controls.push(RouteControl { key: key.into(), points: Vec::new(), ..Default::default() });
+                let id = prj.new_id();
+                prj.layout.set_control(RouteControl { key: key.into(), points: vec![ControlPoint::default()], layer: 1, ..Default::default() }, id);
                 prj.sync_device_ids();
             }
             3 => {

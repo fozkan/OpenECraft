@@ -304,7 +304,7 @@ Text to search for	Text de căutat
 The catalog needs a name	Catalogul necesită un nume
 The open project has unsaved changes: save it first or pass discard	Proiectul deschis are modificări nesalvate: salvați-l mai întâi sau transmiteți discard
 The part number must not be empty	Numărul de articol nu poate fi gol
-The parts are meant for the shared parts of OpenECraft: each needs its licence	Articolele sunt destinate articolelor comune ale OpenECraft: fiecare are nevoie de licența sa
+The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Articolele sunt destinate articolelor comune ale OpenECraft: fiecare are nevoie de licența sa, de numărul său de comandă și de numărul său de tip
 The parts server has no form library yet	Serverul de piese nu are încă o bibliotecă de formulare
 The project has no file yet: pass a path	Proiectul nu are încă un fișier: indicați o cale
 The project has no title blocks, report schemes or plot frames of its own	Proiectul nu are cartușe, scheme de rapoarte sau chenare proprii

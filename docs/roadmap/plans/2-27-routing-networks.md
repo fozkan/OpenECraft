@@ -245,7 +245,7 @@ of a wire before its points, its points before every general rule.
 | --- | --- |
 | A point free in space, on a face, on the door or in a slot of a duct (`ControlPoint::on`) | A step *point*, with the same place: enclosure, surface, lift |
 | `slant` of a point, `slant_end` | The same mark on the step, and on the rule for the last stretch |
-| `follow`, and the points with a `joint` | One step *beside*: the route it runs beside, from a point and up to a point, each optional. Without both it runs beside it all the way |
+| `follow`, and the points with a `joint` | One step *beside*: the route it runs beside, from a point and up to a point, each optional. Without both it runs beside it all the way. A rule may hold several, in order (see Decided, 4) |
 | `layer` | No step. It orders the routes in a duct among each other and changes no way, so it stays a setting of the route |
 | `strip` | No step. It says where a cable ends and its cores begin; each core is a route with a rule of its own |
 
@@ -364,6 +364,14 @@ By the maintainer on 2026-12-24.
 2. **Files are converted**, not read in both forms for good. With both, every command, check, merge and export would have to
    look in two places, as today.
 3. **`layer` is no step.** As a step it would need a place in the order, and it has none.
+4. **Several *beside* steps in one rule** (asked by schnebeck on #1518, in P1 while the format is unreleased). Example: a
+   wire follows route A out of a full duct, the automatic routing takes over, and further on it follows route B. The
+   steps keep their order with the points; the automatic routing lays each stretch between two steps, also from where it
+   leaves A to where it goes over to B. Only the first *beside* may start at the start of the route and only the last
+   may run on to its end, so the joints pair up in order (`joint_stretches`). In the command line `follow_route` takes
+   `stretch` (from 1; the number after the last adds one). Where the route of a further step is gone, its places lead the
+   route as points and the check says so; the first one keeps today's rule (the routes beside it take over its points).
+   On a door a route runs beside the first route only for now; P3 shows the further steps in the editor.
 
 ## What others need from it
 

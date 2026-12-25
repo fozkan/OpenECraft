@@ -17,6 +17,7 @@ A report definition named {} exists already	{}라는 이름의 보고서 정의�
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
 A standard cannot hold {} yet: only {}	표준에는 아직 {}을(를) 넣을 수 없습니다: {}만 가능
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	표준에는 {}을(를) 넣을 수 없습니다. 이 종류의 항목은 표준과 관계없이 설비 또는 이 프로젝트에 속합니다. 표준에는 {}만 넣을 수 있습니다
 A view definition as JSON instead of view, as define_view takes it; it is not stored	view 대신 사용하는 JSON 보기 정의 (define_view와 같은 형식). 저장되지 않습니다
 A wire needs at least two points	전선에는 점이 두 개 이상 필요합니다
 A year without a file, made up of clear, partly cloudy and overcast days	파일 없이 맑은 날, 부분적으로 흐린 날, 흐린 날로 구성한 한 해
@@ -560,6 +561,7 @@ Item ids	항목 ID
 Item numbers	항목 번호
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	항목 {}은(는) 패널 레이아웃에 있습니다: set_panel_item 또는 place_panel_device로 변경하십시오
 Items drawn selected, which centre_view shows (in the editor: default the selection)	선택된 상태로 그려지는 항목, centre_view가 표시합니다(편집기에서: 기본값은 선택 항목)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	이 종류의 항목은 표준과 관계없이 설비 또는 이 프로젝트에 속합니다. 목록을 변경해도 부품, 연결, 데이터가 변경되어서는 안 됩니다
 Its name	이름
 Join the device of the new tag when it exists: functions, parts and data go to it (default off)	새 이름의 장치가 있으면 결합합니다: 기능, 부품 및 데이터가 그 장치로 이동합니다(기본값 꺼짐)
 Jumper number	점퍼 번호
@@ -570,7 +572,7 @@ Key figures of the project and a list of its device tags	프로젝트의 주요 
 Key figures of the project: pages, symbols, wires, devices, parts, cables and check results	프로젝트의 주요 지표: 페이지, 심볼, 전선, 장치, 부품, 케이블 및 검사 결과
 Key of a project symbol (list_symbols)	프로젝트 심볼의 키 (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	그 페이지가 이 유형을 가질 수 있는 기본 제공 유형의 키 (list_page_types)
-Key of the item: its name; project for the plot style table; the key of a symbol	항목의 키: 이름. 플롯 스타일 테이블은 project. 심볼은 그 키
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	항목의 키: 이름. 플롯 스타일 테이블은 project. 심볼은 그 키. 보고서의 양식은 보고서 이름, 보고서 스키마는 <report>/<scheme>
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	배선된 항목의 키: 케이블 표시, 튜브는 hose:시작|끝, 전선은 시작|끝
 Key of the type	유형의 키
 Key of the type (list_page_types)	유형의 키 (list_page_types)
@@ -578,7 +580,7 @@ Key, e.g. user.coupling_relay	키(예: user.coupling_relay)
 Key, e.g. user.customer_code	키(예: user.customer_code)
 Keys of the routes, comma separated (all if missing)	쉼표로 구분된 경로 키(없으면 모두)
 Kind of furniture: desk, shelf, partition or machine	가구 종류: desk, shelf, partition 또는 machine
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	표준에 넣을 수 있는 라이브러리 항목 종류: plot_frame, macro, page_template, plot_style_table 또는 symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	표준에 넣을 수 있는 라이브러리 항목 종류(list_standards의 can_hold에 있는 이름): 예 plot_frame, title_block 또는 symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	list_numbering_schemes가 부르는 라이브러리 항목 종류, 예: symbol, function_definition, part, plot_frame (매크로 라이브러리 파일의 매크로 번호: list_macros)
 Kind: machining, punching or busbar	종류: machining, punching 또는 busbar
 Known length of the cable in m (taken instead of the 3D route)	케이블의 알려진 길이 m(3D 경로 대신 사용)
@@ -1447,6 +1449,7 @@ The items of General are the project's own: edit them where they are	General의 
 The items would leave the page	항목이 페이지 밖으로 나갑니다
 The key of the item; to unpin also the ID of the pin, as list_library_items gives it	항목의 키. 고정 해제 시에는 list_library_items가 제공하는 고정의 ID도 가능
 The kind of the item, e.g. part, symbol or title_block	항목의 종류(예: part, symbol 또는 title_block)
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	라벨링 스키마 {}은(는) 마킹 내보내기에 선택되어 있습니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The length must not be negative	길이는 음수일 수 없습니다
 The library items of the project with their IDs and content hashes	프로젝트의 라이브러리 항목과 해당 ID 및 내용 해시
 The line of a crossing is vertical or horizontal, not {}	교차의 선은 vertical 또는 horizontal입니다. {}은(는) 아닙니다
@@ -1476,6 +1479,9 @@ The project has no library item {} of the kind {}	프로젝트에 라이브러�
 The reference drawing {} has no layer {}	참조 도면 {}에 레이어 {}이(가) 없습니다
 The reference point of the plot has no latitude and longitude: give both	부지의 기준점에 위도와 경도가 없습니다: 둘 다 지정하세요
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	점이나 기호를 포함하는 영역(가장 안쪽부터)과 그곳에서 유효한 구조
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	대체 표 {}은(는) {}의 형식에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
+The report definition {} is used by {}: after this change no standard of the project would have it	보고서 정의 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
+The report scheme {} is used by {}: after this change no standard of the project would have it	보고서 스키마 {}은(는) {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어떤 표준에도 없게 됩니다
 The rotation must be 0, 90, 180 or 270	회전은 0, 90, 180 또는 270이어야 합니다
 The scheme names columns the report does not have: {}	스키마에 보고서에 없는 열이 지정되어 있습니다: {}
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	창문 유리에 오염이 남기는 주광의 비율, 0 초과 1 이하 (기본값 0.9)
@@ -1490,6 +1496,7 @@ The straight line of a crossing: vertical or horizontal (default vertical)	교�
 The text height must be at least 0.5 mm	텍스트 높이는 0.5 mm 이상이어야 합니다
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	보기의 각 입력에 입력한 텍스트 (입력 이름별), 예: {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	모션 시간은 0.01에서 3600 s 사이여야 합니다
+The title block {} is used by the pages {}: after this change no standard of the project would have it	표제란 {}은(는) 페이지 {}에서 사용됩니다. 이 변경 후에는 프로젝트의 어느 표준에도 없게 됩니다
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	모서리의 두 가지, 세로와 가로, 예: down left (기본: 해당 지점의 연결선에 따라, 없으면 down right)
 The value must be a number	값은 숫자여야 합니다
 The value of the input {} must be a text	입력 {}의 값은 텍스트여야 합니다

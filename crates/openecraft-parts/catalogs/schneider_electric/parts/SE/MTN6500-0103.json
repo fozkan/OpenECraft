@@ -1,0 +1,45 @@
+{
+  "id": "0d0620e43f2374ba4b7c8537199191c8",
+  "name": "SE.MTN6500-0103",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.MTN6500-0103",
+  "item": {
+    "number": "SE.MTN6500-0103",
+    "type_number": "SpaceLogic KNX IP Router",
+    "order_number": "MTN6500-0103",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "SpaceLogic KNX IP router Secure, bus powered, DIN rail",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "KNX system device",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Bus: KNX\nFunction: IP router (KNXnet/IP routing and tunnelling)",
+    "certificates": "",
+    "datasheet": "",
+    "width": 18,
+    "height": 0,
+    "depth": 0,
+    "weight": 0,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Generic",
+        "pins": "KNX+ KNX- LAN",
+        "description": "KNX bus and Ethernet"
+      }
+    ],
+    "accessories": []
+  }
+}

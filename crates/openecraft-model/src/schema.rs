@@ -181,7 +181,8 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     }
     for (r, i, text) in texts {
         let format = match r {
-            Defined::Report(r) => prj.forms.report_defs[r].formats_mut().nth(i),
+            Defined::Report(0, r) => prj.forms.report_defs[r].formats_mut().nth(i),
+            Defined::Report(shelf, r) => prj.standards.libraries.values_mut().nth(shelf - 1).and_then(|l| l.report_definition[r].formats_mut().nth(i)),
             Defined::View(v) => prj.forms.view_defs[v].formats_mut().nth(i),
         };
         if let Some(f) = format {
@@ -191,29 +192,31 @@ pub fn rename(prj: &mut Project, id: PropId, new_key: &str) -> Result<usize, Str
     Ok(n)
 }
 
-/// A report or a view definition of the project, by its index.
+/// A report definition of the project or of one of its standards, or a view definition of the project, by its index.
 #[derive(Clone, Copy)]
 enum Defined {
-    Report(usize),
+    /// Of which of [`Project::shelves`] (0: General), and which of its definitions.
+    Report(usize, usize),
     View(usize),
 }
 
 impl Defined {
     fn root(self, prj: &Project) -> &crate::model::forms::ReportRoot {
         match self {
-            Defined::Report(r) => &prj.forms.report_defs[r].root,
+            Defined::Report(shelf, r) => &prj.shelves().nth(shelf).expect("a shelf of the project").report_definition[r].root,
             Defined::View(v) => &prj.forms.view_defs[v].root,
         }
     }
 }
 
-/// The formats of the report and view definitions that read the property `id`: the definition, the index
+/// The formats of the report definitions, those of the standards too, and the view definitions that read the property `id`: the definition, the index
 /// of the format in it, the place its text begins in the format bound ([`ReportDef::at_object`]), and a property
 /// of the name of the definition that has this format.
 ///
 /// [`ReportDef::at_object`]: crate::model::forms::ReportDef::at_object
 fn report_formats(prj: &Project, id: PropId) -> Vec<(Defined, usize, usize, PropDef)> {
-    let reports = prj.forms.report_defs.iter().enumerate().map(|(r, def)| (Defined::Report(r), &def.name, def.formats().enumerate().map(|(i, text)| def.at_object(i, text)).collect::<Vec<_>>()));
+    let defs = prj.shelves().enumerate().flat_map(|(shelf, s)| s.report_definition.iter().enumerate().map(move |(r, def)| (Defined::Report(shelf, r), def)));
+    let reports = defs.map(|(at, def)| (at, &def.name, def.formats().enumerate().map(|(i, text)| def.at_object(i, text)).collect::<Vec<_>>()));
     let views = prj.forms.view_defs.iter().enumerate().map(|(v, def)| (Defined::View(v), &def.name, def.formats().map(|text| (text.clone(), 0)).collect()));
     let mut out = Vec::new();
     for (r, name, formats) in reports.chain(views) {

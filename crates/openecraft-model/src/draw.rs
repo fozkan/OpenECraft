@@ -91,6 +91,11 @@ pub trait Draw {
     }
     /// The symbol the next link leads to (`symbol_targets`); back ends that link to pages need it not.
     fn link_symbol(&mut self, _id: u64) {}
+    /// Whether this back end keeps links; one that does not is spared placing them over the parts
+    /// of a text (a cross reference to hundreds of points measures every part).
+    fn links(&self) -> bool {
+        true
+    }
     /// Width of `part` of the plain text `text` (a prefix or a word of it) at `size`, as
     /// this back end draws `text`; links over parts of a text are placed with it.
     fn measure(&self, part: &str, _text: &str, size: f32) -> f32 {

@@ -60,7 +60,7 @@ las letras de dispositivo de GB/T 7159 (`KM`, `KA`,
 el borne, los bornes PE y N y la borna con cuatro puntos de conexión con un contorno
 cuadrado en lugar del círculo; conservan la letra `X` y funcionan como los bornes IEC en
 las regletas de bornes, la numeración y los informes. Los símbolos propios se
-dibujan en el editor de símbolos (líneas, polilíneas, arcos, semicírculos, rectángulos, círculos, textos, campos de
+dibujan en el editor de símbolos (líneas, polilíneas, polígonos, arcos, semicírculos, rectángulos, círculos, textos, campos de
 identificador / etiqueta, puntos de conexión en la rejilla de 4 mm, función como función
 principal, contacto, borne, punto de PLC), o se copian de un símbolo integrado; se
 guardan en el proyecto y se intercambian como archivos de biblioteca.
@@ -123,10 +123,13 @@ izquierda, y hacia abajo, en la rejilla de 4 mm, cada uno con un nombre y un pun
 propios); su respuesta indica lo que aún le falta al símbolo. Las formas rellenas de un
 dibujo solo siguen rellenas si son negras o casi negras; las más claras se convierten en
 contornos. Un archivo de imagen puede ocupar hasta 4 MiB.
-**DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero:
-líneas, contornos, círculos y textos como tales, todo lo demás (rellenos, colores,
-condiciones, campos, imágenes) como bloques que lo contienen, los puntos de conexión como
-bloques `OEC_PIN` con campos y los puentes como líneas de la capa `OEC_BRIDGE`.
+**DXF:** *Exportar… › El símbolo seleccionado como dibujo DXF* escribe el símbolo entero
+para otros programas CAD: líneas, contornos, círculos, rellenos y textos con sus colores y anchos
+de línea, un texto dinámico y cada fila de un bloque de atributos como un texto del tipo `<LABEL>`,
+los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
+`OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
+ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y
@@ -139,6 +142,12 @@ gira en pasos de 15° (1° manteniendo Alt): los gráficos y las imágenes alred
 centro, los textos, campos y bloques de atributos alrededor de su posición. El ancho y el
 alto de rectángulos e imágenes y la longitud de las líneas se escriben en sus
 propiedades.
+Un rectángulo, un polígono o un círculo tiene un **trazo** y un **relleno**, cada uno con su color; el
+trazo tiene un ancho de línea, puede ser discontinuo y, en una forma rellena, omitirse. Mientras hay una
+herramienta de dibujo elegida, las propiedades son las de lo que dibuja a continuación; con varios
+elementos seleccionados muestran lo que todos tienen, y un cambio se aplica a todos.
+El menú contextual de la selección cambia su lugar en el orden de dibujo (**Orden**) y la alinea
+(**Alinear**, **Distribuir**); mientras no hay nada seleccionado, el panel muestra las propiedades del propio símbolo.
 Una **imagen del artículo** (herramienta *Imagen del artículo*, dos esquinas de su área)
 reserva el sitio de la foto de producto de un artículo del equipo, como un campo el de un
 texto: la imagen de su artículo principal, del artículo en una posición de su lista de

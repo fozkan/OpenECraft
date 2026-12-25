@@ -1265,10 +1265,12 @@ fn wires_to_the_door_keep_their_layout_while_it_turns() {
             continue;
         }
         turned += 1;
-        // Its end on the door moves, the end on the plate does not; inside the enclosure
-        // the wire keeps its distance to the hinge.
+        // Its end on the door moves, the end on the plate does not; it keeps its distance to
+        // the hinge but where it bends over it, and does not come out through the side of the
+        // enclosure (the piece over the hinge did, turned about it part of the way).
         for (p, q) in a.iter().zip(b) {
-            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 && (p[1] - q[1]).abs() < 0.01, "way {n} turns about the hinge: {p:?} {q:?}");
+            assert!((off_hinge(*p) - off_hinge(*q)).abs() < 0.01 || off_hinge(*p) < 70.0, "way {n} turns about the hinge: {p:?} {q:?}");
+            assert!((p[1] - q[1]).abs() < 0.01 && (q[2] > hinge[2] || q[0] > hinge[0]), "way {n}: {p:?} {q:?}");
         }
         assert!(a.iter().zip(b).any(|(p, q)| vec3::dist(*p, *q) > 10.0), "way {n} turns with the door");
         let jumper = matches!(t, routing_ui::RouteRef::Wire(wi) if an.wiring[*wi].on_door());
@@ -2778,10 +2780,10 @@ fn a_control_point_is_added_on_a_wire_in_the_front_view() {
     assert_eq!(handles.len(), 1);
     assert!(handles[0].ok, "{:?}", an.issues.iter().map(|i| i.message()).collect::<Vec<_>>());
     assert_eq!(an.routing.item(&menu.key).unwrap().controls.len(), 1);
-    // A wire to the door takes none.
+    // A wire to the door takes them too.
     let door = an.wiring.iter().find(|w| w.door != (None, None)).unwrap().key();
     ui.select_wire(door);
-    assert!(ui.control_key(&an).is_none() && ui.control_handles(&prj, &an).is_empty());
+    assert!(ui.control_key(&an).is_some() && ui.control_handles(&prj, &an).is_empty());
 }
 
 
@@ -2827,17 +2829,19 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     for events in click(egui::PointerButton::Primary)(egui::pos2(menu.min.x + 30.0, menu.min.y + 14.0)) {
         frame(&mut ui, &mut prj, &an, events);
     }
-    assert_eq!(prj.layout.controls.iter().map(|c| c.key.clone()).collect::<Vec<_>>(), vec![key.clone()]);
+    assert_eq!(prj.layout.laid().iter().map(|c| c.key.clone()).collect::<Vec<_>>(), vec![key.clone()]);
     an = Analysis::build(&prj);
     frame(&mut ui, &mut prj, &an, vec![egui::Event::PointerMoved(egui::pos2(880.0, 990.0))]);
     assert_eq!(ui.wire_index(&an).map(|wi| an.wiring[wi].key()), Some(an.wiring[chosen].key()));
-    assert_eq!(ui.control_handles(&prj, &an).len(), 1);
+    // (Among those that keep the rest of its way.)
+    let points = prj.layout.control(&key).unwrap().points;
+    assert!(points.len() > 1 && ui.control_handles(&prj, &an).len() == points.len(), "{points:?}");
     // Moved into a device: once routed again the status tells why it is not passed.
     let t1 = prj.layout.enclosures[0].items.iter().find(|i| i.tag == "-T1").unwrap().clone();
     let (lo, hi) = panel::item_box(&prj.layout.enclosures[0], &t1);
     let inside = std::array::from_fn(|k| (lo[k] + hi[k]) / 2.0 + panel::positions(&prj.layout)[0][k]);
     // (A point free in space: one on a surface would lie in front of the device.)
-    prj.layout.controls[0].points[0].on = None;
+    prj.edit_control(&key, |c| c.points[0].on = None);
     ui.control_drag = Some(routing_ui::ControlDrag { key: key.clone(), index: 0, at: inside, from: inside, view: None, point: None });
     ui.drop_control(&mut prj, &an);
     ui.control_feedback(&an);
@@ -3903,6 +3907,27 @@ fn the_cores_of_a_stripped_cable_are_drawn_in_their_colours() {
         assert_eq!((line.color, line.stripe), (color(core).0, color(core).1), "{core}");
         assert!(line.color != color("").0, "{core}");
     }
+}
+
+/// At the screws on the rear of a push button on the door the sheath ends at its edge and the
+/// cores go on behind it, the one to the farther screw behind the other.
+#[test]
+fn the_cores_of_a_cable_come_to_the_rear_of_a_door_device_from_behind() {
+    // Up along the door (z: out of the device to its rear) to a housing from y 40 on, 50 deep.
+    let way = [[0.0, 0.0, 20.0], [0.0, 40.0, 20.0], [0.0, 40.0, 75.0], [0.0, 60.0, 75.0], [0.0, 60.0, 50.0]];
+    let out = [0.0, 0.0, 1.0];
+    let at = [([0.0, 67.0, 50.0], out), ([0.0, 53.0, 50.0], out)];
+    let (keep, tail, cores) = routing_ui::fan_behind(&way, &at, 2.0).unwrap();
+    assert!(keep == 1 && tail.len() == 1 && tail[0][1] < 40.0 && tail[0][1] > 30.0, "{keep} {tail:?}");
+    for (core, (tip, _)) in cores.iter().zip(&at) {
+        assert_eq!(core.last(), Some(tip));
+        let housed = |q: &[f32; 3]| q[1] > 40.0 && q[2] < 50.0;
+        assert!(core.windows(2).all(|s| (0..=20).all(|t| !housed(&std::array::from_fn(|k| s[0][k] + (s[1][k] - s[0][k]) * t as f32 / 20.0)))), "{core:?}");
+    }
+    let deepest = |c: &[[f32; 3]]| c.iter().map(|q| q[2]).fold(0.0, f32::max);
+    assert!(deepest(&cores[0]) > deepest(&cores[1]) + 2.0);
+    // Not where the connection points open along the door.
+    assert!(routing_ui::fan_behind(&way, &[(at[0].0, [0.0, -1.0, 0.0])], 2.0).is_none());
 }
 
 /// The cores that part at the device of a cable that is not stripped.

@@ -3309,3 +3309,75 @@ fn inputs_of_symbols_are_defined_and_set_by_commands() {
     released.pages[0].locked = true;
     refused(&p, &released, "set_symbol_inputs", json!({"id": 20, "values": {"usb": false}}));
 }
+
+#[test]
+fn one_macro_holds_four_representation_types_and_each_page_kind_draws_its_own() {
+    use openecraft_core::preplanning::{self as pp, PlannedDevice};
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    let overview = (prj.pages.len() + 1).to_string();
+    prj.pages.push(Page::new(id, &overview, "Single-line", PageKind::Overview));
+    let seg = pp::add_segment(&mut prj, 0, "Plant");
+    pp::segment_mut(&mut prj, seg).unwrap().devices.push(PlannedDevice { tag: "{TAG}".into(), kind: "motor".into(), ..Default::default() });
+    let mut s = crate::builtin::testing::with_project(prj);
+    let prj = s.project().unwrap();
+    let schematic = prj.pages[1].name.clone();
+    let motor = prj.pages[1].symbols.iter().find(|x| x.tag == "-M1").unwrap().clone();
+    let mounting = prj.pages.iter().find(|p| matches!(p.kind, PageKind::Mounting(_))).unwrap().name.clone();
+    let item = prj.layout.enclosures[0].items.iter().find(|i| !i.tag.is_empty()).unwrap().clone();
+    let placed = run(&mut s, "place_symbol", json!({"page": overview, "symbol": "sl_cb", "x": 100, "y": 100, "tag": "-Q9"})).unwrap();
+
+    let plain = run(&mut s, "make_macro", json!({"page": schematic, "ids": [motor.id], "name": "Motor"})).unwrap()["macro"].to_string();
+    let before = s.project().unwrap().clone();
+    let mut m = plain.clone();
+    for (kind, args) in [
+        ("single_line", json!({"page": overview, "ids": [placed["id"]]})),
+        ("panel_2d", json!({"page": mounting, "ids": [item.id]})),
+        ("preplanning", json!({"segment": "Plant"})),
+    ] {
+        let mut a = args;
+        a["macro"] = json!(m);
+        a["representation"] = json!(kind);
+        let out = run(&mut s, "set_macro_representation", a).unwrap();
+        assert_eq!(out["replaced"], false);
+        m = out["macro"].to_string();
+    }
+    assert_eq!(*s.project().unwrap(), before);
+    let held: openecraft_core::macros::Macro = serde_json::from_str(&m).unwrap();
+    assert_eq!(held.representation_keys(), ["multi_line", "single_line", "panel_2d", "preplanning"]);
+    assert!(run(&mut s, "set_macro_representation", json!({"macro": m, "representation": "pid", "page": schematic})).is_err());
+    assert!(run(&mut s, "set_macro_representation", json!({"macro": m, "representation": "panel_2d", "page": schematic, "ids": [motor.id]})).is_err());
+
+    let page_of = |s: &Session, name: &str| s.project().unwrap().pages.iter().find(|p| p.name == name).unwrap().clone();
+    let out = run(&mut s, "insert_macro", json!({"page": schematic, "macro": m, "x": 300, "y": 200})).unwrap();
+    assert_eq!(out["representation"], "multi_line");
+    assert!(page_of(&s, &schematic).symbols.iter().filter(|x| x.sym == motor.sym).count() >= 2);
+
+    let out = run(&mut s, "insert_macro", json!({"page": overview, "macro": m, "x": 200, "y": 100})).unwrap();
+    assert_eq!(out["representation"], "single_line");
+    let page = page_of(&s, &overview);
+    assert_eq!(page.symbols.iter().filter(|x| x.sym == "sl_cb").count(), 2);
+    assert!(!page.symbols.iter().any(|x| x.sym == motor.sym));
+    assert_eq!(page.macro_boxes.iter().find(|b| json!(b.id) == out["macro_box"]).unwrap().representation, "single_line");
+
+    let items = s.project().unwrap().layout.enclosures[0].items.len();
+    let out = run(&mut s, "insert_macro", json!({"page": mounting, "macro": m, "x": 20, "y": 20})).unwrap();
+    assert_eq!((out["representation"].as_str(), out["items"].as_array().map(Vec::len)), (Some("panel_2d"), Some(1)));
+    let e = &s.project().unwrap().layout.enclosures[0];
+    assert_eq!(e.items.len(), items + 1);
+    assert!(e.items.iter().filter(|i| i.part == item.part).count() >= 2);
+
+    let out = run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": m, "values": {"TAG": "-M9"}})).unwrap();
+    assert_eq!((out["representation"].as_str(), out["planned"].clone()), (Some("preplanning"), json!(["-M9"])));
+    let planned = &pp::segment(s.project().unwrap(), seg).unwrap().devices;
+    assert!(planned.iter().any(|d| d.tag == "-M9" && d.kind == "motor"));
+
+    // A macro without further types: placed with its own drawing on every drawing page, refused elsewhere.
+    let out = run(&mut s, "insert_macro", json!({"page": overview, "macro": plain, "x": 300, "y": 100})).unwrap();
+    assert_eq!(out["representation"], "multi_line");
+    assert!(page_of(&s, &overview).macro_boxes.iter().any(|b| json!(b.id) == out["macro_box"] && b.representation.is_empty()));
+    assert!(run(&mut s, "insert_macro", json!({"page": mounting, "macro": plain})).unwrap_err().contains("panel layout"));
+    assert!(run(&mut s, "insert_macro", json!({"segment": "Plant", "macro": plain})).unwrap_err().contains("pre-planning"));
+    assert!(run(&mut s, "insert_macro", json!({"page": schematic, "segment": "Plant", "macro": m})).is_err());
+    assert!(run(&mut s, "insert_macro", json!({"macro": m})).is_err());
+}

@@ -62,6 +62,12 @@ pub fn plugins_dir() -> Option<PathBuf> {
     env(INSTALLED_PLUGINS_VAR).or_else(|| machine_data_dir("OpenECraft").map(|d| d.join("plugins")))
 }
 
+/// The file of the plugins the user trusts on this computer, or not (`openecraft_plugin_trust::answers`): in the data
+/// folder of this computer, which [`INSTALLED_PLUGINS_VAR`] does not move, since nothing in a folder of plugins may answer.
+pub fn trusted_plugins_file() -> Option<PathBuf> {
+    machine_data_dir("OpENECraft").map(|d| d.join("trusted-plugins.json"))
+}
+
 /// Environment variable naming the file of the system dictionary (a company's, shared).
 pub const DICTIONARY_VAR: &str = "OPENECRAFT_DICTIONARY";
 

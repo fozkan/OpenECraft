@@ -1,6 +1,6 @@
 //! Main window of the parts manager: connection, part tree, part editor.
 
-use openecraft_i18n::{tr, tr_const, tr_fmt};
+use openecraft_i18n::{tr, tr_args, tr_const, tr_fmt};
 use crate::session::{FollowUp, Session};
 use egui::{Key, KeyboardShortcut, Modifiers, RichText};
 use openecraft_parts::{date_from_unix, to_csv, PartFilter};
@@ -522,6 +522,11 @@ impl ManagerApp {
             self.model_target = Some(d.part.number.clone());
             let ctx = ui.ctx().clone();
             self.io.open(&ctx, Purpose::Model(kind));
+        }
+        // Incomplete part numbers stay saveable; the gate only warns.
+        for finding in self.session.consistency_findings() {
+            let args: Vec<&dyn std::fmt::Display> = finding.args.iter().map(|a| a as &dyn std::fmt::Display).collect();
+            ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr_args(finding.template, &args));
         }
     }
 

@@ -80,11 +80,16 @@ pub fn nozzles(prj: &Project, it: &PanelItem) -> Vec<(String, V3, V3)> {
         .collect()
 }
 
+/// Whether a part of the project tells how deep the openings of its connection points are.
+pub fn has_openings(prj: &Project) -> bool {
+    prj.parts.iter().any(|p| p.connection_points.iter().any(|c| c.depth > 0.0))
+}
+
 /// How deep the openings of the connection points `conns` end at are, where the parts of their
 /// devices tell it: by designation (`-X1:3`), mm.
 pub fn opening_depths(prj: &Project, conns: &[Connection]) -> HashMap<String, f32> {
     let mut out = HashMap::new();
-    if !prj.parts.iter().any(|p| p.connection_points.iter().any(|c| c.depth > 0.0)) {
+    if !has_openings(prj) {
         return out;
     }
     let mut devices: HashMap<&str, Vec<PlacedPoint>> = HashMap::new();

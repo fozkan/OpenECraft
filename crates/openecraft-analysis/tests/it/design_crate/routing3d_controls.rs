@@ -33,7 +33,7 @@ fn control_errors(an: &Analysis) -> Vec<String> {
 fn a_control_point_is_added_on_the_route_and_passed() {
     let (prj, q) = with_control();
     // Put on the route where it runs nearest to the point given, relative to the cabinet.
-    let c = &prj.layout.controls[0];
+    let c = &prj.layout.laid()[0];
     assert_eq!((c.key.as_str(), c.points.len(), c.points[0].enclosure), ("-W1", 1, prj.layout.enclosures[0].id));
     assert!(dist(control_points(&prj, "-W1")[0], q) < 1.0, "{:?}", control_points(&prj, "-W1"));
     let an = Analysis::build(&prj);
@@ -44,7 +44,7 @@ fn a_control_point_is_added_on_the_route_and_passed() {
     assert!(w1.points.windows(2).any(|s| grid::dist_to_segment(w1.controls[0], s[0], s[1]) < 0.01));
     // The project file keeps it.
     let back: openecraft_core::panel::Layout = serde_json::from_str(&serde_json::to_string(&prj.layout).unwrap()).unwrap();
-    assert_eq!(back.controls, prj.layout.controls);
+    assert_eq!(back.laid(), prj.layout.laid());
     assert!(!serde_json::to_string(&openecraft_core::panel::Layout::default()).unwrap().contains("controls"));
 }
 
@@ -65,7 +65,7 @@ fn a_moved_control_point_leads_the_route_through_free_space() {
     assert_eq!(grid::close_bends(&w1.points, 2.0 * w1.bend_radius), 0, "{:?}", w1.points);
     // Removed, the route is laid as before.
     assert_eq!(remove_control(&mut prj, "-W1", None).unwrap(), 1);
-    assert!(prj.layout.controls.is_empty());
+    assert!(prj.layout.laid().is_empty());
     let an = Analysis::build(&prj);
     assert!((an.routing.item("-W1").unwrap().length - before).abs() < 0.5);
 }

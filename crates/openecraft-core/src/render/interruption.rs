@@ -186,6 +186,9 @@ pub(super) fn draw_xref(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let (_, xref) = interruption_places(def, s);
     let q = s.pos + xref.offset;
     put_text(d, q, &txt, SMALL_SIZE, xref, ink);
+    if !d.links() {
+        return;
+    }
     if let [(_, page, id)] = targets[..] {
         d.link_symbol(id);
         if xref.angle == 0.0 {

@@ -1,0 +1,337 @@
+{
+  "controls": [
+    {
+      "key": "-K1:2|-X1:1",
+      "points": [
+        {
+          "at": [
+            84.51351165771484,
+            38.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Duct": [
+              114,
+              0
+            ]
+          }
+        },
+        {
+          "at": [
+            285.16217041015625,
+            38.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Duct": [
+              114,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "-K1:4|-X1:2",
+      "points": [
+        {
+          "at": [
+            331.0,
+            481.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            401.0,
+            561.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          },
+          "slant": true
+        }
+      ]
+    },
+    {
+      "key": "-K1:6|-X1:3",
+      "layer": -1,
+      "points": []
+    },
+    {
+      "follow": "-T1:L+|-S1:11",
+      "key": "-K1:83|-S4:13",
+      "points": [
+        {
+          "at": [
+            61.0,
+            461.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            61.0,
+            561.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            90.0,
+            600.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Door"
+          }
+        },
+        {
+          "at": [
+            250.0,
+            640.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Door"
+          }
+        }
+      ]
+    },
+    {
+      "key": "-K1:84|-A1:I0.2",
+      "points": [
+        {
+          "at": [
+            331.0,
+            481.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        }
+      ]
+    },
+    {
+      "key": "-M1:PE|-X1:PE",
+      "points": [
+        {
+          "at": [
+            242.0,
+            712.0,
+            38.0
+          ],
+          "enclosure": 108
+        }
+      ]
+    },
+    {
+      "follow": "-M1:PE|-X1:PE",
+      "key": "-M1:W1|-X1:3",
+      "points": [
+        {
+          "at": [
+            242.0,
+            712.0,
+            38.0
+          ],
+          "enclosure": 108
+        }
+      ]
+    },
+    {
+      "key": "-Q1:2|-K1:1",
+      "points": [
+        {
+          "at": [
+            131.0,
+            231.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            131.0,
+            311.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        }
+      ]
+    },
+    {
+      "follow": "-Q1:2|-K1:1",
+      "key": "-Q1:4|-K1:3",
+      "points": [
+        {
+          "at": [
+            131.0,
+            231.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            131.0,
+            311.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        }
+      ]
+    },
+    {
+      "follow": "-Q1:2|-K1:1",
+      "key": "-Q1:6|-K1:5",
+      "points": [
+        {
+          "at": [
+            171.0,
+            201.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            130.0,
+            260.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "joint": "From",
+          "on": {
+            "Face": "Plate"
+          }
+        }
+      ]
+    },
+    {
+      "key": "-T1:L+|-S1:11",
+      "points": [
+        {
+          "at": [
+            61.0,
+            461.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            61.0,
+            561.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Plate"
+          }
+        },
+        {
+          "at": [
+            90.0,
+            600.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Door"
+          }
+        },
+        {
+          "at": [
+            250.0,
+            640.0,
+            0.0
+          ],
+          "enclosure": 108,
+          "on": {
+            "Face": "Door"
+          }
+        }
+      ]
+    },
+    {
+      "key": "-W1",
+      "points": [],
+      "strip": [
+        {
+          "at": [
+            212.5,
+            712.5,
+            37.5
+          ],
+          "enclosure": 108
+        },
+        null
+      ]
+    }
+  ],
+  "route_rules": [
+    {
+      "applies_to": {
+        "Wire": "-K1:84|-A1:I0.2"
+      },
+      "id": 177,
+      "steps": [
+        {
+          "object": 114,
+          "take": "Through"
+        }
+      ]
+    },
+    {
+      "applies_to": {
+        "Potential": "L1"
+      },
+      "id": 178,
+      "steps": [
+        {
+          "object": 114,
+          "take": "Avoid"
+        }
+      ]
+    }
+  ]
+}

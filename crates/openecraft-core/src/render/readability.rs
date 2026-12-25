@@ -276,6 +276,10 @@ impl Draw for Recorder {
         self.drawn.texts.push(DrawnText { owner, symbol, graphic, text: shown.to_string(), at: pos, angle: style.angle, size: s, local });
     }
 
+    fn links(&self) -> bool {
+        false
+    }
+
     fn image(&mut self, _: &ImageItem) {}
 
     fn image_quad(&mut self, _: &ImageItem, _: &[P; 4]) {}

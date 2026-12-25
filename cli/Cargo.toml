@@ -12,6 +12,8 @@ path = "src/main.rs"
 [dependencies]
 # The random bytes of a new key (`plugin_key`).
 getrandom = "0.4"
+# Whether two paths name the same folder (`mcp::Limits`).
+same-file = "1"
 serde = "1"
 serde_json = "1"
 log = { version = "0.4", features = ["std"] }

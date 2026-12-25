@@ -130,7 +130,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "insert_macro",
         help: tr_const!("Inserts a native macro with its symbol definitions: a window macro on a page as a macro box, a page macro as a new page after it"),
         params: &[
-            PAGE,
+            optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (a mounting layout takes the panel layout of the macro)")),
+            optional("segment", Kind::Str, tr_const!("Pre-planning segment path that takes the planned devices of the macro instead of a page, e.g. Plant/Area 1")),
             param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
             optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
             optional("variant", Kind::Str, tr_const!("Variant of the macro (default: its first)")),
@@ -160,6 +161,19 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("description", Kind::Str, tr_const!("Description (page macros: default the page description)")),
         ],
         run: |c, a| make_macro(c.project(), a),
+    },
+    CtxSpec {
+        name: "set_macro_representation",
+        help: tr_const!("Returns a native macro with a further representation type: multi-line or single-line items of a page, panel items of a mounting layout or the planned devices of a pre-planning segment"),
+        params: &[
+            param("macro", Kind::Str, tr_const!("Native macro JSON, or a macro library (JSON) with the macro given by name")),
+            optional("name", Kind::Str, tr_const!("Macro of the library (default: its only macro)")),
+            param("representation", Kind::Str, tr_const!("Representation type: multi_line, single_line, panel_2d or preplanning")),
+            optional("page", Kind::Str, tr_const!("Page with the items (multi_line, single_line: a page; panel_2d: a mounting layout)")),
+            optional("ids", Kind::Ids, tr_const!("Item ids (default for multi_line and single_line: the whole page)")),
+            optional("segment", Kind::Str, tr_const!("Pre-planning segment path whose planned devices are taken (preplanning)")),
+        ],
+        run: |c, a| set_macro_representation(c.project(), a),
     },
     CtxSpec {
         name: "create_symbol_from_image",
@@ -1663,18 +1677,103 @@ pub fn insert_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(values)=>serde_json::from_value(values.clone()).map_err(|error|error.to_string())?,
         None=>std::collections::BTreeMap::new(),
     };
+    let at = p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
+    let page = match (a.str("page").filter(|s| !s.trim().is_empty()), a.str("segment").filter(|s| !s.trim().is_empty())) {
+        (Some(_), Some(_)) | (None, None) => return Err(tr("Give either a page or a segment").into()),
+        (None, Some(segment)) => return plan_macro(prj, &m, &values, segment),
+        (Some(page), None) => page,
+    };
+    if m.kind != MacroKind::Page {
+        if let PageKind::Mounting(enclosure) = prj.pages[page_index(prj, page)?].kind {
+            return place_panel_macro(prj, &m, &values, enclosure, at);
+        }
+    }
     openecraft_core::macros::import_properties(prj, &m, false);
-    let definitions = m.clip.symbol_defs.len();
     if m.kind == MacroKind::Page {
-        let after = page_index(prj, a.req("page"))?;
+        let definitions = m.clip.symbol_defs.len();
+        let after = page_index(prj, page)?;
         let at = macros::insert_page(prj, after, &m, &values);
         return Ok(json!({ "page": prj.pages[at].name, "variant": m.main_variant(), "symbol_definitions": definitions }));
     }
-    let page = editable(prj, a.req("page"))?;
-    let ids = ops::paste(prj, page, &m.resolve(&values), p(a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default()));
+    let page = editable(prj, page)?;
+    let m = m.for_page(&prj.pages[page]);
+    let definitions = m.clip.symbol_defs.len();
+    let ids = ops::paste(prj, page, &m.resolve(&values), at);
     let macro_box = macro_boxes::record(prj, page, &m, &values, &ids);
     let wires = macro_boxes::connect(prj, page, macro_box, &m, &ids, false);
-    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "symbol_definitions": definitions, "wires": wires }))
+    Ok(json!({ "ids": ids, "macro_box": macro_box, "variant": m.main_variant(), "representation": m.representation_key(), "symbol_definitions": definitions, "wires": wires }))
+}
+
+/// The panel layout of a macro placed into the enclosure (id) a mounting layout shows.
+fn place_panel_macro(prj: &mut Project, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, enclosure: u64, at: P) -> Result<Value, String> {
+    let pm = m.panel(values).ok_or_else(|| tr_fmt!("Macro {} has no panel layout representation", m.name))?;
+    let ei = prj.layout.enclosures.iter().position(|e| e.id == enclosure).ok_or_else(|| tr("The mounting layout shows no enclosure").to_string())?;
+    let face = pm.face;
+    let ids = panel::insert_macro(prj, ei, &pm, face, at);
+    Ok(json!({ "enclosure": prj.layout.enclosures[ei].name, "items": ids, "representation": macros::PANEL_2D }))
+}
+
+/// The planned devices of a macro added to a pre-planning segment; a tag the segment has is left out.
+fn plan_macro(prj: &mut Project, m: &macros::Macro, values: &std::collections::BTreeMap<String, String>, segment: &str) -> Result<Value, String> {
+    let planned = m.planned(values).ok_or_else(|| tr_fmt!("Macro {} has no pre-planning representation", m.name))?;
+    let id = super::preplanning::find(prj, segment)?;
+    let s = openecraft_core::preplanning::segment_mut(prj, id).ok_or_else(|| tr("Unknown segment").to_string())?;
+    let mut added = Vec::new();
+    for d in planned {
+        if !s.devices.iter().any(|x| x.tag == d.tag) {
+            added.push(d.tag.clone());
+            s.devices.push(openecraft_core::preplanning::unlinked(d));
+        }
+    }
+    Ok(json!({ "segment": segment, "planned": added, "representation": macros::PREPLANNING }))
+}
+
+fn set_macro_representation(prj: &Project, a: &Args) -> Result<Value, String> {
+    let lib = MacroLibrary::from_json(a.req("macro"))?;
+    // With its variants, which `pick` leaves out.
+    let picked = lib.pick(a.str("name"), "")?;
+    let mut m = lib.get(&picked.name).cloned().unwrap_or(picked);
+    let kind = a.req("representation").trim().to_string();
+    let ids: BTreeSet<u64> = a.ids("ids").into_iter().collect();
+    let page = || a.str("page").filter(|s| !s.trim().is_empty()).ok_or_else(|| tr_fmt!("The representation {} needs a page", kind)).and_then(|page| page_index(prj, page));
+    let mut r = macros::MacroRepresentation { kind: kind.clone(), ..Default::default() };
+    match kind.as_str() {
+        macros::MULTI_LINE | macros::SINGLE_LINE => {
+            let i = page()?;
+            if !prj.pages[i].kind.is_drawing() {
+                return Err(tr_fmt!("Page {} is no drawing", prj.pages[i].name));
+            }
+            let captured = macros::capture(prj, i, (!ids.is_empty()).then_some(&ids), &m.name)?;
+            for d in captured.properties {
+                if !m.properties.iter().any(|e| e.key == d.key) {
+                    m.properties.push(d);
+                }
+            }
+            r.clip = captured.clip;
+        }
+        macros::PANEL_2D => {
+            let i = page()?;
+            let PageKind::Mounting(enclosure) = prj.pages[i].kind else {
+                return Err(tr_fmt!("Page {} is no mounting layout", prj.pages[i].name));
+            };
+            let e = prj.layout.enclosures.iter().find(|e| e.id == enclosure).ok_or_else(|| tr("The mounting layout shows no enclosure").to_string())?;
+            let ids: Vec<u64> = ids.into_iter().collect();
+            let mut pm = panel::macro_from_items(e, &ids, &m.name).ok_or_else(|| tr_fmt!("No items to save in {}", m.name))?;
+            // Their tags stay, so that a placeholder in them names the device of the other types.
+            for (item, src) in pm.items.iter_mut().zip(e.items.iter().filter(|x| ids.contains(&x.id))) {
+                item.set_tag(src.tag.clone());
+            }
+            r.panel = Some(pm);
+        }
+        macros::PREPLANNING => {
+            let segment = a.str("segment").filter(|s| !s.trim().is_empty()).ok_or_else(|| tr("The representation preplanning needs a segment").to_string())?;
+            let id = super::preplanning::find(prj, segment)?;
+            r.planned = openecraft_core::preplanning::segment(prj, id).map(|s| s.devices.iter().cloned().map(openecraft_core::preplanning::unlinked).collect()).unwrap_or_default();
+        }
+        _ => return Err(tr_fmt!("Unknown representation type: {}", kind)),
+    }
+    let replaced = m.set_representation(r)?;
+    Ok(json!({ "macro": m, "representations": m.representation_keys(), "replaced": replaced }))
 }
 
 fn update_macro(prj: &mut Project, a: &Args) -> Result<Value, String> {

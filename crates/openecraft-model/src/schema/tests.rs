@@ -113,9 +113,17 @@ fn rename_follows_into_the_formats_of_report_definitions() {
             ..Default::default()
         },
     ];
+    // The same definitions in two standards, one that no list names.
+    prj.standards.order = vec!["acme".into()];
+    for standard in ["acme", "other"] {
+        prj.standards.libraries.entry(standard.into()).or_default().report_definition = prj.forms.report_defs.clone();
+    }
+    prj.standards.libraries.get_mut("other").unwrap().report_definition.remove(0);
     let other = prj.forms.report_defs[0].clone();
     rename(&mut prj, id, "user.colour").unwrap();
     assert_eq!(prj.forms.report_defs[0], other);
+    assert_eq!(prj.standards.libraries["acme"].report_definition, prj.forms.report_defs);
+    assert_eq!(prj.standards.libraries["other"].report_definition, prj.forms.report_defs[1..]);
     let formats: Vec<&str> = prj.forms.report_defs[1].formats().map(String::as_str).collect();
     // `colour` alone is the built-in colour of a device there.
     assert_eq!(formats, ["user.colour <> \"\"", "", "user.colour", "user.colour", "\"user.colour_code: \" & user.colour", "device.description"]);

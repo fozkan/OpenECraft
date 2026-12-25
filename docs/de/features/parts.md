@@ -19,7 +19,24 @@ auch mit einem `/`, das Herstellerartikelnummern oft haben (`TB.LNPG/M63`,
 `WAGO.750-306/000-005`). Die Datei des Artikels schreibt dieses `/` als `%2F`
 (`parts/TB/LNPG%2FM63.json`); gelesen wird die Nummer aus der Datei, nie aus ihrem
 Namen. Eine Nummer darf keinen `\` enthalten, nicht mit `/` beginnen oder enden, kein
-`//` und kein Pfadsegment `.` oder `..` haben. *Einstellungen › Artikeldatenbank* listet die Artikelordner:
+`//` und kein Pfadsegment `.` oder `..` haben. Hat der Hersteller einen bekannten Code
+(`PXC` für Phoenix Contact, `WAGO`, `SE` für Schneider Electric), beginnt die Nummer mit
+diesem Code. Bestellnummer und Typnummer sind beide erforderlich: die Nummer ist dieses
+Präfix, ein Punkt und die Bestellnummer. Jeder Hersteller hat eine eindeutige Bestellnummer,
+den Bestellcode, daher ist die Artikelnummer immer dieses Präfix, ein Punkt und die
+Bestellnummer. Manche Hersteller, etwa Phoenix Contact, WAGO und Balluff, geben zusätzlich
+eine eigene Typnummer an, die beschreibende Produktbezeichnung, die oft Produkteigenschaften
+kodiert und sehr lang werden kann, allerdings nicht immer. Hat ein Hersteller nur eine
+Kennung, wiederholt die Typnummer die Bestellnummer. Beschriftungen, Stücklistensummen,
+die Auswertung von Baureihe und Auslösekurve sowie IFC- und EPLAN-Exporte können die
+Bestellnummer, die Typnummer oder beide verwenden, daher ist es sicherer, den Wert in
+beide Felder zu kopieren, statt `type_number` leer zu lassen. Eine leere `type_number`
+kann außerdem wie fehlende oder unbekannte Daten wirken, während das Kopieren von
+`order_number` klar macht, dass der Hersteller keine eigene Typnummer hat. Die
+Qualitätsprüfung der gemeinsamen Kataloge lehnt einen Artikel ab, der dem nicht folgt.
+Eigene Artikel dürfen unvollständig bleiben;
+die Prüfung warnt dann, und der Artikel lässt sich weiter eingeben und speichern. Die
+OpenECraft-Artikelverwaltung zeigt diese Warnungen, während der Artikel bearbeitet wird. *Einstellungen › Artikeldatenbank* listet die Artikelordner:
 einer ist aktiv, ein weiterer (ein Git-Checkout, eine Freigabe) lässt sich hinzufügen und
 aktivieren. *Artikeldatenbank zurücksetzen…* beginnt einen neuen leeren Ordner und behält
 den bisherigen. Der erste Start einer Version mit Artikelordnern verschiebt die Datenbank,
@@ -352,3 +369,171 @@ Unvollständige Varianten lassen sich prüfen und platzieren. Fehlende Mastersym
 Die Definitionen `user:eplan-lib:LIBRARY:NUMBER:VARIANT` müssen nicht von Hand gezeichnet werden: `import_eplan_symbols --path <export.epj>` liest sie aus einem Projektexport (PXF) von EPLAN (am Inhalt erkannt, gleich welche Endung die Datei hat), der die Symbolbibliotheken der Stammdaten des Projekts enthält: die Anschlusspunkte (mit ihren Richtungen) und die Grafik jeder Variante. Es liest auch den Export einer einzelnen Symbolbibliothek (`.esl`, *Stammdaten › Symbole › Exportieren* in EPLAN), die ihre Wurzel benennt; ein Projektexport ohne Stammdaten führt die Bibliotheken ohne ihre Symbole auf. `--symbols` nennt die zu lesenden Symbole (`IEC_symbol/20/0` oder `IEC_symbol/20` für alle Varianten); ohne Angabe liest das Werkzeug die Master, die die Makros seiner Artikel nicht zuordnen konnten und für die das Projekt keine Definition hat, sodass von Hand gezeichnete oder korrigierte Definitionen bleiben; `--refresh` liest auch die Definitionen des Projekts erneut. Eine Definition mit demselben Schlüssel wird ersetzt, sodass ein geändertes Bibliothekssymbol aktualisiert wird, und das Ergebnis nennt die ersetzten Schlüssel. Derselbe Import ist der Befehl `import_eplan_symbol_definitions` des Zeichnungs-Plugins, der den Text des Exports annimmt (`xml`). Nur die gewünschten Symbole werden gelesen, sodass auch ein großer Export in Sekunden eingelesen ist. Zuvor importierte Fenstermakros und Artikel behalten ihre nicht aufgelösten Platzierungen: Importieren Sie sie erneut, um sie mit den neuen Definitionen abzubilden.
 
 Auf dem Desktop nimmt der Editor diese Definitionen selbst aus einem Ordner mit solchen Exporten von Symbolbibliotheken: *Einstellungen › Allgemein › EPLAN-Symbolbibliotheken › Ordner wählen…* (oder dieselbe Zeile im Dialog *Artikelimport*). Ein Import einer EDZ-Datei, einer Artikeldatei oder eines Fenstermakros fügt dann die Definitionen, die seinen Makros fehlen, aus diesem Ordner dem Projekt hinzu. OpenECraft liefert keine EPLAN-Symbolbibliotheken mit; der Ordner enthält die Exporte Ihres eigenen EPLAN, und `parts_import --master_data <Ordner>` macht dasselbe auf der Kommandozeile.
+
+## Herstellerpräfixe
+
+Eine Artikelnummer wird als `<prefix>.<rest>` geschrieben: das Herstellerpräfix, ein Punkt
+und der Rest der Nummer (`SIE.3RT2015-1BB41`, `WAGO.221-412`, `PXC.2904600`). Das Präfix
+ist der Text vor dem ersten `.`. Eine Nummer ohne `.` hat kein Präfix, und ihre Datei liegt
+im Ordner `_`. Die Datei des Artikels ist `<prefix>/<rest>.json` unter dem Artikelordner
+(`crates/openecraft-parts/src/part_file.rs`). Der Präfixordner wird in Großbuchstaben
+geschrieben und fasst höchstens 16 ASCII-Zeichen, sodass `sie.x` und `SIE.y` den Ordner
+`SIE` teilen. Gelesen wird die Nummer aus der Datei, nie aus ihrem Namen.
+
+Das Herstellerfeld eines Artikels aus einer EPLAN-Artikeldatei wird als EPLAN-Herstellercode
+geschrieben (`SIE` für Siemens). `MANUFACTURERS` und `ALIASES` in
+`crates/openecraft-parts/src/tidy.rs` halten diese Codes, die Namen, die die Suche findet,
+und andere Schreibweisen, die zum Code werden (`Moeller` und `Eaton` werden `MOE`). Ein
+BMEcat-Import baut eine neue Nummer aus dem ersten Wort des Hersteller- oder
+Lieferantennamens, nur ASCII-Buchstaben und Ziffern, in Großbuchstaben
+(`Phoenix Contact GmbH` ergibt `PHOENIX.2904600`). Ein Katalog, der zum Repository
+beigetragen wird, verwendet das beanspruchte Präfix des Herstellers.
+
+### Verwendete Codes
+
+| Code | Hersteller |
+| --- | --- |
+| `A-B` | Allen-Bradley |
+| `ABB` | ABB |
+| `AVE` | AVENTICS |
+| `BAL` | Balluff |
+| `BEL` | Belden |
+| `BEN` | Bender |
+| `CDF` | Cardiff Cable |
+| `CG` | Carlo Gavazzi |
+| `CHT` | Chint |
+| `DAN` | Danfoss |
+| `DOLD` | E. Dold & Söhne |
+| `EKF` | EKF Elektrotechnica |
+| `FBK` | Faber Kabel |
+| `FES` | Festo |
+| `FIN` | Finder |
+| `GCC` | General Cable |
+| `GE` | General Electric |
+| `HELU` | Helukabel |
+| `ISK` | Iskra |
+| `JAN` | Janitza electronics |
+| `JFC` | Jinfeng Cable |
+| `KLM` | Klemsan |
+| `LAPP` | Lapp Kabel |
+| `LOV` | Lovato Electric |
+| `LSIS` | LS Industrial Systems |
+| `MIT` | Mitsubishi Electric |
+| `MOE` | Eaton (Moeller) |
+| `MOL` | Molex |
+| `NEX` | Nexans |
+| `OEZ` | OEZ |
+| `OMR` | Omron |
+| `P+F` | Pepperl+Fuchs |
+| `PILZ` | Pilz |
+| `PXC` | Phoenix Contact |
+| `RIT` | Rittal |
+| `RXT` | Roxtec |
+| `SAN` | Sassin |
+| `SBA` | SBA-TrafoTech |
+| `SCHM` | Schmersal |
+| `SCHR` | Schrack Technik |
+| `SE` | Schneider Electric |
+| `SEW` | SEW-Eurodrive |
+| `SICK` | SICK |
+| `SIE` | Siemens |
+| `SIG` | Sigmatek |
+| `SIN` | Sinomags |
+| `SKF` | SKF |
+| `SMC` | SMC Corporation |
+| `SNK` | Schunk |
+| `STA` | R. Stahl |
+| `TE` | TE Connectivity |
+| `VAC` | Vacon |
+| `VEGA` | VEGA |
+| `VSY` | Vishay ESTA |
+| `WAGO` | WAGO |
+| `WEI` | Weidmüller |
+| `WIE` | Wieland Electric |
+| `ZIE` | Ziehl industrie-elektronik |
+
+| Schreibweise | Code |
+| --- | --- |
+| Schneider | `SE` |
+| Weidmueller | `WEI` |
+| Moeller | `MOE` |
+| Eaton | `MOE` |
+| Pepperl Fuchs | `P+F` |
+| Dold | `DOLD` |
+| Stahl | `STA` |
+| Lapp | `LAPP` |
+| Iskra MIS | `ISK` |
+
+Die mitgelieferten Kataloge (`crates/openecraft-parts/catalogs/`) verwenden diese Präfixe
+in ihren Artikelnummern: `ABB`, `BECK`, `COSMO`, `DEH`, `GIRA`, `HAG`, `JAN`, `JINKO`,
+`JUNG`, `LDV`, `LONGI`, `LOX`, `MDT`, `MEN`, `MER`, `PXC`, `PYL`, `SCH`, `SIE`, `SIG`,
+`SJ`, `SPE`, `THEB`, `VIC`, `WAGO`, `WEI`. Die generischen Beispielartikel verwenden
+`GEN`. Ein dort schon verwendetes Präfix ist vergeben, auch wenn `MANUFACTURERS` es
+nicht aufführt. Schneider Electric ist `SE` in `MANUFACTURERS`; die Artikelnummern des
+mitgelieferten Katalogs verwenden `SCH`. Der mitgelieferte Signify-Katalog verwendet
+`SIG`; `MANUFACTURERS` führt `SIG` als Sigmatek. Diese veröffentlichten Nummern bleiben,
+wie sie sind.
+
+### Ein Präfix wählen
+
+Ein Hersteller, der noch nicht aufgeführt ist, erhält ein Präfix im selben Pull Request,
+der seine ersten Artikel hinzufügt:
+
+1. Einen kurzen, eindeutigen ASCII-Code in Großbuchstaben wählen, den `tidy.rs`, die
+   mitgelieferten Kataloge, `GEN` und `_` frei lassen. Ein Code soll eine Marke
+   bezeichnen.
+2. Ein etablierter Herstellercode des EPLAN Data Portal, wenn es einen gibt (`SIE`,
+   `PXC`, `WAGO`), kann eine nützliche Referenz für die Interoperabilität sein. Im
+   Prinzip kann OpenECraft zwischen den Herstellercodes von EPLAN-`.edz`-Dateien und
+   den eigenen Codes übersetzen. EPLAN-Behelfslösungen wie `A-B_N` bleiben ungenutzt.
+3. Den Code und den Herstellernamen zu `MANUFACTURERS` hinzufügen. Eine übernommene
+   Marke oder eine Untermarke als `<Brand> by <Parent>` benennen, auch bei einer
+   mehrstufigen Kette (`Allen-Bradley by Rockwell Automation`,
+   `SolaHD by Appleton by Emerson`). Andere Schreibweisen desselben Herstellers zu
+   `ALIASES` hinzufügen, wenn importierte Artikel sie tragen, auch den Namen der Marke
+   allein (`SolaHD`): Aus `MANUFACTURERS` wird nur der ganze Name erkannt.
+4. Dieses Präfix in jeder neuen Artikelnummer des Herstellers verwenden (`HAG.HTG911H`).
+
+Der Präfixordner fasst höchstens 16 ASCII-Zeichen. Buchstaben und Ziffern bevorzugen.
+Einen Bindestrich oder ein Plus behalten, wenn der gewählte Code eines hat (`A-B`,
+`P+F`).
+
+### Übernahmen, Fusionen und Untermarken
+
+Wenn ein Hersteller einen anderen übernimmt, bleiben die Präfixe bereits veröffentlichter
+Artikelnummern. `MOE.…` in ein neues Eaton-Präfix umzubenennen würde jedes Projekt und
+jede EDZ-, CSV- und JSON-Datei zurücklassen, die schon die alte Nummer nennt.
+
+Eine übernommene Marke oder eine Untermarke als `<Brand> by <Parent>` benennen, auch bei
+einer mehrstufigen Kette: `Allen-Bradley by Rockwell Automation`, `Moeller by Eaton`,
+`Tripp-Lite by Eaton`, `SolaHD by Appleton by Emerson`, `Red Dot by ABB`,
+`Thomas & Betts by ABB`, `Pass & Seymour by Legrand`.
+
+Ein Herstellercode soll eine Marke bezeichnen, sodass eine Untermarke von ihrem
+Mutterkonzern unterscheidbar bleibt. Eaton verkauft auch Artikel unter eigenem Namen
+(zum Beispiel `ETN.2050A11G25`). Die bestehenden Einträge in `tidy.rs` (`Allen-Bradley`,
+`Eaton (Moeller)` und die Abbildung von `Moeller` und `Eaton` auf `MOE`) sind die
+heutigen Legacy-Einträge; neue Codes folgen der Konvention oben.
+
+- Andere Schreibweisen desselben Herstellers gehören in `ALIASES`. Die veröffentlichten
+  Moeller-Artikel tragen schon `MOE`, deshalb werden die Legacy-Schreibweisen `Moeller`
+  und `Eaton` weiter auf `MOE` abgebildet.
+- Eine Marke, die weiter aktiv unter eigenem Namen verkauft wird, erhält ein eigenes
+  Präfix. Merten-Artikel des mitgelieferten Katalogs sind `MER.…`;
+  Schneider-Electric-Artikel dieses Katalogs sind `SCH.…`. Dasselbe gilt für Red Dot by
+  ABB, Thomas & Betts by ABB, Pass & Seymour by Legrand, Tripp-Lite by Eaton und
+  SolaHD by Appleton by Emerson.
+- Nur Artikel, die wirklich allein unter dem Namen des Mutterkonzerns veröffentlicht
+  werden, verwenden das Präfix des Mutterkonzerns.
+- Historische Schreibweisen des übernommenen Namens werden weiter über `ALIASES` auf den
+  Code abgebildet, den die Artikel verwenden.
+
+### Lesbare Codes
+
+OpenECraft behält lesbare Herstellercodes wie `WAGO`, `SIE` und `PXC` in der
+Artikelnummer. Wer eine Stückliste, eine CSV-Datei oder einen Artikelordner liest, sieht
+den Hersteller auf einen Blick, und wer beiträgt, kann ein Präfix prüfen, ohne eine
+Kennung nachzuschlagen. Undurchsichtige GUIDs würden ein späteres Umbenennen eines Codes
+billiger machen, und sie würden jede Artikeldatei schwerer lesbar machen. Wenn sich ein
+Code je ändert, behalten alte Forks und EDZ-, CSV- und JSON-Dateien ihr historisches
+Präfix. Die Dateien lesbar und einfach zu halten, ist für jetzt das richtige Gleichgewicht.

@@ -317,15 +317,6 @@
           "harnesses": {
             "items": {
               "properties": {
-                "connections": {
-                  "items": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  },
-                  "type": "array"
-                },
                 "description": {
                   "type": "string"
                 },
@@ -337,6 +328,12 @@
                 },
                 "tag": {
                   "type": "string"
+                },
+                "wires": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
                 }
               },
               "type": "object"

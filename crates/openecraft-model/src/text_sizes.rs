@@ -3,7 +3,7 @@
 //! project has no [`ISO_TEXT_HEIGHTS`] mark, and [`upgrade`] scales its sizes, rounds them or
 //! keeps them, and marks it.
 
-use crate::model::forms::FormItem;
+use crate::model::forms::{FormItem, ReportForm};
 use crate::model::ops::Clip;
 use crate::model::{Page, Project, SymbolInst, Wire};
 use crate::model::options::Item;
@@ -78,8 +78,8 @@ pub fn upgrade(prj: &mut Project, how: Upgrade) {
 /// Calls `f` with every text size `prj` stores: the texts, placed properties, arranged texts,
 /// tag blocks set by hand and wire labels of the pages (and of the pages and items of inactive options), the frozen
 /// report tables, the project's own symbols, title blocks, report forms, plot frames and stamp,
-/// the layers, the content of the page templates, the placement schemes and the plot frames and
-/// page templates of the standards, the labels of panel items, the texts of the floor plans of
+/// the layers, the content of the page templates, the placement schemes and the plot frames, title
+/// blocks and page templates of the standards, the labels of panel items, the texts of the floor plans of
 /// rooms and the names of the plant layout set by hand.
 pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     prj.pages.update(|pg| page(pg, f));
@@ -93,17 +93,18 @@ pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     for s in prj.symbols.iter_mut() {
         prims(&mut s.prims, f);
     }
+    let report = |form: &mut ReportForm, f: &mut dyn FnMut(&mut f32)| {
+        f(&mut form.text_size);
+        if let Some(layout) = &mut form.layout {
+            items(&mut layout.header, f);
+            items(&mut layout.row, f);
+        }
+    };
     let forms = &mut prj.forms;
     for form in &mut forms.title_blocks {
         items(&mut form.items, f);
     }
-    for report in forms.reports.values_mut().chain(forms.schemes.iter_mut().map(|s| &mut s.form)) {
-        f(&mut report.text_size);
-        if let Some(layout) = &mut report.layout {
-            items(&mut layout.header, f);
-            items(&mut layout.row, f);
-        }
-    }
+    forms.reports.values_mut().chain(forms.schemes.iter_mut().map(|s| &mut s.form)).for_each(|r| report(r, f));
     for frame in &mut forms.frames {
         prims(&mut frame.artwork, f);
     }
@@ -120,6 +121,8 @@ pub fn each(prj: &mut Project, f: &mut dyn FnMut(&mut f32)) {
     }
     for lib in prj.standards.libraries.values_mut() {
         lib.plot_frame.iter_mut().for_each(|fr| prims(&mut fr.artwork, f));
+        lib.title_block.iter_mut().for_each(|t| items(&mut t.items, f));
+        lib.report_form.values_mut().chain(lib.report_scheme.iter_mut().map(|s| &mut s.form)).for_each(|r| report(r, f));
         lib.page_template.iter_mut().for_each(|t| clip(&mut t.content, f));
     }
     for e in &mut prj.layout.enclosures {

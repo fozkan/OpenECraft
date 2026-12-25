@@ -274,18 +274,27 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   von den Anschlusspunkten des Elements abweicht, wird abgelehnt, und die Prüfung
   `item_numbers` meldet eine solche Nummer, die von Hand in die Dateien geschrieben wurde.
 - **Normen**: Ein Projekt listet seine Normen in einer Reihenfolge, und Plotrahmen,
-  3D-Makros, Seitenvorlagen und die Plotstiltabelle werden über ihren Schlüssel in der
-  ersten Norm gesucht, die sie hat, bis hinunter zu General (die übrigen
-  Bibliothekselemente gehören vorerst nur General). `set_standards --order "acme, nfpa"`
+  Schriftfelder, Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
+  Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile werden über ihren Schlüssel
+  in der ersten Norm gesucht, die sie hat, bis hinunter zu General. Artikel, Eigenschaften,
+  Funktionsdefinitionen und sieben weitere Arten bleiben allein bei General, da sie zur Anlage
+  gehören und nicht zu einer Art, sie zu zeichnen (`general_only` von `list_standards`); die
+  übrigen folgen. `set_standards --order "acme, nfpa"`
   legt die Liste fest (`--kind plot_frame` eine eigene Liste einer Art, `--order general`
   nur General für sie), `list_standards` zeigt sie mit den angehefteten Elementen und der
   Zahl der Elemente jeder Norm, `copy_library_item --kind plot_frame --key "Client A3"
-  --standard acme` kopiert ein Element in eine Norm (der Schlüssel ist sein Name, `project`
-  für die Plotstiltabelle) und `remove_library_item` nimmt es wieder heraus,
+  --standard acme` kopiert ein Element in eine Norm (der Schlüssel ist sein Name, `project` für die Plotstiltabelle, der Name der Auswertung für ihr Formular,
+  `device_list/Compact` für ein Auswertungsschema) und `remove_library_item` nimmt es wieder heraus,
   `pin_library_item` hält ein Element bei einer Norm seiner Liste, egal was davor steht, und
-  `resolve_library_item` sagt, woher ein Schlüssel kommt. Ein Element, das eine Norm
-  verdeckt, wird im Projekt nicht bearbeitet: Die Änderung wird abgelehnt. Die Prüfung
-  `standards` listet die Plotrahmen der Seiten aus einer Norm weiter unten in der Liste als
+  `resolve_library_item` sagt, woher ein Schlüssel kommt. Die Befehle, die Normen
+  ändern, antworten mit `changed`: den Plotrahmen, Schriftfeldern, Berichtsformularen, Auswertungsschemata und
+  Auswertungsdefinitionen, den Ersetzungstabellen der Formate und dem gewählten Beschriftungsschema, die sich unterscheiden, mit ihren Seiten, welche davon freigegeben sind (auch sie
+  ändern sich) und ihren Berichtsblöcken. Eine Änderung, die einer Seite ihren Plotrahmen, ihr Schriftfeld, ihr
+  Auswertungsschema oder ihre Auswertungsdefinition, einem Format seine Ersetzungstabelle oder der Beschriftung das
+  gewählte Beschriftungsschema nähme, wird abgelehnt. Ein Element,
+  das eine Norm verdeckt, wird im Projekt nicht bearbeitet: Die Änderung wird abgelehnt. Die Prüfung
+  `standards` listet die Plotrahmen, Schriftfelder, Berichtsformulare, Auswertungsschemata und
+  Auswertungsdefinitionen der Seiten, die Ersetzungstabellen der Formate und das gewählte Beschriftungsschema aus einer Norm weiter unten in der Liste als
   der ersten, die ihre Art hat. Namen von Normen sind Ordnernamen: Buchstaben, Ziffern, `_`,
   `-` und `.`, kleingeschrieben (`ACME` wird `acme`, auch in einer Datei); ein Element wird
   nur in eine Norm der Liste seiner Art kopiert. Ein Projekt ohne Liste hat nur
@@ -726,9 +735,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Schreibweise vorkommen (`duplicate`, `number_case`), und zwei Nummern, die dieselbe
   Datei hätten (`file_clash`); dann schlägt es fehl, mit den
   Befunden als JSON in der letzten Zeile. Warnungen sind Werte, die nicht zusammenpassen,
-  ein Strom weit über Leistung durch Spannung (`current_power`). `--check` zeigt die
-  Befunde einer Prüfung allein. Eine fehlende Lizenz ist nur mit `--shared true` ein
-  Fehler, für Artikel, die für die gemeinsamen Artikel von OpenECraft bestimmt sind.
+  ein Strom weit über Leistung durch Spannung (`current_power`). Ohne `--shared true` sind
+  eine fehlende Bestellnummer oder Typnummer, ein Herstellerpräfix, das nicht der bekannte
+  Code ist, und eine Artikelnummer, die nicht dieses Präfix, ein Punkt und die
+  Bestellnummer ist, Warnungen, damit eigene Artikel unvollständig bleiben können.
+  `--check` zeigt die Befunde einer Prüfung allein. Eine fehlende Lizenz, Bestellnummer
+  oder Typnummer ist nur mit `--shared true` ein Fehler, für Artikel, die für die
+  gemeinsamen Artikel von OpenECraft bestimmt sind.
 - `new_project --path` ersetzt keine vorhandene Datei, sofern nicht `overwrite`
   angegeben ist. `search_projects` durchsucht den aktuellen Ordner, sofern keine
   Datenbank und kein Ordner angegeben ist.
@@ -926,7 +939,7 @@ Berichte und Exporte hinzu. Eingebaute Plugins sind Rust-Code in
 JSON-Anfragen über stdin / stdout beantworten:
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 

@@ -39,6 +39,7 @@ A segment needs two different nodes	Osuus tarvitsee kaksi eri solmua
 A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot	Muoto piirretään pisteviivana tasonsa kautta: aseta se tasolle, jonka viivatyyppi on pisteviiva
 A share link of the project: an address of the web editor that holds the whole project, compressed; whoever opens it sees the project in the browser, without a server	Projektin jakolinkki: verkkoeditorin osoite, joka sisältää koko projektin pakattuna; linkin avaaja näkee projektin selaimessa ilman palvelinta
 A standard cannot hold {} yet: only {}	Standardi ei vielä voi sisältää kohdetta {}: vain {}
+A standard cannot hold {}: items of this kind belong to the plant or to this project, whatever the standard. Only {} can belong to one	Standardi ei voi sisältää lajia {}: tämän lajin kohteet kuuluvat laitokseen tai tähän projektiin standardista riippumatta. Vain {} voivat kuulua standardiin
 A structure box needs a width and a height	Rakennekehys tarvitsee leveyden ja korkeuden
 A symbol definition needs a key	Symbolimääritys tarvitsee avaimen
 A typed index to check against the sequence	Syötetty indeksi, joka tarkistetaan sarjaa vasten
@@ -277,7 +278,7 @@ Changes the quantity and counting mode of an assigned part	Muuttaa määritetyn 
 Changes the shape, the rectangle, the eaves, the pitch, the overhang or the thickness of a roof, renames or removes it	Muuttaa katon muotoa, suorakulmiota, räystästä, kaltevuutta, räystäsnokkaa tai paksuutta, nimeää sen uudelleen tai poistaa sen
 Changes the size or the place of a room; the cabinets in it move with it. Width or depth make it rectangular again	Muuttaa huoneen kokoa tai sijaintia; siinä olevat keskuskaapit siirtyvät mukana. Leveys tai syvyys tekee siitä jälleen suorakulmaisen
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Muuttaa kotelon järjestelmää, kokoa ja komponentteja (sokkeli, rivitetyt sivut, läpivientilevy); ankkuroidut kohteet seuraavat
-Changes type, cores, cross-section, length or description of a cable; wires keep their place when the cores are renamed	Muuttaa kaapelin tyyppiä, johtimia, poikkipinta-alaa, pituutta tai kuvausta; johtimet säilyttävät paikkansa, kun johtimia nimetään uudelleen
+Changes type, cores, cross-section, length, description or medium of a cable; wires keep their place when the cores are renamed	Muuttaa kaapelin tyyppiä, johtimia, poikkipinta-alaa, pituutta, kuvausta tai väliainetta; johtimet säilyttävät paikkansa, kun johtimia nimetään uudelleen
 Changes, adds or removes a view of a model view page: direction, doors, overall dimensions and place on the page (all views at the scale of the page, set_page --scale)	Muuttaa, lisää tai poistaa mallinäkymäsivun näkymän: suunta, ovet, päämitat ja sijainti sivulla (kaikki näkymät sivun mittakaavassa, set_page --scale)
 Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Tarkista vain tarkistetuiksi hyväksytyt ilmoitukset: yhä löytyvät jäävät, muut luetellaan ratkaistuina
 Check scheme a new one copies	Tarkistuskaavio, jonka uusi kopioi
@@ -913,6 +914,7 @@ Item numbers	Nimikenumerot
 Item numbers are kept by symbols and function definitions of the project, not by {}	Nimikenumeroita on projektin symboleilla ja toimintomäärittelyillä, ei lajilla {}
 Item {} is in the panel layout: change it with set_panel_item or place_panel_device	Kohde {} on keskuksen asettelussa: muuta sitä komennolla set_panel_item tai place_panel_device
 Items drawn selected, which centre_view shows (in the editor: default the selection)	Valittuina piirretyt kohteet, jotka centre_view näyttää (editorissa: oletuksena valinta)
+Items of these kinds belong to the plant or to this project, whatever the standard: a change of the list must not change parts, connections or data	Näiden lajien kohteet kuuluvat laitokseen tai tähän projektiin standardista riippumatta: listan muutos ei saa muuttaa osia, liitäntöjä eikä tietoja
 Its easting in the coordinate reference system in m	Sen itäkoordinaatti koordinaattijärjestelmässä metreinä
 Its height above sea level (datum of the coordinate reference system) in m	Sen korkeus merenpinnasta (koordinaattijärjestelmän korkeustaso) metreinä
 Its height above the ground level of the plant in mm	Sen korkeus laitoksen maanpinnan tasosta millimetreinä
@@ -935,7 +937,7 @@ Key figures of the project: pages, symbols, wires, devices, parts, cables and ch
 Key of a project symbol (list_symbols)	Projektisymbolin avain (list_symbols)
 Key of the built-in type whose pages may take it (list_page_types)	Sen sisäänrakennetun tyypin avain, jonka sivut voivat ottaa sen (list_page_types)
 Key of the connection as list_connections gives it; without it the core is freed	Yhteyden avain komennon list_connections mukaisesti; ilman tätä johdin vapautetaan
-Key of the item: its name; project for the plot style table; the key of a symbol	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain
+Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme	Kohteen avain: sen nimi; piirtotyylitaulukolle project; symbolin avain; raportin nimi sen lomakkeelle, <report>/<scheme> raporttimallille
 Key of the routed item: the cable tag, hose:from|to of a tube, from|to of a wire	Reititetyn kohteen avain: kaapelin tunnus, putken hose:mistä|mihin, johdon mistä|mihin
 Key of the segment definition to make it from	Sen segmenttimäärityksen avain, josta se luodaan
 Key of the symbol or function definition	Symbolin tai toimintomäärittelyn avain
@@ -951,7 +953,7 @@ KiCad netlist of the board: the content of its .net export	Piirilevyn KiCad-netl
 KiCad symbol library: the content of a .kicad_sym	KiCad-symbolikirjasto (.kicad_sym-tiedoston sisältö)
 Kind of furniture: desk, shelf, partition or machine	Kalusteen laji: työpöytä, hylly, väliseinä tai kone
 Kind of item: symbol (a symbol of the project) or function_definition (a function definition of the project)	Kohteen laji: symbol (projektin symboli) tai function_definition (projektin toimintomäärittely)
-Kind of library item a standard can hold: plot_frame, macro, page_template, plot_style_table or symbol	Kirjaston kohteen laji, jonka standardi voi sisältää: plot_frame, macro, page_template, plot_style_table tai symbol
+Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol	Kirjaston kohteen laji, jonka standardi voi sisältää, kuten komennon list_standards can_hold sen nimeää: esim. plot_frame, title_block tai symbol
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Kirjaston nimikkeen laji siten kuin list_numbering_schemes sen nimeää, esim. symbol, function_definition, part, plot_frame (makrokirjastotiedoston makrojen numerot: list_macros)
 Kind of shape: line, rectangle, circle, ellipse, arc, sector, polyline or polygon	Muodon tyyppi: line, rectangle, circle, ellipse, arc, sector, polyline tai polygon
 Kind: machining, punching or busbar	Laji: machining, punching tai busbar
@@ -2365,6 +2367,7 @@ The key of the item; to unpin also the ID of the pin, as list_library_items give
 The key of the project in the record of this computer, under which the numbers given up are recorded (default: the project the computer ID belongs to)	Projektin avain tämän tietokoneen tietueessa, jonka alle luovutetut numerot kirjataan (oletus: projekti, johon tietokoneen tunnus kuuluu)
 The kind of the item, e.g. part, symbol or title_block	Kohteen laji, esim. part, symbol tai title_block
 The kinds must include the class {}	Lajien on sisällettävä luokka {}
+The labeling scheme {} is chosen for the export of the markers: after this change no standard of the project would have it	Merkintäskeema {} on valittu merkintöjen vientiin: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The latest changes that match, at most this many (200 when left out, 0 for all)	Viimeisimmät täsmäävät muutokset, enintään näin monta (200 ilman arvoa, 0 kaikki)
 The length must not be negative	Pituus ei saa olla negatiivinen
 The library items of the project with their IDs and content hashes	Projektin kirjaston kohteet tunnisteineen ja sisällön tiivisteineen
@@ -2414,7 +2417,10 @@ The reference drawing {} has no layer {}	Viitepiirustuksella {} ei ole tasoa {}
 The reference point of the plot has no latitude and longitude: give both	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: anna molemmat
 The reference project, as the JSON of a project file	Vertailuprojekti projektitiedoston JSON-muodossa
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Alueet, jotka sisältävät pisteen tai symbolin, sisin ensin, ja siellä voimassa oleva rakenne
+The replacement table {} is used by the format of {}: after this change no standard of the project would have it	Kohteen {1} muotoilu käyttää korvaustaulukkoa {0}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
+The report definition {} is used by {}: after this change no standard of the project would have it	Raporttimääritystä {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report has no column {}	Raportissa ei ole saraketta {}
+The report scheme {} is used by {}: after this change no standard of the project would have it	Raporttimallia {} käyttävät {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The report {} has no graphical form	Raportilla {} ei ole graafista muotoa
 The report's tree (e.g. the devices below the residual current device they are fed from) instead of a plain table	Raportin puurakenne (esim. laitteet niitä syöttävän vikavirtasuojan alla) tavallisen taulukon sijaan
 The results are an object of fields and values	Tulokset ovat kenttien ja arvojen objekti
@@ -2441,6 +2447,7 @@ The temperatures must rise from t_min over t_mean to t_max	Lämpötilojen on nou
 The text height must be at least 0.5 mm	Tekstin korkeuden on oltava vähintään 0,5 mm
 The text typed into each input of the view, by its name, e.g. {\"text\": \"K1\"}	Näkymän kuhunkin syötteeseen kirjoitettu teksti syötteen nimen mukaan, esim. {\"text\": \"K1\"}
 The time of a motion has to be between 0.01 and 3600 s	Liikkeen ajan on oltava välillä 0,01–3600 s
+The title block {} is used by the pages {}: after this change no standard of the project would have it	Nimiötä {} käyttävät sivut {}: tämän muutoksen jälkeen millään projektin standardilla ei olisi sitä
 The translations are an object of lines and texts	Käännökset ovat rivien ja tekstien objekti
 The two arms of a corner, vertical and horizontal, e.g. down left (default: from the wires there, else down right)	Kulman kaksi haaraa, pysty ja vaaka, esim. down left (oletus: paikan johtimien mukaan, muuten down right)
 The two points in the picture (x, y in pixels)	Kaksi pistettä kuvassa (x, y pikseleinä)

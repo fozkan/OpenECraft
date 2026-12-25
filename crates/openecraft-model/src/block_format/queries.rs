@@ -10,7 +10,7 @@
 //! budget, nesting limits and cycle messages); its dependencies are those of the reader too.
 
 use super::Dep;
-use crate::model::properties::Library;
+use crate::model::properties::{Library, ReplacementTable};
 use crate::model::Project;
 use crate::properties::{self, Object};
 use crate::schema::path;
@@ -118,13 +118,20 @@ fn fingerprint(prj: &Project, dep: &Dep) -> u64 {
     h.finish()
 }
 
+/// What every value depends on, as the last sync found it.
+struct Definitions {
+    library: Library,
+    /// The global replacement tables as the standards of the project have them.
+    tables: Vec<ReplacementTable>,
+    lang: String,
+}
+
 /// The values of the block properties of a project, kept between edits (roadmap 2.7 PR 7).
 /// [`BlockValues::sync`] after every change of the project, then [`BlockValues::get`].
 #[derive(Default)]
 pub struct BlockValues {
     db: Db,
-    /// The definitions and the language of the last sync.
-    definitions: Option<(Library, String)>,
+    definitions: Option<Definitions>,
     edits: u64,
 }
 
@@ -134,11 +141,14 @@ impl BlockValues {
     }
 
     /// Takes the project as it is now: what each value read is looked at again when it is asked
-    /// for, and everything is computed again when the definitions or the language changed.
+    /// for, and everything is computed again when the definitions, the replacement tables (also
+    /// by a change of the standards) or the language changed.
     pub fn sync(&mut self, prj: &Project) {
         let lang = openecraft_i18n::lang().code();
-        if self.definitions.as_ref().is_none_or(|(lib, l)| *lib != prj.property_db || l != lang) {
-            self.definitions = Some((prj.property_db.clone(), lang.to_string()));
+        let tables = prj.resolved_items("table", |s| s.table);
+        let same = |d: &Definitions| d.library == prj.property_db && d.lang == lang && d.tables.iter().eq(tables.iter().copied());
+        if !self.definitions.as_ref().is_some_and(same) {
+            self.definitions = Some(Definitions { library: prj.property_db.clone(), tables: tables.iter().copied().cloned().collect(), lang: lang.to_string() });
             let n = self.db.revision().0;
             self.db.set_input("block_definitions", &(), n, Durability::High);
         }
@@ -150,7 +160,7 @@ impl BlockValues {
     /// nothing it read changed since. `prj` must be the project of the last [`BlockValues::sync`].
     pub fn get(&mut self, prj: &Project, obj: &Object, key: &str) -> String {
         // A language chosen since the last sync is no edit of the project: sync for it here.
-        if self.definitions.as_ref().is_none_or(|(_, l)| l != openecraft_i18n::lang().code()) {
+        if self.definitions.as_ref().is_none_or(|d| d.lang != openecraft_i18n::lang().code()) {
             self.sync(prj);
         }
         if !properties::def(prj, key).is_some_and(|d| !d.format.is_empty()) {

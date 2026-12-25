@@ -27,6 +27,11 @@ per-command rights checks.
      capabilities.
   3. **Code mode** (desktop, CLI, MCP and browser, 2.50): short JavaScript programs (`run_code`) that call registered
      commands as one dynamic batch with optional `dry_run`.
+- **One WASM runtime for tier 2.** `crates/openecraft-wasm` runs a plugin module in `wasmi`, an interpreter in pure Rust, on the
+  desktop and inside the editor's own module in the browser, so limits and results are the same everywhere. The module gets
+  no function of the host: one that imports anything (files, network, clock) is refused. Fuel and memory are limited and a
+  request can be cancelled. `wasmtime` does not run in a page and the browser's own WebAssembly has no limit of time
+  ([plan 2.13](../roadmap/plans/2-13-wasm-plugins.md#runtime)).
 - **Format language stays declarative** ([ADR 0007](0007-format-language.md)): formats and report definitions never
   embed inline JavaScript; a report needing code invokes a registered step of tier 1 or 2.
 - **JavaScript engine behind `JsEngine` trait.** `crates/openecraft-codemode` abstracts the runtime behind a minimal

@@ -1,6 +1,8 @@
 //! The standards of a project (roadmap 3.6, ADR 0006): an ordered list, first match wins
-//! down to General. The project's own fields (`forms.frames`, `layout.macros`,
-//! `page_templates`, `plot_table`) are the items of General; [`Standards::libraries`] holds
+//! down to General. The project's own fields (`forms.frames`, `forms.title_blocks`, `forms.reports`,
+//! `forms.schemes`, `forms.report_defs`, `layout.macros`, `page_templates`, `plot_table`, `property_db.replacements`,
+//! `marking.schemes`, `integration.import_schemes`, `integration.export_profiles`) are the items of General;
+//! [`Standards::libraries`] holds
 //! those of the other standards. Every lookup of an item of a kind a standard can hold
 //! ([`HELD`]) walks the list ([`Project::resolve_with`]): the kind's own list if it has one,
 //! else the project's, always ending at General. An item can be pinned to a standard of
@@ -12,18 +14,25 @@
 //! one a standard shadows ([`Project::refuse_shadowed`]). Symbols ([`SHIPPED`]) are resolved
 //! through the list as well, but the standards other than General that draw them are the
 //! ones shipped with the program (`iec`, `nfpa`, `ch`, roadmap 3.32), not libraries of the
-//! project ([`Project::symbol_standard`]). The other library kinds ([`KINDS`]) stay
-//! General's alone.
+//! project ([`Project::symbol_standard`]). Of the other library kinds
+//! ([`KINDS`]) those of [`GENERAL_ONLY`] stay General's alone; the rest is not read through the list yet.
 
+use super::forms::{Form, ReportDef, ReportForm, ReportScheme};
 use super::frame::PlotFrame;
 use super::graphics::PlotTable;
+use super::integration::{ExportProfile, ImportScheme};
+use super::marking;
+use super::properties::ReplacementTable;
 use super::page_templates::PageTemplate;
 use super::panel::PanelMacro;
 use super::extra::Extra;
-use super::{Page, Project, SymbolInst};
+use super::{Page, Project, ReportId, SymbolInst};
 use crate::symlib::SymbolStandards;
 use openecraft_i18n::tr_fmt;
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// The standard that holds what is the same everywhere; it ends every list.
@@ -62,9 +71,10 @@ pub const KINDS: [&str; 27] = [
     "script",
 ];
 
-/// The kinds a standard other than General can hold: every path reads them through the
-/// standards. The other kinds of [`KINDS`] are General's alone for now.
-pub const HELD: [&str; 4] = ["plot_frame", "macro", "page_template", "plot_style_table"];
+/// The kinds that stay General's alone (plan 3.6, "Which kinds belong to a standard"): the plant and
+/// its data, what a person set in this project, and logic; a list of standards must not change them.
+pub const GENERAL_ONLY: [&str; 10] =
+    ["part", "function_definition", "property", "rule_set", "dictionary", "page_type", "layer", "view_definition", "segment_definition", "script"];
 
 /// The kinds a project's list resolves whose standards other than General are shipped with
 /// the program, read only: the symbols (`symbols::drawing`).
@@ -182,6 +192,17 @@ impl Standards {
         }
     }
 
+    /// Takes everything about `kinds` out: the items, the lists and the pins, and the standards that
+    /// hold nothing else. For a reader that must not depend on them (`report_queries::Area::Rest`).
+    pub fn forget(&mut self, kinds: &[&str]) {
+        for kind in kinds {
+            self.kinds.remove(*kind);
+            self.pins.remove(*kind);
+            self.libraries.values_mut().for_each(|l| l.clear(kind));
+        }
+        self.libraries.retain(|_, l| !l.is_empty());
+    }
+
     /// The list a lookup of `kind` walks: the kind's own, else the project's, each standard
     /// once and General last.
     pub fn list(&self, kind: &str) -> Vec<&str> {
@@ -204,105 +225,316 @@ impl Standards {
     }
 }
 
-/// The items of one standard other than General, by kind; the fields have the names of
-/// the kinds ([`HELD`]).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Library {
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub plot_frame: Vec<PlotFrame>,
-    #[serde(rename = "macro", skip_serializing_if = "Vec::is_empty")]
-    pub macros: Vec<PanelMacro>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub page_template: Vec<PageTemplate>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub plot_style_table: Option<PlotTable>,
-    /// Kinds and fields this version does not know (items of a kind a newer version lets a
-    /// standard hold), kept as they are.
-    #[serde(flatten, skip_serializing_if = "Extra::is_empty")]
-    pub extra: Extra,
+/// An item of a kind a standard keeps in a list ([`Items`]).
+pub trait Item: Clone + Serialize + DeserializeOwned {
+    /// The key the item is found by; an empty one is no item's.
+    fn key(&self) -> Cow<'_, str>;
 }
 
-impl Library {
-    /// Whether the standard holds no item (nor anything this version does not know).
-    pub fn is_empty(&self) -> bool {
-        let Library { plot_frame, macros, page_template, plot_style_table, extra } = self;
-        plot_frame.is_empty() && macros.is_empty() && page_template.is_empty() && plot_style_table.is_none() && extra.is_empty()
+impl Item for PlotFrame {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for PanelMacro {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for PageTemplate {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for Form {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ReportScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Owned(if self.name.is_empty() { String::new() } else { scheme_key(self.kind, &self.name) })
+    }
+}
+
+impl Item for ReportDef {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ReplacementTable {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for marking::Scheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ImportScheme {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+impl Item for ExportProfile {
+    fn key(&self) -> Cow<'_, str> {
+        Cow::Borrowed(&self.name)
+    }
+}
+
+/// The key of the scheme `name` of a report: the reports have names of their own.
+pub fn scheme_key(report: ReportId, name: &str) -> String {
+    format!("{}/{name}", report.as_str())
+}
+
+/// The items of one kind as a standard holds them, whatever holds them: what the table of the
+/// kinds ([`HELD`]) needs of a field.
+pub trait Items: Sized {
+    /// The keys of the items, in their order.
+    fn keys(&self) -> Vec<Cow<'_, str>>;
+
+    fn has(&self, key: &str) -> bool {
+        self.keys().iter().any(|k| k == key)
     }
 
-    /// Takes the items of `other` whose keys this library does not have.
-    fn absorb(&mut self, other: Library) {
-        fn add<T>(list: &mut Vec<T>, more: Vec<T>, key: impl Fn(&T) -> &str) {
-            for item in more {
-                if !list.iter().any(|x| key(x) == key(&item)) {
-                    list.push(item);
+    /// Whether there is no item, also none without a key.
+    fn none(&self) -> bool;
+
+    /// Takes the items of `other` whose keys these do not have.
+    fn absorb(&mut self, other: Self);
+
+    /// The item `key` as JSON.
+    fn item(&self, key: &str) -> Result<Option<Value>, String>;
+
+    /// Puts `item` as the item `key`; `None` takes the item out.
+    fn put(&mut self, key: &str, item: Option<Value>) -> Result<(), String>;
+}
+
+impl<T: Item> Items for Vec<T> {
+    fn keys(&self) -> Vec<Cow<'_, str>> {
+        self.iter().map(Item::key).filter(|k| !k.is_empty()).collect()
+    }
+
+    fn has(&self, key: &str) -> bool {
+        !key.is_empty() && self.iter().any(|x| x.key() == key)
+    }
+
+    fn none(&self) -> bool {
+        self.is_empty()
+    }
+
+    fn absorb(&mut self, other: Self) {
+        for item in other {
+            if !self.iter().any(|x| x.key() == item.key()) {
+                self.push(item);
+            }
+        }
+    }
+
+    fn item(&self, key: &str) -> Result<Option<Value>, String> {
+        self.iter().find(|x| x.key() == key).map(serde_json::to_value).transpose().map_err(|e| e.to_string())
+    }
+
+    fn put(&mut self, key: &str, item: Option<Value>) -> Result<(), String> {
+        let at = self.iter().position(|x| x.key() == key);
+        let item = item.map(serde_json::from_value::<T>).transpose().map_err(|e| e.to_string())?;
+        match (at, item) {
+            (Some(i), Some(item)) => self[i] = item,
+            (None, Some(item)) => self.push(item),
+            (Some(i), None) => {
+                self.remove(i);
+            }
+            (None, None) => {}
+        }
+        Ok(())
+    }
+}
+
+/// A kind that is one item, under the key [`ONE`].
+impl Items for Option<PlotTable> {
+    fn keys(&self) -> Vec<Cow<'_, str>> {
+        self.iter().map(|_| Cow::Borrowed(ONE)).collect()
+    }
+
+    fn none(&self) -> bool {
+        self.is_none()
+    }
+
+    fn absorb(&mut self, other: Self) {
+        if self.is_none() {
+            *self = other;
+        }
+    }
+
+    fn item(&self, key: &str) -> Result<Option<Value>, String> {
+        self.as_ref().filter(|_| key == ONE).map(serde_json::to_value).transpose().map_err(|e| e.to_string())
+    }
+
+    fn put(&mut self, _: &str, item: Option<Value>) -> Result<(), String> {
+        *self = item.map(serde_json::from_value).transpose().map_err(|e| e.to_string())?;
+        Ok(())
+    }
+}
+
+/// The form of each report, by the name of the report.
+impl Items for BTreeMap<ReportId, ReportForm> {
+    fn keys(&self) -> Vec<Cow<'_, str>> {
+        BTreeMap::keys(self).map(|r| Cow::Borrowed(r.as_str())).filter(|k| !k.is_empty()).collect()
+    }
+
+    fn none(&self) -> bool {
+        self.is_empty()
+    }
+
+    fn absorb(&mut self, other: Self) {
+        for (report, form) in other {
+            self.entry(report).or_insert(form);
+        }
+    }
+
+    fn item(&self, key: &str) -> Result<Option<Value>, String> {
+        self.get(&ReportId::new(key)).map(serde_json::to_value).transpose().map_err(|e| e.to_string())
+    }
+
+    fn put(&mut self, key: &str, item: Option<Value>) -> Result<(), String> {
+        let report = ReportId::new(key);
+        match item.map(serde_json::from_value).transpose().map_err(|e| e.to_string())? {
+            Some(form) => self.insert(report, form),
+            None => self.remove(&report),
+        };
+        Ok(())
+    }
+}
+
+/// Makes [`HELD`], [`Library`] and [`Shelf`] from the one table of the kinds a standard can hold: a
+/// kind is added there, with a sentence of its own in [`Project::refuse_shadowed`] and, when the
+/// check can tell its use, in `check_standards`.
+macro_rules! held_kinds {
+    ($($kind:tt $field:ident: $items:ty = |$prj:ident| $general:expr;)*) => {
+        /// The kinds a standard other than General can hold: every path reads them through the
+        /// standards. The other kinds of [`KINDS`] are General's alone for now, or for good
+        /// ([`GENERAL_ONLY`]).
+        pub const HELD: [&str; [$($kind),*].len()] = [$($kind),*];
+
+        /// The items of one standard other than General, by kind; the files name the fields as
+        /// the kinds ([`HELD`]).
+        #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+        #[serde(default)]
+        pub struct Library {
+            $(#[serde(rename = $kind, skip_serializing_if = "Items::none")]
+            pub $field: $items,)*
+            /// Kinds and fields this version does not know (items of a kind a newer version lets a
+            /// standard hold), kept as they are.
+            #[serde(flatten, skip_serializing_if = "Extra::is_empty")]
+            pub extra: Extra,
+        }
+
+        impl Library {
+            /// Whether the standard holds no item (nor anything this version does not know).
+            pub fn is_empty(&self) -> bool {
+                $(Items::none(&self.$field) &&)* self.extra.is_empty()
+            }
+
+            /// Takes the items of `other` whose keys this library does not have.
+            fn absorb(&mut self, other: Library) {
+                $(Items::absorb(&mut self.$field, other.$field);)*
+                if self.extra.is_empty() {
+                    self.extra = other.extra;
+                }
+            }
+
+            /// Takes all items of `kind` out.
+            fn clear(&mut self, kind: &str) {
+                match kind {
+                    $($kind => self.$field = Default::default(),)*
+                    _ => {}
+                }
+            }
+
+            /// Puts `item` as the item `key` of `kind` into the standard; `None` takes the item out.
+            pub fn put(&mut self, kind: &str, key: &str, item: Option<Value>) -> Result<(), String> {
+                match kind {
+                    $($kind => Items::put(&mut self.$field, key, item),)*
+                    _ => Err(format!("no kind of a standard: {kind}")),
+                }
+            }
+
+            pub fn shelf(&self) -> Shelf<'_> {
+                Shelf { $($field: &self.$field,)* }
+            }
+        }
+
+        /// The items of one standard, borrowed: General's from the project's fields, the others'
+        /// from their [`Library`].
+        #[derive(Clone, Copy)]
+        pub struct Shelf<'a> {
+            $(pub $field: &'a $items,)*
+        }
+
+        impl<'a> Shelf<'a> {
+            /// The keys of the items by kind ([`HELD`], in that order); an empty key is no item's.
+            pub fn keys(&self) -> Vec<(&'static str, Vec<Cow<'a, str>>)> {
+                vec![$(($kind, Items::keys(self.$field)),)*]
+            }
+
+            /// Whether the standard has the item `key` of `kind`.
+            pub fn has(&self, kind: &str, key: &str) -> bool {
+                match kind {
+                    $($kind => Items::has(self.$field, key),)*
+                    _ => false,
+                }
+            }
+
+            /// Whether the standard has any item of `kind`.
+            pub fn holds(&self, kind: &str) -> bool {
+                match kind {
+                    $($kind => !Items::none(self.$field),)*
+                    _ => false,
+                }
+            }
+
+            /// The item `key` of `kind` as JSON.
+            pub fn item(&self, kind: &str, key: &str) -> Result<Option<Value>, String> {
+                match kind {
+                    $($kind => Items::item(self.$field, key),)*
+                    _ => Ok(None),
                 }
             }
         }
-        add(&mut self.plot_frame, other.plot_frame, |f| &f.name);
-        add(&mut self.macros, other.macros, |m| &m.name);
-        add(&mut self.page_template, other.page_template, |t| &t.name);
-        if self.plot_style_table.is_none() {
-            self.plot_style_table = other.plot_style_table;
-        }
-        if self.extra.is_empty() {
-            self.extra = other.extra;
-        }
-    }
 
-    pub fn shelf(&self) -> Shelf<'_> {
-        Shelf { plot_frame: &self.plot_frame, macros: &self.macros, page_template: &self.page_template, plot_style_table: self.plot_style_table.as_ref() }
-    }
+        impl Project {
+            /// The items of General: the project's own fields.
+            pub fn general_shelf(&self) -> Shelf<'_> {
+                $(let $field = { let $prj = self; $general };)*
+                Shelf { $($field,)* }
+            }
+        }
+    };
 }
 
-/// The items of one standard, borrowed: General's from the project's fields, the others'
-/// from their [`Library`].
-#[derive(Clone, Copy)]
-pub struct Shelf<'a> {
-    pub plot_frame: &'a [PlotFrame],
-    pub macros: &'a [PanelMacro],
-    pub page_template: &'a [PageTemplate],
-    pub plot_style_table: Option<&'a PlotTable>,
-}
-
-impl<'a> Shelf<'a> {
-    /// The keys of the items by kind ([`HELD`], in that order); an empty key is no item's.
-    pub fn keys(&self) -> [(&'static str, Vec<&'a str>); 4] {
-        fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
-            list.iter().map(key).filter(|k| !k.is_empty()).collect()
-        }
-        [
-            ("plot_frame", names(self.plot_frame, |f| &f.name)),
-            ("macro", names(self.macros, |m| &m.name)),
-            ("page_template", names(self.page_template, |t| &t.name)),
-            ("plot_style_table", self.plot_style_table.iter().map(|_| ONE).collect()),
-        ]
-    }
-
-    /// Whether the standard has the item `key` of `kind`.
-    pub fn has(&self, kind: &str, key: &str) -> bool {
-        fn any<T>(list: &[T], key: &str, of: impl Fn(&T) -> &str) -> bool {
-            !key.is_empty() && list.iter().any(|x| of(x) == key)
-        }
-        match kind {
-            "plot_frame" => any(self.plot_frame, key, |f| &f.name),
-            "macro" => any(self.macros, key, |m| &m.name),
-            "page_template" => any(self.page_template, key, |t| &t.name),
-            "plot_style_table" => key == ONE && self.plot_style_table.is_some(),
-            _ => false,
-        }
-    }
-
-    /// Whether the standard has any item of `kind`.
-    pub fn holds(&self, kind: &str) -> bool {
-        match kind {
-            "plot_frame" => !self.plot_frame.is_empty(),
-            "macro" => !self.macros.is_empty(),
-            "page_template" => !self.page_template.is_empty(),
-            "plot_style_table" => self.plot_style_table.is_some(),
-            _ => false,
-        }
-    }
+// The kind as the files and commands name it, its field and what holds the items, General's items.
+held_kinds! {
+    "plot_frame" plot_frame: Vec<PlotFrame> = |p| &p.forms.frames;
+    "macro" macros: Vec<PanelMacro> = |p| &p.layout.macros;
+    "page_template" page_template: Vec<PageTemplate> = |p| &p.page_templates;
+    "plot_style_table" plot_style_table: Option<PlotTable> = |p| &p.plot_table;
+    "title_block" title_block: Vec<Form> = |p| &p.forms.title_blocks;
+    "report_form" report_form: BTreeMap<ReportId, ReportForm> = |p| &p.forms.reports;
+    "report_scheme" report_scheme: Vec<ReportScheme> = |p| &p.forms.schemes;
+    "report_definition" report_definition: Vec<ReportDef> = |p| &p.forms.report_defs;
+    "table" table: Vec<ReplacementTable> = |p| &p.property_db.replacements;
+    "labeling_scheme" labeling_scheme: Vec<marking::Scheme> = |p| &p.marking.schemes;
+    "import_scheme" import_scheme: Vec<ImportScheme> = |p| &p.integration.import_schemes;
+    "export_profile" export_profile: Vec<ExportProfile> = |p| &p.integration.export_profiles;
 }
 
 /// Where a key resolved from.
@@ -324,11 +556,6 @@ pub struct Lower<'a> {
 }
 
 impl Project {
-    /// The items of General: the project's own fields.
-    pub fn general_shelf(&self) -> Shelf<'_> {
-        Shelf { plot_frame: &self.forms.frames, macros: &self.layout.macros, page_template: &self.page_templates, plot_style_table: self.plot_table.as_ref() }
-    }
-
     /// The items of every standard the project's files hold: General's and those of all libraries,
     /// also of one no list names.
     pub fn shelves(&self) -> impl Iterator<Item = Shelf<'_>> {
@@ -348,6 +575,21 @@ impl Project {
         if pins.is_empty() {
             self.standards.pins.remove(kind);
         }
+    }
+
+    /// Moves the pin of General's item `old` of `kind` to its new key.
+    pub fn move_pin(&mut self, kind: &str, old: &str, new: &str) {
+        if let Some(pins) = self.standards.pins.get_mut(kind) {
+            if let Some(standard) = pins.remove(old) {
+                pins.insert(new.to_string(), standard);
+            }
+        }
+    }
+
+    /// Whether a standard other than General in the list of `kind` has the item `key`: it is the one found once
+    /// General has none.
+    pub fn in_other_standard(&self, kind: &str, key: &str) -> bool {
+        self.standards.list(kind).into_iter().any(|s| s != GENERAL && self.shelf(s).is_some_and(|shelf| shelf.has(kind, key)))
     }
 
     /// The items of the standard `standard` (`general`: the project's own fields).
@@ -395,6 +637,14 @@ impl Project {
             "plot_style_table" => tr_fmt!("The plot style table comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", standard),
             "macro" => tr_fmt!("The 3D macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             "page_template" => tr_fmt!("The page template {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "title_block" => tr_fmt!("The title block {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "report_form" => tr_fmt!("The form of the report {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "report_scheme" => tr_fmt!("The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "report_definition" => tr_fmt!("The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "table" => tr_fmt!("The replacement table {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "labeling_scheme" => tr_fmt!("The labeling scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "import_scheme" => tr_fmt!("The import scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
+            "export_profile" => tr_fmt!("The export profile {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
             _ => tr_fmt!("The plot frame {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list", key, standard),
         })
     }
@@ -413,42 +663,42 @@ impl Project {
     /// while no other standard wins its key, else replaced, once, by the item the key
     /// resolves to), then the keys only other standards have, in the order of the list and
     /// of their items.
-    pub fn resolved_items<'a, T>(&'a self, kind: &str, list: impl Fn(Shelf<'a>) -> &'a [T], key: impl Fn(&T) -> &str) -> Vec<&'a T> {
+    pub fn resolved_items<'a, T: Item>(&'a self, kind: &str, list: impl Fn(Shelf<'a>) -> &'a [T]) -> Vec<&'a T> {
         let general = list(self.general_shelf());
         if self.general_only(kind) {
             return general.iter().collect();
         }
         // The item of every key the other standards have: the first standard of the list
         // wins, and in a standard its first item; a pin decides before.
-        let mut found: HashMap<&str, &'a T> = HashMap::new();
-        let mut order: Vec<&str> = Vec::new();
+        let mut found: HashMap<Cow<'a, str>, &'a T> = HashMap::new();
+        let mut order: Vec<Cow<'a, str>> = Vec::new();
         for s in self.standards.list(kind).into_iter().filter(|s| *s != GENERAL) {
             for item in self.shelf(s).map(&list).unwrap_or_default() {
-                let k = key(item);
-                if !k.is_empty() && !found.contains_key(k) {
-                    found.insert(k, item);
+                let k = item.key();
+                if !k.is_empty() && !found.contains_key(&k) {
+                    found.insert(k.clone(), item);
                     order.push(k);
                 }
             }
         }
-        for k in order.clone() {
+        for k in &order {
             let Some(pin) = self.standards.pin(kind, k) else { continue };
-            match self.shelf(pin).map(&list).unwrap_or_default().iter().find(|x| key(x) == k) {
+            match self.shelf(pin).map(&list).unwrap_or_default().iter().find(|x| x.key() == *k) {
                 Some(_) if pin == GENERAL => {
                     found.remove(k);
                 }
                 Some(item) => {
-                    found.insert(k, item);
+                    found.insert(k.clone(), item);
                 }
                 None => {}
             }
         }
-        let general_keys: BTreeSet<&str> = general.iter().map(&key).collect();
+        let general_keys: BTreeSet<Cow<str>> = general.iter().map(Item::key).collect();
         let mut out: Vec<&'a T> = Vec::with_capacity(general.len() + order.len());
-        let mut replaced: BTreeSet<&str> = BTreeSet::new();
+        let mut replaced: BTreeSet<Cow<str>> = BTreeSet::new();
         for item in general {
-            let k = key(item);
-            match found.get(k) {
+            let k = item.key();
+            match found.get(&k) {
                 Some(other) if !k.is_empty() => {
                     if replaced.insert(k) {
                         out.push(other);
@@ -457,7 +707,7 @@ impl Project {
                 _ => out.push(item),
             }
         }
-        out.extend(order.into_iter().filter(|k| !general_keys.contains(k)).filter_map(|k| found.get(k).copied()));
+        out.extend(order.iter().filter(|k| !general_keys.contains(*k)).filter_map(|k| found.get(k).copied()));
         out
     }
 
@@ -466,7 +716,7 @@ impl Project {
     pub fn resolved_keys(&self) -> Vec<(&'static str, Vec<(String, Resolved<'_>)>)> {
         HELD.iter()
             .map(|kind| {
-                let mut keys: Vec<&str> = Vec::new();
+                let mut keys: Vec<Cow<str>> = Vec::new();
                 for s in self.standards.list(kind) {
                     if let Some(shelf) = self.shelf(s) {
                         let found = shelf.keys().into_iter().find(|(k, _)| k == kind).map(|(_, keys)| keys).unwrap_or_default();
@@ -475,13 +725,13 @@ impl Project {
                 }
                 keys.sort_unstable();
                 keys.dedup();
-                (*kind, keys.into_iter().filter_map(|k| self.resolve(kind, k).map(|r| (k.to_string(), r))).collect())
+                (*kind, keys.into_iter().filter_map(|k| self.resolve(kind, &k).map(|r| (k.into_owned(), r))).collect())
             })
             .collect()
     }
 
-    /// Of the items `used` (by kind and key: the plot frames of the pages, the plot style
-    /// table), those taken from a standard
+    /// Of the items `used` (by kind and key: the plot frames and title blocks of the pages, the plot
+    /// style table, the tables of the formats, the labeling scheme chosen), those taken from a standard
     /// further down the list of their kind than the first standard that has the kind
     /// (General aside): kind, key, the standard it comes from and that first one. A pinned
     /// item is where it was pinned on purpose and is not listed (a pin to General too, even
@@ -590,9 +840,44 @@ impl Project {
         self.resolve_with("plot_frame", name, |s| s.plot_frame.iter().find(|f| f.name == name))
     }
 
+    /// The title block `name` of the project's standards.
+    pub fn library_title_block(&self, name: &str) -> Option<&Form> {
+        self.resolve_with("title_block", name, |s| s.title_block.iter().find(|f| f.name == name))
+    }
+
+    /// The form of the report `report` for the pages and blocks that choose no scheme.
+    pub fn library_report_form(&self, report: ReportId) -> Option<&ReportForm> {
+        self.resolve_with("report_form", report.as_str(), |s| s.report_form.get(&report))
+    }
+
+    /// The scheme `name` of the report `report` of the project's standards.
+    pub fn library_report_scheme(&self, report: ReportId, name: &str) -> Option<&ReportScheme> {
+        self.resolve_with("report_scheme", &scheme_key(report, name), |s| s.report_scheme.iter().find(|x| x.kind == report && x.name == name))
+    }
+
+    /// The report definition `name` of the project's standards.
+    pub fn library_report_definition(&self, name: &str) -> Option<&ReportDef> {
+        self.resolve_with("report_definition", name, |s| s.report_definition.iter().find(|d| d.name == name))
+    }
+
+    /// The global replacement table `name` of the project's standards.
+    pub fn library_table(&self, name: &str) -> Option<&ReplacementTable> {
+        self.resolve_with("table", name, |s| s.table.iter().find(|t| t.name == name))
+    }
+
+    /// The import scheme `name` of the project's standards.
+    pub fn library_import_scheme(&self, name: &str) -> Option<&ImportScheme> {
+        self.resolve_with("import_scheme", name, |s| s.import_scheme.iter().find(|x| x.name == name))
+    }
+
+    /// The export profile `name` of the project's standards.
+    pub fn library_export_profile(&self, name: &str) -> Option<&ExportProfile> {
+        self.resolve_with("export_profile", name, |s| s.export_profile.iter().find(|p| p.name == name))
+    }
+
     /// The plot style table of the project's standards.
     pub fn library_plot_table(&self) -> Option<&PlotTable> {
-        self.resolve_with("plot_style_table", ONE, |s| s.plot_style_table)
+        self.resolve_with("plot_style_table", ONE, |s| s.plot_style_table.as_ref())
     }
 }
 

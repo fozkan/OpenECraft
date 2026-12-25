@@ -333,9 +333,6 @@ pub fn text_field<'t>(ui: &Ui, text: &'t mut String, min: f32) -> egui::TextEdit
     egui::TextEdit::singleline(text).desired_width(width)
 }
 
-#[cfg(test)]
-mod tests;
-
 /// The colours the menu of [`color_button`] offers: greys, then strong colours.
 const COLORS: [[u8; 3]; 12] = [
     [0, 0, 0], [96, 96, 96], [160, 160, 160], [255, 255, 255], [200, 30, 30], [235, 120, 0],
@@ -453,3 +450,6 @@ pub fn width_button(ui: &mut Ui, width: &mut f32, default: f32) -> bool {
     });
     *width != before
 }
+
+#[cfg(test)]
+mod tests;

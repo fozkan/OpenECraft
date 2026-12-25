@@ -1255,7 +1255,7 @@ async fn new_part_submissions_need_a_confirmation_and_an_administrator() {
     let ro = app(None);
     let app = router(state(Some(TOKEN)).with_shared_parts(true));
     let editor = sign_up(&app, "erin", "Editor", "").await;
-    let body = |confirmed: &str| format!(r#"{{"kind": "NewPart", "part": {{"number": "TEST.SUB", "description": "Suggested", "manufacturer": "ACME", "licence": "Datasheet of ACME"}}, "licence_confirmed": {confirmed}}}"#);
+    let body = |confirmed: &str| format!(r#"{{"kind": "NewPart", "part": {{"number": "TEST.SUB", "description": "Suggested", "manufacturer": "ACME", "licence": "Datasheet of ACME", "order_number": "SUB", "type_number": "SUB"}}, "licence_confirmed": {confirmed}}}"#);
     // Signed in, but without the licence confirmation.
     assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&editor), &body("false")).await.0, StatusCode::BAD_REQUEST);
     // Not signed in.
@@ -1266,7 +1266,7 @@ async fn new_part_submissions_need_a_confirmation_and_an_administrator() {
     let taken = r#"{"kind": "NewPart", "part": {"number": "GEN.CT-9A-24DC", "description": "Copy"}, "licence_confirmed": true}"#;
     assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&editor), taken).await.0, StatusCode::CONFLICT);
     // An unknown catalog is refused.
-    let unknown = r#"{"kind": "NewPart", "part": {"number": "TEST.SUB", "description": "Suggested", "manufacturer": "ACME", "licence": "Datasheet of ACME", "catalog": "nope"}, "licence_confirmed": true}"#;
+    let unknown = r#"{"kind": "NewPart", "part": {"number": "TEST.SUB", "description": "Suggested", "manufacturer": "ACME", "licence": "Datasheet of ACME", "order_number": "SUB", "type_number": "SUB", "catalog": "nope"}, "licence_confirmed": true}"#;
     assert_eq!(call(&app, "POST", "/api/v1/submissions", Some(&editor), unknown).await.0, StatusCode::BAD_REQUEST);
 
     let (status, text) = call(&app, "POST", "/api/v1/submissions", Some(&editor), &body("true")).await;
@@ -1391,7 +1391,7 @@ async fn approving_a_new_part_checks_its_successor_again() {
 async fn a_suggestion_passes_the_quality_gate_when_sent_and_when_approved() {
     let app = router(state(Some(TOKEN)).with_shared_parts(true));
     let reader = sign_up(&app, "russ", "Reader", "").await;
-    let body = |fields: &str| format!(r#"{{"kind": "NewPart", "part": {{"number": "TEST.GATE", "description": "Made up", {fields}}}, "licence_confirmed": true}}"#);
+    let body = |fields: &str| format!(r#"{{"kind": "NewPart", "part": {{"number": "TEST.GATE", "description": "Made up", "order_number": "GATE", "type_number": "GATE", {fields}}}, "licence_confirmed": true}}"#);
     for (fields, named) in [
         (r#""manufacturer": "Gatemaker""#, "licence or source"),
         (r#""licence": "own work""#, "manufacturer"),
@@ -1404,7 +1404,7 @@ async fn a_suggestion_passes_the_quality_gate_when_sent_and_when_approved() {
     assert_eq!(status, StatusCode::CREATED, "{text}");
     let submission: Submission = serde_json::from_str(&text).unwrap();
     // Another part spells the manufacturer differently by the time an administrator decides.
-    let other = r#"{"number": "TEST.OTHER", "manufacturer": "GateMaker"}"#;
+    let other = r#"{"number": "TEST.OTHER", "manufacturer": "GateMaker", "description": "Made up", "order_number": "OTHER", "type_number": "OTHER"}"#;
     assert_eq!(call(&app, "PUT", "/api/v1/parts/TEST.OTHER", Some(TOKEN), other).await.0, StatusCode::CREATED);
     let approval = format!("/api/v1/submissions/{}/approval", submission.id);
     let (status, text) = call(&app, "POST", &approval, Some(TOKEN), "").await;

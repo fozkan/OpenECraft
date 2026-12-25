@@ -53,6 +53,14 @@ fenêtre est placée en `x` / `y` comme boîte de macro, une macro de page devie
 nouvelle page après `page`. Sans fichier, `make_macro` renvoie une macro en JSON et
 `insert_macro` la prend, ou une bibliothèque, sous forme de texte.
 
+**Types de représentation :** une macro peut contenir des éléments multifilaires,
+unifilaires, d'implantation et de préplanification. Placée sur une page de vue
+d'ensemble, elle dessine ses éléments unifilaires, sur une implantation ses éléments
+d'implantation, dans un segment de préplanification elle ajoute ses appareils planifiés
+(`insert_macro --segment`), sur toute autre page ses éléments multifilaires.
+`set_macro_representation` ajoute un type à partir d'éléments d'une page, d'éléments
+d'une implantation ou des appareils planifiés d'un segment.
+
 ## Configurateur
 
 **Configurateur** (*Données de projet › Configurateur…*) : des options avec leurs choix

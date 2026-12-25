@@ -1,0 +1,1 @@
+- **Control points a little off a line on the door:** where points set by hand on the door lie a few millimetres off a line, as where two cable ducts meet, the wire or cable no longer makes a small loop there: as in the cabinet, a stretch leans a little over an offset too small for two bends.
