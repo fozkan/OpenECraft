@@ -13,7 +13,7 @@ pub use queries::NetQueries;
 pub mod landing;
 pub use landing::landings;
 mod page_edit;
-pub(crate) use page_edit::same_connections;
+pub(crate) use page_edit::{same_connections, same_cored};
 
 use crate::geom::P;
 use crate::device_boxes;
@@ -706,18 +706,36 @@ pub fn by_core_rows(prj: &Project, connections: &mut [Connection]) {
 /// the pre-planned points and those of the ends of the connections a core row carries. What
 /// [`wire_cores`] needs, without the cost of the connections of the whole project.
 pub fn cored(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connection> {
+    let nets = cored_nets(prj, open);
+    read_of(prj, nl, open, |i| nets.contains(&i))
+}
+
+/// [`connections`] of the nets of `open` that `keep` takes and of those a cable core can be on
+/// ([`cored`]): for those nets the same as the connections of the whole project.
+pub fn cored_and(prj: &Project, nl: &Netlist, open: &Netlist, keep: impl Fn(usize) -> bool) -> Vec<Connection> {
+    let nets = cored_nets(prj, open);
+    read_of(prj, nl, open, |i| nets.contains(&i) || keep(i))
+}
+
+/// The nets of `open` a cable core can be on ([`cored`]); the others read no cable and core.
+fn cored_nets(prj: &Project, open: &Netlist) -> HashSet<usize> {
     let wires = prj.pages.iter().flat_map(|pg| &pg.wires).filter(|w| !w.cable.is_empty()).filter_map(|w| open.wire_net.get(&w.id));
     let rows = prj.cables.iter().flat_map(|c| &c.core_rows).filter_map(|r| r.connection).flat_map(|k| k.ends()).filter_map(|end| open.pin_net.get(&end));
     // A pre-planned point drawn by a net left out would be a connection of its own.
     let planned = prj.pages.iter().flat_map(|pg| &pg.conn_defs).filter_map(|cd| cd.planned()).filter_map(|(from, _)| open.pin_net.get(&(from.0, from.1)));
-    let nets: HashSet<usize> = wires.chain(rows).chain(planned).copied().collect();
-    read_of(prj, nl, open, |i| nets.contains(&i))
+    wires.chain(rows).chain(planned).copied().collect()
 }
 
-/// [`cored`] for the wires of page `pi` alone: the connections of the nets with a wire there,
-/// what [`wire_cores`] needs for the wires of one page.
+/// [`cored`] for the wires of page `pi` alone: the connections of those nets with a wire there,
+/// what [`wire_cores`] needs for the wires of one page. A potential without a cable runs over
+/// every page and is not read on each of them.
 pub fn cored_on_page(prj: &Project, nl: &Netlist, open: &Netlist, pi: usize) -> Vec<Connection> {
-    read_of(prj, nl, open, |i| open.nets[i].wires.iter().any(|w| w.0 == pi))
+    let nets: HashSet<usize> = cored_nets(prj, open).into_iter().filter(|&i| open.nets[i].wires.iter().any(|w| w.0 == pi)).collect();
+    // Without one there is no wire of the page to read (the pre-planned connections have none).
+    if nets.is_empty() {
+        return Vec::new();
+    }
+    read_of(prj, nl, open, |i| nets.contains(&i))
 }
 
 /// The cable and core of wires (page index, wire id), as [`wire_cores`] gives them.

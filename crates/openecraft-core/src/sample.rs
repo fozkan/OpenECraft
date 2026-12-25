@@ -26,7 +26,7 @@ mod site;
 mod star_delta;
 mod workflow;
 
-pub use bench::{big_page_project, bench_project, layout_bench_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
+pub use bench::{big_page_project, bench_project, layout_bench_project, scale_project, structured_bench_project, BENCH_SEED, BENCH_SIZES, BIG_PAGE_ENTITIES, LAYOUT_BENCH_PAGES};
 
 /// An example project of the gallery.
 pub struct Example {

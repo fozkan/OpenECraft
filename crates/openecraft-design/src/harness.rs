@@ -125,16 +125,28 @@ pub fn keep_assigned(prj: &Project, assigned: &HashMap<ConnectionKey, String>, p
     // at most two and they form no ring, so the links make paths.
     let mut links: Vec<Vec<usize>> = vec![Vec::new(); n];
     let mut group: Vec<usize> = (0..n).collect();
-    for d in 1..n {
-        for i in 0..n - d {
-            let j = i + d;
-            if links[i].len() < 2 && links[j].len() < 2 && assigned.contains_key(&crate::netlist::connection_key(prj, pins[i], pins[j])) {
-                let (ri, rj) = (root(&mut group, i), root(&mut group, j));
-                if ri != rj {
-                    group[ri] = rj;
-                    links[i].push(j);
-                    links[j].push(i);
-                }
+    // The assigned pairs among the points, found by their ends and not by trying every pair:
+    // a potential over every page has thousands of points.
+    let end = |p: PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
+    let mut at: HashMap<(u64, usize), Vec<usize>> = HashMap::new();
+    for (i, &p) in pins.iter().enumerate() {
+        at.entry(end(p)).or_default().push(i);
+    }
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
+    for key in assigned.keys() {
+        let [a, b] = key.ends();
+        let (Some(xs), Some(ys)) = (at.get(&a), at.get(&b)) else { continue };
+        pairs.extend(xs.iter().flat_map(|&x| ys.iter().map(move |&y| (x.min(y), x.max(y)))).filter(|(i, j)| i != j));
+    }
+    pairs.sort_unstable_by_key(|&(i, j)| (j - i, i));
+    pairs.dedup();
+    for (i, j) in pairs {
+        if links[i].len() < 2 && links[j].len() < 2 {
+            let (ri, rj) = (root(&mut group, i), root(&mut group, j));
+            if ri != rj {
+                group[ri] = rj;
+                links[i].push(j);
+                links[j].push(i);
             }
         }
     }
@@ -336,3 +348,6 @@ pub fn bundle_diameter(wires: &[HarnessWire]) -> f32 {
     let sum: f32 = wires.iter().map(|w| outer_diameter(&w.cross_section).powi(2)).sum();
     sum.sqrt() * 1.15
 }
+
+#[cfg(test)]
+mod tests;

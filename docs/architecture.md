@@ -603,9 +603,16 @@ runner (`crates/openecraft-base/tests-wasi-runner.mjs`) starts the test program 
 ## Benchmarks
 
 The speed budgets of the target architecture (open a project < 1 s, own edit and refreshed
-analysis < 100 ms, a page drawn < 16 ms) are measured on generated projects of 500, 2,000 and
-5,000 pages (the frame benchmark: 1,000 and 5,000): `openecraft_core::sample::bench_project(pages, seed)`
-(`crates/openecraft-core/src/sample/bench.rs`). A page is a cover sheet, a schematic page
+analysis < 100 ms, a page drawn < 16 ms) are measured on projects of 500, 2,000 and 5,000 pages.
+The speed benchmark builds them as the upstream `scale` example does (decision 0.12):
+`openecraft_core::sample::scale_project(pages)` copies the three schematic pages of the demo project
+until the project has that many pages, each copy with new ids and device tags of its own (`=C1-K1`);
+at 500, 2,000 and 5,000 pages that is 2,640, 10,640 and 26,640 tags. Potentials and interruption
+points keep their names, so a few connections run through every copy. The `scale` example
+(`crates/openecraft-api/examples/scale.rs`) calls the same function. The device view, the
+frame benchmark (1,000 and 5,000 pages) and the `reads` benchmark use the generated plant
+`openecraft_core::sample::bench_project(pages, seed)`
+(`crates/openecraft-core/src/sample/bench.rs`). Its page is a cover sheet, a schematic page
 (fuse, two or three push button / contactor / lamp branches, a PLC input and output,
 every fourth with a terminal and a cable with its core) or, every 50th page, a report; all
 tags are unique and the seed only varies the number of branches, so a project is the same
@@ -630,8 +637,8 @@ all built-in checks and the device view of roadmap 2.41 on the same project with
 (`Session::view`: the index patched, the rows of the devices of that page evaluated, which it asserts) and on a
 keystroke in its filter (no row evaluated), each beside the grouping of today's navigator. Apart from the benchmark project it imports a device list of 100,000 rows again by the foreign keys of its system, as `import_into` applies it, and writes the list with those keys (3.22 follow-ups PR 4: each key found by the index by object of `ForeignKeys`), and it searches the mounting points in reach of a dragged device in an enclosure of 2,000 items (roadmap 2.26; alone with `-- layout`). Each result has a *target*, the budget above, which is only reported,
 and a *limit* that makes the benchmark exit with an error. The editor does not reach the
-targets yet, so a limit is the time measured on a CI machine ×1.5 (roadmap 1.1, decision D-R8;
-a case not yet measured on CI keeps a wide margin); limits are only ever lowered, to the new
+targets yet, so a limit is the time measured ×1.5 (roadmap 1.1, decision D-R8: on a CI machine,
+and on the `scale` projects on a desktop where that was less, until the first times of CI replace them; a case not yet measured keeps a wide margin); limits are only ever lowered, to the new
 measurement ×1.5 as work lands, never raised to make a change pass.
 
     cargo bench -p openecraft-analysis --bench speed -- block    # the block properties only

@@ -274,3 +274,17 @@ fn many_columns_named_at_once_take_the_offsets_computed_once() {
         assert!(scoped_offsets(&page).unwrap().get().is_none());
     });
 }
+
+#[test]
+fn the_frame_of_a_page_read_in_place_is_the_one_found() {
+    let mut prj = Project::default();
+    prj.pages.push(crate::model::Page::new(1, "1", "", PageKind::Schematic));
+    let mut own = PlotFrame::new("Own", Paper::A2, true, 12, 8);
+    own.column_areas = vec![[0.0, 30.0]];
+    set(&mut prj, own).unwrap();
+    let names = BUILTIN.iter().map(|b| b.0).chain(["Own", "Unknown", ""]);
+    for name in names {
+        prj.pages[0].frame = name.to_string();
+        assert_eq!(*page_frame(&prj, 0), of_page(&prj, 0), "{name}");
+    }
+}

@@ -739,6 +739,29 @@ fn the_connections_read_from_the_core_rows_equal_those_read_from_the_wires() {
     assert!(carried > 0);
 }
 
+/// Speed 1.1: what reads the cables or the wires of one page at a time takes the connections of
+/// fewer nets and the same values as the connections of the whole project gives them.
+#[test]
+fn the_connections_of_some_nets_are_those_of_the_whole_project() {
+    for (key, mut prj) in projects() {
+        openecraft_core::line::sync(&mut prj);
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        let all = openecraft_core::netlist::connections(&prj, &nl, &open);
+        let cabled = |c: &[openecraft_core::netlist::Connection]| c.iter().filter(|c| !c.cable.is_empty()).cloned().collect::<Vec<_>>();
+        assert_eq!(cabled(&openecraft_core::netlist::cored(&prj, &nl, &open)), cabled(&all), "{key}");
+        let some = openecraft_core::netlist::cored_and(&prj, &nl, &open, |i| i % 3 == 0);
+        let mut rest = all.iter();
+        assert!(some.iter().all(|c| rest.any(|a| a == c)), "{key}: a connection of the nets taken differs or is out of order");
+        let numbers = openecraft_core::wirenum::wire_numbers_by_page(&prj, &open);
+        for (pi, numbers) in numbers.iter().enumerate() {
+            assert_eq!(*numbers, openecraft_core::wirenum::wire_numbers(&prj, &open, Some(pi)), "{key} page {pi}");
+            let before = all.iter().filter(|c| c.wires.iter().any(|w| w.0 == pi)).cloned().collect::<Vec<_>>();
+            let page = openecraft_core::netlist::cored_on_page(&prj, &nl, &open, pi);
+            assert_eq!(openecraft_core::netlist::wire_cores_on_page(&page, pi), openecraft_core::netlist::wire_cores_on_page(&before, pi), "{key} page {pi}");
+        }
+    }
+}
+
 /// Plan 2.29, PR 3b-2: every sample read as a file with the cores on its wires (as written before)
 /// moves them onto the rows and shows the same connections, core labels, wire colours and findings;
 /// saved, it holds no core on a wire the rows read and saves again the same.

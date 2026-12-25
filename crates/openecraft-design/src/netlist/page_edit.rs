@@ -161,5 +161,31 @@ pub(crate) fn same_connections(prj: &Project, was: &Page, now: &Page) -> bool {
     !moved.iter().any(|key| old[*key].open(&views)) || !prj.pages.iter().any(|pg| traced(prj, pg))
 }
 
+/// Whether every connection a cable core can be on ([`cored`]) is there on the page `was` as `now`, after an edit that
+/// changed pages only (`prj`: the project after it): what changed holds no wire of a cable, none of the connection
+/// points `ends` (those of the core rows and of the pre-planned points) and joins no other place. No where the page
+/// alone does not tell.
+pub(crate) fn same_cored(prj: &Project, was: &Page, now: &Page, ends: &HashSet<End>) -> bool {
+    if was.kind != now.kind || was.type_key != now.type_key || was.values != now.values || was.junctions != now.junctions || was.conn_defs != now.conn_defs {
+        return false;
+    }
+    if !prj.analysed(was) && !prj.analysed(now) {
+        return true;
+    }
+    let (Some(old), Some(new)) = (groups(prj, was), groups(prj, now)) else { return false };
+    let view = std::cell::OnceCell::new();
+    let views = || *view.get_or_init(|| prj.pages.iter().flat_map(|pg| &pg.symbols).any(|s| s.box_role == DeviceBoxRole::View && device_boxes::is_box(s)));
+    let held = |g: &Group| g.cabled() || g.open(&views) || g.points.iter().any(|e| ends.contains(e));
+    // A move alone changes what is joined where the wires are traced: on the page, or for a net of more pages on any.
+    let drawn = traced(prj, was) || traced(prj, now);
+    let anywhere = std::cell::OnceCell::new();
+    let same = |key: &GroupKey| match (old.get(key), new.get(key)) {
+        (Some(a), Some(b)) => a.alike(b) && (a.untouched(b) || !drawn && !(a.open(&views) && *anywhere.get_or_init(|| prj.pages.iter().any(|pg| traced(prj, pg))))),
+        _ => false,
+    };
+    let come = new.keys().filter(|key| !old.contains_key(*key));
+    !old.keys().chain(come).filter(|&key| !same(key)).any(|key| [old.get(key), new.get(key)].into_iter().flatten().any(held))
+}
+
 #[cfg(test)]
 mod tests;

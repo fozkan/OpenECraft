@@ -30,8 +30,9 @@ pub fn scenario_issues(prj: &Project, nl: &Netlist, models: &[Model]) -> Vec<Iss
     }
     let circuit = Circuit::build_with(prj, nl, models);
     let mut out = Vec::new();
-    for s in &prj.simulation.scenarios {
-        let outcome = scenario::play(circuit.clone(), &s.steps);
+    // The scenarios do not depend on each other: played side by side.
+    let outcomes = crate::analysis::par_map(&prj.simulation.scenarios, |s| scenario::play(circuit.clone(), &s.steps));
+    for (s, outcome) in prj.simulation.scenarios.iter().zip(&outcomes) {
         for (i, (step, played)) in s.steps.iter().zip(&outcome.steps).enumerate() {
             if let Some(failure) = played.failure {
                 out.push(scenario::failure_issue(&s.name, i + 1, step, failure, place_of(&circuit, step)));
