@@ -60,7 +60,7 @@ adoptent (les proportions ESKD des dessins GOST ne sont pas reproduites). Le jeu
 (CH) dessine la borne, les bornes PE et N et la borne à quatre points de raccordement
 avec un contour carré au lieu du cercle ; elles gardent la lettre `X` et se comportent
 comme les bornes IEC dans les borniers, la numérotation et les rapports. Les symboles
-personnels se dessinent dans l'éditeur de symboles (lignes, polylignes, arcs, demi-cercles, rectangles, cercles, textes,
+personnels se dessinent dans l'éditeur de symboles (lignes, polylignes, polygones, arcs, demi-cercles, rectangles, cercles, textes,
 champs de repère / d'étiquette, points de connexion sur la grille de 4 mm, fonction telle
 que fonction principale, contact, borne, point API), ou se copient à partir d'un symbole
 intégré ; ils sont enregistrés dans le projet et échangés sous forme de fichiers de
@@ -145,6 +145,10 @@ pour son rayon. Sa **poignée de rotation** ronde le fait pivoter par pas de 15�
 Alt enfoncé) : les graphiques et images autour de leur milieu, les textes, champs et
 blocs d'attributs autour de leur position. La largeur et la hauteur des rectangles et
 des images et la longueur des lignes se saisissent dans ses propriétés.
+Un rectangle, un polygone ou un cercle a un **contour** et un **fond**, chacun avec sa couleur ; le
+contour a une épaisseur de trait, peut être en tirets et, sur une forme remplie, être omis. Tant qu'un
+outil de dessin est choisi, les propriétés sont celles de ce qu'il dessine ensuite ; avec plusieurs
+éléments sélectionnés, elles montrent ce que tous possèdent, et une modification s'applique à tous.
 Une **image de l'article** (outil *Image de l'article*, deux coins de sa zone) réserve la
 place de la photo produit d'un article du matériel, comme un champ celle d'un texte :
 l'image de son article principal, de l'article à une position de sa liste d'articles ou

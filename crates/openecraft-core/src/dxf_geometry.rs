@@ -964,15 +964,15 @@ pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
     match g {
         Geo::Styled(g, look) => match symbol_prim(*g, local, scale) {
             Prim::Line { a, b, dashed, .. } => Prim::Line { a, b, dashed, color: look.color, width: look.width },
-            Prim::Poly { pts, closed, .. } => Prim::Poly { pts, closed, fill: look.fill, color: look.color, width: look.width },
-            Prim::Circle { c, r, .. } => Prim::Circle { c, r, fill: look.fill, color: look.color },
+            Prim::Poly { pts, closed, dashed, .. } => Prim::Poly { pts, closed, fill: look.fill, color: look.color, width: look.width, dashed, paint: fill_alone(look) },
+            Prim::Circle { c, r, dashed, .. } => Prim::Circle { c, r, fill: look.fill, color: look.color, width: look.width, dashed, paint: fill_alone(look) },
             prim => prim,
         },
         Geo::Line(a, b, dashed) => Prim::Line { a: local(a), b: local(b), dashed, color: None, width: 0.0 },
-        Geo::Poly(pts, closed, _) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false, color: None, width: 0.0 },
-        Geo::Circle(c, r, _) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None },
-        Geo::Arc(c, r, start, sweep, _) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false, color: None, width: 0.0 },
-        Geo::Ellipse(c, m, ratio, _) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false, color: None, width: 0.0 },
+        Geo::Poly(pts, closed, dashed) => Prim::Poly { pts: pts.into_iter().map(local).collect(), closed, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
+        Geo::Circle(c, r, dashed) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
+        Geo::Arc(c, r, start, sweep, dashed) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
+        Geo::Ellipse(c, m, ratio, dashed) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
         Geo::Text { pos, text, height, angle, align, color } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color },
     }
 }
@@ -1223,20 +1223,45 @@ fn same_outline(a: &Prim, b: &Prim) -> bool {
     }
 }
 
-/// A CAD drawing holds a filled shape as its outline and a hatch in it, a symbol as one graphic: the outline goes into
-/// the fill drawn over it, which keeps its place in the order and its colour and takes the line width of the outline. An
-/// outline drawn over a fill stays: it shows in its own colour and width.
+/// The paint of an object of a drawing: a fill (SOLID, HATCH) has no outline of its own.
+fn fill_alone(look: Look) -> crate::symbols::Paint {
+    crate::symbols::Paint { fill_color: None, no_stroke: look.fill }
+}
+
+/// The outline of a shape: colour, width and dashes.
+fn outline_look(prim: &Prim) -> Option<(Option<[u8; 3]>, f32, bool)> {
+    match prim {
+        Prim::Poly { color, width, dashed, .. } | Prim::Circle { color, width, dashed, .. } => Some((*color, *width, *dashed)),
+        _ => None,
+    }
+}
+
+/// A CAD drawing holds a filled shape as a hatch and its outline, a symbol as one graphic. An outline goes into the fill
+/// that directly precedes it or that is drawn over it later; the fill keeps its place in the order and its colour. A
+/// fill in the normal line colour with an outline of another one stays apart: a graphic cannot name that colour.
 fn merge_fills(prims: &mut Vec<Prim>) {
-    let outline = |i: usize| match &prims[i] {
-        Prim::Circle { c, r, fill, .. } => Some((c.x - r, *fill)),
-        Prim::Poly { pts, closed: true, fill, .. } => Some((pts.iter().map(|q| q.x).reduce(f32::min)?, *fill)),
+    let shape = |i: usize| match &prims[i] {
+        Prim::Circle { c, r, fill, paint, .. } if *fill == paint.no_stroke => Some((c.x - r, *fill)),
+        Prim::Poly { pts, closed: true, fill, paint, .. } if *fill == paint.no_stroke => Some((pts.iter().map(|q| q.x).reduce(f32::min)?, *fill)),
         _ => None,
     };
-    let merged = outlines_of_fills(prims.len(), outline, |a, b| same_outline(&prims[a], &prims[b]));
+    let colours = |fill: usize, outline: usize| {
+        let of = |i: usize| outline_look(&prims[i]).and_then(|(color, ..)| color);
+        of(fill).is_some() || of(outline).is_none()
+    };
+    let same = |fill: usize, outline: usize| colours(fill, outline) && same_outline(&prims[fill], &prims[outline]);
+    let mut merged: BTreeMap<usize, usize> = (1..prims.len())
+        .filter(|&i| matches!((shape(i - 1), shape(i)), (Some((_, true)), Some((_, false)))) && same(i - 1, i))
+        .map(|i| (i, i - 1))
+        .collect();
+    let done: BTreeSet<usize> = merged.iter().flat_map(|(a, b)| [*a, *b]).collect();
+    merged.extend(outlines_of_fills(prims.len(), |i| shape(i).filter(|_| !done.contains(&i)), same));
     for (&outline, &fill) in &merged {
-        let of_outline = if let Prim::Poly { width, .. } = &prims[outline] { *width } else { 0.0 };
-        if let Prim::Poly { width, .. } = &mut prims[fill] {
-            *width = width.max(of_outline);
+        let Some((pen, line, dashes)) = outline_look(&prims[outline]) else { continue };
+        if let Prim::Poly { color, width, dashed, paint, .. } | Prim::Circle { color, width, dashed, paint, .. } = &mut prims[fill] {
+            let own = color.filter(|_| *color != pen);
+            (*color, *width, *dashed) = (pen, line, dashes);
+            *paint = crate::symbols::Paint { fill_color: own, no_stroke: false };
         }
     }
     let mut i = 0;

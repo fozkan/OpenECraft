@@ -1,0 +1,3 @@
+- **Outline and fill of symbol graphics:** in the symbol editor a rectangle, polyline or circle has an outline (on or off, colour, line width, dashed) and a fill with a colour of its own; a line has a colour and a line width too. They are also set for what a drawing tool draws next, and a selection of several elements shows every property that all of them have, such as the size and colour of texts. DXF files of symbols keep both colours (#1741).
+- **Polygon tool:** the symbol editor draws polygons: click the corners, and a double click, Enter or a right click closes the shape (#1741).
+- **Centring in the symbol editor:** the commands are named after the axis the centres come to lie on, "Centre on vertical axis" and "Centre on horizontal axis" (#1741).

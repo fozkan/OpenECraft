@@ -350,6 +350,24 @@ impl Default for PictureSource {
     }
 }
 
+/// How the outline and the fill of a shape differ from one colour for both; the default is a shape with its outline and,
+/// where it is filled, a fill in the colour of the outline.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Paint {
+    /// The colour of the fill; none: that of the outline.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill_color: Option<[u8; 3]>,
+    /// Only the fill is drawn. A shape without a fill keeps its outline.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub no_stroke: bool,
+}
+
+impl Paint {
+    pub fn is_plain(&self) -> bool {
+        *self == Paint::default()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Prim {
     /// Embedded bitmap with local corners in texture order (top left clockwise).
@@ -367,10 +385,10 @@ pub enum Prim {
     },
     /// `color` none = the normal line colour; `width` 0 = the normal symbol line width (mm).
     Line { a: P, b: P, dashed: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32 },
-    Poly { pts: Vec<P>, closed: bool, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32 },
+    Poly { pts: Vec<P>, closed: bool, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32, #[serde(default, skip_serializing_if = "std::ops::Not::not")] dashed: bool, #[serde(default, skip_serializing_if = "Paint::is_plain")] paint: Paint },
     /// Vector path with an explicit stroke from a symbol library.
-    Path { pts: Vec<P>, closed: bool, fill: bool, color: Option<[u8;3]>, width: f32, dashed: bool },
-    Circle { c: P, r: f32, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]> },
+    Path { pts: Vec<P>, closed: bool, fill: bool, color: Option<[u8;3]>, width: f32, dashed: bool, #[serde(default, skip_serializing_if = "Paint::is_plain")] paint: Paint },
+    Circle { c: P, r: f32, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32, #[serde(default, skip_serializing_if = "std::ops::Not::not")] dashed: bool, #[serde(default, skip_serializing_if = "Paint::is_plain")] paint: Paint },
     Text { pos: P, text: String, size: f32, anchor: Anchor, #[serde(default, skip_serializing_if = "Option::is_none")] angle: Option<f32>, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]> },
     /// Instance property drawn at this position (stays horizontal when rotated).
     Field { kind: FieldKind, pos: P, size: f32, anchor: Anchor, #[serde(default, skip_serializing_if = "Option::is_none")] angle: Option<f32> },
@@ -387,6 +405,27 @@ impl Prim {
             Prim::When { draw, .. } => draw.plain(),
             prim => prim,
         }
+    }
+
+    /// A shape whose outline and fill differ as shapes of one colour each, the fill first, for a format that has one
+    /// colour for a shape; any other graphic as it is.
+    pub fn one_coloured(&self) -> Vec<Prim> {
+        let (Prim::Poly { fill: true, color, paint, .. } | Prim::Path { fill: true, color, paint, .. } | Prim::Circle { fill: true, color, paint, .. }) = self else {
+            return vec![self.clone()];
+        };
+        if paint.is_plain() {
+            return vec![self.clone()];
+        }
+        let part = |filled: bool, colour: Option<[u8; 3]>| {
+            let mut part = self.clone();
+            if let Prim::Poly { fill, color, dashed, paint, .. } | Prim::Path { fill, color, dashed, paint, .. } | Prim::Circle { fill, color, dashed, paint, .. } = &mut part {
+                (*fill, *color, *paint) = (filled, colour, Paint::default());
+                *dashed &= !filled;
+            }
+            part
+        };
+        let fill = part(true, paint.fill_color.or(*color));
+        if paint.no_stroke { vec![fill] } else { vec![fill, part(false, *color)] }
     }
 
     /// The graphic without its conditions, to change it.

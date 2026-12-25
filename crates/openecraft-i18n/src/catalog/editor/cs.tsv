@@ -412,6 +412,8 @@ Card	Karta
 Cards without station: {}	Karty bez stanice: {}
 Cell temperatures of the strings	Teploty článků stringů
 Centre	Střed
+Centre on horizontal axis	Zarovnat středy na vodorovnou osu
+Centre on vertical axis	Zarovnat středy na svislou osu
 Chain: outgoing points to the next page, incoming points to the previous one	Řetěz: odchozí body na další stránku, příchozí na předchozí
 Change project properties of the selected projects	Změnit vlastnosti vybraných projektů
 Change request	Požadavek na změnu
@@ -509,6 +511,7 @@ Click start and end point	Klikněte na počáteční a koncový bod
 Click start and end point, then a point on the arc	Klikněte na počáteční a koncový bod a potom na bod na oblouku
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Klikněte na střed, počáteční bod a koncový bod výseče (proti směru hodinových ručiček) · Esc nebo pravé tlačítko ukončí
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Klikněte na vrcholy; dvojklik, Enter nebo kliknutí pravým tlačítkem čáru ukončí, kliknutí na její první bod ji uzavře
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Klikněte na vrcholy; dvojklik, Enter, pravé tlačítko nebo kliknutí na první bod mnohoúhelník uzavře
 Click the corners of a machine or building, double-click to finish	Klikněte na rohy stroje nebo budovy, poklikáním dokončete
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Klikněte na rohy hranice pozemku · klik na první, dvojklik nebo Enter: uzavřít · Backspace: zpět · Esc: ukončit
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Klikněte na konce vnitřních stěn; každé kliknutí začne další, konce u stěny se k ní přichytí. Esc, Enter nebo dvojklik ukončí řetěz, další Esc nástroj.
@@ -551,10 +554,10 @@ Close door	Zavřít dveře
 Close page tab	Zavřít kartu stránky
 Close project	Zavřít projekt
 Close shared project	Zavřít sdílený projekt
-Closed / filled	Uzavřené / vyplněné
 Closed arrow	Uzavřená šipka
 Closed curve	Uzavřená křivka
 Closed segment	Uzavřený úsek
+Closed shape	Uzavřený tvar
 Closed {} on the project server	{} na projektovém serveru zavřen
 Closes OpenECraft, installs the downloaded update and starts it again	Zavře OpenECraft, nainstaluje staženou aktualizaci a znovu jej spustí
 Closes the project, asking to save unsaved changes, and shows the welcome page	Zavře projekt, zeptá se na uložení neuložených změn a zobrazí úvodní stránku
@@ -1080,6 +1083,7 @@ File of another system (connector)	Soubor jiného systému (konektor)
 File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
+Fill:	Výplň:
 Filled	Vyplněné
 Filled arrow	Vyplněná šipka
 Filter…	Filtr…
@@ -2857,6 +2861,7 @@ Strip along the walls that is no part of the working plane	Pás podél stěn, kt
 Strip on the rail	Řada na montážní liště
 Strip {} mm	Odizolovat {} mm
 Strips / plugs	Svorkovnice / konektory
+Stroke:	Tah:
 Structure (IEC 81346)	Struktura (IEC 81346)
 Structure (function / location)…	Struktura (funkce / umístění)…
 Structure box	Rámeček struktury

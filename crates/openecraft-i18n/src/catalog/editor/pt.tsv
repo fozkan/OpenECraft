@@ -412,6 +412,8 @@ Card	Cartão
 Cards without station: {}	Cartões sem estação: {}
 Cell temperatures of the strings	Temperaturas de célula das strings
 Centre	Centro
+Centre on horizontal axis	Centralizar no eixo horizontal
+Centre on vertical axis	Centralizar no eixo vertical
 Chain: outgoing points to the next page, incoming points to the previous one	Cadeia: pontos de saída para a página seguinte, pontos de entrada para a anterior
 Change project properties of the selected projects	Alterar propriedades de projeto dos projetos selecionados
 Change request	Solicitação de alteração
@@ -509,6 +511,7 @@ Click start and end point	Clique no ponto inicial e no ponto final
 Click start and end point, then a point on the arc	Clique no ponto inicial e no final e depois em um ponto do arco
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Clique no centro, no ponto inicial e no ponto final do setor (sentido anti-horário) · Esc ou clique direito para terminar
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Clique nos vértices; clique duplo, Enter ou clique direito termina a linha, um clique no primeiro ponto a fecha
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Clique nos vértices; clique duplo, Enter, clique direito ou um clique no primeiro ponto fecha o polígono
 Click the corners of a machine or building, double-click to finish	Clique nos cantos de uma máquina ou edifício e clique duas vezes para concluir
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Clique nos vértices do limite do terreno · clique no primeiro, clique duplo ou Enter: fechar · Backspace: voltar · Esc: parar
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Clique nas extremidades das paredes internas; cada clique inicia a próxima, extremidades perto de uma parede se encaixam nela. Esc, Enter ou um clique duplo terminam a cadeia, Esc de novo a ferramenta.
@@ -551,10 +554,10 @@ Close door	Fechar porta
 Close page tab	Fechar guia de página
 Close project	Fechar projeto
 Close shared project	Fechar projeto compartilhado
-Closed / filled	Fechado / preenchido
 Closed arrow	Seta fechada
 Closed curve	Curva fechada
 Closed segment	Trecho bloqueado
+Closed shape	Forma fechada
 Closed {} on the project server	{} fechado no servidor de projetos
 Closes OpenECraft, installs the downloaded update and starts it again	Fecha o OpenECraft, instala a atualização baixada e o inicia novamente
 Closes the project, asking to save unsaved changes, and shows the welcome page	Fecha o projeto, perguntando se deseja salvar as alterações não salvas, e mostra a página inicial
@@ -1080,6 +1083,7 @@ File of another system (connector)	Arquivo de outro sistema (conector)
 File {}	Arquivo {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Arquivos de outros sistemas (CSV, JSON, KiCad, FreeCAD)
 Fill	Preencher
+Fill:	Preenchimento:
 Filled	Preenchido
 Filled arrow	Seta preenchida
 Filter…	Filtrar…
@@ -2857,6 +2861,7 @@ Strip along the walls that is no part of the working plane	Faixa ao longo das pa
 Strip on the rail	Régua no trilho
 Strip {} mm	Decapar {} mm
 Strips / plugs	Réguas / plugues
+Stroke:	Contorno:
 Structure (IEC 81346)	Estrutura (IEC 81346)
 Structure (function / location)…	Estrutura (função / localização)…
 Structure box	Caixa de estrutura

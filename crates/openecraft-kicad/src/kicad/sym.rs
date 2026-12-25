@@ -102,13 +102,13 @@ fn symbol(out: &mut String, def: &SymbolDef, name: &str) {
     property(out, 3, "Datasheet", "", p(0.0, 0.0), Anchor::Center, false);
     property(out, 4, "ki_description", def.name, p(0.0, 0.0), Anchor::Center, false);
     let _ = writeln!(out, "    (symbol {}", quote(&format!("{name}_0_1")));
-    for prim in &def.prims {
-        match prim {
+    for prim in def.prims.iter().flat_map(Prim::one_coloured) {
+        match &prim {
             Prim::Line { a, b, dashed, color, width } => polyline(out, &[*a, *b], false, false, *width, *dashed, *color),
-            Prim::Poly { pts, closed, fill, color, width } => polyline(out, pts, *closed, *fill, *width, false, *color),
-            Prim::Path { pts, closed, fill, width, dashed, color } => polyline(out, pts, *closed, *fill, *width, *dashed, *color),
-            Prim::Circle { c, r, fill: filled, color } => {
-                let _ = writeln!(out, "      (circle (center {}) (radius {}) {} {})", xy(*c), number(r * SCALE), stroke(0.0, false, *color), fill(*filled));
+            Prim::Poly { pts, closed, fill, color, width, dashed, .. } => polyline(out, pts, *closed, *fill, *width, *dashed, *color),
+            Prim::Path { pts, closed, fill, width, dashed, color, .. } => polyline(out, pts, *closed, *fill, *width, *dashed, *color),
+            Prim::Circle { c, r, fill: filled, color, width, dashed, .. } => {
+                let _ = writeln!(out, "      (circle (center {}) (radius {}) {} {})", xy(*c), number(r * SCALE), stroke(*width, *dashed, *color), fill(*filled));
             }
             Prim::Text { pos, text, size, anchor, angle, .. } if !text.trim().is_empty() => {
                 // Libraries of this version give the angle in tenths of a degree.
@@ -239,7 +239,7 @@ fn poly(pts: Vec<P>, filled: bool) -> Option<Prim> {
         _ => {
             let closed = pts[0].dist(pts[pts.len() - 1]) < 1e-3;
             let pts = if closed { pts[..pts.len() - 1].to_vec() } else { pts };
-            Some(Prim::Poly { pts, closed, fill: filled && closed, color: None, width: 0.0 })
+            Some(Prim::Poly { pts, closed, fill: filled && closed, color: None, width: 0.0, dashed: false, paint: Default::default() })
         }
     }
 }
@@ -275,12 +275,12 @@ fn styled(prim: Prim, dashed: bool, color: Option<[u8; 3]>) -> Prim {
     if !dashed && color.is_none() {
         return prim;
     }
-    let path = |pts, closed, fill| Prim::Path { pts, closed, fill, color, width: SYMBOL_W, dashed };
+    let path = |pts, closed, fill| Prim::Path { pts, closed, fill, color, width: SYMBOL_W, dashed, paint: Default::default() };
     match prim {
         Prim::Line { a, b, width, .. } if color.is_none() => Prim::Line { a, b, dashed, color: None, width },
         Prim::Line { a, b, .. } => path(vec![a, b], false, false),
         Prim::Poly { pts, closed, fill, .. } => path(pts, closed, fill),
-        Prim::Circle { c, r, fill, .. } if !dashed => Prim::Circle { c, r, fill, color },
+        Prim::Circle { c, r, fill, .. } if !dashed => Prim::Circle { c, r, fill, color, width: 0.0, dashed: false, paint: Default::default() },
         Prim::Circle { c, r, fill, .. } => {
             let n = SEGMENTS as usize;
             let at = |i: usize| std::f32::consts::TAU * i as f32 / n as f32;
@@ -301,13 +301,13 @@ fn graphic(k: f32, g: &Sexpr, notes: &mut BTreeSet<String>) -> Option<Prim> {
         "polyline" => poly(g.child("pts")?.children("xy").filter_map(point).collect(), filled),
         "rectangle" => {
             let (a, b) = (point(g.child("start")?)?, point(g.child("end")?)?);
-            Some(Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: filled, color: None, width: 0.0 })
+            Some(Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: filled, color: None, width: 0.0, dashed: false, paint: Default::default() })
         }
-        "circle" => Some(Prim::Circle { c: point(g.child("center")?)?, r: g.child("radius")?.num(0)? / k, fill: filled, color: None }),
-        "arc" => Some(Prim::Poly { pts: arc(point(g.child("start")?)?, point(g.child("mid")?)?, point(g.child("end")?)?), closed: false, fill: false, color: None, width: 0.0 }),
+        "circle" => Some(Prim::Circle { c: point(g.child("center")?)?, r: g.child("radius")?.num(0)? / k, fill: filled, color: None, width: 0.0, dashed: false, paint: Default::default() }),
+        "arc" => Some(Prim::Poly { pts: arc(point(g.child("start")?)?, point(g.child("mid")?)?, point(g.child("end")?)?), closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
         "bezier" => {
             let c: Vec<P> = g.child("pts")?.children("xy").filter_map(point).collect();
-            (c.len() == 4).then(|| Prim::Poly { pts: bezier(&c), closed: false, fill: false, color: None, width: 0.0 })
+            (c.len() == 4).then(|| Prim::Poly { pts: bezier(&c), closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() })
         }
         _ => None,
     }?;

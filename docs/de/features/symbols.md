@@ -56,7 +56,7 @@ JIS C 0617 übernehmen
 (CH) zeichnet die Klemme, die PE- und N-Klemme und die Klemme mit vier Anschlusspunkten
 quadratisch statt rund; sie behalten den Kennbuchstaben `X` und verhalten sich in
 Klemmenleisten, Nummerierung und Berichten wie die IEC-Klemmen. Eigene Symbole werden im Symboleditor gezeichnet
-(Linien, Polylinien, Bögen, Halbkreise, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
+(Linien, Polylinien, Polygone, Bögen, Halbkreise, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
 4-mm-Raster, Funktion wie Hauptfunktion, Kontakt, Klemme, SPS-Punkt) oder von einem
 mitgelieferten Symbol kopiert; sie werden im Projekt gespeichert und als
 Bibliotheksdateien ausgetauscht.
@@ -137,6 +137,10 @@ Radius. Sein runder **Drehgriff** dreht es in Schritten von 15° (1° mit gehalt
 Alt-Taste): Grafiken und Bilder um ihre Mitte, Texte, Felder und Attributblöcke um ihre
 Position. Breite und Höhe von Rechtecken und Bildern und die Länge von Linien lassen sich
 in seinen Eigenschaften eintippen.
+Ein Rechteck, Polygon oder Kreis hat eine **Kontur** und eine **Füllung** mit je eigener Farbe; die
+Kontur hat eine Linienbreite, kann gestrichelt sein und bei einer gefüllten Form entfallen. Solange ein
+Zeichenwerkzeug gewählt ist, gelten die Eigenschaften für das, was es als Nächstes zeichnet; bei
+mehreren ausgewählten Elementen zeigen sie, was alle haben, und eine Änderung gilt für alle.
 Ein **Artikelbild** (Werkzeug *Artikelbild*, zwei Ecken seines Bereichs) hält den Platz
 für das Produktbild eines Artikels des Betriebsmittels frei, wie ein Feld den eines
 Textes: das Bild seines Hauptartikels, des Artikels an einer Position seiner

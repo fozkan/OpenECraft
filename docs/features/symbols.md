@@ -51,7 +51,7 @@ the CIS (GOST) and Japan (JIS) carry the device letters of GB/T 7159 (`KM`, `KA`
 draws the terminal, the PE and N terminals and the terminal with four connection points
 with a square outline instead of the circle; they keep the letter `X` and work like the
 IEC terminals in strips, numbering and reports. Own symbols are drawn in the symbol editor
-(lines, polylines, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
+(lines, polylines, polygons, arcs, semicircles, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
 
@@ -123,6 +123,10 @@ corner points of lines and polylines, the ends and middle of an arc, four points
 **turning handle** turns it in steps of 15° (1° with Alt held): graphics and images
 about their middle, texts, fields and attribute blocks about their position. Width and
 height of rectangles and images and the length of lines can be typed in its properties.
+A rectangle, polygon or circle has an **outline** and a **fill** with a colour of their own; the outline
+has a line width, can be dashed and, on a filled shape, be left out. While a drawing tool is chosen,
+the properties are those of what it draws next; with several elements selected they show what all of
+them have, and a change goes to all of them.
 A **part picture** (tool *Part picture*, two corners of its area) holds the place of the
 product picture of a part of the device, as a field holds that of a text: the picture of
 its main part, of the part at a position of its parts list or of the part of the

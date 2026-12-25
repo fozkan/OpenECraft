@@ -400,6 +400,8 @@ Card	卡件
 Cards without station: {}	没有站的卡件：{}
 Cell temperatures of the strings	组串的电池温度
 Centre	中心
+Centre on horizontal axis	在水平轴上居中
+Centre on vertical axis	在垂直轴上居中
 Change project properties of the selected projects	更改所选项目的项目属性
 Change request	变更请求
 Change requests	变更请求
@@ -495,6 +497,7 @@ Click start and end point	单击起点和终点
 Click start and end point, then a point on the arc	点击起点和终点，然后点击圆弧上的一点
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	点击扇形的圆心、起点和终点（逆时针） · Esc 或右键结束
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	点击各顶点；双击、Enter 或右键点击结束线条，点击第一个点则闭合
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	点击各顶点；双击、回车、右键或点击第一个点可闭合多边形
 Click the corners of a machine or building, double-click to finish	单击机器或建筑物的各个角点，双击完成
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	单击场地边界的角点 · 单击第一个、双击或 Enter：闭合 · Backspace：后退 · Esc：停止
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	单击内墙的端点；每次单击开始下一段，靠近墙的端点会吸附到墙上。Esc、Enter 或双击结束连续绘制，再按 Esc 退出工具。
@@ -537,9 +540,9 @@ Close door	关闭柜门
 Close page tab	关闭页选项卡
 Close project	关闭项目
 Close shared project	关闭共享项目
-Closed / filled	闭合 / 填充
 Closed curve	闭合曲线
 Closed segment	已关闭的布线段
+Closed shape	闭合形状
 Closed {} on the project server	已在项目服务器上关闭 {}
 Closes OpenECraft, installs the downloaded update and starts it again	关闭 OpenECraft，安装已下载的更新并重新启动
 Closes the project, asking to save unsaved changes, and shows the welcome page	关闭项目，询问是否保存未保存的更改，并显示起始页
@@ -1050,6 +1053,7 @@ File of another system (connector)	其他系统的文件（接口）
 File {}	文件 {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	其他系统的文件 (CSV, JSON, KiCad, FreeCAD)
 Fill	填充
+Fill:	填充:
 Filled	已填充
 Filter…	筛选…
 Find	查找
@@ -2764,6 +2768,7 @@ Strip along the walls that is no part of the working plane	沿墙的、不属于
 Strip on the rail	安装导轨上的端子排
 Strip {} mm	剥线 {} mm
 Strips / plugs	端子排 / 插头
+Stroke:	描边:
 Structure (IEC 81346)	结构 (IEC 81346)
 Structure (function / location)…	结构（功能 / 位置）…
 Structure box	结构框

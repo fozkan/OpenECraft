@@ -544,8 +544,8 @@ fn a_symbol_drawing_reads_back_as_the_same_graphics_pins_and_bridges() {
         name: "Round".into(),
         prims: vec![
             crate::symbols::Prim::Line { a: p(2.0, 3.0), b: p(8.0, 3.0), dashed: false, color: None, width: 0.0 },
-            crate::symbols::Prim::Circle { c: p(5.0, 9.0), r: 2.0, fill: false, color: None },
-            crate::symbols::Prim::Poly { pts: vec![p(2.0, 12.0), p(8.0, 12.0), p(5.0, 15.0)], closed: true, fill: false, color: None, width: 0.0 },
+            crate::symbols::Prim::Circle { c: p(5.0, 9.0), r: 2.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+            crate::symbols::Prim::Poly { pts: vec![p(2.0, 12.0), p(8.0, 12.0), p(5.0, 15.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
         ],
         pins: vec![
             crate::symlib::UserPin { pos: p(2.0, 3.0), label: "1".into(), ..Default::default() },
@@ -902,7 +902,7 @@ fn inputs_and_conditions_come_back_whether_they_show_or_not() {
         ],
         prims: vec![
             when("usb", line.clone()),
-            when("outlets >= 2", when("usb", Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: None })),
+            when("outlets >= 2", when("usb", Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() })),
             when("usb", Prim::Field { kind: FieldKind::Pin(1), pos: p(1.0, 1.0), size: 2.0, anchor: Anchor::Left, angle: None }),
             when("usb", Prim::PartPicture { source: crate::symbols::PictureSource::Part(1), corners, name: String::new(), data: Default::default() }),
             line,
@@ -926,15 +926,15 @@ fn fills_colours_and_widths_come_back_in_the_order_of_the_graphics() {
         key: "dxf_fill".into(),
         name: "Fill".into(),
         prims: vec![
-            Prim::Poly { pts: square.clone(), closed: true, fill: true, color: None, width: 0.0 },
+            Prim::Poly { pts: square.clone(), closed: true, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() },
             Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: true, color: None, width: 0.0 },
-            Prim::Circle { c: p(4.0, 4.0), r: 1.0, fill: true, color: None },
+            Prim::Circle { c: p(4.0, 4.0), r: 1.0, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() },
             Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color: red, width: 0.0 },
             Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: true, color: None, width: 0.5 },
-            Prim::Poly { pts: square.clone(), closed: true, fill: false, color: red, width: 0.5 },
-            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: red },
-            Prim::Poly { pts: square.clone(), closed: true, fill: false, color: None, width: 0.0 },
-            Prim::Path { pts: square, closed: false, fill: false, color: red, width: 0.7, dashed: true },
+            Prim::Poly { pts: square.clone(), closed: true, fill: false, color: red, width: 0.5, dashed: false, paint: Default::default() },
+            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: false, color: red, width: 0.0, dashed: false, paint: Default::default() },
+            Prim::Poly { pts: square.clone(), closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+            Prim::Path { pts: square, closed: false, fill: false, color: red, width: 0.7, dashed: true, paint: Default::default() },
             Prim::Text { pos: p(1.0, 1.0), text: "Red".into(), size: 2.0, anchor: Anchor::Center, angle: None, color: red },
         ],
         ..Default::default()
@@ -1023,7 +1023,7 @@ fn blocks_that_multiply_or_measures_that_are_not_finite_are_refused() {
     blocks.push_str("0\nBLOCK\n2\nB7\n10\n0\n20\n0\n0\nENDBLK\n");
     let bomb = format!("0\nSECTION\n2\nBLOCKS\n{blocks}0\nENDSEC\n0\nSECTION\n2\nENTITIES\n{}0\nENDSEC\n0\nEOF\n", "0\nINSERT\n2\nB0\n10\n0\n20\n0\n".repeat(10));
     assert!(crate::dxf_geometry::symbol_parts(&bomb).is_err());
-    let filled = Prim::Circle { c: p(4.0, 4.0), r: 2.5, fill: true, color: None };
+    let filled = Prim::Circle { c: p(4.0, 4.0), r: 2.5, fill: true, color: None, width: 0.0, dashed: false, paint: crate::symbols::Paint { fill_color: None, no_stroke: true } };
     let dxf = symbol_dxf(&UserSymbol { key: "dxf_inf".into(), prims: vec![filled], ..Default::default() });
     let at = dxf.find("\n72\n2\n10\n").expect("the arc centre") + "\n72\n2\n10\n".len();
     let end = at + dxf[at..].find('\n').unwrap();
@@ -1065,8 +1065,8 @@ fn a_dxf_drawing_is_scaled_to_the_width_and_keeps_its_proportions() {
 fn outlines_keep_their_colour_width_and_fill() {
     let prims = vec![
         Prim::Line { a: p(0.0, 0.0), b: p(10.0, 0.0), dashed: false, color: Some([255, 0, 0]), width: 0.25 },
-        Prim::Poly { pts: vec![p(0.0, 0.0), p(5.0, 0.0), p(0.0, 5.0)], closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0 },
-        Prim::Circle { c: p(20.0, 0.0), r: 2.0, fill: false, color: Some([0, 128, 0]) },
+        Prim::Poly { pts: vec![p(0.0, 0.0), p(5.0, 0.0), p(0.0, 5.0)], closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0, dashed: false, paint: Default::default() },
+        Prim::Circle { c: p(20.0, 0.0), r: 2.0, fill: false, color: Some([0, 128, 0]), width: 0.0, dashed: false, paint: Default::default() },
     ];
     let u = UserSymbol { key: "dxf_outline".into(), name: "Outline".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
     // Drawn as objects the CAD program shows (a SOLID for the fill), not kept only in the JSON of the symbol.
@@ -1080,7 +1080,7 @@ fn a_filled_circle_is_a_solid_hatch_and_comes_back_filled() {
     let u = UserSymbol {
         key: "dxf_dot".into(),
         name: "Dot".into(),
-        prims: vec![Prim::Circle { c: p(20.0, 5.0), r: 2.0, fill: true, color: Some([255, 0, 0]) }],
+        prims: vec![Prim::Circle { c: p(20.0, 5.0), r: 2.0, fill: true, color: Some([255, 0, 0]), width: 0.0, dashed: false, paint: Default::default() }],
         pins: vec![pin(0.0, 0.0, "1", "")],
         ..Default::default()
     };
@@ -1095,13 +1095,41 @@ fn a_filled_polygon_of_five_corners_is_a_solid_hatch_and_comes_back_filled() {
     let u = UserSymbol {
         key: "dxf_pent".into(),
         name: "Pentagon".into(),
-        prims: vec![Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0 }],
+        prims: vec![Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some([0, 0, 255]), width: 0.0, dashed: false, paint: Default::default() }],
         pins: vec![pin(0.0, 0.0, "1", "")],
         ..Default::default()
     };
     let dxf = symbol_dxf(&u);
-    assert!(dxf.contains("0\nHATCH\n") && !dxf.contains("0\nPOLYLINE\n"), "{dxf}");
+    assert!(dxf.contains("0\nHATCH\n") && dxf.contains("0\nPOLYLINE\n"), "the fill and its outline: {dxf}");
     assert_eq!(round_trip(&u).prims, u.prims);
+}
+
+/// Outline and fill are two objects of a drawing, each with its colour, and one graphic of the symbol.
+#[test]
+fn shapes_with_an_outline_and_a_fill_of_their_own_come_back() {
+    use crate::symbols::Paint;
+    let (red, blue) = (Some([255, 0, 0]), Some([0, 0, 255]));
+    let square = vec![p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)];
+    let five = vec![p(0.0, 0.0), p(6.0, 0.0), p(7.0, 4.0), p(3.0, 7.0), p(-1.0, 4.0)];
+    let poly = |pts: &Vec<P>, fill, color, width, dashed, paint| Prim::Poly { pts: pts.clone(), closed: true, fill, color, width, dashed, paint };
+    let circle = |fill, color, width, dashed, paint| Prim::Circle { c: p(4.0, 4.0), r: 3.0, fill, color, width, dashed, paint };
+    let two = Paint { fill_color: blue, no_stroke: false };
+    let only_fill = Paint { fill_color: None, no_stroke: true };
+    for prim in [
+        poly(&square, true, red, 0.5, false, two),
+        poly(&five, true, red, 0.5, true, two),
+        poly(&five, true, None, 0.0, false, two),
+        poly(&square, true, red, 0.0, false, only_fill),
+        poly(&five, true, None, 0.0, false, only_fill),
+        poly(&square, false, red, 0.35, true, Paint::default()),
+        circle(true, red, 0.5, true, two),
+        circle(true, None, 0.0, false, two),
+        circle(true, red, 0.0, false, only_fill),
+        circle(false, red, 0.7, true, Paint::default()),
+    ] {
+        let u = UserSymbol { key: "dxf_paint".into(), name: "Paint".into(), prims: vec![prim.clone()], ..Default::default() };
+        assert_eq!(round_trip(&u).prims, [prim]);
+    }
 }
 
 #[test]
@@ -1129,19 +1157,22 @@ fn drawn(entities: &[&str]) -> Vec<Prim> {
 }
 
 #[test]
-fn an_outline_and_the_hatch_in_it_are_one_graphic_in_the_colour_of_the_hatch() {
+fn an_outline_and_the_hatch_in_it_are_one_graphic_with_both_colours() {
     let circle = "0 CIRCLE 8 0 62 1 10 5.0 20 5.0 40 5.0";
     let round = "0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 1 93 1 72 2 10 5.0 20 5.0 40 5.0 50 0.0 51 360.0 73 1 97 0 75 0 76 1 98 0";
+    let both = |prims: &[Prim]| matches!(prims, [Prim::Circle { fill: true, color: Some([255, 0, 0]), paint, .. }] if paint.fill_color == Some([0, 0, 255]) && !paint.no_stroke);
     let prims = drawn(&[circle, round]);
-    assert!(matches!(prims.as_slice(), [Prim::Circle { fill: true, color: Some([0, 0, 255]), .. }]), "{prims:?}");
-    // An outline over the hatch shows in its own colour: both stay.
+    assert!(both(&prims), "{prims:?}");
     let prims = drawn(&[round, circle]);
-    assert!(matches!(prims.as_slice(), [Prim::Circle { fill: true, .. }, Prim::Circle { fill: false, color: Some([255, 0, 0]), .. }]), "{prims:?}");
+    assert!(both(&prims), "the outline over the hatch: {prims:?}");
+    // A hatch in the line colour cannot be named beside a red outline: both stay.
+    let prims = drawn(&[&round.replace("62 5 ", ""), circle]);
+    assert_eq!(prims.len(), 2, "{prims:?}");
     // The hatch begins at another corner and runs the other way round; the width is that of the outline.
     let rect = "0 LWPOLYLINE 8 0 62 1 370 50 90 4 70 1 10 0.0 20 0.0 10 9.0 20 0.0 10 9.0 20 4.0 10 0.0 20 4.0";
     let fill = "0 HATCH 8 0 62 5 2 SOLID 70 1 91 1 92 2 72 0 73 1 93 4 10 9.0 20 4.0 10 9.0 20 0.0 10 0.0 20 0.0 10 0.0 20 4.0 97 0 75 0 76 1 98 0";
     let prims = drawn(&[rect, fill]);
-    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: Some([0, 0, 255]), width, .. }] if *width == 0.5), "{prims:?}");
+    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: Some([255, 0, 0]), width, paint, .. }] if *width == 0.5 && paint.fill_color == Some([0, 0, 255])), "{prims:?}");
 }
 
 #[test]
@@ -1152,7 +1183,7 @@ fn a_rounded_outline_is_one_polygon_and_merges_with_its_hatch() {
     let prims = drawn(&[&outline]);
     assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: false, .. }]), "{prims:?}");
     let prims = drawn(&[&outline, &fill]);
-    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: Some([0, 0, 255]), .. }]), "{prims:?}");
+    assert!(matches!(prims.as_slice(), [Prim::Poly { closed: true, fill: true, color: None, paint, .. }] if paint.fill_color == Some([0, 0, 255])), "{prims:?}");
 }
 
 #[test]
@@ -1192,7 +1223,7 @@ fn black_and_white_graphics_of_a_symbol_keep_their_colour() {
         .into_iter()
         .flat_map(|c| {
             let text = Prim::Text { pos: p(1.0, 9.0), text: "x".into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: Some(c) };
-            [Prim::Poly { pts: square.clone(), closed: true, fill: true, color: Some(c), width: 0.0 }, text]
+            [Prim::Poly { pts: square.clone(), closed: true, fill: true, color: Some(c), width: 0.0, dashed: false, paint: Default::default() }, text]
         })
         .collect();
     let u = crate::model::symlib::UserSymbol { key: "dxf_black".into(), name: "Black".into(), prims, ..Default::default() };
@@ -1363,7 +1394,7 @@ fn a_kept_graphic_comes_back_to_its_place_after_an_attribute_block() {
     let line = |y: f32| Prim::Line { a: p(0.0, y), b: p(9.0, y), dashed: false, color: None, width: 0.0 };
     let rows = ["A", "", "C"].map(|t| BlockRow::Text(t.into())).to_vec();
     let block = PropertyBlock { rows, pos: p(0.0, 20.0), step: p(0.0, 4.0), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
-    let kept = Prim::Path { pts: vec![p(0.0, 5.0), p(9.0, 5.0), p(9.0, 8.0)], closed: false, fill: false, color: None, width: 0.5, dashed: true };
+    let kept = Prim::Path { pts: vec![p(0.0, 5.0), p(9.0, 5.0), p(9.0, 8.0)], closed: false, fill: false, color: None, width: 0.5, dashed: true, paint: Default::default() };
     let prims = vec![Prim::PropertyBlock(block), line(1.0), kept.clone(), line(2.0)];
     let u = UserSymbol { key: "dxf_order".into(), name: "Order".into(), prims, pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
     let back = round_trip(&u).prims;

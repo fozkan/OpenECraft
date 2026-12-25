@@ -89,7 +89,7 @@ fn box_symbol(key: &str) -> UserSymbol {
         key: key.into(),
         name: "Test box".into(),
         letter: "A".into(),
-        prims: vec![Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0 }],
+        prims: vec![Prim::Poly { pts: vec![p(-4.0, -4.0), p(4.0, -4.0), p(4.0, 4.0), p(-4.0, 4.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }],
         pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],
         ..Default::default()
     }
@@ -290,7 +290,7 @@ fn scaled_project() -> Project {
         func: Func::Main { mirror: false },
         prims: vec![
             Prim::Line { a: p(0.0, -8.0), b: p(0.0, 8.0), dashed: false, color: None, width: 0.0 },
-            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None },
+            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
             Prim::Text { pos: p(6.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None },
         ],
         pins: vec![UserPin { pos: p(0.0, -8.0), label: "1".into(), internal: false, ..Default::default() }, UserPin { pos: p(0.0, 8.0), label: "2".into(), internal: false, ..Default::default() }],

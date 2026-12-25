@@ -119,13 +119,14 @@ fn native_items(prims: &mut Vec<crate::symbols::Prim>) -> (Vec<Shape>, Vec<TextI
         id += 1;
         id
     };
+    *prims = prims.iter().flat_map(Prim::one_coloured).collect();
     prims.retain(|prim| {
         match prim {
             Prim::Line { a, b, dashed, color, width } => shapes.push(Shape { id: next(), kind: ShapeKind::Line, a: *a, b: *b, dashed: *dashed, color: *color, width: *width, ..Default::default() }),
-            Prim::Poly { pts, closed, fill, color, width } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, false)),
-            Prim::Path { pts, closed, fill, color, width, dashed } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, *dashed)),
-            Prim::Circle { c, r, fill, color } => {
-                shapes.push(Shape { id: next(), kind: ShapeKind::Circle, a: *c, b: *c + crate::geom::p(*r, 0.0), fill: *fill, color: *color, ..Default::default() })
+            Prim::Poly { pts, closed, fill, color, width, dashed, .. } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, *dashed)),
+            Prim::Path { pts, closed, fill, color, width, dashed, .. } => shapes.push(poly(next(), pts, *closed, *fill, *width, *color, *dashed)),
+            Prim::Circle { c, r, fill, color, width, dashed, .. } => {
+                shapes.push(Shape { id: next(), kind: ShapeKind::Circle, a: *c, b: *c + crate::geom::p(*r, 0.0), fill: *fill, color: *color, width: *width, dashed: *dashed, ..Default::default() })
             }
             Prim::Text { pos, text, size, anchor, angle, color } => {
                 // Upside-down text is turned half a turn and anchored on the other side,

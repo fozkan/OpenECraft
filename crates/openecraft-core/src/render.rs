@@ -919,6 +919,30 @@ pub fn field_text(s: &SymbolInst, kind: FieldKind, notation: Option<&crate::stru
     }
 }
 
+/// A polygon of a symbol with its outline in `pen` and its fill. One with a fill in the colour of its outline is a single
+/// polygon, its outline solid.
+#[allow(clippy::too_many_arguments)]
+fn draw_outlined(d: &mut dyn Draw, pts: &[P], closed: bool, width: f32, pen: Ink, fill: Option<Ink>, dashed: bool, paint: crate::symbols::Paint) {
+    if paint.is_plain() && (fill.is_some() || !dashed) {
+        return d.poly(pts, closed, width, pen, fill.is_some());
+    }
+    if let Some(fill) = fill {
+        d.poly(pts, true, 0.0, fill, true);
+        if paint.no_stroke {
+            return;
+        }
+    }
+    if !dashed {
+        return d.poly(pts, closed, width, pen, false);
+    }
+    for pair in pts.windows(2) {
+        d.line(pair[0], pair[1], width, pen, true);
+    }
+    if closed && pts.len() > 2 {
+        d.line(pts[pts.len() - 1], pts[0], width, pen, true);
+    }
+}
+
 /// Symbol graphics, with or without the label fields (`labels`). Graphics with a colour
 /// of their own keep it in the line and frame inks (a coloured logo in the artwork of a
 /// plot frame), not when highlighted or greyed.
@@ -935,11 +959,31 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
             // Only the symbol editor draws a symbol with its conditions.
             Prim::When { draw, .. } => draw_prims_resolved(d, std::slice::from_ref(draw), s, ink, (property, refs, pictures, notation), labels),
             Prim::Line { a, b, dashed, color, width } => d.line(tf(*a), tf(*b), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *dashed),
-            Prim::Poly { pts, closed, fill, color, width } => {
+            Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
                 let v: Vec<P> = pts.iter().map(|q| tf(*q)).collect();
-                d.poly(&v, *closed, if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), *fill);
+                let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
+                draw_outlined(d, &v, *closed, if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink), fill, *dashed, *paint);
             }
-            Prim::Circle { c, r, fill, color } => d.circle(tf(*c), *r, SYMBOL_W, own(color, ink), *fill),
+            Prim::Circle { c, r, fill, color, width, dashed, paint } => {
+                let (c, width, pen) = (tf(*c), if *width > 0.0 { *width } else { SYMBOL_W }, own(color, ink));
+                if !*dashed && (paint.is_plain() || !*fill) {
+                    d.circle(c, *r, width, pen, *fill);
+                    continue;
+                }
+                // A circle, not a polygon: the DXF export of a page fills it.
+                if *fill {
+                    d.circle(c, *r, 0.0, own(&paint.fill_color.or(*color), ink), true);
+                }
+                if *fill && paint.no_stroke {
+                    continue;
+                }
+                if *dashed {
+                    let ring: Vec<P> = (0..72).map(|i| c + p(*r, 0.0).turned(i as f32 * 5.0)).collect();
+                    patterned(d, &ring, true, width, pen, 2.5, &[(0.0, 1.5)]);
+                } else {
+                    d.circle(c, *r, width, pen, false);
+                }
+            }
             Prim::Image { name, data, corners } => {
                 let world = corners.map(tf);
                 let image = ImageItem {
@@ -954,15 +998,10 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                 let picture = pictures.and_then(|of| of(*source)).or_else(fallback);
                 part_picture::draw(d, corners.map(tf), picture, pictures.is_none());
             }
-            Prim::Path { pts, closed, fill, width, color, dashed } => {
-                let pen = own(color, ink);
+            Prim::Path { pts, closed, fill, width, color, dashed, paint } => {
                 let points: Vec<_> = pts.iter().map(|q| tf(*q)).collect();
-                if *dashed && !*fill {
-                    for pair in points.windows(2) { d.line(pair[0],pair[1],*width,pen,true); }
-                    if *closed && points.len()>2 { d.line(points[points.len()-1],points[0],*width,pen,true); }
-                } else {
-                    d.poly(&points,*closed,*width,pen,*fill);
-                }
+                let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
+                draw_outlined(d, &points, *closed, *width, own(color, ink), fill, *dashed, *paint);
             }
             Prim::Text { pos, text, size, anchor, angle, color } => {
                 let text_ink = own(color, text_ink);

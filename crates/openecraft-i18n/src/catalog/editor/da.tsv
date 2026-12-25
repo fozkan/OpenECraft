@@ -412,6 +412,8 @@ Card	Kort
 Cards without station: {}	Kort uden station: {}
 Cell temperatures of the strings	Celletemperaturer for strengene
 Centre	Midte
+Centre on horizontal axis	Centrér på vandret akse
+Centre on vertical axis	Centrér på lodret akse
 Chain: outgoing points to the next page, incoming points to the previous one	Kæde: udgående punkter til næste side, indgående til forrige
 Change project properties of the selected projects	Ændr projektegenskaber for de valgte projekter
 Change request	Ændringsanmodning
@@ -509,6 +511,7 @@ Click start and end point	Klik på start- og slutpunkt
 Click start and end point, then a point on the arc	Klik på start- og slutpunkt og derefter på et punkt på buen
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Klik på centrum, startpunktet og slutpunktet for cirkeludsnittet (mod uret) · Esc eller højreklik afslutter
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Klik på hjørnepunkterne; dobbeltklik, Enter eller højreklik afslutter linjen, et klik på det første punkt lukker den
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Klik på hjørnepunkterne; dobbeltklik, Enter, højreklik eller et klik på det første punkt lukker polygonen
 Click the corners of a machine or building, double-click to finish	Klik på hjørnerne af en maskine eller bygning, dobbeltklik for at afslutte
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Klik på grundgrænsens hjørner · klik på det første, dobbeltklik eller Enter: luk · Tilbage: fortryd · Esc: stop
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Klik på indervæggenes ender; hvert klik starter den næste, ender nær en væg fastgøres til den. Esc, Enter eller dobbeltklik afslutter kæden, Esc igen værktøjet.
@@ -551,10 +554,10 @@ Close door	Luk dør
 Close page tab	Luk sidefane
 Close project	Luk projekt
 Close shared project	Luk delt projekt
-Closed / filled	Lukket / udfyldt
 Closed arrow	Lukket pil
 Closed curve	Lukket kurve
 Closed segment	Spærret afsnit
+Closed shape	Lukket form
 Closed {} on the project server	{} er lukket på projektserveren
 Closes OpenECraft, installs the downloaded update and starts it again	Lukker OpenECraft, installerer den hentede opdatering og starter det igen
 Closes the project, asking to save unsaved changes, and shows the welcome page	Lukker projektet, spørger om ikke-gemte ændringer skal gemmes, og viser startsiden
@@ -1080,6 +1083,7 @@ File of another system (connector)	Fil fra et andet system (connector)
 File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer fra andre systemer (CSV, JSON, KiCad, FreeCAD)
 Fill	Udfyld
+Fill:	Udfyldning:
 Filled	Udfyldt
 Filled arrow	Udfyldt pil
 Filter…	Filtrer…
@@ -2857,6 +2861,7 @@ Strip along the walls that is no part of the working plane	Strimmel langs vægge
 Strip on the rail	Række på skinnen
 Strip {} mm	Afisoler {} mm
 Strips / plugs	Klemrækker / stik
+Stroke:	Streg:
 Structure (IEC 81346)	Struktur (IEC 81346)
 Structure (function / location)…	Struktur (funktion / placering)…
 Structure box	Strukturboks

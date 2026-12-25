@@ -124,9 +124,9 @@ pub(super) fn stroke(pens: &[Pen], pen: i32) -> (f32, Option<[u8; 3]>, bool) {
 fn outline(pts: Vec<P>, closed: bool, fill: bool, pens: &[Pen], pen: i32) -> Prim {
     let (width, color, dashed) = stroke(pens, pen);
     if width > 0.0 || color.is_some() || dashed {
-        Prim::Path { pts, closed, fill, color, width, dashed }
+        Prim::Path { pts, closed, fill, color, width, dashed, paint: Default::default() }
     } else {
-        Prim::Poly { pts, closed, fill, color: None, width: 0.0 }
+        Prim::Poly { pts, closed, fill, color: None, width: 0.0, dashed: false, paint: Default::default() }
     }
 }
 
@@ -162,7 +162,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
             kind::LINE => {
                 let (width, color, dashed) = stroke(pens, r.pen);
                 out.prims.push(if width > 0.0 || color.is_some() {
-                    Prim::Path { pts: vec![at(0), at(1)], closed: false, fill: false, color, width, dashed }
+                    Prim::Path { pts: vec![at(0), at(1)], closed: false, fill: false, color, width, dashed, paint: Default::default() }
                 } else {
                     Prim::Line { a: at(0), b: at(1), dashed, color: None, width: 0.0 }
                 });
@@ -175,7 +175,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
                 let (w, h) = ((b.x - a.x).abs(), (b.y - a.y).abs());
                 let plain = stroke(pens, r.pen) == (0.0, None, false);
                 out.prims.push(if (w - h).abs() < 0.05 && plain {
-                    Prim::Circle { c: (a + b) * 0.5, r: w / 2.0, fill: r.filled, color: None }
+                    Prim::Circle { c: (a + b) * 0.5, r: w / 2.0, fill: r.filled, color: None, width: 0.0, dashed: false, paint: Default::default() }
                 } else {
                     outline(ellipse(a, b), true, r.filled, pens, r.pen)
                 });

@@ -579,6 +579,8 @@ Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wa
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
 Centre	Mitte	Centre	Centro
 Centre curve	Mittellinie	Ligne médiane	Línea central
+Centre on horizontal axis	Auf waagerechter Achse zentrieren	Centrer selon un axe horizontal	Centrar en el eje horizontal
+Centre on vertical axis	Auf senkrechter Achse zentrieren	Centrer selon un axe vertical	Centrar en el eje vertical
 Centred docked texts	Zentrierte angedockte Texte	Textes ancrés centrés	Textos acoplados centrados
 Chain: outgoing points to the next page, incoming points to the previous one	Kette: abgehende Punkte auf die nächste Seite, ankommende auf die vorige	Chaîne : points sortants vers la page suivante, points entrants vers la précédente	Cadena: puntos salientes a la página siguiente, entrantes a la anterior
 Change project properties of the selected projects	Projekteigenschaften der ausgewählten Projekte ändern	Modifier les propriétés de projet des projets sélectionnés	Cambiar las propiedades de proyecto de los proyectos seleccionados
@@ -734,6 +736,7 @@ Click the centre, the start point and the end point of the sector (counter-clock
 Click the centre, then a point of the circle · Esc or right click to finish	Mittelpunkt klicken, dann einen Punkt des Kreises · Esc oder Rechtsklick beendet	Cliquer le centre, puis un point du cercle · Échap ou clic droit pour terminer	Haga clic en el centro y luego en un punto del círculo · Esc o clic derecho para terminar
 Click the corner points · double click, {} or right click ends the shape · Esc to finish	Eckpunkte klicken · Doppelklick, {} oder Rechtsklick schließt die Form ab · Esc beendet	Cliquer les sommets · double-clic, {} ou clic droit achève la forme · Échap pour terminer	Haga clic en los vértices · doble clic, {} o clic derecho completa la forma · Esc para terminar
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Eckpunkte anklicken; Doppelklick, Enter oder Rechtsklick beendet die Linie, ein Klick auf den ersten Punkt schließt sie	Cliquez sur les sommets ; un double-clic, Entrée ou un clic droit termine la ligne, un clic sur son premier point la ferme	Haz clic en los vértices; doble clic, Intro o clic derecho termina la línea, un clic en su primer punto la cierra
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Eckpunkte anklicken; Doppelklick, Enter, Rechtsklick oder ein Klick auf den ersten Punkt schließt das Polygon	Cliquez sur les sommets ; un double-clic, Entrée, un clic droit ou un clic sur le premier point ferme le polygone	Haz clic en los vértices; doble clic, Intro, clic derecho o un clic en el primer punto cierra el polígono
 Click the corners of a machine or building, double-click to finish	Ecken einer Maschine oder eines Gebäudes anklicken, Doppelklick zum Beenden	Cliquer sur les angles d'une machine ou d'un bâtiment, double-clic pour terminer	Haga clic en las esquinas de una máquina o edificio, doble clic para terminar
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Ecken der Grundstücksgrenze anklicken · erste anklicken, Doppelklick oder Enter: schließen · Rücktaste: zurück · Esc: beenden	Cliquer les sommets de la limite du terrain · cliquer le premier, double-clic ou Entrée : fermer · Retour arrière : annuler · Échap : arrêter	Haga clic en las esquinas del límite de la parcela · clic en la primera, doble clic o Intro: cerrar · Retroceso: atrás · Esc: terminar
 Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish	Klicken Sie auf die Ecken der Region · Doppelklick, {} oder Rechtsklick schließt den Umriss ab, dann legen Sie ihre Kennzeichen in den Eigenschaften fest · Esc beendet	Cliquez sur les coins de la région · double-clic, {} ou clic droit achève le contour, puis définissez ses identifiants dans les propriétés · Échap pour terminer	Haz clic en las esquinas de la región · doble clic, {} o clic derecho completa el contorno; luego define sus identificadores en las propiedades · Esc para terminar
@@ -796,10 +799,10 @@ Close door	Tür schließen	Fermer la porte	Cerrar la puerta
 Close page tab	Seitenregisterkarte schließen	Fermer l'onglet de page	Cerrar la pestaña de página
 Close project	Projekt schließen	Fermer le projet	Cerrar el proyecto
 Close shared project	Gemeinsames Projekt schließen	Fermer le projet partagé	Cerrar el proyecto compartido
-Closed / filled	Geschlossen / gefüllt	Fermé / rempli	Cerrado / relleno
 Closed arrow	Geschlossener Pfeil	Flèche fermée	Flecha cerrada
 Closed curve	Geschlossene Kurve	Courbe fermée	Curva cerrada
 Closed segment	Gesperrter Abschnitt	Tronçon bloqué	Tramo bloqueado
+Closed shape	Geschlossene Form	Forme fermée	Forma cerrada
 Closed {} on the project server	{} auf dem Projektserver geschlossen	{} fermé sur le serveur de projets	{} cerrado en el servidor de proyectos
 Closes OpenECraft, installs the downloaded update and starts it again	Schließt OpenECraft, installiert das heruntergeladene Update und startet es neu	Ferme OpenECraft, installe la mise à jour téléchargée et le redémarre	Cierra OpenECraft, instala la actualización descargada y lo vuelve a iniciar
 Closes the dialog; the command Conflicts of the operation journal opens it again while the project stays open. Once it is closed, the files' values stay	Schließt den Dialog; der Befehl Konflikte des Operationsjournals öffnet ihn wieder, solange das Projekt geöffnet bleibt. Danach bleiben die Werte der Dateien	Ferme la boîte de dialogue ; la commande Conflits du journal des transactions la rouvre tant que le projet reste ouvert. Ensuite, les valeurs des fichiers restent	Cierra el diálogo; el comando Conflictos del diario de operaciones lo vuelve a abrir mientras el proyecto siga abierto. Después se mantienen los valores de los archivos
@@ -1498,6 +1501,7 @@ File…	Datei…	Fichier…	Archivo…
 Fill	Füllen	Remplir	Rellenar
 Fill cable ducts from the floor up	Kabelkanäle vom Boden her füllen	Remplir les goulottes depuis le fond	Llenar las canaletas desde el fondo
 Fill the gaps of deleted devices	Lücken gelöschter Betriebsmittel füllen	Combler les trous des appareils supprimés	Rellenar los huecos de dispositivos borrados
+Fill:	Füllung:	Fond :	Relleno:
 Filled	Gefüllt	Rempli	Relleno
 Filled arrow	Gefüllter Pfeil	Flèche pleine	Flecha rellena
 Filter by kind, key or hash	Nach Art, Schlüssel oder Hash filtern	Filtrer par type, clé ou hash	Filtrar por tipo, clave o hash
@@ -3869,6 +3873,7 @@ Strip on the rail	Leiste auf der Tragschiene	Bornier sur le rail	Regleta en el c
 Strip the sheath from here	Ab hier abmanteln	Dégainer à partir d'ici	Quitar la cubierta desde aquí
 Strip {} mm	Abisolieren {} mm	Dénuder {} mm	Pelar {} mm
 Strips / plugs	Klemmleisten / Stecker	Borniers / connecteurs	Regletas / conectores
+Stroke:	Kontur:	Contour :	Trazo:
 Structure (IEC 81346)	Struktur (IEC 81346)	Structure (CEI 81346)	Estructura (IEC 81346)
 Structure (function / location)…	Struktur (Funktion / Ort)…	Structure (fonction / emplacement)…	Estructura (función / ubicación)…
 Structure box	Strukturkasten	Cadre de structure	Recuadro de estructura

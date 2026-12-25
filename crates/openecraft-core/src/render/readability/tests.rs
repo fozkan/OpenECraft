@@ -138,7 +138,7 @@ fn a_hidden_frame_leaves_the_sheet_and_a_drawn_one_its_margins() {
     assert_eq!(faults_of(&prj, 0.0), [(FaultKind::Outside, 1)]);
     // Where a frame with a drawing of its own has its title block is not known.
     prj.forms.frames[0].visible = true;
-    prj.forms.frames[0].artwork = vec![Prim::Circle { c: p(30., 30.), r: 5., fill: false, color: None }];
+    prj.forms.frames[0].artwork = vec![Prim::Circle { c: p(30., 30.), r: 5., fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }];
     prj.pages[0].texts[0].pos = p(200., 270.);
     assert!(faults_of(&prj, 0.0).is_empty());
     prj.pages[0].texts[0].pos = p(5., 270.);

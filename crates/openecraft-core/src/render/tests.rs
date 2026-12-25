@@ -181,7 +181,7 @@ impl Draw for Strokes {
 fn lines_and_polygons_of_a_symbol_keep_their_own_colour_and_width() {
     let red = [200, 30, 40];
     let line = |color, width| Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color, width };
-    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width };
+    let poly = |color, width| Prim::Poly { pts: vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)], closed: true, fill: false, color, width, dashed: false, paint: Default::default() };
     let prims = [line(None, 0.0), line(Some(red), 0.7), poly(None, 0.0), poly(Some(red), 0.7)];
     let drawn = |ink| {
         let mut d = Strokes::default();
@@ -191,6 +191,59 @@ fn lines_and_polygons_of_a_symbol_keep_their_own_colour_and_width() {
     let (plain, own) = ((SYMBOL_W, Ink::Line), (0.7, Ink::Color(red)));
     assert_eq!(drawn(Ink::Line), [plain, own, plain, own]);
     assert!(drawn(Ink::Text).iter().all(|(_, ink)| *ink == Ink::Text));
+}
+
+/// The fills and outlines a drawing takes, in their order: what it is, its width and its ink.
+#[derive(Default)]
+struct Painted(Vec<(&'static str, f32, Ink)>);
+
+impl Draw for Painted {
+    fn line(&mut self, _: P, _: P, width: f32, ink: Ink, dashed: bool) {
+        self.0.push((if dashed { "dash" } else { "line" }, width, ink));
+    }
+    fn poly(&mut self, _: &[P], _: bool, width: f32, ink: Ink, fill: bool) {
+        self.0.push((if fill { "fill" } else { "outline" }, width, ink));
+    }
+    fn circle(&mut self, _: P, _: f32, width: f32, ink: Ink, fill: bool) {
+        self.0.push((if fill { "fill" } else { "outline" }, width, ink));
+    }
+    fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+    fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+}
+
+#[test]
+fn a_shape_is_drawn_with_its_fill_under_its_outline_each_in_its_colour() {
+    use crate::symbols::Paint;
+    let (red, blue) = ([255, 0, 0], [0, 0, 255]);
+    let drawn = |prim: Prim, ink| {
+        let mut d = Painted::default();
+        draw_prims(&mut d, &[prim], &SymbolInst::default(), ink);
+        d.0
+    };
+    let shapes = |dashed, paint| {
+        let pts = vec![p(0.0, 0.0), p(8.0, 0.0), p(8.0, 8.0)];
+        [
+            Prim::Poly { pts: pts.clone(), closed: true, fill: true, color: Some(red), width: 0.5, dashed, paint },
+            Prim::Path { pts, closed: true, fill: true, color: Some(red), width: 0.5, dashed, paint },
+            Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some(red), width: 0.5, dashed, paint },
+        ]
+    };
+    let two = Paint { fill_color: Some(blue), no_stroke: false };
+    for prim in shapes(false, two) {
+        assert_eq!(drawn(prim.clone(), Ink::Line), [("fill", 0.0, Ink::Color(blue)), ("outline", 0.5, Ink::Color(red))], "{prim:?}");
+        assert!(drawn(prim, Ink::Selected).iter().all(|x| x.2 == Ink::Selected), "a highlight takes both");
+    }
+    for prim in shapes(false, Paint { no_stroke: true, ..two }) {
+        assert_eq!(drawn(prim, Ink::Line), [("fill", 0.0, Ink::Color(blue))]);
+    }
+    for prim in shapes(true, two) {
+        let all = drawn(prim.clone(), Ink::Line);
+        assert_eq!(all[0], ("fill", 0.0, Ink::Color(blue)), "{prim:?}");
+        assert!(all.len() > 3 && all[1..].iter().all(|x| x.0 != "fill" && x.2 == Ink::Color(red)), "{all:?}");
+    }
+    for prim in shapes(false, Paint::default()) {
+        assert_eq!(drawn(prim, Ink::Line), [("fill", 0.5, Ink::Color(red))], "one colour is one shape, as before");
+    }
 }
 
 /// A coloured logo in the artwork of a plot frame keeps its colours; what has none is
@@ -203,8 +256,8 @@ fn frame_artwork_keeps_its_own_colours() {
     project.forms.frames.push(crate::frame::PlotFrame {
         name: "Logo frame".into(),
         artwork: vec![
-            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: false },
-            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: false },
+            Prim::Path { pts: vec![p(1., 1.), p(5., 1.), p(5., 5.)], closed: true, fill: true, width: 0.25, color: Some(red), dashed: false, paint: Default::default() },
+            Prim::Path { pts: vec![p(10., 1.), p(20., 1.)], closed: false, fill: false, width: 0.25, color: None, dashed: false, paint: Default::default() },
         ],
         ..Default::default()
     });
@@ -1557,7 +1610,7 @@ fn an_auxiliary_function_that_is_no_contact_has_its_own_symbol_in_the_contact_im
         key: "user:coil_block".into(),
         func: Func::Auxiliary,
         show_tag: true,
-        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None }],
+        prims: vec![Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }, Prim::Text { pos: p(0.0, 0.0), text: "M".into(), size: 2.5, anchor: Anchor::Center, angle: None, color: None }],
         ..Default::default()
     });
     prj.pages[0].symbols.push(SymbolInst {
@@ -2973,4 +3026,26 @@ fn the_area_of_a_contact_image_follows_the_height_of_its_layer() {
     draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
     let (at, ..) = d.styled.iter().find(|(_, t, st)| t == "95" && st.size == 2.0 * SMALL_SIZE).unwrap();
     assert!(image.bounds().contains(*at) && at.y == image.row_at(0).y, "{at:?} {:?}", image.bounds());
+}
+
+#[test]
+fn the_fill_of_a_circle_is_a_circle() {
+    #[derive(Default)]
+    struct Circles(Vec<(f32, Ink, bool)>);
+    impl Draw for Circles {
+        fn line(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+        fn poly(&mut self, _: &[P], _: bool, _: f32, _: Ink, fill: bool) {
+            assert!(!fill, "the fill as a polygon");
+        }
+        fn circle(&mut self, _: P, r: f32, _: f32, ink: Ink, fill: bool) {
+            self.0.push((r, ink, fill));
+        }
+        fn text(&mut self, _: P, _: &str, _: f32, _: Anchor, _: VAnchor, _: Ink) {}
+        fn rect(&mut self, _: P, _: P, _: f32, _: Ink, _: bool) {}
+    }
+    let paint = crate::symbols::Paint { fill_color: Some([0, 0, 255]), no_stroke: false };
+    let circle = Prim::Circle { c: p(0.0, 0.0), r: 4.0, fill: true, color: Some([255, 0, 0]), width: 0.5, dashed: false, paint };
+    let mut d = Circles::default();
+    draw_prims(&mut d, &[circle], &SymbolInst::default(), Ink::Line);
+    assert_eq!(d.0, [(4.0, Ink::Color([0, 0, 255]), true), (4.0, Ink::Color([255, 0, 0]), false)]);
 }

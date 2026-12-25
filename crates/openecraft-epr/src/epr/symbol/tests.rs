@@ -85,10 +85,10 @@ fn shapes_pens_and_texts() {
     ];
     let d = draw(&symbol(&records, "M\r\n3~\0", "", &[]), 0, 0, 0, &pens);
     assert_eq!(d.prims[0], Prim::Line { a: p(0.0, 0.0), b: p(1.0, 0.0), dashed: true, color: None, width: 0.0 });
-    assert_eq!(d.prims[1], Prim::Path { pts: vec![p(0.0, 0.0), p(1.0, 0.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.7, dashed: true });
-    assert_eq!(d.prims[2], Prim::Circle { c: p(0.0, 0.0), r: 3.0, fill: true, color: None });
+    assert_eq!(d.prims[1], Prim::Path { pts: vec![p(0.0, 0.0), p(1.0, 0.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.7, dashed: true, paint: Default::default() });
+    assert_eq!(d.prims[2], Prim::Circle { c: p(0.0, 0.0), r: 3.0, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() });
     assert!(matches!(&d.prims[3], Prim::Poly { pts, closed: true, fill: false, .. } if pts.len() == 48));
-    assert_eq!(d.prims[4], Prim::Poly { pts: vec![p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], closed: true, fill: false, color: None, width: 0.0 });
+    assert_eq!(d.prims[4], Prim::Poly { pts: vec![p(0.0, 0.0), p(1.0, 0.0), p(0.5, 1.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() });
     assert!(matches!(&d.prims[5], Prim::Poly { pts, closed: false, .. } if pts.len() == 17 && pts[16] == p(1.0, 0.0)));
     // Two lines share the height of the rectangle.
     let texts: Vec<_> = d.prims.iter().filter_map(|q| if let Prim::Text { pos, text, size, .. } = q { Some((text.as_str(), *pos, *size)) } else { None }).collect();

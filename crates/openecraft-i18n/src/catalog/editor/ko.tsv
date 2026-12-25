@@ -401,6 +401,8 @@ Card	카드
 Cards without station: {}	스테이션 없는 카드: {}
 Cell temperatures of the strings	스트링의 셀 온도
 Centre	중앙
+Centre on horizontal axis	수평축 중심 맞추기
+Centre on vertical axis	수직축 중심 맞추기
 Change project properties of the selected projects	선택한 프로젝트의 프로젝트 속성 변경
 Change request	변경 요청
 Change requests	변경 요청
@@ -495,6 +497,7 @@ Click start and end point	시작점과 끝점을 클릭하세요
 Click start and end point, then a point on the arc	시작점과 끝점을 클릭한 다음 호 위의 점을 클릭하세요
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	부채꼴의 중심, 시작점, 끝점을 클릭(반시계 방향) · Esc 또는 오른쪽 클릭으로 종료
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	꼭짓점을 클릭하세요. 두 번 클릭, Enter 또는 오른쪽 클릭으로 선을 끝내고, 첫 점을 클릭하면 닫힙니다
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	꼭짓점을 클릭하세요. 두 번 클릭, Enter, 오른쪽 클릭 또는 첫 번째 점 클릭으로 다각형을 닫습니다
 Click the corners of a machine or building, double-click to finish	기계 또는 건물의 모서리를 클릭하고 두 번 클릭하여 완료
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	부지 경계의 꼭짓점 클릭 · 첫 번째 클릭, 더블클릭 또는 Enter: 닫기 · Backspace: 뒤로 · Esc: 중지
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	내벽의 끝점을 클릭하십시오. 클릭할 때마다 다음 내벽이 시작되며, 벽 근처의 끝점은 벽에 맞춰집니다. Esc, Enter 또는 두 번 클릭으로 연속 그리기를 끝내고, Esc를 한 번 더 누르면 도구가 끝납니다.
@@ -537,10 +540,10 @@ Close door	도어 닫기
 Close page tab	페이지 탭 닫기
 Close project	프로젝트 닫기
 Close shared project	공유 프로젝트 닫기
-Closed / filled	닫힘 / 채움
 Closed arrow	닫힌 화살표
 Closed curve	닫힌 곡선
 Closed segment	닫힌 구간
+Closed shape	닫힌 도형
 Closed {} on the project server	프로젝트 서버에서 {} 닫힘
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft를 닫고 다운로드한 업데이트를 설치한 후 다시 시작합니다
 Closes the project, asking to save unsaved changes, and shows the welcome page	프로젝트를 닫고, 저장하지 않은 변경 사항을 저장할지 묻고, 시작 페이지를 표시합니다
@@ -1050,6 +1053,7 @@ File of another system (connector)	다른 시스템의 파일(커넥터)
 File {}	파일 {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	다른 시스템의 파일(CSV, JSON, KiCad, FreeCAD)
 Fill	채우기
+Fill:	채움:
 Filled	채움
 Filled arrow	채운 화살표
 Filter…	필터…
@@ -2767,6 +2771,7 @@ Strip along the walls that is no part of the working plane	작업면에 속하�
 Strip on the rail	레일 위 단자대
 Strip {} mm	피복 제거 {} mm
 Strips / plugs	단자대 / 플러그
+Stroke:	자획:
 Structure (IEC 81346)	구조(IEC 81346)
 Structure (function / location)…	구조(기능 / 위치)…
 Structure box	구조 박스
