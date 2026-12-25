@@ -412,6 +412,8 @@ Card	Kort
 Cards without station: {}	Kort utan station: {}
 Cell temperatures of the strings	Celltemperaturer för strängarna
 Centre	Mitten
+Centre on horizontal axis	Centrera på den horisontella axeln
+Centre on vertical axis	Centrera på den vertikala axeln
 Chain: outgoing points to the next page, incoming points to the previous one	Kedja: utgående punkter till nästa sida, inkommande till föregående
 Change project properties of the selected projects	Ändra projektegenskaper för de markerade projekten
 Change request	Ändringsbegäran
@@ -509,6 +511,7 @@ Click start and end point	Klicka på start- och slutpunkt
 Click start and end point, then a point on the arc	Klicka på start- och slutpunkt och sedan på en punkt på bågen
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Klicka på mittpunkten, startpunkten och slutpunkten för cirkelsektorn (moturs) · Esc eller högerklick avslutar
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Klicka på hörnpunkterna; dubbelklick, Enter eller högerklick avslutar linjen, ett klick på första punkten sluter den
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Klicka på hörnpunkterna; dubbelklick, Enter, högerklick eller ett klick på den första punkten sluter polygonen
 Click the corners of a machine or building, double-click to finish	Klicka på hörnen av en maskin eller byggnad, dubbelklicka för att avsluta
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Klicka på tomtgränsens hörn · klicka på det första, dubbelklicka eller Enter: stäng · Backsteg: tillbaka · Esc: sluta
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Klicka på innerväggarnas ändar; varje klick börjar nästa, ändar nära en vägg fäster mot den. Esc, Enter eller dubbelklick avslutar kedjan, Esc igen verktyget.

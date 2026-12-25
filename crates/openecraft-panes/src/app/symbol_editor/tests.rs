@@ -352,3 +352,25 @@ fn arcs_and_semicircles_take_three_clicks() {
     se.cancel();
     assert_eq!(se.tool, SymTool::Select);
 }
+
+#[test]
+fn the_polygon_tool_closes_what_the_polyline_tool_leaves_open() {
+    let p = openecraft_core::geom::p;
+    for (tool, closes) in [(SymTool::Polyline, false), (SymTool::Polygon, true)] {
+        for on_first in [false, true] {
+            let mut se = SymbolEditor { tool, ..Default::default() };
+            let mut u = UserSymbol { prims: Vec::new(), ..Default::default() };
+            let corners = [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0)];
+            for q in corners {
+                se.add_point(&mut u, q, q);
+            }
+            if on_first {
+                se.add_point(&mut u, corners[0], corners[0]);
+            } else {
+                se.finish_polyline(&mut u, false);
+            }
+            assert!(matches!(u.prims.as_slice(), [Prim::Poly { pts, closed, .. }] if pts[..] == corners && *closed == (closes || on_first)), "{:?}", u.prims);
+            assert!(se.points.is_empty());
+        }
+    }
+}

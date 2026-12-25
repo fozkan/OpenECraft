@@ -402,6 +402,8 @@ Card	カード
 Cards without station: {}	ステーションのないカード: {}
 Cell temperatures of the strings	ストリングのセル温度
 Centre	中央
+Centre on horizontal axis	中心を水平軸に合わせます
+Centre on vertical axis	中心を垂直軸に合わせます
 Change project properties of the selected projects	選択したプロジェクトのプロジェクトプロパティを変更
 Change request	変更依頼
 Change requests	変更依頼
@@ -497,6 +499,7 @@ Click start and end point	始点と終点をクリックします
 Click start and end point, then a point on the arc	始点と終点をクリックし、次に円弧上の点をクリック
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	おうぎ形の中心、始点、終点をクリック（反時計回り） · Esc または右クリックで終了
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	頂点をクリック。ダブルクリック、Enter、右クリックで線を終了、最初の点をクリックすると閉じます
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	頂点をクリックします。ダブルクリック、Enter、右クリック、または最初の点のクリックで多角形を閉じます
 Click the corners of a machine or building, double-click to finish	機械または建物の角をクリックし、ダブルクリックで終了します
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	敷地境界の頂点をクリック · 最初の頂点、ダブルクリックまたは Enter：閉じる · Backspace：戻る · Esc：終了
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	内壁の端点をクリックします。クリックごとに次の内壁が始まり、壁の近くの端点は壁に吸着します。Esc、Enter またはダブルクリックで連続作図を終了し、もう一度 Esc でツールを終了します。

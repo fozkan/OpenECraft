@@ -256,6 +256,8 @@ Capacitor	コンデンサー
 Capacitor, polarized	有極性コンデンサー
 Ceiling	天井
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	セル温度：{} °C（U 最大）、{} °C（U 平均）、{} °C（U 最小）
+Centre horizontally	左右中央揃え
+Centre vertically	上下中央揃え
 Centrifugal pump	遠心ポンプ
 Changed since mounted	取付後に変更
 Changed since wired	配線後に変更

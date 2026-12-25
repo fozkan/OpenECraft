@@ -412,6 +412,8 @@ Card	Kaart
 Cards without station: {}	Kaarten zonder station: {}
 Cell temperatures of the strings	Celtemperaturen van de strings
 Centre	Midden
+Centre on horizontal axis	Centreren op horizontale as
+Centre on vertical axis	Centreren op verticale as
 Chain: outgoing points to the next page, incoming points to the previous one	Keten: uitgaande punten naar de volgende pagina, inkomende naar de vorige
 Change project properties of the selected projects	Projecteigenschappen van de geselecteerde projecten wijzigen
 Change request	Wijzigingsverzoek
@@ -509,6 +511,7 @@ Click start and end point	Klik op begin- en eindpunt
 Click start and end point, then a point on the arc	Klik op begin- en eindpunt en daarna op een punt op de boog
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Klik op het middelpunt, het beginpunt en het eindpunt van de sector (tegen de klok in) · Esc of rechtsklik om te beëindigen
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Klik op de hoekpunten; dubbelklik, Enter of rechtermuisklik beëindigt de lijn, een klik op het eerste punt sluit haar
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Klik op de hoekpunten; dubbelklik, Enter, rechtsklik of een klik op het eerste punt sluit de veelhoek
 Click the corners of a machine or building, double-click to finish	Klik op de hoeken van een machine of gebouw, dubbelklik om te voltooien
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Klik op de hoeken van de perceelgrens · klik op de eerste, dubbelklik of Enter: sluiten · Backspace: terug · Esc: stoppen
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Klik op de uiteinden van de binnenwanden; elke klik begint de volgende, uiteinden bij een wand klikken daarop vast. Esc, Enter of een dubbelklik beëindigt de reeks, nogmaals Esc het gereedschap.

@@ -30,6 +30,7 @@ pub enum SymTool {
     Select,
     Line,
     Polyline,
+    Polygon,
     Arc,
     HalfCircle,
     Rect,
@@ -50,15 +51,16 @@ impl SymTool {
     fn draws(self) -> Option<Prim> {
         match self {
             SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: false, color: None, width: 0.0 }),
-            SymTool::Polyline | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
+            SymTool::Polyline | SymTool::Polygon | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
             _ => None,
         }
     }
 
-    pub const ALL: [(SymTool, &'static str, &'static str); 14] = [
+    pub const ALL: [(SymTool, &'static str, &'static str); 15] = [
         (SymTool::Select, tr_const!("⬉ Select"), tr_const!("Select and drag elements; the grips of the selected one change its size, its round handle turns it; Del deletes")),
         (SymTool::Line, tr_const!("— Line"), tr_const!("Click start and end point")),
         (SymTool::Polyline, tr_const!("Polyline"), tr_const!("Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it")),
+        (SymTool::Polygon, tr_const!("Polygon"), tr_const!("Click the corner points; double click, Enter, right click or a click on its first point closes the polygon")),
         (SymTool::Arc, tr_const!("Arc"), tr_const!("Click start and end point, then a point on the arc")),
         (SymTool::HalfCircle, tr_const!("Semicircle"), tr_const!("Click both ends of the diameter, then the side of the semicircle")),
         (SymTool::Rect, tr_const!("☐ Rect"), tr_const!("Click two corners")),
@@ -514,7 +516,7 @@ impl SymbolEditor {
     /// A click at `q` (the pointer itself at `ptr`) with the tool for a polyline, an arc or a semicircle.
     pub fn add_point(&mut self, u: &mut UserSymbol, q: P, ptr: P) {
         match (self.tool, self.points.as_slice()) {
-            (SymTool::Polyline, [first, _, _, ..]) if first.same(q) => self.finish_polyline(u, true),
+            (SymTool::Polyline | SymTool::Polygon, [first, _, _, ..]) if first.same(q) => self.finish_polyline(u, true),
             (SymTool::Arc | SymTool::HalfCircle, &[a, b]) => {
                 // Points on one line give no arc: the next click tries again.
                 if let Some(pts) = self.arc(a, b, q, ptr) {
@@ -532,11 +534,11 @@ impl SymbolEditor {
         if self.tool == SymTool::Arc { symbol_grips::arc_through(a, q, b) } else { symbol_grips::half_circle(a, ptr, b) }
     }
 
-    /// Ends the polyline being drawn: with two points it is a line, with one there is none.
+    /// Ends the polyline being drawn, a polygon always closed: with two points it is a line, with one there is none.
     pub fn finish_polyline(&mut self, u: &mut UserSymbol, closed: bool) {
         let pts = std::mem::take(&mut self.points);
         if pts.len() > 1 {
-            self.add_line(u, pts, closed);
+            self.add_line(u, pts, closed || self.tool == SymTool::Polygon);
         }
     }
 
@@ -1372,8 +1374,8 @@ fn context_menu(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, at
         (tr("Align right"), symlib::Align::Right),
         (tr("Align top"), symlib::Align::Top),
         (tr("Align bottom"), symlib::Align::Bottom),
-        (tr("Centre horizontally"), symlib::Align::HCentre),
-        (tr("Centre vertically"), symlib::Align::VCentre),
+        (tr("Centre on vertical axis"), symlib::Align::HCentre),
+        (tr("Centre on horizontal axis"), symlib::Align::VCentre),
     ] {
         if ui.add_enabled(group.len() > 1, egui::Button::new(label)).clicked() {
             symlib::align(u, &group, how);
@@ -1530,7 +1532,7 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         if esc {
             se.cancel();
         }
-        if enter && se.tool == SymTool::Polyline && !ui.ctx().egui_wants_keyboard_input() {
+        if enter && matches!(se.tool, SymTool::Polyline | SymTool::Polygon) && !ui.ctx().egui_wants_keyboard_input() {
             se.finish_polyline(u, false);
         }
         if del && se.tool != SymTool::TextMode && !ui.ctx().egui_wants_keyboard_input() {
@@ -1545,7 +1547,7 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         }
     }
     if crate::gestures::get(ui.ctx()).clicked(crate::gestures::MouseAction::CancelTool, &resp, ui.input(|i| i.modifiers)) {
-        if se.tool == SymTool::Polyline && se.points.len() > 1 {
+        if matches!(se.tool, SymTool::Polyline | SymTool::Polygon) && se.points.len() > 1 {
             se.finish_polyline(u, false);
         } else {
             se.cancel();
@@ -1580,9 +1582,9 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             u.prims.push(Prim::Field { kind, pos: q, size: 2.2, anchor: Anchor::Left, angle: None });
             se.hit = Some(Hit::Prim(u.prims.len() - 1));
         }
-        (SymTool::Polyline | SymTool::Arc | SymTool::HalfCircle, Some(q)) if clicked => {
+        (SymTool::Polyline | SymTool::Polygon | SymTool::Arc | SymTool::HalfCircle, Some(q)) if clicked => {
             se.add_point(u, q, ptr.unwrap_or(q));
-            if se.tool == SymTool::Polyline && resp.double_clicked() {
+            if matches!(se.tool, SymTool::Polyline | SymTool::Polygon) && resp.double_clicked() {
                 se.finish_polyline(u, false);
             }
         }

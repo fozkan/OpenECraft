@@ -413,6 +413,8 @@ Card	Kártya
 Cards without station: {}	Állomás nélküli kártyák: {}
 Cell temperatures of the strings	A stringek cellahőmérsékletei
 Centre	Közép
+Centre on horizontal axis	Középre igazítás a vízszintes tengelyhez
+Centre on vertical axis	Középre igazítás a függőleges tengelyhez
 Chain: outgoing points to the next page, incoming points to the previous one	Lánc: kimenő pontok a következő oldalra, bejövők az előzőre
 Change project properties of the selected projects	A kijelölt projektek projekttulajdonságainak módosítása
 Change request	Módosítási kérelem
@@ -510,6 +512,7 @@ Click start and end point	Kattintson a kezdő- és a végpontra
 Click start and end point, then a point on the arc	Kattintson a kezdő- és a végpontra, majd az ív egy pontjára
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Kattintson a körcikk középpontjára, kezdőpontjára és végpontjára (az óramutatóval ellentétesen) · Esc vagy jobb kattintás a befejezéshez
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Kattintson a sarokpontokra; dupla kattintás, Enter vagy jobb kattintás befejezi a vonalat, az első pontra kattintás bezárja
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Kattintson a sarokpontokra; dupla kattintás, Enter, jobb kattintás vagy az első pontra kattintás bezárja a sokszöget
 Click the corners of a machine or building, double-click to finish	Kattintson egy gép vagy épület sarkaira, a befejezéshez kattintson duplán
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Kattintson a telekhatár sarkaira · az elsőre kattintás, dupla kattintás vagy Enter: lezárás · Backspace: vissza · Esc: befejezés
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Kattintson a belső falak végeire; minden kattintás a következőt kezdi, a fal közelében lévő végek a falhoz illeszkednek. Esc, Enter vagy dupla kattintás befejezi a láncot, újabb Esc az eszközt.

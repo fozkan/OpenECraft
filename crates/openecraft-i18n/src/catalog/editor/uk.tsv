@@ -412,6 +412,8 @@ Card	Плата
 Cards without station: {}	Плати без станції: {}
 Cell temperatures of the strings	Температури елементів ланцюжків
 Centre	Центр
+Centre on horizontal axis	Центрувати на горизонтальній осі
+Centre on vertical axis	Центрувати на вертикальній осі
 Chain: outgoing points to the next page, incoming points to the previous one	Ланцюжок: вихідні точки на наступну сторінку, вхідні на попередню
 Change project properties of the selected projects	Змінити властивості вибраних проєктів
 Change request	Запит на зміну
@@ -509,6 +511,7 @@ Click start and end point	Клацніть початкову й кінцеву 
 Click start and end point, then a point on the arc	Клацніть початкову й кінцеву точки, потім точку на дузі
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Клацніть центр, початкову точку і кінцеву точку сектора (проти годинникової стрілки) · Esc або правий клік для завершення
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Клацніть вершини; подвійне клацання, Enter або клацання правою кнопкою завершує лінію, клацання по першій точці замикає її
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Клацніть вершини; подвійне клацання, Enter, клацання правою кнопкою або клацання по першій точці замикає багатокутник
 Click the corners of a machine or building, double-click to finish	Клацайте кути машини або будівлі, двічі клацніть для завершення
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Клацайте по кутах межі ділянки · по першому, подвійне клацання або Enter: замкнути · Backspace: назад · Esc: стоп
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Клацайте кінці внутрішніх стін; кожне клацання починає наступну, кінці біля стіни прилипають до неї. Esc, Enter або подвійне клацання завершують ланцюжок, повторний Esc — інструмент.

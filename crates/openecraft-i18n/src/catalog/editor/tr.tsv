@@ -417,6 +417,8 @@ Card	Kart
 Cards without station: {}	İstasyonsuz kartlar: {}
 Cell temperatures of the strings	Dizilerin hücre sıcaklıkları
 Centre	Merkez
+Centre on horizontal axis	Yatay eksende ortala
+Centre on vertical axis	Dikey eksende ortala
 Chain: outgoing points to the next page, incoming points to the previous one	Zincir: çıkan noktalar sonraki sayfaya, gelen noktalar öncekine
 Change project properties of the selected projects	Seçili projelerin proje özelliklerini değiştir
 Change request	Değişiklik talebi
@@ -514,6 +516,7 @@ Click start and end point	Başlangıç ve bitiş noktasına tıklayın
 Click start and end point, then a point on the arc	Başlangıç ve bitiş noktasına, ardından yay üzerindeki bir noktaya tıklayın
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Daire diliminin merkezine, başlangıç noktasına ve bitiş noktasına tıklayın (saat yönünün tersine) · Bitirmek için Esc veya sağ tık
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Köşe noktalarına tıklayın; çift tıklama, Enter veya sağ tıklama çizgiyi bitirir, ilk noktasına tıklamak onu kapatır
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Köşe noktalarına tıklayın; çift tıklama, Enter, sağ tık veya ilk noktaya tıklama çokgeni kapatır
 Click the corners of a machine or building, double-click to finish	Bir makinenin veya binanın köşelerine tıklayın, bitirmek için çift tıklayın
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Arsa sınırının köşelerine tıklayın · ilkine tıklama, çift tıklama veya Enter: kapat · Geri: geri al · Esc: dur
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	İç duvarların uçlarına tıklayın; her tıklama bir sonrakini başlatır, duvara yakın uçlar duvara yapışır. Esc, Enter veya çift tıklama zinciri, ikinci Esc aracı bitirir.

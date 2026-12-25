@@ -557,6 +557,8 @@ Ceiling lights, downlights and wall lights	Kattovalaisimet, upotettavat valaisim
 Cell temperatures of the strings	Paneeliketjujen kennolämpötilat
 Centre	Keskikohta
 Centre curve	Keskilinja
+Centre on horizontal axis	Keskitä vaakasuoralle akselille
+Centre on vertical axis	Keskitä pystysuoralle akselille
 Centred docked texts	Keskitetyt telakoidut tekstit
 Chain: outgoing points to the next page, incoming points to the previous one	Ketju: lähtevät pisteet seuraavalle sivulle, tulevat edelliselle
 Change project properties of the selected projects	Muuta valittujen projektien ominaisuuksia
@@ -706,6 +708,7 @@ Click the centre, the start point and the end point of the sector (counter-clock
 Click the centre, then a point of the circle · Esc or right click to finish	Napsauta keskipiste ja sitten piste ympyrältä · Esc tai oikea napsautus lopettaa
 Click the corner points · double click, {} or right click ends the shape · Esc to finish	Napsauta kulmapisteet · kaksoisnapsautus, {} tai oikea napsautus päättää muodon · Esc lopettaa
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Napsauta kulmapisteitä; kaksoisnapsautus, Enter tai hiiren oikea painike päättää viivan, napsautus ensimmäiseen pisteeseen sulkee sen
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Napsauta kulmapisteitä; kaksoisnapsautus, Enter, hiiren oikea painike tai napsautus ensimmäiseen pisteeseen sulkee monikulmion
 Click the corners of a machine or building, double-click to finish	Napsauta koneen tai rakennuksen kulmia, lopeta kaksoisnapsauttamalla
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Napsauta tontin rajan kulmia · napsauta ensimmäistä, kaksoisnapsauta tai Enter: sulje · Askelpalautin: takaisin · Esc: lopeta
 Click the corners of the region · double click, {} or right click ends the outline, then set its identifiers in the properties · Esc to finish	Napsauta alueen kulmat · kaksoisnapsautus, {} tai oikea napsautus päättää ääriviivan, aseta sitten tunnisteet ominaisuuksissa · Esc lopettaa

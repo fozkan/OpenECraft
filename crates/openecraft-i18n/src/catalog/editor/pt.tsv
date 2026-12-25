@@ -412,6 +412,8 @@ Card	Cartão
 Cards without station: {}	Cartões sem estação: {}
 Cell temperatures of the strings	Temperaturas de célula das strings
 Centre	Centro
+Centre on horizontal axis	Centralizar no eixo horizontal
+Centre on vertical axis	Centralizar no eixo vertical
 Chain: outgoing points to the next page, incoming points to the previous one	Cadeia: pontos de saída para a página seguinte, pontos de entrada para a anterior
 Change project properties of the selected projects	Alterar propriedades de projeto dos projetos selecionados
 Change request	Solicitação de alteração
@@ -509,6 +511,7 @@ Click start and end point	Clique no ponto inicial e no ponto final
 Click start and end point, then a point on the arc	Clique no ponto inicial e no final e depois em um ponto do arco
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Clique no centro, no ponto inicial e no ponto final do setor (sentido anti-horário) · Esc ou clique direito para terminar
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Clique nos vértices; clique duplo, Enter ou clique direito termina a linha, um clique no primeiro ponto a fecha
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Clique nos vértices; clique duplo, Enter, clique direito ou um clique no primeiro ponto fecha o polígono
 Click the corners of a machine or building, double-click to finish	Clique nos cantos de uma máquina ou edifício e clique duas vezes para concluir
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Clique nos vértices do limite do terreno · clique no primeiro, clique duplo ou Enter: fechar · Backspace: voltar · Esc: parar
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Clique nas extremidades das paredes internas; cada clique inicia a próxima, extremidades perto de uma parede se encaixam nela. Esc, Enter ou um clique duplo terminam a cadeia, Esc de novo a ferramenta.

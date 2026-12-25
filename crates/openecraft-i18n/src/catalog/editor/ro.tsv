@@ -412,6 +412,8 @@ Card	Card
 Cards without station: {}	Carduri fără stație: {}
 Cell temperatures of the strings	Temperaturile celulelor șirurilor
 Centre	Centru
+Centre on horizontal axis	Centrează pe axa orizontală
+Centre on vertical axis	Centrează pe axa verticală
 Chain: outgoing points to the next page, incoming points to the previous one	Lanț: punctele de ieșire spre pagina următoare, cele de intrare spre cea anterioară
 Change project properties of the selected projects	Modificarea proprietăților de proiect ale proiectelor selectate
 Change request	Cerere de modificare
@@ -509,6 +511,7 @@ Click start and end point	Faceți clic pe punctul de start și pe cel final
 Click start and end point, then a point on the arc	Faceți clic pe punctul de început și pe cel final, apoi pe un punct de pe arc
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Faceți clic pe centrul, punctul de început și punctul de sfârșit al sectorului (în sens antiorar) · Esc sau clic dreapta pentru a termina
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Faceți clic pe vârfuri; dublu clic, Enter sau clic dreapta încheie linia, un clic pe primul punct o închide
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Faceți clic pe vârfuri; dublu clic, Enter, clic dreapta sau un clic pe primul punct închide poligonul
 Click the corners of a machine or building, double-click to finish	Faceți clic pe colțurile unei mașini sau ale unei clădiri, dublu clic pentru a termina
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Faceți clic pe colțurile limitei terenului · clic pe primul, dublu clic sau Enter: închidere · Backspace: înapoi · Esc: oprire
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Faceți clic pe capetele pereților interiori; fiecare clic îl începe pe următorul, capetele de lângă un perete se lipesc de el. Esc, Enter sau un dublu clic încheie lanțul, încă un Esc instrumentul.

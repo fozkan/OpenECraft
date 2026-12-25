@@ -412,6 +412,8 @@ Card	Плата
 Cards without station: {}	Платы без станции: {}
 Cell temperatures of the strings	Температуры элементов цепочек
 Centre	По центру
+Centre on horizontal axis	Центрировать на горизонтальной оси
+Centre on vertical axis	Центрировать на вертикальной оси
 Chain: outgoing points to the next page, incoming points to the previous one	Цепочка: исходящие точки на следующую страницу, входящие на предыдущую
 Change project properties of the selected projects	Изменить свойства выбранных проектов
 Change request	Запрос на изменение
@@ -509,6 +511,7 @@ Click start and end point	Щёлкните начальную и конечну�
 Click start and end point, then a point on the arc	Щёлкните начальную и конечную точки, затем точку на дуге
 Click the centre, the start point and the end point of the sector (counter-clockwise) · Esc or right click to finish	Щёлкните центр, начальную точку и конечную точку сектора (против часовой стрелки) · Esc или правый щелчок для завершения
 Click the corner points; double click, Enter or right click ends the line, a click on its first point closes it	Щёлкните по вершинам; двойной щелчок, Enter или щелчок правой кнопкой завершает линию, щелчок по первой точке замыкает её
+Click the corner points; double click, Enter, right click or a click on its first point closes the polygon	Щёлкните вершины; двойной щелчок, Enter, щелчок правой кнопкой или щелчок по первой точке замыкает многоугольник
 Click the corners of a machine or building, double-click to finish	Щёлкните углы машины или здания, дважды щёлкните для завершения
 Click the corners of the plot boundary · click the first one, double-click or Enter: close · Backspace: back · Esc: stop	Щёлкайте по углам границы участка · по первому, двойной щелчок или Enter: замкнуть · Backspace: назад · Esc: стоп
 Click the ends of the inner walls; every click starts the next one, ends near a wall snap onto it. Esc, Enter or a double-click ends the chain, Esc again the tool.	Щёлкайте по концам внутренних стен; каждый щелчок начинает следующую, концы у стены притягиваются к ней. Esc, Enter или двойной щелчок завершают цепочку, повторный Esc — инструмент.

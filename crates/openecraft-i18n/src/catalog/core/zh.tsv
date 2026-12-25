@@ -253,6 +253,8 @@ Capacitive sensor, 3-wire	电容式传感器，3 线制
 Capacitor	电容器
 Capacitor, polarized	电容器，极性
 Cell temperatures: {} °C (U max), {} °C (U mean), {} °C (U min)	电池温度：{} °C（U 最大），{} °C（U 平均），{} °C（U 最小）
+Centre horizontally	水平居中
+Centre vertically	垂直居中
 Centrifugal pump	离心泵
 Changed since mounted	自安装后已更改
 Changed since wired	接线后已更改
