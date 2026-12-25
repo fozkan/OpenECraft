@@ -113,6 +113,37 @@ struct DoorPoint {
     looped: bool,
 }
 
+/// A cable or core to a door (its points as they lie with the door closed) laid with the door
+/// open at [`DOOR_OPEN_ANGLE`], and how its points turn from there; none for the others.
+fn open_doors(prj: &Project, shown: &[(usize, SitePose)], line: &mut super::routing_ui::RouteLine) -> Vec<DoorPoint> {
+    if line.turns.len() != line.points.len() {
+        return Vec::new();
+    }
+    let looped = line.turns.iter().any(|t| t.share > 0.0 && t.looped);
+    let hinge = |k: usize, leaf: usize| {
+        let (pose, e) = (shown.iter().find(|s| s.0 == k)?.1, &prj.layout.enclosures[k]);
+        let leaves = panel::doors::leaves(e);
+        let leaf = leaves.get(leaf)?;
+        let right = leaf.hinge == panel::DoorHinge::Right;
+        Some((pose.apply([leaf.hinge_x(), 0.0, e.depth]), pose.turn([0.0, if right { 1.0 } else { -1.0 }, 0.0])))
+    };
+    let mut out = Vec::with_capacity(line.points.len());
+    let last = line.points.len().saturating_sub(1);
+    for (i, t) in line.turns.iter().enumerate() {
+        let q = line.points[i];
+        let Some((at, axis)) = Some(t).filter(|t| t.share > 0.0).and_then(|t| hinge(t.enclosure, t.leaf)) else {
+            out.push(DoorPoint { at: q, share: 0.0, hinge: q, axis: [0.0, 1.0, 0.0], looped });
+            continue;
+        };
+        line.points[i] = turn_about(q, at, axis, DOOR_OPEN_ANGLE * t.share);
+        for k in [(0, 0), (last, 1)].into_iter().filter(|k| k.0 == i).map(|k| k.1) {
+            line.leave[k] = turn_about(line.leave[k], [0.0; 3], axis, DOOR_OPEN_ANGLE * t.share);
+        }
+        out.push(DoorPoint { at: line.points[i], share: t.share, hinge: at, axis, looped });
+    }
+    out
+}
+
 /// `q` turned by `angle` about the axis `axis` (a unit vector) through `at`.
 fn turn_about(q: V3, at: V3, axis: V3, angle: f32) -> V3 {
     let v = sub(q, at);
@@ -2619,10 +2650,11 @@ impl PanelUi {
                 }
             }
         }
-        for line in self.routing_lines_3d(prj, an, &keys, &to_view, selected_wire, self.route_drawn_selected()) {
+        for mut line in self.routing_lines_3d(prj, an, &keys, &to_view, selected_wire, self.route_drawn_selected()) {
+            let door = open_doors(prj, shown, &mut line);
             if line.diameter > 0.0 {
                 let (sides, steps) = if matches!(line.target, RouteRef::Wire(_)) { (WIRE_SIDES, 2) } else { (TUBE_SIDES, 4) };
-                pending.push(TubeWay { points: line.points, bends: line.bends, diameter: line.diameter, color: line.color, stripe: line.stripe, width: line.width, looks: line.looks, target: line.target, sides, steps, rest: line.rest, below: line.below, as_is: line.as_is, tied: line.tied, layer: line.layer, leave: line.leave, into: line.into, ends: line.ends, door: Vec::new() });
+                pending.push(TubeWay { points: line.points, bends: line.bends, diameter: line.diameter, color: line.color, stripe: line.stripe, width: line.width, looks: line.looks, target: line.target, sides, steps, rest: line.rest, below: line.below, as_is: line.as_is, tied: line.tied, layer: line.layer, leave: line.leave, into: line.into, ends: line.ends, door });
                 continue;
             }
             let way = way_of(&line.target).map_or(NONE, |of| s.add_way(of, line.looks, Some(Top::Line { points: line.points.clone(), diameter: 0.0 })));

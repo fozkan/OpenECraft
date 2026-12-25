@@ -1162,6 +1162,12 @@ fn door_swing(e: &Enclosure, leaf: &panel::DoorLeaf, angle: f32, q: [f32; 3]) ->
     [r[0] + hinge_x, r[1], r[2] + e.depth]
 }
 
+/// Point `q` (view coordinates) of the open door as it lies with the door closed: the way back of
+/// [`door_swing`].
+fn door_unswing(e: &Enclosure, leaf: &panel::DoorLeaf, angle: f32, q: [f32; 3]) -> [f32; 3] {
+    door_swing(e, leaf, -angle, q)
+}
+
 /// How far a swing frame swings out of the cabinet in the 3D view (radians).
 const FRAME_OPEN_ANGLE: f32 = std::f32::consts::FRAC_PI_2;
 

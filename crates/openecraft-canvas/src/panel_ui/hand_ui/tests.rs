@@ -242,8 +242,8 @@ fn a_ray_catches_the_pointer_near_it() {
     // Seen straight from the front, one mm a pixel.
     let to_view = |q: V3| q;
     let screen = |v: V3| Some((pos2(v[0], v[1]), 1000.0 - v[2]));
-    let through = |_: Option<usize>, q: V3| q;
-    let space = |x: f32, y: f32| Space3d { to_view: &to_view, through: &through, shown: &[], screen: &screen, eye: [x, y, 1000.0], toward: [0.0, 0.0, -1.0] };
+    let through = |_: Option<usize>, _: Option<usize>, q: V3| q;
+    let space = |x: f32, y: f32| Space3d { to_view: &to_view, through: &through, door_angle: 0.0, shown: &[], screen: &screen, eye: [x, y, 1000.0], toward: [0.0, 0.0, -1.0] };
     let from = [100.0, 100.0, 20.0];
     assert_eq!(space(203.0, 105.0).caught(from, pos2(203.0, 105.0)), Some((0, [203.0, 100.0, 20.0])));
     assert_eq!(space(96.0, 300.0).caught(from, pos2(96.0, 300.0)), Some((1, [100.0, 300.0, 20.0])));
@@ -260,12 +260,26 @@ fn a_point_of_the_view_is_found_in_the_turned_enclosure_it_lies_in() {
     let k = it.enclosures[0];
     let pose = SitePose { at: [3000.0, 0.0, 500.0], angle: std::f32::consts::FRAC_PI_2 };
     let shown = [(k, pose)];
-    let (to_view, through, screen) = (|q: V3| q, |_: Option<usize>, q: V3| q, |_: V3| None);
-    let space = Space3d { to_view: &to_view, through: &through, shown: &shown, screen: &screen, eye: [0.0; 3], toward: [0.0, 0.0, -1.0] };
-    let (hit, q) = space.hit(&b.prj, it, pose.apply([100.0, 200.0, 30.0])).unwrap();
+    let (to_view, through, screen) = (|q: V3| q, |_: Option<usize>, _: Option<usize>, q: V3| q, |_: V3| None);
+    let space = Space3d { to_view: &to_view, through: &through, door_angle: 0.0, shown: &shown, screen: &screen, eye: [0.0; 3], toward: [0.0, 0.0, -1.0] };
+    let (hit, q, door) = space.hit(&b.prj, it, pose.apply([100.0, 200.0, 30.0])).unwrap();
     let at = panel::positions(&b.prj.layout)[k];
-    assert_eq!(hit, k);
+    assert!(hit == k && !door);
     assert!(dist(q, [at[0] + 100.0, at[1] + b.prj.layout.enclosures[k].height - 200.0, at[2] + 30.0]) < 0.1, "{q:?}");
+    // On the open door it is where it lies there with the door closed.
+    let e = &b.prj.layout.enclosures[k];
+    let leaf = &panel::doors::leaves(e)[0];
+    let open = Space3d { door_angle: 1.8, ..space };
+    let on = [400.0, 300.0, e.depth - 20.0];
+    let (hit, q, door) = open.hit(&b.prj, it, pose.apply(super::super::door_swing(e, leaf, 1.8, on))).unwrap();
+    assert!(hit == k && door);
+    assert!(dist(q, [at[0] + on[0], at[1] + e.height - on[1], at[2] + on[2]]) < 0.1, "{q:?}");
+    // A route that stays on the door runs through no enclosure: the one of its ends counts.
+    let mut stays = it.clone();
+    stays.enclosures.clear();
+    stays.ends[0].enclosure = Some(k);
+    let (hit, _, door) = open.hit(&b.prj, &stays, pose.apply(super::super::door_swing(e, leaf, 1.8, on))).unwrap();
+    assert!(hit == k && door);
     // Nothing of the route is shown: no point.
     assert!(Space3d { shown: &[], ..space }.hit(&b.prj, it, [0.0; 3]).is_none());
 }
@@ -290,9 +304,50 @@ fn a_tool_that_cannot_lay_a_route_says_so() {
     b.ui.face = Face::Plate;
     b.ui.choose_tool(Tool::RouteByHand);
     assert!(b.ui.tool == Tool::RouteByHand);
-    let (door, plate) = (|w: &&openecraft_core::panel::RoutedWire| w.door != (None, None), |w: &&openecraft_core::panel::RoutedWire| w.door == (None, None));
-    b.ui.select_wire(b.an.wiring.iter().find(door).unwrap().key());
-    assert!(b.ui.hand_help(&b.an).contains("lay_route"));
-    b.ui.select_wire(b.an.wiring.iter().find(plate).unwrap().key());
-    assert!(!b.ui.hand_help(&b.an).contains("lay_route"));
+    // Without a route chosen it asks for one, whether it runs to the door or not.
+    let asks = b.ui.hand_help(&b.an);
+    for door in [true, false] {
+        b.ui.select_wire(b.an.wiring.iter().find(|w| (w.door != (None, None)) == door).unwrap().key());
+        assert_ne!(b.ui.hand_help(&b.an), asks);
+    }
+}
+
+/// A wire to a device on the door is laid by hand on the open door as one in the cabinet.
+#[test]
+fn a_wire_to_the_door_is_laid_on_the_open_door() {
+    const DOOR: &str = "-S3:14|-Q1:21";
+    let mut b = Bench::new(View::ThreeD);
+    b.ui.door_open = true;
+    for _ in 0..12 {
+        b.frame(vec![]);
+    }
+    b.ui.select_key(&b.an, DOOR);
+    assert_eq!(b.ui.control_key(&b.an).as_deref(), Some(DOOR));
+    // Where a point of the door is drawn: a control point there shows it.
+    let on = |b: &Bench, x: f32, y: f32| ControlPoint { enclosure: b.prj.layout.enclosures[0].id, at: [x, y, 0.0], on: Some(Surface::Face(Face::Door)), ..Default::default() };
+    let drawn = |b: &mut Bench, x: f32, y: f32| {
+        let was = b.prj.clone();
+        let p = on(b, x, y);
+        manual::lay(&mut b.prj, &b.an.routing, DOOR, vec![p], false).unwrap();
+        b.route();
+        let at = b.ui.handles_3d[0].0;
+        b.prj = was;
+        b.route();
+        at
+    };
+    let (first, second, to) = (drawn(&mut b, 250.0, 500.0), drawn(&mut b, 100.0, 500.0), drawn(&mut b, 250.0, 620.0));
+    b.ui.choose_tool(Tool::RouteByHand);
+    b.click(first);
+    b.click(second);
+    let near = |p: &ControlPoint, x: f32, y: f32| p.on_door() && (p.at[0] - x).abs() < 8.0 && (p.at[1] - y).abs() < 8.0;
+    let p = b.points(DOOR);
+    assert!(p.len() == 2 && near(&p[0], 250.0, 500.0) && near(&p[1], 100.0, 500.0), "{} {p:?}", b.ui.status);
+    let it = b.an.routing.item(DOOR).unwrap();
+    assert!(it.controls.len() == 2 && it.control_error.is_none(), "{:?}", it.control_error);
+    // Dragged it stays on the door.
+    b.key(Key::Enter, false);
+    let from = b.ui.handles_3d.iter().find(|h| h.1.index == 0).unwrap().0;
+    b.drag(from, to);
+    let p = b.points(DOOR);
+    assert!(p.len() == 2 && near(&p[0], 250.0, 620.0), "{} {p:?}", b.ui.status);
 }

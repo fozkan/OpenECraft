@@ -390,15 +390,17 @@ fn a_point_too_near_an_end_is_left_out_and_the_others_lead_on() {
 }
 
 #[test]
-fn a_connection_that_runs_nowhere_takes_no_control_point() {
+fn a_wire_that_stays_on_the_door_takes_control_points_there_only() {
     let ex = openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "mounting_planes").unwrap();
     let mut prj = (ex.build)();
     let an = Analysis::build(&prj);
-    let loose = an.routing.items.iter().find(|i| i.points.is_empty()).unwrap().key.clone();
+    let jumper = an.routing.items.iter().find(|i| i.points.is_empty()).unwrap().key.clone();
     let p = plate(&prj, 100.0, 100.0);
-    assert!(manual::insert(&mut prj, &an.routing, &loose, 0, p).is_err());
-    assert!(manual::insert_near(&mut prj, &an.routing, &loose, [100.0; 3]).is_err());
-    assert!(manual::control(&prj.layout, &loose).is_none());
+    assert!(manual::insert(&mut prj, &an.routing, &jumper, 0, p).is_err());
+    assert!(manual::lay(&mut prj, &an.routing, &jumper, vec![p], false).is_err());
+    assert!(manual::control(&prj.layout, &jumper).is_none());
+    manual::insert_near(&mut prj, &an.routing, &jumper, [100.0; 3]).unwrap();
+    assert!(manual::control(&prj.layout, &jumper).unwrap().points[0].on_door());
 }
 
 #[test]

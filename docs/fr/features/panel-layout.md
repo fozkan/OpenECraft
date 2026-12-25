@@ -1715,7 +1715,10 @@ hauteur du dernier point de la porte, assez longue pour la porte entièrement re
 Avec *Calculer la boucle à la charnière de la porte* dans les règles de routage
 (`hinge_loop` de `routing_rules`, désactivé dans un nouveau projet), chaque fil vers la
 porte y sort droit de sa borne et fait une telle boucle ; sans cela, la boucle d'un fil non
-posé à la main compte pour 150 mm. Les
+posé à la main compte pour 150 mm. Un câble vers un appareil de la porte passe de la même façon
+sur la porte et autour de la charnière, par les goulottes qui s'y trouvent, et il peut être
+dégainé sur la porte. Dans la vue 3D, les points sur la porte se placent, s'ajoutent et se
+déplacent sur elle quand elle est ouverte. Les
 points dans l'armoire ne sont pas possibles s'il continue dans une autre enveloppe (le
 routage signale une erreur pour lui). Faites glisser un point de passage pour le
 déplacer : dans la vue de face sur la face affichée (il garde sa distance à la face),
@@ -1796,8 +1799,7 @@ endroits sont des points de passage que l'on déplace comme les autres ; ils se 
 où l'autre parcours en passe le plus près, même quand il est posé autrement. Les points de
 passage placés avant et après sont les siens. Un point placé sur le tronçon à côté de
 l'autre parcours met fin au suivi : il garde son chemin sous forme de points de passage. Un
-fil vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux ; à
-partir d'où et jusqu'où se règle par commande.
+fil ou un câble vers la porte peut en suivre un autre sur la porte, dans l'armoire ou les deux.
 
 Commandes : `add_control_point` et `move_control_point` acceptent `face` (et `z`, de
 combien le point en est écarté) ou `duct` et `side`, `add_control_point` aussi `before` et `slant` ;

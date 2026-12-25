@@ -1482,7 +1482,10 @@ in a loop round the hinge, at the height of the last point on the door, long eno
 the door turned right round. With *Work out the loop at the door hinge* in the routing rules
 (`hinge_loop` of `routing_rules`, off in a new project) every wire to the door runs straight
 out of its connection point there and in such a loop; without it the loop of a wire not
-laid by hand counts as 150 mm. Points in the cabinet are not possible where it runs on into
+laid by hand counts as 150 mm. A cable to a device on the door runs along it and over the
+hinge in the same way, through the cable ducts there, and its sheath can be stripped on the
+door. In the 3D view the points on the door are set, added and dragged on it while it is
+open. Points in the cabinet are not possible where it runs on into
 another enclosure (the routing reports an error for it). Drag a control point to move it: in the front view on the face
 shown (it keeps its distance from the face), in the 3D view over the surfaces under the
 pointer. A control point free in space (given by a command without a face, or in a
@@ -1550,8 +1553,8 @@ context menu let a route run beside the other one on a part of its way only. The
 are control points that can be moved like the others; they lie where the other route comes
 nearest to them, also when it is laid another way. Control points added before and after
 them are its own. One added on the stretch beside the other route ends the following: it
-keeps its way as control points. A wire to the door can follow another one along the door,
-in the cabinet or both; from and to where is set by command.
+keeps its way as control points. A wire or cable to the door can follow another one along the
+door, in the cabinet or both.
 
 Commands: `add_control_point` and `move_control_point` take `face` (and `z`, how far the
 point is lifted off it) or `duct` and `side`, `add_control_point` also `before` and `slant`; `set_route_slant`

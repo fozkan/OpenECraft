@@ -60,7 +60,7 @@ pub fn analyse(prj: &Project, items: &[RoutedItem], bundles: &[Bundle]) -> (Vec<
         let Some(c) = prj.cable(&it.key) else { continue };
         let ends = [0, 1].map(|k| {
             let end = &it.ends[k];
-            let termination = match (end.enclosure, end.point) {
+            let termination = match (end.enclosure, end.place(&pos)) {
                 _ if !c.shield_ends().connects(k) => Termination::Open,
                 // A cable from the field ends at its gland: the shield is terminated at
                 // the field device.

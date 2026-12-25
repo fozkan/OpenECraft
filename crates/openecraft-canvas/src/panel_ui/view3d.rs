@@ -411,28 +411,39 @@ impl PanelUi {
         let to_view = |room: Option<usize>, q: V3| super::scene3d::layout_to_view(prj, &shown, &pos, ei, room, q);
         // A control point goes through its own enclosure, and so do its rays, however far they
         // reach.
-        let through = |k: Option<usize>, q: V3| match k.and_then(|k| shown.iter().find(|s| s.0 == k)) {
-            Some(&(k, pose)) => pose.apply([q[0] - pos[k][0], prj.layout.enclosures[k].height - (q[1] - pos[k][1]), q[2] - pos[k][2]]),
+        let door_angle = self.door_angle;
+        let through = |k: Option<usize>, leaf: Option<usize>, q: V3| match k.and_then(|k| shown.iter().find(|s| s.0 == k)) {
+            Some(&(k, pose)) => {
+                let e = &prj.layout.enclosures[k];
+                let q = [q[0] - pos[k][0], e.height - (q[1] - pos[k][1]), q[2] - pos[k][2]];
+                // On the door as far as that is open.
+                pose.apply(match leaf.and_then(|l| panel::doors::leaves(e).get(l).cloned()) {
+                    Some(leaf) => super::door_swing(e, &leaf, door_angle, q),
+                    None => q,
+                })
+            }
             None => to_view(None, q),
         };
-        let from = self.ray_origin(prj, an).map(|h| h.enclosure);
-        let hand_view = |q: V3| through(from, q);
+        let from = self.ray_origin(prj, an).map(|h| (h.enclosure, h.leaf));
+        let hand_view = |q: V3| through(from.map(|f| f.0), from.and_then(|f| f.1), q);
         let hand_screen = |v: V3| project_view(v);
-        let space = |ptr: Pos2| super::hand_ui::Space3d { to_view: &hand_view, through: &through, shown: &shown, screen: &hand_screen, eye, toward: vec3::norm(sub(camera.unproject(ptr - rect.center(), 1000.0), eye)) };
+        let space = |ptr: Pos2| super::hand_ui::Space3d { to_view: &hand_view, through: &through, door_angle, shown: &shown, screen: &hand_screen, eye, toward: vec3::norm(sub(camera.unproject(ptr - rect.center(), 1000.0), eye)) };
         if let Some(d) = self.control_drag.clone() {
             let ptr = ui.input(|i| i.pointer.hover_pos()).or_else(|| resp.interact_pointer_pos());
-            let within = prj.layout.controls.iter().find(|c| c.key == d.key).and_then(|c| c.points.get(d.index)).and_then(|p| prj.layout.enclosures.iter().position(|e| e.id == p.enclosure));
+            let dragged = prj.layout.controls.iter().find(|c| c.key == d.key).and_then(|c| c.points.get(d.index));
+            let within = dragged.and_then(|p| prj.layout.enclosures.iter().position(|e| e.id == p.enclosure));
+            let leaf = dragged.and_then(|p| super::routing_ui::leaf_of(prj, p));
             if let (Some((v0, z)), Some(ptr)) = (d.view, ptr) {
                 let moved = sub(camera.unproject(ptr - rect.center(), z), v0);
                 // Back to layout coordinates along the axes of the view there.
-                let base = through(within, d.from);
+                let base = through(within, leaf, d.from);
                 let axis = |k: usize| {
                     let mut q = d.from;
                     q[k] += 1.0;
-                    sub(through(within, q), base)
+                    sub(through(within, leaf, q), base)
                 };
                 let level = std::array::from_fn(|k| d.from[k] + dot(moved, axis(k)));
-                let view = |q: V3| through(within, q);
+                let view = |q: V3| through(within, leaf, q);
                 self.drag_marker_3d(prj, an, &super::hand_ui::Space3d { to_view: &view, ..space(ptr) }, ptr, under(ptr), Some(level));
                 ui.ctx().request_repaint();
             }
@@ -440,7 +451,7 @@ impl PanelUi {
         let dropped = self.control_drag.is_some() && !ui.input(|i| i.pointer.button_down(PointerButton::Primary));
         self.handles_3d.clear();
         for h in self.control_handles(prj, an) {
-            let v = through(Some(h.enclosure), h.at);
+            let v = through(Some(h.enclosure), h.leaf, h.at);
             if let Some((s, z)) = project_view(v) {
                 super::routing_ui::draw_handle(&painter, s, &h);
                 self.handles_3d.push((s, h, v, z));
@@ -465,11 +476,11 @@ impl PanelUi {
                 let follower = self.hand.follower.clone();
                 self.deselect();
                 self.pick_3d(prj, an, &scene, &camera, rect, &project_view, ptr);
-                let mut picked = self.follow_key(an);
+                let mut picked = self.control_key(an);
                 if picked.is_some() && picked == follower {
                     // Not itself: the next one lying there.
                     self.pick_3d(prj, an, &scene, &camera, rect, &project_view, ptr);
-                    picked = self.follow_key(an);
+                    picked = self.control_key(an);
                 }
                 self.follow_3d(prj, an, picked);
                 return;
@@ -499,14 +510,16 @@ impl PanelUi {
                             openecraft_core::geom::dist_to_segment(p(ptr.x, ptr.y), p(pa.0.x, pa.0.y), p(pb.0.x, pb.0.y)) <= PICK
                         })
                     };
-                    if !(self.follow_key(an).is_some() && drawn_here(self)) {
+                    if !(self.control_key(an).is_some() && drawn_here(self)) {
                         self.pick_3d(prj, an, &scene, &camera, rect, &project_view, ptr);
                     }
                     self.ferrule_clicked = self.ferrule_near(an, &scene.ferrules, |v| project_view(v).map(|s| p(s.0.x, s.0.y)), p(ptr.x, ptr.y));
-                    if let Some(key) = self.follow_key(an).filter(|_| drawn_here(self)) {
+                    if let Some(key) = self.control_key(an).filter(|_| drawn_here(self)) {
                         // Onto the route where it runs nearest to the pointer on the screen.
-                        let flat = |leg: Option<usize>, v: V3| project_view(to_view(leg, v)).map(|s| p(s.0.x, s.0.y));
-                        let near = an.routing.item(&key).and_then(|it| super::routing_ui::nearest_on(it.stretches().into_iter().flat_map(|(leg, pts)| pts.windows(2).map(move |s| (leg, s[0], s[1]))), flat, p(ptr.x, ptr.y)));
+                        type Part = (Option<usize>, Option<(usize, usize)>);
+                        let flat = |(leg, door): Part, v: V3| project_view(door.map_or_else(|| to_view(leg, v), |(k, leaf)| through(Some(k), Some(leaf), v))).map(|s| p(s.0.x, s.0.y));
+                        let ways = an.routing.item(&key).map(|it| it.ways(&prj.layout, &pos)).unwrap_or_default();
+                        let near = super::routing_ui::nearest_on(ways.iter().flat_map(|w| w.points.windows(2).map(move |s| ((w.leg, w.door), s[0], s[1]))), flat, p(ptr.x, ptr.y));
                         self.route_menu = near.map(|n| RouteMenu { key, at: n.0, handle: None });
                     }
                 }

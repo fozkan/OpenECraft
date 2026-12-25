@@ -1676,7 +1676,10 @@ alrededor de la bisagra, a la altura del último punto de la puerta, suficiente 
 puerta girada del todo. Con *Calcular el bucle en la bisagra de la puerta* en las reglas de
 tendido (`hinge_loop` de `routing_rules`, desactivado en un proyecto nuevo) cada hilo a la
 puerta sale allí recto de su borne y hace ese bucle; sin ello, el bucle de un hilo no
-tendido a mano cuenta como 150 mm. Los puntos en el armario no son posibles si sigue a otra envolvente
+tendido a mano cuenta como 150 mm. Un cable a un aparato de la puerta pasa del mismo modo por la
+puerta y alrededor de la bisagra, por las canaletas que hay en ella, y su cubierta se puede quitar
+en la puerta. En la vista 3D, los puntos de la puerta se ponen, se añaden y se arrastran sobre
+ella con la puerta abierta. Los puntos en el armario no son posibles si sigue a otra envolvente
 (el enrutado informa de un error para él). Arrastre un punto de paso para moverlo: en la vista frontal sobre la cara
 mostrada (mantiene su distancia a la cara), en la vista 3D sobre las superficies bajo el
 puntero. Un punto de paso libre en el espacio (dado por un comando sin cara, o de un
@@ -1749,9 +1752,8 @@ hasta aquí* en el menú contextual hacen que un recorrido vaya junto al otro so
 parte de su camino. Los dos lugares son puntos de paso que se mueven como los demás; están
 donde el otro recorrido pasa más cerca de ellos, también cuando se tiende de otra manera.
 Los puntos de paso de antes y después son suyos. Uno en el tramo junto al otro recorrido
-pone fin al seguimiento: conserva su camino como puntos de paso. Un hilo a la puerta puede
-seguir a otro en la puerta, en el armario o en ambos; desde dónde y hasta dónde se fija por
-comando.
+pone fin al seguimiento: conserva su camino como puntos de paso. Un hilo o un cable a la
+puerta puede seguir a otro en la puerta, en el armario o en ambos.
 
 Comandos: `add_control_point` y `move_control_point` admiten `face` (y `z`, cuánto está
 separado el punto de ella) o `duct` y `side`, `add_control_point` también `before` y `slant`; `set_route_slant`

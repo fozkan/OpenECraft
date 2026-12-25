@@ -245,7 +245,7 @@ impl PanelUi {
 
     fn network_of_3d(&self, prj: &Project, an: &Analysis, ei: usize, g: &dyn Fn([f32; 3]) -> [f32; 3], out: &mut Vec<RouteLine>) {
         let mut line = |points: Vec<[f32; 3]>, color: Color32, width: f32| {
-            out.push(RouteLine { points, color, stripe: None, width, diameter: 0.0, bends: Vec::new(), rest: [0.0; 3], below: f32::INFINITY, on_top: true, target: RouteRef::None, looks: Default::default(), as_is: false, tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0; 2], ends: Default::default() });
+            out.push(RouteLine { points, color, stripe: None, width, diameter: 0.0, bends: Vec::new(), rest: [0.0; 3], below: f32::INFINITY, on_top: true, target: RouteRef::None, looks: Default::default(), as_is: false, tied: false, layer: 0, leave: [[0.0; 3]; 2], into: [0.0; 2], ends: Default::default(), turns: Vec::new() });
         };
         let (lines, junctions) = self.network(prj, an, ei);
         for l in lines {

@@ -31,12 +31,14 @@ pub mod flush;
 pub mod glands;
 pub mod grid;
 pub mod manual;
+pub mod over_door;
 pub mod queries;
 pub mod room;
 mod sheath;
 pub mod shield;
 mod steps;
 pub use bundles::{Branch, Bundle};
+pub use over_door::DoorWay;
 pub use controls::{add_control, control_points, move_control, remove_control};
 pub use shield::{is_shielded, ShieldEnd, ShieldInfo, Termination};
 pub use crate::model::routing3d::ShieldEnds;
@@ -81,6 +83,10 @@ pub struct End {
     /// the nozzle, away from the wall of a cable gland, the way the cores leave their
     /// connection points or away from the face a device is mounted on.
     pub leave: Option<V3>,
+    /// A cable or a core of one ends on the door here: `point` is where it comes into the
+    /// cabinet behind the hinge, or where it ends if it stays on the door.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub door: Option<Box<DoorWay>>,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -1355,6 +1361,7 @@ pub fn jobs(prj: &Project, wiring: &[RoutedWire], conns: &[Connection], open: &N
             steps: Vec::new(),
         });
     }
+    over_door::lead_jobs(prj, &pos, wiring, &mut jobs);
     // The cables and tubes before the wires within a class, the thickest first within a
     // kind: they take the straightest ways, the thinner ones go round them more easily.
     // Of those as thick in the cabinets the shortest first: between devices side by
@@ -1613,7 +1620,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         // Where the cores of the cables part at their ends (a core about half as thick as
         // its cable), whichever is routed first.
         for (j, e) in jobs.iter().flat_map(|j| j.ends.iter().map(move |e| (j, e))).filter(|(_, e)| e.enclosure.is_some_and(|ei| lineups[lu].contains(&ei))) {
-            if let Some(q) = e.point {
+            if let Some(q) = e.point.filter(|_| !over_door::over_hinge(e)) {
                 space.take_cores(q, &e.cores, j.diameter / 4.0);
             }
         }
@@ -1768,12 +1775,16 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             }
             ahead = tasks.iter().copied().zip(search_ahead(&tasks, &spaces)).collect();
         }
+        let mut ends = job.ends.clone();
+        if let Some(w) = job.wire.and_then(|wi| wiring.get(wi)) {
+            over_door::of_wire(w, &mut ends);
+        }
         let mut item = RoutedItem {
             kind: job.kind,
             key: job.key.clone(),
             label: job.label.clone(),
             class: job.class,
-            ends: job.ends.clone(),
+            ends,
             enclosures: Vec::new(),
             points: Vec::new(),
             radii: Vec::new(),
@@ -1816,10 +1827,11 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             }
         };
         // A core runs on the way its cable comes, which ends straight there.
-        let along = job.core.as_ref().zip(legs.first()).and_then(|(c, leg)| {
+        let along = job.core.as_ref().zip(legs.first()).filter(|_| !over_door::over_hinge(&job.ends[0])).and_then(|(c, leg)| {
             let space = spaces.entry(leg.lineup).or_insert_with(|| make_space(leg.lineup));
             let cable = items.iter().chain(around).find(|i| i.key == c.cable && i.routed())?;
-            sheath::direction(space, &cable.points, c.end)
+            let on_door = cable.on_door(&prj.layout, &pos, c.end);
+            sheath::direction(space, if on_door.len() > 1 { &on_door } else { &cable.points }, if on_door.len() > 1 { 0 } else { c.end })
         });
         if let (Some(d), Some(c)) = (along, &job.core) {
             items.iter_mut().filter(|i| i.key == c.cable).for_each(|i| i.ends[c.end].leave = Some(scale(d, -1.0)));
@@ -1851,19 +1863,22 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
                 }
             }
         }
-        // Those on the door lead the wire along it ([`panel::wire_connections`]).
+        // Those on the door lead the wire or cable along it ([`panel::wire_connections`],
+        // [`over_door`]).
+        let doors = match job.wire.and_then(|wi| wiring.get(wi)) {
+            Some(w) => [(w.enclosure, w.door.0), (w.last_enclosure(), w.door.1)],
+            None => job.ends.each_ref().map(|e| (e.enclosure.unwrap_or_default(), e.door.as_ref().map(|d| d.at))),
+        };
         let mut on_door: Vec<(usize, V3)> = Vec::new();
         for (number, p) in hands.get(&job.key).into_iter().flat_map(|h| h.points.iter().enumerate()).filter(|(_, p)| p.on_door()) {
-            let led = job.wire.and_then(|wi| wiring.get(wi)).is_some_and(|w| {
-                let ends = [(w.enclosure, w.door.0), (w.last_enclosure(), w.door.1)];
-                ends.iter().any(|(k, at)| at.is_some_and(|at| panel::on_leaf(&prj.layout.enclosures[*k], at[0], p)))
-            });
+            let led = doors.iter().any(|(k, at)| at.is_some_and(|at| panel::on_leaf(&prj.layout.enclosures[*k], at[0], p)));
             match manual::shown_at(prj, p, job.diameter / 2.0).filter(|_| led) {
                 Some(q) => on_door.push((number, q)),
                 None => item.missed.push(number),
             }
         }
-        let mut slant_end = hand.is_some_and(|h| h.slant_end);
+        // (Its end on the door is led there.)
+        let mut slant_end = hand.is_some_and(|h| h.slant_end) && !over_door::over_hinge(&job.ends[1]);
         // Those taken over from a route that ran the other way round.
         if let (Some(true), Some(first), Some(last), Some(a), Some(b)) = (hand.map(|h| h.inherited), stops.first(), stops.last(), job.ends[0].point, job.ends[1].point) {
             if dist(a, last.1.at) + dist(b, first.1.at) < dist(a, first.1.at) + dist(b, last.1.at) {
@@ -1875,6 +1890,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
             }
         }
         let aims = sheath::aims(&jobs, &job.key);
+        let aims = [0, 1].map(|i| aims[i].filter(|_| !over_door::over_hinge(&job.ends[i])));
         let mut ways: Vec<(usize, Vec<V3>, f32, Vec<f32>)> = Vec::new();
         let mut rerouted = false;
         let mut no_zone = false;
@@ -1888,8 +1904,7 @@ fn route_reaching(prj: &Project, wiring: &mut [RoutedWire], mut jobs: Vec<Job>, 
         let mut slot: Option<f32> = None;
         let mut blocked: Vec<(usize, f32)> = Vec::new();
         // The legs on which it runs beside the route it follows.
-        let doors = job.wire.and_then(|wi| wiring.get(wi)).map_or([false; 2], |w| [w.door.0.is_some(), w.door.1.is_some()]);
-        let inside = hand.is_some_and(|h| h.leader.is_some() && manual::follows_inside(&h.points, doors));
+        let inside = hand.is_some_and(|h| h.leader.is_some() && manual::follows_inside(&h.points, doors.map(|d| d.1.is_some())));
         let beside_on = manual::followed_legs(&legs.iter().map(|l| l.lineup).collect::<Vec<_>>(), &stops);
         for (i, leg) in legs.iter().enumerate() {
             // Flush-mounted through a room: along its installation zones, in its walls or
@@ -2374,7 +2389,11 @@ pub fn duct_contents(prj: &Project, routing: &Routing) -> Vec<panel::DuctContent
     let pos = panel::positions(&prj.layout);
     let mut out = Vec::new();
     for it in routing.items.iter().filter(|i| (i.kind != RouteKind::Wire || i.core.is_some()) && i.routed()) {
-        for (leg, pts) in it.stretches() {
+        // Along the door as the wires there.
+        for (k, d) in it.ends.iter().filter_map(|e| e.enclosure.zip(e.door.as_ref())).filter(|(_, d)| !d.route.runs.is_empty()) {
+            out.push(panel::DuctContent { enclosure: k, runs: d.route.runs.clone(), diameter: it.diameter });
+        }
+        for (leg, pts) in it.stretches().into_iter().filter(|_| !it.ends[0].door.as_ref().is_some_and(|d| d.stays)) {
             let Some(start) = leg.or(it.enclosures.first().copied()) else { continue };
             for k in panel::lineup_of(&prj.layout, start) {
                 let runs = duct_runs(&prj.layout.enclosures[k], &pts.iter().map(|q| sub(*q, pos[k])).collect::<Vec<_>>());

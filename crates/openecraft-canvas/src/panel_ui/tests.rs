@@ -2778,10 +2778,10 @@ fn a_control_point_is_added_on_a_wire_in_the_front_view() {
     assert_eq!(handles.len(), 1);
     assert!(handles[0].ok, "{:?}", an.issues.iter().map(|i| i.message()).collect::<Vec<_>>());
     assert_eq!(an.routing.item(&menu.key).unwrap().controls.len(), 1);
-    // A wire to the door takes none.
+    // A wire to the door takes them too.
     let door = an.wiring.iter().find(|w| w.door != (None, None)).unwrap().key();
     ui.select_wire(door);
-    assert!(ui.control_key(&an).is_none() && ui.control_handles(&prj, &an).is_empty());
+    assert!(ui.control_key(&an).is_some() && ui.control_handles(&prj, &an).is_empty());
 }
 
 
