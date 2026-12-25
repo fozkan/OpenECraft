@@ -141,6 +141,7 @@ Actuators on the door	도어의 조작부
 Add a command	명령 추가
 Add a level	수준 추가
 Add a spare terminal	예비 단자 추가
+Add a standard	표준 추가
 Add a target language to translate the project texts.	프로젝트 텍스트를 번역하려면 대상 언어를 추가하세요.
 Add an AI service	AI 서비스 추가
 Add control point	경유점 추가
@@ -234,6 +235,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	팬과 냉각 장치를 선정하기 위한 추정(선형 열 균형)이며 IEC 61439-1, 10.10의 온도 상승 검증이 아닙니다
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	입력 또는 출력은 해제될 때까지 설정된 상태를 유지합니다. 페이지의 심볼을 클릭해도 마찬가지입니다. 프로그램의 변수는 한 번만 기록됩니다.
 An interruption point can have its own in its property Cross reference text	중단점은 속성 상호 참조 텍스트에서 자체 텍스트를 가질 수 있습니다
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	항목은 General까지 그 항목이 있는 첫 번째 표준에서 가져옵니다. 표준을 끌어 목록 순서를 바꿉니다.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	새 회로도 페이지에 그래픽으로 넣는 기존 도면(선, 호, 텍스트, 블록)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	EPLAN Electric P8의 방식을 따르는 개방형 전기 CAE 편집기입니다.
 Another gesture for the same function	같은 기능의 다른 제스처
@@ -1060,6 +1062,7 @@ Fill and stroke	채움 및 자획
 Fill:	채움:
 Filled	채움
 Filled arrow	채운 화살표
+Filter by kind, key or standard	종류, 키 또는 표준으로 필터
 Filter…	필터…
 Find	찾기
 Find a command	명령 찾기
@@ -1072,6 +1075,7 @@ Find…	찾기…
 Finish a wire, polyline, polygon or wall	전선, 폴리선, 다각형 또는 벽 마치기
 Finish or cancel the drawing, then back to selecting	그리기를 끝내거나 취소한 뒤 선택으로 돌아가기
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	프로젝트 서버에서 연 프로젝트의 완료된 변경 내용은 자동으로 서버에 저장됩니다. 진행 중인 입력은 완료된 후 저장됩니다. 잠금은 유지됩니다. 저장 (Ctrl+S)은 계속 바로 저장합니다.
+First of the list	목록의 첫 번째
 First row	첫 행
 First value	첫 번째 값
 Fit all plastic covers	모든 플라스틱 커버 장착
@@ -1106,6 +1110,7 @@ Formula	수식
 Formulas	수식
 Form…	양식…
 Forward	정회전
+Found in	있는 표준
 Frame of all pages that do not choose one	프레임을 선택하지 않은 모든 페이지의 프레임
 Free air	자유 공간
 Free air factor	자유 공간 계수
@@ -1383,6 +1388,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	레이블, 기능 텍스트 및 속성은 기능의 것이며, 여기서 편집하면 기능이 변경됩니다.
 Its middle band is half as wide; a wider route is an open area or several routes	중간 띠는 절반 너비입니다. 더 넓은 경로는 개방 영역이거나 여러 경로입니다
 Its middle in the floor plan of the room	방 평면도에서의 중심
+Its newer items are offered	더 새로운 항목을 제안합니다
+Its newer items are taken without asking	더 새로운 항목을 묻지 않고 가져옵니다
 Its pages and subsections go to the section above	페이지와 하위 구역은 상위 구역으로 이동됩니다
 Its pages replace the pages taken out	해당 페이지가 반출된 페이지를 대체합니다
 Its wires take their values from the potential or the project default again	해당 전선은 다시 전위 또는 프로젝트 기본값에서 값을 받습니다
@@ -1487,6 +1494,7 @@ Linked data	연결된 데이터
 Linked file	연결된 파일
 Linked to this request	이 요청에 연결됨
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	솔레노이드 밸브를 번호가 같은 코일과 연결하고(-QM3 › -MB3) 기능 텍스트를 복사합니다
+List for	목록:
 List projects	프로젝트 나열
 Listening on {}	{}에서 수신 대기 중
 Live	통전 중
@@ -1713,6 +1721,7 @@ New schematic page	새 회로도 페이지
 New scheme	새 스키마
 New section	새 구역
 New stair	새 계단
+New standard, e.g. acme	새 표준, 예: acme
 New sub-page	새 하위 페이지
 New subsection	새 하위 구역
 New swing frame	회전 프레임 새로 만들기
@@ -2074,6 +2083,7 @@ Picture of	이미지 출처
 Pictures of the symbol	심볼의 이미지
 Pie of a circle: centre, start point and end point	부채꼴: 중심, 시작점, 끝점
 Pin to the top of the list	목록 위쪽에 고정
+Pin to {}	{}에 고정
 Pin-out	핀 배치
 Pinned at the project's revision	프로젝트의 리비전에 고정됨
 Pipe run	배관 경로
@@ -2274,6 +2284,7 @@ Release without saving	저장하지 않고 잠금 해제
 Release: lock all pages	릴리스: 모든 페이지 잠금
 Released on {}	출시일 {}
 Released page – read only	릴리스된 페이지 – 읽기 전용
+Released pages drawn otherwise now: {}	이제 다르게 그려지는 릴리스된 페이지: {}
 Released pages in it keep their names	그 안의 릴리스된 페이지는 이름을 유지합니다
 Released pages keep their name.	릴리스된 페이지는 이름을 유지합니다.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	원본의 릴리스된 개정, 체크포인트, 주석, 마크업, 승인 및 변경 요청입니다. 이것이 없으면 사본은 새 프로젝트로 시작합니다.
@@ -2308,6 +2319,7 @@ Remove unused project parts	사용하지 않는 프로젝트 부품 제거
 Remove {}	{} 제거
 Remove {} old marks	오래된 표시 {}개 제거
 Removes the definitions no page or device uses	어떤 페이지나 장치도 사용하지 않는 정의를 제거합니다
+Removes the list of this kind: its items are looked up in the project's list again	이 종류의 목록을 제거합니다. 항목을 다시 프로젝트 목록에서 찾습니다
 Removes the mounting plane with everything mounted on it	장착면을 그 위에 장착된 모든 것과 함께 제거합니다
 Removes the option; its content stays in the project	옵션을 제거합니다. 해당 내용은 프로젝트에 남습니다
 Rename	이름 바꾸기
@@ -2745,6 +2757,7 @@ Standard form of the report	보고서의 표준 양식
 Standard size	표준 크기
 Standard symbols	표준 기호
 Standard workspaces	표준 작업 공간
+Standards of the project, first match first: {}	프로젝트의 표준, 첫 번째 일치 먼저: {}
 Standing	선 자세
 Standoff height	스탠드오프 높이
 Star a command in Plugin commands to pin it here	플러그인 명령에서 별표를 누르면 여기에 고정됩니다
@@ -2840,6 +2853,7 @@ Take off all plastic covers	모든 플라스틱 커버 분리
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	모든 외함의 필드 그리드에 있는 모든 패널의 플라스틱 커버를 분리합니다. 프레임, 레일과 그 뒤의 배선이 보입니다. 다시 누르면 모두 장착합니다
 Take out a subproject	하위 프로젝트 반출
 Take out of the building	건물에서 제외
+Take out of the list (its items stay)	목록에서 제거 (항목은 유지)
 Take out {} pages…	페이지 {}개 반출…
 Take over again	다시 가져오기
 Take over cut lengths	절단 길이 적용
@@ -2995,6 +3009,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	열린 프로젝트는 이 프로젝트의 로컬 복구 사본입니다. 그 변경 내용은 프로젝트 서버에 없으며 사본에 포함되지 않습니다.
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	열린 프로젝트는 로컬 복구 사본입니다. 변경 사항은 프로젝트 서버에 저장되지 않았습니다. 공유 프로젝트를 열기 전에 로컬에 저장할지 버릴지 결정합니다.
 The open project keeps its own number of undo steps: {}	열린 프로젝트에는 자체 실행 취소 단계 수가 있습니다: {}
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	프로젝트의 라이브러리 항목을 찾는 순서 있는 표준, 종류별 목록, 그리고 각 항목의 표준과 고정
 The page belongs to a switched-off option – read only	이 페이지는 비활성 옵션에 속합니다 – 읽기 전용
 The page has changed	페이지가 변경되었습니다
 The page keeps this grid size; the other pages use yours	이 페이지는 이 그리드 크기를 유지하고, 다른 페이지는 사용자의 크기를 사용합니다
@@ -3045,6 +3060,7 @@ The project keeps its revision of this item: unpin it to take the source's	프�
 The project server does not answer: changes are not saved on it until the connection is back	프로젝트 서버가 응답하지 않습니다: 연결이 돌아올 때까지 변경 사항이 서버에 저장되지 않습니다
 The project server has confirmed no save of this session yet	프로젝트 서버가 이 세션의 저장을 아직 확인하지 않았습니다
 The project server {} could not open {}.	프로젝트 서버 {}에서 {}을(를) 열 수 없습니다.
+The project's list; a change here gives the kind a list of its own.	프로젝트 목록입니다. 여기서 변경하면 이 종류에 자체 목록이 생깁니다.
 The project's own page templates as a file	프로젝트 고유 페이지 템플릿(파일)
 The project's own title blocks	프로젝트 고유 표제란
 The project's own title blocks and report schemes	프로젝트 고유 표제란 및 보고서 스키마
@@ -3223,6 +3239,7 @@ Use as my default	내 기본값으로 사용
 Use as project default	프로젝트 기본값으로 사용
 Use for all pages	모든 페이지에 사용
 Use key	키 사용
+Use the project's list	프로젝트 목록 사용
 Use the title bar of the system	시스템 제목 표시줄 사용
 Used	사용됨
 Used by {} pages	페이지 {}개에서 사용
@@ -3397,11 +3414,13 @@ Zoom in in the 3D view (held)	3D 보기 확대(누른 채로)
 Zoom out in the 3D view (held)	3D 보기 축소(누른 채로)
 all	모두
 all cards	모든 카드
+all kinds without a list of their own	자체 목록이 없는 모든 종류
 all lines	모든 줄
 all, or e.g. -X*, -W1	모두, 또는 예: -X*, -W1
 all, or e.g. K, Q	모두 또는 예: K, Q
 along z	z 방향
 always	항상
+always last	항상 마지막
 any	제한 없음
 both ends	양쪽 끝
 built-in	기본 제공
@@ -3466,6 +3485,7 @@ no answer	응답 없음
 no electrical data of the module	모듈의 전기 데이터 없음
 no valid levels	유효한 층 없음
 no wires	전선 없음
+none (pinned to {})	없음 ({}에 고정됨)
 not defined	정의되지 않음
 not in the P&ID	P&ID에 없음
 not in the library	라이브러리에 없음
@@ -3523,6 +3543,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{}(잠금: {})
 {} (no such device)	{} (장치가 없음)
 {} (not placed in the layout)	{} (레이아웃에 배치되지 않음)
+{} (own list)	{} (자체 목록)
+{} (pinned to {}, which does not have it)	{} ({}에 고정됨, 거기에 없음)
+{} (pinned)	{} (고정됨)
 {} (profile of the standard {})	{} (표준 {}의 프로필)
 {} (project server, revision {})	{}(프로젝트 서버, 개정 {})
 {} (revision {})	{}(개정 {})
@@ -3541,6 +3564,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	주소 {}개 변경됨
 {} air-termination rods	피뢰침 {}개
 {} already exists on the project server.	{}이(가) 프로젝트 서버에 이미 있습니다.
+{} and the shipped symbols	{} 및 제공된 심볼
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{}은(는) 모두 프로젝트 파일이 아닙니다: 열려면 프로젝트 파일(.oec, .oecz)을 놓으세요. 폴더는 파일 › 열기로 엽니다
 {} are not projects: drop a project file or folder to open one	{}은(는) 모두 프로젝트가 아닙니다: 열려면 프로젝트 파일이나 폴더를 놓으세요
 {} at {}, {}	{} {}, {}
@@ -3738,6 +3762,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	전선 {}개, {} – {} mm
 {} {} is led through its control points: {} mm	{} {}이(가) 경유점을 지남: {} mm
 {} {} of building {}	건물 {2}의 {0} {1}
+{} {}: {} instead of {}	{} {}: {} ({} 대신)
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} ({} 대신), 보고서 블록 {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} ({} 대신), 페이지 {}
 {} °C (max. {} °C)	{} °C(최대 {} °C)
 {} °C (max.)	{} °C(최대)
 {} × {} = {}, {}	{} × {} = {}, {}

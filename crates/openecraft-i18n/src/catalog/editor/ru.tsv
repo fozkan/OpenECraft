@@ -142,6 +142,7 @@ Actuators on the door	Органы управления на двери
 Add a command	Добавить команду
 Add a level	Добавить уровень
 Add a spare terminal	Добавить резервную клемму
+Add a standard	Добавить стандарт
 Add a target language to translate the project texts.	Добавьте целевой язык, чтобы переводить тексты проекта.
 Add an AI service	Добавить ИИ-службу
 Add control point	Добавить опорную точку
@@ -238,6 +239,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Оценка для подбора вентиляторов и холодильных агрегатов (линейный тепловой баланс), а не проверка превышения температуры по IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Вход или выход остаётся таким, каким задан, пока его не освободят, в том числе щелчком по его символу на листе; переменная программы записывается один раз.
 An interruption point can have its own in its property Cross reference text	Точка разрыва может иметь собственный текст в свойстве Текст перекрёстной ссылки
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Элемент берётся из первого стандарта, в котором он есть, вплоть до General. Перетащите стандарт, чтобы изменить порядок списка.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Старый чертёж как графика на новом листе схемы (линии, дуги, тексты, блоки)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Открытый электротехнический САПР-редактор в духе EPLAN Electric P8.
 Another gesture for the same function	Ещё один жест для той же функции
@@ -1089,6 +1091,7 @@ Fill and stroke	Заливка и обводка
 Fill:	Заливка:
 Filled	С заливкой
 Filled arrow	Залитая стрелка
+Filter by kind, key or standard	Фильтр по виду, ключу или стандарту
 Filter…	Фильтр…
 Find	Найти
 Find a command	Найти команду
@@ -1102,6 +1105,7 @@ Fine	Точное
 Finish a wire, polyline, polygon or wall	Завершить провод, полилинию, многоугольник или стену
 Finish or cancel the drawing, then back to selecting	Завершить или отменить рисование и вернуться к выбору
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершённые изменения проекта, открытого с сервера проектов, сохраняются на нём сами; незавершённый ввод сохраняется после его завершения. Блокировки остаются. Сохранить (Ctrl+S) по-прежнему сохраняет сразу.
+First of the list	Первый из списка
 First row	Первая строка
 First value	Первое значение
 Fit all plastic covers	Установить все пластиковые крышки
@@ -1137,6 +1141,7 @@ Formula	Формула
 Formulas	Формулы
 Form…	Форма…
 Forward	Прямое вращение
+Found in	Найдено в
 Frame of all pages that do not choose one	Рамка всех листов, для которых она не выбрана
 Free air	Открытая прокладка
 Free air factor	Коэффициент открытой прокладки
@@ -1420,6 +1425,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Метка, текст функции и свойства принадлежат функции; их изменение здесь изменяет функцию.
 Its middle band is half as wide; a wider route is an open area or several routes	Его средняя полоса вдвое уже; более широкий путь — это открытая зона или несколько путей
 Its middle in the floor plan of the room	Его середина в плане помещения
+Its newer items are offered	Его более новые элементы предлагаются
+Its newer items are taken without asking	Его более новые элементы принимаются без вопроса
 Its pages and subsections go to the section above	Его листы и подразделы переходят в родительский раздел
 Its pages replace the pages taken out	Его листы заменяют вынесенные
 Its wires take their values from the potential or the project default again	Его провода снова получают значения от потенциала или значения проекта по умолчанию
@@ -1532,6 +1539,7 @@ Linked file	Связанный файл
 Linked to this request	Связано с этим запросом
 Links between buildings	Связи между зданиями
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Связывает электромагнитные клапаны с катушкой с тем же номером (-QM3 › -MB3) и копирует тексты функций
+List for	Список для
 List projects	Список проектов
 Listening on {}	Прослушивание {}
 Live	Под напряжением
@@ -1761,6 +1769,7 @@ New scheme	Новая схема
 New section	Новый раздел
 New shaft	Новая шахта
 New stair	Новая лестница
+New standard, e.g. acme	Новый стандарт, напр. acme
 New sub-page	Новый подлист
 New subsection	Новый подраздел
 New swing frame	Новая поворотная рама
@@ -2134,6 +2143,7 @@ Picture of	Изображение из
 Pictures of the symbol	Изображения символа
 Pie of a circle: centre, start point and end point	Сектор круга: центр, начальная точка и конечная точка
 Pin to the top of the list	Закрепить вверху списка
+Pin to {}	Закрепить за {}
 Pin-out	Распиновка
 Pinned at the project's revision	Закреплено на ревизии проекта
 Pipe run	Трасса трубопровода
@@ -2346,6 +2356,7 @@ Release without saving	Снять блокировку без сохранени
 Release: lock all pages	Выпуск: заблокировать все листы
 Released on {}	Выпущена {}
 Released page – read only	Выпущенный лист – только чтение
+Released pages drawn otherwise now: {}	Выпущенные страницы, которые теперь рисуются иначе: {}
 Released pages in it keep their names	Выпущенные листы в нём сохраняют свои имена
 Released pages keep their name.	Выпущенные листы сохраняют своё имя.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Выпущенные ревизии, контрольные точки, комментарии, пометки, согласования и запросы на изменение оригинала. Без них копия начинается как новый проект.
@@ -2382,6 +2393,7 @@ Remove {}	Удалить: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Удалить {} из браузера? Хранящаяся там копия будет удалена вместе с внесёнными в неё изменениями; это нельзя отменить.
 Remove {} old marks	Удалить старые отметки ({})
 Removes the definitions no page or device uses	Удаляет определения, которые не используются ни одним листом или устройством
+Removes the list of this kind: its items are looked up in the project's list again	Удаляет список этого вида: его элементы снова ищутся в списке проекта
 Removes the mounting plane with everything mounted on it	Удаляет монтажную плоскость со всем, что на ней смонтировано
 Removes the option; its content stays in the project	Удаляет опцию; её содержимое остаётся в проекте
 Removes the point	Удаляет точку
@@ -2831,6 +2843,7 @@ Standard form of the report	Стандартная форма отчёта
 Standard size	Стандартный размер
 Standard symbols	Стандартные символы
 Standard workspaces	Стандартные рабочие пространства
+Standards of the project, first match first: {}	Стандарты проекта, первое совпадение первым: {}
 Standing	Стоя
 Standoff height	Высота стоек
 Star a command in Plugin commands to pin it here	Отметьте команду звёздочкой в окне «Команды плагинов», чтобы закрепить её здесь
@@ -2931,6 +2944,7 @@ Take off all plastic covers	Снять все пластиковые крышк�
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Снять пластиковые крышки всех полей сеток полей каждого шкафа: видны рамы, рейки и проводка за ними; повторно, чтобы установить все
 Take out a subproject	Вынести подпроект
 Take out of the building	Вывести из здания
+Take out of the list (its items stay)	Убрать из списка (его элементы остаются)
 Take out {} pages…	Вынести листы ({})…
 Take over again	Перенять снова
 Take over cut lengths	Принять длины отрезков
@@ -3091,6 +3105,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Открытый проект – локальная копия восстановления. Его изменения не сохранены на сервере проектов; перед открытием общего проекта вы решаете, сохранить их локально или отбросить.
 The open project keeps its own number of undo steps: {}	Открытый проект хранит собственное число шагов отмены: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Открытый символ содержит объекты: импортировать чертёж как новый символ или добавить его к открытому символу?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядоченные стандарты, в которых ищутся элементы библиотеки проекта, списки отдельных видов и каждый элемент с его стандартом и закреплением
 The page belongs to a switched-off option – read only	Лист относится к отключённой опции – только чтение
 The page has changed	Страница изменилась
 The page keeps this grid size; the other pages use yours	Лист сохраняет этот шаг сетки; остальные листы используют ваш
@@ -3147,6 +3162,7 @@ The project of the last session is now kept in the browser's file system.	Про
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проектов не отвечает: изменения не сохраняются на нём, пока соединение не восстановится
 The project server has confirmed no save of this session yet	Сервер проектов ещё не подтвердил ни одного сохранения в этом сеансе
 The project server {} could not open {}.	Сервер проектов {} не смог открыть {}.
+The project's list; a change here gives the kind a list of its own.	Список проекта; изменение здесь даёт виду собственный список.
 The project's own page templates as a file	Собственные шаблоны листов проекта в виде файла
 The project's own title blocks	Собственные основные надписи проекта
 The project's own title blocks and report schemes	Собственные основные надписи и схемы отчётов проекта
@@ -3328,6 +3344,7 @@ Use as my default	Использовать как моё значение по �
 Use as project default	Использовать по умолчанию для проекта
 Use for all pages	Использовать для всех листов
 Use key	Использовать ключ
+Use the project's list	Использовать список проекта
 Use the title bar of the system	Использовать заголовок окна системы
 Used	Используется
 Used by {} pages	Используется листами: {}
@@ -3507,11 +3524,13 @@ Zoom in in the 3D view (held)	Приблизить 3D-вид (удерживат
 Zoom out in the 3D view (held)	Отдалить 3D-вид (удерживать)
 all	все
 all cards	все платы
+all kinds without a list of their own	все виды без собственного списка
 all lines	все строки
 all, or e.g. -X*, -W1	все или, например, -X*, -W1
 all, or e.g. K, Q	все или, например, K, Q
 along z	вдоль z
 always	всегда
+always last	всегда последний
 any	любое
 both ends	оба конца
 built-in	встроенное
@@ -3578,6 +3597,7 @@ no electrical data of the module	нет электрических данных 
 no rooms	нет помещений
 no valid levels	нет допустимых уровней
 no wires	нет проводов
+none (pinned to {})	нет (закреплён за {})
 not defined	не определено
 not in the P&ID	нет на P&ID
 not in the library	нет в библиотеке
@@ -3638,6 +3658,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (заблокировано пользователем {})
 {} (no such device)	{} (нет такого устройства)
 {} (not placed in the layout)	{} (не размещено в компоновке)
+{} (own list)	{} (собственный список)
+{} (pinned to {}, which does not have it)	{} (закреплён за {}, в котором его нет)
+{} (pinned)	{} (закреплён)
 {} (profile of the standard {})	{} (профиль стандарта {})
 {} (project server, revision {})	{} (сервер проектов, ревизия {})
 {} (revision {})	{} (ревизия {})
@@ -3656,6 +3679,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	Изменено адресов: {}
 {} air-termination rods	Молниеприёмных стержней: {}
 {} already exists on the project server.	{} уже существует на сервере проектов.
+{} and the shipped symbols	{} и поставляемые символы
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} не являются файлами проекта: перетащите файл проекта (.oec, .oecz), чтобы открыть его; папка открывается через Файл › Открыть
 {} are not projects: drop a project file or folder to open one	{} не являются проектами: перетащите файл или папку проекта, чтобы открыть его
 {} at {}, {}	{} в {}, {}
@@ -3863,6 +3887,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	Проводов: {}, {} – {} мм
 {} {} is led through its control points: {} mm	{} {} проходит через свои опорные точки: {} мм
 {} {} of building {}	{} {} здания {}
+{} {}: {} instead of {}	{} {}: {} вместо {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} вместо {}, в блоках отчётов {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} вместо {}, на страницах {}
 {} °C (max. {} °C)	{} °C (макс. {} °C)
 {} °C (max.)	{} °C (макс.)
 {} × {} = {}, {}	{} × {} = {}, {}

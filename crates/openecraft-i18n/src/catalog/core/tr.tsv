@@ -1021,7 +1021,6 @@ Item number {} of function definition {} names {} connection points, the definit
 Item number {} of symbol {} does not fit the numbering scheme of symbols	{1} sembolünün {0} öğe numarası sembollerin numaralandırma şemasına uymuyor
 Item number {} of symbol {} names {} connection points, the symbol has {}	{1} sembolünün {0} öğe numarası {2} bağlantı noktası belirtiyor, sembolün {3} noktası var
 Item numbers of the project's symbols and function definitions	Projenin sembollerinin ve fonksiyon tanımlarının öğe numaraları
-Items	Öğeler
 Items from standards further down the list	Listede daha aşağıdaki standartlardan öğeler
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule

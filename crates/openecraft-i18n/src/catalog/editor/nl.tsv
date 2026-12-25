@@ -142,6 +142,7 @@ Actuators on the door	Bedieningselementen in de deur
 Add a command	Een opdracht toevoegen
 Add a level	Niveau toevoegen
 Add a spare terminal	Reserveklem toevoegen
+Add a standard	Norm toevoegen
 Add a target language to translate the project texts.	Voeg een doeltaal toe om de projectteksten te vertalen.
 Add an AI service	AI-dienst toevoegen
 Add control point	Steunpunt toevoegen
@@ -238,6 +239,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Een schatting voor het dimensioneren van ventilatoren en koelaggregaten (lineaire warmtebalans), niet de verificatie van de temperatuurstijging volgens IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Een ingang of uitgang blijft zoals hij is ingesteld totdat hij wordt vrijgegeven, ook met een klik op zijn symbool op de pagina; een variabele van het programma wordt één keer geschreven.
 An interruption point can have its own in its property Cross reference text	Een onderbrekingspunt kan een eigen tekst hebben in zijn eigenschap Kruisverwijzingstekst
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Een item komt uit de eerste norm die het heeft, tot aan General. Sleep een norm om de lijst te herschikken.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Een oude tekening als grafiek op een nieuwe schemapagina (lijnen, bogen, teksten, blokken)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Een open elektrische CAE-editor in de geest van EPLAN Electric P8.
 Another gesture for the same function	Nog een gebaar voor dezelfde functie
@@ -1090,6 +1092,7 @@ Fill and stroke	Vulling en streek
 Fill:	Vulling:
 Filled	Gevuld
 Filled arrow	Gevulde pijl
+Filter by kind, key or standard	Filteren op soort, sleutel of norm
 Filter…	Filter…
 Find	Zoeken
 Find a command	Een opdracht zoeken
@@ -1103,6 +1106,7 @@ Fine	Fijn
 Finish a wire, polyline, polygon or wall	Een draad, polylijn, veelhoek of wand afronden
 Finish or cancel the drawing, then back to selecting	Tekenen afronden of annuleren, daarna terug naar selecteren
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Voltooide wijzigingen van een project dat van de projectserver is geopend, worden daar vanzelf opgeslagen; lopende invoer wordt opgeslagen zodra die is voltooid. Vergrendelingen blijven behouden. Opslaan (Ctrl+S) slaat nog steeds direct op.
+First of the list	Eerste van de lijst
 First row	Eerste rij
 First value	Eerste waarde
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
@@ -1138,6 +1142,7 @@ Formula	Formule
 Formulas	Formules
 Form…	Formulier…
 Forward	Rechtsom
+Found in	Gevonden in
 Frame of all pages that do not choose one	Kader van alle pagina's die er geen kiezen
 Free air	Vrij in de lucht
 Free air factor	Factor vrij in de lucht
@@ -1421,6 +1426,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Label, functietekst en eigenschappen zijn die van de functie; hier wijzigen wijzigt de functie.
 Its middle band is half as wide; a wider route is an open area or several routes	Zijn middenband is half zo breed; een bredere route is een open ruimte of meerdere routes
 Its middle in the floor plan of the room	Zijn midden in de plattegrond van de ruimte
+Its newer items are offered	De nieuwere items worden aangeboden
+Its newer items are taken without asking	De nieuwere items worden zonder vragen overgenomen
 Its pages and subsections go to the section above	De pagina's en subsecties gaan naar de bovenliggende sectie
 Its pages replace the pages taken out	De pagina's ervan vervangen de afgesplitste pagina's
 Its wires take their values from the potential or the project default again	De draden ervan nemen hun waarden weer over van de potentiaal of de projectstandaard
@@ -1533,6 +1540,7 @@ Linked file	Gekoppeld bestand
 Linked to this request	Gekoppeld aan dit verzoek
 Links between buildings	Verbindingen tussen gebouwen
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Koppelt magneetventielen aan de spoel met hetzelfde nummer (-QM3 › -MB3) en kopieert functieteksten
+List for	Lijst voor
 List projects	Projecten weergeven
 Listening on {}	Luistert op {}
 Live	Onder spanning
@@ -1762,6 +1770,7 @@ New scheme	Nieuw schema
 New section	Nieuwe sectie
 New shaft	Nieuwe schacht
 New stair	Nieuwe trap
+New standard, e.g. acme	Nieuwe norm, bijv. acme
 New sub-page	Nieuwe subpagina
 New subsection	Nieuwe subsectie
 New swing frame	Nieuw zwenkframe
@@ -2135,6 +2144,7 @@ Picture of	Afbeelding van
 Pictures of the symbol	Afbeeldingen van het symbool
 Pie of a circle: centre, start point and end point	Cirkelsector: middelpunt, beginpunt en eindpunt
 Pin to the top of the list	Bovenaan de lijst vastmaken
+Pin to {}	Vastzetten op {}
 Pin-out	Pinbezetting
 Pinned at the project's revision	Vastgezet op de revisie van het project
 Pipe run	Leidingtracé
@@ -2347,6 +2357,7 @@ Release without saving	Vrijgeven zonder opslaan
 Release: lock all pages	Vrijgeven: alle pagina's vergrendelen
 Released on {}	Uitgebracht op {}
 Released page – read only	Vrijgegeven pagina – alleen-lezen
+Released pages drawn otherwise now: {}	Vrijgegeven pagina's die nu anders worden getekend: {}
 Released pages in it keep their names	Vrijgegeven pagina's erin behouden hun naam
 Released pages keep their name.	Vrijgegeven pagina's behouden hun naam.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Vrijgegeven revisies, controlepunten, opmerkingen, markeringen, goedkeuringen en wijzigingsverzoeken van het origineel. Zonder deze begint de kopie als een nieuw project.
@@ -2383,6 +2394,7 @@ Remove {}	{} verwijderen
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} uit de browser verwijderen? De kopie die daar wordt bewaard, wordt verwijderd met de wijzigingen erin; dit kan niet ongedaan worden gemaakt.
 Remove {} old marks	{} oude markeringen verwijderen
 Removes the definitions no page or device uses	Verwijdert de definities die door geen enkele pagina of geen enkel apparaat worden gebruikt
+Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
 Removes the mounting plane with everything mounted on it	Verwijdert het montagevlak met alles wat erop gemonteerd is
 Removes the option; its content stays in the project	Verwijdert de optie; de inhoud ervan blijft in het project
 Removes the point	Verwijdert het punt
@@ -2832,6 +2844,7 @@ Standard form of the report	Standaardformulier van het rapport
 Standard size	Standaardformaat
 Standard symbols	Standaardsymbolen
 Standard workspaces	Standaardwerkruimten
+Standards of the project, first match first: {}	Normen van het project, eerste treffer eerst: {}
 Standing	Staand
 Standoff height	Afstandshoogte
 Star a command in Plugin commands to pin it here	Markeer een opdracht met de ster in Pluginopdrachten om hem hier vast te zetten
@@ -2932,6 +2945,7 @@ Take off all plastic covers	Alle kunststof afdekkingen afnemen
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	De kunststof afdekkingen van alle velden van de veldrasters van elke kast eraf halen: de frames, de rails en de bedrading erachter zijn te zien; opnieuw om ze allemaal terug te plaatsen
 Take out a subproject	Deelproject afsplitsen
 Take out of the building	Uit het gebouw halen
+Take out of the list (its items stay)	Uit de lijst halen (de items blijven)
 Take out {} pages…	{} pagina's afsplitsen…
 Take over again	Opnieuw overnemen
 Take over cut lengths	Snijlengten overnemen
@@ -3092,6 +3106,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Het geopende project is een lokale herstelkopie. De wijzigingen ervan zijn niet op de projectserver opgeslagen; voordat het gedeelde project opent, beslist u of u ze lokaal opslaat of verwerpt.
 The open project keeps its own number of undo steps: {}	Het geopende project heeft een eigen aantal ongedaanmaakstappen: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Het geopende symbool bevat objecten: de tekening als nieuw symbool importeren of aan het geopende symbool toevoegen?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De geordende normen waarin de bibliotheekitems van het project worden gezocht, de lijsten van afzonderlijke soorten en elk item met zijn norm en vastzetting
 The page belongs to a switched-off option – read only	De pagina hoort bij een uitgeschakelde optie – alleen-lezen
 The page has changed	De pagina is gewijzigd
 The page keeps this grid size; the other pages use yours	De pagina bewaart deze rastergrootte; de andere pagina's gebruiken die van jou
@@ -3148,6 +3163,7 @@ The project of the last session is now kept in the browser's file system.	Het pr
 The project server does not answer: changes are not saved on it until the connection is back	De projectserver antwoordt niet: wijzigingen worden daar pas opgeslagen als de verbinding terug is
 The project server has confirmed no save of this session yet	De projectserver heeft nog geen opslag van deze sessie bevestigd
 The project server {} could not open {}.	De projectserver {} kon {} niet openen.
+The project's list; a change here gives the kind a list of its own.	De lijst van het project; een wijziging hier geeft de soort een eigen lijst.
 The project's own page templates as a file	De eigen paginasjablonen van het project als bestand
 The project's own title blocks	De eigen titelblokken van het project
 The project's own title blocks and report schemes	De eigen titelblokken en rapportschema's van het project
@@ -3329,6 +3345,7 @@ Use as my default	Als mijn standaard gebruiken
 Use as project default	Als projectstandaard gebruiken
 Use for all pages	Voor alle pagina's gebruiken
 Use key	Sleutel gebruiken
+Use the project's list	Lijst van het project gebruiken
 Use the title bar of the system	Titelbalk van het systeem gebruiken
 Used	Gebruikt
 Used by {} pages	Gebruikt door {} pagina's
@@ -3508,11 +3525,13 @@ Zoom in in the 3D view (held)	Inzoomen in de 3D-weergave (ingedrukt houden)
 Zoom out in the 3D view (held)	Uitzoomen in de 3D-weergave (ingedrukt houden)
 all	alle
 all cards	alle kaarten
+all kinds without a list of their own	alle soorten zonder eigen lijst
 all lines	alle regels
 all, or e.g. -X*, -W1	alle, of bijv. -X*, -W1
 all, or e.g. K, Q	alle, of bijv. K, Q
 along z	langs z
 always	altijd
+always last	altijd als laatste
 any	willekeurig
 both ends	beide einden
 built-in	ingebouwd
@@ -3579,6 +3598,7 @@ no electrical data of the module	geen elektrische gegevens van de module
 no rooms	geen ruimten
 no valid levels	geen geldige verdiepingen
 no wires	geen draden
+none (pinned to {})	geen (vastgezet op {})
 not defined	niet gedefinieerd
 not in the P&ID	niet in het P&ID
 not in the library	niet in de bibliotheek
@@ -3639,6 +3659,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (vergrendeld door {})
 {} (no such device)	{} (apparaat bestaat niet)
 {} (not placed in the layout)	{} (niet in de opbouw geplaatst)
+{} (own list)	{} (eigen lijst)
+{} (pinned to {}, which does not have it)	{} (vastgezet op {}, die het niet heeft)
+{} (pinned)	{} (vastgezet)
 {} (profile of the standard {})	{} (profiel van norm {})
 {} (project server, revision {})	{} (projectserver, revisie {})
 {} (revision {})	{} (revisie {})
@@ -3657,6 +3680,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} adressen gewijzigd
 {} air-termination rods	{} opvangstaven
 {} already exists on the project server.	{} bestaat al op de projectserver.
+{} and the shipped symbols	{} en de meegeleverde symbolen
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} zijn geen projectbestanden: zet een projectbestand (.oec, .oecz) neer om het te openen; een map opent met Bestand › Openen
 {} are not projects: drop a project file or folder to open one	{} zijn geen projecten: zet een projectbestand of -map neer om het te openen
 {} at {}, {}	{} om {}, {}
@@ -3864,6 +3888,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} draden, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} loopt via zijn steunpunten: {} mm
 {} {} of building {}	{} {} van gebouw {}
+{} {}: {} instead of {}	{} {}: {} in plaats van {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} in plaats van {}, in de rapportblokken {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} in plaats van {}, op de pagina's {}
 {} °C (max. {} °C)	{} °C (max. {} °C)
 {} °C (max.)	{} °C (max.)
 {} × {} = {}, {}	{} × {} = {}, {}

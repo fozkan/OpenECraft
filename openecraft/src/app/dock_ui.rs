@@ -468,6 +468,7 @@ impl App {
                 }
             }
             T::LibraryItems => super::library_items_ui::library_items_pane(&self.session, &mut self.library_items, ui),
+            T::Standards => super::standards_ui::standards_pane(&mut self.session, &self.plugins, &mut self.standards_ui, ui),
             T::ImportPreview => {
                 let out = super::import_preview_ui::import_preview_pane(&mut self.session, &mut self.import_preview, ui);
                 let ctx = ui.ctx().clone();

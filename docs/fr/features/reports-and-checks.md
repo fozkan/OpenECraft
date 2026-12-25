@@ -335,7 +335,7 @@ vérification *Appareils et points de connexion*.
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, cartouches,
 formulaires, schémas et définitions de rapport, macros 3D, modèles de page, sa table de styles de tracé, ses tables de
 remplacement globales, schémas de repérage, schémas d'importation et profils d'exportation dans une liste ordonnée de normes placées
-avant General (`set_standards`) : avec la norme du client en tête, une page qui nomme le
+avant General (volet *Normes* ou `set_standards`) : avec la norme du client en tête, une page qui nomme le
 cartouche `Client` est dessinée avec celui du client, aussi dans le PDF, et une nomenclature montre les
 colonnes du formulaire du client. Les schémas sont trouvés par rapport et par nom : `Compact` de la liste des
 appareils et `Compact` de la nomenclature sont deux schémas. Une définition de rapport que seule une norme a

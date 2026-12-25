@@ -117,6 +117,8 @@ pub enum ToolPane {
     Forms,
     /// The library items of the project with their hashes and revisions.
     LibraryItems,
+    /// The ordered standards of the project and the standard of every library item (roadmap 3.6).
+    Standards,
     ReportBlocks,
     /// The report designer: report definitions of the project (roadmap 3.20).
     ReportDesigner,
@@ -145,7 +147,7 @@ pub enum ToolPane {
 
 impl ToolPane {
     #[cfg(test)]
-    pub const ALL: [ToolPane; 55] = [
+    pub const ALL: [ToolPane; 56] = [
         ToolPane::Start,
         ToolPane::Help,
         ToolPane::Reports,
@@ -185,6 +187,7 @@ impl ToolPane {
         ToolPane::BulkReplace,
         ToolPane::Forms,
         ToolPane::LibraryItems,
+        ToolPane::Standards,
         ToolPane::ReportBlocks,
         ToolPane::ReportDesigner,
         ToolPane::Parts,
@@ -220,7 +223,7 @@ impl ToolPane {
     pub fn window_size(self) -> [f32; 2] {
         use ToolPane as T;
         match self {
-            T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Parts | T::DataPortal => [960.0, 640.0],
+            T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::ReplayConflicts | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::BulkReplace | T::Forms | T::LibraryItems | T::Standards | T::Parts | T::DataPortal => [960.0, 640.0],
             T::Help | T::Potentials | T::ConnectionClasses | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
@@ -635,7 +638,7 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
             tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
         ),
         (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::Branches, T::ProjectServer, T::Vault])),
-        (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
+        (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Standards, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
         (tr_const!("Plugins"), tools(&[T::PluginCommands, T::PluginPanes, T::Plugins])),
         (tr_const!("Help"), tools(&[T::Start, T::Help])),
     ]

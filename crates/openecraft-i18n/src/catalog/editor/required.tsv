@@ -220,6 +220,7 @@ Add New	Neu hinzufügen	Ajouter	Añadir nuevo
 Add a command	Befehl hinzufügen	Ajouter une commande	Añadir un comando
 Add a level	Ebene hinzufügen	Ajouter un niveau	Añadir un nivel
 Add a spare terminal	Reserveklemme hinzufügen	Ajouter une borne de réserve	Añadir un borne de reserva
+Add a standard	Norm hinzufügen	Ajouter une norme	Añadir una norma
 Add a target language to translate the project texts.	Fügen Sie eine Zielsprache hinzu, um die Projekttexte zu übersetzen.	Ajoutez une langue cible pour traduire les textes du projet.	Añada un idioma de destino para traducir los textos del proyecto.
 Add an AI service	KI-Dienst hinzufügen	Ajouter un service IA	Añadir un servicio de IA
 Add column	Spalte hinzufügen	Ajouter une colonne	Añadir columna
@@ -350,6 +351,7 @@ An estimate for sizing fans and coolers (linear heat balance), not the temperatu
 An expression of the format language over value, the text of the column, e.g. \"-\" & upper(value); empty: the text as it is	Ein Ausdruck der Formatsprache über value, den Text der Spalte, z. B. \"-\" & upper(value); leer: der Text, wie er ist	Une expression du langage de format sur value, le texte de la colonne, par ex. \"-\" & upper(value) ; vide : le texte tel quel	Una expresión del lenguaje de formato sobre value, el texto de la columna, p. ej. \"-\" & upper(value); vacío: el texto tal cual
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Ein Ein- oder Ausgang bleibt, wie er gesetzt ist, bis er freigegeben wird, auch mit einem Klick auf sein Symbol auf der Seite; eine Variable des Programms wird einmal geschrieben.	Une entrée ou une sortie reste comme elle est réglée jusqu'à ce qu'elle soit libérée, aussi par un clic sur son symbole sur la page ; une variable du programme est écrite une fois.	Una entrada o salida queda como se fija hasta que se libera, también con un clic en su símbolo en la página; una variable del programa se escribe una vez.
 An interruption point can have its own in its property Cross reference text	Ein Unterbrechungspunkt kann einen eigenen in seiner Eigenschaft Querverweistext haben	Un point d'interruption peut avoir le sien dans sa propriété Texte du renvoi	Un punto de interrupción puede tener el suyo en su propiedad Texto de la referencia cruzada
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Ein Element kommt aus der ersten Norm, die es hat, bis hinunter zu General. Ziehen Sie eine Norm, um die Liste umzuordnen.	Un élément vient de la première norme qui le contient, jusqu'à General. Faites glisser une norme pour réordonner la liste.	Un elemento se toma de la primera norma que lo tiene, hasta General. Arrastre una norma para reordenar la lista.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Eine alte Zeichnung als Grafik auf einer neuen Schaltplanseite (Linien, Bögen, Texte, Blöcke)	Un ancien dessin comme graphique sur une nouvelle page de schéma (lignes, arcs, textes, blocs)	Un dibujo antiguo como gráfico en una nueva página de esquema (líneas, arcos, textos, bloques)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Ein offener Elektro-CAE-Editor im Sinne von EPLAN Electric P8.	Un éditeur CAO électrique ouvert dans l'esprit d'EPLAN Electric P8.	Un editor CAE eléctrico abierto al estilo de EPLAN Electric P8.
 Analysing the project	Das Projekt wird analysiert	Analyse du projet	Analizando el proyecto
@@ -1513,6 +1515,7 @@ Fill:	Füllung:	Fond :	Relleno:
 Filled	Gefüllt	Rempli	Relleno
 Filled arrow	Gefüllter Pfeil	Flèche pleine	Flecha rellena
 Filter by kind, key or hash	Nach Art, Schlüssel oder Hash filtern	Filtrer par type, clé ou hash	Filtrar por tipo, clave o hash
+Filter by kind, key or standard	Nach Art, Schlüssel oder Norm filtern	Filtrer par type, clé ou norme	Filtrar por tipo, clave o norma
 Filter…	Filter …	Filtre…	Filtro…
 Find	Suchen	Rechercher	Buscar
 Find a command	Befehl suchen	Rechercher une commande	Buscar un comando
@@ -1530,6 +1533,7 @@ Finish a wire, polyline, polygon or wall	Verbindung, Polylinie, Polygon oder Wan
 Finish or cancel the drawing, then back to selecting	Zeichnen abschließen oder abbrechen, dann zurück zum Auswählen	Terminer ou annuler le dessin, puis revenir à la sélection	Terminar o cancelar el dibujo y volver a seleccionar
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Abgeschlossene Änderungen eines vom Projektserver geöffneten Projekts werden von selbst dort gespeichert; laufende Eingaben werden gespeichert, sobald sie abgeschlossen sind. Sperren bleiben erhalten. Speichern (Strg+S) speichert weiterhin sofort.	Les modifications terminées d'un projet ouvert depuis le serveur de projets y sont enregistrées d'elles-mêmes ; une saisie en cours est enregistrée une fois terminée. Les verrous sont conservés. Enregistrer (Ctrl+S) enregistre toujours immédiatement.	Los cambios terminados de un proyecto abierto desde el servidor de proyectos se guardan en él por sí solos; una entrada en curso se guarda cuando termina. Los bloqueos se conservan. Guardar (Ctrl+S) sigue guardando de inmediato.
 Finishing the sign-in changes on this device…	Änderungen an der Anmeldung auf diesem Gerät werden abgeschlossen…	Finalisation des modifications de connexion sur cet appareil…	Finalizando los cambios de inicio de sesión en este dispositivo…
+First of the list	Erste der Liste	Première de la liste	Primera de la lista
 First row	Erste Zeile	Première ligne	Primera fila
 First rung	Erste Sprosse	Premier barreau	Primer peldaño
 First value	Erster Wert	Première valeur	Primer valor
@@ -1594,6 +1598,7 @@ Formula	Formel	Formule	Fórmula
 Formulas	Formeln	Formules	Fórmulas
 Form…	Formular…	Formulaire…	Formulario…
 Forward	Rechtslauf	Marche avant	Marcha directa
+Found in	Gefunden in	Trouvé dans	Encontrado en
 Found in the file	In der Datei gefunden	Trouvé dans le fichier	Encontrado en el archivo
 Found: {} rooms, {} doors, {} windows	Erkannt: {} Räume, {} Türen, {} Fenster	Détecté : {} pièces, {} portes, {} fenêtres	Detectado: {} salas, {} puertas, {} ventanas
 Frame artwork: {} primitives	Rahmenzeichnung: {} Elemente	Dessin du cadre : {} primitives	Dibujo del marco: {} primitivas
@@ -1950,6 +1955,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Beschriftung, Funktionstext und Eigenschaften sind die der Funktion; eine Änderung hier ändert die Funktion.	Son libellé, son texte de fonction et ses propriétés sont ceux de la fonction ; les modifier ici modifie la fonction.	Su etiqueta, texto de función y propiedades son los de la función; al cambiarlos aquí se cambia la función.
 Its middle band is half as wide; a wider route is an open area or several routes	Sein Mittelstreifen ist halb so breit; ein breiterer Weg ist ein Antipanikbereich oder mehrere Wege	Sa bande centrale est moitié moins large ; un chemin plus large est une zone antipanique ou plusieurs chemins	Su banda central tiene la mitad de ancho; una ruta más ancha es una zona antipánico o varias rutas
 Its middle in the floor plan of the room	Ihre Mitte im Grundriss des Raums	Son centre dans le plan de la salle	Su centro en la planta de la sala
+Its newer items are offered	Ihre neueren Elemente werden angeboten	Ses éléments plus récents sont proposés	Sus elementos más nuevos se ofrecen
+Its newer items are taken without asking	Ihre neueren Elemente werden ohne Nachfrage übernommen	Ses éléments plus récents sont repris sans demander	Sus elementos más nuevos se toman sin preguntar
 Its pages and subsections go to the section above	Seine Seiten und Unterabschnitte kommen in den übergeordneten Abschnitt	Ses pages et sous-sections passent dans la section parente	Sus páginas y subsecciones pasan a la sección superior
 Its pages replace the pages taken out	Seine Seiten ersetzen die ausgelagerten Seiten	Ses pages remplacent les pages extraites	Sus páginas sustituyen a las páginas extraídas
 Its wires take their values from the potential or the project default again	Ihre Verbindungen übernehmen ihre Werte wieder vom Potenzial oder der Projektvorgabe	Ses fils reprennent leurs valeurs du potentiel ou de la valeur par défaut du projet	Sus cables vuelven a tomar sus valores del potencial o del valor por defecto del proyecto
@@ -2115,6 +2122,7 @@ Linked to this request	Mit diesem Antrag verknüpft	Lié à cette demande	Vincul
 Links between buildings	Verbindungen zwischen Gebäuden	Liaisons entre bâtiments	Enlaces entre edificios
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Verknüpft Magnetventile mit der Spule gleicher Nummer (-QM3 › -MB3) und übernimmt Funktionstexte	Lie les électrodistributeurs à la bobine de même numéro (-QM3 › -MB3) et copie les textes de fonction	Vincula las electroválvulas con la bobina del mismo número (-QM3 › -MB3) y copia los textos de función
 List a warning per line instead of reconnecting moved devices	Je Linie eine Warnung auflisten, statt verschobene Geräte neu zu verbinden	Lister un avertissement par ligne au lieu de reconnecter les appareils déplacés	Listar una advertencia por línea en lugar de reconectar los aparatos movidos
+List for	Liste für	Liste pour	Lista para
 List it	Markieren (in der Vorschau auflisten)	Le marquer (lister dans l'aperçu)	Marcarlo (listar en la vista previa)
 List projects	Projekte auflisten	Lister les projets	Listar proyectos
 Listening on {}	Erreichbar unter {}	À l'écoute sur {}	Escuchando en {}
@@ -2403,6 +2411,7 @@ New scheme…	Neues Schema…	Nouveau schéma…	Nuevo esquema…
 New section	Neuer Abschnitt	Nouvelle section	Nueva sección
 New shaft	Neuer Schacht	Nouvelle gaine	Nuevo patinillo
 New stair	Neue Treppe	Nouvel escalier	Nueva escalera
+New standard, e.g. acme	Neue Norm, z. B. acme	Nouvelle norme, p. ex. acme	Norma nueva, p. ej. acme
 New sub-page	Neue Unterseite	Nouvelle sous-page	Nueva subpágina
 New subsection	Neuer Unterabschnitt	Nouvelle sous-section	Nueva subsección
 New swing frame	Neuer Schwenkrahmen	Nouveau cadre pivotant	Nuevo bastidor pivotante
@@ -2901,6 +2910,7 @@ Picture of	Bild von	Image de	Imagen de
 Pictures of the symbol	Bilder des Symbols	Images du symbole	Imágenes del símbolo
 Pie of a circle: centre, start point and end point	Kreissektor: Mittelpunkt, Startpunkt und Endpunkt	Secteur de cercle : centre, point de départ et point d'arrivée	Sector circular: centro, punto inicial y punto final
 Pin to the top of the list	Oben in der Liste anheften	Épingler en haut de la liste	Fijar al principio de la lista
+Pin to {}	An {} anheften	Épingler à {}	Fijar a {}
 Pin view	Anschlussansicht	Vue de connexions	Vista de conexiones
 Pin-out	Pinbelegung	Brochage	Asignación de pines
 Pinned	Angeheftet	Épinglés	Fijados
@@ -3198,6 +3208,7 @@ Released on {}	Veröffentlicht am {}	Publiée le {}	Publicada el {}
 Released page – read only	Freigegebene Seite – schreibgeschützt	Page validée – lecture seule	Página liberada – solo lectura
 Released page – unlock it in Project data › Revisions to change it	Freigegebene Seite – zum Ändern in Projektdaten › Revisionen entsperren	Page validée – déverrouillez-la dans Données de projet › Révisions pour la modifier	Página liberada – desbloquéela en Datos de proyecto › Revisiones para cambiarla
 Released pages	Freigegebene Seiten	Pages libérées	Páginas liberadas
+Released pages drawn otherwise now: {}	Freigegebene Seiten, die jetzt anders gezeichnet werden: {}	Pages validées dessinées autrement à présent : {}	Páginas liberadas que ahora se dibujan de otro modo: {}
 Released pages in it keep their names	Freigegebene Seiten darin behalten ihren Namen	Les pages validées qu'elle contient gardent leur nom	Las páginas liberadas que contiene conservan su nombre
 Released pages keep their name.	Freigegebene Seiten behalten ihren Namen.	Les pages validées gardent leur nom.	Las páginas liberadas conservan su nombre.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Freigegebene Revisionen, Zwischenstände, Kommentare, Markierungen, Freigaben und Änderungsanträge der Vorlage. Ohne sie beginnt die Kopie als neues Projekt.	Révisions validées, points de contrôle, commentaires, annotations, approbations et demandes de modification de l'original. Sans eux, la copie commence comme un nouveau projet.	Revisiones liberadas, puntos de control, comentarios, marcas, aprobaciones y solicitudes de cambio del original. Sin ellos, la copia empieza como proyecto nuevo.
@@ -3249,6 +3260,7 @@ Remove {} old marks	{} alte Markierungen entfernen	Supprimer {} anciennes marque
 Removed in the project	Im Projekt entfernt	Supprimé dans le projet	Eliminado en el proyecto
 Removed in the source	In der Quelle entfernt	Supprimé dans la source	Eliminado en el origen
 Removes the definitions no page or device uses	Entfernt die Definitionen, die keine Seite und kein Betriebsmittel verwendet	Supprime les définitions qu'aucune page ni aucun appareil n'utilise	Elimina las definiciones que ninguna página ni dispositivo usa
+Removes the list of this kind: its items are looked up in the project's list again	Entfernt die Liste dieser Art: Ihre Elemente werden wieder in der Liste des Projekts gesucht	Supprime la liste de ce type : ses éléments sont de nouveau cherchés dans la liste du projet	Quita la lista de este tipo: sus elementos se buscan de nuevo en la lista del proyecto
 Removes the mounting plane with everything mounted on it	Entfernt die Montageebene mit allem, was darauf montiert ist	Retire le plan de montage avec tout ce qui y est monté	Quita el plano de montaje con todo lo montado sobre él
 Removes the option; its content stays in the project	Entfernt die Option; ihr Inhalt bleibt im Projekt	Supprime l'option ; son contenu reste dans le projet	Quita la opción; su contenido permanece en el proyecto
 Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
@@ -3837,6 +3849,7 @@ Standard form of the report	Standardformular der Auswertung	Formulaire standard 
 Standard size	Standardgröße	Taille standard	Tamaño estándar
 Standard symbols	Standardsymbole	Symboles standard	Símbolos estándar
 Standard workspaces	Standard-Arbeitsbereiche	Espaces de travail standard	Espacios de trabajo estándar
+Standards of the project, first match first: {}	Normen des Projekts, erster Treffer zuerst: {}	Normes du projet, première correspondance d'abord : {}	Normas del proyecto, la primera coincidencia primero: {}
 Standing	Stehend	Debout	De pie
 Standoff height	Abstandshöhe	Hauteur d'entretoise	Altura del distanciador
 Star a command in Plugin commands to pin it here	Einen Befehl in Plugin-Befehle mit dem Stern markieren, um ihn hier anzuheften	Marquez une commande d'une étoile dans Commandes de plugin pour l'épingler ici	Marque un comando con la estrella en Comandos de plugin para fijarlo aquí
@@ -3971,6 +3984,7 @@ Take off all plastic covers	Alle Kunststoffabdeckungen abnehmen	Retirer tous les
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Die Kunststoffabdeckungen aller Felder der Feldraster jedes Gehäuses abnehmen: die Rahmen, die Schienen und die Verdrahtung dahinter werden sichtbar; erneut, um alle wieder anzubringen	Retirer les capots plastiques de tous les champs des grilles de champs de chaque enveloppe : les cadres, les rails et le câblage derrière eux sont visibles ; à nouveau pour tous les reposer	Quitar las cubiertas de plástico de todos los campos de las retículas de campos de cada envolvente: se ven los bastidores, los carriles y el cableado detrás de ellos; de nuevo para colocarlas todas
 Take out a subproject	Teilprojekt auslagern	Extraire un sous-projet	Extraer un subproyecto
 Take out of the building	Aus dem Gebäude nehmen	Retirer du bâtiment	Sacar del edificio
+Take out of the list (its items stay)	Aus der Liste nehmen (die Elemente bleiben)	Retirer de la liste (ses éléments restent)	Quitar de la lista (sus elementos se conservan)
 Take out {} pages…	{} Seiten auslagern…	Extraire {} pages…	Extraer {} páginas…
 Take over	Übernehmen	Reprendre	Adoptar
 Take over again	Wieder übernehmen	Reprendre	Volver a adoptar
@@ -4212,6 +4226,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Das geöffnete Projekt ist eine lokale Wiederherstellungskopie. Seine Änderungen sind nicht auf dem Projektserver gespeichert; bevor das gemeinsame Projekt öffnet, entscheiden Sie, ob Sie sie lokal speichern oder verwerfen.	Le projet ouvert est une copie de récupération locale. Ses modifications ne sont pas enregistrées sur le serveur de projets ; avant l'ouverture du projet partagé, vous décidez de les enregistrer en local ou de les abandonner.	El proyecto abierto es una copia de recuperación local. Sus cambios no están guardados en el servidor de proyectos; antes de abrir el proyecto compartido, usted decide si guardarlos localmente o descartarlos.
 The open project keeps its own number of undo steps: {}	Das geöffnete Projekt hat eine eigene Anzahl der Rückgängig-Schritte: {}	Le projet ouvert a son propre nombre d'étapes d'annulation : {}	El proyecto abierto tiene su propio número de pasos de deshacer: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Das geöffnete Symbol enthält Objekte: Zeichnung als neues Symbol importieren oder an das geöffnete Symbol anhängen?	Le symbole ouvert contient des objets : importer le dessin comme nouveau symbole ou l'ajouter au symbole ouvert ?	El símbolo abierto tiene objetos: ¿importar el dibujo como símbolo nuevo o añadirlo al símbolo abierto?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Die geordneten Normen, in denen die Bibliothekselemente des Projekts gesucht werden, die Listen einzelner Arten und jedes Element mit seiner Norm und Anheftung	Les normes ordonnées dans lesquelles les éléments de bibliothèque du projet sont cherchés, les listes de types particuliers et chaque élément avec sa norme et son épinglage	Las normas ordenadas en las que se buscan los elementos de biblioteca del proyecto, las listas de tipos concretos y cada elemento con su norma y su fijación
 The other computer shows the same code. Comparing it is optional.	Der andere Computer zeigt denselben Code. Ihn zu vergleichen ist freiwillig.	L'autre ordinateur affiche le même code. Le comparer est facultatif.	El otro equipo muestra el mismo código. Compararlo es opcional.
 The page belongs to a switched-off option – read only	Die Seite gehört zu einer ausgeschalteten Option – nur lesen	La page appartient à une option désactivée – lecture seule	La página pertenece a una opción desactivada: solo lectura
 The page has changed	Die Seite hat sich geändert	La page a changé	La página ha cambiado
@@ -4307,6 +4322,7 @@ The project server {} could not open {}.	Der Projektserver {} konnte {} nicht ö
 The project session has ended (it expired or the server restarted). The project is opened again with your sign-in; your changes are kept.	Die Projektsitzung ist beendet (abgelaufen oder der Server wurde neu gestartet). Das Projekt wird mit Ihrer Anmeldung erneut geöffnet; Ihre Änderungen bleiben erhalten.	La session du projet a pris fin (expirée ou le serveur a redémarré). Le projet est rouvert avec votre connexion ; vos modifications sont conservées.	La sesión del proyecto ha terminado (caducó o el servidor se reinició). El proyecto se vuelve a abrir con su inicio de sesión; sus cambios se conservan.
 The project session has ended: opening the project again…	Die Projektsitzung ist beendet: Das Projekt wird erneut geöffnet…	La session du projet a pris fin : réouverture du projet…	La sesión del proyecto ha terminado: abriendo el proyecto de nuevo…
 The project was not saved.	Das Projekt wurde nicht gespeichert.	Le projet n'a pas été enregistré.	El proyecto no se ha guardado.
+The project's list; a change here gives the kind a list of its own.	Die Liste des Projekts; eine Änderung hier gibt der Art eine eigene Liste.	La liste du projet ; une modification ici donne au type sa propre liste.	La lista del proyecto; un cambio aquí da al tipo una lista propia.
 The project's own page templates as a file	Die eigenen Seitenvorlagen des Projekts als Datei	Les modèles de page propres au projet dans un fichier	Las plantillas de página propias del proyecto como archivo
 The project's own title blocks	Die eigenen Schriftfelder des Projekts	Les cartouches propres au projet	Los cajetines propios del proyecto
 The project's own title blocks and report schemes	Die eigenen Schriftfelder und Auswertungsschemata des Projekts	Les cartouches et schémas de rapport propres au projet	Los cajetines y esquemas de informe propios del proyecto
@@ -4569,6 +4585,7 @@ Use for all pages	Für alle Seiten verwenden	Utiliser pour toutes les pages	Usar
 Use key	Schlüssel verwenden	Utiliser la clé	Usar la clave
 Use plugin default	Plugin-Standard verwenden	Utiliser la valeur par défaut du plugin	Usar el valor predeterminado del plugin
 Use saved sign-in	Gespeicherte Anmeldung verwenden	Utiliser la connexion enregistrée	Usar la sesión guardada
+Use the project's list	Liste des Projekts verwenden	Utiliser la liste du projet	Usar la lista del proyecto
 Use the title bar of the system	Titelleiste des Systems verwenden	Utiliser la barre de titre du système	Usar la barra de título del sistema
 Used	Verwendet	Utilisé	Usado
 Used by {} pages	Von {} Seiten verwendet	Utilisé par {} pages	Usado por {} páginas
@@ -4796,11 +4813,13 @@ Zoom: 100% ≈ real size on a 96 dpi screen. Click fits the page.	Zoom: 100 % �
 Zoom: click fits the view.	Zoom: Klick passt die Ansicht ein.	Zoom : un clic ajuste la vue.	Zoom: un clic ajusta la vista.
 all	alle	toutes	todas
 all cards	alle Karten	toutes les cartes	todas las tarjetas
+all kinds without a list of their own	alle Arten ohne eigene Liste	tous les types sans liste propre	todos los tipos sin lista propia
 all lines	alle Zeilen	toutes les lignes	todas las líneas
 all, or e.g. -X*, -W1	alle, oder z. B. -X*, -W1	tous, ou p. ex. -X*, -W1	todos, o p. ej. -X*, -W1
 all, or e.g. K, Q	alle, oder z. B. K, Q	toutes, ou p. ex. K, Q	todas, o p. ej. K, Q
 along z	entlang z	le long de z	a lo largo de z
 always	immer	toujours	siempre
+always last	immer zuletzt	toujours en dernier	siempre la última
 any	beliebig	quelconque	cualquiera
 both ends	beide Enden	les deux extrémités	ambos extremos
 built-in	eingebaut	intégrée	integrada
@@ -4883,6 +4902,7 @@ no electrical data of the module	keine elektrischen Daten des Moduls	pas de donn
 no rooms	keine Räume	aucune pièce	ninguna sala
 no valid levels	keine gültigen Ebenen	pas de niveaux valides	sin niveles válidos
 no wires	keine Verbindungen	aucun fil	sin cables
+none (pinned to {})	keine (angeheftet an {})	aucune (épinglé à {})	ninguna (fijado a {})
 not answered	nicht beantwortet	sans réponse	sin respuesta
 not available, drawn by the processor	nicht verfügbar, Zeichnen durch den Prozessor	non disponible, dessinée par le processeur	no disponible, la dibuja el procesador
 not compared with the documents	nicht mit den Dokumenten abgeglichen	non comparées aux documents	no comparadas con los documentos
@@ -4959,6 +4979,9 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} (not placed in the layout)	{} (nicht im Aufbau platziert)	{} (non placé dans l'implantation)	{} (no colocado en el montaje)
 {} (older link)	{} (älterer Link)	{} (lien plus ancien)	{} (vínculo anterior)
 {} (original kept as {})	{} (Original gespeichert als {})	{} (original conservé sous {})	{} (original guardado como {})
+{} (own list)	{} (eigene Liste)	{} (liste propre)	{} (lista propia)
+{} (pinned to {}, which does not have it)	{} (angeheftet an {}, die es nicht hat)	{} (épinglé à {}, qui ne l'a pas)	{} (fijado a {}, que no lo tiene)
+{} (pinned)	{} (angeheftet)	{} (épinglé)	{} (fijado)
 {} (profile of the standard {})	{} (Profil der Norm {})	{} (profil de la norme {})	{} (perfil de la norma {})
 {} (profile)	{} (Profil)	{} (profil)	{} (perfil)
 {} (project server, revision {})	{} (Projektserver, Revision {})	{} (serveur de projets, révision {})	{} (servidor de proyectos, revisión {})
@@ -4985,6 +5008,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} addresses changed	{} Adressen geändert	{} adresses modifiées	{} direcciones cambiadas
 {} air-termination rods	{} Fangstangen	{} tiges captrices	{} puntas captadoras
 {} already exists on the project server.	{} gibt es auf dem Projektserver schon.	{} existe déjà sur le serveur de projets.	{} ya existe en el servidor de proyectos.
+{} and the shipped symbols	{} und die mitgelieferten Symbole	{} et les symboles fournis	{} y los símbolos suministrados
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} sind keine Projektdateien: Ziehen Sie eine Projektdatei (.oec, .oecz) hierher, um sie zu öffnen; einen Ordner öffnet Datei › Öffnen	{} ne sont pas des fichiers de projet : déposez un fichier de projet (.oec, .oecz) pour en ouvrir un ; un dossier s'ouvre avec Fichier › Ouvrir	{} no son archivos de proyecto: suelte un archivo de proyecto (.oec, .oecz) para abrir uno; una carpeta se abre con Archivo › Abrir
 {} are not projects: drop a project file or folder to open one	{} sind keine Projekte: Ziehen Sie eine Projektdatei oder einen Projektordner hierher, um das Projekt zu öffnen	{} ne sont pas des projets : déposez un fichier ou un dossier de projet pour en ouvrir un	{} no son proyectos: suelte un archivo o una carpeta de proyecto para abrir uno
 {} at {}, {}	{} um {}, {}	{} à {}, {}	{} a las {}, {}
@@ -5251,6 +5275,9 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} {} of building {}	{} {} von Gebäude {}	{} {} du bâtiment {}	{} {} del edificio {}
 {} {} on page {}	{} {} auf Seite {}	{} {} sur la page {}	{} {} en la página {}
 {} {} runs beside {}: {} mm	{} {} verläuft neben {}: {} mm	{} {} passe à côté de {} : {} mm	{} {} pasa junto a {}: {} mm
+{} {}: {} instead of {}	{} {}: {} statt {}	{} {} : {} au lieu de {}	{} {}: {} en lugar de {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} statt {}, in den Auswertungsblöcken {}	{} {} : {} au lieu de {}, dans les blocs de rapport {}	{} {}: {} en lugar de {}, en los bloques de informe {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} statt {}, auf den Seiten {}	{} {} : {} au lieu de {}, sur les pages {}	{} {}: {} en lugar de {}, en las páginas {}
 {} °C (max. {} °C)	{} °C (max. {} °C)	{} °C (max. {} °C)	{} °C (máx. {} °C)
 {} °C (max.)	{} °C (max.)	{} °C (max.)	{} °C (máx.)
 {} · follows from here	{} · folgt ab hier	{} · suit à partir d'ici	{} · sigue desde aquí

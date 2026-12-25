@@ -154,6 +154,13 @@ fn synchronize_library_is_a_dialog_beside_the_library_items() {
 }
 
 #[test]
+fn the_standards_are_a_pane_beside_the_library_items() {
+    assert_eq!(def(Cmd::Standards).pane, Some(Pane::Tool(ToolPane::Standards)));
+    assert!(needs_project(Cmd::Standards) && pane_needs_project(Pane::Tool(ToolPane::Standards)));
+    assert_eq!(ribbon::places(Cmd::Standards), ["master_data/library", "view/panes"]);
+}
+
+#[test]
 fn former_ids_still_name_their_command() {
     assert_eq!(by_id("save_workspace").map(|d| d.cmd), Some(Cmd::SaveWorkspace));
     assert_eq!(by_id("saved_workspaces").map(|d| d.cmd), Some(Cmd::SavedWorkspaces));

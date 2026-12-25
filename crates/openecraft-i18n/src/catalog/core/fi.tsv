@@ -1270,7 +1270,6 @@ Item number {} of function definition {} names {} connection points, the definit
 Item number {} of symbol {} does not fit the numbering scheme of symbols	Symbolin {1} nimikenumero {0} ei sovi symbolien numerointikaavaan
 Item number {} of symbol {} names {} connection points, the symbol has {}	Symbolin {1} nimikenumero {0} ilmoittaa {2} liitäntäpistettä, symbolilla on {3}
 Item numbers of the project's symbols and function definitions	Projektin symbolien ja toimintomääritysten nimikenumerot
-Items	Kohteet
 Items from standards further down the list	Kohteet listassa alempana olevista standardeista
 JIS (JIS C 0617)	JIS (JIS C 0617)
 JIS C 0401 (Japan)	JIS C 0401 (Japani)

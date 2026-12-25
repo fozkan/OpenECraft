@@ -142,6 +142,7 @@ Actuators on the door	Elemente de acționare pe ușă
 Add a command	Adăugare comandă
 Add a level	Adăugați un nivel
 Add a spare terminal	Adăugați o bornă de rezervă
+Add a standard	Adaugă un standard
 Add a target language to translate the project texts.	Adăugați o limbă țintă pentru a traduce textele proiectului.
 Add an AI service	Adăugare serviciu IA
 Add control point	Adăugare punct de trecere
@@ -238,6 +239,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	O estimare pentru dimensionarea ventilatoarelor și a unităților de răcire (bilanț termic liniar), nu verificarea încălzirii conform IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	O intrare sau o ieșire rămâne așa cum este setată până când este eliberată, și cu un clic pe simbolul ei din pagină; o variabilă a programului este scrisă o singură dată.
 An interruption point can have its own in its property Cross reference text	Un punct de întrerupere poate avea propriul text în proprietatea Textul referinței încrucișate
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Un element este luat din primul standard care îl are, până la General. Trageți un standard pentru a reordona lista.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Un desen vechi ca grafică pe o pagină de schemă nouă (linii, arce, texte, blocuri)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Un editor CAE electric deschis, în spiritul EPLAN Electric P8.
 Another gesture for the same function	Încă un gest pentru aceeași funcție
@@ -1090,6 +1092,7 @@ Fill and stroke	Umplere și contur
 Fill:	Umplere:
 Filled	Umplut
 Filled arrow	Săgeată plină
+Filter by kind, key or standard	Filtrează după tip, cheie sau standard
 Filter…	Filtru…
 Find	Căutare
 Find a command	Căutare comandă
@@ -1103,6 +1106,7 @@ Fine	Fină
 Finish a wire, polyline, polygon or wall	Terminarea unui fir, unei polilinii, unui poligon sau unui perete
 Finish or cancel the drawing, then back to selecting	Terminarea sau anularea desenului, apoi înapoi la selectare
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Modificările încheiate ale unui proiect deschis de pe serverul de proiecte sunt salvate acolo de la sine; o introducere în curs este salvată după ce se încheie. Blocările se păstrează. Salvare (Ctrl+S) salvează în continuare imediat.
+First of the list	Primul din listă
 First row	Primul rând
 First value	Prima valoare
 Fit all plastic covers	Montează toate capacele din plastic
@@ -1138,6 +1142,7 @@ Formula	Formulă
 Formulas	Formule
 Form…	Formular…
 Forward	Sens direct
+Found in	Găsit în
 Frame of all pages that do not choose one	Chenarul tuturor paginilor care nu își aleg unul propriu
 Free air	Pozare liberă
 Free air factor	Factor de pozare liberă
@@ -1421,6 +1426,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Eticheta, textul funcției și proprietățile sunt ale funcției; modificarea lor aici modifică funcția.
 Its middle band is half as wide; a wider route is an open area or several routes	Banda sa centrală are jumătate din lățime; o cale mai lată este o zonă anti-panică sau mai multe căi
 Its middle in the floor plan of the room	Mijlocul său în planul încăperii
+Its newer items are offered	Elementele lui mai noi sunt oferite
+Its newer items are taken without asking	Elementele lui mai noi sunt preluate fără întrebare
 Its pages and subsections go to the section above	Paginile și subsecțiunile ei trec în secțiunea de deasupra
 Its pages replace the pages taken out	Paginile sale înlocuiesc paginile extrase
 Its wires take their values from the potential or the project default again	Conductoarele ei preiau din nou valorile de la potențial sau de la valoarea implicită a proiectului
@@ -1533,6 +1540,7 @@ Linked file	Fișier legat
 Linked to this request	Legat de această cerere
 Links between buildings	Legături între clădiri
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Leagă electrovalvele de bobina cu același număr (-QM3 › -MB3) și copiază textele de funcție
+List for	Lista pentru
 List projects	Listare proiecte
 Listening on {}	Ascultă pe {}
 Live	Sub tensiune
@@ -1762,6 +1770,7 @@ New scheme	Schemă nouă
 New section	Secțiune nouă
 New shaft	Puț nou
 New stair	Scară nouă
+New standard, e.g. acme	Standard nou, de ex. acme
 New sub-page	Subpagină nouă
 New subsection	Subsecțiune nouă
 New swing frame	Cadru rabatabil nou
@@ -2135,6 +2144,7 @@ Picture of	Imaginea din
 Pictures of the symbol	Imaginile simbolului
 Pie of a circle: centre, start point and end point	Sector de cerc: centru, punct de început și punct de sfârșit
 Pin to the top of the list	Fixare în partea de sus a listei
+Pin to {}	Fixează la {}
 Pin-out	Configurația pinilor
 Pinned at the project's revision	Fixat la revizia proiectului
 Pipe run	Traseu de conducte
@@ -2347,6 +2357,7 @@ Release without saving	Eliberare fără salvare
 Release: lock all pages	Aprobare: blocare toate paginile
 Released on {}	Lansată pe {}
 Released page – read only	Pagină aprobată – doar în citire
+Released pages drawn otherwise now: {}	Pagini eliberate desenate altfel acum: {}
 Released pages in it keep their names	Paginile aprobate din ea își păstrează numele
 Released pages keep their name.	Paginile aprobate își păstrează numele.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Reviziile aprobate, punctele de control, comentariile, marcajele, aprobările și cererile de modificare ale originalului. Fără ele, copia începe ca proiect nou.
@@ -2383,6 +2394,7 @@ Remove {}	Elimină {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eliminați {} din browser? Copia păstrată acolo este ștearsă împreună cu modificările făcute în ea; acțiunea nu poate fi anulată.
 Remove {} old marks	Eliminare {} marcaje vechi
 Removes the definitions no page or device uses	Elimină definițiile pe care nu le folosește nicio pagină și niciun dispozitiv
+Removes the list of this kind: its items are looked up in the project's list again	Elimină lista acestui tip: elementele lui sunt căutate din nou în lista proiectului
 Removes the mounting plane with everything mounted on it	Elimină planul de montaj cu tot ce este montat pe el
 Removes the option; its content stays in the project	Elimină opțiunea; conținutul său rămâne în proiect
 Removes the point	Elimină punctul
@@ -2832,6 +2844,7 @@ Standard form of the report	Formularul standard al raportului
 Standard size	Dimensiune standard
 Standard symbols	Simboluri standard
 Standard workspaces	Spații de lucru standard
+Standards of the project, first match first: {}	Standardele proiectului, prima potrivire prima: {}
 Standing	În picioare
 Standoff height	Înălțime distanțier
 Star a command in Plugin commands to pin it here	Marcați o comandă cu steaua în Comenzi plugin pentru a o fixa aici
@@ -2932,6 +2945,7 @@ Take off all plastic covers	Scoate toate capacele din plastic
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Scoate capacele din plastic ale tuturor câmpurilor din grilele de câmpuri ale fiecărei carcase: se văd cadrele, șinele și cablajul din spatele lor; din nou pentru a le monta pe toate
 Take out a subproject	Extragere subproiect
 Take out of the building	Scoateți din clădire
+Take out of the list (its items stay)	Scoate din listă (elementele lui rămân)
 Take out {} pages…	Extragere {} pagini…
 Take over again	Preluare din nou
 Take over cut lengths	Preluare lungimi de tăiere
@@ -3092,6 +3106,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Proiectul deschis este o copie locală de recuperare. Modificările sale nu sunt salvate pe serverul de proiecte; înainte ca proiectul partajat să se deschidă, decideți dacă le salvați local sau le renunțați.
 The open project keeps its own number of undo steps: {}	Proiectul deschis are propriul număr de pași de anulare: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Simbolul deschis conține obiecte: importați desenul ca simbol nou sau îl adăugați la simbolul deschis?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Standardele ordonate în care sunt căutate elementele de bibliotecă ale proiectului, listele tipurilor individuale și fiecare element cu standardul și fixarea lui
 The page belongs to a switched-off option – read only	Pagina aparține unei opțiuni dezactivate – doar citire
 The page has changed	Pagina s-a schimbat
 The page keeps this grid size; the other pages use yours	Pagina păstrează această dimensiune a grilei; celelalte pagini o folosesc pe a dumneavoastră
@@ -3147,6 +3162,7 @@ The project of the last session is now kept in the browser's file system.	Proiec
 The project server does not answer: changes are not saved on it until the connection is back	Serverul de proiecte nu răspunde: modificările nu sunt salvate pe el până nu revine conexiunea
 The project server has confirmed no save of this session yet	Serverul de proiecte nu a confirmat încă nicio salvare a acestei sesiuni
 The project server {} could not open {}.	Serverul de proiecte {} nu a putut deschide {}.
+The project's list; a change here gives the kind a list of its own.	Lista proiectului; o modificare aici dă tipului o listă proprie.
 The project's own page templates as a file	Șabloanele de pagină proprii ale proiectului ca fișier
 The project's own title blocks	Cartușele proprii ale proiectului
 The project's own title blocks and report schemes	Cartușele și schemele de raport proprii ale proiectului
@@ -3328,6 +3344,7 @@ Use as my default	Folosește ca implicit al meu
 Use as project default	Utilizare ca implicit pentru proiect
 Use for all pages	Utilizare pentru toate paginile
 Use key	Folosește cheia
+Use the project's list	Folosește lista proiectului
 Use the title bar of the system	Folosește bara de titlu a sistemului
 Used	Utilizat
 Used by {} pages	Utilizat de {} pagini
@@ -3507,11 +3524,13 @@ Zoom in in the 3D view (held)	Mărire în vederea 3D (ținut apăsat)
 Zoom out in the 3D view (held)	Micșorare în vederea 3D (ținut apăsat)
 all	toate
 all cards	toate cardurile
+all kinds without a list of their own	toate tipurile fără listă proprie
 all lines	toate rândurile
 all, or e.g. -X*, -W1	toate, sau de ex. -X*, -W1
 all, or e.g. K, Q	toate sau de ex. K, Q
 along z	de-a lungul z
 always	întotdeauna
+always last	mereu ultimul
 any	oricât
 both ends	ambele capete
 built-in	integrat
@@ -3578,6 +3597,7 @@ no electrical data of the module	nu există date electrice ale modulului
 no rooms	nicio încăpere
 no valid levels	niciun nivel valid
 no wires	fără conductoare
+none (pinned to {})	niciunul (fixat la {})
 not defined	nedefinit
 not in the P&ID	nu este în P&ID
 not in the library	nu este în bibliotecă
@@ -3638,6 +3658,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (blocat de {})
 {} (no such device)	{} (aparat inexistent)
 {} (not placed in the layout)	{} (neplasat în amplasare)
+{} (own list)	{} (listă proprie)
+{} (pinned to {}, which does not have it)	{} (fixat la {}, care nu îl are)
+{} (pinned)	{} (fixat)
 {} (profile of the standard {})	{} (profil al standardului {})
 {} (project server, revision {})	{} (server de proiecte, revizia {})
 {} (revision {})	{} (revizia {})
@@ -3656,6 +3679,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} adrese modificate
 {} air-termination rods	{} tije de captare
 {} already exists on the project server.	{} există deja pe serverul de proiecte.
+{} and the shipped symbols	{} și simbolurile livrate
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} nu sunt fișiere de proiect: plasați un fișier de proiect (.oec, .oecz) pentru a-l deschide; un dosar se deschide cu Fișier › Deschidere
 {} are not projects: drop a project file or folder to open one	{} nu sunt proiecte: plasați un fișier sau un dosar de proiect pentru a-l deschide
 {} at {}, {}	{} la {}, {}
@@ -3863,6 +3887,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} conductoare, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} trece prin punctele sale de trecere: {} mm
 {} {} of building {}	{} {} al clădirii {}
+{} {}: {} instead of {}	{} {}: {} în loc de {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} în loc de {}, în blocurile de raport {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} în loc de {}, pe paginile {}
 {} °C (max. {} °C)	{} °C (max. {} °C)
 {} °C (max.)	{} °C (max.)
 {} × {} = {}, {}	{} × {} = {}, {}

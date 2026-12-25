@@ -48,6 +48,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-core/src/render.rs` | Backend independent page renderer (used by canvas and SVG) |
 | `crates/openecraft-canvas/src/editor.rs` | Interactive canvas (tools, hit testing, pan/zoom) |
 | `crates/openecraft-panes/src/frame_stats.rs` | Frame time and frames per second for the title bar |
+| `crates/openecraft-panes/src/app/standards_ui.rs` | Pane *Standards*: the list of standards and the lists of single kinds, every library item with its standard and pin; the list in the title bar |
 | `crates/openecraft-canvas/src/jobs.rs` | Exports and imports on another thread, their results taken every frame |
 | `crates/openecraft-design/src/ops.rs` | Editing operations (placement defaults, move, rotate, paste, cable cores, page structure, …) |
 | `crates/openecraft-model/src/structure.rs` | Structure identifiers: parse / complete / shorten tags (`=A1+CAB1-K1`) |

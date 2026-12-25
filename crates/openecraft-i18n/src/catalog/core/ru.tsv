@@ -1021,7 +1021,6 @@ Item number {} of function definition {} names {} connection points, the definit
 Item number {} of symbol {} does not fit the numbering scheme of symbols	Номер элемента {} символа {} не соответствует схеме нумерации символов
 Item number {} of symbol {} names {} connection points, the symbol has {}	Номер элемента {} символа {} указывает {} точек подключения, у символа их {}
 Item numbers of the project's symbols and function definitions	Номера элементов символов и определений функций проекта
-Items	Элементы
 Items from standards further down the list	Элементы из стандартов ниже по списку
 JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Джоуль

@@ -775,7 +775,8 @@ impl App {
                 let current = if forms.default_title_block.is_empty() { openecraft_core::forms::STANDARD.to_string() } else { forms.default_title_block.clone() };
                 egui::ComboBox::from_id_salt("prjtb").selected_text(&current).show_ui(ui, |ui| {
                     for n in prj_tb_names.iter().cloned() {
-                        if ui.selectable_label(n == current, &n).clicked() && n != current {
+                        let title = openecraft_canvas::with_standard(&self.session.prj, "title_block", &n, n.clone());
+                        if ui.selectable_label(n == current, title).clicked() && n != current {
                             steps.push(ProjectStep::TitleBlock(n));
                         }
                     }
@@ -974,7 +975,7 @@ impl App {
                         egui::ComboBox::from_id_salt("pgtb").selected_text(shown).show_ui(ui, |ui| {
                             ui.selectable_value(&mut title_block, String::new(), tr("(project default)"));
                             for n in &tb_names {
-                                ui.selectable_value(&mut title_block, n.clone(), n);
+                                ui.selectable_value(&mut title_block, n.clone(), openecraft_canvas::with_standard(prj, "title_block", n, n.clone()));
                             }
                         });
                         if title_block != pg.title_block {
@@ -987,7 +988,7 @@ impl App {
                         egui::ComboBox::from_id_salt("pgframe").selected_text(shown).show_ui(ui, |ui| {
                             ui.selectable_value(&mut frame, String::new(), tr("(project default)"));
                             for n in &frame_names {
-                                ui.selectable_value(&mut frame, n.clone(), openecraft_core::frame::display_name(n));
+                                ui.selectable_value(&mut frame, n.clone(), openecraft_canvas::with_standard(prj, "plot_frame", n, openecraft_core::frame::display_name(n)));
                             }
                         });
                         if frame != pg.frame {

@@ -69,6 +69,7 @@ mod wires_ui;
 mod compare_ui;
 mod import_preview_ui;
 mod library_items_ui;
+mod standards_ui;
 mod replay_ui;
 mod library_sync_ui;
 mod engineering;
@@ -372,6 +373,7 @@ pub struct App {
     /// The conflicts of the replay of the operation journal (plan 3.26).
     replay_ui: replay_ui::ReplayUi,
     library_items: library_items_ui::LibraryItemsUi,
+    standards_ui: standards_ui::StandardsUi,
     library_sync: library_sync_ui::LibrarySyncUi,
     /// The time of the input at the last look at the library files of the project folder.
     library_polled: f64,
@@ -822,6 +824,7 @@ impl App {
             import_preview: Default::default(),
             replay_ui: Default::default(),
             library_items: Default::default(),
+            standards_ui: Default::default(),
             library_sync: Default::default(),
             library_polled: 0.0,
             library_master_due: false,
@@ -2085,6 +2088,7 @@ impl App {
             (&mut self.import_preview.open, Pane::Tool(T::ImportPreview)),
             (&mut self.replay_ui.open, Pane::Tool(T::ReplayConflicts)),
             (&mut self.library_items.open, Pane::Tool(T::LibraryItems)),
+            (&mut self.standards_ui.open, Pane::Tool(T::Standards)),
             (&mut self.requests_ui.open, Pane::Tool(T::ChangeRequests)),
             (&mut self.branches_ui.open, Pane::Tool(T::Branches)),
             (&mut self.structure_ui.open, Pane::Tool(T::Structure)),

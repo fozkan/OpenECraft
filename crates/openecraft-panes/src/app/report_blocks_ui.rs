@@ -163,7 +163,8 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                             egui::ComboBox::from_id_salt("rbscheme").selected_text(current).width(240.0).show_ui(ui, |ui| {
                                 ui.selectable_value(&mut b.scheme, String::new(), standard);
                                 for s in &schemes {
-                                    ui.selectable_value(&mut b.scheme, s.clone(), s);
+                                    let title = openecraft_canvas::with_standard(prj, "report_scheme", &openecraft_core::model::standards::scheme_key(b.kind, s), s.clone());
+                                    ui.selectable_value(&mut b.scheme, s.clone(), title);
                                 }
                             });
                             ui.end_row();

@@ -138,6 +138,19 @@ impl App {
                     }
                 }
                 let room = ui.available_width();
+                // The standards of the project, first match first; General alone is not worth the room.
+                let standards = super::standards_ui::title_text(&self.session.prj).filter(|_| room > 560.0 && !self.closed);
+                if let Some(standards) = standards {
+                    let r = ui.scope(|ui| {
+                        ui.set_max_width(200.0);
+                        ui.add(egui::Button::new(RichText::new(standards.as_str()).weak()).frame(false).truncate())
+                    }).inner;
+                    if r.on_hover_text(tr_fmt!("Standards of the project, first match first: {}", standards)).clicked() {
+                        self.run(&ui.ctx().clone(), Cmd::Standards);
+                    }
+                    ui.separator();
+                }
+                let room = ui.available_width();
                 if room > 420.0 && !self.closed {
                     ui.add(egui::Label::new(RichText::new(self.project_label(self.current)).weak()).truncate());
                     ui.separator();

@@ -142,6 +142,7 @@ Actuators on the door	Betjeningselementer på døren
 Add a command	Tilføj en kommando
 Add a level	Tilføj niveau
 Add a spare terminal	Tilføj en reserveklemme
+Add a standard	Tilføj en standard
 Add a target language to translate the project texts.	Tilføj et målsprog for at oversætte projektteksterne.
 Add an AI service	Tilføj en AI-tjeneste
 Add control point	Tilføj støttepunkt
@@ -238,6 +239,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Et overslag til dimensionering af ventilatorer og køleaggregater (lineær varmebalance), ikke eftervisningen af temperaturstigningen efter IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	En indgang eller udgang bliver, som den er sat, indtil den frigives, også med et klik på dens symbol på siden; en variabel i programmet skrives én gang.
 An interruption point can have its own in its property Cross reference text	Et afbrydelsespunkt kan have sin egen i egenskaben Krydsreferencetekst
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Et element tages fra den første standard, der har det, ned til General. Træk en standard for at ændre listens rækkefølge.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	En gammel tegning som grafik på en ny diagramside (linjer, buer, tekster, blokke)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	En åben el-CAE-editor i ånden fra EPLAN Electric P8.
 Another gesture for the same function	En bevægelse mere til samme funktion
@@ -1090,6 +1092,7 @@ Fill and stroke	Udfyldning og streg
 Fill:	Udfyldning:
 Filled	Udfyldt
 Filled arrow	Udfyldt pil
+Filter by kind, key or standard	Filtrer efter type, nøgle eller standard
 Filter…	Filtrer…
 Find	Søg
 Find a command	Find en kommando
@@ -1103,6 +1106,7 @@ Fine	Fin
 Finish a wire, polyline, polygon or wall	Afslut en leder, polylinje, polygon eller væg
 Finish or cancel the drawing, then back to selecting	Afslut eller annullér tegningen, derefter tilbage til valg
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Afsluttede ændringer i et projekt, der er åbnet fra projektserveren, gemmes der af sig selv; igangværende indtastning gemmes, når den er afsluttet. Låse bevares. Gem (Ctrl+S) gemmer stadig med det samme.
+First of the list	Første på listen
 First row	Første række
 First value	Første værdi
 Fit all plastic covers	Monter alle plastafdækninger
@@ -1138,6 +1142,7 @@ Formula	Formel
 Formulas	Formler
 Form…	Formular…
 Forward	Forlæns
+Found in	Findes i
 Frame of all pages that do not choose one	Ramme for alle sider, der ikke vælger en
 Free air	Fri luft
 Free air factor	Faktor for fri luft
@@ -1421,6 +1426,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Etiket, funktionstekst og egenskaber er funktionens; en ændring her ændrer funktionen.
 Its middle band is half as wide; a wider route is an open area or several routes	Dets midterbånd er halvt så bredt; en bredere vej er et antipanikområde eller flere veje
 Its middle in the floor plan of the room	Dens midte i rummets plantegning
+Its newer items are offered	Dens nyere elementer tilbydes
+Its newer items are taken without asking	Dens nyere elementer tages uden at spørge
 Its pages and subsections go to the section above	Dets sider og underafsnit flyttes til afsnittet ovenover
 Its pages replace the pages taken out	Dets sider erstatter de udtagne sider
 Its wires take their values from the potential or the project default again	Dens ledninger overtager igen deres værdier fra potentialet eller projektets standard
@@ -1533,6 +1540,7 @@ Linked file	Tilknyttet fil
 Linked to this request	Knyttet til denne anmodning
 Links between buildings	Forbindelser mellem bygninger
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Tilknytter magnetventiler til spolen med samme nummer (-QM3 › -MB3) og kopierer funktionstekster
+List for	Liste for
 List projects	Vis projekter
 Listening on {}	Lytter på {}
 Live	Spændingsførende
@@ -1762,6 +1770,7 @@ New scheme	Nyt skema
 New section	Nyt afsnit
 New shaft	Nyt skakt
 New stair	Ny trappe
+New standard, e.g. acme	Ny standard, f.eks. acme
 New sub-page	Ny underside
 New subsection	Nyt underafsnit
 New swing frame	Ny svingramme
@@ -2135,6 +2144,7 @@ Picture of	Billede af
 Pictures of the symbol	Symbolets billeder
 Pie of a circle: centre, start point and end point	Cirkeludsnit: centrum, startpunkt og slutpunkt
 Pin to the top of the list	Fastgør øverst på listen
+Pin to {}	Fastgør til {}
 Pin-out	Benforbindelse
 Pinned at the project's revision	Fastgjort til projektets revision
 Pipe run	Rørtracé
@@ -2347,6 +2357,7 @@ Release without saving	Frigiv uden at gemme
 Release: lock all pages	Frigiv: Lås alle sider
 Released on {}	Udgivet {}
 Released page – read only	Frigivet side – skrivebeskyttet
+Released pages drawn otherwise now: {}	Frigivne sider, der nu tegnes anderledes: {}
 Released pages in it keep their names	Frigivne sider i det beholder deres navne
 Released pages keep their name.	Frigivne sider beholder deres navn.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Originalens frigivne revisioner, kontrolpunkter, kommentarer, markeringer, godkendelser og ændringsanmodninger. Uden dem begynder kopien som et nyt projekt.
@@ -2383,6 +2394,7 @@ Remove {}	Fjern {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Fjern {} fra browseren? Kopien, der gemmes der, slettes med de ændringer, der er lavet i den; det kan ikke fortrydes.
 Remove {} old marks	Fjern {} gamle markeringer
 Removes the definitions no page or device uses	Fjerner de definitioner, som ingen side eller enhed bruger
+Removes the list of this kind: its items are looked up in the project's list again	Fjerner listen for denne type: dens elementer søges igen i projektets liste
 Removes the mounting plane with everything mounted on it	Fjerner monteringsplanet med alt, hvad der er monteret på det
 Removes the option; its content stays in the project	Fjerner optionen; dens indhold forbliver i projektet
 Removes the point	Fjerner punktet
@@ -2832,6 +2844,7 @@ Standard form of the report	Rapportens standardformular
 Standard size	Standardstørrelse
 Standard symbols	Standardsymboler
 Standard workspaces	Standardarbejdsområder
+Standards of the project, first match first: {}	Projektets standarder, første match først: {}
 Standing	Stående
 Standoff height	Afstandshøjde
 Star a command in Plugin commands to pin it here	Marker en kommando med stjernen i Plugin-kommandoer for at fastgøre den her
@@ -2932,6 +2945,7 @@ Take off all plastic covers	Tag alle plastafdækninger af
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Tag plastafdækningerne af alle felter i feltrastrene i hvert kabinet: rammerne, skinnerne og ledningsføringen bag dem ses; igen for at sætte dem alle på
 Take out a subproject	Udtag et delprojekt
 Take out of the building	Tag ud af bygningen
+Take out of the list (its items stay)	Tag ud af listen (dens elementer bliver)
 Take out {} pages…	Udtag {} sider…
 Take over again	Overtag igen
 Take over cut lengths	Overtag afkortningslængder
@@ -3092,6 +3106,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Det åbne projekt er en lokal gendannelseskopi. Dets ændringer er ikke gemt på projektserveren; før det delte projekt åbnes, beslutter du, om de skal gemmes lokalt eller kasseres.
 The open project keeps its own number of undo steps: {}	Det åbne projekt har sit eget antal fortryd-trin: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Det åbne symbol indeholder objekter: importér tegningen som et nyt symbol, eller føj den til det åbne symbol?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	De ordnede standarder, som projektets bibliotekselementer søges i, listerne for enkelte typer og hvert element med sin standard og fastgørelse
 The page belongs to a switched-off option – read only	Siden hører til en slukket option – skrivebeskyttet
 The page has changed	Siden er ændret
 The page keeps this grid size; the other pages use yours	Siden beholder denne gitterstørrelse; de andre sider bruger din
@@ -3148,6 +3163,7 @@ The project of the last session is now kept in the browser's file system.	Projek
 The project server does not answer: changes are not saved on it until the connection is back	Projektserveren svarer ikke: ændringer gemmes ikke der, før forbindelsen er tilbage
 The project server has confirmed no save of this session yet	Projektserveren har endnu ikke bekræftet nogen lagring i denne session
 The project server {} could not open {}.	Projektserveren {} kunne ikke åbne {}.
+The project's list; a change here gives the kind a list of its own.	Projektets liste; en ændring her giver typen sin egen liste.
 The project's own page templates as a file	Projektets egne sideskabeloner som fil
 The project's own title blocks	Projektets egne tegningshoveder
 The project's own title blocks and report schemes	Projektets egne tegningshoveder og rapportskemaer
@@ -3329,6 +3345,7 @@ Use as my default	Brug som min standard
 Use as project default	Brug som projektstandard
 Use for all pages	Brug til alle sider
 Use key	Brug nøgle
+Use the project's list	Brug projektets liste
 Use the title bar of the system	Brug systemets titellinje
 Used	Brugt
 Used by {} pages	Bruges af {} sider
@@ -3508,11 +3525,13 @@ Zoom in in the 3D view (held)	Zoom ind i 3D-visningen (hold nede)
 Zoom out in the 3D view (held)	Zoom ud i 3D-visningen (hold nede)
 all	alle
 all cards	alle kort
+all kinds without a list of their own	alle typer uden egen liste
 all lines	alle linjer
 all, or e.g. -X*, -W1	alle, eller f.eks. -X*, -W1
 all, or e.g. K, Q	alle, eller f.eks. K, Q
 along z	langs z
 always	altid
+always last	altid sidst
 any	vilkårligt
 both ends	begge ender
 built-in	indbygget
@@ -3579,6 +3598,7 @@ no electrical data of the module	ingen elektriske data for modulet
 no rooms	ingen rum
 no valid levels	ingen gyldige etager
 no wires	ingen ledninger
+none (pinned to {})	ingen (fastgjort til {})
 not defined	ikke defineret
 not in the P&ID	ikke i P&ID'et
 not in the library	ikke i biblioteket
@@ -3639,6 +3659,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (låst af {})
 {} (no such device)	{} (intet sådant apparat)
 {} (not placed in the layout)	{} (ikke placeret i layoutet)
+{} (own list)	{} (egen liste)
+{} (pinned to {}, which does not have it)	{} (fastgjort til {}, som ikke har det)
+{} (pinned)	{} (fastgjort)
 {} (profile of the standard {})	{} (profil i standarden {})
 {} (project server, revision {})	{} (projektserver, revision {})
 {} (revision {})	{} (revision {})
@@ -3657,6 +3680,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} adresser ændret
 {} air-termination rods	{} fangstænger
 {} already exists on the project server.	{} findes allerede på projektserveren.
+{} and the shipped symbols	{} og de medfølgende symboler
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} er ikke projektfiler: slip en projektfil (.oec, .oecz) for at åbne den; en mappe åbnes med Filer › Åbn
 {} are not projects: drop a project file or folder to open one	{} er ikke projekter: slip en projektfil eller projektmappe for at åbne den
 {} at {}, {}	{} kl. {}, {}
@@ -3864,6 +3888,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} ledninger, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} føres gennem sine støttepunkter: {} mm
 {} {} of building {}	{} {} i bygning {}
+{} {}: {} instead of {}	{} {}: {} i stedet for {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} i stedet for {}, i rapportblokkene {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} i stedet for {}, på siderne {}
 {} °C (max. {} °C)	{} °C (maks. {} °C)
 {} °C (max.)	{} °C (maks.)
 {} × {} = {}, {}	{} × {} = {}, {}

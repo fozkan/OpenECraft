@@ -141,6 +141,7 @@ Actuators on the door	扉の操作部
 Add a command	コマンドを追加
 Add a level	階層を追加
 Add a spare terminal	予備端子を追加
+Add a standard	規格を追加
 Add a target language to translate the project texts.	プロジェクトテキストを翻訳するには、ターゲット言語を追加してください。
 Add an AI service	AI サービスを追加
 Add control point	経由点を追加
@@ -234,6 +235,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	ファンと冷却装置を選ぶための概算（線形の熱収支）であり、IEC 61439-1, 10.10 の温度上昇の検証ではありません
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	入力または出力は、解放されるまで設定された状態を保ちます。ページ上のシンボルのクリックでも同様です。プログラムの変数は 1 回だけ書き込まれます。
 An interruption point can have its own in its property Cross reference text	中断ポイントはプロパティ 相互参照テキスト で個別に設定できます
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	項目は General まで、それを持つ最初の規格から取得されます。規格をドラッグするとリストの順序が変わります。
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	古い図面を新しい回路図ページに図形として取り込みます (線、円弧、テキスト、ブロック)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	EPLAN Electric P8 の考え方に基づくオープンな電気 CAE エディター。
 Another gesture for the same function	同じ機能の別のジェスチャー
@@ -1062,6 +1064,7 @@ Fill and stroke	フィルとストローク
 Fill:	フィル:
 Filled	塗りつぶし
 Filled arrow	塗りつぶし矢印
+Filter by kind, key or standard	種類、キー、規格でフィルター
 Filter…	フィルター…
 Find	検索
 Find a command	コマンドを検索
@@ -1074,6 +1077,7 @@ Find…	検索…
 Finish a wire, polyline, polygon or wall	配線、ポリライン、多角形、壁を終了
 Finish or cancel the drawing, then back to selecting	描画を終了またはキャンセルし、選択に戻る
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	プロジェクトサーバーから開いたプロジェクトの完了した変更は、自動的にサーバーに保存されます。入力中の内容は完了後に保存されます。ロックは保持されます。保存 (Ctrl+S) は引き続きただちに保存します。
+First of the list	リストの最初
 First row	最初の行
 First value	最初の値
 Fit all plastic covers	すべての樹脂カバーを取り付ける
@@ -1108,6 +1112,7 @@ Formula	数式
 Formulas	数式
 Form…	フォーム…
 Forward	正転
+Found in	ある規格
 Frame of all pages that do not choose one	図枠を選択していないすべてのページの図枠
 Free air	空中
 Free air factor	空中係数
@@ -1385,6 +1390,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	ラベル、機能テキスト、プロパティは機能のものです。ここで編集すると機能が変更されます。
 Its middle band is half as wide; a wider route is an open area or several routes	その中央帯は半分の幅です。これより広い経路は開放領域または複数の経路です
 Its middle in the floor plan of the room	部屋の平面図でのその中心
+Its newer items are offered	新しい項目が提示されます
+Its newer items are taken without asking	新しい項目は確認なしで取り込まれます
 Its pages and subsections go to the section above	そのページとサブセクションは上位のセクションに移ります
 Its pages replace the pages taken out	そのページで切り出されたページが置き換えられます
 Its wires take their values from the potential or the project default again	その電線は再び電位またはプロジェクトの既定値から値を引き継ぎます
@@ -1489,6 +1496,7 @@ Linked data	リンクされたデータ
 Linked file	リンクされたファイル
 Linked to this request	この依頼にリンク
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	電磁弁を同じ番号のコイル (-QM3 › -MB3) とリンクし、機能テキストをコピーします
+List for	リスト：
 List projects	プロジェクトを一覧表示
 Listening on {}	{} で待機中
 Live	通電中
@@ -1715,6 +1723,7 @@ New schematic page	新しい回路図ページ
 New scheme	新しいスキーム
 New section	新しいセクション
 New stair	新しい階段
+New standard, e.g. acme	新しい規格、例: acme
 New sub-page	新しいサブページ
 New subsection	新しいサブセクション
 New swing frame	スイングフレームを新規作成
@@ -2076,6 +2085,7 @@ Picture of	画像の元
 Pictures of the symbol	シンボルの画像
 Pie of a circle: centre, start point and end point	おうぎ形：中心、始点、終点
 Pin to the top of the list	リストの先頭に固定
+Pin to {}	{} に固定
 Pin-out	ピン配置
 Pinned at the project's revision	プロジェクトのリビジョンに固定
 Pipe run	配管ルート
@@ -2277,6 +2287,7 @@ Release without saving	保存せずに解放
 Release: lock all pages	リリース: すべてのページをロック
 Released on {}	リリース日 {}
 Released page – read only	リリース済みのページ – 読み取り専用
+Released pages drawn otherwise now: {}	描画が変わったリリース済みページ：{}
 Released pages in it keep their names	その中のリリース済みページは名前を保持します
 Released pages keep their name.	リリース済みのページは名前を維持します。
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	元のプロジェクトのリリース済みリビジョン、チェックポイント、コメント、マークアップ、承認、変更依頼。これらがない場合、コピーは新しいプロジェクトとして始まります。
@@ -2311,6 +2322,7 @@ Remove unused project parts	未使用のプロジェクト部品を削除
 Remove {}	{} を削除
 Remove {} old marks	{} 個の古いマークを削除
 Removes the definitions no page or device uses	どのページやデバイスでも使用されていない定義を削除します
+Removes the list of this kind: its items are looked up in the project's list again	この種類のリストを削除します。項目は再びプロジェクトのリストで検索されます
 Removes the mounting plane with everything mounted on it	取付面を、取り付けられているものすべてと一緒に削除します
 Removes the option; its content stays in the project	オプションを削除します。その内容はプロジェクトに残ります
 Rename	名前の変更
@@ -2748,6 +2760,7 @@ Standard form of the report	レポートの標準フォーム
 Standard size	標準サイズ
 Standard symbols	標準シンボル
 Standard workspaces	標準のワークスペース
+Standards of the project, first match first: {}	プロジェクトの規格、最初の一致が先：{}
 Standing	立位
 Standoff height	スタンドオフの高さ
 Star a command in Plugin commands to pin it here	プラグインコマンドで星を付けるとここに固定されます
@@ -2843,6 +2856,7 @@ Take off all plastic covers	すべての樹脂カバーを取り外す
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	すべての筐体のフィールドグリッドの全パネルの樹脂カバーを外します。フレーム、レール、その奥の配線が見えます。もう一度押すとすべて取り付けます
 Take out a subproject	サブプロジェクトを切り出し
 Take out of the building	建物から外す
+Take out of the list (its items stay)	リストから外す（項目は残ります）
 Take out {} pages…	{} ページを切り出し…
 Take over again	再び取り込む
 Take over cut lengths	切断長を反映
@@ -2998,6 +3012,7 @@ The open project has changes that are not saved on the project server yet. You a
 The open project is a local recovery copy of this project. Its changes are not on the project server and not part of the copy.	開いているプロジェクトは、このプロジェクトのローカル復元コピーです。その変更はプロジェクトサーバーになく、コピーにも含まれません。
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	開いているプロジェクトはローカル復元コピーです。その変更はプロジェクトサーバーに保存されていません。共有プロジェクトを開く前に、ローカルに保存するか破棄するかを決めます。
 The open project keeps its own number of undo steps: {}	開いているプロジェクトは独自の元に戻す回数を持っています: {}
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	プロジェクトのライブラリ項目を探す順序付き規格、種類ごとのリスト、および各項目の規格と固定
 The page belongs to a switched-off option – read only	このページは無効なオプションに属しています – 読み取り専用
 The page has changed	ページが変更されました
 The page keeps this grid size; the other pages use yours	このページはこのグリッドサイズを保持し、他のページはあなたのグリッドサイズを使用します
@@ -3048,6 +3063,7 @@ The project keeps its revision of this item: unpin it to take the source's	プ�
 The project server does not answer: changes are not saved on it until the connection is back	プロジェクトサーバーが応答しません：接続が戻るまで変更はサーバーに保存されません
 The project server has confirmed no save of this session yet	プロジェクトサーバーはこのセッションの保存をまだ確認していません
 The project server {} could not open {}.	プロジェクトサーバー {} は {} を開けませんでした。
+The project's list; a change here gives the kind a list of its own.	プロジェクトのリストです。ここで変更すると、この種類に独自のリストができます。
 The project's own page templates as a file	プロジェクト独自のページテンプレート (ファイル)
 The project's own title blocks	プロジェクト独自の表題欄
 The project's own title blocks and report schemes	プロジェクト独自の表題欄とレポートスキーム
@@ -3227,6 +3243,7 @@ Use as my default	自分の既定値として使用
 Use as project default	プロジェクトの既定値として使用
 Use for all pages	すべてのページに使用
 Use key	キーを使用
+Use the project's list	プロジェクトのリストを使用
 Use the title bar of the system	システムのタイトル バーを使う
 Used	使用済み
 Used by {} pages	{} ページで使用
@@ -3401,11 +3418,13 @@ Zoom in in the 3D view (held)	3D ビューを拡大（押したまま）
 Zoom out in the 3D view (held)	3D ビューを縮小（押したまま）
 all	すべて
 all cards	すべてのカード
+all kinds without a list of their own	独自のリストがないすべての種類
 all lines	すべての行
 all, or e.g. -X*, -W1	すべて、または例: -X*、-W1
 all, or e.g. K, Q	すべて、または K, Q など
 along z	z 方向
 always	常に
+always last	常に最後
 any	任意
 both ends	両端
 built-in	組み込み
@@ -3470,6 +3489,7 @@ no answer	応答がありません
 no electrical data of the module	モジュールの電気データなし
 no valid levels	有効な階がありません
 no wires	電線なし
+none (pinned to {})	なし（{} に固定）
 not defined	未定義
 not in the P&ID	P&ID にありません
 not in the library	ライブラリにありません
@@ -3527,6 +3547,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} ({} がロック中)
 {} (no such device)	{} (デバイスが存在しません)
 {} (not placed in the layout)	{} (レイアウトに配置されていません)
+{} (own list)	{}（独自のリスト）
+{} (pinned to {}, which does not have it)	{}（{} に固定、そこにはありません）
+{} (pinned)	{}（固定）
 {} (profile of the standard {})	{}（規格 {} のプロファイル）
 {} (project server, revision {})	{} (プロジェクトサーバー、リビジョン {})
 {} (revision {})	{} (リビジョン {})
@@ -3545,6 +3568,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} 個のアドレスを変更しました
 {} air-termination rods	突針 {} 本
 {} already exists on the project server.	{} はプロジェクトサーバーに既に存在します。
+{} and the shipped symbols	{} と付属のシンボル
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} はいずれもプロジェクトファイルではありません: プロジェクトファイル (.oec, .oecz) をドロップすると開きます。フォルダーはファイル › 開く で開きます
 {} are not projects: drop a project file or folder to open one	{} はいずれもプロジェクトではありません: プロジェクトファイルまたはフォルダーをドロップすると開きます
 {} at {}, {}	{}、{} 時 {}
@@ -3743,6 +3767,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	電線 {} 本、{} – {} mm
 {} {} is led through its control points: {} mm	{} {} は経由点を通ります: {} mm
 {} {} of building {}	建物 {2} の{0} {1}
+{} {}: {} instead of {}	{} {}：{}（{} の代わり）
+{} {}: {} instead of {}, in the report blocks {}	{} {}：{}（{} の代わり）、レポートブロック {}
+{} {}: {} instead of {}, on the pages {}	{} {}：{}（{} の代わり）、ページ {}
 {} °C (max. {} °C)	{} °C (最大 {} °C)
 {} °C (max.)	{} °C (最大)
 {} × {} = {}, {}	{} × {} = {}、{}

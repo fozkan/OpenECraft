@@ -358,7 +358,7 @@ Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Pr
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, Schriftfelder,
 Berichtsformulare, Auswertungsschemata, Auswertungsdefinitionen, 3D-Makros, Seitenvorlagen, die Plotstiltabelle, globale
 Ersetzungstabellen, Beschriftungsschemata, Importschemata und Exportprofile in einer geordneten Liste von Normen vor General
-suchen (`set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
+suchen (Bereich *Normen* oder `set_standards`): Mit der Norm des Kunden an erster Stelle wird eine Seite, die das
 Schriftfeld `Client` nennt, mit dem des Kunden gezeichnet, auch im PDF, und eine Stückliste zeigt die Spalten des
 Formulars des Kunden. Schemata werden nach Auswertung und Name gefunden: `Compact` der Geräteliste und
 `Compact` der Stückliste sind zwei. Eine Auswertungsdefinition, die nur eine Norm hat, ist eine Auswertung

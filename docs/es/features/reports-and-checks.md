@@ -337,7 +337,7 @@ notifica la comprobación *Dispositivos y puntos de conexión*.
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, cajetines,
 formularios, esquemas y definiciones de informe, macros 3D, plantillas de página, su tabla de estilos de trazado, tablas de
 sustitución globales, esquemas de marcado, esquemas de importación y perfiles de exportación en una lista ordenada de normas
-delante de General (`set_standards`): con la norma del cliente delante, una página que nombra el
+delante de General (panel *Normas* o `set_standards`): con la norma del cliente delante, una página que nombra el
 cajetín `Client` se dibuja con el del cliente, también en el PDF, y una lista de materiales muestra las
 columnas del formulario del cliente. Los esquemas se encuentran por informe y nombre: `Compact` de la lista de
 dispositivos y `Compact` de la lista de materiales son dos. Una definición de informe que solo tiene una norma

@@ -142,6 +142,7 @@ Actuators on the door	Органи керування на дверцятах
 Add a command	Додати команду
 Add a level	Додати рівень
 Add a spare terminal	Додати резервну клему
+Add a standard	Додати стандарт
 Add a target language to translate the project texts.	Додайте цільову мову, щоб перекладати тексти проєкту.
 Add an AI service	Додати ШІ-службу
 Add control point	Додати опорну точку
@@ -238,6 +239,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Оцінка для підбору вентиляторів і холодильних агрегатів (лінійний тепловий баланс), а не перевірка перевищення температури за IEC 61439-1, 10.10
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Вхід або вихід залишається таким, яким його задано, доки його не звільнять, зокрема клацанням по його символу на сторінці; змінна програми записується один раз.
 An interruption point can have its own in its property Cross reference text	Точка розриву може мати власний текст у властивості Текст перехресного посилання
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Елемент береться з першого стандарту, у якому він є, аж до General. Перетягніть стандарт, щоб змінити порядок списку.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Старе креслення як графіка на новій сторінці схеми (лінії, дуги, тексти, блоки)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Відкритий електротехнічний САПР-редактор у дусі EPLAN Electric P8.
 Another gesture for the same function	Ще один жест для тієї ж функції
@@ -1089,6 +1091,7 @@ Fill and stroke	Заповнення та штрих
 Fill:	Заповнення:
 Filled	Заповнений
 Filled arrow	Залита стрілка
+Filter by kind, key or standard	Фільтр за видом, ключем або стандартом
 Filter…	Фільтр…
 Find	Знайти
 Find a command	Знайти команду
@@ -1102,6 +1105,7 @@ Fine	Точне
 Finish a wire, polyline, polygon or wall	Завершити провід, полілінію, багатокутник або стіну
 Finish or cancel the drawing, then back to selecting	Завершити або скасувати малювання й повернутися до вибору
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершені зміни проєкту, відкритого із сервера проєктів, зберігаються на ньому самі; незавершене введення зберігається після його завершення. Блокування залишаються. Зберегти (Ctrl+S) і далі зберігає одразу.
+First of the list	Перший зі списку
 First row	Перший рядок
 First value	Перше значення
 Fit all plastic covers	Встановити всі пластикові кришки
@@ -1137,6 +1141,7 @@ Formula	Формула
 Formulas	Формули
 Form…	Форма…
 Forward	Пряме обертання
+Found in	Знайдено в
 Frame of all pages that do not choose one	Рамка всіх сторінок, які не вибирають власну
 Free air	Вільне прокладання
 Free air factor	Коефіцієнт вільного прокладання
@@ -1420,6 +1425,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Мітка, текст функції та властивості належать функції; їх зміна тут змінює функцію.
 Its middle band is half as wide; a wider route is an open area or several routes	Його середня смуга вдвічі вужча; ширший шлях є антипанічною зоною або кількома шляхами
 Its middle in the floor plan of the room	Її центр на плані приміщення
+Its newer items are offered	Його новіші елементи пропонуються
+Its newer items are taken without asking	Його новіші елементи приймаються без запитання
 Its pages and subsections go to the section above	Його сторінки та підрозділи переходять до батьківського розділу
 Its pages replace the pages taken out	Його сторінки замінюють винесені сторінки
 Its wires take their values from the potential or the project default again	Його проводи знову беруть значення від потенціалу або значення проєкту за замовчуванням
@@ -1532,6 +1539,7 @@ Linked file	Пов’язаний файл
 Linked to this request	Пов’язано з цим запитом
 Links between buildings	Зв'язки між будівлями
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Пов’язує електромагнітні клапани з котушкою з тим самим номером (-QM3 › -MB3) і копіює тексти функцій
+List for	Список для
 List projects	Показати проєкти
 Listening on {}	Прослуховування {}
 Live	Під напругою
@@ -1761,6 +1769,7 @@ New scheme	Нова схема
 New section	Новий розділ
 New shaft	Нова шахта
 New stair	Нові сходи
+New standard, e.g. acme	Новий стандарт, напр. acme
 New sub-page	Нова підсторінка
 New subsection	Новий підрозділ
 New swing frame	Нова поворотна рама
@@ -2134,6 +2143,7 @@ Picture of	Зображення з
 Pictures of the symbol	Зображення символу
 Pie of a circle: centre, start point and end point	Сектор кола: центр, початкова точка і кінцева точка
 Pin to the top of the list	Закріпити вгорі списку
+Pin to {}	Закріпити за {}
 Pin-out	Розпіновка
 Pinned at the project's revision	Закріплено на ревізії проєкту
 Pipe run	Траса трубопроводу
@@ -2346,6 +2356,7 @@ Release without saving	Звільнити без збереження
 Release: lock all pages	Затвердити: заблокувати всі сторінки
 Released on {}	Випущено {}
 Released page – read only	Затверджена сторінка – лише для читання
+Released pages drawn otherwise now: {}	Випущені сторінки, які тепер малюються інакше: {}
 Released pages in it keep their names	Затверджені сторінки в ньому зберігають свої імена
 Released pages keep their name.	Затверджені сторінки зберігають назву.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Затверджені ревізії, контрольні точки, коментарі, позначки, погодження та запити на зміни оригіналу. Без них копія починається як новий проєкт.
@@ -2382,6 +2393,7 @@ Remove {}	Вилучити: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Вилучити {} з браузера? Копію, що там зберігається, буде видалено разом зі змінами в ній; це не можна скасувати.
 Remove {} old marks	Вилучити старі позначки ({})
 Removes the definitions no page or device uses	Вилучає визначення, які не використовує жодна сторінка чи пристрій
+Removes the list of this kind: its items are looked up in the project's list again	Видаляє список цього виду: його елементи знову шукаються у списку проєкту
 Removes the mounting plane with everything mounted on it	Вилучає монтажну площину з усім, що на ній змонтовано
 Removes the option; its content stays in the project	Вилучає опцію; її вміст залишається в проєкті
 Removes the point	Видаляє точку
@@ -2831,6 +2843,7 @@ Standard form of the report	Стандартна форма звіту
 Standard size	Стандартний розмір
 Standard symbols	Стандартні символи
 Standard workspaces	Стандартні робочі простори
+Standards of the project, first match first: {}	Стандарти проєкту, перший збіг першим: {}
 Standing	Стоячи
 Standoff height	Висота дистанційних стійок
 Star a command in Plugin commands to pin it here	Позначте команду зірочкою у вікні «Команди плагінів», щоб закріпити її тут
@@ -2931,6 +2944,7 @@ Take off all plastic covers	Зняти всі пластикові кришки
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Зняти пластикові кришки всіх полів сіток полів кожної шафи: видно рами, рейки та проводку за ними; повторно, щоб встановити всі
 Take out a subproject	Винести підпроєкт
 Take out of the building	Вивести з будівлі
+Take out of the list (its items stay)	Прибрати зі списку (його елементи залишаються)
 Take out {} pages…	Винести сторінки ({})…
 Take over again	Перейняти знову
 Take over cut lengths	Перенести довжини відрізання
@@ -3091,6 +3105,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Відкритий проєкт – локальна копія відновлення. Його зміни не збережено на сервері проєктів; перед відкриттям спільного проєкту ви вирішуєте, зберегти їх локально чи відкинути.
 The open project keeps its own number of undo steps: {}	Відкритий проєкт має власну кількість кроків скасування: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Відкритий символ містить об'єкти: імпортувати креслення як новий символ чи додати його до відкритого символу?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Упорядковані стандарти, у яких шукаються елементи бібліотеки проєкту, списки окремих видів і кожен елемент з його стандартом і закріпленням
 The page belongs to a switched-off option – read only	Сторінка належить до вимкненої опції – лише читання
 The page has changed	Сторінка змінилася
 The page keeps this grid size; the other pages use yours	Сторінка зберігає цей крок сітки; інші сторінки використовують ваш
@@ -3147,6 +3162,7 @@ The project of the last session is now kept in the browser's file system.	Про
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проєктів не відповідає: зміни не зберігаються на ньому, доки з'єднання не відновиться
 The project server has confirmed no save of this session yet	Сервер проєктів ще не підтвердив жодного збереження в цьому сеансі
 The project server {} could not open {}.	Сервер проєктів {} не зміг відкрити {}.
+The project's list; a change here gives the kind a list of its own.	Список проєкту; зміна тут дає виду власний список.
 The project's own page templates as a file	Власні шаблони сторінок проєкту як файл
 The project's own title blocks	Власні основні написи проєкту
 The project's own title blocks and report schemes	Власні основні написи та схеми звітів проєкту
@@ -3328,6 +3344,7 @@ Use as my default	Використати як моє типове значенн
 Use as project default	Використовувати як стандарт проєкту
 Use for all pages	Використовувати для всіх сторінок
 Use key	Використати ключ
+Use the project's list	Використати список проєкту
 Use the title bar of the system	Використовувати заголовок вікна системи
 Used	Використовується
 Used by {} pages	Використовується на {} сторінках
@@ -3507,11 +3524,13 @@ Zoom in in the 3D view (held)	Наблизити 3D-вигляд (утримув
 Zoom out in the 3D view (held)	Віддалити 3D-вигляд (утримувати)
 all	усі
 all cards	усі плати
+all kinds without a list of their own	усі види без власного списку
 all lines	усі рядки
 all, or e.g. -X*, -W1	усі або напр. -X*, -W1
 all, or e.g. K, Q	усі або напр. K, Q
 along z	уздовж z
 always	завжди
+always last	завжди останній
 any	будь-яке
 both ends	обидва кінці
 built-in	вбудований
@@ -3578,6 +3597,7 @@ no electrical data of the module	немає електричних даних м
 no rooms	немає приміщень
 no valid levels	немає дійсних поверхів
 no wires	немає проводів
+none (pinned to {})	немає (закріплено за {})
 not defined	не визначено
 not in the P&ID	немає на P&ID
 not in the library	немає в бібліотеці
@@ -3638,6 +3658,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (заблоковано користувачем {})
 {} (no such device)	{} (немає такого пристрою)
 {} (not placed in the layout)	{} (не розміщено в компонуванні)
+{} (own list)	{} (власний список)
+{} (pinned to {}, which does not have it)	{} (закріплено за {}, у якому його немає)
+{} (pinned)	{} (закріплено)
 {} (profile of the standard {})	{} (профіль стандарту {})
 {} (project server, revision {})	{} (сервер проєктів, ревізія {})
 {} (revision {})	{} (ревізія {})
@@ -3656,6 +3679,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	Змінено адрес: {}
 {} air-termination rods	Блискавкоприймальних стрижнів: {}
 {} already exists on the project server.	{} уже існує на сервері проєктів.
+{} and the shipped symbols	{} і символи з комплекту
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} не є файлами проєкту: перетягніть файл проєкту (.oec, .oecz), щоб відкрити його; папка відкривається через Файл › Відкрити
 {} are not projects: drop a project file or folder to open one	{} не є проєктами: перетягніть файл або папку проєкту, щоб відкрити його
 {} at {}, {}	{} о {}, {}
@@ -3863,6 +3887,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	Проводів: {}, {} – {} мм
 {} {} is led through its control points: {} mm	{} {} проходить через свої опорні точки: {} мм
 {} {} of building {}	{} {} будівлі {}
+{} {}: {} instead of {}	{} {}: {} замість {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} замість {}, у блоках звітів {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} замість {}, на сторінках {}
 {} °C (max. {} °C)	{} °C (макс. {} °C)
 {} °C (max.)	{} °C (макс.)
 {} × {} = {}, {}	{} × {} = {}, {}

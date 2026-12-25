@@ -9,7 +9,8 @@ Needs 3.4 (merged). Beside [3.5](3-5-library-watcher.md), [3.7](3-7-item-numbers
 and [3.32](3-32-symbol-sets-as-files.md). Cited code is `master` at `8f94aca5c`.
 
 State: the mechanism, four kinds and the shipped symbols are merged; PR 1 (title blocks, the one table of kinds),
-PR 2 (report forms, schemes and definitions) and PR 6 (kinds chosen by name) are built.
+PR 2 (report forms, schemes and definitions), PR 5 (the pane *Standards*) and PR 6 (kinds chosen by name) are built;
+the master library of a standard other than General joins the pane with PR 4.
 The other pull requests below are open.
 
 ## Done-when

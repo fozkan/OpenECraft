@@ -217,6 +217,7 @@ Add New	Lisää uusi
 Add a command	Lisää komento
 Add a level	Lisää taso
 Add a spare terminal	Lisää varariviliitin
+Add a standard	Lisää standardi
 Add a target language to translate the project texts.	Lisää kohdekieli kääntääksesi projektin tekstit.
 Add an AI service	Lisää tekoälypalvelu
 Add column	Lisää sarake
@@ -337,6 +338,7 @@ An estimate for sizing fans and coolers (linear heat balance), not the temperatu
 An expression of the format language over value, the text of the column, e.g. \"-\" & upper(value); empty: the text as it is	Muotokielen lauseke arvosta value, sarakkeen tekstistä, esim. \"-\" & upper(value); tyhjä: teksti sellaisenaan
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	Tulo tai lähtö pysyy asetetussa tilassa, kunnes se vapautetaan, myös napsauttamalla sen symbolia sivulla; ohjelman muuttuja kirjoitetaan kerran.
 An interruption point can have its own in its property Cross reference text	Katkospisteellä voi olla oma ominaisuudessa Ristiviittauksen teksti
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Kohde otetaan ensimmäisestä standardista, jossa se on, Generaliin asti. Järjestä luettelo uudelleen vetämällä standardia.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Vanha piirustus grafiikkana uudella piirikaaviosivulla (viivat, kaaret, tekstit, lohkot)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Avoin sähkösuunnittelun CAE-editori EPLAN Electric P8:n hengessä.
 Analysing the project	Analysoidaan projektia
@@ -1449,6 +1451,7 @@ Fill:	Täyttö:
 Filled	Täytetty
 Filled arrow	Täytetty nuoli
 Filter by kind, key or hash	Suodata lajin, avaimen tai tiivisteen mukaan
+Filter by kind, key or standard	Suodata lajin, avaimen tai standardin mukaan
 Filter…	Suodatin…
 Find	Etsi
 Find a command	Etsi komento
@@ -1466,6 +1469,7 @@ Finish a wire, polyline, polygon or wall	Lopeta johdin, murtoviiva, monikulmio t
 Finish or cancel the drawing, then back to selecting	Lopeta tai peruuta piirtäminen ja palaa valintaan
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Projektipalvelimelta avatun projektin valmiit muutokset tallentuvat sinne itsestään; kesken oleva syöttö tallennetaan, kun se on valmis. Lukitukset säilyvät. Tallenna (Ctrl+S) tallentaa edelleen heti.
 Finishing the sign-in changes on this device…	Viimeistellään kirjautumismuutoksia tällä laitteella…
+First of the list	Luettelon ensimmäinen
 First row	Ensimmäinen rivi
 First rung	Ensimmäinen askelma
 First value	Ensimmäinen arvo
@@ -1522,6 +1526,7 @@ Formula	Kaava
 Formulas	Kaavat
 Form…	Lomake…
 Forward	Eteenpäin
+Found in	Löytyy
 Found in the file	Löytyi tiedostosta
 Found: {} rooms, {} doors, {} windows	Tunnistettu: {} tilaa, {} ovea, {} ikkunaa
 Frame artwork: {} primitives	Kehyksen grafiikka: {} alkiota
@@ -1868,6 +1873,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Nimiö, toimintoteksti ja ominaisuudet ovat toiminnon; muutos tässä muuttaa toimintoa.
 Its middle band is half as wide; a wider route is an open area or several routes	Sen keskikaista on puolet kapeampi; leveämpi reitti on avoin alue tai useita reittejä
 Its middle in the floor plan of the room	Sen keskikohta tilan pohjapiirroksessa
+Its newer items are offered	Sen uudempia kohteita tarjotaan
+Its newer items are taken without asking	Sen uudemmat kohteet otetaan kysymättä
 Its pages and subsections go to the section above	Sen sivut ja alaosiot siirtyvät yläosioon
 Its pages replace the pages taken out	Sen sivut korvaavat irrotetut sivut
 Its wires take their values from the potential or the project default again	Sen johdot saavat arvonsa jälleen potentiaalista tai projektin oletuksesta
@@ -2015,6 +2022,7 @@ Linked to this request	Linkitetty tähän pyyntöön
 Links between buildings	Rakennusten väliset yhteydet
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Linkittää magneettiventtiilit samanumeroiseen kelaan (-QM3 › -MB3) ja kopioi toimintotekstit
 List a warning per line instead of reconnecting moved devices	Listaa varoitus jokaisesta viivasta siirrettyjen laitteiden uudelleenkytkemisen sijaan
+List for	Luettelo:
 List it	Merkitse luetteloon
 List projects	Luettele projektit
 Listening on {}	Kuuntelee osoitteessa {}
@@ -2293,6 +2301,7 @@ New scheme…	Uusi malli…
 New section	Uusi osio
 New shaft	Uusi kuilu
 New stair	Uudet portaat
+New standard, e.g. acme	Uusi standardi, esim. acme
 New sub-page	Uusi alasivu
 New subsection	Uusi alaosio
 New swing frame	Uusi kääntökehys
@@ -2770,6 +2779,7 @@ Picture of	Kuva kohteesta
 Pictures of the symbol	Symbolin kuvat
 Pie of a circle: centre, start point and end point	Ympyrän sektori: keskipiste, alkupiste ja loppupiste
 Pin to the top of the list	Kiinnitä luettelon alkuun
+Pin to {}	Kiinnitä: {}
 Pin view	Liitinnäkymä
 Pin-out	Nastajärjestys
 Pinned	Kiinnitetty
@@ -3049,6 +3059,7 @@ Released on {}	Julkaistu {}
 Released page – read only	Vapautettu sivu – vain luku
 Released page – unlock it in Project data › Revisions to change it	Julkaistu sivu – avaa lukitus kohdassa Projektitiedot › Revisiot muokataksesi sitä
 Released pages	Julkaistut sivut
+Released pages drawn otherwise now: {}	Julkaistut sivut, jotka piirretään nyt toisin: {}
 Released pages in it keep their names	Sen vapautetut sivut säilyttävät nimensä
 Released pages keep their name.	Vapautetut sivut säilyttävät nimensä.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Alkuperäisen vapautetut revisiot, tarkistuspisteet, kommentit, merkinnät, hyväksynnät ja muutospyynnöt. Ilman niitä kopio alkaa uutena projektina.
@@ -3094,6 +3105,7 @@ Remove {} old marks	Poista {} vanhaa merkintää
 Removed in the project	Poistettu projektissa
 Removed in the source	Poistettu lähteessä
 Removes the definitions no page or device uses	Poistaa määritykset, joita mikään sivu tai laite ei käytä
+Removes the list of this kind: its items are looked up in the project's list again	Poistaa tämän lajin luettelon: sen kohteita haetaan taas projektin luettelosta
 Removes the mounting plane with everything mounted on it	Poistaa asennustason ja kaiken siihen asennetun
 Removes the option; its content stays in the project	Poistaa vaihtoehdon; sen sisältö jää projektiin
 Removes the point	Poistaa pisteen
@@ -3660,6 +3672,7 @@ Standard form of the report	Raportin vakiolomake
 Standard size	Vakiokoko
 Standard symbols	Vakiosymbolit
 Standard workspaces	Vakiotyötilat
+Standards of the project, first match first: {}	Projektin standardit, ensimmäinen osuma ensin: {}
 Standing	Seisten
 Standoff height	Välikekorkeus
 Star a command in Plugin commands to pin it here	Kiinnitä komento tähän tähdellä kohdassa Laajennusten komennot
@@ -3788,6 +3801,7 @@ Take off all plastic covers	Irrota kaikki muovisuojukset
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Irrota jokaisen kotelon kenttäjaon kaikkien kenttien muovisuojat: kehykset, kiskot ja niiden takana oleva johdotus näkyvät; uudelleen kaikkien kiinnittämiseksi
 Take out a subproject	Irrota aliprojekti
 Take out of the building	Poista rakennuksesta
+Take out of the list (its items stay)	Ota pois luettelosta (sen kohteet säilyvät)
 Take out {} pages…	Irrota {} sivua…
 Take over	Ota käyttöön
 Take over again	Ota uudelleen käyttöön
@@ -4004,6 +4018,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	Avoin projekti on paikallinen palautuskopio. Sen muutoksia ei ole tallennettu projektipalvelimelle; ennen kuin jaettu projekti avautuu, päätät, tallennetaanko ne paikallisesti vai hylätäänkö ne.
 The open project keeps its own number of undo steps: {}	Avoimella projektilla on oma kumoamisvaiheiden määrä: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	Avoimessa symbolissa on objekteja: tuodaanko piirustus uutena symbolina vai liitetäänkö se avoimeen symboliin?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	Järjestetyt standardit, joista projektin kirjaston kohteita haetaan, yksittäisten lajien luettelot ja jokainen kohde standardeineen ja kiinnityksineen
 The page belongs to a switched-off option – read only	Sivu kuuluu pois kytkettyyn vaihtoehtoon – vain luku
 The page has changed	Sivu on muuttunut
 The page is centred on the rooms ticked; what does not fit is cut off at the edge. None ticked: the whole level.	Sivu keskitetään valittuihin tiloihin; reunan yli jäävä osa rajautuu pois. Ei valintoja: koko kerros.
@@ -4090,6 +4105,7 @@ The project server {} could not open {}.	Projektipalvelin {} ei voinut avata pro
 The project session has ended (it expired or the server restarted). The project is opened again with your sign-in; your changes are kept.	Projektin istunto on päättynyt (se vanheni tai palvelin käynnistyi uudelleen). Projekti avataan uudelleen kirjautumisellasi; muutoksesi säilyvät.
 The project session has ended: opening the project again…	Projektin istunto on päättynyt: projektia avataan uudelleen…
 The project was not saved.	Projektia ei tallennettu.
+The project's list; a change here gives the kind a list of its own.	Projektin luettelo; muutos tässä antaa lajille oman luettelon.
 The project's own page templates as a file	Projektin omat sivumallit tiedostona
 The project's own title blocks	Projektin omat nimiöt
 The project's own title blocks and report schemes	Projektin omat nimiöt ja raporttimallit
@@ -4331,6 +4347,7 @@ Use for all pages	Käytä kaikille sivuille
 Use key	Käytä avainta
 Use plugin default	Käytä laajennuksen oletusta
 Use saved sign-in	Käytä tallennettua kirjautumista
+Use the project's list	Käytä projektin luetteloa
 Use the title bar of the system	Käytä järjestelmän otsikkopalkkia
 Used	Käytetty
 Used by {} pages	Käytössä {} sivulla
@@ -4548,11 +4565,13 @@ Zoom: 100% ≈ real size on a 96 dpi screen. Click fits the page.	Zoomaus: 100 %
 Zoom: click fits the view.	Zoomaus: napsautus sovittaa näkymän.
 all	kaikki
 all cards	kaikki kortit
+all kinds without a list of their own	kaikki lajit, joilla ei ole omaa luetteloa
 all lines	kaikki rivit
 all, or e.g. -X*, -W1	kaikki, tai esim. -X*, -W1
 all, or e.g. K, Q	kaikki tai esim. K, Q
 along z	z:n suuntaan
 always	aina
+always last	aina viimeinen
 any	mikä tahansa
 both ends	molemmat päät
 built-in	sisäinen
@@ -4631,6 +4650,7 @@ no electrical data of the module	moduulin sähkötietoja ei ole
 no rooms	ei tiloja
 no valid levels	ei kelvollisia kerroksia
 no wires	ei johtoja
+none (pinned to {})	ei mitään (kiinnitetty: {})
 not available, drawn by the processor	ei saatavilla, prosessoripiirto
 not compared with the documents	ei verrattu asiakirjoihin
 not defined	ei määritetty
@@ -4702,6 +4722,9 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} (not placed in the layout)	{} (ei sijoitettu asennukseen)
 {} (older link)	{} (vanhempi linkki)
 {} (original kept as {})	{} (alkuperäinen säilytetty nimellä {})
+{} (own list)	{} (oma luettelo)
+{} (pinned to {}, which does not have it)	{} (kiinnitetty: {}, jossa sitä ei ole)
+{} (pinned)	{} (kiinnitetty)
 {} (profile of the standard {})	{} (standardin {} profiili)
 {} (profile)	{} (profiili)
 {} (project server, revision {})	{} (projektipalvelin, revisio {})
@@ -4728,6 +4751,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} addresses changed	{} osoitetta muutettu
 {} air-termination rods	{} ukkosenjohdatintankoa
 {} already exists on the project server.	{} on jo projektipalvelimella.
+{} and the shipped symbols	{} ja mukana toimitetut symbolit
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} eivät ole projektitiedostoja: avaa projektitiedosto (.oec, .oecz) pudottamalla se; kansio avataan kohdasta Tiedosto › Avaa
 {} are not projects: drop a project file or folder to open one	{} eivät ole projekteja: avaa projekti pudottamalla projektitiedosto tai -kansio
 {} at {}, {}	{} klo {}, {}
@@ -4981,6 +5005,9 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} wires, {} – {} mm	{} johtoa, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} kulkee ohjauspisteidensä kautta: {} mm
 {} {} of building {}	{} {}, rakennus {}
+{} {}: {} instead of {}	{} {}: {} eikä {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} eikä {}, raporttilohkoissa {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} eikä {}, sivuilla {}
 {} °C (max. {} °C)	{} °C (enint. {} °C)
 {} °C (max.)	{} °C (enint.)
 {} × {} = {}, {}	{} × {} = {}, {}

@@ -282,6 +282,7 @@ pub enum Cmd {
     CopySymbolToProject,
     Forms,
     LibraryItems,
+    Standards,
     SyncLibrary,
     CheckLibraryFiles,
     ReportBlocks,
@@ -1040,6 +1041,9 @@ pub static ALL: &[Def] = &[
     d(C::LibraryItems, "library_items", tr_const!("Library items"), I::Clock)
         .tool(ToolPane::LibraryItems)
         .tip(tr_const!("The library items of the project with their hashes, changed dates and revisions")),
+    d(C::Standards, "standards", tr_const!("Standards"), I::List)
+        .tool(ToolPane::Standards)
+        .tip(tr_const!("The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin")),
     d(C::SyncLibrary, "sync_library", tr_const!("Synchronize library…"), I::Compare)
         .tip(tr_const!("Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)")),
     d(C::CheckLibraryFiles, "check_library_files", tr_const!("Check library files"), I::Check)

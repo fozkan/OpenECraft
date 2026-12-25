@@ -953,7 +953,7 @@ fn drop_highlight(ui: &egui::Ui, rect: Rect) {
 
 /// Where a row dragged over `rect` goes: after it when the pointer is in its lower
 /// half; the line it goes to is drawn.
-fn drop_line(ui: &egui::Ui, rect: Rect) -> bool {
+pub fn drop_line(ui: &egui::Ui, rect: Rect) -> bool {
     let after = ui.ctx().pointer_latest_pos().is_some_and(|q| q.y > rect.center().y);
     let y = if after { rect.bottom() } else { rect.top() };
     ui.painter().hline(rect.x_range(), y, Stroke::new(2.0, ui.visuals().selection.stroke.color));
@@ -4530,7 +4530,7 @@ impl PanelUi {
         for m in &macros {
             ui.horizontal(|ui| {
                 let active = self.tool == Tool::Macro(m.name.clone());
-                let text = if m.is_builtin() { m.title().to_string() } else { format!("★ {}", m.name) };
+                let text = if m.is_builtin() { m.title().to_string() } else { crate::with_standard(prj, "macro", &m.name, format!("★ {}", m.name)) };
                 if ui.selectable_label(active, text).on_hover_text(&m.description).clicked() {
                     self.view = View::Front;
                     self.set_tool(Tool::Macro(m.name.clone()));

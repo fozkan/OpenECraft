@@ -143,6 +143,7 @@ Actuators on the door	Kezelőelemek az ajtón
 Add a command	Parancs hozzáadása
 Add a level	Szint hozzáadása
 Add a spare terminal	Tartalék sorkapocs hozzáadása
+Add a standard	Szabvány hozzáadása
 Add a target language to translate the project texts.	A projektszövegek fordításához adjon hozzá egy célnyelvet.
 Add an AI service	MI-szolgáltatás hozzáadása
 Add control point	Támpont hozzáadása
@@ -239,6 +240,7 @@ An archive (.oecz) is a ZIP file with the project, a manifest and the embedded d
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Becslés ventilátorok és hűtőkészülékek méretezéséhez (lineáris hőmérleg), nem az IEC 61439-1, 10.10 szerinti melegedésigazolás
 An input or output stays as it is set until it is let go, also with a click on its symbol on the page; a variable of the program is written once.	A bemenet vagy kimenet úgy marad, ahogy be van állítva, amíg fel nem szabadítják – ez az oldalon lévő szimbólumára kattintva is megtehető; a program változója egyszer íródik.
 An interruption point can have its own in its property Cross reference text	Egy megszakítási pontnak saját is lehet a Kereszthivatkozás szövege tulajdonságában
+An item is taken from the first standard that has it, down to General. Drag a standard to reorder the list.	Egy elem az első szabványból származik, amelyben megvan, egészen a General-ig. Húzzon egy szabványt a lista átrendezéséhez.
 An old drawing as graphics on a new schematic page (lines, arcs, texts, blocks)	Régi rajz grafikaként egy új kapcsolásirajz-oldalon (vonalak, ívek, szövegek, blokkok)
 An open electrical CAE editor in the spirit of EPLAN Electric P8.	Nyílt elektrotechnikai CAE-szerkesztő az EPLAN Electric P8 szellemében.
 Another gesture for the same function	Újabb kézmozdulat ugyanahhoz a funkcióhoz
@@ -1093,6 +1095,7 @@ Fill and stroke	Kitöltés és körvonal
 Fill:	Kitöltés:
 Filled	Kitöltött
 Filled arrow	Kitöltött nyíl
+Filter by kind, key or standard	Szűrés fajta, kulcs vagy szabvány szerint
 Filter…	Szűrés…
 Find	Keresés
 Find a command	Parancs keresése
@@ -1106,6 +1109,7 @@ Fine	Finom
 Finish a wire, polyline, polygon or wall	Vezeték, vonallánc, sokszög vagy fal befejezése
 Finish or cancel the drawing, then back to selecting	A rajzolás befejezése vagy megszakítása, majd vissza a kijelöléshez
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	A projektszerverről megnyitott projekt befejezett módosításai maguktól mentődnek oda; a folyamatban lévő bevitel a befejezése után mentődik. A zárolások megmaradnak. A Mentés (Ctrl+S) továbbra is azonnal ment.
+First of the list	A lista első eleme
 First row	Első sor
 First value	Első érték
 Fit all plastic covers	Az összes műanyag burkolat felhelyezése
@@ -1141,6 +1145,7 @@ Formula	Képlet
 Formulas	Képletek
 Form…	Űrlap…
 Forward	Előre
+Found in	Megtalálható
 Frame of all pages that do not choose one	Az összes olyan oldal kerete, amely nem választ sajátot
 Free air	Szabad vezetés
 Free air factor	Szabad vezetés tényezője
@@ -1424,6 +1429,8 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	A felirat, a funkciószöveg és a tulajdonságok a funkcióé; itteni módosításuk a funkciót módosítja.
 Its middle band is half as wide; a wider route is an open area or several routes	Középső sávja feleakkora; a szélesebb útvonal nyílt terület vagy több útvonal
 Its middle in the floor plan of the room	Közepe a helyiség alaprajzán
+Its newer items are offered	Újabb elemeit felajánlja
+Its newer items are taken without asking	Újabb elemeit kérdés nélkül átveszi
 Its pages and subsections go to the section above	Oldalai és alszakaszai a fölötte lévő szakaszba kerülnek
 Its pages replace the pages taken out	Oldalai felváltják a kiemelt oldalakat
 Its wires take their values from the potential or the project default again	Vezetékei értékeiket ismét a potenciáltól vagy a projekt alapértékétől veszik át
@@ -1536,6 +1543,7 @@ Linked file	Kapcsolt fájl
 Linked to this request	Ehhez a kérelemhez kapcsolva
 Links between buildings	Épületek közötti kapcsolatok
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Összekapcsolja a mágnesszelepeket az azonos számú tekerccsel (-QM3 › -MB3), és átmásolja a funkciószövegeket
+List for	Lista ehhez:
 List projects	Projektek listázása
 Listening on {}	Figyel: {}
 Live	Feszültség alatt
@@ -1765,6 +1773,7 @@ New scheme	Új séma
 New section	Új szakasz
 New shaft	Új akna
 New stair	Új lépcső
+New standard, e.g. acme	Új szabvány, pl. acme
 New sub-page	Új aloldal
 New subsection	Új alszakasz
 New swing frame	Új lengőkeret
@@ -2140,6 +2149,7 @@ Picture of	Kép forrása
 Pictures of the symbol	A szimbólum képei
 Pie of a circle: centre, start point and end point	Körcikk: középpont, kezdőpont és végpont
 Pin to the top of the list	Rögzítés a lista tetején
+Pin to {}	Rögzítés ehhez: {}
 Pin-out	Lábkiosztás
 Pinned at the project's revision	A projekt revíziójához rögzítve
 Pipe run	Csővezeték-nyomvonal
@@ -2352,6 +2362,7 @@ Release without saving	Zárolás feloldása mentés nélkül
 Release: lock all pages	Kiadás: összes oldal zárolása
 Released on {}	Megjelent: {}
 Released page – read only	Kiadott oldal – csak olvasható
+Released pages drawn otherwise now: {}	Kiadott oldalak, amelyek most másképp rajzolódnak: {}
 Released pages in it keep their names	A benne lévő kiadott oldalak megtartják a nevüket
 Released pages keep their name.	A kiadott oldalak megtartják a nevüket.
 Released revisions, checkpoints, comments, markup, approvals and change requests of the source. Without them the copy starts as a new project.	Az eredeti kiadott revíziói, ellenőrzőpontjai, megjegyzései, jelölései, jóváhagyásai és módosítási kérelmei. Nélkülük a másolat új projektként indul.
@@ -2388,6 +2399,7 @@ Remove {}	{} eltávolítása
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eltávolítja a böngészőből: {}? Az ott tárolt másolat a benne végzett módosításokkal együtt törlődik; ez nem vonható vissza.
 Remove {} old marks	{} régi jelölés eltávolítása
 Removes the definitions no page or device uses	Eltávolítja azokat a definíciókat, amelyeket egyetlen oldal vagy készülék sem használ
+Removes the list of this kind: its items are looked up in the project's list again	Eltávolítja ennek a fajtának a listáját: elemeit újra a projekt listájában keresik
 Removes the mounting plane with everything mounted on it	Eltávolítja a szerelősíkot mindennel, ami rá van szerelve
 Removes the option; its content stays in the project	Eltávolítja az opciót; a tartalma a projektben marad
 Removes the point	Eltávolítja a pontot
@@ -2837,6 +2849,7 @@ Standard form of the report	A kimutatás szabványos űrlapja
 Standard size	Szabványos méret
 Standard symbols	Szabványos szimbólumok
 Standard workspaces	Alapértelmezett munkaterületek
+Standards of the project, first match first: {}	A projekt szabványai, az első találat elöl: {}
 Standing	Állva
 Standoff height	Távtartó magassága
 Star a command in Plugin commands to pin it here	Jelöljön meg egy parancsot csillaggal a Bővítményparancsok ablakban, hogy ide kerüljön
@@ -2937,6 +2950,7 @@ Take off all plastic covers	Az összes műanyag burkolat levétele
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Minden szekrény mezőrasztere összes mezőjének műanyag burkolatát leveszi: láthatóvá válnak a keretek, a sínek és a mögöttük lévő huzalozás; újra, hogy mindet visszategye
 Take out a subproject	Alprojekt kiemelése
 Take out of the building	Kivétel az épületből
+Take out of the list (its items stay)	Kivétel a listából (az elemei maradnak)
 Take out {} pages…	{} oldal kiemelése…
 Take over again	Újra átvétel
 Take over cut lengths	Vágási hosszak átvétele
@@ -3098,6 +3112,7 @@ The open project is a local recovery copy of this project. Its changes are not o
 The open project is a local recovery copy. Its changes are not saved on the project server; before the shared project opens, you decide whether to save them locally or discard them.	A megnyitott projekt helyi helyreállítási másolat. A módosításai nincsenek mentve a projektkiszolgálón; mielőtt a megosztott projekt megnyílik, eldöntheti, hogy helyben menti vagy elveti őket.
 The open project keeps its own number of undo steps: {}	A megnyitott projektnek saját visszavonási lépésszáma van: {}
 The open symbol has objects: import the drawing as a new symbol or append it to the open symbol?	A megnyitott szimbólum objektumokat tartalmaz: új szimbólumként importálja a rajzot, vagy hozzáfűzi a megnyitott szimbólumhoz?
+The ordered standards the library items of the project are looked up in, the lists of single kinds, and every item with its standard and pin	A rendezett szabványok, amelyekben a projekt könyvtárelemeit keresik, az egyes fajták listái és minden elem a szabványával és rögzítésével
 The page belongs to a switched-off option – read only	Az oldal egy kikapcsolt opcióhoz tartozik – csak olvasható
 The page has changed	Az oldal megváltozott
 The page keeps this grid size; the other pages use yours	Az oldal megtartja ezt a rácsméretet; a többi oldal az Önét használja
@@ -3153,6 +3168,7 @@ The project of the last session is now kept in the browser's file system.	Az uto
 The project server does not answer: changes are not saved on it until the connection is back	A projektkiszolgáló nem válaszol: a módosítások nem kerülnek oda mentésre, amíg a kapcsolat helyre nem áll
 The project server has confirmed no save of this session yet	A projektszerver még nem erősítette meg ennek a munkamenetnek egyetlen mentését sem
 The project server {} could not open {}.	A(z) {} projektkiszolgáló nem tudta megnyitni ezt: {}.
+The project's list; a change here gives the kind a list of its own.	A projekt listája; egy itteni módosítás saját listát ad a fajtának.
 The project's own page templates as a file	A projekt saját oldalsablonjai fájlként
 The project's own title blocks	A projekt saját szövegmezői
 The project's own title blocks and report schemes	A projekt saját szövegmezői és kimutatássémái
@@ -3334,6 +3350,7 @@ Use as my default	Használat saját alapértékként
 Use as project default	Használat projekt-alapértelmezésként
 Use for all pages	Használat az összes oldalhoz
 Use key	Kulcs használata
+Use the project's list	A projekt listájának használata
 Use the title bar of the system	A rendszer címsorának használata
 Used	Használatban
 Used by {} pages	{} oldal használja
@@ -3513,11 +3530,13 @@ Zoom in in the 3D view (held)	Nagyítás a 3D nézetben (nyomva tartva)
 Zoom out in the 3D view (held)	Kicsinyítés a 3D nézetben (nyomva tartva)
 all	mind
 all cards	összes kártya
+all kinds without a list of their own	minden fajta saját lista nélkül
 all lines	összes sor
 all, or e.g. -X*, -W1	összes, vagy pl. -X*, -W1
 all, or e.g. K, Q	mind, vagy pl. K, Q
 along z	z mentén
 always	mindig
+always last	mindig az utolsó
 any	bármennyi
 both ends	mindkét vég
 built-in	beépített
@@ -3584,6 +3603,7 @@ no electrical data of the module	nincsenek a modul elektromos adatai
 no rooms	nincs helyiség
 no valid levels	nincs érvényes szint
 no wires	nincsenek vezetékek
+none (pinned to {})	nincs (rögzítve ehhez: {})
 not defined	nincs definiálva
 not in the P&ID	nincs a P&ID-ben
 not in the library	nincs a könyvtárban
@@ -3644,6 +3664,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (locked by {})	{} (zárolta: {})
 {} (no such device)	{} (nincs ilyen eszköz)
 {} (not placed in the layout)	{} (nincs elhelyezve az elrendezésben)
+{} (own list)	{} (saját lista)
+{} (pinned to {}, which does not have it)	{} (rögzítve ehhez: {}, amelyben nincs meg)
+{} (pinned)	{} (rögzítve)
 {} (profile of the standard {})	{} (a(z) {} szabvány profilja)
 {} (project server, revision {})	{} (projektszerver, {}. revízió)
 {} (revision {})	{} ({}. revízió)
@@ -3663,6 +3686,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} addresses changed	{} cím módosítva
 {} air-termination rods	{} felfogórúd
 {} already exists on the project server.	{} már létezik a projektszerveren.
+{} and the shipped symbols	{} és a mellékelt szimbólumok
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{}: nem projektfájlok; megnyitáshoz húzzon ide egy projektfájlt (.oec, .oecz), mappát a Fájl › Megnyitás nyit meg
 {} are not projects: drop a project file or folder to open one	{}: nem projektek; megnyitáshoz húzzon ide egy projektfájlt vagy -mappát
 {} at {}, {}	{} ekkor: {}, {}
@@ -3871,6 +3895,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} wires, {} – {} mm	{} vezeték, {} – {} mm
 {} {} is led through its control points: {} mm	{} {} áthalad a támpontjain: {} mm
 {} {} of building {}	{} {}, {} épület
+{} {}: {} instead of {}	{} {}: {} ehelyett: {}
+{} {}: {} instead of {}, in the report blocks {}	{} {}: {} ehelyett: {}, ezekben a jelentésblokkokban: {}
+{} {}: {} instead of {}, on the pages {}	{} {}: {} ehelyett: {}, ezeken az oldalakon: {}
 {} °C (max. {} °C)	{} °C (max. {} °C)
 {} °C (max.)	{} °C (max.)
 {} × {} = {}, {}	{} × {} = {}, {}

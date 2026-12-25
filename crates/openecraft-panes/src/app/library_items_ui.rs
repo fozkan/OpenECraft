@@ -185,7 +185,7 @@ impl LibraryItemsUi {
 }
 
 /// A cell of a list, `width` wide.
-fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
+pub(super) fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) -> R {
     let size = egui::vec2(width, ui.spacing().interact_size.y);
     ui.allocate_ui_with_layout(size, egui::Layout::left_to_right(egui::Align::Center), |ui| {
         ui.set_min_width(width);
@@ -195,13 +195,13 @@ fn cell<R>(ui: &mut egui::Ui, width: f32, add: impl FnOnce(&mut egui::Ui) -> R) 
     .inner
 }
 
-fn text(ui: &mut egui::Ui, width: f32, text: impl Into<egui::WidgetText>) -> egui::Response {
+pub(super) fn text(ui: &mut egui::Ui, width: f32, text: impl Into<egui::WidgetText>) -> egui::Response {
     cell(ui, width, |ui| ui.add(egui::Label::new(text).truncate()))
 }
 
 /// The widths of the columns with the one at `wide` taking what the pane leaves; all narrower
 /// in a pane without room for them.
-fn columns<const N: usize>(ui: &egui::Ui, mut widths: [f32; N], wide: usize) -> [f32; N] {
+pub(super) fn columns<const N: usize>(ui: &egui::Ui, mut widths: [f32; N], wide: usize) -> [f32; N] {
     let room = ui.available_width() - ui.spacing().item_spacing.x * N as f32 - ui.spacing().scroll.allocated_width();
     let sum: f32 = widths.iter().sum();
     if room >= sum {
