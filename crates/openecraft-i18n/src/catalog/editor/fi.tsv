@@ -762,10 +762,10 @@ Close door	Sulje ovi
 Close page tab	Sulje sivuvälilehti
 Close project	Sulje projekti
 Close shared project	Sulje jaettu projekti
-Closed / filled	Suljettu / täytetty
 Closed arrow	Suljettu nuoli
 Closed curve	Suljettu käyrä
 Closed segment	Suljettu osuus
+Closed shape	Suljettu muoto
 Closed {} on the project server	{} suljettu projektipalvelimella
 Closes OpenECraft, installs the downloaded update and starts it again	Sulkee OpenECraftin, asentaa ladatun päivityksen ja käynnistää sen uudelleen
 Closes the project, asking to save unsaved changes, and shows the welcome page	Sulkee projektin, kysyy tallennetaanko tallentamattomat muutokset ja näyttää aloitussivun
@@ -1439,6 +1439,7 @@ Files of other systems (CSV, JSON, KiCad, FreeCAD)	Muiden järjestelmien tiedost
 File…	Tiedosto…
 Fill	Täytä
 Fill the gaps of deleted devices	Täytä poistettujen laitteiden aukot
+Fill:	Täyttö:
 Filled	Täytetty
 Filled arrow	Täytetty nuoli
 Filter by kind, key or hash	Suodata lajin, avaimen tai tiivisteen mukaan
@@ -3699,6 +3700,7 @@ Strip along the walls that is no part of the working plane	Seinien varrella olev
 Strip on the rail	Rima asennuskiskolla
 Strip {} mm	Kuori {} mm
 Strips / plugs	Rimat / pistoliittimet
+Stroke:	Viiva:
 Structure (IEC 81346)	Rakenne (IEC 81346)
 Structure (function / location)…	Rakenne (toiminto / sijainti)…
 Structure box	Rakennelaatikko

@@ -571,7 +571,7 @@ fn the_drawing_of_a_symbol_opened_as_a_page_is_its_graphics_only() {
         letter: "M".into(),
         prims: vec![
             Prim::Line { a: p(0.0, 0.0), b: p(8.0, 0.0), dashed: false, color: None, width: 0.0 },
-            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: true, color: None },
+            Prim::Circle { c: p(4.0, 4.0), r: 2.0, fill: true, color: None, width: 0.0, dashed: false, paint: Default::default() },
             Prim::Field { kind: FieldKind::Tag, pos: p(1.0, 1.0), size: 2.0, anchor: Anchor::Left, angle: None },
             Prim::Image { name: "logo.png".into(), data: "QUJD".to_string().into(), corners: [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 4.0), p(0.0, 4.0)] },
         ],

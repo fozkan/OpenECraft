@@ -551,10 +551,10 @@ Close door	Zamknij drzwi
 Close page tab	Zamknij kartę strony
 Close project	Zamknij projekt
 Close shared project	Zamknij projekt współdzielony
-Closed / filled	Zamknięty / wypełniony
 Closed arrow	Strzałka zamknięta
 Closed curve	Krzywa zamknięta
 Closed segment	Zamknięty odcinek
+Closed shape	Kształt zamknięty
 Closed {} on the project server	Zamknięto {} na serwerze projektów
 Closes OpenECraft, installs the downloaded update and starts it again	Zamyka OpenECraft, instaluje pobraną aktualizację i uruchamia program ponownie
 Closes the project, asking to save unsaved changes, and shows the welcome page	Zamyka projekt, pytając o zapisanie niezapisanych zmian, i pokazuje stronę startową
@@ -1080,6 +1080,7 @@ File of another system (connector)	Plik innego systemu (konektor)
 File {}	Plik {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Pliki innych systemów (CSV, JSON, KiCad, FreeCAD)
 Fill	Wypełnij
+Fill:	Wypełnienie:
 Filled	Wypełniony
 Filled arrow	Strzałka wypełniona
 Filter…	Filtr…
@@ -2858,6 +2859,7 @@ Strip along the walls that is no part of the working plane	Pas wzdłuż ścian, 
 Strip on the rail	Listwa na szynie montażowej
 Strip {} mm	Odizolowanie {} mm
 Strips / plugs	Listwy / wtyki
+Stroke:	Kontur:
 Structure (IEC 81346)	Struktura (IEC 81346)
 Structure (function / location)…	Struktura (funkcja / miejsce montażu)…
 Structure box	Ramka struktury

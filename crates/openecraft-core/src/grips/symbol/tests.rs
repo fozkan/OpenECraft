@@ -2,7 +2,7 @@ use super::*;
 use crate::symbols::Anchor;
 
 fn rect(a: P, b: P) -> Prim {
-    Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: false, color: None, width: 0.0 }
+    Prim::Poly { pts: vec![a, p(b.x, a.y), b, p(a.x, b.y)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }
 }
 
 fn pts(prim: &Prim) -> Vec<P> {
@@ -33,13 +33,13 @@ fn a_rectangle_has_corner_and_edge_grips() {
     assert!(g.contains(&(Grip::Frame(1, 1), p(4.0, 2.0))));
     assert!(g.contains(&(Grip::Frame(0, -1), p(0.0, -2.0))));
     // Its corners drawn the other way round give the same rectangle.
-    let back = Prim::Poly { pts: vec![p(4.0, 2.0), p(-4.0, 2.0), p(-4.0, -2.0), p(4.0, -2.0)], closed: true, fill: false, color: None, width: 0.0 };
+    let back = Prim::Poly { pts: vec![p(4.0, 2.0), p(-4.0, 2.0), p(-4.0, -2.0), p(4.0, -2.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(frame(&back).map(|f| (f.r, f.angle)), Some((R::from_points(p(-4.0, -2.0), p(4.0, 2.0)), 0.0)));
     // An open polyline or a triangle has its points as grips.
-    let open = Prim::Poly { pts: pts(&r), closed: false, fill: false, color: None, width: 0.0 };
+    let open = Prim::Poly { pts: pts(&r), closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(frame(&open), None);
     assert_eq!(grips(&open).len(), 4);
-    let tri = Prim::Poly { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: true, fill: false, color: None, width: 0.0 };
+    let tri = Prim::Poly { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(grips(&tri), vec![(Grip::Point(0), p(0.0, 0.0)), (Grip::Point(1), p(4.0, 0.0)), (Grip::Point(2), p(2.0, 3.0))]);
 }
 
@@ -107,14 +107,14 @@ fn lines_polylines_and_circles_take_their_points() {
     pull(&mut l, Grip::Point(1), p(5.0, 3.0));
     assert_eq!(l, Prim::Line { a: p(-2.0, 1.0), b: p(5.0, 3.0), dashed: true, color: None, width: 0.0 });
 
-    let mut poly = Prim::Path { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: false, fill: false, color: None, width: 0.35, dashed: false };
+    let mut poly = Prim::Path { pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(2.0, 3.0)], closed: false, fill: false, color: None, width: 0.35, dashed: false, paint: Default::default() };
     pull(&mut poly, Grip::Point(2), p(2.0, 6.0));
     assert_eq!(pts(&poly)[2], p(2.0, 6.0));
 
-    let mut c = Prim::Circle { c: p(1.0, 1.0), r: 2.0, fill: false, color: None };
+    let mut c = Prim::Circle { c: p(1.0, 1.0), r: 2.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() };
     assert_eq!(grips(&c)[0], (Grip::Radius(0), p(3.0, 1.0)));
     pull(&mut c, Grip::Radius(3), p(1.0, -4.0));
-    assert_eq!(c, Prim::Circle { c: p(1.0, 1.0), r: 5.0, fill: false, color: None });
+    assert_eq!(c, Prim::Circle { c: p(1.0, 1.0), r: 5.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() });
     assert_eq!(turn_handle(&c), None);
     assert_eq!(grab(&c, Grip::Point(0)), None);
 }
@@ -150,7 +150,7 @@ fn graphics_turn_their_points_and_texts_take_an_angle() {
 }
 
 fn open_line(pts: Vec<P>) -> Prim {
-    Prim::Poly { pts, closed: false, fill: false, color: None, width: 0.0 }
+    Prim::Poly { pts, closed: false, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }
 }
 
 #[test]

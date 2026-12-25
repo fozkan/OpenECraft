@@ -551,10 +551,10 @@ Close door	Închidere ușă
 Close page tab	Închidere filă de pagină
 Close project	Închidere proiect
 Close shared project	Închidere proiect partajat
-Closed / filled	Închis / umplut
 Closed arrow	Săgeată închisă
 Closed curve	Curbă închisă
 Closed segment	Segment închis
+Closed shape	Formă închisă
 Closed {} on the project server	{} a fost închis pe serverul de proiecte
 Closes OpenECraft, installs the downloaded update and starts it again	Închide OpenECraft, instalează actualizarea descărcată și îl pornește din nou
 Closes the project, asking to save unsaved changes, and shows the welcome page	Închide proiectul, întreabă dacă se salvează modificările nesalvate și afișează pagina de start
@@ -1080,6 +1080,7 @@ File of another system (connector)	Fișier al unui alt sistem (conector)
 File {}	Fișierul {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Fișiere ale altor sisteme (CSV, JSON, KiCad, FreeCAD)
 Fill	Completare
+Fill:	Umplere:
 Filled	Umplut
 Filled arrow	Săgeată plină
 Filter…	Filtru…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Fâșie de-a lungul p
 Strip on the rail	Șir pe șină
 Strip {} mm	Dezizolare {} mm
 Strips / plugs	Șiruri de borne / conectori
+Stroke:	Contur:
 Structure (IEC 81346)	Structură (IEC 81346)
 Structure (function / location)…	Structură (funcție / loc de montare)…
 Structure box	Casetă de structură

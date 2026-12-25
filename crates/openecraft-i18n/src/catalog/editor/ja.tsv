@@ -539,10 +539,10 @@ Close door	扉を閉じる
 Close page tab	ページタブを閉じる
 Close project	プロジェクトを閉じる
 Close shared project	共有プロジェクトを閉じる
-Closed / filled	閉じた図形 / 塗りつぶし
 Closed arrow	閉じた矢印
 Closed curve	閉じた曲線
 Closed segment	閉止された区間
+Closed shape	閉じた図形
 Closed {} on the project server	プロジェクトサーバーで {} を閉じました
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft を閉じ、ダウンロードした更新をインストールして再起動します
 Closes the project, asking to save unsaved changes, and shows the welcome page	プロジェクトを閉じます。未保存の変更があれば保存するか確認し、スタートページを表示します
@@ -1052,6 +1052,7 @@ File of another system (connector)	他のシステムのファイル (コネク�
 File {}	ファイル {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	他のシステムのファイル (CSV、JSON, KiCad, FreeCAD)
 Fill	入力
+Fill:	フィル:
 Filled	塗りつぶし
 Filled arrow	塗りつぶし矢印
 Filter…	フィルター…
@@ -2770,6 +2771,7 @@ Strip along the walls that is no part of the working plane	壁沿いの、作業
 Strip on the rail	レール上の端子台
 Strip {} mm	被覆剥き {} mm
 Strips / plugs	端子台 / プラグ
+Stroke:	ストローク:
 Structure (IEC 81346)	構造 (IEC 81346)
 Structure (function / location)…	構造 (機能 / 取付場所)…
 Structure box	構造ボックス

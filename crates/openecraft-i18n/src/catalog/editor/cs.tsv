@@ -551,10 +551,10 @@ Close door	Zavřít dveře
 Close page tab	Zavřít kartu stránky
 Close project	Zavřít projekt
 Close shared project	Zavřít sdílený projekt
-Closed / filled	Uzavřené / vyplněné
 Closed arrow	Uzavřená šipka
 Closed curve	Uzavřená křivka
 Closed segment	Uzavřený úsek
+Closed shape	Uzavřený tvar
 Closed {} on the project server	{} na projektovém serveru zavřen
 Closes OpenECraft, installs the downloaded update and starts it again	Zavře OpenECraft, nainstaluje staženou aktualizaci a znovu jej spustí
 Closes the project, asking to save unsaved changes, and shows the welcome page	Zavře projekt, zeptá se na uložení neuložených změn a zobrazí úvodní stránku
@@ -1080,6 +1080,7 @@ File of another system (connector)	Soubor jiného systému (konektor)
 File {}	Soubor {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Soubory jiných systémů (CSV, JSON, KiCad, FreeCAD)
 Fill	Vyplnit
+Fill:	Výplň:
 Filled	Vyplněné
 Filled arrow	Vyplněná šipka
 Filter…	Filtr…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Pás podél stěn, kt
 Strip on the rail	Řada na montážní liště
 Strip {} mm	Odizolovat {} mm
 Strips / plugs	Svorkovnice / konektory
+Stroke:	Tah:
 Structure (IEC 81346)	Struktura (IEC 81346)
 Structure (function / location)…	Struktura (funkce / umístění)…
 Structure box	Rámeček struktury

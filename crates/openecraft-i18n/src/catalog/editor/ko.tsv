@@ -537,10 +537,10 @@ Close door	도어 닫기
 Close page tab	페이지 탭 닫기
 Close project	프로젝트 닫기
 Close shared project	공유 프로젝트 닫기
-Closed / filled	닫힘 / 채움
 Closed arrow	닫힌 화살표
 Closed curve	닫힌 곡선
 Closed segment	닫힌 구간
+Closed shape	닫힌 도형
 Closed {} on the project server	프로젝트 서버에서 {} 닫힘
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft를 닫고 다운로드한 업데이트를 설치한 후 다시 시작합니다
 Closes the project, asking to save unsaved changes, and shows the welcome page	프로젝트를 닫고, 저장하지 않은 변경 사항을 저장할지 묻고, 시작 페이지를 표시합니다
@@ -1050,6 +1050,7 @@ File of another system (connector)	다른 시스템의 파일(커넥터)
 File {}	파일 {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	다른 시스템의 파일(CSV, JSON, KiCad, FreeCAD)
 Fill	채우기
+Fill:	채움:
 Filled	채움
 Filled arrow	채운 화살표
 Filter…	필터…
@@ -2767,6 +2768,7 @@ Strip along the walls that is no part of the working plane	작업면에 속하�
 Strip on the rail	레일 위 단자대
 Strip {} mm	피복 제거 {} mm
 Strips / plugs	단자대 / 플러그
+Stroke:	자획:
 Structure (IEC 81346)	구조(IEC 81346)
 Structure (function / location)…	구조(기능 / 위치)…
 Structure box	구조 박스

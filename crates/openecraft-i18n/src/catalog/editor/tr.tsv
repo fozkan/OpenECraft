@@ -556,10 +556,10 @@ Close door	Kapıyı kapat
 Close page tab	Sayfa sekmesini kapat
 Close project	Projeyi kapat
 Close shared project	Paylaşılan projeyi kapat
-Closed / filled	Kapalı / dolu
 Closed arrow	Kapalı ok
 Closed curve	Kapalı eğri
 Closed segment	Kapalı segment
+Closed shape	Kapalı şekil
 Closed {} on the project server	{} proje sunucusunda kapatıldı
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft'ı kapatır, indirilen güncellemeyi yükler ve yeniden başlatır
 Closes the project, asking to save unsaved changes, and shows the welcome page	Projeyi kapatır, kaydedilmemiş değişiklikleri kaydetmeyi sorar ve başlangıç sayfasını gösterir
@@ -1088,6 +1088,7 @@ File of another system (connector)	Başka bir sistemin dosyası (bağlayıcı)
 File {}	Dosya {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Diğer sistemlerin dosyaları (CSV, JSON, KiCad, FreeCAD)
 Fill	Doldur
+Fill:	Dolgu:
 Filled	Dolu
 Filled arrow	Dolu ok
 Filter…	Filtre…
@@ -2869,6 +2870,7 @@ Strip along the walls that is no part of the working plane	Duvarlar boyunca çal
 Strip on the rail	Ray üzerindeki şerit
 Strip {} mm	Soyma {} mm
 Strips / plugs	Şeritler / fişler
+Stroke:	Kontur:
 Structure (IEC 81346)	Yapı (IEC 81346)
 Structure (function / location)…	Yapı (fonksiyon / konum)…
 Structure box	Yapı kutusu

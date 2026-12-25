@@ -552,10 +552,10 @@ Close door	Ajtó bezárása
 Close page tab	Oldallap bezárása
 Close project	Projekt bezárása
 Close shared project	Megosztott projekt bezárása
-Closed / filled	Zárt / kitöltött
 Closed arrow	Zárt nyíl
 Closed curve	Zárt görbe
 Closed segment	Lezárt szakasz
+Closed shape	Zárt alakzat
 Closed {} on the project server	{} bezárva a projektszerveren
 Closes OpenECraft, installs the downloaded update and starts it again	Bezárja az OpenECraftot, telepíti a letöltött frissítést, és újraindítja
 Closes the project, asking to save unsaved changes, and shows the welcome page	Bezárja a projektet, megkérdezi, mentse-e a nem mentett módosításokat, és megjeleníti a kezdőlapot
@@ -1083,6 +1083,7 @@ File of another system (connector)	Más rendszer fájlja (összekötő)
 File {}	{} fájl
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Más rendszerek fájljai (CSV, JSON, KiCad, FreeCAD)
 Fill	Kitöltés
+Fill:	Kitöltés:
 Filled	Kitöltött
 Filled arrow	Kitöltött nyíl
 Filter…	Szűrés…
@@ -2862,6 +2863,7 @@ Strip along the walls that is no part of the working plane	A falak mentén futó
 Strip on the rail	Léc a szerelősínen
 Strip {} mm	Csupaszolás {} mm
 Strips / plugs	Lécek / csatlakozódugók
+Stroke:	Körvonal:
 Structure (IEC 81346)	Struktúra (IEC 81346)
 Structure (function / location)…	Struktúra (funkció / szerelési hely)…
 Structure box	Struktúrakeret

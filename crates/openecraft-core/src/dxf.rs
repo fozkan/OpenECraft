@@ -266,6 +266,27 @@ impl DxfDraw {
         self.target().push_str("97\n0\n75\n0\n76\n1\n98\n0\n");
     }
 
+    /// The outline of a polygon.
+    fn polyline(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, dashed: bool) {
+        self.entity("POLYLINE", ink, dashed);
+        self.target().push_str(&weight_code(width));
+        let _ = write!(self.target(), "66\n1\n70\n{}\n10\n0.0\n20\n0.0\n30\n0.0\n", u8::from(closed));
+        for q in pts {
+            self.entity("VERTEX", ink, false);
+            self.pt(10, *q);
+        }
+        self.entity("SEQEND", ink, false);
+    }
+
+    /// The outline of a circle.
+    fn ring(&mut self, c: P, r: f32, width: f32, ink: Ink, dashed: bool) {
+        self.entity("CIRCLE", ink, dashed);
+        self.target().push_str(&weight_code(width));
+        self.pt(10, c);
+        let k = self.placed().0;
+        let _ = write!(self.target(), "40\n{:.3}\n", r * k);
+    }
+
     /// A filled circle of a symbol as a solid HATCH: its boundary one arc of 360 degrees (an edge path, as CAD writes it).
     fn filled_circle(&mut self, c: P, r: f32, ink: Ink) {
         self.entity("HATCH", ink, false);
@@ -506,14 +527,7 @@ impl Draw for DxfDraw {
             }
             return;
         }
-        self.entity("POLYLINE", ink, false);
-        self.target().push_str(&weight_code(width));
-        let _ = write!(self.target(), "66\n1\n70\n{}\n10\n0.0\n20\n0.0\n30\n0.0\n", if closed || fill { 1 } else { 0 });
-        for q in pts {
-            self.entity("VERTEX", ink, false);
-            self.pt(10, *q);
-        }
-        self.entity("SEQEND", ink, false);
+        self.polyline(pts, closed || fill, width, ink, false);
     }
 
     fn fan(&mut self, c: P, pts: &[P], ink: Ink) {
@@ -523,14 +537,11 @@ impl Draw for DxfDraw {
     }
 
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
-        self.entity("CIRCLE", ink, false);
-        self.target().push_str(&weight_code(width));
-        self.pt(10, c);
-        let k = self.placed().0;
-        let _ = write!(self.target(), "40\n{:.3}\n", r * k);
+        self.ring(c, r, width, ink, false);
         if !fill {
             return;
         }
+        let k = self.placed().0;
         // A filled circle (the dot of a junction) as a donut over it: a closed polyline of two
         // half circles through the middle of the radius, as wide as the radius, which every
         // reader fills; CIRCLE has no fill (#1023).
@@ -641,8 +652,9 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
     let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).copied().collect();
     drawing_on(&layers, 0.0, |d| {
         d.exact_colours = true;
-        // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position in the list.
-        let (mut json, mut images) = (Vec::new(), Vec::new());
+        // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position among the
+        // objects of the drawing: a fill and its outline are two until the reader has put these back.
+        let (mut json, mut images, mut at) = (Vec::new(), Vec::new(), 0);
         for (i, prim) in u.prims.iter().enumerate() {
             match (prim, pictures.iter().position(|f| f.prim == i)) {
                 (Prim::Image { name, data, corners } | Prim::PartPicture { name, data, corners, .. }, Some(k)) => {
@@ -651,8 +663,12 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
                     images.push((&pictures[k].name, name, data, source));
                 }
                 _ if is_object(prim) => symbol_graphic(d, prim, &inst),
-                _ => json.push((i, prim)),
+                _ => json.push((at, prim)),
             }
+            at += match prim {
+                Prim::Poly { fill: true, paint, .. } | Prim::Circle { fill: true, paint, .. } if !paint.no_stroke && is_object(prim) => 2,
+                _ => 1,
+            };
         }
         logic_objects(d, u, &setting_text(&json), &if images.is_empty() { String::new() } else { setting_text(&images) });
     })
@@ -698,10 +714,24 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
         Prim::Image { name, data, corners } => image(d, name, data, corners, String::new()),
         Prim::PartPicture { source, name, data, corners } => image(d, name, data, corners, setting_text(source)),
         Prim::Line { a, b, dashed, color, width } => d.line(*a, *b, *width, look(*color), *dashed),
-        Prim::Poly { pts, closed: _, fill: true, color, .. } if pts.len() > 4 => d.filled_polygon(pts, look(*color)),
-        Prim::Poly { pts, closed, fill, color, width } => d.poly(pts, *closed, *width, look(*color), *fill),
-        Prim::Circle { c, r, fill: true, color } => d.filled_circle(*c, *r, look(*color)),
-        Prim::Circle { c, r, fill: false, color } => d.circle(*c, *r, 0.0, look(*color), false),
+        // A fill and the outline drawn over it are two objects, read back as one graphic (`dxf_geometry::merge_fills`).
+        Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
+            if *fill {
+                let ink = look(paint.fill_color.or(*color));
+                if pts.len() > 4 { d.filled_polygon(pts, ink) } else { d.poly(pts, true, 0.0, ink, true) }
+            }
+            if !(*fill && paint.no_stroke) {
+                d.polyline(pts, *closed || *fill, *width, look(*color), *dashed);
+            }
+        }
+        Prim::Circle { c, r, fill, color, width, dashed, paint } => {
+            if *fill {
+                d.filled_circle(*c, *r, look(paint.fill_color.or(*color)));
+            }
+            if !(*fill && paint.no_stroke) {
+                d.ring(*c, *r, *width, look(*color), *dashed);
+            }
+        }
         prim => crate::render::draw_prims(d, std::slice::from_ref(prim), inst, Ink::Line),
     }
 }

@@ -551,10 +551,10 @@ Close door	Chiudi porta
 Close page tab	Chiudi scheda pagina
 Close project	Chiudi progetto
 Close shared project	Chiudi progetto condiviso
-Closed / filled	Chiuso / pieno
 Closed arrow	Freccia chiusa
 Closed curve	Curva chiusa
 Closed segment	Tratto bloccato
+Closed shape	Forma chiusa
 Closed {} on the project server	{} chiuso sul server di progetto
 Closes OpenECraft, installs the downloaded update and starts it again	Chiude OpenECraft, installa l'aggiornamento scaricato e lo riavvia
 Closes the project, asking to save unsaved changes, and shows the welcome page	Chiude il progetto, chiedendo di salvare le modifiche non salvate, e mostra la pagina iniziale
@@ -1080,6 +1080,7 @@ File of another system (connector)	File di un altro sistema (connettore)
 File {}	File {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	File di altri sistemi (CSV, JSON, KiCad, FreeCAD)
 Fill	Compila
+Fill:	Riempimento:
 Filled	Pieno
 Filled arrow	Freccia piena
 Filter…	Filtro…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Fascia lungo le paret
 Strip on the rail	Morsettiera sulla guida
 Strip {} mm	Spelatura {} mm
 Strips / plugs	Morsettiere / connettori
+Stroke:	Contorno:
 Structure (IEC 81346)	Struttura (IEC 81346)
 Structure (function / location)…	Struttura (funzione / luogo)…
 Structure box	Riquadro di struttura

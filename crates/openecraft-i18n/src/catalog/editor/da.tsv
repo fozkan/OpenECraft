@@ -551,10 +551,10 @@ Close door	Luk dør
 Close page tab	Luk sidefane
 Close project	Luk projekt
 Close shared project	Luk delt projekt
-Closed / filled	Lukket / udfyldt
 Closed arrow	Lukket pil
 Closed curve	Lukket kurve
 Closed segment	Spærret afsnit
+Closed shape	Lukket form
 Closed {} on the project server	{} er lukket på projektserveren
 Closes OpenECraft, installs the downloaded update and starts it again	Lukker OpenECraft, installerer den hentede opdatering og starter det igen
 Closes the project, asking to save unsaved changes, and shows the welcome page	Lukker projektet, spørger om ikke-gemte ændringer skal gemmes, og viser startsiden
@@ -1080,6 +1080,7 @@ File of another system (connector)	Fil fra et andet system (connector)
 File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer fra andre systemer (CSV, JSON, KiCad, FreeCAD)
 Fill	Udfyld
+Fill:	Udfyldning:
 Filled	Udfyldt
 Filled arrow	Udfyldt pil
 Filter…	Filtrer…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Strimmel langs vægge
 Strip on the rail	Række på skinnen
 Strip {} mm	Afisoler {} mm
 Strips / plugs	Klemrækker / stik
+Stroke:	Streg:
 Structure (IEC 81346)	Struktur (IEC 81346)
 Structure (function / location)…	Struktur (funktion / placering)…
 Structure box	Strukturboks

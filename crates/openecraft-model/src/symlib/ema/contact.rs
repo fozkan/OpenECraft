@@ -44,8 +44,8 @@ pub(super) fn decode(el: &Element, f: Frame, id: &str, orientation: &str, target
     let color = Some([255, 0, 255]);
     let outer = if id == "40" { 8. } else { 4. };
     let at = |along: f32, side: f32| f.at(axis * along + p(axis.y, -axis.x) * side);
-    let stroke = |pts: Vec<P>, closed, fill| Prim::Path { pts, closed, fill, width: 0.25, color, dashed: false };
-    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color });
+    let stroke = |pts: Vec<P>, closed, fill| Prim::Path { pts, closed, fill, width: 0.25, color, dashed: false, paint: Default::default() };
+    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color, width: 0.0, dashed: false, paint: Default::default() });
     if bus_plug {
         // Ring, short stem, plug and semicircular socket (table forms 34 and 37).
         target.prims.push(stroke(vec![at(1., 0.), at(1.5, 0.)], false, false));
@@ -134,7 +134,7 @@ pub(super) fn iec_point(el: &Element, f: Frame, target: &mut UserSymbol) -> bool
     if raw.contains(';') {
         return false;
     }
-    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color: Some([255, 0, 255]) });
+    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color: Some([255, 0, 255]), width: 0.0, dashed: false, paint: Default::default() });
     target.pins.push(UserPin { pos: f.origin, label: pin_label(el, raw.trim(), false), internal: false, ..Default::default() });
     true
 }
@@ -161,8 +161,8 @@ fn iec_plug(el: &Element, f: Frame, target: &mut UserSymbol) -> bool {
     }
     let color = Some([255, 0, 255]);
     let end = f.at(axis * 4.);
-    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color });
-    target.prims.push(Prim::Path { pts: vec![f.at(axis), end], closed: false, fill: false, width: 0.25, color, dashed: false });
+    target.prims.push(Prim::Circle { c: f.origin, r: 1., fill: false, color, width: 0.0, dashed: false, paint: Default::default() });
+    target.prims.push(Prim::Path { pts: vec![f.at(axis), end], closed: false, fill: false, width: 0.25, color, dashed: false, paint: Default::default() });
     target.pins.push(UserPin { pos: f.origin, label: pin_label(el, outer, false), internal: false, ..Default::default() });
     true
 }

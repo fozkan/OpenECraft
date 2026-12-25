@@ -346,7 +346,7 @@ fn full_symbol() -> UserSymbol {
     use openecraft_core::geom::p;
     use openecraft_core::model::symlib::UserPin;
     use openecraft_core::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, PictureSource, Prim, PropertyBlock};
-    let rect = |x: f32, fill, color, width| Prim::Poly { pts: vec![p(x, 0.0), p(x + 9.0, 0.0), p(x + 9.0, 6.0), p(x, 6.0)], closed: true, fill, color, width };
+    let rect = |x: f32, fill, color, width| Prim::Poly { pts: vec![p(x, 0.0), p(x + 9.0, 0.0), p(x + 9.0, 6.0), p(x, 6.0)], closed: true, fill, color, width, dashed: false, paint: Default::default() };
     let five = vec![p(0.0, 20.0), p(6.0, 20.0), p(8.0, 24.0), p(4.0, 28.0), p(0.0, 26.0)];
     let text = |y, text: &str, anchor, angle| Prim::Text { pos: p(30.0, y), text: text.into(), size: 3.0, anchor, angle, color: Some([200, 30, 90]) };
     UserSymbol {
@@ -357,12 +357,12 @@ fn full_symbol() -> UserSymbol {
             rect(0.0, false, Some([12, 34, 56]), 0.7),
             rect(10.0, true, Some([0, 160, 0]), 0.0),
             rect(20.0, false, None, 0.0),
-            Prim::Poly { pts: five, closed: true, fill: true, color: Some([1, 2, 3]), width: 0.0 },
-            Prim::Poly { pts: vec![p(0.0, 40.0), p(5.0, 45.0), p(10.0, 40.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.35 },
+            Prim::Poly { pts: five, closed: true, fill: true, color: Some([1, 2, 3]), width: 0.0, dashed: false, paint: Default::default() },
+            Prim::Poly { pts: vec![p(0.0, 40.0), p(5.0, 45.0), p(10.0, 40.0)], closed: false, fill: false, color: Some([255, 0, 0]), width: 0.35, dashed: false, paint: Default::default() },
             Prim::Line { a: p(0.0, 10.0), b: p(30.0, 10.0), dashed: true, color: Some([255, 0, 0]), width: 0.5 },
             Prim::Line { a: p(0.0, 12.0), b: p(30.0, 12.0), dashed: false, color: None, width: 0.0 },
-            Prim::Circle { c: p(20.0, 25.0), r: 4.0, fill: true, color: Some([9, 99, 199]) },
-            Prim::Circle { c: p(40.0, 25.0), r: 4.0, fill: false, color: Some([255, 128, 0]) },
+            Prim::Circle { c: p(20.0, 25.0), r: 4.0, fill: true, color: Some([9, 99, 199]), width: 0.0, dashed: false, paint: Default::default() },
+            Prim::Circle { c: p(40.0, 25.0), r: 4.0, fill: false, color: Some([255, 128, 0]), width: 0.0, dashed: false, paint: Default::default() },
             text(30.0, " Şönt <x> 5 % ", Anchor::Center, Some(30.0)),
             text(34.0, "right", Anchor::Right, None),
             Prim::Field { kind: FieldKind::Label, pos: p(30.0, 38.0), size: 3.0, anchor: Anchor::Left, angle: Some(90.0) },

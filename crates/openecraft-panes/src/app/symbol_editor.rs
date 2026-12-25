@@ -11,7 +11,7 @@ use openecraft_core::model::SymbolInst;
 use openecraft_core::model::Project;
 use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
-use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, LabelSide, PictureSource, PlcPoint, Prim, PropertyBlock};
+use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, PictureSource, PlcPoint, Prim, PropertyBlock};
 use openecraft_core::symbol_inputs::Definition;
 use openecraft_core::symlib::{self, Hit, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
@@ -21,6 +21,8 @@ use egui::{pos2, vec2, Key, PointerButton, Pos2, RichText, Sense, Stroke};
 use crate::insert_center::{builtin_symbol_tree, CatalogNode, Entry, InsertCenter};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
+
+mod attrs;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SymTool {
@@ -44,6 +46,15 @@ pub enum SymTool {
 }
 
 impl SymTool {
+    /// A graphic with the attributes of those the tool draws with the pen.
+    fn draws(self) -> Option<Prim> {
+        match self {
+            SymTool::Line | SymTool::Arc | SymTool::HalfCircle => Some(Prim::Line { a: P::default(), b: P::default(), dashed: false, color: None, width: 0.0 }),
+            SymTool::Polyline | SymTool::Rect | SymTool::Circle => Some(Prim::Circle { c: P::default(), r: 1.0, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() }),
+            _ => None,
+        }
+    }
+
     pub const ALL: [(SymTool, &'static str, &'static str); 14] = [
         (SymTool::Select, tr_const!("⬉ Select"), tr_const!("Select and drag elements; the grips of the selected one change its size, its round handle turns it; Del deletes")),
         (SymTool::Line, tr_const!("— Line"), tr_const!("Click start and end point")),
@@ -67,6 +78,8 @@ pub struct SymbolEditor {
     /// Key of the edited symbol.
     pub sel: Option<String>,
     pub tool: SymTool,
+    /// The outline and fill of what the drawing tools make.
+    pub pen: attrs::Pen,
     pub start: Option<P>,
     /// The points clicked so far of a polyline, an arc or a semicircle.
     pub points: Vec<P>,
@@ -330,7 +343,7 @@ pub fn list_groups(prj: &Project, counts: &std::collections::HashMap<String, usi
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, pen: Default::default(), start: None, points: Vec::new(), hit: None, group: Vec::new(), window: None, clip: None, snap: true, drag: None, grip: None, turning: None, texts: Default::default(), text: "Text".into(), picture_target: None, drawing_ask: None, export_ask: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false, copy_query: String::new(), copy_cache: None, filter: UsageFilter::All, list_query: String::new(), shown_frame: None, usage: None, ship: ShipForm::default(), preview: Default::default() }
     }
 }
 
@@ -528,10 +541,10 @@ impl SymbolEditor {
     }
 
     fn add_line(&mut self, u: &mut UserSymbol, pts: Vec<P>, closed: bool) {
-        u.prims.push(match pts[..] {
+        u.prims.push(self.pen.draw(match pts[..] {
             [a, b] => Prim::Line { a, b, dashed: false, color: None, width: 0.0 },
-            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0 },
-        });
+            _ => Prim::Poly { pts, closed, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
+        }));
         self.hit = Some(Hit::Prim(u.prims.len() - 1));
     }
 }
@@ -892,58 +905,10 @@ pub fn point_edit(ui: &mut egui::Ui, label: &str, q: &mut P, speed: f32) -> P {
     *q - before
 }
 
-pub fn pin_contact_directions(ui:&mut egui::Ui,u:&mut UserSymbol,i:usize) {
-    ui.label(tr("Side contact directions"));
-    let mut mask=u.pin_directions.get(&i).copied().unwrap_or(15);
-    ui.horizontal_wrapped(|ui| {
-        for (title,bit) in [(tr_const!("Up"),1),(tr_const!("Right"),2),(tr_const!("Down"),4),(tr_const!("Left"),8)] {
-            let mut enabled=mask&bit!=0;
-            if ui.checkbox(&mut enabled,tr(title)).changed() {if enabled {mask|=bit;} else {mask&=!bit;}}
-        }
-    });
-    if mask==15 {u.pin_directions.remove(&i);} else {u.pin_directions.insert(i,mask);}
-}
-
-/// The side the automatic placement tries first for the designation of connection
-/// point `i`, in the symbol's own orientation as the editor draws it.
-pub fn pin_label_side(ui: &mut egui::Ui, u: &mut UserSymbol, i: usize) {
-    use super::drawing_ui::side_title;
-    let mut side = u.pin_label_sides.get(&i).copied();
-    ui.horizontal(|ui| {
-        ui.label(tr("Designation side"))
-            .on_hover_text(tr("Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside"));
-        egui::ComboBox::from_id_salt(("pin_label_side", i)).selected_text(side_title(side)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut side, None, side_title(None));
-            for x in LabelSide::ALL {
-                ui.selectable_value(&mut side, Some(x), side_title(Some(x)));
-            }
-        });
-    });
-    match side {
-        Some(side) => { u.pin_label_sides.insert(i, side); }
-        None => { u.pin_label_sides.remove(&i); }
-    }
-}
-
 /// The properties of an attribute block; gives the key of a property whose format is to be edited.
 pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) -> Option<String> {
     let mut format = None;
     point_edit(ui, tr("Position"), &mut block.pos, 0.1);
-    point_edit(ui, tr("Row step"), &mut block.step, 0.1);
-    ui.label(tr("Size"));
-    ui.add(egui::DragValue::new(&mut block.size).speed(0.1).range(0.5..=20.0).clamp_existing_to_range(false));
-    ui.end_row();
-    anchor_edit(ui, &mut block.anchor);
-    ui.label(tr("Angle"));
-    ui.add(egui::DragValue::new(&mut block.angle).range(-360.0..=360.0).clamp_existing_to_range(false));
-    ui.end_row();
-    ui.label(tr("Flow alignment"));
-    egui::ComboBox::from_id_salt("block_align").selected_text(match block.align { BlockAlign::Start => tr("Start"), BlockAlign::Middle => tr("Centre"), BlockAlign::End => tr("End") }).show_ui(ui, |ui| {
-        ui.selectable_value(&mut block.align, BlockAlign::Start, tr("Start"));
-        ui.selectable_value(&mut block.align, BlockAlign::Middle, tr("Centre"));
-        ui.selectable_value(&mut block.align, BlockAlign::End, tr("End"));
-    });
-    ui.end_row();
     let mut remove = None;
     for (i, row) in block.rows.iter_mut().enumerate() {
         ui.push_id(i, |ui| {
@@ -995,50 +960,6 @@ fn translate_group(u: &mut UserSymbol, group: &[Hit], d: P) {
     }
 }
 
-/// The on / off properties the selection shares: a line or path is dashed, a polyline, circle or path is filled.
-#[derive(Clone, Copy, PartialEq)]
-enum Flag {
-    Dashed,
-    Filled,
-}
-
-fn flag_of(prim: &Prim, flag: Flag) -> Option<bool> {
-    match (flag, prim.plain()) {
-        (Flag::Dashed, Prim::Line { dashed, .. } | Prim::Path { dashed, .. }) => Some(*dashed),
-        (Flag::Filled, Prim::Poly { fill, .. } | Prim::Path { fill, .. } | Prim::Circle { fill, .. }) => Some(*fill),
-        _ => None,
-    }
-}
-
-fn set_flag(prim: &mut Prim, flag: Flag, on: bool) {
-    match (flag, prim.plain_mut()) {
-        (Flag::Dashed, Prim::Line { dashed, .. } | Prim::Path { dashed, .. }) => *dashed = on,
-        (Flag::Filled, Prim::Poly { fill, .. } | Prim::Path { fill, .. } | Prim::Circle { fill, .. }) => *fill = on,
-        _ => {}
-    }
-}
-
-/// The length shared by a selection of lines: `None` unless every element is a line.
-fn shared_length(group: &[Hit], u: &UserSymbol) -> Option<f32> {
-    let lengths: Vec<f32> = group.iter().map(|h| match h {
-        Hit::Prim(i) => match u.prims.get(*i).map(Prim::plain) {
-            Some(Prim::Line { a, b, .. }) => Some(a.dist(*b)),
-            _ => None,
-        },
-        Hit::Pin(_) => None,
-    }).collect::<Option<_>>()?;
-    lengths.first().copied()
-}
-
-/// The value of `flag` shared by a selection: `None` unless every element has that flag.
-fn shared_flag(group: &[Hit], u: &UserSymbol, flag: Flag) -> Option<bool> {
-    let values: Option<Vec<bool>> = group.iter().map(|h| match h {
-        Hit::Prim(i) => u.prims.get(*i).and_then(|prim| flag_of(prim, flag)),
-        Hit::Pin(_) => None,
-    }).collect();
-    values?.first().copied()
-}
-
 /// Several elements selected: their common properties only, each change applied to all of them.
 fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
     let group = se.group.clone();
@@ -1052,33 +973,7 @@ fn common_properties(ui: &mut egui::Ui, se: &SymbolEditor, u: &mut UserSymbol) {
         let d = egui::Grid::new("commonprops").num_columns(2).show(ui, |ui| point_edit(ui, tr("Position"), &mut at, 0.1)).inner;
         translate_group(u, &group, d);
     }
-    if let Some(length) = shared_length(&group, u) {
-        let mut l = length;
-        ui.label(tr("Length"));
-        if ui.add(egui::DragValue::new(&mut l).range(0.01..=1000.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm")).changed() {
-            for h in &group {
-                if let Hit::Prim(i) = h {
-                    if let Some(prim) = u.prims.get_mut(*i) {
-                        symbol_grips::set_length(prim, l);
-                    }
-                }
-            }
-        }
-        ui.end_row();
-    }
-    for flag in [Flag::Dashed, Flag::Filled] {
-        let Some(mut on) = shared_flag(&group, u, flag) else { continue };
-        let label = if flag == Flag::Dashed { tr("Dashed") } else { tr("Fill") };
-        if ui.checkbox(&mut on, label).changed() {
-            for h in &group {
-                if let Hit::Prim(i) = h {
-                    if let Some(prim) = u.prims.get_mut(*i) {
-                        set_flag(prim, flag, on);
-                    }
-                }
-            }
-        }
-    }
+    egui::Grid::new("commonattrs").num_columns(2).show(ui, |ui| attrs::edit(ui, u, &group));
 }
 
 /// The paths of a junction: which other connection points the connection point `i` is bridged to.
@@ -1094,6 +989,14 @@ fn junction_paths(ui: &mut egui::Ui, u: &mut UserSymbol, i: usize) {
 }
 
 pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEditor, u: &mut UserSymbol) -> Option<Action> {
+    // A drawing tool: the look of what it draws next.
+    if let Some(sample) = se.tool.draws() {
+        if let Some((_, label, _)) = SymTool::ALL.iter().find(|(tool, ..)| *tool == se.tool) {
+            ui.label(RichText::new(tr(label)).strong());
+        }
+        egui::Grid::new("toolattrs").num_columns(2).show(ui, |ui| se.pen.rows(ui, sample));
+        return None;
+    }
     let mut delete = false;
     let mut choose = false;
     let mut format = None;
@@ -1112,27 +1015,14 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 point_edit(ui, tr("Position"), &mut u.pins[i].pos, GRID);
             });
             u.pins[i].pos = symlib::snap(u.pins[i].pos, GRID);
-            ui.checkbox(&mut u.pins[i].internal, tr("Internal bridge attachment"));
+            egui::Grid::new("pinattrs").num_columns(2).show(ui, |ui| attrs::edit(ui, u, &[Hit::Pin(i)]));
             if u.func == Func::Junction {
                 junction_paths(ui, u, i);
-            }
-            pin_contact_directions(ui,u,i);
-            pin_label_side(ui, u, i);
-            if u.domain != openecraft_core::symbols::SymbolDomain::Electrical {
-                let mut kind = u.fluid_ports.get(&i).copied();
-                egui::ComboBox::from_label(tr("Port function")).selected_text(kind.map_or_else(|| tr("Automatic"), |k| k.title())).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut kind, None, tr("Automatic"));
-                    for value in openecraft_core::fluid::PortKind::ALL {
-                        ui.selectable_value(&mut kind, Some(value), value.title());
-                    }
-                });
-                if let Some(kind) = kind { u.fluid_ports.insert(i, kind); } else { u.fluid_ports.remove(&i); }
             }
             delete = icons::text_button(ui, Icon::Delete, tr("Delete connection point")).clicked();
         }
         Some(Hit::Prim(i)) if i < u.prims.len() => {
-            let prim = u.prims[i].plain_mut();
-            let kind = match prim {
+            let kind = match u.prims[i].plain() {
                 Prim::Image { .. } => tr("Image"),
                 Prim::PartPicture { .. } => tr("Part picture"),
                 Prim::Line { .. } => tr("Line"),
@@ -1144,92 +1034,33 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
             };
             ui.label(RichText::new(kind).strong());
             egui::Grid::new("primprops").num_columns(2).show(ui, |ui| {
-                size_rows(ui, prim);
-                match prim {
+                match u.prims[i].plain_mut() {
                 Prim::PropertyBlock(block) => format = block_properties(ui, prj, block),
                 Prim::Image { corners, .. } => {
                     for corner in corners {
                         point_edit(ui, tr("Position"), corner, 0.1);
                     }
                 }
-                Prim::PartPicture { source, name, data, .. } => choose = part_picture_properties(ui, source, name, data),
-                Prim::Line { a, b, dashed, .. } => {
+                Prim::PartPicture { name, data, .. } => choose = fallback_image(ui, name, data),
+                Prim::Line { a, b, .. } => {
                     point_edit(ui, tr("Start"), a, 0.1);
                     point_edit(ui, tr("End"), b, 0.1);
-                    ui.label(tr("Dashed"));
-                    ui.checkbox(dashed, "");
-                    ui.end_row();
                 }
-                Prim::Poly { pts, closed, fill, .. } | Prim::Path { pts, closed, fill, .. } => {
+                Prim::Poly { pts, .. } | Prim::Path { pts, .. } => {
                     ui.label(tr("Points"));
                     ui.label(pts.len().to_string());
                     ui.end_row();
-                    ui.label(tr("Closed / filled"));
-                    ui.horizontal(|ui| {
-                        ui.checkbox(closed, "");
-                        ui.checkbox(fill, "");
-                    });
-                    ui.end_row();
                 }
-                Prim::Circle { c, r, fill, .. } => {
-                    point_edit(ui, tr("Centre"), c, 0.1);
-                    ui.label(tr("Radius"));
-                    ui.add(egui::DragValue::new(r).speed(0.1).range(0.1..=100.0).clamp_existing_to_range(false));
-                    ui.end_row();
-                    ui.label(tr("Filled"));
-                    ui.checkbox(fill, "");
-                    ui.end_row();
+                Prim::Circle { c: pos, .. } => {
+                    point_edit(ui, tr("Centre"), pos, 0.1);
                 }
-                Prim::Text { pos, text, size, anchor, .. } => {
-                    ui.label(tr("Text"));
-                    ui.add(openecraft_ui::ui_kit::text_field(ui, text, 160.0));
-                    ui.end_row();
+                Prim::Text { pos, .. } | Prim::Field { pos, .. } => {
                     point_edit(ui, tr("Position"), pos, 0.1);
-                    ui.label(tr("Size"));
-                    ui.add(egui::DragValue::new(size).speed(0.1).range(0.5..=20.0).clamp_existing_to_range(false));
-                    ui.end_row();
-                    anchor_edit(ui, anchor);
-                }
-                Prim::Field { kind, pos, size, anchor, angle } => {
-                    field_kind_edit(ui, kind);
-                    point_edit(ui, tr("Position"), pos, 0.1);
-                    ui.label(tr("Size"));
-                    ui.add(egui::DragValue::new(size).speed(0.1).range(0.5..=20.0).clamp_existing_to_range(false));
-                    ui.end_row();
-                    anchor_edit(ui, anchor);
-                    ui.label(tr("Angle"));
-                    let mut degrees = angle.unwrap_or_default();
-                    if ui.add(egui::DragValue::new(&mut degrees).range(-360.0..=360.).clamp_existing_to_range(false)).changed() {
-                        *angle = Some(degrees);
-                    }
-                    ui.end_row();
                 }
                 Prim::When { .. } => {}
                 }
+                attrs::edit(ui, u, &[Hit::Prim(i)]);
             });
-            match prim {
-                Prim::Path { width, color, dashed, .. } => {
-                    super::drawing_ui::color_field(ui,color);
-                    ui.horizontal(|ui| {
-                        ui.label(tr("Width"));
-                        ui.add(egui::DragValue::new(width).speed(0.05).range(0.01..=10.).clamp_existing_to_range(false));
-                        ui.checkbox(dashed,tr("Dashed"));
-                    });
-                }
-                Prim::Text { angle,color,.. } => {
-                    super::drawing_ui::color_field(ui,color);
-                    let mut degrees=angle.unwrap_or_default();
-                    ui.horizontal(|ui| {
-                        ui.label(tr("Angle"));
-                        if ui.add(egui::DragValue::new(&mut degrees).range(-360.0..=360.).clamp_existing_to_range(false)).changed() {
-                            *angle=Some(degrees);
-                        }
-                    });
-                }
-                Prim::Circle { color,.. } => super::drawing_ui::color_field(ui,color),
-                Prim::PropertyBlock(block) => super::drawing_ui::color_field(ui, &mut block.color),
-                _ => (),
-            }
             delete = icons::text_button(ui, Icon::Delete, tr("Delete element")).clicked();
         }
         _ => {
@@ -1242,9 +1073,8 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
     if choose { Some(Action::FallbackImage) } else { format.map(Action::EditFormat).or(condition) }
 }
 
-/// Which part's picture a part picture shows and the image drawn when the part has
-/// none; gives whether that image is to be chosen.
-pub fn part_picture_properties(ui: &mut egui::Ui, source: &mut PictureSource, name: &mut String, data: &mut openecraft_parts::Shared<String>) -> bool {
+/// Which part's picture a part picture shows.
+fn picture_source_edit(ui: &mut egui::Ui, source: &mut PictureSource) {
     ui.label(tr("Picture of"));
     let title = |s: PictureSource| match s {
         PictureSource::Part(1) => tr("Main part of the device"),
@@ -1265,6 +1095,10 @@ pub fn part_picture_properties(ui: &mut egui::Ui, source: &mut PictureSource, na
             ui.end_row();
         }
     }
+}
+
+/// The image drawn when the part has no picture; gives whether one is to be chosen.
+fn fallback_image(ui: &mut egui::Ui, name: &mut String, data: &mut openecraft_parts::Shared<String>) -> bool {
     ui.label(tr("Without picture"));
     let mut choose = false;
     ui.vertical(|ui| {
@@ -1282,32 +1116,6 @@ pub fn part_picture_properties(ui: &mut egui::Ui, source: &mut PictureSource, na
     });
     ui.end_row();
     choose
-}
-
-/// Width and height of a rectangle or an image and the length of a line, typed to
-/// change them.
-pub fn size_rows(ui: &mut egui::Ui, prim: &mut Prim) {
-    let size = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).range(0.01..=1000.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm")).changed();
-    if let Prim::Line { a, b, .. } = prim {
-        let mut l = a.dist(*b);
-        ui.label(tr("Length"));
-        if size(ui, &mut l) {
-            symbol_grips::set_length(prim, l);
-        }
-        ui.end_row();
-        return;
-    }
-    let Some(f) = symbol_grips::frame(prim) else { return };
-    let (mut w, mut h) = (f.r.width(), f.r.height());
-    ui.label(tr("Width"));
-    let cw = size(ui, &mut w);
-    ui.end_row();
-    ui.label(tr("Height"));
-    let ch = size(ui, &mut h);
-    ui.end_row();
-    if cw || ch {
-        symbol_grips::set_frame_size(prim, w, h);
-    }
 }
 
 fn field_kind_title(kind: FieldKind) -> &'static str {
@@ -1783,15 +1591,15 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
             Some(a) if !a.same(q) => {
                 let prim = match se.tool {
                     SymTool::Line => Prim::Line { a, b: q, dashed: false, color: None, width: 0.0 },
-                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0 },
+                    SymTool::Rect => Prim::Poly { pts: vec![a, p(q.x, a.y), q, p(a.x, q.y)], closed: true, fill: false, color: None, width: 0.0, dashed: false, paint: Default::default() },
                     SymTool::PartPicture => {
                         let r = openecraft_core::geom::R::from_points(a, q);
                         let corners = [r.min, p(r.max.x, r.min.y), r.max, p(r.min.x, r.max.y)];
                         Prim::PartPicture { source: PictureSource::default(), corners, name: String::new(), data: Default::default() }
                     }
-                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None },
+                    _ => Prim::Circle { c: a, r: a.dist(q), fill: false, color:None, width: 0.0, dashed: false, paint: Default::default() },
                 };
-                u.prims.push(prim);
+                u.prims.push(se.pen.draw(prim));
                 se.hit = Some(Hit::Prim(u.prims.len() - 1));
             }
             Some(_) => {}

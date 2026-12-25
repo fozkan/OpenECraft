@@ -551,10 +551,10 @@ Close door	Deur sluiten
 Close page tab	Paginatabblad sluiten
 Close project	Project sluiten
 Close shared project	Gedeeld project sluiten
-Closed / filled	Gesloten / gevuld
 Closed arrow	Gesloten pijl
 Closed curve	Gesloten kromme
 Closed segment	Afgesloten segment
+Closed shape	Gesloten vorm
 Closed {} on the project server	{} gesloten op de projectserver
 Closes OpenECraft, installs the downloaded update and starts it again	Sluit OpenECraft, installeert de gedownloade update en start het opnieuw
 Closes the project, asking to save unsaved changes, and shows the welcome page	Sluit het project, vraagt om niet-opgeslagen wijzigingen op te slaan en toont de startpagina
@@ -1080,6 +1080,7 @@ File of another system (connector)	Bestand van een ander systeem (connector)
 File {}	Bestand {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Bestanden van andere systemen (CSV, JSON, KiCad, FreeCAD)
 Fill	Vullen
+Fill:	Vulling:
 Filled	Gevuld
 Filled arrow	Gevulde pijl
 Filter…	Filter…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Strook langs de wande
 Strip on the rail	Strook op de rail
 Strip {} mm	Strippen {} mm
 Strips / plugs	Stroken / stekkers
+Stroke:	Streek:
 Structure (IEC 81346)	Structuur (IEC 81346)
 Structure (function / location)…	Structuur (functie / locatie)…
 Structure box	Structuurkader

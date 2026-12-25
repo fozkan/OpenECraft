@@ -797,10 +797,10 @@ Close door	Tür schließen	Fermer la porte	Cerrar la puerta
 Close page tab	Seitenregisterkarte schließen	Fermer l'onglet de page	Cerrar la pestaña de página
 Close project	Projekt schließen	Fermer le projet	Cerrar el proyecto
 Close shared project	Gemeinsames Projekt schließen	Fermer le projet partagé	Cerrar el proyecto compartido
-Closed / filled	Geschlossen / gefüllt	Fermé / rempli	Cerrado / relleno
 Closed arrow	Geschlossener Pfeil	Flèche fermée	Flecha cerrada
 Closed curve	Geschlossene Kurve	Courbe fermée	Curva cerrada
 Closed segment	Gesperrter Abschnitt	Tronçon bloqué	Tramo bloqueado
+Closed shape	Geschlossene Form	Forme fermée	Forma cerrada
 Closed {} on the project server	{} auf dem Projektserver geschlossen	{} fermé sur le serveur de projets	{} cerrado en el servidor de proyectos
 Closes OpenECraft, installs the downloaded update and starts it again	Schließt OpenECraft, installiert das heruntergeladene Update und startet es neu	Ferme OpenECraft, installe la mise à jour téléchargée et le redémarre	Cierra OpenECraft, instala la actualización descargada y lo vuelve a iniciar
 Closes the dialog; the command Conflicts of the operation journal opens it again while the project stays open. Once it is closed, the files' values stay	Schließt den Dialog; der Befehl Konflikte des Operationsjournals öffnet ihn wieder, solange das Projekt geöffnet bleibt. Danach bleiben die Werte der Dateien	Ferme la boîte de dialogue ; la commande Conflits du journal des transactions la rouvre tant que le projet reste ouvert. Ensuite, les valeurs des fichiers restent	Cierra el diálogo; el comando Conflictos del diario de operaciones lo vuelve a abrir mientras el proyecto siga abierto. Después se mantienen los valores de los archivos
@@ -1498,6 +1498,7 @@ File…	Datei…	Fichier…	Archivo…
 Fill	Füllen	Remplir	Rellenar
 Fill cable ducts from the floor up	Kabelkanäle vom Boden her füllen	Remplir les goulottes depuis le fond	Llenar las canaletas desde el fondo
 Fill the gaps of deleted devices	Lücken gelöschter Betriebsmittel füllen	Combler les trous des appareils supprimés	Rellenar los huecos de dispositivos borrados
+Fill:	Füllung:	Fond :	Relleno:
 Filled	Gefüllt	Rempli	Relleno
 Filled arrow	Gefüllter Pfeil	Flèche pleine	Flecha rellena
 Filter by kind, key or hash	Nach Art, Schlüssel oder Hash filtern	Filtrer par type, clé ou hash	Filtrar por tipo, clave o hash
@@ -3867,6 +3868,7 @@ Strip on the rail	Leiste auf der Tragschiene	Bornier sur le rail	Regleta en el c
 Strip the sheath from here	Ab hier abmanteln	Dégainer à partir d'ici	Quitar la cubierta desde aquí
 Strip {} mm	Abisolieren {} mm	Dénuder {} mm	Pelar {} mm
 Strips / plugs	Klemmleisten / Stecker	Borniers / connecteurs	Regletas / conectores
+Stroke:	Kontur:	Contour :	Trazo:
 Structure (IEC 81346)	Struktur (IEC 81346)	Structure (CEI 81346)	Estructura (IEC 81346)
 Structure (function / location)…	Struktur (Funktion / Ort)…	Structure (fonction / emplacement)…	Estructura (función / ubicación)…
 Structure box	Strukturkasten	Cadre de structure	Recuadro de estructura

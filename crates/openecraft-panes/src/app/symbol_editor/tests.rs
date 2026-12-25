@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::symbols::LabelSide;
 
 #[test]
 fn the_canvas_takes_the_room_the_window_leaves() {
@@ -226,7 +227,7 @@ fn the_snap_check_box_turns_snapping_off_for_the_editor() {
 }
 
 #[test]
-fn a_group_moves_as_one_and_a_flag_changes_on_every_element_that_has_it() {
+fn a_group_moves_as_one() {
     let line = |x: f32| Prim::Line { a: openecraft_core::geom::p(x, 0.0), b: openecraft_core::geom::p(x + 1.0, 0.0), dashed: false, color: None, width: 0.0 };
     let mut u = UserSymbol { prims: vec![line(0.0), line(10.0), line(20.0)], pins: vec![UserPin { pos: openecraft_core::geom::p(5.0, 5.0), ..Default::default() }], ..Default::default() };
     let group = [Hit::Prim(0), Hit::Prim(1), Hit::Pin(0)];
@@ -235,10 +236,6 @@ fn a_group_moves_as_one_and_a_flag_changes_on_every_element_that_has_it() {
     assert_eq!(symlib::hit_bounds(&u, Hit::Prim(1)).map(|b| b.min.x), Some(12.0));
     assert_eq!(u.pins[0].pos, openecraft_core::geom::p(7.0, 4.0));
     assert_eq!(symlib::hit_bounds(&u, Hit::Prim(2)).map(|b| b.min.x), Some(20.0), "not selected: stays");
-
-    set_flag(&mut u.prims[0], Flag::Dashed, true);
-    assert_eq!(flag_of(&u.prims[0], Flag::Dashed), Some(true));
-    assert_eq!(flag_of(&u.prims[0], Flag::Filled), None, "a line has no fill");
 }
 
 #[test]
@@ -250,27 +247,6 @@ fn length_of_several_lines_is_set_on_each_and_keeps_its_start() {
     }
     assert_eq!(u.prims[0], line(0.0, 4.0));
     assert_eq!(u.prims[1], line(10.0, 4.0));
-}
-
-#[test]
-fn the_properties_of_a_selection_are_its_intersection() {
-    let p = openecraft_core::geom::p;
-    let line = |x: f32, dashed: bool| Prim::Line { a: p(x, 0.0), b: p(x + 3.0, 0.0), dashed, color: None, width: 0.0 };
-    let circle = Prim::Circle { c: p(0.0, 0.0), r: 1.0, fill: true, color: None };
-    let path = Prim::Path { pts: vec![p(0.0, 0.0), p(1.0, 1.0)], closed: false, fill: false, color: None, width: 0.2, dashed: true };
-    let u = UserSymbol { prims: vec![line(0.0, true), line(10.0, false), circle, path], pins: vec![UserPin::default()], ..Default::default() };
-    let lines = [Hit::Prim(0), Hit::Prim(1)];
-    assert_eq!(shared_length(&lines, &u), Some(3.0), "two lines share a length");
-    assert_eq!(shared_flag(&lines, &u, Flag::Dashed), Some(true), "value of the first line");
-    assert_eq!(shared_flag(&lines, &u, Flag::Filled), None, "lines have no fill");
-    let line_and_circle = [Hit::Prim(0), Hit::Prim(2)];
-    assert_eq!(shared_length(&line_and_circle, &u), None, "a circle has no length");
-    assert_eq!(shared_flag(&line_and_circle, &u, Flag::Dashed), None);
-    let circle_and_path = [Hit::Prim(2), Hit::Prim(3)];
-    assert_eq!(shared_flag(&circle_and_path, &u, Flag::Filled), Some(true));
-    assert_eq!(shared_flag(&circle_and_path, &u, Flag::Dashed), None, "a circle is not dashed");
-    assert_eq!(shared_length(&[Hit::Prim(0), Hit::Pin(0)], &u), None, "a pin has no length");
-    assert_eq!(shared_flag(&[Hit::Prim(3), Hit::Pin(0)], &u, Flag::Dashed), None);
 }
 
 #[test]

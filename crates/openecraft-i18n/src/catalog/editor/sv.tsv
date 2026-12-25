@@ -551,10 +551,10 @@ Close door	Stäng dörren
 Close page tab	Stäng sidflik
 Close project	Stäng projekt
 Close shared project	Stäng delat projekt
-Closed / filled	Sluten / fylld
 Closed arrow	Sluten pil
 Closed curve	Sluten kurva
 Closed segment	Spärrat avsnitt
+Closed shape	Sluten form
 Closed {} on the project server	{} stängd på projektservern
 Closes OpenECraft, installs the downloaded update and starts it again	Stänger OpenECraft, installerar den nedladdade uppdateringen och startar det igen
 Closes the project, asking to save unsaved changes, and shows the welcome page	Stänger projektet, frågar om osparade ändringar ska sparas och visar startsidan
@@ -1080,6 +1080,7 @@ File of another system (connector)	Fil från ett annat system (anslutning)
 File {}	Fil {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Filer från andra system (CSV, JSON, KiCad, FreeCAD)
 Fill	Fyll
+Fill:	Fyllning:
 Filled	Fylld
 Filled arrow	Fylld pil
 Filter…	Filtrera…
@@ -2857,6 +2858,7 @@ Strip along the walls that is no part of the working plane	Remsa längs väggarn
 Strip on the rail	Plintrad på skenan
 Strip {} mm	Skala av {} mm
 Strips / plugs	Plintrader / kontaktdon
+Stroke:	Linje:
 Structure (IEC 81346)	Struktur (IEC 81346)
 Structure (function / location)…	Struktur (funktion / placering)…
 Structure box	Strukturruta

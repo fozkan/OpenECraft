@@ -551,10 +551,10 @@ Close door	Закрыть дверь
 Close page tab	Закрыть вкладку листа
 Close project	Закрыть проект
 Close shared project	Закрыть общий проект
-Closed / filled	Замкнутый / с заливкой
 Closed arrow	Закрытая стрелка
 Closed curve	Замкнутая кривая
 Closed segment	Закрытый участок
+Closed shape	Замкнутая фигура
 Closed {} on the project server	{} закрыт на сервере проектов
 Closes OpenECraft, installs the downloaded update and starts it again	Закрывает OpenECraft, устанавливает загруженное обновление и снова запускает программу
 Closes the project, asking to save unsaved changes, and shows the welcome page	Закрывает проект, предлагая сохранить несохранённые изменения, и показывает начальную страницу
@@ -1079,6 +1079,7 @@ File of another system (connector)	Файл другой системы (кон�
 File {}	Файл {}
 Files of other systems (CSV, JSON, KiCad, FreeCAD)	Файлы других систем (CSV, JSON, KiCad, FreeCAD)
 Fill	Заполнить
+Fill:	Заливка:
 Filled	С заливкой
 Filled arrow	Залитая стрелка
 Filter…	Фильтр…
@@ -2856,6 +2857,7 @@ Strip along the walls that is no part of the working plane	Полоса вдол
 Strip on the rail	Колодка на монтажной рейке
 Strip {} mm	Зачистка {} мм
 Strips / plugs	Колодки / штекеры
+Stroke:	Обводка:
 Structure (IEC 81346)	Структура (IEC 81346)
 Structure (function / location)…	Структура (функц. назначение / место установки)…
 Structure box	Рамка структуры

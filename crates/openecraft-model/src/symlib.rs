@@ -72,11 +72,11 @@ pub fn scale_def(def: &SymbolDef, factor: f32, key: &str) -> SymbolDef {
             Prim::Image { name, data, corners } => Prim::Image { name: name.clone(), data: data.clone(), corners: corners.map(q) },
             Prim::PartPicture { source, name, data, corners } => Prim::PartPicture { source: *source, name: name.clone(), data: data.clone(), corners: corners.map(q) },
             Prim::Line { a, b, dashed, color, width } => Prim::Line { a: q(*a), b: q(*b), dashed: *dashed, color: *color, width: *width },
-            Prim::Poly { pts, closed, fill, color, width } => Prim::Poly { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width },
-            Prim::Path { pts, closed, fill, color, width, dashed } => {
-                Prim::Path { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width, dashed: *dashed }
+            Prim::Poly { pts, closed, fill, color, width, dashed, paint } => Prim::Poly { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width, dashed: *dashed, paint: *paint },
+            Prim::Path { pts, closed, fill, color, width, dashed, paint } => {
+                Prim::Path { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width, dashed: *dashed, paint: *paint }
             }
-            Prim::Circle { c, r, fill, color } => Prim::Circle { c: q(*c), r: r * factor, fill: *fill, color: *color },
+            Prim::Circle { c, r, fill, color, width, dashed, paint } => Prim::Circle { c: q(*c), r: r * factor, fill: *fill, color: *color, width: *width, dashed: *dashed, paint: *paint },
             Prim::Text { pos, text, size, anchor, angle, color } => Prim::Text { pos: q(*pos), text: text.clone(), size: *size, anchor: *anchor, angle: *angle, color: *color },
             Prim::Field { kind, pos, size, anchor, angle } => Prim::Field { kind: *kind, pos: q(*pos), size: *size, anchor: *anchor, angle: *angle },
             Prim::PropertyBlock(block) => Prim::PropertyBlock(symbols::PropertyBlock { pos: q(block.pos), ..block.clone() }),
@@ -209,6 +209,13 @@ fn hash_stroke(color: Option<[u8; 3]>, width: f32, h: &mut impl Hasher) {
     }
 }
 
+/// What a shape has beyond its first properties, hashed only where it is set, as in [`hash_stroke`].
+fn hash_paint(width: f32, dashed: bool, paint: symbols::Paint, h: &mut impl Hasher) {
+    if width != 0.0 || dashed || !paint.is_plain() {
+        ("paint", width.to_bits(), dashed, paint.fill_color, paint.no_stroke).hash(h);
+    }
+}
+
 fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
     std::mem::discriminant(prim).hash(h);
     match prim {
@@ -229,22 +236,25 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
             dashed.hash(h);
             hash_stroke(*color, *width, h);
         }
-        Prim::Poly { pts, closed, fill, color, width } => {
+        Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
             for q in pts {
                 hash_point(*q, h);
             }
             (closed, fill).hash(h);
             hash_stroke(*color, *width, h);
+            hash_paint(0.0, *dashed, *paint, h);
         }
-        Prim::Circle { c, r, fill, color } => {
+        Prim::Circle { c, r, fill, color, width, dashed, paint } => {
             color.hash(h);
             hash_point(*c, h);
             r.to_bits().hash(h);
             fill.hash(h);
+            hash_paint(*width, *dashed, *paint, h);
         }
-        Prim::Path {pts,closed,fill,color,width,dashed} => {
+        Prim::Path {pts,closed,fill,color,width,dashed,paint} => {
             for point in pts {hash_point(*point,h);}
             (closed,fill,color,width.to_bits(),dashed).hash(h);
+            hash_paint(0.0, false, *paint, h);
         }
         Prim::Text { pos, text, size, anchor, angle, color } => {
             color.hash(h);
