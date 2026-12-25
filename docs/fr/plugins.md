@@ -328,17 +328,45 @@ openecraft-cli plugin uninstall my_plugin
   prend le suivant plus élevé, sans identifiant pour tous les plugins ; `--check true` demande seulement. Un dossier ou
   une archive est plus récent quand la `version` de son `plugin.json` diffère.
 - **Sécurité.** L'installation ne lance rien du plugin : ses fichiers sont copiés, sans hooks ni sous-modules, et son
-  `plugin.json` est lu. À partir du prochain démarrage, il s'exécute avec les droits de l'utilisateur : n'installez que
-  des plugins de confiance. Un identifiant qui n'est pas en snake_case, un chemin qui sort de la source, un lien
+  `plugin.json` est lu. Dès que vous lui faites confiance ([Confiance](#confiance)), il s'exécute avec les droits
+  de l'utilisateur. Un identifiant qui n'est pas en snake_case, un chemin qui sort de la source, un lien
   symbolique et une adresse avec mot de passe sont refusés. Un agent IA (MCP) peut lister les plugins installés, pas les
   modifier.
 - **Fichiers.** Une mise à jour remplace tout le dossier du plugin : il ne doit pas y garder ses propres données. Le
   dossier est `plugins` dans le dossier de données de cet ordinateur (Windows : `%LOCALAPPDATA%\OpenECraft\data`), ou
   celui de la variable d'environnement `OPENECRAFT_INSTALLED_PLUGINS`.
 
-Les outils s'appellent aussi `plugin_install`, `plugin_list`, `plugin_update` et `plugin_uninstall`.
+Les outils s'appellent aussi `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` et `plugin_trust`.
 
 Le volet Plugins de l'éditeur fait de même : saisissez la source et choisissez Installer, Rechercher des mises à jour affiche un bouton pour chaque version plus récente, et Désinstaller retire un plugin. Un plugin qui vient d'être installé démarre avec Charger le plugin ou au prochain démarrage ; la mise à jour d'un plugin chargé charge aussitôt la nouvelle version.
+
+### Confiance
+
+Un plugin externe est un programme avec tous vos droits : il peut lire, modifier et envoyer tous les fichiers auxquels vous
+avez accès. La ligne de commande n'en lance donc aucun avant que vous ayez dit que vous lui faites confiance. D'ici là, un
+message nomme le plugin, et tout le reste fonctionne comme d'habitude :
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+La première ligne montre le plugin sans le lancer : qui il nomme comme auteur, d'où il vient, la ligne de commande qu'il
+lance, ce qu'il peut faire, la clé qui l'a signé et son condensat. La deuxième fait confiance à ces fichiers, la troisième les
+refuse ; un plugin refusé n'est plus demandé. La réponse se change de la même façon. Un
+[plugin WASM](#plugins-wasm) a aussi besoin d'une réponse, mais il ne lance aucun programme : il s'exécute dans un bac à sable
+et ne peut faire que ce qui est affiché.
+
+- **La réponse vaut pour le condensat**, donc pour les noms et les contenus de tous les fichiers : après une mise à jour ou
+  toute autre modification, la ligne de commande demande de nouveau.
+- **`--plugins <folder>`** compte comme la réponse pour cette seule commande, ce qui convient à un plugin que vous développez.
+  Les dossiers de `OPENECRAFT_PLUGINS` et les plugins installés ont besoin d'une réponse.
+- **Où elle est gardée :** dans `trusted-plugins.json` du dossier de données de cet ordinateur, jamais dans un projet.
+- **Un agent IA (MCP)** ne peut ni répondre ni nommer un fichier des dossiers des plugins ou le fichier des réponses, quoi que
+  dise `OPENECRAFT_MCP_ROOT`. Un agent qui exécute lui-même des commandes sur cet ordinateur n'est pas retenu par cela.
+
+Le volet Plugins de l'éditeur ne demande pas encore.
 
 ### Versions de l'API
 
@@ -373,7 +401,7 @@ des fichiers ignorés ne correspond pas elle-même à cette signature.
 
 Un plugin dont les fichiers ne correspondent pas à sa signature n'est pas chargé, et un plugin signé dont les fichiers
 changent pendant qu'il est chargé s'arrête jusqu'à son prochain chargement ; il ne doit donc pas écrire dans son propre
-dossier. Les liens symboliques ne peuvent pas être signés. Un plugin sans signature est chargé comme avant. Un agent IA
+dossier. Les liens symboliques ne peuvent pas être signés. Une signature seule ne rend pas un plugin digne de confiance. Un agent IA
 (MCP) ne peut ni créer de clés ni signer.
 
 La première entrée de `run`, aussi pour une passerelle d'automate, est le programme. Donné par un chemin relatif

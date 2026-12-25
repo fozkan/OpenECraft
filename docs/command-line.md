@@ -841,7 +841,7 @@ code in `crates/openecraft-api`; external plugins are programs in any language t
 answer JSON requests on stdin / stdout:
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 

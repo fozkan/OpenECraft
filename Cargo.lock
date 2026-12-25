@@ -4189,6 +4189,7 @@ dependencies = [
  "openecraft-plugin-trust",
  "openecraft-scan",
  "openecraft-session",
+ "same-file",
  "serde",
  "serde_json",
  "sevenz-rust2",

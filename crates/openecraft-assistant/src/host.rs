@@ -397,7 +397,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE), ("list_workspaces", MACHINE),
     ("workspace_save", MACHINE), ("workspace_open", MACHINE), ("copy_workspace", MACHINE), ("delete_workspace", MACHINE),
     ("import_workspaces", MACHINE), ("export_workspaces", MACHINE), ("import_system_dictionary", MACHINE), ("system_dictionary", MACHINE),
-    ("plugin_pane", MACHINE), ("plugin_install", MACHINE), ("plugin_list", MACHINE), ("plugin_update", MACHINE), ("plugin_uninstall", MACHINE), ("plugin_key", MACHINE), ("plugin_sign", MACHINE), ("export_symbol_file", MACHINE), ("generate_from_specification_file", MACHINE),
+    ("plugin_pane", MACHINE), ("plugin_install", MACHINE), ("plugin_list", MACHINE), ("plugin_update", MACHINE), ("plugin_uninstall", MACHINE), ("plugin_key", MACHINE), ("plugin_sign", MACHINE), ("plugin_trust", MACHINE), ("export_symbol_file", MACHINE), ("generate_from_specification_file", MACHINE),
 ];
 
 /// The project the tools of a [`ProjectHost`] work on and how their changes are kept: a

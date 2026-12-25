@@ -315,6 +315,23 @@ pub struct Plugins {
     held_back: std::sync::Arc<std::sync::Mutex<Vec<Script>>>,
 }
 
+/// The plugins of `dir`: itself, or its subfolders with a `plugin.json`.
+pub fn plugin_dirs(dir: &Path) -> Result<Vec<PathBuf>, String> {
+    if dir.join(external::MANIFEST).is_file() {
+        return Ok(vec![dir.to_path_buf()]);
+    }
+    let entries = std::fs::read_dir(dir).map_err(|_| tr_fmt!("Cannot read the plugin folder {}", dir.display()))?;
+    let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
+    dirs.sort();
+    Ok(dirs)
+}
+
+/// The plugin folders of [`PLUGIN_PATH_VAR`].
+pub fn env_dirs() -> Vec<PathBuf> {
+    let var = std::env::var_os(PLUGIN_PATH_VAR).unwrap_or_default();
+    std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()).collect()
+}
+
 impl Plugins {
     /// The built-in plugins.
     pub fn new(reserved: impl IntoIterator<Item = impl Into<String>>) -> Plugins {
@@ -432,18 +449,9 @@ impl Plugins {
 
     /// Loads a plugin folder or the plugins in its subfolders (each with a `plugin.json`), those `gate` lets in.
     pub fn load_dir(&mut self, dir: &Path, gate: &dyn Gate) {
-        if dir.join(external::MANIFEST).is_file() {
-            self.load_plugin_dir(dir, gate);
-            return;
-        }
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            self.errors.push(tr_fmt!("Cannot read the plugin folder {}", dir.display()));
-            return;
-        };
-        let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).filter(|p| p.join(external::MANIFEST).is_file()).collect();
-        dirs.sort();
-        for d in dirs {
-            self.load_plugin_dir(&d, gate);
+        match plugin_dirs(dir) {
+            Ok(dirs) => dirs.iter().for_each(|d| self.load_plugin_dir(d, gate)),
+            Err(e) => self.errors.push(e),
         }
     }
 
@@ -474,10 +482,8 @@ impl Plugins {
 
     /// Loads the plugin folders of [`PLUGIN_PATH_VAR`].
     pub fn load_env(&mut self, gate: &dyn Gate) {
-        if let Some(var) = std::env::var_os(PLUGIN_PATH_VAR) {
-            for dir in std::env::split_paths(&var).filter(|d| !d.as_os_str().is_empty()) {
-                self.load_dir(&dir, gate);
-            }
+        for dir in env_dirs() {
+            self.load_dir(&dir, gate);
         }
     }
 

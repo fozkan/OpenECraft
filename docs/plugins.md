@@ -333,16 +333,43 @@ openecraft-cli plugin uninstall my_plugin
   higher one, without an id for all plugins; `--check true` only asks. A folder or an archive counts as newer when the
   `version` in its `plugin.json` differs.
 - **Safety.** Installing starts nothing of the plugin: its files are copied, without hooks and submodules, and its
-  `plugin.json` is read. From the next start on it runs with the rights of the user: install only plugins you trust.
+  `plugin.json` is read. Once you trust it ([Trust](#trust)) it runs with the rights of the user.
   An id that is not snake_case, a path that leaves the source, a symbolic link and an address with a password are
   refused. An AI agent (MCP) can list the installed plugins, not change them.
 - **Files.** An update replaces the whole folder of the plugin: it must not keep data of its own there. The folder is
   `plugins` in the data folder of this computer (Windows: `%LOCALAPPDATA%\OpenECraft\data`), or the one in the
   environment variable `OPENECRAFT_INSTALLED_PLUGINS`.
 
-The tools are also called `plugin_install`, `plugin_list`, `plugin_update` and `plugin_uninstall`.
+The tools are also called `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` and `plugin_trust`.
 
 The Plugins pane of the editor does the same: type the source and choose Install, Check for updates shows a button for each newer version, and Uninstall removes a plugin. A plugin just installed starts with Load plugin or at the next start; an update of a loaded plugin loads the new version at once.
+
+### Trust
+
+An external plugin is a program with all your rights: it can read, change and send all files you have access to. The command
+line therefore starts none before you said that you trust it. Until then a note names the plugin, and everything else works
+as usual:
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+The first line shows the plugin without starting it: who it says its author is, where it came from, the command line it
+starts, what it may do, the key that signed it and its digest. The second trusts these files, the third declines them; a
+plugin declined is not asked about again. The answer can be changed the same way. A [WASM plugin](#wasm-plugins) needs an
+answer too, but it starts no program: it runs in a sandbox and may only do what is shown.
+
+- **The answer is for the digest**, that is for the names and contents of all files: after an update or any other change the
+  command line asks again.
+- **`--plugins <folder>`** counts as the answer for that one command, which suits a plugin you are developing. The folders of
+  `OPENECRAFT_PLUGINS` and the installed plugins need an answer.
+- **Where it is kept:** in `trusted-plugins.json` in the data folder of this computer, never in a project.
+- **An AI agent (MCP)** can neither answer nor name a file in the folders of the plugins or the file of the answers,
+  whatever `OPENECRAFT_MCP_ROOT` says. An agent that runs commands on this computer by itself is not held back by this.
+
+The Plugins pane of the editor does not ask yet.
 
 ### API versions
 
@@ -375,8 +402,8 @@ commit `plugin.sig.json` and set the version tag. A working copy with other line
 that signature itself.
 
 A plugin whose files do not match its signature is not loaded, and a signed plugin whose files change while it is loaded
-stops until it is loaded again; so it must not write into its own folder. Symbolic links cannot be signed. An unsigned
-plugin is loaded as before. An AI agent (MCP) can neither make keys nor sign.
+stops until it is loaded again; so it must not write into its own folder. Symbolic links cannot be signed. A signature
+alone does not make a plugin trusted. An AI agent (MCP) can neither make keys nor sign.
 
 The first entry of `run`, also of a PLC gateway, is the program. Given by a relative path (`bin/tool`) it must be a file in
 the folder of the plugin, or the plugin is not loaded; `..` does not lead out of it. A bare name (`python3`) is searched in

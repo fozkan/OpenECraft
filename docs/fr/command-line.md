@@ -928,7 +928,7 @@ plugins externes sont des programmes dans n'importe quel langage qui répondent 
 requêtes JSON sur stdin / stdout :
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 

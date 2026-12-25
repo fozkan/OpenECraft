@@ -324,16 +324,44 @@ openecraft-cli plugin uninstall my_plugin
   `plugin update` toma la siguiente más alta, sin id para todos los plugins; `--check true` solo pregunta. Una carpeta o
   un archivo es más reciente cuando la `version` de su `plugin.json` es distinta.
 - **Seguridad.** La instalación no inicia nada del plugin: sus archivos se copian, sin hooks ni submódulos, y se lee su
-  `plugin.json`. A partir del próximo inicio se ejecuta con los derechos del usuario: instale solo plugins de confianza.
+  `plugin.json`. Cuando usted confía en él ([Confianza](#confianza)), se ejecuta con los derechos del usuario.
   Se rechazan un id que no está en snake_case, una ruta que sale del origen, un enlace simbólico y una dirección con
   contraseña. Un agente de IA (MCP) puede enumerar los plugins instalados, no cambiarlos.
 - **Archivos.** Una actualización sustituye toda la carpeta del plugin: no debe guardar allí datos propios. La carpeta es
   `plugins` en la carpeta de datos de este equipo (Windows: `%LOCALAPPDATA%\OpenECraft\data`), o la de la variable de
   entorno `OPENECRAFT_INSTALLED_PLUGINS`.
 
-Las herramientas también se llaman `plugin_install`, `plugin_list`, `plugin_update` y `plugin_uninstall`.
+Las herramientas también se llaman `plugin_install`, `plugin_list`, `plugin_update`, `plugin_uninstall` y `plugin_trust`.
 
 El panel Plugins del editor hace lo mismo: escriba el origen y elija Instalar, Buscar actualizaciones muestra un botón para cada versión más reciente, y Desinstalar quita un plugin. Un plugin recién instalado se inicia con Cargar plugin o en el próximo inicio; la actualización de un plugin cargado carga enseguida la nueva versión.
+
+### Confianza
+
+Un plugin externo es un programa con todos sus derechos: puede leer, modificar y enviar todos los archivos a los que usted
+tiene acceso. Por eso la línea de comandos no inicia ninguno antes de que usted diga que confía en él. Hasta entonces un
+aviso nombra el plugin, y todo lo demás funciona como siempre:
+
+```bash
+openecraft-cli plugin trust my_plugin
+openecraft-cli plugin trust my_plugin --digest <digest>
+openecraft-cli plugin trust my_plugin --digest <digest> --decline
+```
+
+La primera línea muestra el plugin sin iniciarlo: a quién nombra como autor, de dónde vino, la línea de comandos que inicia,
+lo que puede hacer, la clave que lo firmó y su resumen. La segunda confía en estos archivos, la tercera los rechaza; por un
+plugin rechazado no se pregunta de nuevo. La respuesta se cambia de la misma manera. Un
+[plugin WASM](#plugins-wasm) también necesita una respuesta, pero no inicia ningún programa: se ejecuta en un entorno aislado
+y solo puede hacer lo que se muestra.
+
+- **La respuesta vale para el resumen**, es decir, para los nombres y contenidos de todos los archivos: tras una actualización
+  o cualquier otro cambio la línea de comandos pregunta de nuevo.
+- **`--plugins <folder>`** cuenta como la respuesta para ese único comando, lo que conviene a un plugin que usted desarrolla.
+  Las carpetas de `OPENECRAFT_PLUGINS` y los plugins instalados necesitan una respuesta.
+- **Dónde se guarda:** en `trusted-plugins.json` de la carpeta de datos de este equipo, nunca en un proyecto.
+- **Un agente de IA (MCP)** no puede responder ni nombrar un archivo de las carpetas de los plugins o el archivo de las
+  respuestas, diga lo que diga `OPENECRAFT_MCP_ROOT`. A un agente que ejecuta comandos por sí mismo en este equipo no lo detiene.
+
+El panel Plugins del editor todavía no pregunta.
 
 ### Versiones de la API
 
@@ -368,7 +396,7 @@ no coincide ella misma con esa firma.
 
 Un plugin cuyos archivos no coinciden con su firma no se carga, y un plugin firmado cuyos archivos cambian mientras está
 cargado se detiene hasta que se carga de nuevo; por eso no debe escribir en su propia carpeta. Los enlaces simbólicos no se
-pueden firmar. Un plugin sin firma se carga como antes. Un agente de IA (MCP) no puede crear claves ni firmar.
+pueden firmar. Una firma por sí sola no hace fiable un plugin. Un agente de IA (MCP) no puede crear claves ni firmar.
 
 La primera entrada de `run`, también en una pasarela de PLC, es el programa. Dado por una ruta relativa (`bin/tool`) debe ser
 un archivo de la carpeta del plugin, o el plugin no se carga; `..` no lleva fuera de ella. Un nombre solo (`python3`) se busca

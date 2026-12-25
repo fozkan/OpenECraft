@@ -935,7 +935,7 @@ Berichte und Exporte hinzu. Eingebaute Plugins sind Rust-Code in
 JSON-Anfragen über stdin / stdout beantworten:
 
 ```bash
-OPENECRAFT_PLUGINS=examples/plugins openecraft-cli -p pump.oec plugins
+openecraft-cli --plugins examples/plugins -p pump.oec plugins
 openecraft-cli --plugins examples/plugins -p pump.oec report --kind page_notes
 ```
 
