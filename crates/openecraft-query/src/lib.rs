@@ -10,5 +10,5 @@
 mod db;
 mod key;
 
-pub use db::{Cancel, Db, Durability, Error, Query, Revision};
+pub use db::{Cancel, Db, Durability, Error, Query, Revision, Size, KEEP_TURNS};
 pub use key::{Fnv, Key, StableKey};

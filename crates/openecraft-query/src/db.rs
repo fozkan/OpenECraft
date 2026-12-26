@@ -1,7 +1,7 @@
 use crate::key::{Key, StableKey};
 use std::any::Any;
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -49,6 +49,20 @@ impl Cancel {
     }
 }
 
+/// The turns a project's databases keep a result nobody asks for ([`Db::turn`]): edits, so a page or pane looked
+/// at again soon finds its results.
+pub const KEEP_TURNS: usize = 200;
+
+/// What a database holds under one name; see [`Db::sizes`].
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Size {
+    pub name: &'static str,
+    pub inputs: usize,
+    pub results: usize,
+    /// The reads recorded with the results.
+    pub reads: usize,
+}
+
 /// A derived value: a name (snake_case, unique) and the function that computes it.
 pub struct Query<A, V> {
     pub name: &'static str,
@@ -57,6 +71,7 @@ pub struct Query<A, V> {
 
 #[derive(Clone)]
 struct InputSlot {
+    name: &'static str,
     value: Value,
     changed_at: Revision,
     durability: Durability,
@@ -89,6 +104,8 @@ struct State {
     frames: Vec<Frame>,
     counts: BTreeMap<&'static str, usize>,
     checks: usize,
+    /// The revision when the running count of [`Db::turn`] began, and the turns since.
+    turns: (Revision, usize),
     cancel: Cancel,
 }
 
@@ -109,6 +126,7 @@ impl Clone for Db {
             frames: Vec::new(),
             counts: s.counts.clone(),
             checks: s.checks,
+            turns: s.turns,
             cancel: Cancel::new(),
         }))
     }
@@ -134,6 +152,7 @@ impl Db {
             frames: Vec::new(),
             counts: BTreeMap::new(),
             checks: 0,
+            turns: (Revision(0), 0),
             cancel: Cancel::new(),
         }))
     }
@@ -165,7 +184,7 @@ impl Db {
         if durability == Durability::High || was_high {
             s.last_high = s.rev;
         }
-        s.inputs.insert(key, InputSlot { value: Arc::new(value), changed_at: s.rev, durability });
+        s.inputs.insert(key, InputSlot { name, value: Arc::new(value), changed_at: s.rev, durability });
     }
 
     /// Removes an input and every result that read it; see [`Db::remove_inputs`].
@@ -210,6 +229,49 @@ impl Db {
                 }
             }
         }
+    }
+
+    /// Begins a turn: an edit and what is read after it. Every `keep` turns the results nobody asked for
+    /// during the last `keep` of them are dropped, so one goes after `keep` to twice `keep` turns; asked for again
+    /// it is computed again. A result that one still in use read stays, so nothing in use is computed again.
+    /// Returns how many went. For databases whose results are asked for by what is shown or by keys that come and
+    /// go; not for one whose owner keeps the values and asks only for the changed ones.
+    pub fn turn(&mut self, keep: usize) -> usize {
+        let s = self.0.get_mut();
+        let (since, turns) = s.turns;
+        if turns + 1 < keep {
+            s.turns.1 += 1;
+            return 0;
+        }
+        s.turns = (s.rev, 0);
+        let mut used: Vec<Key> = s.memos.iter().filter(|(_, m)| m.verified_at >= since).map(|(key, _)| *key).collect();
+        // Results that read only durable inputs are not looked at again with their reader: found by its reads.
+        let mut stay: HashSet<Key> = used.iter().copied().collect();
+        while let Some(key) = used.pop() {
+            for dep in s.memos.get(&key).map_or(&[][..], |m| &m.deps) {
+                if s.memos.contains_key(dep) && stay.insert(*dep) {
+                    used.push(*dep);
+                }
+            }
+        }
+        let before = s.memos.len();
+        s.memos.retain(|key, _| stay.contains(key));
+        before - s.memos.len()
+    }
+
+    /// How much is held under each name, by name.
+    pub fn sizes(&self) -> Vec<Size> {
+        let s = self.0.borrow();
+        let mut out: BTreeMap<&'static str, Size> = BTreeMap::new();
+        for slot in s.inputs.values() {
+            out.entry(slot.name).or_insert(Size { name: slot.name, ..Size::default() }).inputs += 1;
+        }
+        for m in s.memos.values() {
+            let size = out.entry(m.name).or_insert(Size { name: m.name, ..Size::default() });
+            size.results += 1;
+            size.reads += m.deps.len();
+        }
+        out.into_values().collect()
     }
 
     /// The inputs held.
@@ -389,7 +451,7 @@ impl Db {
         let mut s = self.0.borrow_mut();
         let rev = s.rev;
         let mut deps = frame.deps;
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
         deps.retain(|d| seen.insert(*d));
         let old = s.memos.get(&key);
         let (value, changed_at) = match old {

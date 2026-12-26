@@ -31,7 +31,7 @@
 //! which stays the oracle of the equality tests.
 
 use super::{panel, Job, Project, Routing, RoutedItem, RoutedWire, RouteKind, ROUTING_THREADS};
-use openecraft_query::{Db, Durability, Error, Query};
+use openecraft_query::{Db, Durability, Error, Query, KEEP_TURNS};
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -221,6 +221,8 @@ impl RouteQueries {
     /// `wiring` gets the wires as routed. `progress` is told the routes done while
     /// the components that have to be routed are.
     pub fn routing(&mut self, prj: &Project, wiring: &mut [RoutedWire], jobs: Vec<Job>, progress: &dyn Fn(usize, usize)) -> Routing {
+        // A route that is gone leaves its results in a component that stays.
+        self.db.turn(KEEP_TURNS);
         let (of_job, of_enclosure) = components(prj, &jobs);
         let reach = jobs.iter().filter(|j| j.kind != RouteKind::Wire).map(|j| j.diameter / 2.0).fold(0.0, f32::max);
         let mut at: BTreeMap<u64, Vec<usize>> = BTreeMap::new();

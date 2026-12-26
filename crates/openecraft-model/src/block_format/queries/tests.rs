@@ -289,3 +289,26 @@ fn a_change_of_the_standards_that_gives_another_replacement_table_is_seen() {
     assert_eq!(values.get(&prj, &dev(1), "user.colour"), "GN");
     assert_eq!(values.computed(), computed);
 }
+
+/// An hour of edits (roadmap 2.4 E7): devices come, are shown and go; what is held stays within a bound.
+#[test]
+fn the_values_of_objects_not_shown_any_more_are_dropped() {
+    let mut prj = project();
+    let mut values = BlockValues::new();
+    let held = |v: &BlockValues| v.sizes().iter().map(|s| s.results).sum::<usize>();
+    let mut most = 0;
+    for n in 0..5 * KEEP_TURNS {
+        let (tag, obj) = (format!("-X{n}"), Object::Device(format!("-X{n}")));
+        prj.devices.insert(tag.clone(), DeviceData::default());
+        set(&mut prj, &obj, "user.code", &format!("x{n}")).unwrap();
+        values.sync(&prj);
+        assert_eq!(values.get(&prj, &obj, "user.label"), format!("Xx{n}"));
+        assert_eq!(values.get(&prj, &dev(0), "user.label"), "Xc0");
+        most = most.max(held(&values));
+        prj.devices.remove(&tag);
+    }
+    // At most those of twice the turns kept: the value of the device and what it read.
+    let each = 1 + values.sizes().iter().filter(|s| s.name == "block_value").map(|s| s.reads.div_ceil(s.results)).sum::<usize>();
+    assert!(most <= (2 * KEEP_TURNS + 2) * each, "{most} results held, {each} for a value");
+    same_as_full(&mut values, &prj);
+}

@@ -570,3 +570,25 @@ fn removed_pages_and_enclosures_take_their_inputs_and_results_along() {
     let unmarked = run(&mut q, &prj, "unmarked");
     assert_eq!(unmarked.0, run(&mut PanelQueries::default(), &prj, "fresh, unmarked").0);
 }
+
+/// The weights of the enclosures are asked for by what shows them only (roadmap 2.4 E7).
+#[test]
+fn what_only_a_closed_pane_asked_for_is_dropped_and_comes_back_equal() {
+    let mut prj = example("industrial_main_distribution");
+    let conns = Arc::new(conns_of(&prj));
+    let mut q = PanelQueries::default();
+    let held = |q: &PanelQueries, name: &str| q.db.sizes().iter().find(|s| s.name == name).map_or(0, |s| s.results);
+    q.sync_changed(&prj, &conns, None);
+    let weights = q.weights(&prj);
+    q.wiring(&prj, &conns);
+    let (weight, wiring, runs) = (held(&q, "enclosure_weight"), held(&q, "wiring_of"), q.recomputed("wiring_of"));
+    assert!(weight > 0 && wiring > 0);
+    for n in 0..2 * KEEP_TURNS {
+        prj.field.places = vec![Place { tag: format!("-F{n}"), ..Default::default() }];
+        q.sync_changed(&prj, &conns, None);
+        q.wiring(&prj, &conns);
+    }
+    assert_eq!((held(&q, "enclosure_weight"), held(&q, "wiring_of")), (0, wiring));
+    assert_eq!(q.recomputed("wiring_of"), runs, "what stays in use is not computed again");
+    assert!(q.weights(&prj) == weights);
+}
