@@ -9,7 +9,8 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::released::Refusal;
-use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, SHIPPED};
+use openecraft_core::model::standards::{scheme_key, Library, Standards, GENERAL, GENERAL_ONLY, HELD, KINDS, ONE, SHIPPED};
+use openecraft_core::store::library_sync::Moved;
 use openecraft_core::block_format::tables;
 use openecraft_core::{forms, frame, item_numbers, marking};
 use openecraft_core::model::{Page, PageKind, Project, ReportId};
@@ -32,6 +33,7 @@ impl Plugin for StandardsPlugin {
 
 const KIND: &str = tr_const!("Kind of library item a standard can hold, as can_hold of list_standards names it: e.g. plot_frame, title_block or symbol");
 const KEY: &str = tr_const!("Key of the item: its name; project for the plot style table; the key of a symbol; the name of the report for its form, <report>/<scheme> for a report scheme, the kind it numbers for a numbering scheme");
+const MASTER_OF: &str = tr_const!("The standard of the project the master library is for; default: general");
 
 pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
@@ -93,14 +95,14 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "set_library_master",
-        help: tr_const!("Sets the master library of General: a project folder or library folder of the company whose newer items the editor offers to take in Synchronize library, when the project is opened and on request; empty takes it back"),
-        params: &[param("folder", Kind::Str, tr_const!("The folder of the master library; empty: none"))],
+        help: tr_const!("Sets the master library of a standard of the project, General unless named: a project folder or library folder of the company whose newer items the editor offers to take in Synchronize library, when the project is opened and on request; empty takes it back"),
+        params: &[param("folder", Kind::Str, tr_const!("The folder of the master library; empty: none")), optional("standard", Kind::Str, MASTER_OF)],
         run: |c, a| c.edit(|p| set_master(p, a)),
     },
     CtxSpec {
         name: "set_library_follow",
-        help: tr_const!("Sets how the project follows the master library of General: offer lists its newer items in Synchronize library for the user to take; apply takes the items newer in the master without asking, as one undo step, when the project is opened and on Synchronize library (never a new item, one changed on both sides, a newer project copy or a pinned item)"),
-        params: &[param("mode", Kind::Str, tr_const!("offer or apply"))],
+        help: tr_const!("Sets how the project follows the master library of a standard, General unless named: offer lists its newer items in Synchronize library for the user to take; apply takes the items newer in the master without asking, as one undo step, when the project is opened and on Synchronize library (never a new item, one changed on both sides, a newer project copy or a pinned item)"),
+        params: &[param("mode", Kind::Str, tr_const!("offer or apply")), optional("standard", Kind::Str, MASTER_OF)],
         run: |c, a| c.edit(|p| set_follow(p, a)),
     },
     CtxSpec {
@@ -326,6 +328,35 @@ fn changes(prj: &Project, before: &Before) -> Result<Value, String> {
     Ok(Value::Array(list.chain(whole).collect()))
 }
 
+/// What a sync of a standard's items does to the pages, the report blocks and the project ([`changes`]), from the project
+/// before and after it; refused when an item they use is gone.
+pub fn sync_changes(before: &Project, after: &Project) -> Result<Value, String> {
+    changes(after, &Before::of(before))
+}
+
+/// The items the project uses that it finds in another standard after a change (`library_sync::ask_for_used`).
+pub fn moved(before: &Project, after: &Project) -> Vec<Moved> {
+    let (was, is) = (Before::of(before), drawn(after));
+    let user = |i: usize| after.pages.get(i).map_or_else(|| after.report_blocks[i - after.pages.len()].name.clone(), |p| p.name.clone());
+    let mut out = BTreeMap::<_, Vec<String>>::new();
+    for (i, (was, is)) in was.users.iter().zip(&is).enumerate() {
+        for (b, a) in was.iter().zip(is).filter(|(b, a)| b.key == a.key && b.standard != a.standard) {
+            out.entry((a.kind, a.key.as_str(), &b.standard, &a.standard)).or_default().push(user(i));
+        }
+    }
+    let mut out: Vec<Moved> = out.into_iter().map(|((kind, key, from, to), used_by)| Moved { kind: kind.into(), key: key.into(), from: from.clone(), to: to.clone(), used_by }).collect();
+    // What the project as a whole uses, the plot style table (one for every page) included.
+    let found = |prj: &Project, kind: &str, key: &str| prj.resolve(kind, key).map(|r| r.standard.to_string());
+    let whole = was.project.iter().map(|b| (b.kind, b.key.as_str())).chain([("plot_style_table", ONE)]);
+    for (kind, key) in whole {
+        let (from, to) = (found(before, kind, key), found(after, kind, key));
+        if from != to {
+            out.push(Moved { kind: kind.into(), key: key.into(), from, to, used_by: Vec::new() });
+        }
+    }
+    out
+}
+
 /// `answer` with what the change of the standards does to the project ([`changes`]).
 fn with_changes(prj: &Project, before: &Before, mut answer: Value) -> Result<Value, String> {
     answer["changed"] = changes(prj, before)?;
@@ -349,25 +380,43 @@ fn set_order(prj: &mut Project, a: &Args) -> Result<Value, String> {
     with_changes(prj, &before, show(prj))
 }
 
-fn set_master(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    match a.req("folder").trim() {
-        "" => {
-            prj.standards.followed.remove(GENERAL);
-            prj.standards.masters.remove(GENERAL)
-        }
-        folder => prj.standards.masters.insert(GENERAL.to_string(), folder.to_string()),
+/// The standard the parameter `standard` names, General when it names none: one of the project's lists or one that holds
+/// items. The master of any other could bring nothing the project finds.
+pub fn standard_with_master(prj: &Project, a: &Args) -> Result<String, String> {
+    let standard = match a.str("standard").map(str::trim).filter(|s| !s.is_empty()) {
+        Some(name) => standard_of(name)?,
+        None => return Ok(GENERAL.to_string()),
     };
+    if standard == GENERAL || prj.standards.named().contains(&standard.as_str()) {
+        return Ok(standard);
+    }
+    Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The project has no standard {}: put it into the list first (set_standards)", standard)))
+}
+
+fn set_master(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let folder = a.req("folder").trim();
+    if folder.is_empty() {
+        // Also of a standard the project no longer has.
+        let standard = a.str("standard").filter(|s| !s.trim().is_empty()).map_or_else(|| Ok(GENERAL.to_string()), standard_of)?;
+        prj.standards.followed.remove(&standard);
+        prj.standards.masters.remove(&standard);
+    } else {
+        let standard = standard_with_master(prj, a)?;
+        prj.standards.masters.insert(standard, folder.to_string());
+    }
     Ok(show(prj))
 }
 
 fn set_follow(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let standard = standard_with_master(prj, a)?;
     match a.req("mode").trim() {
         "offer" => {
-            prj.standards.followed.remove(GENERAL);
+            prj.standards.followed.remove(&standard);
         }
-        "apply" if prj.standards.master(GENERAL).is_none() => return Err(tr("The project has no master library to follow: set it first (set_library_master)").to_string()),
+        "apply" if standard != GENERAL && prj.standards.master(&standard).is_none() => return Err(tr_fmt!("The standard {} has no master library to follow: set it first (set_library_master)", standard)),
+        "apply" if prj.standards.master(GENERAL).is_none() && standard == GENERAL => return Err(tr("The project has no master library to follow: set it first (set_library_master)").to_string()),
         "apply" => {
-            prj.standards.followed.insert(GENERAL.to_string());
+            prj.standards.followed.insert(standard);
         }
         other => return Err(tr_fmt!("Unknown mode {}: offer or apply", other)),
     }

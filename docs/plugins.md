@@ -1538,6 +1538,16 @@ refused. The pins are kept in `standards.revision_pins` (by kind, the IDs of the
 pin follows a rename); `list_library_items` gives them as `revision_pins`. `unpin` also takes such an ID as `key`: the
 pin of an item that is gone is found by no key.
 
+A standard other than General has a master library of its own: `set_library_master`, `set_library_follow`,
+`sync_library` and `pin_library_revision` take `standard` (one the project names; General when left out). A sync
+is of one standard: it reads the files in `library/<standard>/` of its master, takes the same cases as General's,
+and changes neither the list, the pins nor the items of another standard. Its rows carry `standard` and are named
+`<standard>:<kind>:<key>` (`acme:title_block:Client`), also in `take`; General's names stay as they are. A new or
+renamed item after which the project would find an item it uses in another standard is not taken by default: its
+row has `moves` (`from`, `to`: the standards, null for a built-in item; `used_by`: the pages and report blocks,
+empty when the project as a whole uses it), and `take` with its name takes it. The answer has `changed`, as that
+of `set_standards`, and a take after which a page would no longer find its item is refused, naming the pages.
+
 The hash is the BLAKE3 hash, in 64 hex digits, of the item's content in a normal form: the
 `item` of its file as JSON without blanks, the keys of every object sorted by their UTF-8
 bytes. In strings only `"` and `\` are escaped (`\"`, `\\`) and the control characters,

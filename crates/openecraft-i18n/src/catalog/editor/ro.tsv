@@ -1437,8 +1437,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Eticheta, textul funcției și proprietățile sunt ale funcției; modificarea lor aici modifică funcția.
 Its middle band is half as wide; a wider route is an open area or several routes	Banda sa centrală are jumătate din lățime; o cale mai lată este o zonă anti-panică sau mai multe căi
 Its middle in the floor plan of the room	Mijlocul său în planul încăperii
-Its newer items are offered	Elementele lui mai noi sunt oferite
-Its newer items are taken without asking	Elementele lui mai noi sunt preluate fără întrebare
 Its pages and subsections go to the section above	Paginile și subsecțiunile ei trec în secțiunea de deasupra
 Its pages replace the pages taken out	Paginile sale înlocuiesc paginile extrase
 Its wires take their values from the potential or the project default again	Conductoarele ei preiau din nou valorile de la potențial sau de la valoarea implicită a proiectului

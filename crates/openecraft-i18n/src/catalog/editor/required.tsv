@@ -714,6 +714,7 @@ Choose image…	Bild wählen…	Choisir une image…	Elegir imagen…
 Choose on the mounting plate	Auf der Montageplatte wählen	Choisir sur la plaque de montage	Elegir en la placa de montaje
 Choose pages	Seiten wählen	Choisir les pages	Elegir páginas
 Choose the building.	Das Gebäude wählen.	Choisir le bâtiment.	Elija el edificio.
+Choose the folder of the master library	Den Ordner der Stammbibliothek wählen	Choisir le dossier de la bibliothèque maître	Elegir la carpeta de la biblioteca maestra
 Choose the symbol to draw instead	Wählen Sie das Symbol, das stattdessen gezeichnet wird	Choisissez le symbole à dessiner à la place	Elija el símbolo que se dibujará en su lugar
 Choose the symbol to draw instead. A double click replaces at once.	Wählen Sie das Symbol, das stattdessen gezeichnet wird. Ein Doppelklick ersetzt sofort.	Choisissez le symbole à dessiner à la place. Un double-clic remplace aussitôt.	Elija el símbolo que se dibujará en su lugar. Un doble clic lo reemplaza de inmediato.
 Choose the symbol to replace	Wählen Sie das Symbol, das ersetzt wird	Choisissez le symbole à remplacer	Elija el símbolo que se reemplazará
@@ -2063,8 +2064,7 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Beschriftung, Funktionstext und Eigenschaften sind die der Funktion; eine Änderung hier ändert die Funktion.	Son libellé, son texte de fonction et ses propriétés sont ceux de la fonction ; les modifier ici modifie la fonction.	Su etiqueta, texto de función y propiedades son los de la función; al cambiarlos aquí se cambia la función.
 Its middle band is half as wide; a wider route is an open area or several routes	Sein Mittelstreifen ist halb so breit; ein breiterer Weg ist ein Antipanikbereich oder mehrere Wege	Sa bande centrale est moitié moins large ; un chemin plus large est une zone antipanique ou plusieurs chemins	Su banda central tiene la mitad de ancho; una ruta más ancha es una zona antipánico o varias rutas
 Its middle in the floor plan of the room	Ihre Mitte im Grundriss des Raums	Son centre dans le plan de la salle	Su centro en la planta de la sala
-Its newer items are offered	Ihre neueren Elemente werden angeboten	Ses éléments plus récents sont proposés	Sus elementos más nuevos se ofrecen
-Its newer items are taken without asking	Ihre neueren Elemente werden ohne Nachfrage übernommen	Ses éléments plus récents sont repris sans demander	Sus elementos más nuevos se toman sin preguntar
+Its newer items are taken without asking when the project is opened; otherwise they are offered	Ihre neueren Elemente werden beim Öffnen des Projekts ohne Nachfrage übernommen; sonst werden sie angeboten	Ses éléments plus récents sont repris sans demander à l'ouverture du projet ; sinon ils sont proposés	Sus elementos más nuevos se toman sin preguntar al abrir el proyecto; si no, se ofrecen
 Its pages and subsections go to the section above	Seine Seiten und Unterabschnitte kommen in den übergeordneten Abschnitt	Ses pages et sous-sections passent dans la section parente	Sus páginas y subsecciones pasan a la sección superior
 Its pages replace the pages taken out	Seine Seiten ersetzen die ausgelagerten Seiten	Ses pages remplacent les pages extraites	Sus páginas sustituyen a las páginas extraídas
 Its wires take their values from the potential or the project default again	Ihre Verbindungen übernehmen ihre Werte wieder vom Potenzial oder der Projektvorgabe	Ses fils reprennent leurs valeurs du potentiel ou de la valeur par défaut du projet	Sus cables vuelven a tomar sus valores del potencial o del valor por defecto del proyecto
@@ -4041,6 +4041,7 @@ Standard form of the report	Standardformular der Auswertung	Formulaire standard 
 Standard size	Standardgröße	Taille standard	Tamaño estándar
 Standard symbols	Standardsymbole	Symboles standard	Símbolos estándar
 Standard workspaces	Standard-Arbeitsbereiche	Espaces de travail standard	Espacios de trabajo estándar
+Standard: {}	Norm: {}	Norme : {}	Norma: {}
 Standards of the project, first match first: {}	Normen des Projekts, erster Treffer zuerst: {}	Normes du projet, première correspondance d'abord : {}	Normas del proyecto, la primera coincidencia primero: {}
 Standing	Stehend	Debout	De pie
 Standoff height	Abstandshöhe	Hauteur d'entretoise	Altura del distanciador
@@ -4162,6 +4163,7 @@ Synchronize function texts	Funktionstexte abgleichen	Synchroniser les textes de 
 Synchronize library	Bibliothek abgleichen	Synchroniser la bibliothèque	Sincronizar biblioteca
 Synchronize library…	Bibliothek abgleichen…	Synchroniser la bibliothèque…	Sincronizar biblioteca…
 Synchronize project parts from database	Projektartikel aus der Datenbank synchronisieren	Synchroniser les articles du projet depuis la base	Sincronizar los artículos del proyecto desde la base de datos
+Synchronize with the master library	Mit der Stammbibliothek abgleichen	Synchroniser avec la bibliothèque maître	Sincronizar con la biblioteca maestra
 Synchronizes the library items of the project from its master library or another project folder by their hashes and histories, with the fields each item changes: newer items are taken, older ones kept (desktop only)	Gleicht die Bibliothekselemente des Projekts anhand ihrer Hashes und Historien mit seiner Stammbibliothek oder einem anderen Projektordner ab, mit den Feldern, die jedes Element ändert: neuere Elemente werden übernommen, ältere bleiben (nur Desktop)	Synchronise les éléments de bibliothèque du projet depuis sa bibliothèque maître ou un autre dossier de projet selon leurs empreintes et historiques, avec les champs que chaque élément modifie : les éléments plus récents sont repris, les plus anciens conservés (bureau uniquement)	Sincroniza los elementos de biblioteca del proyecto desde su biblioteca maestra u otra carpeta de proyecto según sus hashes e historiales, con los campos que cambia cada elemento: los elementos más recientes se toman, los más antiguos se conservan (solo escritorio)
 System {}: {} new, {} changed, {} unchanged, {} ambiguous	System {}: {} neu, {} geändert, {} unverändert, {} nicht eindeutig	Système {} : {} nouveaux, {} modifiés, {} inchangés, {} ambigus	Sistema {}: {} nuevos, {} modificados, {} sin cambios, {} ambiguos
 T-connections	T-Verbindungen	Jonctions en T	Uniones en T
@@ -4197,6 +4199,7 @@ Take single-line from the open page	Einpolig aus der offenen Seite übernehmen	R
 Take the acceptance back	Akzeptanz zurücknehmen	Annuler l'acceptation	Deshacer la aceptación
 Take the branch's	Die des Zweigs übernehmen	Prendre ceux de la branche	Tomar los de la rama
 Take the branch's changes into the project as one undo step	Die Änderungen des Zweigs als ein Rückgängig-Schritt ins Projekt übernehmen	Reprendre les modifications de la branche dans le projet en une seule étape d'annulation	Llevar los cambios de la rama al proyecto como un solo paso de deshacer
+Take the master library away (the items stay)	Die Stammbibliothek wegnehmen (die Elemente bleiben)	Retirer la bibliothèque maître (les éléments restent)	Quitar la biblioteca maestra (los elementos se quedan)
 Take the merge back	Merge zurücknehmen	Annuler la fusion	Deshacer la fusión
 Take the panel layout from the open mounting layout	Schaltschrankaufbau aus dem offenen Montageplan übernehmen	Reprendre l'implantation d'armoire de l'implantation ouverte	Tomar el diseño del armario de la distribución de montaje abierta
 Take the room out of the building; it stays where it stands	Raum aus dem Gebäude nehmen; er bleibt, wo er steht	Retirer la pièce du bâtiment ; elle reste où elle est	Sacar la sala del edificio; queda donde está
@@ -4431,6 +4434,8 @@ The macro's own drawing: save the selection or the page as a macro of the same n
 The main project is closed: nothing can be copied into it.	Das Hauptprojekt ist geschlossen: Es kann nichts hineinkopiert werden.	Le projet principal est fermé : rien ne peut y être copié.	El proyecto principal está cerrado: no se puede copiar nada en él.
 The master library could not be read: {}	Die Stammbibliothek konnte nicht gelesen werden: {}	La bibliothèque maître n'a pas pu être lue : {}	No se pudo leer la biblioteca maestra: {}
 The master library has newer library items: check them before you synchronize	Die Stammbibliothek hat neuere Bibliothekselemente: Prüfen Sie sie, bevor Sie abgleichen	La bibliothèque maître a des éléments de bibliothèque plus récents : vérifiez-les avant de synchroniser	La biblioteca maestra tiene elementos de biblioteca más recientes: revíselos antes de sincronizar
+The master library of the standard {} could not be read: {}	Die Stammbibliothek der Norm {} konnte nicht gelesen werden: {}	La bibliothèque maître de la norme {} n'a pas pu être lue : {}	No se pudo leer la biblioteca maestra de la norma {}: {}
+The master library of the standard {} has newer library items: check them before you synchronize	Die Stammbibliothek der Norm {} hat neuere Bibliothekselemente: Prüfen Sie sie, bevor Sie abgleichen	La bibliothèque maître de la norme {} a des éléments de bibliothèque plus récents : vérifiez-les avant de synchroniser	La biblioteca maestra de la norma {} tiene elementos de biblioteca más recientes: revíselos antes de sincronizar
 The merge driver and the hooks of OpenECraft are not registered in this repository on this computer:	Der Merge-Treiber und die Hooks von OpenECraft sind in diesem Repository auf diesem Computer nicht registriert:	Le pilote de fusion et les hooks d'OpenECraft ne sont pas enregistrés dans ce dépôt sur cet ordinateur :	El controlador de fusión y los hooks de OpenECraft no están registrados en este repositorio en este equipo:
 The merge is finished: the branch is at {}	Der Merge ist abgeschlossen: Der Zweig steht auf {}	La fusion est terminée : la branche est à {}	La fusión está terminada: la rama está en {}
 The merge was taken back: the files are as before the pull	Der Merge wurde zurückgenommen: Die Dateien sind wie vor dem Pull	La fusion a été annulée : les fichiers sont comme avant le pull	La fusión se deshizo: los archivos están como antes del pull
@@ -5060,6 +5065,8 @@ Workspaces	Arbeitsbereiche	Espaces de travail	Espacios de trabajo
 Workspaces (JSON)	Arbeitsbereiche (JSON)	Espaces de travail (JSON)	Espacios de trabajo (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbeitsbereiche für den Schaltplan, den Schaltschrankaufbau, die Verdrahtungs- und Montageassistenten, die Kommentierung und die Vorplanung.	Espaces de travail pour le schéma, l'implantation d'armoire, les assistants de câblage et de montage, la révision et la préplanification.	Espacios de trabajo para el esquema, el diseño del armario, los asistentes de cableado y montaje, la revisión y la preplanificación.
 Workspaces imported: {}	Arbeitsbereiche importiert: {}	Espaces de travail importés : {}	Espacios de trabajo importados: {}
+Would come from {} instead of {} in the whole project	Käme im ganzen Projekt aus {} statt aus {}	Viendrait de {} au lieu de {} dans tout le projet	Vendría de {} en lugar de {} en todo el proyecto
+Would come from {} instead of {} on {}	Käme aus {} statt aus {} auf {}	Viendrait de {} au lieu de {} sur {}	Vendría de {} en lugar de {} en {}
 Wrap width (mm)	Umbruchbreite (mm)	Largeur de retour à la ligne (mm)	Ancho de ajuste (mm)
 Write a GitHub workflow that checks the project on every pull request	Einen GitHub-Workflow schreiben, der das Projekt bei jedem Pull Request prüft	Écrire un workflow GitHub qui vérifie le projet à chaque pull request	Escribir un workflow de GitHub que comprueba el proyecto en cada pull request
 Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escribir longitudes de cable
@@ -5157,6 +5164,7 @@ e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
 failed	fehlgeschlagen	échoué	fallida
 female	Buchse	femelle	hembra
+follow	folgen	suivre	seguir
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
 from the cross-section	aus dem Querschnitt	selon la section	según la sección

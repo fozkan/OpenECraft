@@ -1639,6 +1639,18 @@ die IDs der Elemente, sodass eine Anheftung einer Umbenennung folgt); `list_libr
 sie als `revision_pins` aus. `unpin` nimmt eine solche ID auch als `key`: die Anheftung eines
 Elements, das es nicht mehr gibt, findet kein Schlüssel.
 
+Eine andere Norm als General hat eine eigene Stammbibliothek: `set_library_master`, `set_library_follow`,
+`sync_library` und `pin_library_revision` nehmen `standard` (eine Norm, die das Projekt nennt; General, wenn es
+fehlt). Ein Abgleich gilt für eine Norm: Er liest die Dateien in `library/<Norm>/` ihrer Stammbibliothek, kennt
+dieselben Fälle wie der von General und ändert weder die Liste noch die Anheftungen noch die Elemente einer
+anderen Norm. Seine Zeilen tragen `standard` und heißen `<Norm>:<Art>:<Schlüssel>` (`acme:title_block:Client`),
+auch in `take`; die Namen von General bleiben, wie sie sind. Ein neues oder umbenanntes Element, nach dem das
+Projekt ein verwendetes Element in einer anderen Norm fände, wird nicht von selbst übernommen: Seine Zeile hat
+`moves` (`from`, `to`: die Normen, null für ein eingebautes Element; `used_by`: die Seiten und Berichtsblöcke,
+leer, wenn das Projekt als Ganzes es verwendet), und `take` mit seinem Namen übernimmt es. Die Antwort hat
+`changed` wie die von `set_standards`, und eine Übernahme, nach der eine Seite ihr Element nicht mehr fände, wird
+abgelehnt und nennt die Seiten.
+
 Der Hash ist der BLAKE3-Hash, in 64 Hexadezimalziffern, des Inhalts des Elements in einer
 Normalform: das `item` seiner Datei als JSON ohne Leerraum, die Schlüssel jedes Objekts nach
 ihren UTF-8-Bytes sortiert. In Zeichenketten werden nur `"` und `\` maskiert (`\"`, `\\`)

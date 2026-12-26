@@ -138,7 +138,7 @@ fn sync_library(s: &mut Session, a: &Args) -> Result<Value, String> {
     let folder = s.folder();
     match a.str("source").map(str::trim).filter(|f| !f.is_empty()) {
         Some(source) => s.may_use_library(std::path::Path::new(source))?,
-        None => s.may_use_master()?,
+        None => s.may_use_master_of(&openecraft_api::builtin::standards::standard_with_master(s.project()?, a)?)?,
     }
     let outcome = openecraft_api::builtin::library::sync(&openecraft_core::fsys::Native, s.project()?, folder.as_deref(), a)?;
     if let Some((next, notes)) = outcome.taken {

@@ -1437,8 +1437,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Etichetta, testo funzione e proprietà sono quelli della funzione; modificarli qui modifica la funzione.
 Its middle band is half as wide; a wider route is an open area or several routes	La sua fascia centrale è larga la metà; un percorso più largo è un'area antipanico o più vie
 Its middle in the floor plan of the room	Il suo centro nella pianta del locale
-Its newer items are offered	I suoi elementi più recenti vengono proposti
-Its newer items are taken without asking	I suoi elementi più recenti vengono presi senza chiedere
 Its pages and subsections go to the section above	Le sue pagine e sottosezioni passano alla sezione superiore
 Its pages replace the pages taken out	Le sue pagine sostituiscono le pagine estratte
 Its wires take their values from the potential or the project default again	I suoi conduttori riprendono i valori dal potenziale o dal valore predefinito del progetto

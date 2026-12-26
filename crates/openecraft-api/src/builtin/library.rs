@@ -40,6 +40,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             param("kind", Kind::Str, tr_const!("The kind of the item, e.g. part, symbol or title_block")),
             param("key", Kind::Str, tr_const!("The key of the item; to unpin also the ID of the pin, as list_library_items gives it")),
             optional("unpin", Kind::Bool, tr_const!("Takes the pin back: a sync offers newer copies of the item again")),
+            optional("standard", Kind::Str, tr_const!("The standard of the project that holds the item; default: general")),
         ],
         run: |c, a| c.edit(|p| pin_revision(p, a)),
     },
@@ -48,13 +49,14 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 /// [`CTX_COMMANDS`]' `pin_library_revision`: the pin by the item's ID, so that it follows a rename.
 fn pin_revision(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (kind, key) = (a.req("kind").trim(), a.req("key").trim());
-    let id = library::items(prj)?.items.into_iter().find(|i| i.standard == library::STANDARD && i.kind == kind && i.key == key).map(|i| i.id);
+    let standard = super::standards::standard_with_master(prj, a)?;
+    let id = library::items(prj)?.items.into_iter().find(|i| i.standard == standard && i.kind == kind && i.key == key).map(|i| i.id);
     let pins = &mut prj.standards.revision_pins;
     if a.flag("unpin") {
         // The item's ID, the one derived from the key, or the key given as the ID of the pin: a
         // pin whose item is gone (renamed before, or with an ID of its own) is found by no key.
         let held = |id: &String| pins.get(kind).is_some_and(|ids| ids.contains(id));
-        let Some(id) = [id, Some(Project::derived_library_id(kind, key)), Some(key.to_string())].into_iter().flatten().find(held) else {
+        let Some(id) = [id, Some(Project::derived_standard_library_id(&standard, kind, key)), Some(key.to_string())].into_iter().flatten().find(held) else {
             return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No {} {} is pinned", kind, key)));
         };
         if let Some(ids) = pins.get_mut(kind) {
@@ -105,6 +107,7 @@ pub const SYNC: FolderTool = FolderTool {
     help: tr_const!("Synchronizes the library items of the project from another project folder or library folder: an item newer in the source or new is taken, one the project changed later, removed or that changed on both sides is kept and listed with its case and both dates (older_in_source, removed_in_project, removed_in_source, both_changed, no_history); take names further items to take (or remove) despite their case"),
     params: &[
         optional("source", Kind::Str, tr_const!("The project folder (or its manifest) or library folder to synchronize from; default: the master library of the project (set_library_master)")),
+        optional("standard", Kind::Str, tr_const!("The standard of the project whose items are synchronized, from its own master library; default: general")),
         optional("dry_run", Kind::Bool, tr_const!("Only list what the sync would take and keep; nothing is changed")),
         optional("take", Kind::Str, tr_const!("Further items to take despite their case, as <kind>:<key> separated by commas (the names the answer lists)")),
         optional("update_placements", Kind::Bool, tr_const!("Also update the placements of the 3D macros the sync changes (the answer lists them as panel_macros)")),
@@ -133,10 +136,17 @@ pub fn history(prj: &Project, folder: Option<&LibraryHistory>, a: &Args) -> Resu
 /// on its writer (`Writer::note_sync`).
 pub fn sync(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, a: &Args) -> Result<library_sync::Outcome, String> {
     let take: Vec<String> = a.str("take").unwrap_or_default().split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect();
-    let master = prj.standards.master(openecraft_core::model::standards::GENERAL);
+    let standard = super::standards::standard_with_master(prj, a)?;
+    let master = prj.standards.master(&standard);
     let source = a.str("source").map(str::trim).filter(|s| !s.is_empty()).or(master).ok_or_else(|| tr("Name the folder to synchronize from: the project has no master library (set_library_master)").to_string())?;
-    let mut outcome = library_sync::sync(fs, prj, folder, Path::new(source), a.flag("dry_run"), &take)?;
+    let mut outcome = library_sync::sync_standard(fs, prj, folder, Path::new(source), &standard, a.flag("dry_run"), &take, &super::standards::moved)?;
+    if standard != library::STANDARD {
+        outcome.answer["standard"] = json!(standard);
+    }
     if let Some((next, _)) = &mut outcome.taken {
+        if standard != library::STANDARD {
+            outcome.answer["changed"] = super::standards::sync_changes(prj, next)?;
+        }
         outcome.answer["panel_macros"] = panel_macro_placements(prj, next, a.flag("update_placements"));
     }
     Ok(outcome)

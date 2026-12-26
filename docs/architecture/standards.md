@@ -48,6 +48,12 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   The file format follows the content (`Project::file_format`): the project server, the requests of its client
   and the manifest of a project folder carry 9 while a standard holds items, 8 otherwise, and unknown fields and
   kinds of the standards are kept for a newer version (`extra`).
+- **A master library per standard.** `Standards::masters` and `followed` hold a folder and the follow mode for each
+  standard. A sync (`store::library_sync`) is of one standard: both of its sides hold the items of that standard only,
+  so the list, the pins and the items of the others stay as they are, and the editor shows one dialog after the
+  other. A row of a standard other than General that would change where the project finds an item it uses is left to
+  the user, with the pages (`library_sync::ask_for_used`). The uses are found above the store, in
+  `builtin::standards::moved`, and handed in, because the store does not know the forms and tables.
 - **Macros work like symbols.** A macro belongs to a standard and is found by its name, a path such as
   `motors/direct_on_line/3_kw`. Where a standard needs a different circuit, its library has a macro of the same name;
   a macro in General is drawn with whatever symbols the project's standards give it.

@@ -290,3 +290,17 @@ fn the_title_bar_names_the_list_unless_general_stands_alone() {
     assert_eq!(title_text(&project()).as_deref(), Some("acme › works › general"));
     assert_eq!(title_text(&demo_project()), None);
 }
+
+#[test]
+fn a_master_folder_of_a_standard_is_set_followed_and_taken_away_in_one_step_each() {
+    let mut s = session();
+    let master = |s: &Session| Listing::of(&s.prj).standards["acme"].clone();
+    one_step(&mut s, &Step::Master { standard: "acme".into(), folder: "S:/acme".into() });
+    assert_eq!((master(&s).master.as_deref(), master(&s).followed), (Some("S:/acme"), false));
+    one_step(&mut s, &Step::Follow { standard: "acme".into(), apply: true });
+    assert!(master(&s).followed && !s.prj.standards.follows(GENERAL));
+    one_step(&mut s, &Step::Follow { standard: "acme".into(), apply: false });
+    one_step(&mut s, &Step::Master { standard: "acme".into(), folder: String::new() });
+    assert_eq!(master(&s).master, None);
+    assert_eq!(s.prj.standards.master(GENERAL), Some("S:/library"), "General's stays");
+}

@@ -1884,8 +1884,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Nimiö, toimintoteksti ja ominaisuudet ovat toiminnon; muutos tässä muuttaa toimintoa.
 Its middle band is half as wide; a wider route is an open area or several routes	Sen keskikaista on puolet kapeampi; leveämpi reitti on avoin alue tai useita reittejä
 Its middle in the floor plan of the room	Sen keskikohta tilan pohjapiirroksessa
-Its newer items are offered	Sen uudempia kohteita tarjotaan
-Its newer items are taken without asking	Sen uudemmat kohteet otetaan kysymättä
 Its pages and subsections go to the section above	Sen sivut ja alaosiot siirtyvät yläosioon
 Its pages replace the pages taken out	Sen sivut korvaavat irrotetut sivut
 Its wires take their values from the potential or the project default again	Sen johdot saavat arvonsa jälleen potentiaalista tai projektin oletuksesta

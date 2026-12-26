@@ -31,6 +31,10 @@ pub struct StandardsUi {
     name: String,
     /// The state of the project (`Prj::generation`) the listing is of.
     listing: Option<(u64, Listing)>,
+    /// The master folder the user chose here, for the editor to trust it.
+    pub chosen: Option<String>,
+    /// The standard whose items the user wants synchronized, for the editor to show the dialog.
+    pub sync: Option<String>,
     /// What the last change did, or why it was refused, with the state of the project it left.
     said: Option<(u64, Result<Vec<Said>, String>)>,
 }
@@ -42,6 +46,10 @@ pub enum Step {
     Order { kind: String, order: Vec<String> },
     /// Takes a kind back to the project's list.
     ProjectList(String),
+    /// The master folder of a standard; empty: none.
+    Master { standard: String, folder: String },
+    /// Whether the newer items of a master folder are taken without asking.
+    Follow { standard: String, apply: bool },
     /// Pins an item to a standard; `None` takes the pin back.
     Pin { kind: String, key: String, standard: Option<String> },
 }
@@ -202,6 +210,8 @@ pub fn run(session: &mut Session, plugins: &Plugins, step: &Step) -> Result<Vec<
             run_named(session, plugins, "set_standards", json!({ "order": order, "kind": kind }))
         }
         Step::ProjectList(kind) => run_named(session, plugins, "set_standards", json!({ "order": "", "kind": kind })),
+        Step::Master { standard, folder } => run_named(session, plugins, "set_library_master", json!({ "folder": folder, "standard": standard })),
+        Step::Follow { standard, apply } => run_named(session, plugins, "set_library_follow", json!({ "mode": if *apply { "apply" } else { "offer" }, "standard": standard })),
         Step::Pin { kind, key, standard } => run_named(session, plugins, "pin_library_item", json!({ "kind": kind, "key": key, "standard": standard.as_deref().unwrap_or_default() })),
     }?;
     Ok(said(&answer))
@@ -278,6 +288,9 @@ pub fn standards_pane(session: &mut Session, plugins: &Plugins, st: &mut Standar
         if done.is_ok() {
             st.name.clear();
             st.listing = None;
+            if let Step::Master { folder, .. } = &step {
+                st.chosen = Some(folder.clone()).filter(|f| !f.is_empty());
+            }
         }
         st.said = Some((session.prj.generation(), done));
         ui.ctx().request_repaint();
@@ -342,11 +355,7 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
                 if !detail.is_empty() {
                     r.on_hover_text(detail);
                 }
-                match &row.master {
-                    Some(folder) if row.followed => ui.label(folder).on_hover_text(tr("Its newer items are taken without asking")),
-                    Some(folder) => ui.label(folder).on_hover_text(tr("Its newer items are offered")),
-                    None => ui.weak("–"),
-                };
+                ui.horizontal(|ui| master_cell(name, &row, ui, &mut st.sync, step));
                 ui.horizontal(|ui| {
                     if general {
                         ui.weak(tr("always last"));
@@ -389,6 +398,33 @@ fn list_card(listing: &Listing, st: &mut StandardsUi, ui: &mut egui::Ui, step: &
             }
         });
     });
+}
+
+/// The master folder of the standard `name`: chosen, taken away, followed and synchronized from.
+fn master_cell(name: &str, row: &StandardRow, ui: &mut egui::Ui, sync: &mut Option<String>, step: &mut Option<Step>) {
+    match &row.master {
+        Some(folder) => ui.label(folder),
+        None => ui.weak("–"),
+    };
+    let files = openecraft_ui::io::has_file_system();
+    if files && icons::button(ui, Icon::FolderOpen, tr("Choose the folder of the master library")).clicked() {
+        if let Some(folder) = openecraft_ui::io::pick_folder() {
+            *step = Some(Step::Master { standard: name.to_string(), folder });
+        }
+    }
+    if row.master.is_none() {
+        return;
+    }
+    let mut follow = row.followed;
+    if ui.checkbox(&mut follow, tr("follow")).on_hover_text(tr("Its newer items are taken without asking when the project is opened; otherwise they are offered")).changed() {
+        *step = Some(Step::Follow { standard: name.to_string(), apply: follow });
+    }
+    if files && icons::button(ui, Icon::Compare, tr("Synchronize with the master library")).clicked() {
+        *sync = Some(name.to_string());
+    }
+    if icons::button(ui, Icon::Delete, tr("Take the master library away (the items stay)")).clicked() {
+        *step = Some(Step::Master { standard: name.to_string(), folder: String::new() });
+    }
 }
 
 /// The items with the standard they come from; the standard's menu pins one or takes its pin back.

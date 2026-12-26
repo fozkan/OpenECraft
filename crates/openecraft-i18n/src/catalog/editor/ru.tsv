@@ -1436,8 +1436,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Метка, текст функции и свойства принадлежат функции; их изменение здесь изменяет функцию.
 Its middle band is half as wide; a wider route is an open area or several routes	Его средняя полоса вдвое уже; более широкий путь — это открытая зона или несколько путей
 Its middle in the floor plan of the room	Его середина в плане помещения
-Its newer items are offered	Его более новые элементы предлагаются
-Its newer items are taken without asking	Его более новые элементы принимаются без вопроса
 Its pages and subsections go to the section above	Его листы и подразделы переходят в родительский раздел
 Its pages replace the pages taken out	Его листы заменяют вынесенные
 Its wires take their values from the potential or the project default again	Его провода снова получают значения от потенциала или значения проекта по умолчанию

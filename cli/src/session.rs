@@ -286,7 +286,12 @@ impl Session {
 
     /// [`Session::may_use`] for the company library, whose folder the project names, and the links in it.
     pub fn may_use_master(&self) -> Result<(), String> {
-        let master = self.project()?.standards.master(openecraft_core::model::standards::GENERAL);
+        self.may_use_master_of(openecraft_core::model::standards::GENERAL)
+    }
+
+    /// [`Session::may_use_master`] for the master library of `standard`.
+    pub fn may_use_master_of(&self, standard: &str) -> Result<(), String> {
+        let master = self.project()?.standards.master(standard);
         master.map_or(Ok(()), |m| self.may_use_library(Path::new(m)))
     }
 

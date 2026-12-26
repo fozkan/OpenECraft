@@ -490,7 +490,7 @@ fn a_newer_item_of_the_master_is_offered_with_its_diff_and_a_new_one_with_every_
     changed.symbols.push(UserSymbol { key: "user:y".into(), name: "Y".into(), ..Default::default() });
     commit(&p.fs, &p.copy, &prj, &changed, &mut wc);
 
-    let (_, ours, theirs) = sides(&*p.fs, &prj, p.original.parent(), &c_dir).unwrap();
+    let (_, ours, theirs) = sides(&*p.fs, &prj, p.original.parent(), &c_dir, library::STANDARD).unwrap();
     let plan = plan(&ours, &theirs);
     let x = plan.rows.iter().find(|r| r.key == "user:x").unwrap();
     assert_eq!(x.case, Case::SourceNewer);
@@ -609,4 +609,139 @@ fn a_source_with_an_item_behind_a_link_that_leads_out_of_it_is_refused() {
     assert!(sync(&*p.fs, &prj, Some(ours), source, true, &[]).is_err_and(|e| e.contains("leads out")));
     prj.standards.masters.insert(crate::model::standards::GENERAL.into(), source.display().to_string());
     assert!(company_items(&*p.fs, &prj, &["symbol"]).is_err_and(|e| e.contains("leads out")));
+}
+
+/// A project folder with items in the standards `acme` and `iec` (and the symbol `user:x`), and a copy made by hand.
+fn pair_with_standards(name: &str) -> (Pair, Project) {
+    let memory = MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let original = PathBuf::from(format!("/mem/{name}/original/Plant.oecproj"));
+    let copy = PathBuf::from(format!("/mem/{name}/copy/Plant.oecproj"));
+    ProjectFolderStore::create_in(&fs, &original, &library::with_standards(with_symbol())).unwrap();
+    copy_tree(&fs, &memory, original.parent().unwrap(), copy.parent().unwrap());
+    let prj = load(&fs, &original);
+    (Pair { memory, fs, rec: Arc::default(), original, copy }, prj)
+}
+
+/// `prj` with `text` on the title block `key` of `standard`, made when there is none.
+fn block(prj: &Project, standard: &str, key: &str, text: &str) -> Project {
+    let mut next = prj.clone();
+    let made: crate::model::forms::Form = serde_json::from_value(json!({ "name": key, "items": [{ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": text, "size": 2, "anchor": "Left" }] })).unwrap();
+    let blocks = &mut next.standards.libraries.get_mut(standard).unwrap().title_block;
+    match blocks.iter_mut().find(|b| b.name == key) {
+        Some(b) => *b = made,
+        None => blocks.push(made),
+    }
+    next.follow_library_ids(prj);
+    next
+}
+
+/// Every row of a sync that differs: its name, its case and whether it is taken by default.
+fn cases(plan: &SyncPlan) -> Vec<(String, Case, bool)> {
+    plan.rows.iter().filter(|r| r.case != Case::Same).map(|r| (r.name(), r.case, r.by_default)).collect()
+}
+
+#[test]
+fn a_sync_of_a_standard_takes_its_newer_items_and_leaves_general_and_the_others() {
+    let (p, prj) = pair_with_standards("standard-newer");
+    let mut w = writer(&p.rec, || 1_000_000);
+    // The master changes a block of `acme`, one of `iec` and a symbol of General, and adds a block to `acme`.
+    let mut master = block(&block(&block(&prj, "acme", "Client", "New"), "acme", "Extra", "E"), "iec", "Client", "IEC");
+    master.symbols.iter_mut().find(|s| s.key == "user:x").unwrap().name = "Newer".into();
+    commit(&p.fs, &p.copy, &prj, &master, &mut w);
+    let (ours, source) = (p.original.parent(), p.copy.parent().unwrap());
+    let out = sync_standard(&*p.fs, &prj, ours, source, "acme", false, &[], &|_, _| Vec::new()).unwrap();
+    let names: Vec<&str> = out.answer["items"].as_array().unwrap().iter().map(|r| r["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["acme:title_block:Client", "acme:title_block:Extra"], "{}", out.answer);
+    let (next, notes) = out.taken.unwrap();
+    assert_eq!(notes.len(), 2);
+    assert_eq!(next.standards.libraries["acme"].title_block.iter().map(|b| (b.name.as_str(), b.items.len())).collect::<Vec<_>>(), [("Client", 1), ("Cover", 0), ("Extra", 1)]);
+    assert_eq!(next.standards.ids["acme"]["title_block"]["Client"], prj.standards.ids["acme"]["title_block"]["Client"]);
+    assert_eq!(next.standards.ids["acme"]["title_block"]["Extra"], master.standards.ids["acme"]["title_block"]["Extra"]);
+    // Nothing else changed: the other standard, General, the list and the pins.
+    let mut rest = next.clone();
+    rest.standards.libraries.insert("acme".into(), prj.standards.libraries["acme"].clone());
+    rest.standards.ids = prj.standards.ids.clone();
+    assert!(rest == prj);
+    // Saved, the take is in the history of the item, and nothing is left to take.
+    w.note_sync(notes);
+    w.command = "sync_library".into();
+    commit(&p.fs, &p.original, &prj, &next, &mut w);
+    let (_, ours_side, theirs) = sides(&*p.fs, &next, ours, source, "acme").unwrap();
+    assert!(cases(&plan(&ours_side, &theirs)).is_empty());
+    // General's sync answers as before: its own symbol alone, without a standard in its rows.
+    let general = sync(&*p.fs, &next, ours, source, true, &[]).unwrap().answer;
+    assert_eq!(general["items"].as_array().unwrap().len(), 1, "{general}");
+    let symbol = row(&general, "user:x").unwrap();
+    assert_eq!((&symbol["name"], symbol.get("standard"), symbol.get("moves")), (&json!("symbol:user:x"), None, None));
+}
+
+#[test]
+fn a_newer_project_copy_and_a_pinned_item_of_a_standard_stay() {
+    let (p, prj) = pair_with_standards("standard-kept");
+    let mut w = writer(&p.rec, || 1_000_000);
+    commit(&p.fs, &p.copy, &prj, &block(&prj, "acme", "Cover", "Master"), &mut w);
+    // The project changes `Client` after the master, and pins `Cover`.
+    let mut changed = block(&prj, "acme", "Client", "Project");
+    changed.standards.revision_pins.entry("title_block".into()).or_default().insert(prj.standards.ids["acme"]["title_block"]["Cover"].clone());
+    let mut own = writer(&p.rec, || 2_000_000);
+    commit(&p.fs, &p.original, &prj, &changed, &mut own);
+    let (ours, source) = (p.original.parent(), p.copy.parent().unwrap());
+    let (_, ours_side, theirs) = sides(&*p.fs, &changed, ours, source, "acme").unwrap();
+    assert_eq!(cases(&plan(&ours_side, &theirs)), [("acme:title_block:Client".to_string(), Case::OlderInSource, false), ("acme:title_block:Cover".to_string(), Case::Pinned, false)]);
+    let out = sync_standard(&*p.fs, &changed, ours, source, "acme", false, &[], &|_, _| Vec::new()).unwrap();
+    assert!(out.taken.is_none(), "{}", out.answer);
+    let refused = sync_standard(&*p.fs, &changed, ours, source, "acme", false, &["acme:title_block:Cover".into()], &|_, _| Vec::new()).unwrap_err();
+    assert!(refused.contains("acme:title_block:Cover"), "{refused}");
+}
+
+#[test]
+fn a_new_item_that_wins_a_used_key_is_taken_only_when_named() {
+    let (p, prj) = pair_with_standards("standard-wins");
+    let mut w = writer(&p.rec, || 1_000_000);
+    commit(&p.fs, &p.copy, &prj, &block(&block(&prj, "acme", "Used", "U"), "acme", "Free", "F"), &mut w);
+    let (ours, source) = (p.original.parent(), p.copy.parent().unwrap());
+    // `Used` is a block of General that page 2 names.
+    let uses = |before: &Project, after: &Project| {
+        let has = |prj: &Project| prj.standards.libraries["acme"].title_block.iter().any(|b| b.name == "Used");
+        let moved = Moved { kind: "title_block".into(), key: "Used".into(), from: Some("general".into()), to: Some("acme".into()), used_by: vec!["2".into()] };
+        if !has(before) && has(after) { vec![moved] } else { Vec::new() }
+    };
+    let out = sync_standard(&*p.fs, &prj, ours, source, "acme", false, &[], &uses).unwrap();
+    assert_eq!((&row(&out.answer, "Used").unwrap()["taken"], &row(&out.answer, "Free").unwrap()["taken"]), (&json!(false), &json!(true)));
+    assert_eq!(row(&out.answer, "Used").unwrap()["moves"], json!({ "from": "general", "to": "acme", "used_by": ["2"] }));
+    let named = sync_standard(&*p.fs, &prj, ours, source, "acme", false, &["acme:title_block:Used".into()], &uses).unwrap();
+    assert_eq!(named.taken.unwrap().0.standards.libraries["acme"].title_block.len(), 4);
+}
+
+#[test]
+fn an_item_changed_on_both_sides_and_renamed_in_the_source_names_the_pages_it_moves() {
+    let (p, prj) = pair_with_standards("standard-renamed");
+    let changed = block(&prj, "acme", "Client", "Project");
+    commit(&p.fs, &p.original, &prj, &changed, &mut writer(&p.rec, || 1_000_000));
+    // The master changes the block later and renames it.
+    let mut master = block(&prj, "acme", "Client", "Master");
+    master.standards.libraries.get_mut("acme").unwrap().title_block.iter_mut().find(|b| b.name == "Client").unwrap().name = "Customer".into();
+    let ids = master.standards.ids.get_mut("acme").unwrap().get_mut("title_block").unwrap();
+    let id = ids.remove("Client").unwrap();
+    ids.insert("Customer".into(), id);
+    commit(&p.fs, &p.copy, &prj, &master, &mut writer(&p.rec, || 2_000_000));
+    let (_, ours, theirs) = sides(&*p.fs, &changed, p.original.parent(), p.copy.parent().unwrap(), "acme").unwrap();
+    let mut plan = plan(&ours, &theirs);
+    let uses = |_: &Project, after: &Project| {
+        let gone = !after.standards.libraries["acme"].title_block.iter().any(|b| b.name == "Client");
+        let moved = Moved { kind: "title_block".into(), key: "Client".into(), from: Some("acme".into()), to: Some("iec".into()), used_by: vec!["2".into()] };
+        if gone { vec![moved] } else { Vec::new() }
+    };
+    ask_for_used(&changed, &ours, &theirs, &mut plan, &uses);
+    let row = plan.rows.iter().find(|r| r.key == "Customer").unwrap();
+    assert_eq!((row.case, row.proposed, row.by_default), (Case::BothChanged, Some("source"), false));
+    assert_eq!(row.moves.as_ref().map(|m| m.used_by.clone()), Some(vec!["2".to_string()]));
+}
+
+#[test]
+fn a_source_without_items_of_the_standard_is_named() {
+    let (p, prj) = pair("standard-none");
+    let e = sides(&*p.fs, &prj, p.original.parent(), p.copy.parent().unwrap(), "acme").unwrap_err();
+    assert!(e.contains("acme"), "{e}");
 }

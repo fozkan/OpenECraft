@@ -1401,8 +1401,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	ラベル、機能テキスト、プロパティは機能のものです。ここで編集すると機能が変更されます。
 Its middle band is half as wide; a wider route is an open area or several routes	その中央帯は半分の幅です。これより広い経路は開放領域または複数の経路です
 Its middle in the floor plan of the room	部屋の平面図でのその中心
-Its newer items are offered	新しい項目が提示されます
-Its newer items are taken without asking	新しい項目は確認なしで取り込まれます
 Its pages and subsections go to the section above	そのページとサブセクションは上位のセクションに移ります
 Its pages replace the pages taken out	そのページで切り出されたページが置き換えられます
 Its wires take their values from the potential or the project default again	その電線は再び電位またはプロジェクトの既定値から値を引き継ぎます

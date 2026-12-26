@@ -520,3 +520,69 @@ fn a_replacement_table_of_a_standard_is_not_edited_in_general_and_not_lost() {
     let refused = run(&mut s, "remove_library_item", json!({ "kind": "table", "key": "colours", "standard": "acme" })).unwrap_err();
     assert!(refused.contains("colours") && refused.contains("user.shown"), "{refused}");
 }
+
+#[test]
+fn a_standard_of_the_project_has_a_master_and_a_follow_mode_of_its_own() {
+    let mut s = demo_session();
+    let acme = json!({ "folder": "//share/acme", "standard": "ACME" });
+    assert!(run(&mut s, "set_library_master", acme.clone()).unwrap_err().contains("acme"), "not one of the project");
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "set_library_master", json!({ "folder": "//share/company" })).unwrap();
+    let shown = run(&mut s, "set_library_master", acme).unwrap();
+    assert_eq!(shown["masters"], json!({ "acme": "//share/acme", "general": "//share/company" }));
+    let shown = run(&mut s, "set_library_follow", json!({ "mode": "apply", "standard": "acme" })).unwrap();
+    assert_eq!(shown["followed"], json!(["acme"]));
+    // Taken off the list, the standard's master can still be taken away, with its follow mode.
+    run(&mut s, "set_standards", json!({ "order": "" })).unwrap();
+    let shown = run(&mut s, "set_library_master", json!({ "folder": "", "standard": "acme" })).unwrap();
+    assert_eq!((&shown["masters"], &shown["followed"]), (&json!({ "general": "//share/company" }), &json!([])));
+}
+
+#[test]
+fn a_sync_of_a_standard_names_the_pages_of_a_key_it_would_win_and_follows_its_master() {
+    use openecraft_core::fsys::{Fs, MemoryFs};
+    use openecraft_core::model::forms::Form;
+    use openecraft_core::store::layout::ProjectFolderStore;
+    let block = |name: &str, text: &str| Form { name: name.into(), ..serde_json::from_value(json!({ "items": [{ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": text, "size": 2, "anchor": "Left" }] })).unwrap() };
+    let mut s = demo_session();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    let prj = s.project_mut().unwrap();
+    prj.forms.title_blocks.push(block("Used", "general"));
+    prj.pages[1].title_block = "Used".into();
+    let page = prj.pages[1].name.clone();
+    prj.standards.masters.insert("acme".into(), "/mem/acme-master".into());
+    let mut company = Project::default();
+    company.standards.order = vec!["acme".into()];
+    company.standards.libraries.entry("acme".into()).or_default().title_block.extend([block("Used", "acme"), block("Free", "acme")]);
+    let fs: Fs = MemoryFs::shared();
+    ProjectFolderStore::create_in(&fs, std::path::Path::new("/mem/acme-master/Company.oecproj"), &company).unwrap();
+    let prj = s.project().unwrap();
+    let args = |v: Value| v.as_object().unwrap().clone();
+    let sync = |v: Value| crate::builtin::library::sync(&*fs, prj, None, &Args(&args(v)));
+    let done = sync(json!({ "standard": "acme" })).unwrap();
+    let row = |key: &str| done.answer["items"].as_array().unwrap().iter().find(|r| r["key"] == key).unwrap().clone();
+    assert_eq!((&row("Free")["taken"], &row("Used")["taken"]), (&json!(true), &json!(false)), "{}", done.answer);
+    assert_eq!(row("Used")["moves"], json!({ "from": "general", "to": "acme", "used_by": [page] }));
+    assert_eq!((&done.answer["standard"], &done.answer["changed"]), (&json!("acme"), &json!([])));
+    // Named, it is taken, and the answer says what changed.
+    let named = sync(json!({ "standard": "acme", "take": "acme:title_block:Used" })).unwrap();
+    assert_eq!(named.answer["changed"][0]["pages"], json!([page]), "{}", named.answer);
+    let next = named.taken.unwrap().0;
+    assert_eq!(next.shadowed("title_block", "Used"), Some("acme"));
+    assert_eq!(next.forms, prj.forms, "General's items stay");
+    assert!(sync(json!({ "standard": "works" })).is_err_and(|e| e.contains("works")));
+}
+
+#[test]
+fn an_item_of_a_standard_is_pinned_at_its_revision() {
+    let mut s = demo_session();
+    run(&mut s, "set_frame", json!({ "name": "Client" })).unwrap();
+    run(&mut s, "set_standards", json!({ "order": "acme" })).unwrap();
+    run(&mut s, "copy_library_item", json!({ "kind": "plot_frame", "key": "Client", "standard": "acme" })).unwrap();
+    let args = json!({ "kind": "plot_frame", "key": "Client", "standard": "acme" });
+    let pinned = run(&mut s, "pin_library_revision", args.clone()).unwrap();
+    assert_eq!(pinned["revision_pins"]["plot_frame"], json!([s.project().unwrap().standard_library_id("acme", "plot_frame", "Client")]));
+    let mut unpin = args;
+    unpin["unpin"] = json!(true);
+    assert_eq!(run(&mut s, "pin_library_revision", unpin).unwrap()["revision_pins"], json!({}));
+}

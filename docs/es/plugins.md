@@ -1646,6 +1646,17 @@ elementos, de modo que una fijación sigue a un cambio de nombre); `list_library
 `revision_pins`. `unpin` también acepta un ID así como `key`: la fijación de un elemento que ya no
 existe no la encuentra ninguna clave.
 
+Una norma distinta de General tiene su propia biblioteca maestra: `set_library_master`, `set_library_follow`,
+`sync_library` y `pin_library_revision` aceptan `standard` (una norma que el proyecto nombra; General si falta).
+Una sincronización es de una sola norma: lee los archivos de `library/<norma>/` de su biblioteca maestra, conoce
+los mismos casos que la de General y no cambia ni la lista, ni las fijaciones, ni los elementos de otra norma. Sus
+filas llevan `standard` y se llaman `<norma>:<tipo>:<clave>` (`acme:title_block:Client`), también en `take`; los
+nombres de General quedan como están. Un elemento nuevo o renombrado tras el cual el proyecto encontraría un
+elemento que usa en otra norma no se toma por defecto: su fila tiene `moves` (`from`, `to`: las normas, null para
+un elemento integrado; `used_by`: las páginas y los bloques de informe, vacío cuando lo usa el proyecto entero), y
+`take` con su nombre lo toma. La respuesta tiene `changed`, como la de `set_standards`, y una toma tras la cual
+una página ya no encontraría su elemento se rechaza nombrando las páginas.
+
 El hash es el hash BLAKE3, en 64 dígitos hexadecimales, del contenido del elemento en una
 forma normal: el `item` de su archivo como JSON sin espacios, las claves de cada objeto
 ordenadas por sus bytes UTF-8. En las cadenas solo se escapan `"` y `\` (`\"`, `\\`) y los

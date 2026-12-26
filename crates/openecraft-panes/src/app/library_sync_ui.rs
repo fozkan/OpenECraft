@@ -8,16 +8,19 @@
 //! the browser has no folders yet. A row shows the fields the source changes in the item
 //! (roadmap 3.5 PR 2: the updates of a company's master library are offered with a diff). A
 //! master the project follows ([`follow`], roadmap 3.8) has its newer items taken before the dialog shows the rest.
+//! A dialog is of one standard of the project (roadmap 3.6 PR 4), General or another, each with its own master.
 
 use super::library_items_ui::time_text;
 use crate::session::Session;
+use openecraft_api::builtin::standards;
 use openecraft_core::fsys::Fs;
+use openecraft_core::model::standards::GENERAL;
 use openecraft_core::model::Project;
 use openecraft_core::store::history::Synced;
 use openecraft_core::store::layout;
-use openecraft_core::store::library_sync::{self, Case, Field, Row, Side, SyncPlan};
+use openecraft_core::store::library_sync::{self, Case, Field, Moved, Row, Side, SyncPlan};
 use openecraft_i18n::{tr, tr_fmt};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
 
 /// The plan of a sync and what the user chose.
@@ -41,20 +44,21 @@ pub struct SyncDialog {
 }
 
 impl SyncDialog {
-    /// The plan of a sync of the session's project from `source` (a folder or a file in it).
+    /// The plan of a sync of the items of `standard` of the session's project from `source` (a folder or a file in it).
     /// What the journal holds is folded into the folder first: the dates of the project's items
     /// are those of its history.
-    pub fn read(fs: Fs, session: &mut Session, source: &Path) -> Result<SyncDialog, String> {
+    pub fn read(fs: Fs, session: &mut Session, source: &Path, standard: &str) -> Result<SyncDialog, String> {
         session.fold_now();
         let folder = folder_of(session);
-        let (source, ours, theirs) = library_sync::sides(&*fs, &session.prj, folder.as_deref(), source)?;
+        let (source, ours, theirs) = library_sync::sides(&*fs, &session.prj, folder.as_deref(), source, standard)?;
         Ok(SyncDialog::planned(fs, folder, source, ours, theirs, session))
     }
 
     /// The dialog of the sides `ours` and `theirs` of a sync of the session's project, the rows
     /// the rule proposes chosen.
     fn planned(fs: Fs, folder: Option<PathBuf>, source: PathBuf, ours: Side, theirs: Side, session: &Session) -> SyncDialog {
-        let plan = library_sync::plan(&ours, &theirs);
+        let mut plan = library_sync::plan(&ours, &theirs);
+        library_sync::ask_for_used(&session.prj, &ours, &theirs, &mut plan, &standards::moved);
         let chosen = plan.rows.iter().filter(|r| r.case.takeable()).map(|r| (r.name(), proposed(r))).collect();
         let mut dialog = SyncDialog { fs, folder, source, plan, ours, theirs, chosen, made: writes(session), update_placements: true, shown: None };
         let first = dialog.rows().find(|r| r.case == Case::SourceNewer).map(Row::name);
@@ -64,11 +68,16 @@ impl SyncDialog {
 
     /// The plan made again for the session's project as it is now, with the source as it was
     /// read: a master on a slow share is not read a second time.
-    fn replan(self, session: &mut Session) -> Result<SyncDialog, String> {
+    pub fn replan(self, session: &mut Session) -> Result<SyncDialog, String> {
         session.fold_now();
         let folder = folder_of(session);
-        let ours = library_sync::our_side(&*self.fs, &session.prj, folder.as_deref())?;
+        let ours = library_sync::our_side(&*self.fs, &session.prj, folder.as_deref(), self.theirs.standard())?;
         Ok(SyncDialog::planned(self.fs, folder, self.source, ours, self.theirs, session))
+    }
+
+    /// The standard whose items are synchronized.
+    pub fn standard(&self) -> &str {
+        self.theirs.standard()
     }
 
     /// Shows the diff of the row of the name `name` (none: no diff).
@@ -120,6 +129,10 @@ impl SyncDialog {
     /// nothing chosen.
     pub fn take(&self, prj: &Project) -> Result<Option<(Project, Vec<Synced>)>, String> {
         let mut taken = library_sync::apply(prj, &self.ours, &self.theirs, &self.plan, |r| self.is_chosen(r))?;
+        if let Some((next, _)) = taken.as_ref().filter(|_| self.standard() != GENERAL) {
+            // Refused when an item a page uses would be gone, as the commands of the standards do.
+            standards::sync_changes(prj, next)?;
+        }
         if let (Some((next, _)), true) = (&mut taken, self.update_placements) {
             openecraft_api::builtin::library::panel_macro_placements(prj, next, true);
         }
@@ -134,7 +147,8 @@ impl SyncDialog {
         if writes(session) != self.made || folder_of(session) != self.folder {
             let chosen = std::mem::take(&mut self.chosen);
             let update_placements = self.update_placements;
-            *self = SyncDialog::read(self.fs.clone(), session, &self.source.clone())?;
+            let standard = self.standard().to_string();
+            *self = SyncDialog::read(self.fs.clone(), session, &self.source.clone(), &standard)?;
             self.update_placements = update_placements;
             for (name, c) in chosen {
                 self.choose(&name, c);
@@ -168,8 +182,8 @@ impl SyncDialog {
 /// project from `source` that are [`Row::followed`] taken without asking, as one undo step; gives
 /// the number taken and the plan of what is left, made again after the take from the source as
 /// it was read (the master is read once).
-pub fn follow(fs: Fs, session: &mut Session, source: &Path) -> Result<(usize, SyncDialog), String> {
-    let mut d = SyncDialog::read(fs, session, source)?;
+pub fn follow(fs: Fs, session: &mut Session, source: &Path, standard: &str) -> Result<(usize, SyncDialog), String> {
+    let mut d = SyncDialog::read(fs, session, source, standard)?;
     for r in &d.plan.rows {
         if let Some(c) = d.chosen.get_mut(&r.name()) {
             *c = r.followed();
@@ -183,9 +197,10 @@ pub fn follow(fs: Fs, session: &mut Session, source: &Path) -> Result<(usize, Sy
     Ok((n, d.replan(session)?))
 }
 
-/// A row is first chosen when the rule takes it by default or, changed on both sides, when the source's date is newer.
+/// A row is first chosen when the rule takes it by default or, changed on both sides, when the source's date is newer; one
+/// that would give a page another item (`Row::moves`) only by the user.
 fn proposed(r: &Row) -> bool {
-    r.by_default || (r.case.decided() && r.proposed == Some("source") && r.held_by.is_none())
+    r.moves.is_none() && (r.by_default || (r.case.decided() && r.proposed == Some("source") && r.held_by.is_none()))
 }
 
 fn writes(session: &Session) -> (u64, u64) {
@@ -227,6 +242,9 @@ pub fn choice_text(row: &Row) -> String {
 
 /// The side the dialog proposes for a row changed on both sides, as shown.
 pub fn proposal_text(row: &Row) -> String {
+    if let Some(moved) = &row.moves {
+        return moves_text(moved);
+    }
     match row.proposed {
         Some("source") => tr("Source (newer)").to_string(),
         Some(_) => tr("Project (newer)").to_string(),
@@ -234,12 +252,59 @@ pub fn proposal_text(row: &Row) -> String {
     }
 }
 
+/// What a row that is not taken by default changes in the project: where it finds an item, and who uses it.
+pub fn moves_text(moved: &Moved) -> String {
+    let standard = |s: &Option<String>| s.clone().unwrap_or_else(|| tr("built-in").to_string());
+    let (from, to) = (standard(&moved.from), standard(&moved.to));
+    if moved.used_by.is_empty() {
+        return tr_fmt!("Would come from {} instead of {} in the whole project", to, from);
+    }
+    let mut users = moved.used_by.iter().take(10).map(String::as_str).collect::<Vec<_>>().join(", ");
+    if moved.used_by.len() > 10 {
+        users.push_str(", …");
+    }
+    tr_fmt!("Would come from {} instead of {} on {}", to, from, users)
+}
+
 /// The dialog's state in the editor.
 #[derive(Default)]
 pub struct LibrarySyncUi {
+    /// The open project the dialogs are of: with another one in front they are not shown.
+    pub project: u32,
     pub dialog: Option<SyncDialog>,
+    /// The dialogs of further standards, shown one after the other.
+    pub waiting: VecDeque<SyncDialog>,
     /// Why the last take or reading failed.
     pub error: Option<String>,
+}
+
+impl LibrarySyncUi {
+    /// Shows `dialog`, in the place of one of the same standard; the one of another standard comes after it.
+    pub fn show(&mut self, dialog: SyncDialog) {
+        self.waiting.retain(|d| d.standard() != dialog.standard());
+        if let Some(before) = self.dialog.replace(dialog) {
+            if self.dialog.as_ref().is_some_and(|d| d.standard() != before.standard()) {
+                self.waiting.push_front(before);
+            }
+        }
+        self.error = None;
+    }
+
+    /// Closes the dialog and shows the next one that waits, made again for the project as it is now; one with nothing
+    /// left to take is passed over.
+    pub fn next(&mut self, session: &mut Session) {
+        (self.dialog, self.error) = (None, None);
+        while let Some(dialog) = self.waiting.pop_front() {
+            match dialog.replan(session) {
+                Ok(dialog) if dialog.rows().any(|r| r.case.takeable()) => {
+                    self.dialog = Some(dialog);
+                    return;
+                }
+                Ok(_) => {}
+                Err(e) => self.error = Some(e),
+            }
+        }
+    }
 }
 
 /// The key of the app settings with the master libraries this user trusts ([`MasterTrust::trusted`]).
@@ -253,19 +318,20 @@ pub const TRUSTED_KEY: &str = "trusted_library_masters";
 pub struct MasterTrust {
     /// The master folders trusted, exactly as the projects name them.
     pub trusted: BTreeSet<String>,
-    /// The master folder not trusted yet that waits for the user's Check.
-    pub asking: Option<String>,
+    /// The standards whose master folder is not trusted yet, with the folder: each waits for the user's Check.
+    pub asking: Vec<(String, String)>,
 }
 
 impl MasterTrust {
-    /// The master folder `master` of a project to read now: a trusted one; an untrusted one is
+    /// The master folder `master` of the standard `standard` of a project to read now: a trusted one; an untrusted one is
     /// not read but asked for ([`MasterTrust::asking`]).
-    pub fn may_read(&mut self, master: Option<&str>) -> Option<String> {
+    pub fn may_read(&mut self, standard: &str, master: Option<&str>) -> Option<String> {
         let master = master?;
         if self.trusted.contains(master) {
             return Some(master.to_string());
         }
-        self.asking = Some(master.to_string());
+        self.asking.retain(|(s, _)| s != standard);
+        self.asking.push((standard.to_string(), master.to_string()));
         None
     }
 
@@ -276,9 +342,7 @@ impl MasterTrust {
         if folder.is_empty() {
             return;
         }
-        if self.asking.as_deref() == Some(folder) {
-            self.asking = None;
-        }
+        self.asking.retain(|(_, asked)| asked != folder);
         self.trusted.insert(folder.to_string());
     }
 }
@@ -297,6 +361,9 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
     let mut action = None;
     let Some(d) = st.dialog.as_mut() else { return Some(Action::Close) };
     ui.label(tr_fmt!("Source: {}", d.source.display()));
+    if d.standard() != GENERAL {
+        ui.label(tr_fmt!("Standard: {}", d.standard()));
+    }
     if d.folder.is_none() {
         ui.weak(tr("The project is not in a project folder: its items have no history, and the sync records none."));
     }
@@ -333,7 +400,7 @@ pub fn library_sync_body(st: &mut LibrarySyncUi, ui: &mut egui::Ui) -> Option<Ac
                     if let Some(old) = &r.project_key {
                         key.on_hover_text(tr_fmt!("Named {} in the project", old));
                     }
-                    if r.case.taken_by_default() {
+                    if r.case.taken_by_default() && r.moves.is_none() {
                         ui.label(case_text(r.case));
                     } else {
                         ui.colored_label(ui.visuals().warn_fg_color, case_text(r.case));

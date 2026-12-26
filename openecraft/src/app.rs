@@ -834,7 +834,7 @@ impl App {
             library_sync: Default::default(),
             library_polled: 0.0,
             library_master_due: false,
-            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
+            library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: Vec::new() },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
             git_ui: git_ui::GitUi::with_answers(git_answers),

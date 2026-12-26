@@ -1437,8 +1437,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	Etiket, funktionstekst og egenskaber er funktionens; en ændring her ændrer funktionen.
 Its middle band is half as wide; a wider route is an open area or several routes	Dets midterbånd er halvt så bredt; en bredere vej er et antipanikområde eller flere veje
 Its middle in the floor plan of the room	Dens midte i rummets plantegning
-Its newer items are offered	Dens nyere elementer tilbydes
-Its newer items are taken without asking	Dens nyere elementer tages uden at spørge
 Its pages and subsections go to the section above	Dets sider og underafsnit flyttes til afsnittet ovenover
 Its pages replace the pages taken out	Dets sider erstatter de udtagne sider
 Its wires take their values from the potential or the project default again	Dens ledninger overtager igen deres værdier fra potentialet eller projektets standard

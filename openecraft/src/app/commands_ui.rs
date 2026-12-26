@@ -571,7 +571,7 @@ impl App {
             Cmd::ProjectMaintenance => self.open_maintenance(),
             Cmd::Settings => self.settings.open(),
             Cmd::PartsFolders => self.settings.open_at(settings_ui::Node::PartsFolders),
-            Cmd::SyncLibrary => self.start_library_sync(ctx, false),
+            Cmd::SyncLibrary => self.start_library_sync(ctx, openecraft_core::model::standards::GENERAL, false),
             Cmd::CheckLibraryFiles => self.check_library_files(ctx),
             Cmd::GitSetUp => {
                 self.git_ui.set_up_open = true;

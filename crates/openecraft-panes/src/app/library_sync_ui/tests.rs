@@ -84,7 +84,7 @@ fn the_dialog_shows_the_cases_proposes_the_newer_date_and_takes_only_the_chosen_
     .unwrap();
     drop(c);
 
-    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, copy.parent().unwrap()).unwrap();
+    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, copy.parent().unwrap(), GENERAL).unwrap();
     assert_eq!(d.source, copy.parent().unwrap());
     let cases: Vec<(&str, Case, bool)> = ["user:x", "user:y", "user:z", "user:w", "user:v"].iter().map(|k| (*k, row(&d, k).case, d.is_chosen(row(&d, k)))).collect();
     assert_eq!(
@@ -130,7 +130,7 @@ fn a_plan_made_before_a_change_is_made_again_and_nothing_is_taken() {
     rename(&mut c, "user:x", "X 2");
     drop(c);
     let mut o = open(&original, || 2_000_000);
-    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy).unwrap();
+    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     assert_eq!(row(&d, "user:x").case, Case::SourceNewer);
     d.choose("symbol:user:x", false);
     rename(&mut o, "user:z", "Z ours");
@@ -152,7 +152,7 @@ fn a_folder_without_library_is_refused() {
     let mut o = Session::new(demo_project(), None);
     let dir = std::env::temp_dir().join(format!("openecraft-library-sync-empty-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    assert!(SyncDialog::read(openecraft_core::fsys::native(), &mut o, &dir).is_err());
+    assert!(SyncDialog::read(openecraft_core::fsys::native(), &mut o, &dir, GENERAL).is_err());
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -164,7 +164,7 @@ fn a_project_outside_a_folder_takes_the_rows_but_leaves_no_notes_for_a_later_sav
     drop(c);
     // The project of the original, not in its folder (as opened from a file).
     let mut o = Session::new(ProjectFolder::open(&original).unwrap().load().unwrap().project, None);
-    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy).unwrap();
+    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     assert!(d.folder.is_none());
     assert!(d.is_chosen(row(&d, "user:x")));
     assert_eq!(d.apply(&mut o), Ok(1));
@@ -185,7 +185,7 @@ fn a_newer_item_is_offered_with_its_diff_and_nothing_is_taken_without_apply() {
     drop(c);
     let mut o = open(&original, || 2_000_000);
     let before = o.prj.clone();
-    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy).unwrap();
+    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     assert!(d.has_newer());
     // The first row newer in the source is shown with the fields it changes.
     let (shown, fields) = d.shown.clone().unwrap();
@@ -204,18 +204,20 @@ fn a_newer_item_is_offered_with_its_diff_and_nothing_is_taken_without_apply() {
 #[test]
 fn only_a_master_this_user_trusted_is_read_when_a_project_opens() {
     let mut trust = MasterTrust::default();
-    assert_eq!(trust.may_read(None), None);
-    assert_eq!(trust.asking, None, "a project without a master asks for nothing");
+    assert_eq!(trust.may_read(GENERAL, None), None);
+    assert!(trust.asking.is_empty(), "a project without a master asks for nothing");
     let foreign = r"\\foreign-host\share\library";
-    assert_eq!(trust.may_read(Some(foreign)), None, "a master named only by the project is not read");
-    assert_eq!(trust.asking.as_deref(), Some(foreign), "it is asked for, by its folder");
+    assert_eq!(trust.may_read(GENERAL, Some(foreign)), None, "a master named only by the project is not read");
+    assert_eq!(trust.asking, [(GENERAL.to_string(), foreign.to_string())], "it is asked for, by its folder");
+    assert_eq!(trust.may_read("acme", Some(foreign)), None);
+    assert_eq!(trust.asking.len(), 2, "each standard asks, one folder trusted answers both");
     trust.trust("  ");
     assert!(trust.trusted.is_empty(), "an empty folder is not trusted");
     trust.trust(foreign);
-    assert_eq!(trust.asking, None);
-    assert_eq!(trust.may_read(Some(foreign)).as_deref(), Some(foreign), "a checked master is read");
-    assert_eq!(trust.may_read(Some(r"\\foreign-host\share")), None, "only the exact folder trusted");
-    assert_eq!(trust.asking.as_deref(), Some(r"\\foreign-host\share"));
+    assert!(trust.asking.is_empty());
+    assert_eq!(trust.may_read(GENERAL, Some(foreign)).as_deref(), Some(foreign), "a checked master is read");
+    assert_eq!(trust.may_read(GENERAL, Some(r"\\foreign-host\share")), None, "only the exact folder trusted");
+    assert_eq!(trust.asking, [(GENERAL.to_string(), r"\\foreign-host\share".to_string())]);
 }
 
 #[test]
@@ -235,7 +237,7 @@ fn following_the_master_takes_its_newer_items_as_one_step_and_keeps_the_rest() {
     drop(c);
     let mut o = open(&original, || 2_000_000);
     // The project takes z from the master, then changes it: its copy is newer.
-    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy).unwrap();
+    let mut d = SyncDialog::read(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     for r in ["symbol:user:x", "symbol:user:y", "symbol:user:w"] {
         d.choose(r, false);
     }
@@ -249,7 +251,7 @@ fn following_the_master_takes_its_newer_items_as_one_step_and_keeps_the_rest() {
     .unwrap();
     let before = o.prj.clone();
 
-    let (n, left) = follow(openecraft_core::fsys::native(), &mut o, &copy).unwrap();
+    let (n, left) = follow(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap();
     assert_eq!(n, 1, "only x");
     assert_eq!((name(&o.prj, "user:x"), name(&o.prj, "user:z"), name(&o.prj, "user:w"), name(&o.prj, "user:y")), (Some("X master".into()), Some("Z project".into()), Some("user:w".into()), None));
     // What is left is offered: the new item, the newer project copy and the pinned one.
@@ -257,7 +259,7 @@ fn following_the_master_takes_its_newer_items_as_one_step_and_keeps_the_rest() {
     assert_eq!(cases, BTreeMap::from([("user:w", Case::Pinned), ("user:y", Case::New), ("user:z", Case::OlderInSource)]));
     assert!(!left.has_newer());
     // A second follow takes nothing; one undo takes the follow back.
-    assert_eq!(follow(openecraft_core::fsys::native(), &mut o, &copy).unwrap().0, 0);
+    assert_eq!(follow(openecraft_core::fsys::native(), &mut o, &copy, GENERAL).unwrap().0, 0);
     o.undo();
     assert_eq!(o.prj.symbols, before.symbols);
     drop(o);
@@ -321,7 +323,7 @@ fn following_reads_the_master_once() {
     drop(c);
     let mut o = open(&original, || 2_000_000);
     let fs = std::sync::Arc::new(MasterReads { inner: openecraft_core::fsys::native(), reads: Default::default() });
-    let (n, left) = follow(fs.clone(), &mut o, &copy).unwrap();
+    let (n, left) = follow(fs.clone(), &mut o, &copy, GENERAL).unwrap();
     assert_eq!(n, 2);
     assert!(!left.has_newer());
     assert_eq!((name(&o.prj, "user:x"), name(&o.prj, "user:z")), (Some("X master".into()), Some("Z master".into())));
@@ -329,6 +331,44 @@ fn following_reads_the_master_once() {
     let reads = fs.reads.lock().unwrap().clone();
     assert!(!reads.is_empty(), "the master is read");
     assert!(reads.values().all(|n| *n == 1), "every file of the master read once: {reads:?}");
+    drop(o);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_dialogs_of_two_standards_come_one_after_the_other() {
+    use openecraft_core::model::forms::Form;
+    let (original, _, dir) = pair("two-standards");
+    let mut o = open(&original, || 1_000_000);
+    let block = |name: &str, code: &str| Form { name: name.into(), ..serde_json::from_value(serde_json::json!({ "items": [{ "type": "Text", "pos": { "x": 1, "y": 2 }, "text": code, "size": 2, "anchor": "Left" }] })).unwrap() };
+    super::super::edit_copy(&mut o, "set_standards", |p| {
+        p.standards.order = vec!["acme".into(), "iec".into()];
+        Ok(())
+    })
+    .unwrap();
+    // The masters: a folder each, with a new title block of its standard.
+    let master = |standard: &str| {
+        let mut prj = demo_project();
+        prj.standards.order = vec![standard.into()];
+        prj.standards.libraries.entry(standard.into()).or_default().title_block.push(block("Client", standard));
+        ProjectFolder::create(&dir.join(standard), &prj).unwrap();
+        dir.join(standard)
+    };
+    let fs = openecraft_core::fsys::native;
+    let mut ui = LibrarySyncUi::default();
+    for standard in ["iec", "acme"] {
+        ui.show(SyncDialog::read(fs(), &mut o, &master(standard), standard).unwrap());
+    }
+    assert_eq!((ui.dialog.as_ref().unwrap().standard(), ui.waiting.len()), ("acme", 1));
+    assert_eq!(ui.dialog.as_ref().unwrap().rows().map(Row::name).collect::<Vec<_>>(), ["acme:title_block:Client"]);
+    assert_eq!(ui.dialog.as_mut().unwrap().apply(&mut o), Ok(1));
+    // The next is made again for the project with the take: it is not stale.
+    ui.next(&mut o);
+    assert_eq!(ui.dialog.as_ref().unwrap().standard(), "iec");
+    assert_eq!(ui.dialog.as_mut().unwrap().apply(&mut o), Ok(1));
+    ui.next(&mut o);
+    assert!(ui.dialog.is_none() && ui.error.is_none());
+    assert_eq!(o.prj.standards.libraries.keys().collect::<Vec<_>>(), ["acme", "iec"]);
     drop(o);
     let _ = std::fs::remove_dir_all(dir);
 }

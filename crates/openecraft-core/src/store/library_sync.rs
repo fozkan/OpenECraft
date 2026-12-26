@@ -19,6 +19,10 @@
 //! An item the project pinned at its revision (`Standards::revision_pins`, roadmap 3.8) is
 //! never replaced or removed by a sync: its row is [`Case::Pinned`] whatever the source holds.
 //! A master library the project follows has its rows [`Row::followed`] taken without asking.
+//!
+//! A sync is one of a single standard (roadmap 3.6 PR 4), General or another one of the project, each from its own
+//! master: the items of the others, the lists and the pins stay as they are. What a standard other than General gets
+//! new may take the place of an item the project uses: such a row is not taken by default ([`ask_for_used`]).
 
 use crate::fsys::FileSystem;
 use crate::model::Project;
@@ -35,6 +39,8 @@ use std::time::UNIX_EPOCH;
 /// One side of a sync: its items with their hashes, its history and its library files.
 #[derive(Clone, Debug, Default)]
 pub struct Side {
+    /// The standard whose items these are; empty: General.
+    pub standard: String,
     pub items: Vec<Item>,
     pub history: LibraryHistory,
     /// The time of the file of an item (UTC) by kind and key: the date of an item without revisions.
@@ -46,6 +52,10 @@ pub struct Side {
 }
 
 impl Side {
+    pub fn standard(&self) -> &str {
+        if self.standard.is_empty() { library::STANDARD } else { &self.standard }
+    }
+
     /// Every hash the item had or replaced in the history, its hash now included.
     fn chain(&self, item: &Item) -> BTreeSet<String> {
         let mut chain: BTreeSet<String> = self.history.chain(&item.kind, &item.id).into_iter().map(str::to_string).collect();
@@ -60,7 +70,7 @@ impl Side {
 
     /// The items of `kind` the history ends with a tombstone, with their last revision: removed.
     fn removed<'a>(&'a self, kind: &'a str) -> impl Iterator<Item = (&'a str, &'a history::Revision)> + 'a {
-        self.history.items.iter().filter(move |((k, _), _)| k == kind).filter_map(|((_, id), revisions)| revisions.last().filter(|r| r.hash.is_none() && r.standard == library::STANDARD).map(|r| (id.as_str(), r)))
+        self.history.items.iter().filter(move |((k, _), _)| k == kind).filter_map(|((_, id), revisions)| revisions.last().filter(|r| r.hash.is_none() && r.standard == self.standard()).map(|r| (id.as_str(), r)))
     }
 }
 
@@ -110,6 +120,9 @@ impl Case {
 /// One item of a sync.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Row {
+    /// The standard of the sync; left out for General.
+    #[serde(skip_serializing_if = "is_general")]
+    pub standard: String,
     pub kind: String,
     /// The source's key, else the project's.
     pub key: String,
@@ -132,15 +145,41 @@ pub struct Row {
     /// together with a row that removes or renames that item.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub held_by: Option<String>,
-    /// Taken without a decision: [`Case::taken_by_default`], unless the item that holds its key stays.
+    /// A take changes where the project finds an item it uses ([`ask_for_used`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub moves: Option<Moved>,
+    /// Taken without a decision: [`Case::taken_by_default`], unless the item that holds its key stays or it [`Row::moves`] one.
     #[serde(skip)]
     pub by_default: bool,
 }
 
+/// An item the project uses that it finds in another standard after a change.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Moved {
+    #[serde(skip)]
+    pub kind: String,
+    #[serde(skip)]
+    pub key: String,
+    /// The standards it is found in before and after; none: a built-in item, or none.
+    pub from: Option<String>,
+    pub to: Option<String>,
+    /// The pages and report blocks that use it; empty: the project as a whole does.
+    pub used_by: Vec<String>,
+}
+
+/// The items the project uses that it finds in another standard after a change, from the project before and after it
+/// (`openecraft_api::builtin::standards::moved`; the uses of forms and tables are above this module).
+pub type Uses<'a> = &'a dyn Fn(&Project, &Project) -> Vec<Moved>;
+
+fn is_general(standard: &str) -> bool {
+    standard == library::STANDARD
+}
+
 impl Row {
-    /// The name `take` gives the row: `<kind>:<key>`.
+    /// The name `take` gives the row: `<kind>:<key>`, of a standard other than General `<standard>:<kind>:<key>`.
     pub fn name(&self) -> String {
-        format!("{}:{}", self.kind, self.key)
+        let name = format!("{}:{}", self.kind, self.key);
+        if is_general(&self.standard) { name } else { format!("{}:{name}", self.standard) }
     }
 
     /// Taken without asking when the project follows the source (roadmap 3.8: a master library in
@@ -173,7 +212,7 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
     let mut rows = Vec::new();
     for t in &theirs.items {
         let o = by_id.get(&(t.kind.as_str(), t.id.as_str())).or_else(|| by_key.get(&(t.kind.as_str(), t.key.as_str())).filter(|o| !source_ids.contains(&(o.kind.as_str(), o.id.as_str())))).copied();
-        let mut row = Row { kind: t.kind.clone(), key: t.key.clone(), case: Case::New, project_id: None, source_id: Some(t.id.clone()), project_key: None, project_hash: None, source_hash: Some(t.hash.clone()), project_changed: None, source_changed: theirs.changed(t), proposed: None, held_by: None, by_default: false };
+        let mut row = Row { standard: ours.standard().into(), moves: None, kind: t.kind.clone(), key: t.key.clone(), case: Case::New, project_id: None, source_id: Some(t.id.clone()), project_key: None, project_hash: None, source_hash: Some(t.hash.clone()), project_changed: None, source_changed: theirs.changed(t), proposed: None, held_by: None, by_default: false };
         row.held_by = by_key.get(&(t.kind.as_str(), t.key.as_str())).map(|h| h.id.clone()).filter(|h| Some(h) != o.map(|o| &o.id));
         match o {
             Some(o) => {
@@ -222,11 +261,19 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
         let tombstone = theirs.removed(&o.kind).find(|(id, last)| (*id == o.id || last.key == o.key) && last.prev.iter().any(|p| chain.contains(p)));
         if let Some((id, last)) = tombstone {
             let case = if ours.pinned.contains(&(o.kind.clone(), o.id.clone())) { Case::Pinned } else { Case::RemovedInSource };
-            rows.push(Row { kind: o.kind.clone(), key: o.key.clone(), case, project_id: Some(o.id.clone()), source_id: Some(id.to_string()), project_key: None, project_hash: Some(o.hash.clone()), source_hash: None, project_changed: ours.changed(o), source_changed: Some(last.time.clone()), proposed: None, held_by: None, by_default: false });
+            rows.push(Row { standard: ours.standard().into(), moves: None, kind: o.kind.clone(), key: o.key.clone(), case, project_id: Some(o.id.clone()), source_id: Some(id.to_string()), project_key: None, project_hash: Some(o.hash.clone()), source_hash: None, project_changed: ours.changed(o), source_changed: Some(last.time.clone()), proposed: None, held_by: None, by_default: false });
         }
     }
-    // A row whose key another item holds is taken by default only when that item's row is.
-    let mut taken: Vec<bool> = rows.iter().map(|r| r.case.taken_by_default()).collect();
+    for r in &mut rows {
+        r.by_default = r.case.taken_by_default();
+    }
+    settle(&mut rows);
+    SyncPlan { rows }
+}
+
+/// A row whose key another item holds is taken by default only when that item's row is.
+fn settle(rows: &mut [Row]) {
+    let mut taken: Vec<bool> = rows.iter().map(|r| r.by_default).collect();
     loop {
         let freed: BTreeSet<(String, String)> = rows.iter().zip(&taken).filter(|(_, t)| **t).filter_map(|(r, _)| Some((r.kind.clone(), r.project_id.clone()?))).collect();
         let mut changed = false;
@@ -243,7 +290,32 @@ pub fn plan(ours: &Side, theirs: &Side) -> SyncPlan {
     for (r, t) in rows.iter_mut().zip(taken) {
         r.by_default = t;
     }
-    SyncPlan { rows }
+}
+
+/// Leaves to the user the rows of `plan`, a sync of a standard other than General, that bring an item under a new key,
+/// or rename one, so that the project finds an item it uses (`uses`) in another standard: each names the item's
+/// pages ([`Row::moves`]).
+pub fn ask_for_used(prj: &Project, ours: &Side, theirs: &Side, plan: &mut SyncPlan, uses: Uses) {
+    // Those a dialog proposes as the newer side are asked for too.
+    let new_key = |r: &Row| (r.by_default || r.case.decided() && r.proposed == Some("source") && r.held_by.is_none()) && (r.case == Case::New || r.project_key.is_some());
+    if is_general(ours.standard()) || !plan.rows.iter().any(new_key) {
+        return;
+    }
+    // A take that fails says why when it is made.
+    let Ok(Some((next, _))) = apply(prj, ours, theirs, plan, new_key) else { return };
+    let moved = uses(prj, &next);
+    let here = Some(ours.standard());
+    for r in plan.rows.iter_mut().filter(|r| new_key(r)) {
+        let of_row = |m: &&Moved| {
+            let (won, lost) = (m.to.as_deref() == here, m.from.as_deref() == here);
+            m.kind == r.kind && won != lost && (won && m.key == r.key || lost && r.project_key.as_ref() == Some(&m.key))
+        };
+        if let Some(m) = moved.iter().find(of_row) {
+            r.moves = Some(m.clone());
+            r.by_default = false;
+        }
+    }
+    settle(&mut plan.rows);
 }
 
 /// The project with the rows `chosen` of `plan` taken from `theirs` (an item replaced, added,
@@ -266,10 +338,11 @@ pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen:
     if let Some(row) = rows.iter().find(|r| r.case != Case::RemovedInSource && r.held_by.as_deref().is_some_and(|h| !freed.contains(&(r.kind.as_str(), h)))) {
         return Err(tr_fmt!("{} cannot be taken: another library item of the project has this key and is kept (take that item's row too, or rename it first)", row.name()));
     }
-    let kinds: BTreeSet<String> = rows.iter().map(|r| r.kind.clone()).collect();
+    let standard = ours.standard();
+    let kinds: BTreeSet<String> = rows.iter().map(|r| library::kind_in(standard, &r.kind)).collect();
     let mut next = library::with_files(prj, &kinds, |files| {
         let mut own: BTreeMap<(String, String), String> = BTreeMap::new();
-        for (rel, content) in files.iter().filter(|(rel, _)| library::is_file(rel)) {
+        for (rel, content) in files.iter().filter(|(rel, _)| library::standard_of(rel) == Some(standard)) {
             if let Some(item) = library::item_of_file(rel, content) {
                 own.insert((item.kind, item.id), rel.clone());
             }
@@ -298,7 +371,8 @@ pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen:
     // An ID derived from the key is no entry of `library_ids`: named there, the front end's fix-up
     // of the IDs (`Project::follow_library_ids`) keeps it instead of giving the new key a new one.
     for row in rows.iter().filter(|r| r.case != Case::RemovedInSource && !Project::ONE_ITEM_KINDS.contains(&r.kind.as_str())) {
-        next.library_ids.entry(row.kind.clone()).or_default().entry(row.key.clone()).or_insert_with(|| row.id().to_string());
+        let ids = if is_general(standard) { &mut next.library_ids } else { next.standards.ids.entry(standard.to_string()).or_default() };
+        ids.entry(row.kind.clone()).or_default().entry(row.key.clone()).or_insert_with(|| row.id().to_string());
     }
     let notes = rows.iter().map(|row| synced(ours, theirs, row)).collect();
     Ok(Some((next, notes)))
@@ -322,7 +396,7 @@ fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
             front_end: r.front_end.clone(),
             author: r.author.clone(),
             command: r.command.clone(),
-            library: vec![Entry { standard: library::STANDARD.into(), kind: row.kind.clone(), id: id.clone(), key: r.key.clone(), hash: r.hash.clone(), prev: r.prev.clone() }],
+            library: vec![Entry { standard: row.standard.clone(), kind: row.kind.clone(), id: id.clone(), key: r.key.clone(), hash: r.hash.clone(), prev: r.prev.clone() }],
         })
         .collect();
     // A take over a change of the project names the source's head too: the two chains join.
@@ -396,17 +470,17 @@ pub fn item_diff(ours: &Side, theirs: &Side, row: &Row) -> Option<Vec<Field>> {
     Some(diff(&before, &after))
 }
 
-/// The items of General: a sync does not take those of the other standards yet (plan 3.6 PR 4).
-fn general(items: Vec<Item>) -> Vec<Item> {
-    items.into_iter().filter(|item| item.standard == library::STANDARD).collect()
+fn items_in(standard: &str, items: Vec<Item>) -> Vec<Item> {
+    items.into_iter().filter(|item| item.standard == standard).collect()
 }
 
-/// The side of the library files below the folder `dir`, with its history.
-pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
+/// The side of the library files of `standard` below the folder `dir`, with its history.
+pub fn side_of(fs: &dyn FileSystem, dir: &Path, standard: &str) -> Result<Side, String> {
     let mut files = Files::new();
     let mut times = BTreeMap::new();
-    storage::refuse_links(fs, dir, [library::DIR])?;
-    let mut stack = vec![dir.join(library::DIR)];
+    storage::refuse_links(fs, dir, [format!("{}/{standard}", library::DIR).as_str()])?;
+    // Only its own folder: a master is read once for each standard.
+    let mut stack = vec![dir.join(library::DIR).join(standard)];
     while let Some(at) = stack.pop() {
         for entry in fs.list(&at).unwrap_or_default() {
             if entry.stat.is_dir {
@@ -415,9 +489,9 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
             }
             let rel = entry.path.strip_prefix(dir).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default();
             if entry.stat.is_link {
-                super::layout::refuse_library_link(fs, dir, &rel, &library::Named::default())?;
+                super::layout::refuse_library_link(fs, dir, &rel, &library::Named::of([standard]))?;
             }
-            if !library::is_file(&rel) {
+            if library::standard_of(&rel) != Some(standard) {
                 continue;
             }
             let content = fs.read(&entry.path).map_err(|e| tr_fmt!("Cannot read {}: {}", entry.path.display(), openecraft_i18n::io_error(&e)))?;
@@ -428,7 +502,7 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
         }
     }
     let items = library::items_of(&files)?.items;
-    Ok(Side { items, history: history::library(fs, dir), times, files, pinned: BTreeSet::new() })
+    Ok(Side { standard: standard.into(), items, history: history::library(fs, dir), times, files, pinned: BTreeSet::new() })
 }
 
 /// The folder of a source given as a folder or as a file in it (a manifest).
@@ -444,26 +518,30 @@ pub fn folder_of(fs: &dyn FileSystem, path: &Path) -> Result<std::path::PathBuf,
     Ok(dir)
 }
 
-/// Both sides of a sync of the project `prj` (in the folder `folder`, none: not in one, no
+/// Both sides of a sync of the items of `standard` of the project `prj` (in the folder `folder`, none: not in one, no
 /// history) from `source` (a folder or a file in it): the source's folder, the project's side
 /// with its items as the project holds them now, and the source's side.
-pub fn sides(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path) -> Result<(std::path::PathBuf, Side, Side), String> {
+pub fn sides(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path, standard: &str) -> Result<(std::path::PathBuf, Side, Side), String> {
     let source_dir = folder_of(fs, source)?;
-    let theirs = side_of(fs, &source_dir)?;
-    Ok((source_dir, our_side(fs, prj, folder)?, theirs))
+    let theirs = side_of(fs, &source_dir, standard)?;
+    // An empty side would read as if nothing were new: a wrong folder, or a project whose items are not in files yet.
+    if !is_general(standard) && theirs.items.is_empty() && !theirs.history.items.values().flatten().any(|r| r.standard == standard) {
+        return Err(tr_fmt!("{} holds no library items of the standard {} (no folder library/{})", source_dir.display(), standard, standard));
+    }
+    Ok((source_dir, our_side(fs, prj, folder, standard)?, theirs))
 }
 
 /// The project's side of a sync: the items as the project `prj` holds them now, not as its folder
 /// was last written, with the history of the folder `folder` (none: not in one) and its pins. Made
 /// again after a take without reading the source again ([`sides`]).
-pub fn our_side(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>) -> Result<Side, String> {
+pub fn our_side(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, standard: &str) -> Result<Side, String> {
     let mut ours = match folder {
-        Some(dir) => side_of(fs, dir)?,
-        None => Side::default(),
+        Some(dir) => side_of(fs, dir, standard)?,
+        None => Side { standard: standard.into(), ..Side::default() },
     };
     let files = library::files(prj)?;
-    ours.items = general(library::items_of(&files)?.items);
-    ours.files = files.into_iter().filter(|(rel, _)| library::is_file(rel)).collect();
+    ours.items = items_in(standard, library::items_of(&files)?.items);
+    ours.files = files.into_iter().filter(|(rel, _)| library::standard_of(rel) == Some(standard)).collect();
     ours.pinned = prj.standards.revision_pins.iter().flat_map(|(kind, ids)| ids.iter().map(move |id| (kind.clone(), id.clone()))).collect();
     Ok(ours)
 }
@@ -478,10 +556,18 @@ pub struct Outcome {
 
 /// The tool `sync_library`: the project `prj` (in the folder `folder`, none: not in one, no
 /// history) synchronized from the folder `source`; `take` names further rows to take
-/// (`<kind>:<key>`, [`Row::name`]) beside those taken by default; `dry_run` takes nothing.
+/// (`<kind>:<key>`, [`Row::name`]) beside those taken by default; `dry_run` takes nothing. The items of General;
+/// [`sync_standard`] takes those of any standard.
 pub fn sync(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path, dry_run: bool, take: &[String]) -> Result<Outcome, String> {
-    let (source_dir, ours, theirs) = sides(fs, prj, folder, source)?;
-    let plan = plan(&ours, &theirs);
+    sync_standard(fs, prj, folder, source, library::STANDARD, dry_run, take, &|_, _| Vec::new())
+}
+
+/// [`sync`] of the items of `standard`; `uses` finds the items the project uses that a take moves ([`ask_for_used`]).
+#[allow(clippy::too_many_arguments)]
+pub fn sync_standard(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path, standard: &str, dry_run: bool, take: &[String], uses: Uses) -> Result<Outcome, String> {
+    let (source_dir, ours, theirs) = sides(fs, prj, folder, source, standard)?;
+    let mut plan = plan(&ours, &theirs);
+    ask_for_used(prj, &ours, &theirs, &mut plan, uses);
     let named: BTreeSet<&str> = take.iter().map(|t| t.trim()).filter(|t| !t.is_empty()).collect();
     if let Some(pinned) = named.iter().find(|n| plan.rows.iter().any(|r| r.name() == **n && r.case == Case::Pinned)) {
         return Err(tr_fmt!("{} is pinned at the project's revision: unpin it first (pin_library_revision with unpin)", pinned));
@@ -537,8 +623,8 @@ pub fn older(fs: &dyn FileSystem, dir: &Path, prj: &Project, incoming: &Project)
     if history.items.is_empty() {
         return Ok(BTreeSet::new());
     }
-    let ours = Side { items: general(library::items(prj)?.items), history, ..Side::default() };
-    let theirs = Side { items: general(library::items(incoming)?.items), ..Side::default() };
+    let ours = Side { items: items_in(library::STANDARD, library::items(prj)?.items), history, ..Side::default() };
+    let theirs = Side { items: items_in(library::STANDARD, library::items(incoming)?.items), ..Side::default() };
     Ok(plan(&ours, &theirs).rows.into_iter().filter(|r| r.case == Case::OlderInSource).map(|r| (r.kind, r.key)).collect())
 }
 

@@ -1440,8 +1440,6 @@ Items, devices, placements, connections, wires and documents in one JSON file fo
 Its label, function text and properties are those of the function; editing them here changes the function.	A felirat, a funkciószöveg és a tulajdonságok a funkcióé; itteni módosításuk a funkciót módosítja.
 Its middle band is half as wide; a wider route is an open area or several routes	Középső sávja feleakkora; a szélesebb útvonal nyílt terület vagy több útvonal
 Its middle in the floor plan of the room	Közepe a helyiség alaprajzán
-Its newer items are offered	Újabb elemeit felajánlja
-Its newer items are taken without asking	Újabb elemeit kérdés nélkül átveszi
 Its pages and subsections go to the section above	Oldalai és alszakaszai a fölötte lévő szakaszba kerülnek
 Its pages replace the pages taken out	Oldalai felváltják a kiemelt oldalakat
 Its wires take their values from the potential or the project default again	Vezetékei értékeiket ismét a potenciáltól vagy a projekt alapértékétől veszik át
