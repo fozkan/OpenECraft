@@ -260,6 +260,32 @@ impl Db {
         Ok(value.downcast::<V>().expect("two queries of one name with different types"))
     }
 
+    /// Takes `value` as the result of `q` for `arg` without running it: one kept from an earlier
+    /// run of the program whose inputs were the same (the caller knows). It counts as read from
+    /// `reads`, which must name everything the function reads, and is computed again once one of
+    /// them changes. Refused (`false`) when the query has a result already or when one of `reads`
+    /// is no input and no result up to date.
+    pub fn seed<A: StableKey + Clone + Send + Sync + 'static, V: PartialEq + Send + Sync + 'static>(&mut self, q: &Query<A, V>, arg: A, value: V, reads: &[Key]) -> bool {
+        let s = self.0.get_mut();
+        let key = Key::new(q.name, &arg);
+        if s.memos.contains_key(&key) {
+            return false;
+        }
+        let mut durability = Durability::High;
+        for read in reads {
+            let of = match s.inputs.get(read) {
+                Some(input) => Some(input.durability),
+                None => s.memos.get(read).filter(|m| m.verified_at == s.rev).map(|m| m.durability),
+            };
+            let Some(of) = of else { return false };
+            durability = durability.min(of);
+        }
+        let run_fn = q.run;
+        let run: Run = Arc::new(move |db| run_fn(db, arg.clone()).map(|v| Arc::new(v) as Value));
+        s.memos.insert(key, Memo { name: q.name, value: Arc::new(value), same: same::<V>, run, deps: reads.to_vec(), verified_at: s.rev, changed_at: s.rev, durability });
+        true
+    }
+
     /// How often the query of this name ran its function (not counting cache hits).
     pub fn recomputed(&self, name: &str) -> usize {
         self.0.borrow().counts.get(name).copied().unwrap_or(0)

@@ -1251,7 +1251,7 @@ A new run fills the *gc* column and corrects these numbers:
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else. Reached for the files: a fold names only those of the pages, fields and device rows changed (see "A fold by the touched rows" below). To find them it still compares, in memory, every page, field and device row after an operation beyond what pages hold |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
 | Open cache | Planned: the cache holds the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed. Built so far (3.27 PR 1): the stamps, one table for the split project's tracking (`Tracked`) and the project folder (`storage::stamps`): size, change time (on Unix also the inode's change time and number), BLAKE3 hash and the time of the file system at which the stamp was taken: the change time of the file a save wrote or of the file `.oecclock.tmp` a save writes into the folder and removes before it lists it, never the clock; reading a project writes nothing, so the stamps of a read have no time and the next check hashes their files. The racily clean rule is per stamp: a file whose change time is not older than its stamp's time minus the resolution (2 s when every listed time is a whole second, otherwise the coarsest of 100, 10 and 1 ms the times show) is hashed at every check until a later stamp of it is older, so a table written later cannot make it look clean. A link is stat'ed through to its target and hashed at every check (its target may lie on another file system, with another clock and resolution); one whose target is gone gets the hash `gone`, so a save counts it as changed by another program and keeps it; saves write into the target of a link. A `Tracked` keeps its stamps under `stamps`: those of a version before (SHA-256, under `files`) are compared once by SHA-256 at the next save, and a version before finds no `files` in the new form, so to it every file is unknown, never falsely its own. The project folder records its stamps in the same table. Built in 3.27 PR 2 (see "The open cache" below): JSON sections of the store form in `.cache/open-<key>.bin`; an open with every file at its stamp decodes them and still reads the graphics files and the embedded files; since 3.27 PR 3 the files changed since are read alone and replace their sections (a changed file other than a page's reads all of those files, never the pages), and since PR 4 the cache is written beside the window, also after the editor's commits (see "The open cache" below). Left open: Windows lists no inode, so a file restored with the size and time of its stamp is missed until its next change |
-| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
+| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones. Built so far (2.11): the page scans per page and the findings of the built-in checks for the project as a whole ([below](#the-results-cache-roadmap-211)) |
 | Indexes at open | The in-memory indexes the engine needs are named and kept in the open cache with the model, so an open does not scan every record: links back to their source, objects made by a generator, finding states by key, library keys, and the last change of each object and page (revision, author, time), derived from `history/` and the journal rather than stored in the files |
 | Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported. On tablets and phones this is required, not only faster: memory, not time, is the limit there |
 | Shared pages | Pages and record groups are shared, not copied (`Arc` with copy on write), between the project, the undo history, the inputs of the queries, snapshots and the writer, so a page is held once in memory and a snapshot costs no copy |
@@ -1482,6 +1482,42 @@ so the order of magnitude only). The parts of a fold are those of `cargo bench -
 
 At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small. A Save
 takes the same one copy; its fold and its comparison of every file are written by the job (not measured apart).
+
+### The results cache (roadmap 2.11)
+
+A project folder keeps results of its analysis in `.cache/results/results-<key>.bin` (`store/results`), so the next
+open does not compute them again:
+
+- The file is one of the open cache: the same header (build ID, layouts, canonical path of the folder), the hash keyed
+  by a secret of the user, one file per user, written by the same writer beside the window. A build without a build ID
+  has none, nor has a folder read without editing it, or one in the browser. A cache that is damaged, or of another
+  build, user or folder, is a miss, never an error, and is written anew.
+- Every result is named by the BLAKE3 hash of what it was made of (`results::Keys`), so there is nothing to
+  invalidate: a changed input asks for another name. The content is hashed, not the files: the project analysed may
+  hold edits of the journal that no file has yet. The language, the settings of the computer and its system
+  dictionary are part of every name.
+- **Page scans** (what the netlists read of a page), by the page and the symbols of the project. The bottom terminals
+  of terminal blocks, the one input that may be on another page, are kept with the scan and compared. A reopen scans
+  the changed pages only; the netlists are joined from the scans.
+- **Findings of the built-in checks** (`Check::stored`), before the settings of the checks apply, by the whole project
+  with its drawings and revisions. Checks follow nets, parts and texts across pages, so no part of the project is
+  known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
+  the panel layout check and the lighting checks. The checks of the simulation are not (they read the models plugins
+  register), and that of an external plugin never is: its code may read anything.
+- The session takes results when it opens a project (`openecraft_session`, module `results`). They become results of
+  the query databases as if they had been computed, so an edit afterwards recomputes what it would have.
+- The session writes results after the open, and after edits when the project is closed or another replaces it
+  (`results_write`), so the first open after an edited session takes them too. Written is only what is known to be of
+  the project in the folder: the checks of the last commit are done, on its own 3D routing and without an open edit,
+  and the commit is folded into the files. Otherwise, and after a crash, the results before stay and the next open runs
+  the checks again. A session keeps nothing more until its next open once the settings, the system dictionary or the
+  language changed, or another program changed a drawing: its queries may hold findings from before.
+
+Measured with the generated 2,000-page project (release build, a shared machine), from the project read to its
+analysis and findings: 84 s without the results, 4.8 s with them, and 87 s with one page changed, whose scan is then the
+only one made but every check runs. The cache file has 9 MB. Most of the checks is the readability check; the page
+scans are 0.6 to 0.8 s of the analysis, hashing the project takes 0.1 to 0.2 s. Building the page index takes 0.15 s, about what hashing the pages costs, so it is not stored. Not stored
+yet: the connections, the wiring and the 3D routing.
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

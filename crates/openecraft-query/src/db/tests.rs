@@ -436,3 +436,31 @@ fn incremental_with_removals_equals_a_fresh_database() {
         assert_eq!((db.inputs(), db.memos()), (fresh.inputs(), fresh.memos()));
     }
 }
+
+/// A result kept from an earlier run is not computed until something it read changes.
+#[test]
+fn a_seeded_result_is_taken_until_a_read_changes() {
+    let mut db = db_ab();
+    let reads = [Key::new("a", &()), Key::new("b", &())];
+    assert!(db.seed(&SUM, 0, 3, &reads));
+    assert!(!db.seed(&SUM, 0, 9, &reads), "a result there stays");
+    assert_eq!((*db.get(&SUM, 0).unwrap(), db.recomputed("sum")), (3, 0));
+    db.set_input("c", &(), 7u64, LOW);
+    assert_eq!((*db.get(&SUM, 0).unwrap(), db.recomputed("sum")), (3, 0));
+    db.set_input("a", &(), 4u64, LOW);
+    assert_eq!((*db.get(&SUM, 0).unwrap(), db.recomputed("sum")), (6, 1));
+}
+
+/// A seed names reads the database has; another is refused, and the query runs.
+#[test]
+fn a_seed_with_an_unknown_or_outdated_read_is_refused() {
+    let mut db = db_ab();
+    assert!(!db.seed(&PARITY, 0, 1, &[Key::new("sum", &0u64)]), "no such result yet");
+    assert_eq!(*db.get(&SUM, 0).unwrap(), 3);
+    db.set_input("a", &(), 2u64, LOW);
+    assert!(!db.seed(&PARITY, 0, 1, &[Key::new("sum", &0u64)]), "of an earlier revision");
+    assert_eq!(*db.get(&SUM, 0).unwrap(), 4);
+    assert!(db.seed(&PARITY, 0, 0, &[Key::new("sum", &0u64)]));
+    db.set_input("a", &(), 3u64, LOW);
+    assert_eq!((*db.get(&PARITY, 0).unwrap(), db.recomputed("parity")), (1, 1));
+}

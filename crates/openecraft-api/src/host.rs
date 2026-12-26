@@ -1427,10 +1427,11 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
     if cancelled() {
         return None;
     }
-    let queries = queries.map(|q| {
+    let mut queries = queries;
+    if let Some(q) = &mut queries {
         q.prepare(checks.iter().copied(), prj, an);
-        &*q
-    });
+    }
+    let asked = queries.as_deref();
     // Once a check saw the cancel, the others do not ask again.
     let stopped = std::sync::atomic::AtomicBool::new(false);
     let found = openecraft_core::frame::with_column_offsets(prj, || openecraft_core::analysis::par_map(&checks, |c| {
@@ -1439,7 +1440,7 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             return None;
         }
         let (found, ended) = cancel::until(cancelled, || {
-            let kept = queries.and_then(|q| q.ask(c, prj, an));
+            let kept = asked.and_then(|q| q.ask(c, prj, an));
             // A check that was ended is not run again.
             if cancel::seen() {
                 return Vec::new();
@@ -1456,6 +1457,10 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
         Some(found)
     }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
+    if let Some(q) = queries {
+        // One that failed is asked again at the next open.
+        q.note(checks.iter().copied().zip(&found).filter(|(_, found)| !found.iter().any(is_failure)));
+    }
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
         issues.into_iter().map(|mut i| {
             i.check = c.name.clone();

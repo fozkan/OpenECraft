@@ -1154,11 +1154,7 @@ impl ProjectFolder {
     /// read to edit ([`ProjectFolder::load`]: a reader never writes the cache) and for one of
     /// an older layout. Whether a cache was written.
     pub fn refresh_cache(&self) -> Option<cache::Write> {
-        let context = self.cache.context()?;
-        let read = SEEN.lock().is_ok_and(|all| all.contains_key(&self.key()));
-        if !read || self.manifest.layout != FOLDER_LAYOUT {
-            return None;
-        }
+        let context = self.cache_context()?;
         let mut folder = self.clone();
         // The cache of the user of the commit, also on a thread that has no context given.
         folder.cache = CacheFor::Given(context);
@@ -1181,6 +1177,14 @@ impl ProjectFolder {
             read?;
             kept.run_kept(stop)
         }))
+    }
+
+    /// The context of the caches this process may write into the folder: none without a cache,
+    /// for a folder it did not read to edit and for one of an older layout.
+    fn cache_context(&self) -> Option<Context> {
+        let context = self.cache.context()?;
+        let read = SEEN.lock().is_ok_and(|all| all.contains_key(&self.key()));
+        (read && self.manifest.layout == FOLDER_LAYOUT).then_some(context)
     }
 
     /// The project of the files, the files seen and their sections for the open cache
@@ -2931,6 +2935,12 @@ impl ProjectFolderStore {
     /// manifest again: kept by a session for the close.
     pub fn cache_refresh(&self) -> CacheRefresh {
         CacheRefresh(self.folder.clone())
+    }
+
+    /// Where the results of the analysis of the project are kept in the folder
+    /// ([`super::results`]); none where [`ProjectFolderStore::cache_write`] has none.
+    pub fn results(&self) -> Option<super::results::Place> {
+        Some(super::results::Place::new(self.folder.fs.clone(), self.folder.dir(), self.folder.cache_context()?))
     }
 
     /// [`ProjectStore::commit_counted`] of a fold of the operation journal: the files and

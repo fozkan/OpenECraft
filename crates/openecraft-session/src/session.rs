@@ -424,6 +424,8 @@ pub struct Session {
     /// handed over by a later commit, when the project goes to another file or is closed,
     /// or at the close; with the file name of the folder.
     cache_due: Option<(String, layout::CacheRefresh)>,
+    /// What the results cache of the folder gets when the project leaves it (roadmap 2.11).
+    results: crate::results::Later,
     /// Who writes the open cache of the folder: none, the writer of the process (tests: a
     /// held one).
     pub cache_writer: Option<cache::Writer>,
@@ -602,6 +604,8 @@ struct Checked {
     queries: CheckQueries,
     rev: u64,
     lang: openecraft_i18n::Lang,
+    /// For the results cache; none for a run that was cancelled.
+    noted: Option<crate::results::Noted>,
 }
 
 /// The analysis a worker built beside the window for the history revision `rev` in the language
@@ -615,6 +619,8 @@ struct Rebuilt {
     shape: u64,
     /// The project, the queries and the routing of the state it was built from, for the checks.
     snapshot: Snapshot3,
+    /// The project was the committed one ([`Session::all_committed`]).
+    committed: bool,
     /// The tables of the reports the views showed ([`Session::report`]), made with it.
     tables: Vec<(ReportId, Arc<Table>)>,
 }
@@ -659,9 +665,13 @@ const STARTED: Progress = Progress { step: Step::Netlists, done: 0, total: 0 };
 /// Milliseconds between two writes of the open cache of a project folder after commits.
 const CACHE_EVERY: u64 = 60_000;
 
+/// A finished analysis with its queries, and what the checks read besides the project
+/// (`results::around`; none when it changed meanwhile).
+type Analysed = (Analysis, QueryDb, Option<String>);
+
 struct Built {
     progress: Progress,
-    result: Option<Result<(Analysis, QueryDb), ()>>,
+    result: Option<Result<Analysed, ()>>,
 }
 
 /// For a split project: its files as they are now. (A project folder keeps what it
@@ -806,6 +816,7 @@ impl Session {
             undecided: false,
             cache_written: None,
             cache_due: None,
+            results: Default::default(),
             cache_writer: None,
             writer: editor_writer(),
             replaced: true,
@@ -884,6 +895,7 @@ impl Session {
                 prj = loaded.project;
             }
         }
+        self.hand_over_results();
         let replayed = replay_journal(&fs.clone().unwrap_or_else(openecraft_core::fsys::native), file_name.as_deref(), &mut prj);
         prj.normalize();
         openecraft_core::line::migrate(&mut prj);
@@ -933,6 +945,7 @@ impl Session {
         }
         self.replaced = true;
         self.cache_rev = None;
+        self.results = Default::default();
         self.opening = None;
         self.checking.cancel(&());
         self.checks_wanted = None;
@@ -1385,10 +1398,36 @@ impl Session {
     }
 
     /// The project is closed (its window, the session dropped): the write of the open cache
-    /// its commits left due is handed to the writer.
+    /// its commits left due is handed to the writer, and that of the results cache.
     pub fn close_cache(&mut self) {
         self.finish_fold();
         self.hand_over_cache();
+        self.hand_over_results();
+    }
+
+    /// Hands the write of the results of the project as its folder holds it to the writer.
+    fn hand_over_results(&mut self) {
+        if let Some(write) = self.results_write() {
+            cache::submit_to(self.cache_writer.as_ref(), write);
+        }
+        self.results.rebuilt();
+    }
+
+    /// The write of the results of the edited project (roadmap 2.11), when its checks are done
+    /// and its folder holds it: the next open then takes them. None after an open without an
+    /// edit, which wrote its own.
+    fn results_write(&self) -> Option<cache::Write> {
+        let rev = self.history.rev;
+        if !self.results.holds(rev) || self.cache_rev != Some(rev) || self.unfolded() || self.in_folder() != Some(self.history.state()) {
+            return None;
+        }
+        let place = self.folder(self.stored_at.as_deref()?).ok()?.results()?;
+        self.results.write(place, self.history.committed().clone(), self.cache.clone(), self.drawings.clone()?)
+    }
+
+    /// The project is the committed one: no edit is open.
+    fn all_committed(&self) -> bool {
+        self.prj.open.is_empty() && self.prj.writes() == self.committed_writes
     }
 
     /// Hands the write of the open cache a commit left due to the writer.
@@ -1399,11 +1438,15 @@ impl Session {
     }
 
     /// The write of the open cache of the folder at the close of the project, when a commit
-    /// wrote the folder since its cache was last handed over; none without a folder. Reads
-    /// no file: the folder is the one of the commit. Run it beside the window
+    /// wrote the folder since its cache was last handed over, and that of its results cache
+    /// when the project was checked since an edit; none without a folder. Run it beside the window
     /// ([`cache::Write::run`]): it is the last, and stops the writes before it.
     pub fn closing_cache_write(&self) -> Option<cache::Write> {
-        self.cache_due.as_ref()?.1.write()
+        let open = self.cache_due.as_ref().and_then(|(_, due)| due.write());
+        match (open, self.results_write()) {
+            (Some(open), Some(results)) => Some(open.and(results)),
+            (open, results) => open.or(results),
+        }
     }
 
     /// The project is saved per operation: it has a folder.
@@ -2449,6 +2492,8 @@ impl Session {
         }
         let changed = drawings.take_changed().len();
         if changed > 0 {
+            // The checks may have read the drawings before.
+            self.results = Default::default();
             self.drawings_changed.push(openecraft_i18n::tr_fmt!("Another program changed the drawings of {} pages since the project was opened: they are shown as their files are now", changed));
         }
     }
@@ -2710,6 +2755,8 @@ impl Session {
     fn rebuild_here(&mut self, plugins: &Plugins, lang: openecraft_i18n::Lang, runner: Option<&Runner>) {
         self.rebuilding.cancel(&());
         self.rebuilding_for = None;
+        self.results.rebuilt();
+        let committed = self.all_committed();
         // The queries take what the edits since their last build changed, not the whole project.
         if let Some(rev) = self.cache_rev {
             self.cache.set_changes(self.history.changes_since(rev));
@@ -2728,7 +2775,9 @@ impl Session {
                 }
             }
             None => {
+                let watch = crate::results::watch(&mut self.cache);
                 self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports_of(&self.prj), |p, a, q| plugins.check_in(q, p, a), &|_| {});
+                self.results.checked(self.history.rev, watch.end(&mut self.cache, committed && !self.analysis.routes_pending));
                 self.issues_of = Some((self.history.rev, lang));
             }
             Some(runner) => {
@@ -2738,7 +2787,7 @@ impl Session {
                 let mut queries = self.cache.clone();
                 queries.set_changes(openecraft_core::changes::ChangeSet::default());
                 let snapshot = (self.prj.clone(), queries, Some(self.analysis.routing.clone()));
-                self.check_beside(runner, plugins, snapshot, lang);
+                self.check_beside(runner, plugins, snapshot, committed, lang);
             }
         }
         self.analysis_rev = self.history.rev;
@@ -2790,6 +2839,8 @@ impl Session {
             self.issues_of = None;
         }
         self.stale = false;
+        self.results.rebuilt();
+        let committed = self.all_committed();
         // The checks of the analysis before read a state that is gone.
         self.checking.cancel(&());
         let mut queries = self.cache.clone();
@@ -2827,7 +2878,7 @@ impl Session {
                     let routing = Some(analysis.routing.clone());
                     // The tables the views show are made here, so that they find them when the analysis is shown.
                     let tables = wanted.into_iter().take_while(|_| !ctx.cancelled()).filter_map(|id| analysis.report(&prj, id).map(|t| (id, t))).collect();
-                    Some(Rebuilt { analysis, cache: queries, rev, lang, shape, snapshot: (prj, for_checks, routing), tables })
+                    Some(Rebuilt { analysis, cache: queries, rev, lang, shape, snapshot: (prj, for_checks, routing), committed, tables })
                 })
             }));
             match built {
@@ -2885,7 +2936,7 @@ impl Session {
                             self.route_in_background();
                         }
                         if let Some(runner) = self.runner.clone() {
-                            self.check_beside(&runner, plugins, r.snapshot, r.lang);
+                            self.check_beside(&runner, plugins, r.snapshot, r.committed, r.lang);
                         }
                     }
                 }
@@ -3166,6 +3217,8 @@ impl Session {
 
     /// Runs the checks of the analysis shown here.
     fn check_here(&mut self, plugins: &Plugins) {
+        // A way out after a failure: nothing of it is kept.
+        self.results = Default::default();
         let mut issues = plugins.check_in(self.cache.checks_mut(), &self.prj, &self.analysis);
         issues.sort_by_key(|i| i.severity);
         self.analysis.issues = issues;
@@ -3196,12 +3249,12 @@ impl Session {
     /// Starts the checks of the analysis just built (its reports are those of the project) on `snapshot` (the project, the queries and the routing
     /// of the state before as the analysis took them), for the revision and language of now. They
     /// cancel the checks of the analysis before and stop at their own next check once cancelled
-    /// (a newer revision).
-    fn check_beside(&mut self, runner: &Runner, plugins: &Plugins, snapshot: (Project, QueryDb, Option<openecraft_core::routing3d::Routing>), lang: openecraft_i18n::Lang) {
+    /// (a newer revision). `committed`: the project is the committed one.
+    fn check_beside(&mut self, runner: &Runner, plugins: &Plugins, snapshot: Snapshot3, committed: bool, lang: openecraft_i18n::Lang) {
         let (prj, mut cache, before) = snapshot;
         let (checks, reports, rev) = (plugins.checks().cloned().collect::<Vec<Check>>(), self.analysis.reports().to_vec(), self.history.rev);
         let job = move |ctx: &Ctx| {
-            let mut checked = Checked { issues: Vec::new(), queries: CheckQueries::default(), rev, lang };
+            let mut checked = Checked { issues: Vec::new(), queries: CheckQueries::default(), rev, lang, noted: None };
             openecraft_i18n::with_lang(lang, || {
                 if ctx.cancelled() {
                     return;
@@ -3211,9 +3264,11 @@ impl Session {
                     return;
                 }
                 let cancelled = || ctx.cancelled();
+                let watch = crate::results::watch(&mut cache);
                 let Some(mut issues) = openecraft_api::run_checks_until(cache.checks_mut(), &checks, &prj, &an, &cancelled) else { return };
                 issues.sort_by_key(|i| i.severity);
                 checked.issues = issues;
+                checked.noted = Some(watch.end(&mut cache, committed && !an.routes_pending));
                 checked.queries = std::mem::take(cache.checks_mut());
             });
             checked
@@ -3229,6 +3284,9 @@ impl Session {
             match outcome {
                 Outcome::Done(c) => {
                     *self.cache.checks_mut() = c.queries;
+                    if let Some(noted) = c.noted {
+                        self.results.checked(c.rev, noted);
+                    }
                     if c.rev == self.analysis_rev && c.lang == self.analysis_lang {
                         self.analysis.issues = c.issues;
                         self.issues_of = Some((c.rev, c.lang));
@@ -3341,6 +3399,11 @@ impl Session {
         let prj = self.prj.clone();
         let drawn = plugin_reports_drawn(&self.prj, self.page, &[]);
         let mut cache = std::mem::take(&mut self.cache);
+        // The results kept in the project folder (roadmap 2.11), read and written by the job; those
+        // of the project after its edits are written when it leaves the folder (`results_write`). A
+        // folder of the browser has none, and is not read for it.
+        let place = self.stored_at.as_deref().filter(|_| self.fs.is_none()).and_then(|m| self.folder(m).ok()).and_then(|folder| folder.results());
+        let writer = self.cache_writer.clone();
         self.cache_rev = None;
         self.checking.cancel(&());
         self.rebuilding.cancel(&());
@@ -3355,9 +3418,15 @@ impl Session {
                 };
                 let built = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     openecraft_i18n::with_lang(lang, || {
+                        let around = crate::results::around();
+                        let kept = place.and_then(|place| crate::results::adopt(place, &prj, &mut cache));
                         let mut an = analyse(&prj, &mut cache, None, reports.of(&prj), |p, a, q| openecraft_api::run_checks_in(q, &checks, p, a), &progress);
+                        if let Some(write) = kept.and_then(|kept| kept.keep(&mut cache)) {
+                            cache::submit_to(writer.as_ref(), write);
+                        }
                         make_tables(&mut an, &prj, &drawn, || false);
-                        (an, cache)
+                        let around = (around == crate::results::around()).then_some(around);
+                        (an, cache, around)
                     })
                 }));
                 if let Ok(mut b) = shared.lock() {
@@ -3388,8 +3457,9 @@ impl Session {
         let (rev, lang, checks_elsewhere) = (o.rev, o.lang, o.checks_elsewhere);
         self.opening = None;
         match result {
-            Ok((analysis, cache)) => {
+            Ok((analysis, cache, around)) => {
                 self.cache = cache;
+                self.results = crate::results::Later::opened(around);
                 self.cache_rev = Some(rev);
                 if rev == self.history.rev && lang == openecraft_i18n::lang() {
                     self.analysis = analysis;

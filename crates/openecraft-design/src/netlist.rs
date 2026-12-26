@@ -106,7 +106,7 @@ impl Uf {
 /// wires and by the bridges inside symbols. It depends only on the page and the symbol
 /// definitions, so the `page_scan` query keeps it while both stay the same.
 /// A connection point on a pin view.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 struct ShownPin {
     /// (device, designation)
     key: (String, String),
@@ -190,7 +190,7 @@ pub fn block_bases(prj: &Project) -> BlockBases {
     out
 }
 
-#[derive(Clone, Default, PartialEq)]
+#[derive(Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 struct PageScan {
     /// Groups of connected points on the page (local nodes `0..nodes`).
     nodes: usize,
