@@ -10,9 +10,10 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_plugin_trust::answers::{self, Answer};
 use openecraft_plugin_trust::files::Files;
 use openecraft_plugin_trust::signature::{self, SecretKey};
-use openecraft_plugin_trust::Trust;
+use openecraft_plugin_trust::{Company, Trust};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 pub static TOOLS: &[Tool] = &[Tool {
     name: "plugins",
@@ -108,11 +109,20 @@ fn by_the_user(s: &Session) -> Result<(), String> {
     Ok(())
 }
 
-/// The answers of the user; those of a file that cannot be read are missing, so its plugins ask.
+/// What the company chose; nothing, with why, of a file that cannot be read.
+fn company_of(s: &Session) -> (Company, Option<String>) {
+    match s.company_plugins.as_deref().map_or(Ok(Company::default()), Company::read) {
+        Ok(company) => (company, None),
+        Err(e) => (Company::default(), Some(e)),
+    }
+}
+
+/// What the company chose and the answers of the user; those of a file that cannot be read are missing, so its plugins ask.
 fn trust_of(s: &Session) -> (Trust, Option<String>) {
     let read = s.trusted_plugins.as_deref().map_or(Ok(Vec::new()), answers::read);
     let error = read.as_ref().err().cloned();
-    (Trust { answers: answers::by_digest(&read.unwrap_or_default()), ..Default::default() }, error)
+    let trust = Trust { answers: answers::by_digest(&read.unwrap_or_default()), ..Default::default() };
+    (company_of(s).0.with(trust), error)
 }
 
 /// The folders whose plugins need an answer of the user.
@@ -120,29 +130,41 @@ fn folders(s: &Session) -> Vec<PathBuf> {
     s.plugin_folders.iter().cloned().chain(s.plugins_dir.clone().filter(|d| d.is_dir())).collect()
 }
 
-/// Loads the external plugins the user trusts, and those of the folder `named` in the command itself, which is the answer
-/// for this run. What to tell the user: errors, and once for each plugin nobody answered for.
-pub fn load(s: &mut Session, named: Option<&Path>) -> Vec<String> {
+/// Installs what the company chose, then loads the external plugins it or the user trusts, and those of the folder `named` in
+/// the command itself, which is the answer for this run. What to tell the user: errors, and once for each plugin nobody
+/// answered for. `patience`: how long to wait for a source of the company, none for as long as an installation may take.
+pub fn load(s: &mut Session, named: Option<&Path>, patience: Option<Duration>) -> Vec<String> {
+    let (company, unread) = company_of(s);
+    let mut notes: Vec<String> = unread.into_iter().collect();
+    if let (false, Ok(installer)) = (company.plugins.is_empty(), installer(s)) {
+        let installer = match patience {
+            Some(patience) => installer.within(patience),
+            None => installer,
+        };
+        notes.extend(company.install(&installer).notes);
+    }
     let (trust, error) = trust_of(s);
     for dir in folders(s) {
         s.plugins.load_dir(&dir, &trust);
     }
     if let Some(dir) = named {
-        s.plugins.load_dir(dir, &Trust::signatures_only());
+        s.plugins.load_dir(dir, &company.with(Trust::signatures_only()));
     }
     let asks = s.plugins.held_plugins.iter().filter(|h| !h.question.declined).map(|h| {
         let id = brief(&h.plugin.info.id);
         tr_fmt!("The plugin {} in {} is not loaded, because you have not said yet whether you trust it: openecraft-cli plugin trust {}", id, one_line(&h.plugin.dir.display().to_string()), id)
     });
-    error.into_iter().chain(s.plugins.errors.iter().cloned()).chain(asks).collect()
+    notes.extend(error.into_iter().chain(s.plugins.errors.iter().cloned()).chain(asks));
+    notes
 }
 
-/// What an agent must not write: a plugin of the folders loaded, and the answers of the user.
+/// What an agent must not write: a plugin of the folders loaded, the answers of the user, what the company chose and
+/// the plugins the editor keeps.
 pub fn kept_from_agents(s: &Session, named: Option<&Path>) -> crate::mcp::Limits {
     let mut plugins: Vec<PathBuf> = s.plugins_dir.clone().into_iter().chain(s.plugin_folders.iter().cloned()).chain(named.map(Path::to_path_buf)).collect();
     // A plugin linked into one of the folders lies elsewhere.
     plugins.extend(plugins.clone().iter().filter_map(|d| openecraft_api::plugin_dirs(d).ok()).flatten());
-    crate::mcp::Limits { root: None, plugins, answers: s.trusted_plugins.clone() }
+    crate::mcp::Limits { root: None, plugins, answers: s.trusted_plugins.iter().chain(&s.company_plugins).chain(&s.editor_plugins).cloned().collect() }
 }
 
 /// A plugin as `plugin_trust` shows it, without starting it.
@@ -152,6 +174,8 @@ struct Look {
     state: &'static str,
     digest: Option<String>,
     signed_by: Option<String>,
+    /// An answer of the user changes nothing.
+    by_company: bool,
     error: Option<String>,
 }
 
@@ -166,7 +190,8 @@ fn look(trust: &Trust, dir: &Path) -> Result<Look, String> {
         Verdict::Ask(_) => ("unanswered", None),
         Verdict::Refuse(e) => ("refused", Some(e)),
     };
-    Ok(Look { plugin, state, digest, signed_by, error })
+    let by_company = trust.decided_by_company(&plugin.info.id, dir);
+    Ok(Look { plugin, state, digest, signed_by, by_company, error })
 }
 
 fn plugin_trust(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -177,7 +202,8 @@ fn plugin_trust(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(e) = error {
         return Err(e);
     }
-    let (mut found, mut errors) = (Vec::new(), Vec::new());
+    // Why a plugin of the company asks like others.
+    let (mut found, mut errors) = (Vec::new(), company_of(s).1.into_iter().collect::<Vec<String>>());
     for dir in folders(s) {
         let dirs = openecraft_api::plugin_dirs(&dir).unwrap_or_else(|e| {
             errors.push(e);
@@ -208,6 +234,9 @@ fn plugin_trust(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(e) = &l.error {
         return Err(e.clone());
     }
+    if l.by_company {
+        return Err(coded(ErrorKind::Refused, tr("Your company decides about this plugin: your answer would change nothing").to_string()));
+    }
     let path = s.trusted_plugins.as_ref().ok_or_else(|| tr("No data folder on this computer to keep the answer in").to_string())?;
     let (id, trusted) = (brief(&l.plugin.info.id), !a.flag("decline"));
     answers::keep(path, Answer { digest: l.digest.clone().unwrap_or_default(), trusted, id: id.clone(), version: brief(&l.plugin.info.version) })?;
@@ -230,8 +259,12 @@ fn question(l: &Look, source: Option<String>) -> Value {
         "digest": l.digest,
         "trust": l.state,
     });
+    if l.by_company {
+        v["decided_by_company"] = json!(true);
+    }
     match (&l.error, &l.digest) {
         (Some(e), _) => v["error"] = json!(e),
+        _ if l.by_company => {}
         (None, Some(digest)) if l.state != "trusted" => v["to_trust_it"] = json!(format!("openecraft-cli plugin trust {id} --digest {digest}")),
         (None, Some(digest)) => v["to_withdraw_it"] = json!(format!("openecraft-cli plugin trust {id} --digest {digest} --decline")),
         _ => {}

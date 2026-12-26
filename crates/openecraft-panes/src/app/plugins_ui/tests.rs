@@ -219,7 +219,7 @@ impl Place {
         let store = self.store();
         store.load(&egui::Context::default(), ARCHIVES_KEY);
         let kept = store.poll().and_then(|(_, kept)| kept).unwrap();
-        openecraft_core::zip::read_zip(&kept).unwrap().into_iter().map(|(name, _)| name).collect()
+        openecraft_core::zip::read_zip(&kept).unwrap().into_iter().map(|(name, _)| name).filter(|name| name != ANSWERS).collect()
     }
 }
 
@@ -366,4 +366,93 @@ fn a_plugin_from_a_file_is_asked_about_before_it_loads_and_a_no_keeps_nothing() 
     let other: Vec<(&str, &[u8])> = files.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect();
     assert_eq!(st.choose_file(&mut plugins, "sample-2.zip", zip_of(&other)), Ok(None));
     assert!(st.choose_file(&mut plugins, "broken.zip", b"broken".to_vec()).is_err() && st.asked_file().is_none());
+}
+
+#[test]
+fn a_file_of_a_plugin_the_company_chose_loads_unasked_and_another_version_not_even_after_a_yes() {
+    use openecraft_plugin_trust::company::{Chosen, Company};
+    let place = Place::new("wasm-company");
+    let folder = Place::new("wasm-company-files");
+    std::fs::create_dir_all(&folder.0).unwrap();
+    for (name, data) in openecraft_core::zip::read_zip(&sample_archive()).unwrap() {
+        std::fs::write(folder.0.join(name), data).unwrap();
+    }
+    let digest = openecraft_plugin_trust::files::Files::read(&folder.0).unwrap().digest().to_string();
+    let session = |digest: Option<String>| {
+        let plugins = digest.map(|d| Chosen { id: "wasm_sample".into(), digest: Some(d), ..Default::default() }).into_iter().collect();
+        let asks = trust::Asks::in_file(None).with_company(Company { plugins, keys: Vec::new() });
+        let mut st = PluginsUi::default().with_asks(asks).with_store(place.store(), &egui::Context::default(), Vec::new());
+        let mut plugins = Plugins::new(Vec::<String>::new());
+        st.load_kept(&mut plugins);
+        (st, plugins)
+    };
+    // The user said yes before the company chose another version: the kept archive does not load, nor does the file.
+    let (mut st, mut plugins) = session(None);
+    assert_eq!(st.choose_file(&mut plugins, "sample.zip", sample_archive()), Ok(None));
+    assert!(st.answer_file(&mut plugins, true).unwrap().1.is_ok());
+    let (mut st, mut plugins) = session(Some("0".repeat(64)));
+    assert!(!is_loaded(&plugins) && st.not_loaded.len() == 1);
+    assert!(st.choose_file(&mut plugins, "sample.zip", sample_archive()).is_err() && st.asked_file().is_none() && !is_loaded(&plugins));
+    st.remove_not_loaded(&plugins, "wasm_sample");
+    // The one it chose, unsigned.
+    let (mut st, mut plugins) = session(Some(digest));
+    assert_eq!(st.choose_file(&mut plugins, "sample.zip", sample_archive()), Ok(Some("wasm_sample".to_string())));
+    assert!(is_loaded(&plugins) && st.asked_file().is_none());
+}
+
+#[test]
+fn a_kept_plugin_whose_key_was_withdrawn_asks_and_does_not_run() {
+    use openecraft_plugin_trust::company::Company;
+    use openecraft_plugin_trust::signature::{sign, SecretKey};
+    let (place, folder) = (Place::new("wasm-withdrawn"), Place::new("wasm-withdrawn-files"));
+    std::fs::create_dir_all(&folder.0).unwrap();
+    for (name, data) in openecraft_core::zip::read_zip(&sample_archive()).unwrap() {
+        std::fs::write(folder.0.join(name), data).unwrap();
+    }
+    // A key of this test only.
+    let key = SecretKey::new([7; 32]);
+    sign(&folder.0, &key).unwrap();
+    let files: Vec<(String, Vec<u8>)> = ["plugin.json", "wasm_sample.wasm", "plugin.sig.json"].iter().map(|n| (n.to_string(), std::fs::read(folder.0.join(n)).unwrap())).collect();
+    let signed = zip_of(&files.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect::<Vec<_>>());
+    let start = |keys: Vec<_>, disabled: &[&str]| {
+        let asks = trust::Asks::in_file(None).with_company(Company { plugins: Vec::new(), keys });
+        let mut st = PluginsUi::default().with_asks(asks).with_store(place.store(), &egui::Context::default(), disabled.iter().map(|d| d.to_string()).collect());
+        let mut plugins = Plugins::new(Vec::<String>::new());
+        st.load_kept(&mut plugins);
+        (st, plugins)
+    };
+    let (mut st, mut plugins) = start(vec![key.public()], &[]);
+    assert_eq!(st.choose_file(&mut plugins, "signed.zip", signed.clone()), Ok(Some("wasm_sample".to_string())), "unasked");
+    assert!(is_loaded(&start(vec![key.public()], &[]).1), "as long as the key is trusted");
+
+    // Withdrawn between two starts: it asks, and a no keeps it without running it.
+    let (mut st, mut plugins) = start(Vec::new(), &["wasm_sample"]);
+    assert!(!is_loaded(&plugins) && matches!(st.asked_file().unwrap().archive.signature, Signature::Unknown(_)));
+    assert_eq!(st.disabled(&plugins), ["wasm_sample"]);
+    assert!(st.answer_file(&mut plugins, false).is_none() && st.asked_file().is_none() && !is_loaded(&plugins));
+    assert_eq!(place.names(), ["wasm_sample"]);
+    // Asked again at the next start; a yes holds from then on, and it stays switched off.
+    let (mut st, mut plugins) = start(Vec::new(), &["wasm_sample"]);
+    assert!(!is_loaded(&plugins) && st.asked_file().is_some());
+    assert_eq!(st.answer_file(&mut plugins, true), Some(("wasm_sample".to_string(), Ok("wasm_sample".to_string()))));
+    assert_eq!((st.disabled(&plugins), st.not_loaded.len()), (vec!["wasm_sample".to_string()], 0));
+    let (mut st, mut plugins) = start(Vec::new(), &[]);
+    assert!(is_loaded(&plugins) && st.asked_file().is_none());
+    // Taken out, the answer goes with it.
+    st.remove_file(&mut plugins, "wasm_sample");
+    assert_eq!(st.choose_file(&mut plugins, "signed.zip", signed), Ok(None));
+}
+
+#[test]
+fn a_kept_plugin_the_company_no_longer_names_asks_and_one_from_before_answers_were_kept_does_not() {
+    let place = Place::new("wasm-answers");
+    place.write(zip_of(&[("wasm_sample", &sample_archive())]));
+    let (st, plugins) = place.session(&[]);
+    assert!(is_loaded(&plugins) && st.asked_file().is_none(), "the user said yes before the update");
+    // Kept without an answer, as after the company chose it by its digest; broken answers are none.
+    for answers in [&b"{}"[..], b"broken"] {
+        place.write(zip_of(&[("wasm_sample", &sample_archive()), (ANSWERS, answers)]));
+        let (st, plugins) = place.session(&[]);
+        assert!(!is_loaded(&plugins) && st.asked_file().is_some_and(|a| a.info.id == "wasm_sample"));
+    }
 }

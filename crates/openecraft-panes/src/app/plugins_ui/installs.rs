@@ -8,6 +8,7 @@ use openecraft_api::trust::candidate;
 use openecraft_api::install::{Installed, Installer};
 use openecraft_api::{Origin, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
+use openecraft_plugin_trust::company::{Company, Outcome};
 use openecraft_ui::ui_kit::{card, card_header, chip, row_from_right};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -23,6 +24,8 @@ pub enum Step {
     Uninstall(String),
     /// Starts a plugin installed in this session.
     Load(String),
+    /// Installs what the company chose.
+    Company(Company),
 }
 
 /// Shown in the empty field of the source.
@@ -36,6 +39,7 @@ enum Done {
     Checked(Newer),
     Updated(String, Option<Installed>),
     Removed(Installed),
+    Company(Outcome),
 }
 
 struct Row {
@@ -62,6 +66,8 @@ pub struct Installs {
     asked: Option<String>,
     job: Option<Job<Result<Done, String>>>,
     message: Option<Result<String, String>>,
+    /// Why plugins the company chose are not installed, until it was told.
+    notes: Vec<String>,
 }
 
 impl Default for Installs {
@@ -78,7 +84,7 @@ fn download(url: &str) -> Result<Vec<u8>, String> {
     Ok(answer.bytes)
 }
 
-fn run(installer: &Installer, step: Step, source: &str) -> Result<Done, String> {
+fn run(installer: &Installer<'static>, step: Step, source: &str) -> Result<Done, String> {
     Ok(match step {
         Step::Install => Done::Installed(installer.install(source, "", None)?),
         Step::Check => Done::Checked(installer.installed()?.into_iter().map(|p| (p.id.clone(), installer.newer(&p.id))).collect()),
@@ -87,6 +93,7 @@ fn run(installer: &Installer, step: Step, source: &str) -> Result<Done, String> 
             Done::Updated(id, new)
         }
         Step::Uninstall(id) => Done::Removed(installer.uninstall(&id)?),
+        Step::Company(company) => Done::Company(company.install(installer)),
         Step::Load(_) => return Err(String::new()),
     })
 }
@@ -94,7 +101,7 @@ fn run(installer: &Installer, step: Step, source: &str) -> Result<Done, String> 
 impl Installs {
     /// The plugins installed in the folder `dir`.
     pub fn in_folder(dir: Option<PathBuf>) -> Self {
-        Self { dir, rows: None, source: String::new(), newer: Newer::new(), asked: None, job: None, message: None }
+        Self { dir, rows: None, source: String::new(), newer: Newer::new(), asked: None, job: None, message: None, notes: Vec::new() }
     }
 
     /// Whether an earlier step still runs.
@@ -113,6 +120,11 @@ impl Installs {
     /// The answer to the last step.
     pub fn message(&self) -> Option<&Result<String, String>> {
         self.message.as_ref()
+    }
+
+    /// Why plugins the company chose are not installed, once.
+    pub fn take_notes(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.notes)
     }
 
     fn folder_of(&self, id: &str) -> PathBuf {
@@ -192,6 +204,14 @@ impl Installs {
                         changed = self.load(&id, plugins, asks);
                     }
                 }
+            }
+            Done::Company(done) => {
+                for (id, before) in done.installed {
+                    // The one there before was refused at the start.
+                    plugins.errors.retain(|e| Some(e) != before.as_ref());
+                    changed |= self.load(&id, plugins, asks);
+                }
+                self.notes = done.notes;
             }
             Done::Removed(p) => {
                 self.newer.remove(&p.id);

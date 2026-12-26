@@ -168,3 +168,45 @@ fn an_update_of_a_plugin_not_trusted_asks_at_once() {
     assert!(asks.answer(&held, true, &mut plugins));
     assert_eq!(version(&plugins), Some(("1.1", true)));
 }
+
+#[test]
+fn the_plugins_the_company_chose_are_installed_and_start_without_a_question() {
+    let tmp = Temp::new("company");
+    let source = tmp.source("1.0", "");
+    let digest = openecraft_plugin_trust::files::Files::read(Path::new(&source)).unwrap().digest().to_string();
+    let file = tmp.0.join("company.json");
+    let read = |digest: &str| {
+        std::fs::write(&file, serde_json::json!({ "plugins": [{ "id": "notes", "source": source, "digest": digest }] }).to_string()).unwrap();
+        Company::read(&file).unwrap()
+    };
+    let (mut st, mut plugins, mut asks) = (tmp.installs(), Plugins::default(), tmp.asks().with_company(read(&digest)));
+    let company = asks.company_due().expect("once");
+    assert!(asks.company_due().is_none());
+    assert!(unanswered(&mut st, &mut plugins, &mut asks, Step::Company(company)));
+    assert!(asks.asked(&plugins).is_none() && st.take_notes().is_empty());
+    assert_eq!(version(&plugins), Some(("1.0", true)));
+    assert!(!asks.withdraw(&tmp.0.join("plugins").join("notes"), &mut plugins) && asks.take_error().is_some());
+    assert_eq!(version(&plugins), Some(("1.0", true)), "the company decides");
+
+    // The company chose a newer one: the old one is refused at the start, until the new one is there.
+    tmp.source("1.1", "");
+    let digest = openecraft_plugin_trust::files::Files::read(Path::new(&source)).unwrap().digest().to_string();
+    let (mut st, mut plugins, mut asks) = (tmp.installs(), Plugins::default(), tmp.asks().with_company(read(&digest)));
+    plugins.load_dir(&tmp.0.join("plugins"), &asks.gate());
+    assert!(version(&plugins).is_none() && plugins.errors.len() == 1);
+    let company = asks.company_due().unwrap();
+    assert!(unanswered(&mut st, &mut plugins, &mut asks, Step::Company(company)));
+    assert_eq!(version(&plugins), Some(("1.1", true)));
+    assert!(plugins.errors.is_empty(), "{:?}", plugins.errors);
+
+    // One the user switched off stays off, also while it is refused and after the update.
+    tmp.source("1.2", "");
+    let digest = openecraft_plugin_trust::files::Files::read(Path::new(&source)).unwrap().digest().to_string();
+    let (mut st, mut plugins, mut asks) = (tmp.installs(), Plugins::default(), tmp.asks().with_company(read(&digest)));
+    plugins.load_dir(&tmp.0.join("plugins"), &asks.gate());
+    asks.switch_off(&["notes".to_string()], &mut plugins);
+    assert_eq!(asks.disabled(&plugins), ["notes"]);
+    let company = asks.company_due().unwrap();
+    assert!(unanswered(&mut st, &mut plugins, &mut asks, Step::Company(company)));
+    assert_eq!((version(&plugins), asks.disabled(&plugins)), (Some(("1.2", false)), vec!["notes".to_string()]));
+}

@@ -1129,8 +1129,8 @@ fn the_files_kept_from_agents_are_found_by_another_name_of_their_folder() {
     let data = dir.join("data");
     std::fs::create_dir_all(data.join("plugins")).unwrap();
     // The second plugin folder and the answers do not exist yet.
-    let limits = Limits { root: None, plugins: vec![data.join("plugins"), dir.join("more").join("plugins")], answers: Some(data.join("trusted-plugins.json")) };
-    let kept = [data.join("plugins").join("new").join("plugin.json"), dir.join("more").join("plugins").join("a.oec"), data.join("trusted-plugins.json"), data.clone()];
+    let limits = Limits { root: None, plugins: vec![data.join("plugins"), dir.join("more").join("plugins")], answers: vec![data.join("trusted-plugins.json"), dir.join("company").join("plugins.json")] };
+    let kept = [data.join("plugins").join("new").join("plugin.json"), dir.join("more").join("plugins").join("a.oec"), data.join("trusted-plugins.json"), dir.join("company").join("plugins.json"), dir.join("company"), data.clone()];
     let free = [dir.join("plan.oec"), dir.join("more").join("plan.oec"), data.join("plan.oec"), dir.clone()];
     let mut names: Vec<fn(&Path) -> PathBuf> = vec![Path::to_path_buf];
     let network: fn(&Path) -> PathBuf = |p| PathBuf::from(format!(r"\\localhost\{}", p.display().to_string().replacen(':', "$", 1)));
@@ -1167,10 +1167,12 @@ fn an_agent_writes_no_plugin_and_no_answer_for_one_whatever_its_root_is() {
         s.origin = openecraft_core::engine::Origin::Mcp;
         s.plugins_dir = Some(data.join("plugins"));
         s.trusted_plugins = Some(data.join("trusted-plugins.json"));
+        s.company_plugins = Some(dir.join("company").join("plugins.json"));
+        s.editor_plugins = Some(dir.join("roaming").join("store").join("wasm_plugins"));
         s.mcp_kept = crate::tools::plugins::kept_from_agents(&s, Some(&linked));
         s.mcp_root = root;
         call_tool(&mut s, "new_project", json!({ "template": "Machine" }));
-        let mut kept = vec![data.join("trusted-plugins.json"), data.join("x").join("..").join("Trusted-Plugins.JSON"), plugin.join("main.oec"), data.join("plugins").join("new").join("plugin.json"), linked.join("a.oec"), data.clone()];
+        let mut kept = vec![dir.join("roaming").join("store").join("wasm_plugins"), dir.join("roaming").join("store"), dir.join("company").join("plugins.json"), dir.join("company"), data.join("trusted-plugins.json"), data.join("x").join("..").join("Trusted-Plugins.JSON"), plugin.join("main.oec"), data.join("plugins").join("new").join("plugin.json"), linked.join("a.oec"), data.clone()];
         if cfg!(windows) {
             kept.extend([data.join("trusted-plugins.json."), data.join("trusted-plugins.json::$DATA")]);
         }
@@ -1195,7 +1197,7 @@ fn an_agent_writes_no_plugin_and_no_answer_for_one_whatever_its_root_is() {
         }
         assert_eq!(s.may_use(&dir.join("work").join("a.png")), Ok(()));
         // What `run_script` lends to a project of its own keeps the limits.
-        assert!(s.lend().mcp_limits().is_some_and(|l| l.answers.is_some() && !l.plugins.is_empty()));
+        assert!(s.lend().mcp_limits().is_some_and(|l| l.answers.len() == 3 && !l.plugins.is_empty()));
     }
     assert!(!data.join("trusted-plugins.json").exists() && std::fs::read_dir(&plugin).unwrap().count() == 1);
     let _ = std::fs::remove_dir_all(&dir);

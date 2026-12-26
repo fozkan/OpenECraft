@@ -5,7 +5,7 @@
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 pub use openecraft_base::{
-    charset, error_kind, format_lang, formula, fsys, geom, issue, item_number, keywords, parallel, params, phases, qr, raster, sexpr, sort_key, table, text_height, ttf, units, uuid, wallscan, xlsx, xml, zip,
+    charset, child, error_kind, format_lang, formula, fsys, geom, issue, item_number, keywords, parallel, params, phases, qr, raster, sexpr, sort_key, table, text_height, ttf, units, uuid, wallscan, xlsx, xml, zip,
 };
 pub use openecraft_design::{bill, cabledef, climate, conndef, device_boxes, dxf_header, electrical, electrofluid, fluid, harness, index, installation, interchange, knx, letter_codes, lighting, line, loads, macro_boxes, macros, manufacturing, netlist, ops, panel, placement_ops, plc, plc_hw, plugs, potentials, production, protection, references, routing, routing3d, rules, shortcircuit, shortest, sizing, strips, structure_boxes, symbol_inputs, wirenum};
 pub use openecraft_model::{allocation, block_format, changes, checks, devdesc, document, draw, engine, frame, functions, graphics, history, identity, item_schemes, maintenance, model, mounting, names, objectid, options, parts, placements, points, properties, props, representation, schema, sections, settings, settings_scheme, snap_lines, solidcraft, structure, symbols, symlib, text, text_sizes, translation, us, working_copy};

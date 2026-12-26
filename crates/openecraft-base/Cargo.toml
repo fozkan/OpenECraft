@@ -20,9 +20,13 @@ regex-automata = { version = "0.4", default-features = false, features = ["unico
 regex-syntax = { version = "0.8", default-features = false, features = ["std", "unicode-perl", "unicode-case", "unicode-gencat"] }
 png = "0.18"
 
-[target.'cfg(target_vendor = "apple")'.dependencies]
-# `fsync` where `F_FULLFSYNC` is refused (`fsys::Native::flush`).
+[target.'cfg(unix)'.dependencies]
+# `fsync` where `F_FULLFSYNC` is refused (`fsys::Native::flush`); a process group is stopped (`child`).
 libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+# A program is stopped with those it started (`child`).
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects"] }
 
 [dev-dependencies]
 epaint_default_fonts = "0.38"

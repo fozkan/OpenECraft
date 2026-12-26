@@ -92,3 +92,10 @@ fn the_dictionary_is_written_whole_by_a_rename_and_its_variable_names_an_absolut
     assert_eq!(absolute_dictionary(path.clone()), Ok(path));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn the_plugins_of_the_company_lie_beside_its_settings_file() {
+    let settings = std::env::temp_dir().join("company").join("settings.json");
+    assert_eq!(company_plugins_beside(&settings), Some(std::env::temp_dir().join("company").join("plugins.json")));
+    assert_eq!(company_plugins_beside(Path::new("settings.json")), None, "it would be read from the folder of the project");
+}

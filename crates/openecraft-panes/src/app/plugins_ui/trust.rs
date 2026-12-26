@@ -7,7 +7,7 @@ use openecraft_api::trust::{brief, one_line, HeldBack};
 use openecraft_api::{Origin, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_plugin_trust::answers::{self, Answer};
-use openecraft_plugin_trust::{files::Files, Trust};
+use openecraft_plugin_trust::{files::Files, Company, Trust};
 use openecraft_ui::ui_kit::{card, card_header, chip};
 use std::path::{Path, PathBuf};
 
@@ -15,38 +15,58 @@ use std::path::{Path, PathBuf};
 pub struct Asks {
     /// The file of the answers; none without a data folder.
     file: Option<PathBuf>,
+    /// What the company chose, read when the editor started.
+    company: Company,
+    /// Its plugins are still to be installed.
+    due: bool,
     /// The digest the user asks to be asked about, also after a no.
     opened: Option<String>,
     /// Digests whose answer could not be kept: not asked again in this session.
     put_off: Vec<String>,
     /// Ids of plugins held back that are switched off once they load.
     off: Vec<String>,
-    /// Why the last answer could not be kept, until it was told.
+    /// Why the last answer could not be kept, or what the company chose not be read, until it was told.
     error: Option<String>,
 }
 
 impl Default for Asks {
     fn default() -> Self {
-        Self::in_file(openecraft_client::places::trusted_plugins_file())
+        let asks = Self::in_file(openecraft_client::places::trusted_plugins_file());
+        match openecraft_client::places::company_plugins_file().map(|f| Company::read(&f)) {
+            Some(Ok(company)) => asks.with_company(company),
+            Some(Err(e)) => Self { error: Some(e), ..asks },
+            None => asks,
+        }
     }
 }
 
 impl Asks {
     pub fn in_file(file: Option<PathBuf>) -> Self {
-        Self { file, opened: None, put_off: Vec::new(), off: Vec::new(), error: None }
+        Self { file, company: Company::default(), due: false, opened: None, put_off: Vec::new(), off: Vec::new(), error: None }
     }
 
-    /// The gate with the answers as they are now; those of a file that cannot be read are missing, so its plugins ask.
+    pub fn with_company(self, company: Company) -> Self {
+        Self { due: !company.plugins.is_empty(), company, ..self }
+    }
+
+    /// The plugins the company chose, once: they are installed beside the window.
+    pub fn company_due(&mut self) -> Option<Company> {
+        std::mem::take(&mut self.due).then(|| self.company.clone())
+    }
+
+    /// The gate with what the company chose and the answers as they are now; those of a file that cannot be read are missing, so its plugins ask.
     pub fn gate(&self) -> Trust {
         let kept = self.file.as_deref().and_then(|f| answers::read(f).ok()).unwrap_or_default();
-        Trust { answers: answers::by_digest(&kept), ..Default::default() }
+        self.company.with(Trust { answers: answers::by_digest(&kept), ..Default::default() })
     }
 
-    /// Switches off the plugins `ids`, those held back once they load.
+    /// Switches off the plugins `ids`, those held back, or refused until the company's are installed, once they load.
     pub fn switch_off(&mut self, ids: &[String], plugins: &mut Plugins) {
         for id in ids {
             plugins.set_enabled(id, false);
-            if plugins.held_plugins.iter().any(|h| h.plugin.info.id == *id) && !self.off.contains(id) {
+            let held = plugins.held_plugins.iter().any(|h| h.plugin.info.id == *id);
+            let awaited = self.company.plugins.iter().any(|p| p.id == *id) && !plugins.list().iter().any(|l| l.info.id == *id);
+            if (held || awaited) && !self.off.contains(id) {
                 self.off.push(id.clone());
             }
         }
@@ -71,7 +91,7 @@ impl Asks {
         self.opened = plugins.held_plugins.iter().find(|h| h.plugin.dir == dir).map(|h| h.question.digest.clone());
     }
 
-    /// Why an answer could not be kept, once.
+    /// What went wrong, once.
     pub fn take_error(&mut self) -> Option<String> {
         self.error.take()
     }
@@ -105,6 +125,10 @@ impl Asks {
     pub fn withdraw(&mut self, dir: &Path, plugins: &mut Plugins) -> bool {
         let Some(l) = plugins.list().iter().find(|l| is_from(&l.origin, dir)) else { return false };
         let (id, version) = (l.info.id.clone(), brief(&l.info.version));
+        if self.gate().decided_by_company(&id, dir) {
+            self.error = Some(tr("Your company decides about this plugin: your answer would change nothing").to_string());
+            return false;
+        }
         // Its files may have changed since it was loaded: both contents are declined.
         let now = Files::read(dir).ok().map(|f| Answer { digest: f.digest().to_string(), trusted: false, id: brief(&id), version });
         if let Err(e) = self.file().and_then(|f| answers::withdraw(f, &brief(&id), now)) {

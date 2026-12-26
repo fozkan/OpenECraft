@@ -410,6 +410,37 @@ un archivo de la carpeta del plugin, o el plugin no se carga; `..` no lleva fuer
 en `PATH`, y una ruta absoluta se toma como está: ambos quedan fuera del plugin, así que su firma no dice nada de ellos.
 `plugin sign` rechaza una línea de comandos con una ruta relativa que contenga `..`.
 
+### Plugins de una empresa
+
+Una empresa elige plugins para todos sus equipos en el archivo `plugins.json`, junto al archivo de ajustes que nombra
+`OPENECRAFT_COMPANY_SETTINGS`. Se instalan y se inician sin pregunta:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** designa exactamente estos archivos; `plugin trust <id>` muestra el resumen de un plugin instalado. Sin él una
+  entrada necesita la `version` exacta de su `plugin.json` y la firma con una de las `keys`. De un repositorio se instala la
+  etiqueta de esa versión (`1.4` o `v1.4`).
+- **`source`** es lo que acepta `plugin install`, o una ruta desde la carpeta del archivo. Sin él el plugin puede iniciarse, pero no
+  se instala por sí solo.
+- **La empresa decide:** otra versión de un plugin nombrado aquí se rechaza, también una firmada, y la respuesta del usuario no
+  cuenta para él. Un plugin firmado con una de las `keys` se inicia en todos los equipos, aunque no esté nombrado.
+  Lo mismo vale para un plugin WASM cargado desde un archivo ZIP, también para uno conservado de una sesión anterior:
+  si se retira su clave o la empresa ya no lo nombra, se pregunta en el siguiente inicio y no se ejecuta antes de que usted lo acepte.
+- **Cuándo se instala:** el editor lo hace junto a la ventana después de iniciarse, la línea de comandos antes de un comando que usa
+  plugins. Un plugin que no se puede obtener en un minuto da un aviso; lo instalado se queda.
+- **Cuando el archivo no se puede leer** (falta la carpeta o una entrada es errónea), nada de él cuenta: un aviso lo dice, y por sus
+  plugins se pregunta como por los demás.
+- **Quién puede cambiarlo** lo deciden los derechos sobre la carpeta: quien puede escribir el archivo puede iniciar programas en
+  todos los equipos. Los agentes de IA (MCP) no pueden nombrarlo, y un proyecto no puede contener tales entradas.
+
 ### Protocolo
 
 Para cada petición OpenECraft inicia el programa (`run`, en la carpeta del plugin), escribe

@@ -153,11 +153,11 @@ fn zipped(dir: &std::path::Path) -> ArchiveFiles {
 fn an_archive_is_refused_only_when_its_signature_does_not_match_its_files() {
     let tmp = Temp::new("archive");
     let trust = Trust { keys: vec![test_key(1).public()], ..Default::default() };
-    assert_eq!(trust.archive(&zipped(&tmp.0)), Ok(Signature::None));
+    assert_eq!(trust.archive(&zipped(&tmp.0)).map(|j| j.signature), Ok(Signature::None));
     // Signed in the folder, it fits in the archive: one digest for both.
     crate::signature::sign(&tmp.0, &test_key(1)).unwrap();
-    assert_eq!(trust.archive(&zipped(&tmp.0)), Ok(Signature::Trusted(test_key(1).public().text())));
-    assert_eq!(Trust::default().archive(&zipped(&tmp.0)), Ok(Signature::Unknown(test_key(1).public().text())));
+    assert_eq!(trust.archive(&zipped(&tmp.0)).map(|j| j.signature), Ok(Signature::Trusted(test_key(1).public().text())));
+    assert_eq!(Trust::default().archive(&zipped(&tmp.0)).map(|j| j.signature), Ok(Signature::Unknown(test_key(1).public().text())));
 
     let refused = |change: &dyn Fn(&mut ArchiveFiles)| {
         let mut archive = zipped(&tmp.0);
@@ -170,4 +170,38 @@ fn an_archive_is_refused_only_when_its_signature_does_not_match_its_files() {
     assert!(refused(&|a| drop(a.files.pop())), "removed");
     assert!(refused(&|a| a.files.push(a.files[2].clone())), "a name twice: another reader may take the other file");
     assert!(refused(&|a| a.files[0].1 = b"{}".to_vec()), "a broken signature is no missing one");
+}
+
+/// One rule for folders and archives: what the company chose comes before the signature and the user.
+#[test]
+fn an_archive_of_a_plugin_the_company_named_has_to_be_the_one_it_chose() {
+    let tmp = Temp::new("archive-company");
+    let digest = Files::read(&tmp.0).unwrap().digest().to_string();
+    let judge = |set: Vec<Entry>, answer: Option<bool>| {
+        let digest = Files::read(&tmp.0).unwrap().digest().to_string();
+        let answers = answer.map(|a| (digest, a)).into_iter().collect();
+        let trust = Trust { set, keys: vec![test_key(1).public()], answers, ..Default::default() };
+        let archive = trust.archive(&zipped(&tmp.0));
+        let as_in_a_folder = match result(&trust, &tmp) {
+            Is::Loaded => Ok(true),
+            Is::Asked { .. } => Ok(false),
+            Is::Refused => Err(()),
+        };
+        assert_eq!(archive.as_ref().map(|j| j.loads).map_err(|_| ()), as_in_a_folder);
+        archive.map(|j| j.loads).map_err(|e| assert!(e.contains("notes"), "{e}"))
+    };
+    let judged = |set: Vec<Entry>| judge(set, Some(true));
+    assert_eq!(judged(set("", Some(digest))), Ok(true), "by its digest, unsigned");
+    assert_eq!(judged(set("", Some("0".repeat(64)))), Err(()), "other files, although the user said yes");
+    assert_eq!(judged(set("1.0", None)), Err(()), "not signed, although the user said yes");
+    signed_as(&tmp, "1.0", 2);
+    assert_eq!(judged(set("1.0", None)), Err(()), "signed by somebody else");
+    signed_as(&tmp, "1.0", 1);
+    assert_eq!(judged(set("1.0", None)), Ok(true));
+    assert_eq!(judged(set("1.1", None)), Err(()), "another version, signed by the company, although the user said yes");
+    // Not named: the key of the company is enough, any other one asks until the user says yes.
+    let other = || vec![Entry { id: "other".into(), ..Default::default() }];
+    assert_eq!(judge(other(), None), Ok(true));
+    signed_as(&tmp, "1.0", 2);
+    assert_eq!((judge(other(), None), judge(other(), Some(false)), judge(other(), Some(true))), (Ok(false), Ok(false), Ok(true)));
 }

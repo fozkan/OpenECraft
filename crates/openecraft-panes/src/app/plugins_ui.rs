@@ -10,11 +10,12 @@ use openecraft_api::{Command, Origin, PluginPane, Plugins, Table, PLUGIN_PATH_VA
 use openecraft_core::model::scripts::Script;
 use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt, Lang};
+use openecraft_plugin_trust::gate::Judged;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::ui_kit::{card, card_header, chip, row_from_right, toolbar};
 use egui::RichText;
 use serde_json::{Map, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 pub mod installs;
 pub mod trust;
@@ -26,10 +27,14 @@ pub const FOLDERS_KEY: &str = "plugin_folders";
 pub const TRIGGERS_KEY: &str = "script_triggers";
 
 /// Key of the plugins loaded from files in the app's store: a ZIP of their archives, too large for the settings.
-const ARCHIVES_KEY: &str = "wasm_plugins";
+const ARCHIVES_KEY: &str = openecraft_client::places::KEPT_PLUGINS;
 
 /// The name, no id of a plugin, under which a stored ZIP that cannot be read is kept in the next one.
 const UNREADABLE: &str = "unreadable store";
+
+/// The name, no id of a plugin, of the user's answers in that ZIP: the digests of the archives trusted, by the id of the
+/// plugin. A ZIP without it is from a version that kept nothing the user had not said yes to.
+const ANSWERS: &str = "trusted by the user";
 
 /// An archive kept in the store that does not load now: it stays there until the user removes it.
 pub struct NotLoaded {
@@ -39,22 +44,61 @@ pub struct NotLoaded {
     error: String,
     /// It was switched off.
     off: bool,
+    /// Nobody here said yes to it, and nobody has to: the question for the user, until it is answered.
+    asked: Option<AskedFile>,
 }
 
-/// The archives of the stored ZIP `kept`, also those of one that could not be read before.
-fn kept_archives(kept: Vec<u8>) -> Vec<(String, Vec<u8>)> {
-    let (mut archives, unread): (Vec<_>, Vec<_>) = match openecraft_core::zip::read_zip(&kept) {
-        Ok(files) => files.into_iter().partition(|(name, _)| name != UNREADABLE),
-        Err(_) => (Vec::new(), vec![(UNREADABLE.into(), kept)]),
+/// What the store holds.
+#[derive(Default)]
+struct Kept {
+    archives: Vec<KeptArchive>,
+    /// The answers of the user ([`ANSWERS`]).
+    trusted: BTreeMap<String, String>,
+}
+
+struct KeptArchive {
+    name: String,
+    bytes: Vec<u8>,
+    /// The user said yes to it before answers were kept.
+    trusted: bool,
+}
+
+impl Kept {
+    /// Adds the files of a stored ZIP, one of them for each plugin; those added before are newer.
+    fn add(&mut self, mut files: Vec<(String, Vec<u8>)>) {
+        let answers = files.iter().position(|(name, _)| name == ANSWERS).map(|at| files.swap_remove(at).1);
+        // Answers that cannot be read are none: their plugins ask.
+        let read: Option<BTreeMap<String, String>> = answers.map(|a| serde_json::from_slice(&a).unwrap_or_default());
+        let trusted = read.is_none();
+        for (id, digest) in read.into_iter().flatten() {
+            self.trusted.entry(id).or_insert(digest);
+        }
+        for (name, bytes) in files {
+            if !self.archives.iter().any(|a| a.name == name) {
+                self.archives.push(KeptArchive { name, bytes, trusted });
+            }
+        }
+    }
+}
+
+/// What the stored ZIP `kept` holds, also that of one that could not be read before.
+fn read_kept(kept: Vec<u8>) -> Kept {
+    let mut all = Kept::default();
+    let unread = match openecraft_core::zip::read_zip(&kept) {
+        Ok(files) => {
+            let (files, unread): (Vec<_>, Vec<_>) = files.into_iter().partition(|(name, _)| name != UNREADABLE);
+            all.add(files);
+            unread
+        }
+        Err(_) => vec![(UNREADABLE.into(), kept)],
     };
     for (name, bytes) in unread {
         match openecraft_core::zip::read_zip(&bytes) {
-            // A plugin loaded since then is newer.
-            Ok(files) => files.into_iter().for_each(|f| if !archives.iter().any(|(id, _)| *id == f.0) { archives.push(f) }),
-            Err(_) => archives.push((name, bytes)),
+            Ok(files) => all.add(files),
+            Err(_) => all.archives.push(KeptArchive { name, bytes, trusted: false }),
         }
     }
-    archives
+    all
 }
 
 /// What the user has to know of a plugin loaded from an archive: who made it, its signature and what it may do.
@@ -78,7 +122,7 @@ pub fn loaded_text(plugins: &openecraft_api::Plugins, id: &str) -> String {
     text
 }
 
-/// The plugin of a file the user chose, which waits for the answer whether it may load.
+/// The plugin of a file the user chose, or of one kept that is no longer trusted, which waits for the answer whether it may load.
 pub struct AskedFile {
     pub file: String,
     pub info: openecraft_api::Info,
@@ -121,6 +165,8 @@ pub struct PluginsUi {
     unread: bool,
     /// The archives of the store that do not load now.
     not_loaded: Vec<NotLoaded>,
+    /// The digests of the archives the user said yes to, by the id of the plugin, as long as they are kept.
+    trusted_files: BTreeMap<String, String>,
     asked_file: Option<AskedFile>,
     /// How many files were asked about.
     file_questions: u64,
@@ -160,22 +206,68 @@ impl PluginsUi {
         }
         let disabled = self.waiting.take().unwrap_or_default();
         let Some(kept) = kept else { return false };
-        let archives = kept_archives(kept);
-        let any = !archives.is_empty();
-        let trust = self.trust.gate();
-        // Without a question: only a plugin the user answered for is kept.
-        for (name, bytes) in archives {
+        let kept = read_kept(kept);
+        let any = !kept.archives.is_empty();
+        self.trusted_files.extend(kept.trusted);
+        for KeptArchive { name, bytes, trusted } in kept.archives {
             // One loaded meanwhile is newer.
             if plugins.list().iter().any(|l| l.archive.is_some() && l.info.id == name) {
                 continue;
             }
             let off = disabled.contains(&name);
-            match plugins.load_archive(&name, bytes.clone(), &|a| trust.archive(a)) {
-                Ok(id) => plugins.set_enabled(&id, !off),
-                Err(error) => self.not_loaded.push(NotLoaded { name, bytes, error, off }),
-            }
+            // Being kept is no answer: its key may have been withdrawn, or the company may have chosen another one.
+            let (error, asked) = match self.judged(&name, bytes.clone()) {
+                Err(e) => (e, None),
+                Ok((info, archive, judged)) if !judged.loads && !trusted => {
+                    self.file_questions += 1;
+                    (tr("not answered").to_string(), Some(AskedFile { file: name.clone(), info, archive, nr: self.file_questions }))
+                }
+                Ok((info, archive, judged)) => {
+                    // From before answers were kept.
+                    if trusted {
+                        self.trusted_files.insert(info.id, judged.digest);
+                    }
+                    match self.load_judged(plugins, &name, archive.bytes) {
+                        Ok(id) => {
+                            plugins.set_enabled(&id, !off);
+                            continue;
+                        }
+                        Err(e) => (e, None),
+                    }
+                }
+            };
+            self.not_loaded.push(NotLoaded { name, bytes, error, off, asked });
         }
         any
+    }
+
+    /// The gate for archives, with what the user said to those kept.
+    fn gate(&self) -> openecraft_plugin_trust::Trust {
+        let mut trust = self.trust.gate();
+        trust.answers.extend(self.trusted_files.values().map(|digest| (digest.clone(), true)));
+        trust
+    }
+
+    /// What the archive `file` says about its plugin and what the gate says to it; an error when it is refused.
+    fn judged(&self, file: &str, bytes: Vec<u8>) -> Result<(openecraft_api::Info, Archive, Judged), String> {
+        let (trust, judged) = (self.gate(), std::cell::RefCell::new(None));
+        let (info, archive) = openecraft_api::trust::archived(file, bytes, &|a| {
+            let j = trust.archive(a)?;
+            let signature = j.signature.clone();
+            judged.replace(Some(j));
+            Ok(signature)
+        })?;
+        let judged = judged.into_inner().ok_or_else(|| tr("not answered").to_string())?;
+        Ok((info, archive, judged))
+    }
+
+    /// Loads an archive the gate lets load; its id.
+    fn load_judged(&self, plugins: &mut openecraft_api::Plugins, file: &str, bytes: Vec<u8>) -> Result<String, String> {
+        let trust = self.gate();
+        plugins.load_archive(file, bytes, &|a| match trust.archive(a)? {
+            j if j.loads => Ok(j.signature),
+            _ => Err(tr("not answered").to_string()),
+        })
     }
 
     /// The ids of the plugins switched off, those held back and those of the store that are not loaded among them.
@@ -188,39 +280,63 @@ impl PluginsUi {
     }
 
     /// Loads the WASM plugin of a file (a ZIP archive) the user chose; its id. `None`: it is unsigned, or signed with a
-    /// key nobody here trusts, and waits for the answer ([`Self::asked_file`]). A signature that does not match its files
-    /// is refused, and the very file that is loaded already is not asked about again.
+    /// key nobody here trusts, and waits for the answer ([`Self::asked_file`]). One the company chose is not asked about,
+    /// another version of it is refused. A signature that does not match its files is refused, and a file the user said yes
+    /// to is not asked about again while it is kept.
     pub fn choose_file(&mut self, plugins: &mut openecraft_api::Plugins, file: &str, bytes: Vec<u8>) -> Result<Option<String>, String> {
         self.asked_file = None;
         self.kept_first(plugins)?;
-        let trust = self.trust.gate();
-        let (info, archive) = openecraft_api::trust::archived(file, bytes, &|a| trust.archive(a))?;
-        let answered = plugins.list().iter().any(|l| l.archive.as_ref().is_some_and(|a| a.bytes == archive.bytes));
-        if answered || matches!(archive.signature, Signature::Trusted(_)) {
-            return self.load_file(plugins, file, archive.bytes).map(Some);
+        let (info, archive, judged) = self.judged(file, bytes)?;
+        if judged.loads {
+            return self.load_and_keep(plugins, file, archive.bytes).map(Some);
         }
         self.file_questions += 1;
         self.asked_file = Some(AskedFile { file: file.to_string(), info, archive, nr: self.file_questions });
         Ok(None)
     }
 
-    /// The file to ask about now.
+    /// The file to ask about now: the one the user chose, then those kept.
     pub fn asked_file(&self) -> Option<&AskedFile> {
-        self.asked_file.as_ref()
+        self.asked_file.as_ref().or_else(|| self.not_loaded.iter().find_map(|n| n.asked.as_ref()))
     }
 
-    /// The answer for [`Self::asked_file`]: the file and the id of its plugin, loaded after a yes. A no leaves everything as it was.
+    /// The answer for [`Self::asked_file`]: the file and the id of its plugin, loaded after a yes. A no leaves everything as
+    /// it was: a kept one stays kept, does not run and asks at the next start.
     pub fn answer_file(&mut self, plugins: &mut openecraft_api::Plugins, trusted: bool) -> Option<(String, Result<String, String>)> {
-        let asked = self.asked_file.take().filter(|_| trusted)?;
+        if let Some(asked) = self.asked_file.take() {
+            return trusted.then(|| (asked.file.clone(), self.load_file(plugins, &asked.file, asked.archive.bytes)));
+        }
+        let kept = self.not_loaded.iter_mut().find(|n| n.asked.is_some())?;
+        let (asked, name, off) = (kept.asked.take()?, kept.name.clone(), kept.off);
+        if !trusted {
+            kept.error = tr("not trusted").to_string();
+            return None;
+        }
         let loaded = self.load_file(plugins, &asked.file, asked.archive.bytes);
+        match &loaded {
+            Ok(id) => plugins.set_enabled(id, !off),
+            Err(e) => self.not_loaded.iter_mut().filter(|n| n.name == name).for_each(|n| n.error = e.clone()),
+        }
         Some((asked.file, loaded))
     }
 
-    /// Loads the WASM plugin of a file the user trusts and keeps it for the next sessions; its id.
+    /// Loads the WASM plugin of a file the user said yes to and keeps it for the next sessions with that answer; its id.
     fn load_file(&mut self, plugins: &mut openecraft_api::Plugins, file: &str, bytes: Vec<u8>) -> Result<String, String> {
         self.kept_first(plugins)?;
-        let trust = self.trust.gate();
-        let id = plugins.load_archive(file, bytes, &|a| trust.archive(a))?;
+        let (info, archive, judged) = self.judged(file, bytes)?;
+        let before = self.trusted_files.insert(info.id.clone(), judged.digest);
+        let loaded = self.load_and_keep(plugins, file, archive.bytes);
+        if loaded.is_err() {
+            match before {
+                Some(digest) => self.trusted_files.insert(info.id, digest),
+                None => self.trusted_files.remove(&info.id),
+            };
+        }
+        loaded
+    }
+
+    fn load_and_keep(&mut self, plugins: &mut openecraft_api::Plugins, file: &str, bytes: Vec<u8>) -> Result<String, String> {
+        let id = self.load_judged(plugins, file, bytes)?;
         // It takes the place of the one kept under its id.
         self.not_loaded.retain(|n| n.name != id);
         self.keep(plugins);
@@ -239,6 +355,7 @@ impl PluginsUi {
     /// Takes out an archive of the store that does not load, by its name there.
     pub fn remove_not_loaded(&mut self, plugins: &openecraft_api::Plugins, name: &str) {
         self.not_loaded.retain(|n| n.name != name);
+        self.trusted_files.remove(name);
         self.keep(plugins);
     }
 
@@ -268,6 +385,7 @@ impl PluginsUi {
     /// Takes out the plugin `id` loaded from a file, for the next sessions too.
     pub fn remove_file(&mut self, plugins: &mut openecraft_api::Plugins, id: &str) {
         if plugins.remove_archive(id) {
+            self.trusted_files.remove(id);
             self.keep(plugins);
         }
     }
@@ -283,6 +401,7 @@ impl PluginsUi {
         for n in &self.not_loaded {
             zip.add(&n.name, &n.bytes);
         }
+        zip.add(ANSWERS, &serde_json::to_vec(&self.trusted_files).unwrap_or_default());
         store.store(ARCHIVES_KEY, zip.finish());
     }
 

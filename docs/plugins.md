@@ -416,6 +416,37 @@ the folder of the plugin, or the plugin is not loaded; `..` does not lead out of
 `PATH`, and an absolute path is taken as it is: both lie outside the plugin, so its signature says nothing about them.
 `plugin sign` refuses a command line with a relative path that contains `..`.
 
+### Plugins of a company
+
+A company chooses plugins for all its computers in the file `plugins.json` beside the settings file that
+`OPENECRAFT_COMPANY_SETTINGS` names. They are installed and start without a question:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** names exactly these files; `plugin trust <id>` shows the digest of an installed plugin. Without it an entry needs
+  the exact `version` of its `plugin.json` and the signature of one of the `keys`. Of a repository the tag of that version
+  (`1.4` or `v1.4`) is installed.
+- **`source`** is what `plugin install` takes, or a path from the folder of the file. Without it the plugin may start, but is
+  not installed by itself.
+- **The company decides:** another version of a plugin named here is refused, also a signed one, and the answer of the user does
+  not count for it. A plugin signed with one of the `keys` starts on every computer, also when it is not named.
+  The same holds for a WASM plugin loaded from a ZIP file, also for one kept from an earlier session: when its key
+  is withdrawn, or the company no longer names it, it asks at the next start and does not run before you said yes.
+- **When it is installed:** the editor does it beside the window after its start, the command line before a command that uses
+  plugins. A plugin that cannot be fetched within a minute gives a note; what is installed stays.
+- **When the file cannot be read** (the folder is away, or one entry is wrong), nothing of it counts: a note says so, and its
+  plugins ask like any other.
+- **Who may change it** is decided by the rights on the folder: whoever can write the file can start programs on every computer.
+  AI agents (MCP) cannot name it, and a project cannot hold such entries.
+
 ### Protocol
 
 For every request OpenECraft starts the program (`run`, in the plugin folder), writes

@@ -415,6 +415,37 @@ Datei im Ordner des Plugins sein, sonst wird das Plugin nicht geladen; `..` füh
 (`python3`) wird in `PATH` gesucht, und ein absoluter Pfad gilt, wie er ist: Beide liegen außerhalb des Plugins, seine
 Signatur sagt also nichts über sie. `plugin sign` lehnt eine Befehlszeile mit einem relativen Pfad ab, der `..` enthält.
 
+### Plugins einer Firma
+
+Eine Firma wählt Plugins für alle ihre Rechner in der Datei `plugins.json` neben der Einstellungsdatei, die
+`OPENECRAFT_COMPANY_SETTINGS` nennt. Sie werden installiert und starten ohne Frage:
+
+```json
+{
+  "plugins": [
+    { "id": "house_rules", "source": "https://github.com/acme/openecraft-plugins", "folder": "house_rules", "version": "1.4" },
+    { "id": "sap_export", "source": "plugins/sap_export", "digest": "<digest>" }
+  ],
+  "keys": [{ "name": "ACME", "key": "<public key>" }]
+}
+```
+
+- **`digest`** nennt genau diese Dateien; `plugin trust <id>` zeigt den Digest eines installierten Plugins. Ohne ihn braucht ein
+  Eintrag die genaue `version` seiner `plugin.json` und die Signatur mit einem der `keys`. Aus einem Repository wird der Tag
+  dieser Version (`1.4` oder `v1.4`) installiert.
+- **`source`** ist, was `plugin install` annimmt, oder ein Pfad ab dem Ordner der Datei. Ohne sie darf das Plugin starten, wird
+  aber nicht von selbst installiert.
+- **Die Firma entscheidet:** Eine andere Version eines hier genannten Plugins wird abgelehnt, auch eine signierte, und die Antwort
+  des Benutzers zählt dafür nicht. Ein mit einem der `keys` signiertes Plugin startet auf jedem Rechner, auch ungenannt.
+  Dasselbe gilt für ein WASM-Plugin aus einer ZIP-Datei, auch für ein aus einer früheren Sitzung behaltenes:
+  Wird sein Schlüssel zurückgezogen oder nennt die Firma es nicht mehr, fragt es beim nächsten Start und läuft nicht, bevor Sie Ja sagen.
+- **Wann installiert wird:** der Editor tut es nach seinem Start neben dem Fenster, die Befehlszeile vor einem Befehl, der Plugins
+  verwendet. Ein Plugin, das nicht in einer Minute geholt werden kann, ergibt einen Hinweis; das Installierte bleibt.
+- **Wenn die Datei nicht lesbar ist** (der Ordner fehlt oder ein Eintrag ist falsch), zählt nichts daraus: Ein Hinweis sagt es, und
+  nach ihren Plugins wird wie nach anderen gefragt.
+- **Wer sie ändern darf,** entscheiden die Rechte am Ordner: Wer die Datei schreiben kann, kann auf jedem Rechner Programme
+  starten. KI-Agenten (MCP) können sie nicht nennen, und ein Projekt kann solche Einträge nicht enthalten.
+
 ### Protokoll
 
 Für jede Anfrage startet OpenECraft das Programm (`run`, im Plugin-Ordner), schreibt ein

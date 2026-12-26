@@ -6,7 +6,7 @@
 //! hooks and submodules, and only the transports of [`TRANSPORTS`].
 
 use crate::{coded, external, is_snake_case, ErrorKind};
-use openecraft_core::zip;
+use openecraft_core::{child, zip};
 use openecraft_i18n::{tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -14,7 +14,8 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::time::Duration;
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 /// End of the name of a record, after the id of the plugin.
 const RECORD: &str = ".install.json";
@@ -25,8 +26,11 @@ const TRANSPORTS: &str = "https:ssh:file";
 /// Names Windows takes for devices, also as a folder.
 const DEVICES: [&str; 4] = ["con", "prn", "aux", "nul"];
 
+/// The time [`Installer::put`] gives a source, from the first question to the last file: nobody watches it.
+const PATIENCE: Duration = Duration::from_secs(60);
+
 /// Loads the archive at an address.
-pub type Download<'a> = &'a dyn Fn(&str) -> Result<Vec<u8>, String>;
+pub type Download<'a> = &'a (dyn Fn(&str) -> Result<Vec<u8>, String> + Sync);
 
 /// An installed plugin and where it came from.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -48,11 +52,14 @@ pub struct Installed {
 }
 
 /// The folder the plugins are installed in.
+#[derive(Clone)]
 pub struct Installer<'a> {
     dir: PathBuf,
     /// Ids an installed plugin cannot have (the built-in plugins).
     reserved: Vec<String>,
     download: Download<'a>,
+    /// [`PATIENCE`], shorter in tests.
+    patience: Duration,
 }
 
 #[derive(Debug, PartialEq)]
@@ -109,7 +116,12 @@ fn refused(message: String) -> String {
 
 impl<'a> Installer<'a> {
     pub fn new(dir: PathBuf, reserved: Vec<String>, download: Download<'a>) -> Installer<'a> {
-        Installer { dir, reserved, download }
+        Installer { dir, reserved, download, patience: PATIENCE }
+    }
+
+    /// Gives a source in [`Installer::put`] only the time `patience`.
+    pub fn within(self, patience: Duration) -> Installer<'a> {
+        Installer { patience, ..self }
     }
 
     /// The folder of the plugin `id`.
@@ -156,7 +168,7 @@ impl<'a> Installer<'a> {
         let staging = self.staging()?;
         let tag = match (&source, version) {
             (Source::Git(url), _) => {
-                let remote = Remote::ask(url)?;
+                let remote = Remote::ask(url, None)?;
                 match version {
                     Some(name) => Some(remote.tag(url, name)?),
                     None => remote.newest(),
@@ -165,7 +177,7 @@ impl<'a> Installer<'a> {
             (_, Some(_)) => return Err(tr("Only a Git repository has versions to choose from").to_string()),
             _ => None,
         };
-        let record = self.stage(&source, &folder, tag, &staging)?;
+        let record = self.stage(&source, &folder, tag, &staging.0, None)?;
         if self.record_path(&record.id).exists() || self.plugin_dir(&record.id).symlink_metadata().is_ok() {
             return Err(coded(ErrorKind::NameConflict, tr_fmt!("The plugin {} is installed already: update or uninstall it", record.id)));
         }
@@ -184,7 +196,7 @@ impl<'a> Installer<'a> {
         let old = self.record(id)?;
         let (source, folder) = source_of(&old.source, &old.folder)?;
         let tag = match (&source, version) {
-            (Source::Git(url), Some(name)) => Some(Remote::ask(url)?.tag(url, name)?),
+            (Source::Git(url), Some(name)) => Some(Remote::ask(url, None)?.tag(url, name)?),
             (_, Some(_)) => return Err(tr("Only a Git repository has versions to choose from").to_string()),
             (_, None) => match self.look(&old)? {
                 Some(newer) => newer.tag,
@@ -192,7 +204,7 @@ impl<'a> Installer<'a> {
             },
         };
         let staging = self.staging()?;
-        let record = self.stage(&source, &folder, tag, &staging)?;
+        let record = self.stage(&source, &folder, tag, &staging.0, None)?;
         if record.id != id {
             return Err(refused(tr_fmt!("The new version of the plugin {} is another plugin: {}", id, record.id)));
         }
@@ -215,9 +227,9 @@ impl<'a> Installer<'a> {
     fn look(&self, old: &Installed) -> Result<Option<Newer>, String> {
         let (source, folder) = source_of(&old.source, &old.folder)?;
         if let Source::Git(url) = &source {
-            return Ok(Remote::ask(url)?.newer(old));
+            return Ok(Remote::ask(url, None)?.newer(old));
         }
-        let new = self.stage(&source, &folder, None, &self.staging()?)?;
+        let new = self.stage(&source, &folder, None, &self.staging()?.0, None)?;
         Ok((new.version != old.version).then_some(Newer { tag: None, name: new.version }))
     }
 
@@ -227,19 +239,31 @@ impl<'a> Installer<'a> {
         let dir = self.dir.join(format!(".staging-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         // One a program that was stopped left behind.
         let _ = std::fs::remove_dir_all(&dir);
+        self.clear_old_staging();
         std::fs::create_dir(&dir).map_err(failed(&dir))?;
         Ok(Staging(dir))
     }
 
+    /// Removes what was left of attempts of other days: a copy that was given up can hold its files when its folder goes.
+    fn clear_old_staging(&self) {
+        const DAY: Duration = Duration::from_secs(24 * 60 * 60);
+        for entry in std::fs::read_dir(&self.dir).into_iter().flatten().flatten() {
+            let old = entry.metadata().is_ok_and(|m| m.is_dir() && m.modified().is_ok_and(|t| t.elapsed().is_ok_and(|age| age > DAY)));
+            if old && entry.file_name().to_string_lossy().starts_with(".staging-") {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+
     /// Copies the plugin in `folder` of `source` to `new` of `staging` and reads it there: its id and API range.
-    fn stage(&self, source: &Source, folder: &Path, tag: Option<String>, staging: &Staging) -> Result<Installed, String> {
-        let loaded = staging.0.join("source");
+    fn stage(&self, source: &Source, folder: &Path, tag: Option<String>, staging: &Path, until: Option<Instant>) -> Result<Installed, String> {
+        let loaded = staging.join("source");
         let mut commit = None;
         let (root, name) = match source {
             Source::Folder(dir) => (dir.clone(), dir.display().to_string()),
             Source::Archive(place) => (unpack(&self.archive(place)?, &loaded)?, place.clone()),
             Source::Git(url) => {
-                commit = Some(clone(url, tag.as_deref(), &loaded)?);
+                commit = Some(clone(url, tag.as_deref(), &loaded, until)?);
                 (loaded, url.clone())
             }
         };
@@ -250,7 +274,7 @@ impl<'a> Installer<'a> {
         if matches!(source, Source::Folder(_)) && self.dir.canonicalize().is_ok_and(|d| d.starts_with(&from)) {
             return Err(refused(tr_fmt!("{} holds the folder of the installed plugins", openecraft_core::fsys::display_path(&from))));
         }
-        let new = staging.0.join("new");
+        let new = staging.join("new");
         copy(&from, &new)?;
         let info = external::manifest(&new)?.info;
         if !is_folder_name(&info.id) {
@@ -288,6 +312,62 @@ impl<'a> Installer<'a> {
             return (self.download)(place);
         }
         std::fs::read(place).map_err(unread(Path::new(place)))
+    }
+}
+
+impl Installer<'static> {
+    /// Installs the plugin `id` of `source`, also in place of the one installed before, once `fits` took the folder it was
+    /// fetched to: nothing is replaced by a plugin that is not the one wanted. Of a repository the tag `version` or
+    /// `v<version>`, without one as [`Installer::install`]; other sources hold one version, which `fits` looks at. A source
+    /// that takes longer than [`PATIENCE`] is given up.
+    pub fn put(&self, id: &str, source: &str, folder: &str, version: Option<&str>, fits: &dyn Fn(&Path) -> Result<(), String>) -> Result<Installed, String> {
+        if !is_folder_name(id) {
+            return Err(refused(tr_fmt!("Plugin id '{}' is not snake_case", id)));
+        }
+        let dir = self.plugin_dir(id);
+        if dir.symlink_metadata().is_ok() && !self.record_path(id).exists() {
+            return Err(coded(ErrorKind::NameConflict, tr_fmt!("The folder {} was not made by an installation and is not replaced", dir.display())));
+        }
+        let staging = self.staging()?;
+        let record = self.fetch_in_time(source, folder, version, &staging)?;
+        if record.id != id {
+            return Err(refused(tr_fmt!("The source holds another plugin: {}", record.id)));
+        }
+        fits(&staging.0.join("new"))?;
+        self.place(&staging, &record)?;
+        Ok(record)
+    }
+
+    /// [`Self::fetch`] beside this thread: a server or a network folder that does not answer holds up only the thread, which
+    /// has nothing but the folder `staging` to write to.
+    fn fetch_in_time(&self, source: &str, folder: &str, version: Option<&str>, staging: &Staging) -> Result<Installed, String> {
+        let (send, fetched) = mpsc::channel();
+        let (until, lang) = (Instant::now() + self.patience, openecraft_i18n::lang());
+        let (me, from, folder, version, to) = (self.clone(), source.to_string(), folder.to_string(), version.map(str::to_string), staging.0.clone());
+        std::thread::spawn(move || {
+            let _ = send.send(openecraft_i18n::with_lang(lang, || me.fetch(&from, &folder, version.as_deref(), &to, until)));
+        });
+        // A little longer, for git to be stopped.
+        match fetched.recv_timeout(self.patience + Duration::from_secs(2)) {
+            Ok(Err(e)) if Instant::now() < until => Err(e),
+            Ok(Ok(record)) => Ok(record),
+            _ => Err(coded(ErrorKind::Cancelled, tr_fmt!("{} did not answer in time: the attempt was stopped after {} s", source, self.patience.as_secs()))),
+        }
+    }
+
+    fn fetch(&self, source: &str, folder: &str, version: Option<&str>, staging: &Path, until: Instant) -> Result<Installed, String> {
+        let (source, folder) = source_of(source, folder)?;
+        let tag = match &source {
+            Source::Git(url) => {
+                let remote = Remote::ask(url, Some(until))?;
+                match version {
+                    Some(name) => Some(remote.tag(url, name).or_else(|e| remote.tag(url, &format!("v{name}")).map_err(|_| e))?),
+                    None => remote.newest(),
+                }
+            }
+            _ => None,
+        };
+        self.stage(&source, &folder, tag, staging, Some(until))
     }
 }
 
@@ -445,8 +525,8 @@ struct Remote {
 }
 
 impl Remote {
-    fn ask(url: &str) -> Result<Remote, String> {
-        Ok(Remote::read(&git(None, &["ls-remote", "--", url, "HEAD", "refs/tags/*"])?))
+    fn ask(url: &str, until: Option<Instant>) -> Result<Remote, String> {
+        Ok(Remote::read(&git(until, None, &["ls-remote", "--", url, "HEAD", "refs/tags/*"])?))
     }
 
     fn read(refs: &str) -> Remote {
@@ -506,17 +586,17 @@ fn version_of(tag: &str) -> Option<Version> {
 }
 
 /// Fetches the tag (or the default branch) of the repository `url` to the new folder `to`; its commit.
-fn clone(url: &str, tag: Option<&str>, to: &Path) -> Result<String, String> {
+fn clone(url: &str, tag: Option<&str>, to: &Path, until: Option<Instant>) -> Result<String, String> {
     let target = to.display().to_string();
     let branch = tag.map(|t| format!("--branch={t}"));
     let mut args = vec!["clone", "--quiet", "--depth=1", "--no-checkout", "--no-recurse-submodules", "--template="];
     args.extend(branch.as_deref());
     args.extend(["--", url, &target]);
-    git(None, &args)?;
+    git(until, None, &args)?;
     // The tag by its full name: `--branch` prefers a branch called the same.
     let wanted = tag.map_or("HEAD".to_string(), |t| format!("refs/tags/{t}"));
-    git(Some(to), &["checkout", "--quiet", "--detach", &wanted])?;
-    git(Some(to), &["rev-parse", "HEAD"])
+    git(until, Some(to), &["checkout", "--quiet", "--detach", &wanted])?;
+    git(until, Some(to), &["rev-parse", "HEAD"])
 }
 
 /// A plugin as it is installed from the repository it is developed in; deleted when dropped.
@@ -537,29 +617,30 @@ pub fn committed(dir: &Path, except: &str) -> Result<Option<Committed>, String> 
     let Some(root) = dir.ancestors().find(|d| d.join(".git").exists()) else { return Ok(None) };
     let but = format!(":(exclude){except}");
     // The line endings of a working copy are no change, whatever the user's own setting for them is.
-    let changes = git_with(Some(&dir), &["core.autocrlf=input"], &["status", "--porcelain", "--untracked-files=all", "--", ".", &but])?;
+    let changes = git_with(None, Some(&dir), &["core.autocrlf=input"], &["status", "--porcelain", "--untracked-files=all", "--", ".", &but])?;
     if !changes.is_empty() {
         return Err(refused(tr_fmt!("The plugin in {} has changes that are not committed; it is signed as it is committed", dir.display())));
     }
     // A folder the repository ignores is not part of it.
-    if git(Some(&dir), &["ls-files", "--", external::MANIFEST])?.is_empty() {
+    if git(None, Some(&dir), &["ls-files", "--", external::MANIFEST])?.is_empty() {
         return Ok(None);
     }
     let staging = std::env::temp_dir().join(format!("openecraft-committed-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir(&staging).map_err(failed(&staging))?;
     let staging = Staging(staging);
     let source = staging.0.join("source");
-    clone(&root.display().to_string(), None, &source)?;
+    clone(&root.display().to_string(), None, &source, None)?;
     copy(&inside(&source, dir.strip_prefix(root).unwrap_or(Path::new("")))?, &staging.0.join("new"))?;
     Ok(Some(Committed(staging)))
 }
 
-/// Runs git without what could start a program of the repository or wait for the user; its output.
-fn git(dir: Option<&Path>, args: &[&str]) -> Result<String, String> {
-    git_with(dir, &[], args)
+/// Runs git without what could start a program of the repository or wait for the user, and stops it `until` then, with what
+/// it started (ssh, its helper for https); its output.
+fn git(until: Option<Instant>, dir: Option<&Path>, args: &[&str]) -> Result<String, String> {
+    git_with(until, dir, &[], args)
 }
 
-fn git_with(dir: Option<&Path>, settings: &[&str], args: &[&str]) -> Result<String, String> {
+fn git_with(until: Option<Instant>, dir: Option<&Path>, settings: &[&str], args: &[&str]) -> Result<String, String> {
     let mut git = Command::new("git");
     for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE"] {
         git.env_remove(name);
@@ -573,9 +654,9 @@ fn git_with(dir: Option<&Path>, settings: &[&str], args: &[&str]) -> Result<Stri
     if let Some(dir) = dir {
         git.arg("-C").arg(dir);
     }
-    // Started by the editor, which has no terminal: ssh fails instead of asking where nobody sees it, and Windows opens no
+    // Started by the editor, which has no terminal, or not by the user: ssh fails instead of asking where nobody sees it, and Windows opens no
     // console window.
-    if !std::io::stdin().is_terminal() {
+    if until.is_some() || !std::io::stdin().is_terminal() {
         git.env("SSH_ASKPASS_REQUIRE", "force");
         #[cfg(windows)]
         {
@@ -584,7 +665,16 @@ fn git_with(dir: Option<&Path>, settings: &[&str], args: &[&str]) -> Result<Stri
             git.creation_flags(CREATE_NO_WINDOW);
         }
     }
-    let out = git.args(args).stdin(Stdio::null()).output().map_err(|e| tr_fmt!("Cannot run git: {}", openecraft_i18n::io_error(&e)))?;
+    if until.is_some() {
+        // Nobody asked for this call: the credential manager of Windows opens no window to sign in.
+        git.env("GCM_INTERACTIVE", "never");
+    }
+    git.args(args);
+    let out = match until {
+        Some(until) => child::output(&mut git, until),
+        None => git.stdin(Stdio::null()).output(),
+    };
+    let out = out.map_err(|e| tr_fmt!("Cannot run git: {}", openecraft_i18n::io_error(&e)))?;
     if !out.status.success() {
         return Err(tr_fmt!("git {} failed: {}", args[0], String::from_utf8_lossy(&out.stderr).trim()));
     }

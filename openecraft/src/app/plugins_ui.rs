@@ -111,8 +111,15 @@ impl App {
     }
 
     pub(super) fn plugins_windows(&mut self, ctx: &egui::Context) {
+        if let Some(company) = self.plugins_ui.trust.company_due() {
+            self.plugins_ui.installs.start(installs::Step::Company(company), &mut self.plugins, &mut self.plugins_ui.trust, ctx);
+        }
         if self.plugins_ui.installs.finish(&mut self.plugins, &mut self.plugins_ui.trust) {
             self.plugins_changed();
+        }
+        self.tell_trust_error(ctx);
+        for note in self.plugins_ui.installs.take_notes() {
+            self.notify_warning(ctx, note);
         }
         self.plugin_command_window(ctx);
         self.plugin_report_window(ctx);
@@ -130,7 +137,6 @@ impl App {
             if self.plugins_ui.trust.answer(&held, trusted, &mut self.plugins) {
                 self.plugins_changed();
             }
-            self.tell_trust_error(ctx);
         }
         true
     }

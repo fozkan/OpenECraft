@@ -323,3 +323,38 @@ fn an_agent_gives_no_answer_for_a_plugin() {
     }
     assert!(!dir.join("data").exists());
 }
+
+/// The plugins the company chose come and start without a question; a project, a missing folder and an agent give no trust.
+#[test]
+fn the_plugins_of_the_company_load_on_a_new_computer_without_a_question() {
+    let (mut s, dir) = asking("plugin-company");
+    // A new computer: nothing is installed.
+    std::fs::remove_dir_all(dir.join("plugins")).unwrap();
+    let digest = openecraft_plugin_trust::files::Files::read(&dir.join("source")).unwrap().digest().to_string();
+    let set = json!({ "plugins": [{ "id": "notes", "source": "../source", "digest": digest }] }).to_string();
+    let company = dir.join("company").join("plugins.json");
+    std::fs::create_dir_all(dir.join("company")).unwrap();
+    std::fs::write(&company, &set).unwrap();
+    s.company_plugins = Some(company.clone());
+    assert_eq!(next_command(&mut s, &dir, None), (vec![], true, true));
+    assert!(!dir.join("data").exists(), "no answer was needed");
+    let shown = run(&mut s, "plugin_trust", json!({ "id": "notes" })).unwrap()["plugins"][0].clone();
+    assert!(shown["decided_by_company"] == true && shown["trust"] == "trusted" && shown["to_withdraw_it"].is_null(), "{shown}");
+    assert!(run(&mut s, "plugin_trust", json!({ "id": "notes", "digest": digest, "decline": true })).is_err());
+
+    // The folder of the company is away: the plugin asks.
+    std::fs::rename(dir.join("company"), dir.join("away")).unwrap();
+    let (notes, loaded, started) = next_command(&mut s, &dir, None);
+    assert!(!loaded && !started && notes.len() == 2 && notes[1].ends_with("plugin trust notes"), "{notes:?}");
+
+    // The same file beside a project, and the same entries in it, say nothing.
+    s.company_plugins = None;
+    run(&mut s, "new_project", json!({ "demo": true, "discard": true })).unwrap();
+    let project = dir.join("work").join("plan.oec");
+    std::fs::create_dir_all(dir.join("work")).unwrap();
+    std::fs::write(dir.join("work").join("plugins.json"), &set).unwrap();
+    run(&mut s, "save_project", json!({ "path": project })).unwrap();
+    let _ = run(&mut s, "open_project", json!({ "path": project }));
+    let (notes, loaded, _) = next_command(&mut s, &dir, None);
+    assert!(!loaded && notes.len() == 1, "{notes:?}");
+}

@@ -58,7 +58,7 @@ fn in_repo(dir: &Path, args: &[&str]) {
     let settings = ["user.name=Test", "user.email=test@example.com", "commit.gpgsign=false", "tag.gpgsign=false", "core.hooksPath=no-hooks", "core.autocrlf=false"];
     let mut all: Vec<&str> = settings.iter().flat_map(|s| ["-c", s]).collect();
     all.extend(args);
-    git(Some(dir), &all).unwrap();
+    git(None, Some(dir), &all).unwrap();
 }
 
 fn commit(dir: &Path, tag: Option<&str>) {
@@ -280,16 +280,16 @@ fn zip(files: &[(&str, &str)]) -> Vec<u8> {
 #[test]
 fn an_archive_is_loaded_and_unpacked_and_no_name_in_it_leaves_its_folder() {
     let tmp = Temp::new("zip");
-    let version = std::cell::Cell::new("1");
+    let version = std::sync::Mutex::new("1");
     let download = |url: &str| {
         assert_eq!(url, "https://example.com/notes.zip");
-        Ok(zip(&[("notes-main/plugin.json", &manifest("notes", version.get(), "")), ("notes-main/lib/a.txt", "a")]))
+        Ok(zip(&[("notes-main/plugin.json", &manifest("notes", &version.lock().unwrap(), "")), ("notes-main/lib/a.txt", "a")]))
     };
     let installer = Installer::new(tmp.0.join("plugins"), Vec::new(), &download);
     installer.install("https://example.com/notes.zip", "", None).unwrap();
     assert!(installer.plugin_dir("notes").join("lib").join("a.txt").is_file());
     assert_eq!(installer.update("notes", None).unwrap(), None);
-    version.set("2");
+    *version.lock().unwrap() = "2";
     assert_eq!(installer.update("notes", None).unwrap().unwrap().version, "2");
     installer.uninstall("notes").unwrap();
 
@@ -359,4 +359,54 @@ fn a_plugin_is_taken_as_it_is_committed() {
     // A folder the repository ignores is a folder like any other.
     write(&repo.join("out"), "notes", "1.0", "");
     assert!(committed(&repo.join("out"), "sig").unwrap().is_none());
+}
+
+/// Accepts connections and says nothing.
+fn silent() -> (std::net::TcpListener, String) {
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("https://{}", server.local_addr().unwrap());
+    (server, address)
+}
+
+#[test]
+fn a_source_that_does_not_answer_is_given_up_and_git_is_stopped_with_its_helper() {
+    use std::io::Read;
+    if !has_git() {
+        return;
+    }
+    let tmp = Temp::new("silent");
+    let installer = Installer { patience: Duration::from_secs(3), ..tmp.installer() };
+    let (server, address) = silent();
+    // What git's helper sent first, and whether its connection ended.
+    let heard = std::thread::spawn(move || {
+        let (mut connection, _) = server.accept().unwrap();
+        connection.set_read_timeout(Some(Duration::from_secs(20))).unwrap();
+        let mut buf = [0; 4096];
+        let first = connection.read(&mut buf).unwrap();
+        let end = std::iter::repeat_with(|| connection.read(&mut buf)).find(|r| !matches!(r, Ok(1..))).unwrap();
+        (first, end.map_err(|e| e.kind()))
+    });
+    let url = format!("{address}/notes.git");
+    let begun = Instant::now();
+    let e = installer.put("notes", &url, "", Some("1.0"), &|_| Ok(())).unwrap_err();
+    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains(&url) && e.contains("3 s"), "{e}");
+    assert!(begun.elapsed() < openecraft_base::timing::limit(Duration::from_secs(10)), "{:?}", begun.elapsed());
+    assert!(tmp.plugins().is_empty(), "{:?}", tmp.plugins());
+    let (first, end) = heard.join().unwrap();
+    assert!(first > 0 && matches!(end, Ok(0) | Err(std::io::ErrorKind::ConnectionReset)), "the helper still runs: {first} {end:?}");
+}
+
+#[test]
+fn a_download_that_does_not_end_is_given_up_and_what_is_installed_stays() {
+    let tmp = Temp::new("slow");
+    write(&tmp.0.join("source"), "notes", "1", "");
+    tmp.installer().install(&tmp.0.join("source").display().to_string(), "", None).unwrap();
+    let slow = Installer::new(tmp.0.join("plugins"), Vec::new(), &|_| {
+        std::thread::sleep(Duration::from_secs(8));
+        Err("too late".into())
+    });
+    let slow = Installer { patience: Duration::from_millis(200), ..slow };
+    let e = slow.put("notes", "https://example.com/notes.zip", "", None, &|_| Ok(())).unwrap_err();
+    assert!(kind_of(&e) == ErrorKind::Cancelled && e.contains("https://example.com/notes.zip"), "{e}");
+    assert_eq!(tmp.installer().installed().unwrap()[0].version, "1");
 }
