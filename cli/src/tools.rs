@@ -15,7 +15,7 @@ mod integration;
 mod languages;
 mod library;
 mod lighting;
-mod management;
+pub(crate) mod management;
 pub(crate) use management::today;
 mod output;
 mod pages;

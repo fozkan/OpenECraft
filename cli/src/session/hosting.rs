@@ -20,7 +20,7 @@ use openecraft_core::fsys::{self, Native};
 use openecraft_core::model::Project;
 use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::share::{self, peer::{JoinRequest, Role}};
-use openecraft_core::store::{fold, layout, local, replay, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{fold, layout, local, replay, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -169,9 +169,9 @@ impl Session {
 
     /// Whether the files of the folder of `path` hold the project as it was last written here and,
     /// when no program hosts it (`alone`), no journal lines wait for a replay but those this run
-    /// replayed on opening. What a working copy only counts for itself is no difference.
-    fn files_as_left(&self, path: &Path, alone: bool) -> Result<bool, String> {
-        let mut disk = ProjectFolderStore::open(path)?.load()?.project;
+    /// replayed on opening. What a working copy only counts for itself is no difference. `path` may be a split project too.
+    pub fn files_as_left(&self, path: &Path, alone: bool) -> Result<bool, String> {
+        let mut disk = if layout::is_manifest(path) { ProjectFolderStore::open(path)?.load()? } else { FolderStore::open(path)?.load()? }.project;
         if alone && super::replay_journal(path, &mut disk).is_some_and(|(_, r)| self.replayed.as_ref().is_none_or(|(segments, _)| *segments != r.segments)) {
             return Ok(false);
         }

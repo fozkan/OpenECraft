@@ -5,7 +5,7 @@ Roadmap item [3.31](../phase-3-project-file.md#3-31), decision [D-R1](../decisio
 [object-model.md](../../architecture/object-model.md) ("Devices with the same tag are one device") and
 [versions.md](../../architecture/versions.md) ("Git").
 
-**State:** PR 1 and PR 2 are built. PR 3 and PR 4 are open.
+**State:** PR 1, PR 2 and PR 3 are built. PR 4 is open.
 
 ## Goal and done-when
 
@@ -39,6 +39,25 @@ reported and not changed, and the check before the merge lists every conflict th
 - **The command never opens the project through the store**, because an open can finish a stopped save or replay the
   journal. It reads the files and git's objects only, and refuses the folder as our side while a merge is under way or
   when a save was stopped.
+- **The fix runs after the merge, on the merged files.** The commits of the merge say which object is whose, so no state
+  is kept between the check and the fix. An object counts only while the merged files still hold both.
+- **The two joined devices are told apart by reading the files twice**: as they are, and with a stand-in tag on the
+  incoming object. What names it by its id (parts, panel items, cables) follows it. The difference of the two readings
+  is applied to the open project, so everything else in it stays.
+- **Each device keeps its own id.** When the joined device has the id of the incoming side, `-K5` gets the id of ours
+  back. What goes on showing `-K5` has no changed text then, so `engine::diff` sets its text once more in the same step
+  (`op::rebinds`); otherwise it would follow the old id to `-K6`. Exchanging the two ids instead would need no such op,
+  but a later merge of the incoming branch would then put its new contacts of `-K5` on the wrong device.
+- **Only the incoming side gives way.** Its automatic value is given again also when our side typed the same one; a value
+  the incoming side typed stays, also when ours is automatic.
+- **Cables are told apart the same way.** Two cables of one tag are joined on reading as devices are, so `op::rebinds`
+  covers wires, definition points, cable lines, cable symbols and switched-off content too, and the replay of the
+  journal binds them as the step did.
+- **What is released or protected stays**, and the other clashes are fixed all the same. A connection that goes on
+  through feed-through terminals counts as a whole.
+- **The open project must be what its files hold**: a server that had it open before the merge has to open it again.
+- **Page numbers stay reported clashes.** They have no mark of an automatic value. A mark needs a new field of the page,
+  written by every way to add a page and cleared by every rename, in the file format: that is no small addition.
 
 ## Steps
 
@@ -56,11 +75,11 @@ never changed: this includes tags given by a paste, until
 [#1480](https://github.com/nilres/OpenECraft/pull/1480) marks them, and projects without a history. This pull request
 also adds the comparison of wire numbers and page numbers given on both sides.
 
-**PR 3 (M). Automatic values given again.** For each clash whose incoming device has an automatic tag, the device gets
-the next value of the merged counters; automatic wire numbers and page numbers of the incoming side likewise. All of
-them are one operation the user reviews first and can undo; a typed clash is left as it is. Reading the merged files
-joins two devices of one tag to the lower id (`Project::resolve_names`), so the new tags are written before the merged
-project is read, or this join is held back for the clashes found. Test: `-K5` on both branches becomes `-K5` and `-K6`.
+**PR 3 (M). Automatic values given again (built).** The command `merge_renumber` (command line and MCP). For each clash
+whose incoming device, cable or harness has an automatic tag, that object gets the next value of the counters of both
+sides (`merge_check::values::tags_again`); automatic wire numbers of the incoming side get the next free number of the
+settings (`wires_again`), the other numbers stay. All of them are one undo step, `dry_run` lists them first, and what
+stays is listed with the reason. Tests: `-K5` on both branches becomes `-K5` and `-K6`, and one undo takes it back.
 
 **PR 4 (S). The check after the merge.** git runs the merge driver for one file at a time and not for files that only
 one side changed, so the driver alone cannot compare whole projects. `setup_git` registers a hook that runs the check
@@ -75,7 +94,15 @@ belongs to [3.29](../phase-3-project-file.md#3-29).
   in a newer format or has a file that cannot be read (`numbers_compared` is false then; the file is
   listed as `refused` with its side).
 - Documents, models and the snapshots of revisions are not compared: git merges them without the driver.
-- Page numbers have no mark of an automatic value, which PR 3 needs to give them again.
+- Page numbers have no mark of an automatic value, so a clash of them is reported and never changed.
+- Reading a merged project joins two devices of one tag, and the first save writes them as one: `merge_renumber` has to run
+  before it, and then lists such a clash as left. A typed clash is joined by that save too. PR 4 runs the check earlier.
+- A protected device of either side whose joined id it has keeps the clash: taking the other device away from it counts as
+  removing a function. The protection has to go on its branch before the merge.
+- What names a device or cable by its text (the symbols of a cable, the source and target of a cable, the owner and the
+  drive of a device, a place of the field) follows an incoming object where the incoming side alone wrote the text.
+  Further designations and patterns of tags are free text and stay.
+- Two objects that both sides made under one id (a project without working copies) are not told apart by `merge_renumber`.
 - An object is compared within one file: a symbol that one side moved and whose property values the other side changed
   is not listed.
 - Projects written before the index held the names of devices have no clash of tags listed.

@@ -223,3 +223,96 @@ fn a_route_network_with_a_measure_that_is_not_a_number_is_no_change() {
     assert_eq!(changed_beside_objects(&a, &c).iter().map(|c| c.field()).collect::<Vec<_>>(), ["field"]);
     assert!(!FieldValue::field(c.field.clone()).is_in(&a));
 }
+
+#[test]
+fn a_device_made_two_leaves_what_keeps_the_tag_with_the_new_id() {
+    let mut before = Project::new_default();
+    for id in [1, 2] {
+        before.pages[0].symbols.push(SymbolInst { id, tag: "-K5".into(), ..Default::default() });
+    }
+    before.layout.enclosures.push(panel::Enclosure { items: vec![panel::PanelItem { id: 3, tag: "-K5".into(), ..Default::default() }], ..Default::default() });
+    before.names.insert("-K5".into(), 10);
+    before.bind_devices();
+    // The device 10 is -K6 now, and -K5 the device 11.
+    let mut after = before.clone();
+    after.names.remove("-K5");
+    after.names.insert("-K6".into(), 10);
+    after.names.insert("-K5".into(), 11);
+    after.pages[0].symbols[1].tag = "-K6".into();
+    after.bind_devices();
+    let ops: Vec<Op> = crate::engine::diff(&before, &after).into_iter().map(Op::Typed).collect();
+    let mut made = before.clone();
+    made.apply_step(&ops).unwrap();
+    assert_eq!((&made.names, &made.pages, &made.layout), (&after.names, &after.pages, &after.layout));
+    assert_eq!(made.bound_ids(), after.bound_ids());
+    made.apply_step(&ops.iter().rev().map(Op::inverse).collect::<Vec<_>>()).unwrap();
+    assert_eq!((&made.names, &made.pages, &made.layout), (&before.names, &before.pages, &before.layout));
+    assert_eq!(made.bound_ids(), before.bound_ids());
+}
+
+/// Checks that the ops from `before` to `after` bind everything as `after` has it, that their inverse binds it as
+/// before, and that the line of the journal with them does the same.
+fn bound_like(before: &Project, after: &Project) {
+    let ops: Vec<Op> = crate::engine::diff(before, after).into_iter().map(Op::Typed).collect();
+    let back: Vec<Op> = ops.iter().rev().map(Op::inverse).collect();
+    let mut made = before.clone();
+    for (ops, end) in [(&ops, after), (&back, before)] {
+        let txn = crate::engine::Txn::new(crate::engine::ClientId(1), crate::engine::Origin::Editor, "test", 0, ops.clone());
+        let line = crate::engine::journal::Line::at(1, 1, "a1b2", &txn, 0);
+        let line = serde_json::from_str(&serde_json::to_string(&line).unwrap()).unwrap();
+        let (mut replayed, mut report) = (made.clone(), crate::engine::replay::Report::default());
+        crate::engine::replay::replay(&mut replayed, &line, &mut report);
+        made.apply_step(ops).unwrap();
+        for (how, prj) in [("applied", &mut made), ("replayed", &mut replayed)] {
+            assert!(*prj == *end, "{how}");
+            assert_eq!(prj.bound_ids(), end.clone().bound_ids(), "{how}");
+        }
+        assert_eq!(report.conflicts, []);
+    }
+}
+
+#[test]
+fn a_cable_made_two_leaves_what_keeps_the_tag_with_the_other_cable() {
+    let mut before = Project::new_default();
+    // Both cables have one tag, as a merge leaves them: it names the first one.
+    before.cables = [10, 11].map(|id| Cable { id, tag: "-W1".into(), ..Default::default() }).into();
+    let cable = || String::from("-W1");
+    let pg = &mut before.pages[0];
+    pg.wires = [31, 32].map(|id| Wire { id, cable: cable(), ..Default::default() }).into();
+    pg.conn_defs = [33, 34].map(|id| ConnDef { id, cable: cable(), ..Default::default() }).into();
+    pg.cable_defs = [35, 36].map(|id| CableDef { id, cable: cable(), ..Default::default() }).into();
+    for id in [37, 38] {
+        let mut s = SymbolInst { id, tag: cable(), ..Default::default() };
+        s.values.set_cable("-W1");
+        pg.symbols.push(s);
+    }
+    pg.switched_off = [21, 22].map(|id| options::SwitchedOff { index: 0, item: options::Item::Wire(Box::new(Wire { id, cable: cable(), ..Default::default() })) }).into();
+    before.field.accessories = vec![field::Accessory { cable: "-W1".into(), ..Default::default() }];
+    before.bind_devices();
+    let mut after = before.clone();
+    after.cables[0].tag = "-W2".into();
+    let new = || String::from("-W2");
+    let pg = &mut after.pages[0];
+    (pg.wires[1].cable, pg.conn_defs[1].cable, pg.cable_defs[1].cable, pg.symbols[1].tag) = (new(), new(), new(), new());
+    pg.symbols[1].values.set_cable("-W2");
+    after.bind_devices();
+    assert_eq!([0, 1].map(|i| after.pages[0].wires[i].cable_ref.id()), [Some(11), Some(10)]);
+    bound_like(&before, &after);
+}
+
+#[test]
+fn a_device_made_two_leaves_the_switched_off_content_with_the_new_id() {
+    let mut before = Project::new_default();
+    let symbol = |id: u64| SymbolInst { id, tag: "-K5".into(), ..Default::default() };
+    before.pages[0].symbols = vec![symbol(31), symbol(32)];
+    before.pages[0].switched_off = vec![options::SwitchedOff { index: 2, item: options::Item::Symbol(Box::new(symbol(33))) }];
+    before.names.insert("-K5".into(), 10);
+    before.bind_devices();
+    let mut after = before.clone();
+    after.names.remove("-K5");
+    after.names.insert("-K6".into(), 10);
+    after.names.insert("-K5".into(), 11);
+    after.pages[0].symbols[1].tag = "-K6".into();
+    after.bind_devices();
+    bound_like(&before, &after);
+}

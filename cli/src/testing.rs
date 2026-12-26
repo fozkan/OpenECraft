@@ -2,7 +2,11 @@
 
 use crate::parts_server::{Server, Transport};
 use crate::session::Session;
+use crate::tools::management::git;
 use openecraft_client::{ehttp, Endpoint, PortalKind};
+use openecraft_core::model::{Page, PageKind, Project};
+use openecraft_core::store::{layout, ProjectFolderStore};
+use openecraft_core::working_copy::Computer;
 use openecraft_parts::access::{Policy, Settings};
 use openecraft_parts::api::{ApiError, ImportResult, Login, PartQuery, Registration, ServerInfo, Session as ApiSession, UserUpdate, API_PREFIX};
 use openecraft_parts::portal::{Attachment, AttachmentKind, Catalog, ChangeKind, HistoryEntry, PartsRight, Role, User};
@@ -576,4 +580,76 @@ impl openecraft_client::credentials::CredentialStore for NoCredentials {
     fn load(&self, _: &str) -> Result<Option<String>, openecraft_client::credentials::CredentialError> { Ok(None) }
     fn save(&self, _: &str, _: &str) -> Result<bool, openecraft_client::credentials::CredentialError> { Ok(false) }
     fn forget(&self, _: &str) -> Result<bool, openecraft_client::credentials::CredentialError> { Ok(false) }
+}
+
+/// A git repository with a project folder `P` in it, which has -K1 to -K4, committed on the branch `start`.
+pub struct Repo {
+    pub dir: PathBuf,
+    pub manifest: PathBuf,
+}
+
+impl Repo {
+    /// None on a computer without git.
+    pub fn new(name: &str) -> Option<Repo> {
+        let dir = temp_dir(name);
+        if let Err(e) = git(&dir, &["init", "-q"], None) {
+            // CI always has git: there the test must run.
+            assert!(std::env::var_os("CI").is_none(), "git is needed: {e}");
+            eprintln!("skipped: no git on this computer ({e})");
+            return None;
+        }
+        let repo = Repo { manifest: dir.join("P").join("P.oecproj"), dir };
+        // Nothing of the user's own settings: name, signature and hooks.
+        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
+            repo.git(&["config", key, value]);
+        }
+        repo.git(&["checkout", "-q", "-b", "start"]);
+        let mut prj = Project::new_default();
+        while prj.pages.len() < 2 {
+            let id = prj.new_id();
+            prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
+        }
+        ProjectFolderStore::create(&repo.manifest, &prj).unwrap();
+        repo.work(|s| (0..4).for_each(|n| place(s, 0, 40.0 + 60.0 * n as f32, None)));
+        repo.commit("start");
+        Some(repo)
+    }
+
+    pub fn git(&self, args: &[&str]) -> String {
+        String::from_utf8_lossy(&git(&self.dir, args, None).unwrap()).trim().to_string()
+    }
+
+    pub fn commit(&self, message: &str) {
+        self.git(&["add", "-A"]);
+        self.git(&["commit", "-q", "-m", message]);
+    }
+
+    /// Runs commands on the project of the folder as the command line does.
+    pub fn work(&self, edit: impl FnOnce(&mut Session)) {
+        let mut s = session();
+        s.open_as(&self.manifest.display().to_string(), crate::session::Upgrade::Agreed).unwrap();
+        edit(&mut s);
+        s.write_back().unwrap();
+    }
+
+    /// The work of `edit` by the working copy of the computer `computer`, committed on the new branch `name` of `start`.
+    pub fn branch(&self, name: &str, computer: u64, edit: impl FnOnce(&mut Session)) {
+        self.git(&["checkout", "-q", "-b", name, "start"]);
+        let key = layout::project_key(&self.manifest).unwrap();
+        self.work(|s| {
+            crate::tools::edit_copy(s, "work", |prj| Ok(prj.work_as(&Computer::new(|| computer), &key, 100 * computer))).unwrap();
+            edit(s);
+        });
+        self.commit(name);
+    }
+}
+
+/// Places a contactor coil on the page of index `page`, with the next free tag without `tag`.
+pub fn place(s: &mut Session, page: usize, x: f32, tag: Option<&str>) {
+    let page = s.project().unwrap().pages[page].name.clone();
+    let mut args = serde_json::json!({ "page": page, "symbol": "coil", "x": x, "y": 100 });
+    if let Some(tag) = tag {
+        args["tag"] = tag.into();
+    }
+    run(s, "place_symbol", args).unwrap();
 }

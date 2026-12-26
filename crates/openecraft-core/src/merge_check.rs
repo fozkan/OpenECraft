@@ -13,6 +13,8 @@ use crate::structure::page_full_name;
 use crate::wirenum;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+pub mod values;
+
 /// A number the merge brings onto different objects of the two sides.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Clash {

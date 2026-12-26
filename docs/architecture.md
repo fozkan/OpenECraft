@@ -347,7 +347,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    the address of the web editor), `collab`, `projects` (also the project name rules, the
    project of a file dropped onto the window), `merge_check` (roadmap 3.31: the wire and page numbers a git merge
    brings onto different objects, and the tags the history of a side marks as given automatically, beside the
-   analysis of the files in `storage::merge::analysis`; run by the tool `merge_check`), `project_copy` (copies of a project by scope:
+   analysis of the files in `storage::merge::analysis`; run by the tool `merge_check`; `merge_check::values` gives the automatic
+   tags and wire numbers of the incoming side again after the merge, run by the tool `merge_renumber`), `project_copy` (copies of a project by scope:
    whole, without reports, header data only, header data and interactive pages), `verify`, `sample`,
    `project_templates` (bundled and user templates, their parameters, formulas and page
    conditions, the templates folder, read through `archive::convert`; the bundled motor starters are drawn with the

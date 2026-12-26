@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use openecraft_api::builtin::management::{page_list};
 
 mod merge_check;
+mod merge_renumber;
 
 pub static TOOLS: &[Tool] = &[
     Tool {
@@ -155,6 +156,7 @@ pub static TOOLS: &[Tool] = &[
         run: resolve_client_clash,
     },
     merge_check::TOOL,
+    merge_renumber::TOOL,
     Tool {
         name: "extract_subproject",
         help: tr_const!("Takes pages out as a subproject file; they stay locked here until the subproject is inserted again"),

@@ -2074,7 +2074,8 @@ fn ordinary_device_identity(prj:&Project,tag:&str)->bool {
     prj.switched_off().flat_map(|item|item.symbols()).any(ordinary)
 }
 
-fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
+/// The cable whose tag `tag` is, when no device has it too: the row of the names with that tag is the cable's then.
+pub fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
     prj.cable(tag).filter(|_|!ordinary_device_identity(prj,tag)).map(|cable|cable.id)
 }
 

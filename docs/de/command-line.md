@@ -513,6 +513,19 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   der Index von git und die Zweige bleiben, wie sie sind. Während im Ordner ein Merge im Gange ist
   oder nach einem abgebrochenen Speichern des Projekts braucht er `--ours`. Eine Datei, die auf einer Seite nicht gelesen
   werden kann, steht als `refused` in der Liste, und dann werden keine Nummern verglichen (`numbers_compared`).
+- **Automatische Werte nach einem Merge neu vergeben**: `openecraft-cli merge_renumber --project plant/plant.oecproj`
+  (auch über MCP) findet die Betriebsmittelkennzeichen und Drahtnummern, die beide Seiten des letzten git-Merges
+  verschiedenen Objekten gegeben haben, und gibt denen der hereinkommenden Seite, die automatisch vergeben wurden, den
+  nächsten freien Wert: Aus `-K5` beider Zweige werden `-K5` und `-K6`. `--dry_run true` listet zuerst die neuen Werte;
+  die Änderung ist ein Schritt zum Rückgängigmachen. `changed` enthält die neuen Werte, `left` das, was bleibt, mit dem
+  Grund (`reason`): auf der hereinkommenden Seite eingegebene Werte, Seitennummern (nichts sagt, ob eine automatisch
+  vergeben wurde) und was freigegeben oder geschützt ist. `--merge` nennt einen anderen Merge-Commit als den letzten des
+  Zweigs, der das Projekt geändert hat. Was ein solches Objekt mit seinem Text nennt, geht mit, wo die hereinkommende
+  Seite ihn geschrieben hat: die Symbole eines Kabels, Quelle und Ziel eines Kabels, der Besitzer und der Antrieb eines
+  Betriebsmittels. Nach Merges in beide Richtungen sagt `note`, dass die Seiten mehrere Merge-Basen haben und welche
+  verwendet wurde. Vor dem Speichern anderer Änderungen am zusammengeführten Projekt ausführen: Zwei Betriebsmittel mit einem
+  Kennzeichen werden als eines gelesen, und nach dem Speichern unterscheidet sie nichts mehr. Ein MCP-Server, der das
+  Projekt geöffnet hat, öffnet es nach dem Merge zuerst erneut.
 - **Dateiwerkzeuge** für Dateien, die von Hand oder von einem Agenten bearbeitet wurden,
   auf der Kommandozeile und über MCP: `fmt` schreibt jede Datei eines Projektordners oder
   geteilten Projekts (`--path`: der Index, `pages/`, `data/` und `library/`) oder die

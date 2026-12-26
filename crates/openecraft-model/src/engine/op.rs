@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::*;
 
-use super::object::{PropRef, TypedOp, PROJECT};
+use super::object::{Object, PropRef, TypedOp, PROJECT};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -166,6 +166,14 @@ macro_rules! project_fields {
             })*
             out
         }
+
+        /// The field `name` of both, also when it did not change.
+        fn field_of(name: &str, a: &Project, b: &Project) -> Option<Change> {
+            match name {
+                $(stringify!($f) => Some(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) }),)*
+                _ => None,
+            }
+        }
     };
 }
 
@@ -276,6 +284,65 @@ pub(super) fn beside_ops(changes: Vec<Change>) -> impl Iterator<Item = TypedOp> 
         (FieldValue::numbering(a), FieldValue::numbering(b)) => super::tables::numbering_ops(a, b),
         _ => vec![TypedOp::SetField { before: c.before, after: c.after }],
     })
+}
+
+/// The ops beside `ops` that turn `before` into `after` where one device or cable was made two: a tag has another id
+/// while the id it had is at another tag. What goes on showing the tag has no changed text, so it would keep the old id
+/// and follow that to the other tag ([`Project::settle_device_refs`]): these ops put it once more as it is, bound to the
+/// new id.
+pub(super) fn rebinds(before: &Project, after: &Project, ops: &[TypedOp]) -> Vec<TypedOp> {
+    let split: HashSet<&str> = before.names.iter().filter(|(tag, id)| after.names.get(tag.as_str()).is_some_and(|now| now != *id) && after.names.tag_of(**id).is_some()).map(|(tag, _)| tag.as_str()).collect();
+    if split.is_empty() && !before.cable_made_two(after) {
+        return Vec::new();
+    }
+    let was: std::collections::HashMap<u64, &SymbolInst> = before.pages.iter().flat_map(|pg| &pg.symbols).map(|s| (s.id, s)).collect();
+    let stays = |s: &SymbolInst| split.contains(s.tag.as_str()) && was.get(&s.id).is_some_and(|w| w.tag == s.tag && w.device.id() != s.device.id());
+    let tag = |s: &SymbolInst| super::object::Value::Text(s.tag.clone());
+    let symbols = after.pages.iter().flat_map(|pg| pg.symbols.iter().filter(|s| stays(s)).map(|s| TypedOp::SetProp { object: s.id, page: pg.id, prop: PropRef::SymbolTag, before: tag(s), after: tag(s) }));
+    let set: HashSet<&str> = ops.iter().filter_map(|op| if let TypedOp::SetField { after, .. } = op { Some(after.name()) } else { None }).collect();
+    let fields = before.rebound_fields(after).into_iter().filter(|name| !set.contains(name)).filter_map(|name| field_of(name, before, after));
+    let page = |pg: Page| Object::Page(Box::new(pg));
+    // What is switched off on a page has no ops of its own: the page whole.
+    let off = before.rebound_off_pages(after).into_iter().map(|(old, now)| TypedOp::Update { object: now.id, page: PROJECT, before: page(old), after: page(now) });
+    symbols.chain(cable_rebinds(before, after)).chain(off).chain(fields.map(|c| TypedOp::SetField { before: c.before, after: c.after })).collect()
+}
+
+/// The [`rebinds`] of what shows a cable on a page. The value before is the one after with the id it was bound to: the
+/// ops before it made every other change.
+fn cable_rebinds(before: &Project, after: &Project) -> Vec<TypedOp> {
+    let mut was = std::collections::HashMap::new();
+    for pg in &before.pages {
+        was.extend(pg.wires.iter().map(|w| (w.id, (w.cable.as_str(), w.cable_ref))));
+        was.extend(pg.conn_defs.iter().map(|c| (c.id, (c.cable.as_str(), c.cable_ref))));
+        was.extend(pg.cable_defs.iter().map(|c| (c.id, (c.cable.as_str(), c.cable_ref))));
+        was.extend(pg.symbols.iter().filter(|s| s.is_cable_symbol()).map(|s| (s.id, (s.tag.as_str(), s.cable_ref))));
+    }
+    let old = |id: u64, text: &str, now: crate::model::device_ref::CableRef| was.get(&id).filter(|(tag, old)| *tag == text && old.id() != now.id()).map(|(_, old)| *old);
+    let mut ops = Vec::new();
+    for pg in &after.pages {
+        let mut put = |before: Object, after: Object| ops.push(TypedOp::Update { object: after.id(), page: pg.id, before, after });
+        for w in &pg.wires {
+            if let Some(cable_ref) = old(w.id, &w.cable, w.cable_ref) {
+                put(Object::Wire(Box::new(Wire { cable_ref, ..w.clone() })), Object::Wire(Box::new(w.clone())));
+            }
+        }
+        for c in &pg.conn_defs {
+            if let Some(cable_ref) = old(c.id, &c.cable, c.cable_ref) {
+                put(Object::ConnDef(Box::new(ConnDef { cable_ref, ..c.clone() })), Object::ConnDef(Box::new(c.clone())));
+            }
+        }
+        for c in &pg.cable_defs {
+            if let Some(cable_ref) = old(c.id, &c.cable, c.cable_ref) {
+                put(Object::CableDef(Box::new(CableDef { cable_ref, ..c.clone() })), Object::CableDef(Box::new(c.clone())));
+            }
+        }
+        for s in pg.symbols.iter().filter(|s| s.is_cable_symbol()) {
+            if let Some(cable_ref) = old(s.id, &s.tag, s.cable_ref) {
+                put(Object::Symbol(Box::new(SymbolInst { cable_ref, ..s.clone() })), Object::Symbol(Box::new(s.clone())));
+            }
+        }
+    }
+    ops
 }
 
 impl Patch {

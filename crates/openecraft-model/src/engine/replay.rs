@@ -355,7 +355,13 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
                 report.applied += 1;
                 done.push(Op::Typed(op));
             }
-            Outcome::Already => report.already += 1,
+            Outcome::Already => {
+                report.already += 1;
+                // An op that only binds what stays to another device (`op::rebinds`) has no value to compare.
+                if by_tag.only_binds() && by_tag.apply(p).is_ok() {
+                    done.push(Op::Typed(by_tag.clone()));
+                }
+            }
             Outcome::Merged(op) => {
                 report.merged += 1;
                 done.push(Op::Typed(op));

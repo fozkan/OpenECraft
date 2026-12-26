@@ -54,7 +54,7 @@ pub fn analyse(base: &Files, ours: &Files, theirs: &Files) -> Vec<Finding> {
     findings
 }
 
-fn is_index(name: &str) -> bool {
+pub(crate) fn is_index(name: &str) -> bool {
     name == "project.json" || name.strip_suffix(INDEX_EXT).is_some_and(|stem| stem.ends_with('.') && !stem.contains('/'))
 }
 
@@ -91,12 +91,12 @@ fn versions(file: &str, ours: &Files, theirs: &Files, findings: &mut Vec<Finding
     }
 }
 
-type Tags = BTreeMap<(Named, u64), String>;
+pub(crate) type Tags = BTreeMap<(Named, u64), String>;
 
 /// The tags of devices, cables and harnesses by id, as the index names them. None of a project
 /// written before the index held them. `removed`: also the names only one side of an earlier merge had, or the
 /// merge of these sides keeps for what refers to them ([`ObjectName::removed`]).
-fn tags_of(index: &str, files: &Files, removed: bool) -> Tags {
+pub(crate) fn tags_of(index: &str, files: &Files, removed: bool) -> Tags {
     let names = files.get(index).and_then(|bytes| serde_json::from_slice::<Index>(bytes).ok()).map(|index| index.project).and_then(|fields| serde_json::from_str::<Vec<ObjectName>>(fields.get("names")?.get()).ok()).unwrap_or_default();
     let structures: Structures = files.get(STRUCTURES).and_then(|bytes| serde_json::from_slice(bytes).ok()).unwrap_or_default();
     let texts = Texts::of(&structures);

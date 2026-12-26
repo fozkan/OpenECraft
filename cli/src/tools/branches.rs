@@ -64,8 +64,8 @@ pub static TOOLS: &[Tool] = &[
 
 /// The tools an agent kept on a branch does not get: those that leave it, those that write the files of projects on
 /// disk past it or set up their repository, and the one that decides the conflicts of the project.
-pub const LEAVE: [&str; 14] = [
-    "branch_switch", "branch_merge", "branch_discard", "run_script", "batch_project_properties", "copy_project", "convert_project", "reorganize_project", "merge_project_file", "resolve_client_clash",
+pub const LEAVE: [&str; 15] = [
+    "branch_switch", "branch_merge", "branch_discard", "run_script", "batch_project_properties", "copy_project", "convert_project", "reorganize_project", "merge_project_file", "resolve_client_clash", "merge_renumber",
     "new_project_id", "fmt", "setup_git", "take_replayed",
 ];
 

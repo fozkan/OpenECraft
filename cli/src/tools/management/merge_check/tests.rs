@@ -1,85 +1,11 @@
-use super::super::git;
 use super::*;
-use crate::testing::{relative_bytes, run, session, temp_dir};
-use openecraft_core::model::{Page, PageKind, Project};
+use crate::testing::{place, relative_bytes, run, session, temp_dir, Repo};
+use openecraft_core::model::Project;
 use openecraft_core::store::{ProjectFolder, ProjectFolderStore};
-use openecraft_core::working_copy::Computer;
 
-/// A git repository with a project folder `P` in it, which has -K1 to -K4, committed on the branch `start`.
-struct Repo {
-    dir: PathBuf,
-    manifest: PathBuf,
-}
-
-impl Repo {
-    /// None on a computer without git.
-    fn new(name: &str) -> Option<Repo> {
-        let dir = temp_dir(name);
-        if let Err(e) = git(&dir, &["init", "-q"], None) {
-            // CI always has git: there the test must run.
-            assert!(std::env::var_os("CI").is_none(), "git is needed: {e}");
-            eprintln!("skipped: no git on this computer ({e})");
-            return None;
-        }
-        let repo = Repo { manifest: dir.join("P").join("P.oecproj"), dir };
-        // Nothing of the user's own settings: name, signature and hooks.
-        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
-            repo.git(&["config", key, value]);
-        }
-        repo.git(&["checkout", "-q", "-b", "start"]);
-        let mut prj = Project::new_default();
-        while prj.pages.len() < 2 {
-            let id = prj.new_id();
-            prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
-        }
-        ProjectFolderStore::create(&repo.manifest, &prj).unwrap();
-        repo.work(|s| (0..4).for_each(|n| place(s, 0, 40.0 + 60.0 * n as f32, None)));
-        repo.commit("start");
-        Some(repo)
-    }
-
-    fn git(&self, args: &[&str]) -> String {
-        String::from_utf8_lossy(&git(&self.dir, args, None).unwrap()).trim().to_string()
-    }
-
-    fn commit(&self, message: &str) {
-        self.git(&["add", "-A"]);
-        self.git(&["commit", "-q", "-m", message]);
-    }
-
-    /// Runs commands on the project of the folder as the command line does.
-    fn work(&self, edit: impl FnOnce(&mut Session)) {
-        let mut s = session();
-        s.open_as(&self.manifest.display().to_string(), crate::session::Upgrade::Agreed).unwrap();
-        edit(&mut s);
-        s.write_back().unwrap();
-    }
-
-    /// The work of `edit` by the working copy of the computer `computer`, committed on the new branch `name` of `start`.
-    fn branch(&self, name: &str, computer: u64, edit: impl FnOnce(&mut Session)) {
-        self.git(&["checkout", "-q", "-b", name, "start"]);
-        let key = layout::project_key(&self.manifest).unwrap();
-        self.work(|s| {
-            s.edit("work", |prj| prj.work_as(&Computer::new(|| computer), &key, 100 * computer)).unwrap();
-            edit(s);
-        });
-        self.commit(name);
-    }
-
-    fn check(&self, mut args: Value) -> Result<Value, String> {
-        args["path"] = self.dir.join("P").display().to_string().into();
-        run(&mut session(), "merge_check", args)
-    }
-}
-
-/// Places a contactor coil on the page of index `page`, with the next free tag without `tag`.
-fn place(s: &mut Session, page: usize, x: f32, tag: Option<&str>) {
-    let page = s.project().unwrap().pages[page].name.clone();
-    let mut args = json!({ "page": page, "symbol": "coil", "x": x, "y": 100 });
-    if let Some(tag) = tag {
-        args["tag"] = tag.into();
-    }
-    run(s, "place_symbol", args).unwrap();
+fn check(repo: &Repo, mut args: Value) -> Result<Value, String> {
+    args["path"] = repo.dir.join("P").display().to_string().into();
+    run(&mut session(), "merge_check", args)
 }
 
 fn of_kind<'a>(out: &'a Value, kind: &str) -> Vec<&'a Value> {
@@ -103,16 +29,16 @@ fn tags_both_branches_give_are_told_apart_by_their_history() {
         assert!(found[0]["text"].as_str().unwrap().contains("-K5"), "{out}");
         [&found[0]["ours"], &found[0]["theirs"]].map(|side| side["automatic"].as_bool().unwrap())
     };
-    let out = repo.check(json!({ "ours": "a", "theirs": "b" })).unwrap();
+    let out = check(&repo, json!({ "ours": "a", "theirs": "b" })).unwrap();
     assert_eq!(marks(&out), [true, true]);
     assert_eq!((&out["conflicts"], &out["numbers_compared"], &out["base"]), (&json!(0), &json!(true), &json!(repo.git(&["rev-parse", "start"]))), "{out}");
-    assert_eq!(marks(&repo.check(json!({ "ours": "a", "theirs": "typed" })).unwrap()), [true, false]);
+    assert_eq!(marks(&check(&repo, json!({ "ours": "a", "theirs": "typed" })).unwrap()), [true, false]);
     // The folder has the branch `typed`.
-    assert_eq!(marks(&repo.check(json!({ "theirs": "a" })).unwrap()), [false, true]);
+    assert_eq!(marks(&check(&repo, json!({ "theirs": "a" })).unwrap()), [false, true]);
     // In each of the required languages.
     let texts: std::collections::BTreeSet<String> = openecraft_i18n::Lang::ALL[..4]
         .iter()
-        .map(|lang| openecraft_i18n::with_lang(*lang, || of_kind(&repo.check(json!({ "theirs": "a" })).unwrap(), "tag")[0]["text"].as_str().unwrap().to_string()))
+        .map(|lang| openecraft_i18n::with_lang(*lang, || of_kind(&check(&repo, json!({ "theirs": "a" })).unwrap(), "tag")[0]["text"].as_str().unwrap().to_string()))
         .collect();
     assert_eq!(texts.len(), 4, "{texts:?}");
 }
@@ -141,7 +67,7 @@ fn wire_and_page_numbers_edits_and_deletions_are_listed_with_their_objects() {
         })
         .unwrap()
     });
-    let out = repo.check(json!({ "theirs": "b" })).unwrap();
+    let out = check(&repo, json!({ "theirs": "b" })).unwrap();
     let wire = of_kind(&out, "wire_number");
     assert_eq!((wire.len(), &wire[0]["number"], &wire[0]["ours"]["automatic"], &wire[0]["theirs"]["automatic"]), (1, &json!("77"), &json!(false), &json!(false)), "{out}");
     assert!(wire[0]["theirs"]["objects"][0]["name"].as_str().unwrap().contains("77"), "{out}");
@@ -162,7 +88,7 @@ fn a_clean_merge_has_no_finding_and_the_check_changes_nothing() {
     repo.branch("b", 2, |s| place(s, 1, 300.0, Some("-K78")));
     let state = || (relative_bytes(&repo.dir), repo.git(&["for-each-ref"]));
     let before = state();
-    let out = repo.check(json!({ "theirs": "a" })).unwrap();
+    let out = check(&repo, json!({ "theirs": "a" })).unwrap();
     assert_eq!((&out["findings"], &out["conflicts"]), (&json!([]), &json!(0)), "{out}");
     assert_eq!(out["ours"], Value::Null, "the folder");
     // Refused, also as an option of git: no file `x` is written.
@@ -170,7 +96,7 @@ fn a_clean_merge_has_no_finding_and_the_check_changes_nothing() {
         for side in ["theirs", "ours"] {
             let mut args = json!({ "theirs": "a" });
             args[side] = bad.into();
-            let e = repo.check(args).unwrap_err();
+            let e = check(&repo, args).unwrap_err();
             assert!(e.contains(bad), "{e}");
         }
     }
@@ -184,13 +110,13 @@ fn a_clean_merge_has_no_finding_and_the_check_changes_nothing() {
     // Two sides that share no commit.
     repo.git(&["checkout", "-q", "--orphan", "alone"]);
     repo.commit("alone");
-    assert!(repo.check(json!({ "theirs": "a" })).unwrap_err().contains("--unshallow"));
+    assert!(check(&repo, json!({ "theirs": "a" })).unwrap_err().contains("--unshallow"));
 
     // A merge under way: the folder is no side, a revision still is.
     repo.git(&["checkout", "-q", "b"]);
     repo.git(&["merge", "-q", "--no-commit", "--no-ff", "-s", "ours", "a"]);
-    assert!(repo.check(json!({ "theirs": "a" })).unwrap_err().contains("ours"));
-    assert_eq!(repo.check(json!({ "theirs": "a", "ours": "b" })).unwrap()["findings"], json!([]));
+    assert!(check(&repo, json!({ "theirs": "a" })).unwrap_err().contains("ours"));
+    assert_eq!(check(&repo, json!({ "theirs": "a", "ours": "b" })).unwrap()["findings"], json!([]));
 }
 
 #[test]
@@ -212,7 +138,7 @@ fn a_file_broken_on_one_side_is_named_and_the_other_findings_stay() {
     repo.commit("broken");
     let name = format!("pages/{}", file.file_name().unwrap().to_string_lossy());
     for (ours, theirs, side) in [("a", "b", "theirs"), ("b", "a", "ours")] {
-        let out = repo.check(json!({ "ours": ours, "theirs": theirs })).unwrap();
+        let out = check(&repo, json!({ "ours": ours, "theirs": theirs })).unwrap();
         let refused = of_kind(&out, "refused");
         assert_eq!((refused.len(), &refused[0]["file"], &refused[0]["side"], &refused[0]["conflict"]), (1, &json!(name), &json!(side), &json!(false)), "{out}");
         assert_eq!((of_kind(&out, "tag").len(), &out["numbers_compared"]), (1, &json!(false)), "{out}");
@@ -250,12 +176,12 @@ fn several_merge_bases_are_said() {
     repo.branch("a", 1, |s| place(s, 0, 300.0, Some("-K77")));
     repo.branch("b", 2, |s| place(s, 1, 300.0, Some("-K78")));
     let first = ["a", "b"].map(|name| repo.git(&["rev-parse", name]));
-    assert!(of_kind(&repo.check(json!({ "theirs": "a" })).unwrap(), "merge_bases").is_empty());
+    assert!(of_kind(&check(&repo, json!({ "theirs": "a" })).unwrap(), "merge_bases").is_empty());
     for (branch, other) in [("a", &first[1]), ("b", &first[0])] {
         repo.git(&["checkout", "-q", branch]);
         repo.git(&["merge", "-q", "--no-ff", "-s", "ours", "-m", "both ways", other]);
     }
-    let out = repo.check(json!({ "theirs": "a" })).unwrap();
+    let out = check(&repo, json!({ "theirs": "a" })).unwrap();
     let found = of_kind(&out, "merge_bases");
     assert_eq!(found.len(), 1, "{out}");
     let bases: Vec<&str> = found[0]["bases"].as_array().unwrap().iter().filter_map(Value::as_str).collect();

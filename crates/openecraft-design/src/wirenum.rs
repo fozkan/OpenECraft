@@ -403,8 +403,18 @@ pub fn kind_code(k: crate::model::potentials::PotentialKind) -> &'static str {
 /// (fluid nets) are counted apart with the fluid prefix (`H1`, `H2` …). Manually set
 /// numbers stay unless `overwrite_fixed`. Connections of skipped potential kinds lose
 /// their automatic number. Returns the number of numbered connections.
-#[allow(clippy::too_many_lines)]
 pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_fixed: bool) -> usize {
+    renumber_in(prj, open, bridged, overwrite_fixed, None)
+}
+
+/// [`renumber`] of the connections of the wires `wires` only (with those joined to them by feed-through terminals):
+/// the numbers of all others stay and are taken.
+pub fn renumber_only(prj: &mut Project, open: &Netlist, bridged: &Netlist, wires: &HashSet<u64>) -> usize {
+    renumber_in(prj, open, bridged, false, Some(wires))
+}
+
+#[allow(clippy::too_many_lines)]
+fn renumber_in(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_fixed: bool, only: Option<&HashSet<u64>>) -> usize {
     let settings = prj.wire_numbering.clone();
     let step = settings.step.max(1);
     let digits = settings.digits as usize;
@@ -421,11 +431,19 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     let def_of = |name: &str| prj.potentials.iter().find(|d| d.name == name);
     // The numbers of the connections planned and not drawn yet are taken.
     let mut used: HashSet<String> = prj.pages.iter().flat_map(|pg| &pg.conn_defs).filter(|c| c.planned().is_some() && !c.number.is_empty()).map(|c| c.number.clone()).collect();
+    // The connections that stay out of it, with the numbers they have.
+    let mut left: HashSet<usize> = HashSet::new();
+    if let Some(only) = only {
+        let named: HashSet<usize> = (0..units.len()).filter(|&u| units[u].wires.iter().any(|w| only.contains(&w.1))).collect();
+        let groups: HashSet<usize> = named.iter().filter_map(|u| group_of.get(u).copied()).collect();
+        left = (0..units.len()).filter(|u| !named.contains(u) && group_of.get(u).is_none_or(|g| !groups.contains(g))).collect();
+        used.extend(left.iter().map(|&u| number_in(prj, &points, &units[u])));
+    }
     let mut todo = Vec::new();
     let mut skipped = Vec::new();
     let mut kept = Vec::new();
     let mut overridden = Vec::new();
-    for st in order {
+    for st in order.into_iter().filter(|st| !left.contains(&st.net)) {
         let net = &units[st.net];
         let kind = potential_of(prj, net, bridged).filter(|p| p.named).and_then(|p| def_of(&p.name)).map(|d| d.kind);
         if !overwrite_fixed && fixed_in(prj, &points, net) {

@@ -457,6 +457,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   index of git and the branches stay as they are. While a merge is under way in the folder, or after a save of the
   project that was stopped, it needs `--ours`. A file that cannot be read on one side is listed as `refused`, and no
   numbers are compared then (`numbers_compared`).
+- **Give automatic values again after a merge**: `openecraft-cli merge_renumber --project plant/plant.oecproj` (also over
+  MCP) finds the tags and wire numbers that both sides of the last git merge gave to different objects, and gives those of
+  the incoming side that were given automatically the next free value: `-K5` of both branches becomes `-K5` and `-K6`.
+  `--dry_run true` lists the new values first; the change is one undo step. `changed` holds the new values, `left` what
+  stays, with the `reason`: values typed on the incoming side, page numbers (nothing says whether one was given
+  automatically), and what is released or protected. `--merge` names another merge commit than the last one of the branch that changed the project.
+  What names such an object by its text goes with it where the incoming side wrote it: the symbols of a cable, the source
+  and target of a cable, the owner and the drive of a device. After merges in both directions `note` says that the sides
+  have several merge bases and which one was used.
+  Run it before other changes are saved to the merged project: two devices with one tag are read as one, and after a
+  save nothing tells them apart any more. An MCP server that has the project open opens it again after the merge first.
 - **File tools** for files edited by hand or by an agent, on the command line and over
   MCP: `fmt` writes every file of a project folder or split project (`--path`: the index,
   `pages/`, `data/` and `library/`), or the files of `--files` (separated by `;`), in the
