@@ -1757,6 +1757,7 @@ Height of the underside of the roof over the walls above the ground level of the
 Height of the working plane above the floor	Höhe der Nutzebene über dem Boden	Hauteur du plan utile au-dessus du sol	Altura del plano de trabajo sobre el suelo
 Height reserved for the title block on a 400 mm wide border; 0: the standard 32 mm	Für das Schriftfeld reservierte Höhe bei einem 400 mm breiten Rahmen; 0: die Standardhöhe von 32 mm	Hauteur réservée au cartouche pour un cadre de 400 mm de large ; 0 : la hauteur standard de 32 mm	Altura reservada para el cajetín en un marco de 400 mm de ancho; 0: la altura estándar de 32 mm
 Heights above floor (IEC 60204-1)	Höhen über Boden (IEC 60204-1)	Hauteurs au-dessus du sol (CEI 60204-1)	Alturas sobre el suelo (IEC 60204-1)
+Held by	Gehalten von	Retenue par	Retenida por
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Beim Klicken, Verschieben oder Scrollen gedrückt gehalten. Strg ist Cmd unter macOS.	Maintenue en cliquant, déplaçant ou faisant défiler. Ctrl est Cmd sous macOS.	Se mantiene pulsada al hacer clic, mover o desplazar. Ctrl es Cmd en macOS.
 Help	Hilfe	Aide	Ayuda
 Hide	Ausblenden	Masquer	Ocultar
@@ -3222,6 +3223,7 @@ Relative to the project folder where the file lies in it or beside it	Relativ zu
 Release all	Alle freigeben	Tout libérer	Liberar todo
 Release page	Seite der Version	Page de la version	Página de la versión
 Release route	Verlegung freigeben	Libérer le tracé	Liberar el recorrido
+Release section	Abschnitt freigeben	Libérer la section	Liberar la sección
 Release without saving	Ohne Speichern freigeben	Libérer sans enregistrer	Liberar sin guardar
 Release: lock all pages	Freigeben: alle Seiten sperren	Valider : verrouiller toutes les pages	Liberar: bloquear todas las páginas
 Released on {}	Veröffentlicht am {}	Publiée le {}	Publicada el {}
@@ -4092,6 +4094,7 @@ The assistant wants to change the project: {}	Der Assistent möchte das Projekt 
 The band of 500 mm around the task area, as far as it lies in the room	Der Streifen von 500 mm um den Bereich der Sehaufgabe, soweit er im Raum liegt	La bande de 500 mm autour de la zone de travail, pour autant qu'elle se trouve dans la salle	La franja de 500 mm alrededor del área de tarea, en la medida en que queda en la sala
 The block is not generated again and its pages keep the content they show now	Der Block wird nicht neu erzeugt, und seine Seiten behalten den Inhalt, den sie jetzt zeigen	Le bloc n'est plus généré et ses pages gardent le contenu qu'elles montrent maintenant	El bloque no se vuelve a generar y sus páginas conservan el contenido que muestran ahora
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
+The branch {} holds the working section {}	Der Zweig {} hält den Arbeitsabschnitt {}	La branche {} retient la section de travail {}	La rama {} retiene la sección de trabajo {}
 The branch {} is shown: its changes stay apart from the project	Der Zweig {} wird angezeigt: Seine Änderungen bleiben vom Projekt getrennt	La branche {} est affichée : ses modifications restent à part du projet	Se muestra la rama {}: sus cambios quedan aparte del proyecto
 The branch {} is shown; go back to the project first	Der Zweig {} wird angezeigt; kehren Sie zuerst zum Projekt zurück	La branche {} est affichée ; revenez d'abord au projet	Se muestra la rama {}; vuelva primero al proyecto
 The branch {} is written as you edit; go back to the project to save it	Der Zweig {} wird beim Bearbeiten geschrieben; kehren Sie zum Projekt zurück, um es zu speichern	La branche {} est écrite pendant que vous la modifiez ; revenez au projet pour l'enregistrer	La rama {} se escribe mientras la edita; vuelva al proyecto para guardarlo
@@ -4745,6 +4748,7 @@ While a tool waits for a point: type it in mm as x y from the base point, @dx dy
 Who created the project on the project server and when; not the drawing author below	Wer das Projekt wann auf dem Projektserver angelegt hat; nicht der Ersteller der Zeichnung unten	Qui a créé le projet sur le serveur de projets et quand ; pas l'auteur du dessin ci-dessous	Quién creó el proyecto en el servidor de proyectos y cuándo; no el autor del dibujo de abajo
 Whole building	Ganzes Gebäude	Bâtiment entier	Edificio completo
 Whole line-up	Ganze Anreihung	Juxtaposition entière	Fila completa
+Whole project	Ganzes Projekt	Projet entier	Todo el proyecto
 Whole words	Ganze Wörter	Mots entiers	Palabras completas
 Width / going	Breite / Auftritt	Largeur / giron	Ancho / huella
 Width / height (mm)	Breite / Höhe (mm)	Largeur / hauteur (mm)	Ancho / alto (mm)

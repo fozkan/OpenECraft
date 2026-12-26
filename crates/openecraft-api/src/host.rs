@@ -236,6 +236,7 @@ impl<'a> DynamicBatch<'a> {
         };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), self.prj, name)
             .or_else(|| openecraft_core::placements::refused(self.history.committed(), self.prj))
+            .or_else(|| openecraft_core::collab::held::refused(self.history.committed(), self.prj, name))
             .or_else(|| plugins.rights.refused(self.history.committed(), self.prj))
             .or_else(|| crate::removal::ask(plugins.removal_checks(), self.history.committed(), self.prj).refused)
         {
@@ -1091,7 +1092,7 @@ impl Plugins {
             asked.refused
         };
         let mut removal = |r: Option<String>| r.or_else(|| command.ctx.as_ref().and_then(|_| ask(prj, history)));
-        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
+        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
             Ok((_, Some(reason))) => {
                 if before.is_none() {
                     let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
@@ -1142,7 +1143,7 @@ impl Plugins {
             }
         }
         // Asked only for a plain command: one with a context was asked above (the guard of prevent errors runs checks).
-        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
+        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
         if let Some(reason) = command.ctx.is_none().then(|| refused().or_else(|| ask(prj, history))).flatten() {
             if let Some(before) = before {
                 *prj = before;

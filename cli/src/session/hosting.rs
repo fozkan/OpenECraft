@@ -525,7 +525,7 @@ impl Session {
         if let Err(e) = next.apply_step(&txn.ops) {
             return local::Answer::Refused(e.to_string());
         }
-        if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command) {
+        if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::collab::held::refused(h.committed(), &next, command)) {
             return local::Answer::Refused(reason);
         }
         // The handlers of the program that made it answer it.

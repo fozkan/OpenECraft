@@ -117,3 +117,23 @@ keeps its start after a merge: merging it a second time brings back what the pro
 is asked about first; for more work make a new branch. The title and the status bar name the branch shown. Branches are
 kept in `branches/` of the folder, not in git; the command line and MCP have the same functions (`branch_create` and
 the others), and an AI agent can be kept on a branch of its own (`OPENECRAFT_MCP_BRANCH`).
+
+**A branch of a working section** hands a part of the project to one person: choose the section beside the name of the new
+branch (*Whole project* limits nothing). The branch may change only that section, and the project leaves the section as it is
+until the branch is merged; both refuse any other edit with the reason.
+
+- **The objects are fixed** when the branch is made: the pages, devices and cables the section holds then, without the report
+  pages. Changing or deleting the section in the project changes nothing for the branch. New pages, devices and cables have to
+  be selected by the filter as it was, or be on a page of the branch.
+- **Across the border:** on a page of the section everything drawn may be moved and connected, also the contact of a device
+  outside, but such a device is not added, deleted or renamed there. Renaming a device of the section reaches its symbols on
+  the pages outside.
+- **Tags and numbers:** automatic tags go on from the project as it was when the branch was made. If the project gave the same
+  tag to a device of its own meanwhile, the merge names it: rename one of the two.
+- **Data of the whole project** (parts, forms, settings, panel layout, comments) is refused on the branch: add a new part to the
+  project before you make the branch. Report pages follow again after the merge.
+- **Two branches** cannot hold sections that share an object. A branch of the whole project may change a held section, but
+  merges such a change only after the section is given back.
+- *Release section* gives the section back without a merge. The branch stays and can still be merged, with conflicts where both
+  sides changed a value, as long as no other branch holds the section. Discarding the branch releases it too.
+- The merge and the return of the section are one undo step.

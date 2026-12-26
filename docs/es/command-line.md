@@ -933,6 +933,13 @@ deniegan, y `save_project`, `extract_subproject` y `archive_project` no reemplaz
 de exportaciones e informes solo los limitan `OPENECRAFT_MCP_ROOT` y `OPENECRAFT_MCP_TOOLS`, no la rama. Crear y descartar una rama requiere el derecho de editar el proyecto, y una rama que otro programa cambió no
 se sobrescribe.
 
+`branch_create --name <name> --section <section>` limita la rama a una
+[sección de trabajo](features/reports-and-checks.md): puede cambiar los objetos que la sección contiene en ese momento y los
+nuevos que selecciona su filtro; todo lo demás es de solo lectura. El proyecto retiene la sección mientras tanto
+(`branch_list` y `list_working_sections` nombran la rama): allí se rechaza un cambio de sus objetos hasta que se fusione la
+rama o `release_working_section --name <section>` la devuelva. Las reglas de ambos lados están en
+[Ramas del proyecto](features/revisions-and-review.md#ramas-del-proyecto).
+
 ## Códigos de error y archivo de registro
 
 Un comando que falla nombra el tipo de su error con un código, para scripts y agentes; el

@@ -856,6 +856,12 @@ Tools that write project files on disk or set up git (`run_script`, `convert_pro
 `OPENECRAFT_MCP_ROOT` and `OPENECRAFT_MCP_TOOLS` only, not by the branch. Making and
 discarding a branch needs the right to edit the project, and a branch another program changed is not written over.
 
+`branch_create --name <name> --section <section>` limits the branch to a [working section](features/reports-and-checks.md):
+it may change the objects the section holds at that moment and new ones its filter selects, and everything else is there to
+read only. The project holds the section meanwhile (`branch_list` and `list_working_sections` name the branch): an edit of
+its objects there is refused until the branch is merged or `release_working_section --name <section>` gives it back. The rules
+of both sides are in [Project branches](features/revisions-and-review.md#project-branches).
+
 ## Error codes and the log file
 
 A command that fails names the kind of its error with a code, for scripts and agents; the

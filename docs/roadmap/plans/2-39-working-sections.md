@@ -5,7 +5,7 @@ Roadmap item [2.39](../phase-2-object-model.md#2-39) (M, needs 2.41 and 3.12), i
 [ADR 0012](../../adr/0012-sections-as-saved-filters.md); design:
 [collaboration.md](../../architecture/collaboration.md#working-sections-and-subprojects).
 
-**Status.** PRs 1 to 3 built.
+**Status.** PRs 1 to 4 built.
 
 ## Done-when
 
@@ -40,12 +40,33 @@ PR 1 gives the second half, PR 4 the first.
   The rules are in [access control](../../access-control.md#rights-on-a-working-section).
 - **Not built:** the editor does not show what is outside a section before the save.
 
+## What PR 4 built
+
+- **A subproject is a branch of 3.12** whose start holds `subprojects.limit`: the branch, the section and the ids of the pages,
+  devices and cables the section held then. The project holds the same record in `subprojects.held` until the branch is merged,
+  discarded or the section released. Both count only under the project ID they were made with, so a copy of the project is free.
+- **One set of rules.** The judge of `SectionRights` has three scopes now: a right on sections, a branch limited to one, and the
+  project while sections are held, where what is held is refused instead of what is not
+  (`collab/section_rights/held.rs`). `held::refused` is asked at every commit point beside `protection::refused`, also by the
+  host of a project folder for the programs that edit it with it; `Branch::merge` judges the whole branch against its start.
+- **Commands.** `branch_create --section`, `release_working_section` (plugin `working_sections`), the holders in
+  `list_working_sections` and `branch_list`; in the editor the *Project branches* pane and a column of the section table.
+- **Decisions.** Objects are fixed by id at the start and new ones have to match the filter as it was then or be on a page of the
+  branch. Only the project tells what is held: a branch starts without that record, and its merge is judged against the project. Report pages are in no
+  section here and do not follow on such a branch. The counters of automatic tags stay the project's. A released branch
+  may still be merged. Sections that share an object are not held twice.
+- **Not built:** new parts, macros and symbols brought in on such a branch (data of the whole project; add them before the
+  branch is made); taking later changes of the project into the branch; a subproject as a file of its own for another
+  computer (branches are local; `extract_subproject` writes pages to a file); holds on the project server, which has no
+  branches; pages outside the section shown as read only before an edit is refused; an undo in the project that reaches a step
+  another program made before the section was held.
+
 ## Later pull requests
 
 | PR | Size | Content | Done when |
 | --- | --- | --- | --- |
-| **3. Section table in the editor** (built) | S | A pane with the sections, their objects and overlaps, and a designer with a preview of the objects (`openecraft-panes`, `app::working_sections_ui`), written with the commands of PR 1. It does not show yet who may edit a section; the holders come with PR 4 | A section is made, changed and deleted without the command line |
-| **4. Subprojects as branches** | L | A branch (3.12) that fixes the objects of a section when it is made; the rest is read-only context; the merge refuses operations outside; the section is held until it is merged or released | The done-when of the item |
+| **3. Section table in the editor** (built) | S | A pane with the sections, their objects and overlaps, and a designer with a preview of the objects (`openecraft-panes`, `app::working_sections_ui`), written with the commands of PR 1. It does not show yet who may edit a section; PR 4 added the holders | A section is made, changed and deleted without the command line |
+| **4. Subprojects as branches** (built) | L | A branch (3.12) that fixes the objects of a section when it is made; the rest is read-only context; the merge refuses operations outside; the section is held until it is merged or released | The done-when of the item |
 
 Not planned in a pull request yet: sections of functions, terminals and connections (they need the roots in the views),
 report definitions with groups and total rows made from the objects of a section, a check and a backup limited to one.
@@ -55,5 +76,6 @@ report definitions with groups and total rows made from the objects of a section
 - **Boundaries.** A connection between a section and the rest is listed in the sections of both its ends. For rights an object
   belongs to its page and to its device or cable (PR 2).
 - **Cost.** A list evaluates every section and each pair of them. Rights evaluate the
-  granted sections twice per save, not per operation. A save that renames devices named in the data of the whole
+  granted sections twice per save, not per operation. A branch limited to a section evaluates it twice per step, and while a
+  section is held every step of the project walks both of its states. A save that renames devices named in the data of the whole
   project walks the project once per rename.

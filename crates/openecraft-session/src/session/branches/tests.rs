@@ -287,3 +287,65 @@ fn a_value_of_the_journal_taken_is_not_undone_or_redone_on_a_branch() {
     s.enter_branch("b").unwrap();
     assert!(!s.can_undo() && !s.history.can_redo());
 }
+
+/// The section `front` of the first page, handed to the branch `sub`.
+fn handed_out(tag: &str) -> Session {
+    let mut s = folder(tag);
+    let filter = format!("page.name = \"{}\"", s.prj.pages[0].name);
+    s.prj.test_edit().forms.view_defs.push(openecraft_core::forms::ViewDef { name: "front".into(), filter, working_section: true, ..Default::default() });
+    s.commit(true);
+    s.create_subproject("sub", "front").unwrap();
+    s
+}
+
+fn held_by(s: &Session) -> Vec<&str> {
+    s.prj.held_sections().map(|h| h.branch.as_str()).collect()
+}
+
+#[test]
+fn a_subproject_edits_its_section_alone_and_merges_as_one_undo_step() {
+    let mut s = handed_out("sub");
+    assert_eq!(held_by(&s), ["sub"]);
+    let main = s.prj.pages[0].description.clone();
+    describe(&mut s, "Main");
+    assert_eq!(s.prj.pages[0].description, main, "the project leaves the section as it is");
+    assert!(s.take_notes().iter().any(|n| n.contains("front (sub)")));
+    s.enter_branch("sub").unwrap();
+    s.prj.test_edit().pages[1].description = "Outside".into();
+    s.commit(true);
+    assert_ne!(s.prj.pages[1].description, "Outside");
+    assert!(s.take_notes().iter().any(|n| n.contains("front")));
+    describe(&mut s, "Branch");
+    s.leave_branch().unwrap();
+    s.merge_branch("sub", &BTreeMap::new(), false).unwrap();
+    assert_eq!((s.prj.pages[0].description.as_str(), held_by(&s).len()), ("Branch", 0));
+    s.undo();
+    assert_eq!((s.prj.pages[0].description.as_str(), held_by(&s)), (main.as_str(), vec!["sub"]), "one step takes the merge back");
+    s.redo();
+    describe(&mut s, "Main");
+    assert_eq!(s.prj.pages[0].description, "Main", "the section is the project's again");
+}
+
+#[test]
+fn a_released_or_discarded_subproject_gives_its_section_back() {
+    let mut s = handed_out("release");
+    assert!(s.create_subproject("other", "front").is_err(), "held by sub");
+    assert_eq!(s.branch_names(), ["sub"]);
+    s.release_section("sub").unwrap();
+    assert_eq!((held_by(&s).len(), s.branch_names()), (0, vec!["sub".to_string()]));
+    describe(&mut s, "Main");
+    assert_eq!(s.prj.pages[0].description, "Main");
+    s.create_subproject("other", "front").unwrap();
+    // The branch shown does not tell what is held: the project does, and it cannot take the release meanwhile.
+    s.enter_branch("sub").unwrap();
+    assert!(s.discard_branch("other").unwrap_err().contains("sub"));
+    assert_eq!(s.branch_names(), ["other", "sub"]);
+    s.leave_branch().unwrap();
+    assert_eq!(held_by(&s), ["other"]);
+    s.discard_branch("other").unwrap();
+    assert!(held_by(&s).is_empty());
+    // One that holds nothing goes while another is shown.
+    s.create_branch("whole").unwrap();
+    s.enter_branch("whole").unwrap();
+    s.discard_branch("sub").unwrap();
+}

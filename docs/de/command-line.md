@@ -959,6 +959,13 @@ und andere), werden ihm verweigert, und `save_project`, `extract_subproject` und
 `OPENECRAFT_MCP_ROOT` und `OPENECRAFT_MCP_TOOLS`, nicht der Zweig. Einen Zweig zu erzeugen oder zu verwerfen braucht das Recht, das Projekt zu
 bearbeiten, und ein Zweig, den ein anderes Programm geändert hat, wird nicht überschrieben.
 
+`branch_create --name <name> --section <section>` beschränkt den Zweig auf einen
+[Arbeitsabschnitt](features/reports-and-checks.md): Er darf die Objekte ändern, die der Abschnitt in diesem Moment enthält, und
+neue, die dessen Filter auswählt; alles andere ist nur zum Lesen da. Das Projekt hält den Abschnitt währenddessen
+(`branch_list` und `list_working_sections` nennen den Zweig): Eine Änderung seiner Objekte wird dort abgelehnt, bis der
+Zweig zusammengeführt ist oder `release_working_section --name <section>` ihn zurückgibt. Die Regeln beider Seiten stehen in
+[Projektzweige](features/revisions-and-review.md#projektzweige).
+
 ## Fehlercodes und die Protokolldatei
 
 Ein Befehl, der fehlschlägt, nennt die Art seines Fehlers mit einem Code, für Skripte und

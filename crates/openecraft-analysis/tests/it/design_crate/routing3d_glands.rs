@@ -31,6 +31,10 @@ fn a_new_cable_out_of_an_enclosure_gets_a_gland_of_its_size() {
     assert!(before.layout.auto_glands, "on by default");
     let mut prj = before.clone();
     split(&mut prj);
+    // A branch limited to a working section leaves the layout to the project.
+    let mut limited = prj.clone();
+    limited.subprojects.limit = Some(openecraft_core::model::subproject::HeldSection { project: prj.info.id.clone(), ..Default::default() });
+    assert!(follow(&mut limited, &before, None).added.is_empty());
     let added = follow(&mut prj, &before, None).added;
     assert_eq!(added.len(), 1);
     let e = &prj.layout.enclosures[0];

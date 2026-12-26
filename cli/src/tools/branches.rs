@@ -5,7 +5,7 @@
 use super::{optional, param, Args, Kind, Tool};
 use crate::session::Session;
 use openecraft_core::branch::{Branch, Branches, Conflict, Side};
-use openecraft_core::collab::{ProjectRight, Right};
+use openecraft_core::collab::{held, ProjectRight, Right};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -16,7 +16,7 @@ pub static TOOLS: &[Tool] = &[
     Tool {
         name: "branch_create",
         help: tr_const!("Makes a branch of the open project folder: a copy whose changes stay apart until they are merged (branch_switch works on it)"),
-        params: &[param("name", Kind::Str, NAME)],
+        params: &[param("name", Kind::Str, NAME), optional("section", Kind::Str, tr_const!("Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released"))],
         needs_project: true,
         run: branch_create,
     },
@@ -107,12 +107,13 @@ fn may_write(s: &Session) -> Result<(), String> {
     }
 }
 
-/// Makes the branch `name` of the open project and writes it.
-pub fn create(s: &mut Session, name: &str) -> Result<(), String> {
+/// Makes the branch `name` of the open project, limited to the working section `section` if any, and writes it.
+pub fn create(s: &mut Session, name: &str, section: Option<&str>) -> Result<(), String> {
     on_project(s)?;
     may_write(s)?;
     let branches = branches(s)?;
-    s.make_branch(&branches, name)
+    let limit = section.map(|section| held::take(s.project()?, name, section)).transpose()?;
+    s.make_branch(&branches, name, limit)
 }
 
 /// Works on the branch `name`, made first when `make` and it does not exist.
@@ -122,19 +123,21 @@ pub fn switch(s: &mut Session, name: &str, make: bool) -> Result<(), String> {
     }
     let branches = branches(s)?;
     if make && !branches.exists(name) {
-        create(s, name)?;
+        create(s, name, None)?;
     }
     s.enter_branch(branches.open(name)?)
 }
 
 fn branch_create(s: &mut Session, a: &Args) -> Result<Value, String> {
     let name = a.str("name").unwrap_or_default();
-    create(s, name)?;
-    Ok(json!({ "branch": name }))
+    let section = a.str("section").filter(|s| !s.is_empty());
+    create(s, name, section)?;
+    Ok(json!({ "branch": name, "section": section }))
 }
 
 fn branch_list(s: &mut Session, _: &Args) -> Result<Value, String> {
-    Ok(json!({ "branches": branches(s)?.names(), "current": current(s) }))
+    let held: Vec<Value> = s.main()?.held_sections().map(|h| json!({ "branch": h.branch, "section": h.section })).collect();
+    Ok(json!({ "branches": branches(s)?.names(), "current": current(s), "held": held }))
 }
 
 fn branch_switch(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -178,7 +181,11 @@ fn branch_merge(s: &mut Session, a: &Args) -> Result<Value, String> {
     let take = sides(a.str("take").unwrap_or_default())?;
     let conflicts = |list: &[Conflict]| list.iter().map(|c| json!({ "file": c.file, "place": c.place })).collect::<Vec<_>>();
     match b.merge(s.project()?, &take) {
-        Ok(_) if a.flag("dry_run") => Ok(json!({ "branch": name, "conflicts": [], "merged_before": b.merged })),
+        // A section another branch holds refuses the merge as well.
+        Ok(merged) if a.flag("dry_run") => match held::refused(s.project()?, &merged, "branch_merge") {
+            Some(reason) => Err(reason),
+            None => Ok(json!({ "branch": name, "conflicts": [], "merged_before": b.merged })),
+        },
         Ok(merged) => {
             super::edit_copy(s, "branch_merge", |prj| {
                 *prj = merged;
@@ -207,7 +214,17 @@ fn branch_discard(s: &mut Session, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("The tools work on the branch {}; switch back to the project first", name));
     }
     may_write(s)?;
+    let holds = s.main()?.held_sections().any(|h| h.branch == name);
+    if holds {
+        on_project(s)?;
+    }
     branches(s)?.discard(name)?;
+    if holds {
+        super::edit_copy(s, "branch_discard", |prj| {
+            held::release(&mut prj.subprojects, name);
+            Ok(())
+        })?;
+    }
     Ok(json!({ "discarded": name }))
 }
 

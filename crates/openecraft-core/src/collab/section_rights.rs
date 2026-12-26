@@ -2,7 +2,8 @@
 //! rights [`ProjectRight::EditPages`] and [`ProjectRight::EditProject`] of its role on the objects of that section only; no
 //! project name holds a `/`, so an older server or client gives such a grant no effect. The project server judges what a
 //! save makes of the stored project operation by operation ([`SectionRights::admit`]): every object an operation touches
-//! has to be in a section of the grants both before and after it, and what is no object of a section is refused.
+//! has to be in a section of the grants both before and after it, and what is no object of a section is refused. The same
+//! judge keeps a branch to its working section and the project off a section a branch holds ([`held`]).
 
 use super::{needs, Access, Policy, ProjectRight, Right, Target};
 use crate::engine::{diff, FieldValue, Object, PropRef, TypedOp, PROJECT};
@@ -18,6 +19,8 @@ use crate::working_sections::{all, cables_of, members, Members};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::access::matches;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+
+pub mod held;
 
 /// The project pattern and the working section of the scope `project/section`; none for a scope without a section.
 pub fn section_scope(scope: &str) -> Option<(&str, &str)> {
@@ -92,7 +95,7 @@ impl SectionRights {
             Target::Project => (&self.data, ProjectRight::EditProject),
         };
         let Some(sections) = reach else { return Ok(()) };
-        let limit = Limit { right, sections, held: [Held::of(prj, prj, sections)?, Held::default()] };
+        let limit = Limit { scope: Scope::Rights(right), sections: sections.clone(), held: [Held::of(prj, prj, sections)?, Held::default()] };
         let held = &limit.held[0];
         match target {
             Target::Project if all(prj).any(|d| sections.iter().any(|s| s == d.name.trim())) => Ok(()),
@@ -120,32 +123,33 @@ impl SectionRights {
         if !all(before).eq(all(after)) {
             return Err(tr("Working sections are changed only by users whose rights are not limited to one").into());
         }
-        let judge = self.judge(before, before, after)?;
-        let ops = diff(before, after);
-        let judged = ops.iter().try_for_each(|op| judge.op(op));
-        // A rename also changes the data of the whole project that names the device: the rest is judged without it.
-        match judged.is_err().then(|| judge.renamed(&ops)).flatten() {
-            Some(renamed) => {
-                let judge = self.judge(before, &renamed, after)?;
-                diff(&renamed, after).iter().try_for_each(|op| judge.op(op))?;
-            }
-            None => judged?,
-        }
+        let judge = judged(before, after, |was, now| self.judge(before, was, now))?;
         judge.pages.iter().chain(&judge.data).try_for_each(|limit| judge.unmoved(limit))
     }
 
     /// The judge of the change from `was` to `now`, with the sections `defs` defines.
-    fn judge<'a>(&'a self, defs: &Project, was: &'a Project, now: &'a Project) -> Result<Judge<'a>, String> {
-        Ok(Judge {
-            was: Side::of(was),
-            now: Side::of(now),
-            pages: Limit::of(ProjectRight::EditPages, &self.pages, defs, [was, now])?,
-            data: Limit::of(ProjectRight::EditProject, &self.data, defs, [was, now])?,
-            review: self.review,
-            ids: was.object_ids().into_iter().collect(),
-            off_pages: was.ids_off_pages().into_iter().collect(),
-        })
+    fn judge<'a>(&self, defs: &Project, was: &'a Project, now: &'a Project) -> Result<Judge<'a>, String> {
+        let pages = Limit::of(ProjectRight::EditPages, &self.pages, defs, [was, now])?;
+        let data = Limit::of(ProjectRight::EditProject, &self.data, defs, [was, now])?;
+        Ok(Judge::of(was, now, pages, data, self.review))
     }
+}
+
+/// Judges the change from `before` to `after` operation by operation with the judge `judge` makes of two states, and gives
+/// the judge of the whole change.
+fn judged<'a>(before: &'a Project, after: &'a Project, judge: impl for<'b> Fn(&'b Project, &'b Project) -> Result<Judge<'b>, String>) -> Result<Judge<'a>, String> {
+    let whole = judge(before, after)?;
+    let ops = diff(before, after);
+    let found = ops.iter().try_for_each(|op| whole.op(op));
+    // A rename also changes the data of the whole project that names the device: the rest is judged without it.
+    match found.is_err().then(|| whole.renamed(&ops)).flatten() {
+        Some(renamed) => {
+            let judge = judge(&renamed, after)?;
+            diff(&renamed, after).iter().try_for_each(|op| judge.op(op))?;
+        }
+        None => found?,
+    }
+    Ok(whole)
 }
 
 /// The objects the sections of a right hold in one state of the project.
@@ -164,18 +168,22 @@ impl Held {
         let mut held = Held::default();
         for name in sections {
             let Some(def) = all(defs).find(|d| d.name.trim() == name) else { continue };
-            let found = members(prj, def)?;
-            held.devices.extend(prj.device_tags().into_iter().filter(|t| found.has_device(prj, t)).map(String::from));
-            match found {
-                Members::Pages(ids) => {
-                    held.cables.extend(first_pages(prj).into_iter().filter(|(_, page)| ids.contains(page)).map(|(tag, _)| tag.to_string()));
-                    held.pages.extend(ids);
-                }
-                Members::Cables(tags) => held.cables.extend(tags),
-                Members::Devices(_) => {}
-            }
+            held.add(prj, members(prj, def)?);
         }
         Ok(held)
+    }
+
+    /// Adds what a section with the members `found` holds of `prj`.
+    fn add(&mut self, prj: &Project, found: Members) {
+        self.devices.extend(prj.device_tags().into_iter().filter(|t| found.has_device(prj, t)).map(String::from));
+        match found {
+            Members::Pages(ids) => {
+                self.cables.extend(first_pages(prj).into_iter().filter(|(_, page)| ids.contains(page)).map(|(tag, _)| tag.to_string()));
+                self.pages.extend(ids);
+            }
+            Members::Cables(tags) => self.cables.extend(tags),
+            Members::Devices(_) => {}
+        }
     }
 }
 
@@ -188,29 +196,49 @@ fn first_pages(prj: &Project) -> BTreeMap<&str, u64> {
     first
 }
 
-/// A right limited to sections, with what they hold before and after the change.
-struct Limit<'a> {
-    right: ProjectRight,
-    sections: &'a [String],
+/// What a limit is for.
+#[derive(Clone, Copy, PartialEq)]
+enum Scope {
+    /// A right given on sections: only their objects may change.
+    Rights(ProjectRight),
+    /// A branch limited to a section: only its objects may change.
+    Branch,
+    /// The project while branches hold sections: everything but their objects may change.
+    Held,
+}
+
+/// A limit to sections, with what they hold before and after the change.
+struct Limit {
+    scope: Scope,
+    /// As they are named in a refusal.
+    sections: Vec<String>,
     held: [Held; 2],
 }
 
-impl<'a> Limit<'a> {
+impl Limit {
     /// The sections are those `defs` defines, in both states.
-    fn of(right: ProjectRight, reach: &'a Reach, defs: &Project, [was, now]: [&Project; 2]) -> Result<Option<Limit<'a>>, String> {
-        reach.as_ref().map(|sections| Ok(Limit { right, sections, held: [Held::of(defs, was, sections)?, Held::of(defs, now, sections)?] })).transpose()
+    fn of(right: ProjectRight, reach: &Reach, defs: &Project, [was, now]: [&Project; 2]) -> Result<Option<Limit>, String> {
+        reach.as_ref().map(|sections| Ok(Limit { scope: Scope::Rights(right), sections: sections.clone(), held: [Held::of(defs, was, sections)?, Held::of(defs, now, sections)?] })).transpose()
     }
 
     fn outside(&self, what: &str) -> String {
-        if self.sections.is_empty() {
-            return needs(self.right.title());
+        let sections = self.sections.join(", ");
+        match self.scope {
+            Scope::Rights(right) if self.sections.is_empty() => needs(right.title()),
+            Scope::Rights(_) => tr_fmt!("{} is outside the working sections you may change ({})", what, sections),
+            Scope::Branch => tr_fmt!("{} is outside the working section {}, which this branch is limited to", what, sections),
+            Scope::Held => tr_fmt!("{} is in a working section that a branch holds: {}. Merge the branch or release the section first", what, sections),
         }
-        tr_fmt!("{} is outside the working sections you may change ({})", what, self.sections.join(", "))
     }
 
-    /// The object is in a section in each of the states it is in, and it is in one of them.
+    /// Whether what `held` tells of the state `at` (0: before) is an object that may change.
+    fn has(&self, at: usize, held: impl Fn(&Held) -> bool) -> bool {
+        held(&self.held[at]) != (self.scope == Scope::Held)
+    }
+
+    /// The object may change in each of the states it is in, and it is in one of them.
     fn holds(&self, what: &str, there: [bool; 2], held: impl Fn(&Held) -> bool) -> Result<(), String> {
-        let inside = there.contains(&true) && there.iter().zip(&self.held).all(|(there, h)| !there || held(h));
+        let inside = (there.contains(&true) || self.scope == Scope::Held) && (0..2).all(|at| !there[at] || self.has(at, &held));
         if inside { Ok(()) } else { Err(self.outside(what)) }
     }
 }
@@ -262,18 +290,25 @@ fn owner_of(o: &Object) -> Option<Owner> {
     }
 }
 
+/// The symbol `a` with the texts of `b`.
+fn with_texts_of(a: &SymbolInst, b: &SymbolInst) -> SymbolInst {
+    SymbolInst { tag: b.tag.clone(), label: b.label.clone(), function_text: b.function_text.clone(), values: b.values.clone(), ..a.clone() }
+}
+
 /// Whether `a` becomes `b` by its texts alone: its designation, not its place, its drawing or its connections.
 fn only_texts(a: &Object, b: &Object) -> bool {
     match (a, b) {
-        (Object::Symbol(a), Object::Symbol(b)) => {
-            let texts = SymbolInst { tag: b.tag.clone(), label: b.label.clone(), function_text: b.function_text.clone(), values: b.values.clone(), ..(**a).clone() };
-            texts == **b
-        }
+        (Object::Symbol(a), Object::Symbol(b)) => with_texts_of(a, b) == **b,
         (Object::Wire(a), Object::Wire(b)) => crate::model::Wire { cable: b.cable.clone(), ..(**a).clone() } == **b,
         (Object::ConnDef(a), Object::ConnDef(b)) => crate::model::ConnDef { cable: b.cable.clone(), ..(**a).clone() } == **b,
         (Object::CableDef(a), Object::CableDef(b)) => crate::model::CableDef { cable: b.cable.clone(), ..(**a).clone() } == **b,
         _ => false,
     }
+}
+
+/// Whether the texts of a symbol differ, which belong to its device.
+fn texts_differ(a: &Object, b: &Object) -> bool {
+    matches!((a, b), (Object::Symbol(a), Object::Symbol(b)) if with_texts_of(a, b) != **a)
 }
 
 /// Whose a property row is.
@@ -288,15 +323,30 @@ struct Judge<'a> {
     was: Side<'a>,
     now: Side<'a>,
     /// The limit of [`ProjectRight::EditPages`] and of [`ProjectRight::EditProject`]; `None`: the whole project.
-    pages: Option<Limit<'a>>,
-    data: Option<Limit<'a>>,
+    pages: Option<Limit>,
+    data: Option<Limit>,
     review: bool,
     /// The ids of all objects before, and of those that are not on a page.
     ids: HashSet<u64>,
     off_pages: HashSet<u64>,
 }
 
-impl Judge<'_> {
+impl<'a> Judge<'a> {
+    fn of(was: &'a Project, now: &'a Project, pages: Option<Limit>, data: Option<Limit>, review: bool) -> Judge<'a> {
+        let (ids, off_pages) = (was.object_ids().into_iter().collect(), was.ids_off_pages().into_iter().collect());
+        Judge { was: Side::of(was), now: Side::of(now), pages, data, review, ids, off_pages }
+    }
+
+    /// It keeps the project off the sections that branches hold.
+    fn guards(&self) -> bool {
+        self.data.as_ref().is_some_and(|l| l.scope == Scope::Held)
+    }
+
+    /// It keeps a branch to its section.
+    fn on_branch(&self) -> bool {
+        self.data.as_ref().is_some_and(|l| l.scope == Scope::Branch)
+    }
+
     fn op(&self, op: &TypedOp) -> Result<(), String> {
         match op {
             TypedOp::Create { at, object: Object::Page(p) } | TypedOp::Delete { at, object: Object::Page(p) } if at.parent == PROJECT => self.whole_page(p),
@@ -328,8 +378,11 @@ impl Judge<'_> {
             // The parts, the records of plugins, the foreign keys and what comes later: of no section.
             TypedOp::PartRow { .. } => self.project("parts"),
             TypedOp::Record { .. } => self.project("records"),
+            // The counters, which a merge leaves as they are in the project.
+            TypedOp::Allocate { .. } if self.on_branch() => Ok(()),
+            TypedOp::Allocate { .. } => self.project("numbering"),
             TypedOp::ForeignKey { .. } => self.project("foreign_keys"),
-            TypedOp::Move { .. } | TypedOp::RenameSegment { .. } | TypedOp::Allocate { .. } | TypedOp::SwitchOption { .. } => self.both("pages"),
+            TypedOp::Move { .. } | TypedOp::RenameSegment { .. } | TypedOp::SwitchOption { .. } => self.unsplit(),
         }
     }
 
@@ -341,7 +394,7 @@ impl Judge<'_> {
         let mut out: Option<Project> = None;
         for op in ops {
             let TypedOp::RenameDevice { before, after, .. } = op else { continue };
-            let held = [&self.pages, &self.data].into_iter().flatten().all(|l| l.held[0].devices.contains(before) && l.held[1].devices.contains(after));
+            let held = [&self.pages, &self.data].into_iter().flatten().all(|l| l.has(0, |h| h.devices.contains(before)) && l.has(1, |h| h.devices.contains(after)));
             let in_use = |prj: &Project| prj.device_tags().contains(after.as_str());
             if held && !self.was.cables.contains(before.as_str()) && !in_use(out.as_ref().unwrap_or(self.was.prj)) {
                 rename_device(out.get_or_insert_with(|| self.was.prj.clone()), before, after);
@@ -354,14 +407,24 @@ impl Judge<'_> {
     fn project(&self, field: &str) -> Result<(), String> {
         match &self.data {
             None => Ok(()),
-            Some(limit) if limit.sections.is_empty() => Err(needs(limit.right.title())),
-            Some(limit) => Err(tr_fmt!("Data of the whole project ({}) is outside the working sections you may change ({})", field, limit.sections.join(", "))),
+            Some(limit) => match limit.scope {
+                Scope::Held => Ok(()),
+                Scope::Rights(right) if limit.sections.is_empty() => Err(needs(right.title())),
+                Scope::Rights(_) => Err(tr_fmt!("Data of the whole project ({}) is outside the working sections you may change ({})", field, limit.sections.join(", "))),
+                Scope::Branch => Err(tr_fmt!("Data of the whole project ({}) is outside the working section {}, which this branch is limited to", field, limit.sections.join(", "))),
+            },
         }
     }
 
-    /// A change that is not told object by object: only with both rights on the whole project.
+    /// A change of what is no object of a section: only with both rights on the whole project.
     fn both(&self, field: &str) -> Result<(), String> {
         self.project(field)?;
+        if self.guards() { Ok(()) } else { self.unsplit() }
+    }
+
+    /// A change that is not told object by object.
+    fn unsplit(&self) -> Result<(), String> {
+        self.project("pages")?;
         self.pages.as_ref().map_or(Ok(()), |limit| Err(limit.outside(tr("The project data"))))
     }
 
@@ -428,7 +491,8 @@ impl Judge<'_> {
         let function = |o: Option<&Object>| if let Some(Object::Symbol(s)) = o { s.function } else { 0 };
         let same = a.is_some() && b.is_some() && was == is && function(a) == function(b);
         let owners = || [&was, &is].into_iter().flatten().try_for_each(|o| self.owner(&self.pages, o));
-        if !same {
+        // The texts of a symbol of a device that a branch holds are the branch's on every page.
+        if !same || self.guards() && a.zip(b).is_some_and(|(a, b)| texts_differ(a, b)) {
             owners()?;
         }
         let on_page = self.page(&self.pages, page);
@@ -442,18 +506,36 @@ impl Judge<'_> {
     fn field(&self, before: &FieldValue, after: &FieldValue) -> Result<(), String> {
         use FieldValue as F;
         match (before, after) {
-            (F::review(_), _) | (F::inspection(_), _) => if self.review { Ok(()) } else { Err(needs(ProjectRight::Review.title())) },
+            (F::review(_), _) | (F::inspection(_), _) => match () {
+                _ if self.review => Ok(()),
+                _ if self.on_branch() => self.project(after.name()),
+                _ => Err(needs(ProjectRight::Review.title())),
+            },
             (F::property_rows(a), F::property_rows(b)) => self.rows(a, b),
-            (F::pages(_), _) => self.both("pages"),
+            (F::pages(_), _) => self.unsplit(),
             _ if self.data.is_none() => Ok(()),
+            // What a working copy keeps beside the content.
+            (F::next_id(_) | F::client(_) | F::format(_) | F::library_ids(_), _) if self.on_branch() => Ok(()),
+            // Ids that repeat: the objects are not told apart.
+            (F::devices(_) | F::names(_), _) if self.guards() => self.unsplit(),
+            // The accepted messages about what was deleted go with it.
+            (F::check_settings(_), _) if !self.guards() && self.accepted_followed() => Ok(()),
             (F::cables(a), F::cables(b)) => self.cables(a, b),
             (F::strips(a), F::strips(b)) => self.by_device("strips", a, b),
             (F::plugs(a), F::plugs(b)) => self.by_device("plugs", a, b),
             (F::plc_cards(a), F::plc_cards(b)) => self.by_device("plc_cards", a, b),
             (F::structures(a), F::structures(b)) => self.structures(a, b),
-            (F::layout(a), F::layout(b)) if self.glands_of_cables(a, b) => Ok(()),
+            (F::layout(a), F::layout(b)) if !self.on_branch() && !self.guards() && self.glands_of_cables(a, b) => Ok(()),
             _ => self.project(after.name()),
         }
+    }
+
+    /// The check settings changed only by what follows from deleted objects ([`crate::checks::follow`]).
+    fn accepted_followed(&self) -> bool {
+        let mut now = self.now.prj.clone();
+        now.check_settings = self.was.prj.check_settings.clone();
+        crate::checks::follow(&mut now, self.was.prj, None);
+        now.check_settings == self.now.prj.check_settings
     }
 
     /// Whether the layout got nothing but the cable glands the program adds by itself for the cables of the sections
@@ -471,7 +553,7 @@ impl Judge<'_> {
         let (was, is) = (by_id(a), by_id(b));
         let staying = |list: &[Cable]| list.iter().map(|c| c.id).filter(|id| was.contains_key(id) && is.contains_key(id)).collect::<Vec<_>>();
         if was.len() != a.len() || is.len() != b.len() || staying(a) != staying(b) {
-            return self.project("cables");
+            self.project("cables")?;
         }
         for id in was.keys().chain(is.keys()) {
             let (x, y) = (was.get(id).map(|i| &a[*i]), is.get(id).map(|i| &b[*i]));
@@ -481,7 +563,7 @@ impl Judge<'_> {
                 }
             }
             if x.is_none() && self.ids.contains(id) {
-                return self.project("cables");
+                self.project("cables")?;
             }
             [x, y].into_iter().flatten().try_for_each(|c| self.cable(&self.data, &c.tag))?;
         }
@@ -525,6 +607,7 @@ impl Judge<'_> {
             }
             owners.into_iter().try_for_each(|of| match of {
                 RowOf::Page(id) => self.page(&self.pages, *id),
+                RowOf::Item(page, owner) if self.guards() => self.page(&self.pages, *page).and_then(|()| owner.as_ref().map_or(Ok(()), |o| self.owner(&self.pages, o))),
                 RowOf::Item(page, owner) => self.page(&self.pages, *page).or_else(|e| owner.as_ref().map_or(Err(e), |o| self.owner(&self.pages, o))),
                 RowOf::Data(owner) => self.owner(&self.data, owner),
                 RowOf::Project => self.project("property_rows"),

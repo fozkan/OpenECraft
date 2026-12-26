@@ -4,9 +4,12 @@
 //! kinds of branch follow one set of rules. A conflict is a value both sides changed differently; the merge is refused
 //! until a side is taken for each file with conflicts. Unlike in git the start of a branch stays where it was after a
 //! merge (an undo of the merge takes nothing from the branch), so a second merge brings back what the project changed
-//! since the first: a branch remembers that it was merged, and the front ends ask before they merge it again.
+//! since the first: a branch remembers that it was merged, and the front ends ask before they merge it again. A branch
+//! made of a working section (a subproject, roadmap 2.39) may change only that section, which the project holds until the
+//! branch is merged or the section released ([`crate::collab::held`]).
 
 use crate::archive;
+use crate::collab::held::{self, HeldSection};
 use crate::compare::changes::{changes, ObjectChange};
 use crate::engine::{diff, FieldValue, TypedOp};
 use crate::fsys::{self, Fs};
@@ -76,7 +79,10 @@ impl Branch {
     /// A new branch `name` of `prj` without changes, whose ids start after the counter `above` (of the branches there
     /// are) too. `prj` has to leave its ids free ([`Branch::leave_ids`]).
     pub fn fork(name: &str, prj: &Project, above: u64) -> Branch {
-        Branch { name: name.to_string(), base: prj.complete().into_owned(), ops: Vec::new(), merged: false, first_id: prj.peek_id().1.max(above) + IDS, id: 0 }
+        let mut base = prj.complete().into_owned();
+        // Which sections are held is told in the project alone: a record here would outlive the hold.
+        base.subprojects.held.clear();
+        Branch { name: name.to_string(), base, ops: Vec::new(), merged: false, first_id: prj.peek_id().1.max(above) + IDS, id: 0 }
     }
 
     /// The first counter after the ids of the branch.
@@ -115,6 +121,11 @@ impl Branch {
         self.ops.retain(|op| !matches!(op, TypedOp::SetField { after, .. } if matches!(**after, FieldValue::client(_))));
     }
 
+    /// The working section the branch is limited to.
+    pub fn limit(&self) -> Option<&HeldSection> {
+        self.base.branch_limit()
+    }
+
     /// What the branch changed of its start, object by object, for a review.
     pub fn changes(&self) -> Result<Vec<ObjectChange>, String> {
         Ok(changes(&self.base, &self.project()?))
@@ -125,9 +136,20 @@ impl Branch {
     /// removed them. A page is taken whole: its page file and its drawing come from the side that kept it.
     pub fn merge(&self, main: &Project, take: &BTreeMap<String, Side>) -> Result<Project, Vec<Conflict>> {
         let fail = |e: String| vec![Conflict { file: String::new(), place: e }];
-        let mut base = storage::split(&self.base).map_err(fail)?;
+        let mut head = self.project().map_err(fail)?;
+        let mut start = self.base.clone();
+        if let Some(limit) = self.limit() {
+            held::admit(limit, &start, &head).map_err(fail)?;
+            // The counters of the project go on past the names the merge brings.
+            head.numbering = start.numbering.clone();
+        }
+        // Which sections are held is told in the project alone.
+        for side in [&mut start, &mut head] {
+            side.subprojects.held = main.subprojects.held.clone();
+            side.subprojects.limit = main.subprojects.limit.clone();
+        }
+        let mut base = storage::split(&start).map_err(fail)?;
         let ours = storage::split(main).map_err(fail)?;
-        let head = self.project().map_err(fail)?;
         let mut theirs = storage::split(&head).map_err(fail)?;
         // The counter of ids is a file of client 0 only, and a stored branch reads back as client 0: a project of
         // another client has no such file, which is no removal.
@@ -171,6 +193,9 @@ impl Branch {
         merged.go_on_as(&main.working_copy());
         self.leave_ids(&mut merged);
         check(&self.base, main, &head, &merged).map_err(fail)?;
+        if self.limit().is_some() {
+            held::release(&mut merged.subprojects, &self.name);
+        }
         Ok(merged)
     }
 
@@ -406,8 +431,9 @@ impl Branches {
         }
     }
 
-    /// Makes the branch `name` of `main`, which leaves its ids free from then on.
-    pub fn create(&self, name: &str, main: &mut Project) -> Result<(), String> {
+    /// Makes the branch `name` of `main`, which leaves its ids free from then on. With `limit` it may change that working
+    /// section only; the caller has the project hold it ([`held::hold`]).
+    pub fn create(&self, name: &str, main: &mut Project, limit: Option<HeldSection>) -> Result<(), String> {
         let folder = self.folder(name)?;
         // Names that differ in letter case only are one folder on Windows and macOS.
         if let Some(there) = self.names().into_iter().find(|n| n.eq_ignore_ascii_case(name)) {
@@ -418,7 +444,8 @@ impl Branches {
         for other in self.names() {
             above = above.max(self.open(&other)?.branch.ids_end());
         }
-        let branch = Branch { id: self.fs.nonce(), ..Branch::fork(name, main, above) };
+        let mut branch = Branch { id: self.fs.nonce(), ..Branch::fork(name, main, above) };
+        branch.base.subprojects.limit = limit;
         let mut files = branch.to_files()?;
         self.fs.create_dir_all(&folder).map_err(|e| io_error(&e))?;
         // The start comes last: a branch without it is none.

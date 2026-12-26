@@ -191,3 +191,16 @@ fn the_context_commands_of_the_area_are_typed() {
         assert!(crate::builtin::TYPED.contains(&c.name), "{}", c.name);
     }
 }
+
+#[test]
+fn a_held_section_is_listed_with_its_branch_and_released_as_a_step() {
+    let (p, mut prj) = with_sections();
+    let e = refused(&p, &prj, "release_working_section", json!({ "name": "contactor" }));
+    assert_eq!((e.as_str(), crate::kind_of(&e)), ("The open project holds no working section named contactor for a branch; on a branch, switch back to the project first", crate::ErrorKind::NotFound));
+    let limit = held::take(&prj, "sub", "contactor").unwrap();
+    held::hold(&mut prj.subprojects, limit);
+    assert_eq!(listed(&p, &prj)[0]["held_by"], "sub");
+    assert!(refused(&p, &prj, "rename_device", json!({ "tag": "-K1", "new_tag": "-K99" })).contains("contactor (sub)"));
+    let free = step(&p, &prj, "release_working_section", json!({ "name": "contactor" }), true, &[]);
+    assert_eq!(listed(&p, &free)[0]["held_by"], Value::Null);
+}

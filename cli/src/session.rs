@@ -406,7 +406,7 @@ impl Session {
             return Err(reason);
         }
         if let Some(h) = &mut self.history {
-            if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::placements::refused(h.committed(), &next)) {
+            if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::placements::refused(h.committed(), &next)).or_else(|| openecraft_core::collab::held::refused(h.committed(), &next, command)) {
                 return Err(reason);
             }
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
@@ -728,11 +728,19 @@ impl Session {
     }
 
     /// Makes the branch `name` of the open project, which gives its ids after those of the branch from then on.
-    pub fn make_branch(&mut self, branches: &openecraft_core::branch::Branches, name: &str) -> Result<(), String> {
+    /// With `limit` it is a subproject: limited to that section, which the project holds for it in a step of its own.
+    pub fn make_branch(&mut self, branches: &openecraft_core::branch::Branches, name: &str, limit: Option<openecraft_core::collab::held::HeldSection>) -> Result<(), String> {
         self.folder_written()?;
-        branches.create(name, self.project.as_mut().ok_or_else(no_project)?)?;
+        branches.create(name, self.project.as_mut().ok_or_else(no_project)?, limit.clone())?;
         // Without the record of the counter the next run would give the ids of the branch again.
-        self.keep_counter().inspect_err(|_| _ = branches.discard(name))
+        let made = self.keep_counter().and_then(|()| match limit {
+            Some(limit) => crate::tools::edit_copy(self, "branch_create", |prj| {
+                openecraft_core::collab::held::hold(&mut prj.subprojects, limit);
+                Ok(())
+            }),
+            None => Ok(()),
+        });
+        made.inspect_err(|_| _ = branches.discard(name))
     }
 
     /// Works on `branch` from now on: its project replaces the open one, which waits with its files. A failure changes

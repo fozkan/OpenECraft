@@ -4,6 +4,7 @@
 use super::{add_ctx_commands, info, CtxSpec};
 use crate::params::{optional, optional_values, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
+use openecraft_core::collab::held;
 use openecraft_core::forms::{ReportRoot, ViewDef};
 use openecraft_core::model::Project;
 use openecraft_core::properties::keep_device_symbols;
@@ -47,6 +48,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("name", Kind::Str, tr_const!("Name of the working section"))],
         run: delete,
     },
+    CtxSpec {
+        name: held::RELEASE,
+        help: tr_const!("Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays"),
+        params: &[param("name", Kind::Str, tr_const!("Name of the working section"))],
+        run: release,
+    },
 ];
 
 /// The answer of `list_working_sections`.
@@ -55,6 +62,9 @@ pub fn list(prj: &Project) -> Value {
     let found: Vec<(&ViewDef, Result<Members, String>)> = all(prj).map(|d| (d, members(prj, d))).collect();
     let section = |(i, (def, held)): (usize, &(&ViewDef, Result<Members, String>))| {
         let mut v = json!({ "name": def.name, "title": if def.title.is_empty() { &def.name } else { &*def.title }, "objects": def.root, "filter": def.filter });
+        if let Some(h) = prj.held_sections().find(|h| h.section == def.name) {
+            v["held_by"] = json!(h.branch);
+        }
         match held {
             Ok(m) => {
                 let others = found.iter().enumerate().filter(|(k, _)| *k != i).filter_map(|(_, (d, o))| Some((d, m.overlap(prj, o.as_ref().ok()?))));
@@ -115,6 +125,16 @@ fn delete(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         prj.forms.view_defs.retain(|d| d.name != name);
         Ok(json!({ "removed": name }))
+    })
+}
+
+fn release(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let name = a.req("name");
+    let branch = ctx.project().held_sections().find(|h| h.section == name).map(|h| h.branch.clone());
+    let branch = branch.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The open project holds no working section named {} for a branch; on a branch, switch back to the project first", name)))?;
+    ctx.edit(|prj| {
+        held::release(&mut prj.subprojects, &branch);
+        Ok(json!({ "released": name, "branch": branch }))
     })
 }
 

@@ -876,7 +876,7 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
 /// one the editor holds anyway, so that this costs no analysis of its own). Returns the
 /// number of blocks generated.
 pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
-    if !prj.report_blocks.iter().any(|b| b.auto) {
+    if !follows(prj) {
         return 0;
     }
     tables_first(prj, an, |b| b.auto);
@@ -893,11 +893,17 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
 /// [`follow`] would generate a block again: one that follows the project no longer fits its rows. It only reads the
 /// project, so that a caller copies the project for [`follow`] only when there is something to do.
 pub fn outdated(prj: &Project, an: &Analysis) -> bool {
-    if !prj.report_blocks.iter().any(|b| b.auto) {
+    if !follows(prj) {
         return false;
     }
     tables_first(prj, an, |b| b.auto);
     prj.report_blocks.iter().any(|b| !fits(prj, an, b))
+}
+
+/// Whether a block follows the project; none does on a branch limited to a working section, which leaves the report pages
+/// to the project it is merged into.
+fn follows(prj: &Project) -> bool {
+    prj.branch_limit().is_none() && prj.report_blocks.iter().any(|b| b.auto)
 }
 
 /// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.

@@ -71,7 +71,7 @@ mod kept;
 mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
-pub use section_rights::{check_section_grants, section_scope, SectionRights};
+pub use section_rights::{held, check_section_grants, section_scope, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;

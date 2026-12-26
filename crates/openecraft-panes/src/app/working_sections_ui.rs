@@ -279,8 +279,8 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
     let title_of = |name: &Value| sections.iter().find(|s| s["name"] == *name).map(|s| text(s, "title")).unwrap_or_default();
     let mut picked = None;
     egui::ScrollArea::both().id_salt("working_sections_scroll").max_height(ui.available_height() * 0.4).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new("working_sections").num_columns(4).striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-            for h in [tr_const!("Title"), tr_const!("Kind"), tr_const!("Number of objects"), tr_const!("Overlaps with")] {
+        egui::Grid::new("working_sections").num_columns(5).striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
+            for h in [tr_const!("Title"), tr_const!("Kind"), tr_const!("Number of objects"), tr_const!("Overlaps with"), tr_const!("Held by")] {
                 ui.strong(tr(h));
             }
             ui.end_row();
@@ -297,6 +297,7 @@ fn table(ui: &mut egui::Ui, sections: Option<&Result<Value, String>>, current: b
                     let overlaps = s["overlaps"].as_array().into_iter().flatten().map(|o| format!("{} ({})", title_of(&o["name"]), o["count"]));
                     ui.label(overlaps.collect::<Vec<_>>().join(", "));
                 }
+                ui.label(s["held_by"].as_str().unwrap_or_default());
                 ui.end_row();
             }
         });

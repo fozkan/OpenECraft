@@ -9,17 +9,17 @@ use crate::model::wiring::WiringMark;
 use crate::model::{CableDef, DeviceData, PageKind, TextItem};
 use openecraft_parts::access::Entry;
 
-const A: u64 = 1;
-const A2: u64 = 2;
-const B: u64 = 9;
+pub(super) const A: u64 = 1;
+pub(super) const A2: u64 = 2;
+pub(super) const B: u64 = 9;
 
-fn symbol(id: u64, sym: &str, tag: &str) -> SymbolInst {
+pub(super) fn symbol(id: u64, sym: &str, tag: &str) -> SymbolInst {
     SymbolInst { id, sym: sym.into(), tag: tag.into(), pos: p(id as f32 * 5.0, 50.0), ..Default::default() }
 }
 
 /// Two pages in cabinet A1 and one in B1. `-K1` has its coil on page 1 and a contact on page 9, `-K9` the other way
 /// round; `-K2` is on page 1 alone. The cables `-W1` and `-W9` are on the pages 1 and 9.
-fn plant() -> Project {
+pub(super) fn plant() -> Project {
     let mut prj = Project::default();
     prj.pages.clear();
     for (id, location) in [(A, "A1"), (A2, "A1"), (B, "B1")] {
@@ -42,7 +42,7 @@ fn plant() -> Project {
     prj
 }
 
-fn section(name: &str, root: ReportRoot, filter: &str) -> ViewDef {
+pub(super) fn section(name: &str, root: ReportRoot, filter: &str) -> ViewDef {
     ViewDef { name: name.into(), root, filter: filter.into(), working_section: true, ..Default::default() }
 }
 

@@ -950,6 +950,13 @@ l'utilisateur fait la revue et la fusion. Les outils qui écrivent des fichiers 
 `OPENECRAFT_MCP_ROOT` et `OPENECRAFT_MCP_TOOLS`, pas par la branche. Créer et supprimer une branche demande le droit de modifier le
 projet, et une branche qu'un autre programme a modifiée n'est pas écrasée.
 
+`branch_create --name <name> --section <section>` limite la branche à une
+[section de travail](features/reports-and-checks.md) : elle peut modifier les objets que la section contient à ce moment et les
+nouveaux que son filtre sélectionne ; tout le reste est en lecture seule. Le projet retient la section entre-temps
+(`branch_list` et `list_working_sections` nomment la branche) : une modification de ses objets y est refusée jusqu'à la fusion
+de la branche ou jusqu'à ce que `release_working_section --name <section>` la rende. Les règles des deux côtés sont dans
+[Branches du projet](features/revisions-and-review.md#branches-du-projet).
+
 ## Codes d'erreur et fichier journal
 
 Une commande qui échoue nomme le type de son erreur par un code, pour les scripts et les

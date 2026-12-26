@@ -5,7 +5,7 @@
 
 use super::*;
 use openecraft_core::branch::{Branch, Branches, Conflict, Side, Stored};
-use openecraft_core::collab::Right as _;
+use openecraft_core::collab::{held, Right as _};
 use openecraft_core::compare::changes::ObjectChange;
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;
@@ -35,6 +35,14 @@ struct Undecided {
     /// They go into the journal as the session ends ([`Session::keep_undecided`]), and went there with the switch: a
     /// session that ends on the branch leaves them to the next open.
     keep: bool,
+}
+
+impl OnBranch {
+    /// The project the branch left, read from its folder.
+    fn left(&self) -> Result<Project, String> {
+        let fs = self.fs.clone().unwrap_or_else(openecraft_core::fsys::native);
+        Ok(ProjectFolderStore::open_in(&fs, &self.manifest)?.load()?.project)
+    }
 }
 
 impl Session {
@@ -95,14 +103,41 @@ impl Session {
 
     /// Makes the branch `name` of the project shown (not of a branch) and stores it.
     pub fn create_branch(&mut self, name: &str) -> Result<(), String> {
+        self.make_branch(name, None)
+    }
+
+    /// Makes the branch `name` limited to the working section `section` (a subproject, roadmap 2.39), which the project
+    /// holds for it from then on, as an undo step.
+    pub fn create_subproject(&mut self, name: &str, section: &str) -> Result<(), String> {
+        self.make_branch(name, Some(section))
+    }
+
+    fn make_branch(&mut self, name: &str, section: Option<&str>) -> Result<(), String> {
         self.not_shown()?;
         self.may_edit()?;
         let branches = self.branches()?;
         self.folder_written()?;
         // Only the floor of the ids changes, which is never compared.
-        branches.create(name, &mut self.prj.project)?;
+        let limit = section.map(|section| held::take(&self.prj, name, section)).transpose()?;
+        branches.create(name, &mut self.prj.project, limit.clone())?;
         // Without the record of the counter the next session would give the ids of the branch again.
-        self.keep_counter().inspect_err(|_| _ = branches.discard(name))
+        let made = self.keep_counter().and_then(|()| limit.map_or(Ok(()), |limit| self.edit_held("branch_create", |held| held::hold(held, limit))));
+        made.inspect_err(|_| _ = branches.discard(name))
+    }
+
+    /// Changes which working sections branches hold, as an undo step.
+    fn edit_held(&mut self, command: &str, edit: impl FnOnce(&mut openecraft_core::subproject::Subprojects)) -> Result<(), String> {
+        self.edit_typed(openecraft_core::engine::Origin::Editor, command, |prj| {
+            let mut next = prj.clone();
+            edit(&mut next.subprojects);
+            Ok(openecraft_core::engine::diff(prj, &next))
+        })
+    }
+
+    /// Gives back the working section the branch `branch` holds, as an undo step: the project may change it again.
+    pub fn release_section(&mut self, branch: &str) -> Result<(), String> {
+        self.not_shown()?;
+        self.edit_held(held::RELEASE, |held| held::release(held, branch))
     }
 
     /// The branch `name` as stored, or the one shown with its latest changes.
@@ -153,8 +188,7 @@ impl Session {
         self.write_branch()?;
         let Some(on) = &self.on_branch else { return Ok(None) };
         let (name, manifest, fs) = (on.branch.branch.name.clone(), on.manifest.clone(), on.fs.clone());
-        let store = ProjectFolderStore::open_in(&fs.clone().unwrap_or_else(openecraft_core::fsys::native), &manifest)?;
-        let project = store.load()?.project;
+        let project = on.left()?;
         let undecided = self.on_branch.as_mut().and_then(|on| on.undecided.take());
         self.replace_in(fs, project, Some(manifest.display().to_string()), None);
         if let Some(undecided) = undecided {
@@ -228,13 +262,20 @@ impl Session {
         Ok(())
     }
 
-    /// Removes the branch `name` (not the one shown).
+    /// Removes the branch `name` (not the one shown) and gives back the working section it holds, as an undo step.
     pub fn discard_branch(&mut self, name: &str) -> Result<(), String> {
         if self.branch_name() == Some(name) {
             return self.not_shown();
         }
         self.may_edit()?;
-        self.branches()?.discard(name)
+        // A branch shown does not tell what the project holds.
+        let left = self.on_branch.as_ref().map(OnBranch::left).transpose()?;
+        let holds = left.as_ref().unwrap_or(&self.prj.project).held_sections().any(|h| h.branch == name);
+        if holds {
+            self.not_shown()?;
+        }
+        self.branches()?.discard(name)?;
+        if holds { self.edit_held("branch_discard", |held| held::release(held, name)) } else { Ok(()) }
     }
 }
 

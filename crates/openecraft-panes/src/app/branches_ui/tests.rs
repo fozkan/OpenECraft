@@ -180,3 +180,25 @@ fn a_branch_another_program_merged_while_its_conflicts_were_listed_is_asked_abou
     assert!(out.errors.is_empty() && p.st.again.is_none(), "{:?}", out.errors);
     assert_eq!(description(&p.s), "Branch");
 }
+
+#[test]
+fn a_new_branch_is_limited_to_the_section_chosen_and_the_section_is_released() {
+    let mut s = folder("section");
+    s.edit_typed(openecraft_core::engine::Origin::Editor, "test", |prj| {
+        let mut next = prj.clone();
+        next.forms.view_defs.push(openecraft_core::forms::ViewDef { name: "front".into(), working_section: true, ..Default::default() });
+        Ok(openecraft_core::engine::diff(prj, &next))
+    })
+    .unwrap();
+    let mut p = pane(s);
+    p.frame(Vec::new(), "");
+    // A section that is gone is no choice any more.
+    p.st.new_section = Some("gone".into());
+    p.frame(Vec::new(), "");
+    assert_eq!(p.st.new_section, None);
+    (p.st.new_name, p.st.new_section) = ("sub".into(), Some("front".into()));
+    assert!(p.click("New branch").errors.is_empty());
+    assert_eq!(p.s.prj.held_sections().map(|h| (h.branch.as_str(), h.section.as_str())).collect::<Vec<_>>(), [("sub", "front")]);
+    assert!(p.click("Release section").errors.is_empty());
+    assert_eq!(p.s.prj.held_sections().count(), 0);
+}

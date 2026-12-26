@@ -422,7 +422,7 @@ pub const TYPED: &[&str] = &[
     // views
     "define_view", "delete_view",
     // working sections
-    "list_working_sections", "define_working_section", "delete_working_section",
+    "list_working_sections", "define_working_section", "delete_working_section", "release_working_section",
     // records of plugins
     "list_record_kinds", "list_records", "set_record", "delete_record",
     // stored scripts
