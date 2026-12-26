@@ -868,6 +868,7 @@ Text to find	Tekst do znalezienia
 Texts	Teksty
 The PLC plugin is switched off	Wtyczka PLC jest wyłączona
 The change could not be made an undo step and was not made	Zmiana nie mogła zostać krokiem cofania i nie została wykonana
+The changes are listed as files only: {}	Zmiany są wymienione tylko jako pliki: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Drzwi pokazane jako zamknięte (w przeciwnym razie są pomijane i widać wnętrze)
 The first {} of {} rows	Pierwsze {} z {} wierszy
 The freestanding PV array {} stands outside the plot boundary	Naziemne pole PV {} stoi poza granicą działki
@@ -883,7 +884,9 @@ The plugin Sheets is switched off	Wtyczka Arkusze jest wyłączona
 The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświetlenia jest wyłączona
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
+The project is in no commit yet	Projekt nie jest jeszcze w żadnym commicie
 The project name is empty	Nazwa projektu jest pusta
+The project was renamed or moved since the last commit, which has it as {}	Od ostatniego commita zmieniono nazwę lub położenie projektu, tam występuje jako {}
 The reference drawing {} has no linked file	Rysunek referencyjny {} nie ma powiązanego pliku
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Punkt odniesienia działki nie ma szerokości ani długości geograficznej: nie można umieścić słońca
 The required values are not reached	Wymagane wartości nie są osiągnięte

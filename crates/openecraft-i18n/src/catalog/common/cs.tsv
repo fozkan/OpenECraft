@@ -864,6 +864,7 @@ Text to find	Hledaný text
 Texts	Texty
 The PLC plugin is switched off	Plugin PLC je vypnutý
 The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
+The changes are listed as files only: {}	Změny jsou uvedeny jen jako soubory: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Dveře zobrazené zavřené (jinak jsou vynechány a je vidět vnitřek)
 The first {} of {} rows	Prvních {} z {} řádků
 The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {} stojí mimo hranice pozemku
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
 The plugin of the lighting calculation is switched off	Plugin výpočtu osvětlení je vypnutý
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
+The project is in no commit yet	Projekt zatím není v žádném commitu
 The project name is empty	Název projektu je prázdný
+The project was renamed or moved since the last commit, which has it as {}	Projekt byl od posledního commitu přejmenován nebo přesunut, tam je veden jako {}
 The reference drawing {} has no linked file	Referenční výkres {} nemá propojený soubor
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Vztažný bod pozemku nemá zeměpisnou šířku a délku: slunce nelze umístit
 The required values are not reached	Požadované hodnoty nejsou dosaženy

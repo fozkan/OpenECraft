@@ -301,17 +301,14 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Testo da sostituire
 Text to search for	Testo da cercare
 The catalog needs a name	Il catalogo richiede un nome
-The changes are listed as files only: {}	Le modifiche sono elencate solo come file: {}
 The open project has unsaved changes: save it first or pass discard	Il progetto aperto contiene modifiche non salvate: salvalo prima o indica discard
 The part number must not be empty	Il codice articolo non può essere vuoto
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Gli articoli sono destinati agli articoli condivisi di OpenECraft: ognuno ha bisogno della sua licenza, del suo codice d'ordine e del suo codice tipo
 The parts server has no form library yet	Il server articoli non ha ancora una libreria dei moduli
 The project has no file yet: pass a path	Il progetto non ha ancora un file: indica un percorso
 The project has no title blocks, report schemes or plot frames of its own	Il progetto non ha cartigli, schemi di report o cornici propri
-The project is in no commit yet	Il progetto non è ancora in nessun commit
 The project is not a project folder or split project	Il progetto non è né una cartella di progetto né un progetto suddiviso
 The project server has no project {} for this user	Il server dei progetti non ha alcun progetto {} per questo utente
-The project was renamed or moved since the last commit, which has it as {}	Il progetto è stato rinominato o spostato dopo l'ultimo commit, dove si trova come {}
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Il repository è superficiale, quindi gli oggetti inviati non si possono riconoscere: recuperarne prima la cronologia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Lo stato della simulazione in corso: dispositivi con tensione, corrente e potenza, potenziali e i cambi di stato avvenuti finora
 The table a pane of a plugin shows of the open project (the panes: plugins)	La tabella che un riquadro di un plugin mostra del progetto aperto (i riquadri: plugins)

@@ -864,6 +864,7 @@ Text to find	Текст для пошуку
 Texts	Тексти
 The PLC plugin is switched off	Плагін ПЛК вимкнено
 The change could not be made an undo step and was not made	Зміну не вдалося зробити кроком скасування, і її не виконано
+The changes are listed as files only: {}	Зміни показано лише як файли: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Двері показано зачиненими (інакше їх пропущено і видно внутрішність)
 The first {} of {} rows	Перші {} з {} рядків
 The freestanding PV array {} stands outside the plot boundary	Наземне фотоелектричне поле {} стоїть за межею ділянки
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	Плагін «Аркуші» вимкнено
 The plugin of the lighting calculation is switched off	Плагін розрахунку освітлення вимкнено
 The project changed: the simulation starts at rest again	Проєкт змінено: симуляція знову починається зі стану спокою
 The project has no circuits fed from the mains	У проєкті немає кіл, що живляться від мережі
+The project is in no commit yet	Проєкту ще немає в жодному коміті
 The project name is empty	Назва проєкту порожня
+The project was renamed or moved since the last commit, which has it as {}	Проєкт було перейменовано або переміщено після останнього коміту, там він записаний як {}
 The reference drawing {} has no linked file	В опорного креслення {} немає пов’язаного файлу
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Опорна точка ділянки не має широти та довготи: сонце неможливо розмістити
 The required values are not reached	Потрібні значення не досягаються

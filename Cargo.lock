@@ -4480,6 +4480,7 @@ dependencies = [
  "openecraft-dxf",
  "openecraft-edz",
  "openecraft-formats",
+ "openecraft-git",
  "openecraft-i18n",
  "openecraft-integration",
  "openecraft-jobs",

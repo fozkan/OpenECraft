@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 is built. PR 2 to PR 9 are open.
+**State:** PR 1 and PR 2 are built. PR 3 to PR 9 are open.
 
 ## Goal and done-when
 
@@ -74,6 +74,11 @@ property and sent as a pull request from the editor against a test repository, i
 - **Settings and hooks of a repository someone else made.** A clone brings neither: `.gitattributes` can name a merge
   driver or filter, but not the program behind it. A folder unpacked from an archive with its `.git` brings both. So:
   - every git command runs with `core.fsmonitor=false`, and reading the state writes no index, so that no hook runs;
+  - reading the state fetches nothing (`GIT_NO_LAZY_FETCH`, and `GIT_ALLOW_PROTOCOL` for git before 2.45): in a partial
+    clone git would get a missing object with the programs the settings name;
+  - the Git pane asks git first for the filters the settings of the repository itself name (`status::programs`), which
+    comparing a changed file would run. Where there are any it lists them and reads nothing more. Those of the user's own
+    settings are used;
   - before the first command that changes such a repository (PR 3), the editor lists the hooks and the local settings
     that name programs (`core.hooksPath`, `core.sshCommand`, `credential.helper`, `filter.*`, `merge.*.driver`,
     `gpg.program` and included files) that it did not write itself, and asks once per repository.
@@ -89,14 +94,28 @@ revert under way, the changed files and the two projects to compare. The tool `g
 real repositories: a branch without a commit, a detached HEAD, a lost upstream branch, each operation under way, a file
 taken out of the index, a changed document, a renamed project, changes waiting in the journal, a stopped save, a repository whose settings name programs.
 
-**PR 2 (M). The Git pane, reading only.** A command and a pane with the state, the changes by page and object, a click
+**PR 2 (M). The Git pane, reading only (built).** A command and a pane with the state, the changes by page and object, a click
 that goes to the object, and the changes of a property in the Compare pane. The state is read in a job after a fold and
 when the window gets the focus. git starts without a console window on Windows. Test: an edit shows up as its object; a
 folder without a repository offers the set-up.
+As built:
+
+- The pane reads when it is shown, after the folder was written, when a window of the editor gets the focus, and with
+  *Refresh*. It reads nothing while it is hidden, and opening a project reads nothing.
+- The Compare pane gets the project of the commit read again with all its documents (`status::committed`): the two
+  projects behind the list have none of the content that did not change, and differences are taken over from there.
+  A file the commit has only in the form of a filter (a pointer of git LFS) is read from the work tree or the store of
+  git LFS, checked by its hash; no filter is run for it. Where neither has it, nothing is compared.
+- A window that follows another program that hosts the folder asks that program to fold, in the job, and looks at the
+  number of the last fold once a second. Changes the files lack are named by a note, also when a fold waits or failed.
+- On macOS without the developer tools git is not started: Apple's stand-in for it opens a dialog.
+- The set-up is named as two commands (`git init`, `setup_git`) until PR 3.
+- A project in no commit yet is named as such, without a list of all its objects.
+- A repository that names filters of its own shows no state until PR 3 brings the question.
 
 **PR 3 (M). Set-up.** The settings of `setup_git` and the workflow move into the crate; the pane and the command make a
 repository, register the driver, install the pre-commit hook that calls `fold_journal` (an existing hook stays, and the
-pane says what to add), and offer the workflow. The question about foreign hooks and settings comes with it. Tests: set-up
+pane says what to add), and offer the workflow. The question about foreign hooks and settings comes with it; a yes also lets the pane read a repository that names filters. Tests: set-up
 twice changes nothing; an existing hook is kept; a planted hook is not run before the answer.
 
 **PR 4 (M). Commit.** The project's files, with a tick for each other file, and a message proposed from the changes. The
@@ -128,8 +147,13 @@ that brought them. Last, the test of the done-when: the whole way against a repo
 
 - `git_status` lists the changes of the project folder, not those of the rest of the repository.
 - git runs the filters its settings name (`filter.*.clean`, for example of large file storage) when it compares a
-  changed file, also for `git_status`. They cannot be switched off without wrong results; PR 3 asks about foreign ones.
-- In a partial clone git fetches a missing object when it is read, so `git_status` can use the network there.
+  changed file, also for `git_status`. They cannot be switched off without wrong results; the Git pane does not read such
+  a repository, and PR 3 asks about foreign ones.
+- Files in the store of git LFS are found in the git folder only, not at a place `lfs.storage` names, and not when an
+  extension of git LFS changed them.
+- In a partial clone where an object of HEAD was never fetched, the changes are listed as files only.
+- The Git pane needs git 2.26 or newer, which tells whose a setting is; `git_status` needs 2.15.
+- Data that has no change record is named in the pane by its name in the files, in English.
 - A change of the settings is named by its section, not by its property, as in the Compare pane.
 - Files of the history and of the snapshots of revisions are counted and not named beside other changes: they follow from
   them. The same holds for a new order of the parts or cables, and for a mere change of form.

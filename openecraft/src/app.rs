@@ -108,6 +108,7 @@ mod singleline_ui;
 mod remote_ui;
 mod read_only;
 mod branches_ui;
+mod git_ui;
 mod requests_ui;
 mod review_ui;
 mod revisions_ui;
@@ -386,6 +387,8 @@ pub struct App {
     library_masters: library_sync_ui::MasterTrust,
     requests_ui: requests_ui::RequestsUi,
     branches_ui: branches_ui::BranchesUi,
+    /// The state of the git repository of the project (roadmap 3.29).
+    git_ui: git_ui::GitUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -835,6 +838,7 @@ impl App {
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
+            git_ui: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),
@@ -1657,6 +1661,7 @@ impl App {
     /// whether edits could be committed (no input in progress).
     fn commit_frame(&mut self, ctx: &egui::Context) -> bool {
         let can_commit = !self.input_busy(ctx);
+        let in_folder = self.session.in_folder();
         if self.session.commit(can_commit) {
             // Undo, the title and the status bar show the change at once.
             ctx.request_repaint();
@@ -1676,6 +1681,10 @@ impl App {
         // those of projects in other windows and while a text field has the focus.
         if !can_commit {
             self.session.fold_when_due();
+        }
+        // The panes drawn before show what the folder holds now.
+        if self.session.in_folder() != in_folder {
+            ctx.request_repaint();
         }
         for parked in &mut self.parked {
             parked.session.fold_when_due();

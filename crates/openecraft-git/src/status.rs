@@ -1,13 +1,14 @@
 //! The state of the repository of a project folder or split project: its branch against the upstream branch, what is
 //! under way in it, and the changes not committed, as files and as the two projects to compare. Only reads: neither
-//! the index nor the network is touched, so ahead and behind count against the last fetch.
+//! the index nor the network is touched, so ahead and behind count against the last fetch. The one kind of program the
+//! settings of a repository can have run here is a filter; [`programs`] names them first.
 
-use crate::repo::{files_at, folder_files, git, git_path, git_status, in_work_tree, project_paths};
+use crate::repo::{files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths};
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
 use openecraft_core::storage::{snapshots, Files, EMBEDDED};
 use openecraft_core::store::{fold, is_split_index, journal_history, layout, split_stopped_save};
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -69,8 +70,31 @@ impl FileChange {
     }
 }
 
+/// The settings of the repository around `dir` itself, not of the user, that name programs [`status`] would run: git
+/// filters a changed file before it compares it. A folder from someone else can bring them with its `.git`. An error
+/// with git before 2.26, which cannot tell whose a setting is.
+pub fn programs(dir: &Path) -> Result<Vec<String>, String> {
+    // The extensions of git LFS are run by its filter, also by the one of the user.
+    let args = ["config", "--includes", "--show-scope", "-z", "--name-only", "--get-regexp", r"^(filter\..*\.(clean|process)|lfs\.extension\..*\.clean)$"];
+    let (code, out, err) = git_status(dir, &args)?;
+    // 1: no such setting.
+    if code != 0 && !(code == 1 && err.is_empty()) {
+        return Err(tr_fmt!("git {} failed: {}", "config", String::from_utf8_lossy(&err).trim()));
+    }
+    let out = String::from_utf8_lossy(&out).to_string();
+    let fields: Vec<&str> = out.split('\0').collect();
+    let mut names: Vec<String> = fields.chunks_exact(2).filter(|f| !matches!(f[0], "system" | "global" | "command")).map(|f| f[1].to_string()).collect();
+    names.sort();
+    names.dedup();
+    Ok(names)
+}
+
 /// The state of the repository around the folder `dir`, the changes of that folder only.
 pub fn status(dir: &Path) -> Result<Status, String> {
+    offline(|| status_of(dir))
+}
+
+fn status_of(dir: &Path) -> Result<Status, String> {
     in_work_tree(dir)?;
     // The paths of `git status` start at the top of the work tree.
     let prefix = git(dir, &["rev-parse", "--show-prefix"], None)?.trim_ascii_end().len();
@@ -152,6 +176,12 @@ pub fn of_project(entry: &str, path: &str) -> bool {
     path.eq_ignore_ascii_case(entry) || project_paths(entry).iter().any(|p| below(p)) || below(journal_history::DIR) || below(snapshots::DIR)
 }
 
+/// The files of `status` that the changes of the project of the manifest or index `entry` do not name: those that are
+/// not of it, those git left unmerged and, where no change is `named`, all of them.
+pub fn unnamed<'a>(entry: &'a str, status: &'a Status, named: bool) -> impl Iterator<Item = (&'a str, FileChange)> {
+    status.files.iter().map(|(path, change)| (path.as_str(), *change)).filter(move |(path, change)| !named || *change == FileChange::Conflict || !of_project(entry, path))
+}
+
 /// The two projects whose difference (`openecraft_core::compare::changes`) names what is not committed.
 pub struct States {
     /// The project as HEAD has it; none when it is in no commit yet.
@@ -162,23 +192,52 @@ pub struct States {
     pub moved_from: Option<String>,
 }
 
-/// The [`States`] of the project of the manifest or index `entry` in `dir`. `status`: that of `dir`.
+/// The project of the manifest or index `entry` in `dir` as the commit of `status` has it, with all its content; none
+/// when it is in no commit yet. An error where some of the content is not on this computer (git LFS): differences are
+/// taken over from this project.
+pub fn committed(dir: &Path, entry: &str, status: &Status) -> Result<Option<Project>, String> {
+    let Some(found) = offline(|| at_head(dir, entry, status, &[snapshots::DIR], &|_| true))? else { return Ok(None) };
+    if let Some((path, _)) = found.files.iter().find(|(path, content)| filtered(path, content).is_some()) {
+        return Err(tr_fmt!("The last commit has {} only in the form of a git filter (such as large file storage), and its content is not on this computer", path));
+    }
+    layout::read_files(&found.name, &found.files).map(Some)
+}
+
+/// The files of a project as the commit of HEAD has them.
+struct AtHead {
+    /// Its manifest or index in `files`.
+    name: String,
+    files: Files,
+    moved_from: Option<String>,
+}
+
+/// The project of `entry` in the commit of `status`, also at its old place there.
+fn at_head(dir: &Path, entry: &str, status: &Status, more: &[&str], whole: &dyn Fn(&str) -> bool) -> Result<Option<AtHead>, String> {
+    let Some(head) = &status.commit else { return Ok(None) };
+    if let Some(files) = files_at(dir, head, entry, more, whole)? {
+        return Ok(Some(AtHead { name: entry.to_string(), files, moved_from: None }));
+    }
+    let old = at_old_place(dir, head, entry, more, whole)?;
+    Ok(old.map(|(path, files)| AtHead { name: path.rsplit('/').next().unwrap_or(&path).to_string(), files, moved_from: Some(path) }))
+}
+
+/// The [`States`] of the project of the manifest or index `entry` in `dir`. `status`: that of `dir`. Documents and
+/// models that did not change have no content in them: they are for their difference only ([`committed`]).
 pub fn states(dir: &Path, entry: &str, status: &Status) -> Result<States, String> {
+    offline(|| states_of(dir, entry, status))
+}
+
+fn states_of(dir: &Path, entry: &str, status: &Status) -> Result<States, String> {
     // Some files are of the state before that save, some of the one after it.
     if split_stopped_save(&dir.join(entry)).is_some() || fsys::Native.exists(&dir.join(fold::JOURNAL)) {
         return Err(tr("A save of the project was stopped: open the project once, which finishes it").into());
     }
     // The content of a document or model counts only where git found it changed.
     let changed = |path: &str| status.files.contains_key(path);
-    let (mut before, mut moved_from) = (None, None);
-    if let Some(head) = &status.commit {
-        if let Some(files) = files_at(dir, head, entry, &[], &changed)? {
-            before = Some(read(entry, files)?);
-        } else if let Some((path, files)) = at_old_place(dir, head, entry, &changed)? {
-            before = Some(read(path.rsplit('/').next().unwrap_or(&path), files)?);
-            moved_from = Some(path);
-        }
-    }
+    let (before, moved_from) = match at_head(dir, entry, status, &[], &changed)? {
+        Some(found) => (Some(read(&found.name, found.files)?), found.moved_from),
+        None => (None, None),
+    };
     let mut files = folder_files(dir, entry, &changed)?;
     files.retain(|path, _| !path.starts_with(&format!("{}/", journal_history::DIR)));
     Ok(States { before, after: read(entry, files)?, moved_from })
@@ -198,7 +257,7 @@ fn read(entry: &str, mut files: Files) -> Result<Project, String> {
 /// The project of `entry` in `dir` where the commit `head` has it under another name or in another folder: its
 /// manifest or index there, by its path in the repository, and its files. That file is gone from the work tree and
 /// has the same project ID; the index of a split project, which has none, is looked for in `dir` only.
-fn at_old_place(dir: &Path, head: &str, entry: &str, whole: &dyn Fn(&str) -> bool) -> Result<Option<(String, Files)>, String> {
+fn at_old_place(dir: &Path, head: &str, entry: &str, more: &[&str], whole: &dyn Fn(&str) -> bool) -> Result<Option<(String, Files)>, String> {
     let line = |what| git(dir, &["rev-parse", what], None).map(|out| String::from_utf8_lossy(&out).trim_end_matches(['\r', '\n']).to_string());
     let (top, prefix) = (PathBuf::from(line("--show-toplevel")?), line("--show-prefix")?);
     let manifest = layout::is_manifest(Path::new(entry));
@@ -210,7 +269,7 @@ fn at_old_place(dir: &Path, head: &str, entry: &str, whole: &dyn Fn(&str) -> boo
         if !candidate || top.join(path).exists() || manifest && layout::id_in(&git(&top, &["cat-file", "blob", &format!("{head}:{path}")], None)?) != id {
             continue;
         }
-        if let Some(files) = files_at(&top, &format!("{head}:{folder}"), name, &[], whole)? {
+        if let Some(files) = files_at(&top, &format!("{head}:{folder}"), name, more, whole)? {
             return Ok(Some((path.to_string(), files)));
         }
     }

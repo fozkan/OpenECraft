@@ -864,6 +864,7 @@ Text to find	Text att söka efter
 Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
+The changes are listed as files only: {}	Ändringarna listas bara som filer: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
 The first {} of {} rows	De första {} av {} rader
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	Tillägget Blad är avstängt
 The plugin of the lighting calculation is switched off	Pluginet för belysningsberäkningen är avstängt
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
+The project is in no commit yet	Projektet finns inte i någon commit än
 The project name is empty	Projektnamnet är tomt
+The project was renamed or moved since the last commit, which has it as {}	Projektet har bytt namn eller flyttats sedan den senaste commiten, där det finns som {}
 The reference drawing {} has no linked file	Referensritningen {} har ingen länkad fil
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tomtens referenspunkt saknar latitud och longitud: solen kan inte placeras
 The required values are not reached	De krävda värdena uppnås inte

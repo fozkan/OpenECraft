@@ -947,6 +947,7 @@ The PE terminals contact the mounting rail: connected with each other and with t
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The change gives objects ids that repeat	Muutos antaa objekteille päällekkäisiä tunnisteita
+The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
 The first {} of {} rows	Ensimmäiset {} riviä {} rivistä
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
@@ -963,7 +964,9 @@ The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
 The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
+The project is in no commit yet	Projekti ei ole vielä missään commitissa
 The project name is empty	Projektin nimi on tyhjä
+The project was renamed or moved since the last commit, which has it as {}	Projekti on nimetty uudelleen tai siirretty edellisen commitin jälkeen, jossa se on nimellä {}
 The reference drawing {} has no linked file	Viitepiirustuksella {} ei ole linkitettyä tiedostoa
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: aurinkoa ei voi sijoittaa
 The required values are not reached	Vaadittuja arvoja ei saavuteta

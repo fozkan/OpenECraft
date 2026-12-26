@@ -395,7 +395,7 @@ fn mapped<T: PartialEq>(current: &ByDevice<T>, other: &ByDevice<T>, item: impl F
     }
 }
 
-fn page_name(pg: &Page) -> String {
+pub fn page_name(pg: &Page) -> String {
     let name = crate::structure::page_full_name(pg);
     if pg.description.is_empty() {
         name

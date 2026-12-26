@@ -162,3 +162,19 @@ Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede and
   Konflikten, wo beide Seiten einen Wert geändert haben, solange kein anderer Zweig den Abschnitt hält. Auch das Verwerfen des
   Zweigs gibt ihn frei.
 - Das Zusammenführen und die Rückgabe des Abschnitts sind ein Rückgängig-Schritt.
+
+## Git
+
+*Git* (neben *Projektzweige*, nur Desktop) zeigt den Zustand des git-Repositorys, in dem ein Projektordner oder
+aufgeteiltes Projekt liegt: seinen Zweig, wie viele Commits er vor und hinter seinem Upstream-Branch liegt (Stand des
+letzten Fetch), einen laufenden Merge oder Rebase und die Änderungen seit dem letzten Commit nach Seite und Objekt statt
+nach Dateien. Ein Klick auf ein Objekt führt zu ihm, ein Klick auf seine geänderten Eigenschaften zeigt die alten und die
+neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort alle. Das Fenster liest den Zustand nach
+jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Es liest nur: Commit, Pull
+und Push machen Sie mit git selbst.
+
+Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Für ein Projekt in keinem
+Repository nennt es die beiden Befehle, die eines einrichten. Programme, die die Einstellungen des Repositorys selbst
+nennen, werden nie gestartet, denn ein Ordner von jemand anderem kann sie mitbringen: Wo git eines bräuchte, um die
+Änderungen zu lesen (einen Filter), listet das Fenster statt des Zustands diese Einstellungen auf. Derselbe Zustand für
+Skripte und KI-Agenten: `git_status` ([Kommandozeile](../command-line.md)).

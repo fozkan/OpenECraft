@@ -544,7 +544,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fichiers que git n'a pas fusionnés et, si le projet est illisible ou ne diffère que par la forme de ses fichiers,
   chaque fichier modifié. `notes` dit quand il manque quelque chose à la comparaison : des modifications en attente dans
   le journal des transactions, un projet qui n'est encore dans aucun commit, ou un projet renommé ou déplacé depuis le
-  dernier commit. La commande ne fait que lire.
+  dernier commit. La commande ne fait que lire. Par
+  MCP, elle est refusée pour un dépôt dont les propres réglages nomment des filtres (`filter.<name>.clean`), que git
+  exécuterait.
 - **Outils de fichiers** pour les fichiers modifiés à la main ou par un agent, en ligne de
   commande et par MCP : `fmt` écrit chaque fichier d'un dossier de projet ou d'un projet
   fractionné (`--path` : l'index, `pages/`, `data/` et `library/`), ou les fichiers de

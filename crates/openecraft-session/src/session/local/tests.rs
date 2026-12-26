@@ -1373,6 +1373,28 @@ fn a_request_that_waits_for_the_end_of_an_edit_is_not_done_in_the_project_opened
     assert!(asking.join().unwrap().is_err(), "the other program hears that it is not done");
 }
 
+/// The lines the host had to fold when the guest opened the folder are the host's to fold.
+#[test]
+fn a_guest_asked_to_fold_writes_no_file_and_sees_the_fold_of_the_host() {
+    let (_dir, manifest) = project_folder("guest-folds");
+    let mut first = open_folder(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Not folded yet".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    let mut second = open_folder(&manifest);
+    assert!(second.follows_host() && second.unfolded_since.is_some());
+    assert!(!second.fold_committed());
+    assert_ne!(stored_page_name(&manifest), "Not folded yet");
+    follow_first(&mut first, &mut second);
+
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Of the guest".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Of the guest" && !s[1].dirty());
+    let (before, lacks) = second.written();
+    assert!(lacks, "the host has the edit, the files do not");
+    first.fold_now();
+    let (after, lacks) = second.written();
+    assert!(after != before && !lacks);
+}
+
 #[test]
 fn a_step_the_host_took_without_an_answer_is_known_when_it_is_sent_again_and_those_behind_it_stay() {
     let (_dir, manifest) = project_folder("sent-again");

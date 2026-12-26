@@ -533,7 +533,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `check_settings`, ...). `files` lista lo que nada más nombra: otros archivos de la carpeta, archivos que git dejó sin
   fusionar y, si el proyecto no se puede leer o solo difiere en la forma de sus archivos, cada archivo cambiado. `notes`
   dice cuándo le falta algo a la comparación: cambios que esperan en el diario de operaciones, un proyecto que aún no
-  está en ningún commit, o uno renombrado o movido desde el último commit. El comando solo lee.
+  está en ningún commit, o uno renombrado o movido desde el último commit. El comando solo lee. Por
+  MCP se rechaza para un repositorio cuyos propios ajustes nombran filtros (`filter.<name>.clean`), que git ejecutaría.
 - **Herramientas de archivos** para archivos editados a mano o por un agente, en la línea
   de comandos y por MCP: `fmt` escribe cada archivo de una carpeta de proyecto o de un
   proyecto dividido (`--path`: el índice, `pages/`, `data/` y `library/`), o los archivos

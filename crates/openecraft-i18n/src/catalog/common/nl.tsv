@@ -864,6 +864,7 @@ Text to find	Te zoeken tekst
 Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
+The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The first {} of {} rows	De eerste {} van {} rijen
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
 The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
+The project is in no commit yet	Het project zit nog in geen enkele commit
 The project name is empty	De projectnaam is leeg
+The project was renamed or moved since the last commit, which has it as {}	Het project is sinds de laatste commit hernoemd of verplaatst, daar staat het als {}
 The reference drawing {} has no linked file	De referentietekening {} heeft geen gekoppeld bestand
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: de zon kan niet worden geplaatst
 The required values are not reached	De vereiste waarden worden niet gehaald

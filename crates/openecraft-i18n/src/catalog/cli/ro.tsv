@@ -301,17 +301,14 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Text de înlocuit
 Text to search for	Text de căutat
 The catalog needs a name	Catalogul necesită un nume
-The changes are listed as files only: {}	Modificările sunt listate doar ca fișiere: {}
 The open project has unsaved changes: save it first or pass discard	Proiectul deschis are modificări nesalvate: salvați-l mai întâi sau transmiteți discard
 The part number must not be empty	Numărul de articol nu poate fi gol
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Articolele sunt destinate articolelor comune ale OpenECraft: fiecare are nevoie de licența sa, de numărul său de comandă și de numărul său de tip
 The parts server has no form library yet	Serverul de piese nu are încă o bibliotecă de formulare
 The project has no file yet: pass a path	Proiectul nu are încă un fișier: indicați o cale
 The project has no title blocks, report schemes or plot frames of its own	Proiectul nu are cartușe, scheme de rapoarte sau chenare proprii
-The project is in no commit yet	Proiectul nu este încă în niciun commit
 The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project server has no project {} for this user	Serverul de proiecte nu are niciun proiect {} pentru acest utilizator
-The project was renamed or moved since the last commit, which has it as {}	Proiectul a fost redenumit sau mutat de la ultimul commit, unde apare ca {}
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depozitul este superficial, deci obiectele trimise nu pot fi deosebite: preluați mai întâi istoricul (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Starea simulării în curs: dispozitive cu tensiune, curent și putere, potențiale și schimbările de stare de până acum
 The table a pane of a plugin shows of the open project (the panes: plugins)	Tabelul pe care un panou al unui plugin îl arată despre proiectul deschis (panourile: plugins)

@@ -2,11 +2,31 @@
 
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
-use openecraft_core::storage::{snapshots, Files};
+use openecraft_core::storage::{is_embedded_name, sha256, snapshots, Files, EMBEDDED};
 use openecraft_core::store::{journal_history, layout};
 use openecraft_i18n::tr_fmt;
+use std::cell::{Cell, OnceCell};
+use std::ffi::OsStr;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
+
+thread_local! {
+    /// Whether this thread is in [`offline`].
+    static OFFLINE: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Runs `read` with the git calls of this thread kept from fetching: in a partial clone git gets a missing object when
+/// it is read, with the programs the settings of the repository name for it.
+pub(crate) fn offline<T>(read: impl FnOnce() -> T) -> T {
+    struct Back(bool);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            OFFLINE.set(self.0);
+        }
+    }
+    let _back = Back(OFFLINE.replace(true));
+    read()
+}
 
 /// git for the repository `dir` lies in, also when the environment names another one or its index (a call from a git
 /// hook). The file system monitor stays off: the settings of a repository can name any program for it.
@@ -15,8 +35,37 @@ fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
     for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_CONFIG"] {
         git.env_remove(name);
     }
+    if OFFLINE.get() {
+        // The second is for git before 2.45.
+        git.env("GIT_NO_LAZY_FETCH", "1").env("GIT_ALLOW_PROTOCOL", "");
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // No console window beside the editor.
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        git.creation_flags(CREATE_NO_WINDOW);
+    }
     git.arg("-C").arg(dir).args(["-c", "core.fsmonitor=false"]).args(args);
     git
+}
+
+/// Whether git is on this computer.
+pub fn installed() -> bool {
+    if cfg!(target_os = "macos") {
+        let developer_tools = || std::process::Command::new("/usr/bin/xcode-select").arg("-p").output().is_ok_and(|out| out.status.success());
+        if is_stand_in(&std::env::var_os("PATH").unwrap_or_default(), |file| file.is_file(), developer_tools) {
+            return false;
+        }
+    }
+    git_status(Path::new("."), &["--version"]).is_ok_and(|(code, ..)| code == 0)
+}
+
+/// Whether the git of the search path `path` is only the program macOS has in its place without the developer tools:
+/// started, it opens a dialog of the system that offers to install them.
+fn is_stand_in(path: &OsStr, is_file: impl Fn(&Path) -> bool, developer_tools: impl FnOnce() -> bool) -> bool {
+    let first = std::env::split_paths(path).map(|folder| folder.join("git")).find(|git| is_file(git));
+    first.is_some_and(|git| git == Path::new("/usr/bin/git")) && !developer_tools()
 }
 
 /// Runs git in `dir`: whether it succeeded, and its output or what it said.
@@ -27,11 +76,20 @@ pub fn repository_git(dir: &Path, args: &[&str]) -> Result<(bool, String), Strin
 
 /// An error when `dir` is in no git work tree.
 pub fn in_work_tree(dir: &Path) -> Result<(), String> {
+    match has_work_tree(dir)? {
+        true => Ok(()),
+        false => Err(tr_fmt!("{} is not in a git work tree: run git init first", dir.display())),
+    }
+}
+
+/// Whether `dir` is in a git work tree; an error when git cannot tell.
+pub fn has_work_tree(dir: &Path) -> Result<bool, String> {
     match repository_git(dir, &["rev-parse", "--is-inside-work-tree"])? {
-        (true, inside) if inside == "true" => Ok(()),
-        // A repository of another user, which git refuses until this setting names it, or no folder at all.
-        (false, said) if said.contains("safe.directory") || !dir.is_dir() => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
-        _ => Err(tr_fmt!("{} is not in a git work tree: run git init first", dir.display())),
+        (true, inside) if inside == "true" => Ok(true),
+        // A repository git refuses (of another user, damaged, of a newer format), or no folder at all. Not told by the
+        // message, which git translates.
+        (false, said) if !dir.is_dir() || std::path::absolute(dir).is_ok_and(|dir| dir.ancestors().any(|d| d.join(".git").symlink_metadata().is_ok())) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
+        _ => Ok(false),
     }
 }
 
@@ -155,7 +213,8 @@ fn reads_content(entry: &str, path: &str) -> bool {
 }
 
 /// The files below `dir` at the revision `rev` of its git repository, by their paths in `dir`:
-/// those of the pathspecs `paths`, empty unless `read` says their content is read.
+/// those of the pathspecs `paths`, empty unless `read` says their content is read. One that a filter (git LFS) keeps
+/// in another form in the commit has its own content where that is on this computer; else [`filtered`] tells it.
 pub fn git_files(dir: &Path, rev: &str, paths: &[String], read: &dyn Fn(&str) -> bool) -> Result<Files, String> {
     let mut args = vec!["ls-tree", "-r", "-z", rev, "--"];
     args.extend(paths.iter().map(String::as_str));
@@ -175,15 +234,45 @@ pub fn git_files(dir: &Path, rev: &str, paths: &[String], read: &dyn Fn(&str) ->
     let input: String = blobs.iter().map(|(_, oid)| format!("{oid}\n")).collect();
     let out = git(dir, &["cat-file", "--batch"], Some(input.into_bytes()))?;
     let mut at = 0;
+    let store = OnceCell::new();
     for (path, _) in blobs {
         let end = out[at..].iter().position(|b| *b == b'\n').map(|n| at + n).ok_or_else(|| tr_fmt!("git {} failed: {}", "cat-file", path))?;
         let header = String::from_utf8_lossy(&out[at..end]).to_string();
         let size: usize = header.rsplit(' ').next().and_then(|n| n.parse().ok()).ok_or_else(|| tr_fmt!("git {} failed: {}", "cat-file", header))?;
         let content = out.get(end + 1..end + 1 + size).ok_or_else(|| tr_fmt!("git {} failed: {}", "cat-file", header))?;
-        files.insert(path, content.to_vec());
+        let own = filtered(&path, content).and_then(|hash| content_of(dir, &path, &hash, &store));
+        files.insert(path, own.unwrap_or_else(|| content.to_vec()));
         at = end + 2 + size;
     }
     Ok(files)
+}
+
+/// The SHA-256 of the file `path` where `content`, as a commit has it, is not what the file holds: git LFS commits a
+/// pointer to it, and an embedded file is named by its hash, whatever filter changed it. Empty: not known.
+pub(crate) fn filtered(path: &str, content: &[u8]) -> Option<String> {
+    let embedded = path.strip_prefix("documents/").or_else(|| path.strip_prefix(EMBEDDED)).filter(|name| is_embedded_name(name));
+    if let Some((hash, _)) = embedded.and_then(|name| name.split_once('.')) {
+        return (sha256(content) != hash).then(|| hash.to_string());
+    }
+    // The specification keeps a pointer below 1024 bytes.
+    let pointer = std::str::from_utf8(content).ok().filter(|c| c.len() < 1024 && c.starts_with("version https://git-lfs.github.com/spec/"))?;
+    // With an extension of git LFS the hash is that of what the extension made of the file.
+    let hash = pointer.lines().find_map(|line| line.strip_prefix("oid sha256:")).filter(|_| !pointer.contains("\next-"));
+    Some(hash.unwrap_or_default().to_string())
+}
+
+/// The content with the SHA-256 `hash` of the file `path` of `dir`, from the work tree or the `store` of git LFS (found
+/// once): no filter is run, and nothing is fetched.
+fn content_of(dir: &Path, path: &str, hash: &str, store: &OnceCell<Option<PathBuf>>) -> Option<Vec<u8>> {
+    if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let read = |file: PathBuf| fsys::Native.read(&file).ok().filter(|content| sha256(content) == hash);
+    read(dir.join(path)).or_else(|| {
+        let common = |out: Vec<u8>| dir.join(String::from_utf8_lossy(&out).trim_end_matches(['\r', '\n'])).join("lfs/objects");
+        let store = store.get_or_init(|| git(dir, &["rev-parse", "--git-common-dir"], None).ok().map(common)).as_ref()?;
+        read(store.join(&hash[..2]).join(&hash[2..4]).join(hash))
+    })
 }
 
 /// The files of the project of the manifest or index `entry` in the folder `dir`, those [`files_at`] gives of a

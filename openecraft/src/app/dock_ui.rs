@@ -632,6 +632,27 @@ impl App {
                     }
                 }
             }
+            T::Git => {
+                if self.git_ui.runner.is_none() {
+                    self.git_ui.runner = Some(crate::jobs::runner(ui.ctx()));
+                }
+                let out = super::git_ui::git_pane(&mut self.session, &mut self.git_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(n) = out.note {
+                    self.notify(&ctx, n);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+                if let Some(c) = out.compare {
+                    self.compare_ui.set_kept(c.name, c.project);
+                    self.compare_ui.show = c.object;
+                    self.show_pane(Pane::Tool(T::Compare));
+                }
+            }
             T::ChangeRequests => {
                 let user = self.user_name();
                 let out = super::requests_ui::requests_pane(&mut self.session, &mut self.requests_ui, &user, ui);

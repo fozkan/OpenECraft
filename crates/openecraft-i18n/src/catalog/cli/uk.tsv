@@ -301,17 +301,14 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Текст для заміни
 Text to search for	Текст для пошуку
 The catalog needs a name	Каталогу потрібна назва
-The changes are listed as files only: {}	Зміни показано лише як файли: {}
 The open project has unsaved changes: save it first or pass discard	Відкритий проєкт має незбережені зміни: спочатку збережіть його або передайте discard
 The part number must not be empty	Номер виробу не може бути порожнім
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Вироби призначені для спільних виробів OpenECraft: кожному потрібні ліцензія, номер для замовлення і номер типу
 The parts server has no form library yet	На сервері виробів ще немає бібліотеки форм
 The project has no file yet: pass a path	Проєкт ще не має файлу: передайте шлях
 The project has no title blocks, report schemes or plot frames of its own	Проєкт не має власних основних написів, схем звітів чи рамок
-The project is in no commit yet	Проєкту ще немає в жодному коміті
 The project is not a project folder or split project	Проєкт не є ні текою проєкту, ні розділеним проєктом
 The project server has no project {} for this user	На сервері проєктів немає проєкту {} для цього користувача
-The project was renamed or moved since the last commit, which has it as {}	Проєкт було перейменовано або переміщено після останнього коміту, там він записаний як {}
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Репозиторій неглибокий, тож надіслані об'єкти не розпізнати: спершу завантажте історію (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Стан запущеної симуляції: пристрої з напругою, струмом і потужністю, потенціали та зміни стану, що вже відбулися
 The table a pane of a plugin shows of the open project (the panes: plugins)	Таблиця, яку панель плагіна показує для відкритого проєкту (панелі: plugins)

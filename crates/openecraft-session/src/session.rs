@@ -1621,8 +1621,8 @@ impl Session {
         self.stored.is_some() && !self.files_held() && self.guest.is_none() && !self.lost && !self.raise.held && !self.discarded && (self.in_folder() != Some(self.history.state()) || self.unfolded_since.is_some())
     }
 
-    /// The history state the folder holds, confirmed by its file system or not yet.
-    fn in_folder(&self) -> Option<u64> {
+    /// The history state the folder holds (or the file of the last Save), confirmed by its file system or not yet.
+    pub fn in_folder(&self) -> Option<u64> {
         self.unconfirmed.map(|(at, _)| at).or(self.saved)
     }
 
@@ -1680,7 +1680,7 @@ impl Session {
         if self.files_held() {
             return false;
         }
-        // A host that lost the folder of a share follows the new one, which writes the files.
+        // A host folds, not the session that follows it: one that lost the folder of a share follows the new one too.
         if self.unfolded_since.is_none() || self.discarded || self.guest.is_some() {
             return false;
         }

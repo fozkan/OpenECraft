@@ -141,3 +141,18 @@ until the branch is merged; both refuse any other edit with the reason.
 - *Release section* gives the section back without a merge. The branch stays and can still be merged, with conflicts where both
   sides changed a value, as long as no other branch holds the section. Discarding the branch releases it too.
 - The merge and the return of the section are one undo step.
+
+## Git
+
+*Git* (beside *Project branches*, desktop only) shows the state of the git repository a project folder or split project is
+in: its branch, how many commits it is ahead of and behind its upstream branch (as of the last fetch), a merge or rebase
+under way, and the changes since the last commit by page and object instead of files. A click on an object goes to it,
+a click on its changed properties shows the old and the new values in the Compare pane, and *Compare with the last commit*
+shows all of them there. The pane reads the state again after every write of the folder, when the editor gets the
+focus and with *Refresh*. It only reads: commit, pull and push with git itself.
+
+The pane uses the git installed on the computer and says so when there is none. For a project in no
+repository it names the two commands that set one up. Programs that the settings of the repository itself name are never
+run, as a folder from someone else can bring them: where git would need one to read the changes (a filter), the pane
+lists the settings instead of the state. The same state for scripts and AI agents: `git_status`
+([command line](../command-line.md)).

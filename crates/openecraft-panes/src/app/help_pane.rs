@@ -76,7 +76,7 @@ pub fn chapter_of(pane: Pane) -> usize {
         Pane::Navigator(LeftTab::Check) => 8,
         Pane::Tool(T::Reports | T::ReportBlocks | T::ReportDesigner | T::WorkingSections | T::Tables | T::Forms) => 9,
         Pane::LayoutSpaces | Pane::LayoutView | Pane::LayoutProperties | Pane::WiringChecklist | Pane::WiringWorkbench | Pane::LightingView | Pane::Tool(T::Lighting | T::LightingResults | T::LightingYear) => 10,
-        Pane::Navigator(LeftTab::Review) | Pane::Tool(T::Revisions | T::Compare | T::ChangeRequests | T::Branches) => 12,
+        Pane::Navigator(LeftTab::Review) | Pane::Tool(T::Revisions | T::Compare | T::ChangeRequests | T::Branches | T::Git) => 12,
         Pane::Tool(T::Plugins) => 13,
         _ => 1,
     }

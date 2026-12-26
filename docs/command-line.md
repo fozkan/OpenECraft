@@ -488,7 +488,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   in the files (`review`, `revisions`, `clients`, `check_settings`, ...). `files` lists what nothing else names: other
   files in the folder, files git left unmerged and, when the project cannot be read or differs only in the form of its
   files, every changed file. `notes` says when the comparison lacks something: changes that wait in the operation
-  journal, a project in no commit yet, or one renamed or moved since the last commit. The command only reads.
+  journal, a project in no commit yet, or one renamed or moved since the last commit. The command only reads. Over
+  MCP it is refused for a repository whose own settings name filters (`filter.<name>.clean`), which git would run.
 - **File tools** for files edited by hand or by an agent, on the command line and over
   MCP: `fmt` writes every file of a project folder or split project (`--path`: the index,
   `pages/`, `data/` and `library/`), or the files of `--files` (separated by `;`), in the

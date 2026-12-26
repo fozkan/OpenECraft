@@ -864,6 +864,7 @@ Text to find	Искомый текст
 Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
+The changes are listed as files only: {}	Изменения показаны только как файлы: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
 The first {} of {} rows	Первые {} из {} строк
 The freestanding PV array {} stands outside the plot boundary	Наземное фотоэлектрическое поле {} стоит за границей участка
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	Плагин «Оформление листо
 The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
+The project is in no commit yet	Проекта ещё нет ни в одном коммите
 The project name is empty	Имя проекта пустое
+The project was renamed or moved since the last commit, which has it as {}	Проект был переименован или перемещён после последнего коммита, там он записан как {}
 The reference drawing {} has no linked file	У опорного чертежа {} нет связанного файла
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	У опорной точки участка нет широты и долготы: солнце нельзя разместить
 The required values are not reached	Требуемые значения не достигнуты

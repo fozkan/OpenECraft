@@ -411,6 +411,14 @@ impl Session {
         self.guest.is_some()
     }
 
+    /// The state the files of the folder are in, which is another one after they were written, and whether they lack
+    /// changes. For a session that follows a host, which folds, it is the last number the host folded, read from the disk.
+    pub fn written(&self) -> (Option<u64>, bool) {
+        let Some(joined) = &self.guest else { return (self.in_folder(), self.in_folder() != Some(self.history.state())) };
+        let folded = self.stored_at.as_deref().and_then(Path::parent).and_then(|dir| journal::folded_seq(&openecraft_core::fsys::Native, dir).ok());
+        (folded, !joined.unconfirmed.is_empty() || folded.is_none_or(|folded| folded < joined.seen))
+    }
+
     /// Sends the steps of the log after `journaled` to the host this session follows.
     pub(super) fn send_to_host(&mut self, fresh: &[(u64, Txn)]) {
         let Some(joined) = &mut self.guest else { return };

@@ -864,6 +864,7 @@ Text to find	Tekst, der skal søges efter
 Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
+The changes are listed as files only: {}	Ændringerne vises kun som filer: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
 The first {} of {} rows	De første {} af {} rækker
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
@@ -879,7 +880,9 @@ The plugin Sheets is switched off	Pluginet Ark er slået fra
 The plugin of the lighting calculation is switched off	Plugin'et til belysningsberegningen er slået fra
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
+The project is in no commit yet	Projektet er endnu ikke i noget commit
 The project name is empty	Projektnavnet er tomt
+The project was renamed or moved since the last commit, which has it as {}	Projektet er omdøbt eller flyttet siden det seneste commit, hvor det findes som {}
 The reference drawing {} has no linked file	Referencetegningen {} har ingen tilknyttet fil
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Grundens referencepunkt har ingen breddegrad og længdegrad: solen kan ikke placeres
 The required values are not reached	De krævede værdier nås ikke

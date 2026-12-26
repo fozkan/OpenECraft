@@ -370,7 +370,6 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Korvattava teksti
 Text to search for	Haettava teksti
 The catalog needs a name	Luettelo tarvitsee nimen
-The changes are listed as files only: {}	Muutokset luetellaan vain tiedostoina: {}
 The command line program git runs as the merge driver (default: this program)	Komentoriviohjelma, jota git käyttää yhdistämisajurina (oletus: tämä ohjelma)
 The commands in their order, tools such as check, export and save_project too: [{\"command\": \"set_project_info\", \"args\": {\"company\": \"ACME\"}}, …]; {project} in a value is the file name of the project without its extension	Komennot järjestyksessään, mukaan lukien työkalut kuten check, export ja save_project: [{\"command\": \"set_project_info\", \"args\": {\"company\": \"ACME\"}}, …]; {project} arvossa on projektin tiedostonimi ilman tiedostopäätettä
 The design specification: .json, .csv or .xlsx	Suunnittelumäärittely: .json, .csv tai .xlsx
@@ -388,12 +387,10 @@ The parts server is behind Cloudflare Access and refused the request: sign in wi
 The project brings no grid operator profiles along	Projektin mukana ei ole verkkoyhtiöprofiileja
 The project has no file yet: pass a path	Projektilla ei ole vielä tiedostoa: anna polku
 The project has no title blocks, report schemes or plot frames of its own	Projektilla ei ole omia nimiöitä, raporttimalleja tai piirustuskehyksiä
-The project is in no commit yet	Projekti ei ole vielä missään commitissa
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project is not in a project folder and has no library files.	Projekti ei sijaitse projektikansiossa eikä sillä ole kirjastotiedostoja.
 The project is not in a project folder and keeps no history of its operations.	Projekti ei sijaitse projektikansiossa eikä se pidä historiaa toiminnoistaan.
 The project server has no project {} for this user	Projektipalvelimella ei ole projektia {} tälle käyttäjälle
-The project was renamed or moved since the last commit, which has it as {}	Projekti on nimetty uudelleen tai siirretty edellisen commitin jälkeen, jossa se on nimellä {}
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Tietovarasto on matala, joten lähetettyjä objekteja ei voi tunnistaa: hae ensin sen historia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Käynnissä olevan simulaation tila: laitteet jännitteineen, virtoineen ja tehoineen, potentiaalit ja tähänastiset tilanmuutokset
 The steps are a list: [{\"command\": …, \"args\": {…}}, …]	Vaiheet ovat luettelo: [{\"command\": …, \"args\": {…}}, …]

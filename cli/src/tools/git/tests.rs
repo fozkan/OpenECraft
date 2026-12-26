@@ -147,3 +147,20 @@ fn the_changes_not_committed_are_pages_and_objects() {
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&alone);
 }
+
+/// A filter of the repository is a program of whoever made it.
+#[test]
+fn an_agent_does_not_start_the_filters_of_a_repository() {
+    let Some((root, dir)) = project("git-status-filter") else { return };
+    commit(&root);
+    git(&root, &["config", "filter.planted.clean", "cat"], None).unwrap();
+    let mut s = session();
+    let args = json!({ "path": dir.to_str().unwrap() });
+    assert!(run(&mut s, "git_status", args.clone()).is_ok());
+    s.origin = openecraft_core::engine::Origin::Mcp;
+    let e = run(&mut s, "git_status", args.clone()).unwrap_err();
+    assert!(e.contains("filter.planted.clean") && openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Refused, "{e}");
+    git(&root, &["config", "--unset", "filter.planted.clean"], None).unwrap();
+    assert!(run(&mut s, "git_status", args).is_ok());
+    let _ = std::fs::remove_dir_all(&root);
+}

@@ -1603,7 +1603,8 @@ pub(crate) fn record_path(folder: &str, stem: &str, spread: bool) -> String {
     format!("{folder}/{digit}/{stem}.json")
 }
 
-pub(crate) fn sha256(bytes: &[u8]) -> String {
+/// The SHA-256 of `bytes` in lowercase hex, as [`embedded_path`] names a file by it.
+pub fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 

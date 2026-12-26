@@ -301,17 +301,14 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Değiştirilecek metin
 Text to search for	Aranacak metin
 The catalog needs a name	Katalog için bir ad gerekli
-The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
 The open project has unsaved changes: save it first or pass discard	Açık projede kaydedilmemiş değişiklikler var: önce kaydedin veya discard verin
 The part number must not be empty	Parça numarası boş olamaz
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	Parçalar OpenECraft'ın ortak parçaları içindir: her birinin lisansı, sipariş numarası ve tip numarası gerekir
 The parts server has no form library yet	Parça sunucusunda henüz form kütüphanesi yok
 The project has no file yet: pass a path	Projenin henüz dosyası yok: bir yol verin
 The project has no title blocks, report schemes or plot frames of its own	Projenin kendi antetleri, rapor şemaları veya çizim çerçeveleri yok
-The project is in no commit yet	Proje henüz hiçbir commit içinde değil
 The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project server has no project {} for this user	Proje sunucusunda bu kullanıcı için {} projesi yok
-The project was renamed or moved since the last commit, which has it as {}	Proje son commit'ten sonra yeniden adlandırıldı veya taşındı, orada {} olarak yer alıyor
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depo sığ olduğundan gönderilen nesneler ayırt edilemiyor: önce geçmişini getirin (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Çalışan simülasyonun durumu: gerilim, akım ve güçleriyle cihazlar, potansiyeller ve şimdiye kadarki durum değişiklikleri
 The table a pane of a plugin shows of the open project (the panes: plugins)	Bir eklenti panelinin açık projeden gösterdiği tablo (paneller: plugins)

@@ -552,7 +552,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   die git nicht zusammengeführt hat, und jede geänderte Datei, wenn das Projekt nicht gelesen werden kann oder sich nur
   in der Form seiner Dateien unterscheidet. `notes` sagt, wenn dem Vergleich etwas fehlt: Änderungen, die im
   Operationsjournal warten, ein Projekt, das noch in keinem Commit ist, oder eines, das seit dem letzten Commit
-  umbenannt oder verschoben wurde. Der Befehl liest nur.
+  umbenannt oder verschoben wurde. Der Befehl liest nur. Über
+  MCP wird er für ein Repository abgelehnt, dessen eigene Einstellungen Filter nennen (`filter.<name>.clean`), die git
+  ausführen würde.
 - **Dateiwerkzeuge** für Dateien, die von Hand oder von einem Agenten bearbeitet wurden,
   auf der Kommandozeile und über MCP: `fmt` schreibt jede Datei eines Projektordners oder
   geteilten Projekts (`--path`: der Index, `pages/`, `data/` und `library/`) oder die

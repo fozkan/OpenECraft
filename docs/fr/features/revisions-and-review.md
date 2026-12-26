@@ -161,3 +161,19 @@ telle quelle jusqu'à la fusion de la branche ; les deux refusent toute autre mo
 - *Libérer la section* rend la section sans fusion. La branche reste et peut encore être fusionnée, avec des conflits là où les
   deux côtés ont modifié une valeur, tant qu'aucune autre branche ne retient la section. Supprimer la branche la libère aussi.
 - La fusion et la restitution de la section sont une seule étape d'annulation.
+
+## Git
+
+*Git* (à côté de *Branches du projet*, bureau uniquement) montre l'état du dépôt git où se trouve un dossier de projet ou
+un projet divisé : sa branche, de combien de commits elle est en avance et en retard sur sa branche amont (au dernier
+fetch), une fusion ou un rebase en cours, et les modifications depuis le dernier commit par page et par objet au lieu de
+fichiers. Un clic sur un objet y mène, un clic sur ses propriétés modifiées montre les anciennes et les nouvelles valeurs
+dans la comparaison, et *Comparer avec le dernier commit* les y montre toutes. Le volet relit l'état après chaque
+écriture du dossier, quand l'éditeur reçoit le focus et avec *Actualiser*. Il ne fait que lire : faites commit, pull et
+push avec git lui-même.
+
+Le volet utilise le git installé sur l'ordinateur et le dit quand il n'y en a pas. Pour un projet qui n'est dans aucun
+dépôt, il nomme les deux commandes qui en créent un. Les programmes que nomment les réglages du dépôt lui-même ne sont
+jamais lancés, car un dossier venu de quelqu'un d'autre peut les apporter : là où git en aurait besoin pour lire les
+modifications (un filtre), le volet liste ces réglages au lieu de l'état. Le même état pour les scripts et les agents
+IA : `git_status` ([ligne de commande](../command-line.md)).

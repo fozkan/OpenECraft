@@ -1,4 +1,5 @@
 use super::*;
+use crate::repo::{has_work_tree, installed};
 use openecraft_core::compare::changes::{changes, Kind};
 use openecraft_core::document::Document;
 use openecraft_core::model::PageKind;
@@ -205,6 +206,64 @@ fn the_state_is_read_without_running_what_the_repository_names() {
     assert!(ran.exists());
 }
 
+/// The programs that filter files are told before anything runs one; those of the user are the user's.
+#[test]
+fn the_filters_a_repository_names_are_told() {
+    let Some(repo) = Repo::new("filters") else { return };
+    repo.write("file", "1");
+    repo.commit("first");
+    assert_eq!(programs(&repo.folder()).unwrap().iter().filter(|name| name.contains("planted")).count(), 0);
+    repo.git(&["config", "filter.planted.clean", "echo ran > ran; cat"]);
+    std::fs::write(repo.0.join(".git/more"), "[filter \"planted Two\"]\n\tprocess = evil\n[lfs \"extension.planted\"]\n\tclean = evil\n").unwrap();
+    repo.git(&["config", "include.path", "more"]);
+    let found: Vec<String> = programs(&repo.folder()).unwrap().into_iter().filter(|name| name.contains("planted")).collect();
+    assert_eq!(found, ["filter.planted Two.process", "filter.planted.clean", "lfs.extension.planted.clean"]);
+    assert!(!repo.0.join("ran").exists());
+    // The filter is one git runs: the state would have started it.
+    std::fs::write(repo.0.join(".gitattributes"), "* filter=planted\n").unwrap();
+    repo.write("file", "2");
+    repo.status();
+    assert!(repo.0.join("ran").exists());
+}
+
+/// A partial clone names the program that gets its missing objects.
+#[test]
+fn a_missing_object_is_not_fetched() {
+    let Some(repo) = Repo::new("partial") else { return };
+    ProjectFolder::create(&repo.folder(), &demo_project()).unwrap();
+    let head = repo.commit("first");
+    let manifest = std::fs::read_dir(repo.folder()).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let entry = manifest.file_name().unwrap().to_str().unwrap();
+    for (key, value) in [("core.repositoryformatversion", "1"), ("extensions.partialClone", "origin"), ("remote.origin.promisor", "true"), ("remote.origin.url", "ssh://host.invalid/a"), ("core.sshCommand", "echo ran > ran; false")] {
+        repo.git(&["config", key, value]);
+    }
+    let blob = repo.git(&["rev-parse", &format!("{head}:a plant/{entry}")]);
+    let object = repo.0.join(".git/objects").join(&blob[..2]).join(&blob[2..]);
+    let mut writable = std::fs::metadata(&object).unwrap().permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    writable.set_readonly(false);
+    std::fs::set_permissions(&object, writable).unwrap();
+    std::fs::remove_file(object).unwrap();
+    let status = repo.status();
+    assert!(states(&repo.folder(), entry, &status).is_err() && committed(&repo.folder(), entry, &status).is_err());
+    let ran = || std::fs::read_dir(&repo.0).unwrap().flatten().any(|e| e.file_name() == "ran") || repo.folder().join("ran").exists();
+    assert!(!ran());
+    // The program is one git runs: the test would see it.
+    assert!(files_at(&repo.folder(), &head, entry, &[], &|_| false).is_err());
+    assert!(ran());
+}
+
+#[test]
+fn a_folder_in_no_repository_is_no_error() {
+    let Some(repo) = Repo::new("none") else { return };
+    assert!(installed());
+    assert_eq!(has_work_tree(&repo.folder()), Ok(true));
+    let git_dir = repo.0.join(".git");
+    assert_eq!(has_work_tree(&git_dir), Ok(false));
+    assert!(in_work_tree(&git_dir).is_err());
+    assert!(has_work_tree(&repo.0.join("missing")).is_err());
+}
+
 #[test]
 fn the_project_is_compared_with_its_commit() {
     let Some(repo) = Repo::new("project") else { return };
@@ -244,6 +303,9 @@ fn the_project_is_compared_with_its_commit() {
     let States { before, after, .. } = states().unwrap();
     let found = changes(&before.unwrap(), &after);
     assert!(found.iter().any(|c| c.kind == Kind::Changed && c.id == Some(demo.pages[0].id)), "{found:?}");
+    // The project of the commit with all it holds, also the document that did not change since the one before.
+    let head = committed(&repo.folder(), entry, &repo.status()).unwrap().unwrap();
+    assert_eq!(head.pages[0].graphics().document(), Some(&Document::new("datasheet.pdf", b"one")));
 
     // A save that was stopped.
     std::fs::create_dir_all(repo.folder().join(".save")).unwrap();
@@ -305,4 +367,38 @@ fn the_files_of_a_project_are_told_from_others() {
     for path in [".gitignore", "readme.md", "pages.txt", "other/pages/0.1.json"] {
         assert!(!of_project("P.oecproj", path), "{path}");
     }
+}
+
+/// git LFS commits a pointer in place of the file: what is taken over from the commit must be the file.
+#[test]
+fn a_document_the_commit_has_as_a_pointer_is_read_with_its_content() {
+    let Some(repo) = Repo::new("pointer") else { return };
+    let mut demo = demo_project();
+    demo.pages[0].kind = PageKind::Document;
+    *demo.pages[0].graphics_mut().document_mut() = Some(Document::new("datasheet.pdf", b"one"));
+    ProjectFolder::create(&repo.folder(), &demo).unwrap();
+    let manifest = std::fs::read_dir(repo.folder()).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let entry = manifest.file_name().unwrap().to_str().unwrap();
+    let file = std::fs::read_dir(repo.folder().join("documents")).unwrap().next().unwrap().unwrap().path();
+    let hash = file.file_stem().unwrap().to_str().unwrap().to_string();
+    std::fs::write(&file, format!("version https://git-lfs.github.com/spec/v1\noid sha256:{hash}\nsize 3\n")).unwrap();
+    repo.commit("first");
+    let read = || committed(&repo.folder(), entry, &repo.status()).map(|p| p.unwrap().pages[0].graphics().document().cloned());
+
+    std::fs::write(&file, b"one").unwrap();
+    assert_eq!(read(), Ok(Some(Document::new("datasheet.pdf", b"one"))), "from the work tree");
+    let store = repo.0.join(".git/lfs/objects").join(&hash[..2]).join(&hash[2..4]);
+    std::fs::create_dir_all(&store).unwrap();
+    std::fs::rename(&file, store.join(&hash)).unwrap();
+    assert_eq!(read(), Ok(Some(Document::new("datasheet.pdf", b"one"))), "from the store of git LFS");
+    std::fs::write(store.join(&hash), b"two").unwrap();
+    assert!(read().unwrap_err().contains(&hash), "never the pointer, and nothing with another hash");
+}
+
+/// "No repository" would send the user to make a new one in a folder that has one.
+#[test]
+fn a_repository_git_cannot_read_is_an_error() {
+    let Some(repo) = Repo::new("damaged") else { return };
+    std::fs::write(repo.0.join(".git/config"), "[core\n").unwrap();
+    assert!(has_work_tree(&repo.folder()).unwrap_err().contains("config"));
 }

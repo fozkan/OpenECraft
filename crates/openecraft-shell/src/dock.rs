@@ -98,6 +98,8 @@ pub enum ToolPane {
     ChangeRequests,
     /// The branches of the project folder (roadmap 3.12).
     Branches,
+    /// The git repository of the project folder (roadmap 3.29).
+    Git,
     Preplanning,
     SingleLine,
     Process,
@@ -172,6 +174,7 @@ impl ToolPane {
         ToolPane::ReplayConflicts,
         ToolPane::ChangeRequests,
         ToolPane::Branches,
+        ToolPane::Git,
         ToolPane::Preplanning,
         ToolPane::SingleLine,
         ToolPane::Process,
@@ -638,9 +641,10 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::ConnectionClasses, T::Harnesses, T::FieldWiring])),
         (
             tr_const!("Project data"),
-            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
+            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::ImportPreview, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
         ),
-        (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::Branches, T::ProjectServer, T::Vault])),
+        (tr_const!("Revisions"), tools(&[T::Revisions, T::Compare, T::ChangeRequests, T::Branches, T::Git])),
+        (tr_const!("Tools"), tools(&[T::ReplayConflicts, T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::ProjectServer, T::Vault])),
         (tr_const!("Master data"), tools(&[T::SymbolEditor, T::BulkReplace, T::Forms, T::LibraryItems, T::Standards, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),
         (tr_const!("Plugins"), tools(&[T::PluginCommands, T::PluginPanes, T::Plugins])),
         (tr_const!("Help"), tools(&[T::Start, T::Help])),
