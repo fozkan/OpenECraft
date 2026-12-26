@@ -421,7 +421,8 @@ project and page properties anywhere on a page: placeholders such as `{page}`,
 filled in when the page is drawn. A **path function text** (Insert › Path function
 text) is the function text of all functions in its column that have none of their
 own; the device list, terminal, plug and PLC diagrams use it. Texts turn with a
-rotated selection; DXF / DWG import keeps text rotation and alignment. Command line /
+rotated selection; DXF / DWG import keeps text rotation, alignment and width factor. The texts of a symbol
+have a width factor too, set in the properties of the symbol editor. Command line /
 MCP: `add_text`, `update_text`.
 
 ## Schematic graphics

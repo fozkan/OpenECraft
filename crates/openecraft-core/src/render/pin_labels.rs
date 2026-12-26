@@ -132,7 +132,11 @@ impl Obstacles {
                     }
                 }
                 Prim::Circle { c, r, fill, .. } => o.circles.push((w(*c), *r, *fill)),
-                Prim::Text { pos, text, size, .. } => o.boxes.push(text_box(w(*pos), text, *size, Anchor::Center, VAnchor::Middle)),
+                Prim::Text { pos, text, size, width_factor, .. } => o.boxes.push({
+                    let (c, b) = (w(*pos), text_box(w(*pos), text, *size, Anchor::Center, VAnchor::Middle));
+                    let half = b.width() / 2.0 * crate::model::width_factor(*width_factor);
+                    R::from_points(p(c.x - half, b.min.y), p(c.x + half, b.max.y))
+                }),
                 Prim::Image { corners, .. } | Prim::PartPicture { corners, .. } => {
                     let mut r = R::nothing();
                     corners.iter().for_each(|c| r.extend(w(*c)));

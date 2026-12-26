@@ -300,7 +300,7 @@ fn selecting_a_field_or_text_does_not_overflow_the_properties_panel() {
 
     let cases: [(&str, Prim); 3] = [
         ("field", Prim::Field { kind: FieldKind::Tag, pos: p(4.0, 4.0), size: 2.5, anchor: Anchor::Left, angle: None }),
-        ("text", Prim::Text { pos: p(0.0, 0.0), text: "Sample".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None }),
+        ("text", Prim::Text { pos: p(0.0, 0.0), text: "Sample".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }),
         ("block", Prim::PropertyBlock(PropertyBlock {
             rows: vec![BlockRow::Field(FieldKind::FunctionText)],
             pos: p(4.0, 4.0), step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None,

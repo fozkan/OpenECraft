@@ -389,7 +389,7 @@ pub enum Prim {
     /// Vector path with an explicit stroke from a symbol library.
     Path { pts: Vec<P>, closed: bool, fill: bool, color: Option<[u8;3]>, width: f32, dashed: bool, #[serde(default, skip_serializing_if = "Paint::is_plain")] paint: Paint },
     Circle { c: P, r: f32, fill: bool, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default, skip_serializing_if = "is_zero")] width: f32, #[serde(default, skip_serializing_if = "std::ops::Not::not")] dashed: bool, #[serde(default, skip_serializing_if = "Paint::is_plain")] paint: Paint },
-    Text { pos: P, text: String, size: f32, anchor: Anchor, #[serde(default, skip_serializing_if = "Option::is_none")] angle: Option<f32>, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]> },
+    Text { pos: P, text: String, size: f32, anchor: Anchor, #[serde(default, skip_serializing_if = "Option::is_none")] angle: Option<f32>, #[serde(default, skip_serializing_if = "Option::is_none")] color: Option<[u8;3]>, #[serde(default = "usual_width", skip_serializing_if = "is_usual_width")] width_factor: f32 },
     /// Instance property drawn at this position (stays horizontal when rotated).
     Field { kind: FieldKind, pos: P, size: f32, anchor: Anchor, #[serde(default, skip_serializing_if = "Option::is_none")] angle: Option<f32> },
     PropertyBlock(PropertyBlock),
@@ -439,6 +439,15 @@ impl Prim {
 
 fn is_zero(v: &f32) -> bool {
     *v == 0.0
+}
+
+/// The width factor of a text with letters of their usual width.
+fn usual_width() -> f32 {
+    1.0
+}
+
+fn is_usual_width(factor: &f32) -> bool {
+    *factor == 1.0
 }
 
 fn is_empty_data(data: &openecraft_parts::Shared<String>) -> bool {

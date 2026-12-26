@@ -1003,10 +1003,11 @@ fn draw_prims_resolved(d: &mut dyn Draw, prims: &[Prim], s: &SymbolInst, ink: In
                 let fill = fill.then(|| own(&paint.fill_color.or(*color), ink));
                 draw_outlined(d, &points, *closed, *width, own(color, ink), fill, *dashed, *paint);
             }
-            Prim::Text { pos, text, size, anchor, angle, color } => {
+            Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
                 let text_ink = own(color, text_ink);
                 d.graphic(true);
-                draw_symbol_text(d, s, *pos, text, &TextStyle::plain(*size, *anchor, VAnchor::Middle), *angle, text_ink, &graphics);
+                let style = TextStyle { width: crate::model::width_factor(*width_factor), ..TextStyle::plain(*size, *anchor, VAnchor::Middle) };
+                draw_symbol_text(d, s, *pos, text, &style, *angle, text_ink, &graphics);
                 d.graphic(false);
             }
             Prim::Field { kind, pos, size, anchor, angle } => {
@@ -1108,7 +1109,12 @@ fn draw_symbol_text(d: &mut dyn Draw, s: &SymbolInst, pos: P, text: &str, plain:
             d.styled_text(tf(pos + offset), line, &style, ink);
         }
     } else {
-        d.text(tf(pos), text, plain.size, rotated_anchor(plain.h, s, pos, graphics), VAnchor::Middle, ink);
+        let h = rotated_anchor(plain.h, s, pos, graphics);
+        if plain.width == 1.0 {
+            d.text(tf(pos), text, plain.size, h, VAnchor::Middle, ink);
+        } else {
+            d.styled_text(tf(pos), text, &TextStyle { h, ..*plain }, ink);
+        }
     }
 }
 

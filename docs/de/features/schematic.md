@@ -478,7 +478,9 @@ Sondertext) werden ausgefüllt, wenn die Seite gezeichnet wird. Ein
 **Pfad-Funktionstext** (Einfügen › Pfad-Funktionstext) ist der Funktionstext aller
 Funktionen in seiner Spalte, die keinen eigenen haben; die Betriebsmittelliste, der
 Klemmen-, Stecker- und SPS-Plan verwenden ihn. Texte drehen sich mit einer gedrehten
-Auswahl; der DXF- / DWG-Import behält Textdrehung und -ausrichtung. Befehlszeile /
+Auswahl; der DXF- / DWG-Import behält Drehung, Ausrichtung und Breitenfaktor der
+Texte. Auch die Texte eines Symbols haben einen Breitenfaktor, einzustellen in den
+Eigenschaften des Symboleditors. Befehlszeile /
 MCP: `add_text`, `update_text`.
 
 ## Schaltplangrafik

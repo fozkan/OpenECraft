@@ -5,7 +5,7 @@ use crate::symbols::{Anchor, Func};
 use crate::symlib::{InputKind, UserPin};
 
 fn socket() -> UserSymbol {
-    let text = |t: &str| Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None };
+    let text = |t: &str| Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let pin = |x: f32, label: &str, when: &str| UserPin { pos: p(x, -8.0), label: label.into(), when: when.into(), ..Default::default() };
     UserSymbol {
         key: "user:socket".into(),

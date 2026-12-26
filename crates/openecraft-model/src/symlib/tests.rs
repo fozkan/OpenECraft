@@ -124,7 +124,7 @@ fn centre_puts_the_others_on_the_middle_of_the_first_element_which_stays() {
 
 #[test]
 fn a_text_is_taken_by_a_window_and_by_select_all() {
-    let text = crate::symbols::Prim::Text { pos: crate::geom::p(5.0, 0.0), text: "Motor".into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None };
+    let text = crate::symbols::Prim::Text { pos: crate::geom::p(5.0, 0.0), text: "Motor".into(), size: 2.0, anchor: crate::symbols::Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let u = UserSymbol { prims: vec![text], ..Default::default() };
     let window = crate::geom::R::from_points(crate::geom::p(0.0, -5.0), crate::geom::p(20.0, 5.0));
     assert_eq!(within(&u, window, false), vec![Hit::Prim(0)]);
@@ -145,7 +145,7 @@ fn a_property_block_is_taken_by_a_window() {
 #[test]
 fn a_turned_text_and_one_with_a_condition_are_taken_where_they_are() {
     use crate::symbols::{Anchor, Prim};
-    let up = Prim::Text { pos: crate::geom::p(0.0, 0.0), text: "Motor".into(), size: 2.0, anchor: Anchor::Left, angle: Some(90.0), color: None };
+    let up = Prim::Text { pos: crate::geom::p(0.0, 0.0), text: "Motor".into(), size: 2.0, anchor: Anchor::Left, angle: Some(90.0), color: None, width_factor: 1.0 };
     let u = UserSymbol { prims: vec![Prim::When { when: "usb".into(), draw: Box::new(up) }], ..Default::default() };
     let b = hit_bounds(&u, Hit::Prim(0)).expect("a box");
     assert!(b.height() > b.width() && b.max.y < 0.1, "it runs upwards: {b:?}");
@@ -246,4 +246,20 @@ fn graphics_move_in_the_drawing_order_and_keep_theirs() {
     for (group, to) in [(&[4][..], Order::Forward), (&[0], Order::Backward), (&[2], Order::Forward), (&[], Order::Front), (&[0, 1, 2, 3, 4], Order::Back)] {
         assert_eq!(moved(group, to), [0, 1, 2, 3, 4], "{group:?} {to:?}");
     }
+}
+
+#[test]
+fn a_width_factor_is_stored_measured_and_fingerprinted_only_when_set() {
+    let with = |factor: f32| Prim::Text { pos: p(0.0, 0.0), text: "Motor".into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: factor };
+    let json = serde_json::to_string(&with(1.0)).unwrap();
+    assert!(!json.contains("width_factor"), "{json}");
+    assert_eq!(serde_json::from_str::<Prim>(&json).unwrap(), with(1.0));
+    assert_eq!(serde_json::from_str::<Prim>(&serde_json::to_string(&with(0.5)).unwrap()).unwrap(), with(0.5));
+    let (usual, narrow) = (prim_extent(&with(1.0)), prim_extent(&with(0.5)));
+    assert!((narrow.width() - usual.width() / 2.0).abs() < 1e-3 && narrow.height() == usual.height());
+    let end = p(usual.width() * 0.9, 0.0);
+    assert_eq!(prim_distance(&with(1.0), end), 0.0);
+    assert!(prim_distance(&with(0.5), end) > 0.5);
+    let print = |factor: f32| fingerprint(&[UserSymbol { key: "user:w".into(), prims: vec![with(factor)], ..Default::default() }]);
+    assert_ne!(print(1.0), print(0.5));
 }

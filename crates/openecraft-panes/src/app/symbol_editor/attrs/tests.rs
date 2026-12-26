@@ -18,7 +18,7 @@ fn rect() -> Prim {
 }
 
 fn text(text: &str, size: f32) -> Prim {
-    Prim::Text { pos: p(0.0, 0.0), text: text.into(), size, anchor: Anchor::Left, angle: None, color: None }
+    Prim::Text { pos: p(0.0, 0.0), text: text.into(), size, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }
 }
 
 fn symbol(prims: Vec<Prim>) -> UserSymbol {
@@ -41,7 +41,7 @@ fn a_selection_has_the_attributes_all_its_elements_have() {
     assert_eq!(of(vec![line(0.0, true), line(9.0, false)]), [&[Attr::Length(3.0)], &outline[..]].concat(), "with the values of the first");
     let shapes = of(vec![rect(), circle(true, Paint::default())]);
     assert_eq!(shapes, [Attr::Stroke(true), Attr::Color(None), Attr::LineWidth(0.0), Attr::Dashed(false), Attr::Fill(false), Attr::FillColor(None)]);
-    assert_eq!(of(vec![text("A", 2.0), text("B", 3.0)]), [Attr::Text("A".into()), Attr::TextSize(2.0), Attr::Align(Anchor::Left), Attr::Angle(0.0), Attr::Color(None)]);
+    assert_eq!(of(vec![text("A", 2.0), text("B", 3.0)]), [Attr::Text("A".into()), Attr::TextSize(2.0), Attr::TextWidth(1.0), Attr::Align(Anchor::Left), Attr::Angle(0.0), Attr::Color(None)]);
     let field = Prim::Field { kind: FieldKind::Tag, pos: p(0.0, 0.0), size: 2.2, anchor: Anchor::Left, angle: None };
     assert_eq!(of(vec![text("A", 2.0), field]), [Attr::TextSize(2.0), Attr::Align(Anchor::Left), Attr::Angle(0.0)]);
     assert_eq!(of(vec![text("A", 2.0), line(0.0, false), rect()]), [Attr::Color(None)]);
@@ -56,9 +56,9 @@ fn a_selection_has_the_attributes_all_its_elements_have() {
 fn a_change_goes_to_the_whole_selection_and_leaves_the_rest() {
     let mut u = symbol(vec![text("A", 2.0), text("B", 3.0), line(0.0, true)]);
     set(&mut u, &[Hit::Prim(0), Hit::Prim(1), Hit::Prim(2)], &[Attr::Color(BLUE)]);
-    set(&mut u, &[Hit::Prim(0), Hit::Prim(1)], &[Attr::Angle(90.0)]);
+    set(&mut u, &[Hit::Prim(0), Hit::Prim(1)], &[Attr::Angle(90.0), Attr::TextWidth(0.8)]);
     for (i, (name, height)) in [("A", 2.0), ("B", 3.0)].into_iter().enumerate() {
-        assert_eq!(u.prims[i], Prim::Text { pos: p(0.0, 0.0), text: name.into(), size: height, anchor: Anchor::Left, angle: Some(90.0), color: BLUE });
+        assert_eq!(u.prims[i], Prim::Text { pos: p(0.0, 0.0), text: name.into(), size: height, anchor: Anchor::Left, angle: Some(90.0), color: BLUE, width_factor: 0.8 });
     }
     assert_eq!(u.prims[2], Prim::Line { a: p(0.0, 0.0), b: p(3.0, 0.0), dashed: true, color: BLUE, width: 0.0 });
 

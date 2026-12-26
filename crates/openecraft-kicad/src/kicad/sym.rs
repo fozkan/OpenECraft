@@ -329,7 +329,7 @@ fn text(k: f32, g: &Sexpr) -> Option<Prim> {
         _ => Anchor::Center,
     };
     let color = color(effects.and_then(|x| x.child("font")));
-    Some(Prim::Text { pos: point(k, at)?, text: g.arg(0)?.to_string(), size: text_size(g), anchor, angle, color })
+    Some(Prim::Text { pos: point(k, at)?, text: g.arg(0)?.to_string(), size: text_size(g), anchor, angle, color, width_factor: 1.0 })
 }
 
 /// Unit and body style of a sub-symbol from its name (`LM358_2_1`: unit 2, style 1).
@@ -377,7 +377,7 @@ fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_of
                 };
                 // KiCad centres the text on the pin; here the position is the base line.
                 let pos = if angle.is_none() { inside + p(0.0, size * 0.35) } else { inside + p(size * 0.35, 0.0) };
-                u.prims.push(Prim::Text { pos, text: name.replace(['{', '}'], "").replace('~', ""), size, anchor, angle, color: None });
+                u.prims.push(Prim::Text { pos, text: name.replace(['{', '}'], "").replace('~', ""), size, anchor, angle, color: None, width_factor: 1.0 });
             }
             // Wires attach on the grid: a pin KiCad has between its grid lines gets a lead
             // to the next one.

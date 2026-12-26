@@ -475,8 +475,9 @@ cartouches, Insertion › Texte spécial) sont remplis quand la page est dessin�
 **texte de fonction de chemin** (Insertion › Texte de fonction de chemin) est le texte de
 fonction de toutes les fonctions de sa colonne qui n'en ont pas en propre ; la liste des
 appareils, les plans de bornes, de connecteurs et de l'API l'utilisent. Les textes
-tournent avec une sélection pivotée ; l'import DXF / DWG conserve la rotation et
-l'alignement des textes. Ligne de commande /
+tournent avec une sélection pivotée ; l'import DXF / DWG conserve la rotation,
+l'alignement et le facteur de largeur des textes. Les textes d'un symbole ont eux aussi un
+facteur de largeur, réglé dans les propriétés de l'éditeur de symboles. Ligne de commande /
 MCP : `add_text`, `update_text`.
 
 ## Graphiques de schéma

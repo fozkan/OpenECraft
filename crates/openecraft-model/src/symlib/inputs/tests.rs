@@ -12,7 +12,7 @@ fn values(list: &[(&str, &str)]) -> Values {
 }
 
 fn text(t: &str) -> Prim {
-    Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None }
+    Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 }
 }
 
 fn when(when: &str, draw: Prim) -> Prim {

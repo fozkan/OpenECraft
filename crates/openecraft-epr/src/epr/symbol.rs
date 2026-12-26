@@ -194,7 +194,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
                 if r.angle != 0 && r.turn == 2 {
                     // Written upwards from the lower end of the rectangle.
                     let pos = p(a.x.min(b.x) + height / 2.0, a.y.max(b.y));
-                    out.prims.push(Prim::Text { pos, text: t, size, anchor: Anchor::Left, angle: Some(90.0), color: None });
+                    out.prims.push(Prim::Text { pos, text: t, size, anchor: Anchor::Left, angle: Some(90.0), color: None, width_factor: 1.0 });
                     continue;
                 }
                 let x = match align {
@@ -204,7 +204,7 @@ pub(super) fn draw(sym: &Symbol, variant: i32, options: u32, alternative: i32, p
                 };
                 for (i, line) in t.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
                     let pos = p(x, a.y.min(b.y) + height / lines * (i as f32 + 0.5));
-                    out.prims.push(Prim::Text { pos, text: line.trim().to_string(), size, anchor: align, angle: (r.turn == 2).then_some(0.0), color: None });
+                    out.prims.push(Prim::Text { pos, text: line.trim().to_string(), size, anchor: align, angle: (r.turn == 2).then_some(0.0), color: None, width_factor: 1.0 });
                 }
             }
             kind::PIN => {

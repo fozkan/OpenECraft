@@ -43,7 +43,7 @@ fn every_kind() -> Project {
     prj.model_options.options.push(ModelOption::default());
     prj.model_options.hold(vec![parked(Item::Page(Box::new(parked_page))), parked(Item::Text(TextItem::default())), parked(Item::Symbol(Box::new(SymbolInst { props: vec![PlacedProp::default()], ..Default::default() }))), parked(Item::Wire(Box::new(Wire { labels: vec![WireLabel::default()], ..Default::default() })))]);
     let block = PropertyBlock { rows: Vec::new(), pos: P::default(), step: P::default(), size: 1.0, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None };
-    let text = Prim::Text { pos: P::default(), text: "I>".into(), size: 1.0, anchor: Anchor::Left, angle: None, color: None };
+    let text = Prim::Text { pos: P::default(), text: "I>".into(), size: 1.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let field = Prim::Field { kind: FieldKind::Tag, pos: P::default(), size: 1.0, anchor: Anchor::Left, angle: None };
     prj.symbols.push(crate::symlib::UserSymbol { key: "own".into(), prims: vec![text.clone(), field, Prim::PropertyBlock(block)], ..Default::default() });
     prj.forms.title_blocks.push(Form { name: "TB".into(), items: vec![form_text()] });

@@ -118,6 +118,14 @@ fn exported_pages_come_back() {
 }
 
 #[test]
+fn a_text_keeps_its_width_factor() {
+    let (prj, r) = import(&dxf("", "", "0 TEXT\n10 0\n20 0\n40 3.5\n41 0.8\n1 Narrow\n0 TEXT\n10 0\n20 40\n40 3.5\n1 Usual\n0 MTEXT\n10 0\n20 60\n40 2.5\n41 50\n1 Framed"), false);
+    let factors: Vec<(&str, f32)> = prj.pages[r.page].texts.iter().map(|t| (t.text.as_str(), t.width_factor)).collect();
+    // 41 of a multiline text is the width of its frame.
+    assert_eq!(factors, [("Narrow", 0.8), ("Usual", 1.0), ("Framed", 1.0)]);
+}
+
+#[test]
 fn text_codes() {
     assert_eq!(clean_text("%%d90 \\U+00B1x"), "°90 ±x");
     assert_eq!(clean_text("{\\H2.5;\\C1;Red}\\Pnext"), "Red\nnext");

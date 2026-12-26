@@ -31,7 +31,8 @@ pub enum Geo {
     Arc(P, f32, f32, f32, bool),
     /// Centre, end of the major axis from the centre and the ratio of the minor axis.
     Ellipse(P, P, f32, bool),
-    Text { pos: P, text: String, height: f32, angle: f32, align: Anchor, color: Option<[u8; 3]> },
+    /// `width`: the width factor of its letters.
+    Text { pos: P, text: String, height: f32, angle: f32, align: Anchor, color: Option<[u8; 3]>, width: f32 },
 }
 
 impl Geo {
@@ -714,9 +715,9 @@ impl Tf {
                     self.geo(Geo::Poly(pts, true, dash))
                 }
             },
-            Geo::Text { pos, text, height, angle, align, color } => {
+            Geo::Text { pos, text, height, angle, align, color, width } => {
                 let (angle, height) = self.text(angle, height);
-                Geo::Text { pos: self.apply(pos), text, height, angle, align, color }
+                Geo::Text { pos: self.apply(pos), text, height, angle, align, color, width }
             }
             Geo::Styled(g, look) => Geo::Styled(Box::new(self.geo(*g)), look),
         }
@@ -888,7 +889,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                         2 => Anchor::Right,
                         _ => Anchor::Left,
                     };
-                    geo.push(Geo::Text { pos: p(base.x, base.y + h / 2.0), text, height: h, angle: num(e, 50, 0.0), align, color });
+                    geo.push(Geo::Text { pos: p(base.x, base.y + h / 2.0), text, height: h, angle: num(e, 50, 0.0), align, color, width: crate::model::width_factor(num(e, 41, 1.0)) });
                 }
             }
             "MTEXT" => {
@@ -896,6 +897,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                 let raw: String = e.iter().filter(|(c, _)| *c == 3).map(|(_, v)| v.as_str()).chain(get(e, 1)).collect();
                 let text = clean_text(&raw);
                 if !text.is_empty() {
+                    // 41 is the width of its frame, not a width factor.
                     // Attachment 1-3: top, 4-6: middle, 7-9: bottom (of the first line here).
                     let at = point(e, 10);
                     let y = match num(e, 71, 1.0) as i32 {
@@ -903,7 +905,7 @@ fn entities_within(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &
                         7..=9 => at.y + h / 2.0 + (text.lines().count().max(1) - 1) as f32 * h * 1.4,
                         _ => at.y - h / 2.0,
                     };
-                    geo.push(Geo::Text { pos: p(at.x, y), text, height: h, angle: num(e, 50, 0.0), align: Anchor::Left, color });
+                    geo.push(Geo::Text { pos: p(at.x, y), text, height: h, angle: num(e, 50, 0.0), align: Anchor::Left, color, width: 1.0 });
                 }
             }
             // The settings of the drawing of a symbol are data too, with the marker they show.
@@ -973,7 +975,7 @@ pub fn symbol_prim(g: Geo, local: impl Fn(P) -> P, scale: f32) -> Prim {
         Geo::Circle(c, r, dashed) => Prim::Circle { c: local(c), r: r * scale, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
         Geo::Arc(c, r, start, sweep, dashed) => Prim::Poly { pts: arc_points(c, r, start, start + sweep).into_iter().map(local).collect(), closed: false, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
         Geo::Ellipse(c, m, ratio, dashed) => Prim::Poly { pts: ellipse_points(c, m, ratio, 0.0, std::f32::consts::TAU).into_iter().map(local).collect(), closed: true, fill: false, color: None, width: 0.0, dashed, paint: Default::default() },
-        Geo::Text { pos, text, height, angle, align, color } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color },
+        Geo::Text { pos, text, height, angle, align, color, width } => Prim::Text { pos: local(pos), text, size: (height * scale).max(1.0), anchor: align, angle: Some((angle * 1000.0).round() / 1000.0).filter(|a| *a != 0.0), color, width_factor: width },
     }
 }
 
@@ -1575,7 +1577,7 @@ pub(crate) fn row_token(row: &BlockRow) -> String {
 
 /// A TEXT object whose whole text is a token becomes the field or property row it names; any other text stays text.
 fn token_prim(prim: Prim) -> Prim {
-    let Prim::Text { pos, text, size, anchor, angle, color } = prim else { return prim };
+    let Prim::Text { pos, text, size, anchor, angle, color, width_factor } = prim else { return prim };
     let inner = text.strip_prefix('<').and_then(|t| t.strip_suffix('>'));
     let kind = match inner {
         Some("LABEL") => FieldKind::Label,
@@ -1593,17 +1595,17 @@ fn token_prim(prim: Prim) -> Prim {
             } else if let Some(n) = token.strip_prefix("PRODUCT DESIGNATION LEVELS ").and_then(|n| n.parse().ok()) {
                 FieldKind::Product(n)
             } else {
-                return Prim::Text { pos, text, size, anchor, angle, color };
+                return Prim::Text { pos, text, size, anchor, angle, color, width_factor };
             }
         }
-        None => return Prim::Text { pos, text, size, anchor, angle, color },
+        None => return Prim::Text { pos, text, size, anchor, angle, color, width_factor },
     };
     Prim::Field { kind, pos, size, anchor, angle }
 }
 
 /// Whether a text reads back as a dynamic text or property row ([`token_prim`]).
 pub(crate) fn is_token(text: &str) -> bool {
-    let prim = Prim::Text { pos: P::default(), text: text.to_string(), size: 1.0, anchor: Anchor::Left, angle: None, color: None };
+    let prim = Prim::Text { pos: P::default(), text: text.to_string(), size: 1.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     !matches!(token_prim(prim), Prim::Text { .. })
 }
 

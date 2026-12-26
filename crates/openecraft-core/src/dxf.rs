@@ -768,7 +768,11 @@ struct SymbolText {
 fn texts_of(prim: &Prim) -> Vec<SymbolText> {
     let of = |pos, text, size, anchor, angle: f32, color| SymbolText { pos, text, style: TextStyle { angle, ..TextStyle::plain(size, anchor, VAnchor::Middle) }, color };
     match prim {
-        Prim::Text { pos, text, size, anchor, angle, color } => vec![of(*pos, text.clone(), *size, *anchor, angle.unwrap_or_default(), *color)],
+        Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
+            let mut t = of(*pos, text.clone(), *size, *anchor, angle.unwrap_or_default(), *color);
+            t.style.width = crate::model::width_factor(*width_factor);
+            vec![t]
+        },
         Prim::Field { kind, pos, size, anchor, angle } => vec![of(*pos, field_token(kind), *size, *anchor, angle.unwrap_or_default(), None)],
         Prim::PropertyBlock(b) => {
             let rows = b.rows.iter().enumerate().map(|(i, row)| of(b.row_pos(i, b.rows.len()), row_token(row), b.size, b.anchor, b.angle, b.color));

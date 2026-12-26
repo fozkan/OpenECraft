@@ -304,7 +304,7 @@ impl Reader<'_> {
         match primitive {
             Prim::Line { a, b, .. } => Prim::Path { pts: vec![a, b], closed: false, fill: false, width, color, dashed, paint: Default::default() },
             Prim::Poly { pts, closed, fill, .. } => Prim::Path { pts, closed, fill, width, color, dashed, paint: Default::default() },
-            Prim::Text { pos, text, size, anchor, angle, .. } => Prim::Text { pos, text, size, anchor, angle, color },
+            Prim::Text { pos, text, size, anchor, angle, width_factor, .. } => Prim::Text { pos, text, size, anchor, angle, color, width_factor },
             other => other,
         }
     }
@@ -372,6 +372,7 @@ impl Reader<'_> {
                     anchor,
                     color: None,
                     angle: Some((-axis.y).atan2(axis.x).to_degrees()),
+                    width_factor: 1.0,
                 })
             }
             "S32x5" | "O32" => {
@@ -553,7 +554,7 @@ impl Reader<'_> {
                     dashed: *dashed,
                     paint: *paint,
                 },
-                Prim::Text { pos, text, size, anchor, angle, color } => {
+                Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
                     let (s, c) = angle.unwrap_or_default().to_radians().sin_cos();
                     let axis = f.x * c + f.y * s;
                     Prim::Text {
@@ -563,6 +564,7 @@ impl Reader<'_> {
                         anchor: *anchor,
                         angle: Some((-axis.y).atan2(axis.x).to_degrees()),
                         color: *color,
+                        width_factor: *width_factor,
                     }
                 }
                 Prim::Field { kind, pos, size, anchor, angle } => Prim::Field {
@@ -854,7 +856,7 @@ impl Reader<'_> {
                 let pos = f.at(pos) + p(-axis.y, axis.x) * (below * size / axis.len().max(f32::EPSILON));
                 let degrees = (-axis.y).atan2(axis.x).to_degrees();
                 let angle = (degrees.abs() > 0.01).then_some(degrees);
-                let g = self.styled(field, Prim::Text { pos, text, size, anchor, angle, color: None });
+                let g = self.styled(field, Prim::Text { pos, text, size, anchor, angle, color: None, width_factor: 1.0 });
                 if id == "20406" {
                     self.plug_texts.push((self.result.symbol.prims.len(), plug(owner).into(), terminal_name(owner)));
                 }

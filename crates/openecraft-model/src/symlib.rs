@@ -77,7 +77,7 @@ pub fn scale_def(def: &SymbolDef, factor: f32, key: &str) -> SymbolDef {
                 Prim::Path { pts: pts.iter().copied().map(q).collect(), closed: *closed, fill: *fill, color: *color, width: *width, dashed: *dashed, paint: *paint }
             }
             Prim::Circle { c, r, fill, color, width, dashed, paint } => Prim::Circle { c: q(*c), r: r * factor, fill: *fill, color: *color, width: *width, dashed: *dashed, paint: *paint },
-            Prim::Text { pos, text, size, anchor, angle, color } => Prim::Text { pos: q(*pos), text: text.clone(), size: *size, anchor: *anchor, angle: *angle, color: *color },
+            Prim::Text { pos, text, size, anchor, angle, color, width_factor } => Prim::Text { pos: q(*pos), text: text.clone(), size: *size, anchor: *anchor, angle: *angle, color: *color, width_factor: *width_factor },
             Prim::Field { kind, pos, size, anchor, angle } => Prim::Field { kind: *kind, pos: q(*pos), size: *size, anchor: *anchor, angle: *angle },
             Prim::PropertyBlock(block) => Prim::PropertyBlock(symbols::PropertyBlock { pos: q(block.pos), ..block.clone() }),
             Prim::When { .. } => prim.clone(), // a definition has none
@@ -256,13 +256,17 @@ fn hash_prim(prim: &Prim, h: &mut impl Hasher) {
             (closed,fill,color,width.to_bits(),dashed).hash(h);
             hash_paint(0.0, false, *paint, h);
         }
-        Prim::Text { pos, text, size, anchor, angle, color } => {
+        Prim::Text { pos, text, size, anchor, angle, color, width_factor } => {
             color.hash(h);
             angle.map(f32::to_bits).hash(h);
             hash_point(*pos, h);
             text.hash(h);
             size.to_bits().hash(h);
             std::mem::discriminant(anchor).hash(h);
+            // Nothing for the usual width: the fingerprints and revisions kept stay valid.
+            if *width_factor != 1.0 {
+                ("width_factor", width_factor.to_bits()).hash(h);
+            }
         }
         Prim::Field { pos, size, anchor, kind, angle } => {
             angle.map(f32::to_bits).hash(h);
@@ -810,22 +814,22 @@ pub fn prim_distance(prim: &Prim, q: P) -> f32 {
             let d = (q.dist(*c) - r).abs();
             if *fill && q.dist(*c) <= *r { 0.0 } else { d }
         }
-        Prim::Text { pos, text, size, anchor, angle, .. } => {
+        Prim::Text { pos, text, size, anchor, angle, width_factor, .. } => {
             let (s,c) = angle.unwrap_or_default().to_radians().sin_cos();
             let d = q - *pos;
-            text_distance(*pos,text,*size,*anchor,*pos + p(c*d.x-s*d.y,s*d.x+c*d.y))
+            text_distance(*pos, text, *size, crate::model::width_factor(*width_factor), *anchor, *pos + p(c*d.x-s*d.y,s*d.x+c*d.y))
         }
         Prim::Field { pos, size, anchor, kind, angle } => {
             let (s, c) = angle.unwrap_or_default().to_radians().sin_cos();
             let d = q - *pos;
-            text_distance(*pos, field_sample(kind), *size, *anchor, *pos + p(c * d.x - s * d.y, s * d.x + c * d.y))
+            text_distance(*pos, field_sample(kind), *size, 1.0, *anchor, *pos + p(c * d.x - s * d.y, s * d.x + c * d.y))
         }
         Prim::PropertyBlock(block) => {
             let (sin, cos) = block.angle.to_radians().sin_cos();
             (0..block.rows.len()).map(|i| {
                 let pos = block.row_pos(i, block.rows.len());
                 let delta = q - pos;
-                text_distance(pos, "…", block.size, block.anchor, pos + p(cos * delta.x - sin * delta.y, sin * delta.x + cos * delta.y))
+                text_distance(pos, "…", block.size, 1.0, block.anchor, pos + p(cos * delta.x - sin * delta.y, sin * delta.x + cos * delta.y))
             }).fold(f32::INFINITY, f32::min)
         }
         Prim::When { draw, .. } => prim_distance(draw, q),
@@ -838,8 +842,8 @@ fn field_sample(kind: &FieldKind) -> &'static str {
 }
 
 /// The box around a text of `size` at `pos`, turned by `angle` (its height is the size, its width the letters).
-fn text_extent(pos: P, text: &str, size: f32, anchor: Anchor, angle: f32) -> R {
-    let w = text.chars().count().max(1) as f32 * size * crate::text::LETTER;
+fn text_extent(pos: P, text: &str, size: f32, factor: f32, anchor: Anchor, angle: f32) -> R {
+    let w = text.chars().count().max(1) as f32 * size * factor * crate::text::LETTER;
     let x0 = match anchor {
         Anchor::Left => 0.0,
         Anchor::Center => -w / 2.0,
@@ -855,15 +859,15 @@ fn text_extent(pos: P, text: &str, size: f32, anchor: Anchor, angle: f32) -> R {
 /// The extent of a graphic, and of a text, field or property block as the box of its texts.
 fn prim_extent(prim: &Prim) -> R {
     match prim {
-        Prim::Text { pos, text, size, anchor, angle, .. } => text_extent(*pos, text, *size, *anchor, angle.unwrap_or_default()),
-        Prim::Field { pos, size, anchor, kind, angle } => text_extent(*pos, field_sample(kind), *size, *anchor, angle.unwrap_or_default()),
+        Prim::Text { pos, text, size, anchor, angle, width_factor, .. } => text_extent(*pos, text, *size, crate::model::width_factor(*width_factor), *anchor, angle.unwrap_or_default()),
+        Prim::Field { pos, size, anchor, kind, angle } => text_extent(*pos, field_sample(kind), *size, 1.0, *anchor, angle.unwrap_or_default()),
         Prim::PropertyBlock(block) => block.rows.iter().enumerate().fold(R::nothing(), |mut b, (i, row)| {
             let sample = match row {
                 symbols::BlockRow::Property(name) => name.as_str(),
                 symbols::BlockRow::Text(text) => text.as_str(),
                 symbols::BlockRow::Field(kind) => field_sample(kind),
             };
-            b.union(text_extent(block.row_pos(i, block.rows.len()), sample, block.size, block.anchor, block.angle));
+            b.union(text_extent(block.row_pos(i, block.rows.len()), sample, block.size, 1.0, block.anchor, block.angle));
             b
         }),
         Prim::When { draw, .. } => prim_extent(draw),
@@ -871,8 +875,8 @@ fn prim_extent(prim: &Prim) -> R {
     }
 }
 
-fn text_distance(pos: P, text: &str, size: f32, anchor: Anchor, q: P) -> f32 {
-    let w = text.chars().count().max(1) as f32 * size * crate::text::LETTER;
+fn text_distance(pos: P, text: &str, size: f32, factor: f32, anchor: Anchor, q: P) -> f32 {
+    let w = text.chars().count().max(1) as f32 * size * factor * crate::text::LETTER;
     let x0 = match anchor {
         Anchor::Left => pos.x,
         Anchor::Center => pos.x - w / 2.0,

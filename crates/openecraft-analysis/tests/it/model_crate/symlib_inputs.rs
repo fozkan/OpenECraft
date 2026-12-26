@@ -6,7 +6,7 @@ use openecraft_core::symbols::{Anchor, Func, Prim};
 use openecraft_core::symlib::{inputs, InputKind, SymbolInput, UserPin, UserSymbol};
 
 fn socket(key: &str) -> UserSymbol {
-    let text = |t: &str| Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None };
+    let text = |t: &str| Prim::Text { pos: p(0.0, 0.0), text: t.into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let pin = |x: f32, label: &str, when: &str| UserPin { pos: p(x, -8.0), label: label.into(), when: when.into(), ..Default::default() };
     UserSymbol {
         key: key.into(),

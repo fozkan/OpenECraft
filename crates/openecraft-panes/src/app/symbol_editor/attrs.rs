@@ -24,6 +24,8 @@ pub enum Attr {
     Field(FieldKind),
     Picture(PictureSource),
     TextSize(f32),
+    /// The width of the letters to their usual width.
+    TextWidth(f32),
     Align(Anchor),
     Angle(f32),
     RowStep(P),
@@ -130,9 +132,10 @@ fn visit_prim(prim: &mut Prim, f: &mut dyn FnMut(&mut Attr)) {
             field!(f, Radius, *r);
             visit_shape((color, width, dashed), fill, paint, f);
         }
-        Prim::Text { text, size, anchor, angle, color, .. } => {
+        Prim::Text { text, size, anchor, angle, color, width_factor, .. } => {
             field!(f, Text, *text);
             field!(f, TextSize, *size);
+            field!(f, TextWidth, *width_factor);
             field!(f, Align, *anchor);
             visit_angle(angle, f);
             field!(f, Color, *color);
@@ -283,7 +286,7 @@ impl Section {
     fn of(attr: &Attr, texts: bool) -> Section {
         match attr {
             Attr::Length(_) | Attr::Width(_) | Attr::Height(_) | Attr::Radius(_) | Attr::Closed(_) | Attr::Picture(_) => Section::Geometry,
-            Attr::Text(_) | Attr::Field(_) | Attr::TextSize(_) | Attr::Align(_) | Attr::Angle(_) | Attr::RowStep(_) | Attr::Flow(_) => Section::Text,
+            Attr::Text(_) | Attr::Field(_) | Attr::TextSize(_) | Attr::TextWidth(_) | Attr::Align(_) | Attr::Angle(_) | Attr::RowStep(_) | Attr::Flow(_) => Section::Text,
             Attr::Color(_) if texts => Section::Text,
             Attr::Stroke(_) | Attr::Color(_) | Attr::LineWidth(_) | Attr::Dashed(_) | Attr::Fill(_) | Attr::FillColor(_) => Section::Paint,
             Attr::Internal(_) | Attr::Directions(_) | Attr::Side(_) | Attr::Port(_) => Section::Connection,
@@ -392,6 +395,7 @@ fn row(ui: &mut egui::Ui, attr: &mut Attr) {
         Attr::Closed(_) => tr("Closed shape"),
         Attr::Text(_) => tr("Text"),
         Attr::TextSize(_) => tr("Size"),
+        Attr::TextWidth(_) => tr("Width factor"),
         Attr::Angle(_) => tr("Angle"),
         Attr::Flow(_) => tr("Flow alignment"),
         Attr::LineWidth(_) => tr("Line width"),
@@ -414,6 +418,10 @@ fn row(ui: &mut egui::Ui, attr: &mut Attr) {
         }
         Attr::TextSize(size) => {
             ui.add(egui::DragValue::new(size).speed(0.1).range(0.5..=20.0).clamp_existing_to_range(false));
+        }
+        Attr::TextWidth(factor) => {
+            let field = egui::DragValue::new(factor).range(openecraft_core::model::WIDTH_FACTOR).clamp_existing_to_range(false).speed(0.01).max_decimals(2);
+            ui.add(field).on_hover_text(tr("Width of the letters to their usual width (0.8: narrow lettering)"));
         }
         Attr::Angle(degrees) => {
             ui.add(egui::DragValue::new(degrees).range(-360.0..=360.0).clamp_existing_to_range(false));

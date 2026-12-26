@@ -126,7 +126,7 @@ fn vector(g: &Prim2d, sx: f32, sy: f32) -> Prim {
         }
         Prim2d::Circle { c, r, fill } => Prim::Circle { c: at(*c), r: r * scale, fill: *fill, color: None, width: 0.0, dashed: false, paint: Default::default() },
         Prim2d::Polyline { pts, closed, fill } => Prim::Poly { pts: pts.iter().map(|q| at(*q)).collect(), closed: *closed, fill: *fill, color: None, width: 0.0, dashed: false, paint: Default::default() },
-        Prim2d::Text { pos, text, size } => Prim::Text { pos: at(*pos), text: text.clone(), size: size * scale, anchor: Anchor::Left, angle: None, color: None },
+        Prim2d::Text { pos, text, size } => Prim::Text { pos: at(*pos), text: text.clone(), size: size * scale, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 },
     }
 }
 

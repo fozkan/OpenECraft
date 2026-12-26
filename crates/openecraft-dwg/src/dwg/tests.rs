@@ -348,7 +348,7 @@ fn full_symbol() -> UserSymbol {
     use openecraft_core::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, PictureSource, Prim, PropertyBlock};
     let rect = |x: f32, fill, color, width| Prim::Poly { pts: vec![p(x, 0.0), p(x + 9.0, 0.0), p(x + 9.0, 6.0), p(x, 6.0)], closed: true, fill, color, width, dashed: false, paint: Default::default() };
     let five = vec![p(0.0, 20.0), p(6.0, 20.0), p(8.0, 24.0), p(4.0, 28.0), p(0.0, 26.0)];
-    let text = |y, text: &str, anchor, angle| Prim::Text { pos: p(30.0, y), text: text.into(), size: 3.0, anchor, angle, color: Some([200, 30, 90]) };
+    let text = |y, text: &str, anchor, angle| Prim::Text { pos: p(30.0, y), text: text.into(), size: 3.0, anchor, angle, color: Some([200, 30, 90]), width_factor: 1.0 };
     UserSymbol {
         key: "full".into(),
         name: "Şalter ğü € 电".into(),
@@ -421,7 +421,7 @@ fn texts_of_every_language_come_back_from_a_symbol_as_dxf_2004() {
         "Κινητήρας", "\u{645}\u{62d}\u{631}\u{643}", "\u{5de}\u{5e0}\u{5d5}\u{5e2}", "\u{92e}\u{94b}\u{91f}\u{930}", "\u{e21}\u{e2d}", "10 µF ±5 % Ω °C €", "\u{26a1}\u{1f50c}",
     ];
     for word in words {
-        let text = Prim::Text { pos: p(0.0, 0.0), text: word.into(), size: 3.0, anchor: Anchor::Left, angle: None, color: None };
+        let text = Prim::Text { pos: p(0.0, 0.0), text: word.into(), size: 3.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
         let pin = UserPin { pos: p(0.0, 5.0), label: word.into(), ..Default::default() };
         let u = UserSymbol { key: "word".into(), name: word.into(), prims: vec![text], pins: vec![pin], ..Default::default() };
         let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false)).unwrap();
@@ -431,4 +431,18 @@ fn texts_of_every_language_come_back_from_a_symbol_as_dxf_2004() {
         let shown = back.prims.iter().find_map(|q| if let Prim::Text { text, .. } = q { Some(text.as_str()) } else { None });
         assert_eq!((back.name.as_str(), shown, back.pins[0].label.as_str()), (word, Some(word), word));
     }
+}
+
+#[test]
+fn a_text_keeps_its_width_factor_through_a_dwg() {
+    use openecraft_core::model::TextItem;
+    let mut prj = Project::default();
+    for (id, factor) in [(1, 0.8), (2, 1.0)] {
+        prj.pages[0].texts.push(TextItem { id, pos: openecraft_core::geom::p(60.0, 40.0 * id as f32), text: format!("Text {id}"), size: 3.0, width_factor: factor, ..Default::default() });
+    }
+    let dwg = pages_dwg(&prj, &[0]).unwrap();
+    let mut back = Project::default();
+    let r = import_drawing(&mut back, &dwg, "Back", 0, DxfOptions::default()).unwrap();
+    let factor = |text: &str| back.pages[r.page].texts.iter().find(|t| t.text == text).map(|t| t.width_factor);
+    assert_eq!((factor("Text 1"), factor("Text 2")), (Some(0.8), Some(1.0)));
 }

@@ -138,7 +138,7 @@ fn graphics_turn_their_points_and_texts_take_an_angle() {
     let q = pts(&l);
     assert!(close(q[0], p(0.0, 2.0)) && close(q[1], p(0.0, -2.0)), "{q:?}");
 
-    let mut text = Prim::Text { pos: p(1.0, 1.0), text: "A".into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None };
+    let mut text = Prim::Text { pos: p(1.0, 1.0), text: "A".into(), size: 2.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
     let (pivot, base) = turn_handle(&text).unwrap();
     assert_eq!((pivot, base), (p(1.0, 1.0), p(1.0, -2.0)));
     let t = start_turn(&text).unwrap();

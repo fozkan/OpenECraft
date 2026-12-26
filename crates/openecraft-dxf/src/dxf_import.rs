@@ -200,10 +200,10 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
                 let half = p(major, major * ratio);
                 Shape { angle: m.y.atan2(m.x).to_degrees().rem_euclid(360.0), fill: look.fill, ..shape(ShapeKind::Ellipse, centre - half, centre + half, dashed) }
             }
-            Geo::Text { pos, text, height, angle, align, color } => {
+            Geo::Text { pos, text, height, angle, align, color, width } => {
                 // The height of a CAD text is that of its capitals, as a size of ISO 3098.
                 let size = (height * scale).max(1.0);
-                prj.pages[at].texts.push(TextItem { id, pos: to_page(pos), text, size, angle: angle.rem_euclid(360.0), align, color: seen(color), layer, ..Default::default() });
+                prj.pages[at].texts.push(TextItem { id, pos: to_page(pos), text, size, angle: angle.rem_euclid(360.0), align, color: seen(color), layer, width_factor: width, ..Default::default() });
                 texts += 1;
                 continue;
             }

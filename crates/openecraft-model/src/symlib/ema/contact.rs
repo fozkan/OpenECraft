@@ -79,6 +79,7 @@ pub(super) fn decode(el: &Element, f: Frame, id: &str, orientation: &str, target
                 anchor: Anchor::Center,
                 color: Some([0, 0, 255]),
                 angle: None,
+                width_factor: 1.0,
             });
         }
     }

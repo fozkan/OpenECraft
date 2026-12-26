@@ -471,8 +471,9 @@ mismos que en los cajetines, Insertar › Texto especial) se rellenan cuando se 
 página. Un **texto de función de camino** (Insertar › Texto de función de camino) es el
 texto de función de todas las funciones de su columna que no tienen uno propio; lo usan
 la lista de dispositivos y los diagramas de bornes, de conectores y de PLC. Los textos
-giran con una selección girada; la importación DXF / DWG conserva el giro y la
-alineación de los textos. Línea de comandos /
+giran con una selección girada; la importación DXF / DWG conserva el giro, la
+alineación y el factor de anchura de los textos. Los textos de un símbolo también tienen
+un factor de anchura, que se ajusta en las propiedades del editor de símbolos. Línea de comandos /
 MCP: `add_text`, `update_text`.
 
 ## Gráficos del esquema

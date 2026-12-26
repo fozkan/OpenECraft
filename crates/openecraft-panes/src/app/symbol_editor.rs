@@ -1652,7 +1652,7 @@ pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size
         }
         (SymTool::Text, Some(q)) if clicked => {
             let text = if se.text.trim().is_empty() { "Text".to_string() } else { se.text.clone() };
-            u.prims.push(Prim::Text { pos: q, text, size: 2.0, anchor: Anchor::Left, angle: None, color:None });
+            u.prims.push(Prim::Text { pos: q, text, size: 2.0, anchor: Anchor::Left, angle: None, color:None, width_factor: 1.0 });
             se.hit = Some(Hit::Prim(u.prims.len() - 1));
         }
         (SymTool::AttributeBlock, Some(q)) if clicked => add_block(se, u, q),
