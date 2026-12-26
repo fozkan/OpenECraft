@@ -1447,6 +1447,24 @@ impl Editor {
         pos2(rect.min.x + self.offset.x + q.x * self.zoom, rect.min.y + self.offset.y + q.y * self.zoom)
     }
 
+    /// Where on the page the objects moved with the mouse were taken hold of; none while none are moved.
+    pub fn move_held_at(&self) -> Option<P> {
+        match self.drag {
+            Drag::Move { start, .. } => Some(start),
+            _ => None,
+        }
+    }
+
+    /// Lets go of the objects moved with the mouse, without the end of the move (new connections).
+    pub fn let_go(&mut self) {
+        self.drag = Drag::None;
+    }
+
+    /// The point of the page under the point `s` of the window, as the last frame drew the page; none beside the page view.
+    pub fn page_point(&self, s: Pos2) -> Option<P> {
+        self.screen.contains(s).then(|| self.s2w(self.screen, s))
+    }
+
     /// Where the point `q` of the page was on the screen in the last frame.
     pub fn to_screen(&self, q: P) -> Pos2 {
         self.w2s(self.screen, q)

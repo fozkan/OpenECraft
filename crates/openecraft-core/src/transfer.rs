@@ -647,14 +647,30 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
 /// definitions follow the rules of [`copy_pages_between`]. The target page must be a
 /// drawing page that is not released.
 pub fn copy_objects(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Project, target: u64, at: Option<P>) -> Result<Copied, String> {
+    copy_objects_to(from, page, sel, to, target, |corner| at.unwrap_or(corner))
+}
+
+/// [`copy_objects`], moved by `by` from where they were (objects dragged onto a page of `to`).
+pub fn copy_objects_by(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Project, target: u64, by: P) -> Result<Copied, String> {
+    copy_objects_to(from, page, sel, to, target, |corner| corner + by)
+}
+
+/// Why no objects can be copied onto the page: it is released, or no drawing page.
+pub fn takes_objects(page: &Page) -> Result<(), String> {
+    if page.locked {
+        return Err(tr_fmt!("Page {} is released: it cannot be changed", page.name));
+    }
+    if !page.kind.is_drawing() {
+        return Err(tr_fmt!("Objects are copied onto a schematic, overview or graphics page only; page {} is none of them", page.name));
+    }
+    Ok(())
+}
+
+/// Copies as [`copy_objects`]; `place` gives the top left corner of the copy from that of the objects.
+fn copy_objects_to(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Project, target: u64, place: impl FnOnce(P) -> P) -> Result<Copied, String> {
     let i = from.pages.iter().position(|p| p.id == page).ok_or_else(|| tr_fmt!("No page with id {}", page))?;
     let k = to.pages.iter().position(|p| p.id == target).ok_or_else(|| tr_fmt!("No page with id {}", target))?;
-    if to.pages[k].locked {
-        return Err(tr_fmt!("Page {} is released: it cannot be changed", to.pages[k].name));
-    }
-    if !to.pages[k].kind.is_drawing() {
-        return Err(tr_fmt!("Objects are copied onto a schematic, overview or graphics page only; page {} is none of them", to.pages[k].name));
-    }
+    takes_objects(&to.pages[k])?;
     let mut clip = clip_for(from, i, sel, to);
     if clip.is_empty() {
         return Err(tr("Choose the objects to copy").into());
@@ -671,7 +687,7 @@ pub fn copy_objects(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Pro
     copied.symbols.extend(clip.symbol_defs.iter().map(|d| d.key.clone()));
     // The stations of new cards come along as with pages, after the paste.
     clip.plc_stations.clear();
-    let at = at.unwrap_or_else(|| clip.bounds().min);
+    let at = place(clip.bounds().min);
     let pasted = ops::paste_mapped(to, k, &clip, at);
     copied.objects = pasted.items.clone();
     copied.renamed.extend(pasted.renamed.iter().cloned());

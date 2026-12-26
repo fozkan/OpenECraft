@@ -1065,3 +1065,19 @@ fn a_title_block_is_copied_and_looked_for_through_the_standards() {
     let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
     assert!(r.title_blocks.is_empty() && to.forms.title_blocks.is_empty());
 }
+
+#[test]
+fn objects_dragged_into_another_project_are_moved_by_as_much_on_the_grid() {
+    let (src, page) = source();
+    let sel: BTreeSet<u64> = src.pages.iter().find(|x| x.id == page).unwrap().symbols.iter().map(|s| s.id).collect();
+    let pos = |prj: &Project, ids: &BTreeSet<u64>| -> Vec<crate::geom::P> { prj.pages.iter().flat_map(|x| &x.symbols).filter(|s| ids.contains(&s.id)).map(|s| s.pos).collect() };
+    let mut to = target();
+    let onto = to.pages[0].id;
+    let r = copy_objects_by(&src, page, &sel, &mut to, onto, p(20.0, -12.0)).unwrap();
+    let (from, moved) = (pos(&src, &sel), pos(&to, &r.objects));
+    assert!(!from.is_empty() && from.len() == moved.len());
+    assert!(from.iter().zip(&moved).all(|(a, b)| (*a + p(20.0, -12.0)).same(*b)), "{from:?} {moved:?}");
+    assert!(takes_objects(&to.pages[0]).is_ok());
+    to.pages[0].locked = true;
+    assert_eq!(copy_objects_by(&src, page, &sel, &mut to, onto, p(0.0, 0.0)).unwrap_err(), takes_objects(&to.pages[0]).unwrap_err());
+}

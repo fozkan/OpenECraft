@@ -770,6 +770,7 @@ impl App {
         self.editor.dynamic.on = self.shell.dynamic_input;
         self.editor.show_switched_off = !self.shell.hide_switched_off;
         self.simulation_on_page(page);
+        self.drag_objects_to_project(&ctx);
         // The page is read where it lies; a frame that writes it gives its change as ops, an edit
         // that stays open until the gesture ends (the commit after it makes it one undo step).
         // A drag keeps the copy between its frames, so that a frame of it copies nothing.

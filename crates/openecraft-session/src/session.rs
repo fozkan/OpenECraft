@@ -2101,6 +2101,13 @@ impl Session {
         !self.prj.open.is_empty()
     }
 
+    /// Takes the ops of a gesture back that was given up: the project as before the gesture.
+    pub fn give_up_gesture(&mut self) {
+        if self.has_open_ops() {
+            self.drop_open();
+        }
+    }
+
     /// Runs a command of `plugins` as one transaction (see `Plugins::run_txn`): when it fails
     /// the project is as it was; the fixups of structure boxes and cable glands are part of
     /// its undo step. An edit still open or written but not committed is committed first, as a step of its own, so that

@@ -252,3 +252,77 @@ fn a_copy_is_one_named_step_of_the_other_project_and_a_refused_one_changes_nothi
     assert_eq!((project(t), t.history.rev, t.prj.writes()), (now, rev, writes));
     assert!(last_note(&app).1, "the refusal is told");
 }
+
+/// One symbol of the demo project dragged out of the main window to `to` (points of the main window) and
+/// released there; the window of the target lies to the right of the main one. Gives the project before,
+/// the symbol and where it was taken hold of.
+fn drag_out(app: &mut App, n: u32, to: egui::Pos2) -> (Project, SymbolInst, openecraft_core::geom::P) {
+    let size = egui::vec2(1000.0, 800.0);
+    let window = app.shell.windows.of_project(n).unwrap();
+    let info = |x: f32| egui::ViewportInfo { inner_rect: Some(egui::Rect::from_min_size(egui::pos2(x, 0.0), size)), native_pixels_per_point: Some(1.0), ..Default::default() };
+    let ctx = egui::Context::default();
+    let mut time = 0.0;
+    let mut frame = |app: &mut App, events: Vec<egui::Event>| {
+        time += 0.1;
+        let viewports = [(egui::ViewportId::ROOT, info(0.0)), (viewport_id(window), info(1100.0))].into_iter().collect();
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, size)), viewports, events, time: Some(time), ..Default::default() };
+        ctx.run_ui(input, |ui| {
+            let idx = app.session.index.clone();
+            app.page_pane(ui, &idx);
+        }).drop_without_applying_deltas();
+    };
+    // The page view of the target, as its window draws it.
+    app.activate(n);
+    (0..3).for_each(|_| frame(app, vec![]));
+    app.activate(MAIN);
+    app.projects.raise(Some(window));
+    app.projects.raise(None);
+    app.session.page = app.session.prj.pages.iter().position(|p| p.kind == PageKind::Schematic && !p.symbols.is_empty()).unwrap();
+    (0..3).for_each(|_| frame(app, vec![]));
+    let sym = app.session.prj.pages[app.session.page].symbols[0].clone();
+    let held = ops::item_bounds(&app.session.prj.symbol_table(), &app.session.prj.pages[app.session.page], sym.id).unwrap().center();
+    let from = app.editor.to_screen(held);
+    let before = app.session.prj.clone();
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    frame(app, vec![egui::Event::PointerMoved(from)]);
+    frame(app, vec![button(from, true)]);
+    frame(app, vec![egui::Event::PointerMoved(from + egui::vec2(40.0, 0.0))]);
+    frame(app, vec![egui::Event::PointerMoved(to)]);
+    assert!(app.editor.move_held_at().is_some(), "the symbol is held");
+    frame(app, vec![button(to, false)]);
+    frame(app, vec![]);
+    assert!(!app.editor.busy());
+    (before, sym, held)
+}
+
+#[test]
+fn a_symbol_dragged_into_the_window_of_another_project_is_copied_under_the_pointer() {
+    let (mut app, _ctx, n) = two_projects();
+    let steps = app.session.history.undo_steps();
+    let to = egui::pos2(1100.0 + 500.0, 400.0);
+    let (before, sym, held) = drag_out(&mut app, n, to);
+    assert_eq!(app.session.prj, before, "the source is unchanged");
+    assert_eq!(app.session.history.undo_steps(), steps, "no step of the source");
+    let target = app.parked.iter().find(|p| p.project == n).unwrap();
+    let page = &target.session.prj.pages[target.session.page];
+    assert_eq!(page.symbols.len(), 1);
+    let under = target.editor.page_point(egui::pos2(500.0, 400.0)).unwrap();
+    let expected = sym.pos + (under - held);
+    assert!(page.symbols[0].pos.dist(expected) < 5.0, "{:?} for {expected:?}", page.symbols[0].pos);
+    assert!(target.editor.selection.contains(&page.symbols[0].id));
+}
+
+#[test]
+fn a_symbol_dropped_onto_a_released_page_or_beside_every_window_is_not_copied() {
+    let (mut app, _ctx, n) = two_projects();
+    target(&mut app, n).edit(openecraft_core::engine::Origin::Editor, "test", |prj| prj.pages[0].locked = true);
+    let there = app.session_of(n).unwrap().prj.clone();
+    let (before, ..) = drag_out(&mut app, n, egui::pos2(1600.0, 400.0));
+    assert_eq!(app.session.prj, before, "refused: the symbol is back in its place");
+    assert_eq!(app.session_of(n).unwrap().prj, there);
+    assert!(last_note(&app).1);
+    // Between the windows it is a move as before.
+    let (before, sym, _) = drag_out(&mut app, n, egui::pos2(1050.0, 400.0));
+    assert_ne!(app.session.prj, before);
+    assert!(app.session.prj.pages[app.session.page].symbols.iter().any(|s| s.id == sym.id && s.pos != sym.pos));
+}

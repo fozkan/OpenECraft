@@ -1,6 +1,7 @@
 use super::*;
 use std::collections::BTreeSet;
 use super::pane_windows_ui::viewport_id;
+use openecraft_core::geom::P;
 use openecraft_core::transfer::{self, Copied};
 use crate::projects::{PageDrop, Projects};
 
@@ -215,6 +216,11 @@ impl App {
     /// Copies objects of page `page` of the project in front onto the current page of the
     /// open project `to`, where they were, and selects them there.
     pub(super) fn copy_objects_to(&mut self, ctx: &egui::Context, page: u64, items: &BTreeSet<u64>, to: u32) {
+        self.copy_objects_by(ctx, page, items, to, P::default());
+    }
+
+    /// [`Self::copy_objects_to`], moved by `by`.
+    fn copy_objects_by(&mut self, ctx: &egui::Context, page: u64, items: &BTreeSet<u64>, to: u32, by: P) {
         let Some(onto) = self.session_of(to).filter(|s| s.page < s.prj.pages.len()).map(|s| s.page) else {
             return self.notify_error(ctx, tr_fmt!("{} has no page to copy the objects onto.", self.plain_name(to)));
         };
@@ -224,12 +230,78 @@ impl App {
         let from = &self.session.prj;
         let Some(target) = self.parked.iter_mut().find(|p| p.project == to) else { return };
         let onto = target.session.prj.pages[onto].id;
-        let result = super::edit_step(&mut target.session, "copy_objects_to_project", |prj| transfer::copy_objects(from, page, items, prj, onto, None));
+        let result = super::edit_step(&mut target.session, "copy_objects_to_project", |prj| transfer::copy_objects_by(from, page, items, prj, onto, by));
         if let Ok(r) = &result {
             target.editor.cancel();
             target.editor.selection = r.objects.clone();
         }
         self.copied_note(ctx, to, result);
+    }
+
+    /// Objects moved with the mouse and held over the window of another project: the label tells what
+    /// releasing them does. Released there the move is taken back and they are copied onto the page
+    /// shown in that window, to the place under the pointer.
+    pub(super) fn drag_objects_to_project(&mut self, ctx: &egui::Context) {
+        let Some(held) = self.editor.move_held_at() else { return };
+        let Some(at) = ctx.pointer_latest_pos() else { return };
+        let text = match self.page_drop_project(ctx, at) {
+            PageDrop::Here => return,
+            PageDrop::Into(to) => self.describe_objects_copy(to).map(|t| (to, t)),
+            PageDrop::Unclear => Err(tr("Several windows lie under the pointer: click the one to drop the objects into and drag them again.").to_string()),
+        };
+        if !ctx.input(|i| i.pointer.primary_released()) {
+            if text.is_err() {
+                ctx.set_cursor_icon(egui::CursorIcon::NoDrop);
+            }
+            drop_label(ctx, "object_drag_label", |ui| {
+                match &text {
+                    Ok((_, t)) => ui.label(t),
+                    Err(e) => ui.colored_label(crate::style::error(), e),
+                };
+            });
+            return;
+        }
+        // Refused or copied, the objects stay where they were in their own project.
+        self.editor.let_go();
+        self.session.give_up_gesture();
+        match text {
+            Err(e) => self.notify_error(ctx, e),
+            Ok((to, _)) => {
+                let page = self.session.page;
+                let items = self.editor.items(&self.session.prj, page);
+                // Beside the page view of the other window they go where they were, as by Copy to project.
+                let by = self.drop_point(ctx, at, to).map_or(P::default(), |q| q - held);
+                let id = self.session.prj.pages[page].id;
+                self.copy_objects_by(ctx, id, &items, to, by);
+            }
+        }
+    }
+
+    /// What objects released over the window of the project `to` do, or why they cannot go there.
+    fn describe_objects_copy(&self, to: u32) -> Result<String, String> {
+        let name = self.plain_name(to);
+        let target = self.session_of(to).and_then(|s| Some((s.page, s.prj.pages.get(s.page)?)));
+        let Some((i, page)) = target else { return Err(tr_fmt!("{} has no page to copy the objects onto.", name)) };
+        if let Some(e) = self.copy_refused(to, Some(i)) {
+            return Err(e);
+        }
+        transfer::takes_objects(page)?;
+        Ok(tr_fmt!("Copies to {}", name))
+    }
+
+    /// The point of the page of the project `to` under `at` (screen points of this window), when the
+    /// window that shows the page is the one on top there.
+    fn drop_point(&self, ctx: &egui::Context, at: egui::Pos2, to: u32) -> Option<P> {
+        let window = self.shell.windows.find(if to == crate::projects::MAIN { Pane::Page } else { Pane::Project(to) });
+        let (from, at, rects) = self.windows_on_screen(ctx, at)?;
+        if self.projects.on_top(&rects, from, at) != [window] {
+            return None;
+        }
+        let (_, on_screen) = rects.iter().find(|(w, _)| *w == window)?;
+        let viewport = window.map_or(egui::ViewportId::ROOT, viewport_id);
+        let size = ctx.input(|i| i.raw.viewports.get(&viewport)?.inner_rect)?.size();
+        let editor = &self.parked.iter().find(|p| p.project == to)?.editor;
+        editor.page_point(((at - on_screen.min) * size / on_screen.size()).to_pos2())
     }
 
     /// The note of a copy into the project `to`.
@@ -300,6 +372,17 @@ impl App {
         let rects = rects.into_iter().filter_map(|(id, r)| window(id).map(|w| (w, r))).collect();
         Some((window(here)?, at?, rects))
     }
+}
+
+/// A label beside the pointer that tells what releasing the mouse button does.
+fn drop_label(ctx: &egui::Context, id: &str, add: impl FnOnce(&mut egui::Ui)) {
+    let Some(pos) = ctx.pointer_latest_pos() else { return };
+    egui::Area::new(egui::Id::unique(id)).order(egui::Order::Tooltip).fixed_pos(pos + egui::vec2(16.0, 12.0)).interactable(false).show(ctx, |ui| {
+        egui::Frame::popup(ui.style()).show(ui, |ui| {
+            ui.set_max_width(320.0);
+            add(ui);
+        });
+    });
 }
 
 /// The content rectangles of the windows (`None`: the main window).
