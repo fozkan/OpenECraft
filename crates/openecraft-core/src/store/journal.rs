@@ -40,7 +40,7 @@
 //! The lines of a segment that goes are kept in the history first ([`crate::store::journal_history`]).
 
 use crate::engine::journal::{self as lines, Line, LineError};
-use crate::engine::Txn;
+use crate::engine::{ClientId, Txn};
 use crate::fsys::{self, FileSystem, Fs};
 use crate::storage;
 use crate::uuid;
@@ -903,6 +903,12 @@ impl Journal {
     /// The lines recorded from now on name `author` as who made them (roadmap 3.15).
     pub fn set_author(&mut self, author: &str) {
         self.author = author.to_string();
+    }
+
+    /// `txn`, just recorded, as the guests are told of it: with who made it and when, as its line names them.
+    pub fn told(&self, txn: Txn) -> Txn {
+        let time_ms = if txn.time_ms == 0 { (self.clock)() } else { txn.time_ms };
+        Txn { client: ClientId(u64::from(self.client)), author: self.author.clone(), time_ms, ..txn }
     }
 
     /// Hands `txn` to the writer as the next line and returns its sequence number. With a

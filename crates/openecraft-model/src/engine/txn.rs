@@ -66,12 +66,19 @@ pub struct Txn {
     /// following from the step before. Only of the running program.
     #[serde(skip)]
     pub told_only: bool,
+    /// Who made it: set by the host of a project folder that publishes it to its guests, empty elsewhere.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub author: String,
+    /// What others changed of the step since, which its ops no longer hold: a sync brought their changes
+    /// ([`super::Engine::rebase_over`]). Only of an undo or redo step.
+    #[serde(skip)]
+    pub overwritten: Vec<super::Conflict>,
     pub ops: Vec<Op>,
 }
 
 impl Txn {
     pub fn new(client: ClientId, origin: Origin, command: &str, time_ms: u64, ops: Vec<Op>) -> Txn {
-        Txn { client, origin, command: command.to_string(), time_ms, cause: None, operation: None, sent: String::new(), told_only: false, ops }
+        Txn { client, origin, command: command.to_string(), time_ms, cause: None, operation: None, sent: String::new(), told_only: false, author: String::new(), overwritten: Vec::new(), ops }
     }
 
     /// Takes this transaction back: the inverse ops in reverse order.

@@ -16,6 +16,9 @@ use super::{cap, Engine, Op};
 /// (another window), so that they stay apart; the notice takes it off again.
 pub const ELSEWHERE: u64 = 1 << 32;
 
+/// The client of a change of others a sync did not tell whose it is.
+pub const UNKNOWN: ClientId = ClientId(u64::MAX);
+
 /// Who made a step of an earlier session and when (UTC, as the journal writes it).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Who {

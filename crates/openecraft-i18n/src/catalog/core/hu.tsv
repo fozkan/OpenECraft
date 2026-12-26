@@ -1375,7 +1375,9 @@ Not connected	Nincs bekötve
 Not in the single-line diagram	Nincs az egyvonalas rajzon
 Not of the form the reader takes: {}	Nem az olvasó által elfogadott formájú: {}
 Not reached	Nincs elérve
+Not redone: another program or user changed {} since the undo	Nincs újra végrehajtva: egy másik program vagy felhasználó módosította ezt: {} a visszavonás óta
 Not redone: {} changed {} since the undo	Nincs újra végrehajtva: {} módosította ezt: {} a visszavonás óta
+Not undone: another program or user changed {} since this step	Nincs visszavonva: egy másik program vagy felhasználó módosította ezt: {} e lépés óta
 Not undone: {} changed {} since this step	Nincs visszavonva: {} módosította ezt: {} e lépés óta
 Nothing required	Semmi sincs előírva
 Number of NC contacts	Nyitóérintkezők száma

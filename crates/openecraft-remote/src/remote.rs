@@ -12,11 +12,13 @@ use openecraft_core::model::Project;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::io::Store;
 use std::sync::{Arc, Mutex};
+use others::{over_steps, OthersSaves};
 
 mod cloudflare;
 mod credentials;
 mod draft;
 pub mod folders;
+mod others;
 mod sign_in;
 pub use draft::{Blocked, Draft, NameError, Refusal};
 use sign_in::{After, SignIn, RestoreFailure};
@@ -417,9 +419,11 @@ impl Remote {
             })
             .unwrap_or_default();
         let base = sh.base.clone();
+        let others = OthersSaves::of(sh, &snapshot, saved);
         let (lost, apply) = sh.update_keeping(snapshot, &relock);
         let before = session.prj.clone();
-        session.sync(apply);
+        let steps = over_steps(session.history.committed(), &apply);
+        session.sync_others(&apply, steps, &|op| others.who(op));
         if !relock.is_empty() {
             self.lock(relock);
         }
@@ -453,9 +457,11 @@ impl Remote {
         let clean = !session.dirty();
         self.rights = opened.rights.clone();
         self.access = None;
+        let others = OthersSaves::of(&old, &opened.snapshot, false);
         let (shared, apply) = old.reopen(opened, &session.prj);
         let before = session.prj.clone();
-        session.sync(apply);
+        let steps = over_steps(session.history.committed(), &apply);
+        session.sync_others(&apply, steps, &|op| others.who(op));
         self.shared = Some(shared);
         let kept = self.keep(&old.base, &before, &session.prj, KeptReason::Changed, time);
         self.unconfirmed = None;

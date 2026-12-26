@@ -1375,7 +1375,9 @@ Not connected	Не підключено
 Not in the single-line diagram	Немає в однолінійній схемі
 Not of the form the reader takes: {}	Не тієї форми, яку приймає читання: {}
 Not reached	Не досягнуто
+Not redone: another program or user changed {} since the undo	Не повторено: інша програма або інший користувач змінили {} після скасування
 Not redone: {} changed {} since the undo	Не повторено: {} змінив {} після скасування
+Not undone: another program or user changed {} since this step	Не скасовано: інша програма або інший користувач змінили {} після цього кроку
 Not undone: {} changed {} since this step	Не скасовано: {} змінив {} після цього кроку
 Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів

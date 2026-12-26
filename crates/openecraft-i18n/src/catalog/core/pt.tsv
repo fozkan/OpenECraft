@@ -1377,7 +1377,9 @@ Not connected	Não conectado
 Not in the single-line diagram	Fora do diagrama unifilar
 Not of the form the reader takes: {}	Não tem a forma que o leitor aceita: {}
 Not reached	Não atingido
+Not redone: another program or user changed {} since the undo	Não refeito: outro programa ou usuário alterou {} desde que foi desfeito
 Not redone: {} changed {} since the undo	Não refeito: {} alterou {} desde que foi desfeito
+Not undone: another program or user changed {} since this step	Não desfeito: outro programa ou usuário alterou {} desde esta etapa
 Not undone: the project no longer holds what this step left	Não desfeito: o projeto não contém mais o que esta etapa deixou
 Not undone: {} changed {} since this step	Não desfeito: {} alterou {} desde esta etapa
 Nothing required	Nada exigido

@@ -1305,7 +1305,9 @@ Not connected	연결되지 않음
 Not in the single-line diagram	단선도에 없음
 Not of the form the reader takes: {}	읽기가 받아들이는 형식이 아닙니다: {}
 Not reached	도달하지 못함
+Not redone: another program or user changed {} since the undo	다시 실행되지 않음: 다른 프로그램 또는 사용자가 실행 취소 이후 {}을(를) 변경했습니다
 Not redone: {} changed {} since the undo	다시 실행되지 않음: {}이(가) 실행 취소 이후 {}을(를) 변경했습니다
+Not undone: another program or user changed {} since this step	실행 취소되지 않음: 다른 프로그램 또는 사용자가 이 단계 이후 {}을(를) 변경했습니다
 Not undone: {} changed {} since this step	실행 취소되지 않음: {}이(가) 이 단계 이후 {}을(를) 변경했습니다
 Nothing required	요구 없음
 Number of NC contacts	b접점 수

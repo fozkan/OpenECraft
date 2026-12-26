@@ -67,7 +67,7 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   (`<name>/<name>.oecp` con un archivo pequeño por página, dispositivo y artículo; se abre
   en el editor de escritorio y se puede mantener bajo control de versiones) junto a
   `<name>.state.json` (revisión, contador de identificadores, quién creó y modificó por
-  última vez el proyecto) en el directorio de datos. Un guardado escribe solo los archivos que han cambiado. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
+  última vez el proyecto, los últimos 50 guardados: quién, cuándo y qué cambiaron) en el directorio de datos. Un guardado escribe solo los archivos que han cambiado. Los archivos de proyecto de versiones anteriores (`<name>.oec`) se convierten en el
   primer inicio y se conservan como `<name>.oec.bak`.
 - **Proyectos de un formato de archivo anterior:** el servidor lee un proyecto así tal como
   está y lo escribe en el formato actual en el primer guardado que lo modifica. Desde
@@ -184,6 +184,12 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   usuario desde esa revisión o no permitidos. Con `strict` no se guarda nada en ese caso
   (`409`). El servidor mantiene en memoria las últimas 16 revisiones por proyecto; un
   guardado desde una revisión más antigua (o sin `base_revision`) guarda solo lo bloqueado.
+- **Deshacer** deshace solo sus propios pasos, también en páginas que haya liberado desde entonces (al hacerlo se
+  solicita el bloqueo como con cualquier cambio). Si otro usuario ha guardado desde entonces un cambio de la misma
+  propiedad, deshacer y rehacer se rechazan y nombran al usuario y la hora; *Inicio › Edición › Deshacer el resto*
+  deshace lo que nadie más ha cambiado del paso. El servidor envía los últimos guardados con el proyecto (`saves`); sin
+  ellos (un servidor anterior o más de 50 guardados desde entonces) el aviso no nombra a ningún usuario. Un proyecto
+  abierto de nuevo desde el servidor empieza sin pasos que deshacer.
 - Cada sesión recibe su propio rango de identificadores de objeto, de modo que los usuarios
   nunca crean el mismo identificador.
 - **Historial de sesiones**: cada sesión terminada (usuario, proyecto, inicio, última

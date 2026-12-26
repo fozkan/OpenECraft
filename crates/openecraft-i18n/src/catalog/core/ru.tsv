@@ -1375,7 +1375,9 @@ Not connected	Не подключён
 Not in the single-line diagram	Нет на однолинейной схеме
 Not of the form the reader takes: {}	Не той формы, которую принимает чтение: {}
 Not reached	Не достигнуто
+Not redone: another program or user changed {} since the undo	Не повторено: другая программа или другой пользователь изменили {} после отмены
 Not redone: {} changed {} since the undo	Не повторено: {} изменил {} после отмены
+Not undone: another program or user changed {} since this step	Не отменено: другая программа или другой пользователь изменили {} после этого шага
 Not undone: the project no longer holds what this step left	Не отменено: проект больше не содержит того, что оставил этот шаг
 Not undone: {} changed {} since this step	Не отменено: {} изменил {} после этого шага
 Nothing required	Ничего не требуется

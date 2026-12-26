@@ -956,3 +956,29 @@ fn copy_symbol_to_project_copies_a_built_in_symbol_and_opens_the_copy() {
     assert!(!app.cmd_enabled(Cmd::CopySymbolToProject));
     assert!(app.cmd_enabled(Cmd::EditSymbol));
 }
+
+#[test]
+fn undo_the_rest_can_be_chosen_once_another_user_changed_a_part_of_the_last_step() {
+    use openecraft_core::engine::{ClientId, Who};
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let second = app.session.prj.pages[1].name.clone();
+    app.session.edit(openecraft_core::engine::Origin::Editor, "rename", |p| {
+        p.pages[0].name = "Mine 1".into();
+        p.pages[1].name = "Mine 2".into();
+    });
+    assert!(app.cmd_enabled(Cmd::Undo) && !app.cmd_enabled(Cmd::UndoRest));
+    let theirs = |p: &openecraft_core::model::Project| {
+        let mut p = p.clone();
+        p.pages.iter_mut().take(1).for_each(|p| p.name = "Theirs".into());
+        p
+    };
+    app.session.sync_others(theirs, theirs, &|_| Some((ClientId(0), Who { author: "Ann".into(), time: String::new() })));
+    app.run(&ctx, Cmd::Undo);
+    assert_eq!(app.session.prj.pages[1].name, "Mine 2", "refused");
+    assert!(app.cmd_enabled(Cmd::UndoRest));
+    app.run(&ctx, Cmd::UndoRest);
+    assert_eq!((app.session.prj.pages[0].name.as_str(), app.session.prj.pages[1].name.as_str()), ("Theirs", second.as_str()));
+    assert!(!app.cmd_enabled(Cmd::UndoRest));
+}

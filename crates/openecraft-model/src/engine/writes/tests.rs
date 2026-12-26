@@ -135,11 +135,15 @@ fn the_history_of_a_solo_session_never_refuses_an_undo() {
 }
 
 #[test]
-fn a_rebase_or_replace_forgets_the_writers() {
+fn a_rebase_moves_the_writers_into_the_steps_and_a_replace_forgets_them() {
     let mut e = Engine::new(project());
     e.apply(rename(&e, A, 1, "A")).unwrap();
     e.apply(rename(&e, B, 1, "B")).unwrap();
+    let conflicts = e.undo_conflicts(A);
     e.rebase(A, Origin::Editor, 0, Clone::clone);
+    assert!(!e.writers.shared());
+    assert_eq!(e.undo_conflicts(A), conflicts);
+    e.replace(A, Origin::Editor, "replace_project", 0, project());
     assert!(e.undo_conflicts(A).is_empty());
 }
 

@@ -1319,7 +1319,9 @@ Not connected	未接続
 Not in the single-line diagram	単線結線図にありません
 Not of the form the reader takes: {}	読み取りが受け付ける形式ではありません: {}
 Not reached	未達
+Not redone: another program or user changed {} since the undo	やり直せません: 別のプログラムまたはユーザーが元に戻した後に {} を変更しました
 Not redone: {} changed {} since the undo	やり直せません: {} が元に戻した後に {} を変更しました
+Not undone: another program or user changed {} since this step	元に戻せません: 別のプログラムまたはユーザーがこの手順の後に {} を変更しました
 Not undone: {} changed {} since this step	元に戻せません: {} がこの手順の後に {} を変更しました
 Nothing required	必要値なし
 Number of NC contacts	b接点の数

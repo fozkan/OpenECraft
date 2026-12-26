@@ -11,7 +11,7 @@ use openecraft_core::store::{cache, fold, layout, replay, ProjectFolderStore, Pr
 use openecraft_core::engine::replay::Conflict;
 use openecraft_api::{Answer, Check, Heard, Plugins, Report, ReportList, Told};
 use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
-use openecraft_core::engine::{EngineError, Object, Op, TypedOp};
+use openecraft_core::engine::{EngineError, Object, Op, Others, TypedOp};
 use openecraft_core::history::History;
 use openecraft_core::model::page_graphics::GraphicsSource;
 use openecraft_core::index::Index;
@@ -1057,7 +1057,9 @@ impl Session {
     /// the project read again, into the project and its undo and redo steps: undo
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        self.rebase(|p| openecraft_core::storage::take_over(p, from, names));
+        let after = |p: &Project| openecraft_core::storage::take_over(p, from, names);
+        // The files do not tell who changed them.
+        self.rebase_over(&after, &after, Some(&|_| Some((openecraft_core::engine::UNKNOWN, Default::default()))));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
         self.mark_saved();
@@ -1072,12 +1074,23 @@ impl Session {
         self.clamp_page();
     }
 
+    /// [`Session::sync`] for changes of others, `now` for the project and `then` for the states of the undo and redo
+    /// steps: the undo of a step is refused where they overwrote it, naming whom `others` tells (roadmap 2.40).
+    pub fn sync_others(&mut self, now: impl Fn(&Project) -> Project, then: impl Fn(&Project) -> Project, others: Others) {
+        self.rebase_over(&now, &then, Some(others));
+        self.clamp_page();
+    }
+
     /// Changes the project and its undo and redo steps by `f` (`History::rebase`). An edit still open
     /// is made again of the typed ops between the new committed project and the project, so that it
     /// fits the committed project it is committed onto.
     fn rebase(&mut self, f: impl Fn(&Project) -> Project) {
+        self.rebase_over(&f, &f, None);
+    }
+
+    fn rebase_over(&mut self, now: &dyn Fn(&Project) -> Project, then: &dyn Fn(&Project) -> Project, others: Option<Others>) {
         self.prj.changed();
-        self.history.rebase(&mut self.prj.project, f);
+        self.history.rebase_over(&mut self.prj.project, now, then, others);
         if !self.prj.open.is_empty() {
             self.prj.open = openecraft_core::engine::diff(self.history.committed(), &self.prj).into_iter().map(Op::Typed).collect();
         }
@@ -1521,7 +1534,7 @@ impl Session {
                         if on_share {
                             local::keep_own_line(&mut self.own_lines, seq, step, &txn);
                         }
-                        recorded.push((seq, txn));
+                        recorded.push((seq, journal.told(txn)));
                     }
                     // A line the journal refuses (a number that is no finite number) is kept by a fold at once.
                     Err(_) => {

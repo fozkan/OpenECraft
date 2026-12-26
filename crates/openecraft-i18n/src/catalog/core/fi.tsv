@@ -1718,7 +1718,9 @@ Not in the file; it is used on pages or in the layout, so it is not deleted	Ei t
 Not in the single-line diagram	Ei yksinapaisessa kaaviossa
 Not of the form the reader takes: {}	Ei lukijan hyväksymässä muodossa: {}
 Not reached	Ei saavutettu
+Not redone: another program or user changed {} since the undo	Ei tehty uudelleen: toinen ohjelma tai käyttäjä muutti kohdetta {} kumoamisen jälkeen
 Not redone: {} changed {} since the undo	Ei tehty uudelleen: {} muutti kohdetta {} kumoamisen jälkeen
+Not undone: another program or user changed {} since this step	Ei kumottu: toinen ohjelma tai käyttäjä muutti kohdetta {} tämän vaiheen jälkeen
 Not undone: the project no longer holds what this step left	Ei kumottu: projekti ei enää sisällä sitä, minkä tämä vaihe jätti
 Not undone: {} changed {} since this step	Ei kumottu: {} muutti kohdetta {} tämän vaiheen jälkeen
 Nothing required	Ei vaadittu

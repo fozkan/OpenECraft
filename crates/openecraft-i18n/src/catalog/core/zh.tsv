@@ -1297,7 +1297,9 @@ Not connected	未连接
 Not in the single-line diagram	不在单线图中
 Not of the form the reader takes: {}	不是读取器接受的形式：{}
 Not reached	未达到
+Not redone: another program or user changed {} since the undo	未重做：其他程序或用户在撤销之后更改了 {}
 Not redone: {} changed {} since the undo	未重做：{} 在撤销之后更改了 {}
+Not undone: another program or user changed {} since this step	未撤销：其他程序或用户在此步骤之后更改了 {}
 Not undone: {} changed {} since this step	未撤销：{} 在此步骤之后更改了 {}
 Nothing required	无要求
 Number of NC contacts	常闭触点数

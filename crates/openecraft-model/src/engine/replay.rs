@@ -8,6 +8,8 @@
 //! the op that would take the line's value ([`Conflict::ours`]), and the project keeps its
 //! own there. Replaying a line twice therefore gives the same project.
 
+use std::collections::{HashMap, HashSet};
+
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value as Json;
@@ -118,6 +120,83 @@ fn sides(p: &Project, op: &TypedOp) -> (Option<Json>, Option<Json>) {
         TypedOp::SwitchOption { option, after, .. } => (p.model_options.get(option).map(|o| Json::from(o.active)), Some(Json::from(*after))),
         TypedOp::Record { id, after, .. } => (p.records.get(id).and_then(json), after.as_ref().and_then(json)),
     }
+}
+
+/// Whether the target of `op` differs between `a` and `b`.
+pub fn differs(op: &TypedOp, a: &Project, b: &Project) -> bool {
+    sides(a, op).0 != sides(b, op).0
+}
+
+/// Whether what a step changed of the target of `op`, from its state `was[0]` to `was[1]`, is still all changed from
+/// `is[0]` to `is[1]`, the states with the changes of others in them; an object made or deleted must be the same.
+/// The identifiers only in use follow the pages and devices: a change of them is none of the step.
+pub(super) fn still_changes(op: &TypedOp, was: [&Project; 2], is: [&Project; 2]) -> bool {
+    let [from, to] = was.map(|p| sides(p, op).0);
+    let now = is.map(|p| sides(p, op).0);
+    if from.is_none() || to.is_none() {
+        return [from, to] == now;
+    }
+    let structures = matches!(op, TypedOp::SetField { after, .. } if after.name() == "structures");
+    let paths = |mut states: [Option<Json>; 2]| {
+        if structures {
+            let segments = states.iter_mut().flatten().filter_map(|v| v.get_mut("segments")?.as_array_mut());
+            segments.for_each(|rows| rows.retain(|row| row.get("defined") == Some(&Json::Bool(true))));
+        }
+        let mut out = Vec::new();
+        changed_paths(states[0].as_ref(), states[1].as_ref(), "", &mut out);
+        out
+    };
+    let after: HashSet<String> = paths(now).into_iter().collect();
+    paths([from, to]).iter().all(|p| after.contains(p))
+}
+
+/// The paths of the values that differ between `a` and `b`, as [`merge_json`] parts them with the rows of lists.
+fn changed_paths(a: Option<&Json>, b: Option<&Json>, path: &str, out: &mut Vec<String>) {
+    match (a, b) {
+        _ if a == b => {}
+        (Some(Json::Object(x)), Some(Json::Object(y))) => {
+            let keys: std::collections::BTreeSet<&String> = x.keys().chain(y.keys()).collect();
+            keys.into_iter().for_each(|key| changed_paths(x.get(key), y.get(key), &format!("{path}/{}", path_key(key)), out));
+        }
+        _ => match (rows_of(a), rows_of(b)) {
+            // The rows that came or went have a path each: a list that comes with its first row or goes with its last is one too.
+            (Some(x), Some(y)) => {
+                if !same_order(&x, &y) {
+                    out.push(format!("{path}/~order"));
+                }
+                let (x, y) = (by_key(&x), by_key(&y));
+                let keys: std::collections::BTreeSet<&str> = x.keys().chain(y.keys()).copied().collect();
+                keys.into_iter().for_each(|key| changed_paths(x.get(key).copied(), y.get(key).copied(), &format!("{path}/{}", path_key(key)), out));
+            }
+            _ => out.push(path.to_string()),
+        },
+    }
+}
+
+/// The rows of a list by what identifies each.
+type Rows<'a> = Vec<(String, &'a Json)>;
+
+/// The rows of a list by their id, a value of a property by its object, property and index; none when a row has
+/// neither or two have the same. No list is one without rows.
+fn rows_of(list: Option<&Json>) -> Option<Rows<'_>> {
+    let Some(list) = list else { return Some(Vec::new()) };
+    let mut seen = HashSet::new();
+    let key = |row: &Json| match row.get("id") {
+        Some(Json::Number(n)) => Some(n.to_string()),
+        Some(Json::String(s)) => Some(s.clone()),
+        _ => Some(format!("{}.{}.{}", row.get("object")?, row.get("prop")?, row.get("index").and_then(Json::as_u64).unwrap_or(0))),
+    };
+    list.as_array()?.iter().map(|row| key(row).filter(|key| seen.insert(key.clone())).map(|key| (key, row))).collect()
+}
+
+fn by_key<'a>(rows: &'a Rows) -> HashMap<&'a str, &'a Json> {
+    rows.iter().map(|(key, row)| (key.as_str(), *row)).collect()
+}
+
+/// Whether the rows both lists hold are in the same order.
+fn same_order(a: &Rows, b: &Rows) -> bool {
+    let (in_a, in_b) = (by_key(a), by_key(b));
+    a.iter().filter(|(key, _)| in_b.contains_key(key.as_str())).map(|(key, _)| key).eq(b.iter().filter(|(key, _)| in_a.contains_key(key.as_str())).map(|(key, _)| key))
 }
 
 /// A value of a property as JSON without the name of its kind (`{"text": "A"}` is `"A"`).
@@ -232,7 +311,8 @@ pub fn replay(p: &mut Project, line: &Line, report: &mut Report) {
 
 /// Replays `line`, a change of others, over `p` where the line's values win: the op of a
 /// conflict ([`Conflict::ours`]) is put at once, before the next op of the line is checked
-/// (the conflict is reported all the same, the op counted applied).
+/// (the conflict is reported all the same, the op counted applied). Of a list only the rows the
+/// line changed are put.
 pub fn replay_theirs(p: &mut Project, line: &Line, report: &mut Report) {
     replay_with(p, line, report, true);
 }
@@ -261,7 +341,7 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
         let mut outcome = replay_op(p, by_tag);
         if !theirs && matches!(outcome, Outcome::Conflict(..)) {
             // The properties only the line changed are put: the conflict is about the others.
-            if let Some(rest) = beside_conflict(p, by_tag).filter(|rest| rest.apply(p).is_ok()) {
+            if let Some(rest) = beside_conflict(p, by_tag, false).filter(|rest| rest.apply(p).is_ok()) {
                 report.merged += 1;
                 done.push(Op::Typed(rest));
                 outcome = replay_op(p, by_tag);
@@ -281,6 +361,7 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
                 done.push(Op::Typed(op));
             }
             Outcome::Conflict(target, property, ours) => {
+                let ours = if theirs { beside_conflict(p, by_tag, true).or(ours) } else { ours };
                 if let Some(op) = ours.as_ref().filter(|_| theirs) {
                     if op.apply(p).is_ok() {
                         report.applied += 1;
@@ -372,23 +453,24 @@ fn in_names_of(p: &Project, op: &TypedOp) -> Result<TypedOp, u64> {
 
 /// Of a line's op in conflict with `p`, what it changes beside the conflict: the op that puts
 /// the properties only the line changed, over `p` as it is; none when there is nothing to put.
-fn beside_conflict(p: &Project, op: &TypedOp) -> Option<TypedOp> {
+/// `theirs`: the op that puts all the line changed, of a list the rows it changed.
+fn beside_conflict(p: &Project, op: &TypedOp, theirs: bool) -> Option<TypedOp> {
     match op {
         TypedOp::Update { object, page, before, after } => {
             let (_, now) = find(p, *object)?;
-            let rest = merge_beside(before, after, &now).filter(|rest| *rest != now)?;
+            let rest = merge_beside(before, after, &now, theirs).filter(|rest| theirs || *rest != now)?;
             Some(TypedOp::Update { object: *object, page: *page, before: now, after: rest })
         }
         TypedOp::Device { tag, id, before: Some(before), after: Some(after) } => {
             let now = p.devices.get(tag)?.clone();
-            let rest = merge_beside(&**before, &**after, &now).filter(|rest| *rest != now)?;
+            let rest = merge_beside(&**before, &**after, &now, theirs).filter(|rest| theirs || *rest != now)?;
             Some(TypedOp::Device { tag: tag.clone(), id: *id, before: Some(Box::new(now)), after: Some(Box::new(rest)) })
         }
         // The content they parked is put already.
         TypedOp::SetField { before, after } if parks(before) || parks(after) => None,
         TypedOp::SetField { before, after } if before.name() == after.name() && !op.is_whole_objects() => {
             let now = before.current(p);
-            let rest = merge_beside(&**before, &**after, &now).filter(|rest| !rest.same(&now))?;
+            let rest = merge_beside(&**before, &**after, &now, theirs).filter(|rest| theirs || !rest.same(&now))?;
             Some(TypedOp::SetField { before: std::sync::Arc::new(now), after: std::sync::Arc::new(rest) })
         }
         _ => None,
@@ -737,7 +819,7 @@ pub fn merge<T: Serialize + DeserializeOwned>(before: &T, after: &T, now: &T) ->
     let json = |v: &T| serde_json::to_value(v).ok();
     let (Some(b), Some(a), Some(n)) = (json(before), json(after), json(now)) else { return Err((vec![String::new()], None)) };
     let mut paths = Vec::new();
-    let (theirs, ours) = merge_json(Some(&b), Some(&a), Some(&n), "", &mut paths);
+    let (theirs, ours) = merge_json(Some(&b), Some(&a), Some(&n), "", &mut paths, false);
     let read = |v: Option<Json>| v.and_then(|v| serde_json::from_value::<T>(v).ok());
     if paths.is_empty() {
         return read(theirs).ok_or_else(|| (vec![String::new()], None));
@@ -746,15 +828,16 @@ pub fn merge<T: Serialize + DeserializeOwned>(before: &T, after: &T, now: &T) ->
 }
 
 /// [`merge`] where the two conflict: `now` with the changes of the properties only the line
-/// changed; none when it does not read back.
-fn merge_beside<T: Serialize + DeserializeOwned>(before: &T, after: &T, now: &T) -> Option<T> {
-    let (theirs, _) = merge_json(Some(&json(before)?), Some(&json(after)?), Some(&json(now)?), "", &mut Vec::new());
-    serde_json::from_value(theirs?).ok()
+/// changed, with `theirs` those of all it changed and the rows of lists merged one by one; none
+/// when it does not read back.
+fn merge_beside<T: Serialize + DeserializeOwned>(before: &T, after: &T, now: &T, theirs: bool) -> Option<T> {
+    let (kept, ours) = merge_json(Some(&json(before)?), Some(&json(after)?), Some(&json(now)?), "", &mut Vec::new(), theirs);
+    serde_json::from_value(if theirs { ours } else { kept }?).ok()
 }
 
 /// The merged value where both changed a property, once with the project's value there and
-/// once with the line's; `None`: no such key.
-fn merge_json(b: Option<&Json>, a: Option<&Json>, n: Option<&Json>, path: &str, paths: &mut Vec<String>) -> (Option<Json>, Option<Json>) {
+/// once with the line's; `None`: no such key. `rows`: lists are merged row by row ([`merge_rows`]).
+fn merge_json(b: Option<&Json>, a: Option<&Json>, n: Option<&Json>, path: &str, paths: &mut Vec<String>, rows: bool) -> (Option<Json>, Option<Json>) {
     if a == b || a == n {
         return (n.cloned(), n.cloned());
     }
@@ -767,7 +850,7 @@ fn merge_json(b: Option<&Json>, a: Option<&Json>, n: Option<&Json>, path: &str, 
         keys.sort();
         keys.dedup();
         for key in keys {
-            let (t, o) = merge_json(b.get(key), a.get(key), n.get(key), &format!("{path}/{}", path_key(key)), paths);
+            let (t, o) = merge_json(b.get(key), a.get(key), n.get(key), &format!("{path}/{}", path_key(key)), paths, rows);
             if let Some(t) = t {
                 theirs.insert(key.clone(), t);
             }
@@ -777,8 +860,54 @@ fn merge_json(b: Option<&Json>, a: Option<&Json>, n: Option<&Json>, path: &str, 
         }
         return (Some(Json::Object(theirs)), Some(Json::Object(ours)));
     }
+    if let (true, Some(b), Some(a), Some(n)) = (rows, rows_of(b), rows_of(a), rows_of(n)) {
+        let merged = Some(Json::Array(merge_rows(&b, &a, &n)));
+        return (merged.clone(), merged);
+    }
     paths.push(path.to_string());
     (n.cloned(), a.cloned())
+}
+
+/// The rows of `n`, the project's list, with those the line changed from `b` to `a` as the line has them. The order is
+/// the project's, the line's where the line moved rows; a row under another one (`parent`) brings that along.
+fn merge_rows(b: &Rows, a: &Rows, n: &Rows) -> Vec<Json> {
+    let (first, second) = if same_order(b, a) { (n, a) } else { (a, n) };
+    let (in_b, in_a, in_n, in_first) = (by_key(b), by_key(a), by_key(n), by_key(first));
+    // The rows only the second list has, by the row of the first they follow.
+    let mut follow: HashMap<Option<&str>, Vec<&str>> = HashMap::new();
+    let mut last = None;
+    for (key, _) in second {
+        if in_first.contains_key(key.as_str()) {
+            last = Some(key.as_str());
+        } else {
+            follow.entry(last).or_default().push(key);
+        }
+    }
+    let mut keys = follow.remove(&None).unwrap_or_default();
+    for (key, _) in first {
+        keys.push(key);
+        keys.extend(follow.remove(&Some(key.as_str())).unwrap_or_default());
+    }
+    let get = |rows: &HashMap<&str, &Json>, key: &str| rows.get(key).copied().cloned();
+    let mut held = HashSet::new();
+    let mut out: Vec<Json> = Vec::new();
+    for key in keys {
+        let row = merge_json(in_b.get(key).copied(), in_a.get(key).copied(), in_n.get(key).copied(), "", &mut Vec::new(), true).1;
+        if let Some(row) = row {
+            held.insert(key.to_string());
+            out.push(row);
+        }
+    }
+    let mut i = 0;
+    while let Some(row) = out.get(i) {
+        let above = row.get("parent").and_then(Json::as_u64).map(|id| id.to_string()).filter(|id| !held.contains(id));
+        if let Some((id, row)) = above.and_then(|id| get(&in_a, &id).or_else(|| get(&in_n, &id)).map(|row| (id, row))) {
+            held.insert(id);
+            out.push(row);
+        }
+        i += 1;
+    }
+    out
 }
 
 #[cfg(test)]

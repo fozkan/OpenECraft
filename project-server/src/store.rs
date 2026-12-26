@@ -8,7 +8,7 @@
 
 use crate::backup;
 use crate::folders::{self as tree, Folders};
-use openecraft_core::collab::{name_key, stored_name, CopySource, ProjectMeta, ID_BLOCK};
+use openecraft_core::collab::{changes, name_key, stored_name, CopySource, ProjectMeta, Saved, ID_BLOCK};
 use openecraft_core::model::{FileFormat, Project, NEWEST_FORMAT};
 use openecraft_core::store::{FolderStore, Loaded, ProjectStore, Tracked};
 use openecraft_core::storage::INDEX_EXT;
@@ -22,6 +22,8 @@ const OLD_EXT: &str = "oec";
 const STATE_EXT: &str = "state.json";
 /// Earlier revisions kept per project (in memory) to find what a save changed.
 pub const KEPT_REVISIONS: usize = 16;
+/// Saves kept per project (in its state file), to tell clients who changed what since they last asked.
+const KEPT_SAVES: usize = 50;
 
 #[derive(Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -34,6 +36,8 @@ pub(crate) struct State {
     /// The project it was copied from.
     #[serde(skip_serializing_if = "Option::is_none")]
     copied_from: Option<CopySource>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    saves: Vec<Saved>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +54,8 @@ pub struct Entry {
     /// The file format of its files on disk: a folder of an older format is read as it is and
     /// upgraded by the first save, until then older than [`Project::file_format`].
     pub format: FileFormat,
+    /// The last saves that changed it, oldest first.
+    pub saves: Vec<Saved>,
 }
 
 pub struct Store {
@@ -152,7 +158,7 @@ impl Store {
             let next_id = state.next_id.max(project.next_id);
             // The project files no longer hold the counter: the state file does.
             project.next_id = next_id;
-            projects.insert(name, Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from, format });
+            projects.insert(name, Entry { project, revision: state.revision.max(1), next_id, meta: state.meta, copied_from: state.copied_from, format, saves: state.saves });
         }
         let folders: Folders = match std::fs::read_to_string(dir.join(tree::FILE)) {
             Ok(text) => serde_json::from_str(&text).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {e}", dir.join(tree::FILE).display())))?,
@@ -243,7 +249,7 @@ impl Store {
         }
         project.normalize();
         let (next_id, format) = (project.next_id, project.file_format());
-        let result = self.put(name, Entry { project, revision: 1, next_id, meta: ProjectMeta::created(user, now), copied_from: from, format });
+        let result = self.put(name, Entry { project, revision: 1, next_id, meta: ProjectMeta::created(user, now), copied_from: from, format, saves: Vec::new() });
         if result.is_err() {
             self.tracked.remove(name);
             if let Some(dir) = &self.dir {
@@ -271,8 +277,11 @@ impl Store {
         let mut meta = old.meta.clone();
         meta.changed(user, now);
         let format = project.format;
-        let entry = Entry { project, revision: old.revision + 1, next_id: old.next_id, meta, copied_from: old.copied_from.clone(), format };
-        let revision = entry.revision;
+        let revision = old.revision + 1;
+        let mut saves = old.saves.clone();
+        saves.push(Saved { revision, user: user.into(), at: now, targets: changes(&old.project, &project).into_iter().collect() });
+        saves.drain(..saves.len().saturating_sub(KEPT_SAVES));
+        let entry = Entry { project, revision, next_id: old.next_id, meta, copied_from: old.copied_from.clone(), format, saves };
         self.put(name, entry)?;
         let past = self.past.entry(name.to_string()).or_default();
         past.push_back(before);
@@ -333,7 +342,7 @@ impl Store {
 
 /// Writes the state file of the project `name` of `entry`.
 fn write_state(dir: &Path, name: &str, entry: &Entry) -> io::Result<()> {
-    let state = State { revision: entry.revision, next_id: entry.next_id, meta: entry.meta.clone(), copied_from: entry.copied_from.clone() };
+    let state = State { revision: entry.revision, next_id: entry.next_id, meta: entry.meta.clone(), copied_from: entry.copied_from.clone(), saves: entry.saves.clone() };
     write(&state_file(dir, name), &serde_json::to_string_pretty(&state).map_err(io::Error::other)?)
 }
 

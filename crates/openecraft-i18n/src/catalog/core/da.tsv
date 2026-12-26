@@ -1377,7 +1377,9 @@ Not connected	Ikke tilsluttet
 Not in the single-line diagram	Ikke i enstregsdiagrammet
 Not of the form the reader takes: {}	Ikke i den form, som læseren tager imod: {}
 Not reached	Ikke nået
+Not redone: another program or user changed {} since the undo	Ikke gentaget: et andet program eller en anden bruger har ændret {} siden fortrydelsen
 Not redone: {} changed {} since the undo	Ikke gentaget: {} har ændret {} siden fortrydelsen
+Not undone: another program or user changed {} since this step	Ikke fortrudt: et andet program eller en anden bruger har ændret {} siden dette trin
 Not undone: {} changed {} since this step	Ikke fortrudt: {} har ændret {} siden dette trin
 Nothing required	Intet krævet
 Number of NC contacts	Antal brydekontakter

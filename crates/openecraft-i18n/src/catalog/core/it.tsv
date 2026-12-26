@@ -1377,7 +1377,9 @@ Not connected	Non collegato
 Not in the single-line diagram	Non nello schema unifilare
 Not of the form the reader takes: {}	Non ha la forma che il lettore accetta: {}
 Not reached	Non raggiunto
+Not redone: another program or user changed {} since the undo	Non ripristinato: un altro programma o utente ha modificato {} dopo l'annullamento
 Not redone: {} changed {} since the undo	Non ripristinato: {} ha modificato {} dopo l'annullamento
+Not undone: another program or user changed {} since this step	Non annullato: un altro programma o utente ha modificato {} dopo questo passo
 Not undone: the project no longer holds what this step left	Non annullato: il progetto non contiene più ciò che questo passo ha lasciato
 Not undone: {} changed {} since this step	Non annullato: {} ha modificato {} dopo questo passo
 Nothing required	Nulla di richiesto

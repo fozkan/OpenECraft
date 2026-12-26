@@ -1377,7 +1377,9 @@ Not connected	Inte ansluten
 Not in the single-line diagram	Inte i enlinjeschemat
 Not of the form the reader takes: {}	Inte i den form som läsaren tar emot: {}
 Not reached	Ej uppnådd
+Not redone: another program or user changed {} since the undo	Inte gjort om: ett annat program eller en annan användare har ändrat {} sedan ångringen
 Not redone: {} changed {} since the undo	Inte gjort om: {} har ändrat {} sedan ångringen
+Not undone: another program or user changed {} since this step	Inte ångrat: ett annat program eller en annan användare har ändrat {} sedan detta steg
 Not undone: {} changed {} since this step	Inte ångrat: {} har ändrat {} sedan detta steg
 Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter

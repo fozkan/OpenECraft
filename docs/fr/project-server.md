@@ -68,7 +68,7 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   (`<name>/<name>.oecp` avec un petit fichier par page, appareil et article ; il s'ouvre
   dans l'éditeur de bureau et peut être placé sous gestion de versions) à côté de
   `<name>.state.json` (révision, compteur d'identifiants, qui a créé et modifié en dernier
-  le projet) dans le répertoire de données. Un enregistrement n'écrit que les fichiers qui ont changé. Les fichiers de projet de versions antérieures (`<name>.oec`) sont convertis au
+  le projet, les 50 derniers enregistrements : qui, quand et ce qu'ils ont modifié) dans le répertoire de données. Un enregistrement n'écrit que les fichiers qui ont changé. Les fichiers de projet de versions antérieures (`<name>.oec`) sont convertis au
   premier démarrage et conservés comme `<name>.oec.bak`.
 - **Projets d'un ancien format de fichier :** le serveur lit un tel projet tel quel et
   l'écrit dans le format actuel au premier enregistrement qui le modifie. Dès lors, les
@@ -194,6 +194,12 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   (`409`). Le serveur garde en mémoire les 16 dernières révisions par projet ; un
   enregistrement à partir d'une révision plus ancienne (ou sans `base_revision`)
   n'enregistre que ce qui est verrouillé.
+- **Annuler** n'annule que vos propres étapes, aussi sur les pages que vous avez libérées depuis (le verrou est alors
+  demandé comme pour toute modification). Si un autre utilisateur a enregistré depuis une modification de la même
+  propriété, l'annulation et le rétablissement sont refusés et nomment l'utilisateur et l'heure ;
+  *Accueil › Édition › Annuler le reste* annule ce que personne d'autre n'a modifié dans l'étape. Le serveur envoie les
+  derniers enregistrements avec le projet (`saves`) ; sans eux (un serveur plus ancien ou plus de 50 enregistrements
+  depuis), le message ne nomme aucun utilisateur. Un projet rouvert depuis le serveur commence sans étapes à annuler.
 - Chaque session reçoit sa propre plage d'identifiants d'objets, de sorte que les
   utilisateurs ne créent jamais le même identifiant.
 - **Historique des sessions** : chaque session terminée (utilisateur, projet, début,

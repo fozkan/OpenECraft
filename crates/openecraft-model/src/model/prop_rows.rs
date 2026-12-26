@@ -175,6 +175,12 @@ impl PropRows {
         self.rows.iter().any(|(k, c)| !live(k.0) && !matches!(c, Cell::Raw(_)) && known(k.1))
     }
 
+    /// The objects whose rows differ between this and `other`.
+    pub fn changed_objects(&self, other: &PropRows) -> std::collections::BTreeSet<ObjectId> {
+        let lacks = |a: &PropRows, b: &PropRows| a.rows.iter().filter(|(k, c)| b.rows.get(k) != Some(c)).map(|(k, _)| k.0).collect::<Vec<_>>();
+        lacks(self, other).into_iter().chain(lacks(other, self)).collect()
+    }
+
     /// The rows of the objects `pick` selects.
     pub fn extract(&self, pick: impl Fn(ObjectId) -> bool) -> PropRows {
         PropRows { rows: self.rows.iter().filter(|(k, _)| pick(k.0)).map(|(k, c)| (*k, c.clone())).collect(), stray: Vec::new() }

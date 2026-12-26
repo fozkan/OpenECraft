@@ -419,7 +419,7 @@ impl Server {
 
     fn snapshot(&self, name: &str, own: Option<&str>) -> Result<Snapshot> {
         let entry = self.store.get(name).ok_or_else(|| not_found(name))?;
-        Ok(Snapshot { revision: entry.revision, project: entry.project.clone(), locks: redact(self.sessions.locks(name), own), ignored: Vec::new() })
+        Ok(Snapshot { revision: entry.revision, project: entry.project.clone(), locks: redact(self.sessions.locks(name), own), ignored: Vec::new(), saves: entry.saves.clone() })
     }
 
     fn status(&self, name: &str, own: Option<&str>) -> Result<Status> {

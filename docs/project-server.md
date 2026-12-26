@@ -63,7 +63,7 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
 - Each project is stored as a split project in a folder of its own
   (`<name>/<name>.oecp` with one small file per page, device and part; it opens in the
   desktop editor and can be kept under version control) next to `<name>.state.json`
-  (revision, id counter, who created and last changed the project) in the data
+  (revision, id counter, who created and last changed the project, the last 50 saves: who, when and what they changed) in the data
   directory. A save writes only the files that changed. Project files of earlier versions (`<name>.oec`) are converted at the
   first start and kept as `<name>.oec.bak`.
 - **Projects of an older file format:** the server reads such a project as it is and writes
@@ -172,6 +172,11 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   not allowed. With `strict` nothing is saved in that case (`409`). The server keeps
   the last 16 revisions per project in memory; a save from an older revision (or
   without `base_revision`) saves only what is locked.
+- **Undo** takes back only your own steps, also on pages you have released since (the undo requests the lock like
+  any change). When another user has saved a change of the same property since, undo and redo are refused and name the
+  user and the time; *Home › Edit › Undo the rest* takes back what of the step nobody else changed. The server sends
+  the last saves with the project (`saves`); without them (an older server, or more than 50 saves since) the notice
+  names no user. A project opened again from the server starts without undo steps.
 - Each session gets its own range of object ids, so users never create the same id.
 - **Session history**: every ended session (user, project, start, last activity, end,
   saves, how it ended) is appended to `sessions.jsonl` in the data directory, one JSON

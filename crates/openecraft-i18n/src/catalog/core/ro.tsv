@@ -1376,7 +1376,9 @@ Not connected	Neconectat
 Not in the single-line diagram	Nu este în schema monofilară
 Not of the form the reader takes: {}	Nu are forma pe care o acceptă cititorul: {}
 Not reached	Neatins
+Not redone: another program or user changed {} since the undo	Nu s-a refăcut: alt program sau utilizator a modificat {} după anulare
 Not redone: {} changed {} since the undo	Nu s-a refăcut: {} a modificat {} după anulare
+Not undone: another program or user changed {} since this step	Nu s-a anulat: alt program sau utilizator a modificat {} după acest pas
 Not undone: {} changed {} since this step	Nu s-a anulat: {} a modificat {} după acest pas
 Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ

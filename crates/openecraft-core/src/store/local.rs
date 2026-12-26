@@ -174,6 +174,7 @@ pub(crate) fn program_number(fs: &dyn FileSystem) -> u32 {
 /// What a client asks the host.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)] // One at a time, written out at once.
 pub enum Request {
     /// Fold the journal into the files now (before a client reads them, before a commit of git).
     Fold,

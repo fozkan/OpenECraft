@@ -217,7 +217,7 @@ impl Session {
             // A line of whole fields holds their names only: the files take their values at once.
             refused |= txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects()));
             match hosting.journal.record(&txn) {
-                Ok(seq) => recorded.push((seq, txn)),
+                Ok(seq) => recorded.push((seq, hosting.journal.told(txn))),
                 // Kept by a fold at once.
                 Err(_) => refused = true,
             }

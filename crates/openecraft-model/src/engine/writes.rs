@@ -1,8 +1,9 @@
 //! Who wrote what (roadmap 2.40, AG-23 in `docs/architecture/operations.md`): the writes of every
 //! client not undone since the last rebase or replace, per target in their order. A step of a client
 //! cannot be undone when another client wrote a property it wrote later: undo would take back the
-//! other's change too. Kept in memory; a reopened folder seeds it from its history (roadmap 3.15,
-//! [`super::resume`]), whose writes name their author and time ([`Who`]).
+//! other's change too. Only a cache of the session: a reopened folder seeds it from its history
+//! (roadmap 3.15, [`super::resume`]), whose writes name their author and time ([`Who`]), and a rebase
+//! moves what it knows into the steps ([`Txn::overwritten`]).
 
 use std::collections::HashMap;
 use std::fmt;
@@ -13,7 +14,7 @@ use crate::model::Project;
 
 use super::object::{PropRef, TypedOp};
 use super::op::Op;
-use super::resume::{Who, ELSEWHERE};
+use super::resume::{Who, ELSEWHERE, UNKNOWN};
 use super::txn::{ClientId, Txn};
 
 /// What an operation writes, as far as undo goes.
@@ -114,8 +115,16 @@ fn txn_writes(txn: &Txn) -> impl Iterator<Item = Write> + '_ {
 }
 
 /// Whether two writes of one target meet: one of them writes it whole, or both the same property.
-fn meets(a: Option<PropRef>, b: Option<PropRef>) -> bool {
+pub(super) fn meets(a: Option<PropRef>, b: Option<PropRef>) -> bool {
     a.is_none() || b.is_none() || a == b
+}
+
+/// Adds `c` to `out`, once per client and property: the latest write of a client names it.
+pub(super) fn note(out: &mut Vec<Conflict>, c: Conflict) {
+    match out.iter_mut().find(|o| (&o.target, o.prop, o.by) == (&c.target, c.prop, c.by)) {
+        Some(o) => o.who = c.who,
+        None => out.push(c),
+    }
 }
 
 /// A write noted: its client, property, number and where in `Writers::whos` its author is.
@@ -197,6 +206,11 @@ impl Writers {
         self.find(txn.client, txn_writes(txn), Some(since))
     }
 
+    /// [`Writers::redo_conflicts`] of one op of a step of `client`.
+    pub fn op_redo_conflicts(&self, client: ClientId, op: &Op, since: u64) -> Vec<Conflict> {
+        self.find(client, writes(op).into_iter(), Some(since))
+    }
+
     /// The number of the last write noted: what came after it is newer.
     pub fn mark(&self) -> u64 {
         self.n
@@ -215,12 +229,7 @@ impl Writers {
                     continue;
                 }
                 let who = at.and_then(|i| self.whos.get(i as usize)).cloned();
-                let c = Conflict { target: w.target.clone(), prop: prop.or(w.prop), by, who };
-                match out.iter_mut().find(|o| (&o.target, o.prop, o.by) == (&c.target, c.prop, c.by)) {
-                    // The latest write of a client names it.
-                    Some(o) => o.who = c.who,
-                    None => out.push(c),
-                }
+                note(&mut out, Conflict { target: w.target.clone(), prop: prop.or(w.prop), by, who });
             }
         }
         out
@@ -238,12 +247,22 @@ impl Writers {
 /// of `prj` where it knows the client).
 pub fn notice(conflicts: &[Conflict], prj: &Project) -> String {
     use openecraft_base::error_kind::{coded, ErrorKind};
-    let (who, what) = names(conflicts, prj);
-    coded(ErrorKind::Locked, tr_fmt!("Not undone: {} changed {} since this step", who, what))
+    let unnamed = |what| tr_fmt!("Not undone: another program or user changed {} since this step", what);
+    coded(ErrorKind::Locked, sentences(conflicts, prj, |who, what| tr_fmt!("Not undone: {} changed {} since this step", who, what), unnamed))
 }
 
-/// Who wrote and what, each as a list.
-fn names(conflicts: &[Conflict], prj: &Project) -> (String, String) {
+/// The changes of those with a name or number told by `named`, the others by `unnamed`: a sentence each.
+fn sentences(conflicts: &[Conflict], prj: &Project, named: impl Fn(String, String) -> String, unnamed: impl Fn(String) -> String) -> String {
+    let has_name = |c: &&Conflict| c.by != UNKNOWN || c.who.as_ref().is_some_and(|w| !w.author.is_empty());
+    let (known, unknown): (Vec<&Conflict>, Vec<&Conflict>) = conflicts.iter().partition(has_name);
+    let what = |list: &[&Conflict]| list.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ");
+    let known = (!known.is_empty()).then(|| named(names(&known, prj), what(&known)));
+    let unknown = (!unknown.is_empty()).then(|| unnamed(what(&unknown)));
+    known.into_iter().chain(unknown).collect::<Vec<_>>().join("\n")
+}
+
+/// Who wrote, as a list.
+fn names(conflicts: &[&Conflict], prj: &Project) -> String {
     let mut who: Vec<String> = Vec::new();
     for c in conflicts {
         let number = c.by.0 % ELSEWHERE;
@@ -261,15 +280,14 @@ fn names(conflicts: &[Conflict], prj: &Project) -> (String, String) {
             who.push(name);
         }
     }
-    let what = conflicts.iter().map(ToString::to_string).collect::<Vec<_>>().join(", ");
-    (who.join(", "), what)
+    who.join(", ")
 }
 
 /// The notice of a redo refused for `conflicts`: written by others since the undo.
 pub fn redo_notice(conflicts: &[Conflict], prj: &Project) -> String {
     use openecraft_base::error_kind::{coded, ErrorKind};
-    let (who, what) = names(conflicts, prj);
-    coded(ErrorKind::Locked, tr_fmt!("Not redone: {} changed {} since the undo", who, what))
+    let unnamed = |what| tr_fmt!("Not redone: another program or user changed {} since the undo", what);
+    coded(ErrorKind::Locked, sentences(conflicts, prj, |who, what| tr_fmt!("Not redone: {} changed {} since the undo", who, what), unnamed))
 }
 
 #[cfg(test)]

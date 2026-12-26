@@ -336,6 +336,22 @@ pub struct Snapshot {
     /// may not change them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<Target>,
+    /// The last saves up to `revision`, oldest first; nothing from older servers.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub saves: Vec<Saved>,
+}
+
+/// A save that changed a shared project, as the server saw it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Saved {
+    /// The revision it made.
+    pub revision: u64,
+    pub user: String,
+    /// Seconds since 1970 (UTC).
+    pub at: u64,
+    /// What it changed ([`changes`]).
+    pub targets: Vec<Target>,
 }
 
 /// Answer to opening a project: a new session with its id range.

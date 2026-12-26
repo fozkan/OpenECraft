@@ -987,7 +987,9 @@ impl Session {
         self.take_drawings(None);
         if let Some((names, disk, tracked)) = foreign {
             if let (Some(history), Some(prj)) = (&mut self.history, &mut self.project) {
-                history.rebase(prj, |p| openecraft_core::storage::take_over(p, &disk, &names));
+                let after = |p: &Project| openecraft_core::storage::take_over(p, &disk, &names);
+                // The files do not tell who changed them.
+                history.rebase_over(prj, &after, &after, Some(&|_| Some((engine::UNKNOWN, Default::default()))));
             }
             self.tracked = tracked;
             self.saved = self.project.clone();

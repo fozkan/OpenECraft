@@ -111,6 +111,33 @@ opening finds beyond that, and no program of the folder wrote, came after the la
 refuses the undo of a property both sides changed and allows the others. A step made after a pull while the folder stayed
 open counts as made before it, and a new clone knows everything it starts with.
 
+<a id="undo-over-a-sync"></a>
+### Undo over a sync
+
+`Writers` is only the cache of an open session. A sync (`Engine::rebase_over`: a newer state of the project server, the
+host's lines at a guest, files another program changed) moves what it knows into the steps before it forgets it, and
+compares what the others changed with each step: an op whose target, property and changed paths they overwrote leaves the
+step and is noted in it with who made the change (`Txn::overwritten`). The undo or redo of such a step is refused as in
+step 4, *undo the rest* takes the ops left, and a step of which nothing is left gives its notice once and leaves the
+stack. Counters (`next_id`, the numbering) and the identifiers only in use refuse nothing. The rows of a list with an id,
+and the values of properties by their object, are compared and taken over one by one, so a row beside those of the step
+refuses nothing either. An undo reads no file.
+
+Who made the change:
+
+- **Folder shared by programs:** the host publishes each transaction with the author and client number of its journal
+  line, so a guest names them as after a reopen.
+- **Project server:** no history of others reaches the client. The server keeps the last 50 saves of a project (user,
+  time, revision, the pages or project data changed) in its state file and sends them with every state; the client names
+  the other users whose saves changed the target since its revision, several when the same page was saved more than once
+  between two syncs, and nobody when saves are missing. The states of the steps take only the values the sync changed
+  (`remote::others::over_steps`), so steps on released pages stay.
+- **Files changed by another program:** the notice says so without a name.
+
+Not covered: a guest's step is on the stack of the host, which records it as its own (3.26); a list whose rows have
+no id (the points of a line) counts as one property; and a project of the server opened again has no steps.
+Preventing the conflict instead of refusing the undo needs object locks ([5.17](../roadmap/phase-5-co-authoring.md#5-17)).
+
 ## Allocation
 
 Resolves [AG-13](coverage.md#ag-13-numbering-and-allocation).
