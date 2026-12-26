@@ -167,7 +167,7 @@ fn the_editor_host_offers_the_library_tools_with_a_folder_and_answers_as_the_sha
 
     // The answers are those of the shared functions the command line calls.
     let history = host.call("library_history", &args(json!({ "kind": "symbol" }))).unwrap();
-    let expected = openecraft_core::store::history::answer(Some(&openecraft_core::store::history::library(&*fs, &dir)), &prj, Some("symbol"), None).unwrap();
+    let expected = openecraft_core::store::history::answer(Some(&openecraft_core::store::history::library(&*fs, &dir)), &prj, Some("symbol"), None, None).unwrap();
     assert_eq!(history, expected);
     assert!(names.contains(&"project_history".to_string()));
     assert_eq!(host.effect("project_history", &args(json!({}))), Some(Effect::Read));

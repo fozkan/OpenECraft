@@ -19,6 +19,8 @@ use std::path::{Path, PathBuf};
 /// One item of the list.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
+    /// The standard that holds the item.
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub id: String,
@@ -31,6 +33,11 @@ pub struct Row {
 }
 
 impl Row {
+    /// The kind as shown: that of a standard other than General after its name (`acme/title_block`).
+    pub fn kind_text(&self) -> String {
+        library::kind_in(&self.standard, &self.kind)
+    }
+
     /// The first 12 digits of the hash.
     pub fn short_hash(&self) -> &str {
         short(&self.hash)
@@ -71,17 +78,17 @@ impl Listing {
             .iter()
             .map(|item| {
                 let i = h.of(item);
-                Row { kind: i.kind, key: i.key, id: i.id, hash: i.hash, changed: i.changed, revisions: i.revisions.len(), outside: i.outside }
+                Row { standard: i.standard, kind: i.kind, key: i.key, id: i.id, hash: i.hash, changed: i.changed, revisions: i.revisions.len(), outside: i.outside }
             })
             .collect();
         let notes = h.check(&items);
         Listing { rows, history, notes, error: None }
     }
 
-    /// The rows whose kind, key or hash contains `filter` (no case).
+    /// The rows whose kind (with its standard), key or hash contains `filter` (no case).
     pub fn filtered<'a>(&'a self, filter: &str) -> impl Iterator<Item = &'a Row> {
         let filter = filter.trim().to_lowercase();
-        self.rows.iter().filter(move |r| filter.is_empty() || [&r.kind, &r.key, &r.hash].iter().any(|t| t.to_lowercase().contains(&filter)))
+        self.rows.iter().filter(move |r| filter.is_empty() || [&r.kind_text(), &r.key, &r.hash].iter().any(|t| t.to_lowercase().contains(&filter)))
     }
 
     /// The revisions of the item of `kind` with `id`, in their order.
@@ -257,7 +264,7 @@ pub fn library_items_pane(session: &Session, st: &mut LibraryItemsUi, ui: &mut e
                 let this = (r.kind.clone(), r.id.clone());
                 let on = selected.as_ref() == Some(&this);
                 ui.horizontal(|ui| {
-                    text(ui, widths[0], &r.kind);
+                    text(ui, widths[0], r.kind_text());
                     if cell(ui, widths[1], |ui| ui.add(egui::Button::selectable(on, r.key.as_str()).truncate())).on_hover_text(tr_fmt!("ID {}", r.id)).clicked() {
                         selected = if on { None } else { Some(this) };
                     }

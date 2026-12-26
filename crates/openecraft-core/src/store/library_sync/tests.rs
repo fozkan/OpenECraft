@@ -13,11 +13,11 @@ use std::sync::{Arc, Mutex};
 // The rule alone, on sides made by hand.
 
 fn item(kind: &str, key: &str, id: &str, hash: &str) -> Item {
-    Item { kind: kind.into(), key: key.into(), id: id.into(), hash: hash.into() }
+    Item { standard: "general".into(), kind: kind.into(), key: key.into(), id: id.into(), hash: hash.into() }
 }
 
 fn rev(copy: &str, seq: u64, time: &str, hash: Option<&str>, prev: &[&str]) -> Revision {
-    Revision { copy: copy.into(), seq, client: "0".into(), session: format!("{copy}-s"), time: time.into(), at: history::parse_time(time), author: "ann".into(), front_end: "editor".into(), command: "edit".into(), key: "K".into(), hash: hash.map(str::to_string), prev: prev.iter().map(|p| p.to_string()).collect() }
+    Revision { standard: "general".into(), copy: copy.into(), seq, client: "0".into(), session: format!("{copy}-s"), time: time.into(), at: history::parse_time(time), author: "ann".into(), front_end: "editor".into(), command: "edit".into(), key: "K".into(), hash: hash.map(str::to_string), prev: prev.iter().map(|p| p.to_string()).collect() }
 }
 
 fn side(items: Vec<Item>, revisions: Vec<(&str, Vec<Revision>)>) -> Side {

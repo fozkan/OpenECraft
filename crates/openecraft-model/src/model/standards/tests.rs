@@ -498,3 +498,48 @@ fn every_held_kind_goes_through_the_one_table() {
     assert!(Library::default().put("part", "x", None).is_err());
     assert!(GENERAL_ONLY.iter().all(|k| KINDS.contains(k) && !Standards::lists_kind(k)));
 }
+
+#[test]
+fn the_items_of_a_standard_keep_their_ids_through_a_rename() {
+    let mut prj = Project::default();
+    prj.standards.libraries.insert("acme".into(), library("a"));
+    // A project read without IDs: the derived ones, which are not stored.
+    let read = prj.clone();
+    let derived = prj.standard_library_id("acme", "title_block", "user:k");
+    assert_eq!(derived, Project::derived_standard_library_id("acme", "title_block", "user:k"));
+    prj.follow_library_ids(&read);
+    assert!(prj.standards.ids.is_empty());
+    // Renamed, the item keeps it.
+    let before = prj.clone();
+    prj.standards.libraries.get_mut("acme").unwrap().title_block[0].name = "Client".into();
+    prj.follow_library_ids(&before);
+    assert_eq!(prj.standard_library_id("acme", "title_block", "Client"), derived);
+    // The same items in another standard are other items, each with an ID of its own.
+    let before = prj.clone();
+    prj.standards.libraries.insert("iec".into(), library("i"));
+    prj.follow_library_ids(&before);
+    let new = prj.standard_library_id("iec", "title_block", "user:k");
+    assert!(new != derived && new != Project::derived_standard_library_id("iec", "title_block", "user:k"));
+    // The one item of a kind has the derived ID always.
+    assert_eq!(prj.standard_library_id("iec", "plot_style_table", ONE), Project::derived_standard_library_id("iec", "plot_style_table", ONE));
+    // Gone with the standard.
+    let before = prj.clone();
+    prj.standards.libraries.remove("iec");
+    prj.follow_library_ids(&before);
+    assert_eq!(prj.standards.ids.keys().collect::<Vec<_>>(), ["acme"]);
+}
+
+#[test]
+fn the_ids_go_with_the_names_and_the_kinds_of_the_standards() {
+    let mut prj = Project::default();
+    prj.standards.libraries.insert("ACME".into(), library("a"));
+    prj.standards.ids.insert("ACME".into(), BTreeMap::from([("title_block".to_string(), BTreeMap::from([("user:k".to_string(), "id-1".to_string())]))]));
+    prj.standards.normalize_names();
+    assert_eq!(prj.standard_library_id("acme", "title_block", "user:k"), "id-1");
+    let mut other = Standards::default();
+    other.take("acme", "title_block", &prj.standards);
+    assert_eq!((other.libraries["acme"].title_block.len(), other.libraries["acme"].plot_frame.len(), &other.ids), (1, 0, &prj.standards.ids));
+    prj.standards.forget(&["title_block"]);
+    assert!(prj.standards.ids.is_empty());
+    assert_eq!(Standards { order: vec!["b".into(), GENERAL.into()], kinds: BTreeMap::from([("macro".into(), vec!["c".into(), "b".into()])]), libraries: other.libraries, ..Default::default() }.named(), ["b", "c", "acme"]);
+}

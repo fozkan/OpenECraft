@@ -234,7 +234,7 @@ fn id_of(number: &str) -> Option<u64> {
 
 /// Whether a file is read by the check: the JSON files of the project, not its embedded files.
 pub fn checked(name: &str) -> bool {
-    name == INDEX || name.ends_with(".json") && (name.starts_with("pages/") || name.starts_with("data/") || library::is_file(name) || super::snapshots::is_list(name))
+    name == INDEX || name.ends_with(".json") && (name.starts_with("pages/") || name.starts_with("data/") || library::standard_of(name).is_some() || super::snapshots::is_list(name))
 }
 
 /// Copies of the project as it was (baselines, the pages of revisions, the lists of the snapshots
@@ -304,7 +304,7 @@ pub fn check(files: &Files, open: impl FnOnce() -> Option<Result<Project, String
             continue;
         }
         // The library items have IDs of their own (UUIDs): only parsed.
-        if library::is_file(name) {
+        if library::standard_of(name).is_some() {
             continue;
         }
         match Reader::read(content) {

@@ -48,7 +48,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 /// [`CTX_COMMANDS`]' `pin_library_revision`: the pin by the item's ID, so that it follows a rename.
 fn pin_revision(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (kind, key) = (a.req("kind").trim(), a.req("key").trim());
-    let id = library::items(prj)?.items.into_iter().find(|i| i.kind == kind && i.key == key).map(|i| i.id);
+    let id = library::items(prj)?.items.into_iter().find(|i| i.standard == library::STANDARD && i.kind == kind && i.key == key).map(|i| i.id);
     let pins = &mut prj.standards.revision_pins;
     if a.flag("unpin") {
         // The item's ID, the one derived from the key, or the key given as the ID of the pin: a
@@ -95,6 +95,7 @@ pub const HISTORY: FolderTool = FolderTool {
     params: &[
         optional("kind", Kind::Str, tr_const!("Only the items of this kind, e.g. part, symbol or title_block")),
         optional("key", Kind::Str, tr_const!("The key of one item (with kind): its revisions")),
+        optional("standard", Kind::Str, tr_const!("Only the items of this standard, e.g. general; default: of every standard, with key General's first")),
     ],
 };
 
@@ -117,14 +118,14 @@ pub const FILES: FolderTool = FolderTool {
     params: &[],
 };
 
-/// The answer of [`FILES`]: the items applied and the files refused.
+/// The answer of [`FILES`]: the items applied, those that take the place of another standard's and the files refused.
 pub fn files_answer(looked: &library_watch::LibraryFiles) -> Value {
-    json!({ "applied": looked.applied, "invalid": looked.invalid })
+    json!({ "applied": looked.applied, "notes": looked.notes, "invalid": looked.invalid })
 }
 
 /// The answer of [`HISTORY`] for the project `prj` and the history of its folder (none: not in one).
 pub fn history(prj: &Project, folder: Option<&LibraryHistory>, a: &Args) -> Result<Value, String> {
-    store::history::answer(folder, prj, a.str("kind"), a.str("key"))
+    store::history::answer(folder, prj, a.str("kind"), a.str("key"), a.str("standard"))
 }
 
 /// [`SYNC`] of the project `prj` in the folder `folder` (none: not in one) on the file system

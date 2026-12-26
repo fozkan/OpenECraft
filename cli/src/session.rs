@@ -1457,6 +1457,10 @@ impl Session {
     pub fn history_check(&self) -> Vec<String> {
         let (Some(history), Some(prj), Some(dir)) = (self.library_history(), self.project.as_ref(), self.folder()) else { return Vec::new() };
         let mut notes = openecraft_core::storage::library::items(prj).map(|items| history.check(&items.items)).unwrap_or_default();
+        // The library folders of standards the manifest does not name are not read: told, as the editor's watch does.
+        if let Some(manifest) = self.path.as_deref().filter(|p| layout::is_manifest(p)) {
+            notes.extend(layout::unnamed_folders(&openecraft_core::fsys::Native, manifest).iter().map(|folder| layout::unnamed_text(folder)));
+        }
         let broken = openecraft_core::store::journal_history::check(&openecraft_core::fsys::Native, &dir);
         notes.extend(broken.iter().map(|b| tr_fmt!("The history segment {} fails its hash chain or cannot be read; project_history lists the details", b.segment())));
         notes

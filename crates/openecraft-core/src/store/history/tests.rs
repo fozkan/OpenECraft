@@ -115,7 +115,7 @@ fn an_edit_a_rename_and_a_removal_write_one_entry_each_and_an_unchanged_save_non
     let found = lines(&*fs, dir);
     assert_eq!(found.len(), 1);
     let (segment, line) = &found[0];
-    assert_eq!(line.library, [Entry { kind: "symbol".into(), id: new.id.clone(), key: "user:x".into(), hash: Some(new.hash.clone()), prev: vec![old.hash.clone()] }]);
+    assert_eq!(line.library, [Entry { standard: "general".into(), kind: "symbol".into(), id: new.id.clone(), key: "user:x".into(), hash: Some(new.hash.clone()), prev: vec![old.hash.clone()] }]);
     assert_ne!(old.hash, new.hash);
     assert_eq!((line.v, line.seq, line.client.as_str(), line.front_end.as_str(), line.author.as_str(), line.command.as_str()), (1, 1, "0", "editor", "ann", "edit_symbol"));
     assert_eq!(line.time, "1970-01-01T00:00:00.000Z");
@@ -133,7 +133,7 @@ fn an_edit_a_rename_and_a_removal_write_one_entry_each_and_an_unchanged_save_non
     assert_eq!(before.id, after.id);
     let found = lines(&*fs, dir);
     assert_eq!(found.len(), 2);
-    assert_eq!(found[1].1.library, [Entry { kind: "title_block".into(), id: after.id.clone(), key: "TB new".into(), hash: Some(after.hash.clone()), prev: vec![before.hash.clone()] }]);
+    assert_eq!(found[1].1.library, [Entry { standard: "general".into(), kind: "title_block".into(), id: after.id.clone(), key: "TB new".into(), hash: Some(after.hash.clone()), prev: vec![before.hash.clone()] }]);
     assert_eq!(found[1].1.seq, 2);
 
     // A removal: a tombstone.
@@ -142,7 +142,7 @@ fn an_edit_a_rename_and_a_removal_write_one_entry_each_and_an_unchanged_save_non
     commit(&fs, &manifest, &renamed, &removed, &mut w);
     let found = lines(&*fs, dir);
     assert_eq!(found.len(), 3);
-    assert_eq!(found[2].1.library, [Entry { kind: "symbol".into(), id: new.id.clone(), key: "user:x".into(), hash: None, prev: vec![new.hash.clone()] }]);
+    assert_eq!(found[2].1.library, [Entry { standard: "general".into(), kind: "symbol".into(), id: new.id.clone(), key: "user:x".into(), hash: None, prev: vec![new.hash.clone()] }]);
 
     // A save of what the folder holds: no line; an edit of no library item: none either.
     ProjectFolderStore::open_in(&fs, &manifest).unwrap().save_with(&removed, Some(&mut w)).unwrap();
@@ -299,7 +299,7 @@ fn prj_key(fs: &Fs, manifest: &Path) -> String {
 }
 
 fn entry(n: usize) -> Vec<Entry> {
-    vec![Entry { kind: "symbol".into(), id: format!("id{n}"), key: format!("k{n}"), hash: Some(format!("{n:064x}")), prev: Vec::new() }]
+    vec![Entry { standard: "general".into(), kind: "symbol".into(), id: format!("id{n}"), key: format!("k{n}"), hash: Some(format!("{n:064x}")), prev: Vec::new() }]
 }
 
 #[test]
@@ -820,7 +820,7 @@ fn hand_line(copy: &str, seq: u64, time: &str, author: &str, id: &str, hash: &st
         front_end: "cli".into(),
         author: author.into(),
         command: "edit".into(),
-        library: vec![Entry { kind: "symbol".into(), id: id.into(), key: "user:x".into(), hash: Some(hash.into()), prev: prev.iter().map(|p| p.to_string()).collect() }],
+        library: vec![Entry { standard: "general".into(), kind: "symbol".into(), id: id.into(), key: "user:x".into(), hash: Some(hash.into()), prev: prev.iter().map(|p| p.to_string()).collect() }],
     };
     serde_json::to_string(&line).unwrap()
 }
@@ -832,7 +832,7 @@ fn put_segment(fs: &Fs, dir: &Path, name: &str, lines: &[String]) {
 }
 
 fn item(id: &str, hash: &str) -> Item {
-    Item { kind: "symbol".into(), key: "user:x".into(), id: id.into(), hash: hash.into() }
+    Item { standard: "general".into(), kind: "symbol".into(), key: "user:x".into(), id: id.into(), hash: hash.into() }
 }
 
 fn hashes(revisions: &[Revision]) -> Vec<&str> {
@@ -1029,7 +1029,7 @@ fn partial_copies_of_a_line_and_the_line_itself_add_up() {
     let dir = PathBuf::from("/mem/partial/plant");
     // The line S/7 of the source changed the items X and Y.
     let mut full: Line = serde_json::from_str(&hand_line("5555aaaa", 7, "2026-12-07T12:00:00Z", "ann", "X", "x1", &["x0"])).unwrap();
-    full.library.push(Entry { kind: "symbol".into(), id: "Y".into(), key: "user:y".into(), hash: Some("y1".into()), prev: vec!["y0".into()] });
+    full.library.push(Entry { standard: "general".into(), kind: "symbol".into(), id: "Y".into(), key: "user:y".into(), hash: Some("y1".into()), prev: vec!["y0".into()] });
     let only = |id: &str| {
         let mut part = full.clone();
         part.library.retain(|e| e.id == id);
@@ -1096,6 +1096,7 @@ fn a_long_history_of_one_item_is_ordered_in_no_time() {
     // Two working copies that take turns, the clock of one a year behind.
     let revisions: Vec<Revision> = (0..6_000_u64)
         .map(|n| Revision {
+            standard: "general".into(),
             copy: if n % 2 == 0 { "aaaa0000" } else { "bbbb0000" }.into(),
             seq: n,
             client: String::new(),

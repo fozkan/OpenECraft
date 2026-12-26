@@ -103,6 +103,11 @@ pub struct Standards {
     /// The items of the standards other than General, by standard.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub libraries: BTreeMap<String, Library>,
+    /// The hidden IDs of the items of [`Standards::libraries`] by standard, kind and key, as
+    /// `Project::library_ids` holds General's: an item without one has the ID derived from its standard, kind and
+    /// key (`Project::derived_standard_library_id`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub ids: BTreeMap<String, BTreeMap<String, BTreeMap<String, String>>>,
     /// The master library of a standard, by standard: a folder of the company of the same
     /// layout whose newer items the editor offers to take (roadmap 3.5); General's only for now.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
@@ -192,6 +197,18 @@ impl Standards {
                 }
             }
         }
+        // The IDs go along; where two standards met, the ID of the first item stays.
+        if self.ids.keys().any(|name| Standards::name(name).is_some_and(|n| n != *name)) {
+            for (name, kinds) in std::mem::take(&mut self.ids) {
+                let ids = self.ids.entry(Standards::name(&name).unwrap_or(name)).or_default();
+                for (kind, keys) in kinds {
+                    let of_kind = ids.entry(kind).or_default();
+                    for (key, id) in keys {
+                        of_kind.entry(key).or_insert(id);
+                    }
+                }
+            }
+        }
     }
 
     /// Takes everything about `kinds` out: the items, the lists and the pins, and the standards that
@@ -201,8 +218,39 @@ impl Standards {
             self.kinds.remove(*kind);
             self.pins.remove(*kind);
             self.libraries.values_mut().for_each(|l| l.clear(kind));
+            self.ids.values_mut().for_each(|ids| _ = ids.remove(*kind));
         }
         self.libraries.retain(|_, l| !l.is_empty());
+        self.ids.retain(|_, ids| !ids.is_empty());
+    }
+
+    /// Takes the items of `kind` of `standard` with their IDs as `from` holds them, and nothing else of it.
+    pub fn take(&mut self, standard: &str, kind: &str, from: &Standards) {
+        let library = self.libraries.entry(standard.to_string()).or_default();
+        library.take(kind, from.libraries.get(standard));
+        if library.is_empty() {
+            self.libraries.remove(standard);
+        }
+        let ids = self.ids.entry(standard.to_string()).or_default();
+        match from.ids.get(standard).and_then(|ids| ids.get(kind)) {
+            Some(taken) => _ = ids.insert(kind.to_string(), taken.clone()),
+            None => _ = ids.remove(kind),
+        }
+        if ids.is_empty() {
+            self.ids.remove(standard);
+        }
+    }
+
+    /// The standards other than General the project names, in the order of their precedence, each once: those of its
+    /// list, of the lists of single kinds, then those that hold items.
+    pub fn named(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = Vec::new();
+        for s in self.order.iter().chain(self.kinds.values().flatten()).chain(self.libraries.keys()).map(String::as_str) {
+            if s != GENERAL && !out.contains(&s) {
+                out.push(s);
+            }
+        }
+        out
     }
 
     /// The list a lookup of `kind` walks: the kind's own, else the project's, each standard
@@ -465,6 +513,14 @@ macro_rules! held_kinds {
             fn clear(&mut self, kind: &str) {
                 match kind {
                     $($kind => self.$field = Default::default(),)*
+                    _ => {}
+                }
+            }
+
+            /// Takes the items of `kind` as `from` holds them (none: no item).
+            fn take(&mut self, kind: &str, from: Option<&Library>) {
+                match kind {
+                    $($kind => self.$field = from.map(|l| l.$field.clone()).unwrap_or_default(),)*
                     _ => {}
                 }
             }

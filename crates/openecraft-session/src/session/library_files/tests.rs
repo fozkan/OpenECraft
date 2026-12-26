@@ -53,7 +53,7 @@ fn an_item_file_edited_elsewhere_changes_the_project_as_one_undo_step() {
     let path = symbol_file(&fs, &manifest);
     edit_name(&fs, &path, "Edited");
     let seen = s.poll_library().unwrap();
-    assert_eq!(seen, LibraryFiles { applied: vec!["symbol:user:x".into()], invalid: vec![] });
+    assert_eq!(seen, LibraryFiles { applied: vec!["symbol:user:x".into()], ..Default::default() });
     assert_eq!(name(&s).as_deref(), Some("Edited"));
     assert_eq!(s.history.log().entries().last().map(|e| e.txn.command.as_str()), Some(LIBRARY_FILES));
     assert_eq!(s.poll_library(), None, "applied once");

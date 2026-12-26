@@ -87,9 +87,20 @@ pub struct Line {
     pub library: Vec<Entry>,
 }
 
+fn general() -> String {
+    library::STANDARD.into()
+}
+
+fn is_general(standard: &str) -> bool {
+    standard == library::STANDARD
+}
+
 /// The revision of one item.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entry {
+    /// The standard that holds the item; left out in the line for General.
+    #[serde(default = "general", skip_serializing_if = "is_general")]
+    pub standard: String,
     pub kind: String,
     pub id: String,
     pub key: String,
@@ -109,8 +120,8 @@ pub fn revisions(old: &[Item], new: &[Item]) -> Vec<Entry> {
     ids.into_iter()
         .filter_map(|id| match (old.get(id), new.get(id)) {
             (Some(o), Some(n)) if o.hash == n.hash && o.key == n.key => None,
-            (o, Some(n)) => Some(Entry { kind: n.kind.clone(), id: n.id.clone(), key: n.key.clone(), hash: Some(n.hash.clone()), prev: o.map(|o| vec![o.hash.clone()]).unwrap_or_default() }),
-            (Some(o), None) => Some(Entry { kind: o.kind.clone(), id: o.id.clone(), key: o.key.clone(), hash: None, prev: vec![o.hash.clone()] }),
+            (o, Some(n)) => Some(Entry { standard: n.standard.clone(), kind: n.kind.clone(), id: n.id.clone(), key: n.key.clone(), hash: Some(n.hash.clone()), prev: o.map(|o| vec![o.hash.clone()]).unwrap_or_default() }),
+            (Some(o), None) => Some(Entry { standard: o.standard.clone(), kind: o.kind.clone(), id: o.id.clone(), key: o.key.clone(), hash: None, prev: vec![o.hash.clone()] }),
             (None, None) => None,
         })
         .collect()
@@ -707,6 +718,9 @@ pub struct Revision {
     pub author: String,
     pub front_end: String,
     pub command: String,
+    /// The standard that holds the item; left out for General.
+    #[serde(skip_serializing_if = "is_general")]
+    pub standard: String,
     /// The key the item had after the revision.
     pub key: String,
     pub hash: Option<String>,
@@ -733,6 +747,7 @@ pub struct LibraryHistory {
 /// What the history says of one item of the project.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ItemHistory {
+    pub standard: String,
     pub kind: String,
     pub key: String,
     pub id: String,
@@ -758,7 +773,7 @@ impl LibraryHistory {
         let revisions = self.revisions(&item.kind, &item.id).to_vec();
         let changed = revisions.iter().rev().find(|r| r.hash.as_deref() == Some(item.hash.as_str())).map(|r| r.time.clone());
         let outside = !self.unsaved && !revisions.is_empty() && changed.is_none();
-        ItemHistory { kind: item.kind.clone(), key: item.key.clone(), id: item.id.clone(), hash: item.hash.clone(), changed, outside, revisions }
+        ItemHistory { standard: item.standard.clone(), kind: item.kind.clone(), key: item.key.clone(), id: item.id.clone(), hash: item.hash.clone(), changed, outside, revisions }
     }
 
     /// Every hash the item `id` of `kind` had or replaced in the history.
@@ -826,7 +841,7 @@ pub fn library(fs: &dyn FileSystem, dir: &Path) -> LibraryHistory {
                             if !seen.insert((line.copy.clone(), line.seq, e.kind.clone(), e.id.clone())) {
                                 continue;
                             }
-                            let revision = Revision { copy: line.copy.clone(), seq: line.seq, client: line.client.clone(), session: line.session.clone(), time: line.time.clone(), at, author: line.author.clone(), front_end: line.front_end.clone(), command: line.command.clone(), key: e.key, hash: e.hash, prev: e.prev };
+                            let revision = Revision { copy: line.copy.clone(), seq: line.seq, client: line.client.clone(), session: line.session.clone(), time: line.time.clone(), at, author: line.author.clone(), front_end: line.front_end.clone(), command: line.command.clone(), standard: e.standard, key: e.key, hash: e.hash, prev: e.prev };
                             found.entry((e.kind, e.id)).or_default().push(revision);
                         }
                     }
@@ -959,16 +974,17 @@ pub fn parse_time(text: &str) -> Option<i64> {
 }
 
 /// The tool `library_history` on the project `prj` and the history of its folder (none: not in
-/// one): the items of `kind`, or of every kind; with `key` (which needs `kind`) the revisions of
-/// that item ([`history_json`]). The same for the command line and the editor's host.
-pub fn answer(history: Option<&LibraryHistory>, prj: &crate::model::Project, kind: Option<&str>, key: Option<&str>) -> Result<serde_json::Value, String> {
+/// one): the items of `kind`, or of every kind, those of `standard` or of all; with `key` (which needs `kind`) the
+/// revisions of that item, General's first ([`history_json`]). The same for the command line and the editor's host.
+pub fn answer(history: Option<&LibraryHistory>, prj: &crate::model::Project, kind: Option<&str>, key: Option<&str>, standard: Option<&str>) -> Result<serde_json::Value, String> {
+    let standard = standard.filter(|s| !s.is_empty());
     let kind = kind.filter(|k| !k.is_empty());
     let key = key.filter(|k| !k.is_empty());
     let kinds = library::kinds();
     if let Some(kind) = kind.filter(|k| !kinds.contains(k)) {
         return Err(tr_fmt!("Unknown kind of library item: {} (kinds: {})", kind, kinds.join(", ")));
     }
-    let items: Vec<Item> = library::items(prj)?.items.into_iter().filter(|i| kind.is_none_or(|k| i.kind == k)).collect();
+    let items: Vec<Item> = library::items(prj)?.items.into_iter().filter(|i| kind.is_none_or(|k| i.kind == k) && standard.is_none_or(|s| i.standard == s)).collect();
     let select = match (kind, key) {
         (Some(kind), Some(key)) => Some((kind, key)),
         (None, Some(_)) => return Err(openecraft_i18n::tr("The key of a library item needs its kind").to_string()),
@@ -989,14 +1005,14 @@ pub fn history_json(history: Option<&LibraryHistory>, items: &[Item], select: Op
         Some((kind, key)) => {
             let item = items.iter().find(|i| i.kind == kind && i.key == key).ok_or_else(|| tr_fmt!("No library item {} of the kind {}", key, kind))?;
             let i = h.of(item);
-            json!({ "kind": i.kind, "key": i.key, "id": i.id, "hash": i.hash, "changed": i.changed, "outside_history": i.outside, "revisions": i.revisions })
+            json!({ "standard": i.standard, "kind": i.kind, "key": i.key, "id": i.id, "hash": i.hash, "changed": i.changed, "outside_history": i.outside, "revisions": i.revisions })
         }
         None => {
             let list: Vec<serde_json::Value> = items
                 .iter()
                 .map(|item| {
                     let i = h.of(item);
-                    json!({ "kind": i.kind, "key": i.key, "id": i.id, "hash": i.hash, "changed": i.changed, "outside_history": i.outside, "revisions": i.revisions.len() })
+                    json!({ "standard": i.standard, "kind": i.kind, "key": i.key, "id": i.id, "hash": i.hash, "changed": i.changed, "outside_history": i.outside, "revisions": i.revisions.len() })
                 })
                 .collect();
             json!({ "items": list })

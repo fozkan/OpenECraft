@@ -28,7 +28,7 @@ fn list_library_items_gives_kind_key_id_and_hash_through_the_plugins() {
     let twin = s.project().unwrap().symbols.iter().find(|u| u.key == "user:x").unwrap().clone();
     s.project_mut().unwrap().symbols.push(twin);
     let repeated = run(&mut s, "list_library_items", json!({ "kind": "symbol" })).unwrap();
-    assert_eq!(repeated["skipped"], json!([{ "kind": "symbol", "key": "user:x", "reason": "repeated_key" }, { "kind": "symbol", "key": "user:x", "reason": "repeated_key" }]));
+    assert_eq!(repeated["skipped"], json!([{ "standard": "general", "kind": "symbol", "key": "user:x", "reason": "repeated_key" }, { "standard": "general", "kind": "symbol", "key": "user:x", "reason": "repeated_key" }]));
     assert!(repeated["items"].as_array().unwrap().iter().all(|i| i["key"] != "user:x"));
     assert_eq!(repeated["items"].as_array().unwrap().len(), symbols["items"].as_array().unwrap().len() - 1);
 }

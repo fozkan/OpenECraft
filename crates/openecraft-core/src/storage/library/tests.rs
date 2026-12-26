@@ -412,11 +412,11 @@ fn the_ids_of_a_kind_left_in_its_record_stay_in_the_index() {
     // A commit without the record of the kind: its ids stay in the index unless the folder has its files.
     let mut some = storage::split(&prj).unwrap();
     some.remove("data/layout.json");
-    extract_with(&mut some, |_| false).unwrap();
+    extract_with(&mut some, |_| false, &Default::default()).unwrap();
     assert!(std::str::from_utf8(&some[storage::INDEX]).unwrap().contains(&m1));
     let mut some = storage::split(&prj).unwrap();
     some.remove("data/layout.json");
-    extract_with(&mut some, |dir| dir.ends_with("/macro/")).unwrap();
+    extract_with(&mut some, |dir| dir.ends_with("/macro/"), &Default::default()).unwrap();
     assert!(!std::str::from_utf8(&some[storage::INDEX]).unwrap().contains(&m1));
 }
 
@@ -438,7 +438,7 @@ fn the_ids_of_parts_kept_in_one_record_stay_in_the_index() {
     // A commit without the parts: their ids stay in the index unless the folder has their files.
     let mut some = storage::split(&prj).unwrap();
     some.remove("data/parts.json");
-    extract_with(&mut some, |_| false).unwrap();
+    extract_with(&mut some, |_| false, &Default::default()).unwrap();
     assert!(std::str::from_utf8(&some[storage::INDEX]).unwrap().contains(&id));
 }
 
@@ -1494,7 +1494,7 @@ fn a_symbol_with_an_empty_key_is_skipped() {
     prj.symbols.push(crate::model::symlib::UserSymbol { key: String::new(), name: "Nameless".into(), ..Default::default() });
     let listed = items(&prj).unwrap();
     assert!(!listed.items.iter().any(|i| i.key.is_empty()), "{:?}", listed.items.iter().filter(|i| i.key.is_empty()).collect::<Vec<_>>());
-    assert_eq!(listed.skipped, [Skipped { kind: "symbol".into(), key: String::new(), reason: "empty_key" }]);
+    assert_eq!(listed.skipped, [Skipped { standard: "general".into(), kind: "symbol".into(), key: String::new(), reason: "empty_key" }]);
     // The other symbol is still listed.
     assert!(listed.items.iter().any(|i| i.kind == "symbol" && i.key == "user:x"));
 }

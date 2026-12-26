@@ -55,8 +55,8 @@ pub fn kind_of(name: &str) -> Option<String> {
         }
         return Some(if name.ends_with(graphics::EXT) { "graphics" } else { "page" }.into());
     }
-    if library::is_file(name) {
-        let rest = name.strip_prefix(&format!("{}/{}/", library::DIR, library::STANDARD))?;
+    if let Some(standard) = library::standard_of(name) {
+        let rest = name.strip_prefix(&format!("{}/{standard}/", library::DIR))?;
         return Some(match rest.split_once('/') {
             Some((kind, _)) => format!("library.{kind}"),
             None => "order".into(),
@@ -74,7 +74,7 @@ pub fn kind_of(name: &str) -> Option<String> {
 /// (`fileMatch` of Visual Studio Code: relative to the project folder, `!` excludes), the
 /// counterpart of [`kind_of`].
 pub fn file_match(kind: &str) -> Vec<String> {
-    let lib = format!("/{}/{}", library::DIR, library::STANDARD);
+    let lib = format!("/{}/*", library::DIR);
     let ext = graphics::EXT;
     match kind {
         "manifest" => vec!["/*.oecproj".into()],

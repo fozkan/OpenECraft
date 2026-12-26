@@ -25,7 +25,8 @@ the client's standard only has to hold what differs, NFPA supplies the rest, and
   General's alone ([plan 3.6](../roadmap/plans/3-6-standards.md#which-kinds-belong-to-a-standard) gives the reasons).
 - **Built (3.6):** `Project::standards` holds the list (`order`), the lists of single kinds (`kinds`), the pins
   and the items of the standards other than General; General's items are the project's own fields. A standard
-  other than General holds plot frames, title blocks, report forms,
+  other than General (its items are the files `library/<standard>/<kind>/` of a project folder, each with a hidden ID in
+  `Standards::ids`) holds plot frames, title blocks, report forms,
   report schemes (key `<report>/<name>`), report definitions, 3D macros, page templates, the plot style table, global
   replacement tables, labeling schemes, import schemes, export profiles and numbering schemes so far
   (`standards::HELD`, made with `Library` and `Shelf` from the one table `held_kinds!`): every path reads them through `Project::resolve_with` and `Project::resolved_items`

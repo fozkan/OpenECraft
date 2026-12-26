@@ -37,8 +37,9 @@ pub const ARCHIVE_EXT: &str = "oecz";
 /// revision index (folder layout 22), which version 15 would read without them; 17 the segment definitions
 /// (folder layout 24), which version 16 would read without them; 18 the stored scripts
 /// (folder layout 25), which version 17 would read without them; 19 the numbering schemes of the library items
-/// (folder layout 28), which version 18 would read without them.
-pub const ARCHIVE_VERSION: u32 = 19;
+/// (folder layout 28), which version 18 would read without them; 20 the items of the standards other than General
+/// (folder layout 29), which version 19 would read without them.
+pub const ARCHIVE_VERSION: u32 = 20;
 /// The first version of the archives of a project folder.
 pub const FOLDER_ARCHIVE: u32 = 3;
 /// Version of the archives of a project without a folder: the files of a split project.
@@ -470,11 +471,12 @@ pub(crate) fn folder_files(entries: &[(String, Vec<u8>)]) -> Result<Option<(Stri
             return Err(tr_fmt!("The archive holds the file name {}, which leaves the folder", name));
         }
     }
-    let Some((manifest, _)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
+    let Some((manifest, content)) = entries.iter().find(|(n, _)| !n.contains('/') && n.to_ascii_lowercase().ends_with(".oecproj")) else { return Ok(None) };
+    let named = storage::library::Named::of_manifest(content);
     let mut files = storage::Files::new();
     let mut items = storage::Files::new();
     for (name, content) in entries {
-        if crate::storage::library::is_file(name) {
+        if named.is_file(name) {
             items.insert(name.clone(), content.clone());
             continue;
         }

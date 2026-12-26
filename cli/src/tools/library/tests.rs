@@ -272,7 +272,7 @@ fn symbol_file(dir: &std::path::Path) -> std::path::PathBuf {
 #[test]
 fn apply_library_files_reads_back_a_file_edited_between_two_calls() {
     let (mut s, dir) = folder_session("library-files");
-    assert_eq!(run(&mut s, "apply_library_files", json!({})).unwrap(), json!({ "applied": [], "invalid": [] }));
+    assert_eq!(run(&mut s, "apply_library_files", json!({})).unwrap(), json!({ "applied": [], "notes": [], "invalid": [] }));
     let path = symbol_file(&dir);
     let mut envelope: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     envelope["item"]["name"] = json!("Edited");

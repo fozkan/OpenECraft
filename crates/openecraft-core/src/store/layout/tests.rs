@@ -1060,7 +1060,7 @@ fn an_older_gitignore_gets_the_lines_of_the_backup_and_the_record() {
 fn an_unchanged_record_is_not_written_again() {
     let dir = temp_dir("record-same").join("plant");
     let folder = ProjectFolder::create(&dir, &demo_project()).unwrap();
-    let mut seen = Step::new(Arc::new(hash_disk(&crate::fsys::Native, &dir)));
+    let mut seen = Step::new(Arc::new(hash_disk(&crate::fsys::Native, &dir, &folder.named())));
     folder.record(&seen).unwrap();
     let path = dir.join(integrity::HASHES);
     std::fs::write(&path, "kept").unwrap();
@@ -1110,7 +1110,7 @@ fn a_half_merged_manifest_is_not_written_over() {
     edited.info.name.push_str(" (edited)");
     assert!(folder.save(&edited).unwrap().foreign >= 1);
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), merged);
-    assert!(folder.stamp(FOLDER_LAYOUT + 1).is_err());
+    assert!(folder.stamp(FOLDER_LAYOUT + 1, &[]).is_err());
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), merged);
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
@@ -2123,7 +2123,7 @@ fn reading_a_project_folder_writes_nothing_into_it() {
     let writes = memory.writes();
     store.peek().unwrap();
     store.load().unwrap();
-    hash_disk(&*fs, manifest.parent().unwrap());
+    hash_disk(&*fs, manifest.parent().unwrap(), &named_by(&*fs, &manifest));
     assert_eq!(memory.writes(), writes);
 }
 
@@ -3863,7 +3863,7 @@ fn folders_of_files_named_by_their_hash_are_read_behind_a_link() {
 fn folder_to_link(fs: &Fs, dir: &Path) -> (ProjectFolder, Project, Vec<String>) {
     let folder = ProjectFolder::create_in(fs, dir, &with_document()).unwrap();
     let project = folder.load().unwrap().project;
-    let files: Vec<String> = listed_project_files(&**fs, dir).unwrap().into_iter().map(|file| file.name).collect();
+    let files: Vec<String> = listed_project_files(&**fs, dir, &folder.named()).unwrap().into_iter().map(|file| file.name).collect();
     let one = |wanted: &dyn Fn(&str) -> bool| files.iter().find(|name| wanted(name)).unwrap().clone();
     let page = format!("pages/{}.json", project.pages[0].id);
     let mut sorts = vec![INDEX_FILE.to_string(), page, one(&|n| n.ends_with(storage::graphics::EXT)), one(&|n| n.starts_with("data/")), one(&|n| n.starts_with("library/"))];
@@ -4025,4 +4025,172 @@ fn a_library_folder_linked_away_after_the_open_loses_no_items() {
     assert!(disk(&moved) == before, "nothing is removed behind the link");
     std::fs::remove_dir(&path).or_else(|_| std::fs::remove_file(&path)).unwrap();
     let _ = std::fs::remove_dir_all(&base);
+}
+
+/// The files of the folder `dir` in memory, without its journal, caches and daily backup.
+fn memory_files(fs: &Fs, dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    walk(&**fs, dir).into_iter().map(|path| (rel_path(dir, &path), fs.read(&path).unwrap())).filter(|(rel, _)| !volatile(rel)).collect()
+}
+
+fn manifest_of(files: &BTreeMap<String, Vec<u8>>) -> Manifest {
+    serde_json::from_slice(files.iter().find(|(rel, _)| rel.ends_with(".oecproj")).unwrap().1).unwrap()
+}
+
+/// Makes the folder `dir` of `prj`, written by this version, one of layout 28: the items of the standards in the index.
+fn as_layout_28(fs: &Fs, dir: &Path, prj: &Project) -> PathBuf {
+    let manifest = walk(&**fs, dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    for path in walk(&**fs, &dir.join(LIBRARY)) {
+        if library::standard_of(&rel_path(dir, &path)).is_some_and(|s| s != library::STANDARD) {
+            fs.remove_file(&path).unwrap();
+        }
+    }
+    let mut files = storage::split(prj).unwrap();
+    library::extract_with(&mut files, |_| true, &prj.standards.libraries.keys().cloned().collect()).unwrap();
+    fs.write(&dir.join(INDEX_FILE), &files[storage::INDEX]).unwrap();
+    let mut json: serde_json::Value = serde_json::from_slice(&fs.read(&manifest).unwrap()).unwrap();
+    (json["layout"], json["standards"]) = (28.into(), serde_json::json!(["general"]));
+    fs.write(&manifest, json.to_string().as_bytes()).unwrap();
+    forget(fs, &manifest);
+    manifest
+}
+
+#[test]
+fn a_folder_with_items_in_two_standards_saves_opens_and_saves_to_the_same_bytes() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let dir = PathBuf::from("/mem/two-standards");
+    let prj = library::with_standards(demo_project());
+    let folder = ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
+    let written = memory_files(&fs, &dir);
+    assert_eq!(manifest_of(&written).standards, ["acme", "iec", "general"]);
+    assert!(written.keys().any(|rel| rel.starts_with("library/acme/title_block/")) && written.keys().any(|rel| rel.starts_with("library/iec/plot_frame/")));
+    let read = folder.load().unwrap().project;
+    assert_eq!(read.standards, prj.standards);
+    assert_eq!(folder.save(&read).unwrap().changed, 0);
+    assert_eq!(memory_files(&fs, &dir), written);
+    // An archive holds them and gives the same project.
+    let bytes = folder.archive_with(&read, &ArchiveOptions::default(), Vec::new()).unwrap();
+    assert_eq!(archive::read_project(&bytes).unwrap().0.standards, prj.standards);
+    let (unpacked, _) = ProjectFolder::unpack_in(&fs, &bytes, Path::new("/mem/two-standards-unpacked")).unwrap();
+    assert_eq!(unpacked.load().unwrap().project.standards, prj.standards);
+}
+
+#[test]
+fn a_commit_writes_the_items_of_a_standard_and_names_it_in_the_manifest() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from("/mem/commit-standards/plant.oecproj");
+    let dir = manifest.parent().unwrap();
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
+    assert_eq!(manifest_of(&memory_files(&fs, dir)).standards, ["general"]);
+    let plain = store.load().unwrap().project;
+    let prj = library::with_standards(plain.clone());
+    store.commit(&Changeset::between(Some(&plain), &prj).unwrap()).unwrap();
+    let files = memory_files(&fs, dir);
+    assert_eq!(manifest_of(&files).standards, ["acme", "iec", "general"]);
+    let opened = || ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    assert_eq!(opened().standards, prj.standards);
+    // One item changed: its file alone.
+    let mut changed = prj.clone();
+    changed.standards.libraries.get_mut("acme").unwrap().title_block[1].items.push(serde_json::from_str(r#"{"type": "Text", "pos": {"x": 1, "y": 2}, "text": "T", "size": 2, "anchor": "Left"}"#).unwrap());
+    store.commit(&Changeset::between(Some(&prj), &changed).unwrap()).unwrap();
+    let after = memory_files(&fs, dir);
+    let differ: Vec<&String> = after.iter().filter(|(rel, content)| files.get(*rel) != Some(content)).map(|(rel, _)| rel).collect();
+    assert_eq!(differ, [&format!("library/acme/title_block/{}.json", storage::file_stem("Cover"))]);
+    // The standards gone, their files and names go too.
+    let mut gone = changed.clone();
+    gone.standards = Default::default();
+    store.commit(&Changeset::between(Some(&changed), &gone).unwrap()).unwrap();
+    let last = memory_files(&fs, dir);
+    assert_eq!(manifest_of(&last).standards, ["general"]);
+    assert!(!last.keys().any(|rel| rel.starts_with("library/acme/") || rel.starts_with("library/iec/")));
+    assert!(opened().standards.is_default());
+}
+
+#[test]
+fn a_commit_that_writes_the_index_leaves_the_files_of_items_it_does_not_change() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from("/mem/commit-foreign-item/plant.oecproj");
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &library::with_standards(demo_project())).unwrap();
+    let prj = store.load().unwrap().project;
+    // Another program left a file of `acme` that is not taken.
+    let broken = manifest.with_file_name(format!("library/acme/title_block/{}.json", storage::file_stem("Client")));
+    fs.write(&broken, b"{").unwrap();
+    let mut next = prj.clone();
+    next.standards.libraries.get_mut("iec").unwrap().title_block[0].name = "Client 2".into();
+    let saved = store.commit_counted(&Changeset::between(Some(&prj), &next).unwrap()).unwrap();
+    assert_eq!((saved.foreign, fs.read(&broken).unwrap()), (0, b"{".to_vec()));
+}
+
+#[test]
+fn the_first_save_of_a_folder_of_layout_28_moves_the_items_of_the_standards_into_files() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let dir = PathBuf::from("/mem/layout-28");
+    let prj = library::with_standards(demo_project());
+    let current = {
+        ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
+        memory_files(&fs, &dir)
+    };
+    let manifest = as_layout_28(&fs, &dir, &prj);
+    assert!(unnamed_folders(&*fs, &manifest).is_empty());
+    let folder = ProjectFolder::open_in(&fs, &manifest).unwrap();
+    let read = folder.load().unwrap().project;
+    assert_eq!(read.standards, prj.standards);
+    folder.save(&read).unwrap();
+    assert_eq!(memory_files(&fs, &dir), current);
+}
+
+#[test]
+fn a_foreign_folder_of_a_standard_in_an_older_folder_is_kept_told_and_not_read() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let dir = PathBuf::from("/mem/foreign-standard");
+    // The project has items in `iec` and `acme`; somebody put a library folder `acme` beside them.
+    let prj = library::with_standards(demo_project());
+    ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
+    let foreign = format!("library/acme/title_block/{}.json", storage::file_stem("Foreign"));
+    let content = br#"{"format": 1, "id": "", "kind": "title_block", "standard": "acme", "key": "Foreign", "name": "Foreign", "item": {"name": "Foreign"}}"#;
+    let manifest = as_layout_28(&fs, &dir, &prj);
+    fs.create_dir_all(dir.join(&foreign).parent().unwrap()).unwrap();
+    fs.write(&dir.join(&foreign), content).unwrap();
+    let before = memory_files(&fs, &dir);
+    let folder = ProjectFolder::open_in(&fs, &manifest).unwrap();
+    let read = folder.load().unwrap().project;
+    assert_eq!(read.standards, prj.standards);
+    assert_eq!(memory_files(&fs, &dir), before, "opening writes nothing");
+    assert_eq!(unnamed_folders(&*fs, &manifest), BTreeSet::from(["library/acme".to_string()]));
+    // A save names and files `iec`; the items of `acme` stay in the index, the foreign file as it is.
+    assert_eq!(folder.save(&read).unwrap().foreign, 0);
+    let files = memory_files(&fs, &dir);
+    assert_eq!(manifest_of(&files).standards, ["iec", "general"]);
+    assert_eq!(files.keys().filter(|rel| rel.starts_with("library/acme/")).collect::<Vec<_>>(), [&foreign]);
+    assert_eq!(files[&foreign], content);
+    let folder = ProjectFolder::open_in(&fs, &manifest).unwrap();
+    let again = folder.load().unwrap().project;
+    assert_eq!(again.standards, prj.standards);
+    // An archive has both, and reads as the folder does.
+    let bytes = folder.archive_with(&again, &ArchiveOptions::default(), Vec::new()).unwrap();
+    assert_eq!(archive::read_project(&bytes).unwrap().0.standards, prj.standards);
+    // The foreign file gone, the next save files `acme` too.
+    fs.remove_file(&dir.join(&foreign)).unwrap();
+    folder.save(&again).unwrap();
+    assert_eq!(manifest_of(&memory_files(&fs, &dir)).standards, ["acme", "iec", "general"]);
+    assert_eq!(ProjectFolder::open_in(&fs, &manifest).unwrap().load().unwrap().project.standards, prj.standards);
+}
+
+#[test]
+fn a_standard_another_program_added_stays_named_in_the_manifest() {
+    let fs: Fs = fsys::MemoryFs::shared();
+    let dir = PathBuf::from("/mem/pulled-standard");
+    let folder = ProjectFolder::create_in(&fs, &dir, &demo_project()).unwrap();
+    let read = folder.load().unwrap().project;
+    // A pull brings the files of `acme` and the manifest that names it, while the project is open.
+    let manifest = walk(&*fs, &dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    let mut json: serde_json::Value = serde_json::from_slice(&fs.read(&manifest).unwrap()).unwrap();
+    json["standards"] = serde_json::json!(["acme", "general"]);
+    fs.write(&manifest, json.to_string().as_bytes()).unwrap();
+    let path = dir.join(format!("library/acme/title_block/{}.json", storage::file_stem("Pulled")));
+    fs.create_dir_all(path.parent().unwrap()).unwrap();
+    fs.write(&path, br#"{"format": 1, "id": "", "kind": "title_block", "standard": "acme", "key": "Pulled", "name": "Pulled", "item": {"name": "Pulled"}}"#).unwrap();
+    assert_eq!(folder.save(&read).unwrap().foreign, 1, "kept as another program's");
+    assert_eq!(manifest_of(&memory_files(&fs, &dir)).standards, ["acme", "general"]);
+    let next = ProjectFolder::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    assert_eq!(next.standards.libraries["acme"].title_block[0].name, "Pulled");
 }

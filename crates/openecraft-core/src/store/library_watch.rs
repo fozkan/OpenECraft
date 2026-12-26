@@ -12,10 +12,13 @@
 //! read, is named in [`Applied::invalid`] and not applied. [`see`] marks the files applied as
 //! the project's, so that the next save neither keeps them as another program's nor reports
 //! them again.
+//!
+//! The files of a standard other than General are looked at alike when the manifest names it (roadmap 3.6 PR 3). A folder
+//! of a standard it does not name is told once and not read; the look on request ([`Watch::scan_all`]) takes its files.
 
 use crate::fsys::{Fs, Stat};
 use crate::model::Project;
-use crate::storage::{self, library};
+use crate::storage::{self, library, library::Named};
 use crate::storage::stamps::{self, Stamp};
 use crate::storage::Files;
 use openecraft_i18n::tr_fmt;
@@ -73,15 +76,24 @@ impl Watch {
         // The links that lead out in the place of `library/` or a folder of it, which a listing does not go into.
         let mut refused: Vec<(String, Stat, String)> = Vec::new();
         let mut listed: Vec<(String, PathBuf, Stat)> = Vec::new();
+        // The standards whose folders are the project's: read when there is a file of another than General. Those of the
+        // files known count too, which a look on request took and no save has named yet.
+        let names = std::cell::OnceCell::new();
+        let named = || -> &Named { names.get_or_init(|| super::layout::named_by(&**fs, manifest).with(seen.keys().filter_map(|rel| library::standard_of(rel)))) };
+        let mut unnamed: BTreeSet<String> = BTreeSet::new();
         match storage::refuse_links(&**fs, dir, [library::DIR]) {
             Err(e) => refused.push((library::DIR.into(), Stat::default(), e)),
             Ok(()) => {
                 for (path, stat) in super::layout::walk_listed(&**fs, &dir.join(library::DIR)) {
                     let rel = super::layout::rel_path(dir, &path);
-                    if library::is_file(&rel) {
-                        listed.push((rel, path, stat));
+                    if let Some(standard) = library::standard_of(&rel) {
+                        if all || standard == library::STANDARD || named().has(standard) {
+                            listed.push((rel, path, stat));
+                        } else {
+                            unnamed.insert(format!("{}/{standard}", library::DIR));
+                        }
                     } else if stat.is_link {
-                        if let Err(e) = super::layout::refuse_library_link(&**fs, dir, &rel) {
+                        if let Err(e) = super::layout::refuse_library_link(&**fs, dir, &rel, named()) {
                             refused.push((rel, stat, e));
                         }
                     }
@@ -98,6 +110,12 @@ impl Watch {
             let below = format!("{folder}/");
             stats.extend(seen.keys().filter(|rel| rel.starts_with(&below)).map(|rel| (rel.clone(), self.stats.get(rel).copied().unwrap_or_default())));
             stats.insert(folder, stat);
+        }
+        for folder in unnamed {
+            if !self.stats.contains_key(&folder) {
+                changes.refused.push(super::layout::unnamed_text(&folder));
+            }
+            stats.insert(folder, Stat::default());
         }
         for (rel, path, stat) in listed {
             let same = !all && unchanged(self.stats.get(&rel), seen.get(&rel), &stat, resolution);
@@ -136,8 +154,10 @@ pub const LIBRARY_FILES: &str = "library_files";
 /// What a look at the library files applied and refused.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LibraryFiles {
-    /// The items changed, added or removed (`<kind>:<key>`) in one undo step.
+    /// The items changed, added or removed (`<kind>:<key>`, `library::Item::title`) in one undo step.
     pub applied: Vec<String>,
+    /// A message for every item applied that takes the place of one the project had from another standard.
+    pub notes: Vec<String>,
     /// A message for every file not applied.
     pub invalid: Vec<String>,
 }
@@ -154,11 +174,11 @@ impl LibraryFiles {
 /// and forgotten again when it fails, so that the next save keeps them.
 pub fn take_changes(fs: &Fs, manifest: &Path, prj: &Project, changes: &Changes, step: impl FnOnce(Project) -> Result<bool, String>) -> LibraryFiles {
     let applied = apply(prj, changes);
-    let mut out = LibraryFiles { applied: Vec::new(), invalid: applied.invalid };
+    let mut out = LibraryFiles { invalid: applied.invalid, ..LibraryFiles::default() };
     if let Some(next) = applied.project {
         see(fs, manifest, &applied.taken, false);
         match step(next) {
-            Ok(true) => out.applied = applied.items,
+            Ok(true) => (out.applied, out.notes) = (applied.items, applied.notes),
             Ok(false) => {}
             Err(e) => {
                 see(fs, manifest, &applied.taken, true);
@@ -174,8 +194,10 @@ pub fn take_changes(fs: &Fs, manifest: &Path, prj: &Project, changes: &Changes, 
 pub struct Applied {
     /// The project with the valid changes; none when none is valid.
     pub project: Option<Project>,
-    /// The items changed, added or removed, as `<kind>:<key>`.
+    /// The items changed, added or removed, as `<kind>:<key>` (`library::Item::title`).
     pub items: Vec<String>,
+    /// A message for every item that takes the place of one the project had from another standard.
+    pub notes: Vec<String>,
     /// The changes taken: [`see`] marks them as the project's once applied.
     pub taken: Changes,
     /// A message for every file not applied.
@@ -226,6 +248,7 @@ pub fn apply(prj: &Project, changes: &Changes) -> Applied {
         }
     };
     if let Some(((project, items), taken)) = taken {
+        out.notes = replaced(prj, &project, &taken);
         (out.project, out.items, out.taken) = (Some(project), items, taken);
     }
     out
@@ -237,24 +260,23 @@ pub fn see(fs: &Fs, manifest: &Path, changes: &Changes, forget: bool) {
     super::layout::see_library(fs, manifest, &changes.changed, &changes.removed, forget);
 }
 
-/// The path of a library file below the folder of its standard.
-fn in_standard(rel: &str) -> Option<&str> {
-    rel.strip_prefix(library::DIR)?.strip_prefix('/')?.strip_prefix(library::STANDARD)?.strip_prefix('/')
-}
-
-/// The kind of a library file by its folder (an order file by its name).
-fn kind_of(rel: &str) -> Option<String> {
-    let rest = in_standard(rel)?;
-    match rest.split_once('/') {
-        Some((kind, _)) => Some(kind.to_string()),
-        None => rest.strip_suffix(".order.json").map(str::to_string),
-    }
+/// The messages about the items of `changes` that `after` finds in a standard other than General where `before` found
+/// that key in another: from now on they are the ones used.
+fn replaced(before: &Project, after: &Project, changes: &Changes) -> Vec<String> {
+    let items = changes.changed.iter().filter_map(|(rel, content)| library::item_of_file(rel, content)).filter(|item| item.standard != library::STANDARD);
+    items
+        .filter(|item| after.shadowed(&item.kind, &item.key) == Some(item.standard.as_str()))
+        .filter_map(|item| {
+            let was = before.resolve(&item.kind, &item.key).filter(|was| was.standard != item.standard)?;
+            Some(tr_fmt!("{} is now taken from the standard {}, before from {}", format!("{}:{}", item.kind, item.key), item.standard, was.standard))
+        })
+        .collect()
 }
 
 /// An item file holds an envelope of its folder's kind with a key; an order file is JSON.
 fn check(rel: &str, content: &[u8]) -> Result<(), String> {
-    let kind = kind_of(rel).unwrap_or_default();
-    let ok = if in_standard(rel).is_some_and(|r| !r.contains('/')) {
+    let kind = library::kind_of(rel).unwrap_or_default();
+    let ok = if rel.ends_with(".order.json") && rel.matches('/').count() == 2 {
         serde_json::from_slice::<serde_json::Value>(content).is_ok()
     } else {
         library::item_of_file(rel, content).is_some_and(|item| item.kind == kind)
@@ -262,14 +284,14 @@ fn check(rel: &str, content: &[u8]) -> Result<(), String> {
     if ok { Ok(()) } else { Err(tr_fmt!("{} is no valid library item of the kind {}: it was not applied", rel, kind)) }
 }
 
-/// The name of the item a file holds (`<kind>:<key>`), else its path.
+/// The name of the item a file holds (`library::Item::title`), else its path.
 fn name_of(rel: &str, content: &[u8]) -> String {
-    library::item_of_file(rel, content).map_or_else(|| rel.to_string(), |item| format!("{}:{}", item.kind, item.key))
+    library::item_of_file(rel, content).map_or_else(|| rel.to_string(), |item| item.title())
 }
 
 /// The project with `changes` taken, and the names of the items.
 fn take(prj: &Project, changes: &Changes) -> Result<(Project, Vec<String>), String> {
-    let kinds: BTreeSet<String> = changes.changed.keys().chain(&changes.removed).filter_map(|rel| kind_of(rel)).collect();
+    let kinds: BTreeSet<String> = changes.changed.keys().chain(&changes.removed).filter_map(|rel| Some(library::kind_in(library::standard_of(rel)?, library::kind_of(rel)?))).collect();
     let mut names = Vec::new();
     let next = library::with_files(prj, &kinds, |files| {
         for rel in &changes.removed {

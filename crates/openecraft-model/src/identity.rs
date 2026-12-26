@@ -1,7 +1,9 @@
 //! The hidden ids ([`crate::objectid`]) of the objects of a project: all of them
 //! listed, the ids of the devices (named by their tags), the client of a working copy.
 
+use crate::model::standards::GENERAL;
 use crate::model::Project;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The fields of the project whose holders [`Project::each_ref_mut`] walks: the names its `only`
@@ -241,6 +243,15 @@ impl Project {
         self.library_ids.get(kind).and_then(|ids| ids.get(key)).cloned().unwrap_or_else(|| Project::derived_library_id(kind, key))
     }
 
+    /// [`Project::library_id`] of the item `key` of `kind` of the standard `standard`.
+    pub fn standard_library_id(&self, standard: &str, kind: &str, key: &str) -> String {
+        if standard == GENERAL {
+            return self.library_id(kind, key);
+        }
+        let own = self.standards.ids.get(standard).and_then(|ids| ids.get(kind)).and_then(|ids| ids.get(key)).cloned();
+        own.unwrap_or_else(|| Project::derived_standard_library_id(standard, kind, key))
+    }
+
     /// Gives the library items added since `before` a hidden ID (a UUIDv7) and drops the
     /// IDs of items that are gone. An item of `before` keeps its ID, also the derived one
     /// of an item without its own, which [`Project::library_ids`] does not hold: the files
@@ -251,48 +262,37 @@ impl Project {
     /// that follows takes its ID along. An ID two items share stays with the item it is derived from, else with the first;
     /// the other gets a new one. The item of a kind of [`Project::ONE_ITEM_KINDS`] keeps the
     /// derived ID; a check scheme's item has the scheme's own ID.
+    /// The items of the standards other than General get and keep theirs alike (`Standards::ids`).
     pub fn sync_library_ids(&mut self, before: &Project) {
-        let prior: BTreeMap<&str, BTreeSet<&str>> = before.library_keys().into_iter().map(|(kind, keys)| (kind, keys.into_iter().collect())).collect();
-        let mut old = std::mem::take(&mut self.library_ids);
-        // The ID of every item by kind and key, and whether it is the one derived from that key.
-        let mut found: Vec<(&'static str, String, String, bool)> = Vec::new();
-        for (kind, keys) in self.library_keys() {
-            let stored = old.remove(kind).unwrap_or_default();
-            let count = keys.len();
-            let keys: BTreeSet<&str> = keys.into_iter().collect();
-            let known: BTreeSet<&str> = prior.get(kind).into_iter().flatten().copied().chain(stored.keys().map(String::as_str)).collect();
-            let had = |key: &str| stored.get(key).cloned().unwrap_or_else(|| Project::derived_library_id(kind, key));
-            let gone: Vec<&str> = known.difference(&keys).copied().collect();
-            let new: Vec<&str> = keys.difference(&known).copied().collect();
-            // The keys gone in this edit; the others were kept by the edit before.
-            let now: Vec<&str> = gone.iter().copied().filter(|key| prior.get(kind).is_some_and(|prior| prior.contains(key))).collect();
-            let renamed = match (&now[..], &gone[..], &new[..]) {
-                ([gone], _, [new]) | ([], [gone], [new]) => Some((*new, had(gone))),
-                _ => None,
-            };
-            if count != keys.len() && renamed.is_none() {
-                found.extend(now.iter().map(|gone| (kind, gone.to_string(), had(gone), false)));
-            }
-            for key in keys {
-                // A check scheme holds its ID (#1126): its library item has that one.
-                let held = (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten().map(|s| s.id.clone()).filter(|id| !id.is_empty());
-                let id = held.unwrap_or_else(|| match &renamed {
-                    Some((new, id)) if *new == key => id.clone(),
-                    _ if known.contains(key) => had(key),
-                    _ => String::new(),
-                });
-                let own = id == Project::derived_library_id(kind, key);
-                found.push((kind, key.to_string(), id, own));
+        let borrowed = |keys: [(&'static str, Vec<&str>); 28]| keys.map(|(kind, keys)| (kind, keys.iter().map(|key| Cow::Owned(key.to_string())).collect())).to_vec();
+        // The ID of every item by standard, kind and key, and whether it is the one derived from that key.
+        let mut found: Vec<Found> = Vec::new();
+        // A check scheme holds its ID (#1126): its library item has that one.
+        let held = |kind: &str, key: &str| (kind == "check_scheme").then(|| self.check_settings.schemes.iter().find(|s| s.name == key)).flatten().map(|s| s.id.clone()).filter(|id| !id.is_empty());
+        follow_keys(GENERAL, &borrowed(self.library_keys()), &borrowed(before.library_keys()), &self.library_ids, held, &mut found);
+        let mut kept: BTreeMap<String, LibraryIds> = BTreeMap::new();
+        for (standard, library) in self.standards.libraries.iter().filter(|(name, _)| *name != GENERAL) {
+            let none = LibraryIds::new();
+            let ids = self.standards.ids.get(standard).unwrap_or(&none);
+            let prior = before.standards.libraries.get(standard).map(|l| l.shelf().keys()).unwrap_or_default();
+            follow_keys(standard, &library.shelf().keys(), &prior, ids, |_, _| None, &mut found);
+            // Those of a kind this version does not know stay with its items.
+            let unknown: LibraryIds = ids.iter().filter(|(kind, _)| library.extra.get(kind).is_some()).map(|(kind, ids)| (kind.clone(), ids.clone())).collect();
+            if !unknown.is_empty() {
+                kept.insert(standard.clone(), unknown);
             }
         }
-        let mut used: BTreeSet<String> = found.iter().filter(|f| f.3).map(|f| f.2.clone()).collect();
-        for (kind, key, id, own) in found {
+        self.library_ids.clear();
+        self.standards.ids = kept;
+        let mut used: BTreeSet<String> = found.iter().filter(|f| f.own).map(|f| f.id.clone()).collect();
+        for Found { standard, kind, key, id, own } in found {
             if own || Project::ONE_ITEM_KINDS.contains(&kind) {
                 continue;
             }
             let id = if id.is_empty() || !used.insert(id.clone()) { crate::uuid::v7() } else { id };
             used.insert(id.clone());
-            self.library_ids.entry(kind.to_string()).or_default().insert(key, id);
+            let ids = if standard == GENERAL { &mut self.library_ids } else { self.standards.ids.entry(standard).or_default() };
+            ids.entry(kind.to_string()).or_default().insert(key, id);
         }
     }
 
@@ -300,7 +300,7 @@ impl Project {
     /// renamed library items: an edit of their content or their order alone leaves the IDs
     /// as they are.
     pub fn follow_library_ids(&mut self, before: &Project) {
-        if self.library_ids == before.library_ids && same_library_keys(self, before) {
+        if self.library_ids == before.library_ids && self.standards.ids == before.standards.ids && same_library_keys(self, before) {
             return;
         }
         self.sync_library_ids(before);
@@ -1146,8 +1146,62 @@ fn item_refs(
     }
 }
 
-/// Whether `a` and `b` hold the same library items by kind and key, in any order.
+/// Whether `a` and `b` hold the same library items by standard, kind and key, in any order.
 fn same_library_keys(a: &Project, b: &Project) -> bool {
-    a.library_keys().into_iter().zip(b.library_keys()).all(|((_, x), (_, y))| x == y || x.iter().collect::<BTreeSet<_>>() == y.iter().collect::<BTreeSet<_>>())
+    let general = a.library_keys().into_iter().zip(b.library_keys()).all(|((_, x), (_, y))| x == y || x.iter().collect::<BTreeSet<_>>() == y.iter().collect::<BTreeSet<_>>());
+    let (x, y) = (&a.standards.libraries, &b.standards.libraries);
+    let keys = |library: &crate::model::standards::Library| library.shelf().keys().into_iter().map(|(_, keys)| keys.into_iter().map(Cow::into_owned).collect::<BTreeSet<String>>()).collect::<Vec<_>>();
+    general && x.len() == y.len() && x.iter().zip(y).all(|((name, x), (other, y))| name == other && keys(x) == keys(y))
+}
+
+/// The IDs of library items by kind and key.
+type LibraryIds = BTreeMap<String, BTreeMap<String, String>>;
+
+/// A library item with the ID it keeps ([`Project::sync_library_ids`]).
+struct Found {
+    standard: String,
+    kind: &'static str,
+    key: String,
+    /// Empty: an item added.
+    id: String,
+    /// The ID is the one derived from the key.
+    own: bool,
+}
+
+/// The IDs of the items `keys` of a standard, whose items were `prior` before the edit and whose IDs are `ids`, into
+/// `found`: `held` gives the ID an item holds itself.
+fn follow_keys(standard: &str, keys: &[(&'static str, Vec<Cow<'_, str>>)], prior: &[(&'static str, Vec<Cow<'_, str>>)], ids: &LibraryIds, held: impl Fn(&str, &str) -> Option<String>, found: &mut Vec<Found>) {
+    let none = BTreeMap::new();
+    for (kind, keys) in keys {
+        let kind = *kind;
+        let stored = ids.get(kind).unwrap_or(&none);
+        let prior: BTreeSet<&str> = prior.iter().filter(|(k, _)| *k == kind).flat_map(|(_, keys)| keys.iter().map(|key| &**key)).collect();
+        let count = keys.len();
+        let keys: BTreeSet<&str> = keys.iter().map(|key| &**key).collect();
+        let known: BTreeSet<&str> = prior.iter().copied().chain(stored.keys().map(String::as_str)).collect();
+        let derived = |key: &str| Project::derived_standard_library_id(standard, kind, key);
+        let had = |key: &str| stored.get(key).cloned().unwrap_or_else(|| derived(key));
+        let gone: Vec<&str> = known.difference(&keys).copied().collect();
+        let new: Vec<&str> = keys.difference(&known).copied().collect();
+        // The keys gone in this edit; the others were kept by the edit before.
+        let now: Vec<&str> = gone.iter().copied().filter(|key| prior.contains(key)).collect();
+        let renamed = match (&now[..], &gone[..], &new[..]) {
+            ([gone], _, [new]) | ([], [gone], [new]) => Some((*new, had(gone))),
+            _ => None,
+        };
+        let mut add = |key: &str, id: String, own: bool| found.push(Found { standard: standard.to_string(), kind, key: key.to_string(), id, own });
+        if count != keys.len() && renamed.is_none() {
+            now.iter().for_each(|gone| add(gone, had(gone), false));
+        }
+        for key in keys {
+            let id = held(kind, key).unwrap_or_else(|| match &renamed {
+                Some((new, id)) if *new == key => id.clone(),
+                _ if known.contains(key) => had(key),
+                _ => String::new(),
+            });
+            let own = id == derived(key);
+            add(key, id, own);
+        }
+    }
 }
 

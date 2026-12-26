@@ -294,17 +294,26 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   earlier version knew them: the first save or commit of a folder of layout 27 only raises its layout, and the mark of
   the index stays `"library": 2`. Older builds refuse a folder of layout 28 by its layout and an archive of it by the
   archive version 19.
-- Standards (3.6): the project's ordered list of standards, the lists of single kinds, the pinned items and
-  the items of the standards other than General (title blocks and report forms, schemes and definitions among them) are the field `Project::standards`, kept in the index
-  (`project.json`; none while General is alone, so the layout stays); General's items stay the project's own
+- Items of the other standards (folder layout 29, plan 3.6 PR 3): no new kind. The items of `Project::standards.libraries`
+  are files `library/<standard>/<kind>/<stem>.json` in the envelope of General's, with IDs of their own
+  (`Standards::ids`; one that had none the ID derived from standard, kind and key), their orders
+  `library/<standard>/<kind>.order.json`. A report scheme is keyed `<report>/<name>` there. The index names their keys in
+  `filed` (`acme/title_block`), by which the merge driver tells a branch that moved an item from one that removed it
+  and knows that the project has standards. Items with an empty or a repeated key stay in the index. The first save or
+  commit of an older folder writes the files. Older builds refuse a folder of layout 29 by its layout; an archive of it
+  names its standards in the manifest of the folder too, and the archive version rises to 20, because a build before would read it
+  without these items.
+- Standards (3.6): the project's ordered list of standards, the lists of single kinds and the pinned items are the field
+  `Project::standards`, kept in the index
+  (`project.json`; none while General is alone); General's items stay the project's own
   fields and files (`library/general/`). A project whose standards held items was written in file format 9
   (`STANDARDS_FORMAT`, `Project::file_format`; a project with regions takes format 10, `REGIONS_FORMAT`, one with points placed for connection numbers or of planned connections, further placements, auxiliary functions or messages accepted by the objects of their finding format 2026.12.20, `NEWEST_FORMAT`, which 0.1.6 refuses): the builds of format 8 refuse it instead of drawing General's
   items in their place; every other project was written in format 8 (since format 2026.12.22 every project is written
-  in the newest format). Writing the items of the other
-  standards as `library/<standard>/<kind>/` files, with IDs of their own, is a later slice; until then those
-  folders are kept as they are and not read, the manifest's `standards` stays `["general"]`, the whole field is
-  written again with the index on every save of a folder project, and a merge of two branches that both
-  changed it conflicts on it.
+  in the newest format). The manifest's `standards` names, in the order of their precedence and General last, the
+  standards whose folders in `library/` are the project's: those of the list, of the lists of single kinds and those that
+  hold items. A folder it does not name (every one but `general/` before layout 29) was put there by somebody else:
+  it is kept, reported (`layout::unnamed_folders`) and not read. A standard whose folder holds such files is not named by
+  a save, so its items stay in the index until `apply_library_files` took the files or they are gone.
 - Not library items: stored scripts, which the model has no kind for yet (their files come with the feature that makes
   them); the project template (`Project::template`), which is what makes this project a template (its name,
   parameters and formulas), one per project and part of no library a project could share.
@@ -320,7 +329,7 @@ another standard the kinds that belong to a standard ([plan 3.6](../roadmap/plan
   File notifications are unreliable on network shares, so the engine also compares the hashes of the files when a
   project opens, every few minutes and on request.
   Built so far (3.5 PR 1, [plan](../roadmap/plans/3-5-library-watcher.md)): the editor looks at `library/general/`
-  of the open folder every 2 seconds without file notifications (`store::library_watch`): a file whose size or
+  and the folders of the standards the manifest names of the open folder every 2 seconds without file notifications (`store::library_watch`): a file whose size or
   times changed is read and compared with the hash the process last read or wrote it with, so the editor's own
   writes never count. The changes of one look are one undo step `library_files`; a file that is no valid item is
   reported once and kept as it is. The browser's folder is not watched: only the app writes it.

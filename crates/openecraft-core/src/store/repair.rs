@@ -432,7 +432,7 @@ fn holds_other_changes(fs: &dyn FileSystem, dir: &Path, backup: &Backup) -> bool
 
 /// The record of the hashes holds a hash of the file `rel`.
 fn hashed(rel: &str) -> bool {
-    rel == INDEX_FILE || ["pages/", "data/"].iter().any(|top| rel.starts_with(top)) || storage::library::is_file(rel)
+    rel == INDEX_FILE || ["pages/", "data/"].iter().any(|top| rel.starts_with(top)) || storage::library::standard_of(rel).is_some()
 }
 
 /// Whether `content` is what the record `recorded` holds for the file `rel`; none when it does not say.

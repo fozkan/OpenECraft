@@ -41,7 +41,7 @@ impl App {
             self.session.refresh_analysis(&self.plugins);
             self.notify_ok(ctx, tr_fmt!("Library files changed by another program were applied ({}): {}", seen.applied.len(), seen.applied.join(", ")));
         }
-        for invalid in seen.invalid {
+        for invalid in seen.notes.into_iter().chain(seen.invalid) {
             self.notify_warning(ctx, invalid);
         }
     }

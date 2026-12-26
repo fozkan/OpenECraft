@@ -850,7 +850,7 @@ fn folder_files(prj: &Project) -> crate::storage::Files {
 
 /// `files` of a project folder read back.
 fn join_folder(files: &crate::storage::Files) -> Project {
-    let library: crate::storage::Files = files.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    let library: crate::storage::Files = files.iter().filter(|(p, _)| crate::storage::library::standard_of(p).is_some()).map(|(p, c)| (p.clone(), c.clone())).collect();
     let mut rest: crate::storage::Files = files.iter().filter(|(p, _)| !library.contains_key(*p)).map(|(p, c)| (p.clone(), c.clone())).collect();
     crate::storage::library::restore(&mut rest, &library).unwrap();
     join(&rest).unwrap().0
@@ -1098,7 +1098,7 @@ fn a_labeling_scheme_added_under_one_name_on_branches_of_layout_10_and_11_does_n
     // The files merge (the library file is new on one side), and reading names both places.
     let (out, conflicts) = merge_files(&old(&base), &folder_files(&ours), &old(&theirs));
     assert!(conflicts.is_empty(), "{conflicts:?}");
-    let library: crate::storage::Files = out.iter().filter(|(p, _)| crate::storage::library::is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    let library: crate::storage::Files = out.iter().filter(|(p, _)| crate::storage::library::standard_of(p).is_some()).map(|(p, c)| (p.clone(), c.clone())).collect();
     let mut rest: crate::storage::Files = out.iter().filter(|(p, _)| !library.contains_key(*p)).map(|(p, c)| (p.clone(), c.clone())).collect();
     let err = crate::storage::library::restore(&mut rest, &library).unwrap_err();
     assert!(err.contains("project.json: project.marking.schemes[Printer] differs from library/general/labeling_scheme/"), "{err}");
@@ -1650,4 +1650,49 @@ fn a_route_laid_by_hand_on_two_branches_is_a_conflict_in_its_rule() {
     let (merged, conflicts) = merge_projects(&base, &ours, &side(100.0, 3));
     assert!(conflicts.is_empty(), "{conflicts:?}");
     assert_eq!(merged.layout.route_rules.len(), 1);
+}
+
+/// The files of a folder before layout 29: the items of the standards in the index.
+fn files_with_standards_in_the_index(prj: &Project) -> crate::storage::Files {
+    let mut files = split(prj).unwrap();
+    crate::storage::library::extract_with(&mut files, |_| true, &prj.standards.libraries.keys().cloned().collect()).unwrap();
+    files
+}
+
+fn blocks<'a>(prj: &'a mut Project, standard: &str) -> &'a mut Vec<crate::model::forms::Form> {
+    &mut prj.standards.libraries.get_mut(standard).unwrap().title_block
+}
+
+#[test]
+fn two_branches_that_change_different_items_of_a_standard_merge_cleanly() {
+    let base = crate::storage::library::with_standards(demo_project());
+    let (mut ours, mut theirs) = (base.clone(), base.clone());
+    let line: crate::model::forms::Form = serde_json::from_str(r#"{"items": [{"type": "Text", "pos": {"x": 1, "y": 2}, "text": "T", "size": 2, "anchor": "Left"}]}"#).unwrap();
+    blocks(&mut ours, "acme")[0].items = line.items.clone();
+    blocks(&mut theirs, "acme")[1].items = line.items.clone();
+    // Each adds one, too.
+    blocks(&mut ours, "acme").push(crate::model::forms::Form { name: "Ours".into(), ..Default::default() });
+    blocks(&mut theirs, "acme").push(crate::model::forms::Form { name: "Theirs".into(), ..Default::default() });
+    let (out, conflicts) = merge_files(&folder_files(&base), &folder_files(&ours), &folder_files(&theirs));
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let mut merged = join_folder(&out);
+    let names: BTreeSet<String> = blocks(&mut merged, "acme").iter().map(|b| b.name.clone()).collect();
+    assert_eq!(names, ["Client", "Cover", "Ours", "Theirs"].map(String::from).into());
+    assert!(blocks(&mut merged, "acme").iter().filter(|b| b.items.len() == 1).count() == 2);
+    assert_eq!(merged.standards.ids, base.standards.ids);
+}
+
+#[test]
+fn an_item_of_a_standard_one_branch_removed_while_the_other_moved_it_into_a_file_is_a_conflict() {
+    let base = crate::storage::library::with_standards(demo_project());
+    let mut older = base.clone();
+    blocks(&mut older, "acme").remove(1);
+    let index = |files: &crate::storage::Files| files[crate::storage::INDEX].clone();
+    let (before, removed, moved) = (index(&files_with_standards_in_the_index(&base)), index(&files_with_standards_in_the_index(&older)), index(&folder_files(&base)));
+    for (ours, theirs) in [(&removed, &moved), (&moved, &removed)] {
+        let merged = merge_file("project.json", &before, ours, theirs).unwrap();
+        assert!(merged.conflicts.iter().any(|c| c == "project.standards.libraries/acme/title_block[Cover]"), "{:?}", merged.conflicts);
+    }
+    // The index whose items are in files still counts as one with standards.
+    assert!(holds_standards(&serde_json::from_slice(&moved).unwrap()));
 }

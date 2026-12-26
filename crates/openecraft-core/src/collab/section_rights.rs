@@ -121,6 +121,7 @@ impl SectionRights {
         if self.data.is_some() {
             after.numbering = before.numbering.clone();
             after.library_ids = before.library_ids.clone();
+            after.standards.ids = before.standards.ids.clone();
         }
         (after.format, after.client, after.next_id) = (before.format, before.client, before.next_id);
         // Whatever other rights the user has: a changed filter would widen the ones limited to it.

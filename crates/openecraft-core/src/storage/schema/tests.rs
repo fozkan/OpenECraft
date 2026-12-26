@@ -158,7 +158,7 @@ fn the_editor_settings_give_every_kind_its_files() {
     assert_eq!(of("index"), json!(["/project.json", "/project.oecp"]));
     assert_eq!(of("page"), json!(["/pages/*.json", "/pages/*/*.json", "!/pages/**/*.graphics.json"]));
     assert_eq!(of("data.devices"), json!(["/data/devices.json", "/data/devices/**/*.json", "!/data/devices/order.json"]));
-    assert_eq!(of("library.part"), json!(["/library/general/part/*.json", "/library/general/part/*/*.json"]));
+    assert_eq!(of("library.part"), json!(["/library/*/part/*.json", "/library/*/part/*/*.json"]));
 }
 
 #[test]

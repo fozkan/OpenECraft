@@ -1526,7 +1526,8 @@ The command `field_edit_segment` (plugin `field`; `segment`, and optionally `a`,
 
 `list_library_items` (plugin `library`, read only) lists the library items of the project
 (parts, symbols, title blocks, plot frames, macros, report schemes and the other kinds a
-project folder writes as files of `library/`), each with `kind`, `key`, `id` and `hash`.
+project folder writes as files of `library/`), each with `standard` (`general`, or the
+standard of the project that holds it), `kind`, `key`, `id` and `hash`.
 `kind` lists the items of one kind only: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `page_type`, `report_definition`, `check_scheme`, `view_definition`, `revision_style`, `revision_index_scheme`, `segment_definition`, `script`, `numbering_scheme`; another name is an error that
 lists these.
 
@@ -1565,7 +1566,7 @@ its own. The other entries of a kind kept in its data file are still listed, wit
 their own file would have. The addition is backwards compatible; `API_VERSION` is unchanged.
 
 ```json
-{"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+{"items": [{"standard": "general", "kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"standard": "general", "kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
 ```
 
 ### Stored scripts

@@ -60,7 +60,7 @@ impl Side {
 
     /// The items of `kind` the history ends with a tombstone, with their last revision: removed.
     fn removed<'a>(&'a self, kind: &'a str) -> impl Iterator<Item = (&'a str, &'a history::Revision)> + 'a {
-        self.history.items.iter().filter(move |((k, _), _)| k == kind).filter_map(|((_, id), revisions)| revisions.last().filter(|r| r.hash.is_none()).map(|r| (id.as_str(), r)))
+        self.history.items.iter().filter(move |((k, _), _)| k == kind).filter_map(|((_, id), revisions)| revisions.last().filter(|r| r.hash.is_none() && r.standard == library::STANDARD).map(|r| (id.as_str(), r)))
     }
 }
 
@@ -269,7 +269,7 @@ pub fn apply(prj: &Project, ours: &Side, theirs: &Side, plan: &SyncPlan, chosen:
     let kinds: BTreeSet<String> = rows.iter().map(|r| r.kind.clone()).collect();
     let mut next = library::with_files(prj, &kinds, |files| {
         let mut own: BTreeMap<(String, String), String> = BTreeMap::new();
-        for (rel, content) in files.iter() {
+        for (rel, content) in files.iter().filter(|(rel, _)| library::is_file(rel)) {
             if let Some(item) = library::item_of_file(rel, content) {
                 own.insert((item.kind, item.id), rel.clone());
             }
@@ -322,7 +322,7 @@ fn synced(ours: &Side, theirs: &Side, row: &Row) -> Synced {
             front_end: r.front_end.clone(),
             author: r.author.clone(),
             command: r.command.clone(),
-            library: vec![Entry { kind: row.kind.clone(), id: id.clone(), key: r.key.clone(), hash: r.hash.clone(), prev: r.prev.clone() }],
+            library: vec![Entry { standard: library::STANDARD.into(), kind: row.kind.clone(), id: id.clone(), key: r.key.clone(), hash: r.hash.clone(), prev: r.prev.clone() }],
         })
         .collect();
     // A take over a change of the project names the source's head too: the two chains join.
@@ -396,6 +396,11 @@ pub fn item_diff(ours: &Side, theirs: &Side, row: &Row) -> Option<Vec<Field>> {
     Some(diff(&before, &after))
 }
 
+/// The items of General: a sync does not take those of the other standards yet (plan 3.6 PR 4).
+fn general(items: Vec<Item>) -> Vec<Item> {
+    items.into_iter().filter(|item| item.standard == library::STANDARD).collect()
+}
+
 /// The side of the library files below the folder `dir`, with its history.
 pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
     let mut files = Files::new();
@@ -410,7 +415,7 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
             }
             let rel = entry.path.strip_prefix(dir).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default();
             if entry.stat.is_link {
-                super::layout::refuse_library_link(fs, dir, &rel)?;
+                super::layout::refuse_library_link(fs, dir, &rel, &library::Named::default())?;
             }
             if !library::is_file(&rel) {
                 continue;
@@ -457,7 +462,7 @@ pub fn our_side(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>) -> Re
         None => Side::default(),
     };
     let files = library::files(prj)?;
-    ours.items = library::items_of(&files)?.items;
+    ours.items = general(library::items_of(&files)?.items);
     ours.files = files.into_iter().filter(|(rel, _)| library::is_file(rel)).collect();
     ours.pinned = prj.standards.revision_pins.iter().flat_map(|(kind, ids)| ids.iter().map(move |id| (kind.clone(), id.clone()))).collect();
     Ok(ours)
@@ -532,8 +537,8 @@ pub fn older(fs: &dyn FileSystem, dir: &Path, prj: &Project, incoming: &Project)
     if history.items.is_empty() {
         return Ok(BTreeSet::new());
     }
-    let ours = Side { items: library::items(prj)?.items, history, ..Side::default() };
-    let theirs = Side { items: library::items(incoming)?.items, ..Side::default() };
+    let ours = Side { items: general(library::items(prj)?.items), history, ..Side::default() };
+    let theirs = Side { items: general(library::items(incoming)?.items), ..Side::default() };
     Ok(plan(&ours, &theirs).rows.into_iter().filter(|r| r.case == Case::OlderInSource).map(|r| (r.kind, r.key)).collect())
 }
 
