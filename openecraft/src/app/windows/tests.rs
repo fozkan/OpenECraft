@@ -31,7 +31,7 @@ fn project_property_renames_keep_the_value() {
 
 use crate::session::Session;
 use openecraft_core::model::forms::Picture;
-use report_page_ui::ReportAction;
+use openecraft_panes::app::report_page_ui::{self, ReportAction};
 use openecraft_core::model::report_blocks::ReportPart;
 
 fn project(session: &Session) -> Project {

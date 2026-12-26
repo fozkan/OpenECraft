@@ -1,6 +1,9 @@
 use super::super::LeftTab;
 use super::*;
+use openecraft_core::engine::Object;
 use openecraft_core::index::Index;
+use openecraft_panes::app::drawing_ui::steps::drawing_step;
+use openecraft_panes::app::properties_panel::PropertiesState;
 
 // App level: what drawing the panes does to the project.
 
@@ -13,6 +16,15 @@ fn app() -> (egui::Context, App) {
 
 fn frame(ctx: &egui::Context, app: &mut App, mut f: impl FnMut(&mut App, &mut egui::Ui)) {
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 900.))), ..Default::default() }, |ui| f(app, ui)).drop_without_applying_deltas();
+}
+
+/// Draws a part of the Properties pane and does what it asked.
+fn part<R>(app: &mut App, ctx: &egui::Context, draw: impl FnOnce(&mut PropertiesState) -> R) -> R {
+    let mut state = app.properties_state();
+    let drawn = draw(&mut state);
+    let out = state.asked;
+    app.properties_asked(ctx, out);
+    drawn
 }
 
 fn unchanged(app: &App, before: &Project, rev: u64, writes: u64) {
@@ -61,13 +73,13 @@ fn drawing_the_properties_twice_writes_nothing() {
         unchanged(&app, &before, rev, writes);
         frame(&ctx, &mut app, |app, ui| app.navigator(ui, &Index::default(), LeftTab::Connections));
         frame(&ctx, &mut app, |app, ui| app.navigator(ui, &Index::default(), LeftTab::Cables));
-        frame(&ctx, &mut app, |app, ui| app.placement_properties(ui, pi, si));
-        frame(&ctx, &mut app, |app, ui| app.interruption_texts(ui, pi, &[0]));
+        frame(&ctx, &mut app, |app, ui| part(app, &ctx, |p| p.placement_properties(ui, pi, si)));
+        frame(&ctx, &mut app, |app, ui| part(app, &ctx, |p| p.interruption_texts(ui, pi, &[0])));
         for id in [text, point, line] {
             let page = app.session.prj.pages.iter().position(|pg| pg.texts.iter().any(|t| t.id == id) || pg.conn_defs.iter().any(|c| c.id == id) || pg.cable_defs.iter().any(|c| c.id == id)).unwrap();
             app.session.page = page;
             frame(&ctx, &mut app, |app, ui| {
-                assert!(app.graphic_properties(ui, id));
+                assert!(part(app, &ui.ctx().clone(), |p| p.graphic_properties(ui, id)));
             });
             unchanged(&app, &before, rev, writes);
         }
@@ -167,14 +179,14 @@ fn drawing_every_kind_of_graphic_and_every_placement_writes_nothing() {
             let page = page_of(&app, id);
             app.session.page = page;
             frame(&ctx, &mut app, |app, ui| {
-                assert!(app.graphic_properties(ui, id), "{id}");
+                assert!(part(app, &ui.ctx().clone(), |p| p.graphic_properties(ui, id)), "{id}");
             });
             unchanged(&app, &before, rev, writes);
         }
         for pi in 0..app.session.prj.pages.len() {
             app.session.page = pi;
             for si in 0..app.session.prj.pages[pi].symbols.len() {
-                frame(&ctx, &mut app, |app, ui| app.placement_properties(ui, pi, si));
+                frame(&ctx, &mut app, |app, ui| part(app, &ctx, |p| p.placement_properties(ui, pi, si)));
                 unchanged(&app, &before, rev, writes);
             }
         }
@@ -195,8 +207,8 @@ fn drawing_the_interruption_points_of_an_example_writes_nothing() {
         }
         app.session.page = pi;
         for _ in 0..2 {
-            frame(&ctx, &mut app, |app, ui| app.interruption_texts(ui, pi, &rows));
-            frame(&ctx, &mut app, |app, ui| app.interruption_texts(ui, pi, &rows[..1]));
+            frame(&ctx, &mut app, |app, ui| part(app, &ctx, |p| p.interruption_texts(ui, pi, &rows)));
+            frame(&ctx, &mut app, |app, ui| part(app, &ctx, |p| p.interruption_texts(ui, pi, &rows[..1])));
             unchanged(&app, &before, rev, writes);
         }
     }
@@ -213,10 +225,10 @@ fn a_structure_box_and_a_junction_are_edited_as_one_step_when_the_gesture_ends()
     for text in ["B", "Box 2"] {
         let b = app.session.prj.pages[page].structure_boxes.iter().find(|b| b.id == boxed).unwrap().clone();
         let after = openecraft_core::structure::StructureBox { description: text.into(), ..b.clone() };
-        app.open_object(&ctx, page, Object::StructureBox(Box::new(b)), Object::StructureBox(Box::new(after)));
+        part(&mut app, &ctx, |p| p.open_object(page, Object::StructureBox(Box::new(b)), Object::StructureBox(Box::new(after))));
         let j = app.session.prj.pages[page].junctions.iter().find(|j| j.id == junction).unwrap().clone();
         let after = Junction { dot: !j.dot, ..j.clone() };
-        app.open_object(&ctx, page, Object::Junction(Box::new(j)), Object::Junction(Box::new(after)));
+        part(&mut app, &ctx, |p| p.open_object(page, Object::Junction(Box::new(j)), Object::Junction(Box::new(after))));
     }
     assert_eq!(app.session.history.rev, rev, "still open");
     app.session.commit(true);
@@ -252,21 +264,10 @@ fn a_typed_region_value_left_without_the_panel_is_dropped_not_stored_later() {
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
     for _ in 0..2 {
-        frame(&ctx, &mut app, |app, ui| assert!(app.graphic_properties(ui, id)));
+        frame(&ctx, &mut app, |app, ui| assert!(part(app, &ui.ctx().clone(), |p| p.graphic_properties(ui, id))));
         assert_eq!(ctx.data(|m| m.get_temp::<String>(typed)), None);
         unchanged(&app, &before, rev, writes);
     }
-}
-
-/// Regression: a planned definition point names the connection it plans, also when an end is gone.
-#[test]
-fn a_planned_point_names_the_two_ends_of_its_connection() {
-    let mut prj = Project::default();
-    prj.pages[0].symbols.push(SymbolInst { id: 900, sym: "lamp".into(), tag: "-H1".into(), ..Default::default() });
-    let cd = ConnDef { id: 901, from: Some(conndef::PinKey(900, 0)), to: Some(conndef::PinKey(77, 1)), ..Default::default() };
-    let ends = planned_ends(&prj, &cd).unwrap();
-    assert!(ends.contains("-H1") && ends.ends_with("– 77:1"), "{ends}");
-    assert_eq!(planned_ends(&prj, &ConnDef { line: 5, ..cd }), None);
 }
 
 #[test]

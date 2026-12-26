@@ -11,6 +11,7 @@ use crate::server_save::{Settings, State};
 use crate::session::Session;
 use egui::RichText;
 use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, ProjectMeta, ProjectRight, ReadOnly, Right, Shared, Subject, Target};
+use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_parts::date_time_from_unix;
 use openecraft_i18n::{tr, tr_fmt};
@@ -23,6 +24,12 @@ pub enum DraftAction {
     Confirm,
     Reload,
     Close,
+}
+
+/// The other user of the shared project `shared` holding the lock of page `page`.
+pub fn page_holder(prj: &Project, shared: Option<&Shared>, page: usize) -> Option<String> {
+    let id = prj.pages.get(page)?.id;
+    Some(shared?.holder(Target::Page(id))?.user.clone())
 }
 
 /// Who created a project on the server and when, and what it was copied from; none

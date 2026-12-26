@@ -1,5 +1,65 @@
 //! Runs a pane in a test without the window: frames of its own, clicks on its texts.
 
+use super::commands_ui::CommandState;
+use super::properties_panel::{PropTab, PropertiesOut, PropertiesState, SEVERAL_COMMANDS};
+use crate::editor::Editor;
+use crate::session::Session;
+use openecraft_api::Plugins;
+use openecraft_core::model::Project;
+use openecraft_core::parts::PartsDb;
+
+/// What the window holds for the Properties pane.
+pub struct PropertiesKit {
+    pub session: Session,
+    pub plugins: Plugins,
+    pub parts_db: PartsDb,
+    pub editor: Editor,
+    pub tab: PropTab,
+    pub grids: super::properties_ui::PropertiesUi,
+}
+
+impl PropertiesKit {
+    /// The project `prj` with its page `page` shown, analysed as the window has it.
+    pub fn new(prj: Project, page: usize) -> PropertiesKit {
+        let mut session = Session::new(prj, None);
+        session.page = page;
+        let plugins = Plugins::new(Vec::<String>::new());
+        session.wait_opened(&plugins);
+        session.refresh(&plugins, false);
+        PropertiesKit { session, plugins, parts_db: PartsDb::default(), editor: Editor::default(), tab: PropTab::Device, grids: Default::default() }
+    }
+
+    pub fn state(&mut self) -> PropertiesState<'_> {
+        PropertiesState {
+            session: &mut self.session,
+            plugins: &self.plugins,
+            parts_db: &self.parts_db,
+            editor: &mut self.editor,
+            tab: &mut self.tab,
+            grids: &mut self.grids,
+            tab_step: None,
+            limits: Default::default(),
+            outside: None,
+            editable: true,
+            view_only: false,
+            commands: SEVERAL_COMMANDS.map(|cmd| CommandState { cmd, enabled: true, on: false, refusal: None }).into(),
+            asked: PropertiesOut::default(),
+        }
+    }
+
+    /// Ends the gesture: what is open must become one undo step, which undo takes back exactly.
+    pub fn one_step(&mut self) {
+        assert!(self.session.has_open_ops(), "an edit is open");
+        let (rev, changed) = (self.session.history.rev, Project::clone(&self.session.prj));
+        self.session.commit(true);
+        assert_eq!(self.session.history.rev, rev + 1, "one undo step");
+        self.session.undo();
+        assert_ne!(*self.session.prj, changed);
+        self.session.redo();
+        assert_eq!(*self.session.prj, changed);
+    }
+}
+
 /// One frame of `ctx`: what `draw` returns and the texts drawn with their places.
 pub fn frame<R>(ctx: &egui::Context, events: Vec<egui::Event>, draw: &mut dyn FnMut(&mut egui::Ui) -> R) -> (R, Vec<(String, egui::Rect)>) {
     let mut out = None;

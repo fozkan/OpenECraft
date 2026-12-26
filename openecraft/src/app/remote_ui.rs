@@ -373,8 +373,7 @@ impl App {
 
     /// The other user holding the lock of page `page`.
     pub(super) fn page_holder(&self, page: usize) -> Option<String> {
-        let id = self.session.prj.pages.get(page)?.id;
-        Some(self.front_shared()?.holder(Target::Page(id))?.user.clone())
+        page_holder(&self.session.prj, self.front_shared(), page)
     }
 
     /// Does what the Project server pane asked.

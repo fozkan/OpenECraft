@@ -2,7 +2,9 @@
 //! selection by a distance, multiple copy.
 
 use std::collections::BTreeSet;
-use openecraft_i18n::tr;
+use crate::commands::Cmd;
+use openecraft_api::Plugins;
+use openecraft_i18n::{tr, tr_fmt};
 use openecraft_core::arrange::{self, Align};
 use openecraft_core::geom::p;
 use openecraft_core::{ops, render, routing};
@@ -118,4 +120,34 @@ pub fn arrange_step(session: &mut Session, step: Step) -> Result<Done, String> {
         }
     }
     Ok(done)
+}
+
+/// The menu of Align, or of Distribute, for the `selection` on the current page; why it could not be done.
+pub fn arrange_menu(session: &mut Session, plugins: &Plugins, selection: &BTreeSet<u64>, cmd: Cmd, ui: &mut egui::Ui) -> Option<String> {
+    let page = session.page;
+    let mut failed = None;
+    if cmd == Cmd::Align {
+        let runs = plugins.command("align_items").is_some();
+        for a in Align::ALL {
+            let button = ui.add_enabled(runs, egui::Button::new(align_title(a)));
+            if (if runs { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Drawing"))) }).clicked() {
+                if let Err(e) = super::command_search::align_selection(session, plugins, page, selection, a) {
+                    failed = Some(e);
+                }
+                ui.close();
+            }
+        }
+    } else {
+        let runs = plugins.command("distribute_items").is_some();
+        for (label, horizontal) in [(tr("Horizontally"), true), (tr("Vertically"), false)] {
+            let button = ui.add_enabled(runs, egui::Button::new(label));
+            if (if runs { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Drawing"))) }).clicked() {
+                if let Err(e) = super::command_search::distribute_selection(session, plugins, page, selection, horizontal) {
+                    failed = Some(e);
+                }
+                ui.close();
+            }
+        }
+    }
+    failed
 }

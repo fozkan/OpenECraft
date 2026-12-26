@@ -92,7 +92,7 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-panes/src/app/symbol_editor.rs` / `crates/openecraft-panes/src/app/forms_ui.rs` | Symbol editor and forms (title block / report form) windows |
 | `openecraft/src/app/harness_ui.rs` | Harness window |
 | `openecraft/src/app/languages_ui.rs` | Project languages window: dictionary, export per language |
-| `openecraft/src/app/process_ui.rs` | Hose properties and the fluid and process window (hoses, fluid netlist, device groups, electro-fluid links, PCT loops) |
+| `crates/openecraft-panes/src/app/process_ui.rs` | Hose properties and the fluid and process window (hoses, fluid netlist, device groups, electro-fluid links, PCT loops) |
 | `openecraft/src/app/singleline_ui.rs` | Single-line / multi-line window: device status and the transformations |
 | `openecraft/src/app/integration_ui.rs` | Enterprise integration window: export, import preview, profiles, linked data, log |
 | `crates/openecraft-panes/src/wiring_ui.rs` | Wiring assistant workspace: checklist, current wire, 3D view, progress |

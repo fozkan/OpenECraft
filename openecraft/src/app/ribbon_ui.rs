@@ -2,6 +2,7 @@ use super::*;
 use crate::commands::{self, Kind};
 use crate::plugin_commands;
 use crate::ribbon::{self, Item, TabId, TABS};
+use openecraft_panes::app::commands_ui::{command_icon, CommandState};
 pub(crate) use openecraft_panes::app::ribbon_ui::*;
 
 /// Commands of plugins under a title: the text of each button and the command it starts.
@@ -436,17 +437,15 @@ impl App {
 
     /// A command as an icon button (quick access row, pane headers).
     pub(super) fn icon_cmd(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
-        let def = commands::def(cmd);
-        let keys = self.editor.shortcuts.cmd_text(cmd);
-        let label = if keys.is_empty() { tr(def.title).to_string() } else { format!("{} ({keys})", tr(def.title)) };
-        let enabled = self.cmd_enabled(cmd);
-        let on = self.cmd_checked(cmd).unwrap_or(false);
-        let r = ui.add_enabled_ui(enabled, |ui| icons::toggle_button(ui, def.icon, &label, on)).inner;
-        let r = self.refusal_tip(r, cmd);
-        if r.clicked() {
+        if command_icon(ui, &self.editor.shortcuts, &self.command_state(cmd)) {
             let ctx = ui.ctx().clone();
             self.run(&ctx, cmd);
         }
+    }
+
+    /// A command as its buttons show it now.
+    pub(super) fn command_state(&self, cmd: Cmd) -> CommandState {
+        CommandState { cmd, enabled: self.cmd_enabled(cmd), on: self.cmd_checked(cmd).unwrap_or(false), refusal: self.cmd_refusal(cmd) }
     }
 
     // ------------------------------------------------------------------ plugins

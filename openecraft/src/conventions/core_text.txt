@@ -17,5 +17,5 @@ crates/openecraft-design/src/conndef.rs 1
 crates/openecraft-design/src/line.rs 1
 crates/openecraft-design/src/macros.rs 2
 crates/openecraft-design/src/ops.rs 5
-openecraft/src/app/drawing_ui.rs 3
-openecraft/src/app/properties_panel.rs 3
+crates/openecraft-panes/src/app/drawing_ui.rs 3
+crates/openecraft-panes/src/app/properties_panel.rs 3

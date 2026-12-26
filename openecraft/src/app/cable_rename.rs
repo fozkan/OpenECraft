@@ -10,7 +10,7 @@ impl App {
 
     /// Whether a cable can be renamed: the command of the properties plugin is there.
     pub(super) fn can_rename_cable(&self) -> bool {
-        self.plugins.command("rename_cable").is_some()
+        can_rename(&self.plugins)
     }
 
     pub(super) fn open_cable_rename(&mut self, id: u64) {

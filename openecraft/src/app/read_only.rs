@@ -5,6 +5,7 @@
 use super::App;
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::model::SymbolInst;
+use openecraft_panes::app::properties_panel::function_held;
 use openecraft_panes::app::remote_ui::PageLimits;
 use std::sync::Arc;
 
@@ -51,10 +52,9 @@ impl App {
         self.limits().find_map(|l| l.item(page, id).map(String::from))
     }
 
-    /// Why the texts of the symbol `s` on page `page` may not change because of working sections.
-    pub(super) fn texts_outside(&self, page: usize, s: &SymbolInst) -> Option<String> {
-        let id = self.session.prj.pages.get(page)?.id;
-        self.limits().find_map(|l| l.texts(id, s).map(String::from))
+    /// Why the label and the text of the symbol `s` of the current page cannot be edited here.
+    pub(super) fn function_held(&self, s: &SymbolInst) -> Option<String> {
+        function_held(&self.session.prj, &self.page_limits(), self.session.page, s)
     }
 
     /// Working sections keep the data of the device `tag`.

@@ -1,0 +1,195 @@
+use super::super::testkit::{click, click_nth, frame, PropertiesKit};
+use super::*;
+
+/// One frame of the pane for what is selected.
+fn pane(kit: &mut PropertiesKit, ui: &mut egui::Ui) -> PropertiesOut {
+    let idx = kit.session.index.clone();
+    properties_pane(kit.state(), &idx, ui)
+}
+
+#[test]
+fn a_wire_is_edited_without_the_window() {
+    let prj = openecraft_core::sample::demo_project();
+    let (pi, wi, id) = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.wires.iter().position(|w| !w.cable.is_empty()).map(|w| (i, w, pg.wires[w].id))).expect("a cabled wire");
+    let cable = prj.cable(&prj.pages[pi].wires[wi].cable).unwrap().id;
+    let mut kit = PropertiesKit::new(prj, pi);
+    kit.editor.selection = [id].into();
+    let ctx = egui::Context::default();
+    click(&ctx, "Hide automatic wire and cable labels", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert!(kit.session.prj.pages[pi].wires[wi].hide_labels);
+    kit.one_step();
+    let rev = kit.session.history.rev;
+    let out = click(&ctx, "Rename cable…", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!((out.rename_cable, kit.session.history.rev, kit.session.has_open_ops()), (Some(cable), rev, false));
+}
+
+#[test]
+#[allow(deprecated)]
+fn the_number_says_where_it_comes_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), number: "7".into(), ..Default::default() });
+    let unit = openecraft_core::netlist::Net { wires: vec![(0, 5)], ..Default::default() };
+    assert_eq!(number_source(&prj, &unit).as_deref(), Some(tr("from the wire")));
+    let mut cd = ConnDef { id: 9, pos: p(100.0, 60.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[0].wires);
+    prj.pages[0].conn_defs.push(cd);
+    assert_eq!(number_source(&prj, &unit), Some(tr_fmt!("from the definition point on page {}", prj.pages[0].name)));
+    // A point placed for the number is the number itself.
+    prj.pages[0].conn_defs[0].hidden = true;
+    assert_eq!(number_source(&prj, &unit), None);
+}
+
+#[test]
+fn the_values_of_points_placed_by_hand_say_where_they_come_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 6, a: p(200.0, 60.0), b: p(200.0, 120.0), ..Default::default() });
+    let net = openecraft_core::netlist::Net { wires: vec![(0, 5), (0, 6)], ..Default::default() };
+    for (id, pos, color, cable) in [(8, p(100.0, 60.0), "BU", "-W1"), (9, p(200.0, 100.0), "", "-W2")] {
+        let mut cd = ConnDef { id, pos, color: color.into(), cable: cable.into(), ..Default::default() };
+        cd.bind(&prj.pages[0].wires);
+        prj.pages[0].conn_defs.push(cd);
+    }
+    let on_6 = point_values(&prj, &net, 6);
+    assert_eq!((on_6.color.text.as_str(), on_6.cable.text.as_str()), ("BU", "-W2"), "the colour of the connection, the cable of the wire");
+    let page = prj.pages[0].name.clone();
+    assert_eq!(point_source(&prj, &net, on_6.color.source), Some(tr_fmt!("from the definition point on page {}", page)));
+    assert_eq!(point_source(&prj, &net, on_6.cross_section.source), None);
+}
+
+#[test]
+fn a_hose_is_edited_without_the_window() {
+    use openecraft_core::fluid::{self, LineType};
+    let press = openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "pneumatic_press").unwrap();
+    let mut kit = PropertiesKit::new((press.build)(), 0);
+    let hose = |w: &&Wire| kit.session.analysis.open.net_of_wire(w.id).is_some_and(|n| n.fluid && !n.mixed);
+    let id = kit.session.prj.pages.iter().flat_map(|pg| &pg.wires).find(hose).expect("a hose").id;
+    let line = |kit: &PropertiesKit| fluid::config_of(&kit.session.prj, kit.session.analysis.open.net_of_wire(id).unwrap()).line;
+    let now = line(&kit);
+    let other = LineType::ALL.into_iter().find(|t| *t != now).unwrap();
+    let ctx = egui::Context::default();
+    // The type stands in the form after the texts above it that can name it too.
+    let mut draw = |ui: &mut egui::Ui| super::super::process_ui::hose_properties(&mut kit.session, ui, id);
+    let (_, texts) = frame(&ctx, Vec::new(), &mut draw);
+    let n = texts.iter().filter(|(t, _)| t.contains(now.title())).count() - 1;
+    click_nth(&ctx, now.title(), n, egui::PointerButton::Primary, egui::Modifiers::NONE, &mut draw);
+    let (_, texts) = frame(&ctx, Vec::new(), &mut draw);
+    let n = texts.iter().filter(|(t, _)| t.contains(other.title())).count() - 1;
+    click_nth(&ctx, other.title(), n, egui::PointerButton::Primary, egui::Modifiers::NONE, &mut draw);
+    assert_eq!(line(&kit), other);
+    kit.one_step();
+}
+
+/// The demo project with the first symbol of the device -K1 selected; its page, row and id.
+fn contactor() -> (PropertiesKit, usize, usize, u64) {
+    let prj = openecraft_core::sample::demo_project();
+    let (pi, si, id) = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.symbols.iter().position(|s| s.tag == "-K1").map(|s| (i, s, pg.symbols[s].id))).unwrap();
+    let mut kit = PropertiesKit::new(prj, pi);
+    kit.editor.selection = [id].into();
+    (kit, pi, si, id)
+}
+
+#[test]
+fn a_symbol_is_edited_without_the_window() {
+    let (mut kit, pi, si, _) = contactor();
+    let ctx = egui::Context::default();
+    let out = click(&ctx, "Mirror", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert!(out.messages.is_empty() && kit.session.prj.pages[pi].symbols[si].mirror);
+    kit.one_step();
+}
+
+#[test]
+fn the_tabs_of_a_symbol_ask_the_window_for_parts_and_jumps() {
+    let (mut kit, pi, _, id) = contactor();
+    let ctx = egui::Context::default();
+    let rev = kit.session.history.rev;
+    click(&ctx, "Parts", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!(kit.tab, PropTab::Parts);
+    let out = click(&ctx, "Add part…", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!(out.part, Some(PartAsk::Select("-K1".into())));
+    kit.tab = PropTab::Connections;
+    let out = click(&ctx, " ◀", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!(out.jump, Some((pi, id)), "the function itself is in the list");
+    // Ctrl+Tab goes to the next tab and is taken.
+    kit.tab = PropTab::Device;
+    let idx = kit.session.index.clone();
+    let (out, _) = frame(&ctx, Vec::new(), &mut |ui| properties_pane(PropertiesState { tab_step: Some(false), ..kit.state() }, &idx, ui));
+    assert!(out.tab_stepped && kit.tab == PropTab::Display);
+    assert_eq!((kit.session.history.rev, kit.session.has_open_ops()), (rev, false));
+}
+
+#[test]
+fn a_further_placement_is_listed_with_the_name_of_its_function() {
+    let mut prj = Project::default();
+    let mut page = Page::new(1, "1", "", PageKind::Schematic);
+    page.symbols = vec![
+        SymbolInst { id: 10, sym: "term".into(), tag: "-X1".into(), label: "7".into(), ..Default::default() },
+        SymbolInst { id: 11, sym: "no".into(), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() },
+        SymbolInst { id: 12, sym: "term".into(), tag: "-X1".into(), function: 10, ..Default::default() },
+        SymbolInst { id: 13, sym: "no".into(), tag: "-K1".into(), function: 11, ..Default::default() },
+        SymbolInst { id: 14, sym: "no".into(), tag: "-K1".into(), function: 11, pins: vec!["13".into()], ..Default::default() },
+    ];
+    prj.pages = vec![page].into();
+    let names: Vec<String> = prj.pages[0].symbols.iter().map(|s| function_name(&prj, s)).collect();
+    assert_eq!(names, ["7", "13-14", "7", "13-14", "13"]);
+}
+
+/// Clicks the icon button whose name begins with `label`.
+fn click_icon(ctx: &egui::Context, label: &str, kit: &mut PropertiesKit) -> PropertiesOut {
+    ctx.enable_accesskit();
+    frame(ctx, Vec::new(), &mut |ui| pane(kit, ui));
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 900.0))), ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| _ = pane(kit, ui));
+    out.textures_delta.clear();
+    let nodes = out.platform_output.accesskit_update.iter().flat_map(|u| u.nodes.iter());
+    let at = nodes.filter(|(_, n)| n.label().is_some_and(|l| l.starts_with(label))).find_map(|(_, n)| n.bounds()).unwrap_or_else(|| panic!("no button {label}"));
+    let pos = egui::pos2(((at.x0 + at.x1) / 2.0) as f32, ((at.y0 + at.y1) / 2.0) as f32);
+    let event = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    frame(ctx, vec![egui::Event::PointerMoved(pos)], &mut |ui| pane(kit, ui));
+    frame(ctx, vec![event(true)], &mut |ui| pane(kit, ui));
+    frame(ctx, vec![event(false)], &mut |ui| pane(kit, ui)).0
+}
+
+#[test]
+fn several_objects_are_edited_without_the_window() {
+    let prj = openecraft_core::sample::demo_project();
+    let pi = prj.pages.iter().position(|pg| pg.wires.iter().any(|w| !w.cable.is_empty()) && pg.symbols.iter().filter(|s| !s.tag.is_empty()).count() > 1).expect("a page with a cable");
+    let mut kit = PropertiesKit::new(prj, pi);
+    let pg = &kit.session.prj.pages[pi];
+    let cabled = pg.wires.iter().find(|w| !w.cable.is_empty()).unwrap().id;
+    kit.editor.selection = pg.symbols.iter().filter(|s| !s.tag.is_empty()).take(2).map(|s| s.id).chain([cabled]).collect();
+    let ctx = egui::Context::default();
+    // The commands run in the window.
+    let rev = kit.session.history.rev;
+    assert_eq!(click_icon(&ctx, "Rotate", &mut kit).run, Some(Cmd::Rotate));
+    assert_eq!((kit.session.history.rev, kit.session.has_open_ops()), (rev, false));
+    // The menus of the row write by themselves, one step each.
+    click_icon(&ctx, "Align", &mut kit);
+    let out = click(&ctx, super::super::arrange_ui::align_title(openecraft_core::arrange::Align::ALL[0]), egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert!(out.messages.is_empty(), "{:?}", out.messages);
+    assert_eq!(kit.session.history.rev, rev + 1);
+    // A button of the wires is a step of its own too.
+    let out = click(&ctx, "Remove from cable", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert!(out.messages.is_empty());
+    assert!(kit.session.prj.pages[pi].wires.iter().find(|w| w.id == cabled).unwrap().cable.is_empty());
+    assert_eq!(kit.session.history.rev, rev + 2);
+}
+
+#[test]
+fn the_page_asks_for_its_properties_and_a_locked_page_is_not_edited() {
+    let (mut kit, pi, ..) = contactor();
+    let one = kit.editor.selection.clone();
+    kit.editor.selection.clear();
+    let ctx = egui::Context::default();
+    let out = click(&ctx, "Structure (function / location)…", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!(out.page_props, Some(pi));
+    let mut prj = Project::clone(&kit.session.prj);
+    prj.pages[pi].locked = true;
+    let mut kit = PropertiesKit::new(prj, pi);
+    kit.editor.selection = one;
+    let rev = kit.session.history.rev;
+    click(&ctx, "Mirror", egui::Modifiers::NONE, &mut |ui| pane(&mut kit, ui));
+    assert_eq!((kit.session.history.rev, kit.session.has_open_ops()), (rev, false));
+}

@@ -5,6 +5,8 @@
 
 use crate::commands::{self, Cmd};
 use openecraft_core::collab::{FunctionRight, ProjectRight, Right, Rights};
+use openecraft_i18n::tr;
+use openecraft_ui::icons;
 
 /// The right per function a command of the shell needs (roadmap 4.11).
 fn function(cmd: Cmd) -> Option<FunctionRight> {
@@ -48,6 +50,29 @@ pub fn missing_right(cmd: Cmd, layout: bool, rights: &Rights) -> Option<&'static
         return None;
     };
     (!rights.may(right)).then(|| right.title())
+}
+
+/// A command as its buttons show it.
+pub struct CommandState {
+    pub cmd: Cmd,
+    /// It can run now.
+    pub enabled: bool,
+    pub on: bool,
+    /// The right the user lacks for it.
+    pub refusal: Option<String>,
+}
+
+/// A command as an icon button; whether it was clicked.
+pub fn command_icon(ui: &mut egui::Ui, shortcuts: &crate::shortcuts::Shortcuts, state: &CommandState) -> bool {
+    let def = commands::def(state.cmd);
+    let keys = shortcuts.cmd_text(state.cmd);
+    let label = if keys.is_empty() { tr(def.title).to_string() } else { format!("{} ({keys})", tr(def.title)) };
+    let r = ui.add_enabled_ui(state.enabled, |ui| icons::toggle_button(ui, def.icon, &label, state.on)).inner;
+    let r = match &state.refusal {
+        Some(why) => r.on_disabled_hover_text(why),
+        None => r,
+    };
+    r.clicked()
 }
 
 pub fn close_command_menu(ui: &egui::Ui) {

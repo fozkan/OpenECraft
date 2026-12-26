@@ -265,3 +265,6 @@ pub fn follow_page(prj: &mut Project, an: &Analysis, pi: usize, action: ReportAc
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests;

@@ -73,6 +73,11 @@ pub fn locks(remote: &Remote, before: &Project, after: &Project) -> Result<Vec<T
     Ok(free)
 }
 
+/// Whether a cable can be renamed: the command of the properties plugin is there.
+pub fn can_rename(plugins: &Plugins) -> bool {
+    plugins.command("rename_cable").is_some()
+}
+
 /// Why no cable can be renamed: the command is missing.
 pub fn plugin_off() -> String {
     tr("The plugin Properties is switched off").into()

@@ -1,7 +1,6 @@
 use openecraft_core::production::SheetExt;
 use super::*;
 use crate::commands::{self, Kind};
-use openecraft_core::arrange::Align;
 use openecraft_core::lighting::SceneKind;
 use openecraft_core::review::{MarkupKind, Pen};
 use openecraft_core::{conndef, graphics, routing};
@@ -1350,28 +1349,9 @@ impl App {
                     }
                 });
             }
-            Cmd::Align => {
-                let runs = self.plugins.command("align_items").is_some();
-                for a in Align::ALL {
-                    let button = ui.add_enabled(runs, egui::Button::new(super::arrange_ui::align_title(a)));
-                    if (if runs { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Drawing"))) }).clicked() {
-                        if let Err(e) = openecraft_panes::app::command_search::align_selection(&mut self.session, &self.plugins, page, &self.editor.selection, a) {
-                            self.notify_error(&ctx, e);
-                        }
-                        ui.close();
-                    }
-                }
-            }
-            Cmd::Distribute => {
-                let runs = self.plugins.command("distribute_items").is_some();
-                for (label, horizontal) in [(tr("Horizontally"), true), (tr("Vertically"), false)] {
-                    let button = ui.add_enabled(runs, egui::Button::new(label));
-                    if (if runs { button } else { button.on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Drawing"))) }).clicked() {
-                        if let Err(e) = openecraft_panes::app::command_search::distribute_selection(&mut self.session, &self.plugins, page, &self.editor.selection, horizontal) {
-                            self.notify_error(&ctx, e);
-                        }
-                        ui.close();
-                    }
+            Cmd::Align | Cmd::Distribute => {
+                if let Some(e) = super::arrange_ui::arrange_menu(&mut self.session, &self.plugins, &self.editor.selection, cmd, ui) {
+                    self.notify_error(&ctx, e);
                 }
             }
             Cmd::SpecialText => {

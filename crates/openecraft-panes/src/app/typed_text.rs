@@ -23,3 +23,6 @@ pub fn typed_text(ui: &mut egui::Ui, salt: impl std::hash::Hash + std::fmt::Debu
 pub fn parse_tags(text: &str) -> Vec<String> {
     text.split_whitespace().map(String::from).collect()
 }
+
+#[cfg(test)]
+mod tests;

@@ -1,6 +1,8 @@
 use super::*;
 use openecraft_core::geom::p;
 use openecraft_core::graphics::Layer;
+use super::super::properties_panel::PropertiesOut;
+use super::super::testkit::{click, click_nth, PropertiesKit};
 
 /// Shows the segment table and the arc angles of `s` in two frames.
 fn shown(s: &mut Shape, origin: openecraft_core::geom::P) {
@@ -46,7 +48,6 @@ fn the_points_of_the_table_are_named_by_their_role() {
 
 #[test]
 fn the_layers_pane_adds_a_layer_in_one_step_and_asks_the_window_for_files() {
-    use super::super::testkit::click;
     let plugins = Plugins::new(Vec::<String>::new());
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let (ctx, mut editor, rev, layers) = (egui::Context::default(), Editor::default(), session.history.rev, session.prj.layers.len());
@@ -78,4 +79,118 @@ fn a_rename_and_a_move_or_delete_in_one_frame_both_happen() {
     assert_eq!(after_frame(Some(("B", "Walls")), None, Some((1, true))), ["A", "Walls"]);
     assert_eq!(after_frame(Some(("A", "Walls")), Some("A"), None), ["B"]);
     assert_eq!(after_frame(None, None, Some((0, false))), ["A", "B"]);
+}
+
+/// The demo project with what `add` puts on its second page.
+fn kit(add: impl FnOnce(&mut Page)) -> PropertiesKit {
+    let mut prj = openecraft_core::sample::demo_project();
+    add(&mut prj.pages[1]);
+    PropertiesKit::new(prj, 1)
+}
+
+/// Draws the properties of the object `id`: what they ask of the window.
+fn graphic(kit: &mut PropertiesKit, id: u64, ui: &mut egui::Ui) -> PropertiesOut {
+    let mut st = kit.state();
+    assert!(st.graphic_properties(ui, id), "{id}");
+    st.asked
+}
+
+#[test]
+fn a_text_and_a_dimension_are_edited_without_the_window() {
+    let mut kit = kit(|pg| {
+        pg.texts.push(TextItem { id: 880_001, text: "Note".into(), ..Default::default() });
+        pg.graphics_mut().dimensions_mut().push(Dimension { id: 880_002, a: p(10.0, 10.0), b: p(50.0, 40.0), ..Default::default() });
+    });
+    let ctx = egui::Context::default();
+    click(&ctx, "180°", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_001, ui));
+    assert_eq!(kit.session.prj.pages[1].texts.iter().find(|t| t.id == 880_001).unwrap().angle, 180.0);
+    kit.one_step();
+    let ctx = egui::Context::default();
+    click(&ctx, "Aligned", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_002, ui));
+    let out = click(&ctx, "Horizontal", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_002, ui));
+    assert!(out.messages.is_empty());
+    assert_eq!(kit.session.prj.pages[1].graphics().dimensions().iter().find(|d| d.id == 880_002).unwrap().kind, DimKind::Horizontal);
+    kit.one_step();
+}
+
+#[test]
+fn a_shape_takes_a_line_type_without_the_window() {
+    let mut kit = kit(|pg| pg.graphics_mut().shapes_mut().push(Shape { id: 880_003, kind: ShapeKind::Rect, b: p(30.0, 10.0), ..Default::default() }));
+    let ctx = egui::Context::default();
+    click(&ctx, "From the layer", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
+    click(&ctx, "Dashed", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_003, ui));
+    let g = kit.session.prj.pages[1].graphics();
+    assert_eq!(graphics::shape_line_type_key(g.shapes().iter().find(|s| s.id == 880_003).unwrap()), "dashed");
+    kit.one_step();
+}
+
+#[test]
+fn a_structure_box_and_a_region_are_edited_without_the_window() {
+    use openecraft_core::model::region::Region;
+    let mut kit = kit(|pg| {
+        pg.structure_boxes.push(structure::StructureBox { id: 880_010, a: p(5.0, 5.0), b: p(90.0, 70.0), ..Default::default() });
+        pg.regions.push(Region { id: 880_011, polygon: vec![p(10.0, 10.0), p(60.0, 10.0), p(60.0, 50.0)], ..Default::default() });
+    });
+    let ctx = egui::Context::default();
+    click(&ctx, "Dash-dot", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_010, ui));
+    let out = click(&ctx, "Dashed", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_010, ui));
+    assert!(out.messages.is_empty());
+    assert_eq!(kit.session.prj.pages[1].structure_boxes.iter().find(|b| b.id == 880_010).unwrap().line, structure::BoxLine::Dashed);
+    kit.one_step();
+    let ctx = egui::Context::default();
+    click_nth(&ctx, "Structure box", 0, egui::PointerButton::Primary, egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_011, ui));
+    click(&ctx, "Mounting panel", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_011, ui));
+    assert_eq!(kit.session.prj.pages[1].regions.iter().find(|r| r.id == 880_011).unwrap().kind(), "mounting_panel");
+    kit.one_step();
+}
+
+/// The demo project with a definition point and a cable definition on its first cabled wire and their ids.
+fn with_definitions() -> (PropertiesKit, u64, u64) {
+    let mut prj = openecraft_core::sample::demo_project();
+    let pi = prj.pages.iter().position(|pg| pg.wires.iter().any(|w| !w.cable.is_empty())).expect("a cabled wire");
+    let pg = &mut prj.pages[pi];
+    let w = pg.wires.iter().find(|w| !w.cable.is_empty()).unwrap().clone();
+    let mid = p((w.a.x + w.b.x) / 2.0, (w.a.y + w.b.y) / 2.0);
+    let mut cd = ConnDef { id: 880_020, pos: mid, color: "BU".into(), ..Default::default() };
+    cd.bind(&pg.wires);
+    pg.conn_defs.push(cd);
+    let mut def = CableDef { id: 880_021, a: mid - p(2.0, 2.0), b: mid + p(2.0, 2.0), ..Default::default() };
+    def.set_cable(w.cable.clone());
+    pg.cable_defs.push(def);
+    pg.junctions.push(Junction { id: 880_022, pos: p(60.0, 60.0), kind: JunctionKind::Tee, ..Default::default() });
+    (PropertiesKit::new(prj, pi), 880_020, 880_021)
+}
+
+#[test]
+fn the_definitions_and_the_connection_symbols_are_edited_without_the_window() {
+    let (mut kit, point, line) = with_definitions();
+    let rev = kit.session.history.rev;
+    let ctx = egui::Context::default();
+    let out = click(&ctx, "Apply to the connection", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, point, ui));
+    assert!(out.messages.is_empty());
+    assert_eq!(kit.session.history.rev, rev + 1, "a click is a step of its own");
+    let ctx = egui::Context::default();
+    click(&ctx, "Dot", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, 880_022, ui));
+    kit.one_step();
+    // What the window does it is asked for: nothing changes.
+    let rev = kit.session.history.rev;
+    let cable = kit.session.prj.pages[kit.session.page].cable_defs.iter().find(|c| c.id == line).map(|c| c.cable.clone()).unwrap();
+    let cable = kit.session.prj.cable(&cable).unwrap().id;
+    let ctx = egui::Context::default();
+    let out = click(&ctx, "Rename cable…", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, line, ui));
+    assert_eq!(out.rename_cable, Some(cable));
+    let out = click(&ctx, "Align core labels…", egui::Modifiers::NONE, &mut |ui| graphic(&mut kit, line, ui));
+    assert!(out.align_core_labels && out.rename_cable.is_none());
+    assert_eq!((kit.session.history.rev, kit.session.has_open_ops()), (rev, false));
+}
+
+/// Regression: a planned definition point names the connection it plans, also when an end is gone.
+#[test]
+fn a_planned_point_names_the_two_ends_of_its_connection() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 900, sym: "lamp".into(), tag: "-H1".into(), ..Default::default() });
+    let cd = ConnDef { id: 901, from: Some(conndef::PinKey(900, 0)), to: Some(conndef::PinKey(77, 1)), ..Default::default() };
+    let ends = planned_ends(&prj, &cd).unwrap();
+    assert!(ends.contains("-H1") && ends.ends_with("– 77:1"), "{ends}");
+    assert_eq!(planned_ends(&prj, &ConnDef { line: 5, ..cd }), None);
 }

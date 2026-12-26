@@ -325,7 +325,8 @@ impl App {
                             self.insert_center_asked(ui.ctx(), out);
                         }
                         Pane::Properties => {
-                            egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, idx));
+                            let out = egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| properties_panel::properties_pane(self.properties_state(), idx, ui)).inner;
+                            self.properties_asked(ui.ctx(), out);
                         }
                         Pane::LayoutSpaces => super::layout_panes::layout_spaces_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
                         Pane::LayoutProperties => super::layout_panes::layout_properties_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),

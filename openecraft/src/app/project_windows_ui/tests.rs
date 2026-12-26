@@ -253,7 +253,7 @@ fn the_texts_of_a_placement_are_read_only_while_another_user_has_the_page_of_its
     home.symbols.push(symbol(10, 0));
     overview.symbols.push(symbol(20, 10));
     app.session.prj.test_edit().pages = vec![home, overview].into();
-    let held = |app: &App, id: u64| app.function_held(&symbol(id, if id == 20 { 10 } else { 0 }));
+    let held = |app: &App, id: u64| openecraft_panes::app::properties_panel::function_held(&app.session.prj, &app.page_limits(), app.session.page, &symbol(id, if id == 20 { 10 } else { 0 }));
     assert_eq!((held(&app, 20), held(&app, 10)), (None, None));
     let lock = openecraft_core::collab::Lock { target: openecraft_core::collab::Target::Page(1), user: "anna".into(), session: "s2".into() };
     app.remote.shared.as_mut().unwrap().locks.push(lock);
