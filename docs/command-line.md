@@ -306,6 +306,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   another version (an upgrade or a step back) or the first version with backups changes
   the project is kept for seven days. A folder larger than 1 GB gets no backup. It opens
   like any archive (`open_project`). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. The editor keeps it beside its window, so that neither the open nor a change waits for it: after the changes written to the folder at most once a minute and when it closes, always the project as the files hold it, never a change not written yet; it also reads a folder beside its window. The first open after a git checkout or pull, or after changes the editor did not keep, reads only the files changed since (all files but the pages when one of the other files changed) and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup.
+- **Repair a project folder:** `repair_project --path plant` shows how a folder that does not
+  open can be repaired: each file that is damaged, missing or holds both sides of a merge
+  conflict of git is taken from `backup.oecz`, with the changes `history/` holds from after
+  the backup made again (`source`: `backup`, `history` or `lost`). `as_saved` tells whether
+  the repaired file is the one OpenECraft wrote last (`false`: later changes are missing;
+  `null`: not known), and `notes` names what could not be recovered. `--apply` copies the
+  damaged files beside the folder (`<folder>.damaged-<date>.bak`) and writes the repaired
+  ones; every other file stays as it is, also when it is newer than the backup. Only the
+  drawing of a lost page moves to the copies, and the index no longer names that page. Without a
+  backup, with a damaged one or with one of another project the command refuses.
 - **History of a project folder:** `project_history` lists the operations kept in
   `history/` in the order they were made, each change with its time (UTC), client,
   session, front end, author, command and operations (a small operation whole, a

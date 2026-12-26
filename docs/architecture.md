@@ -325,7 +325,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    (`.lock`, `.session/local.json`, requests to fold and to apply a transaction over
    127.0.0.1) and refuses a commit of git while journal lines wait, roadmap 3.26 PR 5, and
    `store/local/guest` lets a second editor follow the host until it takes over; `store/lease`
-   holds the lease of a host on a network share, `.session/<n>.json`, roadmap 3.26 PR 5b);
+   holds the lease of a host on a network share, `.session/<n>.json`, roadmap 3.26 PR 5b; `store/repair` repairs the damaged
+   files of a folder that does not open from its backup and that history, roadmap 3.17b);
    `store/history` writes the
    revision lines of the library items, roadmap 3.13: a save or commit with a `Writer` (one per open
    project, kept by the editor's and the command line's sessions) appends the entries of the item files

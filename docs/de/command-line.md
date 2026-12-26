@@ -335,6 +335,18 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Sicherung, die eine andere Version (ein Upgrade oder ein Schritt zurück) oder die erste
   Version mit Sicherungen bei ihrer ersten Änderung anlegt, bleibt sieben Tage. Ein Ordner
   über 1 GB erhält keine Sicherung. Sie öffnet sich wie jedes Archiv (`open_project`). Die veröffentlichten Builds (mit einer Build-ID gebaut, `OPENECRAFT_BUILD_ID`) legen außerdem das gelesene Projekt in `.cache/` ab (eine Datei je Benutzer), wenn sie einen Ordner zum Bearbeiten öffnen und wenn sie ihn ganz schreiben (`save_project` der Befehlszeile, eine Umwandlung an Ort und Stelle), damit das nächste Öffnen eines seither unveränderten Ordners schneller ist. Der Editor legt es neben seinem Fenster ab, sodass weder das Öffnen noch eine Änderung darauf wartet: nach den in den Ordner geschriebenen Änderungen höchstens einmal pro Minute und beim Schließen, immer das Projekt, wie die Dateien es enthalten, nie eine noch nicht geschriebene Änderung; auch einen Ordner liest er neben seinem Fenster. Das erste Öffnen nach einem git checkout oder pull oder nach Änderungen, die der Editor nicht abgelegt hat, liest nur die seitdem geänderten Dateien (alle Dateien außer den Seiten, wenn sich eine der anderen Dateien geändert hat) und legt sie erneut ab. Das Öffnen eines älteren Formats und ein Werkzeug, das einen Ordner nur liest (die Projektverwaltung, `show_file`, `find_device`, ein aus einem Ordner gelesenes Projekt für einen Vergleich, eine Projektvorlage oder ein Unterprojekt, eine Umwandlung in eine andere Datei), legen nichts ab; ein Export läuft auf dem geöffneten Projekt, dessen Öffnen eines ablegt. Cache-Dateien anderer Benutzer, die 30 Tage lang nicht geschrieben wurden, werden entfernt. Dieser Ordner darf jederzeit gelöscht werden und kommt nie in ein Archiv oder eine Sicherung.
+- **Projektordner reparieren:** `repair_project --path plant` zeigt, wie sich ein Ordner, der
+  sich nicht öffnen lässt, reparieren lässt: Jede Datei, die beschädigt ist, fehlt oder beide
+  Seiten eines Merge-Konflikts von git enthält, wird aus `backup.oecz` genommen, und die
+  Änderungen, die `history/` aus der Zeit nach der Sicherung enthält, werden erneut ausgeführt
+  (`source`: `backup`, `history` oder `lost`). `as_saved` sagt, ob die reparierte Datei die
+  zuletzt von OpenECraft geschriebene ist (`false`: spätere Änderungen fehlen; `null`: nicht
+  bekannt), und `notes` nennt, was sich nicht wiederherstellen ließ. `--apply` kopiert die
+  beschädigten Dateien neben den Ordner (`<folder>.damaged-<date>.bak`) und schreibt die
+  reparierten; jede andere Datei bleibt, wie sie ist, auch wenn sie neuer als die Sicherung
+  ist. Nur die Zeichnung einer verlorenen Seite kommt zu den Kopien, und der Index nennt diese
+  Seite nicht mehr. Ohne Sicherung, mit einer beschädigten oder mit der eines anderen Projekts verweigert
+  der Befehl die Reparatur.
 - **Verlauf eines Projektordners:** `project_history` listet die in `history/`
   gespeicherten Operationen in der Reihenfolge, in der sie entstanden, jede Änderung mit
   Zeit (UTC), Client, Sitzung, Oberfläche, Autor, Befehl und Operationen (eine kleine

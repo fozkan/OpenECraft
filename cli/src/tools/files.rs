@@ -13,7 +13,7 @@ use openecraft_core::model::Project;
 use openecraft_core::sample;
 use openecraft_core::storage::{self, file_check, library, merge, schema};
 use openecraft_core::store::cache::DIR as CACHE;
-use openecraft_core::store::{is_split_index, layout, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{is_split_index, layout, repair, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_core::structure::Dt;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
@@ -40,6 +40,16 @@ pub static TOOLS: &[Tool] = &[
         params: &[param("path", Kind::Str, PROJECT)],
         needs_project: false,
         run: check_files,
+    },
+    Tool {
+        name: "repair_project",
+        help: tr_const!("Repairs a project folder that does not open because files of it are damaged or hold both sides of a merge conflict of git: each such file is taken from the daily backup in the folder (backup.oecz) with the changes of the history made after it, every other file stays. Shows what it would do; with apply it copies the damaged files beside the folder (<folder>.damaged-<date>.bak) and writes the repaired ones. Files that could not be recovered are listed as lost"),
+        params: &[
+            param("path", Kind::Str, tr_const!("Project folder or its .oecproj file")),
+            optional("apply", Kind::Bool, tr_const!("Repairs the folder (default: only shows what a repair would do)")),
+        ],
+        needs_project: false,
+        run: repair_project,
     },
     Tool {
         name: "show_file",
@@ -419,6 +429,36 @@ fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     // stays the last line for a reader that splits at them.
     let json = json!({ "files": checked, "findings": records }).to_string().replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029");
     Err(format!("{text}\n{json}"))
+}
+
+/// Plans the repair of a project folder from its backup and history (`store::repair`), and with
+/// `apply` makes it.
+fn repair_project(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let on = OnDisk::named(Path::new(a.req("path")))?;
+    if !layout::is_manifest(&on.opener) {
+        return Err(tr_fmt!("{} is no project folder (.oecproj)", fsys::display_path(&on.opener)));
+    }
+    // The damaged files are kept beside the folder: an MCP server confined to a folder keeps them inside.
+    if let Some(root) = s.mcp_root.as_deref() {
+        let beside = on.dir.parent().map(Path::to_path_buf).unwrap_or_default();
+        if !beside.starts_with(resolve(root)) {
+            return Err(format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", beside.display(), root.display()));
+        }
+    }
+    let open = s.path.clone().filter(|p| a.flag("apply") && crate::session::same_file(p, &on.opener));
+    if open.is_some() && s.unsaved() {
+        return Err(tr("Save the open project first").into());
+    }
+    let plan = repair::plan(&on.opener)?;
+    let mut out = json!({ "path": fsys::display_path(&on.opener), "backup": plan.backup, "files": plan.files, "notes": plan.notes, "applied": a.flag("apply") });
+    if a.flag("apply") {
+        out["kept"] = json!(fsys::display_path(&plan.apply()?));
+    }
+    // The open project is read again from the files as they are now.
+    if let Some(path) = open {
+        s.open(&path.display().to_string())?;
+    }
+    Ok(out)
 }
 
 /// The name of every object of the project by its id.

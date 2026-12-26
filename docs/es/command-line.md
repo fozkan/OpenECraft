@@ -329,6 +329,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   la copia hecha cuando otra versión (una actualización o una vuelta atrás) o la primera
   versión con copias cambia el proyecto se guarda siete días. Una carpeta de más de 1 GB no
   recibe copia. Se abre como cualquier archivo comprimido (`open_project`). Las versiones publicadas (compiladas con un ID de compilación, `OPENECRAFT_BUILD_ID`) guardan también el proyecto leído en `.cache/` (un archivo por usuario) al abrir una carpeta para editarla y al escribirla entera (`save_project` de la línea de comandos, una conversión en el sitio), para que la siguiente apertura de una carpeta sin cambios desde entonces sea más rápida. El editor lo guarda junto a su ventana, de modo que ni la apertura ni un cambio lo esperan: tras los cambios escritos en la carpeta como mucho una vez por minuto y al cerrarse, siempre el proyecto tal como lo contienen los archivos, nunca un cambio aún no escrito; también lee una carpeta junto a su ventana. La primera apertura tras un git checkout o pull, o tras cambios que el editor no guardó, solo lee los archivos cambiados desde entonces (todos los archivos salvo las páginas cuando cambió uno de los demás) y los guarda de nuevo. La apertura de un formato anterior y una herramienta que solo lee una carpeta (la gestión de proyectos, `show_file`, `find_device`, un proyecto leído de una carpeta para una comparación, una plantilla de proyecto o un subproyecto, una conversión a otro archivo) no guardan nada; una exportación trabaja sobre el proyecto abierto, cuya apertura guarda uno. Los archivos de caché de otros usuarios que no se han escrito en 30 días se eliminan. Esa carpeta se puede borrar en cualquier momento y nunca entra en un archivo comprimido ni en una copia de seguridad.
+- **Reparar una carpeta de proyecto:** `repair_project --path plant` muestra cómo reparar una
+  carpeta que no se abre: cada archivo dañado, ausente o con los dos lados de un conflicto de
+  fusión de git se toma de `backup.oecz`, y se vuelven a hacer los cambios posteriores a la
+  copia de seguridad que contiene `history/` (`source`: `backup`, `history` o `lost`).
+  `as_saved` indica si el archivo reparado es el último que escribió OpenECraft (`false`:
+  faltan cambios posteriores; `null`: no se sabe), y `notes` nombra lo que no se pudo
+  recuperar. `--apply` copia los archivos dañados junto a la carpeta
+  (`<folder>.damaged-<date>.bak`) y escribe los reparados; los demás archivos se quedan como
+  están, también si son más recientes que la copia. Solo el dibujo de una página perdida pasa a
+  las copias, y el índice ya no nombra esa página. Sin copia de seguridad, con una dañada o
+  con la de otro proyecto, el comando se niega.
 - **Historial de una carpeta de proyecto:** `project_history` lista las operaciones
   guardadas en `history/` en el orden en que se hicieron, cada cambio con su hora (UTC),
   cliente, sesión, interfaz, autor, comando y operaciones (una operación pequeña entera,

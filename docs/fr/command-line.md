@@ -335,6 +335,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   retour en arrière) ou la première version avec sauvegardes modifie le projet est gardée
   sept jours. Un dossier de plus de 1 Go n'a pas de sauvegarde. Elle s'ouvre comme toute
   archive (`open_project`). Les versions publiées (compilées avec un ID de build, `OPENECRAFT_BUILD_ID`) gardent aussi le projet lu dans `.cache/` (un fichier par utilisateur) quand elles ouvrent un dossier pour le modifier et quand elles l'écrivent en entier (`save_project` de la ligne de commande, une conversion sur place), pour que l'ouverture suivante d'un dossier resté inchangé depuis soit plus rapide. L'éditeur le garde à côté de sa fenêtre, si bien que ni l'ouverture ni une modification ne l'attendent : après les modifications écrites dans le dossier au plus une fois par minute et à sa fermeture, toujours le projet tel que les fichiers le contiennent, jamais une modification pas encore écrite ; il lit aussi un dossier à côté de sa fenêtre. La première ouverture après un git checkout ou pull, ou après des modifications que l'éditeur n'a pas gardées, ne lit que les fichiers modifiés depuis (tous les fichiers sauf les pages quand l'un des autres fichiers a changé) et les garde de nouveau. L'ouverture d'un format plus ancien et un outil qui ne fait que lire un dossier (la gestion de projets, `show_file`, `find_device`, un projet lu dans un dossier pour une comparaison, un modèle de projet ou un sous-projet, une conversion en un autre fichier) n'en gardent pas ; un export s'exécute sur le projet ouvert, dont l'ouverture en garde un. Les fichiers de cache d'autres utilisateurs non écrits depuis 30 jours sont supprimés. Ce dossier peut être supprimé à tout moment et n'entre jamais dans une archive ni une sauvegarde.
+- **Réparer un dossier de projet :** `repair_project --path plant` montre comment réparer un
+  dossier qui ne s'ouvre pas : chaque fichier endommagé, manquant ou contenant les deux côtés
+  d'un conflit de fusion de git est pris dans `backup.oecz`, et les modifications que
+  `history/` contient d'après la sauvegarde sont refaites (`source` : `backup`, `history` ou
+  `lost`). `as_saved` indique si le fichier réparé est le dernier qu'OpenECraft a écrit
+  (`false` : des modifications ultérieures manquent ; `null` : inconnu), et `notes` nomme ce
+  qui n'a pas pu être récupéré. `--apply` copie les fichiers endommagés à côté du dossier
+  (`<folder>.damaged-<date>.bak`) et écrit les fichiers réparés ; tous les autres fichiers
+  restent tels quels, même plus récents que la sauvegarde. Seul le dessin d'une page perdue
+  rejoint les copies, et l'index ne nomme plus cette page. Sans sauvegarde, avec une
+  sauvegarde endommagée ou celle d'un autre projet, la commande refuse.
 - **Historique d'un dossier de projet :** `project_history` liste les opérations
   conservées dans `history/` dans l'ordre où elles ont été faites, chaque modification
   avec son heure (UTC), son client, sa session, son interface, son auteur, sa commande et

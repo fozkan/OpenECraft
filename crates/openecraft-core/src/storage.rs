@@ -277,6 +277,34 @@ pub(crate) fn index_unmarked(content: &[u8], library: u32) -> Result<Vec<u8>, St
     canonical(&index)
 }
 
+/// The fields of the project that the index `content` holds, read without writing it again.
+pub(crate) fn index_fields(content: &[u8]) -> Result<BTreeMap<String, Raw>, String> {
+    serde_json::from_slice::<Index>(content).map(|index| index.project).map_err(|e| e.to_string())
+}
+
+/// The page files the index `content` names, in its order.
+pub(crate) fn index_pages(content: &[u8]) -> Result<Vec<String>, String> {
+    let index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    Ok(index.pages.iter().map(|stem| list_path(PAGES, stem, false)).collect())
+}
+
+/// The index `content` without the page files `gone`; none when it names none of them.
+pub(crate) fn index_without(content: &[u8], gone: &BTreeSet<String>) -> Result<Option<Vec<u8>>, String> {
+    let mut index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    let named = index.pages.len();
+    index.pages.retain(|stem| !gone.contains(&list_path(PAGES, stem, false)));
+    if index.pages.len() == named {
+        return Ok(None);
+    }
+    canonical(&index).map(Some)
+}
+
+/// The group file of the record that `name` holds alone ([`alone_path`]); none for another file.
+pub(crate) fn group_of_alone(name: &str) -> Option<String> {
+    let (folder, file) = name.rsplit_once('/')?;
+    Some(group_path(folder, parse_id_key(file.strip_suffix(".json")?)?))
+}
+
 /// The files [`split_since`] left out: they are as the project before has them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Kept {

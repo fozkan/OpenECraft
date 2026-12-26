@@ -43,7 +43,7 @@ pub const EXT: &str = "oecproj";
 pub(crate) const DOCUMENTS: &str = "documents";
 const MODELS: &str = "models";
 /// The index of the split format on disk.
-const INDEX_FILE: &str = "project.json";
+pub(super) const INDEX_FILE: &str = "project.json";
 const LIBRARY: &str = library::DIR;
 const MANIFEST_FILE: &str = "manifest.json";
 const PDF_FILE: &str = "project.pdf";
@@ -517,19 +517,55 @@ pub fn read_files(entry: &str, files: &BTreeMap<String, Vec<u8>>) -> Result<Proj
     if !files.contains_key(entry) {
         return Err(tr_fmt!("{} is missing at this revision", entry));
     }
-    let memory = fsys::MemoryFs::shared();
-    let root = Path::new("/folder");
-    for (rel, content) in files {
-        let path = root.join(rel);
-        let written = path.parent().map_or(Ok(()), |dir| memory.create_dir_all(dir)).and_then(|()| memory.write(&path, content));
-        written.map_err(|e| cannot_write(&path, &e))?;
-    }
-    let fs: Fs = memory;
+    let (fs, root) = (in_memory(files)?, Path::new(MEMORY));
     let path = root.join(entry);
     if is_manifest(&path) {
         ProjectFolder::open_in(&fs, &path)?.peek().map(|loaded| loaded.project)
     } else {
         storage::folder::open_in(&*fs, &path).map(|(prj, _)| prj)
+    }
+}
+
+/// The folder of [`in_memory`].
+const MEMORY: &str = "/folder";
+
+/// A file system in memory that holds `files` in the folder [`MEMORY`].
+fn in_memory(files: &BTreeMap<String, Vec<u8>>) -> Result<Fs, String> {
+    let memory = fsys::MemoryFs::shared();
+    for (rel, content) in files {
+        let path = Path::new(MEMORY).join(rel);
+        let written = path.parent().map_or(Ok(()), |dir| memory.create_dir_all(dir)).and_then(|()| memory.write(&path, content));
+        written.map_err(|e| cannot_write(&path, &e))?;
+    }
+    Ok(memory)
+}
+
+/// The files of the project in the folder of `manifest` by their paths in it, the manifest too,
+/// as they are: nothing is checked, the history is left out (`store::repair`).
+pub(super) fn project_files(fs: &dyn FileSystem, manifest: &Path) -> Result<Files, String> {
+    let dir = folder_of(manifest);
+    let mut paths: Vec<PathBuf> = [manifest.to_path_buf(), dir.join(INDEX_FILE)].into_iter().filter(|p| fs.exists(p)).collect();
+    for sub in ["pages", "data", DOCUMENTS, MODELS, LIBRARY, snapshots::DIR] {
+        paths.extend(walk(fs, &dir.join(sub)));
+    }
+    let paths = paths.into_iter().map(|path| (rel_path(dir, &path), path)).filter(|(rel, _)| !volatile(rel));
+    paths.map(|(rel, path)| fs.read(&path).map(|content| (rel, content)).map_err(|e| cannot_read(&path, &e))).collect()
+}
+
+/// Forgets what this process knows of the files of `manifest`: their file system in memory goes.
+pub(super) fn forget(fs: &Fs, manifest: &Path) {
+    if let Ok(mut all) = SEEN.lock() {
+        all.remove(&(fs.id(), manifest.to_path_buf()));
+    }
+    forget_record(fs, manifest);
+}
+
+/// Forgets the record of the hashes this process wrote last: it was written past its
+/// [`ProjectFolder`] (`store::repair`). The files seen stay known as they were read, so that a
+/// session with the project open keeps those that changed since as another program's.
+pub(super) fn forget_record(fs: &Fs, manifest: &Path) {
+    if let Ok(mut all) = RECORDED.lock() {
+        all.remove(&(fs.id(), folder_of(manifest).join(integrity::HASHES)));
     }
 }
 
@@ -702,6 +738,27 @@ impl ProjectFolder {
         write_atomic(&*self.fs, &self.manifest_path, json.as_bytes())?;
         self.manifest = manifest;
         Ok(id)
+    }
+
+    /// The folder of the files `files` ([`project_files`]) in memory, without a cache and a daily
+    /// backup; `entry` is the name of its manifest (`store::repair`).
+    pub(super) fn of_files(entry: &str, files: &Files) -> Result<ProjectFolder, String> {
+        Ok(ProjectFolder::open_in(&in_memory(files)?, &Path::new(MEMORY).join(entry))?.detached())
+    }
+
+    /// The archive `bytes` unpacked in memory, as [`ProjectFolder::of_files`].
+    pub(super) fn of_archive(bytes: &[u8]) -> Result<ProjectFolder, String> {
+        let fs: Fs = fsys::MemoryFs::shared();
+        Ok(ProjectFolder::unpack_in(&fs, bytes, Path::new(MEMORY))?.0.detached())
+    }
+
+    fn detached(self) -> ProjectFolder {
+        ProjectFolder { cache: CacheFor::None, backup: false, ..self }
+    }
+
+    /// The file system of the folder and the path of its manifest on it.
+    pub(super) fn place(&self) -> (&Fs, &Path) {
+        (&self.fs, &self.manifest_path)
     }
 
     /// Raises the layout of the manifest on disk before library files appear.
@@ -2377,7 +2434,7 @@ fn beside_their_page<'a>(fs: &dyn FileSystem, dir: &Path, name: &str, seen: &Ste
 }
 
 /// `files/<hash>.<ext>` is `documents/<hash>.<ext>` on disk, the index is `project.json`.
-fn disk_name(name: &str) -> String {
+pub(super) fn disk_name(name: &str) -> String {
     if name == storage::INDEX {
         INDEX_FILE.into()
     } else if let Some(file) = name.strip_prefix(EMBEDDED) {
@@ -2391,7 +2448,7 @@ pub(super) fn rel_path(dir: &Path, path: &Path) -> String {
     path.strip_prefix(dir).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default()
 }
 
-fn folder_of(manifest: &Path) -> &Path {
+pub(super) fn folder_of(manifest: &Path) -> &Path {
     match manifest.parent() {
         Some(dir) if !dir.as_os_str().is_empty() => dir,
         _ => Path::new("."),
@@ -2541,11 +2598,11 @@ fn make_dir(fs: &dyn FileSystem, dir: &Path) -> Result<(), String> {
     fs.create_dir_all(dir).map_err(|e| cannot_write(dir, &e))
 }
 
-fn cannot_read(path: &Path, e: &std::io::Error) -> String {
+pub(super) fn cannot_read(path: &Path, e: &std::io::Error) -> String {
     tr_fmt!("Cannot read {}: {}", path.display(), io_error(e))
 }
 
-fn cannot_write(path: &Path, e: &std::io::Error) -> String {
+pub(super) fn cannot_write(path: &Path, e: &std::io::Error) -> String {
     tr_fmt!("Cannot write {}: {}", path.display(), io_error(e))
 }
 
@@ -2583,7 +2640,7 @@ pub fn file_stem(name: &str) -> String {
 
 /// Seconds since 1970 by the clock of the file system (the day of the daily backup): std
 /// has none in the browser.
-fn now(fs: &dyn FileSystem) -> u64 {
+pub(super) fn now(fs: &dyn FileSystem) -> u64 {
     fs.now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
