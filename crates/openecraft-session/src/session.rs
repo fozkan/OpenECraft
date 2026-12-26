@@ -2,7 +2,7 @@
 //! device index, saved state and file name. No UI code, so the rules (dirty, first
 //! page, when the analysis is rebuilt) are unit tested; `App` adds the windows.
 
-use openecraft_core::store::split_folder::Tracked;
+use openecraft_core::store::Tracked;
 use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::parts_index::{Narrowing, PartsIndex};
 use openecraft_core::fsys::Fs;
@@ -735,13 +735,13 @@ struct Built {
 
 /// The split project of `index` as its files hold it now, with what they are.
 fn open_split(index: &std::path::Path) -> Result<(Project, Tracked), String> {
-    openecraft_core::store::split_folder::open_tracked(index).map(|(files, _, tracked)| (files, tracked))
+    openecraft_core::store::FolderStore::read(index).map(|(files, tracked)| (files.project, tracked))
 }
 
 /// For a split project: its files as they are now. (A project folder keeps what it
 /// read itself, `ProjectFolder`.)
 fn track(file_name: Option<&str>) -> Option<Tracked> {
-    let index = std::path::Path::new(file_name.filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)))?);
+    let index = std::path::Path::new(file_name.filter(|f| openecraft_core::store::is_split_index(std::path::Path::new(f)))?);
     // The project was not read from the folder just now (it is restored, or came
     // from elsewhere): nothing is known of the files, so a save replaces none that
     // differs from the project. The app puts the stamps of the last run in place.
@@ -966,7 +966,7 @@ impl Session {
         prj.normalize();
         openecraft_core::line::migrate(&mut prj);
         self.fs = fs;
-        let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
+        let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::is_split_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = read.or_else(|| track(file_name.as_deref()));
         self.working = work(&mut prj, file_name.as_deref(), self.fs.as_ref());
         // A write: the new project has a generation of its own, and the views that kept a copy drop it.
@@ -1138,7 +1138,7 @@ impl Session {
     /// Puts the files of the split project in place as an earlier run of the app
     /// read them (stored with the project that is restored at the start).
     pub fn restore_tracked(&mut self, tracked: Option<Tracked>) {
-        let index = self.file_name.as_deref().filter(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f))).map(std::path::Path::new);
+        let index = self.file_name.as_deref().filter(|f| openecraft_core::store::is_split_index(std::path::Path::new(f))).map(std::path::Path::new);
         if let Some(tracked) = tracked.filter(|t| index.is_some_and(|index| t.is_for(index))) {
             self.tracked = Some(tracked);
         }

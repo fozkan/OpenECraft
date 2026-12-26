@@ -36,7 +36,7 @@ Not in the done-when: split projects (`.oecp`) and the project server, which kee
   file, and hashes each with SHA-256 into `Seen`, kept per folder in the process (`remember`, `SEEN`) for the save's
   foreign-change check. `integrity::read_hashes` reads the hashes this app last wrote (`journal/folded.json`), and
   `integrity::changed` names the files that differ; only those are checked for merge markers.
-- **Split projects** `crates/openecraft-core/src/storage/folder.rs` (`store::split_folder`, index `*.oecp`):
+- **Split projects** `crates/openecraft-core/src/storage/folder.rs` (`store::FolderStore`, index `*.oecp`):
   `open_tracked` / `save_tracked` keep a `Tracked` with a `Stamp { len, modified, hash }` per file; `on_disk` reuses a
   stamp whose size and time match and hashes the rest (SHA-256, no racily clean rule). Used by the editor
   (`openecraft-panes/src/io.rs`), the command line (`cli/src/session.rs`) and the project server

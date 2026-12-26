@@ -132,7 +132,7 @@ pub struct App {
     current: u32,
     /// The files of the split project that was just read, until it becomes the open
     /// project (`replace_project`).
-    opened: Option<openecraft_core::store::split_folder::Tracked>,
+    opened: Option<openecraft_core::store::Tracked>,
     editor: Editor,
     /// The copy of the project a drag on the page writes, kept between its frames.
     page_copy: crate::session::HeldCopy,
@@ -908,8 +908,8 @@ impl App {
                 app.reopen_folder(&cc.egui_ctx, path, true);
             }
         } else if let Some(path) = app.session.file_name.clone().filter(|f| io::is_split(f) && there(f)) {
-            match openecraft_core::store::split_folder::open_tracked(std::path::Path::new(&path)) {
-                Ok((prj, conv, read)) => {
+            match openecraft_core::store::FolderStore::read(std::path::Path::new(&path)) {
+                Ok((openecraft_core::store::Loaded { project: prj, conversion: conv, .. }, read)) => {
                     let (name, keep) = (path.clone(), files::Keep::Backup(path.clone(), Vec::new()));
                     let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
                         app.check_last_merge(ctx, &path);
@@ -2568,7 +2568,7 @@ fn older_file(path: &str) -> Result<Option<(openecraft_core::archive::Conversion
         return Ok(None);
     }
     if io::is_split(path) {
-        let (_, conv, _) = openecraft_core::store::split_folder::open_tracked(p)?;
+        let conv = openecraft_core::store::FolderStore::open(p)?.peek()?.conversion;
         return Ok(conv.converted().then_some((conv, Vec::new())));
     }
     let bytes = openecraft_ui::io::read_file(path)?;

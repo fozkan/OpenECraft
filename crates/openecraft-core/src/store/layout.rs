@@ -16,7 +16,7 @@ use super::cache::{self, Context};
 use super::{fold, lease};
 use super::history::{Touched, Writer};
 use super::integrity::{self, Folded, BACKUP};
-use super::split_folder::{self, Saved};
+use crate::storage::folder::{self as split_folder, Saved};
 use super::parts_index::{self, PartsIndex};
 use super::{Changeset, Loaded, Meta, ProjectStore, Revision};
 use crate::archive::{self, ArchiveOptions, Conversion};
@@ -257,7 +257,7 @@ pub fn project_key(path: &Path) -> Option<String> {
 /// [`project_key`] of a folder on the file system `fs` (the browser's private one).
 pub fn project_key_in(fs: &Fs, path: &Path) -> Option<String> {
     let id = is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty());
-    id.or_else(|| (is_manifest(path) || super::split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
+    id.or_else(|| (is_manifest(path) || split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
 }
 
 /// What the computer's record counts the ids of the project at `path` under: its [`project_key`], and in a linked work tree

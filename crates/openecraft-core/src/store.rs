@@ -40,11 +40,6 @@ pub use crate::storage::folder::{Saved, Tracked};
 pub use archive_store::ArchiveStore;
 pub use layout::{ProjectFolder, ProjectFolderStore};
 
-/// The functions of the split project folder, for the callers a convention test pins; anything
-/// else goes through [`FolderStore`], which tells the changes of other programs too.
-/// shortcut: facade for the editor's session, until its files take `FolderStore` (roadmap 3.2)
-pub use crate::storage::folder as split_folder;
-
 /// A split project whose files a front end holds itself, without a disk: the folder the user picked
 /// in the browser. Its project is read with [`MemoryStore::of_files`].
 pub mod picked {
@@ -54,6 +49,12 @@ pub mod picked {
 /// The path names the index file of a split project (`.oecp`).
 pub fn is_split_index(path: &Path) -> bool {
     folder::is_index(path)
+}
+
+/// Where a split project saved as `chosen` goes: there, if the folder is empty or holds this
+/// project already, otherwise into a new folder named like the project.
+pub fn split_place(chosen: &Path) -> PathBuf {
+    folder::place(chosen)
 }
 
 /// The files of the split project of `index` as its reader lists them, read without finishing
@@ -552,6 +553,14 @@ impl FolderStore {
     pub fn peek(&self) -> Result<Loaded, String> {
         let (project, conversion) = storage::join(&folder::read_in(&*self.fs, &self.index)?)?;
         Ok(Loaded { project, conversion, changed: Vec::new() })
+    }
+
+    /// The project with what was seen of its files, for a session that keeps both and saves
+    /// with [`FolderStore::save_to`].
+    pub fn read(index: &Path) -> Result<(Loaded, Tracked), String> {
+        let store = FolderStore::open(index)?;
+        let loaded = store.load()?;
+        Ok((loaded, store.into_seen().unwrap_or_default()))
     }
 
     /// What the store knows of the files, for a session that saves later
