@@ -666,11 +666,10 @@ an edit of one device.
     cargo bench -p openecraft-analysis --bench reads             # 2,000 pages
     cargo bench -p openecraft-analysis --bench reads -- 1000     # another size
 
-`crates/openecraft-analysis/benches/reads.rs` times every built-in check and report that still
-reads everything (median of three runs) and prints the lines of
-`openecraft/src/conventions/reads_everything.txt` (`kind name milliseconds`, slowest first), the
-order in which their reads are declared; then the reports that declare their reads, asked for the
-first time and again after an edit of what they do not read. It has no limits.
+`crates/openecraft-analysis/benches/reads.rs` measures the areas the checks and reports declare to
+read (copied, and compared after an edit), the checks, and each report asked for the first time and
+again after an edit of what it does not read. It has no limits. Every built-in check and report
+declares its reads: the conventions test `no_built_in_check_or_report_reads_everything` fails one that does not.
 
 CI (`bench` in `.github/workflows/ci.yml`) runs the 500-page project on every push and pull
 request (not in a release) and fails over a limit. `.github/workflows/bench.yml` runs the 2,000-

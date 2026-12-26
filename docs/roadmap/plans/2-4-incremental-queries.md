@@ -202,8 +202,8 @@ until the new ones arrive. Test: a slow check does not delay a frame; a newer re
 `bench_project(2000)` and declare the reads of the most expensive first. Until a global check is declared it runs as a
 cancellable background job after the edit, so the edit and the local checks (only for changed pages, through `Scope`)
 are not held up. The ratchet file lists each entry with its measured time and the burn-down follows that order.
-Status (2026-12-24): every check declares its reads, and so does every report but two, `hose_list` and `harness_data`, which come with
-the lines of 2.29 (#1187).
+Status (2026-12-26): done. Every built-in check and report declares its reads, `hose_list` and `harness_data` last (#1810); the list is
+deleted, and the conventions test `no_built_in_check_or_report_reads_everything` refuses a new one that does not.
 
 **PR E4 (M to L). Split the "rest" input.** The net and panel queries take the project minus its pages as one input
 (`netlist/queries.rs`, `analysis/queries.rs`), and `ChangeSet::of_typed` maps any device edit to `Area("devices")`, so
