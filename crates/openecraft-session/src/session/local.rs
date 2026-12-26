@@ -606,7 +606,8 @@ impl Session {
 
     /// The journal of this session in the folder `dir`, naming its author.
     fn open_journal(&mut self, dir: &Path) {
-        self.journal = journal::Journal::open(openecraft_core::fsys::native(), dir, self.prj.client).ok();
+        let opened = journal::Journal::open(openecraft_core::fsys::native(), dir, self.prj.client);
+        self.journal_opened(Some(opened));
         if let Some(j) = &mut self.journal {
             j.set_author(&self.writer.author);
         }

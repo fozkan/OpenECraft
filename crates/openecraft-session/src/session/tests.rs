@@ -5980,3 +5980,47 @@ fn a_folder_of_an_older_format_is_reorganised_and_takes_the_edits_made_during_it
     assert_eq!(structure(&back), structure(&demo));
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
+
+/// A journal that cannot be written (a file in the place of its folder, as a full disk or a lost
+/// share): told once per outage, the changes in the files meanwhile.
+#[test]
+fn a_journal_that_cannot_be_written_is_told_once_until_it_writes_again() {
+    use openecraft_core::fsys::{FileSystem, MemoryFs};
+    let mem = std::sync::Arc::new(MemoryFs::new());
+    let fs: openecraft_core::fsys::Fs = mem.clone();
+    let (mut s, manifest) = folder_on(&fs);
+    let journal = manifest.with_file_name(openecraft_core::store::journal::DIR);
+    let edit = |s: &mut Session, name: &str| {
+        s.prj.test_edit().info.name = name.into();
+        s.commit(true);
+        assert_eq!((name_on(&fs, &manifest).as_str(), s.dirty()), (name, false), "the files have the change");
+    };
+    edit(&mut s, "One");
+    assert_eq!((s.journal_error(), s.take_journal_error()), (None, None));
+    if mem.is_dir(&journal) {
+        for file in mem.list(&journal).unwrap() {
+            mem.remove_file(&file.path).unwrap();
+        }
+        mem.remove_dir(&journal).unwrap();
+    }
+    mem.write(&journal, b"in the way").unwrap();
+    edit(&mut s, "Two");
+    let why = s.take_journal_error().expect("told");
+    assert_eq!(s.journal_error(), Some(why), "it lasts");
+    edit(&mut s, "Three");
+    assert_eq!(s.take_journal_error(), None, "told once");
+    mem.remove_file(&journal).unwrap();
+    edit(&mut s, "Four");
+    assert_eq!((s.journal_error(), s.take_journal_error()), (None, None), "it writes again");
+}
+
+#[test]
+fn a_journal_that_could_not_be_opened_is_an_error_of_its_folder_only() {
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let (mut s, _manifest) = folder_on(&fs);
+    s.journal_opened(Some(Err(std::io::ErrorKind::PermissionDenied.into())));
+    assert!(s.take_journal_error().is_some_and(|e| e.contains("cannot be opened")));
+    assert!(s.journal_error().is_some() && s.take_journal_error().is_none());
+    s.replace(demo_project(), None, None);
+    assert_eq!(s.journal_error(), None);
+}

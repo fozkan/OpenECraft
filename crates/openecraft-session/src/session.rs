@@ -333,6 +333,10 @@ pub struct Session {
     /// of it at once, and the files follow in a fold ([`Session::fold_now`]). None: no folder,
     /// or a journal that could not be opened (then every commit folds at once).
     journal: Option<Journal>,
+    /// Why the journal of the folder could not be opened ([`Session::journal_error`]).
+    journal_unopened: Option<std::io::Error>,
+    /// The error of the journal that lasts was told ([`Session::take_journal_error`]).
+    journal_told: bool,
     /// The number of the last entry of the history's log handed to the journal.
     journaled: u64,
     /// The segments of the journal of other sessions replayed on opening the folder: they go
@@ -743,6 +747,8 @@ impl Session {
             stored_at: None,
             folded_rev: None,
             journal: None,
+            journal_unopened: None,
+            journal_told: false,
             journaled: 0,
             replayed: Vec::new(),
             folded_line: 0,
@@ -1174,8 +1180,10 @@ impl Session {
         self.approvals_before.take_if(|(of, _)| dir != Some(of.as_path()));
         self.unhosted = None;
         self.journal = None;
+        self.journal_told = false;
         let open = if self.fs.is_some() { Journal::open_inline } else { Journal::open };
-        self.journal = manifest.as_deref().and_then(|m| m.parent()).and_then(|dir| open(self.file_system(), dir, self.prj.client).ok());
+        let opened = manifest.as_deref().and_then(|m| m.parent()).map(|dir| open(self.file_system(), dir, self.prj.client));
+        self.journal_opened(opened);
         if let Some(j) = &mut self.journal {
             j.set_author(&self.writer.author);
         }
@@ -1706,10 +1714,30 @@ impl Session {
         self.clock = Arc::new(clock);
     }
 
-    /// Why the journal cannot write its lines, in the language of the moment: the folds keep
-    /// the changes then, at every commit.
+    /// Why the journal cannot write its lines or could not be opened, in the language of the moment: the
+    /// folds keep the changes then, at every commit. None for a session that follows a host or writes nothing.
     pub fn journal_error(&self) -> Option<String> {
-        self.journal.as_ref().and_then(Journal::error).map(|e| e.message())
+        match (&self.journal, &self.journal_unopened) {
+            (Some(j), _) => j.error().map(|e| e.message()),
+            (None, Some(e)) if self.stored.is_some() && self.guest.is_none() && self.unhosted.is_none() => Some(openecraft_i18n::tr_fmt!("The operation journal cannot be opened: {}", openecraft_i18n::io_error(e))),
+            _ => None,
+        }
+    }
+
+    /// [`Session::journal_error`] when it was not told since the journal last wrote: once per outage.
+    pub fn take_journal_error(&mut self) -> Option<String> {
+        let error = self.journal_error();
+        let told = std::mem::replace(&mut self.journal_told, error.is_some());
+        error.filter(|_| !told)
+    }
+
+    /// Keeps the journal opened, or why there is none.
+    fn journal_opened(&mut self, opened: Option<std::io::Result<Journal>>) {
+        (self.journal, self.journal_unopened) = match opened {
+            Some(Ok(j)) => (Some(j), None),
+            Some(Err(e)) => (None, Some(e)),
+            None => (None, None),
+        };
     }
 
     /// The changes of the journal replayed on opening that conflict with changes made to the

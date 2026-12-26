@@ -1324,6 +1324,9 @@ impl App {
         if self.replay_ui.notice(&self.session) {
             self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
         }
+        if let Some(e) = self.session.take_journal_error() {
+            self.notify_failure(ctx, status_bar::journal_lost(), e);
+        }
         if let Some(e) = self.session.take_save_error() {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
         }

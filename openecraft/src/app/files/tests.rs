@@ -1188,3 +1188,30 @@ fn a_drawing_with_device_tags_is_previewed_and_its_page_shown_when_applied() {
     app.session.undo();
     assert_eq!(snapshot(&app), before);
 }
+
+/// A journal that cannot be written: one message, and the status bar as long as it lasts.
+#[test]
+fn a_journal_that_cannot_be_written_shows_in_the_status_bar() {
+    let (mut app, ctx, fs) = app_on_own_file_system();
+    let dir = std::path::PathBuf::from(app.session.file_name.clone().unwrap());
+    let journal = dir.with_file_name(openecraft_core::store::journal::DIR);
+    let shown = |app: &mut App| {
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| _ = app.source_segment(ui));
+        out.textures_delta.clear();
+        out.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text().contains("Journal not written")))
+    };
+    assert!(!shown(&mut app));
+    for file in fs.list(&journal).unwrap_or_default() {
+        fs.remove_file(&file.path).unwrap();
+    }
+    fs.remove_dir(&journal).ok();
+    fs.write(&journal, b"in the way").unwrap();
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    app.session.fold_now();
+    app.tell_session_notes(&ctx);
+    app.tell_session_notes(&ctx);
+    let told = app.messages.iter().filter(|m| m.text == status_bar::journal_lost()).count();
+    assert_eq!(told, 1, "{:?}", app.session.journal_error());
+    assert!(shown(&mut app));
+}

@@ -263,9 +263,14 @@ impl App {
     }
 }
 
+/// What it means that the operation journal cannot be written (`Session::journal_error`).
+pub(super) fn journal_lost() -> &'static str {
+    tr("The operation journal of the project cannot be written: as long as this lasts, each change goes into the project files at once")
+}
+
 impl App {
     /// The source of the open project; true when clicked on a server project.
-    fn source_segment(&self, ui: &mut egui::Ui) -> bool {
+    pub(super) fn source_segment(&self, ui: &mut egui::Ui) -> bool {
         use crate::startup::Origin;
         let origin = self.origin();
         let c = crate::style::colors(self.dark);
@@ -306,6 +311,16 @@ impl App {
             // Written, not yet confirmed by the browser's file system.
             text = format!("{text} – {}", tr("Saving…"));
         }
+        let journal = self.session.journal_error();
+        let (color, icon, tip) = match &journal {
+            Some(why) => {
+                text = format!("{text} – {}", tr("Journal not written"));
+                // The writer tries again beside the window: the note goes once it succeeds.
+                ui.ctx().request_repaint_after(std::time::Duration::from_secs(1));
+                (if color == c.error { color } else { c.warning }, icon.or(Some(Icon::Warning)), format!("{tip}\n{}\n{why}", journal_lost()))
+            }
+            None => (color, icon, tip),
+        };
         let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false)).on_hover_text(tip);
         if let Some(icon) = icon {
             icons::show(ui, icon, 14.0);
