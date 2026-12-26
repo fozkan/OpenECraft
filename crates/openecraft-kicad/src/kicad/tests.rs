@@ -189,6 +189,7 @@ fn a_board_becomes_a_device_with_a_point_per_connector_pin() {
     let nl = net::read(BOARD).unwrap();
     let r = board::import(&mut prj, &nl, &board::Options { after: pages - 1, outline: board::outline(PCB).ok(), ..Default::default() }).unwrap();
     assert_eq!((r.pages, r.page, r.points), (1, pages, 6));
+    assert!(prj.numbering.given.iter().any(|g| g.group == openecraft_core::allocation::PAGE && g.scope == prj.pages[r.page].id.to_string()), "its number is marked");
     assert_eq!(r.connectors, ["J1", "J2"]);
     assert_eq!(prj.pages.len(), pages + 1);
     let page = &prj.pages[r.page];

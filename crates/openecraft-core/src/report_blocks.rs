@@ -839,6 +839,7 @@ fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usiz
         page.location = b.location.clone();
         page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: if b.per_group { String::new() } else { b.groups.clone() }, ..Default::default() });
         let i = crate::ops::insert_page(prj, at, page);
+        prj.page_number_given(i);
         // The first page of the block in a section that has no pages yet.
         if let Some(s) = section.filter(|&s| before.is_none() && sections::of_page(prj, i) != s) {
             prj.pages[i].section = s;
@@ -1058,14 +1059,19 @@ pub fn output_to_project(src: &Project, an: &Analysis, pages: &[usize], target: 
         table.tag_pages.clear();
         table.continued = table.continued || table.more > 0;
         let sp = &src.pages[pi];
-        let name = names.pop_front().unwrap_or_else(|| crate::ops::next_page_name(target, at + n));
+        let kept = names.pop_front();
+        let given = kept.is_none();
+        let name = kept.unwrap_or_else(|| crate::ops::next_page_name(target, at + n));
         let id = target.new_id();
         let mut page = Page::new(id, &name, &sp.description, sp.kind);
         page.function = sp.function.clone();
         page.location = sp.location.clone();
         let block = sp.report.as_ref().map(|r| r.block.clone()).unwrap_or_default();
         page.report = Some(ReportPart { block, frozen: Some(table), ..Default::default() });
-        crate::ops::insert_page(target, at + n, page);
+        let i = crate::ops::insert_page(target, at + n, page);
+        if given {
+            target.page_number_given(i);
+        }
         n += 1;
     }
     Ok(n)

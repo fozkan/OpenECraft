@@ -21,6 +21,8 @@ fn dxf(header: &str, blocks: &str, entities: &str) -> String {
 fn import(text: &str, fit: bool) -> (Project, DxfImport) {
     let mut prj = Project::default();
     let r = import_page(&mut prj, text, "Old drawing", 0, DxfOptions { fit, symbols: None }).unwrap();
+    let given = prj.numbering.given.last().unwrap();
+    assert_eq!((given.group.as_str(), given.scope.clone()), (openecraft_core::allocation::PAGE, prj.pages[1].id.to_string()), "its number is marked");
     (prj, r)
 }
 

@@ -175,6 +175,33 @@ fn a_format_with_a_width_pads_the_page_and_marks_every_tag_as_given_automaticall
 }
 
 #[test]
+fn renumbering_marks_the_pages_it_renames_and_makes_no_step_without_a_change() {
+    use crate::allocation::PAGE;
+    use crate::history::History;
+    let mut prj = project();
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "9", "", PageKind::Schematic));
+    let mut history = History::new(&prj);
+    assert_eq!(renumber_pages(&mut prj, &PageNumbering::default()), 1);
+    let marks: Vec<_> = prj.numbering.given.iter().map(|g| (g.group.as_str(), g.scope.clone(), g.value.as_str())).collect();
+    assert_eq!(marks, [(PAGE, id.to_string(), "3")]);
+    assert!(prj.numbering.is_empty() && history.track_ops(&prj, Vec::new(), "renumber_pages"));
+    prj.numbering.given.clear();
+    // Again: nothing changes, nothing is marked, no undo step.
+    history = History::new(&prj);
+    assert_eq!(renumber_pages(&mut prj, &PageNumbering::default()), 0);
+    assert!(prj.numbering.given.is_empty() && !history.track_ops(&prj, Vec::new(), "renumber_pages"));
+    assert!(history.next_undo().is_none());
+    // A page whose section gets another number has a new name, too: it is marked with the one it ends with.
+    let s = crate::sections::add(&mut prj, 0, "Main");
+    prj.sections[0].number = "5".into();
+    prj.pages[2].section = s;
+    prj.pages[2].name = "5.1".into();
+    assert_eq!(renumber_pages(&mut prj, &PageNumbering { sections: true, ..Default::default() }), 1);
+    assert_eq!(prj.numbering.given.iter().map(|g| (g.scope.clone(), g.value.as_str())).collect::<Vec<_>>(), [(id.to_string(), "1.1")]);
+}
+
+#[test]
 fn devices_are_numbered_by_the_types_of_their_pages() {
     use crate::model::page_types::PageType;
     let mut prj = Project::default();

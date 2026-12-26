@@ -1122,6 +1122,17 @@ fn marked(before: &Project, after: &Project) -> Vec<String> {
 }
 
 #[test]
+fn the_pages_an_installation_circuit_adds_are_marked_as_numbered_automatically() {
+    use crate::page_numbers::{marked, named};
+    let (prj, ri) = room();
+    let mut after = prj.clone();
+    add_device(&mut after, &f2(&prj), "GEN.SOCKET-F-UP", ri, before_wall(&prj, ri, 3, 200.0), &Options::default()).unwrap();
+    let new: Vec<usize> = (0..after.pages.len()).filter(|&i| !prj.pages.iter().any(|p| p.id == after.pages[i].id)).collect();
+    assert!(!new.is_empty());
+    assert_eq!(marked(&after), named(&after, &new));
+}
+
+#[test]
 fn the_tags_an_installation_circuit_gives_are_marked_as_automatic_and_typed_ones_are_not() {
     let (prj, ri) = room();
     let f2 = f2(&prj);

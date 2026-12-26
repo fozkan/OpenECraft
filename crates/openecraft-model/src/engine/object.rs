@@ -601,6 +601,11 @@ impl TypedOp {
         TypedOp::Create { at: Place { parent, index }, object }
     }
 
+    /// Whether the op only marks a value as given automatically: its counter, if it has one, stays where it is.
+    pub fn is_mark(&self) -> bool {
+        matches!(self, TypedOp::Allocate { before, after, .. } if before == after)
+    }
+
     /// The op that deletes object `id`; `None` when there is none.
     pub fn delete(p: &Project, id: u64) -> Option<TypedOp> {
         find(p, id).map(|(at, object)| TypedOp::Delete { at, object })

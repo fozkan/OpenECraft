@@ -30,6 +30,51 @@ fn set_page_gives_the_functional_assignment_and_the_other_aspect_in_a_typed_undo
     assert_eq!((after.pages[0].assignment.as_str(), after.pages[0].other.as_str()), ("PRD.L1", "S1.2"));
 }
 
+/// The page numbers the step `name` marks as given automatically: the page's id and name.
+fn marks(p: &crate::Plugins, prj: &Project, name: &str, args: serde_json::Value) -> (Project, Vec<(u64, String)>) {
+    let (mut work, mut h) = (prj.clone(), History::new(prj));
+    p.run_txn(p.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap();
+    let marks = h.log().entries().last().unwrap().txn.ops.iter().filter_map(|op| match op {
+        openecraft_core::engine::Op::Typed(openecraft_core::engine::TypedOp::Allocate { group, scope, value, .. }) if group == openecraft_core::allocation::PAGE => {
+            Some((scope.parse().unwrap(), value.clone()))
+        }
+        _ => None,
+    });
+    let marks = marks.collect();
+    // The tags of copied devices move theirs.
+    assert!(!work.numbering.counters.contains_key(openecraft_core::allocation::PAGE), "{name}: pages have no counter");
+    (work, marks)
+}
+
+/// Roadmap 2.31: a number the program gives is marked in the history, one the user types is not.
+#[test]
+fn page_numbers_given_by_commands_are_marked_and_typed_names_are_not() {
+    let (p, prj) = setup();
+    let new = |before: &Project, after: &Project| {
+        after.pages.iter().filter(|a| !before.pages.iter().any(|b| b.id == a.id)).map(|a| (a.id, a.name.clone())).collect::<Vec<_>>()
+    };
+    // `add_page` is a tool of the command line and MCP: it changes the project, the host makes the step.
+    let add = |args: serde_json::Value| {
+        let mut work = prj.clone();
+        let tool = crate::output::find("add_page").unwrap();
+        crate::output::run(tool, &p, Some(&mut work), &Args(args.as_object().unwrap()), &mut crate::output::NoFiles).unwrap();
+        let given = std::mem::take(&mut work.numbering.given);
+        let given: Vec<_> = given.into_iter().filter(|g| g.group == openecraft_core::allocation::PAGE).map(|g| (g.scope.parse().unwrap(), g.value)).collect();
+        (work, given)
+    };
+    let (added, given) = add(json!({}));
+    assert_eq!((given.len(), &given), (1, &new(&prj, &added)));
+    let (typed, given) = add(json!({ "name": "Pump" }));
+    assert!(given.is_empty() && new(&prj, &typed)[0].1 == "Pump");
+    let (copied, given) = marks(&p, &prj, "duplicate_pages", json!({ "pages": prj.pages[1].name }));
+    assert_eq!((given.len(), &given), (1, &new(&prj, &copied)));
+    let last = added.pages.last().unwrap().name.clone();
+    let (renamed, given) = marks(&p, &added, "set_page", json!({ "page": last, "name": "Valve" }));
+    assert!(given.is_empty());
+    let (_, given) = marks(&p, &renamed, "renumber_pages", json!({}));
+    assert!(given.iter().any(|(id, name)| *id == renamed.pages.last().unwrap().id && name != "Valve"), "{given:?}");
+}
+
 #[test]
 fn set_page_changes_its_fields_as_property_ops() {
     let (p, prj) = setup();

@@ -162,7 +162,8 @@ pub fn move_page(prj: &mut Project, from: usize, to: usize) -> usize {
     to
 }
 
-/// Inserts a new page of `kind` at position `at` (clamped). Returns its index.
+/// Inserts a new page of `kind` at position `at` (clamped), its number marked as given automatically. Returns its
+/// index.
 pub fn add_page(prj: &mut Project, kind: PageKind, at: usize) -> usize {
     let id = prj.new_id();
     let desc = match kind {
@@ -192,7 +193,9 @@ pub fn add_page(prj: &mut Project, kind: PageKind, at: usize) -> usize {
         }
     };
     let page = Page::new(id, &next_page_name(prj, at), &desc, kind);
-    insert_page(prj, at, page)
+    let at = insert_page(prj, at, page);
+    prj.page_number_given(at);
+    at
 }
 
 /// Adds a new page of `kind` after the pages of a section (0: top level). Returns its
@@ -223,9 +226,8 @@ pub fn add_subpage(prj: &mut Project, of: usize) -> usize {
     }
     let at = add_page(prj, PageKind::Schematic, at);
     let structure = crate::structure::Dt::of_page(&prj.pages[of]);
-    let pg = &mut prj.pages[at];
-    pg.name = format!("{main}.{next}");
-    structure.apply_to(pg);
+    prj.give_page_number(at, format!("{main}.{next}"));
+    structure.apply_to(&mut prj.pages[at]);
     at
 }
 

@@ -198,6 +198,10 @@ fn copied_pages_keep_their_names_unless_taken_and_are_not_released() {
     assert_ne!(to.pages[1].name, name);
     assert!(to.pages[..2].iter().all(|pg| !pg.locked));
     assert_eq!(to.pages[..2].iter().map(|pg| pg.id).collect::<Vec<_>>(), r.pages);
+    // Only the copy that got a new number is marked, under the id it has here.
+    let marks: Vec<_> = to.numbering.given.iter().filter(|g| g.group == crate::allocation::PAGE).map(|g| (g.scope.clone(), g.value.clone())).collect();
+    assert_eq!(marks, [(to.pages[1].id.to_string(), to.pages[1].name.clone())]);
+    assert_ne!(to.pages[1].id, page);
 }
 
 #[test]

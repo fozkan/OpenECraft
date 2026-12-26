@@ -1298,6 +1298,7 @@ fn continuation(prj: &mut Project, k: usize) -> usize {
     page.values = src.values.clone();
     page.values.extend(prj.row_values(src.id));
     let at = crate::ops::insert_page(prj, k + 1, page);
+    prj.page_number_given(at);
     prj.layout.installation_pages.push(id);
     at
 }
@@ -1675,6 +1676,7 @@ fn new_page(prj: &mut Project, c: &electrical::Circuit, labels: &[String]) -> Re
     // The labels the page is drawn with.
     page.values.insert(LABELS.into(), labels.join(" "));
     let k = crate::ops::insert_page(prj, c.page + 1, page);
+    prj.page_number_given(k);
     prj.layout.installation_pages.push(id);
     Ok(k)
 }

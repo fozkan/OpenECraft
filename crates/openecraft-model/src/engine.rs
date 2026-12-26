@@ -272,7 +272,7 @@ impl Engine {
     pub fn can_undo_rest(&self, client: ClientId) -> bool {
         let Some(txn) = self.next_undo(client).filter(|t| self.writers.shared() || !t.overwritten.is_empty()) else { return false };
         let free = |op: &Op| self.writers.op_conflicts(client, op).is_empty();
-        txn.ops.iter().any(free) && !(txn.overwritten.is_empty() && txn.ops.iter().all(free))
+        txn.ops.iter().any(|op| free(op) && !is_mark(op)) && !(txn.overwritten.is_empty() && txn.ops.iter().all(free))
     }
 
     /// Undo the rest (AG-23 step 4): takes back the ops of the last step of `client` that no
@@ -281,7 +281,7 @@ impl Engine {
     pub fn undo_rest(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
         let Some(txn) = self.undo.get(&client).and_then(|s| s.last()).cloned() else { return Ok(None) };
         let rest: Vec<Op> = txn.ops.iter().filter(|op| self.writers.op_conflicts(client, op).is_empty()).cloned().collect();
-        if rest.is_empty() {
+        if rest.iter().all(is_mark) {
             return Err(stale(&self.conflicts(&txn)));
         }
         let part = Txn { ops: rest, overwritten: Vec::new(), ..txn.clone() };
@@ -414,6 +414,10 @@ impl Engine {
                 conflicts.into_iter().for_each(|c| writes::note(&mut t.overwritten, c));
                 free
             });
+            // A mark alone is nothing to take back: the step is gone, so that it does not hold up those before it.
+            if !t.overwritten.is_empty() && t.ops.iter().all(is_mark) {
+                t.ops.clear();
+            }
         };
         let since = self.redo_since.get(&client).cloned().unwrap_or_default();
         for (i, t) in self.redo.get_mut(&client).into_iter().flatten().enumerate() {
@@ -458,6 +462,11 @@ impl Engine {
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {
         self.prj.apply_step(&txn.ops)
     }
+}
+
+/// Whether `op` only marks a value as given automatically ([`TypedOp::is_mark`]): nothing to take back alone.
+fn is_mark(op: &Op) -> bool {
+    matches!(op, Op::Typed(t) if t.is_mark())
 }
 
 /// The error of an undo or redo refused for writes of other clients.

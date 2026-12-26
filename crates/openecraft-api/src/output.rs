@@ -1042,14 +1042,14 @@ fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn 
         structure::set_page_aspect(prj, i, kind, code);
     }
     if !codes.is_empty() && prj.structures.page_numbers == structure::PageNumbers::PerDesignation {
-        prj.pages[i].name = sections::next_name_like(prj, i);
+        prj.give_page_number(i, sections::next_name_like(prj, i));
+    }
+    if let Some(name) = name {
+        prj.type_page_name(i, name);
     }
     let pg = &mut prj.pages[i];
     if let Some(f) = a.str("frame") {
         pg.frame = f.into();
-    }
-    if let Some(name) = name {
-        pg.name = name;
     }
     if let Some(d) = a.str("description") {
         pg.description = d.into();

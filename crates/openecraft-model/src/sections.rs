@@ -355,9 +355,14 @@ pub fn move_page(prj: &mut Project, page: usize, section: u64) -> Result<usize, 
 /// section it keeps its name. A page of the top level whose name already starts with
 /// the section's prefix (`C3` into section `C` without a separator) keeps it.
 pub fn moved_name(prj: &Project, page: usize, section: u64) -> String {
+    moved(prj, page, section).0
+}
+
+/// [`moved_name`], and whether the page gets a new number, as its own is taken.
+fn moved(prj: &Project, page: usize, section: u64) -> (String, bool) {
     let section = if get(prj, section).is_some() { section } else { 0 };
     if of_page(prj, page) == section {
-        return prj.pages[page].name.clone();
+        return (prj.pages[page].name.clone(), false);
     }
     let prefix = prefix(prj, section);
     let local = match prj.pages[page].name.strip_prefix(prefix.as_str()) {
@@ -367,7 +372,7 @@ pub fn moved_name(prj: &Project, page: usize, section: u64) -> String {
     let name = format!("{prefix}{local}");
     let per = prj.structures.page_numbers == PageNumbers::PerDesignation;
     let taken = local.is_empty() || prj.pages.iter().enumerate().any(|(i, p)| i != page && p.name == name && (!per || same_designation(p, &prj.pages[page])));
-    if taken { next_name_in(prj, section, Some(page), &prj.pages[page]) } else { name }
+    if taken { (next_name_in(prj, section, Some(page), &prj.pages[page]), true) } else { (name, false) }
 }
 
 /// Moves a page into a section (0: top level) before the page `before` of that
@@ -380,9 +385,12 @@ pub fn move_page_to(prj: &mut Project, page: usize, section: u64, before: Option
         return Err(tr_const!("Released pages cannot be moved"));
     }
     let before = before.filter(|&b| b < prj.pages.len() && b != page && of_page(prj, b) == section).map(|b| prj.pages[b].id);
-    let name = moved_name(prj, page, section);
+    let (name, new) = moved(prj, page, section);
+    match new {
+        true => prj.give_page_number(page, name),
+        false => prj.follow_page_name(page, name),
+    }
     let mut pg = prj.pages.remove(page);
-    pg.name = name;
     pg.section = section;
     let id = pg.id;
     let at = before.and_then(|b| prj.pages.iter().position(|p| p.id == b)).unwrap_or(prj.pages.len());
@@ -399,10 +407,11 @@ pub fn place_new_page(prj: &mut Project, page: usize, section: u64) -> usize {
         return page;
     }
     let mut pg = prj.pages.remove(page);
-    pg.name = next_page_name(prj, section);
+    let name = next_page_name(prj, section);
     pg.section = section;
     let id = pg.id;
     prj.pages.push(pg);
+    prj.give_page_number(prj.pages.len() - 1, name);
     sort_pages(prj);
     prj.pages.iter().position(|p| p.id == id).unwrap_or(0)
 }

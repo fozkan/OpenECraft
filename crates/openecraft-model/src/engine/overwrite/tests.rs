@@ -104,6 +104,23 @@ fn a_page_the_others_drew_on_since_is_not_taken_away() {
     assert!(!h.can_undo(), "told once: nothing of the step can be taken back");
 }
 
+/// A page number given automatically is marked in its step; the mark is no rest of it.
+#[test]
+fn a_page_number_the_others_changed_leaves_no_step_of_its_mark_alone() {
+    let mut prj = project();
+    let mut h = History::new(&prj);
+    step(&mut h, &mut prj, |p| name(p, 2, "b"));
+    step(&mut h, &mut prj, |p| p.give_page_number(0, "7".into()));
+    prj.numbering.given.clear();
+    sync(&mut h, &mut prj, |p| name(p, 1, "theirs"));
+    assert!(!h.can_undo_rest());
+    assert!(h.undo(&mut prj).expect("refused").contains("Bob changed"));
+    // Told once: the step before it can be undone.
+    assert_eq!(h.undo(&mut prj), None);
+    assert_eq!((prj.pages[0].name.as_str(), prj.pages[1].name.as_str()), ("theirs", "2"));
+    assert!(!h.can_undo());
+}
+
 #[test]
 fn a_write_of_others_in_the_session_still_refuses_after_a_rebase() {
     let mut e = Engine::new(project());
