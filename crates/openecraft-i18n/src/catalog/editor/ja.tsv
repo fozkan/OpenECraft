@@ -1000,6 +1000,7 @@ Every change of the assistant is an undo step of its own	アシスタントの�
 Every command of the editor and of the plugins by name	エディターとプラグインのすべてのコマンドを名前で
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	各接続には、そのすべての電線に対して 1 つの番号が付きます。端子の両側は別々の接続です。
 Every item of the scope that meets the conditions must meet the requirement.	条件を満たす対象範囲内のすべての項目は、要件を満たす必要があります。
+Every library item that can be judged is used.	判定できるライブラリ項目はすべて使用されています。
 Every project without a value of its own takes this one	独自の値を持たないすべてのプロジェクトがこの値を使います
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	起動のたびにプロジェクトなしで開始します：最近のプロジェクト、デモとサンプルのプロジェクト、チュートリアル
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	すべてのツールはペインです。タブをページの横、ナビゲーター、またはウィンドウとして外へドラッグします。
@@ -1076,6 +1077,7 @@ Find a command ({})	コマンドを検索 ({})
 Find a command…	コマンドを検索…
 Find and replace in the whole project	プロジェクト全体で検索と置換
 Find results	検索結果
+Find unused library items	未使用のライブラリ項目を検索
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	プロジェクト部品の Vault アイテムをアイテム番号または Part Number プロパティで検索し、アイテム ID、リビジョン、ライフサイクル状態の変更を確認用に表示します
 Find…	検索…
 Finish a wire, polyline, polygon or wall	配線、ポリライン、多角形、壁を終了
@@ -1149,7 +1151,6 @@ From – to	から – まで
 From: {}	取得元: {}
 Full screen	全画面表示
 Fullest stretch	最大充填区間
-Function definitions	機能定義
 Function properties	機能のプロパティ
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	この列にある、独自の機能テキストを持たない機能の機能テキスト (デバイスリスト、端子図、プラグ図、PLC 図)
 Function texts	機能テキスト
@@ -1850,6 +1851,7 @@ Not this time	今回はしない
 Not working	非動作
 Nothing exchanged yet.	まだ何も交換されていません。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	まだ何も変化していません。デバイスを操作するか、ページ上の電線またはシンボルを Alt+クリックして電圧や電流を追跡してください。
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	プロジェクト内でこれらの項目を参照するものはありませんが、手動で使用されるか、組み込みの項目を置き換えています。
 Nothing is measured here	ここでは何も測定されていません
 Nothing left in this list.	このリストには何も残っていません。
 Nothing to show	表示する項目がありません
@@ -2146,7 +2148,6 @@ Play	再生
 Plot boundary	敷地境界
 Plot boundary drawn: {} m²	敷地境界を描きました：{} m²
 Plot boundary drawn: {} m²; outside it: {}	敷地境界を描きました：{} m²。外側：{}
-Plot frames	図枠
 Plot, {}	敷地、{}
 Plug in card	カードを装着
 Plugin commands	プラグインコマンド
@@ -2328,6 +2329,7 @@ Remove unused	未使用のものを削除
 Remove unused entries	未使用のエントリを削除
 Remove unused project parts	未使用のプロジェクト部品を削除
 Remove {}	{} を削除
+Remove {} library items	{} 件のライブラリ項目を削除
 Remove {} old marks	{} 個の古いマークを削除
 Removes the definitions no page or device uses	どのページやデバイスでも使用されていない定義を削除します
 Removes the list of this kind: its items are looked up in the project's list again	この種類のリストを削除します。項目は再びプロジェクトのリストで検索されます
@@ -2376,7 +2378,6 @@ Report blocks start new pages for every value of this column	レポートブロ�
 Report blocks updated: {} pages	レポートブロックを更新しました: {} ページ
 Report blocks…	レポートブロック…
 Report designer	レポートデザイナー
-Report forms	レポートフォーム
 Report name (page heading)	レポート名 (ページ見出し)
 Report with all harness wires	すべてのハーネス電線を含むレポート
 Representation	表示
@@ -3187,7 +3188,6 @@ Timing diagram (SVG)	タイムチャート (SVG)
 Title	タイトル
 Title block by page type	ページの種類ごとの表題欄
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	この図枠で表題欄を選んでいないページの表題欄（例: A4 縦用の小さいもの）
-Title blocks	表題欄
 Title blocks, plot frames and page templates	表題欄、図枠、ページテンプレート
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	部品サーバー上ですべてのプロジェクトが共有する表題欄、レポートスキーム、図枠（部品 › 部品サーバー）
 Title or standard, e.g. VDE 0100-600	タイトルまたは規格 (例: VDE 0100-600)
@@ -3679,6 +3679,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} 個の項目を削除しました
 {} items selected	{} 個の要素を選択
 {} items, {} %	{} 個のアイテム、{} %
+{} library items removed	{} 件のライブラリ項目を削除しました
 {} links created, {} function texts copied	{} 件のリンクを作成し、{} 件の機能テキストをコピーしました
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm、非常用照明器具: 商用電源がある間は消灯
@@ -3757,6 +3758,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	架台 {} 列、{} × {} = {}、{}
 {} segments created, {} devices added, {} updated	セグメント {} 個を作成、デバイス {} 個を追加、{} 個を更新しました
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	ステーション {} 個、バスシステム {} 個、割り当てたカード {} 個、変更したアドレス {} 個、接続 {} 件、ケーブル {} 本
+{} stay because their use cannot be judged	{} 件は使用状況を判定できないため残ります
 {} structure identifiers added	{} 個の構造識別子を追加しました
 {} symbols added, {} replaced	{} 個のシンボルを追加、{} 個を置換しました
 {} symbols and {} wires generated on page {}	ページ {2} にシンボル {0} 個と電線 {1} 本を生成しました

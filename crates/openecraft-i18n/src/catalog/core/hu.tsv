@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Öntartó relé
 3 · Star-delta motor starter	3 · Csillag-delta indító
 3/2 directional valve	3/2-es útszelep
+3D macros	3D makrók
 4 · Conveyor with PLC and control cabinet	4 · Szállítószalag PLC-vel és kapcsolószekrénnyel
 4/2 directional valve	4/2-es útszelep
 5 · Electro-pneumatic press	5 · Elektropneumatikus prés
@@ -295,6 +296,7 @@ Changeover switch, cam operated	Átkapcsoló, bütyökműködtetésű
 Changeover switch, cam profile operated	Átkapcsoló, vezérlőpálya-működtetésű
 Changeover switch, manually operated	Átkapcsoló, kézi működtetésű
 Changeover switch, roller operated	Átkapcsoló, görgőműködtetésű
+Check schemes	Ellenőrzési sémák
 Check valve	Visszacsapószelep
 Checked	Ellenőrizve
 Checked by	Ellenőrizte
@@ -691,6 +693,7 @@ Every page but the report pages; the report blocks stay to generate them again	M
 Excel workbook	Excel-munkafüzet
 Exhaust {} open to the atmosphere (no silencer)	A(z) {} kipufogó nyitott a légkör felé (nincs hangtompító)
 Explosion protection marking	Robbanásvédelmi jelölés
+Export profiles	Exportálási profilok
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportálja az anyagjegyzéket a cikktörzsadatokkal; importálja az ERP-számokat, árakat, készleteket és szállítási időket
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportálja a készülékeket és a pont-pont összeköttetéseket NYÁK-tervezéshez; importálja az alkatrész-hozzárendeléseket és az alkatrészek leírását
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportálja a készülékeket és a potenciálokat KiCad hálózati listaként a NYÁK-szerkesztő számára; cikkszámokat és leírásokat importál egy KiCad hálózati listából vagy anyagjegyzékből (CSV)
@@ -939,6 +942,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Ütésállóság (IK)
+Import schemes	Importálási sémák
 Imported A3 landscape, {} columns	Importált A3 fekvő, {} oszlop
 Imported A3 portrait, {} columns	Importált A3 álló, {} oszlop
 Imported A4 landscape, {} columns	Importált A4 fekvő, {} oszlop
@@ -1054,6 +1058,7 @@ Kitchen	Konyha
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Feliratozási séma (alapértelmezés: a projektben kiválasztott séma)
 Labeling scheme {} comes from standard {}, further down the list than {}	A(z) {} feliratozási séma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Labeling schemes	Feliratozási sémák
 Lamp voltage	Lámpafeszültség
 Languages and dictionary	Nyelvek és szótár
 Last column of the page	Az oldal utolsó oszlopa
@@ -1402,6 +1407,7 @@ Number of switch positions	Kapcsolóállások száma
 Number of symbols	Szimbólumok száma
 Number of undo steps	Visszavonási lépések száma
 Numbering schemes of the library items	A könyvtárelemek számozási sémái
+Numbering schemes of the revision index	A revízióindex számozási sémái
 Numbers (1, 2, 3)	Számok (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nem OK vagy Nem alkalmazható
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektumok csak kapcsolási rajz, áttekintő vagy grafikus oldalra másolhatók; a(z) {} oldal egyik sem ezek közül
@@ -1824,11 +1830,14 @@ Reopen the last project at start	Indításkor az utolsó projekt újbóli megnyi
 Replace needs the text to find	A cseréhez meg kell adni a keresendő szöveget
 Replacement part number	Helyettesítő cikkszám
 Replacement table {} comes from standard {}, further down the list than {}	A(z) {} helyettesítési táblázat a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Replacement tables	Helyettesítési táblázatok
 Report definition {} comes from standard {}, further down the list than {}	A(z) {} kimutatásdefiníció a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Report definitions	Jelentésdefiníciók
 Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
 Report scheme {} comes from standard {}, further down the list than {}	A(z) {} kimutatásséma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Report schemes	Jelentéssémák
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
 Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 2 pólusú (RCBO)
@@ -1846,6 +1855,7 @@ Results	Eredmények
 Return / exhaust line	Visszafolyó / kipufogó vezeték
 Revision overview (changes)	Revízió-áttekintés (változások)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revízióstílus, amellyel a változásokat ebben az exportban jelöli, név szerint; üres: a beépített stílus (alapértelmezés: a projekt választása)
+Revision styles	Revízióstílusok
 Revision table: author of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió szerzője (2: az azt megelőzőé …)
 Revision table: date of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió dátuma (2: az azt megelőzőé …)
 Revision table: description of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió leírása (2: az azt megelőzőé …)
@@ -1900,6 +1910,7 @@ Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
 Rule check {}	{}. szabályellenőrzés
 Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
+Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
@@ -1939,6 +1950,7 @@ Screen fabric, 5 % open	Screen szövet, 5 % nyitott
 Second	Másodperc
 Second end only	Csak a második vég
 Secondary voltage	Szekunder feszültség
+Segment definitions	Szegmensdefiníciók
 Segregation: {} run together with power conductors over {} mm	Elkülönítés: {} {} mm hosszon erősáramú vezetőkkel együtt halad
 Selective up to (A)	Szelektív eddig (A)
 Selectivity	Szelektivitás
@@ -2544,6 +2556,7 @@ Vertical, beside the windows	Függőleges, az ablakok mellett
 Vessel	Tartály
 Vibration	Rezgés
 Vibration resistance	Rezgésállóság
+View definitions	Nézetdefiníciók
 View projects	Projektek megtekintése
 Violations	Megsértések
 Volt	Volt

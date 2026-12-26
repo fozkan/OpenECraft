@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Mühürleme kontaklı röle
 3 · Star-delta motor starter	3 · Yıldız-üçgen yol verici
 3/2 directional valve	3/2 yön kontrol valfi
+3D macros	3D makrolar
 4 · Conveyor with PLC and control cabinet	4 · PLC ve kumanda panolu konveyör
 4/2 directional valve	4/2 yön kontrol valfi
 5 · Electro-pneumatic press	5 · Elektropnömatik pres
@@ -295,6 +296,7 @@ Changeover switch, cam operated	Değiştirici şalter, kam tahrikli
 Changeover switch, cam profile operated	Değiştirici şalter, profil kam tahrikli
 Changeover switch, manually operated	Değiştirici şalter, el ile kumandalı
 Changeover switch, roller operated	Değiştirici şalter, makara tahrikli
+Check schemes	Denetim şemaları
 Check valve	Çek valf
 Checked	Kontrol edilen
 Checked by	Kontrol eden
@@ -691,6 +693,7 @@ Every page but the report pages; the report blocks stay to generate them again	R
 Excel workbook	Excel çalışma kitabı
 Exhaust {} open to the atmosphere (no silencer)	Egzoz {} atmosfere açık (susturucu yok)
 Explosion protection marking	Patlamadan korunma işareti
+Export profiles	Dışa aktarma profilleri
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Malzeme listesini malzeme ana verileriyle birlikte dışa aktarır; ERP numaralarını, fiyatları, stokları ve teslim sürelerini içe aktarır
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	PCB tasarımı için cihazları ve noktadan noktaya bağlantıları dışa aktarır; bileşenlerin parça atamalarını ve açıklamalarını içe aktarır
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Cihazları ve potansiyelleri PCB düzenleyicisi için KiCad net listesi olarak dışa aktarır; parça numaralarını ve açıklamaları bir KiCad net listesinden veya malzeme listesinden (CSV) içe aktarır
@@ -939,6 +942,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Darbe dayanımı (IK)
+Import schemes	İçe aktarma şemaları
 Imported A3 landscape, {} columns	İçe aktarılan A3 yatay, {} sütun
 Imported A3 portrait, {} columns	İçe aktarılan A3 dikey, {} sütun
 Imported A4 landscape, {} columns	İçe aktarılan A4 yatay, {} sütun
@@ -1054,6 +1058,7 @@ Kitchen	Mutfak
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Etiketleme şeması {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Labeling schemes	Etiketleme şemaları
 Lamp voltage	Lamba gerilimi
 Languages and dictionary	Diller ve sözlük
 Last column of the page	Sayfanın son sütunu
@@ -1402,6 +1407,7 @@ Number of switch positions	Şalter konumu sayısı
 Number of symbols	Sembol sayısı
 Number of undo steps	Geri alma adımı sayısı
 Numbering schemes of the library items	Kütüphane öğelerinin numaralandırma şemaları
+Numbering schemes of the revision index	Revizyon dizininin numaralama şemaları
 Numbers (1, 2, 3)	Sayılar (1, 2, 3)
 OK, Not OK or Not applicable	OK, Not OK veya Uygulanamaz
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Nesneler yalnızca şema, genel bakış veya grafik sayfasına kopyalanır; {} sayfası bunlardan hiçbiri değil
@@ -1824,11 +1830,14 @@ Reopen the last project at start	Başlangıçta son projeyi yeniden aç
 Replace needs the text to find	Değiştirme için aranacak metin gerekli
 Replacement part number	Yedek parça numarası
 Replacement table {} comes from standard {}, further down the list than {}	Değiştirme tablosu {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Replacement tables	Değiştirme tabloları
 Report definition {} comes from standard {}, further down the list than {}	Rapor tanımı {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Report definitions	Rapor tanımları
 Report form	Rapor formu
 Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report scheme {} comes from standard {}, further down the list than {}	Rapor düzeni {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Report schemes	Rapor şemaları
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
 Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
@@ -1846,6 +1855,7 @@ Results	Sonuçlar
 Return / exhaust line	Dönüş / egzoz hattı
 Revision overview (changes)	Revizyon genel bakışı (değişiklikler)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Bu dışa aktarımda değişikliklerin işaretlendiği revizyon stili, adıyla; boş: yerleşik stil (varsayılan: projenin seçimi)
+Revision styles	Revizyon stilleri
 Revision table: author of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun yazarı (2: bir öncekinin …)
 Revision table: date of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun tarihi (2: bir öncekinin …)
 Revision table: description of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun açıklaması (2: bir öncekinin …)
@@ -1900,6 +1910,7 @@ Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
 Rule check {}	Kural denetimi {}
 Rule checks	Kural denetimleri
 Rule set verification	Kural seti doğrulaması
+Rule sets	Kural kümeleri
 Rule {}: no macro {}	Kural {}: {} makrosu yok
 Rule {}: {}	Kural {}: {}
 Rule {}: {} has no variant {}	Kural {}: {} makrosunun {} varyantı yok
@@ -1939,6 +1950,7 @@ Screen fabric, 5 % open	Screen kumaş, % 5 açık
 Second	Saniye
 Second end only	Yalnızca ikinci uç
 Secondary voltage	Sekonder gerilim
+Segment definitions	Segment tanımları
 Segregation: {} run together with power conductors over {} mm	Ayırma: {}, {} mm boyunca güç iletkenleriyle birlikte geçiyor
 Selective up to (A)	Şu değere kadar seçici (A)
 Selectivity	Seçicilik
@@ -2543,6 +2555,7 @@ Vertical, beside the windows	Dikey, pencerelerin yanında
 Vessel	Kap
 Vibration	Titreşim
 Vibration resistance	Titreşim dayanımı
+View definitions	Görünüm tanımları
 View projects	Projeleri görüntüle
 Violations	İhlaller
 Volt	Volt

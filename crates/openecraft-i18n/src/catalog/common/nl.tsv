@@ -272,6 +272,7 @@ Full page name	Volledige paginanaam
 Function	Functie
 Function (=)	Functie (=)
 Function definition	Functiedefinitie
+Function definitions	Functiedefinities
 Function template	Functiesjabloon
 Function test	Functietest
 Function text	Functietekst
@@ -620,6 +621,7 @@ Plate standoff	Afstandsbout voor plaat
 Plinth	Sokkel
 Plot	Perceel
 Plot frame	Plotkader
+Plot frames	Plotkaders
 Plug	Stekker
 Plug diagram	Stekkerschema
 Plugins	Plugins
@@ -718,6 +720,7 @@ Repair	Reparatie
 Report	Rapport
 Report blocks	Rapportblokken
 Report data and visual inspection	Rapportgegevens en visuele inspectie
+Report forms	Rapportformulieren
 Report: {}	Rapport: {}
 Reports	Rapporten
 Representation types	Weergavetypen
@@ -896,6 +899,7 @@ Thermal	Thermisch
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Deze pagina plaatst geen cookies, gebruikt geen tracking en laadt niets van andere servers.
 Time	Tijd
 Title block	Titelblok
+Title blocks	Titelblokken
 To	Naar
 To check	Te controleren
 Tools	Gereedschappen

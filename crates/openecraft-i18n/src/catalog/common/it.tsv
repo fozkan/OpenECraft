@@ -272,6 +272,7 @@ Full page name	Nome completo della pagina
 Function	Funzione
 Function (=)	Funzione (=)
 Function definition	Definizione di funzione
+Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
@@ -620,6 +621,7 @@ Plate standoff	Distanziale per piastra
 Plinth	Zoccolo
 Plot	Lotto
 Plot frame	Cornice di stampa
+Plot frames	Cornici di stampa
 Plug	Connettore
 Plug diagram	Schema connettori
 Plugins	Plugin
@@ -718,6 +720,7 @@ Repair	Riparazione
 Report	Report
 Report blocks	Blocchi di report
 Report data and visual inspection	Dati del rapporto ed esame a vista
+Report forms	Moduli di report
 Report: {}	Report: {}
 Reports	Report
 Representation types	Tipi di rappresentazione
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristore, triac, transistor
 Time	Tempo
 Title block	Cartiglio
+Title blocks	Cartigli
 To	A
 To check	Da controllare
 Tools	Utensili

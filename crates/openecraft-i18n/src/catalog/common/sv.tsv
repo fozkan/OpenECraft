@@ -272,6 +272,7 @@ Full page name	Fullständigt sidnamn
 Function	Funktion
 Function (=)	Funktion (=)
 Function definition	Funktionsdefinition
+Function definitions	Funktionsdefinitioner
 Function template	Funktionsmall
 Function test	Funktionsprov
 Function text	Funktionstext
@@ -620,6 +621,7 @@ Plate standoff	Plåtdistans
 Plinth	Sockel
 Plot	Tomt
 Plot frame	Ritningsram
+Plot frames	Ritningsramar
 Plug	Kontaktdon
 Plug diagram	Kontaktdonsschema
 Plugins	Plugins
@@ -718,6 +720,7 @@ Repair	Reparation
 Report	Rapport
 Report blocks	Rapportblock
 Report data and visual inspection	Protokolldata och okulär besiktning
+Report forms	Rapportformulären
 Report: {}	Rapport: {}
 Reports	Rapporter
 Representation types	Representationstyper
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyristor, triac, transistor
 Time	Tid
 Title block	Namnruta
+Title blocks	Namnrutor
 To	Till
 To check	Att kontrollera
 Tools	Verktyg

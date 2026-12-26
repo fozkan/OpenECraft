@@ -1027,6 +1027,7 @@ Every change of the assistant is an undo step of its own	Varje ändring från as
 Every command of the editor and of the plugins by name	Alla kommandon i redigeraren och i plugins efter namn
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Varje förbindelse får ett nummer för alla sina ledningar; plintens två sidor är separata förbindelser.
 Every item of the scope that meets the conditions must meet the requirement.	Varje objekt i omfattningen som uppfyller villkoren måste uppfylla kravet.
+Every library item that can be judged is used.	Alla biblioteksobjekt som kan bedömas används.
 Every project without a value of its own takes this one	Varje projekt utan eget värde tar detta
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Varje start börjar utan projekt: senaste projekt, demo- och exempelprojekten och självstudien
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Varje verktyg är en panel: dra dess flik bredvid sidan, till navigatorerna eller ut som ett fönster.
@@ -1104,6 +1105,7 @@ Find a command ({})	Sök ett kommando ({})
 Find a command…	Sök ett kommando…
 Find and replace in the whole project	Sök och ersätt i hela projektet
 Find results	Sökresultat
+Find unused library items	Sök oanvända biblioteksobjekt
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Söker Vault-objekten för projektartiklarna via objektnummer eller egenskapen Part Number och visar ändringarna av artikel-ID, revision och livscykelstatus för granskning
 Find…	Sök…
 Fine	Fin
@@ -1180,7 +1182,6 @@ From – to	Från – till
 From: {}	Från: {}
 Full screen	Helskärm
 Fullest stretch	Fullaste sträcka
-Function definitions	Funktionsdefinitioner
 Function properties	Funktionsegenskaper
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Funktionstext för de funktioner i den här kolumnen som saknar egen (apparatlista, plint-, kontaktdons- och PLC-scheman)
 Function texts	Funktionstexter
@@ -1904,6 +1905,7 @@ Not this time	Inte den här gången
 Not working	Inte i drift
 Nothing exchanged yet.	Inget har utbytts ännu.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Ingenting har ändrats ännu. Manövrera en apparat, eller Alt+klicka på en ledning eller en symbol på sidan för att följa dess spänning eller ström.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Inget i projektet hänvisar till dessa objekt, men de används för hand eller ersätter ett inbyggt objekt.
 Nothing is measured here	Ingenting mäts här
 Nothing left in this list.	Inget kvar i den här listan.
 Nothing to show	Inget att visa
@@ -2207,7 +2209,6 @@ Play	Spela upp
 Plot boundary	Tomtgräns
 Plot boundary drawn: {} m²	Tomtgräns ritad: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Tomtgräns ritad: {} m²; utanför: {}
-Plot frames	Ritningsramar
 Plot, {}	Tomt, {}
 Plug in card	Sätt i kort
 Plugin commands	Plugin-kommandon
@@ -2400,6 +2401,7 @@ Remove unused entries	Ta bort oanvända poster
 Remove unused project parts	Ta bort oanvända projektartiklar
 Remove {}	Ta bort {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Ta bort {} från webbläsaren? Kopian där raderas med de ändringar som gjorts i den; det kan inte ångras.
+Remove {} library items	Ta bort {} biblioteksobjekt
 Remove {} old marks	Ta bort {} gamla markeringar
 Removes the definitions no page or device uses	Tar bort de definitioner som ingen sida eller apparat använder
 Removes the list of this kind: its items are looked up in the project's list again	Tar bort listan för detta slag: dess objekt söks i projektets lista igen
@@ -2451,7 +2453,6 @@ Report blocks start new pages for every value of this column	Rapportblock börja
 Report blocks updated: {} pages	Rapportblock uppdaterade: {} sidor
 Report blocks…	Rapportblock…
 Report designer	Rapportdesigner
-Report forms	Rapportformulären
 Report name (page heading)	Rapportnamn (sidrubrik)
 Report with all harness wires	Rapport med alla kabelstamsledningar
 Representation	Framställning
@@ -3288,7 +3289,6 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Rubrik
 Title block by page type	Namnruta per sidtyp
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Namnruta för sidor med denna ram som inte väljer någon, t.ex. en smalare för A4 stående
-Title blocks	Namnrutor
 Title blocks, plot frames and page templates	Namnrutor, ritningsramar och sidmallar
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Namnrutor, rapportscheman och ritningsramar som alla projekt delar på artikelservern (Artiklar › Artikelserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, t.ex. VDE 0100-600
@@ -3797,6 +3797,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} objekt borttagna
 {} items selected	{} objekt markerade
 {} items, {} %	{} objekt, {} %
+{} library items removed	{} biblioteksobjekt borttagna
 {} links created, {} function texts copied	{} länkar skapade, {} funktionstexter kopierade
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, en nödarmatur: mörk så länge nätet är på
@@ -3877,6 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} rader av bord med {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segment skapade, {} apparater tillagda, {} uppdaterade
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} stationer, {} bussystem, {} kort tilldelade, {} adresser ändrade, {} anslutningar, {} kablar
+{} stay because their use cannot be judged	{} blir kvar eftersom deras användning inte kan bedömas
 {} stopped with an error: {}	{} avbröts med ett fel: {}
 {} structure identifiers added	{} strukturbeteckningar tillagda
 {} symbols added, {} replaced	{} symboler tillagda, {} ersatta

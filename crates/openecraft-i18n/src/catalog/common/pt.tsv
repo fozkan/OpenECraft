@@ -272,6 +272,7 @@ Full page name	Nome completo da página
 Function	Função
 Function (=)	Função (=)
 Function definition	Definição de função
+Function definitions	Definições de função
 Function template	Modelo de função
 Function test	Teste de funcionamento
 Function text	Texto de função
@@ -620,6 +621,7 @@ Plate standoff	Espaçador de placa
 Plinth	Base
 Plot	Terreno
 Plot frame	Moldura de plotagem
+Plot frames	Molduras de plotagem
 Plug	Plugue
 Plug diagram	Diagrama de plugues
 Plugins	Plug-ins
@@ -718,6 +720,7 @@ Repair	Reparo
 Report	Relatório
 Report blocks	Blocos de relatório
 Report data and visual inspection	Dados do relatório e inspeção visual
+Report forms	Formulários de relatório
 Report: {}	Relatório: {}
 Reports	Relatórios
 Representation types	Tipos de representação
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristor, triac, transistor
 Time	Tempo
 Title block	Selo
+Title blocks	Selos
 To	Para
 To check	A verificar
 Tools	Ferramentas

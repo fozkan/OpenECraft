@@ -1034,6 +1034,7 @@ Every change of the assistant is an undo step of its own	Asistanın her değişi
 Every command of the editor and of the plugins by name	Düzenleyicinin ve eklentilerin her komutu adıyla
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Her bağlantı tüm telleri için tek bir numara alır; bir klemensin iki tarafı ayrı bağlantılardır.
 Every item of the scope that meets the conditions must meet the requirement.	Kapsamdaki koşulları karşılayan her öğe gereksinimi karşılamalıdır.
+Every library item that can be judged is used.	Değerlendirilebilen her kitaplık öğesi kullanılıyor.
 Every project without a value of its own takes this one	Kendi değeri olmayan her proje bunu alır
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Her başlangıç projesiz başlar: son projeler, tanıtım ve örnek projeler ve eğitim
 Every symbol of the project is placed	Projenin tüm sembolleri yerleştirilmiş
@@ -1112,6 +1113,7 @@ Find a command ({})	Komut bul ({})
 Find a command…	Komut bul…
 Find and replace in the whole project	Tüm projede bul ve değiştir
 Find results	Arama sonuçları
+Find unused library items	Kullanılmayan kitaplık öğelerini bul
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Proje parçalarının Vault öğelerini öğe numarasına veya Part Number özelliğine göre bulur ve öğe kimliği, revizyon ve yaşam döngüsü durumundaki değişiklikleri inceleme için gösterir
 Find…	Bul…
 Fine	İnce
@@ -1188,7 +1190,6 @@ From – to	Başlangıç – bitiş
 From: {}	Kaynak: {}
 Full screen	Tam ekran
 Fullest stretch	En dolu bölüm
-Function definitions	Fonksiyon tanımları
 Function properties	Fonksiyon özellikleri
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Bu sütunda kendi fonksiyon metni olmayan fonksiyonların fonksiyon metni (cihaz listesi, klemens, fiş ve PLC şemaları)
 Function texts	Fonksiyon metinleri
@@ -1914,6 +1915,7 @@ Not this time	Bu sefer değil
 Not working	Çalışmıyor
 Nothing exchanged yet.	Henüz hiçbir şey değiş tokuş edilmedi.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Henüz hiçbir şey değişmedi. Bir cihaza kumanda edin veya gerilimini ya da akımını izlemek için sayfadaki bir tele veya sembole Alt+tıklayın.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Projede hiçbir şey bu öğelere başvurmuyor, ancak elle kullanılıyorlar veya yerleşik bir öğenin yerini alıyorlar.
 Nothing is measured here	Burada hiçbir şey ölçülmüyor
 Nothing left in this list.	Bu listede bir şey kalmadı.
 Nothing to show	Gösterilecek bir şey yok
@@ -2217,7 +2219,6 @@ Play	Oynat
 Plot boundary	Arsa sınırı
 Plot boundary drawn: {} m²	Arsa sınırı çizildi: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Arsa sınırı çizildi: {} m²; dışında: {}
-Plot frames	Çizim çerçeveleri
 Plot, {}	Arsa, {}
 Plug in card	Kartı tak
 Plugin commands	Eklenti komutları
@@ -2411,6 +2412,7 @@ Remove unused entries	Kullanılmayan girdileri kaldır
 Remove unused project parts	Kullanılmayan proje parçalarını kaldır
 Remove {}	{} kaldır
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} tarayıcıdan kaldırılsın mı? Orada saklanan kopya, üzerinde yapılan değişikliklerle birlikte silinir; bu işlem geri alınamaz.
+Remove {} library items	{} kitaplık öğesini kaldır
 Remove {} old marks	{} eski işareti kaldır
 Removes the definitions no page or device uses	Hiçbir sayfanın veya cihazın kullanmadığı tanımları kaldırır
 Removes the list of this kind: its items are looked up in the project's list again	Bu türün listesini kaldırır: öğeleri yeniden projenin listesinde aranır
@@ -2462,7 +2464,6 @@ Report blocks start new pages for every value of this column	Rapor blokları bu 
 Report blocks updated: {} pages	Rapor blokları güncellendi: {} sayfa
 Report blocks…	Rapor blokları…
 Report designer	Rapor tasarımcısı
-Report forms	Rapor formları
 Report name (page heading)	Rapor adı (sayfa başlığı)
 Report with all harness wires	Tüm kablo demeti tellerini içeren rapor
 Representation	Gösterim
@@ -3300,7 +3301,6 @@ Timing diagram (SVG)	Zaman diyagramı (SVG)
 Title	Başlık
 Title block by page type	Sayfa türüne göre antet
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Bu çerçeveye sahip ve antet seçmeyen sayfaların antedi, ör. A4 dikey için daha dar bir antet
-Title blocks	Antetler
 Title blocks, plot frames and page templates	Antetler, çizim çerçeveleri ve sayfa şablonları
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Parça sunucusunda tüm projelerin paylaştığı antetler, rapor şemaları ve çizim çerçeveleri (Parçalar › Parça sunucusu)
 Title or standard, e.g. VDE 0100-600	Başlık veya standart, ör. VDE 0100-600
@@ -3810,6 +3810,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} öğe silindi
 {} items selected	{} öğe seçildi
 {} items, {} %	{} öğe, %{}
+{} library items removed	{} kitaplık öğesi kaldırıldı
 {} links created, {} function texts copied	{} ilişki oluşturuldu, {} fonksiyon metni kopyalandı
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, bir acil armatür: şebeke varken karanlık
@@ -3890,6 +3891,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} sıra masa, {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segment oluşturuldu, {} cihaz eklendi, {} güncellendi
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} istasyon, {} bus sistemi, {} kart atandı, {} adres değiştirildi, {} bağlantı, {} kablo
+{} stay because their use cannot be judged	{} öğe, kullanımı değerlendirilemediği için kalıyor
 {} stopped with an error: {}	{} bir hatayla durdu: {}
 {} structure identifiers added	{} yapı tanımlayıcısı eklendi
 {} symbols added, {} replaced	{} sembol eklendi, {} değiştirildi

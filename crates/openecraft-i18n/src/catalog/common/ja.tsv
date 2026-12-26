@@ -267,6 +267,7 @@ Full page name	完全なページ名
 Function	機能
 Function (=)	機能 (=)
 Function definition	機能定義
+Function definitions	機能定義
 Function template	機能テンプレート
 Function test	動作試験
 Function text	機能テキスト
@@ -614,6 +615,7 @@ Plate standoff	板用スペーサー
 Plinth	台座
 Plot	敷地
 Plot frame	図枠
+Plot frames	図枠
 Plug	プラグ
 Plug diagram	プラグ図
 Plugins	プラグイン
@@ -711,6 +713,7 @@ Repair	修理
 Report	レポート
 Report blocks	レポートブロック
 Report data and visual inspection	報告書データと目視点検
+Report forms	レポートフォーム
 Report: {}	レポート: {}
 Reports	レポート
 Representation types	表現タイプ
@@ -886,6 +889,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	サイリスター、トライアック、トランジスター
 Time	時間
 Title block	表題欄
+Title blocks	表題欄
 To	接続先
 To check	要確認
 Tools	工具

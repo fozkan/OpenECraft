@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Реле із самоутриманням
 3 · Star-delta motor starter	3 · Пуск зірка-трикутник
 3/2 directional valve	Розподільник 3/2
+3D macros	3D-макроси
 4 · Conveyor with PLC and control cabinet	4 · Конвеєр з ПЛК і шафою керування
 4/2 directional valve	4/2-розподільник
 5 · Electro-pneumatic press	5 · Електропневматичний прес
@@ -295,6 +296,7 @@ Changeover switch, cam operated	Перемикач, з кулачковим пр
 Changeover switch, cam profile operated	Перемикач, з копірним приводом
 Changeover switch, manually operated	Перемикач, з ручним приводом
 Changeover switch, roller operated	Перемикач, з роликовим приводом
+Check schemes	Схеми перевірки
 Check valve	Зворотний клапан
 Checked	Перевірено
 Checked by	Перевірив
@@ -691,6 +693,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Книга Excel
 Exhaust {} open to the atmosphere (no silencer)	Випуск {} відкритий в атмосферу (без глушника)
 Explosion protection marking	Маркування вибухозахисту
+Export profiles	Профілі експорту
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Експортує специфікацію з даними довідника номенклатури; імпортує номери ERP, ціни, запаси й терміни поставки
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Експортує пристрої та з’єднання «точка-точка» для проєктування друкованих плат; імпортує призначення виробів і описи компонентів
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Експортує пристрої та потенціали як список з’єднань KiCad для редактора друкованих плат; імпортує номери виробів і описи зі списку з’єднань або специфікації KiCad (CSV)
@@ -939,6 +942,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Ударостійкість (IK)
+Import schemes	Схеми імпорту
 Imported A3 landscape, {} columns	Імпортовано A3 альбомна, стовпців: {}
 Imported A3 portrait, {} columns	Імпортовано A3 книжкова, стовпців: {}
 Imported A4 landscape, {} columns	Імпортовано A4 альбомна, стовпців: {}
@@ -1054,6 +1058,7 @@ Kitchen	Кухня
 LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркування {} походить зі стандарту {}, нижче у списку, ніж {}
+Labeling schemes	Схеми маркування
 Lamp voltage	Напруга лампи
 Languages and dictionary	Мови та словник
 Last column of the page	Останній стовпець сторінки
@@ -1402,6 +1407,7 @@ Number of switch positions	Кількість положень перемика�
 Number of symbols	Кількість символів
 Number of undo steps	Кількість кроків скасування
 Numbering schemes of the library items	Схеми нумерації елементів бібліотеки
+Numbering schemes of the revision index	Схеми нумерації індексу ревізії
 Numbers (1, 2, 3)	Цифри (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK або Не застосовується
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Об’єкти копіюються лише на сторінку схеми, огляду або графіки; сторінка {} не є жодною з них
@@ -1824,11 +1830,14 @@ Reopen the last project at start	Знову відкривати останні�
 Replace needs the text to find	Для заміни потрібен текст для пошуку
 Replacement part number	Номер замінного виробу
 Replacement table {} comes from standard {}, further down the list than {}	Таблиця замін {} походить зі стандарту {}, нижче у списку, ніж {}
+Replacement tables	Таблиці замін
 Report definition {} comes from standard {}, further down the list than {}	Визначення звіту {} походить зі стандарту {}, нижче у списку, ніж {}
+Report definitions	Визначення звітів
 Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report scheme {} comes from standard {}, further down the list than {}	Схема звіту {} походить зі стандарту {}, нижче у списку, ніж {}
+Report schemes	Схеми звітів
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
@@ -1846,6 +1855,7 @@ Results	Результати
 Return / exhaust line	Лінія зливу / випуску
 Revision overview (changes)	Огляд ревізій (зміни)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Стиль ревізії, яким позначаються зміни в цьому експорті, за назвою; порожньо: вбудований стиль (типово: вибір проєкту)
+Revision styles	Стилі ревізій
 Revision table: author of the last revision (2: the one before …)	Таблиця змін: автор останньої зміни (2: попередньої …)
 Revision table: date of the last revision (2: the one before …)	Таблиця змін: дата останньої зміни (2: попередньої …)
 Revision table: description of the last revision (2: the one before …)	Таблиця змін: опис останньої зміни (2: попередньої …)
@@ -1900,6 +1910,7 @@ Row {}: unknown status {}	Рядок {}: невідомий стан {}
 Rule check {}	Перевірка правила {}
 Rule checks	Перевірки правил
 Rule set verification	Перевірка за наборами правил
+Rule sets	Набори правил
 Rule {}: no macro {}	Правило {}: немає макросу {}
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: {} не має варіанта {}
@@ -1939,6 +1950,7 @@ Screen fabric, 5 % open	Тканина screen, 5 % відкрито
 Second	Секунда
 Second end only	Лише другий кінець
 Secondary voltage	Вторинна напруга
+Segment definitions	Визначення сегментів
 Segregation: {} run together with power conductors over {} mm	Розділення: {} проходять разом із силовими провідниками на відрізку {} мм
 Selective up to (A)	Селективний до (A)
 Selectivity	Селективність
@@ -2544,6 +2556,7 @@ Vertical, beside the windows	Вертикальна, біля вікон
 Vessel	Ємність
 Vibration	Вібрація
 Vibration resistance	Вібростійкість
+View definitions	Визначення виглядів
 View projects	Переглядати проєкти
 Violations	Порушення
 Volt	Вольт

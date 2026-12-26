@@ -1026,6 +1026,7 @@ Every change of the assistant is an undo step of its own	Каждое измен
 Every command of the editor and of the plugins by name	Любая команда редактора и плагинов по имени
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Каждое соединение получает один номер для всех своих проводов; две стороны клеммы – это отдельные соединения.
 Every item of the scope that meets the conditions must meet the requirement.	Каждый элемент области применения, удовлетворяющий условиям, должен удовлетворять требованию.
+Every library item that can be judged is used.	Все элементы библиотеки, которые можно оценить, используются.
 Every project without a value of its own takes this one	Каждый проект без собственного значения берёт это
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Каждый запуск начинается без проекта: последние проекты, демонстрационный проект и примеры и учебник
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Каждый инструмент — это панель: перетащите её вкладку рядом с листом, к навигаторам или наружу как окно.
@@ -1103,6 +1104,7 @@ Find a command ({})	Найти команду ({})
 Find a command…	Найти команду…
 Find and replace in the whole project	Найти и заменить во всём проекте
 Find results	Результаты поиска
+Find unused library items	Найти неиспользуемые элементы библиотеки
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Ищет элементы Vault для изделий проекта по номеру элемента или свойству Part Number и показывает изменения ID позиции, ревизии и состояния жизненного цикла для проверки
 Find…	Найти…
 Fine	Точное
@@ -1179,7 +1181,6 @@ From – to	От – до
 From: {}	Из: {}
 Full screen	Полноэкранный режим
 Fullest stretch	Наиболее заполненный участок
-Function definitions	Определения функций
 Function properties	Свойства функции
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Текст функции для функций в этом столбце, у которых нет собственного (список устройств, схемы клемм, штекеров и ПЛК)
 Function texts	Тексты функций
@@ -1903,6 +1904,7 @@ Not this time	Не сейчас
 Not working	Не работает
 Nothing exchanged yet.	Обмена ещё не было.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Пока ничего не изменилось. Приведите устройство в действие или щёлкните с Alt по проводу или символу на листе, чтобы отслеживать его напряжение или ток.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ничто в проекте не ссылается на эти элементы, но они используются вручную или заменяют встроенный элемент.
 Nothing is measured here	Здесь ничего не измеряется
 Nothing left in this list.	В этом списке больше ничего нет.
 Nothing to show	Нет данных для отображения
@@ -2206,7 +2208,6 @@ Play	Воспроизвести
 Plot boundary	Граница участка
 Plot boundary drawn: {} m²	Граница участка нарисована: {} м²
 Plot boundary drawn: {} m²; outside it: {}	Граница участка нарисована: {} м²; за ней: {}
-Plot frames	Рамки листов
 Plot, {}	Участок, {}
 Plug in card	Установить плату
 Plugin commands	Команды плагинов
@@ -2399,6 +2400,7 @@ Remove unused entries	Удалить неиспользуемые записи
 Remove unused project parts	Удалить неиспользуемые изделия проекта
 Remove {}	Удалить: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Удалить {} из браузера? Хранящаяся там копия будет удалена вместе с внесёнными в неё изменениями; это нельзя отменить.
+Remove {} library items	Удалить элементы библиотеки: {}
 Remove {} old marks	Удалить старые отметки ({})
 Removes the definitions no page or device uses	Удаляет определения, которые не используются ни одним листом или устройством
 Removes the list of this kind: its items are looked up in the project's list again	Удаляет список этого вида: его элементы снова ищутся в списке проекта
@@ -2450,7 +2452,6 @@ Report blocks start new pages for every value of this column	Блоки отчё
 Report blocks updated: {} pages	Блоки отчётов обновлены: листов – {}
 Report blocks…	Блоки отчётов…
 Report designer	Конструктор отчётов
-Report forms	Формы отчётов
 Report name (page heading)	Имя отчёта (заголовок листа)
 Report with all harness wires	Отчёт со всеми проводами жгута
 Representation	Изображение
@@ -3287,7 +3288,6 @@ Timing diagram (SVG)	Временная диаграмма (SVG)
 Title	Заголовок
 Title block by page type	Основная надпись по типу листа
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основная надпись листов с этой рамкой, которые не выбирают свою, например более узкая для A4 книжной
-Title blocks	Основные надписи
 Title blocks, plot frames and page templates	Основные надписи, рамки листов и шаблоны листов
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основные надписи, схемы отчётов и рамки, общие для всех проектов на сервере изделий (Изделия › Сервер изделий)
 Title or standard, e.g. VDE 0100-600	Название или стандарт, например VDE 0100-600
@@ -3796,6 +3796,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	Удалено элементов: {}
 {} items selected	Выбрано элементов: {}
 {} items, {} %	Элементов: {}, {} %
+{} library items removed	Удалено элементов библиотеки: {}
 {} links created, {} function texts copied	Создано связей: {}, скопировано текстов функций: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, аварийный светильник: тёмный, пока есть сеть
@@ -3876,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} рядов столов по {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	Создано сегментов: {}, добавлено устройств: {}, обновлено: {}
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	Станций: {}, шинных систем: {}, назначено плат: {}, изменено адресов: {}, соединений: {}, кабелей: {}
+{} stay because their use cannot be judged	{} остаются, так как их использование нельзя оценить
 {} stopped with an error: {}	{} остановлено с ошибкой: {}
 {} structure identifiers added	Добавлено идентификаторов структуры: {}
 {} symbols added, {} replaced	Символов добавлено: {}, заменено: {}

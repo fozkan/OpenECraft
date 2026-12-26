@@ -998,6 +998,7 @@ Every change of the assistant is an undo step of its own	助手的每次更改�
 Every command of the editor and of the plugins by name	按名称查找编辑器和插件的所有命令
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	每个连接的所有导线使用同一个编号；端子的两侧是独立的连接。
 Every item of the scope that meets the conditions must meet the requirement.	范围内满足条件的每个元素都必须满足要求。
+Every library item that can be judged is used.	所有可判断的库项目都在使用。
 Every project without a value of its own takes this one	每个没有自己值的项目都采用此值
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	每次启动时不打开项目：最近的项目、演示和示例项目以及教程
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	每个工具都是一个窗格：将其选项卡拖到页面旁、导航器中或作为窗口拖出。
@@ -1073,6 +1074,7 @@ Find a command ({})	查找命令 ({})
 Find a command…	查找命令…
 Find and replace in the whole project	在整个项目中查找和替换
 Find results	查找结果
+Find unused library items	查找未使用的库项目
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	按项编号或 Part Number 属性查找项目部件对应的 Vault 项，并显示物料 ID、修订和生命周期状态的更改以供审阅
 Find…	查找…
 Finish a wire, polyline, polygon or wall	完成导线、多段线、多边形或墙
@@ -1146,7 +1148,6 @@ From – to	从 – 到
 From: {}	来自：{}
 Full screen	全屏
 Fullest stretch	最满段
-Function definitions	功能定义
 Function properties	功能属性
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	此列中没有自身功能文本的功能所使用的功能文本（设备列表、端子图、插头图和 PLC 图）
 Function texts	功能文本
@@ -1846,6 +1847,7 @@ Not this time	这次不安装
 Not working	未工作
 Nothing exchanged yet.	尚未进行任何交换。
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	尚无任何变化。操作一个设备，或在页上的导线或符号上按 Alt+单击，以跟踪其电压或电流。
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	项目中没有任何内容引用这些项目，但它们由人工使用或替换了内置项目。
 Nothing is measured here	此处没有测量内容
 Nothing left in this list.	此列表中没有剩余项。
 Nothing to show	无可显示内容
@@ -2141,7 +2143,6 @@ Play	运行
 Plot boundary	场地边界
 Plot boundary drawn: {} m²	已绘制场地边界：{} m²
 Plot boundary drawn: {} m²; outside it: {}	已绘制场地边界：{} m²；其外：{}
-Plot frames	图框
 Plot, {}	场地，{}
 Plug in card	插入卡件
 Plugin commands	插件命令
@@ -2323,6 +2324,7 @@ Remove unused	移除未使用的
 Remove unused entries	移除未使用的条目
 Remove unused project parts	移除未使用的项目部件
 Remove {}	删除 {}
+Remove {} library items	删除 {} 个库项目
 Remove {} old marks	移除 {} 个旧标记
 Removes the definitions no page or device uses	移除没有页或设备使用的定义
 Removes the list of this kind: its items are looked up in the project's list again	删除此类型的列表：其项重新在项目的列表中查找
@@ -2371,7 +2373,6 @@ Report blocks start new pages for every value of this column	报表块为此列�
 Report blocks updated: {} pages	已更新报表块：{} 页
 Report blocks…	报表块…
 Report designer	报表设计器
-Report forms	报表表单
 Report name (page heading)	报表名称（页标题）
 Report with all harness wires	包含所有线束导线的报表
 Representation	表示方式
@@ -3181,7 +3182,6 @@ Timing diagram (SVG)	时序图 (SVG)
 Title	标题
 Title block by page type	按页类型的标题栏
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	使用此图框且未选择标题栏的页的标题栏，例如 A4 纵向用较小的标题栏
-Title blocks	标题栏
 Title blocks, plot frames and page templates	标题栏、图框和页模板
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	零件服务器上所有项目共享的标题栏、报表方案和图框（零件 › 零件服务器）
 Title or standard, e.g. VDE 0100-600	标题或标准，例如 VDE 0100-600
@@ -3672,6 +3672,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	已删除 {} 个项目
 {} items selected	已选择 {} 个元素
 {} items, {} %	{} 个元素，{} %
+{} library items removed	已删除 {} 个库项目
 {} links created, {} function texts copied	已创建 {} 个关联，已复制 {} 个功能文本
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm，应急灯具：市电正常时不亮
@@ -3750,6 +3751,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} 排支架，{} × {} = {}，{}
 {} segments created, {} devices added, {} updated	已创建 {} 个规划段，添加 {} 个设备，更新 {} 个
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} 个站，{} 个总线系统，已分配 {} 个卡件，已更改 {} 个地址，{} 个连接，{} 根电缆
+{} stay because their use cannot be judged	{} 个保留，因为无法判断其使用情况
 {} structure identifiers added	已添加 {} 个结构标识符
 {} symbols added, {} replaced	已添加 {} 个符号，已替换 {} 个
 {} symbols and {} wires generated on page {}	已在页 {2} 上生成 {0} 个符号和 {1} 条导线

@@ -1027,6 +1027,7 @@ Every change of the assistant is an undo step of its own	Elke wijziging van de a
 Every command of the editor and of the plugins by name	Elke opdracht van de editor en van de plugins op naam
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Elke verbinding krijgt één nummer voor al haar draden; de twee zijden van een klem zijn afzonderlijke verbindingen.
 Every item of the scope that meets the conditions must meet the requirement.	Elk element van het bereik dat aan de voorwaarden voldoet, moet aan de vereiste voldoen.
+Every library item that can be judged is used.	Elk bibliotheekitem dat beoordeeld kan worden, wordt gebruikt.
 Every project without a value of its own takes this one	Elk project zonder eigen waarde neemt deze over
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Elke start begint zonder project: recente projecten, de demo- en voorbeeldprojecten en de tutorial
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Elk hulpmiddel is een paneel: sleep het tabblad naast de pagina, naar de navigators of los als venster.
@@ -1104,6 +1105,7 @@ Find a command ({})	Een opdracht zoeken ({})
 Find a command…	Een opdracht zoeken…
 Find and replace in the whole project	Zoeken en vervangen in het hele project
 Find results	Zoekresultaten
+Find unused library items	Ongebruikte bibliotheekitems zoeken
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Zoekt de Vault-items van de projectartikelen op itemnummer of de eigenschap Part Number en toont de wijzigingen van item-ID, revisie en levenscyclusstatus ter beoordeling
 Find…	Zoeken…
 Fine	Fijn
@@ -1180,7 +1182,6 @@ From – to	Van – tot
 From: {}	Van: {}
 Full screen	Volledig scherm
 Fullest stretch	Volste gedeelte
-Function definitions	Functiedefinities
 Function properties	Functie-eigenschappen
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Functietekst van de functies in deze kolom die geen eigen functietekst hebben (apparatenlijst, klem-, stekker- en PLC-schema's)
 Function texts	Functieteksten
@@ -1904,6 +1905,7 @@ Not this time	Deze keer niet
 Not working	Niet in bedrijf
 Nothing exchanged yet.	Nog niets uitgewisseld.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Er is nog niets veranderd. Bedien een apparaat, of Alt+klik op een draad of een symbool op de pagina om de spanning of stroom ervan te volgen.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Niets in het project verwijst naar deze items, maar ze worden met de hand gebruikt of vervangen een ingebouwd item.
 Nothing is measured here	Hier wordt niets gemeten
 Nothing left in this list.	Niets meer in deze lijst.
 Nothing to show	Niets weer te geven
@@ -2207,7 +2209,6 @@ Play	Afspelen
 Plot boundary	Perceelgrens
 Plot boundary drawn: {} m²	Perceelgrens getekend: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Perceelgrens getekend: {} m²; erbuiten: {}
-Plot frames	Plotkaders
 Plot, {}	Perceel, {}
 Plug in card	Kaart plaatsen
 Plugin commands	Pluginopdrachten
@@ -2400,6 +2401,7 @@ Remove unused entries	Ongebruikte items verwijderen
 Remove unused project parts	Ongebruikte projectartikelen verwijderen
 Remove {}	{} verwijderen
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	{} uit de browser verwijderen? De kopie die daar wordt bewaard, wordt verwijderd met de wijzigingen erin; dit kan niet ongedaan worden gemaakt.
+Remove {} library items	{} bibliotheekitems verwijderen
 Remove {} old marks	{} oude markeringen verwijderen
 Removes the definitions no page or device uses	Verwijdert de definities die door geen enkele pagina of geen enkel apparaat worden gebruikt
 Removes the list of this kind: its items are looked up in the project's list again	Verwijdert de lijst van deze soort: de items worden weer in de lijst van het project gezocht
@@ -2451,7 +2453,6 @@ Report blocks start new pages for every value of this column	Rapportblokken begi
 Report blocks updated: {} pages	Rapportblokken bijgewerkt: {} pagina's
 Report blocks…	Rapportblokken…
 Report designer	Rapportontwerper
-Report forms	Rapportformulieren
 Report name (page heading)	Rapportnaam (paginakop)
 Report with all harness wires	Rapport met alle draden van de kabelboom
 Representation	Weergave
@@ -3288,7 +3289,6 @@ Timing diagram (SVG)	Tijddiagram (SVG)
 Title	Titel
 Title block by page type	Titelblok per paginatype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Titelblok van de pagina's met dit kader die er geen kiezen, bijv. een smaller voor A4 staand
-Title blocks	Titelblokken
 Title blocks, plot frames and page templates	Titelblokken, plotkaders en paginasjablonen
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Titelblokken, rapportschema's en plotkaders die alle projecten op de onderdelenserver delen (Onderdelen › Onderdelenserver)
 Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600
@@ -3797,6 +3797,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} elementen verwijderd
 {} items selected	{} elementen geselecteerd
 {} items, {} %	{} elementen, {} %
+{} library items removed	{} bibliotheekitems verwijderd
 {} links created, {} function texts copied	{} koppelingen gemaakt, {} functieteksten gekopieerd
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, een noodarmatuur: donker zolang het net er is
@@ -3877,6 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} rijen tafels van {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segmenten gemaakt, {} apparaten toegevoegd, {} bijgewerkt
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} stations, {} bussystemen, {} kaarten toegewezen, {} adressen gewijzigd, {} verbindingen, {} kabels
+{} stay because their use cannot be judged	{} blijven omdat hun gebruik niet beoordeeld kan worden
 {} stopped with an error: {}	{} gestopt met een fout: {}
 {} structure identifiers added	{} structuuraanduidingen toegevoegd
 {} symbols added, {} replaced	{} symbolen toegevoegd, {} vervangen

@@ -272,6 +272,7 @@ Full page name	Nume complet al paginii
 Function	Funcție
 Function (=)	Funcție (=)
 Function definition	Definiție de funcție
+Function definitions	Definiții de funcție
 Function template	Șablon de funcție
 Function test	Probă de funcționare
 Function text	Text de funcție
@@ -620,6 +621,7 @@ Plate standoff	Distanțier de placă
 Plinth	Soclu
 Plot	Teren
 Plot frame	Chenar
+Plot frames	Chenare
 Plug	Conector
 Plug diagram	Schemă de conector
 Plugins	Pluginuri
@@ -718,6 +720,7 @@ Repair	Reparație
 Report	Raport
 Report blocks	Blocuri de raport
 Report data and visual inspection	Datele raportului și examinare vizuală
+Report forms	Formulare de raport
 Report: {}	Raport: {}
 Reports	Rapoarte
 Representation types	Tipuri de reprezentare
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristor, triac, tranzistor
 Time	Timp
 Title block	Cartuș
+Title blocks	Cartușe
 To	Către
 To check	De verificat
 Tools	Scule

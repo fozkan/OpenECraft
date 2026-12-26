@@ -1026,6 +1026,7 @@ Every change of the assistant is an undo step of its own	Кожна зміна �
 Every command of the editor and of the plugins by name	Будь-яка команда редактора та плагінів за назвою
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Кожне з’єднання отримує один номер для всіх своїх проводів; дві сторони клеми – окремі з’єднання.
 Every item of the scope that meets the conditions must meet the requirement.	Кожен елемент області, що відповідає умовам, має відповідати вимозі.
+Every library item that can be judged is used.	Усі елементи бібліотеки, які можна оцінити, використовуються.
 Every project without a value of its own takes this one	Кожен проєкт без власного значення бере це
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Кожен запуск починається без проєкту: останні проєкти, демонстраційний проєкт і приклади та навчальний посібник
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Кожен інструмент — це панель: перетягніть її вкладку поруч зі сторінкою, до навігаторів або назовні як вікно.
@@ -1103,6 +1104,7 @@ Find a command ({})	Знайти команду ({})
 Find a command…	Знайти команду…
 Find and replace in the whole project	Знайти й замінити в усьому проєкті
 Find results	Результати пошуку
+Find unused library items	Знайти невикористані елементи бібліотеки
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Знаходить елементи Vault для виробів проєкту за номером елемента або властивістю Part Number і показує зміни ідентифікатора позиції, ревізії та стану життєвого циклу для перегляду
 Find…	Знайти…
 Fine	Точне
@@ -1179,7 +1181,6 @@ From – to	Від – до
 From: {}	З: {}
 Full screen	Повноекранний режим
 Fullest stretch	Найбільш заповнена ділянка
-Function definitions	Визначення функцій
 Function properties	Властивості функції
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Текст функції для функцій у цьому стовпці, які не мають власного (перелік пристроїв, схеми клем, штекерів і ПЛК)
 Function texts	Тексти функцій
@@ -1903,6 +1904,7 @@ Not this time	Не зараз
 Not working	Не працює
 Nothing exchanged yet.	Обміну ще не було.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Поки що нічого не змінилося. Приведіть пристрій у дію або клацніть з Alt по проводу чи символу на сторінці, щоб відстежувати його напругу або струм.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Ніщо в проєкті не посилається на ці елементи, але вони використовуються вручну або замінюють вбудований елемент.
 Nothing is measured here	Тут нічого не вимірюється
 Nothing left in this list.	У цьому списку нічого не залишилося.
 Nothing to show	Нічого показати
@@ -2206,7 +2208,6 @@ Play	Відтворити
 Plot boundary	Межа ділянки
 Plot boundary drawn: {} m²	Межу ділянки намальовано: {} м²
 Plot boundary drawn: {} m²; outside it: {}	Межу ділянки намальовано: {} м²; за нею: {}
-Plot frames	Рамки аркушів
 Plot, {}	Ділянка, {}
 Plug in card	Встановити плату
 Plugin commands	Команди плагінів
@@ -2399,6 +2400,7 @@ Remove unused entries	Вилучити невикористані записи
 Remove unused project parts	Вилучити невикористані вироби проєкту
 Remove {}	Вилучити: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Вилучити {} з браузера? Копію, що там зберігається, буде видалено разом зі змінами в ній; це не можна скасувати.
+Remove {} library items	Вилучити елементи бібліотеки: {}
 Remove {} old marks	Вилучити старі позначки ({})
 Removes the definitions no page or device uses	Вилучає визначення, які не використовує жодна сторінка чи пристрій
 Removes the list of this kind: its items are looked up in the project's list again	Видаляє список цього виду: його елементи знову шукаються у списку проєкту
@@ -2450,7 +2452,6 @@ Report blocks start new pages for every value of this column	Блоки звіт
 Report blocks updated: {} pages	Блоки звітів оновлено: сторінок – {}
 Report blocks…	Блоки звітів…
 Report designer	Конструктор звітів
-Report forms	Форми звітів
 Report name (page heading)	Назва звіту (заголовок сторінки)
 Report with all harness wires	Звіт з усіма проводами джгута
 Representation	Зображення
@@ -3287,7 +3288,6 @@ Timing diagram (SVG)	Часова діаграма (SVG)
 Title	Заголовок
 Title block by page type	Основний напис за типом сторінки
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основний напис сторінок із цією рамкою, які не вибирають власний, наприклад вужчий для A4 книжкової
-Title blocks	Основні написи
 Title blocks, plot frames and page templates	Основні написи, рамки аркушів і шаблони сторінок
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основні написи, схеми звітів і рамки, спільні для всіх проєктів на сервері виробів (Вироби › Сервер виробів)
 Title or standard, e.g. VDE 0100-600	Назва або стандарт, наприклад VDE 0100-600
@@ -3796,6 +3796,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	Видалено елементів: {}
 {} items selected	Вибрано елементів: {}
 {} items, {} %	Елементів: {}, {} %
+{} library items removed	Вилучено елементів бібліотеки: {}
 {} links created, {} function texts copied	Створено зв’язків: {}, скопійовано текстів функцій: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, аварійний світильник: темний, поки є мережа
@@ -3876,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} рядів столів по {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	Створено сегментів: {}, додано пристроїв: {}, оновлено: {}
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	Станцій: {}, шинних систем: {}, призначено плат: {}, змінено адрес: {}, з’єднань: {}, кабелів: {}
+{} stay because their use cannot be judged	{} залишаються, бо їх використання не можна оцінити
 {} stopped with an error: {}	{} зупинено з помилкою: {}
 {} structure identifiers added	Додано структурних позначень: {}
 {} symbols added, {} replaced	Символів додано: {}, замінено: {}

@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relé s přídržným kontaktem
 3 · Star-delta motor starter	3 · Spouštění hvězda-trojúhelník
 3/2 directional valve	Rozváděcí ventil 3/2
+3D macros	3D makra
 4 · Conveyor with PLC and control cabinet	4 · Dopravník s PLC a rozvaděčem
 4/2 directional valve	4/2 cestný ventil
 5 · Electro-pneumatic press	5 · Elektropneumatický lis
@@ -296,6 +297,7 @@ Changeover switch, cam operated	Přepínač, ovládaný vačkou
 Changeover switch, cam profile operated	Přepínač, ovládaný křivkou
 Changeover switch, manually operated	Přepínač, ovládaný ručně
 Changeover switch, roller operated	Přepínač, ovládaný kladičkou
+Check schemes	Schémata kontrol
 Check valve	Zpětný ventil
 Checked	Zkontrolováno
 Checked by	Zkontroloval
@@ -692,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	V
 Excel workbook	Sešit Excel
 Exhaust {} open to the atmosphere (no silencer)	Odfuk {} otevřený do atmosféry (bez tlumiče hluku)
 Explosion protection marking	Značení ochrany proti výbuchu
+Export profiles	Profily exportu
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportuje kusovník s kmenovými daty položek; importuje čísla ERP, ceny, zásoby a dodací lhůty
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportuje přístroje a spojení bod–bod pro návrh DPS; importuje přiřazení artiklů a popisy součástek
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportuje přístroje a potenciály jako seznam sítí KiCad pro editor DPS; importuje čísla artiklů a popisy ze seznamu sítí nebo kusovníku KiCad (CSV)
@@ -940,6 +943,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Odolnost proti nárazu (IK)
+Import schemes	Schémata importu
 Imported A3 landscape, {} columns	Importováno A3 na šířku, sloupců: {}
 Imported A3 portrait, {} columns	Importováno A3 na výšku, sloupců: {}
 Imported A4 landscape, {} columns	Importováno A4 na šířku, sloupců: {}
@@ -1055,6 +1059,7 @@ Kitchen	Kuchyně
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schéma popisování {} pochází z normy {}, níže v seznamu než {}
+Labeling schemes	Schémata popisů
 Lamp voltage	Napětí žárovky
 Languages and dictionary	Jazyky a slovník
 Last column of the page	Poslední sloupec stránky
@@ -1403,6 +1408,7 @@ Number of switch positions	Počet spínacích poloh
 Number of symbols	Počet symbolů
 Number of undo steps	Počet kroků zpět
 Numbering schemes of the library items	Schémata číslování položek knihovny
+Numbering schemes of the revision index	Schémata číslování indexu revize
 Numbers (1, 2, 3)	Čísla (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nevyhovuje nebo Nehodí se
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekty se kopírují pouze na stránku schématu, přehledu nebo grafiky; stránka {} není žádnou z nich
@@ -1826,11 +1832,14 @@ Reopen the last project at start	Při spuštění znovu otevřít poslední proj
 Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
 Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
+Replacement tables	Tabulky náhrad
 Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
+Report definitions	Definice sestav
 Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
 Report scheme {} comes from standard {}, further down the list than {}	Schéma výkazu {} pochází z normy {}, níže v seznamu než {}
+Report schemes	Schémata sestav
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
 Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Proudový chránič s nadproudovou ochranou 2pólový (RCBO)
@@ -1848,6 +1857,7 @@ Results	Výsledky
 Return / exhaust line	Zpětné / odfukové vedení
 Revision overview (changes)	Přehled revizí (změny)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Styl revize, kterým se změny v tomto exportu označují, podle názvu; prázdné: vestavěný styl (výchozí: volba projektu)
+Revision styles	Styly revizí
 Revision table: author of the last revision (2: the one before …)	Tabulka revizí: autor poslední revize (2: předchozí …)
 Revision table: date of the last revision (2: the one before …)	Tabulka revizí: datum poslední revize (2: předchozí …)
 Revision table: description of the last revision (2: the one before …)	Tabulka revizí: popis poslední revize (2: předchozí …)
@@ -1902,6 +1912,7 @@ Row {}: unknown status {}	Řádek {}: neznámý stav {}
 Rule check {}	Kontrola pravidla {}
 Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
+Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
@@ -1941,6 +1952,7 @@ Screen fabric, 5 % open	Screenová tkanina, 5 % otevřená
 Second	Sekunda
 Second end only	Jen druhý konec
 Secondary voltage	Sekundární napětí
+Segment definitions	Definice segmentů
 Segregation: {} run together with power conductors over {} mm	Oddělení: {} vede se silovými vodiči v délce {} mm
 Selective up to (A)	Selektivní do (A)
 Selectivity	Selektivita
@@ -2546,6 +2558,7 @@ Vertical, beside the windows	Svisle, vedle oken
 Vessel	Nádoba
 Vibration	Vibrace
 Vibration resistance	Odolnost proti vibracím
+View definitions	Definice pohledů
 View projects	Prohlížet projekty
 Violations	Porušení
 Volt	Volt

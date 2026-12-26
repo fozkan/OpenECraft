@@ -1027,6 +1027,7 @@ Every change of the assistant is an undo step of its own	Hver ændring fra assis
 Every command of the editor and of the plugins by name	Alle kommandoer i editoren og i plugins efter navn
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Hver forbindelse får ét nummer for alle sine ledninger; de to sider af en klemme er separate forbindelser.
 Every item of the scope that meets the conditions must meet the requirement.	Hvert element i omfanget, der opfylder betingelserne, skal opfylde kravet.
+Every library item that can be judged is used.	Alle bibliotekselementer, der kan vurderes, bruges.
 Every project without a value of its own takes this one	Hvert projekt uden egen værdi tager denne
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Hver start begynder uden projekt: seneste projekter, demo- og eksempelprojekterne og selvstudiet
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Hvert værktøj er et panel: træk dets fane ved siden af siden, til navigatorerne eller ud som et vindue.
@@ -1104,6 +1105,7 @@ Find a command ({})	Find en kommando ({})
 Find a command…	Find en kommando…
 Find and replace in the whole project	Søg og erstat i hele projektet
 Find results	Søgeresultater
+Find unused library items	Find ubrugte bibliotekselementer
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Finder Vault-elementerne for projektartiklerne via varenummer eller egenskaben Part Number og viser ændringerne af vare-id, revision og livscyklusstatus til gennemgang
 Find…	Søg…
 Fine	Fin
@@ -1180,7 +1182,6 @@ From – to	Fra – til
 From: {}	Fra: {}
 Full screen	Fuld skærm
 Fullest stretch	Fyldeste strækning
-Function definitions	Funktionsdefinitioner
 Function properties	Funktionsegenskaber
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Funktionstekst for de funktioner i denne kolonne, der ikke har deres egen (enhedsliste, klemme-, stik- og PLC-diagrammer)
 Function texts	Funktionstekster
@@ -1904,6 +1905,7 @@ Not this time	Ikke denne gang
 Not working	Ikke i drift
 Nothing exchanged yet.	Der er endnu ikke udvekslet noget.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Intet har ændret sig endnu. Betjen en enhed, eller Alt+klik på en ledning eller et symbol på siden for at følge dens spænding eller strøm.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Intet i projektet henviser til disse elementer, men de bruges manuelt eller erstatter et indbygget element.
 Nothing is measured here	Her måles intet
 Nothing left in this list.	Der er intet tilbage i denne liste.
 Nothing to show	Intet at vise
@@ -2207,7 +2209,6 @@ Play	Afspil
 Plot boundary	Grundgrænse
 Plot boundary drawn: {} m²	Grundgrænse tegnet: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Grundgrænse tegnet: {} m²; uden for: {}
-Plot frames	Plotrammer
 Plot, {}	Grund, {}
 Plug in card	Isæt kort
 Plugin commands	Plugin-kommandoer
@@ -2400,6 +2401,7 @@ Remove unused entries	Fjern ubrugte poster
 Remove unused project parts	Fjern ubrugte projektartikler
 Remove {}	Fjern {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Fjern {} fra browseren? Kopien, der gemmes der, slettes med de ændringer, der er lavet i den; det kan ikke fortrydes.
+Remove {} library items	Fjern {} bibliotekselementer
 Remove {} old marks	Fjern {} gamle markeringer
 Removes the definitions no page or device uses	Fjerner de definitioner, som ingen side eller enhed bruger
 Removes the list of this kind: its items are looked up in the project's list again	Fjerner listen for denne type: dens elementer søges igen i projektets liste
@@ -2451,7 +2453,6 @@ Report blocks start new pages for every value of this column	Rapportblokke start
 Report blocks updated: {} pages	Rapportblokke opdateret: {} sider
 Report blocks…	Rapportblokke…
 Report designer	Rapportdesigner
-Report forms	Rapportformularer
 Report name (page heading)	Rapportnavn (sideoverskrift)
 Report with all harness wires	Rapport med alle ledninger i ledningsnettet
 Representation	Fremstilling
@@ -3288,7 +3289,6 @@ Timing diagram (SVG)	Tidsdiagram (SVG)
 Title	Titel
 Title block by page type	Tegningshoved pr. sidetype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tegningshoved for sider med denne ramme, der ikke vælger et, f.eks. et smallere til A4 stående
-Title blocks	Tegningshoveder
 Title blocks, plot frames and page templates	Tegningshoveder, plotrammer og sideskabeloner
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tegningshoveder, rapportskemaer og tegningsrammer, som alle projekter deler på komponentserveren (Komponenter › Komponentserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, f.eks. VDE 0100-600
@@ -3797,6 +3797,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} elementer slettet
 {} items selected	{} elementer markeret
 {} items, {} %	{} elementer, {} %
+{} library items removed	{} bibliotekselementer fjernet
 {} links created, {} function texts copied	{} tilknytninger oprettet, {} funktionstekster kopieret
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, et nødarmatur: mørkt, så længe nettet er der
@@ -3877,6 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} rækker af borde med {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segmenter oprettet, {} enheder tilføjet, {} opdateret
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} stationer, {} bussystemer, {} kort tildelt, {} adresser ændret, {} forbindelser, {} kabler
+{} stay because their use cannot be judged	{} bliver, fordi deres brug ikke kan vurderes
 {} stopped with an error: {}	{} stoppede med en fejl: {}
 {} structure identifiers added	{} strukturbetegnelser tilføjet
 {} symbols added, {} replaced	{} symboler tilføjet, {} erstattet

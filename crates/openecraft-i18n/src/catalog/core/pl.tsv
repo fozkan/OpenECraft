@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Przekaźnik z podtrzymaniem
 3 · Star-delta motor starter	3 · Rozrusznik gwiazda-trójkąt
 3/2 directional valve	Zawór rozdzielający 3/2
+3D macros	Makra 3D
 4 · Conveyor with PLC and control cabinet	4 · Przenośnik ze sterownikiem PLC i szafą sterowniczą
 4/2 directional valve	Zawór rozdzielający 4/2
 5 · Electro-pneumatic press	5 · Prasa elektropneumatyczna
@@ -299,6 +300,7 @@ Changeover switch, cam operated	Przełącznik, sterowany krzywką
 Changeover switch, cam profile operated	Przełącznik, sterowany krzywką profilową
 Changeover switch, manually operated	Przełącznik, sterowany ręcznie
 Changeover switch, roller operated	Przełącznik, sterowany rolką
+Check schemes	Schematy kontroli
 Check valve	Zawór zwrotny
 Checked	Sprawdzone
 Checked by	Sprawdził
@@ -699,6 +701,7 @@ Every page but the report pages; the report blocks stay to generate them again	W
 Excel workbook	Skoroszyt programu Excel
 Exhaust {} open to the atmosphere (no silencer)	Odpowietrzenie {} otwarte do atmosfery (brak tłumika)
 Explosion protection marking	Oznakowanie przeciwwybuchowe
+Export profiles	Profile eksportu
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Eksportuje zestawienie materiałów z danymi kartoteki artykułów; importuje numery ERP, ceny, stany magazynowe i czasy dostawy
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Eksportuje urządzenia i połączenia punkt-punkt do projektowania PCB; importuje przypisania artykułów i opisy komponentów
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Eksportuje urządzenia i potencjały jako listę połączeń KiCad dla edytora PCB; importuje numery artykułów i opisy z listy połączeń lub zestawienia materiałów KiCad (CSV)
@@ -950,6 +953,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Odporność na uderzenia (IK)
+Import schemes	Schematy importu
 Imported A3 landscape, {} columns	Zaimportowany A3 poziomo, kolumny: {}
 Imported A3 portrait, {} columns	Zaimportowany A3 pionowo, kolumny: {}
 Imported A4 landscape, {} columns	Zaimportowany A4 poziomo, kolumny: {}
@@ -1065,6 +1069,7 @@ Kitchen	Kuchnia
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schemat oznaczania {} pochodzi z normy {}, niżej na liście niż {}
+Labeling schemes	Schematy oznaczania
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
 Last column of the page	Ostatnia kolumna strony
@@ -1415,6 +1420,7 @@ Number of switch positions	Liczba położeń łącznika
 Number of symbols	Liczba symboli
 Number of undo steps	Liczba kroków cofania
 Numbering schemes of the library items	Schematy numeracji elementów biblioteki
+Numbering schemes of the revision index	Schematy numeracji indeksu rewizji
 Numbers (1, 2, 3)	Liczby (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nie OK lub Nie dotyczy
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiekty są kopiowane tylko na stronę schematu, przeglądu lub grafiki; strona {} nie jest żadną z nich
@@ -1839,11 +1845,14 @@ Reopen the last project at start	Otwórz ponownie ostatni projekt przy starcie
 Replace needs the text to find	Zamiana wymaga tekstu do wyszukania
 Replacement part number	Numer artykułu zamiennego
 Replacement table {} comes from standard {}, further down the list than {}	Tabela zamian {} pochodzi z normy {}, niżej na liście niż {}
+Replacement tables	Tabele zamian
 Report definition {} comes from standard {}, further down the list than {}	Definicja raportu {} pochodzi z normy {}, niżej na liście niż {}
+Report definitions	Definicje raportów
 Report form	Formularz raportu
 Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report scheme {} comes from standard {}, further down the list than {}	Wzorzec raportu {} pochodzi z normy {}, niżej na liście niż {}
+Report schemes	Schematy raportów
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
 Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
@@ -1861,6 +1870,7 @@ Results	Wyniki
 Return / exhaust line	Przewód powrotny / odpowietrzający
 Revision overview (changes)	Przegląd rewizji (zmiany)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Styl rewizji, którym oznaczane są zmiany w tym eksporcie, według nazwy; pusty: styl wbudowany (domyślnie: wybór projektu)
+Revision styles	Style rewizji
 Revision table: author of the last revision (2: the one before …)	Tabela rewizji: autor ostatniej rewizji (2: poprzedniej …)
 Revision table: date of the last revision (2: the one before …)	Tabela rewizji: data ostatniej rewizji (2: poprzedniej …)
 Revision table: description of the last revision (2: the one before …)	Tabela rewizji: opis ostatniej rewizji (2: poprzedniej …)
@@ -1915,6 +1925,7 @@ Row {}: unknown status {}	Wiersz {}: nieznany status {}
 Rule check {}	Kontrola reguły {}
 Rule checks	Kontrole reguł
 Rule set verification	Weryfikacja zgodności z zestawami reguł
+Rule sets	Zestawy reguł
 Rule {}: no macro {}	Reguła {}: brak makra {}
 Rule {}: {}	Reguła {}: {}
 Rule {}: {} has no variant {}	Reguła {}: {} nie ma wariantu {}
@@ -1954,6 +1965,7 @@ Screen fabric, 5 % open	Tkanina screen, 5 % otwarcia
 Second	Sekunda
 Second end only	Tylko drugi koniec
 Secondary voltage	Napięcie wtórne
+Segment definitions	Definicje segmentów
 Segregation: {} run together with power conductors over {} mm	Separacja: {} biegną razem z przewodami mocy na odcinku {} mm
 Selective up to (A)	Selektywny do (A)
 Selectivity	Selektywność
@@ -2565,6 +2577,7 @@ Vertical, beside the windows	Pionowo, przy oknach
 Vessel	Zbiornik ciśnieniowy
 Vibration	Drgania
 Vibration resistance	Odporność na wibracje
+View definitions	Definicje widoków
 View projects	Wyświetlanie projektów
 Violations	Naruszenia
 Volt	Wolt

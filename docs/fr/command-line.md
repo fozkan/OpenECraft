@@ -384,7 +384,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   montrent les pages d'une révision reste et est listé (`kept_for_revisions`).
   `remove_resolved_state` supprime les messages de contrôle acceptés auxquels plus aucun
   résultat des contrôles intégrés ne correspond (ceux des contrôles désactivés ou des
-  plugins restent). `reorganize_project` garde une copie du dossier de projet à côté
+  plugins restent).
+  `remove_unused_library_items` liste les éléments de bibliothèque du projet auxquels rien n'y
+  fait référence : symboles, cartouches, cadres, schémas de rapport, définitions de fonctions
+  et de propriétés, tables de remplacement, calques, jeux de règles, types de page,
+  définitions de segment et schémas de repérage, de contrôle et de révision ; `--dry_run
+  false` les supprime en une seule étape d'annulation, et `--kinds layer,symbol` se limite à
+  ces types. Tout texte du projet qui mentionne un élément le conserve, de même qu'une
+  révision (`kept_for_revisions`). Les éléments utilisés à la main, comme les modèles de page,
+  les macros 3D et les scripts, restent et sont nommés (`not_judged`).
+  `reorganize_project` garde une copie du dossier de projet à côté
   (`<folder>.reorganized-<date>.bak`), réécrit chaque fichier dans l'organisation et le
   format actuels, supprime les fichiers des pages et enregistrements que le projet n'a plus
   et exécute la vérification des données de `check_project_data`. Dans l'éditeur : Données

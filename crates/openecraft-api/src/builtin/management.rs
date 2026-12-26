@@ -7,7 +7,7 @@ use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::engine::TypedOp;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::Project;
-use openecraft_core::{maintenance, options, subproject, verify};
+use openecraft_core::{maintenance, options, subproject, unused_items, verify};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use openecraft_core::compare::changes::{changes, Kind as ChangeKind, ObjectChange};
@@ -225,6 +225,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Drops the accepted check messages that no finding of the built-in checks matches any more"),
         params: &[],
         run: remove_resolved_state,
+    },
+    CtxSpec {
+        name: "remove_unused_library_items",
+        help: tr_const!("Removes the library items of the project that nothing in it refers to (symbols, title blocks, plot frames, layers, schemes and others); what a revision shows stays, and so do the items used by hand, such as page templates and scripts, which are named. Only lists them unless dry_run is false"),
+        params: &[
+            optional("dry_run", Kind::Bool, tr_const!("Only list what would be removed (default: true)")),
+            optional("kinds", Kind::Str, tr_const!("Kinds of items separated by commas, such as symbol,plot_frame,layer (default: all the command can judge)")),
+        ],
+        run: remove_unused_library_items,
     },
     CtxSpec {
         name: "apply_model_options",
@@ -685,6 +694,21 @@ fn compress_project(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let p = if dry_run { maintenance::plan(ctx.project(), &opts) } else { ctx.beside_pages().edit(|prj| Ok(maintenance::compress(prj, &opts)))? };
     let items = |i: &maintenance::Items| json!({ "parts": i.parts, "structure": i.structure, "translations": i.translations, "schemes": i.schemes });
     Ok(json!({ "dry_run": dry_run, "removed": items(&p.remove), "unknown_values": p.unknown, "kept_for_revisions": items(&p.kept) }))
+}
+
+fn remove_unused_library_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let kinds: Vec<&str> = a.str("kinds").unwrap_or_default().split(',').map(str::trim).filter(|k| !k.is_empty()).collect();
+    if let Some(kind) = kinds.iter().find(|k| !unused_items::JUDGED.contains(k)) {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("The use of library items of the kind {} cannot be judged here: {}", kind, unused_items::JUDGED.join(", "))));
+    }
+    let wanted = |kind: &str| kinds.is_empty() || kinds.contains(&kind);
+    let dry_run = a.value("dry_run").and_then(Value::as_bool).unwrap_or(true);
+    let mut p = unused_items::plan(ctx.project(), &wanted)?;
+    if !dry_run && p.count() > 0 {
+        p = ctx.beside_pages().edit(|prj| unused_items::remove(prj, &wanted))?;
+    }
+    let unjudged: Vec<Value> = p.unjudged.iter().map(|((kind, reason), items)| json!({ "kind": kind, "reason": reason.key(), "items": items })).collect();
+    Ok(json!({ "dry_run": dry_run, "removed": p.remove, "kept_for_revisions": p.kept, "not_judged": unjudged }))
 }
 
 fn remove_resolved_state(ctx: &mut Ctx, _: &Args) -> Result<Value, String> {

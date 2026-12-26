@@ -24,6 +24,7 @@
 3/2 directional valve	3/2-Wegeventil	Distributeur 3/2	Válvula distribuidora 3/2
 3/N/PE AC 400 V 50 Hz, TN-S	3/N/PE AC 400 V 50 Hz, TN-S	3/N/PE CA 400 V 50 Hz, TN-S	3/N/PE CA 400 V 50 Hz, TN-S
 3/N/PE AC 400 V 50 Hz, {}; service fuse {} A	3/N/PE AC 400 V 50 Hz, {}; Hausanschlusssicherung {} A	3/N/PE CA 400 V 50 Hz, {} ; fusible de branchement {} A	3/N/PE CA 400 V 50 Hz, {}; fusible de acometida {} A
+3D macros	3D-Makros	Macros 3D	Macros 3D
 4 · Conveyor with PLC and control cabinet	4 · Förderband mit SPS und Schaltschrank	4 · Convoyeur avec automate et armoire électrique	4 · Transportador con PLC y armario eléctrico
 4/2 directional valve	4/2-Wegeventil	Distributeur 4/2	Válvula direccional 4/2
 5 · Electro-pneumatic press	5 · Elektropneumatische Presse	5 · Presse électropneumatique	5 · Prensa electroneumática
@@ -451,6 +452,7 @@ Changeover switch, manually operated	Umschalter, handbetätigt	Inverseur, à com
 Changeover switch, roller operated	Umschalter, rollenbetätigt	Inverseur, à galet	Conmutador, accionado por rodillo
 Changes of released pages	Änderungen freigegebener Seiten	Modifications de pages libérées	Cambios de páginas liberadas
 Charging point {}	Ladepunkt {}	Point de charge {}	Punto de carga {}
+Check schemes	Prüfschemata	Schémas de contrôle	Esquemas de comprobación
 Check valve	Rückschlagventil	Clapet anti-retour	Válvula antirretorno
 Checked	Geprüft	Vérifiés	Comprobados
 Checked by	Geprüft von	Vérifié par	Revisado por
@@ -912,6 +914,7 @@ Excel workbook	Excel-Arbeitsmappe	Classeur Excel	Libro de Excel
 Exhaust {} open to the atmosphere (no silencer)	Entlüftung {} offen zur Atmosphäre (kein Schalldämpfer)	Échappement {} ouvert à l'atmosphère (sans silencieux)	Escape {} abierto a la atmósfera (sin silenciador)
 Expensive formats	Aufwendige Formate	Formats coûteux	Formatos costosos
 Explosion protection marking	Ex-Kennzeichnung	Marquage de protection contre les explosions	Marcado de protección contra explosiones
+Export profiles	Exportprofile	Profils d'exportation	Perfiles de exportación
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportiert die Stückliste mit den Artikelstammdaten; importiert ERP-Nummern, Preise, Bestände und Lieferzeiten	Exporte la nomenclature avec les données articles ; importe les numéros ERP, prix, stocks et délais	Exporta la lista de materiales con los datos maestros; importa números ERP, precios, existencias y plazos de entrega
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportiert die Betriebsmittel und Punkt-zu-Punkt-Verbindungen für das Leiterplattendesign; importiert Artikelzuordnungen und Bezeichnungen der Bauteile	Exporte les appareils et les liaisons point à point pour la conception de circuits imprimés ; importe les affectations d'articles et les désignations des composants	Exporta los equipos y las conexiones punto a punto para el diseño de PCB; importa asignaciones de artículos y descripciones de los componentes
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportiert die Geräte und Potenziale als KiCad-Netzliste für den Platineneditor; importiert Artikelnummern und Beschreibungen aus einer KiCad-Netzliste oder Stückliste (CSV)	Exporte les appareils et les potentiels sous forme de liste d'équipotentielles KiCad pour l'éditeur de circuits imprimés ; importe les références et descriptions depuis une liste d'équipotentielles ou une nomenclature KiCad (CSV)	Exporta los dispositivos y potenciales como lista de redes de KiCad para el editor de placas; importa números de artículo y descripciones desde una lista de redes o una lista de materiales de KiCad (CSV)
@@ -1233,6 +1236,7 @@ Ik max (A)	Ik max (A)	Ik max (A)	Ik máx (A)
 Ik max (kA)	Ik max (kA)	Ik max (kA)	Ik máx (kA)
 Ik1 min (A)	Ik1 min (A)	Ik1 min (A)	Ik1 mín (A)
 Impact protection (IK)	Stoßfestigkeit (IK)	Protection contre les chocs (IK)	Protección contra impactos (IK)
+Import schemes	Importschemata	Schémas d'importation	Esquemas de importación
 Imported A3 landscape, {} columns	Importiert A3 quer, {} Spalten	Importé A3 paysage, {} colonnes	Importado A3 horizontal, {} columnas
 Imported A3 portrait, {} columns	Importiert A3 hoch, {} Spalten	Importé A3 portrait, {} colonnes	Importado A3 vertical, {} columnas
 Imported A4 landscape, {} columns	Importiert A4 quer, {} Spalten	Importé A4 paysage, {} colonnes	Importado A4 horizontal, {} columnas
@@ -1380,6 +1384,7 @@ L = {} mm	L = {} mm	L = {} mm	L = {} mm
 LED	LED	LED	LED
 Labeling scheme (default: the scheme selected in the project)	Beschriftungsschema (Standard: das im Projekt gewählte Schema)	Schéma de repérage (par défaut : le schéma choisi dans le projet)	Esquema de marcado (por defecto: el esquema elegido en el proyecto)
 Labeling scheme {} comes from standard {}, further down the list than {}	Beschriftungsschema {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le schéma de repérage {} vient de la norme {}, plus bas dans la liste que {}	El esquema de marcado {} viene de la norma {}, más abajo en la lista que {}
+Labeling schemes	Beschriftungsschemata	Schémas de repérage	Esquemas de rotulación
 Lamp voltage	Lampenspannung	Tension de la lampe	Tensión de la lámpara
 Languages and dictionary	Sprachen und Wörterbuch	Langues et dictionnaire	Idiomas y diccionario
 Last column of the page	Letzte Spalte der Seite	Dernière colonne de la page	Última columna de la página
@@ -1827,6 +1832,7 @@ Number of switch positions	Anzahl Schaltstellungen	Nombre de positions	Número d
 Number of symbols	Anzahl Symbole	Nombre de symboles	Número de símbolos
 Number of undo steps	Anzahl der Rückgängig-Schritte	Nombre d'étapes d'annulation	Número de pasos de deshacer
 Numbering schemes of the library items	Nummerierungsschemata der Bibliothekselemente	Schémas de numérotation des éléments de bibliothèque	Esquemas de numeración de los elementos de biblioteca
+Numbering schemes of the revision index	Nummerierungsschemata des Revisionsindex	Schémas de numérotation de l'indice de révision	Esquemas de numeración del índice de revisión
 Numbering units	Nummerierungseinheiten	Unités de numérotation	Unidades de numeración
 Numbers (0, 1, 2)	Zahlen (0, 1, 2)	Nombres (0, 1, 2)	Números (0, 1, 2)
 Numbers (1, 2, 3)	Zahlen (1, 2, 3)	Chiffres (1, 2, 3)	Números (1, 2, 3)
@@ -2355,12 +2361,15 @@ Reopen the last project at start	Beim Start das letzte Projekt wieder öffnen	Ro
 Replace needs the text to find	Ersetzen braucht den zu suchenden Text	Remplacer nécessite le texte à rechercher	Reemplazar necesita el texto a buscar
 Replacement part number	Ersatzartikelnummer	Référence de remplacement	Número de artículo de sustitución
 Replacement table {} comes from standard {}, further down the list than {}	Ersetzungstabelle {} kommt aus der Norm {}, weiter unten in der Liste als {}	La table de remplacement {} vient de la norme {}, plus bas dans la liste que {}	La tabla de sustitución {} viene de la norma {}, más abajo en la lista que {}
+Replacement tables	Ersetzungstabellen	Tables de remplacement	Tablas de sustitución
 Report block {} is frozen	Der Auswertungsblock {} ist eingefroren	Le bloc de rapports {} est figé	El bloque de informes {} está congelado
 Report definition {} comes from standard {}, further down the list than {}	Auswertungsdefinition {} kommt aus der Norm {}, weiter unten in der Liste als {}	La définition de rapport {} vient de la norme {}, plus bas dans la liste que {}	La definición de informe {} viene de la norma {}, más abajo en la lista que {}
+Report definitions	Auswertungsdefinitionen	Définitions de rapport	Definiciones de informe
 Report form	Berichtsformular	Formulaire de rapport	Formulario de informe
 Report kind	Berichtsart	Type de rapport	Tipo de informe
 Report pages	Auswertungsseiten	Pages de rapport	Páginas de informe
 Report scheme {} comes from standard {}, further down the list than {}	Auswertungsschema {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le schéma de rapport {} vient de la norme {}, plus bas dans la liste que {}	El esquema de informe {} viene de la norma {}, más abajo en la lista que {}
+Report schemes	Auswertungsschemata	Schémas de rapport	Esquemas de informe
 Report {} is not available: the plugin that provides it is not loaded	Auswertung {} ist nicht verfügbar: Das Plugin, das sie liefert, ist nicht geladen	Le rapport {} n'est pas disponible : le plugin qui le fournit n'est pas chargé	El informe {} no está disponible: el plugin que lo proporciona no está cargado
 Require explicit wire junctions	Explizite Drahtverbindungen verlangen	Exiger des jonctions explicites	Exigir uniones explícitas
 Required accessories	Erforderliches Zubehör	Accessoires obligatoires	Accesorios obligatorios
@@ -2382,6 +2391,7 @@ Results	Ergebnisse	Résultats	Resultados
 Return / exhaust line	Rücklauf- / Abluftleitung	Conduite de retour / d'échappement	Línea de retorno / escape
 Revision overview (changes)	Revisionsübersicht (Änderungen)	Vue d'ensemble des révisions (modifications)	Resumen de revisiones (cambios)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisionsstil, mit dem die Änderungen in diesem Export markiert werden, über seinen Namen; leer: der eingebaute Stil (vorgegeben: die Wahl des Projekts)	Style de révision par lequel les modifications sont marquées dans cet export, par son nom ; vide : le style intégré (par défaut : le choix du projet)	Estilo de revisión con el que se marcan los cambios en esta exportación, por su nombre; vacío: el estilo integrado (por defecto: la elección del proyecto)
+Revision styles	Revisionsstile	Styles de révision	Estilos de revisión
 Revision table: author of the last revision (2: the one before …)	Revisionstabelle: Autor der letzten Revision (2: die davor …)	Tableau des révisions : auteur de la dernière révision (2 : la précédente …)	Tabla de revisiones: autor de la última revisión (2: la anterior …)
 Revision table: date of the last revision (2: the one before …)	Revisionstabelle: Datum der letzten Revision (2: die davor …)	Tableau des révisions : date de la dernière révision (2 : la précédente …)	Tabla de revisiones: fecha de la última revisión (2: la anterior …)
 Revision table: description of the last revision (2: the one before …)	Revisionstabelle: Beschreibung der letzten Revision (2: die davor …)	Tableau des révisions : description de la dernière révision (2 : la précédente …)	Tabla de revisiones: descripción de la última revisión (2: la anterior …)
@@ -2461,6 +2471,7 @@ Rows of the device tables moved under the ids of their device names	Zeilen der B
 Rule check {}	Regelprüfung {}	Contrôle de règle {}	Comprobación de regla {}
 Rule checks	Regelprüfungen	Contrôles de règles	Comprobaciones de reglas
 Rule set verification	Prüfung gegen Regelwerke	Vérification des règles	Verificación de reglas
+Rule sets	Regelsätze	Jeux de règles	Conjuntos de reglas
 Rule {}: no macro {}	Regel {}: kein Makro {}	Règle {} : aucune macro {}	Regla {}: no hay macro {}
 Rule {}: {}	Regel {}: {}	Règle {} : {}	Regla {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} hat keine Variante {}	Règle {} : {} n'a pas de variante {}	Regla {}: {} no tiene variante {}
@@ -2504,6 +2515,7 @@ Second	Sekunde	Seconde	Segundo
 Second end only	Nur zweites Ende	Seconde extrémité seulement	Solo el segundo extremo
 Secondary voltage	Sekundärspannung	Tension secondaire	Tensión secundaria
 Segment definition {} nests too deep	Abschnittsdefinition {} ist zu tief verschachtelt	La définition de tronçon {} est imbriquée trop profondément	La definición de tramo {} está anidada demasiado profundamente
+Segment definitions	Segmentdefinitionen	Définitions de segment	Definiciones de segmento
 Segregation: {} run together with power conductors over {} mm	Trennung: {} verlaufen über {} mm mit Energieleitern zusammen	Séparation : {} sont posés avec des conducteurs de puissance sur {} mm	Separación: {} discurren junto a conductores de potencia a lo largo de {} mm
 Selected part	Ausgewählter Artikel	Pièce sélectionnée	Pieza seleccionada
 Selection text	Auswahltext	Texte de sélection	Texto de selección
@@ -3419,6 +3431,7 @@ Vertical, beside the windows	Senkrecht, neben den Fenstern	Verticale, à côté 
 Vessel	Behälter	Réservoir	Recipiente
 Vibration	Schwingung	Vibration	Vibración
 Vibration resistance	Vibrationsfestigkeit	Résistance aux vibrations	Resistencia a vibraciones
+View definitions	Ansichtsdefinitionen	Définitions de vue	Definiciones de vista
 View projects	Projekte ansehen	Consulter les projets	Ver proyectos
 Violations	Verstöße	Violations	Infracciones
 Visio drawing (.vsdx)	Visio-Zeichnung (.vsdx)	Dessin Visio (.vsdx)	Dibujo de Visio (.vsdx)

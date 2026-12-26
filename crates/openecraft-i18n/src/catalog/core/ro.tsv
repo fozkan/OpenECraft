@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Releu cu automenținere
 3 · Star-delta motor starter	3 · Pornire stea-triunghi
 3/2 directional valve	Distribuitor 3/2
+3D macros	Macrouri 3D
 4 · Conveyor with PLC and control cabinet	4 · Transportor cu PLC și dulap de comandă
 4/2 directional valve	Distribuitor 4/2
 5 · Electro-pneumatic press	5 · Presă electropneumatică
@@ -296,6 +297,7 @@ Changeover switch, cam operated	Comutator inversor, acționat cu camă
 Changeover switch, cam profile operated	Comutator inversor, acționat cu profil de camă
 Changeover switch, manually operated	Comutator inversor, acționat manual
 Changeover switch, roller operated	Comutator inversor, acționat cu rolă
+Check schemes	Scheme de verificare
 Check valve	Supapă de reținere
 Checked	Verificat
 Checked by	Verificat de
@@ -692,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	T
 Excel workbook	Registru de lucru Excel
 Exhaust {} open to the atmosphere (no silencer)	Evacuarea {} este deschisă spre atmosferă (fără amortizor de zgomot)
 Explosion protection marking	Marcaj de protecție la explozie
+Export profiles	Profiluri de export
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportă lista de materiale cu datele de bază ale articolelor; importă numere ERP, prețuri, stocuri și timpi de livrare
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportă dispozitivele și conexiunile punct la punct pentru proiectarea PCB; importă atribuirile de articole și descrierile componentelor
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportă dispozitivele și potențialele ca listă de conexiuni KiCad pentru editorul de PCB; importă numere de articol și descrieri dintr-o listă de conexiuni sau o listă de materiale KiCad (CSV)
@@ -940,6 +943,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Rezistență la impact (IK)
+Import schemes	Scheme de import
 Imported A3 landscape, {} columns	Importat A3 vedere, {} coloane
 Imported A3 portrait, {} columns	Importat A3 portret, {} coloane
 Imported A4 landscape, {} columns	Importat A4 vedere, {} coloane
@@ -1055,6 +1059,7 @@ Kitchen	Bucătărie
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schema de marcare {} provine din standardul {}, mai jos în listă decât {}
+Labeling schemes	Scheme de etichetare
 Lamp voltage	Tensiunea lămpii
 Languages and dictionary	Limbi și dicționar
 Last column of the page	Ultima coloană a paginii
@@ -1403,6 +1408,7 @@ Number of switch positions	Număr de poziții de comutare
 Number of symbols	Număr de simboluri
 Number of undo steps	Numărul de pași de anulare
 Numbering schemes of the library items	Schemele de numerotare ale elementelor de bibliotecă
+Numbering schemes of the revision index	Scheme de numerotare a indicelui de revizie
 Numbers (1, 2, 3)	Numere (1, 2, 3)
 OK, Not OK or Not applicable	OK, Neconform sau Nu se aplică
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiectele se copiază doar pe o pagină de schemă, de prezentare generală sau grafică; pagina {} nu este niciuna dintre acestea
@@ -1826,11 +1832,14 @@ Reopen the last project at start	Redeschide ultimul proiect la pornire
 Replace needs the text to find	Înlocuirea necesită textul de căutat
 Replacement part number	Număr articol de înlocuire
 Replacement table {} comes from standard {}, further down the list than {}	Tabelul de înlocuire {} provine din standardul {}, mai jos în listă decât {}
+Replacement tables	Tabele de înlocuire
 Report definition {} comes from standard {}, further down the list than {}	Definiția de raport {} provine din standardul {}, mai jos în listă decât {}
+Report definitions	Definiții de raport
 Report form	Formular de raport
 Report kind	Tip de raport
 Report pages	Pagini de raport
 Report scheme {} comes from standard {}, further down the list than {}	Schema de raport {} provine din standardul {}, mai jos în listă decât {}
+Report schemes	Scheme de raport
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
 Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
@@ -1848,6 +1857,7 @@ Results	Rezultate
 Return / exhaust line	Conductă de retur / evacuare
 Revision overview (changes)	Prezentare revizii (modificări)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Stilul de revizie cu care sunt marcate modificările în acest export, după nume; gol: stilul integrat (implicit: alegerea proiectului)
+Revision styles	Stiluri de revizie
 Revision table: author of the last revision (2: the one before …)	Tabel de revizii: autorul ultimei revizii (2: a celei dinainte …)
 Revision table: date of the last revision (2: the one before …)	Tabel de revizii: data ultimei revizii (2: a celei dinainte …)
 Revision table: description of the last revision (2: the one before …)	Tabel de revizii: descrierea ultimei revizii (2: a celei dinainte …)
@@ -1902,6 +1912,7 @@ Row {}: unknown status {}	Rândul {}: stare necunoscută {}
 Rule check {}	Verificarea regulii {}
 Rule checks	Verificări ale regulilor
 Rule set verification	Verificare conform seturilor de reguli
+Rule sets	Seturi de reguli
 Rule {}: no macro {}	Regula {}: niciun macro {}
 Rule {}: {}	Regula {}: {}
 Rule {}: {} has no variant {}	Regula {}: {} nu are varianta {}
@@ -1941,6 +1952,7 @@ Screen fabric, 5 % open	Țesătură screen, 5 % deschidere
 Second	Secundă
 Second end only	Doar al doilea capăt
 Secondary voltage	Tensiune secundară
+Segment definitions	Definiții de segment
 Segregation: {} run together with power conductors over {} mm	Separare: {} trec împreună cu conductoare de putere pe {} mm
 Selective up to (A)	Selectiv până la (A)
 Selectivity	Selectivitate
@@ -2546,6 +2558,7 @@ Vertical, beside the windows	Verticală, lângă ferestre
 Vessel	Recipient
 Vibration	Vibrație
 Vibration resistance	Rezistență la vibrații
+View definitions	Definiții de vizualizare
 View projects	Vizualizare proiecte
 Violations	Încălcări
 Volt	Volt

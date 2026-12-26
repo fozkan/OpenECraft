@@ -272,6 +272,7 @@ Full page name	Tam sayfa adı
 Function	Fonksiyon
 Function (=)	Fonksiyon (=)
 Function definition	Fonksiyon tanımı
+Function definitions	Fonksiyon tanımları
 Function template	Fonksiyon şablonu
 Function test	Fonksiyon testi
 Function text	Fonksiyon metni
@@ -620,6 +621,7 @@ Plate standoff	Plaka mesafe parçası
 Plinth	Kaide
 Plot	Arsa
 Plot frame	Çizim çerçevesi
+Plot frames	Çizim çerçeveleri
 Plug	Fiş
 Plug diagram	Fiş şeması
 Plugins	Eklentiler
@@ -718,6 +720,7 @@ Repair	Onarım
 Report	Rapor
 Report blocks	Rapor blokları
 Report data and visual inspection	Rapor verileri ve gözle muayene
+Report forms	Rapor formları
 Report: {}	Rapor: {}
 Reports	Raporlar
 Representation types	Gösterim türleri
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tristör, triyak, transistör
 Time	Zaman
 Title block	Antet
+Title blocks	Antetler
 To	Hedef
 To check	Kontrol edilecek
 Tools	Takımlar

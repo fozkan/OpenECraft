@@ -272,6 +272,7 @@ Full page name	Повна назва сторінки
 Function	Функція
 Function (=)	Функція (=)
 Function definition	Визначення функції
+Function definitions	Визначення функцій
 Function template	Шаблон функцій
 Function test	Перевірка функціонування
 Function text	Текст функції
@@ -620,6 +621,7 @@ Plate standoff	Стійка панелі
 Plinth	Цоколь
 Plot	Ділянка
 Plot frame	Рамка аркуша
+Plot frames	Рамки аркушів
 Plug	Штекер
 Plug diagram	Схема штекерів
 Plugins	Плагіни
@@ -718,6 +720,7 @@ Repair	Ремонт
 Report	Звіт
 Report blocks	Блоки звітів
 Report data and visual inspection	Дані протоколу та візуальний огляд
+Report forms	Форми звітів
 Report: {}	Звіт: {}
 Reports	Звіти
 Representation types	Типи подання
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Тиристор, симістор, транзистор
 Time	Час
 Title block	Основний напис
+Title blocks	Основні написи
 To	До
 To check	Перевірити
 Tools	Інструменти

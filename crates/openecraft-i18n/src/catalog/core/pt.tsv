@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relé com selo (autorretenção)
 3 · Star-delta motor starter	3 · Partida estrela-triângulo
 3/2 directional valve	Válvula direcional 3/2
+3D macros	Macros 3D
 4 · Conveyor with PLC and control cabinet	4 · Transportador com CLP e painel elétrico
 4/2 directional valve	Válvula direcional 4/2
 5 · Electro-pneumatic press	5 · Prensa eletropneumática
@@ -296,6 +297,7 @@ Changeover switch, cam operated	Comutador, acionado por came
 Changeover switch, cam profile operated	Comutador, acionado por came de perfil
 Changeover switch, manually operated	Comutador, acionado manualmente
 Changeover switch, roller operated	Comutador, acionado por rolete
+Check schemes	Esquemas de verificação
 Check valve	Válvula de retenção
 Checked	Verificado
 Checked by	Verificado por
@@ -692,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	T
 Excel workbook	Pasta de trabalho do Excel
 Exhaust {} open to the atmosphere (no silencer)	Escape {} aberto para a atmosfera (sem silenciador)
 Explosion protection marking	Marcação de proteção contra explosão
+Export profiles	Perfis de exportação
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exporta a lista de materiais com os dados do cadastro de itens; importa números ERP, preços, estoque e prazos de entrega
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exporta os dispositivos e as conexões ponto a ponto para o projeto de PCI; importa atribuições de peças e descrições dos componentes
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exporta os dispositivos e potenciais como netlist do KiCad para o editor de placas; importa números de peça e descrições de uma netlist ou lista de materiais do KiCad (CSV)
@@ -940,6 +943,7 @@ Ik max (A)	Ik máx. (A)
 Ik max (kA)	Ik máx. (kA)
 Ik1 min (A)	Ik1 mín. (A)
 Impact protection (IK)	Proteção contra impactos (IK)
+Import schemes	Esquemas de importação
 Imported A3 landscape, {} columns	Importado A3 paisagem, {} colunas
 Imported A3 portrait, {} columns	Importado A3 retrato, {} colunas
 Imported A4 landscape, {} columns	Importado A4 paisagem, {} colunas
@@ -1055,6 +1059,7 @@ Kitchen	Cozinha
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Esquema de etiquetagem (padrão: o esquema selecionado no projeto)
 Labeling scheme {} comes from standard {}, further down the list than {}	O esquema de etiquetagem {} vem da norma {}, mais abaixo na lista que {}
+Labeling schemes	Esquemas de etiquetagem
 Lamp voltage	Tensão da lâmpada
 Languages and dictionary	Idiomas e dicionário
 Last column of the page	Última coluna da página
@@ -1405,6 +1410,7 @@ Number of switch positions	Número de posições de comutação
 Number of symbols	Número de símbolos
 Number of undo steps	Número de passos de desfazer
 Numbering schemes of the library items	Esquemas de numeração dos itens de biblioteca
+Numbering schemes of the revision index	Esquemas de numeração do índice de revisão
 Numbers (1, 2, 3)	Números (1, 2, 3)
 OK, Not OK or Not applicable	OK, Não OK ou Não aplicável
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Os objetos só são copiados para uma página de esquema elétrico, visão geral ou gráficos; a página {} não é nenhuma delas
@@ -1828,11 +1834,14 @@ Reopen the last project at start	Reabrir o último projeto ao iniciar
 Replace needs the text to find	Substituir precisa do texto a localizar
 Replacement part number	Número da peça substituta
 Replacement table {} comes from standard {}, further down the list than {}	A tabela de substituição {} vem da norma {}, mais abaixo na lista que {}
+Replacement tables	Tabelas de substituição
 Report definition {} comes from standard {}, further down the list than {}	A definição de relatório {} vem da norma {}, mais abaixo na lista que {}
+Report definitions	Definições de relatório
 Report form	Formulário de relatório
 Report kind	Tipo de relatório
 Report pages	Páginas de relatório
 Report scheme {} comes from standard {}, further down the list than {}	O esquema de relatório {} vem da norma {}, mais abaixo na lista que {}
+Report schemes	Esquemas de relatório
 Report {} is not available: the plugin that provides it is not loaded	O relatório {} não está disponível: o plugin que o fornece não está carregado
 Residual current circuit breaker 1-pole + N (RCBO)	Disjuntor DR unipolar + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Disjuntor DR bipolar (RCBO)
@@ -1850,6 +1859,7 @@ Results	Resultados
 Return / exhaust line	Linha de retorno / escape
 Revision overview (changes)	Visão geral de revisões (alterações)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Estilo de revisão com que as alterações são marcadas nesta exportação, pelo nome; vazio: o estilo integrado (padrão: a escolha do projeto)
+Revision styles	Estilos de revisão
 Revision table: author of the last revision (2: the one before …)	Tabela de revisões: autor da última revisão (2: a anterior …)
 Revision table: date of the last revision (2: the one before …)	Tabela de revisões: data da última revisão (2: a anterior …)
 Revision table: description of the last revision (2: the one before …)	Tabela de revisões: descrição da última revisão (2: a anterior …)
@@ -1904,6 +1914,7 @@ Row {}: unknown status {}	Linha {}: status desconhecido {}
 Rule check {}	Verificação de regra {}
 Rule checks	Verificações de regras
 Rule set verification	Verificação de conjuntos de regras
+Rule sets	Conjuntos de regras
 Rule {}: no macro {}	Regra {}: nenhuma macro {}
 Rule {}: {}	Regra {}: {}
 Rule {}: {} has no variant {}	Regra {}: {} não tem variante {}
@@ -1943,6 +1954,7 @@ Screen fabric, 5 % open	Tecido screen, 5 % aberto
 Second	Segundo
 Second end only	Somente a segunda extremidade
 Secondary voltage	Tensão secundária
+Segment definitions	Definições de segmento
 Segregation: {} run together with power conductors over {} mm	Segregação: {} passam junto com condutores de potência ao longo de {} mm
 Selective up to (A)	Seletivo até (A)
 Selectivity	Seletividade
@@ -2548,6 +2560,7 @@ Vertical, beside the windows	Vertical, junto às janelas
 Vessel	Vaso
 Vibration	Vibração
 Vibration resistance	Resistência a vibrações
+View definitions	Definições de vista
 View projects	Visualizar projetos
 Violations	Violações
 Volt	Volt

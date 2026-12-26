@@ -1030,6 +1030,7 @@ Every change of the assistant is an undo step of its own	Az asszisztens minden m
 Every command of the editor and of the plugins by name	A szerkesztő és a bővítmények minden parancsa név szerint
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Minden összeköttetés egyetlen számot kap az összes vezetékére; egy sorkapocs két oldala külön összeköttetés.
 Every item of the scope that meets the conditions must meet the requirement.	A hatókör minden olyan elemének, amely megfelel a feltételeknek, teljesítenie kell a követelményt.
+Every library item that can be judged is used.	Minden megítélhető könyvtári elem használatban van.
 Every project without a value of its own takes this one	Minden saját érték nélküli projekt ezt veszi át
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Minden indítás projekt nélkül kezdődik: legutóbbi projektek, a bemutató- és mintaprojektek és az oktatóanyag
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Minden eszköz egy panel: húzza a lapját az oldal mellé, a navigátorokhoz vagy ki ablakként.
@@ -1107,6 +1108,7 @@ Find a command ({})	Parancs keresése ({})
 Find a command…	Parancs keresése…
 Find and replace in the whole project	Keresés és csere a teljes projektben
 Find results	Találatok
+Find unused library items	Nem használt könyvtári elemek keresése
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Megkeresi a projektalkatrészek Vault-elemeit elemszám vagy Part Number tulajdonság alapján, és áttekintésre megjeleníti a tételazonosító, a revízió és az életciklus-állapot változásait
 Find…	Keresés…
 Fine	Finom
@@ -1183,7 +1185,6 @@ From – to	Tól – ig
 From: {}	Forrás: {}
 Full screen	Teljes képernyő
 Fullest stretch	Legtelibb szakasz
-Function definitions	Funkciódefiníciók
 Function properties	Funkciótulajdonságok
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Az ebben az oszlopban lévő, saját funkciószöveggel nem rendelkező funkciók funkciószövege (készüléklista, sorkapocs-, csatlakozódugó- és PLC-tervek)
 Function texts	Funkciószövegek
@@ -1909,6 +1910,7 @@ Not this time	Most nem
 Not working	Nem üzemel
 Nothing exchanged yet.	Még nem történt adatcsere.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Még semmi sem változott. Működtessen egy készüléket, vagy Alt+kattintással válasszon egy vezetéket vagy szimbólumot az oldalon a feszültsége vagy árama követéséhez.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	A projektben semmi sem hivatkozik ezekre az elemekre, de kézzel használják őket, vagy beépített elemet helyettesítenek.
 Nothing is measured here	Itt nincs mérés
 Nothing left in this list.	Ebben a listában nem maradt semmi.
 Nothing to show	Nincs megjeleníthető elem
@@ -2212,7 +2214,6 @@ Play	Lejátszás
 Plot boundary	Telekhatár
 Plot boundary drawn: {} m²	Telekhatár megrajzolva: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Telekhatár megrajzolva: {} m²; kívül: {}
-Plot frames	Rajzkeretek
 Plot, {}	Telek, {}
 Plug in card	Kártya behelyezése
 Plugin commands	Bővítményparancsok
@@ -2405,6 +2406,7 @@ Remove unused entries	Nem használt bejegyzések eltávolítása
 Remove unused project parts	Nem használt projektalkatrészek eltávolítása
 Remove {}	{} eltávolítása
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eltávolítja a böngészőből: {}? Az ott tárolt másolat a benne végzett módosításokkal együtt törlődik; ez nem vonható vissza.
+Remove {} library items	{} könyvtári elem eltávolítása
 Remove {} old marks	{} régi jelölés eltávolítása
 Removes the definitions no page or device uses	Eltávolítja azokat a definíciókat, amelyeket egyetlen oldal vagy készülék sem használ
 Removes the list of this kind: its items are looked up in the project's list again	Eltávolítja ennek a fajtának a listáját: elemeit újra a projekt listájában keresik
@@ -2456,7 +2458,6 @@ Report blocks start new pages for every value of this column	A kimutatásblokkok
 Report blocks updated: {} pages	Kimutatásblokkok frissítve: {} oldal
 Report blocks…	Kimutatásblokkok…
 Report designer	Kimutatástervező
-Report forms	Kimutatás-űrlapok
 Report name (page heading)	A kimutatás neve (oldalcímsor)
 Report with all harness wires	Kimutatás a kábelköteg összes vezetékével
 Representation	Ábrázolás
@@ -3293,7 +3294,6 @@ Timing diagram (SVG)	Idődiagram (SVG)
 Title	Cím
 Title block by page type	Szövegmező oldaltípus szerint
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Az e kerettel rendelkező, saját szövegmezőt nem választó oldalak szövegmezője, pl. keskenyebb A4 állóhoz
-Title blocks	Szövegmezők
 Title blocks, plot frames and page templates	Szövegmezők, rajzkeretek és oldalsablonok
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Az összes projekt által megosztott szövegmezők, jelentéssémák és rajzkeretek az alkatrészkiszolgálón (Alkatrészek › Alkatrészkiszolgáló)
 Title or standard, e.g. VDE 0100-600	Cím vagy szabvány, pl. VDE 0100-600
@@ -3803,6 +3803,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	{} elem törölve
 {} items selected	{} elem kijelölve
 {} items, {} %	{} elem, {} %
+{} library items removed	{} könyvtári elem eltávolítva
 {} links created, {} function texts copied	{} kapcsolat létrehozva, {} funkciószöveg átmásolva
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, biztonsági lámpatest: sötét, amíg a hálózat megvan
@@ -3883,6 +3884,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} asztalsor, {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} szegmens létrehozva, {} készülék hozzáadva, {} frissítve
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} állomás, {} buszrendszer, {} kártya hozzárendelve, {} cím módosítva, {} kapcsolat, {} kábel
+{} stay because their use cannot be judged	{} marad, mert a használatuk nem ítélhető meg
 {} stopped with an error: {}	{} hibával leállt: {}
 {} structure identifiers added	{} struktúraazonosító hozzáadva
 {} symbol definitions taken from the EPLAN master data	{} szimbólumdefiníció az EPLAN-törzsadatokból

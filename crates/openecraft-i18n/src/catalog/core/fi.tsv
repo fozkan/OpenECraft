@@ -24,6 +24,7 @@
 3/2 directional valve	3/2-suuntaventtiili
 3/N/PE AC 400 V 50 Hz, TN-S	3/N/PE AC 400 V 50 Hz, TN-S
 3/N/PE AC 400 V 50 Hz, {}; service fuse {} A	3/N/PE AC 400 V 50 Hz, {}; pääsulake {} A
+3D macros	3D-makrot
 4 · Conveyor with PLC and control cabinet	4 · Kuljetin, ohjelmoitava logiikka ja ohjauskeskus
 4/2 directional valve	4/2-suuntaventtiili
 5 · Electro-pneumatic press	5 · Sähköpneumaattinen puristin
@@ -418,6 +419,7 @@ Changeover switch, manually operated	Vaihtokytkin, käsiohjattu
 Changeover switch, roller operated	Vaihtokytkin, rullaohjattu
 Changes of released pages	Julkaistujen sivujen muutokset
 Charging point {}	Latauspiste {}
+Check schemes	Tarkistuskaaviot
 Check valve	Takaiskuventtiili
 Checked	Tarkistettu
 Checked by	Tarkastanut
@@ -865,6 +867,7 @@ Excel workbook	Excel-työkirja
 Exhaust {} open to the atmosphere (no silencer)	Poisto {} avoin ilmakehään (ei äänenvaimenninta)
 Expensive formats	Raskaat muotoilut
 Explosion protection marking	Räjähdyssuojausmerkintä
+Export profiles	Vientiprofiilit
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Vie osaluettelon nimikerekisterin tietoineen; tuo ERP-numerot, hinnat, varastosaldot ja toimitusajat
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Vie laitteet ja pisteestä pisteeseen -yhteydet piirilevysuunnittelua varten; tuo komponenttien osamääritykset ja kuvaukset
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Vie laitteet ja potentiaalit KiCad-netlistana piirilevyeditoria varten; tuo osanumerot ja kuvaukset KiCad-netlistasta tai -osaluettelosta (CSV)
@@ -1169,6 +1172,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Iskunkestävyys (IK)
+Import schemes	Tuontikaaviot
 Imported A3 landscape, {} columns	Tuotu A3 vaaka, {} saraketta
 Imported A3 portrait, {} columns	Tuotu A3 pysty, {} saraketta
 Imported A4 landscape, {} columns	Tuotu A4 vaaka, {} saraketta
@@ -1314,6 +1318,7 @@ L = {} mm	L = {} mm
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Merkintäskeema {} tulee standardista {}, listassa alempana kuin {}
+Labeling schemes	Merkintäkaaviot
 Lamp voltage	Lampun jännite
 Languages and dictionary	Kielet ja sanakirja
 Last column of the page	Sivun viimeinen sarake
@@ -1747,6 +1752,7 @@ Number of switch positions	Kytkinasentojen määrä
 Number of symbols	Symbolien määrä
 Number of undo steps	Kumoamisvaiheiden määrä
 Numbering schemes of the library items	Kirjaston nimikkeiden numerointikaaviot
+Numbering schemes of the revision index	Revisioindeksin numerointikaaviot
 Numbering units	Numerointiyksiköt
 Numbers (0, 1, 2)	Numerot (0, 1, 2)
 Numbers (1, 2, 3)	Numerot (1, 2, 3)
@@ -2256,11 +2262,14 @@ Reopen the last project at start	Avaa viimeisin projekti uudelleen käynnistett�
 Replace needs the text to find	Korvaaminen tarvitsee etsittävän tekstin
 Replacement part number	Korvaavan osan numero
 Replacement table {} comes from standard {}, further down the list than {}	Korvaustaulukko {} tulee standardista {}, listassa alempana kuin {}
+Replacement tables	Korvaustaulukot
 Report definition {} comes from standard {}, further down the list than {}	Raporttimääritys {} tulee standardista {}, listassa alempana kuin {}
+Report definitions	Raporttimääritykset
 Report form	Raporttilomake
 Report kind	Raportin laji
 Report pages	Raporttisivut
 Report scheme {} comes from standard {}, further down the list than {}	Raporttimalli {} tulee standardista {}, listassa alempana kuin {}
+Report schemes	Raporttikaaviot
 Report {} is not available: the plugin that provides it is not loaded	Raportti {} ei ole käytettävissä: sen tarjoavaa laajennusta ei ole ladattu
 Require explicit wire junctions	Vaadi eksplisiittiset johdinliitokset
 Required accessories	Vaaditut tarvikkeet
@@ -2282,6 +2291,7 @@ Results	Tulokset
 Return / exhaust line	Paluu- / poistolinja
 Revision overview (changes)	Revisioiden yleiskatsaus (muutokset)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisiotyyli, jolla muutokset merkitään tässä viennissä, nimen mukaan; tyhjä: sisäänrakennettu tyyli (oletus: projektin valinta)
+Revision styles	Revisiotyylit
 Revision table: author of the last revision (2: the one before …)	Revisiotaulukko: viimeisimmän revision tekijä (2: sitä edellisen …)
 Revision table: date of the last revision (2: the one before …)	Revisiotaulukko: viimeisimmän revision päivämäärä (2: sitä edellisen …)
 Revision table: description of the last revision (2: the one before …)	Revisiotaulukko: viimeisimmän revision kuvaus (2: sitä edellisen …)
@@ -2342,6 +2352,7 @@ Rows of the device tables moved under the ids of their device names	Laitetauluko
 Rule check {}	Sääntötarkastus {}
 Rule checks	Sääntötarkastukset
 Rule set verification	Sääntökokoelmien validointi
+Rule sets	Sääntöjoukot
 Rule {}: no macro {}	Sääntö {}: ei makroa {}
 Rule {}: {}	Sääntö {}: {}
 Rule {}: {} has no variant {}	Sääntö {}: kohteella {} ei ole muunnelmaa {}
@@ -2385,6 +2396,7 @@ Second	Sekunti
 Second end only	Vain toinen pää
 Secondary voltage	Toisiojännite
 Segment definition {} nests too deep	Segmenttimääritys {} on liian syvälle sisäkkäinen
+Segment definitions	Segmenttimääritykset
 Segregation: {} run together with power conductors over {} mm	Erottelu: {} kulkevat teholinjojen kanssa {} mm:n matkalla
 Selected part	Valittu osa
 Selection text	Valintateksti
@@ -3189,6 +3201,7 @@ Vertical, beside the windows	Pystysuora, ikkunoiden vieressä
 Vessel	Säiliö
 Vibration	Värähtely
 Vibration resistance	Värähtelynkesto
+View definitions	Näkymämääritykset
 View projects	Katsele projekteja
 Violations	Rikkomukset
 Visio drawing (.vsdx)	Visio-piirustus (.vsdx)

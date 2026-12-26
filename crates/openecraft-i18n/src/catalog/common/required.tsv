@@ -309,6 +309,7 @@ Full page name	Vollständiger Seitenname	Nom de page complet	Nombre completo de 
 Function	Funktion	Fonction	Función
 Function (=)	Funktion (=)	Fonction (=)	Función (=)
 Function definition	Funktionsdefinition	Définition de fonction	Definición de función
+Function definitions	Funktionsdefinitionen	Définitions de fonction	Definiciones de función
 Function template	Funktionsvorlage	Modèle de fonction	Plantilla de función
 Function test	Funktionsprüfung	Essai de fonctionnement	Prueba de funcionamiento
 Function text	Funktionstext	Texte de fonction	Texto de función
@@ -711,6 +712,7 @@ Plate standoff	Plattenabstandsbolzen	Entretoise de plaque	Separador de placa
 Plinth	Sockel	Socle	Zócalo
 Plot	Grundstück	Terrain	Parcela
 Plot frame	Plotrahmen	Cadre	Marco
+Plot frames	Plotrahmen	Cadres	Marcos
 Plug	Stecker	Connecteur	Conector
 Plug diagram	Steckerplan	Plan des connecteurs	Esquema de conectores
 Plugins	Plugins	Plugins	Plugins
@@ -814,6 +816,7 @@ Repair	Instandsetzung	Réparation	Reparación
 Report	Bericht	Rapport	Informe
 Report blocks	Auswertungsblöcke	Blocs de rapports	Bloques de informes
 Report data and visual inspection	Protokolldaten und Besichtigung	Données du rapport et examen visuel	Datos del informe e inspección visual
+Report forms	Berichtsformulare	Formulaires de rapport	Formularios de informe
 Report: {}	Bericht: {}	Rapport : {}	Informe: {}
 Reports	Berichte	Rapports	Informes
 Representation types	Darstellungsarten	Types de représentation	Tipos de representación
@@ -1023,6 +1026,7 @@ This text cannot be typed into	In diesen Text kann nicht geschrieben werden	Ce t
 Thyristor, triac, transistor	Thyristor, Triac, Transistor	Thyristor, triac, transistor	Tiristor, triac, transistor
 Time	Zeit	Temps	Tiempo
 Title block	Schriftfeld	Cartouche	Cajetín
+Title blocks	Schriftfelder	Cartouches	Cajetines
 To	Nach	Vers	A
 To check	Zu prüfen	À vérifier	A comprobar
 Tools	Werkzeuge	Outils	Herramientas

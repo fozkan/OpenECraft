@@ -1027,6 +1027,7 @@ Every change of the assistant is an undo step of its own	Fiecare modificare a as
 Every command of the editor and of the plugins by name	Orice comandă a editorului și a pluginurilor, după nume
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Fiecare conexiune primește un singur număr pentru toate conductoarele sale; cele două părți ale unei borne sunt conexiuni separate.
 Every item of the scope that meets the conditions must meet the requirement.	Fiecare element din domeniu care îndeplinește condițiile trebuie să îndeplinească cerința.
+Every library item that can be judged is used.	Toate elementele de bibliotecă ce pot fi evaluate sunt folosite.
 Every project without a value of its own takes this one	Fiecare proiect fără valoare proprie o preia pe aceasta
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Fiecare pornire începe fără proiect: proiecte recente, proiectele demonstrative și exemplele și tutorialul
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Fiecare instrument este un panou: trageți fila lui lângă pagină, la navigatoare sau afară ca fereastră.
@@ -1104,6 +1105,7 @@ Find a command ({})	Căutare comandă ({})
 Find a command…	Căutare comandă…
 Find and replace in the whole project	Găsire și înlocuire în întregul proiect
 Find results	Rezultatele căutării
+Find unused library items	Caută elemente de bibliotecă nefolosite
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Găsește elementele Vault ale articolelor proiectului după numărul elementului sau proprietatea Part Number și afișează modificările ID-ului de articol, reviziei și stării ciclului de viață pentru examinare
 Find…	Găsire…
 Fine	Fină
@@ -1180,7 +1182,6 @@ From – to	De la – până la
 From: {}	Din: {}
 Full screen	Ecran complet
 Fullest stretch	Porțiunea cea mai plină
-Function definitions	Definiții de funcție
 Function properties	Proprietăți funcție
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Textul de funcție al funcțiilor din această coloană care nu au unul propriu (listă de dispozitive, scheme de borne, de conectori și PLC)
 Function texts	Texte de funcție
@@ -1904,6 +1905,7 @@ Not this time	Nu de data aceasta
 Not working	Nu funcționează
 Nothing exchanged yet.	Încă nu s-a schimbat nimic.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Încă nu s-a schimbat nimic. Acționați un dispozitiv sau faceți Alt+clic pe un conductor sau pe un simbol din pagină pentru a-i urmări tensiunea sau curentul.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nimic din proiect nu face referire la aceste elemente, dar sunt folosite manual sau înlocuiesc un element încorporat.
 Nothing is measured here	Aici nu se măsoară nimic
 Nothing left in this list.	Nu a mai rămas nimic în această listă.
 Nothing to show	Nimic de afișat
@@ -2207,7 +2209,6 @@ Play	Redare
 Plot boundary	Limita terenului
 Plot boundary drawn: {} m²	Limita terenului desenată: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Limita terenului desenată: {} m²; în afara ei: {}
-Plot frames	Chenare
 Plot, {}	Teren, {}
 Plug in card	Inserare card
 Plugin commands	Comenzi plugin
@@ -2400,6 +2401,7 @@ Remove unused entries	Eliminare intrări neutilizate
 Remove unused project parts	Eliminare articole neutilizate ale proiectului
 Remove {}	Elimină {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Eliminați {} din browser? Copia păstrată acolo este ștearsă împreună cu modificările făcute în ea; acțiunea nu poate fi anulată.
+Remove {} library items	Elimină {} elemente de bibliotecă
 Remove {} old marks	Eliminare {} marcaje vechi
 Removes the definitions no page or device uses	Elimină definițiile pe care nu le folosește nicio pagină și niciun dispozitiv
 Removes the list of this kind: its items are looked up in the project's list again	Elimină lista acestui tip: elementele lui sunt căutate din nou în lista proiectului
@@ -2451,7 +2453,6 @@ Report blocks start new pages for every value of this column	Blocurile de raport
 Report blocks updated: {} pages	Blocuri de raport actualizate: {} pagini
 Report blocks…	Blocuri de raport…
 Report designer	Designer de rapoarte
-Report forms	Formulare de raport
 Report name (page heading)	Numele raportului (titlul paginii)
 Report with all harness wires	Raport cu toate conductoarele cablajului
 Representation	Reprezentare
@@ -3287,7 +3288,6 @@ Timing diagram (SVG)	Diagramă de timp (SVG)
 Title	Titlu
 Title block by page type	Cartuș după tipul paginii
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Cartușul paginilor cu acest chenar care nu aleg unul, de ex. unul mai îngust pentru A4 portret
-Title blocks	Cartușe
 Title blocks, plot frames and page templates	Cartușe, chenare și șabloane de pagină
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartușe, scheme de rapoarte și chenare partajate de toate proiectele pe serverul de piese (Piese › Server de piese)
 Title or standard, e.g. VDE 0100-600	Titlu sau standard, de ex. VDE 0100-600
@@ -3796,6 +3796,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	Elemente șterse: {}
 {} items selected	{} elemente selectate
 {} items, {} %	{} elemente, {} %
+{} library items removed	{} elemente de bibliotecă eliminate
 {} links created, {} function texts copied	{} legături create, {} texte de funcție copiate
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, un corp de iluminat de siguranță: stins cât timp există rețeaua
@@ -3876,6 +3877,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} rânduri de mese de {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	{} segmente create, {} dispozitive adăugate, {} actualizate
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} stații, {} sisteme de magistrală, {} carduri atribuite, {} adrese modificate, {} conexiuni, {} cabluri
+{} stay because their use cannot be judged	{} rămân deoarece folosirea lor nu poate fi evaluată
 {} stopped with an error: {}	{} s-a oprit cu o eroare: {}
 {} structure identifiers added	{} identificatori de structură adăugați
 {} symbols added, {} replaced	{} simboluri adăugate, {} înlocuite

@@ -274,6 +274,7 @@ Full page name	Teljes oldalnév
 Function	Funkció
 Function (=)	Funkció (=)
 Function definition	Funkciódefiníció
+Function definitions	Funkciódefiníciók
 Function template	Funkciósablon
 Function test	Működéspróba
 Function text	Funkciószöveg
@@ -622,6 +623,7 @@ Plate standoff	Laptávtartó
 Plinth	Lábazat
 Plot	Telek
 Plot frame	Rajzkeret
+Plot frames	Rajzkeretek
 Plug	Csatlakozódugó
 Plug diagram	Csatlakozódugó-terv
 Plugins	Bővítmények
@@ -720,6 +722,7 @@ Repair	Javítás
 Report	Kimutatás
 Report blocks	Kimutatásblokkok
 Report data and visual inspection	Jegyzőkönyvadatok és szemrevételezés
+Report forms	Kimutatás-űrlapok
 Report: {}	Kimutatás: {}
 Reports	Kimutatások
 Representation types	Ábrázolástípusok
@@ -900,6 +903,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tirisztor, triac, tranzisztor
 Time	Idő
 Title block	Szövegmező
+Title blocks	Szövegmezők
 To	Cél
 To check	Ellenőrizendő
 Tools	Szerszámok

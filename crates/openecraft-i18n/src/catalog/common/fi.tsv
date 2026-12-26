@@ -300,6 +300,7 @@ Full page name	Sivun koko nimi
 Function	Toiminto
 Function (=)	Toiminto (=)
 Function definition	Toimintomäärittely
+Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
@@ -690,6 +691,7 @@ Plate standoff	Levyn välitappi
 Plinth	Sokkeli
 Plot	Tontti
 Plot frame	Piirustuskehys
+Plot frames	Piirustuskehykset
 Plug	Pistoliitin
 Plug diagram	Pistoliitinkaavio
 Plugins	Laajennukset
@@ -791,6 +793,7 @@ Repair	Korjaus
 Report	Raportti
 Report blocks	Raporttilohkot
 Report data and visual inspection	Pöytäkirjan tiedot ja silmämääräinen tarkastus
+Report forms	Raporttilomakkeet
 Report: {}	Raportti: {}
 Reports	Raportit
 Representation types	Esitystyypit
@@ -984,6 +987,7 @@ This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
 Time	Aika
 Title block	Nimiö
+Title blocks	Nimiöt
 To	Mihin
 To check	Tarkistettava
 Tools	Työkalut

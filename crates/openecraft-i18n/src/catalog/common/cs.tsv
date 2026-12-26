@@ -272,6 +272,7 @@ Full page name	Úplný název stránky
 Function	Funkce
 Function (=)	Funkce (=)
 Function definition	Definice funkce
+Function definitions	Definice funkcí
 Function template	Šablona funkce
 Function test	Zkouška funkce
 Function text	Text funkce
@@ -620,6 +621,7 @@ Plate standoff	Distanční sloupek desky
 Plinth	Sokl
 Plot	Pozemek
 Plot frame	Rámeček výkresu
+Plot frames	Rámečky výkresů
 Plug	Konektor
 Plug diagram	Schéma konektoru
 Plugins	Pluginy
@@ -718,6 +720,7 @@ Repair	Oprava
 Report	Výkaz
 Report blocks	Bloky výkazů
 Report data and visual inspection	Údaje zprávy a prohlídka
+Report forms	Formuláře výkazů
 Report: {}	Výkaz: {}
 Reports	Výkazy
 Representation types	Typy zobrazení
@@ -897,6 +900,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyristor, triak, tranzistor
 Time	Čas
 Title block	Rohové razítko
+Title blocks	Rohová razítka
 To	Do
 To check	Zkontrolovat
 Tools	Nástroje

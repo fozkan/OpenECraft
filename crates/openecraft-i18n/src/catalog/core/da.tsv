@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relæ med selvhold
 3 · Star-delta motor starter	3 · Stjerne-trekant-start
 3/2 directional valve	3/2-retningsventil
+3D macros	3D-makroer
 4 · Conveyor with PLC and control cabinet	4 · Transportbånd med PLC og tavle
 4/2 directional valve	4/2-retningsventil
 5 · Electro-pneumatic press	5 · Elektropneumatisk presse
@@ -296,6 +297,7 @@ Changeover switch, cam operated	Omskifter, kamaktiveret
 Changeover switch, cam profile operated	Omskifter, kurveaktiveret
 Changeover switch, manually operated	Omskifter, manuelt aktiveret
 Changeover switch, roller operated	Omskifter, rulleaktiveret
+Check schemes	Kontrolskemaer
 Check valve	Kontraventil
 Checked	Kontrolleret
 Checked by	Kontrolleret af
@@ -692,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	A
 Excel workbook	Excel-projektmappe
 Exhaust {} open to the atmosphere (no silencer)	Udluftningen {} er åben mod atmosfæren (ingen lyddæmper)
 Explosion protection marking	Ex-mærkning
+Export profiles	Eksportprofiler
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Eksporterer styklisten med varestamdataene; importerer ERP-numre, priser, lagerbeholdning og leveringstider
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Eksporterer enhederne og punkt-til-punkt-forbindelserne til printkortdesign; importerer artikeltildelinger og beskrivelser af komponenterne
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Eksporterer enhederne og potentialerne som KiCad-netliste til printkorteditoren; importerer artikelnumre og beskrivelser fra en KiCad-netliste eller -stykliste (CSV)
@@ -940,6 +943,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Slagfasthed (IK)
+Import schemes	Importskemaer
 Imported A3 landscape, {} columns	Importeret A3 liggende, {} kolonner
 Imported A3 portrait, {} columns	Importeret A3 stående, {} kolonner
 Imported A4 landscape, {} columns	Importeret A4 liggende, {} kolonner
@@ -1055,6 +1059,7 @@ Kitchen	Køkken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
 Labeling scheme {} comes from standard {}, further down the list than {}	Mærkningsskemaet {} kommer fra standarden {}, længere nede i listen end {}
+Labeling schemes	Mærkningsskemaer
 Lamp voltage	Lampespænding
 Languages and dictionary	Sprog og ordbog
 Last column of the page	Sidens sidste kolonne
@@ -1404,6 +1409,7 @@ Number of switch positions	Antal koblingsstillinger
 Number of symbols	Antal symboler
 Number of undo steps	Antal fortryd-trin
 Numbering schemes of the library items	Nummereringsskemaer for bibliotekselementerne
+Numbering schemes of the revision index	Nummereringsskemaer for revisionsindekset
 Numbers (1, 2, 3)	Tal (1, 2, 3)
 OK, Not OK or Not applicable	OK, Ikke OK eller Ikke relevant
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekter kopieres kun til en diagram-, oversigts- eller grafikside; side {} er ingen af dem
@@ -1827,11 +1833,14 @@ Reopen the last project at start	Åbn det seneste projekt igen ved start
 Replace needs the text to find	Erstat kræver den tekst, der skal søges efter
 Replacement part number	Erstatningsartikelnummer
 Replacement table {} comes from standard {}, further down the list than {}	Erstatningstabellen {} kommer fra standarden {}, længere nede i listen end {}
+Replacement tables	Erstatningstabeller
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitionen {} kommer fra standarden {}, længere nede i listen end {}
+Report definitions	Rapportdefinitioner
 Report form	Rapportformular
 Report kind	Rapporttype
 Report pages	Rapportsider
 Report scheme {} comes from standard {}, further down the list than {}	Rapportskemaet {} kommer fra standarden {}, længere nede i listen end {}
+Report schemes	Rapportskemaer
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} er ikke tilgængelig: plugin'et, der leverer den, er ikke indlæst
 Residual current circuit breaker 1-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 1-polet + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 2-polet (RCBO)
@@ -1849,6 +1858,7 @@ Results	Resultater
 Return / exhaust line	Retur- / udluftningsledning
 Revision overview (changes)	Revisionsoversigt (ændringer)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisionsstil, som ændringerne markeres med i denne eksport, efter navn; tom: den indbyggede stil (standard: projektets valg)
+Revision styles	Revisionsstile
 Revision table: author of the last revision (2: the one before …)	Revisionstabel: forfatter af den seneste revision (2: den før …)
 Revision table: date of the last revision (2: the one before …)	Revisionstabel: dato for den seneste revision (2: den før …)
 Revision table: description of the last revision (2: the one before …)	Revisionstabel: beskrivelse af den seneste revision (2: den før …)
@@ -1903,6 +1913,7 @@ Row {}: unknown status {}	Række {}: ukendt status {}
 Rule check {}	Regelkontrol {}
 Rule checks	Regelkontroller
 Rule set verification	Verifikation af regelsæt
+Rule sets	Regelsæt
 Rule {}: no macro {}	Regel {}: ingen makro {}
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} har ingen variant {}
@@ -1942,6 +1953,7 @@ Screen fabric, 5 % open	Screenstof, 5 % åbent
 Second	Sekund
 Second end only	Kun anden ende
 Secondary voltage	Sekundærspænding
+Segment definitions	Segmentdefinitioner
 Segregation: {} run together with power conductors over {} mm	Adskillelse: {} løber sammen med kraftledere over {} mm
 Selective up to (A)	Selektiv op til (A)
 Selectivity	Selektivitet
@@ -2546,6 +2558,7 @@ Vertical, beside the windows	Lodret, ved vinduerne
 Vessel	Beholder
 Vibration	Vibration
 Vibration resistance	Vibrationsbestandighed
+View definitions	Visningsdefinitioner
 View projects	Se projekter
 Violations	Overtrædelser
 Volt	Volt

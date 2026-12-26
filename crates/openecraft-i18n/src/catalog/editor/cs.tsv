@@ -1027,6 +1027,7 @@ Every change of the assistant is an undo step of its own	Každá změna asistent
 Every command of the editor and of the plugins by name	Každý příkaz editoru a pluginů podle názvu
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Každé spojení dostane jedno číslo pro všechny své vodiče; obě strany svorky jsou samostatná spojení.
 Every item of the scope that meets the conditions must meet the requirement.	Každý prvek rozsahu, který splňuje podmínky, musí splňovat požadavek.
+Every library item that can be judged is used.	Každá položka knihovny, kterou lze posoudit, se používá.
 Every project without a value of its own takes this one	Každý projekt bez vlastní hodnoty převezme tuto
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Každé spuštění začíná bez projektu: poslední projekty, demonstrační a ukázkové projekty a výukový kurz
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Každý nástroj je panel: přetáhněte jeho kartu vedle stránky, k navigátorům nebo ven jako okno.
@@ -1104,6 +1105,7 @@ Find a command ({})	Najít příkaz ({})
 Find a command…	Najít příkaz…
 Find and replace in the whole project	Najít a nahradit v celém projektu
 Find results	Výsledky hledání
+Find unused library items	Najít nepoužívané položky knihovny
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Najde položky Vault artiklů projektu podle čísla položky nebo vlastnosti Part Number a zobrazí změny ID položky, revize a stavu životního cyklu ke kontrole
 Find…	Najít…
 Fine	Jemná
@@ -1180,7 +1182,6 @@ From – to	Od – do
 From: {}	Z: {}
 Full screen	Celá obrazovka
 Fullest stretch	Nejplnější úsek
-Function definitions	Definice funkcí
 Function properties	Vlastnosti funkce
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Text funkce pro funkce v tomto sloupci, které nemají vlastní (seznam přístrojů, schémata svorek, konektorů a PLC)
 Function texts	Texty funkcí
@@ -1904,6 +1905,7 @@ Not this time	Tentokrát ne
 Not working	Nepracuje
 Nothing exchanged yet.	Zatím nebylo nic vyměněno.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Zatím se nic nezměnilo. Ovládejte přístroj nebo klikněte s klávesou Alt na vodič či symbol na stránce a sledujte jeho napětí nebo proud.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Nic v projektu na tyto položky neodkazuje, ale používají se ručně nebo nahrazují vestavěnou položku.
 Nothing is measured here	Zde se nic neměří
 Nothing left in this list.	V tomto seznamu nic nezbývá.
 Nothing to show	Nic k zobrazení
@@ -2207,7 +2209,6 @@ Play	Přehrát
 Plot boundary	Hranice pozemku
 Plot boundary drawn: {} m²	Hranice pozemku nakreslena: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Hranice pozemku nakreslena: {} m²; mimo ni: {}
-Plot frames	Rámečky výkresů
 Plot, {}	Pozemek, {}
 Plug in card	Zasunout kartu
 Plugin commands	Příkazy pluginů
@@ -2400,6 +2401,7 @@ Remove unused entries	Odebrat nepoužívané položky
 Remove unused project parts	Odebrat nepoužité artikly projektu
 Remove {}	Odebrat: {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Odebrat {} z prohlížeče? Kopie uložená v prohlížeči se odstraní i se změnami, které v ní byly provedeny; nelze to vrátit zpět.
+Remove {} library items	Odebrat položky knihovny: {}
 Remove {} old marks	Odebrat staré značky ({})
 Removes the definitions no page or device uses	Odebere definice, které nepoužívá žádná stránka ani přístroj
 Removes the list of this kind: its items are looked up in the project's list again	Odebere seznam tohoto druhu: jeho položky se znovu hledají v seznamu projektu
@@ -2451,7 +2453,6 @@ Report blocks start new pages for every value of this column	Bloky výkazů zač
 Report blocks updated: {} pages	Bloky výkazů aktualizovány: stránky: {}
 Report blocks…	Bloky výkazů…
 Report designer	Návrhář výkazů
-Report forms	Formuláře výkazů
 Report name (page heading)	Název výkazu (nadpis stránky)
 Report with all harness wires	Výkaz se všemi vodiči kabelového svazku
 Representation	Zobrazení
@@ -3288,7 +3289,6 @@ Timing diagram (SVG)	Časový diagram (SVG)
 Title	Název
 Title block by page type	Razítko podle typu stránky
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Razítko stránek s tímto rámečkem, které žádné nevybírají, např. užší pro A4 na výšku
-Title blocks	Rohová razítka
 Title blocks, plot frames and page templates	Rohová razítka, rámečky výkresů a šablony stránek
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Razítka, schémata sestav a rámečky sdílené všemi projekty na serveru dílů (Díly › Server dílů)
 Title or standard, e.g. VDE 0100-600	Název nebo norma, např. VDE 0100-600
@@ -3797,6 +3797,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items deleted	Odstraněno položek: {}
 {} items selected	Vybráno prvků: {}
 {} items, {} %	Prvky: {}, {} %
+{} library items removed	Odebrané položky knihovny: {}
 {} links created, {} function texts copied	Vytvořeno propojení: {}, zkopírováno textů funkcí: {}
 {} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, nouzové svítidlo: tmavé, dokud je přítomna síť
@@ -3877,6 +3878,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} rows of tables of {} × {} = {}, {}	{} řad stolů po {} × {} = {}, {}
 {} segments created, {} devices added, {} updated	Vytvořeno segmentů: {}, přidáno přístrojů: {}, aktualizováno: {}
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	Stanice: {}, sběrnicové systémy: {}, přiřazené karty: {}, změněné adresy: {}, spojení: {}, kabely: {}
+{} stay because their use cannot be judged	{} zůstává, protože jejich použití nelze posoudit
 {} stopped with an error: {}	{} skončilo chybou: {}
 {} structure identifiers added	Přidáno identifikátorů struktury: {}
 {} symbols added, {} replaced	Přidáno symbolů: {}, nahrazeno: {}

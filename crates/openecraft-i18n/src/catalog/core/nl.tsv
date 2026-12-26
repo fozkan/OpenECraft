@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relais met zelfhouding
 3 · Star-delta motor starter	3 · Ster-driehoekstarter
 3/2 directional valve	3/2-wegventiel
+3D macros	3D-macro's
 4 · Conveyor with PLC and control cabinet	4 · Transportband met PLC en schakelkast
 4/2 directional valve	4/2-ventiel
 5 · Electro-pneumatic press	5 · Elektropneumatische pers
@@ -296,6 +297,7 @@ Changeover switch, cam operated	Omschakelaar, nokbediend
 Changeover switch, cam profile operated	Omschakelaar, curvebediend
 Changeover switch, manually operated	Omschakelaar, handbediend
 Changeover switch, roller operated	Omschakelaar, rolbediend
+Check schemes	Controleschema's
 Check valve	Terugslagklep
 Checked	Gecontroleerd
 Checked by	Gecontroleerd door
@@ -692,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	A
 Excel workbook	Excel-werkmap
 Exhaust {} open to the atmosphere (no silencer)	Ontluchting {} open naar de atmosfeer (geen geluiddemper)
 Explosion protection marking	Ex-markering
+Export profiles	Exportprofielen
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exporteert de stuklijst met de artikelstamgegevens; importeert ERP-nummers, prijzen, voorraad en levertijden
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exporteert de apparaten en punt-tot-puntverbindingen voor printplaatontwerp; importeert artikeltoewijzingen en beschrijvingen van de componenten
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exporteert de apparaten en potentialen als KiCad-netlijst voor de printplaateditor; importeert artikelnummers en beschrijvingen uit een KiCad-netlijst of -stuklijst (CSV)
@@ -940,6 +943,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Slagvastheid (IK)
+Import schemes	Importschema's
 Imported A3 landscape, {} columns	Geïmporteerd A3 liggend, {} kolommen
 Imported A3 portrait, {} columns	Geïmporteerd A3 staand, {} kolommen
 Imported A4 landscape, {} columns	Geïmporteerd A4 liggend, {} kolommen
@@ -1055,6 +1059,7 @@ Kitchen	Keuken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Markeringsschema {} komt uit norm {}, verder omlaag in de lijst dan {}
+Labeling schemes	Labelschema's
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
 Last column of the page	Laatste kolom van de pagina
@@ -1406,6 +1411,7 @@ Number of switch positions	Aantal schakelstanden
 Number of symbols	Aantal symbolen
 Number of undo steps	Aantal stappen ongedaan maken
 Numbering schemes of the library items	Nummeringsschema's van de bibliotheekitems
+Numbering schemes of the revision index	Nummeringsschema's van de revisie-index
 Numbers (1, 2, 3)	Cijfers (1, 2, 3)
 OK, Not OK or Not applicable	OK, Niet OK of Niet van toepassing
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objecten worden alleen op een schema-, overzichts- of grafiekpagina gekopieerd; pagina {} is geen van deze
@@ -1829,11 +1835,14 @@ Reopen the last project at start	Het laatste project bij het starten opnieuw ope
 Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
 Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
+Replacement tables	Vervangingstabellen
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
+Report definitions	Rapportdefinities
 Report form	Rapportformulier
 Report kind	Rapportsoort
 Report pages	Rapportpagina's
 Report scheme {} comes from standard {}, further down the list than {}	Rapportschema {} komt uit norm {}, verder omlaag in de lijst dan {}
+Report schemes	Rapportschema's
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
 Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aardlekautomaat 2-polig (RCBO)
@@ -1851,6 +1860,7 @@ Results	Resultaten
 Return / exhaust line	Retour- / ontluchtingsleiding
 Revision overview (changes)	Revisieoverzicht (wijzigingen)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisiestijl waarmee de wijzigingen in deze export worden gemarkeerd, op naam; leeg: de ingebouwde stijl (standaard: de keuze van het project)
+Revision styles	Revisiestijlen
 Revision table: author of the last revision (2: the one before …)	Revisietabel: auteur van de laatste revisie (2: die daarvoor …)
 Revision table: date of the last revision (2: the one before …)	Revisietabel: datum van de laatste revisie (2: die daarvoor …)
 Revision table: description of the last revision (2: the one before …)	Revisietabel: beschrijving van de laatste revisie (2: die daarvoor …)
@@ -1905,6 +1915,7 @@ Row {}: unknown status {}	Rij {}: onbekende status {}
 Rule check {}	Regelcontrole {}
 Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
+Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
@@ -1944,6 +1955,7 @@ Screen fabric, 5 % open	Screendoek, 5 % open
 Second	Seconde
 Second end only	Alleen tweede uiteinde
 Secondary voltage	Secundaire spanning
+Segment definitions	Segmentdefinities
 Segregation: {} run together with power conductors over {} mm	Scheiding: {} lopen over {} mm samen met vermogensgeleiders
 Selective up to (A)	Selectief tot (A)
 Selectivity	Selectiviteit
@@ -2549,6 +2561,7 @@ Vertical, beside the windows	Verticaal, naast de ramen
 Vessel	Vat
 Vibration	Trilling
 Vibration resistance	Trillingsbestendigheid
+View definitions	Weergavedefinities
 View projects	Projecten bekijken
 Violations	Overtredingen
 Volt	Volt

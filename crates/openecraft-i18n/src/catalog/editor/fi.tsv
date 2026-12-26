@@ -1373,6 +1373,7 @@ Every command of the editor and of the plugins by name	Editorin ja laajennusten 
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Jokainen yhteys saa yhden numeron kaikille johdoilleen; riviliittimen kaksi puolta ovat erillisiä yhteyksiä.
 Every group on pages of its own	Jokainen ryhmä omille sivuilleen
 Every item of the scope that meets the conditions must meet the requirement.	Jokaisen alueen kohteen, joka täyttää ehdot, on täytettävä vaatimus.
+Every library item that can be judged is used.	Kaikki arvioitavissa olevat kirjaston kohteet ovat käytössä.
 Every project without a value of its own takes this one	Jokainen projekti ilman omaa arvoa käyttää tätä
 Every start begins without a project: recent projects, the demo and example projects and the tutorial	Jokainen käynnistys alkaa ilman projektia: viimeisimmät projektit, esittely- ja esimerkkiprojektit sekä opetusohjelma
 Every symbol of the project is placed	Jokainen projektin symboli on sijoitettu
@@ -1464,6 +1465,7 @@ Find a command…	Etsi komento…
 Find and replace in the whole project	Etsi ja korvaa koko projektissa
 Find results	Hakutulokset
 Find rooms	Tunnista tilat
+Find unused library items	Etsi käyttämättömät kirjaston kohteet
 Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review	Etsii projektin osien Vault-nimikkeet nimikenumeron tai ominaisuuden Part Number perusteella ja näyttää nimikkeen ID:n, revision ja elinkaaren tilan muutokset tarkistettaviksi
 Finds the walls, doors, windows and rooms in the floor plan and shows them in the site plan	Tunnistaa seinät, ovet, ikkunat ja tilat pohjapiirroksesta ja näyttää ne asemapiirroksessa
 Find…	Etsi…
@@ -1575,7 +1577,6 @@ Front end	Käyttöliittymä
 Full feed-in over a meter of its own	Täyssyöttö verkkoon oman mittarin kautta
 Full screen	Koko näyttö
 Fullest stretch	Eniten täytetty osuus
-Function definitions	Toimintomäärittelyt
 Function properties	Toiminnon ominaisuudet
 Function text of the functions in this column that have none of their own (device list, terminal, plug and PLC diagrams)	Tämän sarakkeen niiden toimintojen toimintoteksti, joilla ei ole omaa (laiteluettelo, riviliitin-, pistoliitin- ja PLC-kaaviot)
 Function texts	Toimintotekstit
@@ -2479,6 +2480,7 @@ Not verified	Ei todennettu
 Not working	Ei toiminnassa
 Nothing exchanged yet.	Mitään ei ole vielä siirretty.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Mikään ei ole vielä muuttunut. Käytä laitetta tai Alt+napsauta sivulla johtoa tai symbolia seurataksesi sen jännitettä tai virtaa.
+Nothing in the project refers to these items, but they are used by hand or take the place of a built-in item.	Mikään projektissa ei viittaa näihin kohteisiin, mutta niitä käytetään käsin tai ne korvaavat sisäänrakennetun kohteen.
 Nothing is measured here	Tässä ei mitata mitään
 Nothing left in this list.	Tässä luettelossa ei ole enää mitään.
 Nothing to show	Ei näytettävää
@@ -2848,7 +2850,6 @@ Playing {} with the PLC	Toistetaan kohdetta {} PLC:llä
 Plot boundary	Tontin raja
 Plot boundary drawn: {} m²	Tontin raja piirretty: {} m²
 Plot boundary drawn: {} m²; outside it: {}	Tontin raja piirretty: {} m²; sen ulkopuolella: {}
-Plot frames	Piirustuskehykset
 Plot style	Tulostustyyli
 Plot style table (CTB, STB)	Tulostustyylitaulukko (CTB, STB)
 Plot style table taken over; the PDF and SVG exports use it	Tulostustyylitaulukko otettu käyttöön; PDF- ja SVG-viennit käyttävät sitä
@@ -3109,6 +3110,7 @@ Remove unused entries	Poista käyttämättömät merkinnät
 Remove unused project parts	Poista käyttämättömät projektin osat
 Remove {}	Poista {}
 Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.	Poistetaanko {} selaimesta? Siellä säilytettävä kopio poistetaan siihen tehtyine muutoksineen; tätä ei voi kumota.
+Remove {} library items	Poista {} kirjaston kohdetta
 Remove {} old marks	Poista {} vanhaa merkintää
 Removed in the project	Poistettu projektissa
 Removed in the source	Poistettu lähteessä
@@ -3177,7 +3179,6 @@ Report blocks start new pages for every value of this column	Raporttilohkot aloi
 Report blocks updated: {} pages	Raporttilohkot päivitetty: {} sivua
 Report blocks…	Raporttilohkot…
 Report designer	Raporttisuunnittelija
-Report forms	Raporttilomakkeet
 Report name (page heading)	Raportin nimi (sivun otsikko)
 Report page	Raporttisivu
 Report with all harness wires	Raportti kaikista johtosarjan johdoista
@@ -4262,7 +4263,6 @@ Title bar	Otsikkopalkki
 Title block by page type	Nimiö sivutyypin mukaan
 Title block height (mm)	Nimiön korkeus (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tämän kehyksen sivujen nimiö, kun ne eivät valitse omaa, esim. kapeampi A4-pystylle
-Title blocks	Nimiöt
 Title blocks, plot frames and page templates	Nimiöt, piirustuskehykset ja sivumallit
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Kaikkien projektien jakamat nimiöt, raporttimallit ja piirustuskehykset osapalvelimella (Osat › Osapalvelin)
 Title or standard, e.g. VDE 0100-600	Otsikko tai standardi, esim. VDE 0100-600
@@ -4888,6 +4888,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} items selected	{} kohdetta valittu
 {} items, {} %	{} kohdetta, {} %
 {} library items are the same on both sides.	{} kirjastokohdetta on samoja molemmin puolin.
+{} library items removed	{} kirjaston kohdetta poistettu
 {} library items synchronized	{} kirjastokohdetta synkronoitu
 {} library items taken from the master library the project follows	{} kirjastokohdetta otettu projektin seuraamasta pääkirjastosta
 {} links created, {} function texts copied	{} linkkiä luotu, {} toimintotekstiä kopioitu
@@ -4991,6 +4992,7 @@ x {} mm, z {} mm	x {} mm, z {} mm
 {} selected objects are not of the same symbol and stay as they are	{} valitulla objektilla on eri symboli, ja ne jäävät ennalleen
 {} stations, {} bus systems, {} cards assigned, {} addresses changed, {} connections, {} cables	{} asemaa, {} väyläjärjestelmää, {} korttia määritetty, {} osoitetta muutettu, {} yhteyttä, {} kaapelia
 {} stay because a revision shows them	{} säilytetään, koska revisio näyttää ne
+{} stay because their use cannot be judged	{} säilyy, koska niiden käyttöä ei voi arvioida
 {} stopped with an error: {}	{} keskeytyi virheeseen: {}
 {} structure identifiers added	{} rakennetunnusta lisätty
 {} symbol definitions taken from the EPLAN master data	{} symbolimääritystä otettu EPLAN-perustiedoista

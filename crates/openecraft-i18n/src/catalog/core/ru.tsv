@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Реле с самоподхватом
 3 · Star-delta motor starter	3 · Пуск звезда-треугольник
 3/2 directional valve	Распределитель 3/2
+3D macros	3D-макросы
 4 · Conveyor with PLC and control cabinet	4 · Конвейер с ПЛК и шкафом управления
 4/2 directional valve	4/2-распределитель
 5 · Electro-pneumatic press	5 · Электропневматический пресс
@@ -295,6 +296,7 @@ Changeover switch, cam operated	Перекидной выключатель с �
 Changeover switch, cam profile operated	Перекидной выключатель с приводом от профильного кулачка
 Changeover switch, manually operated	Перекидной выключатель с ручным приводом
 Changeover switch, roller operated	Перекидной выключатель с роликовым приводом
+Check schemes	Схемы проверки
 Check valve	Обратный клапан
 Checked	Проверено
 Checked by	Проверил
@@ -691,6 +693,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Книга Excel
 Exhaust {} open to the atmosphere (no silencer)	Выпуск {} открыт в атмосферу (нет глушителя)
 Explosion protection marking	Маркировка взрывозащиты
+Export profiles	Профили экспорта
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Экспортирует спецификацию с основными данными позиций; импортирует номера ERP, цены, запасы и сроки поставки
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Экспортирует устройства и соединения «точка – точка» для проектирования печатных плат; импортирует назначения изделий и описания компонентов
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Экспортирует устройства и потенциалы как список цепей KiCad для редактора печатных плат; импортирует номера изделий и описания из списка цепей или спецификации KiCad (CSV)
@@ -939,6 +942,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Ударопрочность (IK)
+Import schemes	Схемы импорта
 Imported A3 landscape, {} columns	Импортировано A3 альбомная, столбцов: {}
 Imported A3 portrait, {} columns	Импортировано A3 книжная, столбцов: {}
 Imported A4 landscape, {} columns	Импортировано A4 альбомная, столбцов: {}
@@ -1054,6 +1058,7 @@ Kitchen	Кухня
 LED	Светодиод
 Labeling scheme (default: the scheme selected in the project)	Схема маркировки (по умолчанию: схема, выбранная в проекте)
 Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркировки {} взята из стандарта {}, ниже по списку, чем {}
+Labeling schemes	Схемы маркировки
 Lamp voltage	Напряжение лампы
 Languages and dictionary	Языки и словарь
 Last column of the page	Последний столбец страницы
@@ -1403,6 +1408,7 @@ Number of switch positions	Число положений переключате�
 Number of symbols	Число символов
 Number of undo steps	Число шагов отмены
 Numbering schemes of the library items	Схемы нумерации элементов библиотеки
+Numbering schemes of the revision index	Схемы нумерации индекса ревизии
 Numbers (1, 2, 3)	Цифры (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK или Не применимо
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Объекты копируются только на лист схемы, обзора или графики; лист {} не относится ни к одному из них
@@ -1825,11 +1831,14 @@ Reopen the last project at start	Снова открывать последни�
 Replace needs the text to find	Для замены требуется искомый текст
 Replacement part number	Номер заменяющего изделия
 Replacement table {} comes from standard {}, further down the list than {}	Таблица замен {} взята из стандарта {}, ниже по списку, чем {}
+Replacement tables	Таблицы замен
 Report definition {} comes from standard {}, further down the list than {}	Определение отчёта {} взято из стандарта {}, ниже по списку, чем {}
+Report definitions	Определения отчётов
 Report form	Форма отчёта
 Report kind	Вид отчёта
 Report pages	Листы отчётов
 Report scheme {} comes from standard {}, further down the list than {}	Схема отчёта {} взята из стандарта {}, ниже по списку, чем {}
+Report schemes	Схемы отчётов
 Report {} is not available: the plugin that provides it is not loaded	Отчёт {} недоступен: плагин, который его предоставляет, не загружен
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматический выключатель дифференциального тока 1-полюсный + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Автоматический выключатель дифференциального тока 2-полюсный (RCBO)
@@ -1847,6 +1856,7 @@ Results	Результаты
 Return / exhaust line	Линия возврата / выпуска
 Revision overview (changes)	Обзор ревизий (изменения)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Стиль ревизии, которым отмечаются изменения в этом экспорте, по имени; пусто: встроенный стиль (по умолчанию: выбор проекта)
+Revision styles	Стили ревизий
 Revision table: author of the last revision (2: the one before …)	Таблица изменений: автор последнего изменения (2: предыдущего …)
 Revision table: date of the last revision (2: the one before …)	Таблица изменений: дата последнего изменения (2: предыдущего …)
 Revision table: description of the last revision (2: the one before …)	Таблица изменений: описание последнего изменения (2: предыдущего …)
@@ -1901,6 +1911,7 @@ Row {}: unknown status {}	Строка {}: неизвестный статус {
 Rule check {}	Проверка правила {}
 Rule checks	Проверки правил
 Rule set verification	Проверка по наборам правил
+Rule sets	Наборы правил
 Rule {}: no macro {}	Правило {}: нет макроса {}
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: у {} нет варианта {}
@@ -1940,6 +1951,7 @@ Screen fabric, 5 % open	Экранная ткань, 5 % открыто
 Second	Секунда
 Second end only	Только второй конец
 Secondary voltage	Вторичное напряжение
+Segment definitions	Определения сегментов
 Segregation: {} run together with power conductors over {} mm	Разделение: {} проходят вместе с силовыми проводниками на протяжении {} мм
 Selective up to (A)	Селективен до (A)
 Selectivity	Селективность
@@ -2545,6 +2557,7 @@ Vertical, beside the windows	Вертикальная, у окон
 Vessel	Ёмкость
 Vibration	Вибрация
 Vibration resistance	Вибростойкость
+View definitions	Определения видов
 View projects	Просмотр проектов
 Violations	Нарушения
 Volt	Вольт

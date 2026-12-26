@@ -276,6 +276,7 @@ Full page name	Pełna nazwa strony
 Function	Funkcja
 Function (=)	Funkcja (=)
 Function definition	Definicja funkcji
+Function definitions	Definicje funkcji
 Function template	Szablon funkcji
 Function test	Próba działania
 Function text	Tekst funkcji
@@ -624,6 +625,7 @@ Plate standoff	Kołek dystansowy płyty
 Plinth	Cokół
 Plot	Działka
 Plot frame	Ramka rysunku
+Plot frames	Ramki rysunku
 Plug	Wtyk
 Plug diagram	Schemat wtyku
 Plugins	Wtyczki
@@ -722,6 +724,7 @@ Repair	Naprawa
 Report	Raport
 Report blocks	Bloki raportów
 Report data and visual inspection	Dane protokołu i oględziny
+Report forms	Formularze raportów
 Report: {}	Raport: {}
 Reports	Raporty
 Representation types	Typy reprezentacji
@@ -901,6 +904,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyrystor, triak, tranzystor
 Time	Czas
 Title block	Tabliczka rysunkowa
+Title blocks	Tabliczki rysunkowe
 To	Do
 To check	Do sprawdzenia
 Tools	Narzędzia

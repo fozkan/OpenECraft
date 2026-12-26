@@ -272,6 +272,7 @@ Full page name	Fuldt sidenavn
 Function	Funktion
 Function (=)	Funktion (=)
 Function definition	Funktionsdefinition
+Function definitions	Funktionsdefinitioner
 Function template	Funktionsskabelon
 Function test	Funktionsafprøvning
 Function text	Funktionstekst
@@ -620,6 +621,7 @@ Plate standoff	Pladeafstandsbolt
 Plinth	Sokkel
 Plot	Grund
 Plot frame	Plotramme
+Plot frames	Plotrammer
 Plug	Stik
 Plug diagram	Stikdiagram
 Plugins	Plugins
@@ -718,6 +720,7 @@ Repair	Reparation
 Report	Rapport
 Report blocks	Rapportblokke
 Report data and visual inspection	Rapportdata og visuel kontrol
+Report forms	Rapportformularer
 Report: {}	Rapport: {}
 Reports	Rapporter
 Representation types	Repræsentationstyper
@@ -896,6 +899,7 @@ Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
 Time	Tid
 Title block	Tegningshoved
+Title blocks	Tegningshoveder
 To	Til
 To check	Skal kontrolleres
 Tools	Værktøjer
