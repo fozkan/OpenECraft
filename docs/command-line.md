@@ -383,6 +383,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
 
   `openecraft-cli setup_git` (in the project folder, or `--path <folder>`) sets both, and `core.longpaths`, for you.
 
+  **Pull requests on GitHub:** `openecraft-cli setup_git --workflow` in the project folder also writes
+  `.github/workflows/openecraft.yml` into the repository; commit it. On every pull request it
+  checks the merged files (`check_files`: a damaged or half-merged file fails it) and the
+  project (`check --fail_on error`), and draws the pages that look different. The summary of the
+  run and one comment on the pull request list these pages and link to their pictures, one page
+  for the browser kept with the run as long as its artifacts are. The comment names the commit it shows: a run
+  that fails before the pages are drawn (a damaged file) leaves the comment of the run before. A pull request from a fork or of Dependabot, whose token only
+  reads, gets the summary without the comment. GitHub starts no run while the pull request conflicts
+  with its base. The workflow downloads the release of OpenECraft that wrote it (`VERSION` in
+  the file; raise it when you edit the project with a newer one, and set one that exists when a program built from the source wrote the file). It checks one project
+  (`PROJECT`): for a second one in the repository copy the file under another file name and `name`. A
+  workflow already there is never replaced.
+  The pages come from `openecraft-cli --project P.oecproj changed_pages --since origin/main`, which
+  compares every page as drawn, so a changed device or title block counts too, and
+  the file embedded in a document page. A page that cannot be drawn is listed with the reason in place of its picture;
+  `--output <folder>` writes `pages.html` with the pictures and `changes.md` with the list.
+
   Where both sides changed the same value, the file keeps the value of the current
   branch, the command names the places and git marks the file as conflicted: open the
   project, set what is right and `git add` the file. The first lines drawn on one page

@@ -423,6 +423,26 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
 
   `openecraft-cli setup_git` (dans le dossier de projet, ou `--path <folder>`) règle les deux, ainsi que `core.longpaths`, pour vous.
 
+  **Pull requests sur GitHub :** `openecraft-cli setup_git --workflow` dans le dossier de projet écrit aussi
+  `.github/workflows/openecraft.yml` dans le dépôt ; validez ce fichier. À chaque pull request, le workflow
+  vérifie les fichiers fusionnés (`check_files` : un fichier endommagé ou à moitié fusionné le fait échouer) et
+  le projet (`check --fail_on error`), et dessine les pages dont l'aspect diffère. Le résumé de l'exécution et un
+  commentaire de la pull request listent ces pages et renvoient à leurs images, une page pour le navigateur
+  conservée avec l'exécution aussi longtemps que ses artefacts. Le commentaire nomme le commit qu'il montre :
+  une exécution qui échoue avant le dessin des pages (un fichier endommagé) laisse le commentaire de la
+  précédente. Une pull request d'un fork ou de Dependabot,
+  dont le jeton ne fait que lire, reçoit le résumé sans le commentaire. GitHub ne lance aucune exécution tant que
+  la pull request est en conflit avec sa base. Le workflow télécharge la version d'OpenECraft qui l'a écrit
+  (`VERSION` dans le fichier ; augmentez-la quand vous modifiez le projet avec une plus récente, et indiquez-en
+  une qui existe si un programme compilé depuis les sources a écrit le fichier). Il vérifie un seul projet
+  (`PROJECT`) : pour un second dans le dépôt, copiez le fichier sous un autre nom de fichier et un autre `name`. Un
+  workflow déjà présent n'est jamais remplacé.
+  Les pages viennent de `openecraft-cli --project P.oecproj changed_pages --since origin/main`, qui compare chaque
+  page telle qu'elle est dessinée, de sorte qu'un appareil ou un cartouche modifié compte aussi, de
+  même que le fichier incorporé dans une page de document. Une page impossible à dessiner est listée avec la raison
+  à la place de son image ;
+  `--output <folder>` écrit `pages.html` avec les images et `changes.md` avec la liste.
+
   Lorsque les deux côtés ont modifié la même valeur, le fichier garde la valeur de la
   branche courante, la commande nomme les endroits et git marque le fichier comme étant en
   conflit : ouvrez le projet, réglez ce qui est juste et faites `git add` sur le fichier.

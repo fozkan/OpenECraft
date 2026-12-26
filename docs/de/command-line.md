@@ -426,6 +426,25 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
 
   `openecraft-cli setup_git` (im Projektordner oder `--path <folder>`) setzt beides und `core.longpaths` für Sie.
 
+  **Pull Requests auf GitHub:** `openecraft-cli setup_git --workflow` im Projektordner schreibt außerdem
+  `.github/workflows/openecraft.yml` in das Repository; checken Sie die Datei ein. Bei jedem Pull Request
+  prüft der Workflow die zusammengeführten Dateien (`check_files`: Eine beschädigte oder halb zusammengeführte
+  Datei lässt ihn fehlschlagen) und das Projekt (`check --fail_on error`) und zeichnet die Seiten, die anders
+  aussehen. Die Zusammenfassung des Laufs und ein Kommentar am Pull Request listen diese Seiten und verweisen
+  auf ihre Bilder, eine Seite für den Browser, die beim Lauf bleibt, solange es seine Artefakte gibt. Der Kommentar nennt den Commit,
+  den er zeigt: Ein Lauf, der vor dem Zeichnen der Seiten fehlschlägt (eine beschädigte Datei), lässt den
+  Kommentar des vorigen Laufs stehen. Ein Pull Request aus einem Fork oder
+  von Dependabot, dessen Token nur liest, erhält die Zusammenfassung ohne den Kommentar. GitHub startet keinen
+  Lauf, solange der Pull Request mit seiner Basis in Konflikt steht. Der Workflow lädt die Version von
+  OpenECraft, die ihn geschrieben hat (`VERSION` in der Datei; erhöhen Sie sie, wenn Sie das Projekt mit einer
+  neueren bearbeiten, und tragen Sie eine vorhandene ein, wenn ein aus dem Quellcode gebautes Programm die Datei
+  geschrieben hat). Er prüft ein Projekt (`PROJECT`): Für ein zweites im Repository kopieren Sie die Datei
+  unter einem anderen Dateinamen und `name`. Ein vorhandener Workflow wird nie ersetzt.
+  Die Seiten liefert `openecraft-cli --project P.oecproj changed_pages --since origin/main`; der Befehl
+  vergleicht jede Seite, wie sie gezeichnet wird, sodass auch ein geändertes Betriebsmittel oder Schriftfeld
+  zählt, und die Datei, die in eine Dokumentseite eingebettet ist. Eine Seite, die sich nicht zeichnen lässt,
+  wird mit dem Grund anstelle ihres Bildes aufgeführt; `--output <folder>` schreibt `pages.html` mit den Bildern und `changes.md` mit der Liste.
+
   Wo beide Seiten denselben Wert geändert haben, behält die Datei den Wert des aktuellen
   Zweigs, der Befehl nennt die Stellen und git markiert die Datei als konfliktbehaftet:
   Öffnen Sie das Projekt, stellen Sie ein, was richtig ist, und führen Sie `git add` für

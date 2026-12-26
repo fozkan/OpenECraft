@@ -92,7 +92,7 @@ fn texts_of_every_script_are_drawn() {
     };
     let empty = dark("");
     let mut seen = HashSet::new();
-    for text in ["K", "Ж", "页", "図", "면"] {
+    for text in ["K", "K\u{b}\u{1}K", "Ж", "页", "図", "면"] {
         let changed: Vec<usize> = dark(text).iter().zip(&empty).enumerate().filter(|(_, (a, b))| a != b).map(|(i, _)| i).collect();
         assert!(changed.len() > 50, "{text}: {} pixels", changed.len());
         // Not the same box for every missing character.

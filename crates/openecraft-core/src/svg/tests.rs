@@ -14,6 +14,12 @@ fn symbol_bitmap_preserves_affine_corners_in_svg() {
     assert!(svg.contains("data:image/png;base64,AA=="));
 }
 
+/// Word pastes a vertical tab for a line break; XML refuses the whole file for one.
+#[test]
+fn characters_xml_does_not_allow_are_written_as_spaces() {
+    assert_eq!(esc("a\u{b}b\u{1}<\u{ffff}>\t\n\r\u{fffd}ü"), "a b &lt; &gt;\t\n\r\u{fffd}ü");
+}
+
 #[test]
 fn a_spline_is_written_as_cubic_curves() {
     let mut prj = Project::default();

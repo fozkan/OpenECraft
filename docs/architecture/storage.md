@@ -936,8 +936,15 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   files it changes to `<folder>.damaged-<date>.bak` beside the folder, then writes the repaired ones and the record as one
   step of the save journal `store::fold`, and opens the project. Refused: no backup, a damaged one, one of another project
   ID or of another file layout that cannot be converted, a folder a running program has open. Limits: a folder still in an
-  older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet; the
-  GitHub workflow template of 3.17b is open.
+  older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet.
+- **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
+  `setup_git --workflow` writes the template
+  `cli/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the
+  merge of a pull request. `changed_pages` compares each page as drawn (SVG), and the file
+  embedded in a document page, with the project at a git revision. The job
+  that reads the files of the pull request has a token that only reads; a second one, which runs nothing of it, writes the
+  comment. Limits: the comment links to the pictures, since GitHub shows none in a comment that are not published
+  somewhere; one project per workflow file.
 - **Copying safely:** copying or archiving a project from the app first folds the journal; the `.lock` file warns
   when a project is copied while it is open.
 - **Write errors:** when the journal cannot be written (disk full, a lost share or USB drive), the editor keeps the

@@ -63,7 +63,7 @@ fn run(s: &mut Session, a: &Args) -> Result<Value, String> {
     let bases = merge_bases(dir, head, &theirs_at)?;
     let base_at = bases.first().ok_or_else(|| tr("The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)"))?;
     let missing = || tr_fmt!("{} is missing at this revision", entry);
-    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR]);
+    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR], false);
     // A project both sides added since: everything in it is new.
     let mut base = at(base_at)?.unwrap_or_default();
     let mut theirs = at(&theirs_at)?.ok_or_else(missing)?;

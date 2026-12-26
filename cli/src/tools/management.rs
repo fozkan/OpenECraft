@@ -142,6 +142,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             optional("path", Kind::Str, tr_const!("Folder in the git work tree (default: the folder of the open project, on the command line the current folder)")),
             optional("program", Kind::Str, tr_const!("The command line program git runs as the merge driver (default: this program)")),
+            optional("workflow", Kind::Bool, tr_const!("Also writes .github/workflows/openecraft.yml, a GitHub workflow that checks the project in the folder on every pull request and shows the changed pages; a file already there is kept")),
         ],
         needs_project: false,
         run: setup_git,
@@ -200,7 +201,7 @@ fn read(path: &Path) -> Result<Vec<u8>, String> {
     std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
-fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(super) fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
     std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
 
@@ -748,7 +749,7 @@ fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
 }
 
 /// Runs git in `dir`: whether it succeeded, and its output or what it said.
-fn repository_git(dir: &Path, args: &[&str]) -> Result<(bool, String), String> {
+pub(super) fn repository_git(dir: &Path, args: &[&str]) -> Result<(bool, String), String> {
     let (code, out, err) = git_status(dir, args)?;
     Ok((code == 0, String::from_utf8_lossy(if code == 0 { &out } else { &err }).trim().to_string()))
 }
@@ -790,6 +791,7 @@ fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
             return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{config} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", root.display())));
         }
     }
+    let workflow = a.flag("workflow").then(|| super::pull_request::write_workflow(&dir, s.mcp_root.as_deref())).transpose()?;
     let (program, word) = match given("program") {
         Some(p) => (p.to_string(), ""),
         None => {
@@ -818,6 +820,9 @@ fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
     if !replaced.is_empty() {
         out["replaced"] = replaced.into();
     }
+    if let Some(workflow) = workflow {
+        out["workflow"] = workflow;
+    }
     Ok(out)
 }
 
@@ -845,7 +850,7 @@ pub(crate) fn resolve_clash_with(s: &mut Session, rev: &str, computer: &working_
         return Err(tr("The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)").into());
     }
     let rev = commit_of(dir, rev)?;
-    let project_at = |rev: &str| files_at(dir, rev, &name, &[])?.map(|files| layout::read_files(&name, &files)).transpose();
+    let project_at = |rev: &str| project_at(dir, &name, rev, false);
     let theirs = project_at(&rev)?.ok_or_else(|| tr_fmt!("{} is missing at this revision", name))?;
     // No common ancestor: nothing was shared.
     let base = merge_bases(dir, "HEAD", &rev)?.first().map(|base| project_at(base)).transpose()?.flatten();
@@ -884,7 +889,7 @@ fn git_path(dir: &Path, name: &str) -> Result<PathBuf, String> {
 }
 
 /// The commit the revision `rev` names; a revision is never read as an option of git.
-fn commit_of(dir: &Path, rev: &str) -> Result<String, String> {
+pub(super) fn commit_of(dir: &Path, rev: &str) -> Result<String, String> {
     if !rev.starts_with('-') {
         if let (0, out, _) = git_status(dir, &["rev-parse", "-q", "--verify", &format!("{rev}^{{commit}}")])? {
             return Ok(String::from_utf8_lossy(&out).trim().to_string());
@@ -904,18 +909,26 @@ fn merge_bases(dir: &Path, ours: &str, theirs: &str) -> Result<Vec<String>, Stri
 
 /// The files of the project of the manifest or index `name` in `dir` as the revision `rev` holds them, its own files
 /// only and those of the folders `more`, the entry under `name` however git keeps its case; none when it has no such project.
-fn files_at(dir: &Path, rev: &str, name: &str, more: &[&str]) -> Result<Option<std::collections::BTreeMap<String, Vec<u8>>>, String> {
+/// `whole`: with the content of its documents and models, which are listed empty else.
+fn files_at(dir: &Path, rev: &str, name: &str, more: &[&str], whole: bool) -> Result<Option<std::collections::BTreeMap<String, Vec<u8>>>, String> {
     let names = String::from_utf8_lossy(&git(dir, &["ls-tree", "-z", "--name-only", rev, "--", "."], None)?).split('\0').map(str::to_string).collect::<Vec<_>>();
     let entry = entry_in(&names, name);
     if !names.contains(&entry) {
         return Ok(None);
     }
     let paths: Vec<String> = project_paths(&entry).into_iter().chain(more.iter().map(|m| m.to_string())).collect();
-    let mut files = git_files(dir, rev, &paths, &|path| reads_content(&entry, path))?;
+    let mut files = git_files(dir, rev, &paths, &|path| whole || reads_content(&entry, path))?;
     if let Some(content) = files.remove(&entry) {
         files.insert(name.to_string(), content);
     }
     Ok(Some(files))
+}
+
+/// The project of the manifest or index `name` in `dir` as the revision `rev` holds it ([`files_at`]);
+/// `whole` with its snapshots and the content of its documents and models, to draw it.
+pub(super) fn project_at(dir: &Path, name: &str, rev: &str, whole: bool) -> Result<Option<openecraft_core::model::Project>, String> {
+    let more: &[&str] = if whole { &[openecraft_core::storage::snapshots::DIR] } else { &[] };
+    files_at(dir, rev, name, more, whole)?.map(|files| layout::read_files(name, &files)).transpose()
 }
 
 /// The name of the manifest or index `name` among the names of a revision's folder: as git
