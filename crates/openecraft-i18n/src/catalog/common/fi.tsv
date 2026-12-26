@@ -310,6 +310,7 @@ Functions	Toiminnot
 Fuse	Sulake
 General	Yleiset
 Generate	Luo
+Generating the report	Luodaan raporttia
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Geometry	Geometria
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan

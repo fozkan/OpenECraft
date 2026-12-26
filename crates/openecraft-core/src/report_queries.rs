@@ -15,14 +15,14 @@ use crate::model::standards::Standards;
 use crate::model::graphics::{DefaultLayers, Layer};
 use crate::model::revision::Revision;
 use crate::model::revision_style::RevisionMarking;
-use crate::model::{Layout, Project, ProjectInfo, Section};
+use crate::model::{Layout, Project, ProjectInfo, ReportId, Section};
 use crate::netlist::{Connection, Netlist};
 use crate::parts::Part;
 use crate::production::Ends;
 use crate::table::Table;
 use openecraft_query::{Db, Durability, Error, Query};
 use std::cell::{Cell, RefCell};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex};
 
 /// A part of the project or of its analysis a report or a check can declare to read ([`Report::areas`],
@@ -509,7 +509,7 @@ struct Inner {
 /// with the same [`crate::analysis::QueryDb`]. A clone is a handle to the same queries: a table one
 /// analysis computed is kept for the analyses built on a copy of its `QueryDb` (beside the window).
 #[derive(Default)]
-pub struct ReportDb(Arc<Mutex<Inner>>);
+pub struct ReportDb(Arc<Mutex<Inner>>, Arc<Mutex<HashMap<ReportId, Arc<Table>>>>);
 
 impl Clone for ReportDb {
     fn clone(&self) -> Self {
@@ -533,7 +533,18 @@ fn function(r: &Report) -> (usize, usize, u64) {
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
-        ReportDb(self.0.clone())
+        ReportDb(self.0.clone(), self.1.clone())
+    }
+
+    /// The table report `id` had last, of whichever analysis ([`Analysis::behind`]).
+    pub(crate) fn last(&self, id: ReportId) -> Option<Arc<Table>> {
+        self.1.lock().ok()?.get(&id).cloned()
+    }
+
+    pub(crate) fn keep_last(&self, id: ReportId, table: &Arc<Table>) {
+        if let Ok(mut last) = self.1.lock() {
+            last.insert(id, table.clone());
+        }
     }
 
     /// Tells the queries which functions the reports of the registry run now (the plugin

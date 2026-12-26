@@ -105,7 +105,9 @@ fn schematic(ui: &mut egui::Ui, studio: &mut Studio) {
     // As in the editor: a frame that writes the page gives its change as an edit that stays open.
     let mut prj = CopyOnWrite::with_copy(&s.prj, studio.page_copy.take(&s.prj));
     studio.editor.shown_state = Some(s.shown_state());
+    s.analysis.behind = !s.analysis_current();
     let out = studio.editor.ui(ui, &mut prj, s.page, &index, &s.analysis);
+    s.analysis.behind = false;
     let ops = prj.ops();
     let copy = prj.into_copy().filter(|_| studio.editor.busy());
     s.index = index;

@@ -1,0 +1,1 @@
+- **Report pages:** inserting a report page before other pages no longer closes the editor. While the project is analysed again, the page shows the table it had, or that the report is being generated.

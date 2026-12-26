@@ -228,7 +228,9 @@ pub fn page_tabs(session: &Session, env: &TabsEnv<'_>, ui: &mut egui::Ui) -> Tab
 pub fn page_pane(session: &mut Session, editor: &mut Editor, held: &mut HeldCopy, idx: &Index, ui: &mut egui::Ui) -> (CanvasOutput, Option<String>) {
     let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
     editor.shown_state = Some(session.shown_state());
+    session.analysis.behind = !session.analysis_current();
     let out = editor.ui(ui, &mut prj, session.page, idx, &session.analysis);
+    session.analysis.behind = false;
     let ops = prj.ops();
     let copy = prj.into_copy().filter(|_| editor.busy());
     let failure = match session.apply_typed(ops) {

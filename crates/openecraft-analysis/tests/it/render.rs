@@ -194,3 +194,28 @@ fn the_notation_of_the_project_rewrites_every_tag_shown_but_no_page_file() {
     assert!(!changed.is_empty() && changed.keys().all(|f| !f.starts_with("pages/")), "{:?}", changed.keys().collect::<Vec<_>>());
     assert_eq!(prj.pages, before.pages);
 }
+
+/// A page inserted before others moves their numbers, which the analysis shown still has as before (#1834): the report
+/// waits for the next analysis, or keeps the table it had.
+#[test]
+fn a_report_page_is_drawn_while_the_analysis_is_behind_the_project() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let mut an = openecraft_analysis::builtin_analysis(&prj);
+    let kind = ReportId::from(ReportKind::PlcAssignment);
+    let at = an.index.devices.values().flat_map(|d| &d.plc_points).map(|l| l.page).min().unwrap();
+    let before = prj.clone();
+    let page = openecraft_core::ops::add_page(&mut prj, PageKind::Report(kind), at);
+    an.behind = true;
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, page, &Opts::default());
+    assert!(d.texts.iter().any(|t| t.1 == "Generating the report"));
+    // The table shown last stays, and the next analysis brings the new one.
+    an.behind = false;
+    let table = an.report(&before, kind).unwrap();
+    an.behind = true;
+    assert!(std::sync::Arc::ptr_eq(&an.report(&prj, kind).unwrap(), &table));
+    let next = openecraft_analysis::builtin_analysis(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &next.index, &next, page, &Opts::default());
+    assert!(!d.texts.iter().any(|t| t.1 == "Generating the report") && next.report(&prj, kind).unwrap().rows.len() == table.rows.len());
+}
