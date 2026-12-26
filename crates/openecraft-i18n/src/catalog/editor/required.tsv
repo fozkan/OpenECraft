@@ -1646,6 +1646,7 @@ From the top left corner of the drawing area	Von der linken oberen Ecke des Zeic
 From – to	Von – bis	De – à	De – a
 From: {}	Aus: {}	Provenance : {}	Procede de: {}
 Front end	Oberfläche	Interface	Interfaz
+Frozen	Eingefroren	Figé	Congelado
 Full feed-in over a meter of its own	Volleinspeisung über einen eigenen Zähler	Injection totale par un compteur propre	Inyección total por un contador propio
 Full screen	Vollbild	Plein écran	Pantalla completa
 Fullest stretch	Vollster Abschnitt	Tronçon le plus rempli	Tramo más lleno
@@ -2767,6 +2768,7 @@ Other side	Andere Seite	Autre côté	Otro lado
 Other values ({})	Weitere Werte ({})	Autres valeurs ({})	Otros valores ({})
 Otherwise along its way from entry to entry	Sonst entlang ihres Wegs von Einführung zu Einführung	Sinon le long de son tracé d'entrée à entrée	Si no, a lo largo de su recorrido de entrada a entrada
 Otherwise from the plant layout, or next to the other line-ups	Sonst aus dem Anlagenlayout oder neben den anderen Anreihungen	Sinon d'après le plan d'installation, ou à côté des autres juxtapositions	Si no, según el plano de la instalación o junto a las demás alineaciones
+Out of date	Veraltet	Périmé	Desactualizado
 Out since {} (pages locked)	Ausgelagert seit {} (Seiten gesperrt)	Extrait depuis le {} (pages verrouillées)	Extraído desde {} (páginas bloqueadas)
 Outer diameter (e.g. 8 mm) or DN	Außendurchmesser (z. B. 8 mm) oder DN	Diamètre extérieur (p. ex. 8 mm) ou DN	Diámetro exterior (p. ej. 8 mm) o DN
 Outer walls	Außenwände	Murs extérieurs	Paredes exteriores
@@ -4083,6 +4085,7 @@ The assistant sends your requests, what goes along with them (page, selection, m
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Der Assistent nutzt den KI-Dienst, den Sie verbinden, mit Ihrem eigenen Schlüssel. Schlüssel liegen in der Anmeldeinformationsverwaltung des Systems (Windows) oder nur für diese Sitzung vor; nie in den Einstellungen oder im Projekt.	L'assistant utilise le service IA que vous connectez, avec votre propre clé. Les clés sont conservées dans le gestionnaire d'identifiants du système (Windows) ou pour cette session seulement ; jamais dans les paramètres ou le projet.	El asistente usa el servicio de IA que usted conecta, con su propia clave. Las claves se guardan en el almacén de credenciales del sistema (Windows) o solo durante esta sesión; nunca en los ajustes ni en el proyecto.
 The assistant wants to change the project: {}	Der Assistent möchte das Projekt ändern: {}	L'assistant veut modifier le projet : {}	El asistente quiere cambiar el proyecto: {}
 The band of 500 mm around the task area, as far as it lies in the room	Der Streifen von 500 mm um den Bereich der Sehaufgabe, soweit er im Raum liegt	La bande de 500 mm autour de la zone de travail, pour autant qu'elle se trouve dans la salle	La franja de 500 mm alrededor del área de tarea, en la medida en que queda en la sala
+The block is not generated again and its pages keep the content they show now	Der Block wird nicht neu erzeugt, und seine Seiten behalten den Inhalt, den sie jetzt zeigen	Le bloc n'est plus généré et ses pages gardent le contenu qu'elles montrent maintenant	El bloque no se vuelve a generar y sus páginas conservan el contenido que muestran ahora
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
 The branch {} is shown: its changes stay apart from the project	Der Zweig {} wird angezeigt: Seine Änderungen bleiben vom Projekt getrennt	La branche {} est affichée : ses modifications restent à part du projet	Se muestra la rama {}: sus cambios quedan aparte del proyecto
 The branch {} is shown; go back to the project first	Der Zweig {} wird angezeigt; kehren Sie zuerst zum Projekt zurück	La branche {} est affichée ; revenez d'abord au projet	Se muestra la rama {}; vuelva primero al proyecto
@@ -4365,6 +4368,8 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Der Bericht als Tabellen und Auswertungsseiten	Le rapport sous forme de tableaux et de pages de rapport	El informe como tablas y páginas de informe
 The report block has changed	Der Auswertungsblock hat sich geändert	Le bloc de rapports a changé	El bloque de informes ha cambiado
 The report definition comes from the standard {}: give it another name to store it as the project's own	Die Auswertungsdefinition kommt aus der Norm {}: Geben Sie ihr einen anderen Namen, um sie als eigene des Projekts zu speichern	La définition de rapport vient de la norme {} : donnez-lui un autre nom pour l'enregistrer comme définition propre au projet	La definición de informe viene de la norma {}: dele otro nombre para guardarla como propia del proyecto
+The report has changed since its pages were generated	Die Auswertung hat sich geändert, seit ihre Seiten erzeugt wurden	Le rapport a changé depuis la génération de ses pages	El informe ha cambiado desde que se generaron sus páginas
+The report of this page is frozen	Die Auswertung dieser Seite ist eingefroren	Le rapport de cette page est figé	El informe de esta página está congelado
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Das Menüband mit der Registerkarte Datei ersetzt die Menüs; Strg+Umschalt+P findet jeden Befehl.	Le ruban avec l'onglet Fichier remplace les menus ; Ctrl+Maj+P trouve n'importe quelle commande.	La cinta de opciones con la pestaña Archivo sustituye a los menús; Ctrl+Mayús+P encuentra cualquier comando.
 The ribbon: File opens, saves, imports, exports and prints; the tabs hold the commands by topic. Alt shows the key tips, Ctrl+Shift+P finds any command, F6 moves between the panes, F1 opens the help of the pane in use.	Das Menüband: Datei öffnet, speichert, importiert, exportiert und druckt; die Registerkarten enthalten die Befehle nach Thema. Alt zeigt die Tastentipps, Strg+Umschalt+P findet jeden Befehl, F6 wechselt zwischen den Bereichen, F1 öffnet die Hilfe des verwendeten Bereichs.	Le ruban : Fichier ouvre, enregistre, importe, exporte et imprime ; les onglets regroupent les commandes par thème. Alt affiche les infobulles de touches, Ctrl+Maj+P trouve n'importe quelle commande, F6 passe d'un volet à l'autre, F1 ouvre l'aide du volet utilisé.	La cinta: Archivo abre, guarda, importa, exporta e imprime; las pestañas agrupan los comandos por tema. Alt muestra las sugerencias de teclas, Ctrl+Mayús+P encuentra cualquier comando, F6 cambia entre paneles, F1 abre la ayuda del panel en uso.
 The roofs of the building with their windows and PV arrays	Die Dächer des Gebäudes mit ihren Fenstern und PV-Anlagen	Les toits du bâtiment avec leurs fenêtres et champs photovoltaïques	Las cubiertas del edificio con sus ventanas y campos fotovoltaicos
@@ -5006,6 +5011,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} (default)	{} (Standard)	{} (par défaut)	{} (predeterminado)
 {} (first column)	{} (erste Spalte)	{} (première colonne)	{} (primera columna)
 {} (fixed page from another project)	{} (feste Seite aus einem anderen Projekt)	{} (page fixe issue d'un autre projet)	{} (página fija de otro proyecto)
+{} (frozen page)	{} (eingefrorene Seite)	{} (page figée)	{} (página congelada)
 {} (in development)	{} (in Entwicklung)	{} (en développement)	{} (en desarrollo)
 {} (locked by {})	{} (gesperrt von {})	{} (verrouillé par {})	{} (bloqueado por {})
 {} (no page)	{} (keine Seite)	{} (aucune page)	{} (ninguna página)

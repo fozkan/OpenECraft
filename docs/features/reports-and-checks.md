@@ -119,6 +119,17 @@ pages); a locked or protected page refuses it. Each is one undo step. The *Repor
 blocks* pane shows the same tree, a block with the number of its pages and of its frozen
 ones, and each level has buttons to generate its blocks again and to delete them.
 
+**Out of date and frozen**: a report block keeps a hash of the report its pages were
+generated from. When the report has changed since, the block is shown as *Out of date* in
+the pane and `out_of_date` in `list_report_blocks` and `list_report_tree`, until it is
+generated again (`null`: its report is not available). Generating is one undo step: pages
+that still fit keep their identity, name and place, others are added or removed, and a
+report that has not changed gives no step. The pages draw the rows as they are now also
+while the block is out of date; the page breaks are the old ones. *Frozen*
+(`set_report_block name= frozen=true`) keeps the pages of a block as they are now: they no
+longer change with the project and no command generates them again, until the block is
+unfrozen. A block that follows the project is only out of date when its pages cannot follow.
+
 ## Forms
 
 Title blocks are lists of lines, rectangles, texts with placeholders

@@ -649,7 +649,6 @@ Page templates	Sivumallit
 Page to put it under	Sivu, jonka alle se sijoitetaan
 Page type	Sivutyyppi
 Page {}	Sivu {}
-Page {} is a fixed page output from another project	Sivu {} on toisen projektin kiinteä tulostesivu
 Page {} is no report page	Sivu {} ei ole raporttisivu
 Page {} of {}	Sivu {} / {}
 Page {}: {}	Sivu {}: {}

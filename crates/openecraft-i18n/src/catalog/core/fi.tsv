@@ -1903,6 +1903,7 @@ Page structure (=A1+CAB1)	Sivun rakenne (=A1+CAB1)
 Page types	Sivutyypit
 Page {} has no single-line symbols	Sivulla {} ei ole yksinapaisia symboleita
 Page {} has two PDM document links, the older one by its name is kept apart	Sivulla {} on kaksi PDM-dokumenttilinkkiä, vanhempi nimen mukainen säilytetään erillään
+Page {} is a fixed page output from another project	Sivu {} on toisen projektin kiinteä tulostesivu
 Page {} is locked	Sivu {} on lukittu
 Page {} is no cover sheet	Sivu {} ei ole kansilehti
 Page {} is no schematic, overview or graphics page: it takes no objects	Sivu {} ei ole piirikaavio-, yleiskuva- eikä grafiikkasivu: sille ei voi sijoittaa kohteita

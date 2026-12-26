@@ -310,6 +310,13 @@ the scope (an object set, such as a structure level), options and a state.
 - **Labels and files** are report definitions with a file output and an export profile
   ([E-14-066](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
 
+**Built** (roadmap 2.33): the result hash (`ReportBlock::result`, with the language its rows are texts of), the derived
+out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
+regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
+only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
+(`ReportPart::held`). Not built: the options (a page for an empty result, several groups on one page), regeneration of
+stale blocks at the end of a batch, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
+
 ## Future capabilities
 
 These foundations carry later features:

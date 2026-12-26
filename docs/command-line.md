@@ -769,7 +769,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   the blocks at `=A1` and below it (`=A1.P2`, not `=A10`) again, `--location CAB1`
   narrows the level, and the other blocks and fixed pages stay as they are;
   `delete_report_level` deletes the blocks of a level with the pages they generated.
-  Each is one undo step.
+  Each is one undo step. `list_report_blocks` and `list_report_tree` say which blocks are
+  `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in

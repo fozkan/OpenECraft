@@ -448,7 +448,6 @@ Generates a report as table	보고서를 표로 생성합니다
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	아직 단선도가 없는 회로도의 전력 장치에 대해 지정한 페이지 다음의 새 개요 페이지에 단선도를 생성합니다
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	면의 기계용 CNC 프로그램(ISO G 코드, Heidenhain, 펀칭 코드 또는 CSV)을 생성합니다
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	페이지의 단선 심볼에 대해 그 다음의 새 페이지에 복선 회로도(전력 심볼, 도체, 접촉기 코일)를 생성합니다
-Generates the pages of the report blocks again (replacing the pages they generated before)	보고서 블록의 페이지를 다시 생성합니다(이전에 생성된 페이지를 교체)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	구조 수준과 그 하위의 보고서 블록 페이지를 다시 생성합니다. 다른 블록과 고정 페이지는 그대로 유지됩니다
 Generates the program of the busbar machine: cuts, punched holes and bends	부스바 가공기 프로그램(절단, 펀칭 구멍 및 굽힘)을 생성합니다
 Give a device tag or a part number	장치 태그 또는 부품 번호를 입력하십시오
@@ -674,8 +673,6 @@ Lists the properties of an object with their values and where they come from	개
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	속성 정의(기본 제공 및 사용자 정의)를 개체 클래스, 그룹, 유형 및 단위와 함께 나열합니다
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	페이지와 층의 참조 도면(다른 공종의 DXF / DWG)을 배치 및 레이어와 함께 나열합니다
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	페이지(또는 모든 페이지)의 영역을 윤곽, 주는 내용, 그것을 받는 장치와 함께 나열합니다
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	보고서 블록을 구조 수준(기능, 그다음 위치)별 트리로 페이지와 함께 나열합니다. 다른 프로젝트에서 출력된 고정 페이지는 동결로 표시됩니다
-Lists the report blocks with their report, scheme, groups and generated pages	보고서, 스키마, 그룹 및 생성된 페이지와 함께 보고서 블록을 나열합니다
 Lists the report definitions stored in the project	프로젝트에 저장된 보고서 정의를 나열합니다
 Lists the report schemes (named report forms) with their settings	설정과 함께 보고서 스키마(이름이 지정된 보고서 양식)를 나열합니다
 Lists the reports (built-in and of plugins): name for report and title	보고서(기본 제공 및 플러그인)를 나열합니다: report에 사용할 이름과 제목

@@ -452,7 +452,6 @@ Generates a report as table	Kimutatást készít táblázatként
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Generálja a kapcsolási rajz azon erősáramú készülékeinek egyvonalas rajzát, amelyeknek még nincs, egy adott oldal utáni új áttekintő oldalon
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Generálja egy felület CNC-programját a gépe számára (ISO G-kód, Heidenhain, lyukasztókód vagy CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Generálja a többvonalas kapcsolási rajzot (erősáramú szimbólumok, vezetők, mágneskapcsoló-tekercsek) egy oldal egyvonalas szimbólumaihoz, egy utána következő új oldalon
-Generates the pages of the report blocks again (replacing the pages they generated before)	Újragenerálja a kimutatásblokkok oldalait (lecseréli a korábban generált oldalakat)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Újra létrehozza a kimutatásblokkok oldalait egy struktúraszinten és alatta; a többi blokk és a rögzített oldalak változatlanok maradnak
 Generates the program of the busbar machine: cuts, punched holes and bends	Generálja a sínmegmunkáló gép programját: vágások, lyukasztott furatok és hajlítások
 Give a device tag or a part number	Adjon meg készülékjelet vagy cikkszámot
@@ -684,8 +683,6 @@ Lists the properties of an object with their values and where they come from	Fel
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Felsorolja a tulajdonságdefiníciókat (beépített és felhasználó által definiált) objektumosztállyal, csoporttal, típussal és mértékegységgel
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Felsorolja az oldalak és a szintek referenciarajzait (más szakágak DXF / DWG fájljai) az elhelyezésükkel és rétegeikkel
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Felsorolja egy oldal (vagy az összes oldal) tartományait a körvonalukkal, azzal, amit adnak, és az azt kapó készülékekkel
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Felsorolja a kimutatásblokkokat struktúraszint szerinti faként (funkció, majd hely) az oldalaikkal; a másik projektből származó rögzített oldalak befagyasztottként vannak jelölve
-Lists the report blocks with their report, scheme, groups and generated pages	Felsorolja a kimutatásblokkokat a kimutatásukkal, sémájukkal, csoportjaikkal és generált oldalaikkal
 Lists the report definitions stored in the project	Felsorolja a projektben tárolt kimutatásdefiníciókat
 Lists the report schemes (named report forms) with their settings	Felsorolja a kimutatássémákat (elnevezett kimutatás-űrlapok) a beállításaikkal
 Lists the reports (built-in and of plugins): name for report and title	Felsorolja a kimutatásokat (beépítetteket és a bővítményekét): név a report számára és cím

@@ -646,13 +646,20 @@ impl App {
             }
             T::ReportBlocks => {
                 let reports = self.report_list("");
-                let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
+                let stale = self.session.outdated_blocks(&self.plugins);
+                let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
                 let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
                 match notice {
                     Some(Ok(msg)) => self.notify(&ctx, msg),
                     Some(Err(e)) => self.notify_error(&ctx, e),
                     None => {}
+                }
+                if let Some(Err(e)) = out.freeze.map(|(i, frozen)| self.freeze_report_block(i, frozen)) {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(Err(e)) = out.follow.map(|(i, auto)| self.follow_report_block(i, auto)) {
+                    self.notify_error(&ctx, e);
                 }
                 if out.generate_all {
                     self.generate_report_blocks(&ctx);

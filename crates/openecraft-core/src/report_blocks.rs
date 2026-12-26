@@ -592,6 +592,160 @@ fn block_groups(prj: &Project, an: &Analysis, b: &ReportBlock) -> Vec<String> {
     groups(&table, group_column(&table, form))
 }
 
+/// The hash of what block `b` shows of its report ([`ReportBlock::result`]): the filtered and sorted rows of its groups
+/// and the pages they take. None: the report is not there.
+fn result(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<String> {
+    let table = an.report(prj, b.kind).filter(|t| !t.failed)?;
+    let form = forms::report_form(prj, b.kind, &b.scheme);
+    let shown = scheme_table(&table, form);
+    let gc = group_column(&shown, form);
+    let rows: Vec<&Vec<String>> = shown.rows.iter().filter(|r| matches(&b.groups, r.get(gc).map(String::as_str).unwrap_or(""))).collect();
+    let content = serde_json::to_vec(&(b.kind.as_str(), &b.scheme, block_pages_of(prj, Some(&table), b), shown.header_keys(), rows)).ok()?;
+    Some(format!("{}:{}", openecraft_i18n::lang().code(), &blake3::hash(&content).to_hex()[..16]))
+}
+
+/// The report of block `b` changed since its pages were generated, by an analysis in the language of its hash. A block
+/// without a hash, or one that follows the project, only tells whether it has as many pages as its rows need. A
+/// frozen block is never out of date; none: the report is not there.
+fn out_of_date(prj: &Project, an: &Analysis, b: &ReportBlock) -> Option<bool> {
+    if b.frozen {
+        return Some(false);
+    }
+    let table = an.report(prj, b.kind).filter(|t| !t.failed)?;
+    let have = prj.pages.iter().filter(|p| p.report.as_ref().is_some_and(|r| r.is_of(&b.name))).count();
+    // Without the catalog of its language the texts of the report would be English: its hash tells nothing then.
+    let readable = b.result.split_once(':').and_then(|(code, _)| openecraft_i18n::Lang::from_code(code)).is_none_or(openecraft_i18n::loaded);
+    let changed = !b.auto && !b.result.is_empty() && readable && result(prj, an, b).is_some_and(|now| now != b.result);
+    Some(changed || have != block_pages_of(prj, Some(&table), b).len())
+}
+
+/// Whether each report block is out of date (derived, nothing is stored; none: its report is not there). `analyse`
+/// gives the analysis of `prj` with its reports; it runs once for each language the blocks were generated in, so that
+/// another language of the program is no change of a report.
+pub fn out_of_date_blocks(prj: &Project, mut analyse: impl FnMut() -> Analysis) -> Vec<Option<bool>> {
+    let lang_of = |b: &ReportBlock| b.result.split_once(':').filter(|_| !b.auto && !b.frozen).and_then(|(code, _)| openecraft_i18n::Lang::from_code(code)).unwrap_or_else(openecraft_i18n::lang);
+    let mut out = vec![None; prj.report_blocks.len()];
+    let mut done = Vec::new();
+    for lang in prj.report_blocks.iter().map(lang_of) {
+        if done.contains(&lang) {
+            continue;
+        }
+        done.push(lang);
+        openecraft_i18n::with_lang(lang, || {
+            let an = analyse();
+            for (state, b) in out.iter_mut().zip(&prj.report_blocks) {
+                if lang_of(b) == lang {
+                    *state = out_of_date(prj, &an, b);
+                }
+            }
+        });
+    }
+    out
+}
+
+/// The report pages with their places: what a generation changes.
+fn report_pages_now(prj: &Project) -> Vec<(usize, Page)> {
+    prj.pages.iter().enumerate().filter(|(_, p)| p.report.is_some()).map(|(i, p)| (i, p.clone())).collect()
+}
+
+/// The analysis of `prj` with the reports of `an`, with its 3D routing: `an` may hold an interim one
+/// ([`Analysis::routes_pending`]), whose rows are not to be kept.
+/// shortcut: built from nothing, also for a report without routes; hand over the queries of the session when it is felt.
+fn complete(prj: &Project, an: &Analysis) -> Analysis {
+    let mut now = Analysis::build(prj);
+    now.set_reports(an.reports().to_vec());
+    now
+}
+
+/// Keeps the hash of the report the pages of `blocks` were just generated from. Pages added or removed can change the
+/// reports themselves (a table of contents), so the hash is then of the project with them.
+fn keep_results(prj: &mut Project, an: &Analysis, blocks: &[usize], before: &[(usize, Page)]) {
+    let hashed: Vec<usize> = blocks.iter().copied().filter(|&i| !prj.report_blocks[i].auto).collect();
+    let rebuilt = (!hashed.is_empty() && report_pages_now(prj) != before).then(|| complete(prj, an));
+    let an = rebuilt.as_ref().unwrap_or(an);
+    for &i in blocks {
+        let b = &prj.report_blocks[i];
+        let now = if b.auto { Some(String::new()) } else { result(prj, an, b) };
+        if let Some(now) = now {
+            prj.report_blocks[i].result = now;
+        }
+    }
+}
+
+/// Generates the pages of a report block ([`generate_pages`]) and keeps the hash of its report, which tells later
+/// whether it is out of date. A frozen block is refused.
+pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize, String> {
+    let routed = an.routes_pending.then(|| complete(prj, an));
+    let an = routed.as_ref().unwrap_or(an);
+    let before = report_pages_now(prj);
+    let n = generate_pages(prj, an, block)?;
+    keep_results(prj, an, &[block], &before);
+    Ok(n)
+}
+
+/// Freezes report block `block` (its pages keep the content they show with `an`, the analysis of `prj`) or lets it
+/// follow the report again (its pages show the rows as they are now; it may be out of date).
+pub fn set_frozen(prj: &mut Project, an: &Analysis, block: usize, frozen: bool) -> Result<(), String> {
+    let b = prj.report_blocks.get(block).cloned().ok_or_else(|| tr_fmt!("No report block {}", block + 1))?;
+    if b.frozen == frozen {
+        return Ok(());
+    }
+    let mut routed = (frozen && an.routes_pending).then(|| complete(prj, an));
+    // A block that follows the project may have the pages of an interim routing.
+    if frozen && !fits(prj, routed.as_ref().unwrap_or(an), &b) {
+        generate_pages(prj, routed.as_ref().unwrap_or(an), block)?;
+        routed = Some(complete(prj, an));
+    }
+    let an = routed.as_ref().unwrap_or(an);
+    let own: Vec<usize> = (0..prj.pages.len()).filter(|&i| prj.pages[i].report.as_ref().is_some_and(|r| r.is_of(&b.name))).collect();
+    if let Some(&i) = own.iter().find(|&&i| prj.pages[i].locked) {
+        return Err(tr_fmt!("Page {} is locked", prj.pages[i].name));
+    }
+    if frozen && !available(prj, an, b.kind) {
+        return Err(tr_fmt!("The report of block {} is not available", b.name));
+    }
+    // All tables first: they are of the project as the analysis knows it.
+    let tables: Vec<Option<PageTable>> = own.iter().map(|&i| if frozen { page_table(prj, an, i).map(|t| fixed(prj, t)) } else { None }).collect();
+    for (&i, table) in own.iter().zip(tables) {
+        if let Some(r) = prj.pages[i].report.as_mut() {
+            r.held = table.is_some();
+            r.frozen = table;
+        }
+    }
+    prj.report_blocks[block].frozen = frozen;
+    Ok(())
+}
+
+/// The table as a fixed page keeps it: what the file does not hold left out, its rows leading to pages by their ids.
+fn fixed(prj: &Project, mut table: PageTable) -> PageTable {
+    table.links = table.targets.iter().map(|t| t.and_then(|(page, item)| Some([prj.pages.get(page)?.id, item]))).collect();
+    if table.links.iter().all(Option::is_none) {
+        table.links.clear();
+    }
+    table.targets.clear();
+    table.link_column = None;
+    table.device_links.clear();
+    table.mains.clear();
+    table.tag_pages.clear();
+    table
+}
+
+/// Removes report block `block`; the pages it generated stay as pages of their own, which no later block of the same
+/// name takes over.
+pub fn remove_block(prj: &mut Project, block: usize) {
+    let name = prj.report_blocks.remove(block).name;
+    if prj.report_blocks.iter().any(|b| b.name == name) {
+        return;
+    }
+    for r in prj.whole_pages_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.is_of(&name)) {
+        r.block.clear();
+        // Nothing could unfreeze a page the block froze: it is live from now on.
+        if std::mem::take(&mut r.held) {
+            r.frozen = None;
+        }
+    }
+}
+
 /// Generates the pages of a report block: the pages it generated before stay where they
 /// are in their section (also after the user moved them) with their names and views,
 /// pages no longer needed go, new ones come after the page before them in the block (of
@@ -599,9 +753,12 @@ fn block_groups(prj: &Project, an: &Analysis, b: &ReportBlock) -> Vec<String> {
 /// are kept in one section: the block's [`ReportBlock::section`], else the section of
 /// its first page (a first page moved into another section takes the others with it).
 /// Returns the number of pages.
-pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize, String> {
+fn generate_pages(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize, String> {
     let b = prj.report_blocks.get(block).cloned().ok_or_else(|| tr_fmt!("No report block {}", block + 1))?;
-    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == b.name);
+    if b.frozen {
+        return Err(tr_fmt!("Report block {} is frozen", b.name));
+    }
+    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.is_of(&b.name));
     if let Some(pg) = prj.pages.iter().find(|p| mine(p) && p.locked) {
         return Err(tr_fmt!("Page {} is locked", pg.name));
     }
@@ -696,12 +853,18 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
             sections::move_page_to(prj, i, s, before).map_err(|e| tr(e).to_string())?;
         }
     }
-    // The kept pages take the block's scheme and groups.
+    // The kept pages take the block's report, scheme and groups.
+    let kind = PageKind::Report(b.kind);
     let groups = if b.per_group { "" } else { &b.groups };
-    let other = |p: &&Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == b.name && (r.scheme != b.scheme || r.groups != groups));
-    for r in prj.pages.iter_mut().filter(other).filter_map(|p| p.report.as_mut()) {
+    let other = |p: &&Page| mine(p) && (p.kind != kind || p.report.as_ref().is_some_and(|r| r.scheme != b.scheme || r.groups != groups));
+    for p in prj.pages.iter_mut().filter(other) {
+        let Some(r) = p.report.as_mut() else { continue };
         r.scheme = b.scheme.clone();
         r.groups = groups.to_string();
+        if p.kind != kind {
+            p.kind = kind;
+            p.description = describe(&r.group);
+        }
     }
     // Pages that went take their PDM links with them.
     prj.integration.drop_deleted_pages(&prj.pages);
@@ -720,7 +883,7 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
     let mut n = 0;
     for i in 0..prj.report_blocks.len() {
         let b = prj.report_blocks[i].clone();
-        if !fits(prj, an, &b) && generate(prj, an, i).is_ok() {
+        if !fits(prj, an, &b) && generate_pages(prj, an, i).is_ok() {
             n += 1;
         }
     }
@@ -739,11 +902,11 @@ pub fn outdated(prj: &Project, an: &Analysis) -> bool {
 
 /// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
 fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
-    if !b.auto || !available(prj, an, b.kind) {
+    if !b.auto || b.frozen || !available(prj, an, b.kind) {
         return true;
     }
     let mut want = block_pages(prj, an, b);
-    let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.frozen.is_none() && r.block == b.name).map(|r| (r.group.clone(), r.first)).collect();
+    let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.is_of(&b.name)).map(|r| (r.group.clone(), r.first)).collect();
     want.sort();
     have.sort();
     want == have
@@ -778,9 +941,7 @@ pub fn continue_page(prj: &mut Project, an: &Analysis, page_i: usize, per_group:
     let pg = prj.pages.get(page_i).ok_or_else(|| tr_fmt!("No page {}", page_i + 1))?;
     let PageKind::Report(kind) = pg.kind else { return Err(tr_fmt!("Page {} is no report page", pg.name)) };
     let part = pg.report.clone().unwrap_or_default();
-    if part.frozen.is_some() {
-        return Err(tr_fmt!("Page {} is a fixed page output from another project", pg.name));
-    }
+    refuse_fixed(pg)?;
     if !part.block.is_empty() {
         if let Some(b) = prj.report_blocks.iter_mut().find(|b| b.name == part.block) {
             b.auto = true;
@@ -809,6 +970,7 @@ pub fn continue_page(prj: &mut Project, an: &Analysis, page_i: usize, per_group:
         section: 0,
         view: part.view.clone(),
         auto: true,
+        ..Default::default()
     };
     prj.report_blocks.push(block);
     if let Some(r) = prj.pages[page_i].report.as_mut() {
@@ -820,6 +982,15 @@ pub fn continue_page(prj: &mut Project, an: &Analysis, page_i: usize, per_group:
     Ok(name)
 }
 
+/// Refuses a page with fixed content, saying whose it is.
+pub fn refuse_fixed(page: &Page) -> Result<(), String> {
+    match &page.report {
+        Some(r) if r.held => Err(tr_fmt!("The report of page {} is frozen", page.name)),
+        Some(r) if r.frozen.is_some() => Err(tr_fmt!("Page {} is a fixed page output from another project", page.name)),
+        _ => Ok(()),
+    }
+}
+
 /// Renames a report block and its pages. Fails for empty names and names in use.
 pub fn rename_block(prj: &mut Project, old: &str, new: &str) -> bool {
     let new = new.trim();
@@ -828,21 +999,24 @@ pub fn rename_block(prj: &mut Project, old: &str, new: &str) -> bool {
     }
     let Some(b) = prj.report_blocks.iter_mut().find(|b| b.name == old) else { return false };
     b.name = new.to_string();
-    for r in prj.whole_pages_mut_if(|p| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == old)).filter_map(|p| p.report.as_mut()) {
+    for r in prj.whole_pages_mut_if(|p| p.report.as_ref().is_some_and(|r| r.is_of(old))).filter_map(|p| p.report.as_mut()) {
         r.block = new.to_string();
     }
     true
 }
 
-/// Generates all report blocks with the reports of a registry (built-in and of plugins).
+/// Generates all report blocks but the frozen ones with the reports of a registry (built-in and of plugins).
 pub fn generate_all_with(prj: &mut Project, reports: Vec<crate::ext::Report>) -> Result<usize, String> {
     let mut an = Analysis::build(prj);
     an.set_reports(reports);
-    tables_first(prj, &an, |_| true);
+    tables_first(prj, &an, |b| !b.frozen);
+    let live: Vec<usize> = (0..prj.report_blocks.len()).filter(|&i| !prj.report_blocks[i].frozen).collect();
+    let before = report_pages_now(prj);
     let mut n = 0;
-    for i in 0..prj.report_blocks.len() {
-        n += generate(prj, &an, i)?;
+    for &i in &live {
+        n += generate_pages(prj, &an, i)?;
     }
+    keep_results(prj, &an, &live, &before);
     Ok(n)
 }
 
@@ -856,10 +1030,14 @@ pub fn report_pages(prj: &Project, block: Option<&str>) -> Vec<usize> {
 
 /// Outputs report pages of `src` into `target` as fixed pages (they keep their
 /// content when the target is changed). Pages output from the same project before
-/// are replaced. Returns the number of pages.
+/// are replaced; those of a project without a name are not known again and stay.
+/// Returns the number of pages.
 pub fn output_to_project(src: &Project, an: &Analysis, pages: &[usize], target: &mut Project) -> Result<usize, String> {
+    let routed = an.routes_pending.then(|| complete(src, an));
+    let an = routed.as_ref().unwrap_or(an);
     let source = src.info.name.clone();
-    let from_here = |p: &Page| p.report.as_ref().and_then(|r| r.frozen.as_ref()).is_some_and(|f| f.source == source);
+    // Without a source are also the pages of the target's own frozen blocks and copies of them.
+    let from_here = |p: &Page| !source.is_empty() && p.report.as_ref().and_then(|r| r.frozen.as_ref()).is_some_and(|f| f.source == source);
     let (at, mut names) = take_pages(target, from_here)?;
     target.fix_next_id();
     let mut n = 0;
@@ -945,6 +1123,8 @@ pub struct Generated {
     pub blocks: Vec<(String, usize)>,
     /// The blocks of a report the analysis does not know (a plugin's) or that failed: their pages stay.
     pub skipped: Vec<String>,
+    /// The frozen blocks: their pages stay.
+    pub frozen: Vec<String>,
 }
 
 /// The names of the report blocks at and below `level`; a level without any is refused.
@@ -967,17 +1147,27 @@ pub fn generate_at(prj: &mut Project, an: &Analysis, level: &BlockLevel) -> Resu
 
 /// Generates the pages of the report blocks named `names` again (as [`generate_at`]).
 pub fn generate_blocks(prj: &mut Project, an: &Analysis, names: &[String]) -> Result<Generated, String> {
+    let routed = an.routes_pending.then(|| complete(prj, an));
+    let an = routed.as_ref().unwrap_or(an);
     tables_first(prj, an, |b| names.contains(&b.name));
     let mut out = Generated::default();
+    let before = report_pages_now(prj);
+    let mut made = Vec::new();
     for name in names {
         let Some(i) = prj.report_blocks.iter().position(|b| &b.name == name) else { continue };
+        if prj.report_blocks[i].frozen {
+            out.frozen.push(name.clone());
+            continue;
+        }
         if !available(prj, an, prj.report_blocks[i].kind) {
             out.skipped.push(name.clone());
             continue;
         }
-        let n = generate(prj, an, i)?;
+        let n = generate_pages(prj, an, i)?;
         out.blocks.push((name.clone(), n));
+        made.push(i);
     }
+    keep_results(prj, an, &made, &before);
     Ok(out)
 }
 
@@ -993,7 +1183,7 @@ pub fn delete_at(prj: &mut Project, level: &BlockLevel) -> Result<(Vec<String>, 
 /// Deletes the report blocks named `names` with the pages they generated (as [`delete_at`]).
 pub fn delete_blocks(prj: &mut Project, names: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
     let names: Vec<String> = names.iter().filter(|n| prj.report_blocks.iter().any(|b| &b.name == *n)).cloned().collect();
-    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && !r.block.is_empty() && names.contains(&r.block));
+    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| names.iter().any(|n| r.is_of(n)));
     if !prj.pages.is_empty() && prj.pages.iter().all(mine) {
         return Err(tr("The last page cannot be deleted").into());
     }

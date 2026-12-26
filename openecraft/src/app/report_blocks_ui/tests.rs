@@ -14,7 +14,7 @@ fn the_pane_lists_blocks_without_writing() {
     let mut out = ReportBlocksOut::default();
     let ctx = egui::Context::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        out = report_blocks_pane(&mut session, &mut st, &[], ui);
+        out = report_blocks_pane(&mut session, &mut st, &[], &[], ui);
     })
     .drop_without_applying_deltas();
     assert!(out.notice.is_none() && !out.generate_all && !out.output_target);
@@ -156,7 +156,7 @@ fn drawing_the_pane_twice_writes_nothing() {
     for _ in 0..2 {
         let mut out = ReportBlocksOut::default();
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-            out = report_blocks_pane(&mut session, &mut st, &[], ui);
+            out = report_blocks_pane(&mut session, &mut st, &[], &[], ui);
         })
         .drop_without_applying_deltas();
         assert!(out.notice.is_none());
@@ -244,7 +244,7 @@ fn a_rename_after_typing_commits_the_typing_first() {
 fn frame(session: &mut Session, st: &mut ReportBlocksUi) {
     let ctx = egui::Context::default();
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-        report_blocks_pane(session, st, &[], ui);
+        report_blocks_pane(session, st, &[], &[], ui);
     })
     .drop_without_applying_deltas();
 }
@@ -347,7 +347,7 @@ fn the_pane_draws_the_tree_of_levels_without_writing() {
     for _ in 0..2 {
         let mut out = ReportBlocksOut::default();
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
-            out = report_blocks_pane(&mut session, &mut st, &[], ui);
+            out = report_blocks_pane(&mut session, &mut st, &[], &[], ui);
         })
         .drop_without_applying_deltas();
         assert!(out.notice.is_none() && out.generate_level.is_none());
@@ -398,9 +398,78 @@ fn the_buttons_of_a_level_act_on_the_blocks_shown_below_it_only() {
 
 #[test]
 fn the_notice_of_a_level_names_the_blocks_it_skipped() {
-    let done = report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: vec!["Lamps".into()] };
+    let done = report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: vec!["Lamps".into()], ..Default::default() };
     let notice = level_notice("=A1", &done);
     assert!(notice.contains("=A1") && notice.contains('3') && notice.contains("Lamps"), "{notice}");
-    let all = level_notice("=A1", &report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: Vec::new() });
+    let all = level_notice("=A1", &report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: Vec::new(), ..Default::default() });
     assert!(!all.contains("Lamps") && all.contains('3'));
+}
+
+/// The blocks out of date once the analysis of the project as it is now is there, 3D routing included.
+fn outdated(session: &mut Session, plugins: &openecraft_api::Plugins) -> Vec<bool> {
+    for _ in 0..3000 {
+        session.refresh(plugins, false);
+        session.opening_shown();
+        if session.analysis.id != 0 && session.analysis_current() && !session.analysis.routes_pending {
+            return session.outdated_blocks(plugins);
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    panic!("no analysis");
+}
+
+#[test]
+fn the_session_tells_which_blocks_are_out_of_date() {
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = with_two_blocks();
+    assert_eq!(outdated(&mut session, &plugins), [true, true], "never generated");
+    generate_all(&mut session).unwrap();
+    assert_eq!(outdated(&mut session, &plugins), [false, false]);
+    // A device gone: the device list is out of date, asking writes nothing.
+    let page = session.prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    session.edit(Origin::Editor, "delete", |prj| prj.pages[page].symbols.retain(|s| s.tag != "-K1"));
+    assert!(outdated(&mut session, &plugins)[0]);
+    let (before, rev) = (project(&session), session.history.rev);
+    assert!(session.outdated_blocks(&plugins)[0]);
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+    generate_all(&mut session).unwrap();
+    assert_eq!(outdated(&mut session, &plugins), [false, false]);
+    session.undo();
+    assert!(outdated(&mut session, &plugins)[0], "the hash is taken back with the pages");
+}
+
+#[test]
+fn freezing_a_block_is_one_step() {
+    let mut session = with_two_blocks();
+    generate_all(&mut session).unwrap();
+    let analysis = openecraft_analysis::checked_analysis(&session.prj);
+    one_step(&mut session, "set_report_block", |s| freeze_block(s, &analysis, 0, "Devices", true)).unwrap();
+    assert!(session.prj.report_blocks[0].frozen);
+    assert!(freeze_block(&mut session, &analysis, 0, "Strips", true).is_err(), "another block at the row");
+    // Generating all leaves it alone, removing its level takes its pages.
+    let held: Vec<_> = report_blocks::report_pages(&session.prj, Some("Devices")).iter().map(|&i| session.prj.pages[i].clone()).collect();
+    generate_all(&mut session).unwrap();
+    assert!(held.iter().all(|p| session.prj.pages.iter().any(|q| q == p)));
+    report_blocks_step(&mut session, Step::DeleteLevel(LevelBlocks { designation: String::new(), names: vec!["Devices".into()] })).unwrap();
+    assert!(report_blocks::report_pages(&session.prj, Some("Devices")).is_empty());
+}
+
+#[test]
+fn a_block_that_stops_following_the_project_is_told_out_of_date() {
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = with_two_blocks();
+    generate_all(&mut session).unwrap();
+    let analysis = openecraft_analysis::checked_analysis(&session.prj);
+    one_step(&mut session, "set_report_block_pages", |s| follow_block(s, &analysis, 0, "Devices", true)).unwrap();
+    let rename = |session: &mut Session, from: &str, to: &str| {
+        session.edit(Origin::Editor, "rename", |prj| prj.pages.iter_mut().flat_map(|p| &mut p.symbols).filter(|s| s.tag == from).for_each(|s| s.tag = to.into()));
+    };
+    // The rows change, not their number: a block that follows is up to date, also when it stops.
+    rename(&mut session, "-K1", "-K91");
+    assert!(!outdated(&mut session, &plugins)[0]);
+    let analysis = openecraft_analysis::checked_analysis(&session.prj);
+    one_step(&mut session, "set_report_block_pages", |s| follow_block(s, &analysis, 0, "Devices", false)).unwrap();
+    assert!(!outdated(&mut session, &plugins)[0]);
+    rename(&mut session, "-K91", "-K92");
+    assert!(outdated(&mut session, &plugins)[0]);
 }

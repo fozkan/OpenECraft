@@ -662,7 +662,6 @@ Page templates	Seitenvorlagen	Modèles de page	Plantillas de página
 Page to put it under	Seite, unter die sie gelegt wird	Page sous laquelle le placer	Página bajo la que se coloca
 Page type	Seitentyp	Type de page	Tipo de página
 Page {}	Seite {}	Page {}	Página {}
-Page {} is a fixed page output from another project	Seite {} ist eine feste Seite aus einem anderen Projekt	La page {} est une page figée issue d'un autre projet	La página {} es una página fija de otro proyecto
 Page {} is no report page	Seite {} ist keine Berichtsseite	La page {} n'est pas une page de rapport	La página {} no es una página de informe
 Page {} of {}	Seite {} von {}	Page {} sur {}	Página {} de {}
 Page {}: {}	Seite {}: {}	Page {} : {}	Página {}: {}

@@ -19,9 +19,12 @@ pub struct ReportPart {
     pub group: Option<String>,
     /// First row shown.
     pub first: usize,
-    /// Fixed content output from another project.
+    /// Fixed content: output from another project, or of the block of the page when that is frozen (`held`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub frozen: Option<PageTable>,
+    /// `frozen` holds what the page showed when its block ([`ReportBlock::frozen`]) was frozen.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub held: bool,
     /// Only the groups matching these patterns (`-X*`, several separated by `,`); empty:
     /// all (a page of a report block shows the groups of the block).
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -29,6 +32,13 @@ pub struct ReportPart {
     /// How the page shows the rows.
     #[serde(skip_serializing_if = "ReportView::is_default")]
     pub view: ReportView,
+}
+
+impl ReportPart {
+    /// The page belongs to the report block `name`: not a page the user made nor one output from another project.
+    pub fn is_of(&self, name: &str) -> bool {
+        !name.is_empty() && self.block == name && (self.held || self.frozen.is_none())
+    }
 }
 
 /// How a report page shows the rows of its report: the columns it hides, the aspects
@@ -184,6 +194,13 @@ pub struct ReportBlock {
     /// (pages added or removed as the rows grow or shrink).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub auto: bool,
+    /// Not generated again: its pages keep the content they had when it was frozen ([`ReportPart::held`]).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub frozen: bool,
+    /// The report the pages were last generated from, as `language:hash` (the rows are texts of a language); empty: not
+    /// known (never generated, by an older version, or a block that follows the project). Derived, so it raises no file format.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub result: String,
 }
 
 impl Default for ReportBlock {
@@ -199,6 +216,8 @@ impl Default for ReportBlock {
             section: 0,
             view: Default::default(),
             auto: false,
+            frozen: false,
+            result: String::new(),
         }
     }
 }

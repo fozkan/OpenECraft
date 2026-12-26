@@ -134,6 +134,18 @@ d'annulation. Le volet *Blocs de rapports* montre le même arbre, un bloc avec l
 de ses pages et de ses pages figées, et chaque niveau a des boutons pour générer à
 nouveau ses blocs et pour les supprimer.
 
+**Périmé et figé** : un bloc de rapports garde une empreinte du rapport dont ses pages ont
+été générées. Quand le rapport a changé depuis, le volet montre le bloc comme *Périmé*, et
+`list_report_blocks` et `list_report_tree` comme `out_of_date`, jusqu'à ce qu'il soit généré
+à nouveau (`null` : son rapport n'est pas disponible). La génération est une étape
+d'annulation : les pages qui conviennent encore gardent leur identité, leur nom et leur
+place, d'autres sont ajoutées ou retirées, et un rapport inchangé ne donne aucune étape. Les
+pages dessinent les lignes dans leur état actuel même quand le bloc est périmé ; seuls les
+sauts de page sont les anciens. *Figé* (`set_report_block name= frozen=true`) garde les pages
+d'un bloc telles qu'elles sont maintenant : elles ne changent plus avec le projet et aucune
+commande ne les génère à nouveau, jusqu'à ce que le bloc soit libéré. Un bloc qui suit le
+projet n'est périmé que si ses pages ne peuvent pas suivre.
+
 ## Formulaires
 
 Les cartouches sont des listes de lignes, de rectangles, de textes avec des espaces

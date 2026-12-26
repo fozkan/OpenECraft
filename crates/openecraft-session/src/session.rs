@@ -18,6 +18,7 @@ use openecraft_core::index::Index;
 use openecraft_core::report_queries::Area;
 use openecraft_core::ext::CheckQueries;
 use openecraft_core::model::{Page, PageGraphics, PageKind, Project, ReportId};
+use openecraft_core::report_blocks::ReportBlock;
 use openecraft_core::table::Table;
 use openecraft_core::working_copy;
 use crate::copies::{self, CopyNotice};
@@ -633,6 +634,16 @@ struct Reports {
     failed: HashSet<(ReportId, u64)>,
     /// The reports a job found nothing to make for (the registry does not have them): not asked again for that analysis.
     absent: HashSet<(ReportId, u64)>,
+    outdated: OutdatedBlocks,
+}
+
+/// Which report blocks were out of date ([`Session::outdated_blocks`]).
+#[derive(Default)]
+struct OutdatedBlocks {
+    /// The analysis (its `id`) the states are of, or are being made for.
+    of: u64,
+    states: Vec<(ReportBlock, Option<bool>)>,
+    jobs: Slots<(), Vec<(ReportBlock, Option<bool>)>>,
 }
 
 /// Stops the build of the analysis at its next step (a panic that is not one: it carries no message).
@@ -2606,6 +2617,37 @@ impl Session {
             st.running.insert(id, an);
         }
         earlier.map(|(_, t)| t)
+    }
+
+    /// Whether each report block is out of date (`report_blocks::out_of_date_blocks`), derived once for each analysis
+    /// shown, beside the window where there is a runner: a block changed since, or not looked at yet, is not.
+    pub fn outdated_blocks(&self, plugins: &Plugins) -> Vec<bool> {
+        let blocks = &self.prj.report_blocks;
+        let Ok(mut st) = self.reports.lock() else { return Vec::new() };
+        let st = &mut st.outdated;
+        for (_, outcome) in st.jobs.finished() {
+            if let Outcome::Done(states) = outcome {
+                st.states = states;
+            }
+        }
+        let an = self.analysis.id;
+        // An interim 3D routing gives lengths no report was generated with.
+        let ready = an != 0 && st.of != an && self.analysis_current() && self.rebuilding.is_empty() && !self.analysis.routes_pending;
+        if ready && blocks.iter().any(|b| !b.frozen) {
+            st.of = an;
+            let (prj, mut queries, list) = (self.prj.clone(), self.cache.clone(), plugins.report_list());
+            queries.set_changes(openecraft_core::changes::ChangeSet::default());
+            let lang = openecraft_i18n::lang();
+            let mut find = move || {
+                let states = openecraft_i18n::with_lang(lang, || openecraft_core::report_blocks::out_of_date_blocks(&prj, || analyse(&prj, &mut queries, None, list.of(&prj), |_, _, _| Vec::new(), &|_| {})));
+                prj.report_blocks.iter().cloned().zip(states).collect::<Vec<_>>()
+            };
+            match &self.runner {
+                Some(runner) => st.jobs.start(runner, (), openecraft_i18n::tr("Report blocks"), move |_: &Ctx| find()),
+                None => st.states = find(),
+            }
+        }
+        blocks.iter().map(|b| st.states.iter().any(|(of, stale)| of == b && *stale == Some(true))).collect()
     }
 
     /// [`Session::report`] gave `None` because the table is still being made (not because there is none).

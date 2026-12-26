@@ -135,6 +135,18 @@ Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo
 un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
 para generar de nuevo sus bloques y para eliminarlos.
 
+**Desactualizado y congelado**: un bloque de informes guarda un hash del informe del que se
+generaron sus páginas. Si el informe ha cambiado desde entonces, el panel muestra el bloque
+como *Desactualizado*, y `list_report_blocks` y `list_report_tree` como `out_of_date`, hasta
+que se genere de nuevo (`null`: su informe no está disponible). Generar es un paso de
+deshacer: las páginas que aún encajan conservan su identidad, nombre y lugar, otras se añaden
+o se quitan, y un informe sin cambios no da ningún paso. Las páginas dibujan las filas en su
+estado actual también cuando el bloque está desactualizado; solo los saltos de página son los
+antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las páginas de un bloque
+como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
+el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
+páginas no pueden seguirlo.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición

@@ -136,6 +136,19 @@ Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl 
 Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
 erzeugen und um sie zu löschen.
 
+**Veraltet und eingefroren**: Ein Auswertungsblock merkt sich einen Hash der Auswertung, aus
+der seine Seiten erzeugt wurden. Hat sich die Auswertung seitdem geändert, zeigt der
+Bereich den Block als *Veraltet* und `list_report_blocks` und `list_report_tree` als
+`out_of_date`, bis er neu erzeugt wird (`null`: die Auswertung ist nicht verfügbar). Das
+Erzeugen ist ein Rückgängig-Schritt: Seiten, die noch passen, behalten Identität, Namen und
+Platz, andere kommen hinzu oder entfallen, und eine unveränderte Auswertung ergibt keinen
+Schritt. Die Seiten zeichnen die Zeilen auch dann in ihrem jetzigen Stand, wenn der Block
+veraltet ist; nur die Seitenumbrüche sind die alten. *Eingefroren*
+(`set_report_block name= frozen=true`) hält die Seiten eines Blocks fest, wie sie jetzt sind:
+Sie ändern sich nicht mehr mit dem Projekt, und kein Befehl erzeugt sie neu, bis der Block
+wieder freigegeben wird. Ein Block, der dem Projekt folgt, ist nur veraltet, wenn seine
+Seiten nicht folgen können.
+
 ## Formulare
 
 Schriftfelder sind Listen aus Linien, Rechtecken, Texten mit Platzhaltern

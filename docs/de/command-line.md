@@ -864,6 +864,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `--location CAB1` grenzt die Ebene ein, und die anderen Blöcke und festen Seiten
   bleiben, wie sie sind; `delete_report_level` löscht die Blöcke einer Ebene mit den
   Seiten, die sie erzeugt haben. Jeder Befehl ist ein Rückgängig-Schritt.
+  `list_report_blocks` und `list_report_tree` sagen, welche Blöcke veraltet sind
+  (`out_of_date`); `set_report_block --frozen true` hält die Seiten eines Blocks fest.
 
 Der MCP-Server ist `openecraft-cli` der Pakete: unter Windows die Setup-Komponente
 *Kommandozeile und MCP-Server* (Installationsart *Vollständige Installation*, nicht Teil

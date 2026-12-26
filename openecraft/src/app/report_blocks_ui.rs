@@ -7,6 +7,21 @@ pub(crate) use openecraft_panes::app::report_blocks_ui::*;
 impl App {
     /// Generates the pages of block `i` from the analysis of the project as it is now.
     pub(super) fn generate_report_block(&mut self, i: usize) -> Result<String, String> {
+        self.on_report_block(i, generate_block).map(|(name, n)| tr_fmt!("Report block {}: {} pages generated", name, n))
+    }
+
+    /// Freezes block `i` with what its pages show now, or lets it follow its report again.
+    pub(super) fn freeze_report_block(&mut self, i: usize, frozen: bool) -> Result<(), String> {
+        self.on_report_block(i, |session, analysis, i, name| freeze_block(session, analysis, i, name, frozen)).map(drop)
+    }
+
+    /// Lets block `i` follow the project or not any more.
+    pub(super) fn follow_report_block(&mut self, i: usize, auto: bool) -> Result<(), String> {
+        self.on_report_block(i, |session, analysis, i, name| follow_block(session, analysis, i, name, auto)).map(drop)
+    }
+
+    /// Runs `f` on block `i` with the analysis of the project as it is now; gives the name of the block too.
+    fn on_report_block<R>(&mut self, i: usize, f: impl FnOnce(&mut crate::session::Session, &openecraft_core::analysis::Analysis, usize, &str) -> Result<R, String>) -> Result<(String, R), String> {
         let Some(name) = self.session.prj.report_blocks.get(i).map(|b| b.name.clone()) else { return Err(tr_fmt!("No report block {}", i + 1)) };
         // Typing in the block settings still open is a step of its own, not part of the generation.
         if self.session.has_open_ops() {
@@ -15,9 +30,9 @@ impl App {
         self.session.analysis_now(&self.plugins);
         // The analysis is only read; it is moved out while the session commits.
         let analysis = std::mem::take(&mut self.session.analysis);
-        let result = generate_block(&mut self.session, &analysis, i, &name);
+        let result = f(&mut self.session, &analysis, i, &name);
         self.session.analysis = analysis;
-        result.map(|n| tr_fmt!("Report block {}: {} pages generated", name, n))
+        result.map(|r| (name, r))
     }
 
     /// Generates the pages of the report blocks at and below `level` from the analysis of the project as it is now.

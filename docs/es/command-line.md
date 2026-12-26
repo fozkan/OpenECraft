@@ -840,6 +840,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   no `=A10`), `--location CAB1` acota el nivel, y los demás bloques y las páginas
   fijas se quedan como están; `delete_report_level` elimina los bloques de un nivel con
   las páginas que generaron. Cada uno es un paso de deshacer.
+  `list_report_blocks` y `list_report_tree` dicen qué bloques están desactualizados
+  (`out_of_date`); `set_report_block --frozen true` congela las páginas de un bloque.
 
 El servidor MCP es el `openecraft-cli` de los paquetes: en Windows el componente del
 instalador *Línea de comandos y servidor MCP para agentes de IA* (tipo de instalación
