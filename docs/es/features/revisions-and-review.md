@@ -160,11 +160,78 @@ proyecto o un proyecto dividido: su rama, cuántos commits va por delante y por 
 último fetch), una fusión o un rebase en curso, y los cambios desde el último commit por página y objeto en lugar de
 archivos. Un clic en un objeto lleva a él, un clic en sus propiedades cambiadas muestra los valores anteriores y nuevos en
 la comparación, y *Comparar con el último commit* los muestra todos allí. El panel vuelve a leer el estado tras cada
-escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Solo lee: haga commit, pull y push con git
-mismo.
+escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada.
 
-El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Para un proyecto que no está en ningún
-repositorio nombra los dos comandos que crean uno. Los programas que nombran los ajustes del propio repositorio nunca se
-ejecutan, porque una carpeta de otra persona puede traerlos: donde git necesitaría uno para leer los cambios (un filtro),
-el panel lista esos ajustes en lugar del estado. El mismo estado para scripts y agentes de IA: `git_status`
+*Imágenes de páginas* en el panel compara dos commits o ramas: elija o escriba las dos revisiones en *Antes* y *Después* y
+haga clic en *Comparar*. La lista nombra las páginas que se ven distintas, también por el cambio de un aparato o de un
+cajetín, y las nuevas y las eliminadas. Un clic en una la muestra antes y después, lado a lado: la rueda del ratón amplía y
+arrastrar mueve las dos imágenes a la vez. Los dos estados se comparan tal como están en los commits, sin los cambios que
+no están en ninguno. *Cancelar* termina una comparación larga.
+
+*Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
+del proyecto donde no lo hay y registra en él lo que OpenECraft necesita: el controlador de fusión, las rutas largas en
+Windows, un hook que comprueba cada fusión (`post-merge`) y otro que escribe los últimos cambios del editor en los archivos
+antes de un commit (`pre-commit`). Un hook ya presente se conserva, y el panel muestra la línea que añadirle. Con la
+casilla del workflow de GitHub escribe también `.github/workflows/openecraft.yml`, que comprueba el proyecto en cada pull
+request. No se hace ningún commit, y ejecutarlo de nuevo no cambia nada.
+
+*Hacer commit* en el panel (o *Commit en git* junto a *Git*) hace un commit de los cambios del proyecto con un mensaje
+propuesto a partir de ellos, que puede cambiar. Los archivos que no son del proyecto tienen una casilla en la lista y solo
+entran en el commit si está marcada; `.gitattributes`, `.gitignore` y el workflow lo están desde el principio. Lo que se
+preparó con git y no está marcado sigue preparado. Primero se escriben en los archivos los últimos cambios del editor, y los
+archivos se comprueban como con `check_files`: uno dañado impide el commit. Cuando un hook lo rechaza, se muestra su mensaje y
+no se pierde nada. Mientras tanto puede seguir trabajando; lo que cambie entonces queda para el siguiente commit. *Cancelar*
+detiene un hook que no termina. Cuando git todavía no conoce un nombre y un correo electrónico, el panel los pide y los guarda
+en los ajustes de este repositorio. Durante una fusión o un rebase, y sin rama, el panel no hace ningún commit y dice por
+qué. No se envía nada.
+
+*Fetch*, *Pull* y *Push* en el panel (o *Pull y push* junto a *Git*) intercambian los commits de la rama con su remoto. *Fetch*
+no cambia ningún archivo: después el panel indica cuánto está por detrás la rama. *Pull* fusiona los commits de la rama upstream
+y nunca hace rebase; haga primero el commit de sus cambios, porque un pull con cambios sin commit se rechaza. Cuando ambos lados
+tienen commits, el panel los comprueba primero como `merge_check` y muestra lo que cambiaron ambos: siga con *Fusionar de todos
+modos* o deje todo como está con *Cancelar*. Cuando dos copias de trabajo usan un mismo número de cliente, *Dar un número nuevo a
+esta copia de trabajo* lo arregla; haga el commit y repita el pull. Siga trabajando durante un pull: sus cambios se vuelven a
+hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cuando el remoto tiene alguno que le falta, el panel
+ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
+en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
+servidor que no responde.
+
+Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
+se conservan sin escribirse en los archivos. Para cada valor que cambiaron los dos lados muestra el objeto, la propiedad, el
+valor anterior y los de las dos ramas: elija un lado para cada uno y *Terminar la fusión* escribe los archivos, comprueba el proyecto
+y hace el commit. Lo que cambió un solo lado se fusiona sin preguntar. Con una página o un objeto que un lado eliminó y el otro cambió,
+usted elige si se queda: sus valores de propiedades, los datos de su dispositivo y su estructura vuelven con él. Cuando los dos lados dieron una designación o un número a objetos distintos, el panel muestra primero en qué
+se convierte cada uno o por qué se queda. Un archivo que no es del proyecto se deja a git (`git add`) y hay que resolverlo
+primero; los lados elegidos se conservan. Un hook que rechaza el commit no cambia nada, y su elección se conserva. *Deshacer la fusión* deja los archivos y la rama
+como antes, también después de elegir; o termine la fusión con git, y sus cambios van en el siguiente commit. Un proyecto que abra
+durante una fusión también retiene sus cambios, pero uno con marcas de conflicto de git en sus archivos no se abre: deshaga esa fusión
+con `git merge --abort`. Una fusión iniciada fuera del panel con el proyecto abierto no retiene nada. Un rebase o un cherry-pick se deja
+a git. El pull de un proyecto dividido se hace igual; cuando otro programa tiene abierta la carpeta del proyecto, haga el pull allí.
+Un pull que cambia archivos de otro proyecto abierto en el editor se rechaza: cierre primero ese proyecto.
+
+*Ramas del repositorio* en el panel (o *Ramas de git* junto a *Git*) lista las ramas de git. *Crear rama* crea una a partir del
+commit actual y se lleva sus cambios. *Cambiar a ella* muestra el proyecto tal como lo tiene la otra rama, con los pasos de
+deshacer de esa rama. Haga primero el commit de sus cambios: con cambios sin commit, el cambio de rama se rechaza y ofrece
+*Primero hacer commit*. Una rama que solo tiene el remoto se crea en este equipo; una activa en otro árbol de trabajo se queda
+allí. Lo que edite mientras git trabaja se vuelve a hacer sobre la nueva rama. El cambio también se rechaza cuando la otra rama no
+tiene el proyecto en el mismo lugar, cuando cambia archivos de otro proyecto abierto en el editor, o mientras otro programa trabaja en el proyecto. *Eliminar* solo quita una rama cuyos commits
+están fusionados y deja la del remoto.
+
+*Árboles de trabajo para agentes* en el panel da a un agente de IA una rama en una carpeta propia, mientras su proyecto sigue
+abierto como está. *Crear árbol de trabajo* crea la rama a partir del commit actual en una carpeta nueva junto al repositorio; los
+cambios sin commit se quedan con usted. *Copiar la carpeta* copia la carpeta del proyecto que está allí: désela al servidor MCP del
+agente como `OPENECRAFT_MCP_ROOT` ([línea de comandos](../command-line.md)). Cada árbol de trabajo crea sus objetos con un número de
+cliente propio, así que nada se numera dos veces cuando se fusiona la rama. *Quitar* borra la carpeta y conserva la rama, y se
+rechaza mientras la carpeta tenga cambios sin commit, ediciones no escritas en sus archivos, archivos que git ignora o un programa
+que tenga abierto el proyecto. Un proyecto dividido no tiene bloqueo: no se puede saber si otro programa tiene uno abierto
+allí; ciérrelo allí primero.
+
+El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
+nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
+los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
+También se lista un remoto en una carpeta, aunque sea compartida: git ejecuta sus hooks en su equipo.
+*Permitir estos programas* se recuerda en este equipo para este repositorio, y se le pregunta de nuevo cuando cambian.
+Cuando los hooks están entre los archivos del repositorio y un pull trae otros, el panel pregunta antes de que se ejecute
+alguno, y no trae nada hasta que usted los permita.
+El mismo estado para scripts y agentes de IA: `git_status`
 ([línea de comandos](../command-line.md)).

@@ -6,22 +6,19 @@ use super::management::write;
 use super::{optional, param, Args, Kind, Tool};
 use crate::mcp::resolve;
 use crate::session::Session;
-use openecraft_core::analysis::Analysis;
 use openecraft_core::document::base64_encode;
 use openecraft_core::fsys::{display_path, FileSystem, Native};
 use openecraft_core::model::Project;
 use openecraft_core::plotstyle::OutputMode;
 use openecraft_core::store::{is_split_index, layout};
 use openecraft_core::structure::page_full_name;
-use openecraft_core::svg::page_svg_with;
-use openecraft_core::translation::with_language;
 use openecraft_core::xml::esc;
 use openecraft_formats::page_image;
-use openecraft_git::{commit_of, project_at, repository_git};
+use openecraft_git::pages::{compare, Drawn};
+use openecraft_git::setup::{self, WorkflowState};
+use openecraft_git::{commit_of, project_at};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
-use std::collections::HashMap;
-use std::io::ErrorKind;
 use std::path::Path;
 
 pub static TOOLS: &[Tool] = &[Tool {
@@ -35,60 +32,23 @@ pub static TOOLS: &[Tool] = &[Tool {
     run: changed_pages,
 }];
 
-/// The workflow in a project's repository, below its top folder.
-const WORKFLOW_FILE: &str = ".github/workflows/openecraft.yml";
-
 /// Most pages `changes.md` names: a comment of GitHub takes 65,536 characters.
 const NAMED: usize = 100;
 
-/// The workflow template for the project `project` (its manifest or index, from the top folder of the repository),
-/// checked with the release of this program.
-fn workflow(project: &str) -> String {
-    // Text for GitHub's expressions, then for a quoted text of YAML.
-    let project = project.replace("${{", "${{ '${{' }}").replace('\'', "''");
-    include_str!("../../templates/project-check.yml").replace("\r\n", "\n").replace("@VERSION@", env!("CARGO_PKG_VERSION")).replace("@PROJECT@", &project)
-}
-
 /// Writes the workflow for the project in `dir` unless its repository has one: what became of it.
 pub(super) fn write_workflow(dir: &Path, root: Option<&Path>) -> Result<Value, String> {
-    // Resolved: the runner tells the case of letters apart.
     let on = OnDisk::named(dir)?;
-    let ask = |what: &str| match repository_git(&on.dir, &["rev-parse", what])? {
-        (true, said) => Ok(said),
-        (false, said) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
-    };
-    let file = resolve(&Path::new(&ask("--show-toplevel")?).join(WORKFLOW_FILE));
+    let file = setup::workflow_file(&on.dir)?;
     let shown = display_path(&file);
     if let Some(root) = root.filter(|root| !file.starts_with(resolve(root))) {
         return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{shown} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", root.display())));
     }
-    let text = workflow(&format!("./{}{}", ask("--show-prefix")?, on.opener.file_name().unwrap_or_default().to_string_lossy()));
-    let failed = |e: std::io::Error| tr_fmt!("Cannot write {}: {}", shown, openecraft_i18n::io_error(&e));
-    if let Some(folder) = file.parent() {
-        Native.create_dir_all(folder).map_err(failed)?;
+    let state = setup::write_workflow(&on.dir, &on.opener.file_name().unwrap_or_default().to_string_lossy())?;
+    let mut out = json!({ "file": shown, "written": state == WorkflowState::Written });
+    if state == (WorkflowState::Kept { same: false }) {
+        out["note"] = tr("The workflow differs from the template of this version and was kept: remove the file and run this again for a new one").into();
     }
-    match Native.create_new(&file, text.as_bytes()) {
-        Ok(()) => Ok(json!({ "file": shown, "written": true })),
-        Err(e) if e.kind() == ErrorKind::AlreadyExists => {
-            let mut out = json!({ "file": shown, "written": false });
-            // git may have changed the line ends.
-            let same = Native.read(&file).is_ok_and(|old| String::from_utf8_lossy(&old).replace("\r\n", "\n") == text);
-            if !same {
-                out["note"] = tr("The workflow differs from the template of this version and was kept: remove the file and run this again for a new one").into();
-            }
-            Ok(out)
-        }
-        Err(e) => Err(failed(e)),
-    }
-}
-
-/// `f` with the project in its source language and its analysis, as the exports draw it.
-fn drawn<R>(s: &Session, prj: &Project, f: impl FnOnce(&Project, &Analysis) -> R) -> R {
-    with_language(prj, &prj.languages.source, |prj| {
-        let mut an = Analysis::build(prj);
-        an.set_reports(s.plugins.reports_of(prj));
-        f(prj, &an)
-    })
+    Ok(out)
 }
 
 /// `text` as code in Markdown, where it is no link, mention or HTML, whatever it holds.
@@ -130,33 +90,28 @@ fn changed_pages(s: &mut Session, a: &Args) -> Result<Value, String> {
         Ok(before) => (before.unwrap_or_default(), None),
         Err(e) => (Project::default(), Some(tr_fmt!("The project cannot be read at {}, so every page is listed: {}", a.req("since"), e))),
     };
-    let old: HashMap<u64, String> = drawn(s, &before, |prj, an| prj.pages.iter().enumerate().map(|(i, p)| (p.id, page_svg_with(prj, an, i))).collect());
     let output = a.str("output").map(Path::new);
     let prj = s.project()?;
     let png = page_image::Style::new(page_image::Format::Png, page_image::DEFAULT_WIDTH, OutputMode::Colour, None, None)?;
-    let (changed, pictures) = drawn(s, prj, |prj, an| {
-        let (mut changed, mut pictures) = (Vec::new(), String::new());
-        for (i, page) in prj.pages.iter().enumerate() {
-            // A document page draws only the name and size of its file.
-            let document = before.pages.iter().find(|p| p.id == page.id).and_then(|p| p.graphics().document());
-            if old.get(&page.id) == Some(&page_svg_with(prj, an, i)) && document == page.graphics().document() {
-                continue;
-            }
-            let name = page_full_name(page);
-            if output.is_some() {
-                let title = esc(&name);
-                // A page that cannot be drawn does not take the others with it.
-                let picture = match page_image::picture(prj, an, i, png) {
-                    Ok(picture) => format!("<img alt=\"{title}\" src=\"data:image/png;base64,{}\">", base64_encode(&picture)),
-                    Err(e) => format!("<p>{}</p>", esc(&e)),
-                };
-                pictures.push_str(&format!("<h2>{title}</h2>\n{picture}\n"));
-            }
-            changed.push(name);
+    let [old, new] = [&before, prj].map(|prj| Drawn::new(prj, |prj| s.plugins.reports_of(prj)));
+    let (mut changed, mut removed, mut pictures) = (Vec::new(), Vec::new(), String::new());
+    for pair in compare(&old, &new, |_| true) {
+        let Some(page) = pair.after else {
+            removed.extend(pair.before.map(|page| page_full_name(&before.pages[page])));
+            continue;
+        };
+        let name = page_full_name(&new.project().pages[page]);
+        if output.is_some() {
+            let title = esc(&name);
+            // A page that cannot be drawn does not take the others with it.
+            let picture = match new.with(|prj, an| page_image::picture(prj, an, page, png)) {
+                Ok(picture) => format!("<img alt=\"{title}\" src=\"data:image/png;base64,{}\">", base64_encode(&picture)),
+                Err(e) => format!("<p>{}</p>", esc(&e)),
+            };
+            pictures.push_str(&format!("<h2>{title}</h2>\n{picture}\n"));
         }
-        (changed, pictures)
-    });
-    let removed: Vec<String> = before.pages.iter().filter(|p| !prj.pages.iter().any(|q| q.id == p.id)).map(page_full_name).collect();
+        changed.push(name);
+    }
     if let Some(folder) = output {
         let (lang, title) = (openecraft_i18n::lang().code(), esc(&changed_title(&changed)));
         let style = "body { font-family: sans-serif } img { max-width: 100%; border: 1px solid #ccc }";

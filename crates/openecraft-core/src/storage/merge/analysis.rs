@@ -17,7 +17,7 @@ use crate::storage::{Files, Index, INDEX_EXT};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
-const STRUCTURES: &str = "data/structures.json";
+pub(super) const STRUCTURES: &str = "data/structures.json";
 
 /// Something both sides of a merge touched.
 #[derive(Clone, Debug, PartialEq)]

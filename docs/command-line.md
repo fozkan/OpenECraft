@@ -351,6 +351,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   the pages of a revision show stays and is listed (`kept_for_revisions`).
   `remove_resolved_state` drops the accepted check messages that no finding of the
   built-in checks matches any more (those of checks switched off or of plugins stay).
+  `remove_unused_library_items` lists the library items of the project that nothing in it
+  refers to: symbols, title blocks, plot frames, report schemes, function and property
+  definitions, replacement tables, layers, rule sets, page types, segment definitions and the
+  labeling, check and revision schemes; `--dry_run false` removes them in one undo step, and
+  `--kinds layer,symbol` limits it to these kinds. Any text of the project that mentions an item
+  keeps it, and so does a revision (`kept_for_revisions`). Items used by hand, such as page
+  templates, 3D macros and scripts, stay and are named (`not_judged`).
   `reorganize_project` keeps a copy of a project folder beside it
   (`<folder>.reorganized-<date>.bak`), writes every file again in the current layout and
   format, removes the files of pages and records the project no longer has and runs the
@@ -575,8 +582,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   and shows its changes; when the first closes, the second takes over the folder and its
   journal. `fold_journal` is for the pre-commit hook of git: it asks the editor to
   write its journal into the files and fails while changes of the journal are not in the
-  files, so the commit is refused. The editor does not install the hook yet; saved as
-  `.git/hooks/pre-commit`, it is one line:
+  files, so the commit is refused. The commit of a merge is not: the changes stay in the
+  journal for the next commit. *Set up the repository* in the Git pane of the editor installs the hook; saved by
+  hand as `.git/hooks/pre-commit`, it is one line:
 
   ```bash
   #!/bin/sh
@@ -637,9 +645,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     two copies) clash in a merge: the merge driver fails on `data/clients/<n>.json` and
     names `resolve_client_clash`, which renumbers the local copy before the merge (see
     the merge driver above).
-  - Two copies of one project edited at the same time on one computer (two clones or
-    worktrees open in two editors, or the editor and an MCP session) share its number
-    and can give the same ids. Run `openecraft-cli -p plant/plant.oecp check_project_data`
+  - Two copies of one project edited at the same time on one computer (two clones
+    open in two editors, or the editor and an MCP session) share its number
+    and can give the same ids. A linked worktree of git has a number of its own, which the
+    next new one takes over when it is removed. Run `openecraft-cli -p plant/plant.oecp check_project_data`
     after merging them: it reports ids used more than once and `--repair` renumbers
     them.
   - Only the session that edits a project takes a number; reading one (the comparison,

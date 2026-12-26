@@ -1,0 +1,124 @@
+{
+  "id": "16eb668f35a29a9db03e9697d8eeb9b5",
+  "name": "SIE.6ES7143-6BH00-0BB0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7143-6BH00-0BB0",
+  "item": {
+    "number": "SIE.6ES7143-6BH00-0BB0",
+    "type_number": "6ES7143-6BH00-0BB0",
+    "order_number": "6ES7143-6BH00-0BB0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "ET 200eco PN digital input/output module DIQ 16x 24 V DC/0.5 A/2 A, 8x M12, IP67 / IP69K, PROFINET",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital input/output module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "2 A",
+    "power": "",
+    "tech_data": "Channels: 16, each parameterizable as input or output\nConnection: 8x M12, 5-pin, A-coded\nBus: PROFINET IO, EtherNet/IP, Modbus TCP\nDegree of protection: IP67 / IP69K",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7143-6BH00-0BB0/td?dl=en",
+    "width": 45,
+    "height": 200,
+    "depth": 48,
+    "weight": 0.78,
+    "mounting": "Screw fixing",
+    "mounting_data": {
+      "power_loss": 9.7
+    },
+    "functions": [
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ0",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ1",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ2",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ3",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ4",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ5",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ6",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ7",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ8",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ9",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ10",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ11",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ12",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ13",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ14",
+        "description": "input or output (parameterizable)"
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DIQ15",
+        "description": "input or output (parameterizable)"
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

@@ -8,11 +8,11 @@ use openecraft_jobs::Work;
 use std::sync::{Arc, Mutex};
 
 /// The pane on a demo project folder in a folder of its own, removed at the end.
-struct Pane {
+pub(super) struct Pane {
     top: PathBuf,
     ctx: egui::Context,
-    s: Session,
-    st: GitUi,
+    pub(super) s: Session,
+    pub(super) st: GitUi,
 }
 
 impl Drop for Pane {
@@ -31,7 +31,11 @@ fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
 }
 
 impl Pane {
-    fn new(tag: &str) -> Pane {
+    pub(super) fn folder(&self) -> PathBuf {
+        self.top.join("plant")
+    }
+
+    pub(super) fn new(tag: &str) -> Pane {
         let top = std::env::temp_dir().join(format!("openecraft-git-pane-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&top);
         let mut plant = demo_project();
@@ -48,7 +52,7 @@ impl Pane {
     }
 
     /// Makes the folder a repository with the project in its first commit; false on a computer without git.
-    fn commit(&self) -> bool {
+    pub(super) fn commit(&self) -> bool {
         if !openecraft_git::installed() {
             // CI always has git: there the test must run.
             assert!(std::env::var_os("CI").is_none(), "git is needed");
@@ -71,11 +75,11 @@ impl Pane {
         true
     }
 
-    fn git(&self, args: &[&str]) {
+    pub(super) fn git(&self, args: &[&str]) {
         git(&self.top.join("plant"), args, None).unwrap();
     }
 
-    fn edit(&mut self, change: impl Fn(&mut Project)) {
+    pub(super) fn edit(&mut self, change: impl Fn(&mut Project)) {
         self.s
             .edit_typed(openecraft_core::engine::Origin::Editor, "test", |prj| {
                 let mut next = prj.clone();
@@ -91,14 +95,18 @@ impl Pane {
         let mut input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), events, ..Default::default() };
         input.viewports.entry(egui::ViewportId::ROOT).or_default().focused = Some(focused);
         let mut out = GitOut::default();
-        let mut full = self.ctx.clone().run_ui(input, |ui| out = git_pane(&mut self.s, &mut self.st, ui));
+        let mut full = self.ctx.clone().run_ui(input, |ui| out = git_pane(&mut self.s, &Plugins::default(), &mut self.st, ui));
         let mut at = Vec::new();
         full.shapes.iter().for_each(|c| find(&c.shape, text, &mut at));
         full.textures_delta.clear();
         (out, at)
     }
 
-    fn shows(&mut self, text: &str) -> bool {
+    pub(super) fn draw(&mut self) -> GitOut {
+        self.frame(Vec::new(), true, "").0
+    }
+
+    pub(super) fn shows(&mut self, text: &str) -> bool {
         for _ in 0..3 {
             self.frame(Vec::new(), true, text);
         }
@@ -106,7 +114,7 @@ impl Pane {
     }
 
     /// Clicks the first text `text` of the pane; what the pane asks for then or in the next frame.
-    fn click(&mut self, text: &str) -> GitOut {
+    pub(super) fn click(&mut self, text: &str) -> GitOut {
         assert!(self.shows(text), "{text} is in the pane");
         let pos = self.frame(Vec::new(), true, text).1[0];
         let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
@@ -118,7 +126,7 @@ impl Pane {
         self.frame(Vec::new(), true, text).0
     }
 
-    fn lines(&self) -> &[Line] {
+    pub(super) fn lines(&self) -> &[Line] {
         match &self.st.state {
             Some(State::Found(found)) => &found.lines,
             _ => panic!("no state"),
@@ -173,13 +181,52 @@ fn a_folder_without_a_repository_offers_the_set_up() {
         assert!(p.shows("Download git"));
         return;
     }
-    assert!(p.shows("git init\nopenecraft-cli setup_git"));
+    let button = "Set up the repository";
+    // Without the command line there is nothing git could run.
+    p.click(button);
     assert!(!p.top.join("plant").join(".git").exists());
-    // Made meanwhile, with the project in no commit.
-    p.git(&["init", "-q"]);
-    p.click("Refresh");
-    assert!(p.shows("The project is in no commit yet"));
+    p.st.program = Some(Program::named("/opt/openecraft-cli"));
+    p.click("Write a GitHub workflow that checks the project on every pull request");
+    p.click(button);
+    assert!(p.shows("The repository is set up") && p.shows("The project is in no commit yet"));
     assert!(!p.lines().iter().any(|l| matches!(l, Line::Object(_))), "{:?}", p.lines());
+    assert!(p.top.join("plant").join(".git").is_dir() && p.top.join("plant").join(WORKFLOW_FILE).is_file());
+}
+
+#[test]
+fn a_planted_hook_is_asked_about_before_the_set_up() {
+    let mut p = Pane::new("planted");
+    if !p.commit() {
+        return;
+    }
+    let folder = p.top.join("plant");
+    let hooks = folder.join(".git").join("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let theirs = "#!/bin/sh\necho ran > ran\n";
+    std::fs::write(hooks.join("pre-commit"), theirs).unwrap();
+    p.git(&["config", "core.hooksPath", &hooks.display().to_string()]);
+    p.st.program = Some(Program::named("/opt/openecraft-cli"));
+    let config = || std::fs::read_to_string(folder.join(".git/config")).unwrap();
+    let before = config();
+    // Reading the state runs none, so it is shown; the set-up asks.
+    assert!(p.shows("Branch start"));
+    p.click("Set up the repository");
+    assert!(p.shows("Allow these programs") && config() == before && !hooks.join("post-merge").exists());
+    p.click("Cancel");
+    assert!(!p.shows("Allow these programs") && config() == before && p.st.answers.is_empty());
+    p.click("Set up the repository");
+    p.click("Allow these programs");
+    assert!(p.shows("The repository is set up") && config().contains("merge_project_file"));
+    assert!(hooks.join("post-merge").is_file() && std::fs::read_to_string(hooks.join("pre-commit")).unwrap() == theirs);
+    // What to add to the hook that was kept.
+    assert!(p.shows("The hook pre-commit of the repository was kept. Add this line to it:"));
+    assert!(!folder.join("ran").exists());
+    // The answer holds, until the hook is another one.
+    p.click("Set up the repository");
+    assert!(!p.shows("Allow these programs"));
+    std::fs::write(hooks.join("pre-commit"), "#!/bin/sh\necho other\n").unwrap();
+    p.click("Set up the repository");
+    assert!(p.shows("Allow these programs"));
 }
 
 #[test]
@@ -191,7 +238,7 @@ fn a_project_without_a_folder_has_no_state() {
 }
 
 #[test]
-fn a_filter_the_repository_names_is_not_run() {
+fn a_filter_the_repository_names_is_run_after_a_yes_only() {
     let mut p = Pane::new("filter");
     if !p.commit() {
         return;
@@ -203,11 +250,15 @@ fn a_filter_the_repository_names_is_not_run() {
     let content = std::fs::read(&manifest).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(20));
     std::fs::write(&manifest, content).unwrap();
-    assert!(p.shows("filter.planted.clean"));
+    assert!(p.shows("filter.planted.clean = echo ran > ran; cat") && !p.shows("Branch start"));
     assert!(!p.top.join("plant").join("ran").exists());
-    // The filter is one git runs: the test would see it.
-    status(&p.top.join("plant")).unwrap();
-    assert!(p.top.join("plant").join("ran").exists());
+    // A yes reads the state, and git runs the filter: the test would have seen it.
+    p.click("Allow these programs");
+    assert!(p.shows("Branch start") && p.top.join("plant").join("ran").exists());
+    // Another program under the name is asked about.
+    p.git(&["config", "filter.planted.clean", "echo other > other; cat"]);
+    p.click("Refresh");
+    assert!(p.shows("Allow these programs") && !p.top.join("plant").join("other").exists());
 }
 
 #[test]

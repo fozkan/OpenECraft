@@ -276,6 +276,7 @@ Full page name	Pełna nazwa strony
 Function	Funkcja
 Function (=)	Funkcja (=)
 Function definition	Definicja funkcji
+Function definitions	Definicje funkcji
 Function template	Szablon funkcji
 Function test	Próba działania
 Function text	Tekst funkcji
@@ -625,6 +626,7 @@ Plate standoff	Kołek dystansowy płyty
 Plinth	Cokół
 Plot	Działka
 Plot frame	Ramka rysunku
+Plot frames	Ramki rysunku
 Plug	Wtyk
 Plug diagram	Schemat wtyku
 Plugins	Wtyczki
@@ -652,6 +654,7 @@ Printing failed: {}	Drukowanie nie powiodło się: {}
 Privacy	Prywatność
 Problem	Problem
 Problems	Problemy
+Problems in the files of the project ({}):\n{}	Problemy w plikach projektu ({}):\n{}
 Process engineering	Inżynieria procesowa
 Product	Produkt
 Product group	Grupa produktów
@@ -722,6 +725,7 @@ Repair	Naprawa
 Report	Raport
 Report blocks	Bloki raportów
 Report data and visual inspection	Dane protokołu i oględziny
+Report forms	Formularze raportów
 Report: {}	Raport: {}
 Reports	Raporty
 Representation types	Typy reprezentacji
@@ -887,6 +891,7 @@ The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświet
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The project is in no commit yet	Projekt nie jest jeszcze w żadnym commicie
+The project is not a project folder or split project	Projekt nie jest ani folderem projektu, ani projektem dzielonym
 The project name is empty	Nazwa projektu jest pusta
 The project was renamed or moved since the last commit, which has it as {}	Od ostatniego commita zmieniono nazwę lub położenie projektu, tam występuje jako {}
 The reference drawing {} has no linked file	Rysunek referencyjny {} nie ma powiązanego pliku
@@ -901,6 +906,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyrystor, triak, tranzystor
 Time	Czas
 Title block	Tabliczka rysunkowa
+Title blocks	Tabliczki rysunkowe
 To	Do
 To check	Do sprawdzenia
 Tools	Narzędzia

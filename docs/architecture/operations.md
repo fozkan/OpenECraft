@@ -172,7 +172,10 @@ cannot occur. Two people inserting at once get consecutive values. Allocation is
 O(log n). Offline edits that need a value are resolved when they are replayed on reconnect.
 
 **Automatic values are marked.** The operation that receives an allocated value records it as given automatically
-(its group and scope key) in the history. Typed values are not marked.
+(its group and scope key) in the history. Typed values are not marked. A page number has no counter: its mark (group
+`page`) has the id of the page as its scope, since several pages can have one name, and moves nothing in the numbering
+area. A page name counts as given automatically while its last change carries the mark; a page that only follows its
+section to another prefix is not marked, nor are the tags that follow a renamed level.
 
 **Git branches.** Two branches allocate without a common host, so both can give `-K5` to different contactors. The
 merge analysis ([3.31](../roadmap/phase-3-project-file.md#3-31), [D-R1](../roadmap/decisions.md#d-r1)) compares both

@@ -46,6 +46,15 @@ fn bundled_catalogs_are_consistent() {
     }
 }
 
+/// The subgroup gives a PLC part its letter code and its model: one the table does not know has neither.
+#[test]
+fn plc_parts_have_a_subgroup_of_the_table() {
+    let known = crate::PRODUCT_GROUPS.iter().find(|(group, _)| *group == "PLC").unwrap().1;
+    for p in all().unwrap().iter().flat_map(|b| &b.parts).filter(|p| p.group == "PLC") {
+        assert!(p.subgroup == "Accessories" || known.contains(&p.subgroup.as_str()), "{}: {}", p.number, p.subgroup);
+    }
+}
+
 #[test]
 fn unknown_catalogs_are_refused() {
     let err = load("nobody").unwrap_err();

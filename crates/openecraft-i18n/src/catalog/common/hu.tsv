@@ -274,6 +274,7 @@ Full page name	Teljes oldalnév
 Function	Funkció
 Function (=)	Funkció (=)
 Function definition	Funkciódefiníció
+Function definitions	Funkciódefiníciók
 Function template	Funkciósablon
 Function test	Működéspróba
 Function text	Funkciószöveg
@@ -623,6 +624,7 @@ Plate standoff	Laptávtartó
 Plinth	Lábazat
 Plot	Telek
 Plot frame	Rajzkeret
+Plot frames	Rajzkeretek
 Plug	Csatlakozódugó
 Plug diagram	Csatlakozódugó-terv
 Plugins	Bővítmények
@@ -650,6 +652,7 @@ Printing failed: {}	A nyomtatás sikertelen: {}
 Privacy	Adatvédelem
 Problem	Probléma
 Problems	Problémák
+Problems in the files of the project ({}):\n{}	Hibák a projekt fájljaiban ({}):\n{}
 Process engineering	Folyamattechnika
 Product	Termék
 Product group	Termékcsoport
@@ -720,6 +723,7 @@ Repair	Javítás
 Report	Kimutatás
 Report blocks	Kimutatásblokkok
 Report data and visual inspection	Jegyzőkönyvadatok és szemrevételezés
+Report forms	Kimutatás-űrlapok
 Report: {}	Kimutatás: {}
 Reports	Kimutatások
 Representation types	Ábrázolástípusok
@@ -886,6 +890,7 @@ The plugin of the lighting calculation is switched off	A világításszámítás
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The project is in no commit yet	A projekt még egyetlen commitban sincs
+The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The project name is empty	A projekt neve üres
 The project was renamed or moved since the last commit, which has it as {}	A projektet az utolsó commit óta átnevezték vagy áthelyezték, ott így szerepel: {}
 The reference drawing {} has no linked file	A(z) {} referenciarajznak nincs kapcsolt fájlja
@@ -900,6 +905,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tirisztor, triac, tranzisztor
 Time	Idő
 Title block	Szövegmező
+Title blocks	Szövegmezők
 To	Cél
 To check	Ellenőrizendő
 Tools	Szerszámok

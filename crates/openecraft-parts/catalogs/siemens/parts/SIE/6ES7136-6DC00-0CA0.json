@@ -1,0 +1,84 @@
+{
+  "id": "6eb4fcd17e4b6140f98dd6b9c71ca5ce",
+  "name": "SIE.6ES7136-6DC00-0CA0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7136-6DC00-0CA0",
+  "item": {
+    "number": "SIE.6ES7136-6DC00-0CA0",
+    "type_number": "6ES7136-6DC00-0CA0",
+    "order_number": "6ES7136-6DC00-0CA0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "ET 200SP fail-safe digital output module F-DQ 8x 24 V DC/0.5 A PP HF, up to PL e / SIL 3, for BaseUnit type A0",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital output module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "0.5 A",
+    "power": "",
+    "tech_data": "Channels: 8, P/P switching\nOutput: 0.5 A\nSafety: up to PL e (ISO 13849), SIL 3 (IEC 61508)\nBaseUnit: type A0",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7136-6DC00-0CA0/td?dl=en",
+    "width": 15,
+    "height": 73,
+    "depth": 58,
+    "weight": 0.048,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 3
+    },
+    "functions": [
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ0",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ1",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ2",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ3",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ4",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ5",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ6",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ7",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

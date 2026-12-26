@@ -30,6 +30,7 @@ mod loads;
 mod marking;
 mod model_crate;
 mod netlist_paths;
+mod page_numbers;
 mod panel;
 mod panel_fill;
 mod placements;

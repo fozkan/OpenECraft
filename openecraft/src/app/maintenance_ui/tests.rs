@@ -13,6 +13,32 @@ fn the_window_removes_only_the_kinds_ticked() {
 }
 
 #[test]
+fn the_unused_library_items_are_listed_by_kind_and_a_kind_left_out_stays() {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.layers.push(openecraft_core::model::graphics::Layer::new("Idle"));
+    prj.marking.schemes.push(openecraft_core::marking::Scheme { name: "Idle labels".into(), ..Default::default() });
+    let mut u = Unused::of(&prj).unwrap();
+    assert_eq!((u.all.count(), u.plan.count()), (2, 2));
+    u.toggle(&prj, "layer").unwrap();
+    assert_eq!((u.all.count(), u.plan.count(), u.plan.remove.contains_key("layer")), (2, 1, false));
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let command = plugins.command("remove_unused_library_items").unwrap().clone();
+    plugins.run(&command, &mut prj, u.args().as_object().unwrap()).unwrap();
+    assert_eq!((prj.layers.len(), prj.marking.schemes.len()), (1, 0));
+    // An edit takes the list away: it is of the project before.
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.closed = false;
+    app.session = crate::session::Session::new(prj, None);
+    app.open_maintenance();
+    app.maintenance.as_mut().unwrap().library = Some(u);
+    app.session.prj.test_edit().info.name = "Renamed".into();
+    app.session.commit(true);
+    ctx.run_ui(egui::RawInput::default(), |ui| app.maintenance_window(ui.ctx())).textures_delta.clear();
+    assert!(app.maintenance.as_ref().unwrap().library.is_none());
+}
+
+#[test]
 fn the_project_folder_is_reorganised_beside_the_window_and_the_undo_steps_stay() {
     let dir = std::env::temp_dir().join(format!("openecraft-app-{}-reorganise", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

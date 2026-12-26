@@ -117,6 +117,11 @@ impl Pending {
         self.live.is_some()
     }
 
+    /// Part of the journal cannot be read: the edits in it are not known.
+    pub fn has_unreadable(&self) -> bool {
+        !self.errors.is_empty()
+    }
+
     /// Why the files do not hold the whole project; none when nothing waits for a fold.
     pub fn waiting(&self) -> Option<&'static str> {
         if self.has_live() {

@@ -539,6 +539,18 @@ fn fold_journal_refuses_a_commit_while_changes_of_the_journal_wait() {
     std::fs::write(dir.join(journal::DIR).join("1-2026-12-03-dead.jsonl"), Line::at(5, 1, "dead", &txn, 0).to_json()).unwrap();
     let refused = run(&mut s, "fold_journal", json!({ "path": path })).unwrap_err();
     assert!(refused.contains("commit"), "{refused}");
+    // The commit of a merge goes on: the editor writes the changes after it.
+    if openecraft_git::installed() {
+        for args in [&["init", "-q"][..], &["add", "-A"], &["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "first"]] {
+            openecraft_git::git(&dir, args, None).unwrap();
+        }
+        assert!(run(&mut s, "fold_journal", json!({ "path": path })).is_err());
+        let head = dir.join(".git/MERGE_HEAD");
+        std::fs::write(&head, openecraft_git::commit_of(&dir, "HEAD").unwrap() + "\n").unwrap();
+        let out = run(&mut s, "fold_journal", json!({ "path": path })).unwrap();
+        assert!(out["folded"] == 0 && out["waiting"].is_string(), "{out}");
+        std::fs::remove_file(head).unwrap();
+    }
     // A run that opens the folder replays it and writes it with its next change: the commit may go on.
     run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
     s.edit_typed("rename", |prj| {

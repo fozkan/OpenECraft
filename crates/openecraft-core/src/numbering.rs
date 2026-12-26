@@ -238,7 +238,7 @@ pub fn plan_pages(prj: &Project, opts: &PageNumbering) -> Vec<(usize, String)> {
 }
 
 /// Renumbers the pages (and the sections, see [`sections::renumber`]); returns how
-/// many pages were renamed.
+/// many pages were renamed. The new name of each is marked as given automatically.
 pub fn renumber_pages(prj: &mut Project, opts: &PageNumbering) -> usize {
     let before: Vec<String> = prj.pages.iter().map(|p| p.name.clone()).collect();
     if opts.sections {
@@ -247,7 +247,9 @@ pub fn renumber_pages(prj: &mut Project, opts: &PageNumbering) -> usize {
     for (i, name) in plan_pages(prj, opts) {
         prj.pages[i].name = name;
     }
-    prj.pages.iter().zip(&before).filter(|(p, b)| p.name != **b).count()
+    let renamed: Vec<usize> = (0..before.len()).filter(|&i| prj.pages[i].name != before[i]).collect();
+    renamed.iter().for_each(|&i| prj.page_number_given(i));
+    renamed.len()
 }
 
 #[cfg(test)]

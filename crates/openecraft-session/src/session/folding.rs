@@ -194,8 +194,10 @@ impl Session {
     /// the fold being written is over; [`Session::take_saved`] tells what came of it. False, with
     /// nothing done, where the caller has to save itself: without a runner or a folder this session
     /// writes, with an edit still open, and where the project or the user's answer is needed first
-    /// (files another program changed, a newer file format), and while a job reorganises the folder.
+    /// (files another program changed, a newer file format), and while a job or a merge of git
+    /// changes the folder.
     pub fn save_beside(&mut self) -> bool {
+        self.take_merged();
         let here = self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && self.guest.is_none();
         let own = self.stored_at.as_deref() == self.file_name.as_deref().map(std::path::Path::new);
         if !here || !own || self.files_held() || self.lost || self.foreign.is_some() || self.has_open_ops() || self.raised_from().is_some() {
@@ -242,8 +244,10 @@ impl Session {
     }
 
     fn start_fold(&mut self, runner: &Runner, save: bool) {
-        // A job rewrites the files of the folder: the next fold after it has the changes.
-        if self.files_held() || self.hold_raise() {
+        // A job or a merge of git changes the files of the folder: the next fold after it has the changes, once the files
+        // git merged are read.
+        self.take_merged();
+        if self.files_held() || self.foreign.as_ref().is_some_and(|foreign| foreign.unread) || self.hold_raise() {
             return;
         }
         let (Some(base), Some(manifest)) = (self.stored.clone(), self.stored_at.clone()) else { return };
@@ -372,7 +376,7 @@ impl Session {
         }
         self.fold_retry = None;
         if saved.foreign > 0 || self.foreign.is_some() {
-            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0 });
+            let kept = self.foreign.take().unwrap_or_else(|| Foreign { base: base.unwrap_or_default(), files: 0, unread: false });
             self.foreign = Some(Foreign { files: kept.files.max(saved.foreign), ..kept });
             // Unsaved at any state until the files have the changes.
             (self.saved, self.unconfirmed) = (None, None);

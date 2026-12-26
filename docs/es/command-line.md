@@ -378,7 +378,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   páginas de una revisión se queda y se lista (`kept_for_revisions`).
   `remove_resolved_state` elimina los mensajes de comprobación aceptados a los que ya no
   corresponde ningún hallazgo de las comprobaciones integradas (los de comprobaciones
-  desactivadas o de plugins se quedan). `reorganize_project` guarda una copia de la carpeta
+  desactivadas o de plugins se quedan).
+  `remove_unused_library_items` lista los elementos de biblioteca del proyecto a los que nada
+  en él hace referencia: símbolos, cajetines, marcos, esquemas de informe, definiciones de
+  funciones y de propiedades, tablas de sustitución, capas, conjuntos de reglas, tipos de
+  página, definiciones de segmento y esquemas de rotulación, de comprobación y de revisión;
+  `--dry_run false` los elimina en un solo paso de deshacer, y `--kinds layer,symbol` lo
+  limita a estos tipos. Cualquier texto del proyecto que menciona un elemento lo conserva, y
+  también una revisión (`kept_for_revisions`). Los elementos que se usan a mano, como las
+  plantillas de página, las macros 3D y los scripts, se quedan y se nombran (`not_judged`).
+  `reorganize_project` guarda una copia de la carpeta
   de proyecto a su lado (`<folder>.reorganized-<date>.bak`), reescribe cada archivo con la
   organización y el formato actuales, elimina los archivos de páginas y registros que el
   proyecto ya no tiene y ejecuta la comprobación de datos de `check_project_data`. En el
@@ -627,8 +636,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   carpeta se une al primero de la misma manera y muestra sus cambios; cuando el primero se
   cierra, el segundo toma la carpeta y su diario. `fold_journal` es para el hook pre-commit de git: pide al editor que escriba su
   diario en los archivos y falla mientras haya cambios del diario que no estén en los
-  archivos, de modo que se rechaza el commit. El editor aún no instala el hook; guardado
-  como `.git/hooks/pre-commit`, es una línea:
+  archivos, de modo que se rechaza el commit. El de una fusión no se rechaza: los cambios quedan en el
+  diario para el siguiente commit. *Configurar el repositorio* en el panel Git del editor
+  instala el hook; guardado a mano como `.git/hooks/pre-commit`, es una línea:
 
   ```bash
   #!/bin/sh
@@ -693,9 +703,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     de 1 entre 63 para dos copias) colisionan en una fusión: el controlador de fusión falla
     en `data/clients/<n>.json` y nombra `resolve_client_clash`, que renumera la copia local
     antes de la fusión (vea el controlador de fusión más arriba).
-  - Dos copias de un proyecto editadas a la vez en un mismo ordenador (dos clones o
-    worktrees abiertos en dos editores, o el editor y una sesión MCP) comparten su número y
-    pueden dar los mismos identificadores. Ejecute
+  - Dos copias de un proyecto editadas a la vez en un mismo ordenador (dos clones
+    abiertos en dos editores, o el editor y una sesión MCP) comparten su número y
+    pueden dar los mismos identificadores. Un worktree enlazado de git tiene un número propio,
+    que el siguiente nuevo retoma cuando se elimina. Ejecute
     `openecraft-cli -p plant/plant.oecp check_project_data` después de fusionarlas: informa
     de los identificadores usados más de una vez y `--repair` los renumera.
   - Solo la sesión que edita un proyecto toma un número; leerlo (la comparación, una

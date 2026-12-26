@@ -266,6 +266,7 @@ Full page name	전체 페이지 이름
 Function	기능
 Function (=)	기능 (=)
 Function definition	기능 정의
+Function definitions	기능 정의
 Function template	기능 템플릿
 Function test	기능 시험
 Function text	기능 텍스트
@@ -614,6 +615,7 @@ Plate standoff	판 스페이서
 Plinth	받침대
 Plot	부지
 Plot frame	플롯 프레임
+Plot frames	플롯 프레임
 Plug	플러그
 Plug diagram	플러그 다이어그램
 Plugins	플러그인
@@ -641,6 +643,7 @@ Printing failed: {}	인쇄 실패: {}
 Privacy	개인정보 보호
 Problem	문제
 Problems	문제
+Problems in the files of the project ({}):\n{}	프로젝트 파일의 문제 ({}):\n{}
 Process engineering	프로세스 엔지니어링
 Product	제품
 Product group	제품 그룹
@@ -710,6 +713,7 @@ Repair	수리
 Report	보고서
 Report blocks	보고서 블록
 Report data and visual inspection	보고서 데이터 및 외관 검사
+Report forms	보고서 양식
 Report: {}	보고서: {}
 Reports	보고서
 Representation types	표현 유형
@@ -886,6 +890,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	사이리스터, 트라이액, 트랜지스터
 Time	시간
 Title block	표제란
+Title blocks	표제란
 To	끝
 To check	확인 필요
 Tools	공구

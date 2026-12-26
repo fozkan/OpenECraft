@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Przekaźnik z podtrzymaniem
 3 · Star-delta motor starter	3 · Rozrusznik gwiazda-trójkąt
 3/2 directional valve	Zawór rozdzielający 3/2
+3D macros	Makra 3D
 4 · Conveyor with PLC and control cabinet	4 · Przenośnik ze sterownikiem PLC i szafą sterowniczą
 4/2 directional valve	Zawór rozdzielający 4/2
 5 · Electro-pneumatic press	5 · Prasa elektropneumatyczna
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Poziom, sortowanie i pole w
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Wartość graniczna wskaźnika olśnienia mieści się między 10 a 40; 0 przyjmuje wartość dla przeznaczenia
 A list of devices outside the pages shows a tag other than the name of its device	Lista urządzeń poza stronami pokazuje oznaczenie inne niż nazwa jej urządzenia
 A luminaire turns in steps of 90°	Oprawa obraca się co 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Trwa scalanie, rebase lub cherry-pick: najpierw je przerwij (git merge --abort, git rebase --abort lub git cherry-pick --abort), potem uruchom resolve_client_clash
 A name expected at the end of the program	Na końcu programu oczekiwano nazwy
 A name expected instead of {}	Oczekiwano nazwy zamiast {}
 A page named {} already exists	Strona o nazwie {} już istnieje
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Numer sekcji składa się z liter i cyfr i nie zaczyna się od 0
 A section number must not be empty or contain a dot	Numer sekcji nie może być pusty ani zawierać kropki
 A segment of the operation journal cannot be read and stays: {}	Segmentu dziennika operacji nie można odczytać i zostaje zachowany: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Trwa scalanie squash, revert lub są jeszcze nie scalone pliki: najpierw to cofnij (git reset --merge lub git revert --abort), potem uruchom resolve_client_clash
 A task area is at least 100 mm wide and deep	Obszar zadania wzrokowego ma co najmniej 100 mm szerokości i głębokości
 A task area lies between the floor and the ceiling at {} mm	Obszar zadania wzrokowego leży między podłogą a sufitem na wysokości {} mm
 A text of {} is closer than {} mm to a text of {}	Tekst elementu {} jest bliżej niż {} mm od tekstu elementu {}
@@ -297,6 +300,7 @@ Changeover switch, cam operated	Przełącznik, sterowany krzywką
 Changeover switch, cam profile operated	Przełącznik, sterowany krzywką profilową
 Changeover switch, manually operated	Przełącznik, sterowany ręcznie
 Changeover switch, roller operated	Przełącznik, sterowany rolką
+Check schemes	Schematy kontroli
 Check valve	Zawór zwrotny
 Checked	Sprawdzone
 Checked by	Sprawdził
@@ -550,6 +554,7 @@ Diagrams, warning notices and similar information present	Schematy, ostrzeżenia
 Different wire numbers in one connection: {}	Różne numery przewodów w jednym połączeniu: {}
 Digital input / output module	Moduł wejść / wyjść cyfrowych
 Digital input module	Moduł wejść cyfrowych
+Digital input/output module	Moduł wejść/wyjść cyfrowych
 Digital output module	Moduł wyjść cyfrowych
 Dimmer (installation)	Ściemniacz (instalacyjny)
 Diodes and LEDs	Diody i diody LED
@@ -697,6 +702,7 @@ Every page but the report pages; the report blocks stay to generate them again	W
 Excel workbook	Skoroszyt programu Excel
 Exhaust {} open to the atmosphere (no silencer)	Odpowietrzenie {} otwarte do atmosfery (brak tłumika)
 Explosion protection marking	Oznakowanie przeciwwybuchowe
+Export profiles	Profile eksportu
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Eksportuje zestawienie materiałów z danymi kartoteki artykułów; importuje numery ERP, ceny, stany magazynowe i czasy dostawy
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Eksportuje urządzenia i połączenia punkt-punkt do projektowania PCB; importuje przypisania artykułów i opisy komponentów
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Eksportuje urządzenia i potencjały jako listę połączeń KiCad dla edytora PCB; importuje numery artykułów i opisy z listy połączeń lub zestawienia materiałów KiCad (CSV)
@@ -949,6 +955,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Odporność na uderzenia (IK)
+Import schemes	Schematy importu
 Imported A3 landscape, {} columns	Zaimportowany A3 poziomo, kolumny: {}
 Imported A3 portrait, {} columns	Zaimportowany A3 pionowo, kolumny: {}
 Imported A4 landscape, {} columns	Zaimportowany A4 poziomo, kolumny: {}
@@ -1065,6 +1072,7 @@ Kitchen	Kuchnia
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schemat oznaczania {} pochodzi z normy {}, niżej na liście niż {}
+Labeling schemes	Schematy oznaczania
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
 Last column of the page	Ostatnia kolumna strony
@@ -1415,6 +1423,7 @@ Number of switch positions	Liczba położeń łącznika
 Number of symbols	Liczba symboli
 Number of undo steps	Liczba kroków cofania
 Numbering schemes of the library items	Schematy numeracji elementów biblioteki
+Numbering schemes of the revision index	Schematy numeracji indeksu rewizji
 Numbers (1, 2, 3)	Liczby (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nie OK lub Nie dotyczy
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiekty są kopiowane tylko na stronę schematu, przeglądu lub grafiki; strona {} nie jest żadną z nich
@@ -1839,11 +1848,14 @@ Reopen the last project at start	Otwórz ponownie ostatni projekt przy starcie
 Replace needs the text to find	Zamiana wymaga tekstu do wyszukania
 Replacement part number	Numer artykułu zamiennego
 Replacement table {} comes from standard {}, further down the list than {}	Tabela zamian {} pochodzi z normy {}, niżej na liście niż {}
+Replacement tables	Tabele zamian
 Report definition {} comes from standard {}, further down the list than {}	Definicja raportu {} pochodzi z normy {}, niżej na liście niż {}
+Report definitions	Definicje raportów
 Report form	Formularz raportu
 Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report scheme {} comes from standard {}, further down the list than {}	Wzorzec raportu {} pochodzi z normy {}, niżej na liście niż {}
+Report schemes	Schematy raportów
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
 Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
@@ -1861,6 +1873,7 @@ Results	Wyniki
 Return / exhaust line	Przewód powrotny / odpowietrzający
 Revision overview (changes)	Przegląd rewizji (zmiany)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Styl rewizji, którym oznaczane są zmiany w tym eksporcie, według nazwy; pusty: styl wbudowany (domyślnie: wybór projektu)
+Revision styles	Style rewizji
 Revision table: author of the last revision (2: the one before …)	Tabela rewizji: autor ostatniej rewizji (2: poprzedniej …)
 Revision table: date of the last revision (2: the one before …)	Tabela rewizji: data ostatniej rewizji (2: poprzedniej …)
 Revision table: description of the last revision (2: the one before …)	Tabela rewizji: opis ostatniej rewizji (2: poprzedniej …)
@@ -1915,6 +1928,7 @@ Row {}: unknown status {}	Wiersz {}: nieznany status {}
 Rule check {}	Kontrola reguły {}
 Rule checks	Kontrole reguł
 Rule set verification	Weryfikacja zgodności z zestawami reguł
+Rule sets	Zestawy reguł
 Rule {}: no macro {}	Reguła {}: brak makra {}
 Rule {}: {}	Reguła {}: {}
 Rule {}: {} has no variant {}	Reguła {}: {} nie ma wariantu {}
@@ -1954,6 +1968,7 @@ Screen fabric, 5 % open	Tkanina screen, 5 % otwarcia
 Second	Sekunda
 Second end only	Tylko drugi koniec
 Secondary voltage	Napięcie wtórne
+Segment definitions	Definicje segmentów
 Segregation: {} run together with power conductors over {} mm	Separacja: {} biegną razem z przewodami mocy na odcinku {} mm
 Selective up to (A)	Selektywny do (A)
 Selectivity	Selektywność
@@ -2376,6 +2391,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definicja raportu {} pochodzi z normy {}: aby zmienić definicję projektu, usuń ją z normy lub usuń normę z listy
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Wzorzec raportu {} pochodzi z normy {}: aby zmienić wzorzec projektu, usuń go z normy lub usuń normę z listy
 The report step {} gave a row with {} values for {} columns	Krok raportu {} zwrócił wiersz z liczbą wartości {} dla liczby kolumn {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozytorium jest płytkie, więc nie da się rozpoznać wypchniętych obiektów: najpierw pobierz historię (git fetch --unshallow)
 The representation type {} is not active in this project	Typ reprezentacji {} nie jest aktywny w tym projekcie
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Wymagane natężenie oświetlenia nie może być ujemne, równomierność mieści się między 0 a 1
 The result of a format needs at least one part	Wynik formatu wymaga co najmniej jednej części
@@ -2420,6 +2436,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Termometr / pirometr
 This computer has no ID in the project	Ten komputer nie ma identyfikatora w projekcie
 This computer is registered in the client table of neither side	Ten komputer nie jest zarejestrowany w tabeli klientów żadnej ze stron
+This computer keeps no record of its working copies	Ten komputer nie prowadzi rejestru swoich kopii roboczych
 This format needs a page	Ten format wymaga strony
 This is subproject {} of {}	To jest podprojekt {} projektu {}
 This project is not a subproject	Ten projekt nie jest podprojektem
@@ -2564,6 +2581,7 @@ Vertical, beside the windows	Pionowo, przy oknach
 Vessel	Zbiornik ciśnieniowy
 Vibration	Drgania
 Vibration resistance	Odporność na wibracje
+View definitions	Definicje widoków
 View projects	Wyświetlanie projektów
 Violations	Naruszenia
 Volt	Wolt
@@ -2720,6 +2738,7 @@ not in the panel layout	nie w zabudowie szafy
 not in the same line-up or room	nie w tym samym szeregu ani pomieszczeniu
 not reached	nie osiągnięto
 not routed: {}	nie poprowadzono: {}
+on page {}	na stronie {}
 on the door	na drzwiach
 on the left	po lewej
 on the right	po prawej
@@ -2738,6 +2757,7 @@ rerouted (frozen route no longer possible)	poprowadzony ponownie (zamrożona tra
 resolved	rozwiązany
 return	powrót
 routed	poprowadzony
+section {}	sekcja {}
 shield clamp ({} mm away)	zacisk ekranu ({} mm dalej)
 silver	srebrny
 starts with	zaczyna się od
@@ -2751,6 +2771,7 @@ used: colour of the wire or core	zajęty: kolor przewodu lub żyły
 via cable ducts	przez kanały kablowe
 violet	fioletowy
 white	biały
+wire {} on page {}	przewód {} na stronie {}
 working	robocze
 yellow	żółty
 {} % on half of the working plane	{} % na połowie płaszczyzny roboczej

@@ -13,6 +13,7 @@
 2 · Relay with self-holding contact	2 · 带自锁触点的继电器
 3 · Star-delta motor starter	3 · 星三角启动器
 3/2 directional valve	3/2 换向阀
+3D macros	3D 宏
 4 · Conveyor with PLC and control cabinet	4 · 带 PLC 和控制柜的输送机
 4/2 directional valve	4/2 换向阀
 5 · Electro-pneumatic press	5 · 电气气动压力机
@@ -272,6 +273,7 @@ Changeover switch, cam operated	转换开关，凸轮操作
 Changeover switch, cam profile operated	转换开关，曲线凸轮操作
 Changeover switch, manually operated	转换开关，手动操作
 Changeover switch, roller operated	转换开关，滚轮操作
+Check schemes	检查方案
 Check valve	止回阀
 Checked	已检查
 Checked by	检查人
@@ -513,6 +515,7 @@ Diagrams, warning notices and similar information present	有图纸、警告标�
 Different wire numbers in one connection: {}	一个连接中的线号不同：{}
 Digital input / output module	数字量输入 / 输出模块
 Digital input module	数字量输入模块
+Digital input/output module	数字量输入/输出模块
 Digital output module	数字量输出模块
 Dimmer (installation)	调光器（建筑安装）
 Diodes and LEDs	二极管和 LED
@@ -660,6 +663,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Excel 工作簿
 Exhaust {} open to the atmosphere (no silencer)	排气口 {} 向大气开放（无消声器）
 Explosion protection marking	防爆标志
+Export profiles	导出配置
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	导出含物料主数据的物料清单；导入 ERP 编号、价格、库存和交货期
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	导出用于 PCB 设计的设备和点对点连接；导入元器件的部件分配和描述
 Exports the engineering BOM (locations, devices, parts); imports item IDs, revisions and lifecycle states	导出工程物料清单（位置、设备、部件）；导入物料 ID、修订和生命周期状态
@@ -899,6 +903,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	抗冲击等级 (IK)
+Import schemes	导入方案
 Imported A3 landscape, {} columns	导入的 A3 横向，{} 列
 Imported A3 portrait, {} columns	导入的 A3 纵向，{} 列
 Imported A4 landscape, {} columns	导入的 A4 横向，{} 列
@@ -991,6 +996,7 @@ Kitchen	厨房
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Labeling scheme {} comes from standard {}, further down the list than {}	标记方案 {} 来自标准 {}，在列表中位于 {} 之后
+Labeling schemes	标签方案
 Lamp voltage	灯电压
 Languages and dictionary	语言和词典
 Last column of the page	页面的最后一列
@@ -1322,6 +1328,7 @@ Number of switch positions	开关挡位数
 Number of symbols	符号数
 Number of undo steps	撤销步数
 Numbering schemes of the library items	库条目的编号方案
+Numbering schemes of the revision index	修订索引的编号方案
 Numbers (1, 2, 3)	数字（1、2、3）
 OK, Not OK or Not applicable	OK、不合格或不适用
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	对象只能复制到原理图页、概览页或图形页；页 {} 不属于其中任何一种
@@ -1736,11 +1743,14 @@ Reopen the last project at start	启动时重新打开上一个项目
 Replace needs the text to find	替换需要提供要查找的文本
 Replacement part number	替换部件编号
 Replacement table {} comes from standard {}, further down the list than {}	替换表 {} 来自标准 {}，在列表中位于 {} 之后
+Replacement tables	替换表
 Report definition {} comes from standard {}, further down the list than {}	报表定义 {} 来自标准 {}，在列表中位于 {} 之后
+Report definitions	报表定义
 Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
 Report scheme {} comes from standard {}, further down the list than {}	报表方案 {} 来自标准 {}，在列表中位于 {} 之后
+Report schemes	报表方案
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
 Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	带过电流保护的剩余电流断路器，2 极 (RCBO)
@@ -1758,6 +1768,7 @@ Results	结果
 Return / exhaust line	回流 / 排气管路
 Revision overview (changes)	修订概览（更改）
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	此导出中标记更改所用的修订样式，按名称；空：内置样式（默认：项目的选择）
+Revision styles	修订样式
 Revision table: author of the last revision (2: the one before …)	修订表：最近一次修订的作者（2：再前一次 …）
 Revision table: date of the last revision (2: the one before …)	修订表：最近一次修订的日期（2：再前一次 …）
 Revision table: description of the last revision (2: the one before …)	修订表：最近一次修订的说明（2：再前一次 …）
@@ -1811,6 +1822,7 @@ Row {}: unknown status {}	第 {} 行：未知状态 {}
 Rule check {}	规则检查 {}
 Rule checks	规则检查
 Rule set verification	规则集验证
+Rule sets	规则集
 Rule {}: no macro {}	规则 {}：没有宏 {}
 Rule {}: {}	规则 {}：{}
 Rule {}: {} has no variant {}	规则 {}：{} 没有变体 {}
@@ -1850,6 +1862,7 @@ Screen fabric, 5 % open	织物遮阳帘，5 % 开孔
 Second	秒
 Second end only	仅第二端
 Secondary voltage	二次电压
+Segment definitions	段定义
 Segregation: {} run together with power conductors over {} mm	隔离：{} 与动力导体并行敷设超过 {} mm
 Selective up to (A)	选择性上限 (A)
 Selectivity	选择性
@@ -2422,6 +2435,7 @@ Vertical, beside the windows	垂直，窗旁
 Vessel	容器
 Vibration	振动
 Vibration resistance	抗振性
+View definitions	视图定义
 View projects	查看项目
 Violations	违规
 Volt	伏特
@@ -2575,6 +2589,7 @@ not in the panel layout	不在安装板布局中
 not in the same line-up or room	不在同一并柜排列或同一房间内
 not reached	未达到
 not routed: {}	未布线：{}
+on page {}	在页 {} 上
 on the door	在柜门上
 on the left	左侧
 on the right	右侧
@@ -2593,6 +2608,7 @@ rerouted (frozen route no longer possible)	已重新布线（冻结布线已不�
 resolved	已解决
 return	回流
 routed	已布线
+section {}	分节 {}
 shield clamp ({} mm away)	屏蔽夹（距离 {} mm）
 silver	银色
 starts with	开头为
@@ -2606,6 +2622,7 @@ used: colour of the wire or core	已用：导线或芯线颜色
 via cable ducts	经由线槽
 violet	紫色
 white	白色
+wire {} on page {}	页 {1} 上的导线 {0}
 working	工作
 yellow	黄色
 {} % on half of the working plane	工作面一半为 {} %

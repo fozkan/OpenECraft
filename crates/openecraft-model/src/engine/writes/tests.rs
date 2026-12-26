@@ -248,6 +248,29 @@ fn undo_the_rest_takes_back_what_the_others_left_and_redo_does_it_again() {
     assert_eq!((name(&e, 1), name(&e, 2)), ("A1", "B"));
 }
 
+/// A step of `client` that gives page `page` the number `name` automatically.
+fn number(e: &Engine, client: ClientId, page: usize, name: &str) -> Txn {
+    let mut after = e.project().clone();
+    after.give_page_number(page, name.into());
+    let ops = crate::engine::diff(e.project(), &after);
+    assert!(ops.iter().any(TypedOp::is_mark));
+    Txn::new(client, Origin::Editor, "number", 0, ops.into_iter().map(Op::Typed).collect())
+}
+
+#[test]
+fn two_clients_that_number_a_page_meet_in_its_name_and_never_in_a_counter() {
+    let mut e = Engine::new(project());
+    e.apply(number(&e, A, 0, "7")).unwrap();
+    e.apply(number(&e, B, 0, "8")).unwrap();
+    assert_eq!(e.undo_conflicts(A), vec![Conflict { target: Target::Object(1), prop: Some(PropRef::PageName), by: B, who: None }]);
+    // Only the mark is left of the step: nothing to take back.
+    assert!(!e.can_undo_rest(A) && e.undo_rest(A, 0).is_err());
+    assert!(e.undo(B, 0).unwrap().is_some());
+    assert!(e.undo(A, 0).unwrap().is_some());
+    assert_eq!(name(&e, 1), "1");
+    assert!(e.project().numbering.is_empty());
+}
+
 #[test]
 fn undo_the_rest_is_refused_when_the_others_changed_all_of_the_step() {
     let mut e = Engine::new(project());

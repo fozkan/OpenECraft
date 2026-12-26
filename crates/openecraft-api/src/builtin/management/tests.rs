@@ -46,6 +46,30 @@ fn compress_project_lists_first_and_is_one_undo_step() {
 }
 
 #[test]
+fn remove_unused_library_items_lists_first_and_is_one_undo_step() {
+    use crate::builtin::step_testing::{attempt, setup, step};
+    let (p, mut prj) = setup();
+    prj.layers.push(openecraft_core::model::graphics::Layer::new("Nobody's layer"));
+    prj.marking.schemes.push(openecraft_core::marking::Scheme { name: "Nobody's labels".into(), ..Default::default() });
+    prj.page_templates.push(openecraft_core::model::page_templates::PageTemplate { name: "My page".into(), ..Default::default() });
+    let list = |args| attempt(&p, &prj, "remove_unused_library_items", args);
+    let (out, after, steps) = list(json!({}));
+    let out = out.unwrap();
+    assert!(after == prj && steps == 0, "the dry run changes nothing");
+    assert_eq!((out["dry_run"].clone(), out["removed"]["layer"].clone()), (json!(true), json!(["Nobody's layer"])));
+    let by_hand = out["not_judged"].as_array().unwrap().iter().find(|n| n["kind"] == "page_template").unwrap();
+    assert_eq!((by_hand["reason"].clone(), by_hand["items"].clone()), (json!("used_by_hand"), json!(["My page"])));
+    assert!(list(json!({ "kinds": "layer, script" })).0.unwrap_err().contains("script"));
+    let done = step(&p, &prj, "remove_unused_library_items", json!({ "dry_run": false, "kinds": "layer" }), true, &[]);
+    assert!(done.layers.iter().all(|l| l.name != "Nobody's layer") && done.marking.schemes.len() == prj.marking.schemes.len());
+    let done = step(&p, &prj, "remove_unused_library_items", json!({ "dry_run": false }), true, &[]);
+    assert!(done.marking.schemes.iter().all(|s| s.name != "Nobody's labels") && done.page_templates.len() == prj.page_templates.len());
+    // Nothing left to remove: no step.
+    let (again, _, steps) = attempt(&p, &done, "remove_unused_library_items", json!({ "dry_run": false }));
+    assert_eq!((again.unwrap()["removed"].clone(), steps), (json!({}), 0));
+}
+
+#[test]
 fn remove_resolved_state_drops_messages_no_check_finds() {
     use crate::builtin::step_testing::{setup, step};
     let (p, mut prj) = setup();

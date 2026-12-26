@@ -272,6 +272,7 @@ Full page name	Fuldt sidenavn
 Function	Funktion
 Function (=)	Funktion (=)
 Function definition	Funktionsdefinition
+Function definitions	Funktionsdefinitioner
 Function template	Funktionsskabelon
 Function test	Funktionsafprøvning
 Function text	Funktionstekst
@@ -621,6 +622,7 @@ Plate standoff	Pladeafstandsbolt
 Plinth	Sokkel
 Plot	Grund
 Plot frame	Plotramme
+Plot frames	Plotrammer
 Plug	Stik
 Plug diagram	Stikdiagram
 Plugins	Plugins
@@ -648,6 +650,7 @@ Printing failed: {}	Udskrivningen mislykkedes: {}
 Privacy	Privatliv
 Problem	Problem
 Problems	Problemer
+Problems in the files of the project ({}):\n{}	Problemer i projektets filer ({}):\n{}
 Process engineering	Procesteknik
 Product	Produkt
 Product group	Produktgruppe
@@ -718,6 +721,7 @@ Repair	Reparation
 Report	Rapport
 Report blocks	Rapportblokke
 Report data and visual inspection	Rapportdata og visuel kontrol
+Report forms	Rapportformularer
 Report: {}	Rapport: {}
 Reports	Rapporter
 Representation types	Repræsentationstyper
@@ -883,6 +887,7 @@ The plugin of the lighting calculation is switched off	Plugin'et til belysningsb
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The project is in no commit yet	Projektet er endnu ikke i noget commit
+The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The project name is empty	Projektnavnet er tomt
 The project was renamed or moved since the last commit, which has it as {}	Projektet er omdøbt eller flyttet siden det seneste commit, hvor det findes som {}
 The reference drawing {} has no linked file	Referencetegningen {} har ingen tilknyttet fil
@@ -896,6 +901,7 @@ Thermal	Termik
 This page sets no cookies, uses no tracking and loads nothing from other servers.	Denne side sætter ingen cookies, bruger ingen sporing og indlæser intet fra andre servere.
 Time	Tid
 Title block	Tegningshoved
+Title blocks	Tegningshoveder
 To	Til
 To check	Skal kontrolleres
 Tools	Værktøjer

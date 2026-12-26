@@ -125,6 +125,38 @@ impl Project {
         self.numbering.key_by_ids(&self.structures);
     }
 
+    /// Marks the name of the page at `page` (one just added) as given automatically.
+    pub fn page_number_given(&mut self, page: usize) {
+        if let Some(pg) = self.pages.get(page) {
+            self.numbering.mark_page(pg.id, &pg.name);
+        }
+    }
+
+    /// Gives the page at `page` the name `name` the program found, marked as given automatically; a page that has it
+    /// already stays as it is, without a mark.
+    pub fn give_page_number(&mut self, page: usize, name: String) {
+        if self.pages[page].name != name {
+            self.pages[page].name = name;
+            self.page_number_given(page);
+        }
+    }
+
+    /// Gives the page at `page` the name `name` its user typed: it is not marked, also when this step gave it a number.
+    pub fn type_page_name(&mut self, page: usize, name: String) {
+        self.numbering.unmark_page(self.pages[page].id);
+        self.pages[page].name = name;
+    }
+
+    /// Gives the page at `page` the name `name` that keeps its number (it moved to another section): it is marked
+    /// when this step gave it the number.
+    pub fn follow_page_name(&mut self, page: usize, name: String) {
+        let given = self.numbering.unmark_page(self.pages[page].id);
+        self.pages[page].name = name;
+        if given {
+            self.page_number_given(page);
+        }
+    }
+
     /// Gives the tag [`Project::next_tag_reserved`] previews, marked as given automatically.
     pub fn allocate_tag_reserved(&mut self, structure: &str, letter: &str, reserved: &BTreeSet<String>) -> String {
         let plan = self.tag_plan(PLAIN, None, structure, letter);

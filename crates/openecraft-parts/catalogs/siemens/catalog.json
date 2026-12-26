@@ -3,9 +3,9 @@
     "id": "siemens",
     "name": "Siemens",
     "manufacturer": "Siemens",
-    "version": "2026.3",
+    "version": "2026.4",
     "licence": "Compiled by the OpenECraft contributors from public data of Siemens",
-    "description": "SIRIUS contactors, overload relays and motor starter protectors, SENTRON miniature circuit breakers, selective main circuit breakers (characteristic E) for the connection room before the meter; instabus KNX power supply, line coupler, IP router, switch, dimmer, blind and heating actuators and binary input. Curated from public data sheets; check against the manufacturer data before ordering."
+    "description": "SIRIUS contactors, overload relays, motor starter protectors and 3RM1 busbar accessories, SIMATIC ET 200SP, ET 200eco PN and S7-1200 I/O modules, SENTRON miniature circuit breakers, selective main circuit breakers (characteristic E) for the connection room before the meter; instabus KNX power supply, line coupler, IP router, switch, dimmer, blind and heating actuators and binary input. Curated from public data sheets; check against the manufacturer data before ordering."
   },
   "part_links": [
     {

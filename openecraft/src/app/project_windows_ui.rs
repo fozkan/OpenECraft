@@ -62,8 +62,8 @@ impl App {
     /// The projects with unsaved changes, the one in front first; with `all` the parked
     /// ones too (closing the application), else only the one in front.
     pub(super) fn unsaved_projects(&self, all: bool) -> Vec<u32> {
-        let front = self.session.dirty().then_some(self.current);
-        let parked = self.parked.iter().filter(|p| all && p.session.dirty()).map(|p| p.project);
+        let front = self.session.leaves_unsaved().then_some(self.current);
+        let parked = self.parked.iter().filter(|p| all && p.session.leaves_unsaved()).map(|p| p.project);
         front.into_iter().chain(parked).collect()
     }
 
@@ -107,7 +107,7 @@ impl App {
         }
         for n in orphans {
             self.activate(MAIN);
-            let dirty = self.session_of(n).is_some_and(|s| s.dirty());
+            let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
             if dirty {
                 let name = self.project_label(n);
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));
@@ -188,6 +188,12 @@ impl App {
     pub(super) fn serve_other_programs(&mut self, ctx: &egui::Context) {
         let hidden = ctx.input(|i| i.viewport().minimized == Some(true));
         let can_commit = hidden || !self.input_busy(ctx);
+        // The files are of another branch: its project is shown before anything else reads or writes them.
+        let switched = std::iter::once((self.current, &self.session)).chain(self.parked.iter().map(|p| (p.project, &p.session)));
+        let switched: Vec<u32> = switched.filter(|(_, session)| can_commit && session.has_switched()).map(|(project, _)| project).collect();
+        for project in switched {
+            self.with_project(project, |app| app.follow_git_switch(ctx));
+        }
         let plugins = &self.plugins;
         let sessions = std::iter::once((&mut self.session, &mut self.editor)).chain(self.parked.iter_mut().map(|p| (&mut p.session, &mut p.editor)));
         for (session, editor) in sessions {

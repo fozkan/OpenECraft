@@ -1,6 +1,7 @@
 use super::*;
 use crate::testing::*;
 use openecraft_git::git;
+use openecraft_git::setup::{workflow, WORKFLOW_FILE};
 use yaml_rust2::{Yaml, YamlLoader};
 
 fn parsed(project: &str) -> Yaml {

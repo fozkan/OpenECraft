@@ -300,6 +300,7 @@ Full page name	Sivun koko nimi
 Function	Toiminto
 Function (=)	Toiminto (=)
 Function definition	Toimintomäärittely
+Function definitions	Toimintomäärittelyt
 Function template	Toimintomalli
 Function test	Toimintakoe
 Function text	Toimintoteksti
@@ -691,6 +692,7 @@ Plate standoff	Levyn välitappi
 Plinth	Sokkeli
 Plot	Tontti
 Plot frame	Piirustuskehys
+Plot frames	Piirustuskehykset
 Plug	Pistoliitin
 Plug diagram	Pistoliitinkaavio
 Plugins	Laajennukset
@@ -718,6 +720,7 @@ Printing failed: {}	Tulostus epäonnistui: {}
 Privacy	Tietosuoja
 Problem	Ongelma
 Problems	Ongelmat
+Problems in the files of the project ({}):\n{}	Ongelmia projektin tiedostoissa ({}):\n{}
 Process engineering	Prosessitekniikka
 Product	Tuote
 Product designation levels	Tuotetunnuksen tasot
@@ -791,6 +794,7 @@ Repair	Korjaus
 Report	Raportti
 Report blocks	Raporttilohkot
 Report data and visual inspection	Pöytäkirjan tiedot ja silmämääräinen tarkastus
+Report forms	Raporttilomakkeet
 Report: {}	Raportti: {}
 Reports	Raportit
 Representation types	Esitystyypit
@@ -967,6 +971,7 @@ The plugin of the lighting calculation is switched off	Valaistuslaskennan laajen
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project is in no commit yet	Projekti ei ole vielä missään commitissa
+The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project name is empty	Projektin nimi on tyhjä
 The project was renamed or moved since the last commit, which has it as {}	Projekti on nimetty uudelleen tai siirretty edellisen commitin jälkeen, jossa se on nimellä {}
 The reference drawing {} has no linked file	Viitepiirustuksella {} ei ole linkitettyä tiedostoa
@@ -984,6 +989,7 @@ This text cannot be typed into	Tähän tekstiin ei voi kirjoittaa
 Thyristor, triac, transistor	Tyristori, triac, transistori
 Time	Aika
 Title block	Nimiö
+Title blocks	Nimiöt
 To	Mihin
 To check	Tarkistettava
 Tools	Työkalut

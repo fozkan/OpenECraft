@@ -1,0 +1,84 @@
+{
+  "id": "5311182140beaa61b30642403348aee5",
+  "name": "SIE.6ES7132-6BF01-0BA0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7132-6BF01-0BA0",
+  "item": {
+    "number": "SIE.6ES7132-6BF01-0BA0",
+    "type_number": "6ES7132-6BF01-0BA0",
+    "order_number": "6ES7132-6BF01-0BA0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "ET 200SP digital output module DQ 8x 24 V DC/0.5 A ST, source output (PNP), for BaseUnit type A0",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital output module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "0.5 A",
+    "power": "",
+    "tech_data": "Channels: 8\nOutput: PNP, 0.5 A\nBaseUnit: type A0\nColour code: CC02",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7132-6BF01-0BA0/td?dl=en",
+    "width": 15,
+    "height": 73,
+    "depth": 58,
+    "weight": 0.03,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 1
+    },
+    "functions": [
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ0",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ1",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ2",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ3",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ4",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ5",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ6",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ7",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

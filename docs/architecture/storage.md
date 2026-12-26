@@ -878,9 +878,14 @@ switched off and of plugins stay. `reorganize_project` is a command line / MCP t
 folder beside it, then a full read and save (`store::layout::reorganize`) and the data check. In the editor it is a button
 of Project maintenance: a job beside the window, during which the session writes no file of the folder
 (`Session::hold_files`) and edits wait in the journal. It changes no value, so it is no undo step and the steps before
-stay; the way back is the copy. Not built yet: the
-filter by structure and the planning data of compress, removing unused library items and synchronising (3.4),
-collecting referenced files, the journal fold and the history entry (3.26); the editor's window offers all three.
+stay; the way back is the copy. `remove_unused_library_items` (`openecraft_core::unused_items`, #1777) is an
+undoable command that lists first. There is no index of links yet, so any text of the project that mentions the key or
+ID of an item counts as a reference, followed from item to item; an item mentioned by chance stays. It judges the kinds
+whose use the project records (`JUDGED`); items used by hand (`BY_HAND`: page templates, 3D macros, scripts, report and
+view definitions, report forms, import schemes, export profiles) and those in place of a built-in one stay and are named.
+What a revision shows stays and is listed, and the items of the other standards are not touched. Not built yet: the
+filter by structure and the planning data of compress, synchronising (3.4), collecting referenced files (#1777), the
+journal fold and the history entry (3.26); the editor's window offers all four.
 
 ## Backups and integrity
 
@@ -948,7 +953,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet.
 - **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
   `setup_git --workflow` writes the template
-  `cli/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the
+  `crates/openecraft-git/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the
   merge of a pull request. `changed_pages` compares each page as drawn (SVG), and the file
   embedded in a document page, with the project at a git revision. The job
   that reads the files of the pull request has a token that only reads; a second one, which runs nothing of it, writes the

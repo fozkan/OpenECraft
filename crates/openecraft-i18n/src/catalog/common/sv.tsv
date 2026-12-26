@@ -272,6 +272,7 @@ Full page name	Fullständigt sidnamn
 Function	Funktion
 Function (=)	Funktion (=)
 Function definition	Funktionsdefinition
+Function definitions	Funktionsdefinitioner
 Function template	Funktionsmall
 Function test	Funktionsprov
 Function text	Funktionstext
@@ -621,6 +622,7 @@ Plate standoff	Plåtdistans
 Plinth	Sockel
 Plot	Tomt
 Plot frame	Ritningsram
+Plot frames	Ritningsramar
 Plug	Kontaktdon
 Plug diagram	Kontaktdonsschema
 Plugins	Plugins
@@ -648,6 +650,7 @@ Printing failed: {}	Utskriften misslyckades: {}
 Privacy	Integritet
 Problem	Problem
 Problems	Problem
+Problems in the files of the project ({}):\n{}	Problem i projektets filer ({}):\n{}
 Process engineering	Processteknik
 Product	Produkt
 Product group	Produktgrupp
@@ -718,6 +721,7 @@ Repair	Reparation
 Report	Rapport
 Report blocks	Rapportblock
 Report data and visual inspection	Protokolldata och okulär besiktning
+Report forms	Rapportformulären
 Report: {}	Rapport: {}
 Reports	Rapporter
 Representation types	Representationstyper
@@ -883,6 +887,7 @@ The plugin of the lighting calculation is switched off	Pluginet för belysningsb
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The project is in no commit yet	Projektet finns inte i någon commit än
+The project is not a project folder or split project	Projektet är varken en projektmapp eller ett delat projekt
 The project name is empty	Projektnamnet är tomt
 The project was renamed or moved since the last commit, which has it as {}	Projektet har bytt namn eller flyttats sedan den senaste commiten, där det finns som {}
 The reference drawing {} has no linked file	Referensritningen {} har ingen länkad fil
@@ -897,6 +902,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tyristor, triac, transistor
 Time	Tid
 Title block	Namnruta
+Title blocks	Namnrutor
 To	Till
 To check	Att kontrollera
 Tools	Verktyg

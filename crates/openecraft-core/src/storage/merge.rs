@@ -22,6 +22,9 @@
 //! among them, the merge analysis ([`analysis`]) all.
 
 pub mod analysis;
+mod choices;
+
+pub use choices::{bring_back, resolve, Choices, Conflict, Resolved, WHOLE_FILE};
 
 use super::canonical::{written, Node};
 use super::graphics::{self, Graphics};
@@ -158,18 +161,26 @@ impl Change {
 struct Found {
     place: String,
     change: Change,
+    /// The values of the base, ours and theirs that a side can be taken of ([`resolve`]); none where none can.
+    values: Option<Box<[Option<Node>; 3]>>,
+}
+
+impl Found {
+    fn new(place: String, change: Change) -> Found {
+        Found { place, change, values: None }
+    }
 }
 
 /// Merges the versions `ours` and `theirs` of the file `path` of a split project
 /// (path as in [`super::Files`]; only its name matters) that both come from `base`
 /// (empty: the file is new on both sides).
 pub fn merge_file(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result<Merged, String> {
-    let (content, found) = merge_recorded(path, base, ours, theirs)?;
+    let (content, found) = merge_recorded(path, base, ours, theirs, &BTreeMap::new())?;
     Ok(Merged { content, conflicts: found.into_iter().filter(|f| f.change.is_conflict()).map(|f| f.place).collect() })
 }
 
-/// [`merge_file`] with everything both sides did ([`Change`]).
-fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result<(Vec<u8>, Vec<Found>), String> {
+/// [`merge_file`] with everything both sides did ([`Change`]) and the sides `taken` at the places of conflicts.
+fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8], taken: &BTreeMap<String, Side>) -> Result<(Vec<u8>, Vec<Found>), String> {
     let parse = |side: &str, bytes: &[u8]| serde_json::from_slice::<Node>(bytes).map_err(|e| openecraft_i18n::tr_fmt!("Not a valid project file: {}", format!("{path} ({side}): {e}")));
     let base_bytes = (!base.iter().all(u8::is_ascii_whitespace)).then_some(base);
     let mut base_node = base_bytes.map(|bytes| parse("base", bytes)).transpose()?;
@@ -218,7 +229,7 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
     // A record of the property values is that of an object that exists elsewhere: added on both
     // sides, its values merge by property.
     let records = group && !values_file(path);
-    let mut m = Merge { order: name == "order.json" || name.ends_with(".order.json"), index, page_order, filed: page_order, group: records, objects: objects_of(path), at: Vec::new(), found: Vec::new() };
+    let mut m = Merge { order: name == "order.json" || name.ends_with(".order.json"), index, page_order, filed: page_order, group: records, objects: objects_of(path), taken, at: Vec::new(), found: Vec::new() };
     // The index of a split project, or `project.json` of a project folder (its pages are
     // merged as the order of the pages like those of the index, `page_order`; `m.index`
     // stays off for it).
@@ -242,8 +253,10 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
         // Two new files of the same name are two objects (two pages with the same
         // id), not versions of one.
         (Node::Map(_), _) | (_, Node::Map(_)) if base.is_none() && ours != theirs => {
-            m.found(Change::SameId);
-            ours.clone()
+            match m.conflict(Change::SameId, None, Some(&ours), Some(&theirs)) {
+                Some(Side::Theirs) => theirs.clone(),
+                _ => ours.clone(),
+            }
         }
         _ => m.object(m.objects == Objects::File, base.as_ref(), &ours, &theirs),
     };
@@ -263,7 +276,7 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
         for key in base_keys {
             let lost = |older: &Node, is_older: bool, newer: &Node, is_newer: bool| is_older && !is_newer && !has(older, key) && has(newer, key);
             if let (Some(by), Node::Value(Value::String(key))) = (side_of(lost(&ours, ours_older, &theirs, theirs_older), lost(&theirs, theirs_older, &ours, ours_older)), key) {
-                m.found.push(Found { place: format!("[{key}]"), change: Change::Deleted(by) });
+                m.found.push(Found::new(format!("[{key}]"), Change::Deleted(by)));
             }
         }
     }
@@ -277,7 +290,7 @@ fn merge_recorded(path: &str, base: &[u8], ours: &[u8], theirs: &[u8]) -> Result
         for key in base_keys {
             let Node::Value(Value::String(stem)) = key else { continue };
             if let Some(by) = side_of(lost(&ours, &theirs, key), lost(&theirs, &ours, key)).filter(|_| !stem.contains('/')) {
-                m.found.push(Found { place: format!("[{stem}]"), change: Change::Deleted(by) });
+                m.found.push(Found::new(format!("[{stem}]"), Change::Deleted(by)));
             }
         }
     }
@@ -636,7 +649,7 @@ fn lost_schemes(base: Option<&Node>, ours: &Node, theirs: &Node, found: &mut Vec
         let gone = |(held, filed): &(BTreeSet<&str>, BTreeSet<&str>)| !held.contains(name) && !filed.contains(name);
         let moved = |(_, filed): &(BTreeSet<&str>, BTreeSet<&str>)| filed.contains(name);
         if let Some(by) = side_of(gone(&sides[0]) && moved(&sides[1]), gone(&sides[1]) && moved(&sides[0])) {
-            found.push(Found { place: format!("project.marking.schemes[{name}]"), change: Change::Deleted(by) });
+            found.push(Found::new(format!("project.marking.schemes[{name}]"), Change::Deleted(by)));
         }
     }
 }
@@ -806,7 +819,7 @@ fn own(node: &Node) -> Node {
     }
 }
 
-struct Merge {
+struct Merge<'a> {
     /// The file is the order of the records of a list.
     order: bool,
     /// The file is the index of a split project.
@@ -820,6 +833,8 @@ struct Merge {
     /// The file is a group file: its entries are records ([`group_file`]).
     group: bool,
     objects: Objects,
+    /// The side taken at the place of a conflict.
+    taken: &'a BTreeMap<String, Side>,
     /// Path to what is merged.
     at: Vec<String>,
     found: Vec<Found>,
@@ -827,9 +842,25 @@ struct Merge {
 
 type Entries<'a> = Vec<(String, &'a Node)>;
 
-impl Merge {
+impl Merge<'_> {
     fn found(&mut self, change: Change) {
-        self.found.push(Found { place: if self.at.is_empty() { "/".into() } else { self.at.join("") }, change });
+        self.found.push(Found::new(if self.at.is_empty() { "/".into() } else { self.at.join("") }, change));
+    }
+
+    /// Records a conflict with its values; the side taken here.
+    fn conflict(&mut self, change: Change, base: Option<&Node>, ours: Option<&Node>, theirs: Option<&Node>) -> Option<Side> {
+        self.found(change);
+        let found = self.found.last_mut()?;
+        found.values = Some(Box::new([base, ours, theirs].map(|node| node.cloned())));
+        self.taken.get(&found.place).copied()
+    }
+
+    /// One value that both sides changed: that of the side taken, else ours.
+    fn value(&mut self, base: Option<&Node>, ours: &Node, theirs: &Node) -> Node {
+        match self.conflict(Change::Value, base, Some(ours), Some(theirs)) {
+            Some(Side::Theirs) => theirs.clone(),
+            _ => ours.clone(),
+        }
     }
 
     /// [`Merge::merge`] of what is an object if `object`: records that both sides changed it when
@@ -858,10 +889,7 @@ impl Merge {
         }
         match (ours, theirs) {
             // A point is one value, as a list of numbers is: a place neither side chose is no merge.
-            (Node::Map(_), Node::Map(_)) if ours.is_point() && theirs.is_point() => {
-                self.found(Change::Value);
-                ours.clone()
-            }
+            (Node::Map(_), Node::Map(_)) if ours.is_point() && theirs.is_point() => self.value(base, ours, theirs),
             (Node::Map(o), Node::Map(t)) => {
                 let b = match base {
                     Some(Node::Map(b)) => fields(b),
@@ -880,16 +908,10 @@ impl Merge {
                 let names = self.order || (self.page_order && self.at == ["pages"]) || (self.filed && self.at.len() == 2 && self.at[0] == "filed");
                 match (keyed(base_list, names), keyed(o, names), keyed(t, names)) {
                     (Some(b), Some(o), Some(t)) => Node::List(self.entries(b, o, t, |key| format!("[{key}]"), true).into_iter().map(|(_, node)| node).collect()),
-                    _ => {
-                        self.found(Change::Value);
-                        ours.clone()
-                    }
+                    _ => self.value(base, ours, theirs),
                 }
             }
-            _ => {
-                self.found(Change::Value);
-                ours.clone()
-            }
+            _ => self.value(base, ours, theirs),
         }
     }
 
@@ -905,8 +927,8 @@ impl Merge {
                 (b, Some(t)) => {
                     if records && b.is_none() && *o != t {
                         // The same id for two new objects.
-                        self.found(Change::SameId);
-                        out.push((key.clone(), (*o).clone()));
+                        let taken = self.conflict(Change::SameId, None, Some(o), Some(t));
+                        out.push((key.clone(), if taken == Some(Side::Theirs) { t.clone() } else { (*o).clone() }));
                     } else {
                         out.push((key.clone(), self.object(records || objects, b, o, t)));
                     }
@@ -914,8 +936,7 @@ impl Merge {
                 (None, None) => out.push((key.clone(), (*o).clone())),
                 // Removed by them.
                 (Some(b), None) => {
-                    if b != *o {
-                        self.found(Change::Deleted(Side::Theirs));
+                    if b != *o && self.conflict(Change::Deleted(Side::Theirs), Some(b), Some(o), None) != Some(Side::Theirs) {
                         out.push((key.clone(), (*o).clone()));
                     }
                 }
@@ -924,23 +945,24 @@ impl Merge {
         }
         let mut before: Option<&str> = None;
         for (i, (key, t)) in theirs.iter().enumerate() {
-            let ours_has = find(&ours, key).is_some();
-            match find(&base, key) {
-                _ if ours_has => {}
-                // Removed by us, changed by them: stays removed.
+            let new = match find(&base, key) {
+                _ if find(&ours, key).is_some() => false,
+                // Removed by us, changed by them: stays removed unless their side is taken.
                 Some(b) => {
-                    if b != *t {
+                    b != *t && {
                         self.at.push(label(key));
-                        self.found(Change::Deleted(Side::Ours));
+                        let taken = self.conflict(Change::Deleted(Side::Ours), Some(b), None, Some(t));
                         self.at.pop();
+                        taken == Some(Side::Theirs)
                     }
                 }
-                None => {
-                    // Behind the entry it follows; in front if it comes before all of ours.
-                    let leads = before.is_none() && theirs[i + 1..].iter().any(|(k, _)| find(&ours, k).is_some());
-                    let at = before.and_then(|b| out.iter().position(|(k, _)| k == b)).map_or(if leads { 0 } else { out.len() }, |i| i + 1);
-                    out.insert(at, (key.clone(), (*t).clone()));
-                }
+                None => true,
+            };
+            if new {
+                // Behind the entry it follows; in front if it comes before all of ours.
+                let leads = before.is_none() && theirs[i + 1..].iter().any(|(k, _)| find(&ours, k).is_some());
+                let at = before.and_then(|b| out.iter().position(|(k, _)| k == b)).map_or(if leads { 0 } else { out.len() }, |i| i + 1);
+                out.insert(at, (key.clone(), (*t).clone()));
             }
             if out.iter().any(|(k, _)| k == key) {
                 before = Some(key);
@@ -1089,6 +1111,14 @@ pub fn merge_files(base: &super::Files, ours: &super::Files, theirs: &super::Fil
     (out, conflicts.collect())
 }
 
+/// The file `name` that both sides hold and changed since `b` of the files `base`, with everything both did; one the
+/// driver refuses keeps ours. The graphics file of a page of `base` that both drew on first is merged from an empty one.
+fn merge_both(name: &str, base: &super::Files, b: Option<&Vec<u8>>, [o, t]: [&Vec<u8>; 2], taken: &BTreeMap<String, Side>) -> (Vec<u8>, Vec<Found>) {
+    let drawn_first = b.is_none() && graphics::page_file(name).is_some_and(|page| base.contains_key(&page));
+    let b = if drawn_first { b"{}".as_slice() } else { b.map(Vec::as_slice).unwrap_or_default() };
+    merge_recorded(name, b, o, t, taken).unwrap_or_else(|message| (o.clone(), vec![Found::new("/".into(), Change::Refused(message))]))
+}
+
 /// [`merge_files`] with everything both sides did, by file; a file the driver refuses keeps ours.
 fn merge_files_recorded(base: &super::Files, ours: &super::Files, theirs: &super::Files) -> (super::Files, Vec<(String, Found)>) {
     let mut out = super::Files::new();
@@ -1100,16 +1130,14 @@ fn merge_files_recorded(base: &super::Files, ours: &super::Files, theirs: &super
             (Some(b), Some(o), Some(t)) if b == o => Some(t.clone()),
             (Some(b), Some(o), Some(t)) if b == t => Some(o.clone()),
             (b, Some(o), Some(t)) => {
-                let drawn_first = b.is_none() && graphics::page_file(name).is_some_and(|page| base.contains_key(&page));
-                let b = if drawn_first { b"{}".as_slice() } else { b.map(Vec::as_slice).unwrap_or_default() };
-                let (content, here) = merge_recorded(name, b, o, t).unwrap_or_else(|message| (o.clone(), vec![Found { place: "/".into(), change: Change::Refused(message) }]));
+                let (content, here) = merge_both(name, base, b, [o, t], &BTreeMap::new());
                 found.extend(here.into_iter().map(|f| (name.clone(), f)));
                 Some(content)
             }
             (None, o, t) => o.or(t).cloned(),
             (Some(b), Some(kept), None) | (Some(b), None, Some(kept)) if b != kept => {
                 let by = if ours.contains_key(name) { Side::Theirs } else { Side::Ours };
-                found.push((name.clone(), Found { place: "modify/delete".into(), change: Change::Deleted(by) }));
+                found.push((name.clone(), Found::new(WHOLE_FILE.into(), Change::Deleted(by))));
                 Some(kept.clone())
             }
             // Removed by one side.

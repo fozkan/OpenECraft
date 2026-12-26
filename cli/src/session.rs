@@ -511,7 +511,7 @@ impl Session {
         self.refused = None;
         self.branch = None;
         self.raise = Some(Upgrade::Ask);
-        self.working = path.as_deref().and_then(layout::project_key).map(|key| {
+        self.working = path.as_deref().and_then(layout::working_key).map(|key| {
             let registered = prj.work_here(&key);
             (key, registered)
         });
@@ -1262,7 +1262,7 @@ impl Session {
     fn work_on_copy(&mut self) {
         self.working = None;
         self.copies.check(self.path.as_deref());
-        let Some(key) = self.path.as_deref().and_then(layout::project_key) else { return };
+        let Some(key) = self.path.as_deref().and_then(layout::working_key) else { return };
         let Some(prj) = self.project.as_mut() else { return };
         let registered = prj.work_here(&key);
         // The registration is no step: the committed project and the undo steps take it too, as the editor does.

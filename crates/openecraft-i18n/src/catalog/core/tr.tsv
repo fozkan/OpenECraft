@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Mühürleme kontaklı röle
 3 · Star-delta motor starter	3 · Yıldız-üçgen yol verici
 3/2 directional valve	3/2 yön kontrol valfi
+3D macros	3D makrolar
 4 · Conveyor with PLC and control cabinet	4 · PLC ve kumanda panolu konveyör
 4/2 directional valve	4/2 yön kontrol valfi
 5 · Electro-pneumatic press	5 · Elektropnömatik pres
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Bir görünümün düzeyi, 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Kamaşma değerlendirmesinin sınır değeri 10 ile 40 arasındadır; 0 kullanımınkini alır
 A list of devices outside the pages shows a tag other than the name of its device	Sayfaların dışındaki bir cihaz listesi, cihazının adından farklı bir etiket gösteriyor
 A luminaire turns in steps of 90°	Bir armatür 90° adımlarla döner
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Bir birleştirme, rebase veya cherry-pick sürüyor: önce iptal edin (git merge --abort, git rebase --abort veya git cherry-pick --abort), sonra resolve_client_clash çalıştırın
 A name expected at the end of the program	Programın sonunda bir ad bekleniyor
 A name expected instead of {}	{} yerine bir ad bekleniyor
 A page named {} already exists	{} adlı bir sayfa zaten var
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Bölüm numarası harf ve rakamlardan oluşur ve 0 ile başlamaz
 A section number must not be empty or contain a dot	Bölüm numarası boş olamaz ve nokta içeremez
 A segment of the operation journal cannot be read and stays: {}	İşlem günlüğünün bir bölümü okunamıyor ve korunuyor: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Bir squash birleştirme, bir revert veya henüz birleştirilmemiş dosyalar sürüyor: önce geri alın (git reset --merge veya git revert --abort), sonra resolve_client_clash çalıştırın
 A task area is at least 100 mm wide and deep	Bir görev alanı en az 100 mm genişlik ve derinliktedir
 A task area lies between the floor and the ceiling at {} mm	Bir görev alanı tabanla tavan arasında {} mm yükseklikte bulunur
 A text of {} is closer than {} mm to a text of {}	{} öğesinin bir metni {} mm'den daha yakın: {} öğesinin bir metni
@@ -293,6 +296,7 @@ Changeover switch, cam operated	Değiştirici şalter, kam tahrikli
 Changeover switch, cam profile operated	Değiştirici şalter, profil kam tahrikli
 Changeover switch, manually operated	Değiştirici şalter, el ile kumandalı
 Changeover switch, roller operated	Değiştirici şalter, makara tahrikli
+Check schemes	Denetim şemaları
 Check valve	Çek valf
 Checked	Kontrol edilen
 Checked by	Kontrol eden
@@ -542,6 +546,7 @@ Diagrams, warning notices and similar information present	Şemalar, uyarı notla
 Different wire numbers in one connection: {}	Bir bağlantıda farklı tel numaraları: {}
 Digital input / output module	Dijital giriş / çıkış modülü
 Digital input module	Dijital giriş modülü
+Digital input/output module	Dijital giriş/çıkış modülü
 Digital output module	Dijital çıkış modülü
 Dimmer (installation)	Dimmer (tesisat)
 Diodes and LEDs	Diyotlar ve LED'ler
@@ -689,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	R
 Excel workbook	Excel çalışma kitabı
 Exhaust {} open to the atmosphere (no silencer)	Egzoz {} atmosfere açık (susturucu yok)
 Explosion protection marking	Patlamadan korunma işareti
+Export profiles	Dışa aktarma profilleri
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Malzeme listesini malzeme ana verileriyle birlikte dışa aktarır; ERP numaralarını, fiyatları, stokları ve teslim sürelerini içe aktarır
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	PCB tasarımı için cihazları ve noktadan noktaya bağlantıları dışa aktarır; bileşenlerin parça atamalarını ve açıklamalarını içe aktarır
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Cihazları ve potansiyelleri PCB düzenleyicisi için KiCad net listesi olarak dışa aktarır; parça numaralarını ve açıklamaları bir KiCad net listesinden veya malzeme listesinden (CSV) içe aktarır
@@ -938,6 +944,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Darbe dayanımı (IK)
+Import schemes	İçe aktarma şemaları
 Imported A3 landscape, {} columns	İçe aktarılan A3 yatay, {} sütun
 Imported A3 portrait, {} columns	İçe aktarılan A3 dikey, {} sütun
 Imported A4 landscape, {} columns	İçe aktarılan A4 yatay, {} sütun
@@ -1054,6 +1061,7 @@ Kitchen	Mutfak
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Etiketleme şeması {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Labeling schemes	Etiketleme şemaları
 Lamp voltage	Lamba gerilimi
 Languages and dictionary	Diller ve sözlük
 Last column of the page	Sayfanın son sütunu
@@ -1402,6 +1410,7 @@ Number of switch positions	Şalter konumu sayısı
 Number of symbols	Sembol sayısı
 Number of undo steps	Geri alma adımı sayısı
 Numbering schemes of the library items	Kütüphane öğelerinin numaralandırma şemaları
+Numbering schemes of the revision index	Revizyon dizininin numaralama şemaları
 Numbers (1, 2, 3)	Sayılar (1, 2, 3)
 OK, Not OK or Not applicable	OK, Not OK veya Uygulanamaz
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Nesneler yalnızca şema, genel bakış veya grafik sayfasına kopyalanır; {} sayfası bunlardan hiçbiri değil
@@ -1824,11 +1833,14 @@ Reopen the last project at start	Başlangıçta son projeyi yeniden aç
 Replace needs the text to find	Değiştirme için aranacak metin gerekli
 Replacement part number	Yedek parça numarası
 Replacement table {} comes from standard {}, further down the list than {}	Değiştirme tablosu {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Replacement tables	Değiştirme tabloları
 Report definition {} comes from standard {}, further down the list than {}	Rapor tanımı {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Report definitions	Rapor tanımları
 Report form	Rapor formu
 Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report scheme {} comes from standard {}, further down the list than {}	Rapor düzeni {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
+Report schemes	Rapor şemaları
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
 Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
@@ -1846,6 +1858,7 @@ Results	Sonuçlar
 Return / exhaust line	Dönüş / egzoz hattı
 Revision overview (changes)	Revizyon genel bakışı (değişiklikler)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Bu dışa aktarımda değişikliklerin işaretlendiği revizyon stili, adıyla; boş: yerleşik stil (varsayılan: projenin seçimi)
+Revision styles	Revizyon stilleri
 Revision table: author of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun yazarı (2: bir öncekinin …)
 Revision table: date of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun tarihi (2: bir öncekinin …)
 Revision table: description of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun açıklaması (2: bir öncekinin …)
@@ -1900,6 +1913,7 @@ Row {}: unknown status {}	Satır {}: bilinmeyen durum {}
 Rule check {}	Kural denetimi {}
 Rule checks	Kural denetimleri
 Rule set verification	Kural seti doğrulaması
+Rule sets	Kural kümeleri
 Rule {}: no macro {}	Kural {}: {} makrosu yok
 Rule {}: {}	Kural {}: {}
 Rule {}: {} has no variant {}	Kural {}: {} makrosunun {} varyantı yok
@@ -1939,6 +1953,7 @@ Screen fabric, 5 % open	Screen kumaş, % 5 açık
 Second	Saniye
 Second end only	Yalnızca ikinci uç
 Secondary voltage	Sekonder gerilim
+Segment definitions	Segment tanımları
 Segregation: {} run together with power conductors over {} mm	Ayırma: {}, {} mm boyunca güç iletkenleriyle birlikte geçiyor
 Selective up to (A)	Şu değere kadar seçici (A)
 Selectivity	Seçicilik
@@ -2355,6 +2370,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapor tanımı {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapor düzeni {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The report step {} gave a row with {} values for {} columns	Rapor adımı {}, {} değerli bir satır verdi, sütun sayısı ise {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depo sığ olduğundan gönderilen nesneler ayırt edilemiyor: önce geçmişini getirin (git fetch --unshallow)
 The representation type {} is not active in this project	{} gösterim türü bu projede etkin değil
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Gerekli aydınlık şiddeti negatif olamaz, düzgünlük 0 ile 1 arasındadır
 The result of a format needs at least one part	Bir biçimin sonucu en az bir parça gerektirir
@@ -2399,6 +2415,7 @@ Thermistor PTC	Termistör PTC
 Thermometer / pyrometer	Termometre / pirometre
 This computer has no ID in the project	Bu bilgisayarın projede kimliği yok
 This computer is registered in the client table of neither side	Bu bilgisayar iki tarafın da istemci tablosunda kayıtlı değil
+This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor
 This format needs a page	Bu biçim bir sayfa gerektirir
 This is subproject {} of {}	Bu, {1} projesinin {0} alt projesidir
 This project is not a subproject	Bu proje bir alt proje değil
@@ -2542,6 +2559,7 @@ Vertical, beside the windows	Dikey, pencerelerin yanında
 Vessel	Kap
 Vibration	Titreşim
 Vibration resistance	Titreşim dayanımı
+View definitions	Görünüm tanımları
 View projects	Projeleri görüntüle
 Violations	İhlaller
 Volt	Volt
@@ -2698,6 +2716,7 @@ not in the panel layout	pano yerleşiminde değil
 not in the same line-up or room	aynı dizilimde veya odada değil
 not reached	ulaşılmadı
 not routed: {}	yönlendirilmedi: {}
+on page {}	{} sayfasında
 on the door	kapıda
 on the left	solda
 on the right	sağda
@@ -2716,6 +2735,7 @@ rerouted (frozen route no longer possible)	yeniden yönlendirildi (dondurulmuş 
 resolved	çözüldü
 return	dönüş
 routed	yönlendirildi
+section {}	bölüm {}
 shield clamp ({} mm away)	ekran kelepçesi ({} mm uzakta)
 silver	gümüş
 starts with	ile başlar
@@ -2729,6 +2749,7 @@ used: colour of the wire or core	kullanılan: telin veya damarın rengi
 via cable ducts	kablo kanalları üzerinden
 violet	mor
 white	beyaz
+wire {} on page {}	{} teli, {} sayfasında
 working	çalışma
 yellow	sarı
 {} % on half of the working plane	Çalışma düzleminin yarısında {} %

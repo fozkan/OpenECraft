@@ -13,8 +13,9 @@ use openecraft_core::model::Project;
 use openecraft_core::sample;
 use openecraft_core::storage::{self, file_check, library, merge, schema};
 use openecraft_core::store::cache::DIR as CACHE;
-use openecraft_core::store::{is_split_index, layout, repair, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{is_split_index, journal, layout, repair, replay, split_files, split_stopped_save, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_core::structure::Dt;
+use openecraft_git::merge_check::names;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
@@ -67,7 +68,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "fold_journal",
-        help: tr_const!("For the pre-commit hook of git: asks the program that has the project folder open (the editor or an MCP server) to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused"),
+        help: tr_const!("For the pre-commit hook of git: asks the program that has the project folder open (the editor or an MCP server) to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused. The commit of a merge is not refused: the changes stay in the journal for the next commit"),
         params: &[optional("path", Kind::Str, tr_const!("Project folder or its .oecproj file; the current folder when left out"))],
         needs_project: false,
         run: fold_journal,
@@ -195,8 +196,16 @@ fn fold_journal(s: &mut Session, a: &Args) -> Result<Value, String> {
     if let Some(folded) = s.fold_hosted(&on.dir) {
         return Ok(json!({ "folded": folded? }));
     }
-    let seq = openecraft_core::store::local::fold_before_commit(&fsys::Native, &on.dir)?;
-    Ok(json!({ "folded": seq }))
+    let folded = openecraft_core::store::local::fold_before_commit(&fsys::Native, &on.dir);
+    // The editor writes nothing into the files of a merge that waits for its commit: were that refused, neither would ever
+    // go on. The changes stay in the journal and go with the next commit.
+    if folded.is_err() && openecraft_git::commit_of(&on.dir, "MERGE_HEAD").is_ok() {
+        if let Some(waiting) = replay::pending(&fsys::Native, &on.dir).ok().and_then(|pending| pending.waiting()) {
+            let seq = journal::folded_seq(&fsys::Native, &on.dir).map_err(|e| openecraft_i18n::io_error(&e))?;
+            return Ok(json!({ "folded": seq, "waiting": waiting }));
+        }
+    }
+    Ok(json!({ "folded": folded? }))
 }
 
 /// Keys whose numbers are object ids.
@@ -381,47 +390,16 @@ fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     // The files the reader of the project reads, links and hidden files included.
     let manifest = if layout::is_manifest(&on.opener) { Some(read(&on.opener)?) } else { None };
     let files = if manifest.is_some() { layout::files_of(&on.opener)? } else { split_files(&on.opener)? };
-    // The manifest and the index first: one that does not parse is named with its line, before
-    // the check of the version reads them.
-    let manifest_read = manifest.clone();
-    let mut found: Vec<file_check::Finding> = manifest.and_then(|bytes| file_check::parse_problem(&on.name_of(&on.opener), &bytes)).into_iter().collect();
-    let heads = found.is_empty() && files.get(storage::INDEX).is_none_or(|index| file_check::parse_problem(storage::INDEX, index).is_none());
-    // Of a layout not known or older (its files are named and grouped otherwise): only the files
-    // that do not parse.
-    let parse_only = |files: &storage::Files| file_check::check(files, || None).into_iter().filter(|f| f.problem == file_check::Problem::Parse);
-    if heads && on.is_current()? {
-        // Opened from the files read, never through the store: opening a split project finishes a
-        // save that was stopped, which writes into the folder.
-        let opened = if manifest_read.is_none() { storage::join(&files).map(|(prj, _)| prj) } else { on.open() };
-        // Every file against the frame of its kind and the property values against their
-        // definitions, the project's own too.
-        let none = Project::default();
-        let defs = opened.as_ref().unwrap_or(&none);
-        found.extend(file_check::schema_findings(&files, &schema::values([], defs)?));
-        // The records only when the project does not open: their schemas are learnt from samples,
-        // which do not show every form the reader takes. Nor a file that reads as its model type.
-        if opened.is_err() {
-            let kinds = schema::values(sample_files()?.iter().map(|(name, content)| (name.as_str(), content.as_slice())), defs)?;
-            let named: BTreeSet<String> = found.iter().map(|f| f.file.clone()).collect();
-            let mut read: HashMap<String, bool> = HashMap::new();
-            for finding in file_check::schema_findings(&files, &kinds) {
-                let taken = named.contains(&finding.file) || *read.entry(finding.file.clone()).or_insert_with(|| files.get(&finding.file).is_some_and(|content| merge::reads(&finding.file, content)));
-                if !taken {
-                    found.push(finding);
-                }
-            }
-        }
-        found.extend(file_check::check(&files, || Some(opened)));
-        found.sort();
-    } else {
-        found.extend(parse_only(&files));
-        found.sort();
-        if heads && found.is_empty() {
-            return Err(tr_fmt!("{} was written by an older version: open it with the editor or the command line and save it once, then check its files", fsys::display_path(&on.opener)));
-        }
+    let manifest_name = on.name_of(&on.opener);
+    // Opened from the files read, never through the store: opening a split project finishes a
+    // save that was stopped, which writes into the folder.
+    let open = || if manifest.is_none() { storage::join(&files).map(|(prj, _)| prj) } else { on.open() };
+    let (mut found, older) = file_check::check_project(&files, manifest.as_deref().map(|bytes| (manifest_name.as_str(), bytes)), || on.is_current(), open, sample_files)?;
+    if older && found.is_empty() {
+        return Err(tr_fmt!("{} was written by an older version: open it with the editor or the command line and save it once, then check its files", fsys::display_path(&on.opener)));
     }
     // A save that was stopped: the files are checked as they are, before the next open finishes it.
-    if let Some(journal) = split_stopped_save(&on.opener).filter(|_| manifest_read.is_none()) {
+    if let Some(journal) = split_stopped_save(&on.opener).filter(|_| manifest.is_none()) {
         found.insert(0, file_check::Finding { file: journal.to_string(), line: 1, problem: file_check::Problem::Parse, message: tr("A save of the project was stopped: the next open finishes it, check the files after that").to_string() });
     }
     // The JSON files the check reads (the embedded files are read only to open the project).
@@ -469,37 +447,6 @@ fn repair_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         s.open(&path.display().to_string())?;
     }
     Ok(out)
-}
-
-/// The name of every object of the project by its id.
-pub(super) fn names(prj: &Project) -> HashMap<u64, String> {
-    let mut names = HashMap::new();
-    let numbers = openecraft_core::wirenum::wire_numbers(prj, &openecraft_core::netlist::Netlist::build(prj, false), None);
-    for pg in &prj.pages {
-        let page = tr_fmt!("page {}", pg.name);
-        for id in openecraft_core::options::item_ids(pg) {
-            names.insert(id, tr_fmt!("on page {}", pg.name));
-        }
-        for s in &pg.symbols {
-            let name = if s.tag.is_empty() { &s.sym } else { &s.tag };
-            names.insert(s.id, tr_fmt!("{} on page {}", name, pg.name));
-        }
-        for (w, number) in pg.wires.iter().filter_map(|w| Some((w, numbers.get(&w.id)?))) {
-            names.insert(w.id, tr_fmt!("wire {} on page {}", number, pg.name));
-        }
-        names.insert(pg.id, page);
-    }
-    for s in &prj.sections {
-        names.insert(s.id, tr_fmt!("section {}", s.number));
-    }
-    for s in prj.structures.segments.iter().filter(|s| s.id != 0) {
-        names.insert(s.id, s.aspect.format(&s.identifier));
-    }
-    let texts = Texts::of(&prj.structures);
-    for row in prj.names() {
-        names.insert(row.id, row.tag(&texts));
-    }
-    names
 }
 
 /// The keys of a line, each with the text after its colon.

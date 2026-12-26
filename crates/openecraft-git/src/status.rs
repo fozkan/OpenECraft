@@ -3,7 +3,9 @@
 //! the index nor the network is touched, so ahead and behind count against the last fetch. The one kind of program the
 //! settings of a repository can have run here is a filter; [`programs`] names them first.
 
-use crate::repo::{files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths};
+use crate::foreign::own_settings;
+use crate::repo::{commit_of, files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths, rev_parse};
+use crate::setup::WORKFLOW_FILE;
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
 use openecraft_core::storage::{snapshots, Files, EMBEDDED};
@@ -75,15 +77,8 @@ impl FileChange {
 /// with git before 2.26, which cannot tell whose a setting is.
 pub fn programs(dir: &Path) -> Result<Vec<String>, String> {
     // The extensions of git LFS are run by its filter, also by the one of the user.
-    let args = ["config", "--includes", "--show-scope", "-z", "--name-only", "--get-regexp", r"^(filter\..*\.(clean|process)|lfs\.extension\..*\.clean)$"];
-    let (code, out, err) = git_status(dir, &args)?;
-    // 1: no such setting.
-    if code != 0 && !(code == 1 && err.is_empty()) {
-        return Err(tr_fmt!("git {} failed: {}", "config", String::from_utf8_lossy(&err).trim()));
-    }
-    let out = String::from_utf8_lossy(&out).to_string();
-    let fields: Vec<&str> = out.split('\0').collect();
-    let mut names: Vec<String> = fields.chunks_exact(2).filter(|f| !matches!(f[0], "system" | "global" | "command")).map(|f| f[1].to_string()).collect();
+    let filters = |key: &str| key.starts_with("filter.") && (key.ends_with(".clean") || key.ends_with(".process")) || key.starts_with("lfs.extension.") && key.ends_with(".clean");
+    let mut names: Vec<String> = own_settings(dir)?.into_iter().map(|(key, _)| key).filter(|key| filters(key)).collect();
     names.sort();
     names.dedup();
     Ok(names)
@@ -99,9 +94,25 @@ fn status_of(dir: &Path) -> Result<Status, String> {
     // The paths of `git status` start at the top of the work tree.
     let prefix = git(dir, &["rev-parse", "--show-prefix"], None)?.trim_ascii_end().len();
     // Without the locks git writes no index, and with that runs no hook; a submodule's own settings are not used.
-    let args = ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all", "--ignore-submodules=dirty", "--no-renames", "--", "."];
-    let mut found = parse(&git(dir, &args, None)?, prefix);
+    let mut found = parse(&git(dir, &status_args("."), None)?, prefix);
     found.under_way = under_way(dir)?;
+    Ok(found)
+}
+
+fn status_args(path: &str) -> [&str; 10] {
+    ["--no-optional-locks", "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all", "--ignore-submodules=dirty", "--no-renames", "--", path]
+}
+
+/// [`status`] with the workflow of the set-up, which lies at the top of the repository: a project below the top has it
+/// under a path that starts with `../`.
+pub fn status_with_workflow(dir: &Path) -> Result<Status, String> {
+    let mut found = status(dir)?;
+    let up = "../".repeat(rev_parse(dir, "--show-prefix")?.matches('/').count());
+    if !up.is_empty() {
+        let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
+        let workflow = parse(&offline(|| git(&top, &status_args(WORKFLOW_FILE), None))?, 0);
+        found.files.extend(workflow.files.into_iter().map(|(path, change)| (format!("{up}{path}"), change)));
+    }
     Ok(found)
 }
 
@@ -203,16 +214,24 @@ pub fn committed(dir: &Path, entry: &str, status: &Status) -> Result<Option<Proj
     layout::read_files(&found.name, &found.files).map(Some)
 }
 
+/// The project of the manifest or index `entry` in `dir` as the revision `rev` has it, to draw it: also from its old
+/// place there; none where the revision does not have it. Nothing is fetched and no filter is run, so a document whose
+/// content is not on this computer is as the commit has it.
+pub fn at_revision(dir: &Path, entry: &str, rev: &str) -> Result<Option<Project>, String> {
+    let read = || at_head(dir, entry, &Status { commit: Some(commit_of(dir, rev)?), ..Default::default() }, &[snapshots::DIR], &|_| true);
+    offline(read)?.map(|found| layout::read_files(&found.name, &found.files)).transpose()
+}
+
 /// The files of a project as the commit of HEAD has them.
-struct AtHead {
+pub(crate) struct AtHead {
     /// Its manifest or index in `files`.
     name: String,
-    files: Files,
-    moved_from: Option<String>,
+    pub(crate) files: Files,
+    pub(crate) moved_from: Option<String>,
 }
 
 /// The project of `entry` in the commit of `status`, also at its old place there.
-fn at_head(dir: &Path, entry: &str, status: &Status, more: &[&str], whole: &dyn Fn(&str) -> bool) -> Result<Option<AtHead>, String> {
+pub(crate) fn at_head(dir: &Path, entry: &str, status: &Status, more: &[&str], whole: &dyn Fn(&str) -> bool) -> Result<Option<AtHead>, String> {
     let Some(head) = &status.commit else { return Ok(None) };
     if let Some(files) = files_at(dir, head, entry, more, whole)? {
         return Ok(Some(AtHead { name: entry.to_string(), files, moved_from: None }));
@@ -227,9 +246,13 @@ pub fn states(dir: &Path, entry: &str, status: &Status) -> Result<States, String
     offline(|| states_of(dir, entry, status))
 }
 
+/// Whether a save of the project is under way or was stopped: some files are of the state before it, some of the one after it.
+pub(crate) fn save_under_way(dir: &Path, entry: &str) -> bool {
+    split_stopped_save(&dir.join(entry)).is_some() || [fold::JOURNAL, fold::STAGED].iter().any(|journal| fsys::Native.exists(&dir.join(journal)))
+}
+
 fn states_of(dir: &Path, entry: &str, status: &Status) -> Result<States, String> {
-    // Some files are of the state before that save, some of the one after it.
-    if split_stopped_save(&dir.join(entry)).is_some() || fsys::Native.exists(&dir.join(fold::JOURNAL)) {
+    if save_under_way(dir, entry) {
         return Err(tr("A save of the project was stopped: open the project once, which finishes it").into());
     }
     // The content of a document or model counts only where git found it changed.
@@ -245,7 +268,7 @@ fn states_of(dir: &Path, entry: &str, status: &Status) -> Result<States, String>
 
 /// The project of `files`. An embedded file that was not read holds its path, which names its content: a page that
 /// shows another one of the project differs.
-fn read(entry: &str, mut files: Files) -> Result<Project, String> {
+pub(crate) fn read(entry: &str, mut files: Files) -> Result<Project, String> {
     for (path, content) in &mut files {
         if content.is_empty() && (path.starts_with("documents/") || path.starts_with(EMBEDDED)) {
             *content = path.clone().into_bytes();

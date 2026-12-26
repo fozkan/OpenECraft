@@ -93,6 +93,8 @@ pub fn writes(op: &Op) -> Vec<Write> {
         TypedOp::SetField { after, .. } => vec![whole(Target::Field(after.name()))],
         TypedOp::RenameSegment { id, .. } => vec![whole(Target::Segment(*id))],
         TypedOp::ForeignKey { system, foreign, .. } => vec![whole(Target::ForeignKey(system.clone(), foreign.clone()))],
+        // A mark alone moves no counter: nobody's change is in its way.
+        op if op.is_mark() => Vec::new(),
         TypedOp::Allocate { group, scope, .. } => vec![whole(Target::Counter(group.clone(), scope.clone()))],
         TypedOp::SwitchOption { .. } => vec![whole(Target::Field("model_options"))],
         TypedOp::Record { id, before, after } => {

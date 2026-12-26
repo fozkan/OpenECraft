@@ -1,0 +1,42 @@
+{
+  "id": "60b7d1ee1a9f587b0e1fe1ab9f4d8f86",
+  "name": "SIE.3RM1910-1DA",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.3RM1910-1DA",
+  "item": {
+    "number": "SIE.3RM1910-1DA",
+    "type_number": "3RM1910-1DA",
+    "order_number": "3RM1910-1DA",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "SIRIUS 3RM1 three-phase busbar for 5 motor starters, 22.5 mm spacing, screw connection",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Busbars",
+    "subgroup": "Accessories",
+    "identifier": "X",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "25 A",
+    "power": "",
+    "tech_data": "Ampacity: 25 A\nInsulation voltage: 500 V\nModular spacing: 22.5 mm\nFor: 5 motor starters 3RM1",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/3RM1910-1DA/td?dl=en",
+    "width": 116,
+    "height": 41,
+    "depth": 12,
+    "weight": 0,
+    "mounting": "Screw fixing",
+    "functions": [],
+    "accessories": [
+      "SIE.3RM1920-1AA"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

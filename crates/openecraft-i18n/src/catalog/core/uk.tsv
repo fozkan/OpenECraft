@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Реле із самоутриманням
 3 · Star-delta motor starter	3 · Пуск зірка-трикутник
 3/2 directional valve	Розподільник 3/2
+3D macros	3D-макроси
 4 · Conveyor with PLC and control cabinet	4 · Конвеєр з ПЛК і шафою керування
 4/2 directional valve	4/2-розподільник
 5 · Electro-pneumatic press	5 · Електропневматичний прес
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Рівню, сортува�
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Межа оцінки засліплення лежить між 10 і 40; 0 бере значення призначення
 A list of devices outside the pages shows a tag other than the name of its device	Список пристроїв поза сторінками показує позначення, відмінне від імені свого пристрою
 A luminaire turns in steps of 90°	Світильник повертається кроками по 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Триває злиття, rebase або cherry-pick: спершу перервіть його (git merge --abort, git rebase --abort або git cherry-pick --abort), потім виконайте resolve_client_clash
 A name expected at the end of the program	У кінці програми очікується ім’я
 A name expected instead of {}	Замість {} очікується ім’я
 A page named {} already exists	Сторінка з назвою {} вже існує
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Номер розділу складається з літер і цифр і не починається з 0
 A section number must not be empty or contain a dot	Номер розділу не може бути порожнім або містити крапку
 A segment of the operation journal cannot be read and stays: {}	Сегмент журналу операцій не вдається прочитати, його збережено: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Триває squash-злиття, revert або є ще не злиті файли: спершу скасуйте це (git reset --merge або git revert --abort), потім виконайте resolve_client_clash
 A task area is at least 100 mm wide and deep	Зона зорової задачі має ширину та глибину щонайменше 100 mm
 A task area lies between the floor and the ceiling at {} mm	Зона зорової задачі лежить між підлогою та стелею на висоті {} mm
 A text of {} is closer than {} mm to a text of {}	Текст {} розташований ближче {} мм до тексту {}
@@ -293,6 +296,7 @@ Changeover switch, cam operated	Перемикач, з кулачковим пр
 Changeover switch, cam profile operated	Перемикач, з копірним приводом
 Changeover switch, manually operated	Перемикач, з ручним приводом
 Changeover switch, roller operated	Перемикач, з роликовим приводом
+Check schemes	Схеми перевірки
 Check valve	Зворотний клапан
 Checked	Перевірено
 Checked by	Перевірив
@@ -542,6 +546,7 @@ Diagrams, warning notices and similar information present	Схеми, попер
 Different wire numbers in one connection: {}	Різні номери проводів в одному з’єднанні: {}
 Digital input / output module	Модуль дискретних входів / виходів
 Digital input module	Модуль дискретних входів
+Digital input/output module	Модуль дискретних входів/виходів
 Digital output module	Модуль дискретних виходів
 Dimmer (installation)	Світлорегулятор (електроустановка)
 Diodes and LEDs	Діоди та світлодіоди
@@ -689,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Книга Excel
 Exhaust {} open to the atmosphere (no silencer)	Випуск {} відкритий в атмосферу (без глушника)
 Explosion protection marking	Маркування вибухозахисту
+Export profiles	Профілі експорту
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Експортує специфікацію з даними довідника номенклатури; імпортує номери ERP, ціни, запаси й терміни поставки
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Експортує пристрої та з’єднання «точка-точка» для проєктування друкованих плат; імпортує призначення виробів і описи компонентів
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Експортує пристрої та потенціали як список з’єднань KiCad для редактора друкованих плат; імпортує номери виробів і описи зі списку з’єднань або специфікації KiCad (CSV)
@@ -938,6 +944,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Ударостійкість (IK)
+Import schemes	Схеми імпорту
 Imported A3 landscape, {} columns	Імпортовано A3 альбомна, стовпців: {}
 Imported A3 portrait, {} columns	Імпортовано A3 книжкова, стовпців: {}
 Imported A4 landscape, {} columns	Імпортовано A4 альбомна, стовпців: {}
@@ -1054,6 +1061,7 @@ Kitchen	Кухня
 LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Labeling scheme {} comes from standard {}, further down the list than {}	Схема маркування {} походить зі стандарту {}, нижче у списку, ніж {}
+Labeling schemes	Схеми маркування
 Lamp voltage	Напруга лампи
 Languages and dictionary	Мови та словник
 Last column of the page	Останній стовпець сторінки
@@ -1402,6 +1410,7 @@ Number of switch positions	Кількість положень перемика�
 Number of symbols	Кількість символів
 Number of undo steps	Кількість кроків скасування
 Numbering schemes of the library items	Схеми нумерації елементів бібліотеки
+Numbering schemes of the revision index	Схеми нумерації індексу ревізії
 Numbers (1, 2, 3)	Цифри (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK або Не застосовується
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Об’єкти копіюються лише на сторінку схеми, огляду або графіки; сторінка {} не є жодною з них
@@ -1824,11 +1833,14 @@ Reopen the last project at start	Знову відкривати останні�
 Replace needs the text to find	Для заміни потрібен текст для пошуку
 Replacement part number	Номер замінного виробу
 Replacement table {} comes from standard {}, further down the list than {}	Таблиця замін {} походить зі стандарту {}, нижче у списку, ніж {}
+Replacement tables	Таблиці замін
 Report definition {} comes from standard {}, further down the list than {}	Визначення звіту {} походить зі стандарту {}, нижче у списку, ніж {}
+Report definitions	Визначення звітів
 Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report scheme {} comes from standard {}, further down the list than {}	Схема звіту {} походить зі стандарту {}, нижче у списку, ніж {}
+Report schemes	Схеми звітів
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
 Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
@@ -1846,6 +1858,7 @@ Results	Результати
 Return / exhaust line	Лінія зливу / випуску
 Revision overview (changes)	Огляд ревізій (зміни)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Стиль ревізії, яким позначаються зміни в цьому експорті, за назвою; порожньо: вбудований стиль (типово: вибір проєкту)
+Revision styles	Стилі ревізій
 Revision table: author of the last revision (2: the one before …)	Таблиця змін: автор останньої зміни (2: попередньої …)
 Revision table: date of the last revision (2: the one before …)	Таблиця змін: дата останньої зміни (2: попередньої …)
 Revision table: description of the last revision (2: the one before …)	Таблиця змін: опис останньої зміни (2: попередньої …)
@@ -1900,6 +1913,7 @@ Row {}: unknown status {}	Рядок {}: невідомий стан {}
 Rule check {}	Перевірка правила {}
 Rule checks	Перевірки правил
 Rule set verification	Перевірка за наборами правил
+Rule sets	Набори правил
 Rule {}: no macro {}	Правило {}: немає макросу {}
 Rule {}: {}	Правило {}: {}
 Rule {}: {} has no variant {}	Правило {}: {} не має варіанта {}
@@ -1939,6 +1953,7 @@ Screen fabric, 5 % open	Тканина screen, 5 % відкрито
 Second	Секунда
 Second end only	Лише другий кінець
 Secondary voltage	Вторинна напруга
+Segment definitions	Визначення сегментів
 Segregation: {} run together with power conductors over {} mm	Розділення: {} проходять разом із силовими провідниками на відрізку {} мм
 Selective up to (A)	Селективний до (A)
 Selectivity	Селективність
@@ -2356,6 +2371,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Визначення звіту {} походить зі стандарту {}: щоб змінити визначення проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема звіту {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The report step {} gave a row with {} values for {} columns	Крок звіту {} повернув рядок, де значень: {}, а стовпців: {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Репозиторій неглибокий, тож надіслані об'єкти не розпізнати: спершу завантажте історію (git fetch --unshallow)
 The representation type {} is not active in this project	Тип подання {} не активний у цьому проєкті
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Потрібна освітленість не може бути від’ємною, рівномірність лежить між 0 і 1
 The result of a format needs at least one part	Результату формату потрібна принаймні одна частина
@@ -2400,6 +2416,7 @@ Thermistor PTC	Термістор PTC
 Thermometer / pyrometer	Термометр / пірометр
 This computer has no ID in the project	Цей комп'ютер не має ID у проєкті
 This computer is registered in the client table of neither side	Цей комп'ютер не зареєстровано в таблиці клієнтів жодної зі сторін
+This computer keeps no record of its working copies	Цей комп'ютер не веде запису своїх робочих копій
 This format needs a page	Цей формат потребує сторінки
 This is subproject {} of {}	Це підпроєкт {} проєкту {}
 This project is not a subproject	Цей проєкт не є підпроєктом
@@ -2543,6 +2560,7 @@ Vertical, beside the windows	Вертикальна, біля вікон
 Vessel	Ємність
 Vibration	Вібрація
 Vibration resistance	Вібростійкість
+View definitions	Визначення виглядів
 View projects	Переглядати проєкти
 Violations	Порушення
 Volt	Вольт
@@ -2699,6 +2717,7 @@ not in the panel layout	немає в компонуванні шафи
 not in the same line-up or room	не в одному ряду чи приміщенні
 not reached	не досягнуто
 not routed: {}	не прокладено: {}
+on page {}	на сторінці {}
 on the door	на дверях
 on the left	ліворуч
 on the right	праворуч
@@ -2717,6 +2736,7 @@ rerouted (frozen route no longer possible)	прокладено заново (з
 resolved	вирішено
 return	злив
 routed	прокладено
+section {}	розділ {}
 shield clamp ({} mm away)	затискач екрана ({} мм від нього)
 silver	срібний
 starts with	починається з
@@ -2730,6 +2750,7 @@ used: colour of the wire or core	зайнятий: колір проводу а�
 via cable ducts	через кабельні канали
 violet	фіолетовий
 white	білий
+wire {} on page {}	провід {} на сторінці {}
 working	робоча
 yellow	жовтий
 {} % on half of the working plane	{} % на половині робочої площини

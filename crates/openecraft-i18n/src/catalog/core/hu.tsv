@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Öntartó relé
 3 · Star-delta motor starter	3 · Csillag-delta indító
 3/2 directional valve	3/2-es útszelep
+3D macros	3D makrók
 4 · Conveyor with PLC and control cabinet	4 · Szállítószalag PLC-vel és kapcsolószekrénnyel
 4/2 directional valve	4/2-es útszelep
 5 · Electro-pneumatic press	5 · Elektropneumatikus prés
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Egy nézet szintjéhez, ren
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	A káprázási érték határa 10 és 40 között van; a 0 a használat értékét veszi
 A list of devices outside the pages shows a tag other than the name of its device	Az oldalakon kívüli készüléklista a készüléke nevétől eltérő azonosítót mutat
 A luminaire turns in steps of 90°	A lámpatest 90°-os lépésekben forog
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Egyesítés, rebase vagy cherry-pick van folyamatban: előbb szakítsa meg (git merge --abort, git rebase --abort vagy git cherry-pick --abort), majd futtassa a resolve_client_clash parancsot
 A name expected at the end of the program	A program végén név várható
 A name expected instead of {}	{} helyett név várható
 A page named {} already exists	Már létezik {} nevű oldal
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	A szakaszszám betűkből és számjegyekből áll, és nem kezdődik 0-val
 A section number must not be empty or contain a dot	A szakaszszám nem lehet üres, és nem tartalmazhat pontot
 A segment of the operation journal cannot be read and stays: {}	A műveletnapló egy szegmense nem olvasható, és megmarad: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Squash-egyesítés, visszavonás vagy még nem egyesített fájlok vannak folyamatban: előbb vonja vissza (git reset --merge vagy git revert --abort), majd futtassa a resolve_client_clash parancsot
 A task area is at least 100 mm wide and deep	A látási feladat területe legalább 100 mm széles és mély
 A task area lies between the floor and the ceiling at {} mm	A látási feladat területe a padló és a mennyezet között van, {} mm magasságban
 A text of {} is closer than {} mm to a text of {}	{} egyik szövege {} mm-nél közelebb van {} egyik szövegéhez
@@ -293,6 +296,7 @@ Changeover switch, cam operated	Átkapcsoló, bütyökműködtetésű
 Changeover switch, cam profile operated	Átkapcsoló, vezérlőpálya-működtetésű
 Changeover switch, manually operated	Átkapcsoló, kézi működtetésű
 Changeover switch, roller operated	Átkapcsoló, görgőműködtetésű
+Check schemes	Ellenőrzési sémák
 Check valve	Visszacsapószelep
 Checked	Ellenőrizve
 Checked by	Ellenőrizte
@@ -542,6 +546,7 @@ Diagrams, warning notices and similar information present	Kapcsolási rajzok, fi
 Different wire numbers in one connection: {}	Eltérő vezetékszámok egy összeköttetésben: {}
 Digital input / output module	Digitális be-/kimeneti modul
 Digital input module	Digitális bemeneti modul
+Digital input/output module	Digitális be-/kimeneti modul
 Digital output module	Digitális kimeneti modul
 Dimmer (installation)	Fényerő-szabályozó (installációs)
 Diodes and LEDs	Diódák és LED-ek
@@ -689,6 +694,7 @@ Every page but the report pages; the report blocks stay to generate them again	M
 Excel workbook	Excel-munkafüzet
 Exhaust {} open to the atmosphere (no silencer)	A(z) {} kipufogó nyitott a légkör felé (nincs hangtompító)
 Explosion protection marking	Robbanásvédelmi jelölés
+Export profiles	Exportálási profilok
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportálja az anyagjegyzéket a cikktörzsadatokkal; importálja az ERP-számokat, árakat, készleteket és szállítási időket
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportálja a készülékeket és a pont-pont összeköttetéseket NYÁK-tervezéshez; importálja az alkatrész-hozzárendeléseket és az alkatrészek leírását
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportálja a készülékeket és a potenciálokat KiCad hálózati listaként a NYÁK-szerkesztő számára; cikkszámokat és leírásokat importál egy KiCad hálózati listából vagy anyagjegyzékből (CSV)
@@ -938,6 +944,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Ütésállóság (IK)
+Import schemes	Importálási sémák
 Imported A3 landscape, {} columns	Importált A3 fekvő, {} oszlop
 Imported A3 portrait, {} columns	Importált A3 álló, {} oszlop
 Imported A4 landscape, {} columns	Importált A4 fekvő, {} oszlop
@@ -1054,6 +1061,7 @@ Kitchen	Konyha
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Feliratozási séma (alapértelmezés: a projektben kiválasztott séma)
 Labeling scheme {} comes from standard {}, further down the list than {}	A(z) {} feliratozási séma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Labeling schemes	Feliratozási sémák
 Lamp voltage	Lámpafeszültség
 Languages and dictionary	Nyelvek és szótár
 Last column of the page	Az oldal utolsó oszlopa
@@ -1402,6 +1410,7 @@ Number of switch positions	Kapcsolóállások száma
 Number of symbols	Szimbólumok száma
 Number of undo steps	Visszavonási lépések száma
 Numbering schemes of the library items	A könyvtárelemek számozási sémái
+Numbering schemes of the revision index	A revízióindex számozási sémái
 Numbers (1, 2, 3)	Számok (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nem OK vagy Nem alkalmazható
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objektumok csak kapcsolási rajz, áttekintő vagy grafikus oldalra másolhatók; a(z) {} oldal egyik sem ezek közül
@@ -1824,11 +1833,14 @@ Reopen the last project at start	Indításkor az utolsó projekt újbóli megnyi
 Replace needs the text to find	A cseréhez meg kell adni a keresendő szöveget
 Replacement part number	Helyettesítő cikkszám
 Replacement table {} comes from standard {}, further down the list than {}	A(z) {} helyettesítési táblázat a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Replacement tables	Helyettesítési táblázatok
 Report definition {} comes from standard {}, further down the list than {}	A(z) {} kimutatásdefiníció a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Report definitions	Jelentésdefiníciók
 Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
 Report scheme {} comes from standard {}, further down the list than {}	A(z) {} kimutatásséma a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
+Report schemes	Jelentéssémák
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
 Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 2 pólusú (RCBO)
@@ -1846,6 +1858,7 @@ Results	Eredmények
 Return / exhaust line	Visszafolyó / kipufogó vezeték
 Revision overview (changes)	Revízió-áttekintés (változások)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revízióstílus, amellyel a változásokat ebben az exportban jelöli, név szerint; üres: a beépített stílus (alapértelmezés: a projekt választása)
+Revision styles	Revízióstílusok
 Revision table: author of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió szerzője (2: az azt megelőzőé …)
 Revision table: date of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió dátuma (2: az azt megelőzőé …)
 Revision table: description of the last revision (2: the one before …)	Revíziós táblázat: az utolsó revízió leírása (2: az azt megelőzőé …)
@@ -1900,6 +1913,7 @@ Row {}: unknown status {}	{}. sor: ismeretlen állapot: {}
 Rule check {}	{}. szabályellenőrzés
 Rule checks	Szabályellenőrzések
 Rule set verification	Ellenőrzés szabálykészletek alapján
+Rule sets	Szabálykészletek
 Rule {}: no macro {}	{}. szabály: nincs {} makró
 Rule {}: {}	{}. szabály: {}
 Rule {}: {} has no variant {}	{}. szabály: a(z) {} makrónak nincs {} változata
@@ -1939,6 +1953,7 @@ Screen fabric, 5 % open	Screen szövet, 5 % nyitott
 Second	Másodperc
 Second end only	Csak a második vég
 Secondary voltage	Szekunder feszültség
+Segment definitions	Szegmensdefiníciók
 Segregation: {} run together with power conductors over {} mm	Elkülönítés: {} {} mm hosszon erősáramú vezetőkkel együtt halad
 Selective up to (A)	Szelektív eddig (A)
 Selectivity	Szelektivitás
@@ -2356,6 +2371,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásdefiníció a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásséma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report step {} gave a row with {} values for {} columns	A(z) {} kimutatáslépés {} értéket tartalmazó sort adott {} oszlophoz
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	A tároló sekély, így a feltöltött objektumok nem azonosíthatók: előbb töltse le az előzményeit (git fetch --unshallow)
 The representation type {} is not active in this project	A(z) {} ábrázolástípus nem aktív ebben a projektben
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Az előírt megvilágítás nem lehet negatív, az egyenletesség 0 és 1 között van
 The result of a format needs at least one part	Egy formátum eredményéhez legalább egy rész szükséges
@@ -2400,6 +2416,7 @@ Thermistor PTC	Termisztor, PTC
 Thermometer / pyrometer	Hőmérő / pirométer
 This computer has no ID in the project	Ennek a számítógépnek nincs azonosítója a projektben
 This computer is registered in the client table of neither side	Ez a számítógép egyik oldal klienstáblájában sem szerepel
+This computer keeps no record of its working copies	Ez a számítógép nem tart nyilván munkapéldányokat
 This format needs a page	Ehhez a formátumhoz oldal szükséges
 This is subproject {} of {}	Ez a(z) {} alprojekt, szülőprojekt: {}
 This project is not a subproject	Ez a projekt nem alprojekt
@@ -2543,6 +2560,7 @@ Vertical, beside the windows	Függőleges, az ablakok mellett
 Vessel	Tartály
 Vibration	Rezgés
 Vibration resistance	Rezgésállóság
+View definitions	Nézetdefiníciók
 View projects	Projektek megtekintése
 Violations	Megsértések
 Volt	Volt
@@ -2699,6 +2717,7 @@ not in the panel layout	nincs a szekrényelrendezésben
 not in the same line-up or room	nem ugyanabban a szekrénysorban vagy helyiségben
 not reached	nem teljesül
 not routed: {}	nincs fektetve: {}
+on page {}	a(z) {}. oldalon
 on the door	az ajtón
 on the left	balra
 on the right	jobbra
@@ -2717,6 +2736,7 @@ rerouted (frozen route no longer possible)	újrafektetve (a rögzített nyomvona
 resolved	megoldva
 return	visszafolyó
 routed	fektetve
+section {}	{}. szakasz
 shield clamp ({} mm away)	árnyékolásbilincs ({} mm-re)
 silver	ezüst
 starts with	ezzel kezdődik
@@ -2730,6 +2750,7 @@ used: colour of the wire or core	foglalt: a vezeték vagy ér színe
 via cable ducts	kábelcsatornákon át
 violet	ibolya
 white	fehér
+wire {} on page {}	{} vezeték a(z) {}. oldalon
 working	munka
 yellow	sárga
 {} % on half of the working plane	{} % a munkasík felén

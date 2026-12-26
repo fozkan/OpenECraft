@@ -272,6 +272,7 @@ Full page name	Nome completo della pagina
 Function	Funzione
 Function (=)	Funzione (=)
 Function definition	Definizione di funzione
+Function definitions	Definizioni di funzione
 Function template	Modello di funzione
 Function test	Prova di funzionamento
 Function text	Testo funzione
@@ -621,6 +622,7 @@ Plate standoff	Distanziale per piastra
 Plinth	Zoccolo
 Plot	Lotto
 Plot frame	Cornice di stampa
+Plot frames	Cornici di stampa
 Plug	Connettore
 Plug diagram	Schema connettori
 Plugins	Plugin
@@ -648,6 +650,7 @@ Printing failed: {}	Stampa non riuscita: {}
 Privacy	Privacy
 Problem	Problema
 Problems	Problemi
+Problems in the files of the project ({}):\n{}	Problemi nei file del progetto ({}):\n{}
 Process engineering	Ingegneria di processo
 Product	Prodotto
 Product group	Gruppo prodotti
@@ -718,6 +721,7 @@ Repair	Riparazione
 Report	Report
 Report blocks	Blocchi di report
 Report data and visual inspection	Dati del rapporto ed esame a vista
+Report forms	Moduli di report
 Report: {}	Report: {}
 Reports	Report
 Representation types	Tipi di rappresentazione
@@ -883,6 +887,7 @@ The plugin of the lighting calculation is switched off	Il plugin del calcolo del
 The project changed: the simulation starts at rest again	Il progetto è cambiato: la simulazione riparte a riposo
 The project has no circuits fed from the mains	Il progetto non ha circuiti alimentati dalla rete
 The project is in no commit yet	Il progetto non è ancora in nessun commit
+The project is not a project folder or split project	Il progetto non è né una cartella di progetto né un progetto suddiviso
 The project name is empty	Il nome del progetto è vuoto
 The project was renamed or moved since the last commit, which has it as {}	Il progetto è stato rinominato o spostato dopo l'ultimo commit, dove si trova come {}
 The reference drawing {} has no linked file	Il disegno di riferimento {} non ha un file collegato
@@ -897,6 +902,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristore, triac, transistor
 Time	Tempo
 Title block	Cartiglio
+Title blocks	Cartigli
 To	A
 To check	Da controllare
 Tools	Utensili

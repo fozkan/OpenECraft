@@ -1,0 +1,1 @@
+- **Automatic page numbers:** the history now marks the page numbers the program gives, as it does device tags: those of new, copied and generated pages, of a renumbering and of a page whose number is taken where it moves. A name typed for a page is not marked, and typing over a given number ends the mark. Renumbering, undo and the project files work as before (#1781).

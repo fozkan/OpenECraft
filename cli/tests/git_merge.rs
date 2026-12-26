@@ -378,3 +378,32 @@ fn a_prepared_repository_runs_no_program_when_the_editor_asks() {
     assert!(!ask(&[]).is_empty(), "without them git runs it: the test proves something");
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// The hook `pre-commit` of the editor's set-up (roadmap 3.29) in a repository with a project folder in a folder of its
+/// own.
+#[test]
+fn a_commit_is_refused_while_the_journal_holds_changes() {
+    use openecraft_core::engine::{journal::Line, ClientId, Origin, Txn};
+    use openecraft_core::store::journal;
+    let Some((root, dir)) = repository("pre-commit") else { return };
+    let entry = manifest(&dir).file_name().unwrap().to_string_lossy().into_owned();
+    let program = openecraft_git::setup::Program::installed(Path::new(env!("CARGO_BIN_EXE_openecraft-cli")));
+    let hook = openecraft_git::setup::register_pre_commit(&dir, &entry, &program).unwrap();
+    assert_eq!(hook.state, openecraft_git::setup::HookState::Written);
+    // Nothing waits.
+    std::fs::write(dir.join("notes.txt"), "1").unwrap();
+    done(&dir, &["add", "-A"]);
+    done(&dir, &["commit", "-q", "-m", "notes"]);
+    // A program that ended before its fold left a line.
+    let txn = Txn::new(ClientId(1), Origin::Editor, "rename_page", 0, Vec::new());
+    std::fs::create_dir_all(dir.join(journal::DIR)).unwrap();
+    std::fs::write(dir.join(journal::DIR).join("1-2026-12-03-dead.jsonl"), Line::at(5, 1, "dead", &txn, 0).to_json()).unwrap();
+    let (committed, said) = git(&dir, &["commit", "-q", "--allow-empty", "-m", "too early"]);
+    assert!(!committed && !said.is_empty(), "{said}");
+    // The line told for a hook of the user does the same.
+    std::fs::write(&hook.file, format!("#!/bin/sh\n{}\necho mine\n", hook.call)).unwrap();
+    assert!(!git(&dir, &["commit", "-q", "--allow-empty", "-m", "too early"]).0);
+    std::fs::remove_dir_all(dir.join(journal::DIR)).unwrap();
+    done(&dir, &["commit", "-q", "--allow-empty", "-m", "in time"]);
+    let _ = std::fs::remove_dir_all(&root);
+}

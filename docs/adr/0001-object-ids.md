@@ -42,6 +42,8 @@ counter of every client starts at 0, and a join takes the lowest unused number.*
   computer ID: before merging, the local copy takes a new client number and renumbers its unpushed objects and the
   references to them. This replaces the random jump of the counter on every open (item
   [3.28](../roadmap/phase-3-project-file.md#3-28)).
+- **Linked work trees** (added 2026-12-26): a work tree made with `git worktree` counts as a working copy of its own and
+  takes its own client number, also on the same computer; the main work tree and clones keep theirs.
 - **Kind blocks** (added 2026-12-03): IDs stay unique across all objects. A kind whose records are grouped in files
   (devices, cables, …) takes its IDs from a block of aligned IDs reserved for it from the client's counter, so a
   group file holds the records of one block ([plan 3.25](../roadmap/plans/3-25-readable-files.md#grouping-key-open)).

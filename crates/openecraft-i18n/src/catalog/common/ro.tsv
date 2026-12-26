@@ -272,6 +272,7 @@ Full page name	Nume complet al paginii
 Function	Funcție
 Function (=)	Funcție (=)
 Function definition	Definiție de funcție
+Function definitions	Definiții de funcție
 Function template	Șablon de funcție
 Function test	Probă de funcționare
 Function text	Text de funcție
@@ -621,6 +622,7 @@ Plate standoff	Distanțier de placă
 Plinth	Soclu
 Plot	Teren
 Plot frame	Chenar
+Plot frames	Chenare
 Plug	Conector
 Plug diagram	Schemă de conector
 Plugins	Pluginuri
@@ -648,6 +650,7 @@ Printing failed: {}	Tipărirea nu a reușit: {}
 Privacy	Confidențialitate
 Problem	Problemă
 Problems	Probleme
+Problems in the files of the project ({}):\n{}	Probleme în fișierele proiectului ({}):\n{}
 Process engineering	Inginerie de proces
 Product	Produs
 Product group	Grupă de produse
@@ -718,6 +721,7 @@ Repair	Reparație
 Report	Raport
 Report blocks	Blocuri de raport
 Report data and visual inspection	Datele raportului și examinare vizuală
+Report forms	Formulare de raport
 Report: {}	Raport: {}
 Reports	Rapoarte
 Representation types	Tipuri de reprezentare
@@ -883,6 +887,7 @@ The plugin of the lighting calculation is switched off	Pluginul calculului ilumi
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project is in no commit yet	Proiectul nu este încă în niciun commit
+The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project name is empty	Numele proiectului este gol
 The project was renamed or moved since the last commit, which has it as {}	Proiectul a fost redenumit sau mutat de la ultimul commit, unde apare ca {}
 The reference drawing {} has no linked file	Desenul de referință {} nu are fișier legat
@@ -897,6 +902,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	Tiristor, triac, tranzistor
 Time	Timp
 Title block	Cartuș
+Title blocks	Cartușe
 To	Către
 To check	De verificat
 Tools	Scule

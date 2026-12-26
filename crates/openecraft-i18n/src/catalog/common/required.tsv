@@ -17,6 +17,7 @@ A format that gives true for the objects of the working section, e.g. page.locat
 A further stretch beside another route needs the place where it goes over to it (from)	Ein weiterer Abschnitt neben einer anderen Verlegung braucht die Stelle, an der er zu ihr übergeht (from)	Un tronçon supplémentaire le long d'un autre parcours a besoin de l'endroit où il le rejoint (from)	Un tramo más junto a otro recorrido necesita el lugar donde pasa a él (from)
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Eine Leuchte wird nur aus ihrem Lichtstrom berechnet: Geben Sie ihrem Artikel eine Lichtverteilung	Un luminaire est calculé à partir de son seul flux lumineux : donnez une distribution lumineuse à son article	Una luminaria se calcula solo a partir de su flujo luminoso: dé una distribución luminosa a su artículo
 A motion named {} already exists	Eine Bewegung mit dem Namen {} existiert bereits	Un mouvement nommé {} existe déjà	Ya existe un movimiento llamado {}
+A program has {} open: close it there first	Ein Programm hat {} geöffnet: Schließen Sie es dort zuerst	Un programme a ouvert {} : fermez-le d'abord	Un programa tiene abierto {}: ciérrelo allí primero
 A routing path needs {} points at least	Ein Verlegeweg braucht mindestens {} Punkte	Un chemin de routage nécessite au moins {} points	Una ruta de tendido necesita al menos {} puntos
 A scenario named {} already exists	Ein Szenario mit dem Namen {} existiert bereits	Un scénario nommé {} existe déjà	Ya existe un escenario llamado {}
 A section cannot be moved into itself	Ein Abschnitt kann nicht in sich selbst verschoben werden	Une section ne peut pas être déplacée dans elle-même	Una sección no puede moverse dentro de sí misma
@@ -282,6 +283,7 @@ Field cables	Feldkabel	Câbles de terrain	Cables de campo
 Field wiring	Feldverdrahtung	Câblage de terrain	Cableado de campo
 File	Datei	Fichier	Archivo
 Files	Dateien	Fichiers	Archivos
+Files are left that are not merged here: resolve them with git first	Es bleiben Dateien, die hier nicht zusammengeführt werden: Lösen Sie sie zuerst mit git	Il reste des fichiers qui ne sont pas fusionnés ici : résolvez-les d'abord avec git	Quedan archivos que no se fusionan aquí: resuélvalos primero con git
 Fill level	Füllgrad	Taux de remplissage	Grado de llenado
 Filter	Filter	Filtre	Filtro
 Filter circuits…	Stromkreise filtern…	Filtrer les circuits…	Filtrar circuitos…
@@ -307,6 +309,7 @@ Full page name	Vollständiger Seitenname	Nom de page complet	Nombre completo de 
 Function	Funktion	Fonction	Función
 Function (=)	Funktion (=)	Fonction (=)	Función (=)
 Function definition	Funktionsdefinition	Définition de fonction	Definición de función
+Function definitions	Funktionsdefinitionen	Définitions de fonction	Definiciones de función
 Function template	Funktionsvorlage	Modèle de fonction	Plantilla de función
 Function test	Funktionsprüfung	Essai de fonctionnement	Prueba de funcionamiento
 Function text	Funktionstext	Texte de fonction	Texto de función
@@ -614,6 +617,7 @@ Not tested	Nicht geprüft	Non vérifié	No verificado
 Not valid answers of the wizard: {}	Keine gültigen Antworten des Assistenten: {}	Réponses de l'assistant non valides : {}	Respuestas del asistente no válidas: {}
 Note	Hinweis	Remarque	Nota
 Notes	Notizen	Notes	Notas
+Nothing changed since the last commit	Seit dem letzten Commit wurde nichts geändert	Rien n'a changé depuis le dernier commit	Nada cambió desde el último commit
 Number	Nummer	Numéro	Número
 Number of cables	Anzahl Kabel	Nombre de câbles	Número de cables
 Number of down conductors (0: as many as the class needs for the walls)	Zahl der Ableitungen (0: so viele, wie die Klasse für die Wände braucht)	Nombre de conducteurs de descente (0 : autant que la classe en exige pour les murs)	Número de bajantes (0: tantas como la clase necesita para los muros)
@@ -709,6 +713,7 @@ Plate standoff	Plattenabstandsbolzen	Entretoise de plaque	Separador de placa
 Plinth	Sockel	Socle	Zócalo
 Plot	Grundstück	Terrain	Parcela
 Plot frame	Plotrahmen	Cadre	Marco
+Plot frames	Plotrahmen	Cadres	Marcos
 Plug	Stecker	Connecteur	Conector
 Plug diagram	Steckerplan	Plan des connecteurs	Esquema de conectores
 Plugins	Plugins	Plugins	Plugins
@@ -737,6 +742,7 @@ Printing failed: {}	Drucken fehlgeschlagen: {}	Échec de l'impression : {}	Error
 Privacy	Datenschutz	Confidentialité	Privacidad
 Problem	Problem	Problème	Problema
 Problems	Probleme	Problèmes	Problemas
+Problems in the files of the project ({}):\n{}	Probleme in den Dateien des Projekts ({}):\n{}	Problèmes dans les fichiers du projet ({}) :\n{}	Problemas en los archivos del proyecto ({}):\n{}
 Process engineering	Verfahrenstechnik	Génie des procédés	Ingeniería de procesos
 Product	Produkt	Produit	Producto
 Product designation levels	Produktkennzeichnungsebenen	Niveaux de désignation de produit	Niveles de designación de producto
@@ -811,6 +817,7 @@ Repair	Instandsetzung	Réparation	Reparación
 Report	Bericht	Rapport	Informe
 Report blocks	Auswertungsblöcke	Blocs de rapports	Bloques de informes
 Report data and visual inspection	Protokolldaten und Besichtigung	Données du rapport et examen visuel	Datos del informe e inspección visual
+Report forms	Berichtsformulare	Formulaires de rapport	Formularios de informe
 Report: {}	Bericht: {}	Rapport : {}	Informe: {}
 Reports	Berichte	Rapports	Informes
 Representation types	Darstellungsarten	Types de représentation	Tipos de representación
@@ -970,6 +977,8 @@ Text to find	Zu suchender Text	Texte à rechercher	Texto a buscar
 Texts	Texte	Textes	Textos
 The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board	Die PE-Klemmen kontaktieren die Tragschiene: untereinander und mit denen der anderen solchen Leisten des Verteilers verbunden	Les bornes PE touchent le rail de montage : reliées entre elles et à celles des autres borniers de ce type du tableau	Los bornes PE tocan el carril de montaje: unidos entre sí y con los de las demás regletas así del cuadro
 The PLC plugin is switched off	Das SPS-Plugin ist ausgeschaltet	Le plugin API est désactivé	El plugin de PLC está desactivado
+The branch has no commit yet: commit first, then push	Der Zweig hat noch keinen Commit: Committen Sie zuerst, dann machen Sie den Push	La branche n'a pas encore de commit : faites d'abord un commit, puis le push	La rama aún no tiene commits: haga primero un commit y después el push
+The branch has no upstream branch yet: push it first	Der Zweig hat noch keinen Upstream-Branch: Machen Sie zuerst einen Push	La branche n'a pas encore de branche amont : faites d'abord un push	La rama aún no tiene rama upstream: haga primero un push
 The change could not be made an undo step and was not made	Die Änderung konnte nicht als Schritt zum Rückgängigmachen aufgezeichnet werden und wurde nicht ausgeführt	La modification n'a pas pu devenir une étape d'annulation et n'a pas été faite	El cambio no pudo convertirse en un paso para deshacer y no se hizo
 The change gives objects ids that repeat	Die Änderung gibt Objekten Kennungen, die sich wiederholen	La modification donne aux objets des identifiants qui se répètent	El cambio da a los objetos identificadores que se repiten
 The changes are listed as files only: {}	Die Änderungen sind nur als Dateien aufgelistet: {}	Les modifications ne sont listées que comme fichiers : {}	Los cambios se listan solo como archivos: {}
@@ -995,16 +1004,21 @@ The plugin of the lighting calculation is switched off	Das Plugin der Beleuchtun
 The project changed: the simulation starts at rest again	Das Projekt wurde geändert: Die Simulation beginnt wieder im Ruhezustand	Le projet a changé : la simulation reprend au repos	El proyecto ha cambiado: la simulación vuelve a empezar en reposo
 The project has no circuits fed from the mains	Das Projekt hat keine aus dem Netz gespeisten Stromkreise	Le projet n'a aucun circuit alimenté par le réseau	El proyecto no tiene circuitos alimentados desde la red
 The project is in no commit yet	Das Projekt ist noch in keinem Commit	Le projet n'est encore dans aucun commit	El proyecto aún no está en ningún commit
+The project is not a project folder or split project	Das Projekt ist weder ein Projektordner noch ein geteiltes Projekt	Le projet n'est ni un dossier de projet ni un projet fractionné	El proyecto no es una carpeta de proyecto ni un proyecto dividido
 The project name is empty	Der Projektname ist leer	Le nom du projet est vide	El nombre del proyecto está vacío
 The project was renamed or moved since the last commit, which has it as {}	Das Projekt wurde seit dem letzten Commit umbenannt oder verschoben, dort heißt es {}	Le projet a été renommé ou déplacé depuis le dernier commit, où il se nomme {}	El proyecto se renombró o se movió desde el último commit, donde figura como {}
 The reference drawing {} has no linked file	Die Referenzzeichnung {} hat keine verknüpfte Datei	Le dessin de référence {} n'a pas de fichier lié	El dibujo de referencia {} no tiene archivo vinculado
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Der Bezugspunkt des Grundstücks hat keine Breite und Länge: Die Sonne lässt sich nicht einordnen	Le point de référence du terrain n'a ni latitude ni longitude : le soleil ne peut pas être situé	El punto de referencia de la parcela no tiene latitud ni longitud: no se puede situar el sol
+The repository has no remote, which is the place its commits are shared at. Add one with: git remote add origin <address>	Das Repository hat kein Remote, also keinen Ort, an dem seine Commits geteilt werden. Fügen Sie eines hinzu mit: git remote add origin <Adresse>	Le dépôt n'a pas de dépôt distant, l'endroit où ses commits sont partagés. Ajoutez-en un avec : git remote add origin <adresse>	El repositorio no tiene remoto, el lugar donde se comparten sus commits. Añada uno con: git remote add origin <dirección>
+The repository has several remotes: choose one	Das Repository hat mehrere Remotes: Wählen Sie eines	Le dépôt a plusieurs dépôts distants : choisissez-en un	El repositorio tiene varios remotos: elija uno
 The required values are not reached	Die geforderten Werte werden nicht erreicht	Les valeurs requises ne sont pas atteintes	No se alcanzan los valores requeridos
 The required values are reached	Die geforderten Werte werden erreicht	Les valeurs requises sont atteintes	Se alcanzan los valores requeridos
 The ridge (or the slope of a shed roof) runs along z instead of x	Der First (oder die Neigung eines Pultdachs) verläuft entlang z statt x	Le faîtage (ou la pente d'un toit en appentis) suit z au lieu de x	La cumbrera (o la pendiente de una cubierta a un agua) va a lo largo de z en lugar de x
 The selected symbols are drawn with different symbols	Die ausgewählten Symbole sind mit verschiedenen Symbolen gezeichnet	Les symboles sélectionnés sont dessinés avec des symboles différents	Los símbolos seleccionados están dibujados con símbolos distintos
 The sign-in was cancelled	Die Anmeldung wurde abgebrochen	La connexion a été annulée	Se canceló el inicio de sesión
 The template has no parameter {}	Die Vorlage hat keinen Parameter {}	Le modèle n'a pas de paramètre {}	La plantilla no tiene ningún parámetro {}
+The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)	Die beiden Seiten haben in diesem Repository keinen gemeinsamen Commit: Holen Sie den ganzen Verlauf, falls es flach ist (git fetch --unshallow)	Les deux côtés n'ont aucun commit commun dans ce dépôt : récupérez tout l'historique s'il est superficiel (git fetch --unshallow)	Los dos lados no tienen ningún commit común en este repositorio: obtenga todo el historial si es superficial (git fetch --unshallow)
+The upstream branch {} is gone	Der Upstream-Branch {} ist nicht mehr da	La branche amont {} n'existe plus	La rama upstream {} ya no existe
 The values of the operation journal could not be taken: {}	Die Werte des Operationsjournals konnten nicht übernommen werden: {}	Les valeurs du journal des transactions n'ont pas pu être reprises : {}	No se pudieron tomar los valores del diario de operaciones: {}
 There is a connection symbol at this point already	An diesem Punkt gibt es schon ein Verbindungssymbol	Il y a déjà un symbole de liaison à ce point	Ya hay un símbolo de conexión en este punto
 There is no conflict {}	Es gibt keinen Konflikt {}	Il n'y a pas de conflit {}	No hay ningún conflicto {}
@@ -1014,6 +1028,7 @@ This text cannot be typed into	In diesen Text kann nicht geschrieben werden	Ce t
 Thyristor, triac, transistor	Thyristor, Triac, Transistor	Thyristor, triac, transistor	Tiristor, triac, transistor
 Time	Zeit	Temps	Tiempo
 Title block	Schriftfeld	Cartouche	Cajetín
+Title blocks	Schriftfelder	Cartouches	Cajetines
 To	Nach	Vers	A
 To check	Zu prüfen	À vérifier	A comprobar
 Tools	Werkzeuge	Outils	Herramientas
@@ -1106,6 +1121,7 @@ Wire type	Leitertyp	Type de conducteur	Tipo de conductor
 Wired	Verdrahtet	Câblé	Cableado
 Wires	Leitungen	Fils	Hilos
 Wiring	Verdrahtung	Câblage	Cableado
+Without a branch there is nothing to pull into or push: switch to a branch with git first	Ohne Zweig ist weder Pull noch Push möglich: Wechseln Sie zuerst mit git auf einen Zweig	Sans branche, ni pull ni push n'est possible : passez d'abord sur une branche avec git	Sin una rama no se puede hacer pull ni push: cambie primero a una rama con git
 Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Dort wird Arbeit getan, die im Dunkeln gefährlich ist: der Bereich behält im Notbetrieb ein Zehntel seiner Beleuchtungsstärke, mindestens 15 lx	On y fait un travail dangereux dans l'obscurité : la zone garde un dixième de son éclairement, au moins 15 lx, en fonctionnement de secours	Allí se hace un trabajo peligroso a oscuras: el área conserva una décima parte de su iluminancia, al menos 15 lx, en funcionamiento de emergencia
 Working plane	Nutzebene	Plan utile	Plano de trabajo
 Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released	Arbeitsabschnitt, auf den der Zweig beschränkt ist: Er ändert nichts anderes, und das Projekt lässt den Abschnitt, wie er ist, bis der Zweig zusammengeführt oder der Abschnitt freigegeben wird	Section de travail à laquelle la branche est limitée : elle ne modifie rien d'autre, et le projet laisse la section telle quelle jusqu'à la fusion de la branche ou la libération de la section	Sección de trabajo a la que se limita la rama: no cambia nada más, y el proyecto deja la sección como está hasta que se fusione la rama o se libere la sección

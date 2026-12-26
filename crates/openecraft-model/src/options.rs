@@ -629,14 +629,17 @@ pub fn restore_lost(prj: &mut Project, page: u64, ids: &[u64]) -> Result<usize, 
     let mut next = at + 1;
     for p in back {
         match p.item {
-            Item::Page(mut pg) => {
+            Item::Page(pg) => {
                 // It is another state of a page that is there: a free name, also among other structures.
                 let taken: HashSet<&str> = prj.whole_pages().map(|x| x.name.as_str()).collect();
-                if taken.contains(pg.name.as_str()) {
-                    let free = (2..).map(|k| format!("{}.{k}", pg.name)).find(|n| !taken.contains(n.as_str()));
-                    pg.name = free.unwrap_or_default();
-                }
+                let free = match taken.contains(pg.name.as_str()) {
+                    true => (2..).map(|k| format!("{}.{k}", pg.name)).find(|n| !taken.contains(n.as_str())),
+                    false => None,
+                };
                 prj.pages.insert(next, *pg);
+                if let Some(name) = free {
+                    prj.give_page_number(next, name);
+                }
                 next += 1;
             }
             item => prj.pages[at].switched_off.push(SwitchedOff { index: p.index, item }),

@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relé s přídržným kontaktem
 3 · Star-delta motor starter	3 · Spouštění hvězda-trojúhelník
 3/2 directional valve	Rozváděcí ventil 3/2
+3D macros	3D makra
 4 · Conveyor with PLC and control cabinet	4 · Dopravník s PLC a rozvaděčem
 4/2 directional valve	4/2 cestný ventil
 5 · Electro-pneumatic press	5 · Elektropneumatický lis
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Úroveň, řazení a vstup 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Mezní hodnota hodnocení oslnění leží mezi 10 a 40; 0 převezme hodnotu využití
 A list of devices outside the pages shows a tag other than the name of its device	Seznam přístrojů mimo stránky zobrazuje jiné označení než název svého přístroje
 A luminaire turns in steps of 90°	Svítidlo se otáčí po krocích 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Probíhá sloučení, rebase nebo cherry-pick: nejprve jej přerušte (git merge --abort, git rebase --abort nebo git cherry-pick --abort), pak spusťte resolve_client_clash
 A name expected at the end of the program	Na konci programu se očekává název
 A name expected instead of {}	Místo {} se očekává název
 A page named {} already exists	Stránka s názvem {} již existuje
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
 A section number must not be empty or contain a dot	Číslo oddílu nesmí být prázdné ani obsahovat tečku
 A segment of the operation journal cannot be read and stays: {}	Segment deníku operací nelze přečíst a zůstává zachován: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Probíhá sloučení squash, revert nebo jsou soubory ještě nesloučené: nejprve to vraťte (git reset --merge nebo git revert --abort), pak spusťte resolve_client_clash
 A task area is at least 100 mm wide and deep	Oblast zrakového úkolu je široká a hluboká alespoň 100 mm
 A task area lies between the floor and the ceiling at {} mm	Oblast zrakového úkolu leží mezi podlahou a stropem ve výšce {} mm
 A text of {} is closer than {} mm to a text of {}	Text prvku {} je blíže než {} mm k textu prvku {}
@@ -294,6 +297,7 @@ Changeover switch, cam operated	Přepínač, ovládaný vačkou
 Changeover switch, cam profile operated	Přepínač, ovládaný křivkou
 Changeover switch, manually operated	Přepínač, ovládaný ručně
 Changeover switch, roller operated	Přepínač, ovládaný kladičkou
+Check schemes	Schémata kontrol
 Check valve	Zpětný ventil
 Checked	Zkontrolováno
 Checked by	Zkontroloval
@@ -543,6 +547,7 @@ Diagrams, warning notices and similar information present	Schémata, výstražn�
 Different wire numbers in one connection: {}	Různá čísla vodičů v jednom spojení: {}
 Digital input / output module	Modul digitálních vstupů / výstupů
 Digital input module	Modul digitálních vstupů
+Digital input/output module	Modul digitálních vstupů/výstupů
 Digital output module	Modul digitálních výstupů
 Dimmer (installation)	Stmívač (instalace)
 Diodes and LEDs	Diody a LED
@@ -690,6 +695,7 @@ Every page but the report pages; the report blocks stay to generate them again	V
 Excel workbook	Sešit Excel
 Exhaust {} open to the atmosphere (no silencer)	Odfuk {} otevřený do atmosféry (bez tlumiče hluku)
 Explosion protection marking	Značení ochrany proti výbuchu
+Export profiles	Profily exportu
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exportuje kusovník s kmenovými daty položek; importuje čísla ERP, ceny, zásoby a dodací lhůty
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exportuje přístroje a spojení bod–bod pro návrh DPS; importuje přiřazení artiklů a popisy součástek
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exportuje přístroje a potenciály jako seznam sítí KiCad pro editor DPS; importuje čísla artiklů a popisy ze seznamu sítí nebo kusovníku KiCad (CSV)
@@ -939,6 +945,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Odolnost proti nárazu (IK)
+Import schemes	Schémata importu
 Imported A3 landscape, {} columns	Importováno A3 na šířku, sloupců: {}
 Imported A3 portrait, {} columns	Importováno A3 na výšku, sloupců: {}
 Imported A4 landscape, {} columns	Importováno A4 na šířku, sloupců: {}
@@ -1055,6 +1062,7 @@ Kitchen	Kuchyně
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Labeling scheme {} comes from standard {}, further down the list than {}	Schéma popisování {} pochází z normy {}, níže v seznamu než {}
+Labeling schemes	Schémata popisů
 Lamp voltage	Napětí žárovky
 Languages and dictionary	Jazyky a slovník
 Last column of the page	Poslední sloupec stránky
@@ -1403,6 +1411,7 @@ Number of switch positions	Počet spínacích poloh
 Number of symbols	Počet symbolů
 Number of undo steps	Počet kroků zpět
 Numbering schemes of the library items	Schémata číslování položek knihovny
+Numbering schemes of the revision index	Schémata číslování indexu revize
 Numbers (1, 2, 3)	Čísla (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nevyhovuje nebo Nehodí se
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekty se kopírují pouze na stránku schématu, přehledu nebo grafiky; stránka {} není žádnou z nich
@@ -1826,11 +1835,14 @@ Reopen the last project at start	Při spuštění znovu otevřít poslední proj
 Replace needs the text to find	Nahrazení potřebuje hledaný text
 Replacement part number	Číslo náhradního artiklu
 Replacement table {} comes from standard {}, further down the list than {}	Tabulka náhrad {} pochází z normy {}, níže v seznamu než {}
+Replacement tables	Tabulky náhrad
 Report definition {} comes from standard {}, further down the list than {}	Definice výkazu {} pochází z normy {}, níže v seznamu než {}
+Report definitions	Definice sestav
 Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
 Report scheme {} comes from standard {}, further down the list than {}	Schéma výkazu {} pochází z normy {}, níže v seznamu než {}
+Report schemes	Schémata sestav
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
 Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Proudový chránič s nadproudovou ochranou 2pólový (RCBO)
@@ -1848,6 +1860,7 @@ Results	Výsledky
 Return / exhaust line	Zpětné / odfukové vedení
 Revision overview (changes)	Přehled revizí (změny)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Styl revize, kterým se změny v tomto exportu označují, podle názvu; prázdné: vestavěný styl (výchozí: volba projektu)
+Revision styles	Styly revizí
 Revision table: author of the last revision (2: the one before …)	Tabulka revizí: autor poslední revize (2: předchozí …)
 Revision table: date of the last revision (2: the one before …)	Tabulka revizí: datum poslední revize (2: předchozí …)
 Revision table: description of the last revision (2: the one before …)	Tabulka revizí: popis poslední revize (2: předchozí …)
@@ -1902,6 +1915,7 @@ Row {}: unknown status {}	Řádek {}: neznámý stav {}
 Rule check {}	Kontrola pravidla {}
 Rule checks	Kontroly pravidel
 Rule set verification	Ověření podle sad pravidel
+Rule sets	Sady pravidel
 Rule {}: no macro {}	Pravidlo {}: žádné makro {}
 Rule {}: {}	Pravidlo {}: {}
 Rule {}: {} has no variant {}	Pravidlo {}: {} nemá variantu {}
@@ -1941,6 +1955,7 @@ Screen fabric, 5 % open	Screenová tkanina, 5 % otevřená
 Second	Sekunda
 Second end only	Jen druhý konec
 Secondary voltage	Sekundární napětí
+Segment definitions	Definice segmentů
 Segregation: {} run together with power conductors over {} mm	Oddělení: {} vede se silovými vodiči v délce {} mm
 Selective up to (A)	Selektivní do (A)
 Selectivity	Selektivita
@@ -2358,6 +2373,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definice výkazu {} pochází z normy {}: chcete-li změnit definici projektu, odeberte ji z normy nebo odeberte normu ze seznamu
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma výkazu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The report step {} gave a row with {} values for {} columns	Krok výkazu {} vrátil řádek s počtem hodnot {} pro počet sloupců {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozitář je mělký, takže odeslané objekty nelze rozpoznat: nejprve stáhněte jeho historii (git fetch --unshallow)
 The representation type {} is not active in this project	Typ zobrazení {} není v tomto projektu aktivní
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Požadovaná osvětlenost nemůže být záporná, rovnoměrnost leží mezi 0 a 1
 The result of a format needs at least one part	Výsledek formátu potřebuje alespoň jednu část
@@ -2402,6 +2418,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Teploměr / pyrometr
 This computer has no ID in the project	Tento počítač nemá v projektu ID
 This computer is registered in the client table of neither side	Tento počítač není zapsán v tabulce klientů ani jedné strany
+This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
 This format needs a page	Tento formát vyžaduje stránku
 This is subproject {} of {}	Toto je podprojekt {} projektu {}
 This project is not a subproject	Tento projekt není podprojekt
@@ -2545,6 +2562,7 @@ Vertical, beside the windows	Svisle, vedle oken
 Vessel	Nádoba
 Vibration	Vibrace
 Vibration resistance	Odolnost proti vibracím
+View definitions	Definice pohledů
 View projects	Prohlížet projekty
 Violations	Porušení
 Volt	Volt
@@ -2701,6 +2719,7 @@ not in the panel layout	není v rozvržení rozváděče
 not in the same line-up or room	není ve stejné řadě ani místnosti
 not reached	nedosaženo
 not routed: {}	nevedeno: {}
+on page {}	na stránce {}
 on the door	na dveřích
 on the left	vlevo
 on the right	vpravo
@@ -2719,6 +2738,7 @@ rerouted (frozen route no longer possible)	nově vedeno (zmrazená trasa již ne
 resolved	vyřešeno
 return	zpětný
 routed	vedeno
+section {}	oddíl {}
 shield clamp ({} mm away)	svorka stínění ({} mm daleko)
 silver	stříbrná
 starts with	začíná na
@@ -2732,6 +2752,7 @@ used: colour of the wire or core	obsazeno: barva vodiče nebo žíly
 via cable ducts	přes kabelové kanály
 violet	fialová
 white	bílá
+wire {} on page {}	vodič {} na stránce {}
 working	pracovní
 yellow	žlutá
 {} % on half of the working plane	{} % na polovině pracovní roviny

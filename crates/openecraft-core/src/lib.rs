@@ -74,5 +74,6 @@ pub mod verify;
 #[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 pub mod unplaced;
+pub mod unused_items;
 pub mod wiring;
 pub mod working_sections;

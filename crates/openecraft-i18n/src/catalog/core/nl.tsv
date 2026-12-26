@@ -16,6 +16,7 @@
 2 · Relay with self-holding contact	2 · Relais met zelfhouding
 3 · Star-delta motor starter	3 · Ster-driehoekstarter
 3/2 directional valve	3/2-wegventiel
+3D macros	3D-macro's
 4 · Conveyor with PLC and control cabinet	4 · Transportband met PLC en schakelkast
 4/2 directional valve	4/2-ventiel
 5 · Electro-pneumatic press	5 · Elektropneumatische pers
@@ -40,6 +41,7 @@ A level, a sort and an input of a view need a format	Een niveau, een sortering e
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Een verblindingswaarde-limiet ligt tussen 10 en 40; 0 neemt die van het gebruik
 A list of devices outside the pages shows a tag other than the name of its device	Een lijst met apparaten buiten de pagina's toont een andere code dan de naam van zijn apparaat
 A luminaire turns in steps of 90°	Een armatuur draait in stappen van 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Er is een merge, rebase of cherry-pick bezig: breek die eerst af (git merge --abort, git rebase --abort of git cherry-pick --abort) en voer dan resolve_client_clash uit
 A name expected at the end of the program	Aan het einde van het programma wordt een naam verwacht
 A name expected instead of {}	In plaats van {} wordt een naam verwacht
 A page named {} already exists	Er bestaat al een pagina met de naam {}
@@ -60,6 +62,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Een sectienummer bestaat uit letters en cijfers en begint niet met 0
 A section number must not be empty or contain a dot	Een sectienummer mag niet leeg zijn of een punt bevatten
 A segment of the operation journal cannot be read and stays: {}	Een segment van het bewerkingsjournaal kan niet worden gelezen en blijft bewaard: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Er is een squash-merge, een revert of nog niet gemergede bestanden bezig: maak dat eerst ongedaan (git reset --merge of git revert --abort) en voer dan resolve_client_clash uit
 A task area is at least 100 mm wide and deep	Een taakgebied is minstens 100 mm breed en diep
 A task area lies between the floor and the ceiling at {} mm	Een taakgebied ligt op {} mm tussen de vloer en het plafond
 A text of {} is closer than {} mm to a text of {}	Een tekst van {} staat dichter dan {} mm bij een tekst van {}
@@ -294,6 +297,7 @@ Changeover switch, cam operated	Omschakelaar, nokbediend
 Changeover switch, cam profile operated	Omschakelaar, curvebediend
 Changeover switch, manually operated	Omschakelaar, handbediend
 Changeover switch, roller operated	Omschakelaar, rolbediend
+Check schemes	Controleschema's
 Check valve	Terugslagklep
 Checked	Gecontroleerd
 Checked by	Gecontroleerd door
@@ -543,6 +547,7 @@ Diagrams, warning notices and similar information present	Schema's, waarschuwing
 Different wire numbers in one connection: {}	Verschillende draadnummers in één verbinding: {}
 Digital input / output module	Digitale in-/uitgangsmodule
 Digital input module	Digitale ingangsmodule
+Digital input/output module	Digitale in-/uitgangsmodule
 Digital output module	Digitale uitgangsmodule
 Dimmer (installation)	Dimmer (installatie)
 Diodes and LEDs	Diodes en leds
@@ -690,6 +695,7 @@ Every page but the report pages; the report blocks stay to generate them again	A
 Excel workbook	Excel-werkmap
 Exhaust {} open to the atmosphere (no silencer)	Ontluchting {} open naar de atmosfeer (geen geluiddemper)
 Explosion protection marking	Ex-markering
+Export profiles	Exportprofielen
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	Exporteert de stuklijst met de artikelstamgegevens; importeert ERP-nummers, prijzen, voorraad en levertijden
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	Exporteert de apparaten en punt-tot-puntverbindingen voor printplaatontwerp; importeert artikeltoewijzingen en beschrijvingen van de componenten
 Exports the devices and potentials as a KiCad netlist for the PCB editor; imports part numbers and descriptions from a KiCad netlist or bill of materials (CSV)	Exporteert de apparaten en potentialen als KiCad-netlijst voor de printplaateditor; importeert artikelnummers en beschrijvingen uit een KiCad-netlijst of -stuklijst (CSV)
@@ -939,6 +945,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	Slagvastheid (IK)
+Import schemes	Importschema's
 Imported A3 landscape, {} columns	Geïmporteerd A3 liggend, {} kolommen
 Imported A3 portrait, {} columns	Geïmporteerd A3 staand, {} kolommen
 Imported A4 landscape, {} columns	Geïmporteerd A4 liggend, {} kolommen
@@ -1055,6 +1062,7 @@ Kitchen	Keuken
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
 Labeling scheme {} comes from standard {}, further down the list than {}	Markeringsschema {} komt uit norm {}, verder omlaag in de lijst dan {}
+Labeling schemes	Labelschema's
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
 Last column of the page	Laatste kolom van de pagina
@@ -1406,6 +1414,7 @@ Number of switch positions	Aantal schakelstanden
 Number of symbols	Aantal symbolen
 Number of undo steps	Aantal stappen ongedaan maken
 Numbering schemes of the library items	Nummeringsschema's van de bibliotheekitems
+Numbering schemes of the revision index	Nummeringsschema's van de revisie-index
 Numbers (1, 2, 3)	Cijfers (1, 2, 3)
 OK, Not OK or Not applicable	OK, Niet OK of Niet van toepassing
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objecten worden alleen op een schema-, overzichts- of grafiekpagina gekopieerd; pagina {} is geen van deze
@@ -1829,11 +1838,14 @@ Reopen the last project at start	Het laatste project bij het starten opnieuw ope
 Replace needs the text to find	Vervangen heeft de te zoeken tekst nodig
 Replacement part number	Artikelnummer vervangend artikel
 Replacement table {} comes from standard {}, further down the list than {}	Vervangingstabel {} komt uit norm {}, verder omlaag in de lijst dan {}
+Replacement tables	Vervangingstabellen
 Report definition {} comes from standard {}, further down the list than {}	Rapportdefinitie {} komt uit norm {}, verder omlaag in de lijst dan {}
+Report definitions	Rapportdefinities
 Report form	Rapportformulier
 Report kind	Rapportsoort
 Report pages	Rapportpagina's
 Report scheme {} comes from standard {}, further down the list than {}	Rapportschema {} komt uit norm {}, verder omlaag in de lijst dan {}
+Report schemes	Rapportschema's
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
 Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Aardlekautomaat 2-polig (RCBO)
@@ -1851,6 +1863,7 @@ Results	Resultaten
 Return / exhaust line	Retour- / ontluchtingsleiding
 Revision overview (changes)	Revisieoverzicht (wijzigingen)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	Revisiestijl waarmee de wijzigingen in deze export worden gemarkeerd, op naam; leeg: de ingebouwde stijl (standaard: de keuze van het project)
+Revision styles	Revisiestijlen
 Revision table: author of the last revision (2: the one before …)	Revisietabel: auteur van de laatste revisie (2: die daarvoor …)
 Revision table: date of the last revision (2: the one before …)	Revisietabel: datum van de laatste revisie (2: die daarvoor …)
 Revision table: description of the last revision (2: the one before …)	Revisietabel: beschrijving van de laatste revisie (2: die daarvoor …)
@@ -1905,6 +1918,7 @@ Row {}: unknown status {}	Rij {}: onbekende status {}
 Rule check {}	Regelcontrole {}
 Rule checks	Regelcontroles
 Rule set verification	Verificatie volgens regelsets
+Rule sets	Regelsets
 Rule {}: no macro {}	Regel {}: geen macro {}
 Rule {}: {}	Regel {}: {}
 Rule {}: {} has no variant {}	Regel {}: {} heeft geen variant {}
@@ -1944,6 +1958,7 @@ Screen fabric, 5 % open	Screendoek, 5 % open
 Second	Seconde
 Second end only	Alleen tweede uiteinde
 Secondary voltage	Secundaire spanning
+Segment definitions	Segmentdefinities
 Segregation: {} run together with power conductors over {} mm	Scheiding: {} lopen over {} mm samen met vermogensgeleiders
 Selective up to (A)	Selectief tot (A)
 Selectivity	Selectiviteit
@@ -2361,6 +2376,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De rapportdefinitie {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het rapportschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The report step {} gave a row with {} values for {} columns	De rapportstap {} gaf een rij met {} waarden voor {} kolommen
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	De repository is ondiep, dus de gepushte objecten zijn niet te herkennen: haal eerst de geschiedenis op (git fetch --unshallow)
 The representation type {} is not active in this project	Het weergavetype {} is niet actief in dit project
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	De vereiste verlichtingssterkte kan niet negatief zijn, de gelijkmatigheid ligt tussen 0 en 1
 The result of a format needs at least one part	Het resultaat van een indeling heeft minstens één deel nodig
@@ -2405,6 +2421,7 @@ Thermistor PTC	Thermistor PTC
 Thermometer / pyrometer	Thermometer / pyrometer
 This computer has no ID in the project	Deze computer heeft geen ID in het project
 This computer is registered in the client table of neither side	Deze computer staat in de clienttabel van geen van beide kanten
+This computer keeps no record of its working copies	Deze computer houdt geen register van zijn werkkopieën bij
 This format needs a page	Deze indeling heeft een pagina nodig
 This is subproject {} of {}	Dit is deelproject {} van {}
 This project is not a subproject	Dit project is geen deelproject
@@ -2548,6 +2565,7 @@ Vertical, beside the windows	Verticaal, naast de ramen
 Vessel	Vat
 Vibration	Trilling
 Vibration resistance	Trillingsbestendigheid
+View definitions	Weergavedefinities
 View projects	Projecten bekijken
 Violations	Overtredingen
 Volt	Volt
@@ -2704,6 +2722,7 @@ not in the panel layout	niet in de kastlay-out
 not in the same line-up or room	niet in dezelfde koppeling of ruimte
 not reached	niet bereikt
 not routed: {}	niet gerouteerd: {}
+on page {}	op pagina {}
 on the door	op de deur
 on the left	links
 on the right	rechts
@@ -2722,6 +2741,7 @@ rerouted (frozen route no longer possible)	opnieuw gerouteerd (bevroren route ni
 resolved	opgelost
 return	retour
 routed	gerouteerd
+section {}	sectie {}
 shield clamp ({} mm away)	afschermingsklem ({} mm verwijderd)
 silver	zilver
 starts with	begint met
@@ -2735,6 +2755,7 @@ used: colour of the wire or core	bezet: kleur van de draad of ader
 via cable ducts	via kabelgoten
 violet	violet
 white	wit
+wire {} on page {}	draad {} op pagina {}
 working	werk
 yellow	geel
 {} % on half of the working plane	{} % op de helft van het werkvlak

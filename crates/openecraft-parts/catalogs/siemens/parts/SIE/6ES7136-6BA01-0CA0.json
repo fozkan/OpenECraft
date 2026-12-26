@@ -1,0 +1,84 @@
+{
+  "id": "10d132f19acef7aaa61bac4f7d370f71",
+  "name": "SIE.6ES7136-6BA01-0CA0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7136-6BA01-0CA0",
+  "item": {
+    "number": "SIE.6ES7136-6BA01-0CA0",
+    "type_number": "6ES7136-6BA01-0CA0",
+    "order_number": "6ES7136-6BA01-0CA0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "ET 200SP fail-safe digital input module F-DI 8x 24 V DC HF, up to PL e / SIL 3, for BaseUnit type A0",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital input module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "",
+    "power": "",
+    "tech_data": "Channels: 8\nSafety: up to PL e (ISO 13849-1), SIL 3 (IEC 61508)\nBaseUnit: type A0",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7136-6BA01-0CA0/td?dl=en",
+    "width": 15,
+    "height": 73,
+    "depth": 58,
+    "weight": 0.029,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 2
+    },
+    "functions": [
+      {
+        "kind": "PlcInput",
+        "pins": "DI0",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI1",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI2",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI3",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI4",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI5",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI6",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI7",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

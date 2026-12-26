@@ -263,6 +263,10 @@ pub enum Cmd {
     ChangeRequests,
     Branches,
     Git,
+    GitSetUp,
+    GitCommit,
+    GitSync,
+    GitBranches,
     Preplanning,
     SingleLine,
     Process,
@@ -1003,6 +1007,14 @@ pub static ALL: &[Def] = &[
     d(C::Git, "git", tr_const!("Git"), I::Tree)
         .tool(ToolPane::Git)
         .tip(tr_const!("The git repository of the project folder: its branch and the changes not committed, by page and object (desktop only)")),
+    d(C::GitSetUp, "git_set_up", tr_const!("Set up git"), I::Tree)
+        .tip(tr_const!("Shows the set-up of the project folder's git repository in the Git pane: a repository where there is none, the merge driver, the hooks and a GitHub workflow (desktop only)")),
+    d(C::GitCommit, "git_commit", tr_const!("Commit to git"), I::Tree)
+        .tip(tr_const!("Shows the changes of the project in the Git pane, to commit them with a message (desktop only)")),
+    d(C::GitSync, "git_sync", tr_const!("Pull and push"), I::Tree)
+        .tip(tr_const!("Shows in the Git pane how far the branch is ahead of its upstream branch and behind it, to fetch, pull and push (desktop only)")),
+    d(C::GitBranches, "git_branches", tr_const!("Git branches"), I::Tree)
+        .tip(tr_const!("Shows the branches of the project folder's git repository in the Git pane, to create one, switch to it or delete it (desktop only)")),
     d(C::Preplanning, "preplanning", tr_const!("Pre-planning"), I::Preplanning)
         .tool(ToolPane::Preplanning)
         .tip(tr_const!("Plant segments with planned devices before the schematic")),

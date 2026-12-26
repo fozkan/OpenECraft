@@ -775,6 +775,7 @@ fn insert_drawing(prj: &mut Project, after: usize, m: &Macro, values: &BTreeMap<
     let mut page = Page::new(id, &ops::next_page_name(prj, at), &fill(&m.page_description, values), kind);
     clip.structure().apply_to(&mut page);
     ops::insert_page(prj, at, page);
+    prj.page_number_given(at);
     // Items keep their position on the page.
     let origin = clip.bounds().min;
     ops::paste(prj, at, &clip, origin);

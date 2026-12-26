@@ -13,6 +13,7 @@
 2 · Relay with self-holding contact	2 · 保持回路付きリレー
 3 · Star-delta motor starter	3 · スターデルタ始動器
 3/2 directional valve	3/2 方向制御弁
+3D macros	3D マクロ
 4 · Conveyor with PLC and control cabinet	4 · PLC と制御盤を備えたコンベヤ
 4/2 directional valve	4/2 方向切換弁
 5 · Electro-pneumatic press	5 · 電空プレス
@@ -275,6 +276,7 @@ Changeover switch, cam operated	切替スイッチ (カム操作)
 Changeover switch, cam profile operated	切替スイッチ (カムプロファイル操作)
 Changeover switch, manually operated	切替スイッチ (手動操作)
 Changeover switch, roller operated	切替スイッチ (ローラー操作)
+Check schemes	チェックスキーム
 Check valve	逆止弁
 Checked	チェック済み
 Checked by	チェック者
@@ -518,6 +520,7 @@ Diagrams, warning notices and similar information present	図面、警告表示�
 Different wire numbers in one connection: {}	1 つの接続内で電線番号が異なります: {}
 Digital input / output module	デジタル入出力モジュール
 Digital input module	デジタル入力モジュール
+Digital input/output module	デジタル入出力モジュール
 Digital output module	デジタル出力モジュール
 Dimmer (installation)	調光器 (屋内配線)
 Diodes and LEDs	ダイオードと LED
@@ -665,6 +668,7 @@ Every page but the report pages; the report blocks stay to generate them again	�
 Excel workbook	Excel ブック
 Exhaust {} open to the atmosphere (no silencer)	排気 {} が大気に開放されています (サイレンサーなし)
 Explosion protection marking	防爆表示
+Export profiles	エクスポートプロファイル
 Exports the bill of materials with the item master data; imports ERP numbers, prices, stock and lead times	部品表を品目マスターデータとともにエクスポートし、ERP 番号、価格、在庫、リードタイムをインポートします
 Exports the devices and point-to-point connections for PCB design; imports part assignments and descriptions of the components	プリント基板設計用にデバイスとポイントツーポイント接続をエクスポートし、コンポーネントの部品割り当てと説明をインポートします
 Exports the engineering BOM (locations, devices, parts); imports item IDs, revisions and lifecycle states	設計部品表 (取付場所、デバイス、部品) をエクスポートし、アイテム ID、リビジョン、ライフサイクル状態をインポートします
@@ -904,6 +908,7 @@ Ik max (A)	Ik max (A)
 Ik max (kA)	Ik max (kA)
 Ik1 min (A)	Ik1 min (A)
 Impact protection (IK)	耐衝撃性 (IK)
+Import schemes	インポートスキーム
 Imported A3 landscape, {} columns	インポートした A3 横、{} 列
 Imported A3 portrait, {} columns	インポートした A3 縦、{} 列
 Imported A4 landscape, {} columns	インポートした A4 横、{} 列
@@ -1008,6 +1013,7 @@ Kitchen	キッチン
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
 Labeling scheme {} comes from standard {}, further down the list than {}	ラベリングスキーム {} は規格 {} からのもので、リストで {} より下にあります
+Labeling schemes	ラベルスキーム
 Lamp voltage	ランプ電圧
 Languages and dictionary	言語と辞書
 Last column of the page	ページの最後の列
@@ -1344,6 +1350,7 @@ Number of switch positions	切替位置の数
 Number of symbols	シンボル数
 Number of undo steps	元に戻す手順の数
 Numbering schemes of the library items	ライブラリ項目の番号体系
+Numbering schemes of the revision index	リビジョン番号の番号体系
 Numbers (1, 2, 3)	数字 (1、2、3)
 OK, Not OK or Not applicable	OK、不合格、該当なし
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	オブジェクトは回路図、概要、図形のいずれかのページにのみコピーされます。ページ {} はそのいずれでもありません
@@ -1761,11 +1768,14 @@ Reopen the last project at start	起動時に前回のプロジェクトを再�
 Replace needs the text to find	置換には検索するテキストが必要です
 Replacement part number	代替部品番号
 Replacement table {} comes from standard {}, further down the list than {}	置換テーブル {} は規格 {} からのもので、リストで {} より下にあります
+Replacement tables	置換表
 Report definition {} comes from standard {}, further down the list than {}	レポート定義 {} は規格 {} からのもので、リストで {} より下にあります
+Report definitions	レポート定義
 Report form	レポートフォーム
 Report kind	レポートの種類
 Report pages	レポートページ
 Report scheme {} comes from standard {}, further down the list than {}	レポートスキーム {} は規格 {} からのもので、リストで {} より下にあります
+Report schemes	レポートスキーム
 Report {} is not available: the plugin that provides it is not loaded	レポート {} は使用できません：提供するプラグインが読み込まれていません
 Residual current circuit breaker 1-pole + N (RCBO)	過電流保護付漏電遮断器 1 極 + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	過電流保護付漏電遮断器 2 極 (RCBO)
@@ -1783,6 +1793,7 @@ Results	結果
 Return / exhaust line	戻り / 排気ライン
 Revision overview (changes)	リビジョン概要 (変更)
 Revision style the changes are marked by in this export, by its name; empty: the built-in style (default: the choice of the project)	このエクスポートで変更をマークするリビジョンスタイル（名前）。空：組み込みスタイル（既定：プロジェクトの選択）
+Revision styles	リビジョンスタイル
 Revision table: author of the last revision (2: the one before …)	リビジョン表: 最終リビジョンの作成者（2: その前 …）
 Revision table: date of the last revision (2: the one before …)	リビジョン表: 最終リビジョンの日付（2: その前 …）
 Revision table: description of the last revision (2: the one before …)	リビジョン表: 最終リビジョンの説明（2: その前 …）
@@ -1836,6 +1847,7 @@ Row {}: unknown status {}	行 {}: 不明なステータス {}
 Rule check {}	ルールチェック {}
 Rule checks	ルールチェック
 Rule set verification	ルールセットの検証
+Rule sets	ルールセット
 Rule {}: no macro {}	ルール {}: マクロ {} はありません
 Rule {}: {}	ルール {}: {}
 Rule {}: {} has no variant {}	ルール {}: {} にバリアント {} はありません
@@ -1875,6 +1887,7 @@ Screen fabric, 5 % open	スクリーン生地、開口率 5 %
 Second	秒
 Second end only	第 2 端のみ
 Secondary voltage	二次電圧
+Segment definitions	セグメント定義
 Segregation: {} run together with power conductors over {} mm	離隔: {} が動力導体と {} mm にわたって並走しています
 Selective up to (A)	選択遮断の上限 (A)
 Selectivity	選択性
@@ -2449,6 +2462,7 @@ Vertical, beside the windows	垂直、窓の横
 Vessel	容器
 Vibration	振動
 Vibration resistance	耐振動性
+View definitions	ビュー定義
 View projects	プロジェクトの閲覧
 Violations	違反
 Volt	ボルト
@@ -2604,6 +2618,7 @@ not in the panel layout	盤レイアウトにありません
 not in the same line-up or room	同じ列盤または部屋にありません
 not reached	未達
 not routed: {}	未配線: {}
+on page {}	ページ {} 上
 on the door	扉上
 on the left	左
 on the right	右
@@ -2622,6 +2637,7 @@ rerouted (frozen route no longer possible)	再配線 (固定されたルート�
 resolved	解決済み
 return	戻り
 routed	配線済み
+section {}	セクション {}
 shield clamp ({} mm away)	シールドクランプ ({} mm 先)
 silver	銀
 starts with	で始まる
@@ -2635,6 +2651,7 @@ used: colour of the wire or core	使用中: 電線または心線の色
 via cable ducts	配線ダクト経由
 violet	紫
 white	白
+wire {} on page {}	ページ {1} 上の電線 {0}
 working	作動
 yellow	黄
 {} % on half of the working plane	作業面の半分で {} %

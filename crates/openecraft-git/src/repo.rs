@@ -30,7 +30,7 @@ pub(crate) fn offline<T>(read: impl FnOnce() -> T) -> T {
 
 /// git for the repository `dir` lies in, also when the environment names another one or its index (a call from a git
 /// hook). The file system monitor stays off: the settings of a repository can name any program for it.
-fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
+pub(crate) fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
     let mut git = std::process::Command::new("git");
     for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_CONFIG"] {
         git.env_remove(name);
@@ -113,6 +113,26 @@ pub fn half_merged(dir: &Path) -> Result<bool, String> {
 /// The file or folder `name` of the git folder of `dir`.
 pub fn git_path(dir: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(dir.join(String::from_utf8_lossy(&git(dir, &["rev-parse", "--git-path", name], None)?).trim()))
+}
+
+/// What `git rev-parse` says in `dir` to `what`.
+pub(crate) fn rev_parse(dir: &Path, what: &str) -> Result<String, String> {
+    match repository_git(dir, &["rev-parse", what])? {
+        (true, said) => Ok(said),
+        (false, said) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
+    }
+}
+
+/// The folder git takes the hooks of the repository of `dir` from, links resolved; linked worktrees share it.
+pub(crate) fn hooks_folder(dir: &Path) -> Result<PathBuf, String> {
+    // A relative core.hooksPath starts at the top of the work tree.
+    Ok(fsys::resolved_path(&git_path(&PathBuf::from(rev_parse(dir, "--show-toplevel")?), "hooks")?))
+}
+
+/// The setting for one call of git in `dir` that keeps it from the files of hooks: a folder that cannot be there, below a file.
+pub(crate) fn no_hooks(dir: &Path) -> Result<String, String> {
+    let file = git_path(dir, "HEAD")?;
+    Ok(format!("core.hooksPath={}", std::path::absolute(&file).unwrap_or(file).display()))
 }
 
 /// The commit the revision `rev` names; a revision is never read as an option of git.

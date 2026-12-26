@@ -91,7 +91,11 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
   resolve took. The merge then succeeds; it must be a merge, since a rebase replays the commits
   from before the renumbering. The merge driver cannot renumber a whole project from one file: it fails on the
   client file and names the command (`merge::client_clash`), and a client file git merged as text names it on
-  opening (`merge::client_conflict`). The editor has no git pane yet (3.29) and leaves the step to the command line.
+  opening (`merge::client_conflict`). The editor's Git pane offers the step before a pull that merges.
+- **Linked work trees of git** lie on one computer and are edited at the same time, so each has a client number of its own: the
+  computer's record keys it by the project and a slot (`working_copy::trees`, `layout::working_key`), with its own counter and
+  numbers given up. A new work tree takes over the slot of a removed one. The main work tree and clones keep the number of the
+  computer.
 - **Server:** each user, device, agent or branch that joins a project gets the lowest unused client number of the
   project's client table and keeps it. It can then create objects offline without ever colliding with another
   client. This replaces today's project server, which reserves a block of 1,000,000 counters per session.

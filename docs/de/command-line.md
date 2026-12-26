@@ -389,7 +389,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   einer Revision zeigen, bleibt und wird aufgelistet (`kept_for_revisions`).
   `remove_resolved_state` entfernt die akzeptierten Prüfmeldungen, zu denen keine
   eingebaute Prüfung mehr einen Befund liefert (die abgeschalteter Prüfungen und von
-  Plugins bleiben). `reorganize_project` legt eine Kopie des Projektordners daneben ab
+  Plugins bleiben).
+  `remove_unused_library_items` listet die Bibliothekselemente des Projekts, auf die nichts
+  darin verweist: Symbole, Schriftfelder, Planrahmen, Auswertungsschemata, Funktions- und
+  Eigenschaftsdefinitionen, Ersetzungstabellen, Ebenen, Regelsätze, Seitentypen,
+  Segmentdefinitionen und die Beschriftungs-, Prüf- und Revisionsschemata; `--dry_run false`
+  entfernt sie in einem Rückgängig-Schritt, `--kinds layer,symbol` beschränkt das auf diese
+  Arten. Jeder Text des Projekts, der ein Element erwähnt, hält es, ebenso eine Revision
+  (`kept_for_revisions`). Von Hand verwendete Elemente wie Seitenvorlagen, 3D-Makros und
+  Skripte bleiben und werden genannt (`not_judged`).
+  `reorganize_project` legt eine Kopie des Projektordners daneben ab
   (`<folder>.reorganized-<date>.bak`), schreibt jede Datei im aktuellen Aufbau und Format
   neu, entfernt die Dateien von Seiten und Datensätzen, die das Projekt nicht mehr hat, und
   führt die Datenprüfung von `check_project_data` aus. Im Editor: Projektdaten › Projektpflege.
@@ -650,8 +659,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   übernimmt der zweite den Ordner und sein Journal. `fold_journal` ist für den
   Pre-commit-Hook von git: Es bittet den Editor, sein Journal in die Dateien zu schreiben,
   und schlägt fehl, solange Änderungen des Journals nicht in den Dateien sind, sodass der
-  Commit abgelehnt wird. Der Editor richtet den Hook noch nicht ein; als
-  `.git/hooks/pre-commit` gespeichert, ist er eine Zeile:
+  Commit abgelehnt wird. Der Commit eines Merges wird nicht abgelehnt: Die Änderungen bleiben für den
+  nächsten Commit im Journal. *Repository einrichten* im Fenster Git des Editors richtet den Hook ein;
+  von Hand als `.git/hooks/pre-commit` gespeichert, ist er eine Zeile:
 
   ```bash
   #!/bin/sh
@@ -722,8 +732,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     scheitert an `data/clients/<n>.json` und nennt `resolve_client_clash`, das die lokale
     Kopie vor dem Merge umnummeriert (siehe den Merge-Treiber oben).
   - Zwei Kopien eines Projekts, die auf einem Computer gleichzeitig bearbeitet werden
-    (zwei Klone oder Worktrees in zwei Editoren, oder der Editor und eine MCP-Sitzung),
-    teilen sich seine Nummer und können dieselben IDs vergeben. Führen Sie nach ihrem
+    (zwei Klone in zwei Editoren, oder der Editor und eine MCP-Sitzung),
+    teilen sich seine Nummer und können dieselben IDs vergeben. Ein verknüpfter Worktree von
+    git hat eine eigene Nummer, die der nächste neue übernimmt, wenn er entfernt ist. Führen Sie nach ihrem
     Merge `openecraft-cli -p plant/plant.oecp check_project_data` aus: Es meldet mehrfach
     verwendete IDs, und `--repair` nummeriert sie neu.
   - Nur die Sitzung, die ein Projekt bearbeitet, nimmt eine Nummer; das Lesen (der

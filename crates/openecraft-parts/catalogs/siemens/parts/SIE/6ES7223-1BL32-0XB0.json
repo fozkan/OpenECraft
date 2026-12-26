@@ -1,0 +1,204 @@
+{
+  "id": "b2c4436b1cf1383ee1e51d3eaf97dbd4",
+  "name": "SIE.6ES7223-1BL32-0XB0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7223-1BL32-0XB0",
+  "item": {
+    "number": "SIE.6ES7223-1BL32-0XB0",
+    "type_number": "6ES7223-1BL32-0XB0",
+    "order_number": "6ES7223-1BL32-0XB0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "S7-1200 digital input/output module SM 1223, 16 DI 24 V DC sink/source, 16 DQ transistor 0.5 A",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital input/output module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "0.5 A",
+    "power": "",
+    "tech_data": "Inputs: 16, 24 V DC, sink/source, type 1 (IEC 61131)\nOutputs: 16, transistor 0.5 A\nFront connector: required",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7223-1BL32-0XB0/td?dl=en",
+    "width": 70,
+    "height": 100,
+    "depth": 75,
+    "weight": 0.31,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 4.5
+    },
+    "functions": [
+      {
+        "kind": "PlcInput",
+        "pins": "DI0",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI1",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI2",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI3",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI4",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI5",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI6",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI7",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI8",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI9",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI10",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI11",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI12",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI13",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI14",
+        "description": ""
+      },
+      {
+        "kind": "PlcInput",
+        "pins": "DI15",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ0",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ1",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ2",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ3",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ4",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ5",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ6",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ7",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ8",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ9",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ10",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ11",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ12",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ13",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ14",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ15",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

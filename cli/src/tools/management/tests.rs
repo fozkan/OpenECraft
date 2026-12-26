@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use openecraft_core::store::ProjectStore;
 use crate::testing::*;
 use openecraft_core::model::Project;
-use openecraft_git::git_files;
+use openecraft_git::{git, git_files};
 
 fn demo_session() -> Session {
     let mut s = session();
@@ -832,20 +832,6 @@ fn setup_git_registers_the_merge_driver() {
     s.mcp_root = Some(dir.clone());
     run(&mut s, "setup_git", call).unwrap();
     assert_ne!(std::fs::read(dir.join(".git/config")).unwrap(), before, "this program is the driver now");
-}
-
-#[test]
-fn an_appimage_registers_itself_and_not_its_mount() {
-    let root = std::env::temp_dir();
-    let (image, mounted) = (root.join("OpenECraft.AppImage"), root.join(".mount_Open"));
-    let exe = mounted.join("usr/bin/openecraft-cli");
-    let own = image.display().to_string();
-    assert_eq!(driver_program(&exe, Some(&image), Some(&mounted)), (own, "cli "));
-    // The variables of another AppImage that started the shell do not count.
-    let installed = root.join("openecraft-cli");
-    assert_eq!(driver_program(&installed, Some(&image), Some(&mounted)), (installed.display().to_string(), ""));
-    assert_eq!(driver_program(&exe, None, None).1, "");
-    assert!(git_settings("/x/O.AppImage", "cli ")[1].1.starts_with("'/x/O.AppImage' cli merge_project_file --base %O"));
 }
 
 #[test]

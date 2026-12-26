@@ -539,6 +539,7 @@ impl App {
         let mut trusted_masters = std::collections::BTreeSet::new();
         let mut plugin_folders: Vec<String> = Vec::new();
         let mut script_triggers: Vec<String> = Vec::new();
+        let mut git_answers = git_ui::Answers::new();
         let mut language: Option<String> = None;
         let mut shortcuts = crate::shortcuts::Shortcuts::default();
         let mut gestures = crate::gestures::Gestures::default();
@@ -587,6 +588,7 @@ impl App {
             trusted_masters = stored::get(storage, library_sync_ui::TRUSTED_KEY).unwrap_or_default();
             plugin_folders = stored::get(storage, plugins_ui::FOLDERS_KEY).unwrap_or_default();
             script_triggers = stored::get(storage, plugins_ui::TRIGGERS_KEY).unwrap_or_default();
+            git_answers = stored::get(storage, git_ui::ANSWERS_KEY).unwrap_or_default();
             if let Some(stored) = stored::get(storage, crate::shortcuts::STORAGE_KEY) {
                 shortcuts = crate::shortcuts::Shortcuts::from_storage(&stored);
             }
@@ -838,7 +840,7 @@ impl App {
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
-            git_ui: Default::default(),
+            git_ui: git_ui::GitUi::with_answers(git_answers),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),
@@ -1372,7 +1374,7 @@ impl App {
         self.fold_projects();
         self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
-        let dirty = self.session.dirty() || (close && self.parked.iter().any(|p| p.session.dirty()));
+        let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
         } else if close {
@@ -1506,6 +1508,31 @@ impl App {
     /// Shows the branch `name` of the project folder, or the project again (roadmap 3.12): the views of the project
     /// shown before are dropped as on opening.
     pub(super) fn switch_branch(&mut self, ctx: &egui::Context, name: Option<&str>) -> Result<(), String> {
+        self.leave_project_state();
+        self.finish_saves(ctx);
+        match name {
+            Some(name) => self.session.enter_branch(name)?,
+            None => _ = self.session.leave_branch()?,
+        }
+        self.show_project_state();
+        Ok(())
+    }
+
+    /// Shows the project of the branch git switched to (roadmap 3.29) once its job is over: the views of the one before
+    /// are dropped as on opening.
+    pub(super) fn follow_git_switch(&mut self, ctx: &egui::Context) {
+        if self.session.take_switched() {
+            self.leave_project_state();
+            self.show_project_state();
+            ctx.request_repaint();
+        } else if self.session.has_switched() {
+            // Files that cannot be read are tried again.
+            ctx.request_repaint_after(std::time::Duration::from_secs(1));
+        }
+    }
+
+    /// Drops what the views hold of the project shown, before another state of it comes in its place.
+    fn leave_project_state(&mut self) {
         self.rename_cable = None;
         self.replace_symbol = None;
         self.forms_ui.forget_typed(self.current);
@@ -1517,17 +1544,15 @@ impl App {
         self.views_reset();
         self.find_ui.clear_results();
         self.editor.cancel();
-        self.finish_saves(ctx);
-        match name {
-            Some(name) => self.session.enter_branch(name)?,
-            None => _ = self.session.leave_branch()?,
-        }
+    }
+
+    /// The views start on the state of the project that came in its place.
+    fn show_project_state(&mut self) {
         self.bulk_replace = Default::default();
         self.editor.selection.clear();
         self.editor.project_replaced();
         self.simulation_follows_project();
         self.lighting.clear();
-        Ok(())
     }
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
@@ -2453,6 +2478,7 @@ impl eframe::App for App {
         stored::set(storage, library_sync_ui::TRUSTED_KEY, &self.library_masters.trusted);
         stored::set(storage, plugins_ui::FOLDERS_KEY, &self.plugins_ui.folders());
         stored::set(storage, plugins_ui::TRIGGERS_KEY, &self.plugins_ui.trusted);
+        stored::set(storage, git_ui::ANSWERS_KEY, &self.git_ui.answers);
         stored::set(storage, crate::shortcuts::STORAGE_KEY, &self.editor.shortcuts.to_storage());
         stored::set(storage, crate::gestures::STORAGE_KEY, &self.editor.gestures.to_storage());
         stored::set(storage, crate::workspaces::STORAGE_KEY, &self.layouts);

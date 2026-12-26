@@ -266,6 +266,7 @@ Full page name	完整页名
 Function	功能
 Function (=)	功能 (=)
 Function definition	功能定义
+Function definitions	功能定义
 Function template	功能模板
 Function test	功能测试
 Function text	功能文本
@@ -614,6 +615,7 @@ Plate standoff	板支座
 Plinth	底座
 Plot	场地
 Plot frame	图框
+Plot frames	图框
 Plug	插头
 Plug diagram	插头图
 Plugins	插件
@@ -641,6 +643,7 @@ Printing failed: {}	打印失败：{}
 Privacy	隐私
 Problem	问题
 Problems	问题
+Problems in the files of the project ({}):\n{}	项目文件中的问题（{}）：\n{}
 Process engineering	过程工程
 Product	产品
 Product group	产品组
@@ -710,6 +713,7 @@ Repair	维修
 Report	报表
 Report blocks	报表块
 Report data and visual inspection	报告数据和目视检查
+Report forms	报表表单
 Report: {}	报表：{}
 Reports	报表
 Representation types	表示类型
@@ -886,6 +890,7 @@ This page sets no cookies, uses no tracking and loads nothing from other servers
 Thyristor, triac, transistor	晶闸管、双向晶闸管、晶体管
 Time	时间
 Title block	标题栏
+Title blocks	标题栏
 To	到
 To check	待检查
 Tools	刀具

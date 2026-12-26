@@ -420,6 +420,8 @@ pub struct Session {
     foreign: Option<Foreign>,
     /// Lives while a job writes the files of the folder ([`Session::hold_files`]).
     held: std::sync::Weak<()>,
+    /// A merge of git changes the files, or has changed them since they were read ([`Session::hold_for_merge`]).
+    merging: Option<Merging>,
     /// Conflicts with such files wait for the user ([`Session::keep_undecided`]).
     undecided: bool,
     /// When the open cache of the folder was last handed over (milliseconds of
@@ -564,6 +566,58 @@ struct Foreign {
     /// The project of the last fold that kept none: what changed since is made again on the files.
     base: Arc<Project>,
     files: usize,
+    /// git changed the files: nothing is folded into them before they are read ([`Session::take_merged`]).
+    unread: bool,
+}
+
+/// A merge of git in the folder of the session ([`Session::hold_for_merge`]), or a `switch` of its branch
+/// ([`Session::hold_for_switch`]).
+struct Merging {
+    /// The project the files held before it.
+    base: Arc<Project>,
+    switch: bool,
+    signals: Arc<Signals>,
+}
+
+/// What the session and the job of a merge tell each other.
+#[derive(Default)]
+struct Signals {
+    /// The merge waits for the user as long as this file is there.
+    until: Mutex<Option<std::path::PathBuf>>,
+    /// The session waits for the job to leave its folder.
+    leaving: std::sync::atomic::AtomicBool,
+    /// git switched the branch: the files hold another state of the project.
+    switched: std::sync::atomic::AtomicBool,
+}
+
+/// How long a session that leaves its folder waits for a merge before it asks it to stop.
+const MERGE_ENDS: std::time::Duration = std::time::Duration::from_millis(if cfg!(test) { 50 } else { 10_000 });
+
+/// The pause between two looks at whether the job has ended.
+const JOB_ASKED: std::time::Duration = std::time::Duration::from_millis(5);
+
+/// The files of a session's folder or split project while git merges into them ([`Session::hold_for_merge`]): the session
+/// reads them again once this is dropped, whatever became of the merge.
+pub struct MergeHold {
+    signals: Arc<Signals>,
+    _alive: Arc<()>,
+}
+
+impl MergeHold {
+    /// The merge was left under way: nothing is written into the files as long as `file` of git is there.
+    pub fn wait_until_gone(&self, file: std::path::PathBuf) {
+        *self.signals.until.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(file);
+    }
+
+    /// git switched the branch: nothing is written into the files until the session shows them ([`Session::take_switched`]).
+    pub fn switched(&self) {
+        self.signals.switched.store(true, std::sync::atomic::Ordering::Release);
+    }
+
+    /// Whether the session waits to leave the folder: the merge is to be cancelled.
+    pub fn leaving(&self) -> bool {
+        self.signals.leaving.load(std::sync::atomic::Ordering::Acquire)
+    }
 }
 
 /// The files of a session's folder, not written by it while this lives ([`Session::hold_files`]).
@@ -679,6 +733,11 @@ struct Built {
     result: Option<Result<Analysed, ()>>,
 }
 
+/// The split project of `index` as its files hold it now, with what they are.
+fn open_split(index: &std::path::Path) -> Result<(Project, Tracked), String> {
+    openecraft_core::store::split_folder::open_tracked(index).map(|(files, _, tracked)| (files, tracked))
+}
+
 /// For a split project: its files as they are now. (A project folder keeps what it
 /// read itself, `ProjectFolder`.)
 fn track(file_name: Option<&str>) -> Option<Tracked> {
@@ -695,8 +754,8 @@ fn track(file_name: Option<&str>) -> Option<Tracked> {
 fn work(prj: &mut Project, file_name: Option<&str>, fs: Option<&Fs>) -> Option<(String, bool)> {
     let path = std::path::Path::new(file_name?);
     let key = match fs {
-        Some(fs) => layout::project_key_in(fs, path),
-        None => layout::project_key(path),
+        Some(fs) => layout::working_key_in(fs, path),
+        None => layout::working_key(path),
     }?;
     let registered = prj.work_here(&key);
     Some((key, registered))
@@ -819,6 +878,7 @@ impl Session {
             held: std::sync::Weak::new(),
             share: None,
             foreign: None,
+            merging: None,
             undecided: false,
             cache_written: None,
             cache_due: None,
@@ -949,6 +1009,7 @@ impl Session {
             self.replayed.retain(|name| !replayed.segments.contains(name));
             self.replayed.extend(replayed.segments);
         }
+        self.hold_for_open_merge();
         self.replaced = true;
         self.cache_rev = None;
         self.results = Default::default();
@@ -1259,7 +1320,7 @@ impl Session {
         self.stored_checked = false;
         self.fold_retry = None;
         self.unfolded_since = None;
-        self.foreign = None;
+        (self.foreign, self.merging) = (None, None);
         self.replayed.clear();
         self.folded_line = 0;
         self.confirmed.clear();
@@ -1373,6 +1434,7 @@ impl Session {
         self.stored = Some(Arc::new(base));
         let folder = self.file_name.as_deref().map(std::path::PathBuf::from).filter(|f| layout::is_manifest(f));
         self.attach_journal(folder);
+        self.hold_for_open_merge();
     }
 
     /// The project was attached to its file anew: the commits of another folder before
@@ -1775,7 +1837,7 @@ impl Session {
             return Err(openecraft_i18n::tr("Only a project saved in a project folder on this computer can be reorganised").into());
         };
         if self.files_held() {
-            return Err(openecraft_i18n::tr("The project folder is being reorganised").into());
+            return Err(self.held_text().into());
         }
         if self.guest.is_some() || self.unhosted.is_some() {
             return Err(openecraft_i18n::tr("Another program has the project folder open and writes its files: reorganise it there").into());
@@ -1792,15 +1854,84 @@ impl Session {
         Ok(FilesHold { manifest, lease: self.lease.clone(), _alive: alive })
     }
 
-    /// Whether a job writes the files of the folder ([`Session::hold_files`]).
-    pub fn files_held(&self) -> bool {
-        self.held.strong_count() > 0
+    /// [`Session::hold_files`] for a job in which git merges into the files, also those of a split project. The session
+    /// reads them again after it and makes the edits since on them; until then, and as long as the merge waits for the
+    /// user ([`MergeHold::wait_until_gone`]), nothing of it is written. A second hold is given while it waits, to take the
+    /// merge back.
+    pub fn hold_for_merge(&mut self) -> Result<MergeHold, String> {
+        self.not_shown()?;
+        let right = openecraft_core::collab::ProjectRight::EditProject;
+        if !self.rights.may(right) {
+            return Err(openecraft_core::collab::refusal(openecraft_core::collab::Right::title(right)));
+        }
+        if self.held.strong_count() > 0 {
+            return Err(self.held_text().into());
+        }
+        if self.guest.is_some() || self.unhosted.is_some() {
+            return Err(openecraft_i18n::tr("Another program has the project folder open and writes its files: pull there").into());
+        }
+        if !self.files_held() {
+            self.commit(true);
+            self.fold_now();
+            if self.file_name.is_none() || self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
+                return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
+            }
+            self.merging = Some(Merging { base: Arc::new(self.history.committed().clone()), switch: false, signals: Arc::default() });
+        }
+        let alive = Arc::new(());
+        self.held = Arc::downgrade(&alive);
+        let signals = self.merging.as_ref().map(|merging| merging.signals.clone()).unwrap_or_default();
+        Ok(MergeHold { signals, _alive: alive })
     }
 
-    /// The session is about to give up its folder: the job that writes the files ends first.
+    /// A project opened while a merge of git waits in its folder: nothing is written into the files until it is finished
+    /// or taken back, as when the session was there when it stopped ([`Session::hold_for_merge`]).
+    fn hold_for_open_merge(&mut self) {
+        if self.fs.is_some() || self.guest.is_some() || self.unhosted.is_some() {
+            return;
+        }
+        // Only what the Git pane works on: a single file keeps no journal, and is saved as ever.
+        let file = self.file_name.as_deref().map(std::path::Path::new).filter(|file| layout::is_manifest(file) || openecraft_core::store::is_split_index(file));
+        let Some(head) = file.and_then(openecraft_core::store::merge_under_way) else { return };
+        // Without what a journal replayed: the files lack that.
+        let base = self.stored.clone().unwrap_or_else(|| Arc::new(self.history.committed().clone()));
+        let signals = Signals { until: Mutex::new(Some(head)), ..Signals::default() };
+        self.merging = Some(Merging { base, switch: false, signals: Arc::new(signals) });
+        self.replay_notes.push(openecraft_i18n::tr("A merge of git waits in the folder of the project: finish it or take it back in the Git pane. Your changes are kept and written afterwards").into());
+    }
+
+    /// Whether a job writes the files of the folder ([`Session::hold_files`]), a merge of git waits in them, or they are
+    /// of a branch this session does not show yet.
+    pub fn files_held(&self) -> bool {
+        self.held.strong_count() > 0 || self.has_switched() || self.merging.as_ref().is_some_and(|merging| merging.signals.until.lock().is_ok_and(|until| until.as_ref().is_some_and(|file| openecraft_core::fsys::native().exists(file))))
+    }
+
+    /// Why nothing is written while [`Session::files_held`].
+    pub fn held_text(&self) -> &'static str {
+        match &self.merging {
+            Some(merging) if merging.switch => openecraft_i18n::tr("Git switches the branch: your changes are kept and made again on the project of the new branch"),
+            Some(_) => openecraft_i18n::tr("Git merges into the files of the project: your changes are kept and written when the merge is finished or taken back"),
+            None => openecraft_i18n::tr("The project folder is being reorganised: your changes are kept and written when that is done"),
+        }
+    }
+
+    /// Once a merge has ended, the files are to be read again, with the changes made here since on them.
+    fn take_merged(&mut self) {
+        if self.merging.is_some() && !self.files_held() {
+            self.foreign = self.merging.take().map(|merging| Foreign { base: merging.base, files: 0, unread: true });
+        }
+    }
+
+    /// The session is about to give up its folder: the job that writes the files ends first. A merge that takes long is
+    /// asked to stop; one that waits for the user stays as it is, and the journal keeps the changes for the next open.
     fn wait_for_files(&self) {
-        while self.files_held() {
-            std::thread::sleep(std::time::Duration::from_millis(5));
+        let mut waited = std::time::Duration::ZERO;
+        while self.held.strong_count() > 0 {
+            if let Some(merging) = self.merging.as_ref().filter(|_| waited > MERGE_ENDS) {
+                merging.signals.leaving.store(true, std::sync::atomic::Ordering::Release);
+            }
+            std::thread::sleep(JOB_ASKED);
+            waited += JOB_ASKED;
         }
     }
 
@@ -1921,7 +2052,7 @@ impl Session {
     /// objects under a client number registered with the new ID ([`copies::renew`]).
     pub fn new_project_id(&mut self) -> Result<String, String> {
         if self.files_held() {
-            return Err(openecraft_i18n::tr("The project folder is being reorganised").into());
+            return Err(self.held_text().into());
         }
         // A fold may write the manifest too, from the one it read.
         self.finish_fold();
@@ -2024,6 +2155,13 @@ impl Session {
     /// changes, unless the journal of the project folder has all of them (that open replays it).
     pub fn needs_copy(&self) -> bool {
         self.dirty() && !self.in_journal()
+    }
+
+    /// Whether leaving the project loses changes unless they are saved or discarded first: not while a merge of git waits
+    /// for the user, when nothing can be saved and the journal keeps the changes for the next open.
+    pub fn leaves_unsaved(&self) -> bool {
+        let waits = self.merging.is_some() && self.held.strong_count() == 0 && self.files_held();
+        self.dirty() && !(waits && self.in_journal())
     }
 
     /// Whether the journal has every change the files of the folder lack, while folds are written
@@ -3816,6 +3954,7 @@ fn moves_symbols(op: &Op) -> bool {
 
 pub mod branches;
 mod library_files;
+mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
 
 #[cfg(any(test, feature = "test-support"))]
