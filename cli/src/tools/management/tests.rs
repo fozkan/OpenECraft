@@ -835,20 +835,6 @@ fn setup_git_registers_the_merge_driver() {
 }
 
 #[test]
-fn an_appimage_registers_itself_and_not_its_mount() {
-    let root = std::env::temp_dir();
-    let (image, mounted) = (root.join("OpenECraft.AppImage"), root.join(".mount_Open"));
-    let exe = mounted.join("usr/bin/openecraft-cli");
-    let own = image.display().to_string();
-    assert_eq!(driver_program(&exe, Some(&image), Some(&mounted)), (own, "cli "));
-    // The variables of another AppImage that started the shell do not count.
-    let installed = root.join("openecraft-cli");
-    assert_eq!(driver_program(&installed, Some(&image), Some(&mounted)), (installed.display().to_string(), ""));
-    assert_eq!(driver_program(&exe, None, None).1, "");
-    assert!(git_settings("/x/O.AppImage", "cli ")[1].1.starts_with("'/x/O.AppImage' cli merge_project_file --base %O"));
-}
-
-#[test]
 fn a_project_folder_is_archived_with_or_without_its_history() {
     let dir = temp_dir("mgmt-archive-history");
     let mut s = demo_session();

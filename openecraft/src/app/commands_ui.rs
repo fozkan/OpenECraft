@@ -106,7 +106,7 @@ impl App {
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
             Cmd::NewTerminalStrip => !self.view_only(),
-            Cmd::Git => openecraft_ui::io::has_file_system(),
+            Cmd::Git | Cmd::GitSetUp => openecraft_ui::io::has_file_system(),
             Cmd::SyncLibrary => openecraft_ui::io::has_file_system() && !self.view_only(),
             Cmd::CheckLibraryFiles => !self.view_only() && self.session.saves_per_operation() && !self.session.on_own_file_system(),
             Cmd::EditFormat => !self.view_only() && format_ui::formattable(&self.session.prj).next().is_some(),
@@ -574,6 +574,10 @@ impl App {
             Cmd::PartsFolders => self.settings.open_at(settings_ui::Node::PartsFolders),
             Cmd::SyncLibrary => self.start_library_sync(ctx, false),
             Cmd::CheckLibraryFiles => self.check_library_files(ctx),
+            Cmd::GitSetUp => {
+                self.git_ui.set_up_open = true;
+                self.show_pane(Pane::Tool(ToolPane::Git));
+            }
             Cmd::Tutorial => self.help_chapter(1),
             Cmd::About => self.help_about(),
             Cmd::VersionHistory => self.help_version(None),

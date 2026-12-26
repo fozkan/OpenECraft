@@ -115,6 +115,20 @@ pub fn git_path(dir: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(dir.join(String::from_utf8_lossy(&git(dir, &["rev-parse", "--git-path", name], None)?).trim()))
 }
 
+/// What `git rev-parse` says in `dir` to `what`.
+pub(crate) fn rev_parse(dir: &Path, what: &str) -> Result<String, String> {
+    match repository_git(dir, &["rev-parse", what])? {
+        (true, said) => Ok(said),
+        (false, said) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
+    }
+}
+
+/// The folder git takes the hooks of the repository of `dir` from, links resolved; linked worktrees share it.
+pub(crate) fn hooks_folder(dir: &Path) -> Result<PathBuf, String> {
+    // A relative core.hooksPath starts at the top of the work tree.
+    Ok(fsys::resolved_path(&git_path(&PathBuf::from(rev_parse(dir, "--show-toplevel")?), "hooks")?))
+}
+
 /// The commit the revision `rev` names; a revision is never read as an option of git.
 pub fn commit_of(dir: &Path, rev: &str) -> Result<String, String> {
     if !rev.starts_with('-') {

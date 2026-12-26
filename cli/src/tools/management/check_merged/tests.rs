@@ -1,5 +1,10 @@
 use super::*;
 use crate::testing::{run, session, temp_dir};
+use openecraft_git::setup::{register_post_merge, Hook, HookState, Program};
+
+fn register(dir: &Path, program: &str) -> Hook {
+    register_post_merge(dir, &Program::named(program)).unwrap()
+}
 
 /// A repository whose hooks are its own, whatever the settings of the user say. None on a computer without git.
 fn repository(name: &str) -> Option<PathBuf> {
@@ -19,33 +24,6 @@ fn repository(name: &str) -> Option<PathBuf> {
 
 fn hooks_path(dir: &Path, path: &str) {
     git(dir, &["config", "core.hooksPath", path], None).unwrap();
-}
-
-#[test]
-fn the_hook_is_written_once_and_follows_the_program() {
-    let Some(dir) = repository("hook-own") else { return };
-    let _ = std::fs::remove_dir_all(dir.join(".git/hooks"));
-    let file = dir.join(".git/hooks/post-merge");
-    let read = || std::fs::read_to_string(&file).unwrap();
-    // From a folder below the top.
-    let inside = dir.join("plant");
-    std::fs::create_dir_all(&inside).unwrap();
-    assert_eq!(register(&inside, "/opt/Jo's 100% tools/openecraft-cli", "").unwrap()["written"], json!(true));
-    assert!(read().contains("found=$('/opt/Jo'\\''s 100% tools/openecraft-cli' check_merged)\n"), "{}", read());
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o111, 0o111);
-    }
-    // The program moved: the hook is ours, so it follows.
-    assert_eq!(register(&dir, "/x/O.AppImage", "cli ").unwrap()["written"], json!(true));
-    assert!(read().contains("$('/x/O.AppImage' cli check_merged)\n") && !read().contains("Jo"), "{}", read());
-    // With a line of the user it is theirs.
-    let changed = read() + "echo merged\n";
-    std::fs::write(&file, &changed).unwrap();
-    let out = register(&dir, "/new/openecraft-cli", "").unwrap();
-    assert_eq!((&out["written"], out.get("note")), (&json!(false), None), "it runs the check already: {out}");
-    assert_eq!(read(), changed);
 }
 
 #[test]
@@ -71,10 +49,10 @@ fn a_folder_of_hooks_outside_the_repository_is_not_written() {
     // One of the work tree, which is committed, and one several repositories share.
     for (path, folder) in [("my-hooks".to_string(), dir.join("my-hooks")), (shared.display().to_string(), shared.clone())] {
         hooks_path(&dir, &path);
-        let out = register(&inside, "openecraft-cli", "").unwrap();
-        assert_eq!((&out["written"], &out["call"]), (&json!(false), &json!("'openecraft-cli' check_merged")), "{out}");
-        assert!(out["note"].as_str().unwrap().contains("core.hooksPath"), "{out}");
-        assert_eq!(resolve(Path::new(out["file"].as_str().unwrap())), resolve(&folder.join("post-merge")), "{out}");
+        let hook = register(&inside, "openecraft-cli");
+        assert_eq!((hook.state, hook.call.as_str()), (HookState::Outside, "'openecraft-cli' check_merged"));
+        assert_eq!(resolve(Path::new(&hook.file)), resolve(&folder.join("post-merge")));
+        assert!(super::super::hook_json(hook)["note"].as_str().unwrap().contains("core.hooksPath"));
         assert!(!folder.join("post-merge").exists() && !dir.join(".git/hooks/post-merge").exists());
     }
 }
@@ -85,8 +63,7 @@ fn a_linked_worktree_registers_the_hook_of_its_repository() {
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "start"], None).unwrap();
     let linked = temp_dir("hook-worktree-linked").join("w");
     git(&dir, &["worktree", "add", "-q", &linked.display().to_string()], None).unwrap();
-    let out = register(&linked, "openecraft-cli", "").unwrap();
-    assert_eq!(out["written"], json!(true), "{out}");
+    assert_eq!(register(&linked, "openecraft-cli").state, HookState::Written);
     assert!(dir.join(".git/hooks/post-merge").is_file());
 }
 

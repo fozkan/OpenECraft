@@ -3,6 +3,7 @@
 //! the index nor the network is touched, so ahead and behind count against the last fetch. The one kind of program the
 //! settings of a repository can have run here is a filter; [`programs`] names them first.
 
+use crate::foreign::own_settings;
 use crate::repo::{files_at, filtered, folder_files, git, git_path, git_status, in_work_tree, offline, project_paths};
 use openecraft_core::fsys::{self, FileSystem};
 use openecraft_core::model::Project;
@@ -75,15 +76,8 @@ impl FileChange {
 /// with git before 2.26, which cannot tell whose a setting is.
 pub fn programs(dir: &Path) -> Result<Vec<String>, String> {
     // The extensions of git LFS are run by its filter, also by the one of the user.
-    let args = ["config", "--includes", "--show-scope", "-z", "--name-only", "--get-regexp", r"^(filter\..*\.(clean|process)|lfs\.extension\..*\.clean)$"];
-    let (code, out, err) = git_status(dir, &args)?;
-    // 1: no such setting.
-    if code != 0 && !(code == 1 && err.is_empty()) {
-        return Err(tr_fmt!("git {} failed: {}", "config", String::from_utf8_lossy(&err).trim()));
-    }
-    let out = String::from_utf8_lossy(&out).to_string();
-    let fields: Vec<&str> = out.split('\0').collect();
-    let mut names: Vec<String> = fields.chunks_exact(2).filter(|f| !matches!(f[0], "system" | "global" | "command")).map(|f| f[1].to_string()).collect();
+    let filters = |key: &str| key.starts_with("filter.") && (key.ends_with(".clean") || key.ends_with(".process")) || key.starts_with("lfs.extension.") && key.ends_with(".clean");
+    let mut names: Vec<String> = own_settings(dir)?.into_iter().map(|(key, _)| key).filter(|key| filters(key)).collect();
     names.sort();
     names.dedup();
     Ok(names)

@@ -1,4 +1,4 @@
-//! What the GitHub workflow of a project repository runs (roadmap 3.17, `cli/templates/project-check.yml`), run by the
+//! What the GitHub workflow of a project repository runs (roadmap 3.17, `crates/openecraft-git/templates/project-check.yml`), run by the
 //! built command line in a real git repository.
 
 use openecraft_core::frame::{self, Paper, PlotFrame};

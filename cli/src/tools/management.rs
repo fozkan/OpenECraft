@@ -10,6 +10,7 @@ use openecraft_core::storage::{merge, INDEX_EXT};
 use openecraft_core::store::{layout, is_split_index, ArchiveStore, FolderStore, ProjectFolder, ProjectFolderStore};
 use openecraft_core::{subproject, transfer};
 use openecraft_core::working_copy;
+use openecraft_git::setup::{register_post_merge, register_settings, Hook, HookState, Program, Settings};
 use openecraft_git::{commit_of, git, half_merged, in_work_tree, merge_bases, merging, project_at, repository_git};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -735,33 +736,6 @@ fn merge_project_file(_: &mut Session, a: &Args) -> Result<Value, String> {
     }
 }
 
-/// The program git runs as the merge driver when this one, `exe`, set it up, and the word it needs before the command.
-/// An AppImage (`appimage`, mounted at `appdir`) runs from a folder that is gone when it ends: there the image itself.
-fn driver_program(exe: &Path, appimage: Option<&Path>, appdir: Option<&Path>) -> (String, &'static str) {
-    match (appimage, appdir) {
-        (Some(image), Some(mounted)) if image.is_absolute() && mounted.is_absolute() && exe.starts_with(mounted) => (image.display().to_string(), "cli "),
-        _ => (openecraft_core::fsys::display_path(exe), ""),
-    }
-}
-
-/// `program` quoted for the shell git runs drivers and hooks in.
-fn quoted(program: &str) -> String {
-    let program = if cfg!(windows) { program.replace('\\', "/") } else { program.to_string() };
-    format!("'{}'", program.replace('\'', r"'\''"))
-}
-
-/// The settings `setup_git` gives the repository: the merge driver run as `program` (with `word` before the command),
-/// and long paths.
-fn git_settings(program: &str, word: &str) -> [(&'static str, String); 3] {
-    // git replaces %-placeholders in the whole line, also in the path of the program.
-    let program = quoted(program).replace('%', "%%");
-    [
-        ("merge.openecraft.name", "OpenECraft split project".to_string()),
-        ("merge.openecraft.driver", format!("{program} {word}merge_project_file --base %O --ours %A --theirs %B --name %P")),
-        ("core.longpaths", "true".to_string()),
-    ]
-}
-
 fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
     let given = |name: &str| a.str(name).filter(|v| !v.trim().is_empty());
     let agent = s.origin == openecraft_core::engine::Origin::Mcp;
@@ -786,39 +760,37 @@ fn setup_git(s: &mut Session, a: &Args) -> Result<Value, String> {
         s.may_use(&crate::mcp::resolve(&crate::mcp::resolve(&dir).join(common).join("config")))?;
     }
     let workflow = a.flag("workflow").then(|| super::pull_request::write_workflow(&dir, s.mcp_root.as_deref())).transpose()?;
-    let (program, word) = match given("program") {
-        Some(p) => (p.to_string(), ""),
-        None => {
-            let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
-            driver_program(&std::env::current_exe().map_err(|e| e.to_string())?, env("APPIMAGE").as_deref(), env("APPDIR").as_deref())
-        }
+    let program = match given("program") {
+        Some(path) => Program::named(path),
+        None => Program::installed(&std::env::current_exe().map_err(|e| e.to_string())?),
     };
-    let (mut set, mut replaced) = (Map::new(), Map::new());
-    for (key, value) in git_settings(&program, word) {
-        match repository_git(&dir, &["config", "--local", "--get", key])? {
-            (true, old) if old == value => {}
-            (known, old) => {
-                let (done, message) = repository_git(&dir, &["config", "--local", "--replace-all", key, &value])?;
-                if !done {
-                    return Err(tr_fmt!("git {} failed: {}", format!("config {key}"), message));
-                }
-                if known {
-                    replaced.insert(key.to_string(), old.into());
-                }
-            }
-        }
-        set.insert(key.to_string(), value.into());
-    }
-    let hook = check_merged::register(&dir, &program, word)?;
-    let mut out = json!({ "folder": dir.display().to_string(), "set": set, "hook": hook });
+    let Settings { set, replaced } = register_settings(&dir, &program)?;
+    let hook = hook_json(register_post_merge(&dir, &program)?);
+    let values = |settings: Vec<(&str, String)>| settings.into_iter().map(|(key, value)| (key.to_string(), value.into())).collect::<Map<String, Value>>();
+    let mut out = json!({ "folder": dir.display().to_string(), "set": values(set), "hook": hook });
     // What the user had set before, to put it back by hand.
     if !replaced.is_empty() {
-        out["replaced"] = replaced.into();
+        out["replaced"] = values(replaced).into();
     }
     if let Some(workflow) = workflow {
         out["workflow"] = workflow;
     }
     Ok(out)
+}
+
+/// What became of the hook `post-merge`, as `setup_git` answers it.
+fn hook_json(hook: Hook) -> Value {
+    let note = match hook.state {
+        HookState::Written => return json!({ "file": hook.file, "written": true }),
+        HookState::Kept { calls: true } => None,
+        HookState::Kept { calls: false } => Some(tr("The repository has a hook post-merge of its own, which was kept: add the line in call to it, so that every merge is checked")),
+        HookState::Outside => Some(tr("git takes the hooks of this repository from a folder outside it (core.hooksPath), where nothing is written: add the line in call to the hook post-merge there, so that every merge is checked")),
+    };
+    let mut out = json!({ "file": hook.file, "written": false, "call": hook.call });
+    if let Some(note) = note {
+        out["note"] = note.into();
+    }
+    out
 }
 
 fn resolve_client_clash(s: &mut Session, a: &Args) -> Result<Value, String> {

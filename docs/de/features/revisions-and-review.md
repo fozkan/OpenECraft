@@ -170,11 +170,19 @@ aufgeteiltes Projekt liegt: seinen Zweig, wie viele Commits er vor und hinter se
 letzten Fetch), einen laufenden Merge oder Rebase und die Änderungen seit dem letzten Commit nach Seite und Objekt statt
 nach Dateien. Ein Klick auf ein Objekt führt zu ihm, ein Klick auf seine geänderten Eigenschaften zeigt die alten und die
 neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort alle. Das Fenster liest den Zustand nach
-jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Es liest nur: Commit, Pull
-und Push machen Sie mit git selbst.
+jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Das Lesen
+ändert nichts: Commit, Pull und Push machen Sie mit git selbst.
 
-Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Für ein Projekt in keinem
-Repository nennt es die beiden Befehle, die eines einrichten. Programme, die die Einstellungen des Repositorys selbst
-nennen, werden nie gestartet, denn ein Ordner von jemand anderem kann sie mitbringen: Wo git eines bräuchte, um die
-Änderungen zu lesen (einen Filter), listet das Fenster statt des Zustands diese Einstellungen auf. Derselbe Zustand für
+*Repository einrichten* im Fenster (oder *Git einrichten* neben *Git*, das es anzeigt) legt im Ordner des Projekts ein
+Repository an, wo keines ist, und registriert darin, was OpenECraft braucht: den Merge-Treiber, lange Pfade unter Windows,
+einen Hook, der jeden Merge prüft (`post-merge`), und einen, der vor einem Commit die letzten Änderungen des Editors in die
+Dateien schreibt (`pre-commit`). Ein schon vorhandener Hook bleibt erhalten, und das Fenster zeigt die Zeile, die in ihn
+gehört. Mit dem Haken für den GitHub-Workflow schreibt es auch `.github/workflows/openecraft.yml`, der das Projekt bei
+jedem Pull Request prüft. Es wird nichts committet, und ein erneuter Lauf ändert nichts.
+
+Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Die Einstellungen und Hooks
+eines Repositorys können Programme nennen, und ein Ordner von jemand anderem kann sie mitbringen. Das Fenster startet
+keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung auf, und statt des Zustands dort, wo git eines
+bräuchte, um die Änderungen zu lesen (einen Filter). *Diese Programme erlauben* wird auf diesem Computer für dieses
+Repository gespeichert, und Sie werden erneut gefragt, wenn sie sich ändern. Derselbe Zustand für
 Skripte und KI-Agenten: `git_status` ([Kommandozeile](../command-line.md)).

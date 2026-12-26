@@ -169,11 +169,19 @@ un projet divisé : sa branche, de combien de commits elle est en avance et en r
 fetch), une fusion ou un rebase en cours, et les modifications depuis le dernier commit par page et par objet au lieu de
 fichiers. Un clic sur un objet y mène, un clic sur ses propriétés modifiées montre les anciennes et les nouvelles valeurs
 dans la comparaison, et *Comparer avec le dernier commit* les y montre toutes. Le volet relit l'état après chaque
-écriture du dossier, quand l'éditeur reçoit le focus et avec *Actualiser*. Il ne fait que lire : faites commit, pull et
-push avec git lui-même.
+écriture du dossier, quand l'éditeur reçoit le focus et avec *Actualiser*. La lecture ne modifie rien : faites commit,
+pull et push avec git lui-même.
 
-Le volet utilise le git installé sur l'ordinateur et le dit quand il n'y en a pas. Pour un projet qui n'est dans aucun
-dépôt, il nomme les deux commandes qui en créent un. Les programmes que nomment les réglages du dépôt lui-même ne sont
-jamais lancés, car un dossier venu de quelqu'un d'autre peut les apporter : là où git en aurait besoin pour lire les
-modifications (un filtre), le volet liste ces réglages au lieu de l'état. Le même état pour les scripts et les agents
+*Configurer le dépôt* dans le volet (ou *Configurer git* à côté de *Git*, qui l'affiche) crée un dépôt dans le dossier du
+projet là où il n'y en a pas et y enregistre ce dont OpenECraft a besoin : le pilote de fusion, les chemins longs sous
+Windows, un hook qui vérifie chaque fusion (`post-merge`) et un autre qui écrit les dernières modifications de l'éditeur
+dans les fichiers avant un commit (`pre-commit`). Un hook déjà présent est conservé, et le volet montre la ligne à lui
+ajouter. Avec la case du workflow GitHub, il écrit aussi `.github/workflows/openecraft.yml`, qui vérifie le projet à
+chaque pull request. Aucun commit n'est fait, et le relancer ne change rien.
+
+Le volet utilise le git installé sur l'ordinateur et le dit quand il n'y en a pas. Les réglages et les hooks d'un dépôt
+peuvent nommer des programmes, et un dossier venu de quelqu'un d'autre peut les apporter. Le volet n'en lance aucun avant
+que vous ne l'autorisiez : il les liste avant la configuration, et au lieu de l'état là où git en aurait besoin pour lire
+les modifications (un filtre). *Autoriser ces programmes* est retenu sur cet ordinateur pour ce dépôt, et la question est
+posée de nouveau quand ils changent. Le même état pour les scripts et les agents
 IA : `git_status` ([ligne de commande](../command-line.md)).

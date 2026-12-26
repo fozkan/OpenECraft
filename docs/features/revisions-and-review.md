@@ -149,10 +149,18 @@ in: its branch, how many commits it is ahead of and behind its upstream branch (
 under way, and the changes since the last commit by page and object instead of files. A click on an object goes to it,
 a click on its changed properties shows the old and the new values in the Compare pane, and *Compare with the last commit*
 shows all of them there. The pane reads the state again after every write of the folder, when the editor gets the
-focus and with *Refresh*. It only reads: commit, pull and push with git itself.
+focus and with *Refresh*. Reading changes nothing: commit, pull and push with git itself.
 
-The pane uses the git installed on the computer and says so when there is none. For a project in no
-repository it names the two commands that set one up. Programs that the settings of the repository itself name are never
-run, as a folder from someone else can bring them: where git would need one to read the changes (a filter), the pane
-lists the settings instead of the state. The same state for scripts and AI agents: `git_status`
+*Set up the repository* in the pane (or *Set up git* beside *Git*, which shows it) makes a repository in the folder of the
+project where there is none, and registers in it what OpenECraft needs: the merge driver, long paths on Windows, a hook
+that checks every merge (`post-merge`) and one that writes the last changes of the editor into the files before a commit
+(`pre-commit`). A hook that is there already is kept, and the pane shows the line to add to it. With the tick for the
+GitHub workflow it also writes `.github/workflows/openecraft.yml`, which checks the project on every pull request. Nothing
+is committed, and running it again changes nothing.
+
+The pane uses the git installed on the computer and says so when there is none. The settings and hooks of a repository can
+name programs, and a folder from someone else can bring them along. The pane runs none of them before you allow it: it
+lists them before the set-up, and instead of the state where git would need one to read the changes (a filter).
+*Allow these programs* is remembered on this computer for this repository, and you are asked again when they change.
+The same state for scripts and AI agents: `git_status`
 ([command line](../command-line.md)).

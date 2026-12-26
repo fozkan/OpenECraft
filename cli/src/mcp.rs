@@ -12,6 +12,7 @@ use openecraft_api::params::Param;
 use openecraft_api::Effect;
 use openecraft_assistant::host::{Host, Offer, ToolInfo, INSTRUCTIONS};
 use openecraft_assistant::mcp;
+pub(crate) use openecraft_core::fsys::resolved_path as resolve;
 use same_file::Handle;
 use serde_json::{Map, Value};
 use std::io::{BufRead, Write};
@@ -207,49 +208,6 @@ fn anchor(root: &Path, tool: &str, params: &[Param], args: &mut Map<String, Valu
             full
         };
     }
-}
-
-/// The absolute path without `.` and `..`, with symbolic links and junctions resolved, also one whose target does not
-/// exist.
-pub(crate) fn resolve(path: &Path) -> PathBuf {
-    follow(path, &mut 64)
-}
-
-/// [`resolve`], through at most `links` links without a target: links can name each other.
-fn follow(path: &Path, links: &mut u32) -> PathBuf {
-    let full = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
-    let mut out = PathBuf::new();
-    for c in full.components() {
-        match c {
-            Component::ParentDir => {
-                // Windows takes `..` out of the text of a path, the others go up from where a link leads.
-                if !cfg!(windows) {
-                    out = follow(&out, links);
-                }
-                out.pop();
-            }
-            Component::CurDir => {}
-            c => out.push(c),
-        }
-    }
-    let mut missing = Vec::new();
-    let mut existing = out.as_path();
-    while !existing.exists() {
-        let (Some(name), Some(parent)) = (existing.file_name(), existing.parent()) else {
-            break;
-        };
-        if let Some(target) = existing.read_link().ok().filter(|_| *links > 0) {
-            *links -= 1;
-            let mut next = parent.canonicalize().unwrap_or_else(|_| parent.to_path_buf()).join(target);
-            next.extend(missing.iter().rev());
-            return follow(&next, links);
-        }
-        missing.push(name.to_owned());
-        existing = parent;
-    }
-    let mut resolved = existing.canonicalize().unwrap_or_else(|_| existing.to_path_buf());
-    resolved.extend(missing.iter().rev());
-    resolved
 }
 
 /// Whether `path` is on a drive or on the network share of the resolved `root`: resolving any other path would already

@@ -1,17 +1,17 @@
 //! The check after a git merge (`check_merged`, roadmap 3.31 PR 4): `merge_check` between the two sides of the last
-//! merge, as text for a terminal and for the messages of the editor, and the git hook `setup_git` registers to run it.
+//! merge, as text for a terminal and for the messages of the editor. The git hook
+//! `setup_git` registers runs it.
 
-use super::{merge_check, quoted};
+use super::merge_check;
 use openecraft_git::{commit_of, entry_in, git, git_path, git_status, in_work_tree, merge_bases, names_at, repository_git};
 use crate::mcp::resolve;
 use crate::session::Session;
 use crate::tools::{optional, Args, Kind, Tool};
-use openecraft_core::fsys::{self, FileSystem};
+use openecraft_core::fsys;
 use openecraft_core::store::{is_split_index, layout};
 use openecraft_i18n::{io_error, tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
-use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 pub const TOOL: Tool = Tool {
@@ -157,57 +157,6 @@ fn listed(project: &str, found: &Value, ours: &str, theirs: &str) -> Option<Stri
         out.push_str(&tr_fmt!("{} more, listed by: {}", texts.len() - LISTED, format!("openecraft-cli merge_check --ours {ours} --theirs {theirs}")));
     }
     Some(out)
-}
-
-const HOOK_START: &str = "#!/bin/sh\n# Written by `openecraft-cli setup_git`: lists after a merge what both sides touched in the projects of this repository.\nfound=$(";
-const HOOK_END: &str = ")\n[ -z \"$found\" ] || printf '%s\\n' \"$found\"\n";
-
-/// Registers the hook `post-merge` in the repository of `dir`, which runs [`TOOL`] as `program` (with `word` before the
-/// command): what became of it. A hook of the user is kept, and nothing is written into a folder of hooks outside the
-/// repository's own (`core.hooksPath`), which other repositories or people may share.
-pub(super) fn register(dir: &Path, program: &str, word: &str) -> Result<Value, String> {
-    let call = format!("{} {word}check_merged", quoted(program));
-    let ask = |what: &str| match repository_git(dir, &["rev-parse", what])? {
-        (true, said) => Ok(said),
-        (false, said) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
-    };
-    // Linked worktrees share the hooks. A relative core.hooksPath starts at the top of the work tree.
-    let top = PathBuf::from(ask("--show-toplevel")?);
-    let hooks = resolve(&git_path(&top, "hooks")?);
-    let file = hooks.join("post-merge");
-    let shown = fsys::display_path(&file);
-    if !hooks.starts_with(resolve(&dir.join(ask("--git-common-dir")?))) {
-        let note = tr("git takes the hooks of this repository from a folder outside it (core.hooksPath), where nothing is written: add the line in call to the hook post-merge there, so that every merge is checked");
-        return Ok(json!({ "file": shown, "written": false, "call": call, "note": note }));
-    }
-    let failed = |e: std::io::Error| tr_fmt!("Cannot write {}: {}", shown, io_error(&e));
-    let text = format!("{HOOK_START}{call}{HOOK_END}");
-    fsys::Native.create_dir_all(&hooks).map_err(failed)?;
-    match fsys::Native.create_new(&file, text.as_bytes()) {
-        Ok(()) => {}
-        Err(e) if e.kind() == ErrorKind::AlreadyExists => {
-            let old = std::fs::read(&file).map(|old| String::from_utf8_lossy(&old).into_owned()).unwrap_or_default();
-            // Ours only as it was written, but for the program: a line added to it makes it the user's.
-            if !old.strip_prefix(HOOK_START).and_then(|rest| rest.strip_suffix(HOOK_END)).is_some_and(|call| !call.contains('\n')) {
-                let mut out = json!({ "file": shown, "written": false, "call": call });
-                if !old.contains(TOOL.name) {
-                    out["note"] = tr("The repository has a hook post-merge of its own, which was kept: add the line in call to it, so that every merge is checked").into();
-                }
-                return Ok(out);
-            }
-            if old != text {
-                std::fs::write(&file, &text).map_err(failed)?;
-            }
-        }
-        Err(e) => return Err(failed(e)),
-    }
-    // git runs no hook that is not executable; Windows has no such mark.
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).map_err(failed)?;
-    }
-    Ok(json!({ "file": shown, "written": true }))
 }
 
 #[cfg(test)]

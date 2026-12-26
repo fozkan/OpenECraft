@@ -17,11 +17,11 @@ use openecraft_core::svg::page_svg_with;
 use openecraft_core::translation::with_language;
 use openecraft_core::xml::esc;
 use openecraft_formats::page_image;
-use openecraft_git::{commit_of, project_at, repository_git};
+use openecraft_git::setup::{self, WorkflowState};
+use openecraft_git::{commit_of, project_at};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::HashMap;
-use std::io::ErrorKind;
 use std::path::Path;
 
 pub static TOOLS: &[Tool] = &[Tool {
@@ -35,51 +35,23 @@ pub static TOOLS: &[Tool] = &[Tool {
     run: changed_pages,
 }];
 
-/// The workflow in a project's repository, below its top folder.
-const WORKFLOW_FILE: &str = ".github/workflows/openecraft.yml";
-
 /// Most pages `changes.md` names: a comment of GitHub takes 65,536 characters.
 const NAMED: usize = 100;
 
-/// The workflow template for the project `project` (its manifest or index, from the top folder of the repository),
-/// checked with the release of this program.
-fn workflow(project: &str) -> String {
-    // Text for GitHub's expressions, then for a quoted text of YAML.
-    let project = project.replace("${{", "${{ '${{' }}").replace('\'', "''");
-    include_str!("../../templates/project-check.yml").replace("\r\n", "\n").replace("@VERSION@", env!("CARGO_PKG_VERSION")).replace("@PROJECT@", &project)
-}
-
 /// Writes the workflow for the project in `dir` unless its repository has one: what became of it.
 pub(super) fn write_workflow(dir: &Path, root: Option<&Path>) -> Result<Value, String> {
-    // Resolved: the runner tells the case of letters apart.
     let on = OnDisk::named(dir)?;
-    let ask = |what: &str| match repository_git(&on.dir, &["rev-parse", what])? {
-        (true, said) => Ok(said),
-        (false, said) => Err(tr_fmt!("git {} failed: {}", "rev-parse", said)),
-    };
-    let file = resolve(&Path::new(&ask("--show-toplevel")?).join(WORKFLOW_FILE));
+    let file = setup::workflow_file(&on.dir)?;
     let shown = display_path(&file);
     if let Some(root) = root.filter(|root| !file.starts_with(resolve(root))) {
         return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{shown} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", root.display())));
     }
-    let text = workflow(&format!("./{}{}", ask("--show-prefix")?, on.opener.file_name().unwrap_or_default().to_string_lossy()));
-    let failed = |e: std::io::Error| tr_fmt!("Cannot write {}: {}", shown, openecraft_i18n::io_error(&e));
-    if let Some(folder) = file.parent() {
-        Native.create_dir_all(folder).map_err(failed)?;
+    let state = setup::write_workflow(&on.dir, &on.opener.file_name().unwrap_or_default().to_string_lossy())?;
+    let mut out = json!({ "file": shown, "written": state == WorkflowState::Written });
+    if state == (WorkflowState::Kept { same: false }) {
+        out["note"] = tr("The workflow differs from the template of this version and was kept: remove the file and run this again for a new one").into();
     }
-    match Native.create_new(&file, text.as_bytes()) {
-        Ok(()) => Ok(json!({ "file": shown, "written": true })),
-        Err(e) if e.kind() == ErrorKind::AlreadyExists => {
-            let mut out = json!({ "file": shown, "written": false });
-            // git may have changed the line ends.
-            let same = Native.read(&file).is_ok_and(|old| String::from_utf8_lossy(&old).replace("\r\n", "\n") == text);
-            if !same {
-                out["note"] = tr("The workflow differs from the template of this version and was kept: remove the file and run this again for a new one").into();
-            }
-            Ok(out)
-        }
-        Err(e) => Err(failed(e)),
-    }
+    Ok(out)
 }
 
 /// `f` with the project in its source language and its analysis, as the exports draw it.

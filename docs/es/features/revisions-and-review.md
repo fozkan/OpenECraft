@@ -160,11 +160,19 @@ proyecto o un proyecto dividido: su rama, cuántos commits va por delante y por 
 último fetch), una fusión o un rebase en curso, y los cambios desde el último commit por página y objeto en lugar de
 archivos. Un clic en un objeto lleva a él, un clic en sus propiedades cambiadas muestra los valores anteriores y nuevos en
 la comparación, y *Comparar con el último commit* los muestra todos allí. El panel vuelve a leer el estado tras cada
-escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Solo lee: haga commit, pull y push con git
-mismo.
+escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada: haga commit, pull y push
+con git mismo.
 
-El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Para un proyecto que no está en ningún
-repositorio nombra los dos comandos que crean uno. Los programas que nombran los ajustes del propio repositorio nunca se
-ejecutan, porque una carpeta de otra persona puede traerlos: donde git necesitaría uno para leer los cambios (un filtro),
-el panel lista esos ajustes en lugar del estado. El mismo estado para scripts y agentes de IA: `git_status`
+*Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
+del proyecto donde no lo hay y registra en él lo que OpenECraft necesita: el controlador de fusión, las rutas largas en
+Windows, un hook que comprueba cada fusión (`post-merge`) y otro que escribe los últimos cambios del editor en los archivos
+antes de un commit (`pre-commit`). Un hook ya presente se conserva, y el panel muestra la línea que añadirle. Con la
+casilla del workflow de GitHub escribe también `.github/workflows/openecraft.yml`, que comprueba el proyecto en cada pull
+request. No se hace ningún commit, y ejecutarlo de nuevo no cambia nada.
+
+El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
+nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
+los lista antes de la configuración, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
+*Permitir estos programas* se recuerda en este equipo para este repositorio, y se le pregunta de nuevo cuando cambian.
+El mismo estado para scripts y agentes de IA: `git_status`
 ([línea de comandos](../command-line.md)).

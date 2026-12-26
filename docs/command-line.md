@@ -575,8 +575,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   and shows its changes; when the first closes, the second takes over the folder and its
   journal. `fold_journal` is for the pre-commit hook of git: it asks the editor to
   write its journal into the files and fails while changes of the journal are not in the
-  files, so the commit is refused. The editor does not install the hook yet; saved as
-  `.git/hooks/pre-commit`, it is one line:
+  files, so the commit is refused. *Set up the repository* in the Git pane of the editor installs the hook; saved by
+  hand as `.git/hooks/pre-commit`, it is one line:
 
   ```bash
   #!/bin/sh

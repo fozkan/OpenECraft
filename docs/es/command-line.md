@@ -627,8 +627,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   carpeta se une al primero de la misma manera y muestra sus cambios; cuando el primero se
   cierra, el segundo toma la carpeta y su diario. `fold_journal` es para el hook pre-commit de git: pide al editor que escriba su
   diario en los archivos y falla mientras haya cambios del diario que no estén en los
-  archivos, de modo que se rechaza el commit. El editor aún no instala el hook; guardado
-  como `.git/hooks/pre-commit`, es una línea:
+  archivos, de modo que se rechaza el commit. *Configurar el repositorio* en el panel Git del editor
+  instala el hook; guardado a mano como `.git/hooks/pre-commit`, es una línea:
 
   ```bash
   #!/bin/sh

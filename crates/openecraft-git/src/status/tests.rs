@@ -1,69 +1,11 @@
 use super::*;
+use crate::testing::Repo;
 use crate::repo::{has_work_tree, installed};
 use openecraft_core::compare::changes::{changes, Kind};
 use openecraft_core::document::Document;
 use openecraft_core::model::PageKind;
 use openecraft_core::sample::demo_project;
 use openecraft_core::store::ProjectFolder;
-use std::path::PathBuf;
-
-/// A folder of its own, removed at the end.
-struct Repo(PathBuf);
-
-impl Drop for Repo {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-impl Repo {
-    /// A repository on the branch `start` without a commit; none on a computer without git.
-    fn new(name: &str) -> Option<Repo> {
-        let dir = std::env::temp_dir().join(format!("openecraft-git-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(dir.join("a plant")).unwrap();
-        let repo = Repo(dir);
-        if let Err(e) = git(&repo.0, &["init", "-q"], None) {
-            // CI always has git: there the test must run.
-            assert!(std::env::var_os("CI").is_none(), "git is needed: {e}");
-            eprintln!("skipped: no git on this computer ({e})");
-            return None;
-        }
-        // Nothing of the user's own settings: name, signature and hooks.
-        for (key, value) in [("user.name", "Test"), ("user.email", "test@example.com"), ("commit.gpgsign", "false"), ("core.hooksPath", "no-hooks"), ("core.autocrlf", "false")] {
-            repo.git(&["config", key, value]);
-        }
-        repo.git(&["checkout", "-q", "-b", "start"]);
-        Some(repo)
-    }
-
-    fn git(&self, args: &[&str]) -> String {
-        String::from_utf8_lossy(&git(&self.0, args, None).unwrap()).trim().to_string()
-    }
-
-    fn commit(&self, message: &str) -> String {
-        self.git(&["add", "-A"]);
-        self.git(&["commit", "-q", "-m", message]);
-        self.git(&["rev-parse", "HEAD"])
-    }
-
-    /// The folder of the tests: below the top, with a space in its name.
-    fn folder(&self) -> PathBuf {
-        self.0.join("a plant")
-    }
-
-    fn write(&self, name: &str, text: &str) {
-        std::fs::write(self.folder().join(name), text).unwrap();
-    }
-
-    fn status(&self) -> Status {
-        status(&self.folder()).unwrap()
-    }
-
-    fn files(&self) -> Vec<(String, FileChange)> {
-        self.status().files.into_iter().collect()
-    }
-}
 
 #[test]
 fn the_branch_and_the_files_are_told_against_head() {

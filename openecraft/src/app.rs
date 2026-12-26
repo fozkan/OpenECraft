@@ -539,6 +539,7 @@ impl App {
         let mut trusted_masters = std::collections::BTreeSet::new();
         let mut plugin_folders: Vec<String> = Vec::new();
         let mut script_triggers: Vec<String> = Vec::new();
+        let mut git_answers = git_ui::Answers::new();
         let mut language: Option<String> = None;
         let mut shortcuts = crate::shortcuts::Shortcuts::default();
         let mut gestures = crate::gestures::Gestures::default();
@@ -587,6 +588,7 @@ impl App {
             trusted_masters = stored::get(storage, library_sync_ui::TRUSTED_KEY).unwrap_or_default();
             plugin_folders = stored::get(storage, plugins_ui::FOLDERS_KEY).unwrap_or_default();
             script_triggers = stored::get(storage, plugins_ui::TRIGGERS_KEY).unwrap_or_default();
+            git_answers = stored::get(storage, git_ui::ANSWERS_KEY).unwrap_or_default();
             if let Some(stored) = stored::get(storage, crate::shortcuts::STORAGE_KEY) {
                 shortcuts = crate::shortcuts::Shortcuts::from_storage(&stored);
             }
@@ -838,7 +840,7 @@ impl App {
             library_masters: library_sync_ui::MasterTrust { trusted: trusted_masters, asking: None },
             requests_ui: Default::default(),
             branches_ui: Default::default(),
-            git_ui: Default::default(),
+            git_ui: git_ui::GitUi::with_answers(git_answers),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),
@@ -2453,6 +2455,7 @@ impl eframe::App for App {
         stored::set(storage, library_sync_ui::TRUSTED_KEY, &self.library_masters.trusted);
         stored::set(storage, plugins_ui::FOLDERS_KEY, &self.plugins_ui.folders());
         stored::set(storage, plugins_ui::TRIGGERS_KEY, &self.plugins_ui.trusted);
+        stored::set(storage, git_ui::ANSWERS_KEY, &self.git_ui.answers);
         stored::set(storage, crate::shortcuts::STORAGE_KEY, &self.editor.shortcuts.to_storage());
         stored::set(storage, crate::gestures::STORAGE_KEY, &self.editor.gestures.to_storage());
         stored::set(storage, crate::workspaces::STORAGE_KEY, &self.layouts);

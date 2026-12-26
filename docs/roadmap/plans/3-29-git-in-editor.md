@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 and PR 2 are built. PR 3 to PR 9 are open.
+**State:** PR 1 to PR 3 are built. PR 4 to PR 9 are open.
 
 ## Goal and done-when
 
@@ -20,7 +20,7 @@ property and sent as a pull request from the editor against a test repository, i
 - **`changed_pages`** (`cli/src/tools/pull_request.rs`) draws the pages that look different since a revision.
 - **`merge_check`** (`cli/src/tools/management/merge_check.rs`) lists what both sides of a merge touched, before it.
 - **`resolve_client_clash`** gives this copy a new client number before a merge when two copies took the same one.
-- **`fold_journal`** writes waiting changes into the files, for a pre-commit hook that nothing installs yet.
+- **`fold_journal`** writes waiting changes into the files, for the pre-commit hook the Git pane installs (PR 3).
 - **`.gitattributes` and `.gitignore`** are written by every save of a project folder (`store/layout.rs`).
 - **`compare::changes`** lists the changes between two projects by object and property; the Compare pane shows them.
 - **The pane *Project branches*** holds the editor's own branches (3.12). They are local and no git branches.
@@ -77,11 +77,13 @@ property and sent as a pull request from the editor against a test repository, i
   - reading the state fetches nothing (`GIT_NO_LAZY_FETCH`, and `GIT_ALLOW_PROTOCOL` for git before 2.45): in a partial
     clone git would get a missing object with the programs the settings name;
   - the Git pane asks git first for the filters the settings of the repository itself name (`status::programs`), which
-    comparing a changed file would run. Where there are any it lists them and reads nothing more. Those of the user's own
+    comparing a changed file would run. Where there are any it asks before it reads more. Those of the user's own
     settings are used;
-  - before the first command that changes such a repository (PR 3), the editor lists the hooks and the local settings
-    that name programs (`core.hooksPath`, `core.sshCommand`, `credential.helper`, `filter.*`, `merge.*.driver`,
-    `gpg.program` and included files) that it did not write itself, and asks once per repository.
+  - before the first command that changes such a repository, the editor lists the hooks and the local settings that name
+    programs (`foreign`: `core.hooksPath`, `core.sshCommand`, `credential.helper`, `filter.*`, `merge.*.driver`,
+    `gpg.program`, included files and more) that it did not write itself, and asks once per repository. The answer is in
+    the settings of the editor on this computer, as hashes of each setting with its value and of each hook with its
+    content: one that is new or changed is asked about again, one that is gone is not.
 - **Our own hook and driver name this program by its full path**, never one of the repository.
 - **git's check of the owner stays:** the message about `safe.directory` is shown, and the editor never sets it.
 - **Text of a repository** (messages, names of branches, comments of a pull request) is shown as plain text.
@@ -109,14 +111,31 @@ As built:
 - A window that follows another program that hosts the folder asks that program to fold, in the job, and looks at the
   number of the last fold once a second. Changes the files lack are named by a note, also when a fold waits or failed.
 - On macOS without the developer tools git is not started: Apple's stand-in for it opens a dialog.
-- The set-up is named as two commands (`git init`, `setup_git`) until PR 3.
 - A project in no commit yet is named as such, without a list of all its objects.
-- A repository that names filters of its own shows no state until PR 3 brings the question.
+- A repository that names filters of its own shows no state before the answer of PR 3.
 
-**PR 3 (M). Set-up.** The settings of `setup_git` and the workflow move into the crate; the pane and the command make a
+**PR 3 (M). Set-up (built).** The settings of `setup_git` and the workflow move into the crate; the pane and the command make a
 repository, register the driver, install the pre-commit hook that calls `fold_journal` (an existing hook stays, and the
 pane says what to add), and offer the workflow. The question about foreign hooks and settings comes with it; a yes also lets the pane read a repository that names filters. Tests: set-up
 twice changes nothing; an existing hook is kept; a planted hook is not run before the answer.
+As built:
+
+- `setup` holds the set-up, `foreign` the question. PR 4 to PR 8 ask `foreign` before a command that changes the
+  repository, and go on when the answers allow it.
+- The command *Set up git* shows the set-up in the pane; only the button there writes, in a job. The pane also offers it
+  while the merge driver or a hook is missing.
+- The pane installs the hook `post-merge` of `setup_git` too. `setup_git` itself is as before and installs no
+  `pre-commit`.
+- The hook `pre-commit` looks up the project folders of each commit (`git ls-files`), as a repository can hold several, and
+  linked work trees with other projects share its hooks.
+- A merge driver or hook with our name that is not exactly what this program writes counts as foreign: anyone can write
+  the name. After a move of the program the question can come once more.
+- Without `openecraft-cli` beside the editor there is no set-up: git would have nothing to run.
+- A no is not remembered. It changes nothing, and the offer stays.
+- A yes is kept beside those before, a hook by its name and content: linked work trees and branches can bring different
+  hooks, and changing between them asks nothing again.
+- Hooks are left out of the question only when the user's own `core.hooksPath` names a folder outside the repository. A
+  folder of hooks that a link leads out of the repository is asked about.
 
 **PR 4 (M). Commit.** The project's files, with a tick for each other file, and a message proposed from the changes. The
 files are checked first (`check_files`), and a broken one refuses the commit. Files the user staged elsewhere and did not
@@ -147,8 +166,12 @@ that brought them. Last, the test of the done-when: the whole way against a repo
 
 - `git_status` lists the changes of the project folder, not those of the rest of the repository.
 - git runs the filters its settings name (`filter.*.clean`, for example of large file storage) when it compares a
-  changed file, also for `git_status`. They cannot be switched off without wrong results; the Git pane does not read such
-  a repository, and PR 3 asks about foreign ones.
+  changed file, also for `git_status`. They cannot be switched off without wrong results; the Git pane asks before it
+  reads a repository that names some itself.
+- The question covers what git starts. A script of the work tree that an allowed setting or hook calls can change with a
+  pull and is not asked about again.
+- The hook `pre-commit` writes waiting changes into the files but not into the commit under way: a commit from a terminal
+  has what was staged before, and the rest shows as not committed. The editor writes them before it stages (PR 4).
 - Files in the store of git LFS are found in the git folder only, not at a place `lfs.storage` names, and not when an
   extension of git LFS changed them.
 - In a partial clone where an object of HEAD was never fetched, the changes are listed as files only.

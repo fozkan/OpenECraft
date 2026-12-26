@@ -17,6 +17,9 @@ fn the_command_shows_the_pane() {
     assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
     ctx.run_ui(egui::RawInput::default(), |ui| app.floating_panes(ui.ctx())).drop_without_applying_deltas();
     assert!(app.git_ui.runner.is_some(), "the pane was drawn");
+    assert!(app.cmd_enabled(Cmd::GitSetUp) && !app.git_ui.set_up_open);
+    app.run(&ctx, Cmd::GitSetUp);
+    assert!(app.git_ui.set_up_open);
 }
 
 /// The object whose property was clicked in the Git pane is opened once it is found, and only once.

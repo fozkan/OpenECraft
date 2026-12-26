@@ -173,13 +173,52 @@ fn a_folder_without_a_repository_offers_the_set_up() {
         assert!(p.shows("Download git"));
         return;
     }
-    assert!(p.shows("git init\nopenecraft-cli setup_git"));
+    let button = "Set up the repository";
+    // Without the command line there is nothing git could run.
+    p.click(button);
     assert!(!p.top.join("plant").join(".git").exists());
-    // Made meanwhile, with the project in no commit.
-    p.git(&["init", "-q"]);
-    p.click("Refresh");
-    assert!(p.shows("The project is in no commit yet"));
+    p.st.program = Some(Program::named("/opt/openecraft-cli"));
+    p.click("Write a GitHub workflow that checks the project on every pull request");
+    p.click(button);
+    assert!(p.shows("The repository is set up") && p.shows("The project is in no commit yet"));
     assert!(!p.lines().iter().any(|l| matches!(l, Line::Object(_))), "{:?}", p.lines());
+    assert!(p.top.join("plant").join(".git").is_dir() && p.top.join("plant").join(WORKFLOW_FILE).is_file());
+}
+
+#[test]
+fn a_planted_hook_is_asked_about_before_the_set_up() {
+    let mut p = Pane::new("planted");
+    if !p.commit() {
+        return;
+    }
+    let folder = p.top.join("plant");
+    let hooks = folder.join(".git").join("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    let theirs = "#!/bin/sh\necho ran > ran\n";
+    std::fs::write(hooks.join("pre-commit"), theirs).unwrap();
+    p.git(&["config", "core.hooksPath", &hooks.display().to_string()]);
+    p.st.program = Some(Program::named("/opt/openecraft-cli"));
+    let config = || std::fs::read_to_string(folder.join(".git/config")).unwrap();
+    let before = config();
+    // Reading the state runs none, so it is shown; the set-up asks.
+    assert!(p.shows("Branch start"));
+    p.click("Set up the repository");
+    assert!(p.shows("Allow these programs") && config() == before && !hooks.join("post-merge").exists());
+    p.click("Cancel");
+    assert!(!p.shows("Allow these programs") && config() == before && p.st.answers.is_empty());
+    p.click("Set up the repository");
+    p.click("Allow these programs");
+    assert!(p.shows("The repository is set up") && config().contains("merge_project_file"));
+    assert!(hooks.join("post-merge").is_file() && std::fs::read_to_string(hooks.join("pre-commit")).unwrap() == theirs);
+    // What to add to the hook that was kept.
+    assert!(p.shows("The hook pre-commit of the repository was kept. Add this line to it:"));
+    assert!(!folder.join("ran").exists());
+    // The answer holds, until the hook is another one.
+    p.click("Set up the repository");
+    assert!(!p.shows("Allow these programs"));
+    std::fs::write(hooks.join("pre-commit"), "#!/bin/sh\necho other\n").unwrap();
+    p.click("Set up the repository");
+    assert!(p.shows("Allow these programs"));
 }
 
 #[test]
@@ -191,7 +230,7 @@ fn a_project_without_a_folder_has_no_state() {
 }
 
 #[test]
-fn a_filter_the_repository_names_is_not_run() {
+fn a_filter_the_repository_names_is_run_after_a_yes_only() {
     let mut p = Pane::new("filter");
     if !p.commit() {
         return;
@@ -203,11 +242,15 @@ fn a_filter_the_repository_names_is_not_run() {
     let content = std::fs::read(&manifest).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(20));
     std::fs::write(&manifest, content).unwrap();
-    assert!(p.shows("filter.planted.clean"));
+    assert!(p.shows("filter.planted.clean = echo ran > ran; cat") && !p.shows("Branch start"));
     assert!(!p.top.join("plant").join("ran").exists());
-    // The filter is one git runs: the test would see it.
-    status(&p.top.join("plant")).unwrap();
-    assert!(p.top.join("plant").join("ran").exists());
+    // A yes reads the state, and git runs the filter: the test would have seen it.
+    p.click("Allow these programs");
+    assert!(p.shows("Branch start") && p.top.join("plant").join("ran").exists());
+    // Another program under the name is asked about.
+    p.git(&["config", "filter.planted.clean", "echo other > other; cat"]);
+    p.click("Refresh");
+    assert!(p.shows("Allow these programs") && !p.top.join("plant").join("other").exists());
 }
 
 #[test]
