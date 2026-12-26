@@ -2,7 +2,7 @@
 //! with their pictures, and the GitHub workflow `setup_git --workflow` writes, which checks the project and shows them.
 
 use super::files::OnDisk;
-use super::management::{commit_of, project_at, repository_git, write};
+use super::management::write;
 use super::{optional, param, Args, Kind, Tool};
 use crate::mcp::resolve;
 use crate::session::Session;
@@ -17,6 +17,7 @@ use openecraft_core::svg::page_svg_with;
 use openecraft_core::translation::with_language;
 use openecraft_core::xml::esc;
 use openecraft_formats::page_image;
+use openecraft_git::{commit_of, project_at, repository_git};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::HashMap;

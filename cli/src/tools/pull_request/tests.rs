@@ -1,6 +1,6 @@
 use super::*;
 use crate::testing::*;
-use crate::tools::management::git;
+use openecraft_git::git;
 use yaml_rust2::{Yaml, YamlLoader};
 
 fn parsed(project: &str) -> Yaml {

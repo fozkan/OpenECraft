@@ -2,7 +2,6 @@
 //! (ours also from the folder), the analysis lists what both sides touched, and each finding gets a text and the
 //! name of its object. Nothing is written.
 
-use super::{commit_of, files_at, half_merged, in_work_tree, merge_bases, merging, project_paths, reads_content};
 use crate::session::{same_file, Session};
 use crate::tools::files::{names, OnDisk};
 use crate::tools::{optional, Args, Kind, Tool};
@@ -13,11 +12,11 @@ use openecraft_core::storage::merge::{merge_files, Change, Side};
 use openecraft_core::storage::{file_check, parse_id_key, Files};
 use openecraft_core::store::journal_history::{self, Segment};
 use openecraft_core::store::{fold, layout, split_stopped_save};
+use openecraft_git::{commit_of, files_at, folder_files, half_merged, in_work_tree, merge_bases, merging};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
-use std::io::ErrorKind;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub const TOOL: Tool = Tool {
     name: "merge_check",
@@ -52,12 +51,7 @@ impl Sides {
 
 fn run(s: &mut Session, a: &Args) -> Result<Value, String> {
     let given = |name: &str| a.str(name).map(str::trim).filter(|v| !v.is_empty());
-    let path = match given("path").map(PathBuf::from).or_else(|| s.path.clone()) {
-        Some(path) => path,
-        None if s.origin == openecraft_core::engine::Origin::Mcp => return Err(tr("Name the folder: no project folder is open").into()),
-        None => std::env::current_dir().map_err(|e| openecraft_i18n::io_error(&e))?,
-    };
-    let on = OnDisk::named(&path)?;
+    let on = OnDisk::asked(s, a)?;
     let dir = on.dir.as_path();
     let entry = on.opener.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     in_work_tree(dir)?;
@@ -80,10 +74,10 @@ fn run(s: &mut Session, a: &Args) -> Result<Value, String> {
     let bases = merge_bases(dir, head, &theirs_at)?;
     let base_at = bases.first().ok_or_else(|| tr("The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)"))?;
     let missing = || tr_fmt!("{} is missing at this revision", entry);
-    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR], false);
+    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR], &|_| false);
     let ours = match &ours_at {
         Some(rev) => at(rev)?.ok_or_else(missing)?,
-        None => folder_files(dir, &entry)?,
+        None => folder_files(dir, &entry, &|_| false)?,
     };
     // A project both sides added since: everything in it is new.
     let Sides { base, ours, theirs, marks } = Sides::of(at(base_at)?.unwrap_or_default(), ours, at(&theirs_at)?.ok_or_else(missing)?)?;
@@ -142,32 +136,6 @@ fn unreadable(side: Side, files: &Files, entry: &str, error: &str, refused: &[&s
         json!({ "kind": "refused", "file": file, "place": "/", "side": name, "conflict": false, "text": text })
     };
     broken.into_iter().filter(|(file, _)| !refused.contains(&file.as_str())).map(finding).collect()
-}
-
-/// The files of the project of the manifest or index `entry` in the folder `dir`, those [`files_at`] gives of a
-/// revision with the history.
-pub(super) fn folder_files(dir: &Path, entry: &str) -> Result<Files, String> {
-    let fs = fsys::Native;
-    let cannot = |path: &Path, e: &std::io::Error| tr_fmt!("Cannot read {}: {}", fsys::display_path(path), openecraft_i18n::io_error(e));
-    let mut files = Files::new();
-    let mut todo: Vec<String> = project_paths(entry).into_iter().chain([journal_history::DIR.to_string()]).collect();
-    while let Some(rel) = todo.pop() {
-        let path = dir.join(&rel);
-        match fs.stat(&path) {
-            Ok(stat) if stat.is_dir => {
-                // Not through a link: it may lead out of the project.
-                let listed = fs.list(&path).map_err(|e| cannot(&path, &e))?;
-                todo.extend(listed.into_iter().filter(|e| !e.stat.is_link && !e.name.starts_with('.')).map(|e| format!("{rel}/{}", e.name)));
-            }
-            Ok(_) => {
-                let content = if reads_content(entry, &rel) { fs.read(&path).map_err(|e| cannot(&path, &e))? } else { Vec::new() };
-                files.insert(rel, content);
-            }
-            Err(e) if e.kind() == ErrorKind::NotFound => {}
-            Err(e) => return Err(cannot(&path, &e)),
-        }
-    }
-    Ok(files)
 }
 
 /// Takes the files of the history out of `files` and reads their segments.

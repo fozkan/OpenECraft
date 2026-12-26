@@ -480,6 +480,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   have several merge bases and which one was used.
   Run it before other changes are saved to the merged project: two devices with one tag are read as one, and after a
   save nothing tells them apart any more. An MCP server that has the project open opens it again after the merge first.
+- **State of the repository**: `openecraft-cli git_status --path plant` (also over MCP) shows the branch, how many commits
+  it is `ahead` of and `behind` its upstream branch (as of the last `git fetch`), what is `under_way` (`merge`,
+  `squash_merge`, `rebase`, `cherry_pick` or `revert`) and the `changes` not committed: pages, devices and other objects
+  by name with their changed properties, as `compare_projects` lists them. Above 1,000 changes only their counts are
+  given (`changes_limited`). `other_data` names the data of the project that differ and have no such list, by their names
+  in the files (`review`, `revisions`, `clients`, `check_settings`, ...). `files` lists what nothing else names: other
+  files in the folder, files git left unmerged and, when the project cannot be read or differs only in the form of its
+  files, every changed file. `notes` says when the comparison lacks something: changes that wait in the operation
+  journal, a project in no commit yet, or one renamed or moved since the last commit. The command only reads.
 - **File tools** for files edited by hand or by an agent, on the command line and over
   MCP: `fmt` writes every file of a project folder or split project (`--path`: the index,
   `pages/`, `data/` and `library/`), or the files of `--files` (separated by `;`), in the

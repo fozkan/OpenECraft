@@ -20,7 +20,7 @@ const EDITOR_CRATES: &[&str] = &["session", "shell", "canvas", "assistant", "cod
 /// The crates of the project model: core, the crates it is split into and those built on it
 /// that hold its checks, reports and formats.
 const CORE_CRATES: &[&str] = &[
-    "core", "analysis", "base", "formats", "view", "scan", "model", "design", "epr", "epj", "dxf", "dwg", "pdf", "visio", "kicad", "aml", "freecad", "harness-formats", "integration",
+    "core", "analysis", "base", "formats", "view", "scan", "model", "design", "epr", "epj", "dxf", "dwg", "pdf", "visio", "kicad", "aml", "freecad", "harness-formats", "integration", "git",
 ];
 
 /// The crates of the parts database and its servers, and the small crates they and the

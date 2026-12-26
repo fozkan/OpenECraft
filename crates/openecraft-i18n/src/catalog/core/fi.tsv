@@ -90,6 +90,7 @@ A region needs at least 3 corners	Alue tarvitsee vähintään 3 kulmaa
 A revision or checkpoint {} exists already	Revisio tai tarkistuspiste {} on jo olemassa
 A room goes before or after another room	Tila siirtyy toisen tilan eteen tai taakse
 A room needs at least four walls	Tilassa on oltava vähintään neljä seinää
+A save of the project was stopped: open the project once, which finishes it	Projektin tallennus keskeytyi: avaa projekti kerran, se viimeistelee tallennuksen
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Projektin tallennus keskeytyi ennen kuin se valmistui. Avaa projekti kerran työpöytäohjelmassa, joka viimeistelee tallennuksen, ja avaa se sitten uudelleen täällä.
 A section number consists of letters and digits and does not start with 0	Osion numero koostuu kirjaimista ja numeroista eikä ala numerolla 0
 A section number must not be empty or contain a dot	Osion numero ei saa olla tyhjä eikä sisältää pistettä
@@ -1689,6 +1690,7 @@ Not a change request file: {}	Ei muutospyyntötiedosto: {}
 Not a comparison: {}	Ei ole vertailu: {}
 Not a connection point: {}	Ei ole liitäntäpiste: {}
 Not a current in A: {}	Ei ole virta ampeereina (A): {}
+Not a git revision: {}	Ei git-revisio: {}
 Not a number	Ei ole luku
 Not a number: {}	Ei luku: {}
 Not a packed project	Ei pakattu projekti
@@ -3578,6 +3580,7 @@ yellow	keltainen
 {} is not an approver of this project	{} ei ole tämän projektin hyväksyjä
 {} is not an index of {}	{} ei ole kohteen {} indeksi
 {} is not connected to the mains: place it without a protective device	{} ei liity verkkoon: sijoita se ilman suojalaitetta
+{} is not in a git work tree: run git init first	{} ei ole git-työhakemistossa: suorita ensin git init
 {} is not in the library {} of {}	{0} ei ole symbolin {2} kirjastossa {1}
 {} is not in the table	{} ei ole taulukossa
 {} is not made for wall mounting: place a mounting rail on the wall first	{} ei ole tarkoitettu seinäasennukseen: aseta ensin asennuskisko seinälle

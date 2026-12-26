@@ -235,6 +235,11 @@ pub struct Manifest {
     pub standards: Vec<String>,
 }
 
+/// The project ID in the content of a manifest; none when it holds none or cannot be read.
+pub fn id_in(manifest: &[u8]) -> Option<String> {
+    serde_json::from_slice::<Manifest>(manifest).ok().map(|m| m.id).filter(|id| !id.is_empty())
+}
+
 /// The path names the manifest of a project folder.
 pub fn is_manifest(path: &Path) -> bool {
     path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(EXT))

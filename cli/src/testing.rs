@@ -2,7 +2,7 @@
 
 use crate::parts_server::{Server, Transport};
 use crate::session::Session;
-use crate::tools::management::git;
+use openecraft_git::git;
 use openecraft_client::{ehttp, Endpoint, PortalKind};
 use openecraft_core::model::{Page, PageKind, Project};
 use openecraft_core::store::{layout, ProjectFolderStore};

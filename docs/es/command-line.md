@@ -524,6 +524,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   varias bases de fusión y cuál se usó. Ejecútelo antes de guardar otros cambios del proyecto
   fusionado: dos dispositivos con una misma designación se leen como uno, y tras guardar ya nada los distingue. Un
   servidor MCP que tiene el proyecto abierto lo abre de nuevo tras la fusión.
+- **Estado del repositorio**: `openecraft-cli git_status --path plant` (también por MCP) muestra la rama, cuántos commits va
+  por delante (`ahead`) y por detrás (`behind`) de su rama upstream (según el último `git fetch`), lo que está en curso
+  (`under_way`: `merge`, `squash_merge`, `rebase`, `cherry_pick` o `revert`) y los cambios sin confirmar (`changes`):
+  páginas, dispositivos y otros objetos por su nombre, con sus propiedades cambiadas, como los lista `compare_projects`.
+  Con más de 1.000 cambios solo se dan sus cantidades (`changes_limited`). `other_data` nombra los datos del
+  proyecto que difieren y no tienen esa lista, por sus nombres en los archivos (`review`, `revisions`, `clients`,
+  `check_settings`, ...). `files` lista lo que nada más nombra: otros archivos de la carpeta, archivos que git dejó sin
+  fusionar y, si el proyecto no se puede leer o solo difiere en la forma de sus archivos, cada archivo cambiado. `notes`
+  dice cuándo le falta algo a la comparación: cambios que esperan en el diario de operaciones, un proyecto que aún no
+  está en ningún commit, o uno renombrado o movido desde el último commit. El comando solo lee.
 - **Herramientas de archivos** para archivos editados a mano o por un agente, en la línea
   de comandos y por MCP: `fmt` escribe cada archivo de una carpeta de proyecto o de un
   proyecto dividido (`--path`: el índice, `pages/`, `data/` y `library/`), o los archivos

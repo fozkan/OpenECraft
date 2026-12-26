@@ -177,7 +177,6 @@ No project server chosen: name it with --project-server or OPENECRAFT_PROJECT_SE
 No role {} defined	Geen rol {} gedefinieerd
 No simulation is running: simulation_step starts one	Er loopt geen simulatie: simulation_step start er een
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Geen sjablonenmap: geef --templates <map> op of stel OPENECRAFT_TEMPLATES in
-Not a git revision: {}	Geen git-revisie: {}
 Not a valid catalog: {}	Geen geldige catalogus: {}
 Not a valid part: {}	Geen geldig artikel: {}
 Not connected to a vault: use vault_connect first	Niet verbonden met een vault: gebruik eerst vault_connect
@@ -302,14 +301,17 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Te vervangen tekst
 Text to search for	Te zoeken tekst
 The catalog needs a name	De catalogus heeft een naam nodig
+The changes are listed as files only: {}	De wijzigingen worden alleen als bestanden vermeld: {}
 The open project has unsaved changes: save it first or pass discard	Het geopende project heeft niet-opgeslagen wijzigingen: sla het eerst op of geef discard op
 The part number must not be empty	Het artikelnummer mag niet leeg zijn
 The parts are meant for the shared parts of OpenECraft: each needs its licence, its order number and its type number	De artikelen zijn bedoeld voor de gedeelde artikelen van OpenECraft: elk heeft zijn licentie, bestelnummer en typenummer nodig
 The parts server has no form library yet	De onderdelenserver heeft nog geen formulierbibliotheek
 The project has no file yet: pass a path	Het project heeft nog geen bestand: geef een pad op
 The project has no title blocks, report schemes or plot frames of its own	Het project heeft geen eigen titelblokken, rapportschema's of plotkaders
+The project is in no commit yet	Het project zit nog in geen enkele commit
 The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The project server has no project {} for this user	De projectserver heeft geen project {} voor deze gebruiker
+The project was renamed or moved since the last commit, which has it as {}	Het project is sinds de laatste commit hernoemd of verplaatst, daar staat het als {}
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	De repository is ondiep, dus de gepushte objecten zijn niet te herkennen: haal eerst de geschiedenis op (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	De toestand van de lopende simulatie: apparaten met spanning, stroom en vermogen, potentialen en de toestandswisselingen tot nu toe
 The table a pane of a plugin shows of the open project (the panes: plugins)	De tabel die een paneel van een plug-in van het geopende project toont (de panelen: plugins)

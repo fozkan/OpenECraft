@@ -6,7 +6,7 @@ use openecraft_core::storage::merge::merge_files;
 fn merge(repo: &Repo, ours: &str, theirs: &str) {
     repo.git(&["checkout", "-q", ours]);
     let dir = repo.dir.join("P");
-    let [base, mine, other] = [&repo.git(&["merge-base", ours, theirs]), ours, theirs].map(|rev| files_at(&dir, rev, "P.oecproj", &[journal_history::DIR], false).unwrap().unwrap());
+    let [base, mine, other] = [&repo.git(&["merge-base", ours, theirs]), ours, theirs].map(|rev| files_at(&dir, rev, "P.oecproj", &[journal_history::DIR], &|_| false).unwrap().unwrap());
     repo.git(&["merge", "-q", "--no-commit", "--no-ff", "-s", "ours", theirs]);
     let (merged, conflicts) = merge_files(&base, &mine, &other);
     assert_eq!(conflicts, Vec::<String>::new());

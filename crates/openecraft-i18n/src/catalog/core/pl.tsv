@@ -55,6 +55,7 @@ A region has at most {} corners	Obszar ma co najwyżej {} narożników
 A region needs at least 3 corners	Obszar wymaga co najmniej 3 narożników
 A room goes before or after another room	Pomieszczenie można przenieść tylko przed inne pomieszczenie lub za nie
 A room needs at least four walls	Pomieszczenie wymaga co najmniej czterech ścian
+A save of the project was stopped: open the project once, which finishes it	Zapis projektu został przerwany: otwórz projekt raz, co go dokończy
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Zapisywanie tego projektu zostało przerwane przed ukończeniem. Otwórz projekt raz w programie desktopowym, który dokończy zapisywanie, a następnie otwórz go tutaj ponownie.
 A section number consists of letters and digits and does not start with 0	Numer sekcji składa się z liter i cyfr i nie zaczyna się od 0
 A section number must not be empty or contain a dot	Numer sekcji nie może być pusty ani zawierać kropki
@@ -1368,6 +1369,7 @@ Not a PDF file	To nie jest plik PDF
 Not a SolidCraft design (.sc)	To nie jest projekt SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	To nie jest plik wniosków o zmianę: brak kolumny \"Number\"
 Not a change request file: {}	To nie jest plik wniosków o zmianę: {}
+Not a git revision: {}	To nie jest rewizja git: {}
 Not a number: {}	To nie jest liczba: {}
 Not a packed project	To nie jest spakowany projekt
 Not a project database: {}	To nie jest baza danych projektów: {}

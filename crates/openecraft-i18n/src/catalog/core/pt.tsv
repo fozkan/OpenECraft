@@ -55,6 +55,7 @@ A region has at most {} corners	Uma região tem no máximo {} cantos
 A region needs at least 3 corners	Uma região precisa de pelo menos 3 cantos
 A room goes before or after another room	Uma sala vai antes ou depois de outra sala
 A room needs at least four walls	Uma sala precisa de pelo menos quatro paredes
+A save of the project was stopped: open the project once, which finishes it	Um salvamento do projeto foi interrompido: abra o projeto uma vez, o que o conclui
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Um salvamento deste projeto foi interrompido antes de terminar. Abra o projeto uma vez no programa de desktop, que conclui o salvamento, e depois abra-o aqui novamente.
 A section number consists of letters and digits and does not start with 0	Um número de seção consiste em letras e dígitos e não começa com 0
 A section number must not be empty or contain a dot	Um número de seção não pode estar vazio nem conter um ponto
@@ -1358,6 +1359,7 @@ Not a PDF file	Não é um arquivo PDF
 Not a SolidCraft design (.sc)	Não é um projeto do SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Não é um arquivo de solicitações de alteração: a coluna \"Number\" está ausente
 Not a change request file: {}	Não é um arquivo de solicitações de alteração: {}
+Not a git revision: {}	Não é uma revisão git: {}
 Not a number: {}	Não é um número: {}
 Not a packed project	Não é um projeto empacotado
 Not a project database: {}	Não é um banco de dados de projetos: {}

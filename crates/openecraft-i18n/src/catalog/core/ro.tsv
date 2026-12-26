@@ -55,6 +55,7 @@ A region has at most {} corners	O regiune are cel mult {} colțuri
 A region needs at least 3 corners	O regiune are nevoie de cel puțin 3 colțuri
 A room goes before or after another room	O încăpere se mută înainte sau după altă încăpere
 A room needs at least four walls	O încăpere are nevoie de cel puțin patru pereți
+A save of the project was stopped: open the project once, which finishes it	O salvare a proiectului a fost întreruptă: deschideți proiectul o dată, ceea ce o finalizează
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	O salvare a acestui proiect a fost întreruptă înainte de a se termina. Deschideți proiectul o dată în programul desktop, care finalizează salvarea, apoi deschideți-l din nou aici.
 A section number consists of letters and digits and does not start with 0	Un număr de secțiune constă din litere și cifre și nu începe cu 0
 A section number must not be empty or contain a dot	Un număr de secțiune nu poate fi gol și nu poate conține un punct
@@ -1357,6 +1358,7 @@ Not a PDF file	Nu este un fișier PDF
 Not a SolidCraft design (.sc)	Nu este un proiect SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nu este un fișier de cereri de modificare: lipsește coloana \"Number\"
 Not a change request file: {}	Nu este un fișier de cereri de modificare: {}
+Not a git revision: {}	Nu este o revizie git: {}
 Not a number: {}	Nu este un număr: {}
 Not a packed project	Nu este un proiect împachetat
 Not a project database: {}	Nu este o bază de date de proiecte: {}

@@ -238,6 +238,16 @@ impl OnDisk {
         OnDisk::at(&resolve(path)).ok_or_else(|| tr_fmt!("{} is no project folder or split project", path.display()))
     }
 
+    /// The project of the parameter `path`, else the open one; the command line then takes the current folder, as git does.
+    pub(super) fn asked(s: &Session, a: &Args) -> Result<OnDisk, String> {
+        let path = match a.str("path").map(str::trim).filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| s.path.clone()) {
+            Some(path) => path,
+            None if s.origin == openecraft_core::engine::Origin::Mcp => return Err(tr("Name the folder: no project folder is open").into()),
+            None => std::env::current_dir().map_err(|e| openecraft_i18n::io_error(&e))?,
+        };
+        OnDisk::named(&path)
+    }
+
     /// Path of a file in the project, `/` separated, as the merge driver names it.
     fn name_of(&self, file: &Path) -> String {
         let rel = file.strip_prefix(&self.dir).unwrap_or(file);

@@ -33,6 +33,7 @@ openecraft-kicad = { path = "../crates/openecraft-kicad" }
 openecraft-dxf = { path = "../crates/openecraft-dxf" }
 openecraft-integration = { path = "../crates/openecraft-integration" }
 openecraft-pdf = { path = "../crates/openecraft-pdf" }
+openecraft-git = { path = "../crates/openecraft-git" }
 openecraft-dwg = { path = "../crates/openecraft-dwg" }
 
 [dev-dependencies]

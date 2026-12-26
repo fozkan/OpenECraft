@@ -113,6 +113,45 @@ pub fn step(a: &Project, b: &Project, i: usize) -> Vec<ObjectChange> {
     out
 }
 
+/// The fields of the project that differ and that [`changes`] has no record for, by their names in the
+/// files. Not the counters and hidden ids, which follow from other changes, nor the rows of property
+/// values, which the records of their objects hold. Lists every field, so a new one is a compile
+/// error here until it is compared or left out.
+pub fn unlisted(a: &Project, b: &Project) -> Vec<&'static str> {
+    macro_rules! differing {
+        ([$($field:ident),* $(,)?], left out: [$($other:ident),* $(,)?]) => {{
+            let Project { $($field,)* $($other: _,)* } = a;
+            let mut out = Vec::new();
+            $(if *$field != b.$field {
+                out.push(stringify!($field));
+            })*
+            out
+        }};
+    }
+    let mut out = differing!(
+        [
+            sections, import_sources, foreign_keys, device_tags, numbering, revisions, template, wiring_marks, mounting_marks, preplanning, plot_table, review, inspection, electrical, grid, property_db,
+            accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, revision_marking, protection, integration, clients, simulation, extra,
+        ],
+        left out: [
+            // Compared by `changes`.
+            info, pages, parts, devices, layout, cables, wire_numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, harnesses, symbols, forms,
+            report_blocks, configuration, marking, fluid, pct_loops, languages, structures, page_templates, page_types, scripts, numbering_schemes, record_kinds, records, layers, line_types, default_layers, workflow, standards,
+            // Follow from other changes, or are not stored.
+            format, baselines, names, stored_names, library_ids, property_rows, next_id, client, id_floor, symbol_cache, function_places,
+        ]
+    );
+    // `changes` pairs the pages by id: another order of them is no record.
+    let order = |x: &Project, y: &Project| -> Vec<u64> {
+        let there: BTreeSet<u64> = y.pages.iter().map(|p| p.id).collect();
+        x.pages.iter().map(|p| p.id).filter(|id| there.contains(id)).collect()
+    };
+    if order(a, b) != order(b, a) {
+        out.push("pages");
+    }
+    out
+}
+
 /// Kind and id of an item of a page.
 type Item = (&'static str, u64);
 

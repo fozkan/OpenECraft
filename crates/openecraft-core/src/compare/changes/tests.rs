@@ -94,3 +94,21 @@ fn changed_properties_are_listed_one_by_one() {
     assert_eq!((part.id, part.name.as_str(), part.property.as_str()), (None, a.parts[0].number.as_str(), "description"));
     assert!(c.iter().any(|x| x.object == "Settings" && x.kind == Kind::Changed));
 }
+
+#[test]
+fn what_no_record_names_is_told_by_its_field() {
+    let a = demo_project();
+    assert!(unlisted(&a, &a.clone()).is_empty());
+    let mut b = a.clone();
+    crate::review::add_comment(&mut b, 0, crate::geom::p(0.0, 0.0), "anna", "", "x");
+    crate::revision::add_checkpoint(&mut b, "B1", "", "", "").unwrap();
+    b.clients.add(crate::objectid::Client { number: 5, ..Default::default() });
+    b.pages.swap(1, 2);
+    assert!(changes(&a, &b).is_empty());
+    assert_eq!(unlisted(&a, &b), ["revisions", "review", "clients", "pages"]);
+    // What the records name is not told twice, nor the counter of the ids.
+    let mut b = a.clone();
+    let id = b.new_id();
+    b.pages.push(Page::new(id, "99", "extra", PageKind::Schematic));
+    assert!(unlisted(&a, &b).is_empty());
+}

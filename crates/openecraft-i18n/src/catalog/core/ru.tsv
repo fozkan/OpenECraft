@@ -55,6 +55,7 @@ A region has at most {} corners	У области не более {} углов
 A region needs at least 3 corners	Области нужно не менее 3 углов
 A room goes before or after another room	Помещение перемещается только до или после другого помещения
 A room needs at least four walls	Помещению нужны минимум четыре стены
+A save of the project was stopped: open the project once, which finishes it	Сохранение проекта было прервано: откройте проект один раз, это его завершит
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Сохранение этого проекта было прервано до завершения. Откройте проект один раз в настольной программе, которая завершит сохранение, а затем снова откройте его здесь.
 A section number consists of letters and digits and does not start with 0	Номер раздела состоит из букв и цифр и не начинается с 0
 A section number must not be empty or contain a dot	Номер раздела не может быть пустым или содержать точку
@@ -1356,6 +1357,7 @@ Not a PDF file	Не файл PDF
 Not a SolidCraft design (.sc)	Не проект SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Не файл запросов на изменение: отсутствует столбец \"Number\"
 Not a change request file: {}	Не файл запросов на изменение: {}
+Not a git revision: {}	Не ревизия git: {}
 Not a number: {}	Не число: {}
 Not a packed project	Не упакованный проект
 Not a project database: {}	Не база данных проектов: {}

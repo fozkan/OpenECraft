@@ -55,6 +55,7 @@ A region has at most {} corners	Een gebied heeft hoogstens {} hoeken
 A region needs at least 3 corners	Een gebied heeft minstens 3 hoeken nodig
 A room goes before or after another room	Een ruimte gaat voor of na een andere ruimte
 A room needs at least four walls	Een ruimte heeft minstens vier wanden nodig
+A save of the project was stopped: open the project once, which finishes it	Het opslaan van het project is afgebroken: open het project één keer, dat voltooit het
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Het opslaan van dit project is afgebroken voordat het klaar was. Open het project eenmaal in het desktopprogramma, dat het opslaan voltooit, en open het daarna hier opnieuw.
 A section number consists of letters and digits and does not start with 0	Een sectienummer bestaat uit letters en cijfers en begint niet met 0
 A section number must not be empty or contain a dot	Een sectienummer mag niet leeg zijn of een punt bevatten
@@ -1358,6 +1359,7 @@ Not a SolidCraft design (.sc)	Geen SolidCraft-ontwerp (.sc)
 Not a change request file: the column \"Number\" is missing	Geen bestand met wijzigingsverzoeken: de kolom \"Number\" ontbreekt
 Not a change request file: {}	Geen bestand met wijzigingsverzoeken: {}
 Not a current in A: {}	Geen stroom in A: {}
+Not a git revision: {}	Geen git-revisie: {}
 Not a number: {}	Geen getal: {}
 Not a packed project	Geen verpakt project
 Not a project database: {}	Geen projectdatabase: {}

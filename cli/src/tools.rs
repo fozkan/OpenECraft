@@ -11,6 +11,7 @@ pub mod branches;
 mod config;
 mod devices;
 mod files;
+mod git;
 mod integration;
 mod languages;
 mod library;
@@ -57,7 +58,7 @@ pub struct Tool {
 }
 
 pub fn all() -> impl Iterator<Item = &'static Tool> {
-    [project::TOOLS, branches::TOOLS, management::TOOLS, pull_request::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
+    [project::TOOLS, branches::TOOLS, management::TOOLS, pull_request::TOOLS, git::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
 }
 
 /// Names of the tools of the command line, which plugins must not take.
@@ -68,7 +69,7 @@ pub fn names() -> impl Iterator<Item = &'static str> {
 /// Tools of this crate that only read (the project, files, the parts server, the
 /// vault) and whose name does not start with `list_` or `get_`. A tool that can write
 /// a file (`report`, `table_get`) is not one of them.
-const READ: &[&str] = &["plugin_pane", "plugin_list", "branch_list", "branch_changes", "project_info", "check_files", "merge_check", "check_merged", "check_parts", "show_file", "find_device", "template_values", "archive_info", "library_history", "project_history", "replay_conflicts", "enclosure_systems", "integration_connectors", "parts_search", "parts_history", "parts_catalogs", "parts_users", "parts_get", "vault_browse", "vault_items", "simulation_step", "stop_simulation"];
+const READ: &[&str] = &["plugin_pane", "plugin_list", "branch_list", "branch_changes", "project_info", "check_files", "merge_check", "check_merged", "git_status", "check_parts", "show_file", "find_device", "template_values", "archive_info", "library_history", "project_history", "replay_conflicts", "enclosure_systems", "integration_connectors", "parts_search", "parts_history", "parts_catalogs", "parts_users", "parts_get", "vault_browse", "vault_items", "simulation_step", "stop_simulation"];
 
 /// Tools outside the areas `parts_…` and `vault_…` that ask the parts server or the project server, or the sources of
 /// installed plugins.

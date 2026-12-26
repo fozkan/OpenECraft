@@ -2,8 +2,8 @@
 //! different objects are given again on the incoming side where that side gave them automatically, as one undo step.
 //! Which objects are whose comes from the commits of the merge.
 
-use super::merge_check::{finding, folder_files, number, several_bases, take_history, Sides};
-use super::{commit_of, files_at, git, git_status, in_work_tree, merge_bases, project_paths};
+use super::merge_check::{finding, number, several_bases, take_history, Sides};
+use openecraft_git::{commit_of, files_at, folder_files, git, git_status, in_work_tree, merge_bases, project_paths};
 use crate::session::Session;
 use crate::tools::files::names;
 use crate::tools::{optional, Args, Kind, Tool};
@@ -80,10 +80,10 @@ fn run(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     let bases = merge_bases(dir, &ours_at, &theirs_at)?;
     let base_at = bases.first().ok_or_else(|| tr("The two sides have no common commit in this repository: fetch the whole history if it is shallow (git fetch --unshallow)"))?;
-    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR], false);
+    let at = |rev: &str| files_at(dir, rev, &entry, &[journal_history::DIR], &|_| false);
     let missing = || tr_fmt!("{} is missing at this revision", entry);
     let Sides { base, ours, theirs, marks } = Sides::of(at(base_at)?.unwrap_or_default(), at(&ours_at)?.ok_or_else(missing)?, at(&theirs_at)?.ok_or_else(missing)?)?;
-    let mut files = folder_files(dir, &entry)?;
+    let mut files = folder_files(dir, &entry, &|_| false)?;
     take_history(&mut files)?;
     let [ours_project, theirs_project] = [layout::read_files(&entry, &ours)?, layout::read_files(&entry, &theirs)?];
     let maps = [names(&ours_project), names(&theirs_project)];

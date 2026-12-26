@@ -1,7 +1,8 @@
 //! The check after a git merge (`check_merged`, roadmap 3.31 PR 4): `merge_check` between the two sides of the last
 //! merge, as text for a terminal and for the messages of the editor, and the git hook `setup_git` registers to run it.
 
-use super::{commit_of, entry_in, git, git_path, git_status, in_work_tree, merge_bases, merge_check, names_at, quoted, repository_git};
+use super::{merge_check, quoted};
+use openecraft_git::{commit_of, entry_in, git, git_path, git_status, in_work_tree, merge_bases, names_at, repository_git};
 use crate::mcp::resolve;
 use crate::session::Session;
 use crate::tools::{optional, Args, Kind, Tool};

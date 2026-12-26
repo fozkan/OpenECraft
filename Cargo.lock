@@ -4196,6 +4196,7 @@ dependencies = [
  "openecraft-dxf",
  "openecraft-edz",
  "openecraft-formats",
+ "openecraft-git",
  "openecraft-i18n",
  "openecraft-integration",
  "openecraft-kicad",
@@ -4382,6 +4383,14 @@ dependencies = [
  "openecraft-parts",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "openecraft-git"
+version = "0.1.7"
+dependencies = [
+ "openecraft-core",
+ "openecraft-i18n",
 ]
 
 [[package]]

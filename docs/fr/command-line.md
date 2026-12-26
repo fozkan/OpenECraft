@@ -534,6 +534,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fusions dans les deux sens, `note` indique que les côtés ont plusieurs bases de fusion et laquelle a servi. À exécuter avant d'enregistrer d'autres modifications du projet fusionné : deux appareils d'un même repère
   sont lus comme un seul, et après un enregistrement plus rien ne les distingue. Un serveur MCP qui a le projet ouvert
   le rouvre d'abord après la fusion.
+- **État du dépôt** : `openecraft-cli git_status --path plant` (aussi par MCP) montre la branche, de combien de commits elle
+  est en avance (`ahead`) et en retard (`behind`) sur sa branche amont (selon le dernier `git fetch`), ce qui est en cours
+  (`under_way` : `merge`, `squash_merge`, `rebase`, `cherry_pick` ou `revert`) et les modifications non validées
+  (`changes`) : pages, appareils et autres objets nommés, avec leurs propriétés modifiées, comme `compare_projects` les
+  liste. Au-delà de 1 000 modifications, seuls leurs nombres sont donnés (`changes_limited`). `other_data` nomme les
+  données du projet qui diffèrent et n'ont pas de telle liste, par leurs noms dans les fichiers (`review`, `revisions`,
+  `clients`, `check_settings`, ...). `files` liste ce que rien d'autre ne nomme : les autres fichiers du dossier, les
+  fichiers que git n'a pas fusionnés et, si le projet est illisible ou ne diffère que par la forme de ses fichiers,
+  chaque fichier modifié. `notes` dit quand il manque quelque chose à la comparaison : des modifications en attente dans
+  le journal des transactions, un projet qui n'est encore dans aucun commit, ou un projet renommé ou déplacé depuis le
+  dernier commit. La commande ne fait que lire.
 - **Outils de fichiers** pour les fichiers modifiés à la main ou par un agent, en ligne de
   commande et par MCP : `fmt` écrit chaque fichier d'un dossier de projet ou d'un projet
   fractionné (`--path` : l'index, `pages/`, `data/` et `library/`), ou les fichiers de

@@ -55,6 +55,7 @@ A region has at most {} corners	Egy tartománynak legfeljebb {} sarka lehet
 A region needs at least 3 corners	Egy tartománynak legalább 3 sarok kell
 A room goes before or after another room	Egy helyiség csak egy másik helyiség elé vagy mögé kerülhet
 A room needs at least four walls	Egy helyiségnek legalább négy fal kell
+A save of the project was stopped: open the project once, which finishes it	A projekt mentése megszakadt: nyissa meg egyszer a projektet, ez befejezi
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	A projekt mentése befejezés előtt megszakadt. Nyissa meg egyszer a projektet az asztali programban, amely befejezi a mentést, majd nyissa meg itt újra.
 A section number consists of letters and digits and does not start with 0	A szakaszszám betűkből és számjegyekből áll, és nem kezdődik 0-val
 A section number must not be empty or contain a dot	A szakaszszám nem lehet üres, és nem tartalmazhat pontot
@@ -1356,6 +1357,7 @@ Not a PDF file	Nem PDF-fájl
 Not a SolidCraft design (.sc)	Nem SolidCraft-terv (.sc)
 Not a change request file: the column \"Number\" is missing	Nem módosításikérelem-fájl: hiányzik a \"Number\" oszlop
 Not a change request file: {}	Nem módosításikérelem-fájl: {}
+Not a git revision: {}	Nem git-revízió: {}
 Not a number: {}	Nem szám: {}
 Not a packed project	Nem csomagolt projekt
 Not a project database: {}	Nem projektadatbázis: {}
