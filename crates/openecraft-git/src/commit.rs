@@ -144,7 +144,7 @@ pub fn commit(order: &Order, cancelled: &dyn Fn() -> bool) -> Result<Committed, 
 }
 
 /// Refuses the project of `entry` in `dir` as the git tree `tree` has it, where a file of it is broken.
-fn check(dir: &Path, entry: &str, tree: &str) -> Result<(), String> {
+pub(crate) fn check(dir: &Path, entry: &str, tree: &str) -> Result<(), String> {
     let Some(mut files) = files_at(dir, tree, entry, &[snapshots::DIR], &|_| false)? else {
         return Err(tr_fmt!("Git ignores {}: the commit would lack the project", entry));
     };
@@ -188,12 +188,12 @@ struct Paths {
 }
 
 /// The git commands of one commit, with an index of its own.
-struct Work<'a> {
-    dir: &'a Path,
-    top: &'a Path,
+pub(crate) struct Work<'a> {
+    pub dir: &'a Path,
+    pub top: &'a Path,
     /// The index, with the input and output of git beside it.
-    scratch: Scratch,
-    cancelled: &'a dyn Fn() -> bool,
+    pub scratch: Scratch,
+    pub cancelled: &'a dyn Fn() -> bool,
 }
 
 impl Work<'_> {
@@ -261,7 +261,7 @@ impl Work<'_> {
     }
 
     /// Whether HEAD is the index of the commit, with what a hook added to it.
-    fn is_committed(&self) -> bool {
+    pub(crate) fn is_committed(&self) -> bool {
         let mut git = git_command(self.top, &["diff-index", "--cached", "--quiet", "--no-ext-diff", "HEAD"]);
         git.env("GIT_INDEX_FILE", self.scratch.file("")).output().is_ok_and(|out| out.status.success())
     }
@@ -278,7 +278,7 @@ impl Work<'_> {
     }
 
     /// Brings the index of the repository to the commit for `paths`, also when another git holds it for a moment.
-    fn settle(&self, paths: &BTreeSet<String>) -> Result<(), String> {
+    pub(crate) fn settle(&self, paths: &BTreeSet<String>) -> Result<(), String> {
         // Cancel stopped the commit, not this; it has an end all the same.
         let start = Instant::now();
         let work = Work { dir: self.dir, top: self.top, scratch: Scratch::new(self.dir)?, cancelled: &|| start.elapsed() > Duration::from_secs(60) };
@@ -296,7 +296,7 @@ impl Work<'_> {
     }
 
     /// Runs git in `dir`, with the index of the commit where `own`; its output, or what it said.
-    fn run(&self, dir: &Path, own: bool, args: &[&str], input: &[u8]) -> Result<String, String> {
+    pub(crate) fn run(&self, dir: &Path, own: bool, args: &[&str], input: &[u8]) -> Result<String, String> {
         let mut git = git_command(dir, args);
         if own {
             git.env("GIT_INDEX_FILE", self.scratch.file(""));
@@ -310,7 +310,7 @@ impl Work<'_> {
 }
 
 /// The input of git for `paths`.
-fn listed(paths: &BTreeSet<String>) -> Vec<u8> {
+pub(crate) fn listed(paths: &BTreeSet<String>) -> Vec<u8> {
     paths.iter().flat_map(|path| path.bytes().chain([0])).collect()
 }
 

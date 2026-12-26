@@ -2,10 +2,14 @@
 //! find is shown before it, and the session writes nothing into the files while git changes them
 //! (`Session::hold_for_merge`).
 
+mod conflicts;
+
+use self::conflicts::ConflictsUi;
 use super::commit::said;
 use super::{ask, place, Found, GitUi, Session};
 use crate::app::plugins_ui::run_named;
 use openecraft_api::Plugins;
+use openecraft_git::conflicts::{finish, Finished};
 use openecraft_git::foreign::Question;
 use openecraft_git::merge_check::{renumber_args, this_computer};
 use openecraft_git::status::{FileChange, UnderWay};
@@ -27,6 +31,7 @@ pub(super) struct SyncUi {
     refused: Option<String>,
     /// The remote chosen for a branch without an upstream branch.
     remote: Option<String>,
+    conflicts: ConflictsUi,
     /// What became of the last step, with a note.
     result: Option<Result<(String, Option<String>), String>>,
 }
@@ -47,6 +52,8 @@ pub(super) enum Act {
     Merge,
     Push,
     TakeBack,
+    /// Commit the merge that waits, with the sides taken.
+    Finish,
     /// Another client number for this working copy.
     Renumber,
     /// The answer to the question.
@@ -62,6 +69,7 @@ enum Step {
     Merged(Merged),
     Pushed(Pushed),
     TakenBack,
+    Finished(Finished),
     /// The arguments of the command that gives another client number.
     Renumber(Value),
 }
@@ -80,7 +88,7 @@ impl SyncUi {
     }
 
     fn cancel(&mut self) {
-        (self.question, self.ready, self.refused) = (None, None, None);
+        (self.question, self.ready, self.refused, self.conflicts.numbers) = (None, None, None, None);
         if let Some(running) = &self.running {
             running.stop.store(true, Ordering::Release);
         }
@@ -88,7 +96,7 @@ impl SyncUi {
 
     /// Another project is opened: only what changes the files goes on, which the session waits for.
     pub(super) fn leave(&mut self) {
-        if self.running.as_ref().is_some_and(|running| !matches!(running.act, Act::Merge | Act::TakeBack)) {
+        if self.running.as_ref().is_some_and(|running| !matches!(running.act, Act::Merge | Act::TakeBack | Act::Finish)) {
             self.cancel();
         }
     }
@@ -133,10 +141,11 @@ impl GitUi {
                 return Err(tr("The last changes are not in the files of the project: save it and commit them, then pull").into());
             }
         }
-        let hold = matches!(act, Act::Merge | Act::TakeBack).then(|| session.hold_for_merge()).transpose()?;
+        let hold = matches!(act, Act::Merge | Act::TakeBack | Act::Finish).then(|| session.hold_for_merge()).transpose()?;
         let ((dir, entry), program, answers) = (place(&file), self.program.clone(), self.answers.clone());
         let (remote, waiting, stop) = (self.sync.remote.clone(), ready.clone(), Arc::new(AtomicBool::new(false)));
         let (stopped, beside) = (stop.clone(), self.beside.clone());
+        let (seen, choices, agreed) = self.sync.conflicts.order();
         let job = self.runner().start(label(act), move |_: &openecraft_jobs::Ctx| {
             let order = Order { dir: &dir, entry: &entry, program: program.as_ref(), answers: &answers };
             let cancelled = || stopped.load(Ordering::Acquire) || hold.as_ref().is_some_and(|hold| hold.leaving());
@@ -154,6 +163,7 @@ impl GitUi {
                 }
                 (Act::Push, _) => push(&order, remote, &cancelled).map(|asked| step(asked, Step::Pushed)),
                 (Act::TakeBack, _) => free_of(&dir, "HEAD", "MERGE_HEAD", &beside).and_then(|()| take_back(&order)).map(|asked| step(asked, |()| Step::TakenBack)),
+                (Act::Finish, _) => finish(&order, &seen, &choices, &agreed, &cancelled).map(|asked| step(asked, Step::Finished)),
                 (Act::Renumber, Some(ready)) => renumber_args(&file, &ready.theirs, &this_computer()?).map(Step::Renumber),
                 (Act::Merge | Act::Renumber | Act::Allow | Act::Cancel, _) => Err(tr("Cancelled").into()),
             }
@@ -201,6 +211,11 @@ impl GitUi {
             Step::Pushed(Pushed::Done(remote)) => self.sync.result = Some(Ok((tr_fmt!("Pushed to {}", remote), None))),
             Step::Pushed(Pushed::Refused(said)) => self.sync.refused = Some(said),
             Step::TakenBack => self.sync.result = done(tr("The merge was taken back: the files are as before the pull")),
+            Step::Finished(Finished::Numbers(numbers)) => self.sync.conflicts.numbers = Some(numbers),
+            Step::Finished(Finished::Done(finished)) => {
+                self.sync.conflicts = ConflictsUi::default();
+                self.sync.result = Some(Ok((tr_fmt!("The merge is finished: the branch is at {}", finished.commit), finished.note)));
+            }
             Step::Renumber(args) => {
                 let renumbered = run_named(session, plugins, "renumber_working_copy", args);
                 self.sync.result = Some(renumbered.map(|_| (tr("This working copy has a new client number: commit the change, then pull again").to_string(), None)));
@@ -217,6 +232,7 @@ fn label(act: Act) -> &'static str {
         Act::Merge => tr("Merging"),
         Act::Push => tr("Pushing"),
         Act::TakeBack => tr("Taking the merge back"),
+        Act::Finish => tr("Finishing the merge"),
         Act::Renumber | Act::Allow | Act::Cancel => tr("Looking for a free client number"),
     }
 }
@@ -247,7 +263,7 @@ pub(super) fn part(found: &Found, st: &mut SyncUi, held: bool, idle: bool, ui: &
         return ask(question, true, ui).map(|yes| if yes { Act::Allow } else { Act::Cancel });
     }
     if found.status.under_way == Some(UnderWay::Merge) {
-        return stopped(found, held, idle, ui);
+        return stopped(found, &mut st.conflicts, held, idle, ui);
     }
     if let Some(ready) = &st.ready {
         return findings(ready, idle, ui);
@@ -271,7 +287,7 @@ fn two(text: &str, act: Act, idle: bool, ui: &mut egui::Ui) -> Option<Act> {
 }
 
 /// The merge that waits in the files.
-fn stopped(found: &Found, held: bool, idle: bool, ui: &mut egui::Ui) -> Option<Act> {
+fn stopped(found: &Found, st: &mut ConflictsUi, held: bool, idle: bool, ui: &mut egui::Ui) -> Option<Act> {
     let conflicts: Vec<&str> = found.status.files.iter().filter(|(_, change)| **change == FileChange::Conflict).map(|(path, _)| path.as_str()).collect();
     if !conflicts.is_empty() {
         ui.label(tr_fmt!("{} files have conflicts and keep the side of this branch for now:", conflicts.len()));
@@ -279,10 +295,14 @@ fn stopped(found: &Found, held: bool, idle: bool, ui: &mut egui::Ui) -> Option<A
     }
     // Not held: started outside this window, or before the project was opened.
     ui.label(if held {
-        tr("Take the merge back, or finish it with git. Until then your edits are kept and not written to the files")
+        tr("Take a side for each conflict and finish the merge, or take it back. Until then your edits are kept and not written to the files")
     } else {
-        tr("Take the merge back, or finish it with git. Your edits are written to the files as always: after an edit of a file of the merge it cannot be taken back here")
+        tr("Take a side for each conflict and finish the merge, or take it back. Your edits are written to the files as always: after an edit of a file of the merge neither can be done here")
     });
+    let finish = conflicts::part(found, st, idle, ui);
+    if finish.is_some() {
+        return finish;
+    }
     if !found.take_back {
         ui.colored_label(crate::style::warning(), changed_since());
         return None;

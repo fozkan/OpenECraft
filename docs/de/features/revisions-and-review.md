@@ -209,9 +209,17 @@ sonst auf diesem Computer (Credential Helper, SSH-Agent); nichts fragt in einem 
 Server, der nicht antwortet.
 
 Ein Merge mit Konflikten bleibt im Gang: Das Fenster listet die Dateien, die vorerst die Seite Ihres Zweigs behalten, und Ihre
-Änderungen werden aufbewahrt, aber nicht in die Dateien geschrieben. *Merge zurücknehmen* setzt die Dateien und den Zweig auf
-den Stand davor zurück; oder schließen Sie den Merge mit git ab, und Ihre Änderungen kommen in den nächsten Commit. Ein Merge, der
-außerhalb des Fensters gestartet wurde, hält nichts zurück. Bei einem geteilten Projekt geht der Pull genauso; hat ein
+Änderungen werden aufbewahrt, aber nicht in die Dateien geschrieben. Für jeden Wert, den beide
+Seiten geändert haben, zeigt es das Objekt, die Eigenschaft, den Wert davor und die beider Zweige: Wählen Sie jeweils eine Seite,
+dann schreibt *Merge abschließen* die Dateien, prüft das Projekt und macht den Commit. Was nur eine Seite geändert hat, wird ohne
+Frage zusammengeführt. Bei einer Seite oder einem Objekt, das der eine Zweig gelöscht und der andere geändert hat, wählen Sie, ob es
+bleibt: Seine Eigenschaftswerte, die Daten seines Betriebsmittels und seine Struktur kommen mit ihm zurück. Haben beide Seiten ein Kennzeichen oder eine Nummer verschiedenen Objekten gegeben, zeigt das Fenster zuerst, was
+daraus wird oder warum es bleibt. Eine Datei, die nicht zum Projekt gehört, bleibt git überlassen (`git add`) und muss zuerst gelöst
+werden; die gewählten Seiten bleiben. Ein Hook, der den Commit ablehnt, ändert nichts, und Ihre Wahl bleibt. *Merge zurücknehmen* setzt die Dateien und den Zweig
+auf den Stand davor zurück, auch nach einer Wahl; oder schließen Sie den Merge mit git ab, und Ihre Änderungen kommen in den nächsten
+Commit. Auch ein Projekt, das Sie während eines Merge öffnen, hält Ihre Änderungen zurück; eines mit Konfliktmarken von git in den Dateien
+lässt sich aber nicht öffnen: Nehmen Sie diesen Merge mit `git merge --abort` zurück. Ein Merge, der außerhalb des Fensters gestartet
+wurde, während das Projekt offen ist, hält nichts zurück. Ein Rebase oder Cherry-Pick bleibt git überlassen. Bei einem geteilten Projekt geht der Pull genauso; hat ein
 anderes Programm den Projektordner geöffnet, machen Sie den Pull dort. Ein Pull, der Dateien eines anderen im Editor
 geöffneten Projekts ändert, wird abgelehnt: Schließen Sie zuerst dieses Projekt.
 

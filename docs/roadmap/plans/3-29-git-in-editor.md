@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 6 and the pictures of PR 9 are built. PR 7, PR 8 and the rest of PR 9 are open.
+**State:** PR 1 to PR 7 and the pictures of PR 9 are built. PR 8 and the rest of PR 9 are open.
 
 ## Goal and done-when
 
@@ -207,7 +207,7 @@ As built:
   and is stopped after ten minutes only: halfway it would leave files of both states.
 - `fold_journal`, which the hook `pre-commit` calls, does not refuse the commit of a merge for changes that wait in the
   journal: the session writes them only after that commit. It names them, and they go with the next commit.
-- For a merge started in a terminal, or before the project was opened, the session holds nothing, and the pane says so.
+- For a merge started in a terminal while the project is open the session holds nothing, and the pane says so.
 - A merge that is cancelled is taken back at once, also halfway through its files. A window that closes waits ten seconds for
   a merge, then cancels it.
 - *Give this working copy a new number* runs `renumber_working_copy` as one step that can be undone, with the arguments
@@ -268,6 +268,35 @@ As built, the work tree of an agent:
 `merge::analysis`, and the user takes a side per property. This needs choices per value in `merge_files`, which 3.12
 has per file only. Finishing writes the files, checks them and commits the merge; aborting is one click. Test: one page with
 a conflict in one property and an edit on each side keeps all three results.
+As built:
+
+- `storage::merge::resolve` merges the unmerged files again from their three sides, with a side per file and place
+  (`merge/choices.rs`); without choices it does what the merge driver does. So the marks git wrote into a file and a missing
+  driver do not matter. A page and its drawing are one conflict when one side deleted the page. A file of records that one side
+  emptied, and git so deleted, is merged record by record.
+- An object or page that stays although one side deleted it gets back what that deletion took from files git merges without a
+  conflict (`merge::bring_back`): its property values, the data and the name of its device, its rows of the structure and its
+  place among the pages. What the deleting side still has and changed on purpose stays as that side has it.
+- `openecraft_git::conflicts` reads the sides from the index and the two commits. Every conflict needs a choice of the user:
+  nothing has a side beforehand, and nothing is offered for all at once. The choices stay for the conflicts of the same merge
+  that did not change, as after a `git add` of another file. The values of a deleted page include its drawing, and values that
+  begin alike are shown from the first line that differs.
+- `finish` builds the merge in an index of its own, checks that tree as a commit of the pane is checked (PR 4), writes the
+  files last and commits with `git commit`. After an error, a hook that refuses or *Cancel* the files are put back, so the choices
+  stay and the merge can still be taken back; one file that cannot be put back keeps no other from it. A file that is not as git left it is never written over.
+- The question of `foreign` comes first, as elsewhere. The commit runs the hooks the user allowed.
+- Tags and wire numbers both sides gave to different objects are given again on the incoming side as `merge_renumber` does
+  it (`merge_check::give_again`, now shared). The pane shows the new values and those that stay, with the reason, before anything
+  is written. The history has no line for them: a later merge takes them for typed.
+- A file that is not of the project, its history, its snapshots and embedded files are left to git and block finishing, as does
+  a file the driver refuses (a newer format, a client number taken twice, JSON that does not parse on a side).
+- A project folder or split project opened during a merge holds its writes until `MERGE_HEAD` is gone, and says so; a single
+  project file is saved as ever. `MERGE_HEAD` is looked up without
+  running git (`store::merge_under_way`).
+- The merge is no undo step: the session reads it as changes of another program. Edits made while it waited are made again on it
+  and can be undone. The commit itself is undone with git.
+- A rebase, cherry-pick or revert and a merge of more than two commits are not offered.
+- The part of the pane is in `app/git_ui/sync/conflicts.rs`.
 
 **PR 8 (M). Clone and pull requests.** Clone from an address into a new folder and open its project; a pull request with
 title, text and base branch, its checks and the page pictures of the workflow. Tests with a stand-in for `gh` that
@@ -323,20 +352,25 @@ Left of PR 9:
   extension of git LFS changed them.
 - The check before a pull covers the project of the pane. Other projects in the same repository are merged without one, and an
   open one takes their files as changed by another program.
+- What a deletion took from other files comes back only for sides of today's file layout; an older one holds the property values
+  in its index. A cable or an item of a layout space deleted by itself is an object of its own and stays deleted.
 - git before 2.33 does not note what a merge left (`AUTO_MERGE`): *Take the merge back* is not offered there.
 - Branches without a common commit are not merged: git's message is shown.
 - A switch looks after the project of the pane. Other open projects of the same repository take their files as changed by another
   program, and a switch made in a terminal is taken that way too.
 - The project branches of 3.12 (`branches/`) are not in git and stay beside the files on every git branch.
 - In a partial clone a branch whose files were never fetched is not switched to: nothing is fetched to look at it first.
+- A project whose files hold conflict marks of git does not open, so its merge cannot be finished in the pane: without the merge
+  driver only, in a merge started in a terminal.
+- A conflict names the property by its place in the files, in English. A list without ids and a record deleted on one side
+  are chosen as a whole.
+- Choices are kept as long as the project is open in the window, not when it is closed.
 - The pane starts no agent: the folder is given to its MCP server by hand. An agent has no command for work trees.
 - The new work tree of a submodule lies beside the submodule, so the repository around it shows it as a file not committed.
 - Where the git folder was put elsewhere (`git init --separate-git-dir`), git does not tell a linked work tree where the main one
   is: it is not listed there, and a new one lies beside the linked one.
 - A work tree whose folder was deleted by hand keeps its number until `git worktree prune`.
 - Two clones on one computer still share a client number.
-- Until PR 7 a conflict is resolved with git or the merge is taken back. A project closed and opened again during such a merge is
-  written as usual.
 - The page pictures compare committed states only, not the changes in the folder: `changed_pages` does that.
 - A picture on a page that a commit has only as a pointer of git LFS, and whose content is not on this computer, is missing
   in its page picture.

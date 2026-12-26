@@ -283,6 +283,7 @@ Field cables	Feldkabel	Câbles de terrain	Cables de campo
 Field wiring	Feldverdrahtung	Câblage de terrain	Cableado de campo
 File	Datei	Fichier	Archivo
 Files	Dateien	Fichiers	Archivos
+Files are left that are not merged here: resolve them with git first	Es bleiben Dateien, die hier nicht zusammengeführt werden: Lösen Sie sie zuerst mit git	Il reste des fichiers qui ne sont pas fusionnés ici : résolvez-les d'abord avec git	Quedan archivos que no se fusionan aquí: resuélvalos primero con git
 Fill level	Füllgrad	Taux de remplissage	Grado de llenado
 Filter	Filter	Filtre	Filtro
 Filter circuits…	Stromkreise filtern…	Filtrer les circuits…	Filtrar circuitos…

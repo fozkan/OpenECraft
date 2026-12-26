@@ -200,3 +200,49 @@ fn the_files_of_a_split_project_are_compared_with_the_open_one() {
     write(&prj);
     assert!(!s.files_as_left(&index, false).unwrap());
 }
+
+/// The Git pane finishes a merge with conflicts: a tag both sides gave automatically is shown, then given again.
+#[test]
+fn a_merge_finished_with_a_side_per_value_gives_a_tag_again_that_was_shown() {
+    use openecraft_git::conflicts::{finish, read, Finished};
+    use openecraft_git::foreign::{foreign, Answers};
+    use openecraft_git::sync::{Asked, Order};
+    let Some(repo) = Repo::new("merge-finish-numbers") else { return };
+    let describe = |s: &mut Session, text: &str| {
+        s.edit_typed("describe", |prj| {
+            let mut next = prj.clone();
+            next.pages.iter_mut().take(1).for_each(|pg| pg.description = text.into());
+            Ok((next, ()))
+        })
+        .unwrap();
+    };
+    repo.branch("a", 1, |s| {
+        place(s, 0, 300.0, None);
+        describe(s, "Ours");
+    });
+    repo.branch("b", 2, |s| {
+        place(s, 1, 300.0, None);
+        describe(s, "Theirs");
+    });
+    repo.git(&["checkout", "-q", "a"]);
+    // Without the driver git leaves its marks in every file both sides changed.
+    assert!(git(&repo.dir, &["-c", "merge.openecraft.driver=false", "merge", "-q", "b"], None).is_err());
+    let dir = repo.dir.join("P");
+    let seen = read(&dir, "P.oecproj").unwrap().unwrap();
+    assert!(!seen.is_blocked(), "{seen:?}");
+    let choices = seen.items.iter().map(|item| (item.key(), openecraft_core::storage::merge::Side::Theirs)).collect();
+    let mut answers = Answers::new();
+    foreign(&dir, None).unwrap().allow(&mut answers);
+    let order = Order { dir: &dir, entry: "P.oecproj", program: None, answers: &answers };
+    let head = repo.git(&["rev-parse", "HEAD"]);
+    let Asked::Done(Finished::Numbers(numbers)) = finish(&order, &seen, &choices, &[], &|| false).unwrap() else { panic!("a number to agree to") };
+    assert!(numbers.len() == 1 && numbers[0].why.is_none() && numbers[0].text.contains("-K5") && numbers[0].text.contains("-K6"), "{numbers:?}");
+    assert!(repo.git(&["rev-parse", "HEAD"]) == head && read(&dir, "P.oecproj").unwrap().as_ref() == Some(&seen), "nothing changed");
+    let Asked::Done(Finished::Done(done)) = finish(&order, &seen, &choices, &numbers, &|| false).unwrap() else { panic!("agreed") };
+    assert_eq!((done.note, repo.git(&["status", "--porcelain"])), (None, String::new()));
+    let mut s = session();
+    s.open(&repo.manifest.display().to_string()).unwrap();
+    assert_eq!(tags(&s), APART);
+    assert_eq!(s.project().unwrap().pages[0].description, "Theirs");
+    assert_eq!(run(&mut s, "merge_renumber", json!({})).unwrap()["changed"], json!([]));
+}

@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 /// A pane on a committed project whose upstream branch is in a bare repository on disk; the merge driver fails, so that a
 /// file both sides changed is a conflict.
-fn pane(tag: &str) -> Option<Pane> {
+pub(super) fn pane(tag: &str) -> Option<Pane> {
     let mut p = Pane::new(tag);
     if !p.commit() {
         return None;
@@ -25,7 +25,7 @@ fn pane(tag: &str) -> Option<Pane> {
     Some(p)
 }
 
-fn git_in(dir: &Path, args: &[&str]) -> String {
+pub(super) fn git_in(dir: &Path, args: &[&str]) -> String {
     String::from_utf8(openecraft_git::git(dir, args, None).unwrap()).unwrap().trim().to_string()
 }
 
@@ -34,24 +34,24 @@ fn allow(p: &mut Pane) {
     openecraft_git::foreign::foreign(&p.folder(), program.as_ref()).unwrap().allow(&mut p.st.answers);
 }
 
-fn describe(p: &mut Pane, page: usize, text: &str) {
+pub(super) fn describe(p: &mut Pane, page: usize, text: &str) {
     p.edit(|prj: &mut Project| prj.pages[page].description = text.into());
 }
 
 /// The project in the files of the folder.
-fn files(p: &Pane) -> Project {
+pub(super) fn files(p: &Pane) -> Project {
     ProjectFolder::open(Path::new(p.s.file_name.as_deref().unwrap())).unwrap().load().unwrap().project
 }
 
 /// Commits what the pane's project is now, without the pane.
-fn commit(p: &mut Pane, message: &str) {
+pub(super) fn commit(p: &mut Pane, message: &str) {
     p.s.fold_committed();
     p.git(&["add", "-A"]);
     p.git(&["commit", "-q", "-m", message]);
 }
 
 /// A colleague changes the project in a clone of the shared repository and pushes it.
-fn colleague(p: &Pane, change: impl Fn(&mut Project)) -> PathBuf {
+pub(super) fn colleague(p: &Pane, change: impl Fn(&mut Project)) -> PathBuf {
     let dir = p.folder().parent().unwrap().join("colleague");
     if !dir.exists() {
         git_in(&p.folder(), &["clone", "-q", "--branch", "start", "--", "../shared.git", "../colleague"]);
@@ -71,7 +71,7 @@ fn colleague(p: &Pane, change: impl Fn(&mut Project)) -> PathBuf {
 }
 
 /// A frame of the editor: the session takes what git changed.
-fn frame(p: &mut Pane) {
+pub(super) fn frame(p: &mut Pane) {
     p.s.serve_clients(true);
     p.draw();
 }
@@ -193,7 +193,7 @@ fn a_merge_started_elsewhere_does_not_promise_to_hold_the_edits_back() {
     p.git(&["fetch", "-q", "origin"]);
     assert!(openecraft_git::git(&p.folder(), &["merge", "-q", "origin/start"], None).is_err());
     p.click("Refresh");
-    assert!(p.shows("Take the merge back, or finish it with git. Your edits are written to the files as always: after an edit of a file of the merge it cannot be taken back here"));
+    assert!(p.shows("Take a side for each conflict and finish the merge, or take it back. Your edits are written to the files as always: after an edit of a file of the merge neither can be done here"));
     describe(&mut p, 2, "Meanwhile");
     p.s.fold_now();
     assert_eq!(files(&p).pages[2].description, "Meanwhile");

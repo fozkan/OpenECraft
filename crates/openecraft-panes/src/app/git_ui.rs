@@ -119,6 +119,8 @@ struct Found {
     trees: Vec<Tree>,
     /// The merge under way can be taken back.
     take_back: bool,
+    /// What the merge under way left to decide.
+    conflicts: Option<Result<openecraft_git::conflicts::Conflicts, String>>,
 }
 
 /// A line of the list.
@@ -176,6 +178,9 @@ fn read(file: &Path, program: Option<&Program>, answers: &Answers) -> State {
         found.branches = openecraft_git::branches::branches(&dir, &found.remotes.names)?;
         found.trees = openecraft_git::worktrees::trees(&dir)?;
         found.take_back = found.status.under_way == Some(UnderWay::Merge) && can_take_back(&dir)?;
+        if found.status.under_way == Some(UnderWay::Merge) {
+            found.conflicts = openecraft_git::conflicts::read(&dir, &entry).transpose();
+        }
         found.set_up = program.map_or(Ok(false), |program| is_set_up(&dir, program))?;
         Ok(State::Found(Box::new(found)))
     });
@@ -183,7 +188,7 @@ fn read(file: &Path, program: Option<&Program>, answers: &Answers) -> State {
 }
 
 fn found(dir: &Path, entry: &str, status: Status) -> Found {
-    let mut found = Found { entry: entry.to_string(), status, in_commit: false, others: BTreeSet::new(), set_up: false, notes: Vec::new(), error: None, lines: Vec::new(), remotes: Remotes::default(), branches: Vec::new(), trees: Vec::new(), take_back: false };
+    let mut found = Found { entry: entry.to_string(), status, in_commit: false, others: BTreeSet::new(), set_up: false, notes: Vec::new(), error: None, lines: Vec::new(), remotes: Remotes::default(), branches: Vec::new(), trees: Vec::new(), take_back: false, conflicts: None };
     let (mut named, mut moved_from) = (false, None);
     // Without a changed file of the project there is nothing to read.
     if found.status.files.keys().any(|path| of_project(entry, path)) {

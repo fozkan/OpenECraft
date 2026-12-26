@@ -6212,6 +6212,59 @@ fn a_merge_that_waits_for_the_user_holds_the_files() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A project opened while a merge waits is written only after it, also with changes the journal kept from before.
+#[test]
+fn a_project_opened_during_a_merge_holds_the_files() {
+    let (dir, manifest) = project_folder("merge-reopened");
+    let git = dir.join("worktrees");
+    std::fs::create_dir_all(&git).unwrap();
+    std::fs::write(dir.join(".git"), "gitdir: worktrees\n").unwrap();
+    let head = git.join("MERGE_HEAD");
+    std::fs::write(&head, "1").unwrap();
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    assert!(s.files_held() && s.take_notes().iter().any(|note| note.contains("A merge of git waits")));
+    rename_page(&mut s, 0, "During");
+    frame(&mut s, &clock, 60_000);
+    assert_ne!(stored_page_name(&manifest, 0), "During");
+    drop(s);
+    // Once more, now with a journal to replay.
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    assert!(s.files_held() && s.prj.pages[0].name == "During");
+    rename_page(&mut s, 2, "Later");
+    frame(&mut s, &clock, 60_000);
+    assert_ne!(stored_page_name(&manifest, 0), "During");
+    // git finishes the merge with changes of its own.
+    let hold = s.hold_for_merge().unwrap();
+    elsewhere(&manifest, |p| p.pages[1].description = "Theirs".into());
+    std::fs::remove_file(&head).unwrap();
+    drop(hold);
+    frame(&mut s, &clock, 2_000);
+    let files = peeked(&manifest);
+    assert_eq!((files.pages[0].name.as_str(), files.pages[1].description.as_str(), files.pages[2].name.as_str()), ("During", "Theirs", "Later"));
+    assert!(!s.files_held() && !s.dirty() && journaled(&manifest).is_empty());
+    s.undo();
+    assert!(s.prj.pages[2].name != "Later" && s.prj.pages[1].description == "Theirs", "only the edit made here is undone");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A single file has no journal to keep the edits in and no part in the merge: it is saved as ever.
+#[test]
+fn a_single_file_in_a_repository_with_a_merge_is_not_held() {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-merge-single-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join(".git")).unwrap();
+    std::fs::write(dir.join(".git/MERGE_HEAD"), "1").unwrap();
+    let file = dir.join("plant.oec");
+    std::fs::write(&file, demo_project().to_json()).unwrap();
+    assert!(openecraft_core::store::merge_under_way(&file).is_some());
+    let mut s = Session::new(Project::default(), None);
+    s.replace(demo_project(), Some(file.display().to_string()), None);
+    assert!(!s.files_held() && s.take_notes().is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn a_split_project_is_read_again_after_a_merge_and_keeps_its_edits() {
     use openecraft_core::store::split_folder as folder;

@@ -1009,6 +1009,7 @@ impl Session {
             self.replayed.retain(|name| !replayed.segments.contains(name));
             self.replayed.extend(replayed.segments);
         }
+        self.hold_for_open_merge();
         self.replaced = true;
         self.cache_rev = None;
         self.results = Default::default();
@@ -1433,6 +1434,7 @@ impl Session {
         self.stored = Some(Arc::new(base));
         let folder = self.file_name.as_deref().map(std::path::PathBuf::from).filter(|f| layout::is_manifest(f));
         self.attach_journal(folder);
+        self.hold_for_open_merge();
     }
 
     /// The project was attached to its file anew: the commits of another folder before
@@ -1880,6 +1882,22 @@ impl Session {
         self.held = Arc::downgrade(&alive);
         let signals = self.merging.as_ref().map(|merging| merging.signals.clone()).unwrap_or_default();
         Ok(MergeHold { signals, _alive: alive })
+    }
+
+    /// A project opened while a merge of git waits in its folder: nothing is written into the files until it is finished
+    /// or taken back, as when the session was there when it stopped ([`Session::hold_for_merge`]).
+    fn hold_for_open_merge(&mut self) {
+        if self.fs.is_some() || self.guest.is_some() || self.unhosted.is_some() {
+            return;
+        }
+        // Only what the Git pane works on: a single file keeps no journal, and is saved as ever.
+        let file = self.file_name.as_deref().map(std::path::Path::new).filter(|file| layout::is_manifest(file) || openecraft_core::store::is_split_index(file));
+        let Some(head) = file.and_then(openecraft_core::store::merge_under_way) else { return };
+        // Without what a journal replayed: the files lack that.
+        let base = self.stored.clone().unwrap_or_else(|| Arc::new(self.history.committed().clone()));
+        let signals = Signals { until: Mutex::new(Some(head)), ..Signals::default() };
+        self.merging = Some(Merging { base, switch: false, signals: Arc::new(signals) });
+        self.replay_notes.push(openecraft_i18n::tr("A merge of git waits in the folder of the project: finish it or take it back in the Git pane. Your changes are kept and written afterwards").into());
     }
 
     /// Whether a job writes the files of the folder ([`Session::hold_files`]), a merge of git waits in them, or they are

@@ -452,21 +452,23 @@ pub fn can_take_back(dir: &Path) -> Result<bool, String> {
         if git_status(dir, &["rev-parse", "-q", "--verify", "AUTO_MERGE^{tree}"])?.0 != 0 {
             return Ok(false);
         }
-        // git writes the index after such a comparison, whatever it is told, and runs a hook for it that the merge can have
-        // brought: it gets a copy that is locked.
-        let scratch = Scratch::new(dir)?;
-        let index = scratch.file("");
-        std::fs::copy(git_path(dir, "index")?, &index).and_then(|_| std::fs::write(scratch.file(".lock"), "")).map_err(|e| cannot_write(&index, &e))?;
-        let names = |of: &[&str]| -> Result<BTreeSet<Vec<u8>>, String> {
-            let args = [&["--no-optional-locks", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "--no-ext-diff", "--no-textconv"][..], of, &["--"]].concat();
-            let said = git_command(dir, &args).env("GIT_INDEX_FILE", &index).output().map_err(|e| tr_fmt!("Cannot run git: {}", io_error(&e)))?;
-            if !said.status.success() {
-                return Err(tr_fmt!("git {} failed: {}", "diff", String::from_utf8_lossy(&said.stderr).trim()));
-            }
-            Ok(said.stdout.split(|b| *b == 0).filter(|name| !name.is_empty()).map(<[u8]>::to_vec).collect())
-        };
-        Ok(names(&["AUTO_MERGE"])?.is_disjoint(&names(&["--cached", "HEAD"])?))
+        Ok(differing(dir, &["AUTO_MERGE"])?.is_disjoint(&differing(dir, &["--cached", "HEAD"])?))
     })
+}
+
+/// The files, from the top of the repository, that `git diff` lists for `of`.
+pub(crate) fn differing(dir: &Path, of: &[&str]) -> Result<BTreeSet<String>, String> {
+    // git writes the index after such a comparison, whatever it is told, and runs a hook for it that the merge can have
+    // brought: it gets a copy that is locked.
+    let scratch = Scratch::new(dir)?;
+    let index = scratch.file("");
+    std::fs::copy(git_path(dir, "index")?, &index).and_then(|_| std::fs::write(scratch.file(".lock"), "")).map_err(|e| cannot_write(&index, &e))?;
+    let args = [&["--no-optional-locks", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "--no-ext-diff", "--no-textconv"][..], of, &["--"]].concat();
+    let said = git_command(dir, &args).env("GIT_INDEX_FILE", &index).output().map_err(|e| tr_fmt!("Cannot run git: {}", io_error(&e)))?;
+    if !said.status.success() {
+        return Err(tr_fmt!("git {} failed: {}", "diff", String::from_utf8_lossy(&said.stderr).trim()));
+    }
+    Ok(String::from_utf8_lossy(&said.stdout).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect())
 }
 
 /// Takes the merge under way back: the files and the branch are as before it.

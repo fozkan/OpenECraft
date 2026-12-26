@@ -4,6 +4,7 @@
 
 use crate::repo::{commit_of, files_at, folder_files, git, half_merged, merge_bases, merging, project_at};
 use openecraft_core::fsys::{self, FileSystem};
+use openecraft_core::merge_check::values::{self, Again, Incoming, State};
 use openecraft_core::merge_check::{self, Clash};
 use openecraft_core::model::names::Texts;
 use openecraft_core::model::Project;
@@ -108,6 +109,47 @@ fn unreadable(side: Side, files: &Files, entry: &str, error: &str, refused: &[&s
     broken.into_iter().filter(|(file, _)| !refused.contains(&file.as_str())).map(finding).collect()
 }
 
+/// The values both sides gave to different objects, after a merge ([`give_again`]).
+pub struct GivenAgain {
+    pub tags: Vec<Again>,
+    pub wires: Vec<Again>,
+    /// The clashes that stay, as [`finding`] and [`number`] give them, each with its `reason`.
+    pub left: Vec<Value>,
+}
+
+/// Gives the tags and wire numbers that both sides gave to different objects again on the incoming side of the merged project
+/// `next`, where that side gave them automatically. `files`: those of the manifest or index `entry` it was read from,
+/// without the history; `projects`: ours and theirs.
+pub fn give_again(next: &mut Project, entry: &str, files: &Files, of: &Sides, projects: [&Project; 2]) -> Result<GivenAgain, String> {
+    let left = |mut finding: Value, reason: &str| {
+        finding["reason"] = reason.into();
+        finding
+    };
+    let [ours_project, theirs_project] = projects;
+    let maps = projects.map(names);
+    let (mut incoming, mut open, mut kept) = (Vec::new(), Vec::new(), Vec::new());
+    for found in analyse(&of.base, &of.ours, &of.theirs) {
+        let Found::Tag { kind, tag, ours, theirs } = &found.kind else { continue };
+        let listed = finding(&found, &maps, |tag| of.marks.each_ref().map(|side| side.contains(tag)));
+        match values::state(files, *kind, tag, ours, theirs) {
+            State::Settled => {}
+            State::Joined => kept.push(left(listed, tr("Only one of the objects is left: the project was saved after the merge, which joined them, or one was deleted"))),
+            State::Open if !of.marks[1].contains(tag) => kept.push(left(listed, tr("The incoming side typed it"))),
+            State::Open => {
+                incoming.extend(theirs.iter().map(|id| Incoming { kind: *kind, id: *id, tag: tag.clone() }));
+                open.push((theirs.clone(), listed));
+            }
+        }
+    }
+    let tags = values::tags_again(next, entry, files, projects, &incoming)?;
+    let fixed = tr("It is on a released or protected page, or one of the two objects is protected");
+    kept.extend(open.into_iter().filter(|(ids, _)| !ids.iter().all(|id| tags.iter().any(|t| t.id == *id))).map(|(_, listed)| left(listed, fixed)));
+    let wires = values::wires_again(next, ours_project, theirs_project)?;
+    kept.extend(merge_check::wires(next, ours_project, theirs_project).iter().map(|c| left(number("wire_number", &c.clash, Some(c.automatic), &maps), if c.automatic[1] { fixed } else { tr("The incoming side typed it") })));
+    kept.extend(merge_check::pages(next, ours_project, theirs_project).iter().map(|c| left(number("page_number", c, None, &maps), tr("Nothing tells whether a page number was given automatically: rename one of the pages"))));
+    Ok(GivenAgain { tags, wires, left: kept })
+}
+
 /// Takes the files of the history out of `files` and reads their segments.
 pub fn take_history(files: &mut Files) -> Result<Vec<Segment>, String> {
     let memory = fsys::MemoryFs::shared();
@@ -199,7 +241,7 @@ fn sides(out: &mut Value, ids: [&Vec<u64>; 2], automatic: Option<[bool; 2]>, nam
 
 /// The name of the innermost object the place of a file is in, on the first side that has it: the records of the place
 /// (`symbols[12]`, the `0.12` a group file starts with, the object of a property row), else the one the file is named by.
-fn object_at(file: &str, place: &str, names: &[Names]) -> Option<String> {
+pub(crate) fn object_at(file: &str, place: &str, names: &[Names]) -> Option<String> {
     let id = |text: &str| text.parse::<u64>().ok().or_else(|| parse_id_key(text)).or_else(|| text.strip_prefix("row:")?.split('.').next()?.parse().ok());
     let mut keys: Vec<&str> = place.split('[').skip(1).filter_map(|rest| rest.split(']').next()).collect();
     keys.reverse();

@@ -562,6 +562,26 @@ pub fn read_files(entry: &str, files: &BTreeMap<String, Vec<u8>>) -> Result<Proj
     }
 }
 
+/// What a save of `prj` changes in the files `files` of the project of `entry` ([`read_files`]): the content by path; none:
+/// the file goes.
+pub fn saved_over(entry: &str, files: &Files, prj: &Project) -> Result<BTreeMap<String, Option<Vec<u8>>>, String> {
+    let (fs, root) = (in_memory(files)?, Path::new(MEMORY));
+    let path = root.join(entry);
+    if is_manifest(&path) {
+        ProjectFolder::open_in(&fs, &path)?.detached().save(prj)?;
+    } else {
+        let mut tracked = Some(storage::folder::track_in(&*fs, &path)?);
+        storage::folder::save_tracked_in(&*fs, &path, prj, &mut tracked)?;
+    }
+    let mut now = Files::new();
+    for path in walk(&*fs, root) {
+        now.insert(rel_path(root, &path), fs.read(&path).map_err(|e| cannot_read(&path, &e))?);
+    }
+    let gone = files.keys().filter(|rel| !now.contains_key(*rel)).map(|rel| (rel.clone(), None)).collect::<Vec<_>>();
+    let changed = now.into_iter().filter(|(rel, content)| files.get(rel) != Some(content) && !volatile(rel)).map(|(rel, content)| (rel, Some(content)));
+    Ok(changed.chain(gone).collect())
+}
+
 /// The folder of [`in_memory`].
 const MEMORY: &str = "/folder";
 

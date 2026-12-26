@@ -3078,6 +3078,18 @@ fn a_folder_is_read_from_its_files_as_a_commit_holds_them() {
     let files: BTreeMap<String, Vec<u8>> = walk(&*fsys::native(), root).into_iter().map(|path| (rel_path(root, &path), std::fs::read(&path).unwrap())).collect();
     let read = read_files("plant.oecp", &files).unwrap();
     assert_eq!(read.pages.len(), prj.pages.len());
+    // What a save changes in it, put over the files.
+    let mut next = read.clone();
+    next.pages[0].description = "Saved over".into();
+    let mut now = files.clone();
+    for (name, content) in saved_over("plant.oecp", &files, &next).unwrap() {
+        match content {
+            Some(content) => _ = now.insert(name, content),
+            None => _ = now.remove(&name),
+        }
+    }
+    let saved = read_files("plant.oecp", &now).unwrap();
+    assert_eq!((saved.pages[0].description.as_str(), saved.pages.len()), ("Saved over", prj.pages.len()));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
