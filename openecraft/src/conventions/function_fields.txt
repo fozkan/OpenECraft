@@ -12,6 +12,7 @@ crates/openecraft-api/src/builtin/plc.rs 1
 crates/openecraft-api/src/builtin/plugs.rs 2
 crates/openecraft-api/src/builtin/properties.rs 1
 crates/openecraft-api/src/builtin/terminals.rs 1
+crates/openecraft-core/src/collab/section_rights.rs 1
 crates/openecraft-core/src/cross_select.rs 1
 crates/openecraft-core/src/inspection.rs 1
 crates/openecraft-core/src/pinout.rs 2

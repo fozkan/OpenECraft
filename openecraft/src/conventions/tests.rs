@@ -735,7 +735,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("solidcraft", &["zip"]),
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "objectid", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
-    ("collab", &["error_kind", "inspection", "model", "options", "placements", "report_blocks", "review"]),
+    ("collab", &["engine", "error_kind", "inspection", "model", "ops", "options", "placements", "properties", "report_blocks", "review", "routing3d", "structure", "working_sections"]),
     ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
     ("storage", &["archive", "document", "error_kind", "format_lang", "fsys", "model", "objectid", "options", "parallel", "phases", "properties", "schema"]),
     ("store", &["archive", "changes", "engine", "error_kind", "fsys", "model", "parallel", "phases", "storage", "uuid", "working_copy", "zip"]),
@@ -2041,12 +2041,13 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 51] = [
+    const READERS: [(&str, &str); 52] = [
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
         ("crates/openecraft-canvas/src/editor.rs", "the page shown draws it faint"),
         ("crates/openecraft-core/src/collab.rs", "the locks and the merge of a page cover all it holds"),
+        ("crates/openecraft-core/src/collab/section_rights.rs", "the rights on a page cover all it holds"),
         ("crates/openecraft-core/src/compare.rs", "a page taken over keeps its switched-off content"),
         ("crates/openecraft-core/src/cross_select.rs", "the data of a device with a switched-off function stays"),
         ("crates/openecraft-core/src/forms.rs", "a form in use on a switched-off page is in use"),

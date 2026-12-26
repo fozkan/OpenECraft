@@ -1207,10 +1207,15 @@ pub fn allowed_faces(part: &crate::parts::Part) -> Vec<Face> {
 /// a face: its size from the part, sticking out of the face as far as the part data
 /// `Outside` says.
 pub fn new_accessory(prj: &mut Project, part: &str, face: Face, at: P) -> PanelItem {
+    PanelItem { id: prj.new_id(), ..accessory(prj, part, face, at) }
+}
+
+/// [`new_accessory`] without an id.
+pub fn accessory(prj: &Project, part: &str, face: Face, at: P) -> PanelItem {
     let pd = part_by_number(prj, part).map(std::borrow::Cow::into_owned);
     let [w, h, d] = pd.as_ref().and_then(|p| p.size()).unwrap_or([DEFAULT_DEVICE.0, DEFAULT_DEVICE.1, DEFAULT_DEVICE.2]);
     let outside = pd.as_ref().and_then(|p| tech_number(p, "Outside")).unwrap_or(0.0);
-    PanelItem { id: prj.new_id(), kind: ItemKind::Accessory, part: part.into(), x: snap(at.x), y: snap(at.y), w, h, d, z: -outside, face, ..Default::default() }
+    PanelItem { kind: ItemKind::Accessory, part: part.into(), x: snap(at.x), y: snap(at.y), w, h, d, z: -outside, face, ..Default::default() }
 }
 
 /// Places an accessory on a face of an enclosure; on the wall of a room a part with a

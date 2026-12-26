@@ -14,6 +14,7 @@ let adminTab = "overview";
 /// The scopes of the access settings (access.js): project names.
 const ACCESS = {
   help: () => [t("A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give."),
+    t("A grant on 'project/section' gives only the edit rights of the role, on the objects of that working section; the user needs a grant on the project to see it."),
     t("Managers of a project give rights on it themselves (Permissions on the project).")],
   closed: () => t("Sign-in needed to view"),
   scope: () => t("Project"),

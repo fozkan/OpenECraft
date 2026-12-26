@@ -148,7 +148,7 @@ impl Members {
 }
 
 /// The cable definitions, wires and connection definitions of a page that name a cable: id and tag.
-fn cables_of(p: &Page) -> impl Iterator<Item = (u64, &str)> {
+pub(crate) fn cables_of(p: &Page) -> impl Iterator<Item = (u64, &str)> {
     let defs = p.cable_defs.iter().map(|d| (d.id, d.cable.as_str()));
     defs.chain(p.wires.iter().map(|w| (w.id, w.cable.as_str()))).chain(p.conn_defs.iter().map(|d| (d.id, d.cable.as_str()))).filter(|(_, tag)| !tag.is_empty())
 }

@@ -178,12 +178,17 @@ fn without_gland(prj: &Project, k: usize, need: &[Need]) -> Vec<Need> {
     left
 }
 
+/// The parts of the catalog glands are added of.
+fn is_automatic(part: &crate::parts::Part) -> bool {
+    part.subgroup == "Cable gland" && part.number.starts_with("GEN.GLAND-M") && !part.number.ends_with("-MS")
+}
+
 /// The cable gland of the catalog for a cable of `diameter`: of polyamide, the smallest
 /// whose clamping range takes it (the largest for thicker cables).
 pub fn gland_for(prj: &Project, diameter: f32) -> Option<String> {
     let glands: Vec<(&str, (f32, f32))> = crate::parts::catalog()
         .iter()
-        .filter(|p| p.subgroup == "Cable gland" && p.number.starts_with("GEN.GLAND-M") && !p.number.ends_with("-MS"))
+        .filter(|p| is_automatic(p))
         .filter_map(|p| panel::clamping_range(prj, &p.number).map(|r| (p.number.as_str(), r)))
         .collect();
     let fitting = glands.iter().filter(|(_, (lo, hi))| diameter >= *lo && diameter <= *hi).min_by(|a, b| (a.1 .1 - a.1 .0).total_cmp(&(b.1 .1 - b.1 .0)));
@@ -219,6 +224,33 @@ pub fn put_into(prj: &mut Project, k: usize, part: &str, face: Face) -> Option<u
     let id = it.id;
     prj.layout.enclosures[k].items.push(it);
     Some(id)
+}
+
+/// The ids of the cable glands when they are all the layout `after` of `prj` adds to `before`: each one as [`put_into`]
+/// places it, behind what was in its enclosure. None for any other difference.
+pub fn only_added(prj: &Project, before: &panel::Layout, after: &panel::Layout) -> Option<Vec<u64>> {
+    let mut rest = after.clone();
+    if rest.enclosures.len() != before.enclosures.len() {
+        return None;
+    }
+    let mut added = Vec::new();
+    for (e, was) in rest.enclosures.iter_mut().zip(&before.enclosures) {
+        if e.items.len() < was.items.len() {
+            return None;
+        }
+        let new = e.items.split_off(was.items.len());
+        for it in new {
+            let placed = panel::PanelItem { id: it.id, ..panel::accessory(prj, &it.part, it.face, p(it.x, it.y)) };
+            let (w, h) = e.face_size(it.face);
+            let inside = it.x >= 0.0 && it.y >= 0.0 && it.x + it.w <= w && it.y + it.h <= h;
+            let face = matches!(it.face, Face::Bottom | Face::Roof | Face::Left | Face::Right | Face::Rear);
+            if e.is_room() || !face || !inside || placed != it || !crate::parts::catalog().iter().any(|part| part.number == it.part && is_automatic(part)) {
+                return None;
+            }
+            added.push(it.id);
+        }
+    }
+    rest.same(before).then_some(added)
 }
 
 /// After a change of the cables or of the schematic since `before` (with

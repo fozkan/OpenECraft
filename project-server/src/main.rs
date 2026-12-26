@@ -73,7 +73,7 @@ async fn main() {
         }
         log::info!("administrator {name} set");
     }
-    let access = match openecraft_auth::AccessFile::open(&args.access, Default::default()) {
+    let access = match routes::open_access(&args.access) {
         Ok(a) => a,
         Err(e) => {
             log::error!("cannot read the access settings: {e}");
