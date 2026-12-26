@@ -85,10 +85,10 @@ Where the code of each feature lives. [architecture.md](architecture.md) describ
 | `crates/openecraft-parts/src/ifc.rs` | IFC import of part models (small STEP physical file reader) |
 | `crates/openecraft-parts/src/bmecat.rs` | BMEcat catalog import with ETIM / eCl@ss features (small XML reader in `xml.rs`) |
 | `crates/openecraft-parts/src/bundled.rs` | Manufacturer catalogs shipped with OpenECraft (parts folders `catalogs/<id>/`, their files included by `build.rs`): installed by the parts server, used by the example projects |
-| `openecraft/src/app/engineering.rs`, `crates/openecraft-panes/src/app/engineering.rs` | Windows for macros and marking; panes of the terminal strips and the PLC overview |
+| `openecraft/src/app/engineering.rs`, `crates/openecraft-panes/src/app/engineering.rs` | Dialogs for macros and the marking window; panes of the macros, the terminal strips and the PLC overview |
 | `openecraft/src/app/revisions_ui.rs` | Revisions window with the approval workflow |
 | `openecraft/src/app/compare_ui.rs`, `openecraft/src/app/review_ui.rs`, `openecraft/src/app/requests_ui.rs` | Compare and checkpoints, review tab and tools, change requests |
-| `openecraft/src/app/symbol_editor.rs` / `crates/openecraft-panes/src/app/forms_ui.rs` | Symbol editor and forms (title block / report form) windows |
+| `crates/openecraft-panes/src/app/symbol_editor.rs` / `crates/openecraft-panes/src/app/forms_ui.rs` | Symbol editor and forms (title block / report form) windows |
 | `openecraft/src/app/harness_ui.rs` | Harness window |
 | `openecraft/src/app/languages_ui.rs` | Project languages window: dictionary, export per language |
 | `openecraft/src/app/process_ui.rs` | Hose properties and the fluid and process window (hoses, fluid netlist, device groups, electro-fluid links, PCT loops) |

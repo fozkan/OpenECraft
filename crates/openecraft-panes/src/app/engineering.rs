@@ -5,16 +5,18 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::macros::Macro;
+use crate::insert_center::{CatalogNode, Entry};
+use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::properties::PropDef;
 use openecraft_core::model::*;
 use openecraft_core::ops::Clip;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::marking::{self, Category, Column, Scheme};
-use openecraft_core::{plc, strips, symbols};
+use openecraft_core::{macro_boxes, plc, strips, symbols};
 use egui::{vec2, RichText};
 use std::collections::BTreeMap;
 
+pub mod representations;
 pub mod steps;
 use steps::{Open, Step};
 
@@ -48,8 +50,6 @@ pub struct EngineeringUi {
 
 pub enum MacroAction {
     Insert(usize),
-    Delete(usize),
-    DeleteVariant(usize, String),
     Export,
     Import,
     /// The outdated boxes of the macro given, of every macro without one.
@@ -57,6 +57,278 @@ pub enum MacroAction {
     GotoBox(usize, u64),
     SaveBox(steps::BoxAt),
     RemoveBox(steps::BoxAt),
+}
+
+/// What the window does after the Macros pane.
+#[derive(Default)]
+pub struct MacrosOut {
+    /// Asks for the name of a new macro: the whole page (`true`) or the selection.
+    pub save: Option<bool>,
+    pub action: Option<MacroAction>,
+    /// The macro of the library to take a further representation type into, and the type.
+    pub take: Option<(usize, &'static str)>,
+}
+
+/// A category of the macro list and the levels below it.
+fn macro_node(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, node: &CatalogNode, searching: bool, pick: &mut Option<String>) {
+    openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(&node.title).strong()).default_open(true).open(searching.then_some(true)), ("mcat", &node.prefix), |ui| {
+        for child in &node.children {
+            macro_node(ui, lib, selected, child, searching, pick);
+        }
+        for (_, e) in &node.items {
+            if let Entry::Macro(name) = e {
+                macro_row(ui, lib, selected, name, pick);
+            }
+        }
+    });
+}
+
+/// A macro of the macro list; a click selects it.
+fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name: &str, pick: &mut Option<String>) {
+    let Some(m) = lib.get(name) else { return };
+    let icon = if m.kind == MacroKind::Page { "🗋" } else { "☐" };
+    let sel = selected == Some(name);
+    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).clicked() {
+        *pick = Some(m.name.clone());
+    }
+}
+
+/// The Macros pane: the library with the macro selected in it, changed in place. `selection`: something is selected
+/// on the page. `source`: where a further representation type comes from.
+#[allow(clippy::too_many_lines)]
+pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut EngineeringUi, selection: bool, source: &representations::Source, ui: &mut egui::Ui) -> MacrosOut {
+    use openecraft_ui::ui_kit::{card, card_header, toolbar};
+    let mut out = MacrosOut::default();
+    let (mut delete, mut delete_variant) = (None, None);
+    let can_save_selection = selection && session.prj.pages[session.page].kind == PageKind::Schematic;
+    ui.scope(|ui| {
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut st.macro_filter).hint_text(tr("Filter…")).desired_width(160.0));
+                if ui.add_enabled_ui(can_save_selection, |ui| icons::text_button(ui, Icon::Save, tr("Save selection as macro…"))).inner.clicked() {
+                    out.save = Some(false);
+                }
+                if ui.button(tr("Save page as macro…")).clicked() {
+                    out.save = Some(true);
+                }
+                ui.menu_button(tr("Library"), |ui| {
+                    if ui.button(tr("Export macros (JSON)…")).clicked() {
+                        out.action = Some(MacroAction::Export);
+                    }
+                    if ui.button(tr("Import macros…")).clicked() {
+                        out.action = Some(MacroAction::Import);
+                    }
+                });
+                let boxes: Vec<(usize, u64, String, macro_boxes::State)> = macro_boxes::all(&session.prj)
+                    .into_iter()
+                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(lib, b)))
+                    .collect();
+                let at = |pi: usize, id: u64| steps::BoxAt { page: pi, page_id: session.prj.pages[pi].id, id };
+                let outdated = boxes.iter().filter(|b| b.3 == macro_boxes::State::Outdated).count();
+                ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
+                    if ui.add_enabled(outdated > 0, egui::Button::new(tr_fmt!("Update {} changed macros", outdated))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library")).clicked() {
+                        out.action = Some(MacroAction::UpdateBoxes(None));
+                        ui.close();
+                    }
+                    ui.separator();
+                    if boxes.is_empty() {
+                        ui.weak(tr("Window macros inserted from now on are recorded as macro boxes."));
+                    }
+                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                        for (pi, id, name, st) in &boxes {
+                            let page = &session.prj.pages[*pi].name;
+                            let (state, color) = match st {
+                                macro_boxes::State::Current => (tr("current"), ui.visuals().weak_text_color()),
+                                macro_boxes::State::Outdated => (tr("changed in the library"), crate::style::warning()),
+                                macro_boxes::State::Missing => (tr("not in the library"), crate::style::error()),
+                            };
+                            ui.horizontal(|ui| {
+                                if icons::button(ui, Icon::Next, tr("Show")).clicked() {
+                                    out.action = Some(MacroAction::GotoBox(*pi, *id));
+                                }
+                                ui.label(tr_fmt!("Page {}: {}", page, name));
+                                ui.colored_label(color, state);
+                                if *st == macro_boxes::State::Outdated && icons::button(ui, Icon::Download, tr("Update every placement of this macro")).clicked() {
+                                    out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
+                                }
+                                if icons::button(ui, Icon::Save, tr("Save the box content as the macro in the library")).clicked() {
+                                    out.action = Some(MacroAction::SaveBox(at(*pi, *id)));
+                                }
+                                if icons::button(ui, Icon::Close, tr("Remove the macro box (its items stay)")).clicked() {
+                                    out.action = Some(MacroAction::RemoveBox(at(*pi, *id)));
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        });
+        ui.add_space(6.0);
+        egui::Panel::left("macros_list_panel").resizable(true).default_size(240.0).size_range(160.0..=420.0).show(ui, |ui| {
+            card(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("macrolist").auto_shrink([false, false]).show(ui, |ui| {
+                    // The tree of the Insert center: category levels split at " / ", the same search.
+                    let search = crate::insert_center::InsertCenter { query: st.macro_filter.clone(), ..Default::default() };
+                    let tree = st.macro_tree.macros(lib, &search);
+                    let searching = !search.query.trim().is_empty();
+                    let mut pick = None;
+                    for node in &tree.children {
+                        macro_node(ui, lib, st.macro_sel.as_deref(), node, searching, &mut pick);
+                    }
+                    let loose: Vec<&str> = tree.items.iter().filter_map(|(_, e)| match e { Entry::Macro(n) => Some(n.as_str()), _ => None }).collect();
+                    if !loose.is_empty() {
+                        openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(tr("(no category)")).strong()).default_open(true), "mcat_none", |ui| {
+                            for name in loose {
+                                macro_row(ui, lib, st.macro_sel.as_deref(), name, &mut pick);
+                            }
+                        });
+                    }
+                    if lib.macros.is_empty() {
+                        ui.weak(tr("No macros yet. Select items in a schematic and save them as a macro."));
+                    }
+                    if let Some(name) = pick {
+                        st.macro_sel = Some(name);
+                        st.macro_values.clear();
+                        st.macro_variant.clear();
+                    }
+                });
+            });
+        });
+        egui::CentralPanel::default().show(ui, |ui| {
+            let Some(i) = st.macro_sel.as_ref().and_then(|n| lib.macros.iter().position(|m| &m.name == n)) else {
+                card(ui, |ui| {
+                    ui.weak(tr("Select a macro."));
+                });
+                return;
+            };
+            let values = &mut st.macro_values;
+            let variant = &mut st.macro_variant;
+            let m = &mut lib.macros[i];
+            if m.with_variant(variant).is_none() {
+                variant.clear();
+            }
+            let shown = m.with_variant(variant).unwrap_or_else(|| m.clone());
+            egui::ScrollArea::vertical().id_salt("macrodetail").auto_shrink([false, false]).show(ui, |ui| {
+                card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.heading(&m.name);
+                        ui.weak(if m.kind == MacroKind::Page { "page macro" } else { "window macro" });
+                    });
+                    egui::Grid::new("macroprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        ui.label(tr("Category"));
+                        ui.add(egui::TextEdit::singleline(&mut m.category).hint_text(tr("e.g. Motors / Star-delta")));
+                        ui.end_row();
+                        ui.label(tr("Description"));
+                        ui.text_edit_multiline(&mut m.description);
+                        ui.end_row();
+                        if m.kind == MacroKind::Page {
+                            ui.label(tr("Page description"));
+                            ui.text_edit_singleline(&mut m.page_description);
+                            ui.end_row();
+                        }
+                    });
+                    let names = m.variant_names();
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Variant"));
+                        egui::ComboBox::from_id_salt("mvariant").selected_text(shown.main_variant().to_string()).show_ui(ui, |ui| {
+                            for n in &names {
+                                if ui.selectable_label(shown.main_variant() == n, n).clicked() {
+                                    *variant = n.clone();
+                                }
+                            }
+                        });
+                        let own = shown.main_variant() == m.main_variant();
+                        if !own && icons::text_button(ui, Icon::Delete, tr("Delete variant")).clicked() {
+                            delete_variant = Some(shown.main_variant().to_string());
+                        }
+                        if names.len() == 1 {
+                            ui.weak(tr("Save a selection under this name with another variant to add one."));
+                        }
+                    });
+                    ui.weak(shown.summary());
+                    out.take = representations::card(ui, m, source).map(|key| (i, key));
+                });
+                ui.add_space(6.0);
+                card(ui, |ui| {
+                    clip_preview(ui, &session.prj, &shown.clip, vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
+                });
+                let placeholders = shown.placeholders();
+                if !placeholders.is_empty() {
+                    ui.add_space(6.0);
+                    card(ui, |ui| {
+                        card_header(ui, tr("Value sets"));
+                        let mut remove = None;
+                        egui::ScrollArea::horizontal().id_salt("valuesets_h").auto_shrink([false, true]).show(ui, |ui| {
+                            egui::Grid::new("valuesets").striped(true).num_columns(placeholders.len() + 2).show(ui, |ui| {
+                                ui.label(RichText::new(tr("Name")).strong());
+                                for ph in &placeholders {
+                                    ui.label(RichText::new(format!("{{{ph}}}")).strong());
+                                }
+                                ui.label("");
+                                ui.end_row();
+                                for (vi, vs) in m.value_sets.iter_mut().enumerate() {
+                                    ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
+                                    for ph in &placeholders {
+                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
+                                    }
+                                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                        remove = Some(vi);
+                                    }
+                                    ui.end_row();
+                                }
+                            });
+                        });
+                        if let Some(vi) = remove {
+                            m.value_sets.remove(vi);
+                        }
+                        if icons::text_button(ui, Icon::Plus, tr("Value set")).clicked() {
+                            let name = format!("Set {}", m.value_sets.len() + 1);
+                            m.value_sets.push(macros::ValueSet { name, values: values.clone() });
+                        }
+                    });
+                    ui.add_space(6.0);
+                    card(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            card_header(ui, tr("Insert with"));
+                            egui::ComboBox::from_id_salt("useset").selected_text(tr("value set…")).show_ui(ui, |ui| {
+                                for vs in &m.value_sets {
+                                    if ui.button(&vs.name).clicked() {
+                                        *values = vs.values.clone();
+                                    }
+                                }
+                            });
+                        });
+                        egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                            for ph in &placeholders {
+                                ui.label(format!("{{{ph}}}"));
+                                ui.text_edit_singleline(values.entry(ph.clone()).or_default());
+                                ui.end_row();
+                            }
+                        });
+                    });
+                }
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
+                    if ui.button(label).clicked() {
+                        out.action = Some(MacroAction::Insert(i));
+                    }
+                    if icons::text_button(ui, Icon::Delete, tr("Delete macro")).clicked() {
+                        delete = Some(i);
+                    }
+                });
+            });
+        });
+    });
+    if let (Some(name), Some(m)) = (delete_variant, st.macro_sel.as_ref().and_then(|n| lib.macros.iter_mut().find(|m| &m.name == n))) {
+        m.remove_variant(&name);
+        st.macro_variant.clear();
+    }
+    if let Some(i) = delete {
+        lib.macros.remove(i);
+        st.macro_sel = None;
+    }
+    out
 }
 
 /// Scaled drawing of a macro's items.

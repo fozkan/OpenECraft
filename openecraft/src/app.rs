@@ -1318,6 +1318,16 @@ impl App {
         self.post(ctx, Message { text: msg.into(), detail: String::new(), level: crate::style::Level::Warning });
     }
 
+    /// What a pane gives back: the messages of what was done, the errors of what was refused.
+    fn tell(&mut self, ctx: &egui::Context, told: impl IntoIterator<Item = Result<String, String>>) {
+        for t in told {
+            match t {
+                Ok(msg) => self.notify(ctx, msg),
+                Err(e) => self.notify_error(ctx, e),
+            }
+        }
+    }
+
     /// A message of something that failed.
     fn notify_error(&mut self, ctx: &egui::Context, msg: impl Into<String>) {
         self.post(ctx, Message { text: msg.into(), detail: String::new(), level: crate::style::Level::Error });

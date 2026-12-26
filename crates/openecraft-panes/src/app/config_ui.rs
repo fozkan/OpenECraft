@@ -6,8 +6,10 @@ use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::config::{self, ConfigOption, Configuration, Generated, Rule};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::macros::MacroLibrary;
-use openecraft_i18n::tr_fmt;
+use openecraft_core::macros::{MacroKind, MacroLibrary};
+use openecraft_i18n::{tr, tr_fmt};
+use openecraft_ui::icons::{self, Icon};
+use egui::RichText;
 use serde_json::json;
 
 #[derive(Default)]
@@ -75,4 +77,141 @@ pub fn generate_pages(session: &mut Session, lib: &MacroLibrary) -> Result<Gener
         Ok(())
     })?;
     Ok(out)
+}
+
+/// What the window does after the Configurator pane.
+#[derive(Default)]
+pub struct ConfigOut {
+    /// Messages of what was done, and why something was refused.
+    pub told: Vec<Result<String, String>>,
+    /// Generating ran: the selection on the page may be gone.
+    pub generated: bool,
+}
+
+/// The Configurator pane: what was typed becomes an open edit, a click a step of its own.
+#[allow(clippy::too_many_lines)]
+pub fn config_pane(session: &mut Session, plugins: &Plugins, lib: &MacroLibrary, ui: &mut egui::Ui) -> ConfigOut {
+    let mut out = ConfigOut::default();
+    let page_macros: Vec<(String, Vec<String>)> =
+        lib.macros.iter().filter(|m| m.kind == MacroKind::Page).map(|m| (m.name.clone(), m.variant_names())).collect();
+    let problems = config::problems(&session.prj.configuration, lib);
+    let generated = session.prj.pages.iter().filter(|p| p.generated).count();
+    let mut generate = false;
+    let mut steps = Vec::new();
+    let rules_on = plugins.command("add_rule").is_some() && plugins.command("delete_rule").is_some();
+    let mut cfg = session.prj.configuration.clone();
+    let shown = cfg.clone();
+    ui.scope(|ui| {
+        // With the plugin switched off the whole pane is read only: its commands and its steps are one function.
+        if !rules_on {
+            ui.disable();
+            ui.label(tr_fmt!("The plugin {} is switched off", tr("Configurator")));
+        }
+        egui::ScrollArea::vertical().id_salt("config_pane").auto_shrink([false, false]).show(ui, |ui| {
+            ui.weak(tr("Rules insert page macros when their condition holds. Generating replaces the pages generated before; option values fill {OPTION} placeholders."));
+            ui.add_space(4.0);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                openecraft_ui::ui_kit::card_header_with(ui, tr("Options"), |ui| {
+                    if icons::text_button(ui, Icon::Plus, tr("Option")).clicked() {
+                        steps.push(Step::AddOption);
+                    }
+                });
+                egui::ScrollArea::horizontal().id_salt("cfgoptions_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("cfgoptions").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Name"), tr("Choices (separated by commas)"), tr("Value"), ""] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for (i, o) in cfg.options.iter_mut().enumerate() {
+                            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.name, 110.0));
+                            let mut choices = o.choices.join(", ");
+                            if ui.add(openecraft_ui::ui_kit::text_field(ui, &mut choices, 220.0)).changed() {
+                                o.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+                            }
+                            if o.choices.is_empty() {
+                                ui.add(openecraft_ui::ui_kit::text_field(ui, &mut o.value, 120.0));
+                            } else {
+                                egui::ComboBox::from_id_salt(("cfgval", i)).selected_text(o.value.clone()).show_ui(ui, |ui| {
+                                    for c in &o.choices {
+                                        ui.selectable_value(&mut o.value, c.clone(), c);
+                                    }
+                                });
+                            }
+                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                steps.push(Step::RemoveOption(i, shown.options[i].name.clone()));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+            ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                openecraft_ui::ui_kit::card_header_with(ui, tr("Rules"), |ui| {
+                    if ui.add_enabled_ui(!page_macros.is_empty(), |ui| icons::text_button(ui, Icon::Plus, tr("Rule"))).inner.clicked() {
+                        steps.push(Step::AddRule(page_macros[0].0.clone()));
+                    }
+                });
+                if page_macros.is_empty() {
+                    ui.weak(tr("The macro library has no page macros (Macros › Save page as macro…)."));
+                }
+                egui::ScrollArea::horizontal().id_salt("cfgrules_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("cfgrules").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in ["", tr("Page macro"), tr("Variant"), tr("Values (KEY=value; …)"), tr("Condition (OPTION=value & …)"), ""] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for (i, r) in cfg.rules.iter_mut().enumerate() {
+                            ui.label(format!("{}", i + 1));
+                            egui::ComboBox::from_id_salt(("cfgmacro", i)).selected_text(r.macro_name.clone()).width(150.0).show_ui(ui, |ui| {
+                                for (name, _) in &page_macros {
+                                    ui.selectable_value(&mut r.macro_name, name.clone(), name);
+                                }
+                            });
+                            let variants = page_macros.iter().find(|m| m.0 == r.macro_name).map(|m| m.1.clone()).unwrap_or_default();
+                            egui::ComboBox::from_id_salt(("cfgvar", i)).selected_text(if r.variant.is_empty() { variants.first().cloned().unwrap_or_default() } else { r.variant.clone() }).width(50.0).show_ui(ui, |ui| {
+                                for (vi, v) in variants.iter().enumerate() {
+                                    let value = if vi == 0 { String::new() } else { v.clone() };
+                                    ui.selectable_value(&mut r.variant, value, v);
+                                }
+                            });
+                            ui.add(egui::TextEdit::singleline(&mut r.values).hint_text(tr("e.g. NAME=Pump; POWER={POWER}")).desired_width(220.0));
+                            ui.add(egui::TextEdit::singleline(&mut r.condition).hint_text(tr("e.g. STARTER=DOL")).desired_width(170.0));
+                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                steps.push(Step::RemoveRule(i, shown.rules[i].clone()));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+            ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                for p in &problems {
+                    ui.colored_label(crate::style::lock(), p);
+                }
+                ui.horizontal_wrapped(|ui| {
+                    generate = ui.add_enabled_ui(problems.is_empty() && !cfg.rules.is_empty(), |ui| icons::text_button(ui, Icon::Settings, tr("Generate pages"))).inner.clicked();
+                    ui.weak(tr_fmt!("{} generated pages in the project (changes on them are replaced)", generated));
+                });
+            });
+        });
+    });
+    if let Err(e) = open_configuration(session, cfg) {
+        out.told.push(Err(e));
+    }
+    for step in steps {
+        if let Err(e) = config_step(session, plugins, step) {
+            out.told.push(Err(e));
+        }
+    }
+    if generate {
+        match generate_pages(session, lib) {
+            Ok(g) => out.told.push(Ok(tr_fmt!("{} pages removed, {} pages generated", g.removed, g.pages.len()))),
+            Err(e) => out.told.push(Err(tr_fmt!("Generation failed: {}", e))),
+        }
+        session.page = session.page.min(session.prj.pages.len() - 1);
+        out.generated = true;
+    }
+    out
 }

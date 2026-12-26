@@ -870,31 +870,6 @@ impl App {
         self.floating_panes(ctx);
     }
 
-    /// The parts management (database and project parts) as a pane.
-    pub(super) fn parts_pane(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        self.parts_ui.no_project = self.closed;
-        // Built only for a search, so that an edit does not read the part files.
-        // Kept per state, built again when the pane edited the text of a part between commits.
-        let narrowing = if self.parts_ui.filters_project_text() { self.session.parts_narrowing() } else { None };
-        // Drawn on a copy of the project: what the pane changed in the project's parts is an edit that stays open.
-        let may_edit = view_may_edit(&ctx, ui.max_rect());
-        let prj = self.view_copy.get(&self.session);
-        let actions = self.parts_ui.manager(ui, &mut self.parts_db, prj, narrowing.as_deref());
-        if let Err(e) = self.view_copy.finish(&mut self.session, may_edit) {
-            self.notify_error(&ctx, e);
-        }
-        self.parts_actions(&ctx, actions);
-    }
-
-    /// The data portal (parts server) as a pane.
-    pub(super) fn portal_pane(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        self.parts_ui.portal.show_logos = self.shell.catalog_logos;
-        let actions = self.parts_ui.portal(ui, &mut self.parts_db);
-        self.parts_actions(&ctx, actions);
-    }
-
     /// Page properties asked for a page (navigator, page tabs, properties): that page
     /// is opened and the pane shows it.
     pub(super) fn page_properties_request(&mut self) {

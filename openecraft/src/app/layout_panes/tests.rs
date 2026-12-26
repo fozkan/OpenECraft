@@ -26,7 +26,7 @@ fn all_views(app: &mut App, ui: &mut egui::Ui) {
         |app, ui| layout_spaces_pane(&mut app.session, &app.plugins, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
         |app, ui| layout_properties_pane(&mut app.session, &app.plugins, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
         |app, ui| layout_view_pane(&mut app.session, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
-        App::parts_pane,
+        |app, ui| _ = super::super::windows::parts_pane(&mut app.session, &mut app.view_copy, &mut app.parts_ui, &mut app.parts_db, app.closed, ui),
     ];
     for (i, view) in views.into_iter().enumerate() {
         ui.scope_builder(egui::UiBuilder::new().max_rect(column(i)), |ui| view(app, ui));

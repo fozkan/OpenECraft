@@ -2,12 +2,7 @@
 # Checked by openecraft/src/conventions/tests.rs; the counts may only fall (roadmap 2.46): a pane takes the session
 # and its own state instead (`app/plugs_ui.rs`, `app/singleline_ui.rs`). One line per file, sorted.
 openecraft/src/app/assistant_ui.rs 1
-openecraft/src/app/config_ui.rs 1
 openecraft/src/app/dock_ui.rs 2
-openecraft/src/app/engineering.rs 1
 openecraft/src/app/insert_center_ui.rs 1
 openecraft/src/app/navigator.rs 1
-openecraft/src/app/plc_ui.rs 1
-openecraft/src/app/plugins_ui.rs 2
-openecraft/src/app/symbol_editor.rs 1
-openecraft/src/app/windows.rs 4
+openecraft/src/app/windows.rs 2

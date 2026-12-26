@@ -1,19 +1,32 @@
 use super::*;
 // uses of the module
 use super::super::App;
-use openecraft_core::symbols::{self, PictureSource};
-use openecraft_core::symlib;
+use openecraft_core::geom::p;
+use openecraft_core::symbols::{self, PictureSource, Prim};
+use openecraft_core::symlib::{self, UserPin, UserSymbol};
 use egui::vec2;
 
 const BOARD: &str = r#"<svg viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10" fill="none" stroke="black"/></svg>"#;
+
+/// Draws the pane as the dock does.
+fn pane(app: &mut App, ui: &mut egui::Ui) {
+    let out = symbol_editor_pane(&mut app.session, &mut app.symed, &mut app.shell.symbol_pictures_inside, ui);
+    app.symbols_asked(ui.ctx(), out);
+}
+
+/// Answers the question about a drawing as the pane does.
+fn answer(app: &mut App, ctx: &egui::Context, new: bool) {
+    let told = import_asked_drawing(&mut app.session, &mut app.symed, new);
+    app.tell(ctx, told);
+}
 
 /// Loads `BOARD` as a symbol, draws the pane at `width` x `height` and checks the symbol fills most of the canvas.
 fn picture_is_fitted(ctx: &egui::Context, app: &mut App, width: f32, height: f32) {
     // The canvas was zoomed in and panned elsewhere before.
     (app.symed.zoom, app.symed.pan) = (40.0, vec2(300.0, -200.0));
     app.symbol_image_loaded(ctx, "board.svg", BOARD.as_bytes());
-    app.import_asked_drawing(ctx, true);
-    ctx.run_ui(screen(width, height), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+    answer(app, ctx, true);
+    ctx.run_ui(screen(width, height), |ui| pane(app, ui)).drop_without_applying_deltas();
     let se = &app.symed;
     let u = app.session.prj.symbols.iter().find(|u| se.sel.as_ref() == Some(&u.key)).expect("selected");
     let b = symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos));
@@ -64,7 +77,7 @@ fn app_with_symbols() -> (egui::Context, App) {
 
 fn frame(app: &mut App, ctx: &egui::Context) {
     let input = egui::RawInput { time: Some(0.0), screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 1000.))), ..Default::default() };
-    ctx.run_ui(input, |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+    ctx.run_ui(input, |ui| pane(app, ui)).drop_without_applying_deltas();
 }
 
 /// Runs `act`, checks it was one undo step with the name `command` that undoes and redoes exactly.
@@ -201,7 +214,7 @@ fn screen(width: f32, height: f32) -> egui::RawInput {
 
 fn canvas_after_frame(width: f32, height: f32) -> egui::Rect {
     let (ctx, mut app) = app_with_symbols();
-    ctx.run_ui(screen(width, height), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+    ctx.run_ui(screen(width, height), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
     app.symed.view
 }
 
@@ -216,7 +229,7 @@ fn the_canvas_grows_with_the_window() {
 fn the_canvas_leaves_the_properties_alone_in_a_narrow_pane() {
     for width in [400.0, 435.0, 550.0, 700.0] {
         let (ctx, mut app) = app_with_symbols();
-        ctx.run_ui(screen(width, 700.0), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+        ctx.run_ui(screen(width, 700.0), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
         let se = &app.symed;
         assert!(se.list.max.x <= se.props.min.x + 0.5, "{width}: list {:?} over properties {:?}", se.list, se.props);
         assert!(se.view.max.x <= se.props.min.x + 0.5, "{width}: canvas {:?} over properties {:?}", se.view, se.props);
@@ -233,7 +246,7 @@ fn a_floating_window_does_not_grow_by_itself() {
         input.time = Some(f64::from(i) * 0.1);
         let mut size = egui::Vec2::ZERO;
         ctx.run_ui(input, |ui| {
-            let r = egui::Window::new("symbols").default_size([960.0, 640.0]).max_size([1300.0, 900.0]).show(ui.ctx(), |ui| app.symbol_editor_pane(ui));
+            let r = egui::Window::new("symbols").default_size([960.0, 640.0]).max_size([1300.0, 900.0]).show(ui.ctx(), |ui| pane(&mut app, ui));
             size = r.map(|r| r.response.rect.size()).unwrap_or_default();
         })
         .drop_without_applying_deltas();
@@ -322,7 +335,7 @@ fn selecting_a_field_or_text_does_not_overflow_the_properties_panel() {
             for i in 0..2 {
                 let mut input = screen(width, 700.0);
                 input.time = Some(f64::from(i) * 0.1);
-                ctx.run_ui(input, |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+                ctx.run_ui(input, |ui| pane(&mut app, ui)).drop_without_applying_deltas();
             }
             let baseline_props = app.symed.props;
 
@@ -331,7 +344,7 @@ fn selecting_a_field_or_text_does_not_overflow_the_properties_panel() {
             for i in 2..5 {
                 let mut input = screen(width, 700.0);
                 input.time = Some(f64::from(i) * 0.1);
-                ctx.run_ui(input, |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+                ctx.run_ui(input, |ui| pane(&mut app, ui)).drop_without_applying_deltas();
             }
             let se = &app.symed;
             assert!(se.view.max.x <= se.props.min.x + 0.5, "{width}/{name}: canvas {:?} overlaps props {:?}", se.view, se.props);
@@ -438,7 +451,7 @@ fn a_symbol_with_inputs_is_drawn_without_writing_and_fits_its_panel() {
             for preview in ["true", "false"] {
                 app.symed.preview.insert("usb".into(), preview.into());
                 for _ in 0..3 {
-                    ctx.run_ui(screen(width, 900.0), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+                    ctx.run_ui(screen(width, 900.0), |ui| pane(&mut app, ui)).drop_without_applying_deltas();
                 }
                 assert!(app.symed.props.max.x <= width + 0.5, "{width}, {hit:?}: {:?}", app.symed.props);
             }
@@ -510,7 +523,7 @@ fn a_dxf_drawing_is_a_new_symbol_or_appended_in_one_step_and_refused_without_a_c
     app.import_dxf_symbol(&ctx, "file", &dxf, |_| None);
     assert_eq!(app.session.history.rev, rev);
     assert!(!app.symed.drawing_ask.as_ref().expect("asked").parts.scalable(), "connection points stay on their grid");
-    one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
+    one_step(&mut app, "import_dxf_symbol_append", |app| answer(app, &ctx, false));
     assert_eq!(app.session.prj.symbols.last().unwrap().pins.len(), 2 * shown.pins.len());
     let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
     app.import_dxf_symbol(&ctx, "file", "no drawing", |_| None);
@@ -535,7 +548,7 @@ fn a_plain_drawing_is_imported_at_the_scale_chosen_from_dxf_dwg_and_svg() {
         ask.scale = 0.2;
         // The dialog draws.
         frame(&mut app, &ctx);
-        one_step(&mut app, "import_dxf_symbol", |app| app.import_asked_drawing(&ctx, true));
+        one_step(&mut app, "import_dxf_symbol", |app| answer(app, &ctx, true));
         assert!(size(&app).dist(p(20.0, 10.0)) < 0.01, "{file}: {:?}", size(&app));
         assert_eq!(app.session.prj.symbols.last().unwrap().name, "part");
     }
@@ -546,9 +559,30 @@ fn a_plain_drawing_is_imported_at_the_scale_chosen_from_dxf_dwg_and_svg() {
     app.symed.show_symbol(Some(key));
     app.symbol_image_loaded(&ctx, "board.svg", BOARD.as_bytes());
     app.symed.drawing_ask.as_mut().unwrap().scale = 0.5;
-    one_step(&mut app, "import_dxf_symbol_append", |app| app.import_asked_drawing(&ctx, false));
+    one_step(&mut app, "import_dxf_symbol_append", |app| answer(app, &ctx, false));
     let added = openecraft_core::dxf_geometry::SymbolParts::of(app.session.prj.symbols[0].prims[before..].to_vec());
     assert!(added.size().dist(p(20.0, 10.0)) < 0.01, "{:?}", added.size());
+}
+
+#[test]
+fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
+    use super::super::test_steps::{click, one_step, project};
+    use crate::io::Purpose;
+    let ctx = egui::Context::default();
+    let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    let mut se = SymbolEditor::default();
+    let out = one_step(&mut session, "new_user_symbol", |s| click(&ctx, tr("New"), |ui| symbol_editor_pane(s, &mut se, &mut false, ui)));
+    assert!(out.told.is_empty() && out.open.is_none() && out.place.is_none());
+    let key = session.prj.symbols.last().unwrap().key.clone();
+    assert_eq!(se.sel.as_ref(), Some(&key));
+    let (before, rev) = (project(&session), session.history.rev);
+    let out = click(&ctx, tr("Place in schematic"), |ui| symbol_editor_pane(&mut session, &mut se, &mut false, ui));
+    assert_eq!(out.place, Some(key.clone()));
+    let out = click(&ctx, tr("Import…"), |ui| symbol_editor_pane(&mut session, &mut se, &mut false, ui));
+    assert_eq!(out.open, Some(Purpose::Symbols));
+    assert_eq!((project(&session), session.history.rev), (before, rev), "the window places and imports");
+    one_step(&mut session, "remove_user_symbol", |s| click(&ctx, tr("Delete"), |ui| symbol_editor_pane(s, &mut se, &mut false, ui)));
+    assert!(session.prj.symbols.iter().all(|u| u.key != key));
 }
 
 #[test]

@@ -511,7 +511,7 @@ fn drawing_the_part_selection_and_the_parts_pane_writes_nothing() {
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() }, |ui| {
             app.parts_management_and_part_selection_window(ui.ctx());
-            app.parts_pane(ui);
+            parts_pane(&mut app.session, &mut app.view_copy, &mut app.parts_ui, &mut app.parts_db, app.closed, ui);
         })
         .drop_without_applying_deltas();
     }
@@ -585,4 +585,22 @@ fn a_name_that_says_it_is_known_stands_apart_from_what_the_program_found_out() {
     assert!(known.iter().any(|text| text == "Known since 2024-03-01."), "{known:?}");
     let renamed = texts(serde_json::json!({"Renamed": {"was": "eve (EVE-PC)"}}));
     assert!(renamed.iter().any(|text| text.contains("eve (EVE-PC)") && text.contains("Double-check")), "{renamed:?}");
+}
+
+#[test]
+fn the_parts_pane_runs_without_the_app() {
+    let ctx = egui::Context::default();
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut db = openecraft_core::parts::PartsDb::new(openecraft_core::parts::default_catalog());
+    let (mut copy, mut parts_ui) = (ViewCopy::default(), PartsUi::default());
+    let (before, rev) = (project(&session), session.history.rev);
+    for closed in [false, true] {
+        ctx.run_ui(Default::default(), |ui| {
+            let (actions, refused) = parts_pane(&mut session, &mut copy, &mut parts_ui, &mut db, closed, ui);
+            assert!(actions.is_empty() && refused.is_none());
+        })
+        .drop_without_applying_deltas();
+        assert_eq!(parts_ui.no_project, closed);
+    }
+    assert_eq!((project(&session), session.history.rev), (before, rev));
 }

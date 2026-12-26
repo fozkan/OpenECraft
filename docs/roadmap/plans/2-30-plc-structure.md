@@ -30,7 +30,7 @@ A rack with cards, channels and addresses is stored, and an address conflict is 
   `terminal_strips_and_plc` reports points with the same address (`plc::duplicate_addresses`).
 - **Commands** of the plugin `plc`: `get_plc_points`, `get_plc_hardware`, `set_station`, `remove_station`,
   `set_plc_card`, `set_bus_system`, `connect_ports`, `disconnect_port`, `create_bus_cables`, `configure_plc_hardware`,
-  `import_automationml`, `set_plc_channel`. The editor's PLC pane (`openecraft/src/app/plc_ui.rs`) edits the same
+  `import_automationml`, `set_plc_channel`. The editor's PLC pane (`crates/openecraft-panes/src/app/plc_ui.rs`) edits the same
   tables through `plc_step`.
 
 So the done-when is met in name-keyed form. What is missing is identity: renaming a station or a bus system has to

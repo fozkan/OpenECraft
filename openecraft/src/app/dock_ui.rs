@@ -467,8 +467,16 @@ impl App {
                     self.probe_plc_point(&p);
                 }
             }
-            T::PlcHardware => self.plc_hw_pane(ui),
-            T::Macros => self.macros_pane(ui),
+            T::PlcHardware => {
+                let out = super::plc_ui::plc_hw_pane(&mut self.session, &self.plugins, &mut self.plc_ui, ui);
+                self.plc_asked(ui.ctx(), out);
+            }
+            T::Macros => {
+                let selection = !self.editor.selection.is_empty();
+                let source = self.representation_source();
+                let out = super::engineering::macros_pane(&self.session, &mut self.macro_lib, &mut self.eng, selection, &source, ui);
+                self.macros_asked(ui.ctx(), out);
+            }
             T::Harnesses => {
                 let mut out = super::harness_ui::harness_pane(&mut self.session, &self.plugins, &mut self.harness_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -715,7 +723,13 @@ impl App {
                     self.notify_error(&ctx, e);
                 }
             }
-            T::Configurator => self.config_pane(ui),
+            T::Configurator => {
+                let out = super::config_ui::config_pane(&mut self.session, &self.plugins, &self.macro_lib, ui);
+                self.tell(ui.ctx(), out.told);
+                if out.generated {
+                    self.editor.selection.clear();
+                }
+            }
             T::ProjectTemplate => {
                 if super::templates_ui::template_pane(&mut self.session, ui) {
                     self.save_as_template();
@@ -746,7 +760,10 @@ impl App {
                     self.property_db_action(&ctx, a);
                 }
             }
-            T::SymbolEditor => self.symbol_editor_pane(ui),
+            T::SymbolEditor => {
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.symbol_pictures_inside, ui);
+                self.symbols_asked(ui.ctx(), out);
+            }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
                 let held = self.pages_held_by_others();
@@ -803,8 +820,17 @@ impl App {
                     self.io.open(&ctx, Purpose::OutputTarget);
                 }
             }
-            T::Parts => self.parts_pane(ui),
-            T::DataPortal => self.portal_pane(ui),
+            T::Parts => {
+                let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
+                if let Some(e) = refused {
+                    self.notify_error(ui.ctx(), e);
+                }
+                self.parts_actions(ui.ctx(), actions);
+            }
+            T::DataPortal => {
+                let actions = super::windows::portal_pane(&mut self.parts_ui, &mut self.parts_db, self.shell.catalog_logos, ui);
+                self.parts_actions(ui.ctx(), actions);
+            }
             T::ProjectServer => {
                 let backup = self.remote_backup();
                 let out = super::remote_ui::remote_pane(&mut self.session, &mut self.remote, &mut self.shell.server_autosave, backup.as_ref(), ui);
@@ -817,8 +843,17 @@ impl App {
                     self.vault_action(&ctx, a);
                 }
             }
-            T::Plugins => self.plugins_pane(ui),
-            T::PluginCommands => self.plugin_commands_pane(ui),
+            T::Plugins => {
+                if super::plugins_ui::plugins_pane(&mut self.session, &mut self.plugins, &mut self.plugins_ui, ui) {
+                    self.io.open(ui.ctx(), crate::io::Purpose::Plugin);
+                }
+                self.tell_trust_error(ui.ctx());
+            }
+            T::PluginCommands => {
+                if let Some(c) = super::plugins_ui::plugin_commands_pane(&self.session.prj, &self.plugins, &mut self.plugin_cmds, self.closed, ui) {
+                    self.start_plugin_command(c);
+                }
+            }
             T::PluginPanes => {
                 use super::plugins_ui::{plugin_panes, run_named, PaneAnswer};
                 match plugin_panes(ui, &mut self.plugins_ui, &self.plugins, self.current, &self.session.prj, self.session.prj.generation()) {

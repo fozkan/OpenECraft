@@ -4,6 +4,8 @@
 
 use super::*;
 use super::report_page_ui::ReportAction;
+use openecraft_core::parts::PartsDb;
+use crate::parts_ui::{PartsAction, PartsUi};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::grid::Grid;
 use openecraft_core::ops;
@@ -755,4 +757,23 @@ pub fn page_step(session: &mut Session, page: PageAt, step: PageStep) -> Result<
             session.edit_ops(openecraft_core::engine::Origin::Editor, command, ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())
         }
     }
+}
+
+/// The parts management (database and project parts) as a pane: what the window does, and why an edit was refused.
+/// `closed`: no project is open.
+pub fn parts_pane(session: &mut Session, copy: &mut ViewCopy, parts_ui: &mut PartsUi, db: &mut PartsDb, closed: bool, ui: &mut egui::Ui) -> (Vec<PartsAction>, Option<String>) {
+    parts_ui.no_project = closed;
+    // Built only for a search, so that an edit does not read the part files.
+    // Kept per state, built again when the pane edited the text of a part between commits.
+    let narrowing = if parts_ui.filters_project_text() { session.parts_narrowing() } else { None };
+    // Drawn on a copy of the project: what the pane changed in the project's parts is an edit that stays open.
+    let may_edit = view_may_edit(ui.ctx(), ui.max_rect());
+    let actions = parts_ui.manager(ui, db, copy.get(session), narrowing.as_deref());
+    (actions, copy.finish(session, may_edit).err())
+}
+
+/// The data portal (parts server) as a pane, with the logos of the catalogs (`logos`).
+pub fn portal_pane(parts_ui: &mut PartsUi, db: &mut PartsDb, logos: bool, ui: &mut egui::Ui) -> Vec<PartsAction> {
+    parts_ui.portal.show_logos = logos;
+    parts_ui.portal(ui, db)
 }

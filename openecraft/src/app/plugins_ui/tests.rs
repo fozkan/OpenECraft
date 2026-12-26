@@ -200,6 +200,24 @@ fn the_editor_asks_before_a_script_runs_by_itself() {
     assert!(!ran(&app) && asked(&app).is_some_and(|s| s.help == "Another"));
 }
 
+#[test]
+fn the_plugin_panes_run_without_the_app_and_give_back_the_command_to_start() {
+    use super::super::test_steps::click;
+    let ctx = egui::Context::default();
+    let mut plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    let mut cmds = crate::plugin_commands::PluginCommands { query: "set_wire_defaults".into(), ..Default::default() };
+    let title = super::super::ribbon_ui::humanize("set_wire_defaults");
+    let started = click(&ctx, &title, |ui| plugin_commands_pane(&session.prj, &plugins, &mut cmds, false, ui));
+    assert_eq!(started.map(|c| c.name).as_deref(), Some("set_wire_defaults"));
+    // Without a project the command is greyed out.
+    assert!(click(&ctx, &title, |ui| plugin_commands_pane(&session.prj, &plugins, &mut cmds, true, ui)).is_none());
+    let first = plugins.list()[0].info.clone();
+    let (mut st, on) = (PluginsUi::default(), plugins.list()[0].enabled);
+    assert!(!click(&ctx, text(&first.name), |ui| plugins_pane(&mut session, &mut plugins, &mut st, ui)), "no file is asked for");
+    assert_eq!(plugins.list()[0].enabled, !on);
+}
+
 /// An external plugin starts in the editor only after the user said yes.
 #[test]
 fn the_editor_asks_before_an_external_plugin_starts() {
