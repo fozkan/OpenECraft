@@ -410,6 +410,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   names the two computers instead of resolving; other clones of the project on this
   computer take a number of their own when they are opened next (one number per open
   session is left to a later pull request of 3.28).
+- **Check before a merge**: `openecraft-cli merge_check --path plant --theirs origin/main` (also over MCP; default:
+  the upstream branch) lists what the files in the folder, or the revision of `--ours`, and the other revision both
+  touched since their merge base: properties and objects edited on both sides, objects one side deleted and the other
+  changed, clashes of client numbers and different file formats, and tags, wire numbers and page numbers that the merge
+  brings onto different objects, which the merge driver does not see. Each finding has its file, its place, the name of the object and
+  a text; `conflict` says that the merge driver fails there. A tag counts as given automatically when the history of the
+  project folder (`history/`) says so since the merge base, otherwise as typed. The command only reads: the folder, the
+  index of git and the branches stay as they are. While a merge is under way in the folder, or after a save of the
+  project that was stopped, it needs `--ours`. A file that cannot be read on one side is listed as `refused`, and no
+  numbers are compared then (`numbers_compared`).
 - **File tools** for files edited by hand or by an agent, on the command line and over
   MCP: `fmt` writes every file of a project folder or split project (`--path`: the index,
   `pages/`, `data/` and `library/`), or the files of `--files` (separated by `;`), in the

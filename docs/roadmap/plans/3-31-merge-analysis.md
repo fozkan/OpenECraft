@@ -5,7 +5,7 @@ Roadmap item [3.31](../phase-3-project-file.md#3-31), decision [D-R1](../decisio
 [object-model.md](../../architecture/object-model.md) ("Devices with the same tag are one device") and
 [versions.md](../../architecture/versions.md) ("Git").
 
-**State:** PR 1 is built. PR 2 to PR 4 are open.
+**State:** PR 1 and PR 2 are built. PR 3 and PR 4 are open.
 
 ## Goal and done-when
 
@@ -25,7 +25,20 @@ reported and not changed, and the check before the merge lists every conflict th
   both, and a person decides whether they fit together.
 - **Automatic or typed comes from the history.** The mark of an automatic value is the operation `Allocate` in the
   lines of `history/`, not a value in the project files. The counters in the index do not tell it: a typed value below
-  a counter looks the same. PR 1 therefore reports a clash of tags without that split.
+  a counter looks the same. The analysis of the files therefore reports a clash of tags without that split, and the
+  command adds it. A mark counts for the last holder of the tag: a tag that came to an object without one (typed, by an
+  undo, by the rename of a level) is typed. The commands and the editor marked a given tag when it was the next free
+  one; `ops::new_symbol` no longer does with `PlaceCtx::tag_given`.
+- **Wire numbers carry their own mark.** A definition point says whether its number was set by hand, so wire numbers
+  need no history. Page numbers have no mark at all yet; the command gives none for them.
+- **A number is a clash when each side has it on an object of its own.** Wire numbers are compared per connection of
+  the merged project, page numbers with the structure of the page. A number that both sides have on one object was on
+  several objects before the merge, or is no clash; wire numbers that the settings share on purpose (by potential, or
+  by a format without a counter) are none either. A number typed by hand is shared only when the format gives the
+  same one.
+- **The command never opens the project through the store**, because an open can finish a stopped save or replay the
+  journal. It reads the files and git's objects only, and refuses the folder as our side while a merge is under way or
+  when a save was stopped.
 
 ## Steps
 
@@ -35,7 +48,7 @@ edited on both, edits of what the other side deleted, two new objects under one 
 devices, cables or harnesses, clashes of client numbers, different file formats, and files the merge driver refuses.
 A test compares it with `merge_files` over generated cases. No front end.
 
-**PR 2 (M). The command `merge_check`** (command line and MCP). It reads the three sides from git (the merge base, the
+**PR 2 (M). The command `merge_check`** (command line and MCP; built). It reads the three sides from git (the merge base, the
 open project folder or a revision, the other revision) as `resolve_client_clash` does, and gives the findings as JSON
 and as texts in four languages, with the name of the object at each place. The lines of `history/` that each side
 added since the base tell automatic tags from typed ones. A tag without a mark counts as typed, so it is reported and
@@ -56,8 +69,13 @@ belongs to [3.29](../phase-3-project-file.md#3-29).
 
 ## Known limits
 
-- Wire numbers and page numbers given on both sides are not compared yet: PR 2 reports them, PR 3 gives the automatic
-  ones again.
+- After merges in both directions two branches have several merge bases. git merges with a base made of all of them, the
+  command compares with one and says so (a finding `merge_bases`), so the merge can then differ from the list.
+- Wire numbers of connections planned and not drawn yet are not compared. No numbers are compared when a side is
+  in a newer format or has a file that cannot be read (`numbers_compared` is false then; the file is
+  listed as `refused` with its side).
+- Documents, models and the snapshots of revisions are not compared: git merges them without the driver.
+- Page numbers have no mark of an automatic value, which PR 3 needs to give them again.
 - An object is compared within one file: a symbol that one side moved and whose property values the other side changed
   is not listed.
 - Projects written before the index held the names of devices have no clash of tags listed.

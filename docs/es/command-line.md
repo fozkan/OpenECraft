@@ -445,6 +445,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   los demás clones del proyecto en este ordenador toman un número propio la próxima vez
   que se abren (un número por sesión abierta llegará en una solicitud de cambios
   posterior de 3.28).
+- **Comprobación antes de una fusión**: `openecraft-cli merge_check --path plant --theirs origin/main` (también por MCP;
+  predeterminado: la rama upstream) lista lo que los archivos de la carpeta, o la revisión de `--ours`, y la otra
+  revisión tocaron ambos desde su base de fusión: propiedades y objetos editados en ambos lados, objetos que un lado
+  eliminó y el otro cambió, colisiones de números de cliente y formatos de archivo distintos, y las designaciones,
+  números de hilo y números de página que la fusión pone en objetos distintos, lo que el controlador de fusión no ve.
+  Cada resultado tiene su archivo, su lugar, el nombre del objeto y un texto; `conflict` dice que el controlador de
+  fusión falla ahí. Una designación cuenta como dada automáticamente cuando el historial de la carpeta de proyecto
+  (`history/`) lo dice desde la base de fusión, si no como escrita. El comando solo lee: la carpeta, el índice de git y
+  las ramas quedan como están. Mientras haya una fusión en curso en la carpeta, o tras un guardado interrumpido del
+  proyecto, necesita `--ours`. Un archivo que no se puede leer en un lado aparece como `refused`, y entonces no se
+  comparan números (`numbers_compared`).
 - **Herramientas de archivos** para archivos editados a mano o por un agente, en la línea
   de comandos y por MCP: `fmt` escribe cada archivo de una carpeta de proyecto o de un
   proyecto dividido (`--path`: el índice, `pages/`, `data/` y `library/`), o los archivos

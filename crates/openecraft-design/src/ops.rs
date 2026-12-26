@@ -22,11 +22,29 @@ pub struct PlaceCtx {
     pub plc_article: Option<String>,
     pub last_plug: Option<String>,
     /// The tag was given (a tag typed for the insert, the command's `tag`): it wins over the
-    /// search direction.
+    /// search direction, and [`new_symbol`] marks no tag as given automatically.
     pub tag_given: bool,
 }
 
 impl PlaceCtx {
+    /// The context of a function of `def` placed with the tag `tag` given: it decides the device the function
+    /// belongs to, like the last placed main function in the editor.
+    pub fn of_tag(def: &SymbolDef, tag: &str) -> PlaceCtx {
+        let mut ctx = PlaceCtx { tag_given: true, ..Default::default() };
+        match def.func {
+            Func::Aux(_) | Func::Overview | Func::Connection => {
+                ctx.last_main.insert(def.letter.into(), tag.into());
+            }
+            Func::Terminal => ctx.last_strip = Some(tag.into()),
+            Func::Plug(_) => ctx.last_plug = Some(tag.into()),
+            Func::Plc => {
+                ctx.last_plc.insert(def.key.into(), tag.into());
+            }
+            _ => {}
+        }
+        ctx
+    }
+
     pub fn remember(&mut self, prj: &Project, s: &SymbolInst) {
         let Some(def) = prj.symbol(&s.sym) else { return };
         if s.tag.is_empty() {
@@ -303,8 +321,10 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
 /// Creates a symbol instance for a page with sensible defaults (tag in the structure
 /// in effect at `pos`, numbering, ...). A new device gets its tag from the counters
 /// (`Project::allocate_device_tag`): by the project's tag format, which may name the
-/// page, column and row of `pos`.
+/// page, column and row of `pos`. With [`PlaceCtx::tag_given`] the caller sets the tag, and
+/// the one from the counters keeps no mark of an automatic tag: it can be the one typed.
 pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> SymbolInst {
+    let marks = prj.numbering.given.len();
     let structure = crate::structure::scope(&prj.pages[page], pos).structure();
     let letter = crate::letter_codes::letter(prj, def);
     let letter = letter.as_str();
@@ -371,6 +391,9 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             }
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
+    }
+    if ctx.tag_given {
+        prj.numbering.given.truncate(marks);
     }
     crate::properties::apply_default_scheme(prj, &mut s);
     s

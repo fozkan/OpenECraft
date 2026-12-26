@@ -457,6 +457,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Windows), sonst nennt er die beiden Computer, statt aufzulösen; andere Klone des
   Projekts auf diesem Computer nehmen beim nächsten Öffnen eine eigene Nummer (eine
   Nummer je offener Sitzung folgt in einem späteren Pull Request von 3.28).
+- **Prüfung vor einem Merge**: `openecraft-cli merge_check --path plant --theirs origin/main` (auch über MCP; Standard:
+  der Upstream-Branch) listet, was die Dateien im Ordner oder die Revision von `--ours` und die andere Revision seit
+  ihrer Merge-Basis beide berührt haben: auf beiden Seiten bearbeitete Eigenschaften und Objekte, Objekte, die eine
+  Seite gelöscht und die andere geändert hat, Kollisionen von Clientnummern und verschiedene Dateiformate sowie
+  Betriebsmittelkennzeichen, Drahtnummern und Seitennummern, die der Merge auf verschiedene Objekte bringt, was der
+  Merge-Treiber nicht sieht. Jeder Fund hat seine Datei, seine Stelle, den Namen des Objekts und einen Text; `conflict`
+  sagt, dass der Merge-Treiber dort scheitert. Ein Kennzeichen gilt als automatisch vergeben, wenn der Verlauf des
+  Projektordners (`history/`) es seit der Merge-Basis so angibt, sonst als eingegeben. Der Befehl liest nur: Der Ordner,
+  der Index von git und die Zweige bleiben, wie sie sind. Während im Ordner ein Merge im Gange ist
+  oder nach einem abgebrochenen Speichern des Projekts braucht er `--ours`. Eine Datei, die auf einer Seite nicht gelesen
+  werden kann, steht als `refused` in der Liste, und dann werden keine Nummern verglichen (`numbers_compared`).
 - **Dateiwerkzeuge** für Dateien, die von Hand oder von einem Agenten bearbeitet wurden,
   auf der Kommandozeile und über MCP: `fmt` schreibt jede Datei eines Projektordners oder
   geteilten Projekts (`--path`: der Index, `pages/`, `data/` und `library/`) oder die

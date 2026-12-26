@@ -210,9 +210,11 @@ pub fn add_box(prj: &mut Project, page_i: usize, a: P, b: P, tag: &str, function
         return Err(tr("A device box needs a width and a height of at least one grid step (4 mm)").into());
     }
     let def = prj.symbol(DEVICE_BOX).ok_or("devbox")?;
-    let mut s = ops::new_symbol(prj, page_i, &ops::PlaceCtx::default(), &def, r.min, 0, false);
-    if !tag.trim().is_empty() {
-        s.set_tag(crate::structure::scope(&prj.pages[page_i], r.min).complete(tag.trim()));
+    let tag = Some(tag.trim()).filter(|t| !t.is_empty()).map(|t| crate::structure::scope(&prj.pages[page_i], r.min).complete(t));
+    let ctx = tag.as_deref().map(|t| ops::PlaceCtx::of_tag(&def, t)).unwrap_or_default();
+    let mut s = ops::new_symbol(prj, page_i, &ctx, &def, r.min, 0, false);
+    if let Some(tag) = tag {
+        s.set_tag(tag);
     }
     s.function_text = function_text.into();
     s.size = Some(p(r.width(), r.height()));
@@ -235,7 +237,7 @@ pub fn place_point(prj: &mut Project, page_i: usize, pos: P, rot: u8, tag: &str,
         t => crate::structure::scope(&prj.pages[page_i], pos).complete(t),
     };
     let def = prj.symbol(DEVICE_POINT).ok_or("devconn")?;
-    let mut s = ops::new_symbol(prj, page_i, &ops::PlaceCtx::default(), &def, pos, rot % 4, false);
+    let mut s = ops::new_symbol(prj, page_i, &ops::PlaceCtx::of_tag(&def, &tag), &def, pos, rot % 4, false);
     s.set_tag(tag);
     s.pins = vec![match designation.trim() {
         "" => designation_at(prj, page_i, pos, &s.tag),

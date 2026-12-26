@@ -454,6 +454,17 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   elle nomme les deux ordinateurs au lieu de résoudre ; les autres clones du projet sur
   cet ordinateur prennent leur propre numéro à leur prochaine ouverture (un numéro par
   session ouverte viendra dans une demande de fusion ultérieure de 3.28).
+- **Contrôle avant une fusion** : `openecraft-cli merge_check --path plant --theirs origin/main` (aussi par MCP ; par
+  défaut : la branche amont) liste ce que les fichiers du dossier, ou la révision de `--ours`, et l'autre révision ont
+  tous deux touché depuis leur base de fusion : propriétés et objets modifiés des deux côtés, objets supprimés d'un côté
+  et modifiés de l'autre, collisions de numéros de client et formats de fichier différents, ainsi que les repères,
+  numéros de fil et numéros de page que la fusion met sur des objets différents, ce que le pilote de fusion ne voit pas.
+  Chaque résultat a son fichier, son emplacement, le nom de l'objet et un texte ; `conflict` dit que le pilote de fusion
+  y échoue. Un repère compte comme donné automatiquement quand l'historique du dossier de projet (`history/`) le dit
+  depuis la base de fusion, sinon comme saisi. La commande ne fait que lire : le dossier, l'index de git et les branches
+  restent tels quels. Pendant une fusion en cours dans le dossier, ou après un enregistrement interrompu du projet, elle a
+  besoin de `--ours`. Un fichier illisible d'un côté est listé comme `refused`, et aucun numéro n'est alors comparé
+  (`numbers_compared`).
 - **Outils de fichiers** pour les fichiers modifiés à la main ou par un agent, en ligne de
   commande et par MCP : `fmt` écrit chaque fichier d'un dossier de projet ou d'un projet
   fractionné (`--path` : l'index, `pages/`, `data/` et `library/`), ou les fichiers de

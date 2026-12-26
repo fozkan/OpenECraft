@@ -595,6 +595,9 @@ fn the_git_revision_of_a_clash_is_no_path() {
     anchor(&root, "resolve_client_clash", &params_of("resolve_client_clash"), args.as_object_mut().unwrap());
     assert_eq!(args["theirs"], json!("origin/main"));
     assert!(confine(&root, "resolve_client_clash", &params_of("resolve_client_clash"), args.as_object().unwrap()).is_ok());
+    let mut args = json!({ "theirs": "origin/main", "ours": "feature/x", "path": "P" });
+    anchor(&root, "merge_check", &params_of("merge_check"), args.as_object_mut().unwrap());
+    assert_eq!(args, json!({ "theirs": "origin/main", "ours": "feature/x", "path": root.join("P").display().to_string() }));
     // The file of the merge driver is one.
     let mut args = json!({ "theirs": "theirs.json" });
     anchor(&root, "merge_project_file", &params_of("merge_project_file"), args.as_object_mut().unwrap());

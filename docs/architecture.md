@@ -339,7 +339,9 @@ Layers, bottom up (a module may use its own layer and the layers below):
    through the library files (`storage::library::with_files`) and leaves its notes on the writer; `library_sync::older` keeps the by-name imports of the front ends (company forms, property libraries, PR 6) from taking an earlier revision of an item over the project's),
    `share` (share links: the project in
    the address of the web editor), `collab`, `projects` (also the project name rules, the
-   project of a file dropped onto the window), `project_copy` (copies of a project by scope:
+   project of a file dropped onto the window), `merge_check` (roadmap 3.31: the wire and page numbers a git merge
+   brings onto different objects, and the tags the history of a side marks as given automatically, beside the
+   analysis of the files in `storage::merge::analysis`; run by the tool `merge_check`), `project_copy` (copies of a project by scope:
    whole, without reports, header data only, header data and interactive pages), `verify`, `sample`,
    `project_templates` (bundled and user templates, their parameters, formulas and page
    conditions, the templates folder, read through `archive::convert`; the bundled motor starters are drawn with the

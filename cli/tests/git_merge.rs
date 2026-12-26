@@ -70,6 +70,17 @@ fn git_branches_merge_through_the_driver_that_setup_git_registers() {
     // Two symbols of one page, moved on two branches.
     change(&dir, "start", "a", |p| p.pages[1].symbols[0].pos.x += 10.0);
     change(&dir, "start", "b", |p| p.pages[1].symbols[1].pos.x += 20.0);
+
+    // The check before the merge, called where the environment names another repository, as in a hook of git.
+    let other = root.join("other");
+    std::fs::create_dir_all(&other).unwrap();
+    done(&other, &["init", "-q"]);
+    let check = Command::new(env!("CARGO_BIN_EXE_openecraft-cli")).args(["merge_check", "--theirs", "a", "--path"]).arg(&dir).env("GIT_DIR", other.join(".git")).env("GIT_INDEX_FILE", "no-index").output().unwrap();
+    let said = String::from_utf8_lossy(&check.stdout);
+    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+    let found: serde_json::Value = serde_json::from_str(&said).unwrap();
+    assert_eq!((&found["findings"], &found["numbers_compared"]), (&serde_json::json!([]), &serde_json::json!(true)), "{said}");
+
     done(&dir, &["merge", "-q", "--no-edit", "a"]);
     let merged = load(&dir);
     let x = |p: &Project, s: usize| p.pages[1].symbols[s].pos.x;

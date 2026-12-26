@@ -195,9 +195,9 @@ const ID_KEYS: &[&str] = &["id", "ids", "section", "parent", "structure", "page"
 /// A project on disk: its folder and the file that opens it (the manifest of a project
 /// folder or the index of a split project).
 #[derive(Clone)]
-struct OnDisk {
-    dir: PathBuf,
-    opener: PathBuf,
+pub(super) struct OnDisk {
+    pub(super) dir: PathBuf,
+    pub(super) opener: PathBuf,
     /// Name of the index in the folder.
     index: String,
 }
@@ -224,7 +224,7 @@ impl OnDisk {
         file.ancestors().skip(1).take_while(|dir| root.as_ref().is_none_or(|root| dir.starts_with(root))).find_map(OnDisk::at)
     }
 
-    fn named(path: &Path) -> Result<OnDisk, String> {
+    pub(super) fn named(path: &Path) -> Result<OnDisk, String> {
         OnDisk::at(&resolve(path)).ok_or_else(|| tr_fmt!("{} is no project folder or split project", path.display()))
     }
 
@@ -422,7 +422,7 @@ fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 /// The name of every object of the project by its id.
-fn names(prj: &Project) -> HashMap<u64, String> {
+pub(super) fn names(prj: &Project) -> HashMap<u64, String> {
     let mut names = HashMap::new();
     let numbers = openecraft_core::wirenum::wire_numbers(prj, &openecraft_core::netlist::Netlist::build(prj, false), None);
     for pg in &prj.pages {

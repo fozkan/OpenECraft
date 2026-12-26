@@ -1323,27 +1323,11 @@ pub(super) fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String>
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let def = symbol_def(prj, a.req("symbol"))?;
-    // A given tag decides the device the new function belongs to, like the last
-    // placed main function in the editor.
-    let mut ctx = PlaceCtx::default();
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
     let tag = entered_tag(prj, i, pos, a)?;
     let tag = tag.as_deref();
-    ctx.tag_given = tag.is_some();
-    if let Some(tag) = tag {
-        match def.func {
-            Func::Aux(_) | Func::Overview | Func::Connection => {
-                ctx.last_main.insert(def.letter.into(), tag.into());
-            }
-            Func::Terminal => ctx.last_strip = Some(tag.into()),
-            Func::Plug(_) => ctx.last_plug = Some(tag.into()),
-            Func::Plc => {
-                ctx.last_plc.insert(def.key.into(), tag.into());
-            }
-            _ => {}
-        }
-    }
+    let ctx = tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default();
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
@@ -1837,10 +1821,7 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("{} is already placed on PLC card {}", c.designation, tag));
         }
     }
-    let mut ctx = PlaceCtx { plc_article: Some(number.clone()), ..Default::default() };
-    if let Some(tag) = tag {
-        ctx.last_plc.insert(def.key.into(), tag.into());
-    }
+    let ctx = PlaceCtx { plc_article: Some(number.clone()), ..tag.map(|tag| PlaceCtx::of_tag(&def, tag)).unwrap_or_default() };
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rot, a.flag("mirror"));
     if let Some(tag) = tag {
         sym.set_tag(tag);
