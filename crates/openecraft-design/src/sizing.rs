@@ -128,10 +128,18 @@ fn rated_current(prj: &Project, tag: &str, symbol: Option<&SymbolInst>) -> Optio
     protective_parts(prj, tag, symbol).into_iter().filter_map(|(p, _)| parse_current(&p.current)).reduce(f32::max)
 }
 
+/// The main part of the device `tag`: the one with the role, whatever its place in the
+/// list, else the first that is not an accessory.
+fn main_part<'a>(prj: &'a Project, tag: &str) -> Option<Cow<'a, Part>> {
+    let rows = &prj.devices.get(tag)?.parts;
+    let find = |main: bool| rows.iter().filter(|r| !main || r.role.is_main()).filter_map(|r| part(prj, &r.number)).find(|p| !p.accessory);
+    find(true).or_else(|| find(false))
+}
+
 /// The parts of the device `tag` that protect, with their protective function, chosen
 /// for the device as a whole: the parts whose function templates name a protective
-/// function. Only when none does, the main part of the device (its first part that is
-/// not an accessory) if it has no function templates at all, as parts of the EPLAN Data
+/// function. Only when none does, the main part of the device ([`main_part`]) if it has
+/// no function templates at all, as parts of the EPLAN Data
 /// Portal come, with the function of the protective symbol the device is drawn with
 /// (`symbol`, else looked up by the tag). Accessories never protect this way, and fuse
 /// bases are left out of it: without templates their links cannot be told from the base.
@@ -142,7 +150,7 @@ pub(crate) fn protective_parts<'a>(prj: &'a Project, tag: &str, symbol: Option<&
     if !templated.is_empty() || tag.is_empty() {
         return templated;
     }
-    let Some(main) = parts.into_iter().find(|p| !p.accessory).filter(|p| p.functions.is_empty()) else { return Vec::new() };
+    let Some(main) = main_part(prj, tag).filter(|p| p.functions.is_empty()) else { return Vec::new() };
     let protective = |s: &SymbolInst| kind_of(prj, s).filter(|k| PROTECTIVE.contains(k) && !matches!(k, FnKind::Fuse | FnKind::Fuse3));
     let kind = match symbol {
         Some(s) => protective(s),

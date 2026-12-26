@@ -1,0 +1,1 @@
+- **Main part of a protective device:** a circuit breaker whose auxiliary contact is listed first is no longer left out of the short-circuit calculation. The part with the role main counts, whatever its place in the list.

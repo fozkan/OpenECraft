@@ -298,6 +298,16 @@ fn an_auxiliary_switch_without_templates_does_not_protect() {
 }
 
 #[test]
+fn the_part_with_the_main_role_protects_whatever_its_place() {
+    // The breaker was removed and added again: it stands behind its auxiliary contact,
+    // which has no rated current, and is still the main part (#1842).
+    let mut prj = device("cb1", "-F1", &[("PORTAL.AUX", "", None, false), ("PORTAL.MCB", "16 A", None, false)]);
+    prj.devices.get_mut("-F1").unwrap().parts[0].role = openecraft_parts::PartRole::Further;
+    assert_eq!(protective_current(&prj, "-F1"), Some(16.0));
+    assert_eq!(openecraft_core::protection::of_device(&prj, "-F1").unwrap().part, "PORTAL.MCB");
+}
+
+#[test]
 fn a_part_with_a_protective_template_wins_over_parts_without_templates() {
     // A circuit breaker with its template and a busbar accessory of the Data Portal
     // without one, listed first: 16 A as before, not the 63 A of the accessory.
