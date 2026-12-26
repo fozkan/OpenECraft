@@ -1,0 +1,48 @@
+{
+  "id": "f81e537c81a1b5471c7c657c863fccfb",
+  "name": "SE.A9A26904",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9A26904",
+  "item": {
+    "number": "SE.A9A26904",
+    "type_number": "A9A26904",
+    "order_number": "A9A26904",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Auxiliary contact Acti9 iOF, 1 changeover, for iC40, iC60, iID, iSW-NA, RCA, ARA",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Auxiliary switch",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 - 240 V AC",
+    "current": "6 A",
+    "power": "",
+    "tech_data": "Contacts: 1 changeover\nCurrent: 0.1 - 6 A at 24 - 240 V AC\nWidth: 9 mm",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9A26904/",
+    "width": 9,
+    "height": 86,
+    "depth": 73,
+    "weight": 0.032,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Changeover",
+        "pins": "11 12 14",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "accessory": true,
+    "accessory_mount": "Left",
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

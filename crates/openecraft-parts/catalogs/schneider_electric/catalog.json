@@ -3,9 +3,9 @@
     "id": "schneider_electric",
     "name": "Schneider Electric",
     "manufacturer": "Schneider Electric",
-    "version": "2026.2",
+    "version": "2026.3",
     "licence": "Compiled by the OpenECraft contributors from public data of Schneider Electric",
-    "description": "Electric and automation",
+    "description": "Acti9 miniature circuit breakers iC60N and iC60H with the auxiliary contact iOF, RCBOs iCV40 and residual current circuit breaker Resi9, contactor TeSys K LP1K with auxiliary contact block, socket outlets (CEE wall socket, modular iPC); Modicon M251 controllers; KNX power supply, IP router, binary input, switch, blind, dimming and valve actuators. Curated from public data sheets; check against the manufacturer data before ordering.",
     "links": [
       {
         "kind": "Downloads",

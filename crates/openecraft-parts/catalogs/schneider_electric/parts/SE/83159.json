@@ -1,0 +1,46 @@
+{
+  "id": "aad602ee6187195fff787f9cb4e492d2",
+  "name": "SE.83159",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.83159",
+  "item": {
+    "number": "SE.83159",
+    "type_number": "83159",
+    "order_number": "83159",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "CEE socket outlet for wall mounting, 16 A, 380 - 415 V, 3P+N+E, IP67",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "Socket outlet",
+    "identifier": "XD",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "380 - 415 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Poles: 3P+N+E\nDegree of protection: IP67",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/83159/",
+    "width": 106,
+    "height": 178,
+    "depth": 143,
+    "weight": 0.487,
+    "mounting": "Wall",
+    "functions": [
+      {
+        "kind": "SocketOutlet",
+        "pins": "L1 L2 L3 N PE",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

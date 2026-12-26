@@ -1,0 +1,46 @@
+{
+  "id": "2ae9be6ff35ad1327629086e8046cb0b",
+  "name": "SE.A9DE3610",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9DE3610",
+  "item": {
+    "number": "SE.A9DE3610",
+    "type_number": "A9DE3610",
+    "order_number": "A9DE3610",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "RCBO Acti9 iCV40N, 1P+N, characteristic C, 10 A, 30 mA, type AC, 6000 A",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Residual current device",
+    "identifier": "F",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "10 A",
+    "power": "",
+    "tech_data": "Characteristic: C\nRated residual current: 30 mA\nType: AC\nBreaking capacity: 6000 A (IEC 61009-1)\nPoles: 1P+N",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9DE3610/",
+    "width": 36,
+    "height": 85,
+    "depth": 73,
+    "weight": 0.21,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "ResidualCurrent",
+        "pins": "1 N 2 N'",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

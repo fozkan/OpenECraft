@@ -1,0 +1,48 @@
+{
+  "id": "0afbd40a6a411242bc40cee053adc345",
+  "name": "SE.A9F85416",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9F85416",
+  "item": {
+    "number": "SE.A9F85416",
+    "type_number": "A9F85416",
+    "order_number": "A9F85416",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Miniature circuit breaker Acti9 iC60H, 4P, characteristic D, 16 A, 10000 A (IEC 60898-1)",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Circuit breaker",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230/400 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Characteristic: D\nBreaking capacity: 10000 A (IEC 60898-1)\nPoles: 4\nWidth: 8 modules of 9 mm",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9F85416/",
+    "width": 72,
+    "height": 85,
+    "depth": 78.5,
+    "weight": 0.5,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Breaker4",
+        "pins": "1 3 5 7 2 4 6 8",
+        "description": ""
+      }
+    ],
+    "accessories": [
+      "SE.A9A26904"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

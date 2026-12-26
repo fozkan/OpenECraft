@@ -92,6 +92,16 @@ fn hager_signal_contact_fits_several_rccbs() {
 }
 
 #[test]
+fn schneider_contacts_are_accessories_of_their_devices() {
+    let schneider = load("schneider_electric").unwrap();
+    for (number, mount, mains) in [("SE.A9A26904", crate::AccessoryMount::Left, 8), ("SE.LA1KN11M", crate::AccessoryMount::Front, 1)] {
+        let p = schneider.parts.iter().find(|p| p.number == number).unwrap();
+        assert!(p.accessory && p.accessory_mount == mount, "{number}");
+        assert_eq!(crate::accessory::mains_of(&schneider.parts, p).len(), mains, "{number}");
+    }
+}
+
+#[test]
 fn hager_breaker_and_fuse_switch_take_their_accessories() {
     let hager = load("hager").unwrap();
     let get = |n: &str| hager.parts.iter().find(|p| p.number == n).unwrap_or_else(|| panic!("{n}"));

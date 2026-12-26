@@ -1,0 +1,48 @@
+{
+  "id": "b1b7310eaa4fb8b08c0650b7c4da3267",
+  "name": "SE.A9F75216",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9F75216",
+  "item": {
+    "number": "SE.A9F75216",
+    "type_number": "A9F75216",
+    "order_number": "A9F75216",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Miniature circuit breaker Acti9 iC60N, 2P, characteristic D, 16 A, 6000 A (IEC 60898-1)",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Circuit breaker",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230/400 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Characteristic: D\nBreaking capacity: 6000 A (IEC 60898-1)\nPoles: 2\nWidth: 4 modules of 9 mm",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9F75216/",
+    "width": 36,
+    "height": 85,
+    "depth": 78.5,
+    "weight": 0.25,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Breaker2",
+        "pins": "1 3 2 4",
+        "description": ""
+      }
+    ],
+    "accessories": [
+      "SE.A9A26904"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}
