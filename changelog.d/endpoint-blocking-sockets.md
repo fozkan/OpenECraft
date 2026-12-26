@@ -1,0 +1,1 @@
+- **AI agents on Windows:** the editor no longer closes the connection of an agent without an answer when its request arrives a moment after it connected, and an answered agent no longer waits until a plugin or another program the editor started meanwhile ends.
