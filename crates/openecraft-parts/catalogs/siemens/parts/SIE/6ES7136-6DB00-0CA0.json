@@ -1,0 +1,64 @@
+{
+  "id": "a8b0f8baa421b1f2c5dfea677042b906",
+  "name": "SIE.6ES7136-6DB00-0CA0",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SIE.6ES7136-6DB00-0CA0",
+  "item": {
+    "number": "SIE.6ES7136-6DB00-0CA0",
+    "type_number": "6ES7136-6DB00-0CA0",
+    "order_number": "6ES7136-6DB00-0CA0",
+    "manufacturer": "Siemens",
+    "supplier": "",
+    "description": "ET 200SP fail-safe digital output module F-DQ 4x 24 V DC/2 A PM HF, for BaseUnit type A0",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "PLC",
+    "subgroup": "Digital output module",
+    "identifier": "A",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "2 A",
+    "power": "",
+    "tech_data": "Channels: 4, P/M switching\nOutput: 2 A\nBaseUnit: type A0",
+    "certificates": "",
+    "datasheet": "https://support.industry.siemens.com/cs/ww/en/pv/6ES7136-6DB00-0CA0/td?dl=en",
+    "width": 15,
+    "height": 73,
+    "depth": 58,
+    "weight": 0.057,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 4
+    },
+    "functions": [
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ0",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ1",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ2",
+        "description": ""
+      },
+      {
+        "kind": "PlcOutput",
+        "pins": "DQ3",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Siemens (Industry Online Support)"
+  }
+}

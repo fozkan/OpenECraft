@@ -55,7 +55,7 @@ pub const PRODUCT_GROUPS: &[(&str, &[&str])] = &[
     ("Installation devices", &["Socket outlet", "Enclosure heater", "KNX actuator", "KNX sensor", "KNX system device"]),
     ("Terminals", &["Feed-through terminal", "PE terminal", "N terminal", "Disconnect terminal", "Fuse terminal", "End bracket", "Jumper", "Accessories"]),
     ("Connectors", &["Plug connector"]),
-    ("PLC", &["Digital input module", "Digital output module", "Analog input module", "Analog output module", "CPU", "Bus coupler"]),
+    ("PLC", &["Digital input module", "Digital output module", "Digital input/output module", "Analog input module", "Analog output module", "CPU", "Bus coupler"]),
     ("Valves", &["Solenoid valve", "Directional valve"]),
     ("Fluid power components", &["Cylinder", "Pump", "Service unit"]),
     ("Passive components", &["Resistor", "Capacitor", "Varistor"]),

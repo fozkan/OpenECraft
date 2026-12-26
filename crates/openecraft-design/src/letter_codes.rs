@@ -184,6 +184,7 @@ pub static PART_GROUPS: &[(&str, &str)] = &[
     ("Plug connector", "plug"),
     ("Digital input module", "plc"),
     ("Digital output module", "plc"),
+    ("Digital input/output module", "plc"),
     ("Analog input module", "plc"),
     ("Analog output module", "plc"),
     ("CPU", "plc"),

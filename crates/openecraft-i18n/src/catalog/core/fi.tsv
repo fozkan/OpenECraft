@@ -710,6 +710,7 @@ Different wire numbers in one connection: {}	Eri johtonumerot yhdessä yhteydess
 Different wire numbers through the terminals of {}: {}	Eri johdinnumerot kohteen {} riviliittimien läpi: {}
 Digital input / output module	Digitaalitulo- / -lähtömoduuli
 Digital input module	Digitaalitulomoduuli
+Digital input/output module	Digitaalitulo-/lähtömoduuli
 Digital output module	Digitaalilähtömoduuli
 Dimmer (installation)	Himmennin (asennus)
 Diodes and LEDs	Diodit ja LEDit

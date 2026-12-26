@@ -1370,7 +1370,7 @@ fn shape_of(p: &Part) -> Option<Shape> {
         "Feed-through terminal" | "PE terminal" | "N terminal" | "Disconnect terminal" | "Fuse terminal" => Shape::Terminal,
         "Accessories" if p.group == "Terminals" => Shape::EndPlate,
         "End bracket" => Shape::EndBracket,
-        "Digital input module" | "Digital output module" | "Analog input module" | "Analog output module" | "CPU" => Shape::Plc,
+        "Digital input module" | "Digital output module" | "Digital input/output module" | "Analog input module" | "Analog output module" | "CPU" => Shape::Plc,
         "Circuit breaker" | "Residual current device" | "Motor protection switch" | "Auxiliary switch" | "Main switch" => Shape::Din { toggle: true, display: false },
         "Power supply" | "Timer relay" | "Safety relay" | "Frequency converter" | "Soft starter" => Shape::Din { toggle: false, display: true },
         "Temperature switch" | "Current transformer" | "Socket outlet" => Shape::Din { toggle: false, display: false },

@@ -755,6 +755,7 @@ Different wire numbers in one connection: {}	Unterschiedliche Leitungsnummern in
 Different wire numbers through the terminals of {}: {}	Unterschiedliche Leitungsnummern durch die Klemmen von {}: {}	Numéros de fil différents à travers les bornes de {} : {}	Números de hilo distintos a través de los bornes de {}: {}
 Digital input / output module	Digitalein-/-ausgabebaugruppe	Module d'entrées / sorties TOR	Módulo de entradas / salidas digitales
 Digital input module	Digitaleingabebaugruppe	Module d'entrées TOR	Módulo de entradas digitales
+Digital input/output module	Digitalein-/-ausgabebaugruppe	Module d'entrées/sorties TOR	Módulo de entradas/salidas digitales
 Digital output module	Digitalausgabebaugruppe	Module de sorties TOR	Módulo de salidas digitales
 Dimmer (installation)	Dimmer (Installation)	Variateur (installation)	Regulador (instalación)
 Diodes and LEDs	Dioden und LEDs	Diodes et LED	Diodos y LED
