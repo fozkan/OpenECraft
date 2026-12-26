@@ -4,6 +4,9 @@
 //! what is new, under the logo drawn as a part of a schematic.
 
 use super::*;
+use crate::commands;
+use crate::recent::Recent;
+use openecraft_core::sample;
 
 /// Below this width the recent projects and the examples are one column.
 pub const TWO_COLUMNS: f32 = 720.0;
@@ -118,4 +121,185 @@ pub fn action_card(ui: &mut egui::Ui, icon: Icon, title: &str) -> egui::Response
     let clip = rect.shrink(4.0);
     ui.painter().with_clip_rect(clip).text(egui::pos2(rect.left() + 48.0, rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Button.resolve(ui.style()), v.strong_text_color());
     resp
+}
+
+/// What a click on the welcome page asks of the editor.
+#[derive(Clone, Debug, PartialEq)]
+pub enum StartAsk {
+    Run(Cmd),
+    /// A recent project, by its path.
+    Open(String),
+    /// The full list of recent projects.
+    AllRecent,
+    /// A chapter of the tutorial.
+    Chapter(usize),
+    /// An example project, by its key.
+    Example(&'static str),
+}
+
+/// The welcome page: the logo, what to begin with, the recent projects beside the
+/// demo and the examples, the tutorial and what is new.
+/// `project`: the name of the open one; `welcome`: whether the page is shown at the start.
+pub fn start_page(project: Option<&str>, welcome: &mut bool, recent: &[Recent], ui: &mut egui::Ui) -> Option<StartAsk> {
+    let mut ask = None;
+    egui::ScrollArea::vertical().id_salt("welcome").auto_shrink([false, false]).show(ui, |ui| {
+        let width = ui.available_width().min(CONTENT_WIDTH);
+        // Centred; a margin of a frame ends at 127 points.
+        let left = (ui.available_width() - width) / 2.0;
+        ui.horizontal_top(|ui| {
+            ui.add_space(left);
+            egui::Frame::new().inner_margin(egui::Margin { left: 16, right: 16, top: 16, bottom: 24 }).show(ui, |ui| {
+                ui.vertical(|ui| {
+                    ui.set_max_width(width - 32.0);
+                    ask = welcome_content(project, welcome, recent, ui);
+                });
+            });
+        });
+    });
+    ask
+}
+
+fn welcome_content(project: Option<&str>, welcome: &mut bool, recent: &[Recent], ui: &mut egui::Ui) -> Option<StartAsk> {
+    let mut ask = None;
+    ui.horizontal_top(|ui| {
+        ecad_logo(ui, env!("CARGO_PKG_VERSION"));
+        ui.add_space(20.0);
+        ui.vertical(|ui| {
+            ui.add_space(18.0);
+            ui.label(RichText::new(tr("Welcome to OpenECraft")).size(30.0));
+            ui.add_space(4.0);
+            ui.label(tr("An open electrical CAE editor in the spirit of EPLAN Electric P8."));
+            if let Some(name) = project {
+                ui.weak(tr_fmt!("Project: {}", name));
+            }
+            ui.add_space(12.0);
+            ui.checkbox(welcome, tr("Show the welcome page at start"));
+        });
+    });
+    ui.add_space(20.0);
+    welcome_heading(ui, tr("Start"));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(10.0, 10.0);
+        for c in [Cmd::NewProject, Cmd::Open, Cmd::NewFromTemplateFile, Cmd::ProjectWizard, Cmd::OpenDemo] {
+            let d = commands::def(c);
+            let r = action_card(ui, d.icon, tr(d.title));
+            let r = if d.tip.is_empty() { r } else { r.on_hover_text(tr(d.tip)) };
+            if r.clicked() {
+                ask = Some(StartAsk::Run(c));
+            }
+        }
+    });
+    ui.add_space(20.0);
+    if ui.available_width() >= TWO_COLUMNS {
+        // Columns are justified: their texts would be spread to the full width.
+        let layout = egui::Layout::top_down(egui::Align::Min);
+        ui.columns(2, |cols| {
+            let opened = cols[0].with_layout(layout, |ui| welcome_recent(recent, ui)).inner;
+            let example = cols[1].with_layout(layout, demo_and_examples).inner;
+            ask = ask.take().or(opened).or(example);
+        });
+    } else {
+        let opened = welcome_recent(recent, ui);
+        ui.add_space(16.0);
+        ask = ask.or(opened).or(demo_and_examples(ui));
+    }
+    ui.add_space(20.0);
+    welcome_heading(ui, tr("Getting started"));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(8.0, 6.0);
+        // All chapters of docs/tutorial.md, numbered like there.
+        for (n, icon, title) in [
+            (1, Icon::FileNew, tr("A new project")),
+            (2, Icon::PageProperties, tr("Pages and structure")),
+            (3, Icon::InsertCenter, tr("Placing symbols")),
+            (4, Icon::Wire, tr("Wires and potentials")),
+            (5, Icon::Parts, tr("Parts")),
+            (6, Icon::Terminal, tr("Terminals and plugs")),
+            (7, Icon::Plc, tr("PLC")),
+            (8, Icon::Check, tr("The project check")),
+            (9, Icon::Report, tr("Reports")),
+            (10, Icon::Enclosure, tr("Panel layout")),
+            (11, Icon::Upload, tr("Printing and export")),
+            (12, Icon::Compare, tr("Changes and review")),
+            (13, Icon::Plugin, tr("Automation")),
+        ] {
+            if icons::text_button(ui, icon, &format!("{n}. {title}")).clicked() {
+                ask = Some(StartAsk::Chapter(n));
+            }
+        }
+    });
+    ui.add_space(20.0);
+    welcome_heading(ui, tr("What is new"));
+    for line in [
+        tr("The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command."),
+        tr("Every tool is a pane: drag its tab beside the page, into the navigators or out as a window."),
+        tr("Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning."),
+        tr("The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first."),
+    ] {
+        ui.label(format!("•  {line}"));
+    }
+    ask
+}
+
+/// The last projects opened, the full list in File › Open.
+fn welcome_recent(recent: &[Recent], ui: &mut egui::Ui) -> Option<StartAsk> {
+    welcome_heading(ui, tr("Recent projects"));
+    if recent.is_empty() {
+        ui.weak(tr("Projects you open or save appear here."));
+        return None;
+    }
+    let mut ask = None;
+    for r in crate::recent::shown(recent).take(RECENT_SHOWN) {
+        ui.horizontal(|ui| {
+            icons::show(ui, if r.pinned { Icon::StarFilled } else { Icon::File }, 16.0);
+            if ui.link(io::short_name(&r.path)).on_hover_text(&r.path).clicked() {
+                ask = Some(StartAsk::Open(r.path.clone()));
+            }
+            ui.weak(r.mode());
+            ui.weak(&r.date);
+        });
+    }
+    ui.add_space(4.0);
+    if ui.link(tr("All recent projects (File › Open project)")).clicked() {
+        ask = Some(StartAsk::AllRecent);
+    }
+    ask
+}
+
+/// The demo project above the example projects, beside the recent projects: a line
+/// each, what it shows on hover.
+fn demo_and_examples(ui: &mut egui::Ui) -> Option<StartAsk> {
+    let mut ask = None;
+    welcome_heading(ui, tr("Demo and example projects"));
+    let demo = commands::def(Cmd::OpenDemo);
+    ui.horizontal(|ui| {
+        icons::show(ui, demo.icon, 16.0);
+        if ui.link(tr(demo.title)).on_hover_text(tr("A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.")).clicked() {
+            ask = Some(StartAsk::Run(Cmd::OpenDemo));
+        }
+    });
+    ask.or(example_rows(ui).map(StartAsk::Example))
+}
+
+/// The example projects, simplest first, a line each; gives the key of the one clicked.
+pub fn example_rows(ui: &mut egui::Ui) -> Option<&'static str> {
+    let mut chosen = None;
+    for e in &sample::EXAMPLES {
+        ui.horizontal(|ui| {
+            icons::show(ui, Icon::Book, 16.0);
+            if ui.link(tr(e.title)).on_hover_text(tr(e.description)).clicked() {
+                chosen = Some(e.key);
+            }
+        });
+    }
+    chosen
+}
+
+/// How many recent projects the welcome page lists.
+const RECENT_SHOWN: usize = 6;
+
+/// A heading of the welcome page.
+fn welcome_heading(ui: &mut egui::Ui, text: &str) {
+    ui.label(RichText::new(text).size(18.0));
+    ui.add_space(4.0);
 }

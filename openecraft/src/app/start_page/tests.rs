@@ -126,3 +126,20 @@ fn without_a_project_its_free_panes_open_where_they_are_kept() {
     assert!(!app.floating.contains(&Pane::Tool(ToolPane::Reports)));
     assert!(crate::dock::find(&app.dock, Pane::Tool(ToolPane::Reports)).is_none());
 }
+
+#[test]
+fn a_click_on_the_welcome_page_gives_back_what_it_asks() {
+    use super::super::test_steps::click;
+    let ctx = egui::Context::default();
+    let recent = [crate::recent::Recent { path: "C:/projects/plant.oecp".into(), date: "2026-12-08".into(), pinned: true }];
+    let mut welcome = true;
+    let example = &sample::EXAMPLES[0];
+    let mut clicked = |text: &str| click(&ctx, text, |ui| start_page(Some("Plant"), &mut welcome, &recent, ui));
+    assert_eq!(clicked(tr(crate::commands::def(Cmd::NewProject).title)), Some(StartAsk::Run(Cmd::NewProject)));
+    assert_eq!(clicked(io::short_name(&recent[0].path)), Some(StartAsk::Open(recent[0].path.clone())));
+    assert_eq!(clicked(tr("All recent projects (File › Open project)")), Some(StartAsk::AllRecent));
+    assert_eq!(clicked(tr(example.title)), Some(StartAsk::Example(example.key)));
+    assert_eq!(clicked(&format!("2. {}", tr("Pages and structure"))), Some(StartAsk::Chapter(2)));
+    assert_eq!(clicked(tr("Show the welcome page at start")), None);
+    assert!(!welcome, "switched off");
+}

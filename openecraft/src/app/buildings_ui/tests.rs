@@ -356,7 +356,7 @@ fn the_properties_windows_shown_with_no_change_write_nothing() {
                 ctx.run_ui(input(), |ui| {
                     let ctx = ui.ctx().clone();
                     app.pv_properties(&ctx);
-                    app.roof_properties(ui);
+                    roof_properties(&mut app.session, &app.plugins, &mut app.panel_ui, ui);
                     app.earthing_properties(&ctx);
                 })
                 .drop_without_applying_deltas();
@@ -395,7 +395,7 @@ fn new_building_of_the_navigator_runs_the_command_of_the_plugin() {
         app.plugins.set_enabled("buildings", on);
         let (before, rev) = (project(&app.session), app.session.history.rev);
         app.panel_ui.new_building = true;
-        ctx.run_ui(input(), |ui| app.layout_spaces_pane(ui)).drop_without_applying_deltas();
+        ctx.run_ui(input(), |ui| super::super::layout_panes::layout_spaces_pane(&mut app.session, &app.plugins, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui)).drop_without_applying_deltas();
         assert!(!app.panel_ui.new_building);
         assert!(app.panel_ui.buildings_off != on);
         if on {

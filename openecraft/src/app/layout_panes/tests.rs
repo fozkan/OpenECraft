@@ -22,14 +22,19 @@ fn column(i: usize) -> egui::Rect {
 
 /// Spaces, properties, the 2D / 3D view and the parts pane side by side, then the dialogs.
 fn all_views(app: &mut App, ui: &mut egui::Ui) {
-    let views: [fn(&mut App, &mut egui::Ui); 4] = [App::layout_spaces_pane, App::layout_properties_pane, App::layout_view_pane, App::parts_pane];
+    let views: [fn(&mut App, &mut egui::Ui); 4] = [
+        |app, ui| layout_spaces_pane(&mut app.session, &app.plugins, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
+        |app, ui| layout_properties_pane(&mut app.session, &app.plugins, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
+        |app, ui| layout_view_pane(&mut app.session, &mut app.view_copy, &mut app.panel_ui, &app.parts_db, ui),
+        App::parts_pane,
+    ];
     for (i, view) in views.into_iter().enumerate() {
         ui.scope_builder(egui::UiBuilder::new().max_rect(column(i)), |ui| view(app, ui));
     }
     // As `layout_requests` draws them: only while one is open.
     if app.panel_ui.dialog_open() {
         let ctx = ui.ctx().clone();
-        app.layout_view(&ctx, None, |v, prj, _, db| v.dialogs(&ctx, prj, db));
+        app.layout_view(&ctx, |v, prj, _, db| v.dialogs(&ctx, prj, db));
     }
 }
 
@@ -192,3 +197,69 @@ fn a_nan_in_the_project_is_no_change_and_edits_still_go_in() {
     assert_eq!(app.session.prj.layout.enclosures.len(), rooms + 1);
 }
 
+
+fn session() -> (crate::session::Session, openecraft_api::Plugins) {
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    session.refresh(&plugins, false);
+    while session.opening().is_some() {
+        session.opening_shown();
+        session.refresh(&plugins, false);
+    }
+    (session, plugins)
+}
+
+#[test]
+fn the_layout_panes_draw_without_the_app_and_write_nothing() {
+    let ctx = egui::Context::default();
+    let (mut session, plugins) = session();
+    let (mut copy, mut panel_ui, db) = (ViewCopy::default(), PanelUi::default(), PartsDb::default());
+    let (before, rev) = (project(&session), session.history.rev);
+    for _ in 0..2 {
+        let events = vec![egui::Event::PointerMoved(column(2).center())];
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), events, ..Default::default() }, |ui| {
+            ui.scope_builder(egui::UiBuilder::new().max_rect(column(0)), |ui| layout_spaces_pane(&mut session, &plugins, &mut copy, &mut panel_ui, &db, ui));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(column(1)), |ui| layout_properties_pane(&mut session, &plugins, &mut copy, &mut panel_ui, &db, ui));
+            ui.scope_builder(egui::UiBuilder::new().max_rect(column(2)), |ui| layout_view_pane(&mut session, &mut copy, &mut panel_ui, &db, ui));
+        })
+        .drop_without_applying_deltas();
+    }
+    assert!(!session.has_open_ops());
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+}
+
+#[test]
+fn the_assistants_mark_what_is_clicked_without_the_app_and_give_back_refusals() {
+    use super::super::test_steps::{click, one_step};
+    let ctx = egui::Context::default();
+    let (mut session, mut plugins) = session();
+    let (mut mounting, mut wiring, mut panel_ui) = (MountingUi::default(), WiringUi::default(), PanelUi::default());
+    // The checklist switches between the assistants.
+    let errors = click(&ctx, tr("Mounting"), |ui| wiring_checklist_pane(&mut session, &plugins, &mut mounting, &mut wiring, &mut panel_ui, ui));
+    assert!(errors.is_empty() && mounting.active);
+    mounting.sync(&session.prj, &mut panel_ui);
+    let mut hidden = false;
+    one_step(&mut session, "mark_mounted", |s| {
+        let errors = click(&ctx, tr("Mounted"), |ui| wiring_workbench_pane(s, &plugins, &mut mounting, &mut wiring, &mut panel_ui, &mut hidden, ui));
+        assert!(errors.is_empty(), "{errors:?}");
+    });
+    // Without the plugin of the command the mark is refused and nothing is written.
+    plugins.set_enabled("wiring", false);
+    let (before, rev) = (project(&session), session.history.rev);
+    let errors = click(&ctx, tr("Mounted"), |ui| wiring_workbench_pane(&mut session, &plugins, &mut mounting, &mut wiring, &mut panel_ui, &mut hidden, ui));
+    assert_eq!(errors.len(), 1, "{errors:?}");
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+    // The wiring assistant writes its own step; hidden details stay hidden in both.
+    mounting.active = false;
+    wiring.sync(&session.prj, &session.analysis, &mut panel_ui);
+    one_step(&mut session, "set_wire_mark", |s| {
+        let errors = click(&ctx, tr("Wired"), |ui| wiring_workbench_pane(s, &plugins, &mut mounting, &mut wiring, &mut panel_ui, &mut hidden, ui));
+        assert!(errors.is_empty(), "{errors:?}");
+    });
+    hidden = true;
+    ctx.run_ui(egui::RawInput::default(), |ui| {
+        wiring_workbench_pane(&mut session, &plugins, &mut mounting, &mut wiring, &mut panel_ui, &mut hidden, ui);
+    })
+    .drop_without_applying_deltas();
+    assert!(hidden && wiring.details_hidden && mounting.details_hidden);
+}

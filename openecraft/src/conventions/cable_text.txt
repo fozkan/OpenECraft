@@ -5,4 +5,4 @@
 crates/openecraft-model/src/identity.rs 6
 crates/openecraft-model/src/model.rs 3
 crates/openecraft-model/src/structure/tag_fields.rs 6
-openecraft/src/app/field_ui.rs 3
+crates/openecraft-panes/src/app/field_ui.rs 3

@@ -48,6 +48,7 @@ pub mod project_windows_ui;
 pub mod files;
 pub mod find_ui;
 pub mod help_pane;
+pub mod layout_panes;
 pub mod insert_center_ui;
 pub mod navigator;
 pub mod plc_pane;

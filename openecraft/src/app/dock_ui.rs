@@ -298,8 +298,13 @@ impl App {
                 self.leave_page_view(back);
             }
             Pane::Project(_) => self.page_pane(ui, idx),
-            Pane::LayoutView => self.layout_view_pane(ui),
-            Pane::WiringWorkbench => self.wiring_workbench_pane(ui),
+            Pane::LayoutView => super::layout_panes::layout_view_pane(&mut self.session, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+            Pane::WiringWorkbench => {
+                let hidden = &mut self.shell.workbench_details_hidden;
+                for e in super::layout_panes::wiring_workbench_pane(&mut self.session, &self.plugins, &mut self.mounting_ui, &mut self.wiring_ui, &mut self.panel_ui, hidden, ui) {
+                    self.notify_error(ui.ctx(), e);
+                }
+            }
             Pane::LightingView => {
                 if let Some(e) = super::lighting_ui::lighting_view_pane(&mut self.session, &self.plugins, &mut self.lighting, ui) {
                     self.notify_error(ui.ctx(), e);
@@ -314,9 +319,13 @@ impl App {
                         Pane::Properties => {
                             egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, idx));
                         }
-                        Pane::LayoutSpaces => self.layout_spaces_pane(ui),
-                        Pane::LayoutProperties => self.layout_properties_pane(ui),
-                        Pane::WiringChecklist => self.wiring_checklist_pane(ui),
+                        Pane::LayoutSpaces => super::layout_panes::layout_spaces_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+                        Pane::LayoutProperties => super::layout_panes::layout_properties_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+                        Pane::WiringChecklist => {
+                            for e in super::layout_panes::wiring_checklist_pane(&mut self.session, &self.plugins, &mut self.mounting_ui, &mut self.wiring_ui, &mut self.panel_ui, ui) {
+                                self.notify_error(ui.ctx(), e);
+                            }
+                        }
                         Pane::Tool(t) => self.tool_pane(ui, t),
                         Pane::Page | Pane::PageView(_) | Pane::Project(_) | Pane::LayoutView | Pane::WiringWorkbench | Pane::LightingView => {}
                     }
@@ -331,7 +340,12 @@ impl App {
         match t {
             // Only the main window's stand-in while the page is in a window of its own
             // (`PaneWindows::keep_document`); dropped from stored arrangements.
-            T::Start => self.start_page(ui),
+            T::Start => {
+                let project = (!self.closed).then_some(self.session.prj.info.name.as_str());
+                if let Some(ask) = super::start_page::start_page(project, &mut self.shell.welcome, &self.recent, ui) {
+                    self.start_asked(ui.ctx(), ask);
+                }
+            }
             T::Help => {
                 let out = super::help_pane::help_pane(&self.editor, &mut self.help, ui);
                 if out.show {
@@ -476,7 +490,20 @@ impl App {
                     }
                 }
             }
-            T::FieldWiring => self.field_pane(ui),
+            T::FieldWiring => {
+                let out = super::field_ui::field_pane(&mut self.session, &self.plugins, &mut self.field_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(svg) = out.svg {
+                    self.export(&ctx, self.suggested_name("svg"), (tr("SVG drawing"), "svg"), svg);
+                }
+                if let Some(k) = out.report {
+                    self.report_kind = k;
+                    self.show_reports = true;
+                }
+                for n in out.notices {
+                    self.notify(&ctx, n);
+                }
+            }
             T::Buildings => {
                 let folder = self.ref_folder();
                 let out = super::buildings_ui::buildings_pane(&mut self.session, &self.plugins, &mut self.buildings_ui, ui, folder.as_deref());
@@ -792,7 +819,11 @@ impl App {
                 }
             }
             T::Assistant => self.assistant_pane(ui),
-            T::Simulation => self.simulation_pane(ui),
+            T::Simulation => {
+                self.simulation_toolbar(ui);
+                let out = super::simulation_ui::simulation_pane(&mut self.session, &self.plugins, &mut self.simulation, ui);
+                self.simulation_asked(ui.ctx(), out);
+            }
             T::Timing => super::simulation_ui::simulation_timing_pane(&mut self.simulation, ui),
             T::PlcProgram => {
                 if super::simulation_ui::simulation_plc_pane(&self.session, &self.plugins, &mut self.simulation, ui) {

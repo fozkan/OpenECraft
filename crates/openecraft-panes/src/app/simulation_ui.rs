@@ -6,7 +6,9 @@
 //! `openecraft_session::simulator` and `openecraft_core::simulation`.
 
 use super::*;
-use openecraft_canvas::simulation::rgb;
+use openecraft_api::Plugins;
+use openecraft_canvas::simulation::{fault_title, rgb};
+use openecraft_core::model::simulation::{Fault, Step};
 use openecraft_core::simulation::st::{Type, Value};
 use openecraft_core::simulation::{live, motion, reports, scenario, trace};
 use openecraft_session::simulator::{PlcChoice, Simulator};
@@ -500,4 +502,337 @@ pub fn simulation_timing_pane(st: &mut SimulationUi, ui: &mut egui::Ui) {
     if let Some(signal) = removed {
         st.sim.remove_probe(signal);
     }
+}
+
+/// What the Simulation pane asks of the editor after drawing.
+#[derive(Default)]
+pub struct SimulationOut {
+    /// Why a change of the project was refused.
+    pub errors: Vec<String>,
+    /// The device to operate as a click on the page does.
+    pub operate: Option<usize>,
+    /// The page and the symbol to show.
+    pub jump: Option<(usize, u64)>,
+    /// The PLC was changed: the running simulation starts again with it.
+    pub start: bool,
+    /// The scenario to play.
+    pub play: Option<String>,
+}
+
+/// The Simulation pane below its command buttons: the devices, the PLC, the motions and the scenarios.
+pub fn simulation_pane(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi, ui: &mut egui::Ui) -> SimulationOut {
+    let mut out = SimulationOut::default();
+    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            if st.sim.running() {
+                legend(ui);
+                openecraft_ui::ui_kit::hairline(ui);
+                simulation_devices(st, ui, &mut out);
+            } else {
+                ui.weak(tr("Run the simulation to operate the push buttons and switches on the page and to see which wires are live."));
+            }
+            openecraft_ui::ui_kit::hairline(ui);
+            let mut bounce = session.prj.simulation.bounce;
+            if ui.checkbox(&mut bounce, tr("Contacts bounce when they close")).changed() {
+                let args = Map::from_iter([("contact_bounce".to_string(), bounce.into())]);
+                out.errors.extend(simulation_command(session, plugins, "set_simulation_options", &args).err());
+            }
+        });
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            out.start = plc_card(plugins, &mut st.sim, ui) && st.sim.running();
+        });
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| simulation_motions(session, plugins, st, ui, &mut out));
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| simulation_scenarios(session, plugins, st, ui, &mut out));
+    });
+    out
+}
+
+fn simulation_devices(st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut SimulationOut) {
+    let rows = st.sim.devices();
+    let mut fault = None;
+    egui::ScrollArea::horizontal().id_salt("simulation_devices_scroll").show(ui, |ui| {
+        egui::Grid::new("simulation_devices").striped(true).num_columns(5).spacing([10.0, 3.0]).show(ui, |ui| {
+            for h in [tr("Device"), "", tr("State"), tr("Voltage"), tr("Current")] {
+                ui.label(RichText::new(h).strong());
+            }
+            ui.end_row();
+            for row in &rows {
+                let tag = ui.link(&row.tag).on_hover_text(tr("Show on the page; the right mouse button puts a fault into the device"));
+                if tag.clicked() {
+                    out.jump = row.place;
+                }
+                tag.context_menu(|ui| {
+                    let blocked = row.motor.then_some(Fault::Blocked);
+                    for kind in [Fault::Short, Fault::Open, Fault::Earth].into_iter().chain(blocked) {
+                        if ui.selectable_label(row.fault == Some(kind), fault_title(kind)).clicked() {
+                            fault = Some((row.device, Some(kind)));
+                            ui.close();
+                        }
+                    }
+                    if ui.add_enabled(row.fault.is_some(), egui::Button::new(tr("No fault"))).clicked() {
+                        fault = Some((row.device, None));
+                        ui.close();
+                    }
+                });
+                if row.operable {
+                    if ui.small_button(tr("Operate")).on_hover_text(tr("As a click on the page: a switch changes over, a push button is pressed for a moment")).clicked() {
+                        out.operate = Some(row.device);
+                    }
+                } else {
+                    ui.label(String::new());
+                }
+                match (row.fault, row.forward) {
+                    (Some(kind), _) => ui.colored_label(rgb(live::FAULT), fault_title(kind)),
+                    (None, Some(true)) => ui.colored_label(crate::style::ok(), tr("Forward")),
+                    (None, Some(false)) => ui.colored_label(crate::style::ok(), tr("Reverse")),
+                    (None, None) if row.on => ui.colored_label(crate::style::ok(), tr("On")),
+                    (None, None) => ui.weak(tr("Off")),
+                };
+                ui.label(format!("{} V", scenario::rounded(row.voltage)));
+                ui.label(format!("{} A", scenario::rounded(row.current)));
+                ui.end_row();
+            }
+        });
+    });
+    if let Some((device, kind)) = fault {
+        st.sim.set_fault(device, kind);
+        ui.ctx().request_repaint();
+    }
+}
+
+/// What the circuit moves: where it is now, and the motions the project stores.
+fn simulation_motions(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut SimulationOut) {
+    ui.label(RichText::new(tr("Motions")).strong());
+    ui.weak(tr("A motion is what the circuit moves: a cylinder extends while its valve is on, a part travels while the motor runs. Position switches are actuated on a part of the way."));
+    let rows = st.sim.motions();
+    let running = st.sim.running();
+    // Without a running simulation: the motions of the project.
+    let stored: Vec<String> = if running { Vec::new() } else { session.prj.simulation.motions.iter().map(|m| m.name.clone()).collect() };
+    let (mut put, mut chosen, mut delete) = (None, None, None);
+    for row in &rows {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(&row.name);
+            let mut percent = (row.position * 100.0).round();
+            if ui.add(egui::Slider::new(&mut percent, 0.0..=100.0).fixed_decimals(0).suffix(" %")).on_hover_text(tr("Where it is on its way; drag to put it there by hand")).changed() {
+                put = Some((row.motion, percent / 100.0));
+            }
+            match row.direction {
+                1 => ui.colored_label(crate::style::ok(), tr("Moves forward")),
+                -1 => ui.colored_label(crate::style::ok(), tr("Moves back")),
+                _ => ui.label(String::new()),
+            };
+            if ui.small_button(tr("Edit")).clicked() {
+                chosen = Some((row.name.clone(), Some(row.motion)));
+            }
+            if !row.derived && ui.small_button(tr("Delete")).clicked() {
+                delete = Some(row.name.clone());
+            }
+        });
+    }
+    for name in &stored {
+        ui.horizontal(|ui| {
+            ui.label(name);
+            if ui.small_button(tr("Edit")).clicked() {
+                chosen = Some((name.clone(), None));
+            }
+            if ui.small_button(tr("Delete")).clicked() {
+                delete = Some(name.clone());
+            }
+        });
+    }
+    if icons::text_button(ui, Icon::Plus, tr("New motion")).clicked() {
+        st.motion = Some(MotionEdit::of(&Default::default(), None));
+    }
+    if let Some((motion, position)) = put {
+        st.sim.set_position(motion, position);
+        ui.ctx().request_repaint();
+    }
+    if let Some((name, row)) = chosen {
+        let prj = &session.prj;
+        let model = prj.simulation.motion(&name).cloned().or_else(|| st.sim.motion_model(prj, row?));
+        let original = prj.simulation.motion(&name).map(|m| m.name.clone());
+        st.motion = model.map(|m| MotionEdit::of(&m, original));
+    }
+    if let Some(name) = delete {
+        let args = Map::from_iter([("name".to_string(), name.into())]);
+        out.errors.extend(simulation_command(session, plugins, "delete_simulation_motion", &args).err());
+        st.motion = None;
+    }
+    simulation_motion_form(session, plugins, st, ui);
+}
+
+fn simulation_motion_form(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi, ui: &mut egui::Ui) {
+    let Some(edit) = &mut st.motion else { return };
+    let (mut save, mut cancel) = (false, false);
+    ui.separator();
+    egui::Grid::new("simulation_motion").num_columns(2).show(ui, |ui| {
+        ui.label(tr("Name"));
+        ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(f32::INFINITY));
+        ui.end_row();
+        ui.label(tr("Moved forward by"));
+        ui.add(egui::TextEdit::singleline(&mut edit.forward).desired_width(f32::INFINITY));
+        ui.end_row();
+        ui.label(tr("Moved back by"));
+        ui.add(egui::TextEdit::singleline(&mut edit.back).desired_width(f32::INFINITY));
+        ui.end_row();
+        ui.label(tr("Time for the way"));
+        ui.add(egui::DragValue::new(&mut edit.time).range(0.01..=3600.0).clamp_existing_to_range(false).speed(0.1).suffix(" s"));
+        ui.end_row();
+        ui.label(tr("Position switches"));
+        ui.add(egui::TextEdit::singleline(&mut edit.switches).desired_width(f32::INFINITY).hint_text(SWITCHES_EXAMPLE));
+        ui.end_row();
+    });
+    ui.checkbox(&mut edit.returns, tr("Goes back by itself while nothing moves it forward"));
+    ui.weak(tr("Devices by their tags, separated by spaces: a motor that turns in reverse moves back. A position switch is its tag and the part of the way in percent it is actuated on."));
+    if !edit.error.is_empty() {
+        ui.colored_label(crate::style::error(), &edit.error);
+    }
+    ui.horizontal(|ui| {
+        save = ui.button(tr("Save")).clicked();
+        cancel = ui.button(tr("Cancel")).clicked();
+    });
+    if cancel {
+        st.motion = None;
+    } else if save {
+        simulation_motion_save(session, plugins, st);
+    }
+}
+
+/// Stores the motion of the form in the project; what is wrong with it stays
+/// in the form.
+pub fn simulation_motion_save(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi) {
+    let Some(edit) = &st.motion else { return };
+    let name = edit.name.trim().to_string();
+    let known = session.prj.simulation.motion(&name).is_some();
+    let mut args = Map::new();
+    args.insert("name".into(), edit.original.clone().unwrap_or_else(|| name.clone()).into());
+    args.insert("new_name".into(), name.clone().into());
+    args.insert("forward".into(), edit.forward.clone().into());
+    args.insert("back".into(), edit.back.clone().into());
+    args.insert("time".into(), edit.time.into());
+    args.insert("returns".into(), edit.returns.into());
+    args.insert("switches".into(), edit.switches.clone().into());
+    let result = if edit.original.is_none() && known { Err(tr_fmt!("A motion named {} already exists", name)) } else { simulation_command(session, plugins, "set_simulation_motion", &args) };
+    match result {
+        Ok(()) => st.motion = None,
+        Err(e) => {
+            if let Some(edit) = &mut st.motion {
+                edit.error = e;
+            }
+        }
+    }
+}
+
+fn simulation_scenarios(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi, ui: &mut egui::Ui, out: &mut SimulationOut) {
+    ui.label(RichText::new(tr("Scenarios")).strong());
+    ui.weak(tr("A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario."));
+    if playing_row(ui, &st.sim) {
+        st.sim.cancel_play();
+    }
+    let mut chosen = None;
+    for (i, s) in session.prj.simulation.scenarios.iter().enumerate() {
+        ui.horizontal(|ui| {
+            if icons::button(ui, Icon::Play, tr("Play")).clicked() {
+                chosen = Some(Chosen::Play(s.name.clone()));
+            }
+            ui.label(&s.name).on_hover_text(&s.description);
+            if ui.small_button(tr("Edit")).clicked() {
+                chosen = Some(Chosen::Edit(i));
+            }
+            if ui.small_button(tr("Delete")).clicked() {
+                chosen = Some(Chosen::Delete(s.name.clone()));
+            }
+        });
+        let Some((_, played)) = st.sim.played.as_ref().filter(|(name, _)| *name == s.name) else { continue };
+        ui.indent(("played", i), |ui| {
+            for (n, (step, p)) in s.steps.iter().zip(played).enumerate() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.weak(format!("{} s", scenario::rounded(p.time)));
+                    ui.label(scenario::step_text(step));
+                    match (p.failure, step) {
+                        (Some(failure), _) => {
+                            ui.colored_label(crate::style::error(), scenario::failure_issue(&s.name, n + 1, step, failure, None).message());
+                        }
+                        (None, Step::Expect { .. }) => {
+                            ui.colored_label(crate::style::ok(), tr("Passed"));
+                        }
+                        (None, _) => {}
+                    }
+                });
+            }
+        });
+    }
+    if icons::text_button(ui, Icon::Plus, tr("New scenario")).clicked() {
+        chosen = Some(Chosen::New);
+    }
+    match chosen {
+        Some(Chosen::Play(name)) => out.play = Some(name),
+        Some(Chosen::Edit(i)) => {
+            let s = &session.prj.simulation.scenarios[i];
+            st.edit = Some(Edit { original: Some(s.name.clone()), name: s.name.clone(), description: s.description.clone(), steps: scenario::format(&s.steps), error: String::new() });
+        }
+        Some(Chosen::Delete(name)) => {
+            let args = Map::from_iter([("name".to_string(), name.into())]);
+            out.errors.extend(simulation_command(session, plugins, "delete_simulation_scenario", &args).err());
+            st.sim.played = None;
+        }
+        Some(Chosen::New) => st.edit = Some(Edit { original: None, name: String::new(), description: String::new(), steps: String::new(), error: String::new() }),
+        None => {}
+    }
+    simulation_scenario_form(session, plugins, st, ui);
+}
+
+fn simulation_scenario_form(session: &mut Session, plugins: &Plugins, st: &mut SimulationUi, ui: &mut egui::Ui) {
+    let Some(edit) = &mut st.edit else { return };
+    let (mut save, mut cancel) = (false, false);
+    ui.separator();
+    egui::Grid::new("simulation_scenario").num_columns(2).show(ui, |ui| {
+        ui.label(tr("Name"));
+        ui.add(egui::TextEdit::singleline(&mut edit.name).desired_width(f32::INFINITY));
+        ui.end_row();
+        ui.label(tr("Description"));
+        ui.add(egui::TextEdit::singleline(&mut edit.description).desired_width(f32::INFINITY));
+        ui.end_row();
+    });
+    ui.add(egui::TextEdit::multiline(&mut edit.steps).desired_rows(6).desired_width(f32::INFINITY).hint_text(STEPS_EXAMPLE));
+    ui.weak(tr(openecraft_api::builtin::simulation::STEPS));
+    if !edit.error.is_empty() {
+        ui.colored_label(crate::style::error(), &edit.error);
+    }
+    ui.horizontal(|ui| {
+        save = ui.button(tr("Save")).clicked();
+        cancel = ui.button(tr("Cancel")).clicked();
+    });
+    if cancel {
+        st.edit = None;
+    } else if save {
+        let name = edit.name.trim().to_string();
+        let known = session.prj.simulation.scenario(&name).is_some();
+        let mut args = Map::new();
+        args.insert("name".into(), edit.original.clone().unwrap_or_else(|| name.clone()).into());
+        args.insert("new_name".into(), name.clone().into());
+        args.insert("steps".into(), edit.steps.clone().into());
+        args.insert("description".into(), edit.description.clone().into());
+        let result = if edit.original.is_none() && known { Err(tr_fmt!("A scenario named {} already exists", name)) } else { simulation_command(session, plugins, "set_simulation_scenario", &args) };
+        match result {
+            Ok(()) => {
+                st.edit = None;
+                st.sim.played = None;
+            }
+            Err(e) => {
+                if let Some(edit) = &mut st.edit {
+                    edit.error = e;
+                }
+            }
+        }
+    }
+}
+
+/// Runs a command of the simulation plugin on the project.
+pub fn simulation_command(session: &mut Session, plugins: &Plugins, name: &str, args: &Map<String, serde_json::Value>) -> Result<(), String> {
+    let command = plugins.command(name).ok_or_else(|| tr("The plugin of the simulation is switched off").to_string())?;
+    session.run_command(plugins, command, openecraft_core::engine::Origin::Editor, args).map(|_| ())
 }

@@ -5,16 +5,12 @@ openecraft/src/app/assistant_ui.rs 1
 openecraft/src/app/config_ui.rs 1
 openecraft/src/app/dock_ui.rs 2
 openecraft/src/app/engineering.rs 1
-openecraft/src/app/field_ui.rs 1
 openecraft/src/app/forms_ui.rs 1
 openecraft/src/app/insert_center_ui.rs 1
-openecraft/src/app/layout_panes.rs 5
 openecraft/src/app/navigator.rs 1
 openecraft/src/app/plc_ui.rs 1
 openecraft/src/app/plugins_ui.rs 2
 openecraft/src/app/projects_ui.rs 1
 openecraft/src/app/remote_ui.rs 1
-openecraft/src/app/simulation_ui.rs 1
-openecraft/src/app/start_page.rs 1
 openecraft/src/app/symbol_editor.rs 1
 openecraft/src/app/windows.rs 4
