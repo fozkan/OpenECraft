@@ -810,7 +810,12 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
         s.tag.clone()
     };
     let reference_lines = if xrefs && references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
-    let io_reference = |key: &str| references::io_reference(prj, idx, page_i, s, key);
+    // Numbered once for all texts of a card.
+    let io_points: std::cell::OnceCell<Vec<&crate::index::Loc>> = std::cell::OnceCell::new();
+    let io_reference = |key: &str| {
+        crate::properties::io_point(key)?;
+        references::io_reference_of(prj, io_points.get_or_init(|| references::io_points(prj, idx, s)), page_i, s, key)
+    };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
         else if let Some(r) = io_reference(key) { r.text }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };

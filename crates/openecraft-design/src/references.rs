@@ -277,13 +277,18 @@ fn channel_text(prj: &Project, symbol: &SymbolInst, base: &str, n: usize) -> Opt
 /// What a property that shows an I/O point of the device ([`crate::properties::io_point`]) shows on page `page_i`: only
 /// a location leads to a page. `None` for another key, an empty text without such a point.
 pub fn io_reference(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, key: &str) -> Option<Reference> {
+    crate::properties::io_point(key)?;
+    io_reference_of(prj, &io_points(prj, idx, symbol), page_i, symbol, key)
+}
+
+/// [`io_reference`] with the [`io_points`] of the symbol at hand: a card shows three texts for each of them.
+pub fn io_reference_of(prj: &Project, points: &[&Loc], page_i: usize, symbol: &SymbolInst, key: &str) -> Option<Reference> {
     use crate::properties::{io_point, IO_ADDRESS, IO_LOCATION};
     let (base, n) = io_point(key)?;
     let plain = |text: String| Reference { text, page: None, sym_id: 0 };
     if let Some(text) = channel_text(prj, symbol, base, n) {
         return Some(plain(text));
     }
-    let points = io_points(prj, idx, symbol);
     let Some((loc, s)) = points.get(n - 1).and_then(|loc| Some((*loc, point_symbol(prj, loc)?))) else { return Some(plain(String::new())) };
     Some(match base {
         IO_ADDRESS => plain(s.label.clone()),
