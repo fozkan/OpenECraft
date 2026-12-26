@@ -104,7 +104,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `library/` files, and an entire copy its `history/` too. The copy of an archive is
   dated today and keeps the original's PDF; its comment says that it is a copy (of which
   scope, of the archive of which day) followed by the original comment. Nothing is
-  written over.
+  written over. A link (a symbolic link, a junction on Windows) in `models/`, `library/`
+  or `history/` is taken only when it leads to a file the copy takes from these folders
+  anyway: a link to a folder, out of the project folder or to nothing is left out, and
+  the answer names it in `left_out`. The same holds for an archive.
 - **Names of files made from a project name**: the name of a project (`new_project`,
   `set_project_info`) may hold any character. A file or folder named after a project
   (Save as, exports, the vault, new project folders and copies) gets `_` in place of the
@@ -328,7 +331,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   names the segments that are missing, were changed after another followed them or
   cannot be read, and `check` warns of them. The editor's MCP endpoint offers it too.
   An archive (`archive_project`) carries `history/`; `--no_history` leaves it out, for
-  example for a customer. `clean_history --before 2026-12-03` lists the operations of the days
+  example for a customer. Links left out of it are named in `left_out`, as for a copy. `clean_history --before 2026-12-03` lists the operations of the days
   before that one, and `--dry_run false` removes them: they can no longer be queried or
   undone, `check` still accepts the history, and `project_history` names the day in
   `cleaned_before`. The revisions of the library items stay. A history that `check` warns of

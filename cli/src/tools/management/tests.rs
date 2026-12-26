@@ -872,3 +872,35 @@ fn a_project_folder_is_archived_with_or_without_its_history() {
     assert!(kept(json!({ "path": path })));
     assert!(!kept(json!({ "path": path, "no_history": true })));
 }
+
+/// Links the folder `link` to `target` on the disk, as anybody may: a junction on Windows.
+fn link_folder(target: &std::path::Path, link: &std::path::Path) {
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(link).arg(target).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+}
+
+/// #1714: the answers name the links that did not come along.
+#[test]
+fn archiving_copying_and_converting_a_project_folder_name_the_links_left_out() {
+    let dir = temp_dir("mgmt-links");
+    let mut s = demo_session();
+    let made = run(&mut s, "new_project", json!({ "name": "Plant", "path": dir.join("plant").display().to_string(), "discard": true })).unwrap();
+    let file = made["file"].as_str().unwrap().to_string();
+    let models = std::path::Path::new(&file).parent().unwrap().join("models");
+    let to = |name: &str| dir.join(name).display().to_string();
+    let archive = run(&mut s, "archive_project", json!({ "path": to("before.oecz") })).unwrap();
+    assert!(archive.get("left_out").is_none(), "nothing to tell");
+    std::fs::create_dir_all(dir.join("outside")).unwrap();
+    std::fs::write(dir.join("outside").join("key.txt"), "secret").unwrap();
+    std::fs::create_dir_all(&models).unwrap();
+    link_folder(&dir.join("outside"), &models.join("shared"));
+
+    let left_out = json!(["models/shared"]);
+    let archive = run(&mut s, "archive_project", json!({ "path": to("plant.oecz") })).unwrap();
+    assert_eq!(archive["left_out"], left_out);
+    assert_eq!(run(&mut s, "copy_project", json!({ "folder": to("open") })).unwrap()[0]["left_out"], left_out);
+    assert_eq!(run(&mut s, "copy_project", json!({ "folder": to("files"), "files": file })).unwrap()[0]["left_out"], left_out);
+    assert_eq!(run(&mut s, "convert_project", json!({ "path": file, "format": "oecz", "output": to("converted.oecz") })).unwrap()["left_out"], left_out);
+}

@@ -1189,6 +1189,34 @@ fn a_drawing_with_device_tags_is_previewed_and_its_page_shown_when_applied() {
     assert_eq!(snapshot(&app), before);
 }
 
+/// Links the folder `link` to `target` on the disk, as anybody may: a junction on Windows.
+fn link_folder(target: &std::path::Path, link: &std::path::Path) {
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(link).arg(target).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+}
+
+/// #1714: nobody takes a copy or an archive for complete that lacks what a link leads to.
+#[test]
+fn copies_and_archives_of_a_project_folder_tell_the_links_left_out() {
+    let (mut app, ctx) = app();
+    let dir = std::env::temp_dir().join(format!("openecraft-left-out-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &app.session.prj).unwrap();
+    std::fs::create_dir_all(dir.join("outside")).unwrap();
+    link_folder(&dir.join("outside"), &dir.join("plant").join("models").join("shared"));
+    app.session.file_name = Some(manifest.display().to_string());
+    let told = |app: &App| app.messages.last().is_some_and(|m| m.level == crate::style::Level::Warning && m.text.contains("models/shared") && m.detail == "models/shared");
+    let c = CopyProject { name: "Copy".into(), scope: openecraft_core::project_copy::Scope::Full };
+    app.write_copy(&ctx, &c, Some(dir.join("Copy.oecproj").display().to_string()));
+    assert!(told(&app), "{:?}", app.messages.last().map(|m| &m.text));
+    app.copy_projects(&[manifest.display().to_string()], &dir.join("copies").display().to_string());
+    assert!(app.projects_ui.log.iter().any(|l| l.contains("models/shared")), "{:?}", app.projects_ui.log);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Jobs on threads that start late.
 fn late() -> openecraft_jobs::Runner {
     let start = |work: Box<dyn FnOnce() + Send>| {

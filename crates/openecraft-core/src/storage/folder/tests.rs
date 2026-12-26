@@ -1347,3 +1347,21 @@ fn a_device_row_another_program_changed_in_a_file_of_an_older_layout_is_not_lost
     assert_eq!(read(&index).unwrap()[&other], after[&other], "their file stays");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// #1714: a link in the place of an embedded file brings no other file into the project.
+#[test]
+fn an_embedded_file_behind_a_link_is_read_only_when_it_is_the_one_its_name_says() {
+    let memory = fsys::MemoryFs::new();
+    let index = PathBuf::from("/mem/linked-file/p/p.oecp");
+    let prj = with_document();
+    save_tracked_in(&memory, &index, &prj, &mut None).unwrap();
+    let path = memory.files().into_iter().find(|p| p.extension().is_some_and(|e| e == "pdf")).unwrap();
+    let target = Path::new("/mem/linked-file/target");
+    memory.rename(&path, target).unwrap();
+    memory.link(&path, target).unwrap();
+    assert!(open_in(&memory, &index).unwrap().0 == prj);
+    assert_eq!(read_in(&memory, &index).unwrap(), split(&prj).unwrap());
+    memory.write(target, b"secret outside").unwrap();
+    assert!(open_in(&memory, &index).unwrap_err().contains(".pdf"));
+    assert!(!read_in(&memory, &index).unwrap().values().any(|content| content == b"secret outside"));
+}

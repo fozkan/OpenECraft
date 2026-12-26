@@ -110,7 +110,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   dossier de projet garde ses fichiers `models/` et `library/`, une copie complète aussi
   `history/`. La copie d'une archive est datée du jour et garde le PDF de l'original ; son
   commentaire dit qu'elle est une copie (de quelle étendue, de l'archive de quel jour),
-  suivi du commentaire de l'original. Rien n'est écrasé.
+  suivi du commentaire de l'original. Rien n'est écrasé. Un lien (un lien symbolique, une
+  jonction sous Windows) dans `models/`, `library/` ou `history/` n'est repris que s'il
+  mène à un fichier que la copie prend de toute façon dans ces dossiers : un lien vers un
+  dossier, hors du dossier de projet ou vers rien est laissé de côté, et la réponse le
+  nomme dans `left_out`. Il en va de même pour une archive.
 - **Noms de fichiers tirés d'un nom de projet** : le nom d'un projet (`new_project`,
   `set_project_info`) peut contenir n'importe quel caractère. Un fichier ou un dossier
   nommé d'après un projet (Enregistrer sous, exports, le coffre, nouveaux dossiers de
@@ -359,7 +363,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   correspondaient. `broken` nomme les segments manquants, modifiés après qu'un autre les
   a suivis ou illisibles, et `check` les signale. Le point d'accès MCP de l'éditeur le
   propose aussi. Une archive (`archive_project`) contient `history/` ; `--no_history`
-  l'omet, par exemple pour un client. `clean_history --before 2026-12-03` liste les
+  l'omet, par exemple pour un client. Les liens laissés de côté sont nommés dans `left_out`, comme pour une copie. `clean_history --before 2026-12-03` liste les
   opérations des jours précédant celui-ci, et `--dry_run false` les supprime : elles ne
   peuvent plus être interrogées ni annulées, `check` accepte toujours l'historique, et
   `project_history` nomme le jour dans `cleaned_before`. Les révisions des éléments de

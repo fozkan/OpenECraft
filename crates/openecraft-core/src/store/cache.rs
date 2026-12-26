@@ -356,7 +356,7 @@ impl Cached {
             // the drawings are joined.
             let gone = apart.values().flat_map(|drawn| &drawn.embedded).find(|path| {
                 let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
-                !storage::is_embedded_name(name) || !fs.is_file(&dir.join(super::layout::DOCUMENTS).join(name))
+                !storage::is_embedded_name(name) || !storage::has_embedded(fs, &dir.join(super::layout::DOCUMENTS).join(name))
             });
             if let Some(path) = gone {
                 return Err(format!("{path} gone or named otherwise"));
@@ -370,7 +370,7 @@ impl Cached {
         let mut documents = BTreeMap::new();
         for path in &named {
             let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
-            if let Ok(content) = fs.read(&dir.join(super::layout::DOCUMENTS).join(name)) {
+            if let Ok(content) = storage::read_embedded(fs, &dir.join(super::layout::DOCUMENTS).join(name)) {
                 documents.insert(path.clone(), content);
             }
         }

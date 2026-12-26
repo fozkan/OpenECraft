@@ -487,7 +487,9 @@ fn same_dir(fs: &dyn FileSystem, dir: &Path, copy: &Path) -> bool {
         })
 }
 
-/// Copies the folder `from` with all it holds to `to`; `.git` is left out.
+/// Copies the folder `from` with all it holds to `to`; `.git` is left out. The rescue copy beside
+/// a folder that is written over: it holds what links to files lead to (a save writes through
+/// them), and a link to a folder fails it before anything is written over.
 pub fn copy_folder(from: &Path, to: &Path) -> Result<(), String> {
     copy_dir(&fsys::Native, from, to)
 }
@@ -570,9 +572,14 @@ pub(super) fn forget_record(fs: &Fs, manifest: &Path) {
 }
 
 /// The files of a folder beside the project an archive takes, as read by
-/// [`ProjectFolder::beside_project`] (path in the folder, content).
+/// [`ProjectFolder::beside_project`].
 #[derive(Clone, Debug, Default)]
-pub struct Beside(Vec<(String, Vec<u8>)>);
+pub struct Beside {
+    /// Path in the folder, content.
+    files: Vec<(String, Vec<u8>)>,
+    /// The links not taken along ([`files_beside`]), for the message ([`left_out_text`]).
+    pub left_out: Vec<String>,
+}
 
 /// An open project folder.
 #[derive(Clone, Debug)]
@@ -1233,14 +1240,14 @@ impl ProjectFolder {
         for path in wanted {
             let name = &path[EMBEDDED.len()..];
             // A missing file is reported by the reader (`storage::join`).
-            if let Ok(content) = fs.read(&dir.join(DOCUMENTS).join(name)) {
+            if let Ok(content) = storage::read_embedded(fs, &dir.join(DOCUMENTS).join(name)) {
                 seen.name(format!("{DOCUMENTS}/{name}"));
                 files.insert(path, content);
             }
         }
         // An embedded file a drawing on disk names and the folder lacks fails the open as it
         // fails the join of the drawing.
-        if let Some(path) = named_by_drawings.iter().find(|path| !fs.is_file(&dir.join(DOCUMENTS).join(&path[EMBEDDED.len()..]))) {
+        if let Some(path) = named_by_drawings.iter().find(|path| !storage::has_embedded(fs, &dir.join(DOCUMENTS).join(&path[EMBEDDED.len()..]))) {
             return Err(name_damaged(storage::missing_file(path)));
         }
         let (mut project, mut conversion) = storage::join(&files).map_err(name_damaged)?;
@@ -1249,7 +1256,7 @@ impl ProjectFolder {
             for (id, content) in std::mem::take(&mut drawn) {
                 for path in storage::named_embedded(&content) {
                     let name = &path[EMBEDDED.len()..];
-                    if let Ok(document) = fs.read(&dir.join(DOCUMENTS).join(name)) {
+                    if let Ok(document) = storage::read_embedded(fs, &dir.join(DOCUMENTS).join(name)) {
                         seen.name(format!("{DOCUMENTS}/{name}"));
                         files.insert(path, document);
                     }
@@ -1310,19 +1317,38 @@ impl ProjectFolder {
     /// [`ProjectFolder::unpack`] reads it: the manifest, `project.json`, `.gitattributes`,
     /// `.gitignore` and the files below `pages/`, `data/`, `documents/`, `models/`,
     /// `library/` and `history/`, the files [`ProjectFolder::archive_with`] takes, and the
-    /// snapshots below `revisions/` the records name. A
+    /// snapshots below `revisions/` the records name. Links are left out ([`files_beside`]) and
+    /// named in the comment, except those an open reads as the project: a save writes through
+    /// them, and without them the backup would restore no whole project. Of the files named by the
+    /// hash of their content (`documents/`, `revisions/`) these are the links that hold it. A
     /// folder larger than an archive can be read back with (`limit` bytes,
     /// `zip::MAX_UNPACKED`) gets no backup.
     fn backup_archive(&self, today: &str, keep_until: String, limit: usize) -> Result<Vec<u8>, String> {
         let (dir, fs) = (self.dir(), &*self.fs);
         let manifest_name = self.manifest_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let mut paths: Vec<PathBuf> = [manifest_name.as_str(), INDEX_FILE, ".gitattributes", ".gitignore"].iter().map(|n| dir.join(n)).filter(|p| fs.is_file(p)).collect();
-        for sub in ["pages", "data", DOCUMENTS, MODELS, LIBRARY, "history", snapshots::DIR] {
-            paths.extend(walk(fs, &dir.join(sub)));
+        let project = |rel: &str| {
+            let row = (rel.starts_with("pages/") || rel.starts_with("data/")) && rel.ends_with(".json");
+            let document = || rel.starts_with("documents/") && storage::has_embedded(fs, &dir.join(rel));
+            row || library::is_file(rel) || document() || snapshots::holds_its_hash(fs, dir, rel)
+        };
+        let mut tops = vec!["pages", "data", DOCUMENTS, MODELS, LIBRARY, "history", snapshots::DIR];
+        // An open reads the snapshots also when only the folder of their files is a link.
+        if fs.link_target(&dir.join(snapshots::STORE)).is_some() {
+            tops.push(snapshots::STORE);
         }
+        let (beside, mut left_out) = files_beside(fs, dir, &tops, &|rel| !volatile(rel) && rel != snapshots::STORE, &project);
+        let mut paths = Vec::new();
+        for name in [manifest_name.as_str(), INDEX_FILE, ".gitattributes", ".gitignore"] {
+            let path = dir.join(name);
+            if name.starts_with(".git") && fs.link_target(&path).is_some() {
+                left_out.push(name.to_string());
+            } else if fs.is_file(&path) {
+                paths.push((name.to_string(), path));
+            }
+        }
+        paths.extend(beside);
         let (mut entries, mut size) = (Vec::new(), 0);
-        for path in paths {
-            let rel = rel_path(dir, &path);
+        for (rel, path) in paths {
             // Names the reader of an archive refuses (`archive::folder_files`) stay out.
             if volatile(&rel) || rel.contains([':', '\\']) {
                 continue;
@@ -1356,6 +1382,7 @@ impl ProjectFolder {
             pages,
             files,
             keep_until,
+            comment: if left_out.is_empty() { String::new() } else { left_out_text(&left_out) },
             ..Default::default()
         };
         zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&info).unwrap_or_default().as_bytes());
@@ -1840,7 +1867,7 @@ impl ProjectFolder {
     /// `project.json`, `pages/`, `data/`, `documents/`) and the `models/`, `library/` and
     /// `history/` files (not with `no_history`) of the disk, never locks, temporary files, journals, `.cache/` or `output/`. The `manifest.json` and the optional PDF are those of other archives.
     /// The PDF is drawn with the reports of a registry (built-in and of plugins), as
-    /// `archive::archive_with`.
+    /// `archive::archive_with`. Links left out are not told here: [`Beside::left_out`] does.
     pub fn archive_with(&self, prj: &Project, opts: &ArchiveOptions, reports: archive::Reports) -> Result<Vec<u8>, String> {
         let beside = self.beside_project(opts)?;
         self.archive_beside(prj, opts, reports, beside)
@@ -1850,16 +1877,9 @@ impl ProjectFolder {
     /// of this folder takes ([`ProjectFolder::archive_with`]), read at once: an archive written beside the window (a job)
     /// takes them as they were when it started, while the window's saves go on.
     pub fn beside_project(&self, opts: &ArchiveOptions) -> Result<Beside, String> {
-        let mut files = Vec::new();
-        for top in [MODELS, LIBRARY].into_iter().chain((!opts.no_history).then_some("history")) {
-            for path in walk(&*self.fs, &self.dir().join(top)) {
-                let rel = rel_path(self.dir(), &path);
-                if !volatile(&rel) && !library::is_file(&rel) {
-                    files.push((rel, self.fs.read(&path).map_err(|e| cannot_read(&path, &e))?));
-                }
-            }
-        }
-        Ok(Beside(files))
+        let (found, left_out) = files_beside(&*self.fs, self.dir(), beside_folders(!opts.no_history), &|rel| !volatile(rel) && !library::is_file(rel), &|_| false);
+        let files = found.into_iter().map(|(rel, path)| Ok((rel, self.fs.read(&path).map_err(|e| cannot_read(&path, &e))?))).collect::<Result<_, String>>()?;
+        Ok(Beside { files, left_out })
     }
 
     /// [`ProjectFolder::archive_with`] with the files `beside` read before with the same options.
@@ -1879,7 +1899,7 @@ impl ProjectFolder {
         let mut entries: Vec<(String, Vec<u8>)> = vec![(manifest_name, (serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())? + "\n").into_bytes())];
         entries.extend(split.get_key_value(storage::INDEX).into_iter().chain(split.iter().filter(|(n, _)| *n != storage::INDEX)).map(|(n, c)| (disk_name(n), c.clone())));
         entries.extend([(".gitattributes".to_string(), ATTRIBUTES.as_bytes().to_vec()), (".gitignore".to_string(), IGNORE.as_bytes().to_vec())]);
-        entries.extend(beside.0);
+        entries.extend(beside.files);
         let mut zip = ZipWriter::new(&opts.date);
         for (name, content) in &entries {
             zip.add(name, content);
@@ -1909,17 +1929,14 @@ impl ProjectFolder {
     /// Copies the files of this folder that are not the project ([`is_beside_project`]:
     /// `models/`, the `library/` files that are no records and, with `history`,
     /// `history/`) into the folder of the manifest `to`: a copy of the project keeps them.
-    fn copy_beside_project(&self, to: &Path, history: bool) -> Result<(), String> {
+    /// Returns the links left out ([`files_beside`]).
+    fn copy_beside_project(&self, to: &Path, history: bool) -> Result<Vec<String>, String> {
         let fs = &*self.fs;
-        for top in [MODELS, LIBRARY, "history"] {
-            for path in walk(fs, &self.dir().join(top)) {
-                let rel = rel_path(self.dir(), &path);
-                if is_beside_project(&rel, history) {
-                    write_atomic(fs, &folder_of(to).join(&rel), &fs.read(&path).map_err(|e| cannot_read(&path, &e))?)?;
-                }
-            }
+        let (found, left_out) = files_beside(fs, self.dir(), beside_folders(history), &|rel| is_beside_project(rel, history), &|_| false);
+        for (rel, path) in found {
+            write_atomic(fs, &folder_of(to).join(&rel), &fs.read(&path).map_err(|e| cannot_read(&path, &e))?)?;
         }
-        Ok(())
+        Ok(left_out)
     }
 
     /// The archive of a new project folder (a project ID of its own) holding `prj` and,
@@ -2095,8 +2112,9 @@ pub fn place_new(chosen: &Path) -> PathBuf {
 
 /// Copies the files beside the project of the folder of the manifest `from` (`models/`,
 /// the `library/` files that are no records and, with `history`, `history/`) into the
-/// folder of the manifest `to`, the copy of that project.
-pub fn copy_beside_project(from: &Path, to: &Path, history: bool) -> Result<(), String> {
+/// folder of the manifest `to`, the copy of that project. Returns the links left out
+/// ([`left_out_text`]).
+pub fn copy_beside_project(from: &Path, to: &Path, history: bool) -> Result<Vec<String>, String> {
     ProjectFolder::open(from)?.copy_beside_project(to, history)
 }
 
@@ -2106,6 +2124,69 @@ pub fn copy_beside_project(from: &Path, to: &Path, history: bool) -> Result<(), 
 pub fn archive_copy(prj: &Project, bytes: &[u8], history: bool, opts: &ArchiveOptions, reports: archive::Reports) -> Option<Result<Vec<u8>, String>> {
     let entries = zip::read_zip(bytes).ok()?;
     entries.iter().any(|(n, _)| !n.contains('/') && is_manifest(Path::new(n))).then(|| ProjectFolder::archive_copy(prj, &entries, history, opts, reports))
+}
+
+/// The folders of the files beside the project, `history/` with `history`.
+fn beside_folders(history: bool) -> &'static [&'static str] {
+    if history {
+        &[MODELS, LIBRARY, "history"]
+    } else {
+        &[MODELS, LIBRARY]
+    }
+}
+
+/// Files by their path in a project folder and where to read each, and the links left out.
+type FoundBeside = (Vec<(String, PathBuf)>, Vec<String>);
+
+/// The files below the folders `tops` of the project folder `dir` that `takes` accepts (by their
+/// path in it), with where to read each. A folder from somebody else may hold links to any file of
+/// the user: a link is taken only when it ends at a file that a copy takes from these folders anyway
+/// ([`is_beside_project`]) or when it is itself a file of the project (`project`). Links to folders,
+/// to other files and to nothing are left out and named. `dir` itself may lie behind a link.
+fn files_beside(fs: &dyn FileSystem, dir: &Path, tops: &[&str], takes: &dyn Fn(&str) -> bool, project: &dyn Fn(&str) -> bool) -> FoundBeside {
+    let root = fs.canonicalize(dir).ok();
+    let (mut files, mut left_out) = (Vec::new(), Vec::new());
+    for top in tops {
+        let at = dir.join(top);
+        // The listing goes through a link in the place of the folder: its files look like the folder's own.
+        let linked = fs.link_target(&at).is_some();
+        let mut lacks = linked && !fs.is_dir(&at);
+        for (path, stat) in walk_listed(fs, &at) {
+            let rel = rel_path(dir, &path);
+            if !takes(&rel) {
+                continue;
+            }
+            if !(linked || stat.is_link) || project(&rel) {
+                files.push((rel, path));
+                continue;
+            }
+            if linked {
+                lacks = true;
+                continue;
+            }
+            // In memory only `written_path` follows links. The target is read, not the link, which may change.
+            let target = fs.canonicalize(&fsys::written_path(fs, &path)).ok().filter(|target| {
+                let own = root.as_deref().map(|root| rel_path(root, target)).unwrap_or_default();
+                fs.is_file(target) && tops.iter().any(|top| own.split('/').next() == Some(*top)) && is_beside_project(&own, true)
+            });
+            match target {
+                Some(target) => files.push((rel, target)),
+                None => left_out.push(rel),
+            }
+        }
+        if lacks {
+            left_out.push((*top).to_string());
+        }
+    }
+    (files, left_out)
+}
+
+/// The message that the links `left_out` ([`Beside::left_out`]) are missing in an archive or a
+/// copy; it names the first of them.
+pub fn left_out_text(left_out: &[String]) -> String {
+    const NAMED: usize = 5;
+    let more = if left_out.len() > NAMED { ", …" } else { "" };
+    tr_fmt!("Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}", left_out[..left_out.len().min(NAMED)].join(", ") + more)
 }
 
 /// A file of a project folder (path in the folder) that a copy of the project takes beside
@@ -2552,9 +2633,10 @@ fn see_again(fs: &dyn FileSystem, dir: &Path, seen: &mut Step, rels: &[String]) 
 }
 
 /// The files below `models/` by their paths in the folder: they go into every snapshot taken
-/// (`storage::snapshots`).
+/// (`storage::snapshots`), which are committed and handed on with the folder, so without what
+/// links bring from elsewhere ([`files_beside`]).
 fn models_of(fs: &dyn FileSystem, dir: &Path) -> Files {
-    walk(fs, &dir.join(MODELS)).into_iter().filter_map(|path| Some((rel_path(dir, &path), fs.read(&path).ok()?))).filter(|(rel, _)| !volatile(rel)).collect()
+    files_beside(fs, dir, &[MODELS], &|rel| !volatile(rel), &|_| false).0.into_iter().filter_map(|(rel, path)| Some((rel, fs.read(&path).ok()?))).collect()
 }
 
 /// All files below `dir`, without the temporary files of a save.

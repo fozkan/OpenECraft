@@ -346,7 +346,7 @@ impl GraphicsSource for FolderGraphics {
                 let mut embedded = Files::new();
                 for named in storage::named_embedded(content) {
                     let name = &named[EMBEDDED.len()..];
-                    if let Ok(bytes) = self.fs.read(&self.dir.join(DOCUMENTS).join(name)) {
+                    if let Ok(bytes) = storage::read_embedded(&*self.fs, &self.dir.join(DOCUMENTS).join(name)) {
                         embedded.insert(named.clone(), bytes);
                         if let Some(seen) = SEEN.lock().ok().as_mut().and_then(|all| all.get_mut(&self.key).map(Arc::make_mut)) {
                             seen.name(format!("{DOCUMENTS}/{name}"));

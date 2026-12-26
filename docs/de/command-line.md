@@ -114,6 +114,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Die Kopie eines Archivs trägt das heutige Datum und behält das PDF des Originals; ihr
   Kommentar sagt, dass sie eine Kopie ist (welchen Umfangs, des Archivs von welchem
   Tag), gefolgt vom Kommentar des Originals. Nichts wird überschrieben.
+  Eine Verknüpfung (ein symbolischer Link, unter Windows eine Junction) in `models/`,
+  `library/` oder `history/` wird nur übernommen, wenn sie zu einer Datei führt, die die
+  Kopie ohnehin aus diesen Ordnern übernimmt: Eine Verknüpfung zu einem Ordner, aus dem
+  Projektordner hinaus oder ins Leere wird weggelassen, und die Antwort nennt sie in
+  `left_out`. Dasselbe gilt für ein Archiv.
 - **Namen von Dateien aus einem Projektnamen**: Der Name eines Projekts (`new_project`,
   `set_project_info`) darf jedes Zeichen enthalten. Eine Datei oder ein Ordner, die nach
   einem Projekt benannt werden (Speichern unter, Exporte, der Vault, neue Projektordner
@@ -361,7 +366,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   dem Anschluss eines anderen geändert wurden oder nicht gelesen werden können, und
   `check` warnt vor ihnen. Der MCP-Endpunkt des Editors bietet es ebenfalls an.
   Ein Archiv (`archive_project`) enthält `history/`; `--no_history` lässt es weg, zum
-  Beispiel für einen Kunden. `clean_history --before 2026-12-03` listet die Operationen
+  Beispiel für einen Kunden. Weggelassene Verknüpfungen nennt `left_out`, wie bei einer Kopie. `clean_history --before 2026-12-03` listet die Operationen
   der Tage vor diesem, und `--dry_run false` entfernt sie: Sie können nicht mehr abgefragt
   oder rückgängig gemacht werden, `check` akzeptiert den Verlauf weiterhin, und
   `project_history` nennt den Tag in `cleaned_before`. Die Revisionen der Bibliothekselemente

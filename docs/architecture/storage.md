@@ -914,7 +914,9 @@ done before it is, a bad text merge, or a project copied while it is open. Again
 - **One daily backup:** once a day while the project is edited, `backup.oecz` is replaced by a fresh archive of the
   project, written from memory while people keep working. Only this one backup is kept in the project folder;
   keeping older copies is left to git or to the storage the project sits on. Built (3.17a): taken before the first
-  save or commit of the day from the project files on disk (those `archive_with` takes), on the calling thread; a
+  save or commit of the day from the project files on disk (those `archive_with` takes; links that lead elsewhere are
+  left out and named in its comment, except those an open reads as the project; behind a link a file of `documents/`
+  or `revisions/` counts only with the content its name is the hash of, for the open of `documents/` too), on the calling thread; a
   folder with a damaged file keeps the backup it has, a failed backup is tried again ten minutes later, and a
   folder larger than an archive can be read back with (1 GB) gets none. Reading the date of a backup unpacks its
   `manifest.json` alone.

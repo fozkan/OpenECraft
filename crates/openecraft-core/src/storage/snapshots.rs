@@ -19,18 +19,20 @@
 
 use super::canonical::{written, Node};
 use super::{stamps, Files};
+use crate::fsys::FileSystem;
 use crate::model::compare::Stored;
 use crate::properties::pages_with_rows;
 use crate::model::revision::Snapshot;
 use crate::model::{PageList, Project};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
+use std::path::Path;
 use std::sync::{Arc, Mutex, Weak};
 
 /// The folder of the snapshots.
 pub const DIR: &str = "revisions";
 /// The folder of the files of the snapshots, by their hash.
-const STORE: &str = "revisions/files";
+pub(crate) const STORE: &str = "revisions/files";
 const REVISIONS: &str = "data/revisions.json";
 const SNAPSHOT: &str = "snapshot";
 const PROJECT_SNAPSHOT: &str = "project_snapshot";
@@ -76,6 +78,14 @@ pub fn take(files: &Files) -> Result<(String, Files), String> {
     let mut out: Files = files.iter().map(|(path, content)| (file_path(path, &list[path]), content.clone())).collect();
     out.insert(list_path(&id), bytes);
     Ok((id, out))
+}
+
+/// Whether `rel` is a file of `revisions/` in the project folder `dir` that holds the content its
+/// name is the hash of.
+pub(crate) fn holds_its_hash(fs: &dyn FileSystem, dir: &Path, rel: &str) -> bool {
+    let Some((DIR, name)) = rel.split_once('/') else { return false };
+    let hash = name.rsplit('/').next().and_then(|name| name.split('.').next());
+    fs.read(&dir.join(rel)).is_ok_and(|content| hash == Some(stamps::hash(&content).as_str()))
 }
 
 /// The files of the snapshot `id` by their paths, each read by `read` (a path in the folder).

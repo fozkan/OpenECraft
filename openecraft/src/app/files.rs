@@ -539,6 +539,7 @@ impl App {
             Ok(copy) => copy,
             Err(e) => return self.notify_error(ctx, e),
         };
+        let mut left_out = Vec::new();
         // The files beside the project are copied from its folder.
         self.session.finish_fold();
         let result = match path {
@@ -549,7 +550,10 @@ impl App {
                 let reports = self.plugins.reports_of(&self.session.prj);
                 let file = self.session.file_name.clone();
                 let original = file.as_deref().map(|f| openecraft_core::project_copy::Original { path: std::path::Path::new(f), archive: None });
-                openecraft_core::project_copy::write_at(&copy, original.as_ref(), c.scope, std::path::Path::new(&path), &opts, &reports).map(|p| Some(p.display().to_string()))
+                openecraft_core::project_copy::write_at(&copy, original.as_ref(), c.scope, std::path::Path::new(&path), &opts, &reports).map(|written| {
+                    left_out = written.left_out;
+                    Some(written.path.display().to_string())
+                })
             }
             None => copy.checked_json().and_then(|json| self.io.save_as(&c.file_name(io::PROJECT_EXT), (tr("OpenECraft project"), io::PROJECT_EXT), &json)),
         };
@@ -558,6 +562,7 @@ impl App {
             Ok(None) => {}
             Err(e) => self.notify_error(ctx, tr_fmt!("Copying failed: {}", e)),
         }
+        self.notify_left_out(ctx, &left_out);
     }
 
     /// Asks, without stopping the work, whether a project folder copied by hand gets a
@@ -768,20 +773,20 @@ impl App {
             let out = match lang.as_deref() {
                 Some(l) => {
                     if job.cancelled() {
-                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                        return Done::Export { name, title, extension, out: Err(String::new()), left_out: Vec::new() };
                     }
                     export_in(&snapshot.prj, snapshot.reports.of(&snapshot.prj), &e, l, &args)
                 }
                 None => {
                     let an = snapshot.analyse();
                     if job.cancelled() {
-                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                        return Done::Export { name, title, extension, out: Err(String::new()), left_out: Vec::new() };
                     }
                     job.progress(0.5, writing);
                     (e.run)(&snapshot.prj, &an, &Args(&args))
                 }
             };
-            Done::Export { name, title, extension, out: out.map(|o| (o.content.into_bytes(), o.changed)) }
+            Done::Export { name, title, extension, out: out.map(|o| (o.content.into_bytes(), o.changed)), left_out: Vec::new() }
         }));
     }
 
@@ -794,6 +799,15 @@ impl App {
         let detail = changed.iter().map(|c| format!("{} -> {}", c.from, c.to)).collect::<Vec<_>>().join("\n");
         let text = tr_fmt!("Names changed because the target does not accept them: {}", changed.len());
         self.post(ctx, Message { text, detail, level: crate::style::Level::Warning });
+    }
+
+    /// Says which links of the project folder an archive or a copy lacks, after the message of
+    /// the saved file; all of them are listed on hover.
+    fn notify_left_out(&mut self, ctx: &egui::Context, left_out: &[String]) {
+        if !left_out.is_empty() {
+            let text = openecraft_core::store::layout::left_out_text(left_out);
+            self.post(ctx, Message { text, detail: left_out.join("\n"), level: crate::style::Level::Warning });
+        }
     }
 
     /// File name and content of an export, made at once; exporters that take a page get
@@ -829,9 +843,10 @@ impl App {
                 Outcome::Failed(err) => Err(err),
             };
             match done {
-                Ok(Done::Export { name, title, extension, out: Ok((out, changed)) }) => {
+                Ok(Done::Export { name, title, extension, out: Ok((out, changed)), left_out }) => {
                     self.export_bytes(ctx, name, (&title, &extension), &out);
                     self.notify_changed_names(ctx, &changed);
+                    self.notify_left_out(ctx, &left_out);
                 }
                 Ok(Done::Export { out: Err(err), .. }) => self.notify_error(ctx, tr_fmt!("Export failed: {}", err)),
                 Ok(Done::Model { name, model }) => self.model_read(ctx, &name, model),

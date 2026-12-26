@@ -548,8 +548,8 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         let copy = project_copy::copy(prj, scope);
         let pages = copy.pages.len();
         let original = project_copy::Original { path: &src, archive: bytes.as_deref() };
-        let path = project_copy::write_copy(copy, &original, scope, to, name, &opts, &reports)?;
-        return Ok(json!([{ "file": path.display().to_string(), "scope": scope.key(), "pages": pages }]));
+        let copied = project_copy::write_copy(copy, &original, scope, to, name, &opts, &reports)?;
+        return Ok(json!([with_left_out(json!({ "file": copied.path.display().to_string(), "scope": scope.key(), "pages": pages }), &copied.left_out)]));
     }
     let mut out = Vec::new();
     for file in files {
@@ -561,12 +561,29 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
             continue;
         }
         let item = match project_copy::copy_into(&file, to, scope, name, &opts, &|p| s.plugins.reports_of(p)) {
-            Ok(path) => json!({ "from": file.display().to_string(), "file": path.display().to_string(), "scope": scope.key() }),
+            Ok(copied) => with_left_out(json!({ "from": file.display().to_string(), "file": copied.path.display().to_string(), "scope": scope.key() }), &copied.left_out),
             Err(e) => json!({ "from": file.display().to_string(), "error": e }),
         };
         out.push(item);
     }
     Ok(json!(out))
+}
+
+/// `answer` with the links of a project folder that did not come along (`left_out`), if any.
+fn with_left_out(mut answer: Value, left_out: &[String]) -> Value {
+    if !left_out.is_empty() {
+        answer["left_out"] = json!(left_out);
+    }
+    answer
+}
+
+/// The archive of the project folder of the manifest `folder` with `prj` as its project, and the
+/// links left out of it.
+fn folder_archive(folder: &Path, prj: &openecraft_core::model::Project, opts: &ArchiveOptions, reports: archive::Reports) -> Result<(Vec<u8>, Vec<String>), String> {
+    let folder = ProjectFolder::open(folder)?;
+    let mut beside = folder.beside_project(opts)?;
+    let left_out = std::mem::take(&mut beside.left_out);
+    Ok((folder.archive_beside(prj, opts, reports, beside)?, left_out))
 }
 
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -575,20 +592,20 @@ fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let reports = s.plugins.reports_of(prj);
     let path = Path::new(a.req("path"));
     // A project folder is archived as the files of the folder.
-    let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
+    let (bytes, left_out) = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
         Some(folder) => {
-            let bytes = ProjectFolder::open(folder)?.archive_with(prj, &opts, reports)?;
+            let (bytes, left_out) = folder_archive(folder, prj, &opts, reports)?;
             s.may_replace(path)?;
             write(path, &bytes)?;
-            bytes
+            (bytes, left_out)
         }
         None => {
             s.may_replace(path)?;
-            ArchiveStore::write(path, prj, &opts, reports)?
+            (ArchiveStore::write(path, prj, &opts, reports)?, Vec::new())
         }
     };
     let m = archive::manifest(&bytes)?;
-    Ok(json!({ "path": path.display().to_string(), "bytes": bytes.len(), "files": m.files }))
+    Ok(with_left_out(json!({ "path": path.display().to_string(), "bytes": bytes.len(), "files": m.files }), &left_out))
 }
 
 fn archive_info(_: &mut Session, a: &Args) -> Result<Value, String> {
@@ -635,6 +652,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
             openecraft_core::store::keep_original(path, conv.from)?;
         }
     }
+    let mut left_out = Vec::new();
     let by_extension = || output.extension().and_then(|e| e.to_str()).map(str::to_lowercase).unwrap_or_default();
     match format.map(String::from).unwrap_or_else(by_extension).as_str() {
         INDEX_EXT => {
@@ -660,7 +678,9 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
             let reports = openecraft_analysis::builtin_reports(&prj);
             if layout::is_manifest(path) {
-                write(&output, &ProjectFolder::open(path)?.archive_with(&prj, &opts, reports)?)?
+                let bytes;
+                (bytes, left_out) = folder_archive(path, &prj, &opts, reports)?;
+                write(&output, &bytes)?
             } else {
                 ArchiveStore::write(&output, &prj, &opts, reports)?;
             }
@@ -669,7 +689,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     // The open project read from that file no longer writes over an older format.
     s.converted_on_disk(&output);
-    Ok(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }))
+    Ok(with_left_out(json!({ "from": conv.from.shown(), "to": prj.format.shown(), "steps": conv.steps, "output": output.display().to_string() }), &left_out))
 }
 
 fn reorganize_project(s: &mut Session, a: &Args) -> Result<Value, String> {

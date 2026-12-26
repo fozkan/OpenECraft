@@ -285,7 +285,12 @@ impl App {
         for path in paths {
             // The whole path: projects of the same name in different folders are told apart.
             match openecraft_core::project_copy::copy_into(std::path::Path::new(path), std::path::Path::new(folder), scope, None, &opts, &|p| self.plugins.reports_of(p)) {
-                Ok(to) => log.push(tr_fmt!("{}: copied to {}", path, to.display())),
+                Ok(to) => {
+                    log.push(tr_fmt!("{}: copied to {}", path, to.path.display()));
+                    if !to.left_out.is_empty() {
+                        log.push(format!("{path}: {}", openecraft_core::store::layout::left_out_text(&to.left_out)));
+                    }
+                }
                 Err(e) => log.push(format!("{path}: {e}")),
             }
         }
@@ -645,6 +650,7 @@ impl App {
             Ok(folder) => folder,
             Err(e) => return self.notify(ctx, e),
         };
+        let left_out = folder.as_ref().map(|(_, beside)| beside.left_out.clone()).unwrap_or_default();
         let prj: Project = (*self.session.prj).clone();
         let name = self.suggested_name(archive::ARCHIVE_EXT);
         let (title, extension) = (tr("OpenECraft project archive").to_string(), archive::ARCHIVE_EXT.to_string());
@@ -655,7 +661,7 @@ impl App {
                 Some((f, beside)) => f.archive_beside(&prj, &opts, reports, beside),
                 None => archive::archive_with(&prj, &opts, reports),
             };
-            openecraft_panes::app::files::Done::Export { name, title, extension, out: out.map(|bytes| (bytes, Vec::new())) }
+            openecraft_panes::app::files::Done::Export { name, title, extension, out: out.map(|bytes| (bytes, Vec::new())), left_out }
         }));
     }
 }

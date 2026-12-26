@@ -110,7 +110,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   copia completa también `history/`. La copia de un archivo comprimido lleva la fecha de
   hoy y conserva el PDF del original; su comentario dice que es una copia (de qué
   alcance, del archivo comprimido de qué día), seguido del comentario del original. No se
-  sobrescribe nada.
+  sobrescribe nada. Un enlace (un enlace simbólico, una unión en Windows) en `models/`,
+  `library/` o `history/` solo se incluye cuando lleva a un archivo que la copia toma de
+  todos modos de estas carpetas: un enlace a una carpeta, fuera de la carpeta de proyecto
+  o a nada se omite, y la respuesta lo nombra en `left_out`. Lo mismo vale para un archivo
+  comprimido.
 - **Nombres de archivos a partir de un nombre de proyecto**: el nombre de un proyecto
   (`new_project`, `set_project_info`) puede contener cualquier carácter. Un archivo o una
   carpeta nombrados según un proyecto (Guardar como, exportaciones, el almacén, carpetas
@@ -352,7 +356,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   coincidieron. `broken` nombra los segmentos que faltan, se cambiaron después de que
   otro los siguiera o no se pueden leer, y `check` avisa de ellos. El punto de acceso MCP
   del editor también lo ofrece. Un archivo comprimido (`archive_project`) contiene
-  `history/`; `--no_history` lo omite, por ejemplo para un cliente. `clean_history --before
+  `history/`; `--no_history` lo omite, por ejemplo para un cliente. Los enlaces omitidos se nombran en `left_out`, como en una copia. `clean_history --before
   2026-12-03` lista las operaciones de los días anteriores a ese, y `--dry_run false` las
   elimina: ya no se pueden consultar ni deshacer, `check` sigue aceptando el historial, y
   `project_history` indica el día en `cleaned_before`. Las revisiones de los elementos de

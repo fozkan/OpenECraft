@@ -45,6 +45,7 @@ pub use canonical::canonical;
 
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
+use crate::fsys::FileSystem;
 use crate::model::document::{with_reader, with_writer};
 use crate::model::structure_refs::{self, Rows};
 use crate::model::{FileFormat, Page, Project};
@@ -58,6 +59,7 @@ use serde_json::value::RawValue;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::rc::Rc;
 
 /// Files of a project by their path (`/` separated, relative to the project folder).
@@ -2215,6 +2217,27 @@ pub fn embedded_path(ext: &str, bytes: &[u8]) -> (String, String) {
     let hash = sha256(bytes);
     let path = format!("{EMBEDDED}{hash}.{}", if ext.is_empty() { "bin" } else { &ext });
     (hash, path)
+}
+
+/// Reads the embedded file `path` of a folder. A folder from somebody else may hold a link to any
+/// file of the user in its place, which archives and copies would take along: behind a link (the
+/// file or its folder) only the content the name is the hash of counts, any other as missing.
+pub(crate) fn read_embedded(fs: &dyn FileSystem, path: &Path) -> std::io::Result<Vec<u8>> {
+    let content = fs.read(path)?;
+    let named = || path.file_stem().is_some_and(|hash| hash.eq_ignore_ascii_case(sha256(&content)));
+    if embedded_linked(fs, path) && !named() {
+        return Err(std::io::ErrorKind::NotFound.into());
+    }
+    Ok(content)
+}
+
+/// Whether [`read_embedded`] finds the file `path`; it is read only behind a link.
+pub(crate) fn has_embedded(fs: &dyn FileSystem, path: &Path) -> bool {
+    fs.is_file(path) && (!embedded_linked(fs, path) || read_embedded(fs, path).is_ok())
+}
+
+fn embedded_linked(fs: &dyn FileSystem, path: &Path) -> bool {
+    fs.link_target(path).is_some() || path.parent().is_some_and(|dir| fs.link_target(dir).is_some())
 }
 
 /// Moves the content of an embedded file into `files`; returns what the JSON holds

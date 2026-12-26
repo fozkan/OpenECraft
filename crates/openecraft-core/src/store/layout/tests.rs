@@ -357,7 +357,7 @@ fn an_archive_without_history_holds_none_and_opens() {
     let files = |opts: &ArchiveOptions| archive::manifest(&folder.archive_with(&prj, opts, Vec::new()).unwrap()).unwrap().files;
     assert!(segments.iter().all(|s| files(&ArchiveOptions::default()).iter().any(|f| f == s)), "all of it by default");
     let opts = ArchiveOptions { no_history: true, ..Default::default() };
-    assert!(folder.beside_project(&opts).unwrap().0.iter().all(|(rel, _)| !rel.starts_with("history/")), "not even read");
+    assert!(folder.beside_project(&opts).unwrap().files.iter().all(|(rel, _)| !rel.starts_with("history/")), "not even read");
     assert!(!files(&opts).iter().any(|f| f.starts_with("history/")) && files(&opts).iter().any(|f| f == "models/part.stl"));
     let copy = base.join("copy");
     let (unpacked, _) = ProjectFolder::unpack(&folder.archive_with(&prj, &opts, Vec::new()).unwrap(), &copy).unwrap();
@@ -3680,4 +3680,167 @@ fn a_folder_of_layout_21_takes_a_numbering_scheme_of_the_revision_index_whose_ch
     assert_eq!(read.revision_index_scheme().unwrap().name, "Letters");
     assert_eq!(crate::revision::next_name(&read), "A");
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+/// #1714: a folder from somebody else may hold links to any file of the user.
+#[test]
+fn links_beside_the_project_bring_nothing_from_elsewhere_into_archives_copies_backups_and_snapshots() {
+    let memory = fsys::MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let dir = PathBuf::from("/mem/links/plant");
+    let folder = ProjectFolder::create_in(&fs, &dir, &demo_project()).unwrap();
+    for (path, content) in [("plant/models/part.stl", "solid"), ("plant/library/notes.txt", "notes"), ("plant/history/a/s.jsonl", "{}\n"), ("plant/.git/config", "secret of git"), ("plant/journal/x.txt", "secret of the journal"), ("outside/key", "secret outside")] {
+        let path = Path::new("/mem/links").join(path);
+        fs.create_dir_all(path.parent().unwrap()).unwrap();
+        fs.write(&path, content.as_bytes()).unwrap();
+    }
+    let inside = [("models/again.stl", "/mem/links/plant/models/part.stl"), ("models/chain.stl", "../models/again.stl"), ("models/note.txt", "../library/notes.txt")];
+    let refused = [
+        ("history/a/key", "/mem/links/outside/key"),
+        ("library/key", "../../outside/key"),
+        ("models/chain", "../library/key"),
+        ("models/folder", "/mem/links/outside"),
+        ("models/git", "../.git/config"),
+        ("models/gone", "/mem/links/gone"),
+        ("models/journal", "/mem/links/plant/journal/x.txt"),
+        ("models/loop", "loop"),
+        ("models/same", "."),
+    ];
+    for (link, target) in inside.iter().chain(&refused) {
+        memory.link(&dir.join(link), Path::new(target)).unwrap();
+    }
+    let sorted = |mut names: Vec<String>| {
+        names.sort();
+        names
+    };
+    let names = |tops: &[&str]| -> Vec<String> { refused.iter().map(|(link, _)| link.to_string()).filter(|link| tops.iter().any(|top| link.starts_with(top))).collect() };
+    let check = |what: &str, files: &[(String, Vec<u8>)]| {
+        let content = |name: &str| files.iter().find(|(n, _)| n == name).map(|(_, c)| c.as_slice());
+        assert!(!files.iter().any(|(_, c)| c.windows(6).any(|w| w == b"secret")), "{what}");
+        assert!(refused.iter().all(|(link, _)| content(link).is_none()), "{what}");
+        assert_eq!(["models/part.stl", "models/again.stl", "models/chain.stl", "models/note.txt"].map(content), [Some(&b"solid"[..]), Some(b"solid"), Some(b"solid"), Some(b"notes")], "{what}");
+    };
+
+    let beside = folder.beside_project(&ArchiveOptions::default()).unwrap();
+    assert_eq!(sorted(beside.left_out.clone()), names(&["history", "library", "models"]));
+    let bytes = folder.archive_beside(&demo_project(), &ArchiveOptions::default(), Vec::new(), beside).unwrap();
+    check("archive", &crate::zip::read_zip(&bytes).unwrap());
+    let opts = ArchiveOptions { no_history: true, ..Default::default() };
+    assert_eq!(sorted(folder.beside_project(&opts).unwrap().left_out), names(&["library", "models"]), "only what it would have taken");
+
+    let copy = Path::new("/mem/links/copy");
+    ProjectFolder::create_in(&fs, copy, &demo_project()).unwrap();
+    assert_eq!(sorted(folder.copy_beside_project(&copy.join("Copy.oecproj"), true).unwrap()), names(&["history", "library", "models"]));
+    let copied: Vec<(String, Vec<u8>)> = walk(&*fs, copy).into_iter().map(|p| (rel_path(copy, &p), fs.read(&p).unwrap())).collect();
+    check("copy", &copied);
+
+    let backup = folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).unwrap();
+    check("backup", &crate::zip::read_zip(&backup).unwrap());
+    let comment = archive::manifest(&backup).unwrap().comment;
+    assert!(comment.contains("models/") && comment.ends_with('…'), "{comment}");
+
+    // A snapshot takes `models/` alone, so nothing a link brings from `library/` either.
+    assert_eq!(models_of(&*fs, &dir).into_keys().collect::<Vec<_>>(), ["models/again.stl", "models/chain.stl", "models/part.stl"]);
+}
+
+/// The files an open reads as the project stay in the daily backup when they are links (a save
+/// writes through them): without them it would restore no whole project.
+#[test]
+fn the_backup_keeps_a_linked_page() {
+    let memory = fsys::MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let dir = PathBuf::from("/mem/linked-backup/plant");
+    let prj = demo_project();
+    let folder = ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
+    let rel = format!("pages/{}.json", prj.pages[0].id);
+    let target = Path::new("/mem/linked-backup/page.json");
+    fs.rename(&dir.join(&rel), target).unwrap();
+    memory.link(&dir.join(&rel), target).unwrap();
+    let backup = || archive::manifest(&folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).unwrap()).unwrap();
+    assert!(backup().files.contains(&rel) && backup().comment.is_empty(), "{:?}", backup().files);
+    // What an open does not read is no reason to keep a link.
+    fs.remove_file(&dir.join(".gitignore")).unwrap();
+    for name in [".gitignore", "documents/key.txt", "pages/key.txt"] {
+        fs.create_dir_all(dir.join(name).parent().unwrap()).unwrap();
+        memory.link(&dir.join(name), target).unwrap();
+        assert!(!backup().files.iter().any(|f| f == name) && backup().comment.contains(name), "{name}");
+    }
+}
+
+/// #1714: a page of a folder from somebody else may name a document that is a link to any file of
+/// the user; an open that took it would put it into every archive and copy.
+#[test]
+fn a_document_behind_a_link_is_read_only_when_it_is_the_one_its_name_says() {
+    let memory = fsys::MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let dir = PathBuf::from("/mem/linked-document/plant");
+    let prj = with_document();
+    let mut folder = ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
+    folder.cache = CacheFor::Given(Context::new(b"secret", "build"));
+    let path = walk(&*fs, &dir.join(DOCUMENTS)).remove(0);
+    let rel = rel_path(&dir, &path);
+    // A document moved elsewhere stays readable, and in the backup.
+    let target = Path::new("/mem/linked-document/target");
+    fs.rename(&path, target).unwrap();
+    memory.link(&path, target).unwrap();
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Written);
+    assert!(folder.load().unwrap().project == prj);
+    let backup = || archive::manifest(&folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).unwrap()).unwrap();
+    assert!(backup().files.contains(&rel) && backup().comment.is_empty());
+    let (open, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Cache);
+
+    fs.write(target, b"secret outside").unwrap();
+    // From the files, from the open cache, and a drawing an open before left on disk.
+    assert!(folder.load().is_err_and(|e| e.contains(".pdf")));
+    assert!(folder.open_project(true).is_err_and(|e| e.contains(".pdf")));
+    assert!(storage::split(&open.project).is_err());
+    // Nor does the backup keep the link, whether a page names the document or not.
+    assert!(!backup().files.contains(&rel) && backup().comment.contains(&rel), "{}", backup().comment);
+}
+
+/// Links the folder `link` to `target`: a junction on Windows, which needs no right.
+fn link_folder(target: &Path, link: &Path) {
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(link).arg(target).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+}
+
+/// `documents/`, `revisions/` or `revisions/files/` may be kept on another drive: the open and the
+/// backup take from behind the link the files that are what their names say, and no others.
+#[test]
+fn folders_of_files_named_by_their_hash_are_read_behind_a_link() {
+    let base = temp_dir("linked-stores");
+    let mut prj = with_document();
+    crate::revision::create(&mut prj, "A", "2026-12-18", "ann", "First release", false);
+    for (i, folder_at) in ["documents", "revisions", "revisions/files"].into_iter().enumerate() {
+        let (dir, moved) = (base.join(format!("plant{i}")), base.join(format!("moved{i}")));
+        let folder = ProjectFolder::create(&dir, &prj).unwrap();
+        let backup = || crate::zip::read_zip(&folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).unwrap()).unwrap();
+        let comment = |entries: &[(String, Vec<u8>)]| serde_json::from_slice::<archive::Manifest>(&entries.iter().find(|(n, _)| n == MANIFEST_FILE).unwrap().1).unwrap().comment;
+        let names = |entries: &[(String, Vec<u8>)]| entries.iter().map(|(n, _)| n.clone()).collect::<BTreeSet<String>>();
+        let before = backup();
+        assert!(names(&before).iter().any(|n| n.starts_with(folder_at)));
+        std::fs::rename(dir.join(folder_at), &moved).unwrap();
+        // With the separators of the platform (`mklink` takes no `/`).
+        link_folder(&moved, &dir.join(folder_at).components().collect::<PathBuf>());
+        let linked = backup();
+        assert_eq!(names(&linked), names(&before), "{folder_at}");
+        assert!(comment(&linked).is_empty(), "{folder_at}");
+        let loaded = folder.load().unwrap().project;
+        assert!(!loaded.revisions[0].project.is_default());
+
+        // Files that are not what they are named.
+        let own = walk(&fsys::Native, &moved).remove(0);
+        std::fs::write(&own, "secret outside").unwrap();
+        std::fs::write(moved.join("key.txt"), "secret outside").unwrap();
+        let left = backup();
+        assert!(!left.iter().any(|(_, c)| c == b"secret outside"), "{folder_at}");
+        assert!(comment(&left).contains(folder_at), "{folder_at}");
+        if folder_at == "documents" {
+            assert!(folder.load().is_err_and(|e| e.contains(".pdf")));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&base);
 }

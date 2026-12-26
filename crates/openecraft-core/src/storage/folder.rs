@@ -268,12 +268,14 @@ pub(crate) fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Proj
     recover(fs, index)?;
     // A read writes nothing: the stamps have no time and are hashed at the first save.
     let (listed, _) = list(fs, index)?;
-    let read = par_map(&listed, |file| read_file(fs, &file.path).map(|content| (file.stamp(fs, hash(&file.name, &content), None), content)));
+    let read = par_map(&listed, |file| read_own(fs, file).map(|content| (file.stamp(fs, hash(&file.name, content.as_deref().unwrap_or_default()), None), content)));
     let (mut files, mut stamps) = (Files::new(), Table::new());
     for (file, read) in listed.into_iter().zip(read) {
         let (stamp, content) = read?;
         stamps.insert(file.name.clone(), stamp);
-        files.insert(file.name, content);
+        if let Some(content) = content {
+            files.insert(file.name, content);
+        }
     }
     if !files.contains_key(INDEX) {
         // Missing or unreadable: say why.
@@ -336,10 +338,12 @@ pub fn stopped_save(index: &Path) -> bool {
 /// The files [`list`] names, read in parallel.
 fn read_listed(fs: &dyn FileSystem, index: &Path) -> Result<Files, String> {
     let (listed, _) = list(fs, index)?;
-    let read = par_map(&listed, |file| read_file(fs, &file.path));
+    let read = par_map(&listed, |file| read_own(fs, file));
     let mut files = Files::new();
     for (file, content) in listed.into_iter().zip(read) {
-        files.insert(file.name, content?);
+        if let Some(content) = content? {
+            files.insert(file.name, content);
+        }
     }
     if !files.contains_key(INDEX) {
         read_file(fs, index)?;
@@ -659,6 +663,18 @@ fn cannot_write(path: &Path, e: &std::io::Error) -> String {
 
 fn read_file(fs: &dyn FileSystem, path: &Path) -> Result<Vec<u8>, String> {
     fs.read(path).map_err(|e| cannot_read(path, &e))
+}
+
+/// The content of a listed file; none for an embedded file that is not the project's
+/// ([`super::read_embedded`]): the reader reports it missing when the project names it.
+fn read_own(fs: &dyn FileSystem, file: &Listed) -> Result<Option<Vec<u8>>, String> {
+    if !embedded(&file.name) {
+        return read_file(fs, &file.path).map(Some);
+    }
+    match super::read_embedded(fs, &file.path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        content => content.map(Some).map_err(|e| cannot_read(&file.path, &e)),
+    }
 }
 
 fn embedded(name: &str) -> bool {
