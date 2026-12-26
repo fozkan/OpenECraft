@@ -100,6 +100,8 @@ const BLOCK_FULL: Budget = Budget { name: "block values, all computed", target_m
 const BLOCK_ONE: Budget = Budget { name: "block values, one read edited", target_ms: None, limit_ms: [200.0; 3] };
 const BLOCK_PAGE: Budget = Budget { name: "  a page of them, all edited", target_ms: Some(100.0), limit_ms: [50.0; 3] };
 const BLOCK_ALL: Budget = Budget { name: "block values, all reads edited", target_ms: None, limit_ms: [400.0; 3] };
+/// The slowest edit while the values nobody asks for any more are dropped (roadmap 2.4 E7): one edit in 200 looks through all.
+const BLOCK_DROP: Budget = Budget { name: "block values, slowest edit dropping", target_ms: Some(16.0), limit_ms: [100.0; 3] };
 const BLOCK_TABLE_PLAIN: Budget = Budget { name: "devices table, every value computed", target_ms: None, limit_ms: [33.0, 300.0, 300.0] };
 const BLOCK_TABLE: Budget = Budget { name: "devices table, block values kept", target_ms: None, limit_ms: [23.0, 300.0, 300.0] };
 const BLOCK_TABLE_EDIT: Budget = Budget { name: "  the same after an edit of one", target_ms: None, limit_ms: [37.0, 300.0, 300.0] };
@@ -642,6 +644,14 @@ fn block_budgets() -> bool {
         all(&mut values, &prj);
         assert_eq!(values.computed(), before + BLOCK_ROWS);
     }));
+    let mut slowest = 0.0f64;
+    for _ in 0..2 * openecraft_query::KEEP_TURNS {
+        let at = Instant::now();
+        values.sync(&prj);
+        slowest = slowest.max(at.elapsed().as_secs_f64() * 1000.0);
+    }
+    assert_eq!(values.sizes().iter().map(|s| s.results).sum::<usize>(), 0, "every value was dropped");
+    ok &= report_on("    block", 0, &BLOCK_DROP, slowest);
     ok & block_table_budgets()
 }
 

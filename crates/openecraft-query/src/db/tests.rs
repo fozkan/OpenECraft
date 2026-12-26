@@ -437,6 +437,99 @@ fn incremental_with_removals_equals_a_fresh_database() {
     }
 }
 
+#[test]
+fn a_result_not_asked_for_goes_after_the_turns_kept_and_comes_back_equal() {
+    let mut db = db_items(&[1, 2]);
+    assert_eq!((*db.get(&SHOWN, 1).unwrap(), *db.get(&SHOWN, 2).unwrap()), (11, 21));
+    let mut gone = Vec::new();
+    for turn in 1..=8u64 {
+        gone.push(db.turn(4));
+        db.set_input("item", &1u64, 10 + turn, LOW);
+        db.get(&SHOWN, 1).unwrap();
+    }
+    // `shown` and `item_x10` of 2, at the second count of four turns; those of 1 stay.
+    assert_eq!(gone, [0, 0, 0, 0, 0, 0, 0, 2]);
+    assert_eq!((db.inputs(), db.memos()), (3, 2));
+    let runs = db.recomputed("shown");
+    assert_eq!(*db.get(&SHOWN, 2).unwrap(), 21);
+    assert_eq!(db.recomputed("shown"), runs + 1);
+}
+
+#[test]
+fn what_a_result_in_use_read_stays_even_if_only_its_reader_is_asked_for() {
+    fn lib(db: &Db, _: u64) -> Result<u64, Error> {
+        Ok(*db.input::<_, u64>("lib", &())? + 1)
+    }
+    const LIB: Query<u64, u64> = Query { name: "lib_read", run: lib };
+    fn user(db: &Db, _: u64) -> Result<u64, Error> {
+        Ok(*db.get(&LIB, 0)? * 2)
+    }
+    const USER: Query<u64, u64> = Query { name: "lib_user", run: user };
+    let mut db = Db::new();
+    db.set_input("lib", &(), 1u64, Durability::High);
+    for turn in 0..20u64 {
+        // The edits are of an input neither read: durability spares looking at `lib_read`.
+        db.set_input("page", &(), turn, LOW);
+        assert_eq!(*db.get(&USER, 0).unwrap(), 4);
+        assert_eq!(db.turn(3), 0);
+    }
+    assert_eq!((db.recomputed("lib_read"), db.recomputed("lib_user")), (1, 1));
+}
+
+#[test]
+fn turns_without_an_edit_keep_what_is_asked_for() {
+    let mut db = db_items(&[1]);
+    for _ in 0..10 {
+        db.get(&SHOWN, 1).unwrap();
+        assert_eq!(db.turn(2), 0);
+    }
+    assert_eq!(db.recomputed("shown"), 1);
+}
+
+#[test]
+fn the_sizes_count_inputs_results_and_reads_by_name() {
+    let db = db_items(&[1, 2]);
+    db.get(&ITEMS, 0).unwrap();
+    db.get(&SHOWN, 1).unwrap();
+    let sizes: Vec<_> = db.sizes().iter().map(|s| (s.name, s.inputs, s.results, s.reads)).collect();
+    assert_eq!(sizes, [("item", 2, 0, 0), ("item_x10", 0, 2, 2), ("items", 1, 1, 3), ("shown", 0, 1, 1)]);
+}
+
+/// Random edits with some of the results asked for in every turn: the values equal those of a fresh
+/// database whether they were dropped or not, and what is held stays below what was ever asked for.
+#[test]
+fn incremental_with_turns_equals_a_fresh_database() {
+    const KEYS: u64 = 40;
+    let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+    let mut values: Vec<u64> = (0..KEYS).collect();
+    let mut db = Db::new();
+    for (k, v) in values.iter().enumerate() {
+        db.set_input("item", &(k as u64), *v, LOW);
+    }
+    let mut dropped = 0;
+    for turn in 0..400u64 {
+        dropped += db.turn(5);
+        let (k, v) = (next() % KEYS, next() % 4);
+        values[k as usize] = v;
+        db.set_input("item", &k, v, LOW);
+        // Ten keys in view, others every 50 turns.
+        let first = turn / 50 * 7 % KEYS;
+        for k in (first..first + 10).map(|k| k % KEYS) {
+            assert_eq!(*db.get(&SHOWN, k).unwrap(), values[k as usize] * 10 + 1);
+        }
+        if turn % 50 > 10 {
+            assert!(db.memos() <= 20, "{} results held in turn {turn}", db.memos());
+        }
+    }
+    assert!(dropped > 0);
+}
+
 /// A result kept from an earlier run is not computed until something it read changes.
 #[test]
 fn a_seeded_result_is_taken_until_a_read_changes() {

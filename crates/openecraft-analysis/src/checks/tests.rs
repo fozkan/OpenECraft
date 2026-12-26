@@ -941,7 +941,7 @@ const LAST_CHECKS: [(&str, Edit); 15] = [
         let page = prj.pages.iter().position(|p| p.kind == PageKind::Schematic).expect("a schematic");
         let (a, b) = (openecraft_core::geom::p(200.0, 271.0), openecraft_core::geom::p(208.0, 271.0));
         prj.pages[page].wires.push(openecraft_core::model::Wire { id, a, b, ..Default::default() });
-        prj.pages[page].moved_lines.push(openecraft_core::model::MovedLine { wire: id, at: a });
+        prj.pages[page].moved_lines.push(openecraft_core::model::MovedLine { wire: id, at: a, ..Default::default() });
     }),
 ];
 

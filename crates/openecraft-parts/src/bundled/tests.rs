@@ -28,9 +28,9 @@ fn bundled_catalogs_are_consistent() {
             // Mounting material (ducts) is placed without a device tag.
             let mounting = p.group == "Mounting";
             assert!(!p.description.is_empty() && (mounting || !p.identifier.is_empty()), "{}", p.number);
-            // Terminals take their designation from the device tag; accessories have no functions.
+            // Terminals take their designation from the device tag; accessories and jumpers have no functions.
             assert!(p.functions.iter().all(|f| f.kind == FnKind::Terminal || !f.pin_list().is_empty()), "{}: function template", p.number);
-            assert!(!p.functions.is_empty() || mounting || matches!(p.subgroup.as_str(), "Accessories" | "End bracket"), "{}: no functions", p.number);
+            assert!(!p.functions.is_empty() || mounting || matches!(p.subgroup.as_str(), "Accessories" | "End bracket" | "Jumper"), "{}: no functions", p.number);
             // Accessories pair with parts of their catalog or of the generic one (a
             // module carrying the transformers the distribution system operator brings).
             for a in p.accessories.iter().chain(&p.fits) {
@@ -53,6 +53,15 @@ fn plc_parts_have_a_subgroup_of_the_table() {
     for p in all().unwrap().iter().flat_map(|b| &b.parts).filter(|p| p.group == "PLC") {
         assert!(p.subgroup == "Accessories" || known.contains(&p.subgroup.as_str()), "{}: {}", p.number, p.subgroup);
     }
+}
+
+/// A strip takes its jumpers from the technical data of the terminal: the parts named there are jumpers with their poles.
+#[test]
+fn terminals_name_jumpers_of_their_catalog() {
+    let weidmueller = load("weidmueller").unwrap();
+    let get = |n: &str| weidmueller.parts.iter().find(|p| p.number == n).unwrap_or_else(|| panic!("{n}"));
+    let jumper = get(get("WEI.1547610000").tech_value("Jumper").unwrap());
+    assert_eq!((jumper.subgroup.as_str(), jumper.tech_value("Poles")), ("Jumper", Some("10")));
 }
 
 #[test]
@@ -80,6 +89,16 @@ fn hager_signal_contact_fits_several_rccbs() {
     assert!(cz.accessory && cz.accessory_mount == crate::AccessoryMount::Left);
     let mains: Vec<&str> = crate::accessory::mains_of(&hager.parts, cz).iter().map(|p| p.number.as_str()).collect();
     assert_eq!(mains, ["HAG.CCA216D", "HAG.CDA440D", "HAG.CDA463D"]);
+}
+
+#[test]
+fn schneider_contacts_are_accessories_of_their_devices() {
+    let schneider = load("schneider_electric").unwrap();
+    for (number, mount, mains) in [("SE.A9A26904", crate::AccessoryMount::Left, 8), ("SE.LA1KN11M", crate::AccessoryMount::Front, 1)] {
+        let p = schneider.parts.iter().find(|p| p.number == number).unwrap();
+        assert!(p.accessory && p.accessory_mount == mount, "{number}");
+        assert_eq!(crate::accessory::mains_of(&schneider.parts, p).len(), mains, "{number}");
+    }
 }
 
 #[test]

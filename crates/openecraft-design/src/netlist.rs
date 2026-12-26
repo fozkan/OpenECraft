@@ -17,7 +17,7 @@ pub(crate) use page_edit::{same_connections, same_cored};
 
 use crate::geom::P;
 use crate::device_boxes;
-use crate::model::{Page, Project, SymbolInst};
+use crate::model::{MovedLine, Page, Project, SymbolInst};
 pub use crate::model::connection::ConnectionKey;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{HashMap, HashSet};
@@ -341,6 +341,30 @@ pub fn junctions(prj: &Project, page: &Page) -> Vec<P> {
     let mut dots: Vec<((i64, i64), P)> = end_counts(prj, page).into_iter().filter(|(_, (_, n))| *n >= 3).map(|(key, (q, _))| (key, q)).collect();
     dots.sort_unstable_by_key(|(key, _)| *key);
     dots.into_iter().map(|(_, q)| q).collect()
+}
+
+/// Connection points of a page that touch nothing (symbol id, pin).
+pub fn open_points(prj: &Project, page: &Page) -> HashSet<(u64, usize)> {
+    PageScan::new(prj, page, false, &BlockBases::new()).pins.into_iter().filter(|p| p.5).map(|(_, id, pin, ..)| (id, pin)).collect()
+}
+
+/// The lines a move left ([`Page::moved_lines`]) that are not done with, each with the connection point it was at (the
+/// place of its symbol on the page, and the pin). Such a line is listed until something is connected to the point again
+/// or the line or the symbol is deleted, wherever its open end goes meanwhile; one without a point until it ends at something.
+pub fn lines_left<'a>(prj: &Project, page: &'a Page) -> Vec<(&'a MovedLine, Option<(usize, usize)>)> {
+    if page.moved_lines.is_empty() {
+        return Vec::new();
+    }
+    let (ends, points) = (open_wire_ends(prj, page), open_points(prj, page));
+    let left = |l: &'a MovedLine| {
+        if l.symbol == 0 {
+            return ends.iter().any(|(id, q)| *id == l.wire && q.same(l.at)).then_some((l, None));
+        }
+        let si = page.symbols.iter().position(|s| s.id == l.symbol)?;
+        let pin = page.symbols[si].pin_of_point(l.point)?;
+        (points.contains(&(l.symbol, pin)) && page.wires.iter().any(|w| w.id == l.wire)).then_some((l, Some((si, pin))))
+    };
+    page.moved_lines.iter().filter_map(left).collect()
 }
 
 /// Wire ends that touch nothing: no other wire, no connection point (wire id, end).

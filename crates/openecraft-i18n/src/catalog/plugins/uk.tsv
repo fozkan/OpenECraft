@@ -557,6 +557,10 @@ Invalid title block elements: {}	Недійсні елементи основн�
 Invalid value for {}: {}	Неприпустиме значення для {}: {}
 Invalid view definition: {}	Неприпустиме визначення подання: {}
 It goes back by itself while nothing moves it forward	Він повертається сам, поки ніщо не рухає його вперед
+It runs in a sandbox without files and network and does not see the project	Він працює в ізольованому середовищі без файлів і мережі та не бачить проєкт
+It runs in a sandbox without files and network: it can read and change the open project	Він працює в ізольованому середовищі без файлів і мережі: може читати й змінювати відкритий проєкт
+It runs in a sandbox without files and network: it can read the open project	Він працює в ізольованому середовищі без файлів і мережі: може читати відкритий проєкт
+It runs with your rights: it can read, change and send all files you have access to	Він працює з вашими правами: може читати, змінювати й надсилати всі файли, до яких ви маєте доступ
 Item id	Ідентифікатор елемента
 Item id of the frame	Ідентифікатор елемента рамки
 Item id of the function it shows; 0: a function of its own	Id елемента функції, яку він показує; 0: власна функція
@@ -1067,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Рамка аркуша (l
 Plot frames, title blocks and page templates of the project	Рамки креслень, основні написи і шаблони сторінок проєкту
 Plug tag, e.g. -X10	Позначення штекера, напр. -X10
 Plugin id '{}' is not snake_case	Ідентифікатор плагіна '{}' не у форматі snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Плагін {} – це програма: з файлу завантажуються лише плагіни WASM
 Plugin {} is loaded twice	Плагін {} завантажено двічі
 Plugin {} needs a newer OpenECraft (API {})	Плагіну {} потрібна новіша версія OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Плагін {}: команді {} не потрібен проєкт, але вона може його змінити; без проєкту може виконуватися лише команда з ефектом read
@@ -1434,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Текст, поки зміна на перевірці або була відхилена
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Текст; заповнювачі, як-от {page} або {prop:Name}, підставляються під час відображення
 The ID this computer has in the project, as its entry in the client table holds it	ID цього комп'ютера в проєкті, як його зберігає запис у таблиці клієнтів
+The archive has no {}	В архіві немає {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Плечі кута – один вертикальний і один горизонтальний напрямок, наприклад down left, а не {}
 The cable definition line crosses no wire	Лінія визначення кабелю не перетинає жодного проводу
 The cable definition line has no length	Лінія визначення кабелю не має довжини

@@ -504,6 +504,7 @@ Connection definition point on page {} is not on a wire	Yhteyden määrityspiste
 Connection list	Yhteysluettelo
 Connection plan	Kytkentäsuunnitelma
 Connection point descriptions	Liitäntäpisteiden kuvaukset
+Connection point {} ({}) lost its line in a move	Liitäntäpiste {} ({}) menetti viivansa siirrossa
 Connection point {} is in more than one pair the current passes through	Liitäntäpiste {} on useammassa kuin yhdessä parissa, jonka läpi virta kulkee
 Connection point {} is not on the {} mm grid.	Liitäntäpiste {} ei ole {} mm:n ruudukossa.
 Connection point {} lies on another one.	Liitäntäpiste {} on toisen päällä.

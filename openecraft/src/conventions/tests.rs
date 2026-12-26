@@ -14,7 +14,7 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-/// The split project folder is reached through `store` (`ProjectStore`, `store::split_folder`):
+/// The split project folder is reached through `store` (`ProjectStore`, `FolderStore`):
 /// only `store` itself and `storage` name the folder module, so storage logic outside fails here.
 #[test]
 fn the_storage_folder_module_is_named_only_inside_store() {
@@ -28,42 +28,7 @@ fn the_storage_folder_module_is_named_only_inside_store() {
             found.push(file.display().to_string());
         }
     }
-    assert!(found.is_empty(), "use store::split_folder instead of the storage folder module in:\n{}", found.join("\n"));
-}
-
-/// Files that still call the folder functions through the `store::split_folder` facade:
-/// `is_index` and `place` (paths) and `Tracked` / `open_tracked`. Everything else goes through
-/// `FolderStore`, which counts the changes of other programs; the editor's session and window
-/// follow (roadmap 3.2). This list may only shrink.
-const SPLIT_FOLDER_CALLERS: &[&str] = &[
-    // split `.oecp` save and open with `Tracked` foreign tracking (the editor-neutral session)
-    "crates/openecraft-session/src/session.rs",
-    // tests of the split `.oecp` foreign tracking of the session
-    "crates/openecraft-session/src/session/tests.rs",
-    // split `.oecp` open through `open_tracked` (foreign tracking)
-    "openecraft/src/app.rs",
-    // opens a split `.oecp` through `open_tracked`; `place` for the manifest of a new project folder
-    "openecraft/src/app/files.rs",
-];
-
-#[test]
-fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
-    let needle = format!("{}{}", "split", "_folder");
-    let mut found = Vec::new();
-    for file in all_rust_files() {
-        let name = display(&file);
-        if name.starts_with("crates/openecraft-core/src/store") || name == "openecraft/src/conventions/tests.rs" || SPLIT_FOLDER_CALLERS.contains(&name.as_str()) {
-            continue;
-        }
-        let text = std::fs::read_to_string(&file).unwrap();
-        if text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains(&needle)) {
-            found.push(name);
-        }
-    }
-    assert_pins_in_use(SPLIT_FOLDER_CALLERS, |text| text.lines().any(|l| !l.trim_start().starts_with("//") && l.contains(&needle)));
-    assert!(found.is_empty(), "load and save through ProjectStore (FolderStore) instead of store::split_folder in:
-{}", found.join("
-"));
+    assert!(found.is_empty(), "use store::FolderStore instead of the storage folder module in:\n{}", found.join("\n"));
 }
 
 /// Plan 3.6: the title blocks are read through the standards of the project (`forms::find`, `forms::names`,
@@ -1620,124 +1585,17 @@ fn the_harness_text_guard_reads_the_files_that_reach_ends_or_accessories() {
     assert!(!reaches_harness_holders("use openecraft_parts::field::AccessoryKind;"));
 }
 
-/// The ratchet of the query form of reports (`reads_everything.txt`): a built-in report
-/// without `Report::reads` is wrapped and counts as reading everything. One that is not
-/// on the list fails the test, so does one on the list that declares its reads now.
-const READS_EVERYTHING: &str = include_str!("reads_everything.txt");
-
-/// The entries of the list: kind, name and the measured time in milliseconds (`check cable_sizing 1199.6`).
-fn ratchet_entries(list: &str) -> Vec<(String, String, Option<f64>)> {
-    let words = |l: &str| l.split_whitespace().map(str::to_string).collect::<Vec<_>>();
-    list.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(words).map(|w| (w[0].clone(), w.get(1).cloned().unwrap_or_default(), w.get(2).and_then(|t| t.parse().ok()))).collect()
-}
-
-fn listed_wrapped(list: &str, kind: &str) -> BTreeSet<String> {
-    ratchet_entries(list).into_iter().filter(|e| e.0 == kind).map(|e| e.1).collect()
-}
-
-/// What is wrong with the shape of the list: a line that is not `check|report <name> <ms>`, an entry twice, a
-/// faster entry before a slower one.
-fn ratchet_shape_problems(list: &str) -> Vec<String> {
-    let entries = ratchet_entries(list);
-    let mut problems = Vec::new();
-    for (kind, name, ms) in &entries {
-        if !matches!(kind.as_str(), "check" | "report") || name.is_empty() || ms.is_none_or(|t| t < 0.0 || !t.is_finite()) {
-            problems.push(format!("{kind} {name}: a line is `check <name> <milliseconds>` or `report <name> <milliseconds>`"));
-        }
-    }
-    for (i, e) in entries.iter().enumerate() {
-        if entries[..i].iter().any(|o| o.0 == e.0 && o.1 == e.1) {
-            problems.push(format!("{} {}: listed twice", e.0, e.1));
-        }
-    }
-    // A line without a time has its own problem above; the order is of the lines with times.
-    for w in entries.windows(2) {
-        if matches!((w[0].2, w[1].2), (Some(a), Some(b)) if a < b) {
-            problems.push(format!("{} {} is listed before the slower {} {}: slowest first", w[0].0, w[0].1, w[1].0, w[1].1));
-        }
-    }
-    problems
-}
-
-fn wrapped_problems(found: &BTreeSet<String>, listed: &BTreeSet<String>, kind: &str) -> Vec<String> {
-    let mut problems: Vec<String> = found.difference(listed).map(|n| format!("{kind} {n}: reads everything, not on the list: declare its reads (`Report::reads`) instead of wrapping it")).collect();
-    problems.extend(listed.difference(found).map(|n| format!("{kind} {n}: no longer reads everything: remove the line from reads_everything.txt")));
-    problems
-}
-
+/// Every built-in check and report declares what it reads (roadmap 2.4), so an edit of something else keeps its
+/// result: a new one that is a plain function of the whole project fails here. Declare its reads with
+/// `Report::reads` and its `areas`, `Check::reading` or `Registry::check_reads` with their areas, or `Check::declared`.
 #[test]
-fn built_in_reports_that_read_everything_are_on_the_list() {
+fn no_built_in_check_or_report_reads_everything() {
     let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
-    let found: BTreeSet<String> = plugins.reports().filter(|r| r.reads.is_none()).map(|r| r.name.clone()).collect();
-    let problems = wrapped_problems(&found, &listed_wrapped(READS_EVERYTHING, "report"), "report");
-    assert!(problems.is_empty(), "reads-everything ratchet (openecraft/src/conventions/reads_everything.txt):\n{}", problems.join("\n"));
-    let shape = ratchet_shape_problems(READS_EVERYTHING);
-    assert!(shape.is_empty(), "reads_everything.txt:\n{}", shape.join("\n"));
-}
-
-#[test]
-fn the_ratchet_reads_times_and_wants_them_slowest_first() {
-    let list = "# c\nreport a 12.5\ncheck b 3\nreport c 3.0\n";
-    assert_eq!(listed_wrapped(list, "report"), BTreeSet::from(["a".to_string(), "c".to_string()]));
-    assert!(ratchet_shape_problems(list).is_empty());
-    let problems = ratchet_shape_problems("report a 1.0\ncheck b 3.0\nreport a 0.5\ncheck c\nother d 1\n");
-    assert_eq!(problems.len(), 4, "{problems:?}");
-    assert!(problems.iter().any(|p| p.starts_with("report a: listed twice")));
-    assert_eq!(problems.iter().filter(|p| p.contains("slowest first")).count(), 1, "only `report a 1.0` before `check b 3.0`: {problems:?}");
-}
-
-#[test]
-fn the_reads_everything_ratchet_fails_a_new_wrapper_and_a_migrated_report() {
-    let listed = listed_wrapped("# c\nreport a\ncheck b\nreport c\n", "report");
-    assert_eq!(listed, BTreeSet::from(["a".to_string(), "c".to_string()]));
-    let found = BTreeSet::from(["a".to_string(), "new".to_string()]);
-    let problems = wrapped_problems(&found, &listed, "report");
-    assert_eq!(problems.len(), 2, "{problems:?}");
-    assert!(problems[0].starts_with("report new") && problems[1].starts_with("report c"));
-}
-
-/// The checks half of the same ratchet (B6): a built-in check that is a plain function reads
-/// everything and runs again after every change; one that declares what it reads
-/// (`Check::reading` or `Registry::check_reads` with its areas, or `Check::declared`) leaves the list.
-fn listed_reads(list: &str, kind: &str) -> Vec<String> {
-    ratchet_entries(list).into_iter().filter(|e| e.0 == kind).map(|e| format!("{} {}", e.0, e.1)).collect()
-}
-
-/// The lines of the checks that read everything (`check <name>`, without times), for the comparison with the
-/// list; `built_in_reports_that_read_everything_are_on_the_list` checks the shape of the list.
-fn wrapped_checks() -> Vec<String> {
-    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
-    let mut found: Vec<String> = plugins.checks().filter(|c| matches!(c.reads, openecraft_api::Reads::Everything)).map(|c| format!("check {}", c.name)).collect();
-    found.sort();
-    found
-}
-
-fn reads_everything_problems(found: &[String], listed: &[String]) -> Vec<String> {
-    let mut problems: Vec<String> = found.iter().filter(|l| !listed.contains(l)).map(|l| format!("{l}: reads everything and is not listed: declare its reads (`Check::declared`)")).collect();
-    problems.extend(listed.iter().filter(|l| !found.contains(l)).map(|l| format!("{l}: no longer reads everything (or is gone): remove the line from reads_everything.txt")));
-    problems
-}
-
-#[test]
-fn checks_that_read_everything_are_on_the_list() {
-    let (found, listed) = (wrapped_checks(), listed_reads(READS_EVERYTHING, "check"));
-    let problems = reads_everything_problems(&found, &listed);
-    assert!(problems.is_empty(), "reads_everything.txt (openecraft/src/conventions; a line is `check <name> <milliseconds>`, slowest first, the times from `cargo bench -p openecraft-analysis --bench reads`):
-{}", problems.join("
-"));
-}
-
-#[test]
-fn the_reads_guard_fails_an_unlisted_wrapper_and_a_stale_line() {
-    let found = vec!["check a".to_string(), "check b".to_string()];
-    let problems = reads_everything_problems(&found, &["check b".to_string(), "check c".to_string()]);
-    assert_eq!(problems.len(), 2, "{problems:?}");
-    assert!(problems[0].starts_with("check a") && problems[1].starts_with("check c"));
-    assert!(reads_everything_problems(&found, &found).is_empty());
-    assert_eq!(listed_reads("# x
-report r
-check a
-", "check"), ["check a"]);
+    let checks = plugins.checks().filter(|c| matches!(c.reads, openecraft_api::Reads::Everything)).map(|c| format!("check {}", c.name));
+    let reports = plugins.reports().filter(|r| r.reads.is_none()).map(|r| format!("report {}", r.name));
+    let found: Vec<String> = checks.chain(reports).collect();
+    assert!(plugins.checks().next().is_some() && plugins.reports().next().is_some());
+    assert!(found.is_empty(), "declare what these read, they would run again after every edit:\n{}", found.join("\n"));
 }
 
 /// The built-in checks and reports are registries of `openecraft-analysis`
@@ -2100,7 +1958,7 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 52] = [
+    const READERS: [(&str, &str); 53] = [
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
@@ -2110,6 +1968,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-core/src/compare.rs", "a page taken over keeps its switched-off content"),
         ("crates/openecraft-core/src/cross_select.rs", "the data of a device with a switched-off function stays"),
         ("crates/openecraft-core/src/forms.rs", "a form in use on a switched-off page is in use"),
+        ("crates/openecraft-core/src/merge_check/values.rs", "the tags and numbers a merge brought onto switched-off content"),
         ("crates/openecraft-core/src/project_copy.rs", "a copy without pages has no switched-off ones"),
         ("crates/openecraft-core/src/render/switched_off.rs", "the faint drawing, for the editor alone"),
         ("crates/openecraft-core/src/report_blocks.rs", "the pages of a renamed report block"),

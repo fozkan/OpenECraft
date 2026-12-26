@@ -748,8 +748,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     let (coil, wire) = (src.pages[0].symbols[0].id, src.pages[0].wires[0].id);
     let b = src.new_id();
     src.pages[0].macro_boxes.push(MacroBox { id: b, name: "Motor".into(), variant: "B".into(), items: vec![coil, u64::MAX], ..Default::default() });
-    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0) });
-    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0) });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: coil, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire, at: p(60.0, 40.0), symbol: u64::MAX, point: 2 });
+    src.pages[0].moved_lines.push(MovedLine { wire: u64::MAX, at: p(0.0, 0.0), ..Default::default() });
     let mut to = Project::new_default();
     let r = copy_pages(&src, &pages[..1], &mut to, 1).unwrap();
     let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
@@ -758,7 +759,9 @@ fn window_macro_boxes_and_open_line_ends_come_along_with_the_new_ids() {
     assert_eq!((mb.name.as_str(), mb.variant.as_str()), ("Motor", "B"));
     assert_eq!(mb.items, [pg.symbols[0].id]);
     assert_ne!(mb.id, b);
-    assert_eq!(pg.moved_lines, [MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0) }]);
+    // The new ids of both; a symbol that is not on the page is no connection point of the copy.
+    let line = MovedLine { wire: pg.wires[0].id, at: p(60.0, 40.0), symbol: pg.symbols[0].id, point: 2 };
+    assert_eq!(pg.moved_lines, [line, MovedLine { symbol: 0, point: 0, ..line }]);
 }
 
 #[test]

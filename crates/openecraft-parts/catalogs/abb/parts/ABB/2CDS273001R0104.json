@@ -1,0 +1,49 @@
+{
+  "id": "76e4b1bb363394a9a9e8e241558e6671",
+  "name": "ABB.2CDS273001R0104",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDS273001R0104",
+  "item": {
+    "number": "ABB.2CDS273001R0104",
+    "type_number": "S203M-C10",
+    "order_number": "2CDS273001R0104",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "Miniature circuit breaker S203M-C10, 3P C10, 10 kA, 400 V AC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Circuit breaker",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "400 V AC",
+    "current": "10 A",
+    "power": "",
+    "tech_data": "Characteristic: C\nBreaking capacity: 10 kA\nPoles: 3",
+    "certificates": "",
+    "datasheet": "https://new.abb.com/products/2CDS273001R0104",
+    "width": 52.5,
+    "height": 88,
+    "depth": 69,
+    "weight": 0.336,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 6.3
+    },
+    "functions": [
+      {
+        "kind": "Breaker3",
+        "pins": "1 3 5 2 4 6",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of ABB (product pages on new.abb.com)"
+  }
+}

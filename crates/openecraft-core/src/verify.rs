@@ -264,7 +264,13 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
         let pg = &mut prj.pages[pi];
         fresh(&mut pg.id, &mut next);
         let old: Vec<u64> = pg.symbols.iter().map(|s| s.id).collect();
+        let before = crate::options::item_ids(pg);
         crate::options::item_ids_mut(pg, |id| fresh(id, &mut next));
+        // The lines a move left on this page are those of its own objects.
+        let own: std::collections::BTreeMap<u64, u64> = before.into_iter().zip(crate::options::item_ids(pg)).filter(|(old, id)| old != id).collect();
+        let kept: BTreeSet<u64> = crate::options::item_ids(pg).into_iter().collect();
+        let own = |id: u64| own.get(&id).copied().filter(|_| !kept.contains(&id)).unwrap_or(id);
+        pg.moved_lines.iter_mut().for_each(|l| (l.wire, l.symbol) = (own(l.wire), own(l.symbol)));
         for (old, s) in old.into_iter().zip(&pg.symbols).filter(|(old, s)| *old != s.id) {
             new.entry(old).or_insert(s.id);
         }

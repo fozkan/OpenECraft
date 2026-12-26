@@ -552,6 +552,10 @@ Invalid report definition: {}	无效的报表定义：{}
 Invalid title block elements: {}	无效的标题栏元素：{}
 Invalid view definition: {}	无效的视图定义：{}
 It goes back by itself while nothing moves it forward	没有设备使其前进时，它会自行返回
+It runs in a sandbox without files and network and does not see the project	它在没有文件和网络的隔离环境中运行，并且看不到项目
+It runs in a sandbox without files and network: it can read and change the open project	它在没有文件和网络的隔离环境中运行：可以读取和更改打开的项目
+It runs in a sandbox without files and network: it can read the open project	它在没有文件和网络的隔离环境中运行：可以读取打开的项目
+It runs with your rights: it can read, change and send all files you have access to	它以您的权限运行：可以读取、更改和发送您有权访问的所有文件
 Item id	元素 ID
 Item id of the frame	框架的项目 ID
 Item id of the function it shows; 0: a function of its own	其显示的功能的项目 ID；0：独立功能
@@ -1054,6 +1058,7 @@ Plot frame (list_frames); empty = the project default	图框 (list_frames)；空
 Plot frames, title blocks and page templates of the project	项目的图框、标题栏和页模板
 Plug tag, e.g. -X10	插头标识符，例如 -X10
 Plugin id '{}' is not snake_case	插件 ID '{}' 不是 snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	插件 {} 是一个程序：只能从文件加载 WASM 插件
 Plugin {} is loaded twice	插件 {} 被加载了两次
 Plugin {} needs a newer OpenECraft (API {})	插件 {} 需要更新版本的 OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	插件 {}：命令 {} 不需要项目，但可能会更改项目；只有效果为 read 的命令才能在没有项目时运行
@@ -1417,6 +1422,7 @@ Text when the revision is approved but not released	修订已批准但未发布�
 Text while a revision is a draft or nothing is released yet (placeholders allowed; empty: none)	修订为草稿或尚未发布任何内容时的文字（可用占位符；空 = 无）
 Text while a revision is in review or was rejected	修订审阅中或被拒绝时的文字
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	文本；绘制时将填入占位符，例如 {page} 或 {prop:Name}
+The archive has no {}	存档中没有 {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	拐角的分支是一个垂直方向和一个水平方向，例如 down left，而不是 {}
 The cable definition line crosses no wire	电缆定义线未穿过任何导线
 The cable definition line has no length	电缆定义线没有长度

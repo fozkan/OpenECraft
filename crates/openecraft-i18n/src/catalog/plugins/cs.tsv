@@ -557,6 +557,10 @@ Invalid title block elements: {}	Neplatné prvky rohového razítka: {}
 Invalid value for {}: {}	Neplatná hodnota pro {}: {}
 Invalid view definition: {}	Neplatná definice pohledu: {}
 It goes back by itself while nothing moves it forward	Vrací se sám, dokud jím nic nepohybuje vpřed
+It runs in a sandbox without files and network and does not see the project	Běží v izolovaném prostředí bez souborů a sítě a projekt nevidí
+It runs in a sandbox without files and network: it can read and change the open project	Běží v izolovaném prostředí bez souborů a sítě: může číst a měnit otevřený projekt
+It runs in a sandbox without files and network: it can read the open project	Běží v izolovaném prostředí bez souborů a sítě: může číst otevřený projekt
+It runs with your rights: it can read, change and send all files you have access to	Běží s vašimi právy: může číst, měnit a odesílat všechny soubory, ke kterým máte přístup
 Item id	ID prvku
 Item id of the frame	ID prvku rámečku
 Item id of the function it shows; 0: a function of its own	Id položky funkce, kterou zobrazuje; 0: vlastní funkce
@@ -1067,6 +1071,7 @@ Plot frame (list_frames); empty = the project default	Rámeček výkresu (list_f
 Plot frames, title blocks and page templates of the project	Rámečky výkresů, rohová razítka a šablony stránek projektu
 Plug tag, e.g. -X10	Označení konektoru, např. -X10
 Plugin id '{}' is not snake_case	ID pluginu '{}' není snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Plugin {} je program: ze souboru se načítají jen pluginy WASM
 Plugin {} is loaded twice	Plugin {} je načten dvakrát
 Plugin {} needs a newer OpenECraft (API {})	Plugin {} vyžaduje novější OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Plugin {}: příkaz {} nepotřebuje projekt, ale může ho změnit; bez projektu může běžet jen příkaz s účinkem read
@@ -1434,6 +1439,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Text, dokud je revize v kontrole nebo byla zamítnuta
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Text; zástupné symboly jako {page} nebo {prop:Name} se doplní při vykreslení
 The ID this computer has in the project, as its entry in the client table holds it	ID tohoto počítače v projektu, jak je uvádí jeho záznam v tabulce klientů
+The archive has no {}	Archiv neobsahuje {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Ramena rohu jsou jeden svislý a jeden vodorovný směr, např. down left, nikoli {}
 The cable definition line crosses no wire	Čára definice kabelu nekříží žádný vodič
 The cable definition line has no length	Čára definice kabelu nemá délku

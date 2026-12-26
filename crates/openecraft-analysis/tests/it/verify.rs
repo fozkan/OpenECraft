@@ -129,3 +129,18 @@ fn a_working_copy_without_objects_of_its_own_passes_and_repairs_above_its_floor(
     let new = prj.pages[2].texts.last().unwrap().id;
     assert_eq!((client_of(new), counter_of(new)), (prj.client, 100));
 }
+
+#[test]
+fn a_page_repeated_with_its_ids_keeps_the_lines_a_move_left_from_its_own_symbols() {
+    let mut prj = demo_project();
+    let (symbol, wire) = (prj.pages[1].symbols[0].id, prj.pages[1].wires[0].id);
+    prj.pages[1].moved_lines.push(MovedLine { wire, symbol, point: 1, ..Default::default() });
+    let copy = prj.pages[1].clone();
+    prj.pages.push(copy);
+    repair(&mut prj);
+    let line = |pg: &Page| (pg.moved_lines[0].wire, pg.moved_lines[0].symbol);
+    let last = prj.pages.last().unwrap();
+    assert_eq!(line(&prj.pages[1]), (wire, symbol));
+    assert_eq!(line(last), (last.wires[0].id, last.symbols[0].id));
+    assert_ne!(line(last), (wire, symbol));
+}

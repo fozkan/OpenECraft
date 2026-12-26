@@ -558,6 +558,10 @@ Invalid title block elements: {}	Nieprawidłowe elementy tabliczki rysunkowej: {
 Invalid value for {}: {}	Nieprawidłowa wartość dla {}: {}
 Invalid view definition: {}	Nieprawidłowa definicja widoku: {}
 It goes back by itself while nothing moves it forward	Wraca samoczynnie, dopóki nic nie porusza go do przodu
+It runs in a sandbox without files and network and does not see the project	Działa w izolowanym środowisku bez plików i sieci i nie widzi projektu
+It runs in a sandbox without files and network: it can read and change the open project	Działa w izolowanym środowisku bez plików i sieci: może odczytywać i zmieniać otwarty projekt
+It runs in a sandbox without files and network: it can read the open project	Działa w izolowanym środowisku bez plików i sieci: może odczytywać otwarty projekt
+It runs with your rights: it can read, change and send all files you have access to	Działa z Twoimi uprawnieniami: może odczytywać, zmieniać i wysyłać wszystkie pliki, do których masz dostęp
 Item id	Identyfikator elementu
 Item id of the frame	Identyfikator elementu ramki
 Item id of the function it shows; 0: a function of its own	Id elementu funkcji, którą pokazuje; 0: własna funkcja
@@ -1068,6 +1072,7 @@ Plot frame (list_frames); empty = the project default	Ramka rysunku (list_frames
 Plot frames, title blocks and page templates of the project	Ramki rysunku, tabliczki rysunkowe i szablony stron projektu
 Plug tag, e.g. -X10	Oznaczenie wtyku, np. -X10
 Plugin id '{}' is not snake_case	Identyfikator wtyczki '{}' nie jest w formacie snake_case
+Plugin {} is a program: only WASM plugins are loaded from a file	Wtyczka {} jest programem: z pliku wczytywane są tylko wtyczki WASM
 Plugin {} is loaded twice	Wtyczka {} jest załadowana dwukrotnie
 Plugin {} needs a newer OpenECraft (API {})	Wtyczka {} wymaga nowszej wersji OpenECraft (API {})
 Plugin {}: command {} needs no project but may change it; only a command with the effect read can run without a project	Wtyczka {}: polecenie {} nie potrzebuje projektu, ale może go zmienić; bez projektu może działać tylko polecenie o efekcie read
@@ -1435,6 +1440,7 @@ Text while a revision is a draft or nothing is released yet (placeholders allowe
 Text while a revision is in review or was rejected	Tekst, gdy rewizja jest w przeglądzie lub została odrzucona
 Text; placeholders such as {page} or {prop:Name} are filled in when drawn	Tekst; symbole zastępcze, takie jak {page} lub {prop:Name}, są wypełniane podczas rysowania
 The ID this computer has in the project, as its entry in the client table holds it	Identyfikator tego komputera w projekcie, taki jak w jego wpisie w tabeli klientów
+The archive has no {}	Archiwum nie zawiera {}
 The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}	Ramiona narożnika to jeden kierunek pionowy i jeden poziomy, np. down left, nie {}
 The cable definition line crosses no wire	Linia definicji kabla nie przecina żadnego przewodu
 The cable definition line has no length	Linia definicji kabla nie ma długości

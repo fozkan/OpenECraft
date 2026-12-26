@@ -49,7 +49,7 @@ use crate::panel::{self, DuctContent, DuctFill, DuctRuns, OpenWire, RoutedWire, 
 use crate::production::Ends;
 use crate::revision::{PageChanges, Revision};
 use crate::routing3d::RouteRule;
-use openecraft_query::{Db, Durability, Error, Query};
+use openecraft_query::{Db, Durability, Error, Query, KEEP_TURNS};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -392,6 +392,8 @@ impl PanelQueries {
     /// beyond them only when they name more than pages. `None`: compare everything.
     pub fn sync_changed(&mut self, prj: &Project, conns: &Conns, changes: Option<&ChangeSet>) {
         let low = Durability::Low;
+        // The parts of the field plan that are gone, and what only a closed pane asked for.
+        self.db.turn(KEEP_TURNS);
         self.compared = 0;
         let beyond = changes.is_none_or(ChangeSet::beyond_pages);
         // A removed page or enclosure (their inputs go by position) takes its inputs and the results read from them along.

@@ -541,7 +541,7 @@ pub fn refused(before: &Project, after: &Project) -> Option<String> {
 
 /// Points the placements of `page` to the new ids of their functions, its terminals on upper levels
 /// to those of their blocks, and the pre-planned definition points to those of the symbols they
-/// connect; a link without one stays.
+/// connect; so do the lines left by a move with their connection points. A link without one stays.
 pub fn remap(page: &mut Page, new: impl Fn(u64) -> Option<u64>) {
     for s in page.symbols.iter_mut().filter(|s| s.is_placement()) {
         s.function = new(s.function).unwrap_or(s.function);
@@ -554,10 +554,13 @@ pub fn remap(page: &mut Page, new: impl Fn(u64) -> Option<u64>) {
             end.0 = new(end.0).unwrap_or(end.0);
         }
     }
+    for l in &mut page.moved_lines {
+        (l.wire, l.symbol) = (new(l.wire).unwrap_or(l.wire), new(l.symbol).unwrap_or(l.symbol));
+    }
 }
 
 /// After symbols got new hidden ids (`new`: the new id of each old one): their placements, the
-/// terminals on their blocks and the jumpers of their strips name the new ids, unless another
+/// terminals on their blocks, the jumpers of their strips and the lines a move left from them name the new ids, unless another
 /// symbol has the old one now, and the placements take the device tags of their functions.
 pub fn renumbered(prj: &mut Project, new: &BTreeMap<u64, u64>) {
     let taken: HashSet<u64> = every(prj).map(|s| s.id).filter(|id| new.contains_key(id)).collect();
@@ -566,6 +569,11 @@ pub fn renumbered(prj: &mut Project, new: &BTreeMap<u64, u64>) {
     }
     for s in linked_mut(prj).filter(|s| s.block != 0 && !taken.contains(&s.block)) {
         s.block = new.get(&s.block).copied().unwrap_or(s.block);
+    }
+    for pg in prj.whole_pages_mut_if(|pg| pg.moved_lines.iter().any(|l| l.symbol != 0)) {
+        for l in pg.moved_lines.iter_mut().filter(|l| !taken.contains(&l.symbol)) {
+            l.symbol = new.get(&l.symbol).copied().unwrap_or(l.symbol);
+        }
     }
     // A link the paste of a macro made again beside the one that now names the new id is there once.
     for data in prj.strips.values_mut().filter(|d| !d.links.is_empty()) {

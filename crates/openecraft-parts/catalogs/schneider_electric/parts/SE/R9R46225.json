@@ -1,0 +1,46 @@
+{
+  "id": "b6f613138c6cf806b20fb2d019b705bb",
+  "name": "SE.R9R46225",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.R9R46225",
+  "item": {
+    "number": "SE.R9R46225",
+    "type_number": "R9R46225",
+    "order_number": "R9R46225",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Residual current circuit breaker Resi9, 2P, 25 A, 30 mA, type F-SI",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Residual current device",
+    "identifier": "F",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230 V AC",
+    "current": "25 A",
+    "power": "",
+    "tech_data": "Rated residual current: 30 mA\nType: F-SI\nPoles: 2",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/R9R46225/",
+    "width": 36,
+    "height": 81,
+    "depth": 73,
+    "weight": 0.18,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "ResidualCurrent",
+        "pins": "1 N 2 N'",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

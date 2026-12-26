@@ -666,11 +666,10 @@ an edit of one device.
     cargo bench -p openecraft-analysis --bench reads             # 2,000 pages
     cargo bench -p openecraft-analysis --bench reads -- 1000     # another size
 
-`crates/openecraft-analysis/benches/reads.rs` times every built-in check and report that still
-reads everything (median of three runs) and prints the lines of
-`openecraft/src/conventions/reads_everything.txt` (`kind name milliseconds`, slowest first), the
-order in which their reads are declared; then the reports that declare their reads, asked for the
-first time and again after an edit of what they do not read. It has no limits.
+`crates/openecraft-analysis/benches/reads.rs` measures the areas the checks and reports declare to
+read (copied, and compared after an edit), the checks, and each report asked for the first time and
+again after an edit of what it does not read. It has no limits. Every built-in check and report
+declares its reads: the conventions test `no_built_in_check_or_report_reads_everything` fails one that does not.
 
 CI (`bench` in `.github/workflows/ci.yml`) runs the 500-page project on every push and pull
 request (not in a release) and fails over a limit. `.github/workflows/bench.yml` runs the 2,000-
@@ -766,8 +765,8 @@ layout holds millions of faces: a face (`SceneFace`) is kept to 96 bytes and a f
 graphics card draws, to 56 (`TubeFace`); a round wire or tube is kept as its way (`RoundTube`) and meshed only for the
 graphics card, the vertex buffers are made at their size, and the old scene is dropped before a new one is built. The
 bench counts the memory the scene holds, the most taken while it is built and while clicking. The targets are 16 ms per frame and picking under 1 ms; the
-limits, about twice the first measurements on a desktop, hold for the 500 pages (other sizes are only reported). It
-is not yet a step of the `bench` jobs of CI.
+limits, about twice the first measurements on a desktop, for picking 1 ms as the target, hold for the 500 pages (other
+sizes are only reported). The `bench` job of CI (`.github/workflows/ci.yml`) runs them after the frame benchmark.
 
 `cargo bench -p openecraft-core --bench storage -- 500 2000 5000` (`crates/openecraft-core/benches/storage.rs`)
 measures the files of the same project on disk: today's split format, a prototype of the line format and kind blocks

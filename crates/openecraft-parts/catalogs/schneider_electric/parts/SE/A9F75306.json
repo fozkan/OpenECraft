@@ -1,0 +1,48 @@
+{
+  "id": "9eebdb4b0776946f689a425a7be555c2",
+  "name": "SE.A9F75306",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9F75306",
+  "item": {
+    "number": "SE.A9F75306",
+    "type_number": "A9F75306",
+    "order_number": "A9F75306",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Miniature circuit breaker Acti9 iC60N, 3P, characteristic D, 6 A, 6000 A (IEC 60898-1)",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Circuit breaker",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "230/400 V AC",
+    "current": "6 A",
+    "power": "",
+    "tech_data": "Characteristic: D\nBreaking capacity: 6000 A (IEC 60898-1)\nPoles: 3\nWidth: 6 modules of 9 mm",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9F75306/",
+    "width": 54,
+    "height": 85,
+    "depth": 78.5,
+    "weight": 0.375,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Breaker3",
+        "pins": "1 3 5 2 4 6",
+        "description": ""
+      }
+    ],
+    "accessories": [
+      "SE.A9A26904"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

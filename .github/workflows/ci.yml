@@ -83,6 +83,10 @@ jobs:
       - run: cargo bench -p openecraft-analysis --bench speed --locked -- 500
       # A frame of the page editor on a page of the 1,000-page project (crates/openecraft-canvas/benches/frame.rs).
       - run: cargo bench -p openecraft-canvas --bench frame --locked
+      # The 3D view of the panel layout of 500 pages (crates/openecraft-canvas/benches/view3d.rs); it runs even
+      # when the frame benchmark went over a limit.
+      - if: ${{ !cancelled() }}
+        run: cargo bench -p openecraft-canvas --bench view3d --locked
 
   # The release programs with a static C runtime, for the setup and the MCP bundle.
   build-windows:

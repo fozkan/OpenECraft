@@ -3,9 +3,9 @@
     "id": "abb",
     "name": "ABB",
     "manufacturer": "ABB",
-    "version": "2026.3",
+    "version": "2026.4",
     "licence": "Compiled by the OpenECraft contributors from public data of ABB",
-    "description": "Miniature circuit breakers S200, residual current circuit breakers F200, contactors AF and manual motor starters MS132, selective main circuit breakers (characteristic E) for the connection room before the meter; KNX i-bus power supply, IP router, USB interface, switch, dimming, blind and heating actuators and binary input. Curated from public data sheets; check against the manufacturer data before ordering.",
+    "description": "Miniature circuit breakers S200, S200M and S200L, switch-disconnector OT40 with selector handle and shaft, residual current circuit breakers F200, contactors AF and manual motor starters MS132, selective main circuit breakers (characteristic E) for the connection room before the meter; KNX i-bus power supply, IP router, USB interface, switch, dimming, blind and heating actuators and binary input. Curated from public data sheets; check against the manufacturer data before ordering.",
     "links": [
       {
         "kind": "Downloads",

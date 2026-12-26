@@ -1,0 +1,53 @@
+{
+  "id": "055dd113cd13f1a1546b4bcc482b8a72",
+  "name": "SE.LA1KN11M",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.LA1KN11M",
+  "item": {
+    "number": "SE.LA1KN11M",
+    "type_number": "LA1KN11M",
+    "order_number": "LA1KN11M",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Auxiliary contact block TeSys K LA1KN11M, 1 NO + 1 NC, screw terminals",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Relays, contactors",
+    "subgroup": "Auxiliary contact block",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "690 V AC",
+    "current": "",
+    "power": "",
+    "tech_data": "Contacts: 1 NO + 1 NC\nFor: contactors TeSys K",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/LA1KN11M/",
+    "width": 38,
+    "height": 30,
+    "depth": 35,
+    "weight": 0.045,
+    "mounting": "",
+    "functions": [
+      {
+        "kind": "No",
+        "pins": "53 54",
+        "description": ""
+      },
+      {
+        "kind": "Nc",
+        "pins": "61 62",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "accessory": true,
+    "accessory_mount": "Front",
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

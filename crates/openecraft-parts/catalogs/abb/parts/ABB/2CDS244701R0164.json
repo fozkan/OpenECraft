@@ -1,0 +1,49 @@
+{
+  "id": "f0ac6a94f705fd1c4b7088b35c022e2f",
+  "name": "ABB.2CDS244701R0164",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "ABB.2CDS244701R0164",
+  "item": {
+    "number": "ABB.2CDS244701R0164",
+    "type_number": "S204L-C16",
+    "order_number": "2CDS244701R0164",
+    "manufacturer": "ABB",
+    "supplier": "",
+    "description": "Miniature circuit breaker S204L-C16, 4P C16, 4.5 kA, 400 V AC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Safety devices",
+    "subgroup": "Circuit breaker",
+    "identifier": "Q",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "400 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Characteristic: C\nBreaking capacity: 4.5 kA\nPoles: 4",
+    "certificates": "",
+    "datasheet": "https://new.abb.com/products/2CDS244701R0164",
+    "width": 70,
+    "height": 85,
+    "depth": 69,
+    "weight": 0.46,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 10
+    },
+    "functions": [
+      {
+        "kind": "Breaker4",
+        "pins": "1 3 5 7 2 4 6 8",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of ABB (product pages on new.abb.com)"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "10fc8c8b0a18ebe12f81a5d4dae5332b",
+  "name": "WEI.1991810000",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "WEI.1991810000",
+  "item": {
+    "number": "WEI.1991810000",
+    "type_number": "A2C 6 PE",
+    "order_number": "1991810000",
+    "manufacturer": "Weidmüller",
+    "supplier": "",
+    "description": "PE terminal A2C 6 PE, push-in, 6 mm², green-yellow",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Terminals",
+    "subgroup": "PE terminal",
+    "identifier": "X",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 50,
+    "quantity_unit": "pcs",
+    "voltage": "",
+    "current": "",
+    "power": "",
+    "tech_data": "Terminal type: PE\nCross-section: 6 mm²\nClamping points: 2\nEnd bracket: WEI.1061200000",
+    "certificates": "",
+    "datasheet": "https://eshop.weidmueller.com/en/p/1991810000",
+    "width": 8.1,
+    "height": 66.5,
+    "depth": 45.5,
+    "weight": 0.019,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Terminal",
+        "pins": "",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Weidmüller (eShop product pages)"
+  }
+}

@@ -215,7 +215,7 @@ fn a_hook_of_the_repository_is_asked_about_first() {
 /// A file the user had changed before the merge is not of it: it is no reason to keep the merge, and it stays.
 #[test]
 fn a_merge_is_taken_back_beside_a_file_of_the_user() {
-    let Some((repo, entry)) = repo("sync-beside") else { return };
+    let Some((repo, entry)) = repo("sync-beside-file") else { return };
     let dir = repo.folder();
     repo.write("notes.txt", "1");
     repo.commit("notes");
@@ -326,7 +326,7 @@ impl Shared {
     fn new(name: &str) -> Option<Shared> {
         let (repo, entry) = repo(name)?;
         for (from, to) in [(".", "shared.git"), ("shared.git", "mine"), ("shared.git", "colleague")] {
-            let mut args = vec!["clone", "-q", "--branch", "start"];
+            let mut args = vec!["clone", "-q", "-c", "core.autocrlf=false", "--branch", "start"];
             if to == "shared.git" {
                 args.push("--bare");
             }

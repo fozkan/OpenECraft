@@ -14,7 +14,7 @@ use crate::model::properties::{Library, ReplacementTable};
 use crate::model::Project;
 use crate::properties::{self, Object};
 use crate::schema::path;
-use openecraft_query::{Db, Durability, Error, Fnv, Query, StableKey};
+use openecraft_query::{Db, Durability, Error, Fnv, Query, Size, StableKey, KEEP_TURNS};
 use std::cell::{Cell, RefCell};
 
 /// A block property of an object: the argument of `block_value`.
@@ -144,6 +144,8 @@ impl BlockValues {
     /// for, and everything is computed again when the definitions, the replacement tables (also
     /// by a change of the standards) or the language changed.
     pub fn sync(&mut self, prj: &Project) {
+        // The values of objects not shown for long, or gone, are no input that could be removed.
+        self.db.turn(KEEP_TURNS);
         let lang = openecraft_i18n::lang().code();
         let tables = prj.resolved_items("table", |s| s.table);
         let same = |d: &Definitions| d.library == prj.property_db && d.lang == lang && d.tables.iter().eq(tables.iter().copied());
@@ -188,6 +190,11 @@ impl BlockValues {
     /// How often a block property was computed since this was made.
     pub fn computed(&self) -> usize {
         self.db.recomputed(BLOCK_VALUE.name)
+    }
+
+    /// What is held under each name.
+    pub fn sizes(&self) -> Vec<Size> {
+        self.db.sizes()
     }
 
     /// How often a dependency was looked at since this was made.

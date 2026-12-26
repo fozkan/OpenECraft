@@ -1,0 +1,53 @@
+{
+  "id": "284cd94cf74a0195075b840a894ca93e",
+  "name": "SE.LP1K09004BD",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.LP1K09004BD",
+  "item": {
+    "number": "SE.LP1K09004BD",
+    "type_number": "LP1K09004BD",
+    "order_number": "LP1K09004BD",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Contactor TeSys K LP1K, 4 NO poles, AC-1 20 A, coil 24 V DC",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Relays, contactors",
+    "subgroup": "Power contactor",
+    "identifier": "K",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "24 V DC",
+    "current": "20 A (AC-1)",
+    "power": "",
+    "tech_data": "Poles: 4 NO\nAC-1: 20 A (≤ 60 °C)\nCoil: 24 V DC, 3 W\nAuxiliary contact block: SE.LA1KN11M",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/LP1K09004BD/",
+    "width": 45,
+    "height": 58,
+    "depth": 57,
+    "weight": 0.225,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "Coil",
+        "pins": "A1 A2",
+        "description": ""
+      },
+      {
+        "kind": "MainContacts4",
+        "pins": "1 3 5 7 2 4 6 8",
+        "description": ""
+      }
+    ],
+    "accessories": [
+      "SE.LA1KN11M"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "3d3a10409622fb9b4e3e560da98df5cc",
+  "name": "SE.A9A15303",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "SE.A9A15303",
+  "item": {
+    "number": "SE.A9A15303",
+    "type_number": "A9A15303",
+    "order_number": "A9A15303",
+    "manufacturer": "Schneider Electric",
+    "supplier": "",
+    "description": "Modular socket outlet Acti9 iPC, 2P+E, 16 A, 250 V AC, Italian standard",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Installation devices",
+    "subgroup": "Socket outlet",
+    "identifier": "XD",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 1,
+    "quantity_unit": "pcs",
+    "voltage": "250 V AC",
+    "current": "16 A",
+    "power": "",
+    "tech_data": "Poles: 2P+E\nSocket type: Italian\nDegree of protection: IP20",
+    "certificates": "",
+    "datasheet": "https://www.se.com/it/it/product/A9A15303/",
+    "width": 44,
+    "height": 87,
+    "depth": 60,
+    "weight": 0.098,
+    "mounting": "Mounting rail 35 mm",
+    "functions": [
+      {
+        "kind": "SocketOutlet",
+        "pins": "L N PE",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Schneider Electric (product pages on se.com)"
+  }
+}

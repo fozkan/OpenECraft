@@ -1050,12 +1050,16 @@ fn renew(prj: &mut Project, item: &mut Item) {
             let off: Vec<u64> = pg.switched_off.iter().map(|s| s.item.id()).collect();
             pg.switch_all_on();
             let mut off_now = BTreeSet::new();
+            let mut new = HashMap::new();
             item_ids_mut(pg, |id| {
                 let old = std::mem::replace(id, prj.new_id());
+                new.insert(old, *id);
                 if off.contains(&old) {
                     off_now.insert(*id);
                 }
             });
+            let new = |id: u64| new.get(&id).copied().unwrap_or(id);
+            pg.moved_lines.iter_mut().for_each(|l| (l.wire, l.symbol) = (new(l.wire), new(l.symbol)));
             settle_page(pg, &off_now);
         }
         Item::Symbol(x) => x.id = prj.new_id(),
