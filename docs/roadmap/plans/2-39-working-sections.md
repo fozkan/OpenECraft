@@ -5,7 +5,7 @@ Roadmap item [2.39](../phase-2-object-model.md#2-39) (M, needs 2.41 and 3.12), i
 [ADR 0012](../../adr/0012-sections-as-saved-filters.md); design:
 [collaboration.md](../../architecture/collaboration.md#working-sections-and-subprojects).
 
-**Status.** PR 1 built.
+**Status.** PRs 1 and 3 built.
 
 ## Done-when
 
@@ -36,7 +36,7 @@ PR 1 gives the second half, PR 4 the first.
 | PR | Size | Content | Done when |
 | --- | --- | --- | --- |
 | **2. Rights per section** | M | A grant is (operation kind, section) for a user or role; the project server evaluates the objects of an operation before and after it (`collab`) | An operation that touches an object outside the granted section, or moves one out of it, is refused with the reason |
-| **3. Section table in the editor** | S | A window with the sections, their overlaps, editors and holders, and a designer with a preview of the objects | A section is made, changed and deleted without the command line |
+| **3. Section table in the editor** (built) | S | A pane with the sections, their objects and overlaps, and a designer with a preview of the objects (`openecraft-panes`, `app::working_sections_ui`), written with the commands of PR 1. The editors come with PR 2, the holders with PR 4 | A section is made, changed and deleted without the command line |
 | **4. Subprojects as branches** | L | A branch (3.12) that fixes the objects of a section when it is made; the rest is read-only context; the merge refuses operations outside; the section is held until it is merged or released | The done-when of the item |
 
 Not planned in a pull request yet: sections of functions, terminals and connections (they need the roots in the views),

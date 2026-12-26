@@ -15,6 +15,7 @@ fn f1_opens_the_chapter_of_the_pane_in_use() {
     let chapters = chapters();
     let chapter = |active| key_help(active, Pane::Page).map(|c| chapters[c].0.clone()).unwrap_or_default();
     assert!(chapter(Some(Pane::Tool(ToolPane::Reports))).starts_with("9."));
+    assert!(chapter(Some(Pane::Tool(ToolPane::WorkingSections))).starts_with("9."));
     assert!(chapter(Some(Pane::Navigator(LeftTab::Check))).starts_with("8."));
     assert!(chapter(Some(Pane::LayoutView)).starts_with("10."));
     // Nothing clicked yet: the document worked in.

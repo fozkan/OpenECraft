@@ -264,7 +264,9 @@ einen mit einem Namen (`name`, snake_case), einem Titel (`title`), dem, was er a
 einem Filter in der Formatsprache (`filter`, `page.location = "+CAB1"`; leer: alle) und ändert die angegebenen Werte eines
 vorhandenen; `delete_working_section` löscht einen. Er hält keine Liste seiner Objekte: der Filter wird bei jeder
 Verwendung ausgewertet. `list_working_sections` listet sie mit der Anzahl ihrer Objekte, ihren Seiten und den
-Abschnitten, mit denen sie sich überschneiden. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
+Abschnitten, mit denen sie sich überschneiden. Im Editor zeigt *Projektdaten › Berichte › Arbeitsabschnitte* sie mit der
+Anzahl ihrer Objekte und ihren Überschneidungen und legt einen an, ändert oder löscht ihn, jeweils als ein
+Rückgängig-Schritt: *Vorschau* listet die Objekte, die der Filter auswählt, oder nennt, warum er fehlschlägt. Die Exporte von Seiten (PDF, HTML, SVG, Bilder, DXF, DWG, Visio) nehmen einen als
 `working_section`, auf der Kommandozeile, über MCP, in einem Exportprofil und im Fenster von *Datei › Export*: sie
 schreiben die Seiten des Abschnitts oder die, auf denen seine Betriebsmittel oder Kabel gezeichnet sind. Ein in
 diesem Fenster gewählter Abschnitt leert die Seite einer DXF- oder DWG-Zeichnung; eine danach eingegebene Seite wird nur

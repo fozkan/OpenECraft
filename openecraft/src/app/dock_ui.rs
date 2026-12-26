@@ -644,6 +644,10 @@ impl App {
                     self.goto(page, id);
                 }
             }
+            T::WorkingSections => {
+                let view_only = self.view_only();
+                super::working_sections_ui::working_sections_pane(&mut self.session, &mut self.working_sections_ui, &self.plugins, self.current, view_only, ui);
+            }
             T::ReportBlocks => {
                 let reports = self.report_list("");
                 let stale = self.session.outdated_blocks(&self.plugins);

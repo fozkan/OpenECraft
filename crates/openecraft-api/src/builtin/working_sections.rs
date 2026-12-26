@@ -49,7 +49,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
 ];
 
-fn list(prj: &Project) -> Value {
+/// The answer of `list_working_sections`.
+pub fn list(prj: &Project) -> Value {
     let _kept = keep_device_symbols(prj);
     let found: Vec<(&ViewDef, Result<Members, String>)> = all(prj).map(|d| (d, members(prj, d))).collect();
     let section = |(i, (def, held)): (usize, &(&ViewDef, Result<Members, String>))| {

@@ -1479,6 +1479,7 @@ Export this workspace	Diesen Arbeitsbereich exportieren	Exporter cet espace de t
 Export workspaces…	Arbeitsbereiche exportieren…	Exporter les espaces de travail…	Exportar espacios de trabajo…
 Exported {}	{} exportiert	{} exporté	{} exportado
 Exporting {}	Exportiere {}	Exportation de {}	Exportando {}
+Exports and commands know the section by this name: it stays	Exporte und Befehle kennen den Abschnitt unter diesem Namen: er bleibt	Les exports et les commandes connaissent la section sous ce nom : il reste	Las exportaciones y los comandos conocen la sección por este nombre: se mantiene
 Export…	Exportieren…	Exporter…	Exportar…
 Expression	Ausdruck	Expression	Expresión
 Extend guides to canvas edges	Führungslinien bis zu den Zeichenflächenrändern verlängern	Prolonger les guides jusqu'aux bords de la zone de dessin	Extender las guías hasta los bordes del lienzo
@@ -2614,6 +2615,7 @@ Nothing to synchronize: the library of the project is up to date.	Nichts abzugle
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
+Number of objects	Anzahl der Objekte	Nombre d'objets	Número de objetos
 Number prefix	Nummernpräfix	Préfixe de numéro	Prefijo de número
 Number the rows as rungs	Zeilen als Sprossen nummerieren	Numéroter les lignes comme barreaux	Numerar las filas como peldaños
 Number wires	Leitungen nummerieren	Numéroter les fils	Numerar hilos
@@ -2789,6 +2791,7 @@ Over all other wires and cables	Über alle anderen Leitungen und Kabel	Au-dessus
 Over the rooms of the building with its eaves on top of the highest level	Über den Räumen des Gebäudes mit der Traufe auf der obersten Ebene	Au-dessus des salles du bâtiment, l'égout sur le niveau le plus haut	Sobre las salas del edificio con el alero sobre el nivel más alto
 Overall dimensions	Gesamtmaße	Cotes hors tout	Dimensiones totales
 Overhang	Überstand	Débord	Vuelo
+Overlaps with	Überschneidet sich mit	Recoupe	Se solapa con
 Overridden: inherited value is {}	Überschrieben: geerbter Wert ist {}	Remplacé : la valeur héritée est {}	Anulado: el valor heredado es {}
 Overwrite	Überschreiben	Écraser	Sobrescribir
 Overwrite from the template: the panes of the built-in workspace at their default places	Aus der Vorlage überschreiben: die Fenster des eingebauten Arbeitsbereichs an ihren Standardplätzen	Écraser depuis le modèle : les volets de l'espace de travail intégré à leur place par défaut	Sobrescribir desde la plantilla: los paneles del espacio de trabajo integrado en sus lugares predeterminados
@@ -3623,6 +3626,7 @@ Select objects on the page first	Wählen Sie zuerst Objekte auf der Seite aus	S�
 Select on this page	Auf dieser Seite auswählen	Sélectionner sur cette page	Seleccionar en esta página
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
 Select wires on this page	Verbindungsstücke auf dieser Seite auswählen	Sélectionner les fils sur cette page	Seleccionar los cables de esta página
+Selected objects: {}	Ausgewählte Objekte: {}	Objets sélectionnés : {}	Objetos seleccionados: {}
 Selection ({})	Auswahl ({})	Sélection ({})	Selección ({})
 Selective main circuit breakers	Selektive Hauptleitungsschutzschalter	Disjoncteurs de branchement sélectifs	Interruptores automáticos selectivos de acometida
 Selective up to (kA)	Selektiv bis (kA)	Sélectif jusqu'à (kA)	Selectivo hasta (kA)
@@ -4335,6 +4339,7 @@ The project folder is being reorganised	Der Projektordner wird gerade reorganisi
 The project folder is being reorganised: your changes are kept and written when that is done	Der Projektordner wird gerade reorganisiert: Ihre Änderungen bleiben erhalten und werden danach geschrieben	Le dossier de projet est en cours de réorganisation : vos modifications sont conservées et seront écrites ensuite	La carpeta del proyecto se está reorganizando: sus cambios se conservan y se escribirán después
 The project has no reference drawings	Das Projekt hat keine Referenzzeichnungen	Le projet n'a pas de dessins de référence	El proyecto no tiene dibujos de referencia
 The project has no rooms	Das Projekt hat keine Räume	Le projet n'a pas de salles	El proyecto no tiene salas
+The project has no working sections yet: give one a title and a filter below, then save it.	Das Projekt hat noch keine Arbeitsabschnitte: Geben Sie unten einem einen Titel und einen Filter und speichern Sie ihn.	Le projet n'a pas encore de sections de travail : donnez un titre et un filtre à une section ci-dessous, puis enregistrez-la.	El proyecto aún no tiene secciones de trabajo: dé a una un título y un filtro abajo y guárdela.
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Das Projekt wird im Hintergrund analysiert und geprüft; bis das fertig ist, zeigen die Ergebnisse einen früheren Stand. Nach dem Hinzufügen oder Löschen von Seiten, Geräten oder Leitungen bleiben die Ansichten, die die Analyse brauchen, bis dahin leer.	Le projet est analysé et vérifié en arrière-plan ; d'ici là, les résultats affichés sont ceux d'un état antérieur. Après l'ajout ou la suppression de pages, d'appareils ou de fils, les vues qui ont besoin de l'analyse restent vides jusqu'à la fin.	El proyecto se analiza y comprueba en segundo plano; hasta que termine, los resultados mostrados son los de un estado anterior. Tras añadir o eliminar páginas, aparatos o hilos, las vistas que necesitan el análisis permanecen vacías hasta entonces.
 The project is being saved.	Das Projekt wird gespeichert.	Le projet est en cours d'enregistrement.	El proyecto se está guardando.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Das Projekt wird in einem Worker neben der Seite geprüft; die angezeigten Ergebnisse sind die eines früheren Stands, bis die Prüfung endet. Wurden Seiten, Geräte oder Leitungen hinzugefügt oder gelöscht, sind Meldungen, die auf eine Stelle zeigen, bis zur nächsten Prüfung des Projekts ausgeblendet.	Le projet est vérifié dans un worker à côté de la page ; les résultats affichés sont ceux d'un état antérieur jusqu'à la fin de la vérification. Après l'ajout ou la suppression de pages, d'appareils ou de fils, les messages qui désignent un emplacement sont masqués jusqu'à la prochaine vérification du projet.	El proyecto se comprueba en un worker junto a la página; los resultados mostrados son los de un estado anterior hasta que termine. Tras añadir o eliminar páginas, dispositivos o hilos, los mensajes que señalan un lugar se ocultan hasta que el proyecto se vuelva a comprobar.
@@ -4462,6 +4467,7 @@ Their places, sizes and busbars are set in the Buildings pane.	Ihre Orte, Maße 
 Theme	Farbschema	Thème	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Es gibt mehrere geplante Geräte {} im Segment: ändern Sie das Kennzeichen eines davon	Il y a plusieurs appareils planifiés {} dans le segment : modifiez le repère de l'un d'eux	Hay varios equipos planificados {} en el segmento: cambie la identificación de uno de ellos
 There are several segments {}: rename one of them	Es gibt mehrere Segmente {}: benennen Sie eines davon um	Il y a plusieurs segments {} : renommez l'un d'eux	Hay varios segmentos {}: cambie el nombre de uno de ellos
+There is already a working section named {}	Es gibt bereits einen Arbeitsabschnitt namens {}	Il existe déjà une section de travail nommée {}	Ya hay una sección de trabajo llamada {}
 There is nothing to import	Es gibt nichts zu importieren	Il n'y a rien à importer	No hay nada que importar
 There is nothing to save	Es gibt nichts zu speichern	Il n'y a rien à enregistrer	No hay nada que guardar
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Diese Optionen kamen ohne ihre Konfiguratorbedingung mit, die das Ziel nicht hat oder nicht erfüllt: {}	Ces options ont été reprises sans leur condition de configurateur, que la cible n'a pas ou ne remplit pas : {}	Estas opciones se copiaron sin su condición del configurador, que el destino no tiene o no cumple: {}

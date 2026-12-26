@@ -250,7 +250,9 @@ Páginas, las líneas de los demás y las columnas del panel Mensajes quedan com
 con un nombre (`name`, snake_case), un título (`title`), lo que selecciona (`objects`: `page`, `device` o `cable`) y un filtro en el
 lenguaje de formatos (`filter`, `page.location = "+CAB1"`; vacío: todos), y cambia los valores indicados de una existente;
 `delete_working_section` elimina una. No guarda ninguna lista de objetos: el filtro se evalúa en cada uso.
-`list_working_sections` las lista con el número de sus objetos, sus páginas y las secciones con las que se solapan. Las
+`list_working_sections` las lista con el número de sus objetos, sus páginas y las secciones con las que se solapan. En el
+editor, *Datos de proyecto › Informes › Secciones de trabajo* las muestra con el número de sus objetos y sus solapamientos, y crea,
+cambia o elimina una, cada vez en un solo paso de deshacer: *Vista previa* lista los objetos que selecciona el filtro, o dice por qué falla. Las
 exportaciones de páginas (PDF, HTML, SVG, imágenes, DXF, DWG, Visio) aceptan una como `working_section`, en la línea de comandos, por
 MCP, en un perfil de exportación y en la ventana de *Archivo › Exportar*: escriben las páginas de la sección, o
 aquellas en las que están dibujados sus dispositivos o cables. Una sección elegida en esa ventana vacía la

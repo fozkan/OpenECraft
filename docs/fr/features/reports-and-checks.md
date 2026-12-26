@@ -249,7 +249,9 @@ enregistre une avec un nom (`name`, snake_case), un titre (`title`), ce qu'elle 
 un filtre dans le langage des formats (`filter`, `page.location = "+CAB1"` ; vide : tous), et modifie les valeurs indiquées
 d'une section existante ; `delete_working_section` en supprime une. Elle ne garde aucune liste d'objets : le filtre est
 évalué à chaque utilisation. `list_working_sections` les liste avec le nombre de leurs objets, leurs pages et les
-sections qu'elles recoupent. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
+sections qu'elles recoupent. Dans l'éditeur, *Données de projet › Rapports › Sections de travail* les affiche avec le nombre de
+leurs objets et leurs recoupements, et en crée, modifie ou supprime une, chaque fois en une seule étape d'annulation :
+*Aperçu* liste les objets que le filtre sélectionne, ou indique pourquoi il échoue. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
 `working_section`, en ligne de commande, par MCP, dans un profil d'export et dans la fenêtre de *Fichier › Export* :
 ils écrivent les pages de la section, ou celles où ses appareils ou câbles sont dessinés. Une section choisie
 dans cette fenêtre vide la page d'un dessin DXF ou DWG ; une page saisie ensuite n'est écrite que si la section la

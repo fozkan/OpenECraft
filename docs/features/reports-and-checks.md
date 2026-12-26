@@ -224,6 +224,8 @@ the columns of the Messages pane stay as they are.
 language (`page.location = "+CAB1"`; empty: all of them), and changes the values given of one that exists;
 `delete_working_section` deletes one. It holds no list of members: the filter is evaluated whenever the section is
 used. `list_working_sections` lists them with the number of their objects, their pages and the sections they overlap.
+In the editor *Project data › Reports › Working sections* shows them with the number of their objects and their overlaps, and makes, changes and
+deletes one, each as one undo step: *Preview* lists the objects the filter selects, or says why it fails.
 The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio) take one as `working_section`, on the command line, over MCP, in an export
 profile and in the window of *File › Export*: they write the pages of the section, or those its devices or cables are
 drawn on. A section chosen in that window empties the page of a DXF or DWG drawing; a page entered after it is written only if
