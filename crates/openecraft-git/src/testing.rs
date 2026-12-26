@@ -3,6 +3,7 @@
 use crate::git;
 use crate::status::{status, FileChange, Status};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// A folder of its own, removed at the end.
 pub struct Repo(pub PathBuf);
@@ -16,7 +17,9 @@ impl Drop for Repo {
 impl Repo {
     /// A repository on the branch `start` without a commit; none on a computer without git.
     pub fn new(name: &str) -> Option<Repo> {
-        let dir = std::env::temp_dir().join(format!("openecraft-git-{name}-{}", std::process::id()));
+        // Counted: two tests that give the same name run at the same time.
+        static MADE: AtomicUsize = AtomicUsize::new(0);
+        let dir = std::env::temp_dir().join(format!("openecraft-git-{name}-{}-{}", std::process::id(), MADE.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("a plant")).unwrap();
         let repo = Repo(dir);

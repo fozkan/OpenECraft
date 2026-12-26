@@ -601,3 +601,10 @@ fn an_ignored_file_is_kept_from_a_merge_too() {
     assert!(merged(&dir, &entry, &ready, &|| false).unwrap_err().contains("Notes.txt"));
     assert_eq!(std::fs::read_to_string(dir.join("Notes.txt")).unwrap(), "mine");
 }
+
+#[test]
+fn two_repositories_of_one_name_have_a_folder_each() {
+    let (Some(one), Some(two)) = (Repo::new("same"), Repo::new("same")) else { return };
+    drop(two);
+    assert!(one.folder().is_dir());
+}

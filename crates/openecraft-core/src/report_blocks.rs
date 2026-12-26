@@ -737,7 +737,10 @@ pub fn remove_block(prj: &mut Project, block: usize) {
     if prj.report_blocks.iter().any(|b| b.name == name) {
         return;
     }
-    for r in prj.whole_pages_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.is_of(&name)) {
+    // A page frozen alone too: unfrozen later, it would belong to the next block of that name. One output from
+    // another project names the block of that project and keeps it.
+    let of_block = |r: &ReportPart| r.is_of(&name) || !name.is_empty() && r.block == name && r.frozen.as_ref().is_some_and(|f| f.source.is_empty());
+    for r in prj.whole_pages_mut_if(|p| p.report.as_ref().is_some_and(of_block)).filter_map(|p| p.report.as_mut()) {
         r.block.clear();
         // Nothing could unfreeze a page the block froze: it is live from now on.
         if std::mem::take(&mut r.held) {

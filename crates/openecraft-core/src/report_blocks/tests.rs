@@ -244,8 +244,20 @@ fn the_frozen_pages_of_a_removed_block_are_live_again() {
     prj.report_blocks.push(ReportBlock { name: "List".into(), frozen: true, ..Default::default() });
     let block = prj.report_blocks.len() - 1;
     remove_block(&mut prj, block);
-    let parts: Vec<ReportPart> = prj.pages.iter().skip(prj.pages.len() - 2).filter_map(|p| p.report.clone()).collect();
-    assert!(parts[0].block.is_empty() && !parts[0].held && parts[0].frozen.is_none());
-    // One output from another project, whose block has the same name, stays as it is.
-    assert_eq!(parts[1], frozen("List", false));
+    let parts: Vec<ReportPart> = prj.pages.iter().rev().take(2).filter_map(|p| p.report.clone()).collect();
+    assert!(parts.iter().all(|r| r.block.is_empty() && !r.held));
+    // One the user froze alone stays frozen.
+    assert_eq!(parts.iter().map(|r| r.frozen.is_some()).collect::<Vec<_>>(), [true, false]);
+}
+
+#[test]
+fn a_page_output_from_another_project_keeps_the_name_of_its_block() {
+    let mut prj = demo_project();
+    let mut page = Page::new(prj.new_id(), "R", "", PageKind::Report(ReportKind::DeviceList.into()));
+    page.report = Some(ReportPart { block: "List".into(), frozen: Some(PageTable { source: "Other".into(), ..Default::default() }), ..Default::default() });
+    prj.pages.push(page.clone());
+    prj.report_blocks.push(ReportBlock { name: "List".into(), ..Default::default() });
+    let block = prj.report_blocks.len() - 1;
+    remove_block(&mut prj, block);
+    assert_eq!(prj.pages.last().unwrap().report, page.report);
 }
