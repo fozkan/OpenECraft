@@ -2202,6 +2202,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Заполнит�
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Заполнители, например {MOTOR}, в обозначениях, текстах и текстах функций заполняются при вставке.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Заполнители: {n} счётчик (отдельно для каждого значения остального текста), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Без {n} соединения с одинаковым текстом получают общий номер.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Заполнители: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Заполнители: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Схемы размещения
 Placements: {} of {} checked	Размещения: отмечено {} из {}
 Places	Места
@@ -3015,6 +3016,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Проверить подключение
 Test joints	Контрольные соединения
 Text contrast	Контраст текста
+Text of a line	Текст строки
 Text offset	Смещение текста
 Text size	Размер текста
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal позволяет только искать и читать изделия: откройте окно портала данных, чтобы добавить его изделия.
@@ -3108,6 +3110,7 @@ The linked file is not found; the embedded copy is drawn	Связанный фа
 The list changed since it was shown	Список изменился с момента показа
 The list changed since it was shown. Try again.	Список изменился с момента показа. Повторите попытку.
 The list changed since it was shown; nothing was changed.	Список изменился с момента показа; ничего не изменено.
+The list of its cards at a CPU, a line per card	Список плат у ЦП, по строке на плату
 The local recovery copy is of {}: your latest changes are not in it yet	Локальная копия восстановления от {}: ваших последних изменений в ней ещё нет
 The lock was refused	Блокировка отклонена
 The logo is fitted into this area keeping its aspect ratio	Логотип вписывается в эту область с сохранением пропорций

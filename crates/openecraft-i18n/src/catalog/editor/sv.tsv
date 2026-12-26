@@ -2203,6 +2203,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Platshållare fyl
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Platshållare som {MOTOR} i beteckningar, texter och funktionstexter fylls i vid infogning.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Platshållare: {n} räknare (räknas per värde av resten), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Utan {n} delar förbindelser med samma text på numret.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Platshållare: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Platshållare: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Placeringsscheman
 Placements: {} of {} checked	Placeringar: {} av {} markerade
 Places	Platser
@@ -3016,6 +3017,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Testa anslutning
 Test joints	Provklämmor
 Text contrast	Textkontrast
+Text of a line	Text för en rad
 Text offset	Textförskjutning
 Text size	Textstorlek
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal erbjuder endast sökning och läsning av artiklar: öppna dataportalfönstret för att lägga till dess artiklar.
@@ -3109,6 +3111,7 @@ The linked file is not found; the embedded copy is drawn	Den länkade filen hitt
 The list changed since it was shown	Listan har ändrats sedan den visades
 The list changed since it was shown. Try again.	Listan har ändrats sedan den visades. Försök igen.
 The list changed since it was shown; nothing was changed.	Listan har ändrats sedan den visades; ingenting ändrades.
+The list of its cards at a CPU, a line per card	Listan över korten vid en CPU, en rad per kort
 The local recovery copy is of {}: your latest changes are not in it yet	Den lokala återställningskopian är från {}: dina senaste ändringar finns inte i den ännu
 The lock was refused	Låset nekades
 The logo is fitted into this area keeping its aspect ratio	Logotypen anpassas till detta område med bibehållet bildförhållande

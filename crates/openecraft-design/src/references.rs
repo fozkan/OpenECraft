@@ -1,13 +1,16 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
 use crate::index::{DeviceEntry, Index, Loc};
-use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
+use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT, DEFAULT_MODULE_TEXT};
 use crate::netlist::PinRef;
 use crate::representation;
 use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
 use std::cell::OnceCell;
 
 pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
+
+/// The property that lists the modules of a PLC station.
+pub const STATION_MODULES: &str = crate::properties::STATION_MODULES;
 
 /// The cross reference text of an interruption point that differs from the project's
 /// ([`crate::model::CrossRefs::interruption_text`]).
@@ -274,11 +277,73 @@ fn channel_text(prj: &Project, symbol: &SymbolInst, base: &str, n: usize) -> Opt
     (channels > 0).then(|| if n > channels || field.is_empty() { String::new() } else { crate::model::plc_hw::bindings::value(prj, symbol.id, n - 1, field).unwrap_or_default() })
 }
 
+/// The first and the last address of the I/O points of a device, per kind of address: `I0.0-I0.7, Q0.0-Q0.3`.
+fn address_ranges(prj: &Project, device: &DeviceEntry) -> String {
+    let mut all: Vec<String> = Vec::new();
+    for s in device.plc_points.iter().filter_map(|l| point_symbol(prj, l)) {
+        match prj.symbol(&s.sym).map_or(0, |def| def.plc_channels.len()) {
+            0 => all.push(s.label.trim().to_owned()),
+            n => all.extend((0..n).filter_map(|i| crate::model::plc_hw::bindings::value(prj, s.id, i, "address")).map(|a| a.trim().to_owned())),
+        }
+    }
+    all.retain(|a| !a.is_empty());
+    all.sort_by(|a, b| crate::model::natural_cmp(a, b));
+    let kind = |a: &str| a.chars().take_while(|c| !c.is_ascii_digit()).collect::<String>();
+    let ranges = all.chunk_by(|a, b| kind(a) == kind(b)).map(|r| match r {
+        [first, .., last] if first != last => format!("{first}-{last}"),
+        _ => r[0].clone(),
+    });
+    ranges.collect::<Vec<_>>().join(", ")
+}
+
+/// The modules a PLC device is plugged together with ([`Project::station_modules`]) as lines, each leading to the main
+/// function of its module, with the text the project sets ([`crate::model::CrossRefs::module_text`]): `{tag}`,
+/// `{description}` its function text or the description of the card, `{ref}` its location, `{rack}`, `{slot}`,
+/// `{addresses}` the ranges of its I/O points and `{part}` its main part. None at a single I/O point.
+pub fn station_modules(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst) -> Vec<Reference> {
+    let module = |def: &SymbolDef| !def.plc_channels.is_empty() || matches!(symbol.func(def), Func::Main { .. } | Func::Overview);
+    if symbol.tag.is_empty() || !prj.symbol(&symbol.sym).is_some_and(|def| module(&def)) {
+        return Vec::new();
+    }
+    let pattern = Some(prj.xref.module_text.as_str()).filter(|t| !t.trim().is_empty()).unwrap_or(DEFAULT_MODULE_TEXT);
+    prj.station_modules(&symbol.tag).into_iter().map(|tag| {
+        let device = idx.devices.get(tag);
+        // A complete module is a PLC function, a card drawn as an overview alone has no main one.
+        let place = device.and_then(|d| d.mains.first().or_else(|| d.plc_points.iter().find(|l| {
+            point_symbol(prj, l).and_then(|s| prj.symbol(&s.sym)).is_some_and(|def| !def.plc_channels.is_empty())
+        })).or_else(|| d.overviews.first()));
+        let own = place.and_then(|l| Some(crate::properties::shown_function_text(prj, l.page, point_symbol(prj, l)?))).unwrap_or_default();
+        let text = if own.trim().is_empty() { prj.plc_cards.get(tag).map_or("", |c| c.description.as_str()) } else { own };
+        let shown = || prj.structures.notation.show(&crate::structure::relative(&prj.pages[page_i], tag)).to_string();
+        let card = prj.plc_cards.get(tag);
+        let line = fill(pattern, |name| Some(match name {
+            "tag" => shown(),
+            "description" => text.split_whitespace().collect::<Vec<_>>().join(" "),
+            "ref" => place.map(|l| l.reference_from(prj, page_i)).unwrap_or_default(),
+            "rack" => card.map(|c| prj.plc.card_rack(c).to_string()).unwrap_or_default(),
+            "slot" => card.map(|c| c.slot.clone()).unwrap_or_default(),
+            "addresses" => device.map(|d| address_ranges(prj, d)).unwrap_or_default(),
+            "part" => prj.devices.get(tag).and_then(|d| d.parts.first()).map(|p| p.number.to_string()).unwrap_or_default(),
+            _ => return None,
+        }));
+        Reference {
+            text: if line.trim().is_empty() { shown() } else { line },
+            page: place.map(|l| l.page),
+            sym_id: place.map_or(0, |l| l.sym_id),
+        }
+    }).collect()
+}
+
 /// What a property that shows an I/O point of the device ([`crate::properties::io_point`]) shows on page `page_i`: only
 /// a location leads to a page. `None` for another key, an empty text without such a point.
 pub fn io_reference(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, key: &str) -> Option<Reference> {
     crate::properties::io_point(key)?;
     io_reference_of(prj, &io_points(prj, idx, symbol), page_i, symbol, key)
+}
+
+/// The property shows an I/O point of the device ([`io_reference`]).
+pub fn is_io_point(key: &str) -> bool {
+    crate::properties::io_point(key).is_some()
 }
 
 /// [`io_reference`] with the [`io_points`] of the symbol at hand: a card shows three texts for each of them.
@@ -538,7 +603,10 @@ pub fn property(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) ->
         if !shows_io_points(prj, symbol) {
             return String::new();
         }
-        return io_reference(prj, &Index::of_device(prj, &symbol.tag), page_i, symbol, key).map(|r| r.text).unwrap_or_default();
+        return io_reference(prj, &Index::of_devices(prj, &[&symbol.tag]), page_i, symbol, key).map(|r| r.text).unwrap_or_default();
+    }
+    if key == STATION_MODULES {
+        return text(&station_modules(prj, &Index::of_devices(prj, &prj.station_modules(&symbol.tag)), page_i, symbol));
     }
     prj.symbol(&symbol.sym).map(|def| text(&of_symbol(prj, &Index::build(prj), page_i, &def, symbol))).unwrap_or_default()
 }

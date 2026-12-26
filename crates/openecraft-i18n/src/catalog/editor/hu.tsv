@@ -2208,6 +2208,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	A helyőrzők kit
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Az azonosítókban, szövegekben és funkciószövegekben lévő helyőrzők, például {MOTOR}, beszúráskor töltődnek ki.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Helyőrzők: {n} számláló (a szöveg többi részének értékenként számolva), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. {n} nélkül az azonos szövegű összeköttetések ugyanazt a számot kapják.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Helyőrzők: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Helyőrzők: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Elhelyezési sémák
 Placements: {} of {} checked	Elhelyezések: {} / {} bejelölve
 Places	Helyek
@@ -3021,6 +3022,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Kapcsolat tesztelése
 Test joints	Mérési csatlakozók
 Text contrast	Szövegkontraszt
+Text of a line	Egy sor szövege
 Text offset	Szöveg eltolása
 Text size	Szövegméret
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Az EPLAN Data Portal csak alkatrészek keresését és olvasását kínálja: alkatrészeinek hozzáadásához nyissa meg az adatportál ablakát.
@@ -3115,6 +3117,7 @@ The linked file is not found; the embedded copy is drawn	A kapcsolt fájl nem ta
 The list changed since it was shown	A lista megváltozott a megjelenítése óta
 The list changed since it was shown. Try again.	A lista megváltozott a megjelenítés óta. Próbálja újra.
 The list changed since it was shown; nothing was changed.	A lista megváltozott a megjelenítés óta; semmi sem változott.
+The list of its cards at a CPU, a line per card	A CPU kártyáinak listája, kártyánként egy sor
 The local recovery copy is of {}: your latest changes are not in it yet	A helyi helyreállítási másolat {} időpontú: a legutóbbi módosításai még nincsenek benne
 The lock was refused	A zárolást elutasították
 The logo is fitted into this area keeping its aspect ratio	A logó a méretarány megtartásával illeszkedik erre a területre

@@ -1434,6 +1434,7 @@ Text height in mm (default 3.5)	mm cinsinden metin yüksekliği (varsayılan 3.5
 Text in id, name or order number	Kimlik, ad veya sipariş numarasındaki metin
 Text in the key or name	Anahtar veya addaki metin
 Text in the line or a translation	Satırdaki veya bir çevirideki metin
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	İstasyonun PLC modülleri listesindeki bir satırın metni, yer tutucularla: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (varsayılan: {tag}  {description}  {ref})
 Text of the file	Dosyanın metni
 Text to find; empty: fill	Aranacak metin; boş: doldur
 Text when everything is released, e.g. AS BUILT	Her şey yayımlandığında metin, ör. YAPILDIĞI GİBİ

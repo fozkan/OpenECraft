@@ -193,6 +193,15 @@ PDF. **Add I/O point texts** (right-click menu of the symbol editor) places the 
 them selected, **Repeat** under **I/O points** copies the selection, frames and lines too, for the number of points
 and at the distance given.
 
+**PLC modules of the station** lists the cards of a CPU: a line per card with its device tag, its function text (or
+the description of the card) and its location, by rack and in the order of the rack table. The list grows with the
+station and needs no formats. Place it at the symbol of the CPU like any other property, or add it as a row of an
+attribute block. Each line is a link to the symbol of the card: Ctrl + click in the editor, a click in the PDF. At a
+card the same property shows the CPU of its station. The CPU is the device tag of the station in the PLC hardware
+window, else its card marked as CPU; a card without a station is not listed. **Text of a line** in the cross reference
+settings sets what each line shows, with the placeholders `{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`,
+`{addresses}` and `{part}`; what a card does not have is left out.
+
 ## Contributing a symbol
 
 The shipped symbols are library files in the source code, one JSON file per symbol in the folder of its standard:

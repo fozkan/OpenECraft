@@ -2841,6 +2841,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Paikkamerkit täy
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Paikkamerkit, kuten {MOTOR}, tunnuksissa, teksteissä ja toimintoteksteissä täytetään lisättäessä.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Paikkamerkit: {n} laskuri (lasketaan muun tekstin kunkin arvon mukaan), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Ilman merkkiä {n} saman tekstin yhteydet jakavat saman numeron.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Paikkamerkit: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Paikkamerkit: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Sijoitteluskeemat
 Placements: {} of {} checked	Sijoitukset: {}/{} valittu
 Places	Paikat
@@ -3879,6 +3880,7 @@ Text contrast	Tekstin kontrasti
 Text mode	Tekstitila
 Text mode works in the front view of an enclosure and in the floor plan of a room	Tekstitila toimii kotelon etunäkymässä ja tilan pohjapiirroksessa
 Text mode: click a symbol or a wire to frame its texts, click a text to drag, turn or format it · Ctrl+click adds · Tab steps through the texts · Esc or {} ends text mode	Tekstitila: napsauta symbolia tai johdinta kehystääksesi sen tekstit, napsauta tekstiä vetääksesi, kääntääksesi tai muotoillaksesi sitä · Ctrl+napsautus lisää · Tab käy tekstit läpi · Esc tai {} lopettaa tekstitilan
+Text of a line	Rivin teksti
 Text offset	Tekstin siirtymä
 Text size	Tekstin koko
 That of the symbol	Symbolin oma
@@ -4015,6 +4017,7 @@ The linked file is not found; the embedded copy is drawn	Linkitettyä tiedostoa 
 The list changed since it was shown	Luettelo on muuttunut sen näyttämisen jälkeen
 The list changed since it was shown. Try again.	Luettelo on muuttunut näyttämisen jälkeen. Yritä uudelleen.
 The list changed since it was shown; nothing was changed.	Luettelo on muuttunut näyttämisen jälkeen; mitään ei muutettu.
+The list of its cards at a CPU, a line per card	CPU:n korttien luettelo, rivi korttia kohti
 The local recovery copy is of {}: your latest changes are not in it yet	Paikallinen palautuskopio on ajalta {}: viimeisimmät muutoksesi eivät ole vielä siinä
 The lock was refused	Lukitus evättiin
 The logo is fitted into this area keeping its aspect ratio	Logo sovitetaan tälle alueelle kuvasuhde säilyttäen

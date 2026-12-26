@@ -487,3 +487,82 @@ fn a_complete_module_shows_the_values_of_its_own_channels() {
         }
     }
 }
+
+/// A CPU `-A1` on page 1 whose station has two racks: `-A3` and `-A2` on the first, `-A4` on the second.
+fn plc_station() -> Project {
+    use crate::{model::{plc_hw::{Rack, Station}, PlcCard}, symlib::UserSymbol};
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(crate::model::Page::new(id, "2", "", crate::model::PageKind::Schematic));
+    prj.symbols.push(UserSymbol { key: "user:card".into(), func: Func::Main { mirror: false }, ..Default::default() });
+    for (id, page, tag, text) in [(10, 0, "-A1", "CPU"), (12, 1, "-A2", "DI 8"), (13, 1, "-A3", "DO 8"), (14, 1, "-A4", "")] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: "user:card".into(), tag: tag.into(), function_text: text.into(), pos: p(id as f32 * 10., 80.), ..Default::default() });
+    }
+    prj.plc.stations.push(Station { id: 50, name: "PLC1".into(), tag: "-A1".into(), racks: vec![Rack { id: 61, ..Default::default() }, Rack { id: 60, ..Default::default() }], ..Default::default() });
+    for (tag, rack, slot, description) in [("-A2", 61, "10", ""), ("-A3", 61, "9", ""), ("-A4", 60, "1", "AI 4")] {
+        prj.plc_cards.insert(tag.into(), PlcCard { station: 50, rack, slot: slot.into(), description: description.into(), ..Default::default() });
+    }
+    prj
+}
+
+fn modules_of(prj: &Project, page: usize, id: u64) -> Vec<(String, Option<usize>, u64)> {
+    let symbol = prj.pages[page].symbols.iter().find(|s| s.id == id).unwrap();
+    station_modules(prj, &Index::build(prj), page, symbol).into_iter().map(|r| (r.text, r.page, r.sym_id)).collect()
+}
+
+#[test]
+fn a_cpu_lists_the_cards_of_its_station_and_a_card_its_cpu() {
+    use crate::properties::{self, Object, STATION_MODULES};
+    let mut prj = plc_station();
+    let idx = Index::build(&prj);
+    let line = |tag: &str, text: &str, from: usize| format!("{tag}  {text}  {}", idx.devices[tag].mains[0].reference_from(&prj, from));
+    let cards = [(line("-A3", "DO 8", 0), Some(1), 13), (line("-A2", "DI 8", 0), Some(1), 12), (line("-A4", "AI 4", 0), Some(1), 14)];
+    assert_eq!(modules_of(&prj, 0, 10), cards);
+    assert_eq!(modules_of(&prj, 1, 12), [(line("-A1", "CPU", 1), Some(0), 10)]);
+    // The property reads the same and is not written.
+    assert_eq!(properties::get(&prj, &Object::Function(10), STATION_MODULES), cards.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join("\n"));
+    assert!(properties::set(&mut prj.clone(), &Object::Function(10), STATION_MODULES, "x").is_err());
+    // The manual order of the rack table goes before the slots.
+    crate::plc_hw::move_card(&mut prj, "-A2", Some("-A3")).unwrap();
+    assert_eq!(modules_of(&prj, 0, 10).iter().map(|m| m.2).collect::<Vec<_>>(), [12, 13, 14]);
+    assert_eq!(prj.station_modules("-A1")[..2], crate::plc_hw::rack_cards(&prj, 61)[..]);
+}
+
+#[test]
+fn a_station_without_a_tag_has_its_cpu_card_as_head_and_other_devices_list_nothing() {
+    let mut prj = plc_station();
+    prj.plc.stations[0].tag = "".into();
+    prj.plc_cards.insert("-A1".into(), crate::model::PlcCard { station: 50, rack: 61, slot: "1".into(), cpu: true, ..Default::default() });
+    assert_eq!(modules_of(&prj, 0, 10).iter().map(|m| m.2).collect::<Vec<_>>(), [13, 12, 14]);
+    assert_eq!(modules_of(&prj, 1, 14).iter().map(|m| m.2).collect::<Vec<_>>(), [10]);
+    // A card that is drawn nowhere is listed without a link, one without station is not.
+    prj.pages[1].symbols.retain(|s| s.id != 14);
+    assert_eq!(modules_of(&prj, 0, 10)[2], ("-A4  AI 4".into(), None, 0));
+    prj.plc_cards.get_mut("-A2").unwrap().station = 0;
+    assert_eq!(modules_of(&prj, 0, 10).iter().map(|m| m.2).collect::<Vec<_>>(), [13, 0]);
+    assert!(modules_of(&prj, 1, 12).is_empty());
+    // A single I/O point of a card does not repeat the CPU.
+    prj.pages[1].symbols.push(SymbolInst { id: 20, sym: "plc_in".into(), tag: "-A3".into(), label: "I0.0".into(), ..Default::default() });
+    assert!(modules_of(&prj, 1, 20).is_empty());
+}
+
+#[test]
+fn the_project_sets_what_a_line_of_the_plc_modules_shows() {
+    let mut prj = plc_station();
+    for (id, label) in [(20, "I0.10"), (21, "I0.2"), (22, "Q0.0"), (23, "")] {
+        prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A2".into(), label: label.into(), ..Default::default() });
+    }
+    prj.plc.stations[0].racks[0].number = "0".into();
+    prj.xref.module_text = "{rack}/{slot}: {tag} {addresses} {part} {other}".into();
+    let lines = |prj: &Project| modules_of(prj, 0, 10).into_iter().map(|m| m.0).collect::<Vec<_>>();
+    let all = lines(&prj);
+    assert!(all[1].starts_with("0/10: -A2 I0.2-I0.10, Q0.0"), "{all:?}");
+    // A placeholder the program does not know stays, as in the text of an interruption point.
+    assert!(all.iter().all(|l| l.ends_with("{other}")), "{all:?}");
+    // The line links whatever it shows, an empty text is the default and a line never comes out empty.
+    assert_eq!(modules_of(&prj, 0, 10)[1].2, 12);
+    prj.xref.module_text = " ".into();
+    assert!(lines(&prj)[0].starts_with("-A3  DO 8  /"));
+    prj.xref.module_text = "{part}".into();
+    assert_eq!(lines(&prj), ["-A3", "-A2", "-A4"]);
+}

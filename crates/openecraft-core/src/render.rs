@@ -813,13 +813,18 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     // Numbered once for all texts of a card.
     let io_points: std::cell::OnceCell<Vec<&crate::index::Loc>> = std::cell::OnceCell::new();
     let io_reference = |key: &str| {
-        crate::properties::io_point(key)?;
+        if !references::is_io_point(key) {
+            return None;
+        }
         references::io_reference_of(prj, io_points.get_or_init(|| references::io_points(prj, idx, s)), page_i, s, key)
     };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
+        else if key == references::STATION_MODULES { references::text(&references::station_modules(prj, idx, page_i, s)) }
         else if let Some(r) = io_reference(key) { r.text }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };
-    let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) } else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
+    let refs = |key: &str| if key == references::PROPERTY { Some(reference_lines.clone()) }
+        else if key == references::STATION_MODULES { Some(if xrefs { references::station_modules(prj, idx, page_i, s) } else { Vec::new() }) }
+        else { io_reference(key).filter(|r| xrefs && r.page.is_some()).map(|r| vec![r]) };
     let picture = |source| part_picture::of(prj, s, source);
     d.begin_symbol(def, s);
     if tag != s.tag || s.is_placement() {
@@ -1512,8 +1517,11 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
-    for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
-        let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
+    let modules = pp.key == references::STATION_MODULES;
+    let refs = if modules { references::station_modules(prj, idx, page_i, s) } else { references::shown(prj, idx, page_i, def, s) };
+    let title = if modules { tr("PLC modules of the station") } else { tr("Cross references") };
+    for (i, r) in refs.iter().enumerate() {
+        let shown = if pp.name && i == 0 { format!("{title}: {}", r.text) } else { r.text.clone() };
         let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
         d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
         if let Some(page) = r.page {

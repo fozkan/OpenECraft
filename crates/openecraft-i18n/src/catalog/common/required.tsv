@@ -656,6 +656,7 @@ PLC address {} used on several cards: {}	SPS-Adresse {} an mehreren Karten verwe
 PLC address {} used {} times on card {}	SPS-Adresse {} {}-mal an Karte {} verwendet	Adresse API {} utilisée {} fois sur la carte {}	Dirección PLC {} usada {} veces en la tarjeta {}
 PLC card	SPS-Karte	Carte API	Tarjeta PLC
 PLC channels	SPS-Kanäle	Canaux API	Canales PLC
+PLC modules of the station	SPS-Baugruppen der Station	Modules d'API de la station	Módulos de PLC de la estación
 PV array	PV-Anlage	Champ photovoltaïque	Campo fotovoltaico
 PVC (70 °C)	PVC (70 °C)	PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Verpackungseinheit	Quantité par conditionnement	Cantidad por embalaje

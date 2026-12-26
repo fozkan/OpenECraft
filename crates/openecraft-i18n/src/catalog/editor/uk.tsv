@@ -2202,6 +2202,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Заповнюв�
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Заповнювачі на кшталт {MOTOR} у позначеннях, текстах і текстах функцій заповнюються під час вставлення.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Заповнювачі: {n} – лічильник (рахується для кожного значення решти тексту), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Без {n} з’єднання з однаковим текстом мають спільний номер.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Заповнювачі: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Заповнювачі: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Схеми розміщення
 Placements: {} of {} checked	Розміщення: позначено {} з {}
 Places	Місця
@@ -3015,6 +3016,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Перевірити підключення
 Test joints	Контрольні з'єднання
 Text contrast	Контраст тексту
+Text of a line	Текст рядка
 Text offset	Зміщення тексту
 Text size	Розмір тексту
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal пропонує лише пошук і читання виробів: відкрийте вікно порталу даних, щоб додати його вироби.
@@ -3108,6 +3110,7 @@ The linked file is not found; the embedded copy is drawn	Пов’язаний �
 The list changed since it was shown	Список змінився відтоді, як його було показано
 The list changed since it was shown. Try again.	Список змінився з моменту показу. Повторіть спробу.
 The list changed since it was shown; nothing was changed.	Список змінився після показу; нічого не змінено.
+The list of its cards at a CPU, a line per card	Список плат біля ЦП, по рядку на плату
 The local recovery copy is of {}: your latest changes are not in it yet	Локальна копія відновлення від {}: ваших останніх змін у ній ще немає
 The lock was refused	Блокування відхилено
 The logo is fitted into this area keeping its aspect ratio	Логотип вписується в цю область зі збереженням пропорцій

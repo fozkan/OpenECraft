@@ -1427,6 +1427,10 @@ function text and the cross reference of its n-th I/O point by address. They are
 point; `function.io_location[n]` keeps its link to the point. A symbol with all channels of a card on it shows the
 address and the comment of its n-th channel instead, without a location.
 
+Hosts advertising `function_station_modules` resolve the read-only `function.station_modules`: at the head of a PLC
+station a line per card with its device tag, function text and location, at a card the head of its station. In the
+drawing each line links to the module.
+
 ### Property paths and queries
 
 A property path names a property of an object: `device.rated_power` (full name), `rated_power` (short name within the object's kind), `device.supplementary[2]` (index) or `device.part.manufacturer` (`.part.` and `.device.` hops to the related part or device). A missing relation has no value; a name no property has is an error.

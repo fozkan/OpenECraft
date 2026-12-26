@@ -2138,6 +2138,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	会填入占位�
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	标识符、文本和功能文本中的占位符（如 {MOTOR}）将在插入时填充。
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	占位符：{n} 计数器（按其余文本的每个值分别计数）、{page}、{column}、{row}、{potential}、{kind}、{color}、{cross_section}。不含 {n} 时，文本相同的连接共用同一编号。
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	占位符: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	占位符: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	放置方案
 Places	位置数
 Placing symbols	放置符号
@@ -2921,6 +2922,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	测试连接
 Test joints	测试接头
 Text contrast	文字对比度
+Text of a line	一行的文本
 Text offset	文本偏移
 Text size	文本大小
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal 仅支持搜索和读取部件：请打开“数据门户”窗口以添加其部件。
@@ -3010,6 +3012,7 @@ The linked file is not found; the embedded copy is drawn	找不到关联文件�
 The list changed since it was shown	列表在显示后已更改
 The list changed since it was shown. Try again.	列表在显示后已更改。请重试。
 The list changed since it was shown; nothing was changed.	列表自显示以来已更改；未做任何更改。
+The list of its cards at a CPU, a line per card	CPU 处的卡列表，每张卡一行
 The local recovery copy is of {}: your latest changes are not in it yet	本地恢复副本的时间为 {}：尚不包含您最新的更改
 The lock was refused	锁定被拒绝
 The logo is fitted into this area keeping its aspect ratio	标志按原比例缩放到此区域中

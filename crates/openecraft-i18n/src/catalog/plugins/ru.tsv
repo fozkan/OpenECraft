@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Высота текста в мм (по умол
 Text in id, name or order number	Текст в ID, имени или номере для заказа
 Text in the key or name	Текст в ключе или имени
 Text in the line or a translation	Текст в строке или в переводе
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Текст строки модулей ПЛК станции с заполнителями: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (по умолчанию: {tag}  {description}  {ref})
 Text of the file	Текст файла
 Text to find; empty: fill	Искомый текст; пусто: заполнить
 Text when everything is released, e.g. AS BUILT	Текст, когда всё выпущено, например ИСПОЛНИТЕЛЬНЫЙ

@@ -2203,6 +2203,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Zástupné symbol
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Zástupné symboly jako {MOTOR} v označeních, textech a textech funkcí se vyplní při vkládání.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Zástupné symboly: {n} čítač (počítá se pro každou hodnotu zbytku), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Bez {n} sdílejí spojení se stejným textem stejné číslo.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Zástupné symboly: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Zástupné symboly: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Schémata umístění
 Placements: {} of {} checked	Umístění: zaškrtnuto {} z {}
 Places	Místa
@@ -3016,6 +3017,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Otestovat připojení
 Test joints	Zkušební svorky
 Text contrast	Kontrast textu
+Text of a line	Text řádku
 Text offset	Posun textu
 Text size	Velikost textu
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal nabízí pouze vyhledávání a čtení artiklů: chcete-li jeho artikly přidat, otevřete okno datového portálu.
@@ -3109,6 +3111,7 @@ The linked file is not found; the embedded copy is drawn	Propojený soubor nebyl
 The list changed since it was shown	Seznam se změnil od jeho zobrazení
 The list changed since it was shown. Try again.	Seznam se od zobrazení změnil. Zkuste to znovu.
 The list changed since it was shown; nothing was changed.	Seznam se od zobrazení změnil; nic nebylo změněno.
+The list of its cards at a CPU, a line per card	Seznam karet u CPU, jeden řádek na kartu
 The local recovery copy is of {}: your latest changes are not in it yet	Místní obnovovací kopie je z {}: vaše poslední změny v ní ještě nejsou
 The lock was refused	Zámek byl odmítnut
 The logo is fitted into this area keeping its aspect ratio	Logo se vepíše do této oblasti se zachováním poměru stran

@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Teksthoogte in mm (standaard 3.5)
 Text in id, name or order number	Tekst in id, naam of bestelnummer
 Text in the key or name	Tekst in de sleutel of naam
 Text in the line or a translation	Tekst in de regel of een vertaling
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Tekst van een regel van de PLC-modules van een station met tijdelijke aanduidingen: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (standaard: {tag}  {description}  {ref})
 Text of the file	Tekst van het bestand
 Text to find; empty: fill	Te zoeken tekst; leeg: vullen
 Text when everything is released, e.g. AS BUILT	Tekst als alles is vrijgegeven, bijv. ZOALS GEBOUWD

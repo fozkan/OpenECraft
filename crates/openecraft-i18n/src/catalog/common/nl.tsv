@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	PLC-adres {} op meerdere kaarten gebrui
 PLC address {} used {} times on card {}	PLC-adres {} {} keer op kaart {} gebruikt
 PLC card	PLC-kaart
 PLC channels	PLC-kanalen
+PLC modules of the station	PLC-modules van het station
 PV array	PV-veld
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Verpakkingseenheid

@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	PLC adresi {} birden fazla kartta kulla
 PLC address {} used {} times on card {}	PLC adresi {0}, {2} kartında {1} kez kullanılıyor
 PLC card	PLC kartı
 PLC channels	PLC kanalları
+PLC modules of the station	İstasyonun PLC modülleri
 PV array	PV dizisi
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı

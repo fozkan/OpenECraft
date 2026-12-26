@@ -221,6 +221,15 @@ Ctrl + clic dans l'éditeur, un clic dans le PDF. **Ajouter les textes d'un poin
 de symboles) place les trois textes du point suivant. Quand ils sont sélectionnés, **Répéter** sous **Points d'E/S**
 copie la sélection, cadres et lignes compris, pour le nombre de points et à la distance indiqués.
 
+**Modules d'API de la station** liste les cartes d'une CPU : une ligne par carte avec son repère, son texte de
+fonction (ou la description de la carte) et son emplacement, par châssis et dans l'ordre de son tableau. La liste
+grandit avec la station et ne demande aucun format. Placez-la au symbole de la CPU comme toute autre propriété, ou
+ajoutez-la comme ligne d'un bloc d'attributs. Chaque ligne est un lien vers le symbole de la carte : Ctrl + clic dans
+l'éditeur, un clic dans le PDF. À une carte, la même propriété montre la CPU de sa station. La CPU est le repère de la
+station dans la fenêtre du matériel d'automate, sinon sa carte marquée comme CPU ; une carte sans station n'est pas
+listée. **Texte d'une ligne** dans les réglages des renvois fixe ce que montre chaque ligne, avec les espaces réservés
+`{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`, `{addresses}` et `{part}` ; ce qu'une carte n'a pas est omis.
+
 ## Contribuer un symbole
 
 Les symboles livrés sont des fichiers de bibliothèque du code source, un fichier JSON par symbole dans le dossier de

@@ -1534,6 +1534,10 @@ tel point ; `function.io_location[n]` garde son lien vers le point. Un symbole q
 montre à la place l'adresse et le commentaire de sa n-ième voie, sans emplacement.
 
 
+Les hôtes qui annoncent `function_station_modules` résolvent la propriété en lecture seule `function.station_modules` : à
+la tête d'une station d'API une ligne par carte avec son repère, son texte de fonction et son emplacement, à une carte la
+tête de sa station. Dans le dessin, chaque ligne mène au module.
+
 ### Chemins de propriétés et requêtes
 
 Un chemin de propriété désigne une propriété d'un objet : `device.rated_power` (nom complet), `rated_power` (nom court dans le genre de l'objet), `device.supplementary[2]` (indice) ou `device.part.manufacturer` (sauts `.part.` et `.device.` vers l'article ou l'appareil associé). Une relation absente n'a pas de valeur ; un nom qu'aucune propriété ne porte est une erreur.

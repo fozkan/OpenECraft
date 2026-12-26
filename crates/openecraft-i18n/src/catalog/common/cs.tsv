@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	Adresa PLC {} použita na více kartác
 PLC address {} used {} times on card {}	Adresa PLC {} použita {}krát na kartě {}
 PLC card	Karta PLC
 PLC channels	Kanály PLC
+PLC modules of the station	Moduly PLC stanice
 PV array	FV pole
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Balicí jednotka

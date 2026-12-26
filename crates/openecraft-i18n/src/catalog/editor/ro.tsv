@@ -2203,6 +2203,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	Substituenții su
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	Substituenții precum {MOTOR} din identificatori, texte și texte de funcție se completează la inserare.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Substituenți: {n} contor (numărat pentru fiecare valoare a restului), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Fără {n}, conexiunile cu același text au același număr.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Substituenți: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Substituenți: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Scheme de plasare
 Placements: {} of {} checked	Amplasări: {} din {} bifate
 Places	Locuri
@@ -3016,6 +3017,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Testare conexiune
 Test joints	Piese de separație
 Text contrast	Contrastul textului
+Text of a line	Textul unui rând
 Text offset	Decalaj text
 Text size	Dimensiune text
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	EPLAN Data Portal oferă numai căutarea și citirea articolelor: deschideți fereastra portalului de date pentru a adăuga articolele sale.
@@ -3109,6 +3111,7 @@ The linked file is not found; the embedded copy is drawn	Fișierul legat nu a fo
 The list changed since it was shown	Lista s-a schimbat de când a fost afișată
 The list changed since it was shown. Try again.	Lista s-a schimbat de la afișare. Încercați din nou.
 The list changed since it was shown; nothing was changed.	Lista s-a schimbat de la afișare; nu s-a modificat nimic.
+The list of its cards at a CPU, a line per card	Lista cardurilor la un CPU, un rând pentru fiecare card
 The local recovery copy is of {}: your latest changes are not in it yet	Copia locală de recuperare este din {}: ultimele dvs. modificări nu sunt încă în ea
 The lock was refused	Blocarea a fost refuzată
 The logo is fitted into this area keeping its aspect ratio	Sigla este încadrată în această zonă păstrând proporțiile

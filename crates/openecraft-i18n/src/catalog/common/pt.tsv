@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	Endereço de CLP {} usado em vários ca
 PLC address {} used {} times on card {}	Endereço de CLP {} usado {} vezes no cartão {}
 PLC card	Cartão de CLP
 PLC channels	Canais de CLP
+PLC modules of the station	Módulos de CLP da estação
 PV array	Sistema fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Quantidade por embalagem

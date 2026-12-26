@@ -43,6 +43,7 @@ pub mod mounting;
 pub mod preplanning;
 pub mod macro_box;
 pub mod plugs;
+mod station_cards;
 pub mod terminal_blocks;
 pub mod terminal_order;
 pub mod jumper_links;
@@ -2965,6 +2966,10 @@ pub struct CrossRefs {
     /// a point may have its own ([`crate::references::TEXT_PROPERTY`]).
     #[serde(skip_serializing_if = "is_default_interruption_text")]
     pub interruption_text: String,
+    /// Text of a line of the list of PLC modules (`function.station_modules`), with placeholders
+    /// (see [`crate::references::station_modules`]).
+    #[serde(skip_serializing_if = "is_default_module_text")]
+    pub module_text: String,
     /// Coils draw no contact image.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hide_contact_image: bool,
@@ -2995,6 +3000,7 @@ impl Default for CrossRefs {
             page: XrefPage::Full,
             interruptions: InterruptionMode::All,
             interruption_text: DEFAULT_INTERRUPTION_TEXT.into(),
+            module_text: DEFAULT_MODULE_TEXT.into(),
             hide_contact_image: false,
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
@@ -3074,6 +3080,13 @@ impl ContactImageForm {
 
 /// The cross reference text of interruption points unless the project sets another.
 pub const DEFAULT_INTERRUPTION_TEXT: &str = "{ref}";
+
+/// The text of a PLC module in the list of its station unless the project sets another.
+pub const DEFAULT_MODULE_TEXT: &str = "{tag}  {description}  {ref}";
+
+fn is_default_module_text(text: &String) -> bool {
+    text == DEFAULT_MODULE_TEXT
+}
 
 fn is_default_interruption_text(text: &String) -> bool {
     text == DEFAULT_INTERRUPTION_TEXT

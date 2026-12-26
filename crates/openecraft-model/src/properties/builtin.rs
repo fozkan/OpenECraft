@@ -449,6 +449,7 @@ pub(super) const ROWS: &[Row] = &[
     r("function.position", tr_const!("Position"), Function, General, Text, "").ro(),
     r("function.page", tr_const!("Page"), Function, General, Text, "").ro(),
     r("function.cross_references", tr_const!("Cross references"), Function, General, MultiLine, "").ro(),
+    r("function.station_modules", tr_const!("PLC modules of the station"), Function, General, MultiLine, "").ro(),
     r("function.io_address", tr_const!("I/O point address"), Function, General, Text, "").idx(128).ro(),
     r("function.io_description", tr_const!("I/O point description"), Function, General, MultiLine, "").idx(128).ro(),
     r("function.io_location", tr_const!("I/O point location"), Function, General, Text, "").idx(128).ro(),

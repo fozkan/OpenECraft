@@ -1203,7 +1203,7 @@ pub fn layer_usable(prj: &Project, layer: &str) -> bool {
 /// references are drawn whatever their layer is.
 fn symbol_text_usable(prj: &Project, s: &SymbolInst, key: FieldKey) -> bool {
     let layer = match key {
-        FieldKey::Prop(i) => s.props.get(i).filter(|pp| pp.key != openecraft_core::properties::CROSS_REFERENCES).map(|pp| &pp.text.layer),
+        FieldKey::Prop(i) => s.props.get(i).filter(|pp| !openecraft_core::properties::lists_references(&pp.key)).map(|pp| &pp.text.layer),
         FieldKey::Tag => s.tag_text.as_ref().map(|t| &t.text.layer),
         FieldKey::Pin(_) | FieldKey::OnlyPin => s.pin_text.as_ref().map(|t| &t.text.layer),
         FieldKey::ContactImage => s.contact_text.as_ref().map(|t| &t.text.layer),

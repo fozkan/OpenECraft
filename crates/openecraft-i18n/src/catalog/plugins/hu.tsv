@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Szövegmagasság mm-ben (alapértelmezés: 3.5)
 Text in id, name or order number	Szöveg az azonosítóban, a névben vagy a rendelési számban
 Text in the key or name	Szöveg a kulcsban vagy a névben
 Text in the line or a translation	Szöveg a sorban vagy egy fordításban
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Egy állomás PLC-moduljai egy sorának szövege helyőrzőkkel: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (alapértelmezett: {tag}  {description}  {ref})
 Text of the file	A fájl szövege
 Text to find; empty: fill	Keresendő szöveg; üres: kitöltés
 Text when everything is released, e.g. AS BUILT	Szöveg, ha minden ki van adva, pl. MEGVALÓSULT

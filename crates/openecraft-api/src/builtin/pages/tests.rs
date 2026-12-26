@@ -484,3 +484,12 @@ fn set_page_refuses_a_page_name_with_the_kind_of_its_failure() {
     assert!(e.contains(&format!("=X9/{first}")), "{e}");
     assert_eq!(crate::kind_of(&e), crate::ErrorKind::NameConflict);
 }
+
+#[test]
+fn the_text_of_a_plc_module_line_is_set_and_an_empty_one_is_the_default() {
+    let (p, prj) = setup();
+    let after = step(&p, &prj, "set_cross_references", json!({ "module_text": "{slot}: {tag}" }), true, &[]);
+    assert_eq!(after.xref.module_text, "{slot}: {tag}");
+    let reset = step(&p, &after, "set_cross_references", json!({ "module_text": "" }), true, &[]);
+    assert_eq!(reset.xref.module_text, openecraft_core::model::DEFAULT_MODULE_TEXT);
+}

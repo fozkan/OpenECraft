@@ -1536,6 +1536,10 @@ dirección. Son de solo lectura y vacías sin tal punto; `function.io_location[n
 símbolo con todos los canales de una tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin
 ubicación.
 
+Los anfitriones que anuncian `function_station_modules` resuelven la propiedad de solo lectura `function.station_modules`:
+en la cabecera de una estación PLC, una línea por tarjeta con su identificador, texto de función y ubicación; en una
+tarjeta, la cabecera de su estación. En el dibujo cada línea enlaza con el módulo.
+
 ### Rutas de propiedades y consultas
 
 Una ruta de propiedad nombra una propiedad de un objeto: `device.rated_power` (nombre completo), `rated_power` (nombre corto dentro del tipo del objeto), `device.supplementary[2]` (índice) o `device.part.manufacturer` (saltos `.part.` y `.device.` al artículo o aparato relacionado). Una relación ausente no tiene valor; un nombre que ninguna propiedad tiene es un error.

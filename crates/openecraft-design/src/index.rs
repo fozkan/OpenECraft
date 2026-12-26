@@ -130,9 +130,9 @@ impl Index {
         Self::collect(prj, |_| true)
     }
 
-    /// The index with the functions of one device alone, for a single question about it.
-    pub fn of_device(prj: &Project, tag: &str) -> Index {
-        Self::collect(prj, |s| s.tag == tag)
+    /// The index with the functions of these devices alone, for a single question about them.
+    pub fn of_devices(prj: &Project, tags: &[&str]) -> Index {
+        Self::collect(prj, |s| tags.contains(&&*s.tag))
     }
 
     fn collect(prj: &Project, wanted: impl Fn(&SymbolInst) -> bool) -> Index {

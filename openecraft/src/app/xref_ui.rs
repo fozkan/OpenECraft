@@ -1,6 +1,6 @@
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
-use openecraft_core::model::{ContactImageForm, ContactImagePlace, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT};
+use openecraft_core::model::{ContactImageForm, ContactImagePlace, InterruptionMode, XrefPage, XrefStructure, DEFAULT_INTERRUPTION_TEXT, DEFAULT_MODULE_TEXT};
 use openecraft_core::references;
 use egui::RichText;
 pub(crate) use openecraft_panes::app::xref_ui::*;
@@ -83,6 +83,30 @@ impl App {
                     })
                 };
                 let pattern = if x.interruption_text.trim().is_empty() { DEFAULT_INTERRUPTION_TEXT } else { x.interruption_text.as_str() };
+                ui.label(RichText::new(tr_fmt!("Example: {}", references::fill(pattern, sample))).monospace());
+            });
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                openecraft_ui::ui_kit::card_header(ui, tr("PLC modules of the station"));
+                egui::Grid::new("xref_module_grid").num_columns(2).min_col_width(140.0).spacing([14.0, 6.0]).show(ui, |ui| {
+                    ui.label(tr("Text of a line"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut x.module_text, 240.0))
+                        .on_hover_text(tr("The list of its cards at a CPU, a line per card"));
+                    ui.end_row();
+                });
+                ui.label(RichText::new(tr("Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}")).small().weak());
+                let sample = |name: &str| {
+                    Some(match name {
+                        "tag" => "-A2".into(),
+                        "description" => "DI 8 x 24 V DC".into(),
+                        "ref" => format!("{}2{}4", x.prefix, x.separator),
+                        "rack" => "0".into(),
+                        "slot" => "2".into(),
+                        "addresses" => "I0.0-I0.7".into(),
+                        "part" => "6ES7521-1BH00-0AB0".into(),
+                        _ => return None,
+                    })
+                };
+                let pattern = if x.module_text.trim().is_empty() { DEFAULT_MODULE_TEXT } else { x.module_text.as_str() };
                 ui.label(RichText::new(tr_fmt!("Example: {}", references::fill(pattern, sample))).monospace());
             });
             openecraft_ui::ui_kit::card(ui, |ui| {

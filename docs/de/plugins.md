@@ -1531,6 +1531,10 @@ Adresse, den Funktionstext und den Querverweis seines n-ten E/A-Punkts nach Adre
 ohne einen solchen Punkt leer; `function.io_location[n]` behält seinen Link zum Punkt. Ein Symbol mit allen Kanälen
 einer Karte zeigt stattdessen die Adresse und den Kommentar seines n-ten Kanals, ohne Position.
 
+Hosts, die `function_station_modules` bekannt geben, lösen die schreibgeschützte Eigenschaft `function.station_modules`
+auf: am Kopf einer SPS-Station eine Zeile je Karte mit Betriebsmittelkennzeichen, Funktionstext und Position, an einer
+Karte der Kopf ihrer Station. In der Zeichnung führt jede Zeile zur Baugruppe.
+
 ### Eigenschaftspfade und Abfragen
 
 Ein Eigenschaftspfad benennt eine Eigenschaft eines Objekts: `device.rated_power` (vollständiger Name), `rated_power` (Kurzname innerhalb der Objektart), `device.supplementary[2]` (Index) oder `device.part.manufacturer` (Sprünge `.part.` und `.device.` zum zugehörigen Artikel oder Gerät). Eine fehlende Beziehung hat keinen Wert; ein Name, den keine Eigenschaft hat, ist ein Fehler.

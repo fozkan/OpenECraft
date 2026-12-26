@@ -572,6 +572,7 @@ PLC address {} used on several cards: {}	A(z) {} PLC-cím több kártyán is has
 PLC address {} used {} times on card {}	A(z) {} PLC-cím {} alkalommal szerepel a(z) {} kártyán
 PLC card	PLC-kártya
 PLC channels	PLC-csatornák
+PLC modules of the station	Az állomás PLC-moduljai
 PV array	PV-mező
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Csomagolási egység

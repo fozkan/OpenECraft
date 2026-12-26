@@ -564,6 +564,7 @@ PLC address {} used on several cards: {}	PLC アドレス {} が複数のカー�
 PLC address {} used {} times on card {}	PLC アドレス {0} がカード {2} で {1} 回使用されています
 PLC card	PLC カード
 PLC channels	PLC チャンネル
+PLC modules of the station	ステーションのPLCモジュール
 PV array	PVアレイ
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	梱包数量

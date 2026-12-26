@@ -2527,6 +2527,7 @@ Text height in mm, 0.5 to 100	Texthöhe in mm, 0,5 bis 100	Hauteur du texte en m
 Text in id, name or order number	Text in ID, Name oder Bestellnummer	Texte dans l'ID, le nom ou la référence de commande	Texto en ID, nombre o número de pedido
 Text in the key or name	Text im Schlüssel oder Namen	Texte dans la clé ou le nom	Texto en la clave o el nombre
 Text in the line or a translation	Text in der Zeile oder einer Übersetzung	Texte dans la ligne ou une traduction	Texto en la línea o en una traducción
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Text einer Zeile der SPS-Baugruppen einer Station mit Platzhaltern: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (Standard: {tag}  {description}  {ref})	Texte d'une ligne des modules d'API d'une station avec des espaces réservés : {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (par défaut : {tag}  {description}  {ref})	Texto de una línea de los módulos de PLC de una estación con marcadores: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (predeterminado: {tag}  {description}  {ref})
 Text of the file	Text der Datei	Texte du fichier	Texto del archivo
 Text to find (not needed with compare)	Zu suchender Text (mit compare nicht nötig)	Texte à rechercher (inutile avec compare)	Texto a buscar (no hace falta con compare)
 Text to find; empty: fill	Gesuchter Text; leer: füllen	Texte recherché ; vide : remplir	Texto a buscar; vacío: rellenar

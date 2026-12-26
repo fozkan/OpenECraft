@@ -2203,6 +2203,7 @@ Placeholders are filled, e.g. a link with {project} and {page}	I segnaposto veng
 Placeholders like {MOTOR} in tags, texts and function texts are filled in when inserting.	I segnaposto come {MOTOR} in sigle, testi e testi funzione vengono compilati durante l'inserimento.
 Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.	Segnaposto: {n} contatore (conteggiato per ogni valore del resto), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Senza {n} i collegamenti con lo stesso testo condividono il numero.
 Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}	Segnaposto: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}
+Placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}	Segnaposto: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}
 Placement schemes	Schemi di posizionamento
 Placements: {} of {} checked	Posizionamenti: {} di {} selezionati
 Places	Posti
@@ -3016,6 +3017,7 @@ Terms separated by ';': key=value (equal), key~text (contains) or text found any
 Test connection	Verifica connessione
 Test joints	Giunti di misura
 Text contrast	Contrasto del testo
+Text of a line	Testo di una riga
 Text offset	Spostamento del testo
 Text size	Dimensione testo
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	L'EPLAN Data Portal offre solo la ricerca e la lettura di articoli: apri la finestra del Data Portal per aggiungerne gli articoli.
@@ -3109,6 +3111,7 @@ The linked file is not found; the embedded copy is drawn	Il file collegato non �
 The list changed since it was shown	L'elenco è cambiato da quando è stato mostrato
 The list changed since it was shown. Try again.	L'elenco è cambiato da quando è stato mostrato. Riprova.
 The list changed since it was shown; nothing was changed.	L'elenco è cambiato dopo la visualizzazione; non è stato modificato nulla.
+The list of its cards at a CPU, a line per card	L'elenco delle schede di una CPU, una riga per scheda
 The local recovery copy is of {}: your latest changes are not in it yet	La copia di ripristino locale è del {}: le ultime modifiche non vi sono ancora comprese
 The lock was refused	Il blocco è stato rifiutato
 The logo is fitted into this area keeping its aspect ratio	Il logo viene adattato a quest'area mantenendo le proporzioni

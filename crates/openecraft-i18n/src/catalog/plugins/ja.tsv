@@ -1415,6 +1415,7 @@ Text height in mm (default 3.5)	テキストの高さ (mm、既定値 3.5)
 Text in id, name or order number	ID、名前、または注文番号内のテキスト
 Text in the key or name	キーまたは名前内のテキスト
 Text in the line or a translation	行または翻訳内のテキスト
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	ステーションのPLCモジュールの1行のテキスト (プレースホルダー: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part}、既定: {tag}  {description}  {ref})
 Text of the file	ファイルのテキスト
 Text to find; empty: fill	検索するテキスト。空: 入力
 Text when everything is released, e.g. AS BUILT	すべてリリースされたときの文字（例: 完成）

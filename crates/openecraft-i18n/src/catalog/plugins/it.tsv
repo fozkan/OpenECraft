@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Altezza del testo in mm (predefinito 3.5)
 Text in id, name or order number	Testo in ID, nome o codice d'ordine
 Text in the key or name	Testo nella chiave o nel nome
 Text in the line or a translation	Testo nella riga o in una traduzione
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Testo di una riga dei moduli PLC di una stazione con segnaposto: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (predefinito: {tag}  {description}  {ref})
 Text of the file	Testo del file
 Text to find; empty: fill	Testo da trovare; vuoto: compila
 Text when everything is released, e.g. AS BUILT	Testo quando tutto è rilasciato, ad es. COME COSTRUITO

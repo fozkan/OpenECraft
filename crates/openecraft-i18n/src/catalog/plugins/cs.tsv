@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Výška textu v mm (výchozí 3.5)
 Text in id, name or order number	Text v ID, názvu nebo objednacím čísle
 Text in the key or name	Text v klíči nebo názvu
 Text in the line or a translation	Text v řádku nebo v překladu
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Text řádku modulů PLC stanice se zástupnými symboly: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (výchozí: {tag}  {description}  {ref})
 Text of the file	Text souboru
 Text to find; empty: fill	Hledaný text; prázdné: vyplnit
 Text when everything is released, e.g. AS BUILT	Text, když je vše uvolněno, např. SKUTEČNÉ PROVEDENÍ

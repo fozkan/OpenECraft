@@ -563,6 +563,7 @@ PLC address {} used on several cards: {}	PLC 주소 {0}이(가) 여러 카드에
 PLC address {} used {} times on card {}	PLC 주소 {0}이(가) 카드 {2}에서 {1}번 사용됨
 PLC card	PLC 카드
 PLC channels	PLC 채널
+PLC modules of the station	스테이션의 PLC 모듈
 PV array	태양광 어레이
 PVC (70 °C)	PVC(70 °C)
 Packaging quantity	포장 수량

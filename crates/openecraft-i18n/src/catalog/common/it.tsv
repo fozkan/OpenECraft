@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	Indirizzo PLC {} usato su più schede: 
 PLC address {} used {} times on card {}	Indirizzo PLC {} usato {} volte sulla scheda {}
 PLC card	Scheda PLC
 PLC channels	Canali PLC
+PLC modules of the station	Moduli PLC della stazione
 PV array	Campo fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unità di imballaggio

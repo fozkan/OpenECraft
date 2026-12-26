@@ -3098,3 +3098,33 @@ fn the_io_point_texts_of_a_card_are_drawn_with_links_to_their_points() {
     assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(1, 12), (1, 11)]);
     assert!(targets[0].0.contains(p(108., 85.)) && targets[1].0.contains(p(108., 90.)));
 }
+
+/// The list of the cards of a CPU as a placed property and as a row of its symbol: a line per card with its own link.
+#[test]
+fn the_cards_of_a_cpu_are_drawn_as_lines_with_links() {
+    use crate::{model::{plc_hw::Station, PlcCard, PlacedProp}, properties::STATION_MODULES, symbols::{BlockAlign, BlockRow, PropertyBlock}};
+    for placed in [true, false] {
+        let mut prj = Project::default();
+        let block = Prim::PropertyBlock(PropertyBlock { rows: vec![BlockRow::Property(STATION_MODULES.into())], pos: p(0.0, 20.0), step: p(0.0, 4.0), size: 2.5,
+            anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None });
+        let user = |key: &str, prims| crate::symlib::UserSymbol { key: key.into(), func: Func::Main { mirror: false }, prims, ..Default::default() };
+        prj.symbols.push(user("user:cpu", if placed { Vec::new() } else { vec![block] }));
+        prj.symbols.push(user("user:card", Vec::new()));
+        let props = if placed { vec![PlacedProp { key: STATION_MODULES.into(), offset: p(0.0, 20.0), ..Default::default() }] } else { Vec::new() };
+        prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:cpu".into(), tag: "-A1".into(), pos: p(60., 80.), props, ..Default::default() });
+        prj.plc.stations.push(Station { id: 50, name: "PLC1".into(), tag: "-A1".into(), ..Default::default() });
+        for (id, tag, slot) in [(12, "-A2", "2"), (13, "-A3", "3")] {
+            prj.pages[0].symbols.push(SymbolInst { id, sym: "user:card".into(), tag: tag.into(), function_text: "I/O".into(), pos: p(id as f32 * 15., 200.), ..Default::default() });
+            prj.plc_cards.insert(tag.into(), PlcCard { station: 50, slot: slot.into(), ..Default::default() });
+        }
+        let an = Analysis::build(&prj);
+        let mut d = Rec::default();
+        draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+        let lines: Vec<_> = d.texts.iter().filter(|t| t.1.contains("  I/O  ")).collect();
+        assert_eq!(lines.len(), 2, "{placed}");
+        assert!(lines[0].1.starts_with("-A2  I/O  /") && lines[1].1.starts_with("-A3  I/O  /") && lines[0].0.y < lines[1].0.y);
+        let s = &prj.pages[0].symbols[0];
+        let targets = symbol_targets(&prj, &an.index, 0, &prj.symbol(&s.sym).unwrap(), s);
+        assert_eq!(targets.iter().map(|t| (t.1, t.2)).collect::<Vec<_>>(), [(0, 12), (0, 13)], "{placed}");
+    }
+}

@@ -216,6 +216,16 @@ punto: Ctrl + clic en el editor, un clic en el PDF. **Añadir los textos de un p
 editor de símbolos) coloca los tres textos del punto siguiente. Con ellos seleccionados, **Repetir** en **Puntos de
 E/S** copia la selección, también marcos y líneas, para el número de puntos y a la distancia indicados.
 
+**Módulos de PLC de la estación** enumera las tarjetas de una CPU: una línea por tarjeta con su identificador, su
+texto de función (o la descripción de la tarjeta) y su ubicación, por bastidor y en el orden de su tabla. La lista
+crece con la estación y no necesita formatos. Se coloca en el símbolo de la CPU como cualquier otra propiedad o se
+añade como fila de un bloque de atributos. Cada línea es un enlace al símbolo de la tarjeta: Ctrl + clic en el editor,
+un clic en el PDF. En una tarjeta, la misma propiedad muestra la CPU de su estación. La CPU es el identificador de la
+estación en la ventana del hardware PLC; si no lo hay, su tarjeta marcada como CPU; una tarjeta sin estación no se
+enumera. **Texto de una línea** en los ajustes de las referencias cruzadas fija lo que muestra cada línea, con los
+marcadores `{tag}`, `{description}`, `{ref}`, `{rack}`, `{slot}`, `{addresses}` y `{part}`; lo que una tarjeta no
+tiene se omite.
+
 ## Contribuir un símbolo
 
 Los símbolos incluidos son archivos de biblioteca del código fuente, un archivo JSON por símbolo en la carpeta de su

@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	Адресу ПЛК {} використ
 PLC address {} used {} times on card {}	Адресу ПЛК {} використано {} разів на платі {}
 PLC card	Плата ПЛК
 PLC channels	Канали ПЛК
+PLC modules of the station	Модулі ПЛК станції
 PV array	Фотоелектричне поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Кількість в упаковці

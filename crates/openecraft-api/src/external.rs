@@ -841,6 +841,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "explicit_panel_rotations",
     "function_cross_references",
     "function_io_points",
+    "function_station_modules",
     "plot_frame_artwork",
     "title_block_images",
     "form_customization",

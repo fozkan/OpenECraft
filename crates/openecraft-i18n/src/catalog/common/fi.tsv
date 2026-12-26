@@ -637,6 +637,7 @@ PLC address {} used on several cards: {}	PLC-osoitetta {} käytetään useissa k
 PLC address {} used {} times on card {}	PLC-osoitetta {} käytetään {} kertaa kortilla {}
 PLC card	PLC-kortti
 PLC channels	PLC-kanavat
+PLC modules of the station	Aseman PLC-moduulit
 PV array	Aurinkopaneelikenttä
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakkauskoko

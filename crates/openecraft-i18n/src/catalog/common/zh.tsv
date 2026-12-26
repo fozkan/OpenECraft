@@ -563,6 +563,7 @@ PLC address {} used on several cards: {}	PLC 地址 {} 用于多个卡件：{}
 PLC address {} used {} times on card {}	PLC 地址 {0} 在卡件 {2} 上使用了 {1} 次
 PLC card	PLC 卡件
 PLC channels	PLC 通道
+PLC modules of the station	站的 PLC 模块
 PV array	光伏阵列
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量

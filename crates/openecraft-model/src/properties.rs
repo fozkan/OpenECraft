@@ -2352,6 +2352,14 @@ fn set_function_part_index(prj: &mut Project, id: u64, value: &str) -> Result<()
 /// The key of the cross references of a function (`openecraft_core::references`).
 pub const CROSS_REFERENCES: &str = "function.cross_references";
 
+/// The cards of the PLC station whose head a function is, or the head of the station of a card, one per line.
+pub const STATION_MODULES: &str = "function.station_modules";
+
+/// A property that lists references, one per line with a link of its own: drawn as they are, not as one text.
+pub fn lists_references(key: &str) -> bool {
+    matches!(key, CROSS_REFERENCES | STATION_MODULES)
+}
+
 /// The address, the function text and the location of the n-th I/O point of a device ([`io_point`]).
 pub const IO_ADDRESS: &str = "function.io_address";
 pub const IO_DESCRIPTION: &str = "function.io_description";
@@ -2376,7 +2384,7 @@ pub fn shown_function_text<'a>(prj: &'a Project, page: usize, s: &'a SymbolInst)
 /// ([`set_reference_text`]): the cross references of a symbol on a page and the I/O points of its device.
 static REFERENCE_TEXT: std::sync::OnceLock<ReferenceText> = std::sync::OnceLock::new();
 
-/// Installs the function [`CROSS_REFERENCES`] and the keys of [`io_point`] are read with; the first one stays.
+/// Installs the function the properties of [`lists_references`] and the keys of [`io_point`] are read with; the first one stays.
 pub fn set_reference_text(f: ReferenceText) {
     let _ = REFERENCE_TEXT.set(f);
 }
@@ -2576,7 +2584,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "function.symbol_key" => s.sym.clone(),
                 "function.position" => position(prj, pi, s),
                 "function.page" => prj.pages[pi].name.clone(),
-                _ if key == CROSS_REFERENCES || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
+                _ if lists_references(key) || io_point(key).is_some() => REFERENCE_TEXT.get().map(|f| f(prj, pi, s, key)).unwrap_or_default(),
                 "function.definition" => functions::of_symbol(prj, s).map(|f| f.title()).unwrap_or_default(),
                 "function.category" => functions::of_symbol(prj, s).map(|f| f.category.title().to_string()).unwrap_or_default(),
                 "function.main" => yes_no(matches!(prj.symbol(&f.sym).map(|d| f.func(&d)), Some(Func::Main { .. }))),

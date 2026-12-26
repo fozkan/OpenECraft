@@ -1431,6 +1431,7 @@ Text height in mm (default 3.5)	Texthöjd i mm (standard 3.5)
 Text in id, name or order number	Text i ID, namn eller beställningsnummer
 Text in the key or name	Text i nyckeln eller namnet
 Text in the line or a translation	Text i raden eller i en översättning
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Text för en rad av en stations PLC-moduler med platshållare: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (standard: {tag}  {description}  {ref})
 Text of the file	Filens text
 Text to find; empty: fill	Text att söka efter; tom: fyll
 Text when everything is released, e.g. AS BUILT	Text när allt är släppt, t.ex. SOM BYGGD

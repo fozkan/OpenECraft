@@ -2301,6 +2301,7 @@ Text height in mm, 0.5 to 100	Tekstin korkeus millimetreinä, 0,5–100
 Text in id, name or order number	Teksti tunnisteessa, nimessä tai tilausnumerossa
 Text in the key or name	Teksti avaimessa tai nimessä
 Text in the line or a translation	Teksti rivillä tai käännöksessä
+Text of a line of the PLC modules of a station with placeholders: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (default: {tag}  {description}  {ref})	Aseman PLC-moduulien rivin teksti paikkamerkein: {tag}, {description}, {ref}, {rack}, {slot}, {addresses}, {part} (oletus: {tag}  {description}  {ref})
 Text of the file	Tiedoston teksti
 Text to find (not needed with compare)	Etsittävä teksti (ei tarvita parametrin compare kanssa)
 Text to find; empty: fill	Etsittävä teksti; tyhjä: täytä

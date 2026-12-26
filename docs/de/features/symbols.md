@@ -213,6 +213,16 @@ Editor, ein Klick im PDF. **Texte eines E/A-Punkts hinzufügen** (Kontextmenü d
 des nächsten Punkts. Sind sie ausgewählt, kopiert **Wiederholen** unter **E/A-Punkte** die Auswahl, auch Rahmen und
 Linien, für die angegebene Anzahl der Punkte und im angegebenen Abstand.
 
+**SPS-Baugruppen der Station** listet die Karten einer CPU auf: eine Zeile je Karte mit ihrem
+Betriebsmittelkennzeichen, ihrem Funktionstext (oder der Beschreibung der Karte) und ihrer Position, nach
+Baugruppenträger und in der Reihenfolge seiner Tabelle. Die Liste wächst mit der Station und braucht keine Formate.
+Sie wird am Symbol der CPU platziert wie jede andere Eigenschaft oder als Zeile eines Attributblocks eingefügt. Jede
+Zeile ist ein Link zum Symbol der Karte: Strg + Klick im Editor, ein Klick im PDF. An einer Karte zeigt dieselbe
+Eigenschaft die CPU ihrer Station. Die CPU ist das Betriebsmittelkennzeichen der Station im Fenster der SPS-Hardware,
+sonst ihre als CPU gekennzeichnete Karte; eine Karte ohne Station wird nicht aufgeführt. **Text einer Zeile** in den
+Einstellungen der Querverweise legt fest, was jede Zeile zeigt, mit den Platzhaltern `{tag}`, `{description}`,
+`{ref}`, `{rack}`, `{slot}`, `{addresses}` und `{part}`; was eine Karte nicht hat, entfällt.
+
 ## Ein Symbol beitragen
 
 Die mitgelieferten Symbole sind Bibliotheksdateien im Quellcode, eine JSON-Datei pro Symbol im Ordner seiner Norm:

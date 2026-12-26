@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	Adresa PLC {} este folosită pe mai mul
 PLC address {} used {} times on card {}	Adresa PLC {} este folosită de {} ori pe cardul {}
 PLC card	Card PLC
 PLC channels	Canale PLC
+PLC modules of the station	Modulele PLC ale stației
 PV array	Câmp fotovoltaic
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unitate de ambalare

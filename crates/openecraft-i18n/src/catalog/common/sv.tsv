@@ -570,6 +570,7 @@ PLC address {} used on several cards: {}	PLC-adress {} används på flera kort: 
 PLC address {} used {} times on card {}	PLC-adress {} används {} gånger på kort {}
 PLC card	PLC-kort
 PLC channels	PLC-kanaler
+PLC modules of the station	Stationens PLC-moduler
 PV array	Solcellsfält
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Förpackningsantal
