@@ -88,6 +88,34 @@ impl App {
         self.session.plugins_changed();
     }
 
+    /// Loads the WASM plugin of a file the user chose, or asks about it first.
+    pub(super) fn load_plugin_file(&mut self, ctx: &egui::Context, file: &str, bytes: Vec<u8>) {
+        let result = self.plugins_ui.choose_file(&mut self.plugins, file, bytes);
+        // Those kept may have been loaded before it.
+        self.plugins_changed();
+        if let Some(loaded) = result.transpose() {
+            self.tell_plugin_file(ctx, file, loaded);
+        }
+    }
+
+    /// Asks about the WASM plugin of a file; whether it is asked about one.
+    fn plugin_file_window(&mut self, ctx: &egui::Context) -> bool {
+        let Some(asked) = self.plugins_ui.asked_file() else { return false };
+        let Some(trusted) = trust::file_ask_window(asked, ctx) else { return true };
+        if let Some((file, loaded)) = self.plugins_ui.answer_file(&mut self.plugins, trusted) {
+            self.plugins_changed();
+            self.tell_plugin_file(ctx, &file, loaded);
+        }
+        true
+    }
+
+    fn tell_plugin_file(&mut self, ctx: &egui::Context, file: &str, loaded: Result<String, String>) {
+        match loaded {
+            Ok(id) => self.notify(ctx, loaded_text(&self.plugins, &id)),
+            Err(e) => self.notify_failure(ctx, tr_fmt!("{} is no plugin that can be loaded.", crate::io::short_name(file)), e),
+        }
+    }
+
     pub(super) fn plugins_windows(&mut self, ctx: &egui::Context) {
         if self.plugins_ui.installs.finish(&mut self.plugins, &mut self.plugins_ui.trust) {
             self.plugins_changed();
@@ -95,7 +123,7 @@ impl App {
         self.plugin_command_window(ctx);
         self.plugin_report_window(ctx);
         // One question at a time.
-        if !self.plugin_trust_window(ctx) {
+        if !self.plugin_file_window(ctx) && !self.plugin_trust_window(ctx) {
             self.script_trigger_window(ctx);
         }
     }
@@ -146,9 +174,17 @@ impl App {
         let mut toggled = Vec::new();
         let mut loaded = false;
         let (mut step, mut ask, mut withdraw) = (None, None, None);
+        let (mut open_file, mut removed, mut dropped) = (false, None, None);
         ui.scope(|ui| {
             card(ui, |ui| {
                 ui.weak(tr_fmt!("Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).", PLUGIN_PATH_VAR));
+                ui.add_space(4.0);
+                ui.weak(tr("A WASM plugin runs without access to files and the network. It is loaded from a ZIP file with its plugin.json and its module, and is kept for the next sessions."));
+                open_file = ui.button(tr("Load WASM plugin…")).clicked();
+                // The browser has neither folders nor programs.
+                if !openecraft_ui::io::has_file_system() {
+                    return;
+                }
                 ui.add_space(4.0);
                 ui.label(tr("Plugin folder"));
                 row_from_right(ui, |ui| {
@@ -165,6 +201,7 @@ impl App {
                 step = installs::installed_plugins(ui, &mut self.plugins_ui.installs, &self.plugins);
                 ui.add_space(6.0);
                 ask = trust::held_plugins(ui, &self.plugins);
+                dropped = self.plugins_ui.not_loaded_card(ui);
                 for l in self.plugins.list() {
                     card(ui, |ui| {
                         ui.horizontal_wrapped(|ui| {
@@ -179,6 +216,12 @@ impl App {
                                 Origin::BuiltIn => {
                                     chip(ui, tr("built-in"));
                                 }
+                                Origin::External(_) if l.archive.is_some() => {
+                                    chip(ui, "WASM");
+                                    if ui.button(tr("Remove")).clicked() {
+                                        removed = Some(l.info.id.clone());
+                                    }
+                                }
                                 Origin::External(dir) => {
                                     if ui.button(tr("Do not trust any more")).clicked() {
                                         withdraw = Some(dir.clone());
@@ -190,6 +233,12 @@ impl App {
                         if !l.info.description.is_empty() {
                             ui.label(text(&l.info.description));
                         }
+                        for (name, value) in l.archive.iter().flat_map(|a| archive_facts(a)) {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.weak(name);
+                                ui.label(value);
+                            });
+                        }
                         let r = &l.registry;
                         ui.weak(tr_fmt!("{} commands, {} checks, {} reports, {} exports", r.commands.len(), r.checks.len(), r.reports.len(), r.exporters.len()));
                     });
@@ -200,6 +249,15 @@ impl App {
                 }
             });
         });
+        if open_file {
+            self.io.open(ui.ctx(), crate::io::Purpose::Plugin);
+        }
+        if let Some(id) = &removed {
+            self.plugins_ui.remove_file(&mut self.plugins, id);
+        }
+        if let Some(name) = &dropped {
+            self.plugins_ui.remove_not_loaded(&self.plugins, name);
+        }
         if let Some(step) = step {
             loaded |= self.plugins_ui.installs.start(step, &mut self.plugins, &mut self.plugins_ui.trust, ui.ctx());
         }
@@ -210,7 +268,7 @@ impl App {
             loaded |= self.plugins_ui.trust.withdraw(&dir, &mut self.plugins);
             self.tell_trust_error(ui.ctx());
         }
-        if loaded || !toggled.is_empty() {
+        if loaded || removed.is_some() || !toggled.is_empty() {
             for (id, on) in toggled {
                 self.plugins.set_enabled(&id, on);
             }

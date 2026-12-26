@@ -66,6 +66,37 @@ fn the_worker_leaves_out_the_checks_of_plugins_switched_off() {
     assert_eq!(in_worker(&prj, &plugins, &queries, Lang::En), expected);
 }
 
+/// The editor's plugins with the WASM sample, loaded from an archive.
+fn with_sample() -> Plugins {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/plugins/wasm_sample");
+    let mut zip = openecraft_core::zip::ZipWriter::new("2026-01-01");
+    for name in ["plugin.json", "wasm_sample.wasm"] {
+        zip.add(name, &std::fs::read(dir.join(name)).unwrap());
+    }
+    let mut plugins = plugins(None);
+    plugins.load_archive("wasm_sample.zip", zip.finish(), &|_| Ok(openecraft_api::trust::Signature::None)).unwrap();
+    plugins
+}
+
+#[test]
+fn a_wasm_plugin_gives_the_same_issues_in_the_worker() {
+    let mut plugins = with_sample();
+    let mut prj = demo_project();
+    prj.parts[0].manufacturer.clear();
+    let found = |issues: &[Issue]| issues.iter().filter(|i| i.check == "parts_without_manufacturer").count();
+    // Twice: the second job has the plugins of the first.
+    for _ in 0..2 {
+        let (expected, queries) = here(&prj, &plugins, Lang::En);
+        assert_eq!(found(&expected), 1);
+        assert_eq!(in_worker(&prj, &plugins, &queries, Lang::En), expected);
+        prj.pages.pop();
+    }
+    plugins.set_enabled("wasm_sample", false);
+    let (expected, queries) = here(&prj, &plugins, Lang::En);
+    assert_eq!(found(&expected), 0);
+    assert_eq!(in_worker(&prj, &plugins, &queries, Lang::En), expected, "switched off, the worker has none of it");
+}
+
 #[test]
 fn the_worker_refuses_checks_it_does_not_have() {
     let mut plugins = plugins(None);

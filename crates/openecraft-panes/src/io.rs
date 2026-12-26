@@ -106,6 +106,8 @@ pub enum Purpose {
     Favorites,
     /// Saved workspaces (JSON) exported before, here or on another computer.
     Workspaces,
+    /// A WASM plugin (ZIP) to load and keep.
+    Plugin,
 }
 
 /// What a drawing file is read for as a reference drawing.
@@ -166,6 +168,7 @@ impl FileKind for Purpose {
             Purpose::Ribbon => (tr("Ribbon (JSON)"), &["json"]),
             Purpose::Favorites => (tr("Favorites (JSON)"), &["json"]),
             Purpose::Workspaces => (tr("Workspaces (JSON)"), &["json"]),
+            Purpose::Plugin => (tr("WASM plugin (ZIP)"), &["zip"]),
         }
     }
 }

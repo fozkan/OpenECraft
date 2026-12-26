@@ -1,8 +1,9 @@
 //! Signatures of plugins: Ed25519 over the digest of their files, in `plugin.sig.json` of the plugin's folder.
 
-use crate::files::Files;
+use crate::files::{digest_in_archive, Files};
 use base64::prelude::{Engine, BASE64_STANDARD};
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
+use openecraft_api::trust::ArchiveFiles;
 use openecraft_api::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -66,8 +67,8 @@ impl SecretKey {
     }
 }
 
-fn message(files: &Files) -> Vec<u8> {
-    format!("{PURPOSE}{}", files.digest()).into_bytes()
+fn message(digest: &str) -> Vec<u8> {
+    format!("{PURPOSE}{digest}").into_bytes()
 }
 
 /// Whether a relative path in `part` of a command line goes up with `..`.
@@ -85,7 +86,7 @@ pub fn sign(dir: &Path, key: &SecretKey) -> Result<String, String> {
         return Err(coded(ErrorKind::Refused, tr_fmt!("The command line of the plugin leaves its folder, where the signature does not reach: {}", part)));
     }
     let files = Files::read(&from)?;
-    let signed = Signed { key: key.public().text(), signature: BASE64_STANDARD.encode(key.0.sign(&message(&files)).to_bytes()) };
+    let signed = Signed { key: key.public().text(), signature: BASE64_STANDARD.encode(key.0.sign(&message(files.digest())).to_bytes()) };
     let path = dir.join(SIGNATURE);
     let text = serde_json::to_string_pretty(&signed).unwrap_or_default();
     std::fs::write(&path, text).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
@@ -103,13 +104,28 @@ pub fn signer(dir: &Path, files: &Files) -> Result<Option<PublicKey>, String> {
     if !is_signed(dir) {
         return Ok(None);
     }
-    let wrong = || coded(ErrorKind::Refused, tr_fmt!("The signature of the plugin in {} does not match its files: they were changed after it was signed", dir.display()));
-    let text = std::fs::read_to_string(dir.join(SIGNATURE)).map_err(|_| wrong())?;
-    let signed: Signed = serde_json::from_str(&text).map_err(|_| wrong())?;
-    let key = PublicKey::parse(&signed.key).map_err(|_| wrong())?;
-    let signature = ed25519_dalek::Signature::from_bytes(&bytes(&signed.signature).ok_or_else(wrong)?);
-    key.0.verify_strict(&message(files), &signature).map_err(|_| wrong())?;
-    Ok(Some(key))
+    let key = std::fs::read(dir.join(SIGNATURE)).ok().and_then(|text| fitting(&text, files.digest()));
+    key.map(Some).ok_or_else(|| wrong(&dir.display().to_string()))
+}
+
+/// [`signer`] of the plugin in an archive.
+pub fn signer_in_archive(archive: &ArchiveFiles) -> Result<Option<PublicKey>, String> {
+    let Some((_, text)) = archive.files.iter().find(|(name, _)| name == SIGNATURE) else { return Ok(None) };
+    let key = fitting(text, &digest_in_archive(&archive.files)?);
+    key.map(Some).ok_or_else(|| wrong(&archive.name))
+}
+
+fn wrong(place: &str) -> String {
+    coded(ErrorKind::Refused, tr_fmt!("The signature of the plugin in {} does not match its files: they were changed after it was signed", place))
+}
+
+/// The key of the signature file `text` when it signed `digest`.
+fn fitting(text: &[u8], digest: &str) -> Option<PublicKey> {
+    let signed: Signed = serde_json::from_slice(text).ok()?;
+    let key = PublicKey::parse(&signed.key).ok()?;
+    let signature = ed25519_dalek::Signature::from_bytes(&bytes(&signed.signature)?);
+    key.0.verify_strict(&message(digest), &signature).ok()?;
+    Some(key)
 }
 
 #[cfg(test)]

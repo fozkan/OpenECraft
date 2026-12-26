@@ -1,5 +1,5 @@
 use super::super::{External, MANIFEST};
-use crate::trust::{candidate, may_change, Abilities, Candidate, Verdict};
+use crate::trust::{candidate, may_change, Abilities, ArchiveFiles, Candidate, Signature, Verdict};
 use super::*;
 use crate::{Info, Origin, Plugins};
 use openecraft_core::analysis::{Analysis, QueryDb};
@@ -9,7 +9,7 @@ use openecraft_core::model::{Project, ReportId};
 use openecraft_core::sample::demo_project;
 use openecraft_i18n::{with_lang, Lang};
 use serde_json::json;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const ANY: [Capability; 2] = Capability::ALL;
@@ -162,7 +162,7 @@ fn a_plugin_that_wants_files_or_the_network_is_refused_when_it_is_loaded() {
 fn the_manifest_names_one_file_of_the_folder_and_known_capabilities() {
     let open = |file: &str, run: &[String], capabilities: &[&str]| {
         let capabilities: Vec<String> = capabilities.iter().map(|c| c.to_string()).collect();
-        with_lang(Lang::En, || transport(&sample(), file, run, &capabilities).err())
+        with_lang(Lang::En, || transport(&|file| std::fs::read(sample().join(file)).map_err(|e| format!("{file}: {e}")), file, run, &capabilities).err())
     };
     assert_eq!(open("wasm_sample.wasm", &[], &["read_project", "edit_project"]), None);
     for path in ["../wasm_sample/wasm_sample.wasm", "\\\\server\\share\\x.wasm", "C:x.wasm", "..", ".git", "plugin.sig.json", ".git."] {
@@ -315,6 +315,71 @@ fn a_deletion_does_not_wait_for_a_plugin_that_does_not_end() {
     let endless = guest(&fixed("", ENDLESS, &json!({})), unlimited(), ANY.to_vec()).unwrap();
     let e = with_lang(Lang::En, || endless(&json!({ "method": "before_removal" })).unwrap_err());
     assert!(e.contains("within 2 s") && crate::kind_of(&e) == ErrorKind::Cancelled, "{e}");
+}
+
+/// The sample as a ZIP archive, its files in `folder`, with `change` made to its manifest.
+fn archive(folder: &str, change: impl Fn(&mut Value)) -> Vec<u8> {
+    let mut manifest: Value = serde_json::from_slice(&std::fs::read(sample().join(MANIFEST)).unwrap()).unwrap();
+    change(&mut manifest);
+    let mut zip = openecraft_core::zip::ZipWriter::new("2026-01-01");
+    zip.add(&format!("{folder}{MANIFEST}"), manifest.to_string().as_bytes());
+    zip.add(&format!("{folder}wasm_sample.wasm"), &std::fs::read(sample().join("wasm_sample.wasm")).unwrap());
+    zip.finish()
+}
+
+fn unsigned(_: &ArchiveFiles) -> Result<Signature, String> {
+    Ok(Signature::None)
+}
+
+#[test]
+fn an_archive_its_judge_refuses_is_not_loaded_and_leaves_the_one_before() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.load_archive("sample.zip", archive("", |_| {}), &unsigned).unwrap();
+    // It sees the files of the folder of the plugin by their names there.
+    let judge = |a: &ArchiveFiles| {
+        assert_eq!((a.name.as_str(), a.files.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>()), ("new.zip", vec![MANIFEST, "wasm_sample.wasm"]));
+        Err("refused".to_string())
+    };
+    assert_eq!(p.load_archive("new.zip", archive("sample/", |m| m["version"] = "2.0".into()), &judge), Err("refused".to_string()));
+    let kept = p.list().iter().find(|l| l.info.id == "wasm_sample").unwrap();
+    let from = kept.archive.as_ref().unwrap();
+    assert_ne!(kept.info.version, "2.0");
+    assert_eq!((from.signature.clone(), from.abilities), (Signature::None, Abilities::Sandbox { read: true, edit: true }));
+}
+
+#[test]
+fn a_plugin_is_loaded_from_an_archive_replaced_and_taken_out() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    let builtin = p.list().len();
+    assert_eq!(p.load_archive("sample.zip", archive("", |_| {}), &unsigned).unwrap(), "wasm_sample");
+    assert!(p.checks().any(|c| c.name == "parts_without_manufacturer") && p.list()[builtin].archive.is_some());
+    // A newer version in a folder of its archive takes its place and stays switched off.
+    p.set_enabled("wasm_sample", false);
+    p.load_archive("sample-2.zip", archive("sample/", |m| m["version"] = "2.0".into()), &unsigned).unwrap();
+    assert_eq!((p.list().len(), p.list()[builtin].info.version.as_str(), p.list()[builtin].enabled), (builtin + 1, "2.0", false));
+    // One that is refused leaves it as it was.
+    let e = with_lang(Lang::En, || p.load_archive("sample-3.zip", archive("", |m| m["capabilities"] = json!([])), &unsigned).unwrap_err());
+    assert!(e.contains("read_project"), "{e}");
+    assert_eq!(p.list()[builtin].info.version.as_str(), "2.0");
+    assert!(p.remove_archive("wasm_sample") && !p.remove_archive("wasm_sample") && p.list().len() == builtin);
+}
+
+#[test]
+fn an_archive_without_a_wasm_plugin_is_refused() {
+    let load = |bytes: Vec<u8>| with_lang(Lang::En, || Plugins::default().load_archive("x.zip", bytes, &unsigned).unwrap_err());
+    assert!(load(b"no archive at all, only some text".to_vec()).contains("damaged"));
+    let mut empty = openecraft_core::zip::ZipWriter::new("2026-01-01");
+    empty.add("readme.txt", b"");
+    assert!(load(empty.finish()).contains(MANIFEST));
+    let program = |m: &mut Value| {
+        m.as_object_mut().unwrap().remove("wasm");
+        m["run"] = json!(["python3", "plugin.py"]);
+    };
+    assert!(load(archive("", program)).contains("only WASM plugins"));
+    assert!(load(archive("", |m| m["wasm"] = "other.wasm".into())).contains("other.wasm"));
+    assert!(load(archive("", |m| m["wasm"] = "../other.wasm".into())).contains("name of a .wasm file"));
+    let e = load(archive("", |m| (m["api"], m["api_max"]) = (1.into(), 1.into())));
+    assert!(e.contains("API 1 to 1") && crate::kind_of(&e) == ErrorKind::Refused, "{e}");
 }
 
 #[test]

@@ -1,8 +1,8 @@
 //! The gate of the applications: the company set, signatures and the answers of the user, in this order.
 
 use crate::files::Files;
-use crate::signature::{is_signed, signer, PublicKey};
-use openecraft_api::trust::{may_change, Candidate, Gate, Question, Verdict};
+use crate::signature::{is_signed, signer, signer_in_archive, PublicKey};
+use openecraft_api::trust::{may_change, ArchiveFiles, Candidate, Gate, Question, Signature, Verdict};
 use openecraft_api::{coded, ErrorKind};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
@@ -40,6 +40,16 @@ impl Trust {
     /// Without a company set, keys and answers: refuses only a plugin whose signature does not match its files.
     pub fn signatures_only() -> Trust {
         Trust { unanswered: Unanswered::Load, ..Default::default() }
+    }
+
+    /// The signature of a plugin in an archive the user chose; one that does not match its files is refused as in a
+    /// folder. Whether it is asked about is up to the front end: anything but [`Signature::Trusted`] is.
+    pub fn archive(&self, archive: &ArchiveFiles) -> Result<Signature, String> {
+        Ok(match signer_in_archive(archive)? {
+            None => Signature::None,
+            Some(key) if self.keys.contains(&key) => Signature::Trusted(key.text()),
+            Some(key) => Signature::Unknown(key.text()),
+        })
     }
 
     fn judge(&self, plugin: &Candidate) -> Result<Verdict, String> {
