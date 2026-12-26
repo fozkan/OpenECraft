@@ -11,7 +11,8 @@ use openecraft_core::store::{layout, is_split_index, ArchiveStore, FolderStore, 
 use openecraft_core::{subproject, transfer};
 use openecraft_core::working_copy;
 use openecraft_git::setup::{register_post_merge, register_settings, Hook, HookState, Program, Settings};
-use openecraft_git::{commit_of, git, half_merged, in_work_tree, merge_bases, merging, project_at, repository_git};
+use openecraft_git::merge_check::{renumber_args, this_computer};
+use openecraft_git::{in_work_tree, repository_git};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
@@ -794,41 +795,14 @@ fn hook_json(hook: Hook) -> Value {
 }
 
 fn resolve_client_clash(s: &mut Session, a: &Args) -> Result<Value, String> {
-    // A record of this run alone names no number of the files: the clash cannot be told.
-    let computer = working_copy::with_installed(|record| record.keeps().then(|| record.computer().clone())).flatten().ok_or_else(|| tr("This computer keeps no record of its working copies"))?;
-    resolve_clash_with(s, a.str("theirs").unwrap_or("@{upstream}"), &computer)
+    resolve_clash_with(s, a.str("theirs").unwrap_or("@{upstream}"), &this_computer()?)
 }
 
 /// [`resolve_client_clash`] of the open project folder or split project with the revision
 /// `rev` of its git repository, as the working copy of `computer`.
 pub(crate) fn resolve_clash_with(s: &mut Session, rev: &str, computer: &working_copy::Computer) -> Result<Value, String> {
-    let entry = s.path.clone().filter(|p| layout::is_manifest(p) || is_split_index(p)).ok_or_else(|| tr("The project is not a project folder or split project"))?;
-    let key = layout::project_key(&entry).ok_or_else(|| tr("The project is not a project folder or split project"))?;
-    let dir = entry.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
-    let name = entry.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    // The files of the work tree would hold what a merge under way already brought in.
-    if merging(dir)? {
-        return Err(tr("A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash").into());
-    }
-    if half_merged(dir)? {
-        return Err(tr("A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash").into());
-    }
-    if String::from_utf8_lossy(&git(dir, &["rev-parse", "--is-shallow-repository"], None)?).trim() == "true" {
-        return Err(tr("The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)").into());
-    }
-    let rev = commit_of(dir, rev)?;
-    let project_at = |rev: &str| project_at(dir, &name, rev, false);
-    let theirs = project_at(&rev)?.ok_or_else(|| tr_fmt!("{} is missing at this revision", name))?;
-    // No common ancestor: nothing was shared.
-    let base = merge_bases(dir, "HEAD", &rev)?.first().map(|base| project_at(base)).transpose()?.flatten();
-    let json = |prj: &openecraft_core::model::Project| serde_json::from_str::<Value>(&prj.checked_json()?).map_err(|e| e.to_string());
-    let args = json!({
-        "theirs": json(&theirs)?,
-        "base": base.as_ref().map(json).transpose()?,
-        "computer": computer.id_in(&key),
-        "counters": computer.counters.get(&key).cloned().unwrap_or_default(),
-        "project": key,
-    });
+    let entry = s.path.clone().ok_or_else(|| tr("The project is not a project folder or split project"))?;
+    let args = renumber_args(&entry, rev, computer)?;
     let command = s.plugins.command("renumber_working_copy").cloned().ok_or_else(|| tr("The plugin Project management is switched off").to_string())?;
     s.run_command(&command, args.as_object().unwrap_or(&serde_json::Map::new()))
 }

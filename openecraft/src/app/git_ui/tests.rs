@@ -36,6 +36,19 @@ fn the_commit_command_shows_the_pane() {
     assert!(!app.git_ui.set_up_open);
 }
 
+/// Pull and push shows the pane too.
+#[test]
+fn the_sync_command_shows_the_pane() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(demo_project(), None);
+    app.closed = false;
+    let pane = Pane::Tool(ToolPane::Git);
+    assert!(app.cmd_enabled(Cmd::GitSync) && !app.floating.contains(&pane));
+    app.run(&ctx, Cmd::GitSync);
+    assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
+}
+
 /// The object whose property was clicked in the Git pane is opened once it is found, and only once.
 #[test]
 fn the_compare_pane_shows_the_object_asked_for() {

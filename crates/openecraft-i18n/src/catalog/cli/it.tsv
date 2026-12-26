@@ -1,10 +1,8 @@
 # English<TAB>Italiano – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(solo server MCP)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	È in corso un merge, un rebase o un cherry-pick: interromperlo prima (git merge --abort, git rebase --abort o git cherry-pick --abort), poi eseguire resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Un nome già in uso: refuse (predefinito, non si importa nulla) o rename (il prossimo nome libero, Nome (2))
 A name is given to the copy of one project only	Un nome viene dato solo alla copia di un unico progetto
 A save of the project was stopped: the next open finishes it, check the files after that	Un salvataggio del progetto è stato interrotto: la prossima apertura lo completa, controlla i file dopo
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Sono in corso un merge squash, un revert o file non ancora uniti: annullarli prima (git reset --merge o git revert --abort), poi eseguire resolve_client_clash
 A template needs a name	Un modello richiede un nome
 Access token for changes	Token di accesso per le modifiche
 Access token of a Vault session or an Autodesk account instead of user and password	Token di accesso di una sessione Vault o di un account Autodesk invece di utente e password
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Il server articoli non ha ancora una libreria dei moduli
 The project has no file yet: pass a path	Il progetto non ha ancora un file: indica un percorso
 The project has no title blocks, report schemes or plot frames of its own	Il progetto non ha cartigli, schemi di report o cornici propri
-The project is not a project folder or split project	Il progetto non è né una cartella di progetto né un progetto suddiviso
 The project server has no project {} for this user	Il server dei progetti non ha alcun progetto {} per questo utente
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Il repository è superficiale, quindi gli oggetti inviati non si possono riconoscere: recuperarne prima la cronologia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Lo stato della simulazione in corso: dispositivi con tensione, corrente e potenza, potenziali e i cambi di stato avvenuti finora
 The table a pane of a plugin shows of the open project (the panes: plugins)	La tabella che un riquadro di un plugin mostra del progetto aperto (i riquadri: plugins)
 The value; empty removes the value of the level	Il valore; vuoto rimuove il valore del livello
 This command needs a project: --project <file>	Questo comando richiede un progetto: --project <file>
-This computer keeps no record of its working copies	Questo computer non tiene un registro delle sue copie di lavoro
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Questo progetto è di prima che le dimensioni dei testi fossero altezze delle maiuscole (ISO 3098): i suoi testi vengono stampati circa l'11 % più grandi. upgrade_text_heights --mode scale mantiene la loro altezza stampata, scale_round la arrotonda a 0,1 mm, keep lascia i numeri
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Riduce la cronologia di tutti gli articoli sul server degli articoli, rimuove i file non più usati e compatta il database (solo amministratori)
 Unknown command: {}. Run openecraft-cli help for a list.	Comando sconosciuto: {}. Esegui openecraft-cli help per un elenco.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (predefinito) o eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad o freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad o exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach richiede l'indirizzo e il token dell'editor (impostazioni dell'assistente IA): --attach <url> --token <token> o OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN
-on page {}	nella pagina {}
 on_error is stop or continue, not {}	on_error è stop o continue, non {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nInoltra i messaggi al server MCP dell'editor in esecuzione (indirizzo e token nelle impostazioni del suo assistente IA, anche OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN): l'agente lavora sul progetto aperto nell'editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nMostra la versione della riga di comando (anche --version o -V)\n
-section {}	sezione {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo e redo funzionano solo in una sessione MCP: la riga di comando riapre il progetto a ogni comando
 user or group	user o group
 user, workstation or company	user, workstation o company
-wire {} on page {}	conduttore {} nella pagina {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} è un progetto condiviso: la riga di comando non invia modifiche al server dei progetti, nulla è stato modificato. Modificarlo nell'editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} è un archivio e resta invariato: salva il progetto come file di progetto (save_project --path <file>.oec) o converti l'archivio (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} è un archivio: indica un percorso per salvare il progetto come file di progetto

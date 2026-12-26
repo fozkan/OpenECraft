@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	Plugin'et til belysningsb
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The project is in no commit yet	Projektet er endnu ikke i noget commit
+The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The project name is empty	Projektnavnet er tomt
 The project was renamed or moved since the last commit, which has it as {}	Projektet er omdøbt eller flyttet siden det seneste commit, hvor det findes som {}
 The reference drawing {} has no linked file	Referencetegningen {} har ingen tilknyttet fil

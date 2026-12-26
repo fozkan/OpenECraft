@@ -171,7 +171,7 @@ letzten Fetch), einen laufenden Merge oder Rebase und die Änderungen seit dem l
 nach Dateien. Ein Klick auf ein Objekt führt zu ihm, ein Klick auf seine geänderten Eigenschaften zeigt die alten und die
 neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort alle. Das Fenster liest den Zustand nach
 jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Das Lesen
-ändert nichts. Pull und Push machen Sie mit git selbst.
+ändert nichts.
 
 *Seitenbilder* im Fenster vergleicht zwei Commits oder Zweige: Wählen oder tippen Sie die beiden Revisionen unter *Vorher*
 und *Nachher* und klicken Sie auf *Vergleichen*. Die Liste nennt die Seiten, die anders aussehen, auch durch die Änderung
@@ -196,9 +196,29 @@ bleibt für den nächsten Commit. *Abbrechen* beendet einen Hook, der nicht ende
 E-Mail-Adresse, fragt das Fenster danach und speichert sie in den Einstellungen dieses Repositorys. Während eines Merges oder
 Rebase und ohne Zweig committet das Fenster nichts und sagt, warum. Es wird nichts gesendet.
 
+*Fetch*, *Pull* und *Push* im Fenster (oder *Pull und Push* neben *Git*) tauschen die Commits des Zweigs mit seinem Remote aus.
+*Fetch* ändert keine Datei: Danach zeigt das Fenster, wie weit der Zweig zurückliegt. *Pull* führt die Commits des
+Upstream-Branches zusammen und macht nie einen Rebase; committen Sie zuerst Ihre eigenen Änderungen, denn ein Pull mit nicht
+committeten Änderungen wird abgelehnt. Haben beide Seiten Commits, prüft das Fenster sie zuerst wie `merge_check` und zeigt,
+was beide geändert haben: Machen Sie mit *Trotzdem zusammenführen* weiter, oder lassen Sie mit *Abbrechen* alles, wie es ist.
+Verwenden zwei Arbeitskopien eine Clientnummer, behebt das *Dieser Arbeitskopie eine neue Nummer geben*; committen Sie das,
+dann machen Sie den Pull noch einmal. Arbeiten Sie während eines Pulls weiter: Ihre Änderungen werden auf den neuen Dateien
+wiederholt. *Push* ersetzt nie Commits anderer: Hat das Remote welche, die Ihnen fehlen, bietet das Fenster den Pull an. Der
+erste Push eines Zweigs legt seinen Upstream-Branch fest, und bei mehreren Remotes wählen Sie eines. git meldet sich an wie
+sonst auf diesem Computer (Credential Helper, SSH-Agent); nichts fragt in einem Terminal, und *Abbrechen* beendet einen
+Server, der nicht antwortet.
+
+Ein Merge mit Konflikten bleibt im Gang: Das Fenster listet die Dateien, die vorerst die Seite Ihres Zweigs behalten, und Ihre
+Änderungen werden aufbewahrt, aber nicht in die Dateien geschrieben. *Merge zurücknehmen* setzt die Dateien und den Zweig auf
+den Stand davor zurück; oder schließen Sie den Merge mit git ab, und Ihre Änderungen kommen in den nächsten Commit. Ein Merge, der
+außerhalb des Fensters gestartet wurde, hält nichts zurück. Bei einem geteilten Projekt geht der Pull genauso; hat ein
+anderes Programm den Projektordner geöffnet, machen Sie den Pull dort. Ein Pull, der Dateien eines anderen im Editor
+geöffneten Projekts ändert, wird abgelehnt: Schließen Sie zuerst dieses Projekt.
+
 Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Die Einstellungen und Hooks
 eines Repositorys können Programme nennen, und ein Ordner von jemand anderem kann sie mitbringen. Das Fenster startet
 keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung und vor einem Commit auf, und statt des Zustands dort, wo git eines
-bräuchte, um die Änderungen zu lesen (einen Filter). *Diese Programme erlauben* wird auf diesem Computer für dieses
+bräuchte, um die Änderungen zu lesen (einen Filter). Auch ein Remote in einem Ordner, etwa einem freigegebenen, wird
+aufgelistet: git führt dessen Hooks auf Ihrem Computer aus. *Diese Programme erlauben* wird auf diesem Computer für dieses
 Repository gespeichert, und Sie werden erneut gefragt, wenn sie sich ändern. Derselbe Zustand für
 Skripte und KI-Agenten: `git_status` ([Kommandozeile](../command-line.md)).

@@ -1,10 +1,8 @@
 # English<TAB>Polski – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(tylko serwer MCP)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Trwa scalanie, rebase lub cherry-pick: najpierw je przerwij (git merge --abort, git rebase --abort lub git cherry-pick --abort), potem uruchom resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Zajęta nazwa: refuse (domyślnie, nic nie jest importowane) lub rename (następna wolna nazwa, Nazwa (2))
 A name is given to the copy of one project only	Nazwę nadaje się tylko kopii jednego projektu
 A save of the project was stopped: the next open finishes it, check the files after that	Zapis projektu został przerwany: następne otwarcie go dokończy, sprawdź pliki potem
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Trwa scalanie squash, revert lub są jeszcze nie scalone pliki: najpierw to cofnij (git reset --merge lub git revert --abort), potem uruchom resolve_client_clash
 A template needs a name	Szablon musi mieć nazwę
 Access token for changes	Token dostępu do zmian
 Access token of a Vault session or an Autodesk account instead of user and password	Token dostępu sesji Vault lub konta Autodesk zamiast użytkownika i hasła
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Serwer części nie ma jeszcze biblioteki formularzy
 The project has no file yet: pass a path	Projekt nie ma jeszcze pliku: podaj ścieżkę
 The project has no title blocks, report schemes or plot frames of its own	Projekt nie ma własnych tabliczek, schematów raportów ani ramek
-The project is not a project folder or split project	Projekt nie jest ani folderem projektu, ani projektem dzielonym
 The project server has no project {} for this user	Serwer projektów nie ma projektu {} dla tego użytkownika
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozytorium jest płytkie, więc nie da się rozpoznać wypchniętych obiektów: najpierw pobierz historię (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Stan działającej symulacji: urządzenia z napięciem, prądem i mocą, potencjały oraz dotychczasowe zmiany stanu
 The table a pane of a plugin shows of the open project (the panes: plugins)	Tabela, którą panel wtyczki pokazuje dla otwartego projektu (panele: plugins)
 The value; empty removes the value of the level	Wartość; pusta usuwa wartość poziomu
 This command needs a project: --project <file>	To polecenie wymaga projektu: --project <plik>
-This computer keeps no record of its working copies	Ten komputer nie prowadzi rejestru swoich kopii roboczych
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Ten projekt pochodzi z czasów, zanim rozmiary tekstów stały się wysokościami wielkich liter (ISO 3098): jego teksty drukują się o około 11 % większe. upgrade_text_heights --mode scale zachowuje ich wysokość wydruku, scale_round zaokrągla ją do 0,1 mm, keep pozostawia liczby
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Skraca historię wszystkich artykułów na serwerze artykułów, usuwa nieużywane już pliki i kompaktuje bazę danych (tylko administratorzy)
 Unknown command: {}. Run openecraft-cli help for a list.	Nieznane polecenie: {}. Uruchom openecraft-cli help, aby wyświetlić listę.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (domyślnie) lub eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad lub freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad lub exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach wymaga adresu i tokenu edytora (ustawienia asystenta AI): --attach <url> --token <token> lub OPENECRAFT_EDITOR_URL i OPENECRAFT_EDITOR_TOKEN
-on page {}	na stronie {}
 on_error is stop or continue, not {}	on_error to stop lub continue, nie {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nPrzekazuje wiadomości do serwera MCP uruchomionego edytora (adres i token w ustawieniach jego asystenta AI, także OPENECRAFT_EDITOR_URL i OPENECRAFT_EDITOR_TOKEN): agent pracuje nad projektem otwartym w edytorze.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nWyświetla wersję wiersza poleceń (także --version lub -V)\n
-section {}	sekcja {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo i redo działają tylko w sesji MCP: wiersz poleceń otwiera projekt od nowa dla każdego polecenia
 user or group	user lub group
 user, workstation or company	user, workstation lub company
-wire {} on page {}	przewód {} na stronie {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} to projekt udostępniony: wiersz poleceń nie wysyła zmian na serwer projektów, nic nie zmieniono. Zmień go w edytorze
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} jest archiwum i pozostaje bez zmian: zapisz projekt jako plik projektu (save_project --path <file>.oec) lub przekonwertuj archiwum (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} jest archiwum: podaj ścieżkę, aby zapisać projekt jako plik projektu

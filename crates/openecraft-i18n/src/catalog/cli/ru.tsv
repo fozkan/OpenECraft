@@ -1,10 +1,8 @@
 # English<TAB>Русский – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(только сервер MCP)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Идёт слияние, rebase или cherry-pick: сначала прервите его (git merge --abort, git rebase --abort или git cherry-pick --abort), затем выполните resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Занятое имя: refuse (по умолчанию, ничего не импортируется) или rename (следующее свободное имя, Имя (2))
 A name is given to the copy of one project only	Имя задаётся только копии одного проекта
 A save of the project was stopped: the next open finishes it, check the files after that	Сохранение проекта было прервано: следующее открытие завершит его, проверьте файлы после этого
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Идёт squash-слияние, revert или есть ещё не слитые файлы: сначала отмените это (git reset --merge или git revert --abort), затем выполните resolve_client_clash
 A template needs a name	Шаблону нужно имя
 Access token for changes	Маркер доступа для изменений
 Access token of a Vault session or an Autodesk account instead of user and password	Маркер доступа сеанса Vault или учётной записи Autodesk вместо пользователя и пароля
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	На сервере изделий ещё нет библиотеки форм
 The project has no file yet: pass a path	У проекта ещё нет файла: укажите путь
 The project has no title blocks, report schemes or plot frames of its own	У проекта нет собственных основных надписей, схем отчётов или рамок
-The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The project server has no project {} for this user	На сервере проектов нет проекта {} для этого пользователя
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Репозиторий неглубокий, поэтому отправленные объекты не распознать: сначала загрузите историю (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Состояние запущенной симуляции: устройства с напряжением, током и мощностью, потенциалы и произошедшие изменения состояния
 The table a pane of a plugin shows of the open project (the panes: plugins)	Таблица, которую панель плагина показывает по открытому проекту (панели: plugins)
 The value; empty removes the value of the level	Значение; пустое удаляет значение уровня
 This command needs a project: --project <file>	Этой команде нужен проект: --project <файл>
-This computer keeps no record of its working copies	Этот компьютер не ведёт записи своих рабочих копий
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Этот проект создан до того, как размеры текстов стали высотами прописных букв (ISO 3098): его тексты печатаются примерно на 11 % крупнее. upgrade_text_heights --mode scale сохраняет их высоту при печати, scale_round округляет её до 0,1 мм, keep оставляет числа
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Сокращает историю всех изделий на сервере изделий, удаляет больше не используемые файлы и сжимает базу данных (только администраторы)
 Unknown command: {}. Run openecraft-cli help for a list.	Неизвестная команда: {}. Список команд: openecraft-cli help.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (по умолчанию) или eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad или freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad или exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	Для mcp --attach нужны адрес и маркер редактора (настройки ИИ-помощника): --attach <url> --token <token> или OPENECRAFT_EDITOR_URL и OPENECRAFT_EDITOR_TOKEN
-on page {}	на листе {}
 on_error is stop or continue, not {}	on_error — это stop или continue, а не {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nПередаёт сообщения серверу MCP запущенного редактора (адрес и маркер в настройках его ИИ-помощника, также OPENECRAFT_EDITOR_URL и OPENECRAFT_EDITOR_TOKEN): агент работает с проектом, открытым в редакторе.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nПоказывает версию командной строки (также --version или -V)\n
-section {}	раздел {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo и redo работают только в сеансе MCP: командная строка открывает проект заново для каждой команды
 user or group	user или group
 user, workstation or company	user, workstation или company
-wire {} on page {}	провод {} на листе {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} – общий проект: командная строка не отправляет изменения на сервер проектов, ничего не изменено. Измените его в редакторе
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} — это архив, он не изменяется: сохраните проект как файл проекта (save_project --path <file>.oec) или преобразуйте архив (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} — это архив: укажите путь, чтобы сохранить проект как файл проекта

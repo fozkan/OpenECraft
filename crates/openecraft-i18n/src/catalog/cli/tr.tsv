@@ -1,10 +1,8 @@
 # English<TAB>Türkçe – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(yalnızca MCP sunucusu)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Bir birleştirme, rebase veya cherry-pick sürüyor: önce iptal edin (git merge --abort, git rebase --abort veya git cherry-pick --abort), sonra resolve_client_clash çalıştırın
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Kullanılan bir ad: refuse (varsayılan, hiçbir şey içe aktarılmaz) veya rename (sonraki boş ad, Ad (2))
 A name is given to the copy of one project only	Ad yalnızca tek bir projenin kopyasına verilir
 A save of the project was stopped: the next open finishes it, check the files after that	Projenin bir kaydı yarıda kaldı: bir sonraki açılış onu tamamlar, dosyaları ondan sonra denetleyin
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Bir squash birleştirme, bir revert veya henüz birleştirilmemiş dosyalar sürüyor: önce geri alın (git reset --merge veya git revert --abort), sonra resolve_client_clash çalıştırın
 A template needs a name	Bir şablonun adı olmalıdır
 Access token for changes	Değişiklikler için erişim belirteci
 Access token of a Vault session or an Autodesk account instead of user and password	Kullanıcı ve parola yerine bir Vault oturumunun veya Autodesk hesabının erişim belirteci
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Parça sunucusunda henüz form kütüphanesi yok
 The project has no file yet: pass a path	Projenin henüz dosyası yok: bir yol verin
 The project has no title blocks, report schemes or plot frames of its own	Projenin kendi antetleri, rapor şemaları veya çizim çerçeveleri yok
-The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project server has no project {} for this user	Proje sunucusunda bu kullanıcı için {} projesi yok
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depo sığ olduğundan gönderilen nesneler ayırt edilemiyor: önce geçmişini getirin (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Çalışan simülasyonun durumu: gerilim, akım ve güçleriyle cihazlar, potansiyeller ve şimdiye kadarki durum değişiklikleri
 The table a pane of a plugin shows of the open project (the panes: plugins)	Bir eklenti panelinin açık projeden gösterdiği tablo (paneller: plugins)
 The value; empty removes the value of the level	Değer; boş bırakılırsa düzeyin değeri kaldırılır
 This command needs a project: --project <file>	Bu komut bir proje gerektirir: --project <dosya>
-This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Bu proje, metin boyutları büyük harf yükseklikleri olmadan önceki döneme ait (ISO 3098): metinleri yaklaşık %11 daha büyük basılır. upgrade_text_heights --mode scale basılı yüksekliklerini korur, scale_round onu 0,1 mm'ye yuvarlar, keep sayıları bırakır
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Parça sunucusundaki tüm parçaların geçmişini kısaltır, artık kullanılmayan dosyaları kaldırır ve veritabanını sıkıştırır (yalnızca yöneticiler)
 Unknown command: {}. Run openecraft-cli help for a list.	Bilinmeyen komut: {}. Liste için openecraft-cli help komutunu çalıştırın.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (varsayılan) veya eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad veya freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad veya exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach, düzenleyicinin adresine ve belirtecine ihtiyaç duyar (yapay zeka asistanı ayarları): --attach <url> --token <token> veya OPENECRAFT_EDITOR_URL ve OPENECRAFT_EDITOR_TOKEN
-on page {}	{} sayfasında
 on_error is stop or continue, not {}	on_error stop veya continue olur, {} değil
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nMesajları çalışan düzenleyicinin MCP sunucusuna iletir (adres ve belirteç onun yapay zeka asistanı ayarlarında, ayrıca OPENECRAFT_EDITOR_URL ve OPENECRAFT_EDITOR_TOKEN): ajan, düzenleyicide açık olan proje üzerinde çalışır.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nKomut satırının sürümünü gösterir (ayrıca --version veya -V)\n
-section {}	bölüm {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo ve redo yalnızca bir MCP oturumunda çalışır: komut satırı projeyi her komut için yeniden açar
 user or group	user veya group
 user, workstation or company	user, workstation veya company
-wire {} on page {}	{} teli, {} sayfasında
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} paylaşılan bir proje: komut satırı proje sunucusuna değişiklik göndermez, hiçbir şey değiştirilmedi. Düzenleyicide değiştirin
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} bir arşiv ve değişmeden kalır: projeyi proje dosyası olarak kaydedin (save_project --path <file>.oec) veya arşivi dönüştürün (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} bir arşiv: projeyi proje dosyası olarak kaydetmek için bir yol belirtin

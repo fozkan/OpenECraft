@@ -1,10 +1,8 @@
 # English<TAB>Română – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(doar serverul MCP)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	O îmbinare, un rebase sau un cherry-pick este în curs: anulați-l mai întâi (git merge --abort, git rebase --abort sau git cherry-pick --abort), apoi rulați resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Un nume folosit: refuse (implicit, nu se importă nimic) sau rename (următorul nume liber, Nume (2))
 A name is given to the copy of one project only	Un nume se dă doar copiei unui singur proiect
 A save of the project was stopped: the next open finishes it, check the files after that	O salvare a proiectului a fost întreruptă: următoarea deschidere o termină, verificați fișierele după aceea
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	O îmbinare squash, un revert sau fișiere încă neîmbinate sunt în curs: anulați-le mai întâi (git reset --merge sau git revert --abort), apoi rulați resolve_client_clash
 A template needs a name	Un șablon are nevoie de un nume
 Access token for changes	Token de acces pentru modificări
 Access token of a Vault session or an Autodesk account instead of user and password	Tokenul de acces al unei sesiuni Vault sau al unui cont Autodesk în locul utilizatorului și parolei
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Serverul de piese nu are încă o bibliotecă de formulare
 The project has no file yet: pass a path	Proiectul nu are încă un fișier: indicați o cale
 The project has no title blocks, report schemes or plot frames of its own	Proiectul nu are cartușe, scheme de rapoarte sau chenare proprii
-The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project server has no project {} for this user	Serverul de proiecte nu are niciun proiect {} pentru acest utilizator
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depozitul este superficial, deci obiectele trimise nu pot fi deosebite: preluați mai întâi istoricul (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Starea simulării în curs: dispozitive cu tensiune, curent și putere, potențiale și schimbările de stare de până acum
 The table a pane of a plugin shows of the open project (the panes: plugins)	Tabelul pe care un panou al unui plugin îl arată despre proiectul deschis (panourile: plugins)
 The value; empty removes the value of the level	Valoarea; goală elimină valoarea nivelului
 This command needs a project: --project <file>	Această comandă necesită un proiect: --project <fișier>
-This computer keeps no record of its working copies	Acest calculator nu ține evidența copiilor sale de lucru
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Acest proiect este de dinainte ca dimensiunile textelor să fie înălțimi ale majusculelor (ISO 3098): textele sale se tipăresc cu aproximativ 11 % mai mari. upgrade_text_heights --mode scale păstrează înălțimea lor tipărită, scale_round o rotunjește la 0,1 mm, keep lasă numerele
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Scurtează istoricul tuturor articolelor de pe serverul de articole, elimină fișierele care nu mai sunt folosite și compactează baza de date (doar administratori)
 Unknown command: {}. Run openecraft-cli help for a list.	Comandă necunoscută: {}. Rulați openecraft-cli help pentru o listă.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (implicit) sau eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad sau freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad sau exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach are nevoie de adresa și tokenul editorului (setările asistentului IA): --attach <url> --token <token> sau OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN
-on page {}	pe pagina {}
 on_error is stop or continue, not {}	on_error este stop sau continue, nu {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nTransmite mesajele serverului MCP al editorului în execuție (adresa și tokenul în setările asistentului său IA, de asemenea OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN): agentul lucrează la proiectul deschis în editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nAfișează versiunea liniei de comandă (și --version sau -V)\n
-section {}	secțiunea {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo și redo funcționează doar într-o sesiune MCP: linia de comandă redeschide proiectul pentru fiecare comandă
 user or group	user sau group
 user, workstation or company	user, workstation sau company
-wire {} on page {}	conductorul {} pe pagina {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} este un proiect partajat: linia de comandă nu trimite modificări la serverul de proiecte, nimic nu a fost modificat. Modificați-l în editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} este o arhivă și rămâne neschimbată: salvați proiectul ca fișier de proiect (save_project --path <file>.oec) sau convertiți arhiva (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} este o arhivă: indicați o cale pentru a salva proiectul ca fișier de proiect

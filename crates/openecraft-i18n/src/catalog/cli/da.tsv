@@ -1,10 +1,8 @@
 # English<TAB>Dansk – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(kun MCP-server)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En fletning, rebase eller cherry-pick er i gang: afbryd den først (git merge --abort, git rebase --abort eller git cherry-pick --abort), og kør derefter resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Et navn i brug: refuse (standard, intet importeres) eller rename (det næste ledige navn, Navn (2))
 A name is given to the copy of one project only	Et navn gives kun til kopien af ét projekt
 A save of the project was stopped: the next open finishes it, check the files after that	En gemning af projektet blev afbrudt: næste åbning fuldfører den, kontrollér filerne derefter
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	En squash-fletning, en revert eller endnu ikke flettede filer er i gang: fortryd det først (git reset --merge eller git revert --abort), og kør derefter resolve_client_clash
 A template needs a name	En skabelon skal have et navn
 Access token for changes	Adgangstoken til ændringer
 Access token of a Vault session or an Autodesk account instead of user and password	Adgangstoken for en Vault-session eller en Autodesk-konto i stedet for bruger og adgangskode
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Komponentserveren har endnu intet formularbibliotek
 The project has no file yet: pass a path	Projektet har endnu ingen fil: Angiv en sti
 The project has no title blocks, report schemes or plot frames of its own	Projektet har ingen egne tegningshoveder, rapportskemaer eller tegningsrammer
-The project is not a project folder or split project	Projektet er hverken en projektmappe eller et opdelt projekt
 The project server has no project {} for this user	Projektserveren har intet projekt {} til denne bruger
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depotet er overfladisk, så de pushede objekter kan ikke afgøres: hent først dets historik (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Tilstanden for den kørende simulering: enheder med spænding, strøm og effekt, potentialer og de hidtidige tilstandsskift
 The table a pane of a plugin shows of the open project (the panes: plugins)	Tabellen, som et panel i et plugin viser for det åbne projekt (panelerne: plugins)
 The value; empty removes the value of the level	Værdien; tom fjerner niveauets værdi
 This command needs a project: --project <file>	Denne kommando kræver et projekt: --project <fil>
-This computer keeps no record of its working copies	Denne computer fører intet register over sine arbejdskopier
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Dette projekt er fra før tekststørrelser var versalhøjder (ISO 3098): dets tekster udskrives ca. 11 % større. upgrade_text_heights --mode scale beholder deres udskrevne højde, scale_round afrunder den til 0,1 mm, keep lader tallene stå
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Afkorter historikken for alle artikler på artikelserveren, fjerner filer, som ikke længere bruges, og komprimerer databasen (kun administratorer)
 Unknown command: {}. Run openecraft-cli help for a list.	Ukendt kommando: {}. Kør openecraft-cli help for at få en liste.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (standard) eller eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad eller freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad eller exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach kræver editorens adresse og token (AI-assistentens indstillinger): --attach <url> --token <token> eller OPENECRAFT_EDITOR_URL og OPENECRAFT_EDITOR_TOKEN
-on page {}	på side {}
 on_error is stop or continue, not {}	on_error er stop eller continue, ikke {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nVideresender meddelelserne til MCP-serveren i den kørende editor (adresse og token i dens AI-assistents indstillinger, også OPENECRAFT_EDITOR_URL og OPENECRAFT_EDITOR_TOKEN): agenten arbejder på projektet, der er åbent i editoren.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nViser kommandolinjens version (også --version eller -V)\n
-section {}	afsnit {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo og redo virker kun i en MCP-session: kommandolinjen åbner projektet på ny for hver kommando
 user or group	user eller group
 user, workstation or company	user, workstation eller company
-wire {} on page {}	ledning {} på side {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} er et delt projekt: kommandolinjen sender ikke ændringer til projektserveren, intet blev ændret. Ret det i editoren
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} er et arkiv og forbliver uændret: gem projektet som projektfil (save_project --path <file>.oec), eller konvertér arkivet (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} er et arkiv: angiv en sti for at gemme projektet som projektfil

@@ -236,12 +236,17 @@ pub fn write_workflow(dir: &Path, entry: &str) -> Result<WorkflowState, String> 
     }
 }
 
+/// Whether the merge driver is registered in the repository of `dir` as `program`, with long paths.
+pub(crate) fn has_driver(dir: &Path, program: &Program) -> Result<bool, String> {
+    let settings = own_settings(dir)?;
+    // The last value counts.
+    Ok(program.settings().iter().all(|(key, value)| settings.iter().rev().find(|(own, _)| own == key).is_some_and(|(_, own)| own == value)))
+}
+
 /// Whether the repository of `dir` has what [`set_up`] registers: the settings for `program`, and hooks that call it,
 /// also those of the user.
 pub fn is_set_up(dir: &Path, program: &Program) -> Result<bool, String> {
-    let settings = own_settings(dir)?;
-    // The last value counts.
-    if !program.settings().iter().all(|(key, value)| settings.iter().rev().find(|(own, _)| own == key).is_some_and(|(_, own)| own == value)) {
+    if !has_driver(dir, program)? {
         return Ok(false);
     }
     for kind in [POST_MERGE, PRE_COMMIT] {

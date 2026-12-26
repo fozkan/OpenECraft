@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Рівню, сортува�
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Межа оцінки засліплення лежить між 10 і 40; 0 бере значення призначення
 A list of devices outside the pages shows a tag other than the name of its device	Список пристроїв поза сторінками показує позначення, відмінне від імені свого пристрою
 A luminaire turns in steps of 90°	Світильник повертається кроками по 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Триває злиття, rebase або cherry-pick: спершу перервіть його (git merge --abort, git rebase --abort або git cherry-pick --abort), потім виконайте resolve_client_clash
 A name expected at the end of the program	У кінці програми очікується ім’я
 A name expected instead of {}	Замість {} очікується ім’я
 A page named {} already exists	Сторінка з назвою {} вже існує
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Номер розділу складається з літер і цифр і не починається з 0
 A section number must not be empty or contain a dot	Номер розділу не може бути порожнім або містити крапку
 A segment of the operation journal cannot be read and stays: {}	Сегмент журналу операцій не вдається прочитати, його збережено: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Триває squash-злиття, revert або є ще не злиті файли: спершу скасуйте це (git reset --merge або git revert --abort), потім виконайте resolve_client_clash
 A task area is at least 100 mm wide and deep	Зона зорової задачі має ширину та глибину щонайменше 100 mm
 A task area lies between the floor and the ceiling at {} mm	Зона зорової задачі лежить між підлогою та стелею на висоті {} mm
 A text of {} is closer than {} mm to a text of {}	Текст {} розташований ближче {} мм до тексту {}
@@ -2354,6 +2356,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Визначення звіту {} походить зі стандарту {}: щоб змінити визначення проєкту, вилучіть його зі стандарту або приберіть стандарт зі списку
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Схема звіту {} походить зі стандарту {}: щоб змінити схему проєкту, вилучіть її зі стандарту або приберіть стандарт зі списку
 The report step {} gave a row with {} values for {} columns	Крок звіту {} повернув рядок, де значень: {}, а стовпців: {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Репозиторій неглибокий, тож надіслані об'єкти не розпізнати: спершу завантажте історію (git fetch --unshallow)
 The representation type {} is not active in this project	Тип подання {} не активний у цьому проєкті
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Потрібна освітленість не може бути від’ємною, рівномірність лежить між 0 і 1
 The result of a format needs at least one part	Результату формату потрібна принаймні одна частина
@@ -2397,6 +2400,7 @@ Thermistor PTC	Термістор PTC
 Thermometer / pyrometer	Термометр / пірометр
 This computer has no ID in the project	Цей комп'ютер не має ID у проєкті
 This computer is registered in the client table of neither side	Цей комп'ютер не зареєстровано в таблиці клієнтів жодної зі сторін
+This computer keeps no record of its working copies	Цей комп'ютер не веде запису своїх робочих копій
 This format needs a page	Цей формат потребує сторінки
 This is subproject {} of {}	Це підпроєкт {} проєкту {}
 This project is not a subproject	Цей проєкт не є підпроєктом
@@ -2696,6 +2700,7 @@ not in the panel layout	немає в компонуванні шафи
 not in the same line-up or room	не в одному ряду чи приміщенні
 not reached	не досягнуто
 not routed: {}	не прокладено: {}
+on page {}	на сторінці {}
 on the door	на дверях
 on the left	ліворуч
 on the right	праворуч
@@ -2714,6 +2719,7 @@ rerouted (frozen route no longer possible)	прокладено заново (з
 resolved	вирішено
 return	злив
 routed	прокладено
+section {}	розділ {}
 shield clamp ({} mm away)	затискач екрана ({} мм від нього)
 silver	срібний
 starts with	починається з
@@ -2727,6 +2733,7 @@ used: colour of the wire or core	зайнятий: колір проводу а�
 via cable ducts	через кабельні канали
 violet	фіолетовий
 white	білий
+wire {} on page {}	провід {} на сторінці {}
 working	робоча
 yellow	жовтий
 {} % on half of the working plane	{} % на половині робочої площини

@@ -2582,6 +2582,7 @@ not in the panel layout	패널 레이아웃에 없음
 not in the same line-up or room	같은 열 배치 또는 방에 있지 않음
 not reached	도달하지 못함
 not routed: {}	배선 경로 지정 안 됨: {}
+on page {}	페이지 {}에서
 on the door	도어 위
 on the left	왼쪽
 on the right	오른쪽
@@ -2600,6 +2601,7 @@ rerouted (frozen route no longer possible)	경로 재지정됨(고정된 경로�
 resolved	해결됨
 return	리턴
 routed	배선 경로 지정됨
+section {}	구역 {}
 shield clamp ({} mm away)	차폐 클램프({} mm 떨어짐)
 silver	은색
 starts with	시작 문자
@@ -2613,6 +2615,7 @@ used: colour of the wire or core	사용: 전선 또는 심선 색상
 via cable ducts	케이블 덕트 경유
 violet	보라
 white	흰색
+wire {} on page {}	페이지 {1}의 전선 {0}
 working	작동
 yellow	노랑
 {} % on half of the working plane	작업면의 절반에서 {} %

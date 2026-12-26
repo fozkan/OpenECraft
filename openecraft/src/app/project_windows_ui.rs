@@ -62,8 +62,8 @@ impl App {
     /// The projects with unsaved changes, the one in front first; with `all` the parked
     /// ones too (closing the application), else only the one in front.
     pub(super) fn unsaved_projects(&self, all: bool) -> Vec<u32> {
-        let front = self.session.dirty().then_some(self.current);
-        let parked = self.parked.iter().filter(|p| all && p.session.dirty()).map(|p| p.project);
+        let front = self.session.leaves_unsaved().then_some(self.current);
+        let parked = self.parked.iter().filter(|p| all && p.session.leaves_unsaved()).map(|p| p.project);
         front.into_iter().chain(parked).collect()
     }
 
@@ -107,7 +107,7 @@ impl App {
         }
         for n in orphans {
             self.activate(MAIN);
-            let dirty = self.session_of(n).is_some_and(|s| s.dirty());
+            let dirty = self.session_of(n).is_some_and(|s| s.leaves_unsaved());
             if dirty {
                 let name = self.project_label(n);
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));

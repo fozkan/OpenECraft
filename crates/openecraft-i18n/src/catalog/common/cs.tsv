@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	Plugin výpočtu osvětle
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
 The project is in no commit yet	Projekt zatím není v žádném commitu
+The project is not a project folder or split project	Projekt není ani složka projektu, ani dělený projekt
 The project name is empty	Název projektu je prázdný
 The project was renamed or moved since the last commit, which has it as {}	Projekt byl od posledního commitu přejmenován nebo přesunut, tam je veden jako {}
 The reference drawing {} has no linked file	Referenční výkres {} nemá propojený soubor

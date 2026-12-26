@@ -149,7 +149,7 @@ in: its branch, how many commits it is ahead of and behind its upstream branch (
 under way, and the changes since the last commit by page and object instead of files. A click on an object goes to it,
 a click on its changed properties shows the old and the new values in the Compare pane, and *Compare with the last commit*
 shows all of them there. The pane reads the state again after every write of the folder, when the editor gets the
-focus and with *Refresh*. Reading changes nothing. Pull and push with git itself.
+focus and with *Refresh*. Reading changes nothing.
 
 *Page pictures* in the pane compares two commits or branches: choose or type the two revisions under *Before* and *After*
 and click *Compare*. The list names the pages that look different, also through a change of a device or a title block, and
@@ -173,9 +173,25 @@ what you change then is left for the next commit. *Cancel* stops a hook that doe
 yet, the pane asks for them and keeps them in the settings of this repository. During a merge or rebase, and without a
 branch, the pane commits nothing and says why. Nothing is sent.
 
+*Fetch*, *Pull* and *Push* in the pane (or *Pull and push* beside *Git*) exchange the commits of the branch with its remote.
+*Fetch* changes no file: afterwards the pane tells how far the branch is behind. *Pull* merges the commits of the upstream
+branch and never rebases; commit your own changes first, as a pull with changes not committed is refused. When both sides
+have commits, the pane checks them first as `merge_check` does and shows what both changed: go on with *Merge all the same*
+or leave everything as it is with *Cancel*. When two working copies use one client number, *Give this working copy a new
+number* puts that right; commit it, then pull again. Go on working during a pull: your edits are made again on the files that
+came in. *Push* never replaces commits of others: when the remote has some that you lack, the pane offers the pull. The first
+push of a branch sets its upstream branch, and with several remotes you choose one. git signs in as it does elsewhere on
+this computer (a credential helper, an SSH agent); nothing asks in a terminal, and *Cancel* ends a server that does not answer.
+
+A merge with conflicts stays under way: the pane lists the files, which keep the side of your branch for now, and your edits
+are kept but not written to the files. *Take the merge back* puts the files and the branch back as they were; or finish the
+merge with git, and your edits go with the next commit. A merge started outside the window holds nothing back. A split project is pulled the same way; when another program has the project folder open, pull there.
+A pull that changes files of another project open in the editor is refused: close that project first.
+
 The pane uses the git installed on the computer and says so when there is none. The settings and hooks of a repository can
 name programs, and a folder from someone else can bring them along. The pane runs none of them before you allow it: it
 lists them before the set-up and a commit, and instead of the state where git would need one to read the changes (a filter).
+A remote in a folder, also a shared one, is listed too: git runs its hooks on your computer.
 *Allow these programs* is remembered on this computer for this repository, and you are asked again when they change.
 The same state for scripts and AI agents: `git_status`
 ([command line](../command-line.md)).

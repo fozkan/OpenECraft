@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasın
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project is in no commit yet	Proje henüz hiçbir commit içinde değil
+The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The project name is empty	Proje adı boş
 The project was renamed or moved since the last commit, which has it as {}	Proje son commit'ten sonra yeniden adlandırıldı veya taşındı, orada {} olarak yer alıyor
 The reference drawing {} has no linked file	{} referans çiziminin ilişkilendirilmiş dosyası yok

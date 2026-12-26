@@ -337,14 +337,11 @@ csv (default) or eplan_xml	csv (既定) または eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp、pdm、plm、ecad、mcad、procurement, wiring_machine, kicad または freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp、pdm、plm、ecad、mcad、procurement、wiring_machine, kicad, freecad または exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach にはエディターのアドレスとトークンが必要です (AI アシスタントの設定): --attach <url> --token <token> または OPENECRAFT_EDITOR_URL と OPENECRAFT_EDITOR_TOKEN
-on page {}	ページ {} 上
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nメッセージを実行中のエディターの MCP サーバーに転送します (アドレスとトークンはその AI アシスタントの設定にあり、OPENECRAFT_EDITOR_URL と OPENECRAFT_EDITOR_TOKEN も使用可): エージェントはエディターで開いているプロジェクトで作業します。\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nコマンドラインのバージョンを表示します (--version または -V でも可)\n
-section {}	セクション {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo と redo は MCP セッションでのみ機能します: コマンドラインはコマンドごとにプロジェクトを開き直します
 user or group	user または group
 user, workstation or company	user、workstation または company
-wire {} on page {}	ページ {1} 上の電線 {0}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} は共有プロジェクトです: コマンドラインは変更をプロジェクトサーバーに送信しません。何も変更されていません。エディターで変更してください
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} はアーカイブのため変更されません: プロジェクトをプロジェクトファイルとして保存する (save_project --path <file>.oec) か、アーカイブを変換してください (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} はアーカイブです: プロジェクトをプロジェクトファイルとして保存するにはパスを指定してください

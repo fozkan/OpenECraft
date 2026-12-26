@@ -449,6 +449,49 @@ fn a_save_beside_the_window_finds_the_files_another_program_changed() {
     }
 }
 
+/// A merge of git waits for the fold and the save beside the window. None starts during it, nor after it before the
+/// files git changed are read.
+#[test]
+fn a_merge_of_git_and_the_folds_beside_the_window_never_write_at_once() {
+    let (gated, mut s) = gated();
+    let files: Fs = gated.fs.clone();
+    gated.set(|g| g.pass = Some(1));
+    rename_page(&mut s, 0, "First");
+    assert!(gated.stopped(&s) && s.save_beside());
+    let opener = std::thread::spawn({
+        let gated = gated.clone();
+        move || {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            gated.open();
+        }
+    });
+    let hold = s.hold_for_merge().unwrap();
+    opener.join().unwrap();
+    assert!(!s.is_folding() && read(&files).pages[0].name == "First", "both are over");
+
+    let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[1].id));
+    let old = String::from_utf8(files.read(&theirs).unwrap()).unwrap();
+    let merged = old.replace(&format!("\"{}\"", s.prj.pages[1].name), "\"Theirs\"");
+    assert_ne!(merged, old);
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[1].description = "Ours".into());
+    assert!(!s.save_beside() && !s.is_folding());
+    files.write(&theirs, merged.as_bytes()).unwrap();
+    drop(hold);
+    assert!(!s.save_beside());
+    s.commit(true);
+    assert!(!s.is_folding());
+    assert_eq!(files.read(&theirs).unwrap(), merged.as_bytes(), "not written before it is read");
+
+    s.serve_clients(true);
+    s.finish_fold();
+    let both = |p: &Project| (p.pages[1].name.clone(), p.pages[1].description.clone());
+    assert_eq!((both(&read(&files)), s.dirty()), (("Theirs".to_string(), "Ours".to_string()), false));
+    assert_eq!(both(&s.prj), both(&read(&files)));
+    rename_page(&mut s, 0, "Next");
+    s.finish_fold();
+    assert_eq!(names(&read(&files)), ["Next", "Theirs"], "beside the window again");
+}
+
 /// The files of another program are read in with nothing open: a Save over them ends the open edit
 /// first, so that none of the changes made here counts as written without being so.
 #[test]

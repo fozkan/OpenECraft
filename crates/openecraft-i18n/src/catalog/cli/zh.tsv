@@ -337,14 +337,11 @@ csv (default) or eplan_xml	csv（默认）或 eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad 或 freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad 或 exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach 需要编辑器的地址和令牌（AI 助手设置）：--attach <url> --token <token> 或 OPENECRAFT_EDITOR_URL 和 OPENECRAFT_EDITOR_TOKEN
-on page {}	在页 {} 上
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\n将消息转发给正在运行的编辑器的 MCP 服务器（地址和令牌在其 AI 助手设置中，也可用 OPENECRAFT_EDITOR_URL 和 OPENECRAFT_EDITOR_TOKEN）：智能体处理编辑器中打开的项目。\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\n显示命令行的版本（也可用 --version 或 -V）\n
-section {}	分节 {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo 和 redo 仅在 MCP 会话中有效：命令行会为每个命令重新打开项目
 user or group	user 或 group
 user, workstation or company	user、workstation 或 company
-wire {} on page {}	页 {1} 上的导线 {0}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} 是共享项目：命令行不会将更改发送到项目服务器，未作任何更改。请在编辑器中更改
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} 是归档文件，保持不变：请将项目另存为项目文件 (save_project --path <file>.oec) 或转换归档 (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} 是归档文件：请指定路径以将项目另存为项目文件

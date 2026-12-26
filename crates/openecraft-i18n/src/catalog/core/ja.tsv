@@ -2601,6 +2601,7 @@ not in the panel layout	盤レイアウトにありません
 not in the same line-up or room	同じ列盤または部屋にありません
 not reached	未達
 not routed: {}	未配線: {}
+on page {}	ページ {} 上
 on the door	扉上
 on the left	左
 on the right	右
@@ -2619,6 +2620,7 @@ rerouted (frozen route no longer possible)	再配線 (固定されたルート�
 resolved	解決済み
 return	戻り
 routed	配線済み
+section {}	セクション {}
 shield clamp ({} mm away)	シールドクランプ ({} mm 先)
 silver	銀
 starts with	で始まる
@@ -2632,6 +2634,7 @@ used: colour of the wire or core	使用中: 電線または心線の色
 via cable ducts	配線ダクト経由
 violet	紫
 white	白
+wire {} on page {}	ページ {1} 上の電線 {0}
 working	作動
 yellow	黄
 {} % on half of the working plane	作業面の半分で {} %

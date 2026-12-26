@@ -1,6 +1,7 @@
 //! The commit of the Git pane: a message proposed from the changes, the files ticked beside the project, the questions
 //! before it and what became of it. `openecraft_git::commit` makes it, in a job beside the window.
 
+use super::sync::SyncUi;
 use super::{ask, place, Found, GitOut, GitUi, Line, Session, State};
 use crate::app::compare_ui::record_title;
 use egui::RichText;
@@ -211,7 +212,7 @@ impl GitUi {
         (self.commit.question, self.commit.result) = (None, None);
         // A job rewrites the files a commit would take.
         if session.files_held() {
-            self.commit.result = Some(Err(tr("The project folder is being reorganised").into()));
+            self.commit.result = Some(Err(session.held_text().into()));
             return;
         }
         // The edits of the last seconds are to be in the files first; the program that hosts the folder writes them.
@@ -266,8 +267,8 @@ impl GitUi {
 }
 
 /// The commits of projects that were open before: each that runs with its cancel, and word of one that failed.
-pub(super) fn elsewhere(commits: &mut BTreeMap<PathBuf, CommitUi>, ui: &mut egui::Ui, out: &mut GitOut) {
-    for (file, commit) in commits {
+pub(super) fn elsewhere(left: &mut BTreeMap<PathBuf, (CommitUi, SyncUi)>, ui: &mut egui::Ui, out: &mut GitOut) {
+    for (file, (commit, _)) in left {
         if commit.finish() && !matches!(commit.result, Some(Ok(_))) {
             out.error = Some(not_committed(file));
         }
@@ -349,7 +350,7 @@ pub(super) fn part(found: &Found, st: &mut CommitUi, ui: &mut egui::Ui) -> Optio
 }
 
 /// What git or a hook said, on the lines it wrote.
-fn said(text: &str, ui: &mut egui::Ui) {
+pub(super) fn said(text: &str, ui: &mut egui::Ui) {
     egui::ScrollArea::vertical().id_salt("git_said").max_height(160.0).show(ui, |ui| ui.label(RichText::new(text).monospace()));
 }
 

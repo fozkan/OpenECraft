@@ -1,10 +1,8 @@
 # English<TAB>Nederlands – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(alleen MCP-server)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Er is een merge, rebase of cherry-pick bezig: breek die eerst af (git merge --abort, git rebase --abort of git cherry-pick --abort) en voer dan resolve_client_clash uit
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Een bezette naam: refuse (standaard, er wordt niets geïmporteerd) of rename (de volgende vrije naam, Naam (2))
 A name is given to the copy of one project only	Een naam wordt alleen aan de kopie van één project gegeven
 A save of the project was stopped: the next open finishes it, check the files after that	Een opslag van het project is afgebroken: de volgende keer openen maakt hem af, controleer de bestanden daarna
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Er is een squash-merge, een revert of nog niet gemergede bestanden bezig: maak dat eerst ongedaan (git reset --merge of git revert --abort) en voer dan resolve_client_clash uit
 A template needs a name	Een sjabloon heeft een naam nodig
 Access token for changes	Toegangstoken voor wijzigingen
 Access token of a Vault session or an Autodesk account instead of user and password	Toegangstoken van een Vault-sessie of een Autodesk-account in plaats van gebruiker en wachtwoord
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	De onderdelenserver heeft nog geen formulierbibliotheek
 The project has no file yet: pass a path	Het project heeft nog geen bestand: geef een pad op
 The project has no title blocks, report schemes or plot frames of its own	Het project heeft geen eigen titelblokken, rapportschema's of plotkaders
-The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The project server has no project {} for this user	De projectserver heeft geen project {} voor deze gebruiker
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	De repository is ondiep, dus de gepushte objecten zijn niet te herkennen: haal eerst de geschiedenis op (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	De toestand van de lopende simulatie: apparaten met spanning, stroom en vermogen, potentialen en de toestandswisselingen tot nu toe
 The table a pane of a plugin shows of the open project (the panes: plugins)	De tabel die een paneel van een plug-in van het geopende project toont (de panelen: plugins)
 The value; empty removes the value of the level	De waarde; leeg verwijdert de waarde van het niveau
 This command needs a project: --project <file>	Deze opdracht heeft een project nodig: --project <bestand>
-This computer keeps no record of its working copies	Deze computer houdt geen register van zijn werkkopieën bij
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Dit project is van voordat tekstgrootten hoogten van de hoofdletters waren (ISO 3098): de teksten worden ongeveer 11 % groter afgedrukt. upgrade_text_heights --mode scale behoudt de afgedrukte hoogte, scale_round rondt die af op 0,1 mm, keep laat de getallen staan
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Kort de geschiedenis van alle artikelen op de artikelserver in, verwijdert bestanden die niet meer worden gebruikt en comprimeert de database (alleen beheerders)
 Unknown command: {}. Run openecraft-cli help for a list.	Onbekende opdracht: {}. Voer openecraft-cli help uit voor een lijst.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (standaard) of eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad of freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad of exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach heeft het adres en het token van de editor nodig (instellingen van de AI-assistent): --attach <url> --token <token> of OPENECRAFT_EDITOR_URL en OPENECRAFT_EDITOR_TOKEN
-on page {}	op pagina {}
 on_error is stop or continue, not {}	on_error is stop of continue, niet {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nGeeft de berichten door aan de MCP-server van de draaiende editor (adres en token in de instellingen van zijn AI-assistent, ook OPENECRAFT_EDITOR_URL en OPENECRAFT_EDITOR_TOKEN): de agent werkt aan het in de editor geopende project.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nToont de versie van de opdrachtregel (ook --version of -V)\n
-section {}	sectie {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo en redo werken alleen in een MCP-sessie: de opdrachtregel opent het project voor elke opdracht opnieuw
 user or group	user of group
 user, workstation or company	user, workstation of company
-wire {} on page {}	draad {} op pagina {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} is een gedeeld project: de opdrachtregel stuurt geen wijzigingen naar de projectserver, er is niets gewijzigd. Wijzig het in de editor
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} is een archief en blijft ongewijzigd: sla het project op als projectbestand (save_project --path <file>.oec) of converteer het archief (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} is een archief: geef een pad op om het project als projectbestand op te slaan

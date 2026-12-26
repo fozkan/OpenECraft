@@ -91,7 +91,7 @@ ID = client × 2⁴⁷ + counter      (16-bit client number in the high bits, 47
   resolve took. The merge then succeeds; it must be a merge, since a rebase replays the commits
   from before the renumbering. The merge driver cannot renumber a whole project from one file: it fails on the
   client file and names the command (`merge::client_clash`), and a client file git merged as text names it on
-  opening (`merge::client_conflict`). The editor's Git pane does not offer it yet (3.29 PR 5) and leaves the step to the command line.
+  opening (`merge::client_conflict`). The editor's Git pane offers the step before a pull that merges.
 - **Server:** each user, device, agent or branch that joins a project gets the lowest unused client number of the
   project's client table and keeps it. It can then create objects offline without ever colliding with another
   client. This replaces today's project server, which reserves a block of 1,000,000 counters per session.

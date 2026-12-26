@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Un livello, un ordinamento 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Un limite dell'indice di abbagliamento è compreso tra 10 e 40; 0 prende quello dell'uso
 A list of devices outside the pages shows a tag other than the name of its device	Un elenco di dispositivi fuori dalle pagine mostra una sigla diversa dal nome del suo dispositivo
 A luminaire turns in steps of 90°	Un apparecchio di illuminazione ruota a passi di 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	È in corso un merge, un rebase o un cherry-pick: interromperlo prima (git merge --abort, git rebase --abort o git cherry-pick --abort), poi eseguire resolve_client_clash
 A name expected at the end of the program	È atteso un nome alla fine del programma
 A name expected instead of {}	È atteso un nome al posto di {}
 A page named {} already exists	Esiste già una pagina denominata {}
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Un numero di sezione è composto da lettere e cifre e non inizia con 0
 A section number must not be empty or contain a dot	Un numero di sezione non può essere vuoto né contenere un punto
 A segment of the operation journal cannot be read and stays: {}	Un segmento del giornale delle operazioni non può essere letto e viene mantenuto: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Sono in corso un merge squash, un revert o file non ancora uniti: annullarli prima (git reset --merge o git revert --abort), poi eseguire resolve_client_clash
 A task area is at least 100 mm wide and deep	Un'area del compito visivo è larga e profonda almeno 100 mm
 A task area lies between the floor and the ceiling at {} mm	Un'area del compito visivo si trova tra il pavimento e il soffitto a {} mm
 A text of {} is closer than {} mm to a text of {}	Un testo di {} è a meno di {} mm da un testo di {}
@@ -2358,6 +2360,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La definizione di report {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Lo schema di report {} viene dalla norma {}: per modificare quello del progetto, rimuovilo dalla norma o togli la norma dall'elenco
 The report step {} gave a row with {} values for {} columns	Il passo di report {} ha dato una riga con {} valori per {} colonne
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Il repository è superficiale, quindi gli oggetti inviati non si possono riconoscere: recuperarne prima la cronologia (git fetch --unshallow)
 The representation type {} is not active in this project	Il tipo di rappresentazione {} non è attivo in questo progetto
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	L'illuminamento richiesto non può essere negativo, l'uniformità è compresa tra 0 e 1
 The result of a format needs at least one part	Il risultato di un formato richiede almeno una parte
@@ -2401,6 +2404,7 @@ Thermistor PTC	Termistore PTC
 Thermometer / pyrometer	Termometro / pirometro
 This computer has no ID in the project	Questo computer non ha un ID nel progetto
 This computer is registered in the client table of neither side	Questo computer non è registrato nella tabella dei client di nessuno dei due lati
+This computer keeps no record of its working copies	Questo computer non tiene un registro delle sue copie di lavoro
 This format needs a page	Questo formato richiede una pagina
 This is subproject {} of {}	Questo è il sottoprogetto {} di {}
 This project is not a subproject	Questo progetto non è un sottoprogetto
@@ -2700,6 +2704,7 @@ not in the panel layout	non nel layout quadro
 not in the same line-up or room	non nello stesso affiancamento né nello stesso locale
 not reached	non raggiunto
 not routed: {}	non instradato: {}
+on page {}	nella pagina {}
 on the door	sulla porta
 on the left	a sinistra
 on the right	a destra
@@ -2718,6 +2723,7 @@ rerouted (frozen route no longer possible)	reinstradato (percorso congelato non 
 resolved	risolto
 return	ritorno
 routed	instradato
+section {}	sezione {}
 shield clamp ({} mm away)	fascetta di schermatura (a {} mm)
 silver	argento
 starts with	inizia con
@@ -2731,6 +2737,7 @@ used: colour of the wire or core	usato: colore del filo o conduttore
 via cable ducts	tramite canaline
 violet	viola
 white	bianco
+wire {} on page {}	conduttore {} nella pagina {}
 working	lavoro
 yellow	giallo
 {} % on half of the working plane	{} % su metà del piano di lavoro

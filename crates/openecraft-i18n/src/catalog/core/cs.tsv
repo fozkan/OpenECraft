@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Úroveň, řazení a vstup 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Mezní hodnota hodnocení oslnění leží mezi 10 a 40; 0 převezme hodnotu využití
 A list of devices outside the pages shows a tag other than the name of its device	Seznam přístrojů mimo stránky zobrazuje jiné označení než název svého přístroje
 A luminaire turns in steps of 90°	Svítidlo se otáčí po krocích 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Probíhá sloučení, rebase nebo cherry-pick: nejprve jej přerušte (git merge --abort, git rebase --abort nebo git cherry-pick --abort), pak spusťte resolve_client_clash
 A name expected at the end of the program	Na konci programu se očekává název
 A name expected instead of {}	Místo {} se očekává název
 A page named {} already exists	Stránka s názvem {} již existuje
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
 A section number must not be empty or contain a dot	Číslo oddílu nesmí být prázdné ani obsahovat tečku
 A segment of the operation journal cannot be read and stays: {}	Segment deníku operací nelze přečíst a zůstává zachován: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Probíhá sloučení squash, revert nebo jsou soubory ještě nesloučené: nejprve to vraťte (git reset --merge nebo git revert --abort), pak spusťte resolve_client_clash
 A task area is at least 100 mm wide and deep	Oblast zrakového úkolu je široká a hluboká alespoň 100 mm
 A task area lies between the floor and the ceiling at {} mm	Oblast zrakového úkolu leží mezi podlahou a stropem ve výšce {} mm
 A text of {} is closer than {} mm to a text of {}	Text prvku {} je blíže než {} mm k textu prvku {}
@@ -2356,6 +2358,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definice výkazu {} pochází z normy {}: chcete-li změnit definici projektu, odeberte ji z normy nebo odeberte normu ze seznamu
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schéma výkazu {} pochází z normy {}: chcete-li změnit schéma projektu, odeberte je z normy nebo odeberte normu ze seznamu
 The report step {} gave a row with {} values for {} columns	Krok výkazu {} vrátil řádek s počtem hodnot {} pro počet sloupců {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozitář je mělký, takže odeslané objekty nelze rozpoznat: nejprve stáhněte jeho historii (git fetch --unshallow)
 The representation type {} is not active in this project	Typ zobrazení {} není v tomto projektu aktivní
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Požadovaná osvětlenost nemůže být záporná, rovnoměrnost leží mezi 0 a 1
 The result of a format needs at least one part	Výsledek formátu potřebuje alespoň jednu část
@@ -2399,6 +2402,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Teploměr / pyrometr
 This computer has no ID in the project	Tento počítač nemá v projektu ID
 This computer is registered in the client table of neither side	Tento počítač není zapsán v tabulce klientů ani jedné strany
+This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
 This format needs a page	Tento formát vyžaduje stránku
 This is subproject {} of {}	Toto je podprojekt {} projektu {}
 This project is not a subproject	Tento projekt není podprojekt
@@ -2698,6 +2702,7 @@ not in the panel layout	není v rozvržení rozváděče
 not in the same line-up or room	není ve stejné řadě ani místnosti
 not reached	nedosaženo
 not routed: {}	nevedeno: {}
+on page {}	na stránce {}
 on the door	na dveřích
 on the left	vlevo
 on the right	vpravo
@@ -2716,6 +2721,7 @@ rerouted (frozen route no longer possible)	nově vedeno (zmrazená trasa již ne
 resolved	vyřešeno
 return	zpětný
 routed	vedeno
+section {}	oddíl {}
 shield clamp ({} mm away)	svorka stínění ({} mm daleko)
 silver	stříbrná
 starts with	začíná na
@@ -2729,6 +2735,7 @@ used: colour of the wire or core	obsazeno: barva vodiče nebo žíly
 via cable ducts	přes kabelové kanály
 violet	fialová
 white	bílá
+wire {} on page {}	vodič {} na stránce {}
 working	pracovní
 yellow	žlutá
 {} % on half of the working plane	{} % na polovině pracovní roviny

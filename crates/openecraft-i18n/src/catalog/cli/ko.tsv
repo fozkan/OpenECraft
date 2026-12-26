@@ -337,14 +337,11 @@ csv (default) or eplan_xml	csv(기본값) 또는 eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad 또는 freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad 또는 exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach에는 편집기의 주소와 토큰이 필요합니다(AI 어시스턴트 설정): --attach <url> --token <token> 또는 OPENECRAFT_EDITOR_URL 및 OPENECRAFT_EDITOR_TOKEN
-on page {}	페이지 {}에서
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\n실행 중인 편집기의 MCP 서버로 메시지를 전달합니다(주소와 토큰은 해당 AI 어시스턴트 설정에 있으며 OPENECRAFT_EDITOR_URL 및 OPENECRAFT_EDITOR_TOKEN도 사용 가능): 에이전트는 편집기에 열린 프로젝트에서 작업합니다.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\n명령줄의 버전을 표시합니다(--version 또는 -V도 가능)\n
-section {}	구역 {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo와 redo는 MCP 세션에서만 작동합니다: 명령줄은 명령마다 프로젝트를 새로 엽니다
 user or group	user 또는 group
 user, workstation or company	user, workstation 또는 company
-wire {} on page {}	페이지 {1}의 전선 {0}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{}은(는) 공유 프로젝트입니다: 명령줄은 변경 내용을 프로젝트 서버로 보내지 않으며, 아무것도 변경되지 않았습니다. 편집기에서 변경하세요
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{}은(는) 아카이브이므로 변경되지 않습니다: 프로젝트를 프로젝트 파일로 저장(save_project --path <file>.oec)하거나 아카이브를 변환(convert_project)하십시오
 {} is an archive: pass a path to save the project as a project file	{}은(는) 아카이브입니다: 프로젝트를 프로젝트 파일로 저장하려면 경로를 지정하십시오

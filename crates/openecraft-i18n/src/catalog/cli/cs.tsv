@@ -1,10 +1,8 @@
 # English<TAB>Čeština – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(jen server MCP)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Probíhá sloučení, rebase nebo cherry-pick: nejprve jej přerušte (git merge --abort, git rebase --abort nebo git cherry-pick --abort), pak spusťte resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Použitý název: refuse (výchozí, nic se neimportuje) nebo rename (další volný název, Název (2))
 A name is given to the copy of one project only	Název se dává pouze kopii jediného projektu
 A save of the project was stopped: the next open finishes it, check the files after that	Uložení projektu bylo přerušeno: příští otevření ho dokončí, soubory zkontrolujte potom
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Probíhá sloučení squash, revert nebo jsou soubory ještě nesloučené: nejprve to vraťte (git reset --merge nebo git revert --abort), pak spusťte resolve_client_clash
 A template needs a name	Šablona potřebuje název
 Access token for changes	Přístupový token pro změny
 Access token of a Vault session or an Autodesk account instead of user and password	Přístupový token relace Vault nebo účtu Autodesk místo uživatele a hesla
@@ -306,14 +304,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Server dílů zatím nemá knihovnu formulářů
 The project has no file yet: pass a path	Projekt zatím nemá soubor: zadejte cestu
 The project has no title blocks, report schemes or plot frames of its own	Projekt nemá vlastní razítka, schémata sestav ani rámečky
-The project is not a project folder or split project	Projekt není ani složka projektu, ani dělený projekt
 The project server has no project {} for this user	Projektový server nemá pro tohoto uživatele projekt {}
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozitář je mělký, takže odeslané objekty nelze rozpoznat: nejprve stáhněte jeho historii (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Stav běžící simulace: přístroje s napětím, proudem a výkonem, potenciály a dosavadní změny stavu
 The table a pane of a plugin shows of the open project (the panes: plugins)	Tabulka, kterou panel pluginu zobrazuje z otevřeného projektu (panely: plugins)
 The value; empty removes the value of the level	Hodnota; prázdná odstraní hodnotu úrovně
 This command needs a project: --project <file>	Tento příkaz vyžaduje projekt: --project <soubor>
-This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Tento projekt pochází z doby, kdy velikosti textů ještě nebyly výšky velkých písmen (ISO 3098): jeho texty se tisknou asi o 11 % větší. upgrade_text_heights --mode scale zachová jejich tištěnou výšku, scale_round ji zaokrouhlí na 0,1 mm, keep ponechá čísla
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Zkrátí historii všech artiklů na serveru artiklů, odstraní již nepoužívané soubory a zkomprimuje databázi (jen správci)
 Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}. Seznam zobrazí openecraft-cli help.
@@ -355,15 +350,12 @@ csv (default) or eplan_xml	csv (výchozí) nebo eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad nebo freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad nebo exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach potřebuje adresu a token editoru (nastavení asistenta AI): --attach <url> --token <token> nebo OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN
-on page {}	na stránce {}
 on_error is stop or continue, not {}	on_error je stop nebo continue, ne {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nPředává zprávy serveru MCP běžícího editoru (adresa a token v nastavení jeho asistenta AI, také OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN): agent pracuje na projektu otevřeném v editoru.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nZobrazí verzi příkazového řádku (také --version nebo -V)\n
-section {}	oddíl {}
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo a redo fungují jen v relaci MCP: příkazový řádek otevírá projekt pro každý příkaz znovu
 user or group	user nebo group
 user, workstation or company	user, workstation nebo company
-wire {} on page {}	vodič {} na stránce {}
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} je sdílený projekt: příkazový řádek neposílá změny na projektový server, nic nebylo změněno. Změňte jej v editoru
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} je archiv a zůstává beze změny: uložte projekt jako projektový soubor (save_project --path <file>.oec) nebo archiv převeďte (convert_project)
 {} is an archive: pass a path to save the project as a project file	{} je archiv: zadejte cestu pro uložení projektu jako projektového souboru

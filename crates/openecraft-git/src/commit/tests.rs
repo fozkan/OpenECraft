@@ -64,7 +64,7 @@ fn in_commit(repo: &Repo) -> Vec<String> {
 
 /// What a commit leaves behind in the folder of git.
 fn scratches(repo: &Repo) -> usize {
-    std::fs::read_dir(repo.0.join(".git")).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("openecraft-commit")).count()
+    std::fs::read_dir(repo.0.join(".git")).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("openecraft-run")).count()
 }
 
 fn hook(repo: &Repo, name: &str, script: &str) {

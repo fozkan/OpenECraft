@@ -5,17 +5,15 @@
 
 use crate::foreign::{foreign, Answers, Question};
 use crate::repo::{commit_of, files_at, git, git_command, git_path, git_status, project_paths, rev_parse};
+use crate::run::{cannot_write, Scratch};
 use crate::setup::Program;
 use crate::status::{at_head, of_project, read, save_under_way, status_with_workflow, FileChange, Status};
 use openecraft_core::fsys::display_path;
 use openecraft_core::storage::{self, file_check, snapshots, INDEX};
 use openecraft_core::store::{journal_history, layout, ProjectFolderStore};
-use openecraft_i18n::{io_error, tr, tr_fmt};
+use openecraft_i18n::{tr, tr_fmt};
 use std::collections::BTreeSet;
-use std::fs::File;
 use std::path::{Path, PathBuf};
-use std::process::Child;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 /// How often staging starts again while the files are being written, or git holds its index, and the wait between.
@@ -87,7 +85,7 @@ fn of_old_place(old: &str, path: &str) -> bool {
 
 /// Whether the settings of git (or the environment) name the author of a commit; a name git makes up from the computer
 /// does not count.
-fn has_author(dir: &Path) -> Result<bool, String> {
+pub(crate) fn has_author(dir: &Path) -> Result<bool, String> {
     for who in ["GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"] {
         if git_status(dir, &["-c", "user.useConfigOnly=true", "var", who])?.0 != 0 {
             return Ok(false);
@@ -120,7 +118,7 @@ pub fn commit(order: &Order, cancelled: &dyn Fn() -> bool) -> Result<Committed, 
         return Err(tr_fmt!("Another git command works in this repository, or one that was stopped left the file {}", display_path(&lock)));
     }
     let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
-    let work = Work { dir, top: &top, base: scratch(dir)?, cancelled };
+    let work = Work { dir, top: &top, scratch: Scratch::new(dir)?, cancelled };
     let staged = work.stage(order)?;
     check(dir, order.entry, &staged.tree)?;
     if commit_of(dir, "HEAD").ok() != staged.head {
@@ -193,38 +191,12 @@ struct Paths {
 struct Work<'a> {
     dir: &'a Path,
     top: &'a Path,
-    /// The index, in the folder of git; its input and output lie beside it.
-    base: PathBuf,
+    /// The index, with the input and output of git beside it.
+    scratch: Scratch,
     cancelled: &'a dyn Fn() -> bool,
 }
 
-/// A name for the index of a commit that no other window uses.
-fn scratch(dir: &Path) -> Result<PathBuf, String> {
-    static NEXT: AtomicU64 = AtomicU64::new(0);
-    let name = format!("openecraft-commit-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
-    let file = git_path(dir, &name)?;
-    std::path::absolute(&file).map_err(|e| cannot_write(&file, &e))
-}
-
-fn cannot_write(file: &Path, e: &std::io::Error) -> String {
-    tr_fmt!("Cannot write {}: {}", display_path(file), io_error(e))
-}
-
-impl Drop for Work<'_> {
-    fn drop(&mut self) {
-        for end in ["", ".lock", ".in", ".out", ".err"] {
-            let _ = std::fs::remove_file(self.beside(end));
-        }
-    }
-}
-
 impl Work<'_> {
-    fn beside(&self, end: &str) -> PathBuf {
-        let mut name = self.base.clone().into_os_string();
-        name.push(end);
-        name.into()
-    }
-
     /// Stages the files in the index of the commit, all of one save: again when one was under way.
     fn stage(&self, order: &Order) -> Result<Staged, String> {
         for attempt in 0..TRIES {
@@ -240,11 +212,12 @@ impl Work<'_> {
             }
             let Paths { there, mut gone } = self.paths(order, &status)?;
             // From the index of the repository, which knows the files that did not change without reading them.
-            let _ = std::fs::remove_file(&self.base);
+            let base = self.scratch.file("");
+            let _ = std::fs::remove_file(&base);
             if let Some(head) = &status.commit {
                 let index = git_path(self.dir, "index")?;
                 if index.exists() {
-                    std::fs::copy(&index, &self.base).map_err(|e| cannot_write(&self.base, &e))?;
+                    std::fs::copy(&index, &base).map_err(|e| cannot_write(&base, &e))?;
                 }
                 self.run(self.top, true, &["read-tree", "-i", "-m", head], b"")?;
             }
@@ -290,7 +263,7 @@ impl Work<'_> {
     /// Whether HEAD is the index of the commit, with what a hook added to it.
     fn is_committed(&self) -> bool {
         let mut git = git_command(self.top, &["diff-index", "--cached", "--quiet", "--no-ext-diff", "HEAD"]);
-        git.env("GIT_INDEX_FILE", &self.base).output().is_ok_and(|out| out.status.success())
+        git.env("GIT_INDEX_FILE", self.scratch.file("")).output().is_ok_and(|out| out.status.success())
     }
 
     /// Whether the files of the project are as the index of the commit has them. With no save under way before the
@@ -308,7 +281,7 @@ impl Work<'_> {
     fn settle(&self, paths: &BTreeSet<String>) -> Result<(), String> {
         // Cancel stopped the commit, not this; it has an end all the same.
         let start = Instant::now();
-        let work = Work { dir: self.dir, top: self.top, base: scratch(self.dir)?, cancelled: &|| start.elapsed() > Duration::from_secs(60) };
+        let work = Work { dir: self.dir, top: self.top, scratch: Scratch::new(self.dir)?, cancelled: &|| start.elapsed() > Duration::from_secs(60) };
         let mut last = Ok(());
         for attempt in 0..TRIES {
             if attempt > 0 {
@@ -322,73 +295,23 @@ impl Work<'_> {
         last
     }
 
-    /// Runs git in `dir`, with the index of the commit where `own`; its output, or what it said. It writes into files: a
-    /// program a hook leaves behind keeps a pipe open for ever.
+    /// Runs git in `dir`, with the index of the commit where `own`; its output, or what it said.
     fn run(&self, dir: &Path, own: bool, args: &[&str], input: &[u8]) -> Result<String, String> {
-        let [given, out, err] = [".in", ".out", ".err"].map(|end| self.beside(end));
-        std::fs::write(&given, input).map_err(|e| cannot_write(&given, &e))?;
-        let create = |file: &Path| File::create(file).map_err(|e| cannot_write(file, &e));
         let mut git = git_command(dir, args);
-        git.env("GIT_TERMINAL_PROMPT", "0").stdin(File::open(&given).map_err(|e| cannot_write(&given, &e))?).stdout(create(&out)?).stderr(create(&err)?);
         if own {
-            git.env("GIT_INDEX_FILE", &self.base);
+            git.env("GIT_INDEX_FILE", self.scratch.file(""));
         }
-        // To stop it with all it starts.
-        #[cfg(unix)]
-        std::os::unix::process::CommandExt::process_group(&mut git, 0);
-        let cannot = |e: std::io::Error| tr_fmt!("Cannot run git: {}", io_error(&e));
-        let mut child = git.spawn().map_err(cannot)?;
-        let status = loop {
-            if let Some(status) = child.try_wait().map_err(cannot)? {
-                break status;
-            }
-            if (self.cancelled)() {
-                stop(&mut child);
-                return Err(tr("The commit was cancelled").into());
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        };
-        let read = |file: &Path| std::fs::read(file).map(|content| String::from_utf8_lossy(&content).into_owned()).unwrap_or_default();
-        if status.success() {
-            return Ok(read(&out));
+        match self.scratch.run(git, input, self.cancelled)? {
+            None => Err(tr("The commit was cancelled").into()),
+            Some(ended) if ended.ok => Ok(ended.out),
+            Some(ended) => Err(ended.failed(args)),
         }
-        let said = [read(&err), read(&out)].map(|text| shown(&text)).into_iter().find(|text| !text.is_empty());
-        let command = args.iter().find(|arg| !arg.starts_with('-') && !arg.contains('=')).unwrap_or(&"");
-        Err(tr_fmt!("git {} failed: {}", command, said.unwrap_or_else(|| status.to_string())))
     }
 }
 
 /// The input of git for `paths`.
 fn listed(paths: &BTreeSet<String>) -> Vec<u8> {
     paths.iter().flat_map(|path| path.bytes().chain([0])).collect()
-}
-
-/// The end of what git or a hook said, as plain text.
-fn shown(text: &str) -> String {
-    const MOST: usize = 4000;
-    let text = text.trim();
-    let start = text.char_indices().rev().nth(MOST - 1).map_or(0, |(at, _)| at);
-    text[start..].chars().filter(|c| !c.is_control() || matches!(c, '\n' | '\t')).collect()
-}
-
-/// Stops git with the hooks and programs it started.
-fn stop(child: &mut Child) {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        let _ = std::process::Command::new("taskkill").args(["/T", "/F", "/PID", &child.id().to_string()]).creation_flags(CREATE_NO_WINDOW).output();
-    }
-    #[cfg(unix)]
-    {
-        let signal = |name: &str| std::process::Command::new("kill").args([name, "--", &format!("-{}", child.id())]).output();
-        // git removes its lock files on the first.
-        let _ = signal("-TERM");
-        std::thread::sleep(Duration::from_millis(500));
-        let _ = signal("-KILL");
-    }
-    let _ = child.kill();
-    let _ = child.wait();
 }
 
 #[cfg(test)]

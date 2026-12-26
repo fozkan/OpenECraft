@@ -2,10 +2,9 @@
 //! different objects are given again on the incoming side where that side gave them automatically, as one undo step.
 //! Which objects are whose comes from the commits of the merge.
 
-use super::merge_check::{finding, number, several_bases, take_history, Sides};
+use openecraft_git::merge_check::{finding, names, number, several_bases, take_history, Sides};
 use openecraft_git::{commit_of, files_at, folder_files, git, git_status, in_work_tree, merge_bases, project_paths};
 use crate::session::Session;
-use crate::tools::files::names;
 use crate::tools::{optional, Args, Kind, Tool};
 use openecraft_core::merge_check::values::{self, Again, Incoming, State};
 use openecraft_core::merge_check;

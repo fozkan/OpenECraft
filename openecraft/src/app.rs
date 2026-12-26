@@ -1374,7 +1374,7 @@ impl App {
         self.fold_projects();
         self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
-        let dirty = self.session.dirty() || (close && self.parked.iter().any(|p| p.session.dirty()));
+        let dirty = self.session.leaves_unsaved() || (close && self.parked.iter().any(|p| p.session.leaves_unsaved()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
         } else if close {

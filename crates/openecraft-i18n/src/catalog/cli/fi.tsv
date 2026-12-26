@@ -1,11 +1,9 @@
 # English<TAB>Suomi – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(vain MCP-palvelin)
 A dry run writes no project	Koeajo ei kirjoita projektia
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Yhdistäminen, rebase tai cherry-pick on kesken: keskeytä se ensin (git merge --abort, git rebase --abort tai git cherry-pick --abort) ja suorita sitten resolve_client_clash
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Käytössä oleva nimi: refuse (oletus, mitään ei tuoda) tai rename (seuraava vapaa nimi, Nimi (2))
 A name is given to the copy of one project only	Nimi annetaan vain yhden projektin kopiolle
 A save of the project was stopped: the next open finishes it, check the files after that	Projektin tallennus keskeytyi: seuraava avaus viimeistelee sen, tarkista tiedostot sen jälkeen
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Squash-yhdistäminen, revert tai vielä yhdistämättömiä tiedostoja on kesken: peru se ensin (git reset --merge tai git revert --abort) ja suorita sitten resolve_client_clash
 A template needs a name	Mallilla on oltava nimi
 Access token for changes	Käyttöoikeustokeni muutoksia varten
 Access token of a Vault session or an Autodesk account instead of user and password	Vault-istunnon tai Autodesk-tilin käyttöoikeustokeni käyttäjän ja salasanan sijaan
@@ -386,17 +384,14 @@ The parts server is behind Cloudflare Access and refused the request: sign in wi
 The project brings no grid operator profiles along	Projektin mukana ei ole verkkoyhtiöprofiileja
 The project has no file yet: pass a path	Projektilla ei ole vielä tiedostoa: anna polku
 The project has no title blocks, report schemes or plot frames of its own	Projektilla ei ole omia nimiöitä, raporttimalleja tai piirustuskehyksiä
-The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The project is not in a project folder and has no library files.	Projekti ei sijaitse projektikansiossa eikä sillä ole kirjastotiedostoja.
 The project is not in a project folder and keeps no history of its operations.	Projekti ei sijaitse projektikansiossa eikä se pidä historiaa toiminnoistaan.
 The project server has no project {} for this user	Projektipalvelimella ei ole projektia {} tälle käyttäjälle
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Tietovarasto on matala, joten lähetettyjä objekteja ei voi tunnistaa: hae ensin sen historia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Käynnissä olevan simulaation tila: laitteet jännitteineen, virtoineen ja tehoineen, potentiaalit ja tähänastiset tilanmuutokset
 The steps are a list: [{\"command\": …, \"args\": {…}}, …]	Vaiheet ovat luettelo: [{\"command\": …, \"args\": {…}}, …]
 The table a pane of a plugin shows of the open project (the panes: plugins)	Taulukko, jonka laajennuksen ruutu näyttää avoimesta projektista (ruudut: plugins)
 The value; empty removes the value of the level	Arvo; tyhjä poistaa tason arvon
 This command needs a project: --project <file>	Tämä komento vaatii projektin: --project <tiedosto>
-This computer keeps no record of its working copies	Tämä tietokone ei pidä kirjaa työkopioistaan
 This project folder looks like a copy of another folder on this computer: new_project_id gives it a project ID of its own, new_project_id --keep keeps the ID	Tämä projektikansio näyttää olevan kopio toisesta kansiosta tällä tietokoneella: new_project_id antaa sille oman projekti-ID:n, new_project_id --keep säilyttää ID:n
 This project folder looks like a copy of {}: new_project_id gives it a project ID of its own, new_project_id --keep keeps the ID	Tämä projektikansio näyttää olevan kopio kohteesta {}: new_project_id antaa sille oman projekti-ID:n, new_project_id --keep säilyttää ID:n
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Tämä projekti on ajalta ennen kuin tekstikoot olivat versaalikorkeuksia (ISO 3098): sen tekstit tulostuvat noin 11 % suurempina. upgrade_text_heights --mode scale säilyttää niiden tulostetun korkeuden, scale_round pyöristää sen 0,1 mm:iin, keep jättää luvut
@@ -450,13 +445,11 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pd
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad tai exchange
 forms (default) or grid_operators: the grid operator profiles the project brings along	forms (oletus) tai grid_operators: projektin mukana tulevat verkkoyhtiöprofiilit
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach tarvitsee editorin osoitteen ja tokenin (tekoälyavustajan asetukset): --attach <url> --token <token> tai OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN
-on page {}	sivulla {}
 on_error is stop or continue, not {}	on_error on stop tai continue, ei {}
 openecraft-cli mcp --allow-plc <names>\n\nLets the agent simulate with these PLCs outside the simulation (comma separated names of list_plc_backends, * for all): they reach machines on the network.\n	openecraft-cli mcp --allow-plc <names>\n\nSallii agentin simuloida näillä logiikoilla (PLC) simulaation ulkopuolella (pilkulla erotetut nimet komennosta list_plc_backends, * kaikille): ne ottavat yhteyden verkon koneisiin.\n
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nVälittää viestit käynnissä olevan editorin MCP-palvelimelle (osoite ja tokeni sen tekoälyavustajan asetuksissa, myös OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN): agentti työskentelee editorissa avoinna olevan projektin parissa.\n
 openecraft-cli mcp\n\nRuns a Model Context Protocol server on stdin / stdout: the tools of this list for AI agents, with the project kept in memory (save_project writes it, undo / redo revert single tool calls). It offers the tools for schematics and reaches the others through find_tools, describe_tool and call_tool; OPENECRAFT_MCP_TOOLS chooses the tools offered (* for all), OPENECRAFT_MCP_ROOT the folder of the files.\n	openecraft-cli mcp\n\nKäynnistää Model Context Protocol -palvelimen stdin-/stdout-virroissa: tämän luettelon työkalut tekoälyagenteille projektin pysyessä muistissa (save_project kirjoittaa sen, undo / redo kumoavat yksittäisiä työkalukutsuja). Se tarjoaa piirikaavioiden työkalut ja tavoittaa muut työkalut komentojen find_tools, describe_tool ja call_tool kautta; OPENECRAFT_MCP_TOOLS valitsee tarjottavat työkalut (* kaikille), OPENECRAFT_MCP_ROOT tiedostojen kansion.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nNäyttää komentorivin version (myös --version tai -V)\n
-section {}	osio {}
 the current '{}' is far above power over voltage (about {} A): an inrush current?	virta '{}' on selvästi suurempi kuin teho jaettuna jännitteellä (noin {} A): kytkentävirtasysäys?
 the current '{}' needs its unit, e.g. {}	virta '{}' tarvitsee yksikkönsä, esim. {}
 the datasheet '{}' is neither a web address nor a file of the part	tietolehti '{}' ei ole verkko-osoite eikä osan tiedosto
@@ -477,7 +470,6 @@ the width {} is not plausible	leveys {} ei ole uskottava
 undo and redo work in an MCP session only: the command line opens the project anew for every command	undo ja redo toimivat vain MCP-istunnossa: komentorivi avaa projektin uudelleen jokaista komentoa varten
 user or group	user tai group
 user, workstation or company	user, workstation tai company
-wire {} on page {}	johto {} sivulla {}
 {} error: {} ({})	{} virhe: {} ({})
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} on jaettu projekti: komentorivi ei lähetä muutoksia projektipalvelimelle, mitään ei muutettu. Muuta se editorissa
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	{} on arkisto eikä muutu: tallenna projekti projektitiedostona (save_project --path <file>.oec) tai muunna arkisto (convert_project)

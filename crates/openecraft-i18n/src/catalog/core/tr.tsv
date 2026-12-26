@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Bir görünümün düzeyi, 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Kamaşma değerlendirmesinin sınır değeri 10 ile 40 arasındadır; 0 kullanımınkini alır
 A list of devices outside the pages shows a tag other than the name of its device	Sayfaların dışındaki bir cihaz listesi, cihazının adından farklı bir etiket gösteriyor
 A luminaire turns in steps of 90°	Bir armatür 90° adımlarla döner
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Bir birleştirme, rebase veya cherry-pick sürüyor: önce iptal edin (git merge --abort, git rebase --abort veya git cherry-pick --abort), sonra resolve_client_clash çalıştırın
 A name expected at the end of the program	Programın sonunda bir ad bekleniyor
 A name expected instead of {}	{} yerine bir ad bekleniyor
 A page named {} already exists	{} adlı bir sayfa zaten var
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Bölüm numarası harf ve rakamlardan oluşur ve 0 ile başlamaz
 A section number must not be empty or contain a dot	Bölüm numarası boş olamaz ve nokta içeremez
 A segment of the operation journal cannot be read and stays: {}	İşlem günlüğünün bir bölümü okunamıyor ve korunuyor: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Bir squash birleştirme, bir revert veya henüz birleştirilmemiş dosyalar sürüyor: önce geri alın (git reset --merge veya git revert --abort), sonra resolve_client_clash çalıştırın
 A task area is at least 100 mm wide and deep	Bir görev alanı en az 100 mm genişlik ve derinliktedir
 A task area lies between the floor and the ceiling at {} mm	Bir görev alanı tabanla tavan arasında {} mm yükseklikte bulunur
 A text of {} is closer than {} mm to a text of {}	{} öğesinin bir metni {} mm'den daha yakın: {} öğesinin bir metni
@@ -2353,6 +2355,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapor tanımı {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapor düzeni {}, {} standardından geliyor: projeninkini değiştirmek için onu standarttan kaldırın veya standardı listeden çıkarın
 The report step {} gave a row with {} values for {} columns	Rapor adımı {}, {} değerli bir satır verdi, sütun sayısı ise {}
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depo sığ olduğundan gönderilen nesneler ayırt edilemiyor: önce geçmişini getirin (git fetch --unshallow)
 The representation type {} is not active in this project	{} gösterim türü bu projede etkin değil
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Gerekli aydınlık şiddeti negatif olamaz, düzgünlük 0 ile 1 arasındadır
 The result of a format needs at least one part	Bir biçimin sonucu en az bir parça gerektirir
@@ -2396,6 +2399,7 @@ Thermistor PTC	Termistör PTC
 Thermometer / pyrometer	Termometre / pirometre
 This computer has no ID in the project	Bu bilgisayarın projede kimliği yok
 This computer is registered in the client table of neither side	Bu bilgisayar iki tarafın da istemci tablosunda kayıtlı değil
+This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor
 This format needs a page	Bu biçim bir sayfa gerektirir
 This is subproject {} of {}	Bu, {1} projesinin {0} alt projesidir
 This project is not a subproject	Bu proje bir alt proje değil
@@ -2695,6 +2699,7 @@ not in the panel layout	pano yerleşiminde değil
 not in the same line-up or room	aynı dizilimde veya odada değil
 not reached	ulaşılmadı
 not routed: {}	yönlendirilmedi: {}
+on page {}	{} sayfasında
 on the door	kapıda
 on the left	solda
 on the right	sağda
@@ -2713,6 +2718,7 @@ rerouted (frozen route no longer possible)	yeniden yönlendirildi (dondurulmuş 
 resolved	çözüldü
 return	dönüş
 routed	yönlendirildi
+section {}	bölüm {}
 shield clamp ({} mm away)	ekran kelepçesi ({} mm uzakta)
 silver	gümüş
 starts with	ile başlar
@@ -2726,6 +2732,7 @@ used: colour of the wire or core	kullanılan: telin veya damarın rengi
 via cable ducts	kablo kanalları üzerinden
 violet	mor
 white	beyaz
+wire {} on page {}	{} teli, {} sayfasında
 working	çalışma
 yellow	sarı
 {} % on half of the working plane	Çalışma düzleminin yarısında {} %

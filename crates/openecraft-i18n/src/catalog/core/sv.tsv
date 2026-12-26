@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	En nivå, en sortering och 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Ett gränsvärde för bländningsvärderingen ligger mellan 10 och 40; 0 tar det för användningen
 A list of devices outside the pages shows a tag other than the name of its device	En lista över apparater utanför sidorna visar en annan beteckning än namnet på sin apparat
 A luminaire turns in steps of 90°	En armatur vrids i steg om 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En sammanslagning, rebase eller cherry-pick pågår: avbryt den först (git merge --abort, git rebase --abort eller git cherry-pick --abort) och kör sedan resolve_client_clash
 A name expected at the end of the program	Ett namn förväntas i slutet av programmet
 A name expected instead of {}	Ett namn förväntas i stället för {}
 A page named {} already exists	Det finns redan en sida med namnet {}
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Ett avsnittsnummer består av bokstäver och siffror och börjar inte med 0
 A section number must not be empty or contain a dot	Ett avsnittsnummer får inte vara tomt eller innehålla en punkt
 A segment of the operation journal cannot be read and stays: {}	Ett segment av operationsjournalen kan inte läsas och behålls: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	En squash-sammanslagning, en revert eller ännu inte sammanslagna filer pågår: ångra det först (git reset --merge eller git revert --abort) och kör sedan resolve_client_clash
 A task area is at least 100 mm wide and deep	Ett synuppgiftsområde är minst 100 mm brett och djupt
 A task area lies between the floor and the ceiling at {} mm	Ett synuppgiftsområde ligger mellan golvet och taket på {} mm
 A text of {} is closer than {} mm to a text of {}	En text från {} är närmare än {} mm från en text från {}
@@ -2357,6 +2359,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportdefinitionen {} kommer från standarden {}: för att ändra projektets egen, ta bort den från standarden eller ta bort standarden ur listan
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportschemat {} kommer från standarden {}: för att ändra projektets eget, ta bort det från standarden eller ta bort standarden ur listan
 The report step {} gave a row with {} values for {} columns	Rapportsteget {} gav en rad med {} värden för {} kolumner
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Förrådet är grunt, så de pushade objekten kan inte avgöras: hämta först dess historik (git fetch --unshallow)
 The representation type {} is not active in this project	Representationstypen {} är inte aktiv i det här projektet
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Den krävda belysningsstyrkan kan inte vara negativ, jämnheten ligger mellan 0 och 1
 The result of a format needs at least one part	Resultatet av ett format behöver minst en del
@@ -2400,6 +2403,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Termometer / pyrometer
 This computer has no ID in the project	Den här datorn har inget ID i projektet
 This computer is registered in the client table of neither side	Den här datorn är inte registrerad i klienttabellen på någon av sidorna
+This computer keeps no record of its working copies	Den här datorn för inget register över sina arbetskopior
 This format needs a page	Det här formatet kräver en sida
 This is subproject {} of {}	Det här är delprojekt {} av {}
 This project is not a subproject	Det här projektet är inte ett delprojekt
@@ -2699,6 +2703,7 @@ not in the panel layout	inte i skåplayouten
 not in the same line-up or room	inte i samma skåprad eller rum
 not reached	inte uppnådd
 not routed: {}	inte dragen: {}
+on page {}	på sida {}
 on the door	på dörren
 on the left	till vänster
 on the right	till höger
@@ -2717,6 +2722,7 @@ rerouted (frozen route no longer possible)	omdragen (fryst dragning inte längre
 resolved	löst
 return	retur
 routed	dragen
+section {}	avsnitt {}
 shield clamp ({} mm away)	skärmklämma ({} mm bort)
 silver	silver
 starts with	börjar med
@@ -2730,6 +2736,7 @@ used: colour of the wire or core	använd: ledarens eller kabelledarens färg
 via cable ducts	via kabelkanaler
 violet	violett
 white	vit
+wire {} on page {}	ledning {} på sida {}
 working	arbete
 yellow	gul
 {} % on half of the working plane	{} % på hälften av arbetsplanet

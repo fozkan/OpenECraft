@@ -886,6 +886,7 @@ The plugin of the lighting calculation is switched off	Wtyczka obliczeń oświet
 The project changed: the simulation starts at rest again	Projekt się zmienił: symulacja ponownie zaczyna od stanu spoczynku
 The project has no circuits fed from the mains	Projekt nie ma obwodów zasilanych z sieci
 The project is in no commit yet	Projekt nie jest jeszcze w żadnym commicie
+The project is not a project folder or split project	Projekt nie jest ani folderem projektu, ani projektem dzielonym
 The project name is empty	Nazwa projektu jest pusta
 The project was renamed or moved since the last commit, which has it as {}	Od ostatniego commita zmieniono nazwę lub położenie projektu, tam występuje jako {}
 The reference drawing {} has no linked file	Rysunek referencyjny {} nie ma powiązanego pliku

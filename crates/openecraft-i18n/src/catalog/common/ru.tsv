@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	Плагин расчёт
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project is in no commit yet	Проекта ещё нет ни в одном коммите
+The project is not a project folder or split project	Проект не является ни папкой проекта, ни разделённым проектом
 The project name is empty	Имя проекта пустое
 The project was renamed or moved since the last commit, which has it as {}	Проект был переименован или перемещён после последнего коммита, там он записан как {}
 The reference drawing {} has no linked file	У опорного чертежа {} нет связанного файла

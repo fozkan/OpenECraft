@@ -1,7 +1,10 @@
 use super::*;
 use crate::testing::{place, relative_bytes, run, session, temp_dir, Repo};
+use openecraft_core::merge_check;
 use openecraft_core::model::Project;
-use openecraft_core::store::{ProjectFolder, ProjectFolderStore};
+use openecraft_core::storage::parse_id_key;
+use openecraft_core::store::{journal_history, ProjectFolder, ProjectFolderStore};
+use serde_json::json;
 
 fn check(repo: &Repo, mut args: Value) -> Result<Value, String> {
     args["path"] = repo.dir.join("P").display().to_string().into();
@@ -224,17 +227,4 @@ fn a_folder_outside_git_and_a_folder_without_project_are_refused() {
     let mut agent = session();
     agent.origin = openecraft_core::engine::Origin::Mcp;
     assert!(run(&mut agent, "merge_check", json!({ "theirs": "main" })).is_err(), "an agent has no current folder");
-}
-
-#[test]
-fn a_place_names_its_innermost_object() {
-    let names = [Names::from([(5, "page 1".to_string()), (12, "-K1".to_string())]), Names::from([(9, "-K9".to_string())])];
-    let at = |file: &str, place: &str| object_at(file, place, &names);
-    assert_eq!(at("pages/5.json", "symbols[12].pos").as_deref(), Some("-K1"));
-    assert_eq!(at("pages/5.json", "symbols[9]").as_deref(), Some("-K9"), "the other side has it");
-    assert_eq!(at("pages/5.json", "description").as_deref(), Some("page 1"));
-    assert_eq!(at("pages/5.graphics.json", "/").as_deref(), Some("page 1"));
-    assert_eq!(at("data/devices/0.0-15.json", "0.12.part").as_deref(), Some("-K1"));
-    assert_eq!(at("data/property_rows/0.0-255.json", "rows[row:12.3.0].value").as_deref(), Some("-K1"));
-    assert_eq!(at("library/general/part/a/12.json", "price"), None);
 }

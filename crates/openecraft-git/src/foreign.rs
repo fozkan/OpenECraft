@@ -1,6 +1,6 @@
-//! What the repository of a project folder itself, not the user, has git run: hooks, and the programs its settings name. A
-//! folder from someone else can bring them with its `.git`, so the user is asked before git runs one (the plan of roadmap
-//! 3.29, "Security"). Finding them runs none of them.
+//! What the repository of a project folder itself, not the user, has git run: hooks, the programs its settings name, and
+//! the hooks of a remote that is a folder. A folder from someone else can bring them with its `.git`, so the user is asked
+//! before git runs one (the plan of roadmap 3.29, "Security"). Finding them runs none of them.
 
 use crate::repo::{git, git_path, repository_git, rev_parse};
 use crate::setup::Program;
@@ -47,11 +47,16 @@ impl Question {
 pub fn foreign(dir: &Path, program: Option<&Program>) -> Result<Question, String> {
     let common = resolved_path(&dir.join(rev_parse(dir, "--git-common-dir")?));
     let settings = own_settings(dir)?;
+    let has_address = |name: &str| settings.iter().any(|(key, _)| *key == format!("remote.{name}.url"));
     let mut items: Vec<Item> = settings
         .iter()
         .filter(|(key, value)| names_program(key, value) && !program.is_some_and(|p| p.settings().iter().any(|(own, set)| own == key && set == value)))
         .map(|(key, value)| Item { text: one_line(&format!("{key} = {value}")), id: sha256(format!("setting\0{key}\0{value}").as_bytes()) })
         .collect();
+    items.extend(settings.iter().filter(|(key, value)| leads_here(key, value, &has_address)).map(|(key, value)| Item {
+        text: tr_fmt!("{} (a repository in a folder: git runs its hooks on this computer)", one_line(&format!("{key} = {value}"))),
+        id: sha256(format!("setting\0{key}\0{value}").as_bytes()),
+    }));
     let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
     // As git names the folder, which a link in the repository can lead out of it, and where it lies.
     let named = git_path(&top, "hooks")?;
@@ -124,6 +129,33 @@ fn names_program(key: &str, value: &str) -> bool {
         ("interactive", "difffilter") | ("gc", "recentobjectshook") | ("uploadpack", "packobjectshook") | ("include" | "includeif", "path") => true,
         _ => false,
     }
+}
+
+/// Whether the setting can lead a fetch or push to a repository in a folder, whose hooks and settings git uses on this
+/// computer. `has_address`: whether a remote has one; git takes the name of one without for a folder.
+fn leads_here(key: &str, value: &str, has_address: &dyn Fn(&str) -> bool) -> bool {
+    let (section, rest) = key.split_once('.').unwrap_or((key, ""));
+    let (name, last) = rest.rsplit_once('.').unwrap_or(("", rest));
+    match (section, last) {
+        // Programs of a remote are asked about already.
+        ("remote", "uploadpack" | "receivepack" | "vcs") => false,
+        ("remote", "url" | "pushurl") => is_folder(value),
+        ("remote", "pushdefault") | ("branch", "remote" | "pushremote") => value != "." && !has_address(value) && is_folder(value),
+        ("remote", _) => !name.is_empty() && !has_address(name) && is_folder(name),
+        // Rewrites addresses, those of a server too.
+        ("url", "insteadof" | "pushinsteadof") => true,
+        _ => false,
+    }
+}
+
+/// Whether git takes `address` for a folder and not for a server; in doubt a folder.
+fn is_folder(address: &str) -> bool {
+    if address.contains("://") {
+        return !["http://", "https://", "ssh://", "git://", "git+ssh://", "ssh+git://"].iter().any(|scheme| address.starts_with(scheme));
+    }
+    // `host:path`, but for the letter of a drive.
+    let drive = cfg!(windows) && address.chars().nth(1) == Some(':');
+    drive || !address.split('/').next().is_some_and(|start| start.contains(':'))
 }
 
 /// `text` on one line, so that no value looks like another entry.

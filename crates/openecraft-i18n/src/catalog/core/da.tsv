@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Et niveau, en sortering og 
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	En grænse for blændingsvurderingen ligger mellem 10 og 40; 0 bruger den for anvendelsen
 A list of devices outside the pages shows a tag other than the name of its device	En liste over enheder uden for siderne viser en anden betegnelse end navnet på sin enhed
 A luminaire turns in steps of 90°	En armatur drejes i trin på 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En fletning, rebase eller cherry-pick er i gang: afbryd den først (git merge --abort, git rebase --abort eller git cherry-pick --abort), og kør derefter resolve_client_clash
 A name expected at the end of the program	Der forventes et navn i slutningen af programmet
 A name expected instead of {}	Der forventes et navn i stedet for {}
 A page named {} already exists	Der findes allerede en side med navnet {}
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Et afsnitsnummer består af bogstaver og cifre og begynder ikke med 0
 A section number must not be empty or contain a dot	Et afsnitsnummer må ikke være tomt eller indeholde et punktum
 A segment of the operation journal cannot be read and stays: {}	Et segment af operationsjournalen kan ikke læses og bevares: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	En squash-fletning, en revert eller endnu ikke flettede filer er i gang: fortryd det først (git reset --merge eller git revert --abort), og kør derefter resolve_client_clash
 A task area is at least 100 mm wide and deep	Et synsopgaveområde er mindst 100 mm bredt og dybt
 A task area lies between the floor and the ceiling at {} mm	Et synsopgaveområde ligger mellem gulvet og loftet i {} mm højde
 A text of {} is closer than {} mm to a text of {}	En tekst fra {} er tættere end {} mm på en tekst fra {}
@@ -2357,6 +2359,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportdefinitionen {} kommer fra standarden {}: for at ændre projektets egen skal du fjerne den fra standarden eller tage standarden ud af listen
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Rapportskemaet {} kommer fra standarden {}: for at ændre projektets eget skal du fjerne det fra standarden eller tage standarden ud af listen
 The report step {} gave a row with {} values for {} columns	Rapporttrinnet {} gav en række med {} værdier til {} kolonner
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depotet er overfladisk, så de pushede objekter kan ikke afgøres: hent først dets historik (git fetch --unshallow)
 The representation type {} is not active in this project	Repræsentationstypen {} er ikke aktiv i dette projekt
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Den krævede belysningsstyrke kan ikke være negativ, jævnheden ligger mellem 0 og 1
 The result of a format needs at least one part	Resultatet af et format skal have mindst én del
@@ -2400,6 +2403,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Termometer / pyrometer
 This computer has no ID in the project	Denne computer har intet ID i projektet
 This computer is registered in the client table of neither side	Denne computer er ikke registreret i klienttabellen på nogen af siderne
+This computer keeps no record of its working copies	Denne computer fører intet register over sine arbejdskopier
 This format needs a page	Dette format kræver en side
 This is subproject {} of {}	Dette er delprojekt {} af {}
 This project is not a subproject	Dette projekt er ikke et delprojekt
@@ -2698,6 +2702,7 @@ not in the panel layout	ikke i tavlelayoutet
 not in the same line-up or room	ikke i samme sammenbygning eller rum
 not reached	ikke nået
 not routed: {}	ikke ført: {}
+on page {}	på side {}
 on the door	på døren
 on the left	til venstre
 on the right	til højre
@@ -2716,6 +2721,7 @@ rerouted (frozen route no longer possible)	ført igen (fastlåst føring ikke l�
 resolved	løst
 return	retur
 routed	ført
+section {}	afsnit {}
 shield clamp ({} mm away)	skærmklemme ({} mm væk)
 silver	sølv
 starts with	begynder med
@@ -2729,6 +2735,7 @@ used: colour of the wire or core	brugt: lederens eller kabellederens farve
 via cable ducts	via kabelkanaler
 violet	violet
 white	hvid
+wire {} on page {}	ledning {} på side {}
 working	arbejds
 yellow	gul
 {} % on half of the working plane	{} % på halvdelen af arbejdsplanet

@@ -1,10 +1,8 @@
 # English<TAB>Magyar – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(csak MCP-kiszolgáló)
-A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Egyesítés, rebase vagy cherry-pick van folyamatban: előbb szakítsa meg (git merge --abort, git rebase --abort vagy git cherry-pick --abort), majd futtassa a resolve_client_clash parancsot
 A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Foglalt név: refuse (alapértelmezés, semmit sem importál) vagy rename (a következő szabad név, Név (2))
 A name is given to the copy of one project only	Nevet csak egyetlen projekt másolata kaphat
 A save of the project was stopped: the next open finishes it, check the files after that	A projekt egy mentése megszakadt: a következő megnyitás befejezi, utána ellenőrizze a fájlokat
-A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Squash-egyesítés, visszavonás vagy még nem egyesített fájlok vannak folyamatban: előbb vonja vissza (git reset --merge vagy git revert --abort), majd futtassa a resolve_client_clash parancsot
 A template needs a name	A sablonnak névre van szüksége
 Access token for changes	Hozzáférési token a módosításokhoz
 Access token of a Vault session or an Autodesk account instead of user and password	Vault-munkamenet vagy Autodesk-fiók hozzáférési tokenje a felhasználó és jelszó helyett
@@ -307,14 +305,11 @@ The parts are meant for the shared parts of OpenECraft: each needs its licence, 
 The parts server has no form library yet	Az alkatrészkiszolgálón még nincs űrlapkönyvtár
 The project has no file yet: pass a path	A projektnek még nincs fájlja: adjon meg elérési utat
 The project has no title blocks, report schemes or plot frames of its own	A projektnek nincsenek saját szövegmezői, jelentéssémái vagy rajzkeretei
-The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The project server has no project {} for this user	A projektkiszolgálón nincs {} projekt ennek a felhasználónak
-The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	A tároló sekély, így a feltöltött objektumok nem azonosíthatók: előbb töltse le az előzményeit (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	A futó szimuláció állapota: készülékek feszültséggel, árammal és teljesítménnyel, potenciálok és az eddigi állapotváltozások
 The table a pane of a plugin shows of the open project (the panes: plugins)	A táblázat, amelyet egy bővítmény panelje a megnyitott projektről mutat (a panelek: plugins)
 The value; empty removes the value of the level	Az érték; üresen a szint értékét eltávolítja
 This command needs a project: --project <file>	Ehhez a parancshoz projekt szükséges: --project <fájl>
-This computer keeps no record of its working copies	Ez a számítógép nem tart nyilván munkapéldányokat
 This project is from before text sizes were heights of the capitals (ISO 3098): its texts print about 11 % larger. upgrade_text_heights --mode scale keeps their printed height, scale_round rounds it to 0.1 mm, keep leaves the numbers	Ez a projekt abból az időből való, amikor a szövegméretek még nem a nagybetűk magasságai voltak (ISO 3098): szövegei kb. 11 %-kal nagyobban nyomtatódnak. Az upgrade_text_heights --mode scale megtartja a nyomtatott magasságukat, a scale_round 0,1 mm-re kerekíti, a keep meghagyja a számokat
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Lerövidíti az alkatrészszerver összes alkatrészének előzményeit, eltávolítja a már nem használt fájlokat, és tömöríti az adatbázist (csak rendszergazdák)
 Unknown command: {}. Run openecraft-cli help for a list.	Ismeretlen parancs: {}. A listát az openecraft-cli help parancs jeleníti meg.
@@ -356,15 +351,12 @@ csv (default) or eplan_xml	csv (alapértelmezett) vagy eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad vagy freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad vagy exchange
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	Az mcp --attach a szerkesztő címét és tokenjét igényli (MI-asszisztens beállításai): --attach <url> --token <token> vagy OPENECRAFT_EDITOR_URL és OPENECRAFT_EDITOR_TOKEN
-on page {}	a(z) {}. oldalon
 on_error is stop or continue, not {}	Az on_error értéke stop vagy continue, nem {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nTovábbítja az üzeneteket a futó szerkesztő MCP-szerverének (cím és token az MI-asszisztens beállításaiban, továbbá OPENECRAFT_EDITOR_URL és OPENECRAFT_EDITOR_TOKEN): az ügynök a szerkesztőben megnyitott projekten dolgozik.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nMegjeleníti a parancssor verzióját (--version vagy -V is)\n
-section {}	{}. szakasz
 undo and redo work in an MCP session only: the command line opens the project anew for every command	Az undo és a redo csak MCP-munkamenetben működik: a parancssor minden parancshoz újra megnyitja a projektet
 user or group	user vagy group
 user, workstation or company	user, workstation vagy company
-wire {} on page {}	{} vezeték a(z) {}. oldalon
 {} is a shared project: the command line does not send changes to the project server, nothing was changed. Change it in the editor	{} megosztott projekt: a parancssor nem küld módosításokat a projektkiszolgálónak, semmi sem változott. Módosítsa a szerkesztőben
 {} is an archive and stays unchanged: save the project as a project file (save_project --path <file>.oec) or convert the archive (convert_project)	A(z) {} archívum, és nem változik: mentse a projektet projektfájlként (save_project --path <file>.oec), vagy alakítsa át az archívumot (convert_project)
 {} is an archive: pass a path to save the project as a project file	A(z) {} archívum: adjon meg egy elérési utat a projekt projektfájlként való mentéséhez

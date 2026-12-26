@@ -160,8 +160,7 @@ proyecto o un proyecto dividido: su rama, cuántos commits va por delante y por 
 último fetch), una fusión o un rebase en curso, y los cambios desde el último commit por página y objeto en lugar de
 archivos. Un clic en un objeto lleva a él, un clic en sus propiedades cambiadas muestra los valores anteriores y nuevos en
 la comparación, y *Comparar con el último commit* los muestra todos allí. El panel vuelve a leer el estado tras cada
-escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada. Haga pull y push
-con git mismo.
+escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada.
 
 *Imágenes de páginas* en el panel compara dos commits o ramas: elija o escriba las dos revisiones en *Antes* y *Después* y
 haga clic en *Comparar*. La lista nombra las páginas que se ven distintas, también por el cambio de un aparato o de un
@@ -186,9 +185,26 @@ detiene un hook que no termina. Cuando git todavía no conoce un nombre y un cor
 en los ajustes de este repositorio. Durante una fusión o un rebase, y sin rama, el panel no hace ningún commit y dice por
 qué. No se envía nada.
 
+*Fetch*, *Pull* y *Push* en el panel (o *Pull y push* junto a *Git*) intercambian los commits de la rama con su remoto. *Fetch*
+no cambia ningún archivo: después el panel indica cuánto está por detrás la rama. *Pull* fusiona los commits de la rama upstream
+y nunca hace rebase; haga primero el commit de sus cambios, porque un pull con cambios sin commit se rechaza. Cuando ambos lados
+tienen commits, el panel los comprueba primero como `merge_check` y muestra lo que cambiaron ambos: siga con *Fusionar de todos
+modos* o deje todo como está con *Cancelar*. Cuando dos copias de trabajo usan un mismo número de cliente, *Dar un número nuevo a
+esta copia de trabajo* lo arregla; haga el commit y repita el pull. Siga trabajando durante un pull: sus cambios se vuelven a
+hacer sobre los archivos recibidos. *Push* nunca reemplaza commits de otros: cuando el remoto tiene alguno que le falta, el panel
+ofrece el pull. El primer push de una rama define su rama upstream, y con varios remotos usted elige uno. git inicia sesión como
+en el resto de este equipo (asistente de credenciales, agente SSH); nada pregunta en un terminal, y *Cancelar* termina un
+servidor que no responde.
+
+Una fusión con conflictos sigue en curso: el panel lista los archivos, que conservan por ahora el lado de su rama, y sus cambios
+se conservan sin escribirse en los archivos. *Deshacer la fusión* deja los archivos y la rama como antes; o termine la fusión con
+git, y sus cambios van en el siguiente commit. Una fusión iniciada fuera del panel no retiene nada. El pull de un proyecto dividido se hace igual; cuando otro programa tiene abierta la carpeta del proyecto, haga el pull allí.
+Un pull que cambia archivos de otro proyecto abierto en el editor se rechaza: cierre primero ese proyecto.
+
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
 los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
+También se lista un remoto en una carpeta, aunque sea compartida: git ejecuta sus hooks en su equipo.
 *Permitir estos programas* se recuerda en este equipo para este repositorio, y se le pregunta de nuevo cuando cambian.
 El mismo estado para scripts y agentes de IA: `git_status`
 ([línea de comandos](../command-line.md)).

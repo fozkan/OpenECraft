@@ -369,6 +369,56 @@ fn the_pre_commit_fold_reaches_an_mcp_server_waiting_for_its_agent() {
     assert!(!local::is_hosted(&Native, &plant), "let go when the input ends");
 }
 
+/// An editor holds its changes back until the merge that waits in the files has its commit: the hook lets that one go.
+#[test]
+fn the_pre_commit_fold_lets_the_commit_of_a_merge_go_while_the_editor_holds_its_changes() {
+    if !openecraft_git::installed() {
+        return;
+    }
+    let dir = temp_dir("hosting-merge");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let commit = ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=no-hooks", "commit", "-q", "-m", "first"];
+    for args in [&["init", "-q"][..], &["add", "-A"], &commit] {
+        openecraft_git::git(&plant, args, None).unwrap();
+    }
+    let mut editor = editor_on(&file);
+    until_host(&mut editor);
+    let head = plant.join(".git/MERGE_HEAD");
+    std::fs::write(&head, openecraft_git::commit_of(&plant, "HEAD").unwrap() + "\n").unwrap();
+    editor.hold_for_merge().unwrap().wait_until_gone(head.clone());
+    let rename = |prj: &Project| {
+        let mut next = prj.clone();
+        next.info.name = "Meanwhile".into();
+        Ok(openecraft_core::engine::diff(prj, &next))
+    };
+    editor.edit_typed(Origin::Editor, "rename", rename).unwrap();
+    editor.commit(true);
+    // The journal writes beside the editor.
+    let start = Instant::now();
+    while all_lines(&plant).is_empty() {
+        assert!(start.elapsed() < Duration::from_secs(30), "no line in the journal");
+        editor.serve_clients(true);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let hook = std::thread::spawn({
+        let path = plant.to_str().unwrap().to_string();
+        move || crate::testing::run(&mut session(), "fold_journal", serde_json::json!({ "path": path }))
+    });
+    while !hook.is_finished() {
+        editor.serve_clients(true);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let out = hook.join().unwrap().unwrap();
+    assert!(out["waiting"].is_string(), "{out}");
+    assert_ne!(stored(&file).info.name, "Meanwhile", "held back");
+    // The commit ends the merge.
+    std::fs::remove_file(&head).unwrap();
+    editor.serve_clients(true);
+    editor.fold_now();
+    assert_eq!(stored(&file).info.name, "Meanwhile");
+}
+
 #[test]
 fn a_change_to_a_file_another_program_left_unreadable_waits_in_the_journal() {
     let dir = temp_dir("hosting-unreadable");

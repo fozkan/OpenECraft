@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use openecraft_core::store::ProjectStore;
 use crate::testing::*;
 use openecraft_core::model::Project;
-use openecraft_git::git_files;
+use openecraft_git::{git, git_files};
 
 fn demo_session() -> Session {
     let mut s = session();

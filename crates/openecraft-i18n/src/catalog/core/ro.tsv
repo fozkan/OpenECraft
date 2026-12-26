@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Un nivel, o sortare și o i
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	O limită a indicelui de orbire se află între 10 și 40; 0 preia pe cea a utilizării
 A list of devices outside the pages shows a tag other than the name of its device	O listă de dispozitive din afara paginilor afișează un identificator diferit de numele dispozitivului său
 A luminaire turns in steps of 90°	Un corp de iluminat se rotește în pași de 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	O îmbinare, un rebase sau un cherry-pick este în curs: anulați-l mai întâi (git merge --abort, git rebase --abort sau git cherry-pick --abort), apoi rulați resolve_client_clash
 A name expected at the end of the program	Se așteaptă un nume la sfârșitul programului
 A name expected instead of {}	Se așteaptă un nume în loc de {}
 A page named {} already exists	Există deja o pagină cu numele {}
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Un număr de secțiune constă din litere și cifre și nu începe cu 0
 A section number must not be empty or contain a dot	Un număr de secțiune nu poate fi gol și nu poate conține un punct
 A segment of the operation journal cannot be read and stays: {}	Un segment al jurnalului operațiilor nu poate fi citit și se păstrează: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	O îmbinare squash, un revert sau fișiere încă neîmbinate sunt în curs: anulați-le mai întâi (git reset --merge sau git revert --abort), apoi rulați resolve_client_clash
 A task area is at least 100 mm wide and deep	O zonă de lucru are cel puțin 100 mm lățime și adâncime
 A task area lies between the floor and the ceiling at {} mm	O zonă de lucru se află între podea și tavan, la {} mm
 A text of {} is closer than {} mm to a text of {}	Un text al {} este la mai puțin de {} mm de un text al {}
@@ -2356,6 +2358,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Definiția de raport {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Schema de raport {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The report step {} gave a row with {} values for {} columns	Pasul de raport {} a dat un rând cu {} valori pentru {} coloane
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depozitul este superficial, deci obiectele trimise nu pot fi deosebite: preluați mai întâi istoricul (git fetch --unshallow)
 The representation type {} is not active in this project	Tipul de reprezentare {} nu este activ în acest proiect
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Iluminarea necesară nu poate fi negativă, uniformitatea se află între 0 și 1
 The result of a format needs at least one part	Rezultatul unui format are nevoie de cel puțin o parte
@@ -2399,6 +2402,7 @@ Thermistor PTC	Termistor PTC
 Thermometer / pyrometer	Termometru / pirometru
 This computer has no ID in the project	Acest calculator nu are ID în proiect
 This computer is registered in the client table of neither side	Acest calculator nu este înregistrat în tabelul de clienți al niciunei părți
+This computer keeps no record of its working copies	Acest calculator nu ține evidența copiilor sale de lucru
 This format needs a page	Acest format necesită o pagină
 This is subproject {} of {}	Acesta este subproiectul {} al {}
 This project is not a subproject	Acest proiect nu este un subproiect
@@ -2698,6 +2702,7 @@ not in the panel layout	nu este în amplasarea în tablou
 not in the same line-up or room	nu sunt în același rând de carcase sau aceeași încăpere
 not reached	neatins
 not routed: {}	nepozat: {}
+on page {}	pe pagina {}
 on the door	pe ușă
 on the left	la stânga
 on the right	la dreapta
@@ -2716,6 +2721,7 @@ rerouted (frozen route no longer possible)	repozat (traseul fixat nu mai este po
 resolved	rezolvat
 return	retur
 routed	pozat
+section {}	secțiunea {}
 shield clamp ({} mm away)	clemă de ecran (la {} mm)
 silver	argintiu
 starts with	începe cu
@@ -2729,6 +2735,7 @@ used: colour of the wire or core	folosit: culoarea firului sau conductorului
 via cable ducts	prin canale de cablu
 violet	violet
 white	alb
+wire {} on page {}	conductorul {} pe pagina {}
 working	lucru
 yellow	galben
 {} % on half of the working plane	{} % pe jumătate din planul util

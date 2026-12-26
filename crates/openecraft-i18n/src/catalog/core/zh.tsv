@@ -2572,6 +2572,7 @@ not in the panel layout	不在安装板布局中
 not in the same line-up or room	不在同一并柜排列或同一房间内
 not reached	未达到
 not routed: {}	未布线：{}
+on page {}	在页 {} 上
 on the door	在柜门上
 on the left	左侧
 on the right	右侧
@@ -2590,6 +2591,7 @@ rerouted (frozen route no longer possible)	已重新布线（冻结布线已不�
 resolved	已解决
 return	回流
 routed	已布线
+section {}	分节 {}
 shield clamp ({} mm away)	屏蔽夹（距离 {} mm）
 silver	银色
 starts with	开头为
@@ -2603,6 +2605,7 @@ used: colour of the wire or core	已用：导线或芯线颜色
 via cable ducts	经由线槽
 violet	紫色
 white	白色
+wire {} on page {}	页 {1} 上的导线 {0}
 working	工作
 yellow	黄色
 {} % on half of the working plane	工作面一半为 {} %

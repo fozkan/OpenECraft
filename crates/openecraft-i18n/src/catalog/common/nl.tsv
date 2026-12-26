@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	De plugin van de verlicht
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The project is in no commit yet	Het project zit nog in geen enkele commit
+The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The project name is empty	De projectnaam is leeg
 The project was renamed or moved since the last commit, which has it as {}	Het project is sinds de laatste commit hernoemd of verplaatst, daar staat het als {}
 The reference drawing {} has no linked file	De referentietekening {} heeft geen gekoppeld bestand

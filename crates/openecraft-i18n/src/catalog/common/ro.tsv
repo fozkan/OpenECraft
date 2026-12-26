@@ -882,6 +882,7 @@ The plugin of the lighting calculation is switched off	Pluginul calculului ilumi
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project is in no commit yet	Proiectul nu este încă în niciun commit
+The project is not a project folder or split project	Proiectul nu este nici un dosar de proiect, nici un proiect divizat
 The project name is empty	Numele proiectului este gol
 The project was renamed or moved since the last commit, which has it as {}	Proiectul a fost redenumit sau mutat de la ultimul commit, unde apare ca {}
 The reference drawing {} has no linked file	Desenul de referință {} nu are fișier legat

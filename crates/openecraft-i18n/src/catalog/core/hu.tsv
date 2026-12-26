@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Egy nézet szintjéhez, ren
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	A káprázási érték határa 10 és 40 között van; a 0 a használat értékét veszi
 A list of devices outside the pages shows a tag other than the name of its device	Az oldalakon kívüli készüléklista a készüléke nevétől eltérő azonosítót mutat
 A luminaire turns in steps of 90°	A lámpatest 90°-os lépésekben forog
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Egyesítés, rebase vagy cherry-pick van folyamatban: előbb szakítsa meg (git merge --abort, git rebase --abort vagy git cherry-pick --abort), majd futtassa a resolve_client_clash parancsot
 A name expected at the end of the program	A program végén név várható
 A name expected instead of {}	{} helyett név várható
 A page named {} already exists	Már létezik {} nevű oldal
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	A szakaszszám betűkből és számjegyekből áll, és nem kezdődik 0-val
 A section number must not be empty or contain a dot	A szakaszszám nem lehet üres, és nem tartalmazhat pontot
 A segment of the operation journal cannot be read and stays: {}	A műveletnapló egy szegmense nem olvasható, és megmarad: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Squash-egyesítés, visszavonás vagy még nem egyesített fájlok vannak folyamatban: előbb vonja vissza (git reset --merge vagy git revert --abort), majd futtassa a resolve_client_clash parancsot
 A task area is at least 100 mm wide and deep	A látási feladat területe legalább 100 mm széles és mély
 A task area lies between the floor and the ceiling at {} mm	A látási feladat területe a padló és a mennyezet között van, {} mm magasságban
 A text of {} is closer than {} mm to a text of {}	{} egyik szövege {} mm-nél közelebb van {} egyik szövegéhez
@@ -2354,6 +2356,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásdefiníció a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	A(z) {} kimutatásséma a(z) {} szabványból származik: a projekt sajátjának módosításához távolítsa el a szabványból, vagy vegye ki a szabványt a listából
 The report step {} gave a row with {} values for {} columns	A(z) {} kimutatáslépés {} értéket tartalmazó sort adott {} oszlophoz
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	A tároló sekély, így a feltöltött objektumok nem azonosíthatók: előbb töltse le az előzményeit (git fetch --unshallow)
 The representation type {} is not active in this project	A(z) {} ábrázolástípus nem aktív ebben a projektben
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Az előírt megvilágítás nem lehet negatív, az egyenletesség 0 és 1 között van
 The result of a format needs at least one part	Egy formátum eredményéhez legalább egy rész szükséges
@@ -2397,6 +2400,7 @@ Thermistor PTC	Termisztor, PTC
 Thermometer / pyrometer	Hőmérő / pirométer
 This computer has no ID in the project	Ennek a számítógépnek nincs azonosítója a projektben
 This computer is registered in the client table of neither side	Ez a számítógép egyik oldal klienstáblájában sem szerepel
+This computer keeps no record of its working copies	Ez a számítógép nem tart nyilván munkapéldányokat
 This format needs a page	Ehhez a formátumhoz oldal szükséges
 This is subproject {} of {}	Ez a(z) {} alprojekt, szülőprojekt: {}
 This project is not a subproject	Ez a projekt nem alprojekt
@@ -2696,6 +2700,7 @@ not in the panel layout	nincs a szekrényelrendezésben
 not in the same line-up or room	nem ugyanabban a szekrénysorban vagy helyiségben
 not reached	nem teljesül
 not routed: {}	nincs fektetve: {}
+on page {}	a(z) {}. oldalon
 on the door	az ajtón
 on the left	balra
 on the right	jobbra
@@ -2714,6 +2719,7 @@ rerouted (frozen route no longer possible)	újrafektetve (a rögzített nyomvona
 resolved	megoldva
 return	visszafolyó
 routed	fektetve
+section {}	{}. szakasz
 shield clamp ({} mm away)	árnyékolásbilincs ({} mm-re)
 silver	ezüst
 starts with	ezzel kezdődik
@@ -2727,6 +2733,7 @@ used: colour of the wire or core	foglalt: a vezeték vagy ér színe
 via cable ducts	kábelcsatornákon át
 violet	ibolya
 white	fehér
+wire {} on page {}	{} vezeték a(z) {}. oldalon
 working	munka
 yellow	sárga
 {} % on half of the working plane	{} % a munkasík felén

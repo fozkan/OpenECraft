@@ -40,6 +40,7 @@ A level, a sort and an input of a view need a format	Een niveau, een sortering e
 A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Een verblindingswaarde-limiet ligt tussen 10 en 40; 0 neemt die van het gebruik
 A list of devices outside the pages shows a tag other than the name of its device	Een lijst met apparaten buiten de pagina's toont een andere code dan de naam van zijn apparaat
 A luminaire turns in steps of 90°	Een armatuur draait in stappen van 90°
+A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Er is een merge, rebase of cherry-pick bezig: breek die eerst af (git merge --abort, git rebase --abort of git cherry-pick --abort) en voer dan resolve_client_clash uit
 A name expected at the end of the program	Aan het einde van het programma wordt een naam verwacht
 A name expected instead of {}	In plaats van {} wordt een naam verwacht
 A page named {} already exists	Er bestaat al een pagina met de naam {}
@@ -60,6 +61,7 @@ A save of this project was stopped before it was finished. Open the project once
 A section number consists of letters and digits and does not start with 0	Een sectienummer bestaat uit letters en cijfers en begint niet met 0
 A section number must not be empty or contain a dot	Een sectienummer mag niet leeg zijn of een punt bevatten
 A segment of the operation journal cannot be read and stays: {}	Een segment van het bewerkingsjournaal kan niet worden gelezen en blijft bewaard: {}
+A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Er is een squash-merge, een revert of nog niet gemergede bestanden bezig: maak dat eerst ongedaan (git reset --merge of git revert --abort) en voer dan resolve_client_clash uit
 A task area is at least 100 mm wide and deep	Een taakgebied is minstens 100 mm breed en diep
 A task area lies between the floor and the ceiling at {} mm	Een taakgebied ligt op {} mm tussen de vloer en het plafond
 A text of {} is closer than {} mm to a text of {}	Een tekst van {} staat dichter dan {} mm bij een tekst van {}
@@ -2359,6 +2361,7 @@ The report definition uses {}, which this version of OpenECraft does not know: i
 The report definition {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	De rapportdefinitie {} komt uit norm {}: om die van het project te wijzigen, verwijder deze uit de norm of haal de norm uit de lijst
 The report scheme {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Het rapportschema {} komt uit norm {}: om dat van het project te wijzigen, verwijder het uit de norm of haal de norm uit de lijst
 The report step {} gave a row with {} values for {} columns	De rapportstap {} gaf een rij met {} waarden voor {} kolommen
+The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	De repository is ondiep, dus de gepushte objecten zijn niet te herkennen: haal eerst de geschiedenis op (git fetch --unshallow)
 The representation type {} is not active in this project	Het weergavetype {} is niet actief in dit project
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	De vereiste verlichtingssterkte kan niet negatief zijn, de gelijkmatigheid ligt tussen 0 en 1
 The result of a format needs at least one part	Het resultaat van een indeling heeft minstens één deel nodig
@@ -2402,6 +2405,7 @@ Thermistor PTC	Thermistor PTC
 Thermometer / pyrometer	Thermometer / pyrometer
 This computer has no ID in the project	Deze computer heeft geen ID in het project
 This computer is registered in the client table of neither side	Deze computer staat in de clienttabel van geen van beide kanten
+This computer keeps no record of its working copies	Deze computer houdt geen register van zijn werkkopieën bij
 This format needs a page	Deze indeling heeft een pagina nodig
 This is subproject {} of {}	Dit is deelproject {} van {}
 This project is not a subproject	Dit project is geen deelproject
@@ -2701,6 +2705,7 @@ not in the panel layout	niet in de kastlay-out
 not in the same line-up or room	niet in dezelfde koppeling of ruimte
 not reached	niet bereikt
 not routed: {}	niet gerouteerd: {}
+on page {}	op pagina {}
 on the door	op de deur
 on the left	links
 on the right	rechts
@@ -2719,6 +2724,7 @@ rerouted (frozen route no longer possible)	opnieuw gerouteerd (bevroren route ni
 resolved	opgelost
 return	retour
 routed	gerouteerd
+section {}	sectie {}
 shield clamp ({} mm away)	afschermingsklem ({} mm verwijderd)
 silver	zilver
 starts with	begint met
@@ -2732,6 +2738,7 @@ used: colour of the wire or core	bezet: kleur van de draad of ader
 via cable ducts	via kabelgoten
 violet	violet
 white	wit
+wire {} on page {}	draad {} op pagina {}
 working	werk
 yellow	geel
 {} % on half of the working plane	{} % op de helft van het werkvlak

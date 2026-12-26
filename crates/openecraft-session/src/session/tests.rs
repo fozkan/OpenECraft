@@ -6151,6 +6151,118 @@ fn a_folder_of_an_older_format_is_reorganised_and_takes_the_edits_made_during_it
     let _ = std::fs::remove_dir_all(dir.parent().unwrap());
 }
 
+/// git changes a file while the session has edits: they are made again on what the files hold then, and no fold writes
+/// before that.
+#[test]
+fn a_merge_is_read_before_anything_is_folded_over_it() {
+    let (dir, manifest) = project_folder("merge-hold");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    rename_page(&mut s, 0, "Before");
+    let hold = s.hold_for_merge().unwrap();
+    assert_eq!(stored_page_name(&manifest, 0), "Before");
+    assert!(s.files_held() && s.hold_for_merge().is_err() && s.hold_files().is_err());
+    rename_page(&mut s, 1, "During");
+    elsewhere(&manifest, |p| p.pages[1].description = "Theirs".into());
+    frame(&mut s, &clock, 60_000);
+    s.fold_now();
+    assert_ne!(stored_page_name(&manifest, 1), "During");
+    drop(hold);
+    // Not over the files that came in, before they are read.
+    s.fold();
+    assert_ne!(stored_page_name(&manifest, 1), "During");
+    frame(&mut s, &clock, 2_000);
+    let files = peeked(&manifest);
+    assert_eq!((files.pages[1].name.as_str(), files.pages[1].description.as_str()), ("During", "Theirs"));
+    assert!(!s.dirty() && !s.files_held() && s.take_notes().is_empty() && journaled(&manifest).is_empty());
+    s.undo();
+    assert!(s.prj.pages[1].name != "During" && s.prj.pages[1].description == "Theirs");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The merge waits for the user: nothing is written until the file of git is gone, and closing keeps the edits.
+#[test]
+fn a_merge_that_waits_for_the_user_holds_the_files() {
+    let (dir, manifest) = project_folder("merge-waits");
+    let mut s = open_folder_timed(&manifest);
+    let clock = test_clock(&mut s);
+    let head = dir.join("MERGE_HEAD");
+    std::fs::write(&head, "1").unwrap();
+    let hold = s.hold_for_merge().unwrap();
+    hold.wait_until_gone(head.clone());
+    drop(hold);
+    rename_page(&mut s, 0, "During");
+    frame(&mut s, &clock, 60_000);
+    assert!(s.files_held() && !s.fold_committed());
+    assert_ne!(stored_page_name(&manifest, 0), "During");
+    // Closing asks nothing where the journal has the edits, as in the editor, which writes beside the window.
+    assert!(s.dirty() && s.leaves_unsaved());
+    s.set_runner(Some(Runner::inline()));
+    assert!(s.dirty() && !s.leaves_unsaved());
+    // Held once more to take it back.
+    drop(s.hold_for_merge().unwrap());
+    assert!(s.files_held());
+    drop(s);
+    assert_ne!(stored_page_name(&manifest, 0), "During");
+    std::fs::remove_file(&head).unwrap();
+    let mut s = open_folder_timed(&manifest);
+    assert_eq!(s.prj.pages[0].name, "During", "the journal has it");
+    s.fold_now();
+    assert_eq!(stored_page_name(&manifest, 0), "During");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_split_project_is_read_again_after_a_merge_and_keeps_its_edits() {
+    use openecraft_core::store::split_folder as folder;
+    let dir = std::env::temp_dir().join(format!("openecraft-session-merge-split-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let index = dir.join("p.oecp");
+    folder::save(&index, &demo_project()).unwrap();
+    let (prj, _, read) = folder::open_tracked(&index).unwrap();
+    let mut s = Session::new(Project::default(), None);
+    s.replace(prj, Some(index.display().to_string()), Some(read));
+    let theirs = |text: &str| {
+        let mut theirs = folder::open_tracked(&index).unwrap().0;
+        theirs.pages[1].description = text.into();
+        folder::save(&index, &theirs).unwrap();
+    };
+    let hold = s.hold_for_merge().unwrap();
+    theirs("Theirs");
+    drop(hold);
+    assert!(s.serve_clients(true) && !s.dirty());
+    assert_eq!(s.prj.pages[1].description, "Theirs");
+    // With an edit during it, which the next Save writes.
+    let hold = s.hold_for_merge().unwrap();
+    rename_page(&mut s, 0, "During");
+    theirs("Theirs too");
+    drop(hold);
+    s.serve_clients(true);
+    assert!(s.dirty());
+    assert!(s.hold_for_merge().is_err(), "not saved");
+    assert_eq!((s.prj.pages[0].name.as_str(), s.prj.pages[1].description.as_str()), ("During", "Theirs too"));
+    let saved = folder::save_tracked(&index, &s.prj, &mut s.tracked).unwrap();
+    assert_eq!(saved.foreign, 0);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A hook of the merge never ends: the window that closes asks the job to stop it.
+#[test]
+fn closing_ends_a_merge_that_takes_long() {
+    let (dir, manifest) = project_folder("merge-leave");
+    let mut s = open_folder(&manifest);
+    let hold = s.hold_for_merge().unwrap();
+    assert!(!hold.leaving());
+    let job = std::thread::spawn(move || {
+        while !hold.leaving() {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    });
+    drop(s);
+    job.join().unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A journal that cannot be written (a file in the place of its folder, as a full disk or a lost
 /// share): told once per outage, the changes in the files meanwhile.
 #[test]
