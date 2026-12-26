@@ -62,6 +62,7 @@
 3D view in new window	Yeni pencerede 3B görünüm
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = henüz şemada değil
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Açık sayfada grafik olarak bir DXF veya DWG çizimi, seçilen ölçekte
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Çizimin altında başka bir disiplinin DXF veya DWG dosyası: dosyasına bağlı, gömülü kopya olarak saklanır, köken noktasına göre yerleştirilir
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCad'de tasarlanmış bir kart, net listesine göre, konnektörlerinin her pini için bir bağlantı noktası olan cihaz kutusu olarak
 A box that shades the light and reflects it	Işığı gölgeleyen ve yansıtan bir kutu
@@ -736,6 +737,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG içe aktarımı başarısız oldu: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF içe aktarma başarısız oldu: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
@@ -1120,6 +1122,7 @@ First of the list	Listenin ilki
 First row	İlk satır
 First value	İlk değer
 Fit all plastic covers	Tüm plastik kapakları tak
+Fit into the drawing area	Çizim alanına sığdır
 Fit level	Seviyeye sığdır
 Fit page	Sayfaya sığdır
 Fits {}	{} ile uyumlu
@@ -1484,6 +1487,7 @@ Labeling scheme	Etiketleme şeması
 Landscape	Yatay
 Large dot	Büyük nokta
 Larger texts and buttons for a touch screen at the workbench	Tezgâhtaki dokunmatik ekran için daha büyük metinler ve düğmeler
+Larger than the drawing area of the page ({} x {} mm)	Sayfanın çizim alanından büyük ({} x {} mm)
 Largest	En büyük
 Largest mesh	En büyük göz
 Last released revision	Son yayımlanan revizyon

@@ -69,6 +69,13 @@ lus (et écrits) avec la crate en pur Rust [acadrust](https://crates.io/crates/a
 également dans le navigateur. Les fichiers EDZ de l'EPLAN Data Portal sont lus comme articles (voir [gestion des articles](parts.md)) ; leurs macros de fenêtre 2D deviennent des symboles et leurs macros 3D les
 modèles 3D des articles.
 
+**Un dessin sur la page ouverte** (*Insertion › Graphiques › DXF / DWG…*) : un fichier DXF ou
+DWG se place comme une image, au clic suivant. Une boîte de dialogue montre d'abord sa taille
+et prend l'échelle, la largeur ou la hauteur ; il n'est jamais réduit sans demande, un bouton
+ajuste un grand dessin à la zone de dessin. Ses éléments sont des graphiques et des textes
+modifiables, sélectionnés après le clic, sur les calques du dessin ; les blocs deviennent des
+graphiques, pas des symboles.
+
 Un dessin dont les blocs portent un repère d'appareil comme attribut (`TAG`, `NAME`,
 `DEVICE`, `DESIGNATION` ou `BMK`) s'ouvre d'abord dans l'aperçu d'import. L'aperçu liste la
 page, les symboles et les appareils que l'import ajouterait, les appareils que le projet a

@@ -101,6 +101,7 @@
 8. File › Export and Print: PDF, DXF / DWG, SVG and the production data.	8. Tiedosto › Vienti ja Tulosta: PDF, DXF / DWG, SVG sekä valmistustiedot.
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = ei vielä piirikaaviossa
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	DXF- tai DWG-piirustus grafiikkana avoimella sivulla, valitussa mittakaavassa
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Toisen alan DXF- tai DWG-tiedosto piirustuksen alla: linkitetty tiedostoonsa, tallennettu upotettuna kopiona, sijoitettu origonsa mukaan
 A PLC on its own clock runs in real time.	Omalla kellollaan toimiva PLC käy reaaliajassa.
 A PLC outside the simulation runs it: the program shown here is not the one running.	Simulaation ulkopuolinen PLC suorittaa sitä: tässä näkyvä ohjelma ei ole suorituksessa oleva ohjelma.
@@ -986,6 +987,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG tuotiin sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-tuonti epäonnistui: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
@@ -1476,6 +1478,7 @@ First row	Ensimmäinen rivi
 First rung	Ensimmäinen askelma
 First value	Ensimmäinen arvo
 Fit all plastic covers	Asenna kaikki muovisuojukset
+Fit into the drawing area	Sovita piirustusalueelle
 Fit level	Sovita kerrokseen
 Fit onto the page	Sovita sivulle
 Fit page	Sovita sivu
@@ -1937,6 +1940,7 @@ Landscape	Vaakasuunta
 Language-neutral	Kielineutraali
 Large dot	Suuri piste
 Larger texts and buttons for a touch screen at the workbench	Suuremmat tekstit ja painikkeet työpenkin kosketusnäytölle
+Larger than the drawing area of the page ({} x {} mm)	Suurempi kuin sivun piirustusalue ({} x {} mm)
 Largest	Suurin
 Largest mesh	Suurin silmä
 Largest rated current of the short-circuit protective device the Icc holds for; 0 = any	Suurin oikosulkusuojalaitteen nimellisvirta, jolle Icc on voimassa; 0 = mikä tahansa

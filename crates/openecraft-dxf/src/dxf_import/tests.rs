@@ -700,3 +700,39 @@ fn shapes_of_a_page_keep_their_own_line_width() {
     );
     assert!(matches!(shapes.as_slice(), [s] if s.fill && s.width == 0.7), "{shapes:?}");
 }
+
+#[test]
+fn a_drawing_is_placed_on_an_open_page_at_the_scale_chosen_with_its_layers() {
+    let text = dxf("9 $INSUNITS\n70 5", "", "0 LINE\n8 PLAN\n10 0\n20 0\n11 100\n21 50\n0 CIRCLE\n8 0\n10 50\n20 25\n40 5\n0 TEXT\n8 PLAN\n10 0\n20 0\n40 0.5\n1 Pump");
+    let mut prj = demo_project();
+    let before = prj.clone();
+    let d = DrawingClip::read(&prj, &text).unwrap();
+    assert_eq!(prj, before, "reading changes nothing");
+    // Centimetres, larger than any page and not scaled down.
+    assert!(near(d.size, p(1000.0, 500.0)), "{:?}", d.size);
+    let clip = d.into_clip(0.1, ("Mine", ""));
+    let (pages, at) = (prj.pages.len(), p(40.0, 60.0));
+    let ids = crate::ops::paste(&mut prj, 0, &clip, at);
+    assert_eq!((prj.pages.len(), ids.len()), (pages, 3));
+    let graphics = prj.pages[0].graphics();
+    let shapes: Vec<_> = graphics.shapes().iter().filter(|s| ids.contains(&s.id)).collect();
+    // The top left corner of the drawing lies at the click, give or take the grid.
+    assert!(shapes[0].a.dist(at + p(0.0, 50.0)) <= crate::geom::GRID && near(shapes[0].b - shapes[0].a, p(100.0, -50.0)), "{:?}", shapes[0]);
+    assert!((shapes[1].a.dist(shapes[1].b) - 5.0).abs() < 0.01);
+    assert_eq!((shapes[0].layer.as_str(), shapes[1].layer.as_str()), ("PLAN", "Mine"));
+    let t = prj.pages[0].texts.iter().find(|t| ids.contains(&t.id)).unwrap();
+    assert_eq!((t.text.as_str(), t.layer.as_str()), ("Pump", "PLAN"));
+    assert!((t.size - 0.5).abs() < 0.01);
+    // A second one takes the layer that is there now.
+    crate::ops::paste(&mut prj, 0, &clip, at);
+    assert_eq!(prj.layers.iter().filter(|l| l.name == "PLAN").count(), 1);
+    assert!(DrawingClip::read(&prj, "no drawing").is_err());
+}
+
+#[test]
+fn a_small_text_of_a_drawing_that_is_enlarged_keeps_its_height_to_the_rest() {
+    let text = dxf("9 $INSUNITS\n70 4", "", "0 LINE\n8 0\n10 0\n20 0\n11 10\n21 5\n0 TEXT\n8 0\n10 0\n20 0\n40 0.2\n1 Pump");
+    let clip = DrawingClip::read(&Project::default(), &text).unwrap().into_clip(20.0, ("", ""));
+    assert!((clip.texts[0].size - 4.0).abs() < 0.01, "{}", clip.texts[0].size);
+    assert!(near(clip.shapes[0].b - clip.shapes[0].a, p(200.0, -100.0)), "{:?}", clip.shapes[0]);
+}

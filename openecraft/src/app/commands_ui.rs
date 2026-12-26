@@ -750,6 +750,7 @@ impl App {
             Cmd::PolylineTool => self.set_tool(Tool::Polyline),
             Cmd::PolygonTool => self.set_tool(Tool::Polygon),
             Cmd::InsertImage => self.io.open(ctx, Purpose::Image),
+            Cmd::InsertDrawing => self.io.open(ctx, Purpose::InsertDrawing),
             Cmd::DimAligned => self.set_tool(Tool::Dimension(DimKind::Aligned)),
             Cmd::DimHorizontal => self.set_tool(Tool::Dimension(DimKind::Horizontal)),
             Cmd::DimVertical => self.set_tool(Tool::Dimension(DimKind::Vertical)),

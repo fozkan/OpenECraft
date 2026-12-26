@@ -62,6 +62,7 @@
 3D view in new window	3D pohled v novém okně
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = zatím není ve schématu
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Výkres DXF nebo DWG jako grafika na otevřené stránce, ve zvoleném měřítku
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Soubor DXF nebo DWG jiné profese pod výkresem: propojený se svým souborem, uložený jako vložená kopie, umístěný podle svého původu
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Deska navržená v KiCadu jako box zařízení s připojovacím bodem pro každý pin jejích konektorů, podle jejího seznamu sítí
 A box that shades the light and reflects it	Kvádr, který stíní světlo a odráží je
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	Import DWG selhal: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importován jako stránka {}: prvky výkresu {}, texty {}
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importován jako stránka {}: prvky výkresu {}, texty {} (neimportováno: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Import DXF se nezdařil: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {}
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importováno jako stránka {}: prvky výkresu: {}, texty: {} (neimportováno: {})
@@ -1112,6 +1114,7 @@ First of the list	První ze seznamu
 First row	První řádek
 First value	První hodnota
 Fit all plastic covers	Nasadit všechny plastové kryty
+Fit into the drawing area	Přizpůsobit kreslicí ploše
 Fit level	Přizpůsobit podlaží
 Fit page	Přizpůsobit stránku
 Fits {}	Hodí se k {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Schéma popisování
 Landscape	Na šířku
 Large dot	Velká tečka
 Larger texts and buttons for a touch screen at the workbench	Větší texty a tlačítka pro dotykovou obrazovku u pracovního stolu
+Larger than the drawing area of the page ({} x {} mm)	Větší než kreslicí plocha stránky ({} x {} mm)
 Largest	Největší
 Largest mesh	Největší oko
 Last released revision	Poslední uvolněná revize

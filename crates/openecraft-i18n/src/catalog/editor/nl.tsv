@@ -62,6 +62,7 @@
 3D view in new window	3D-weergave in nieuw venster
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = nog niet in het schema
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Een DXF- of DWG-tekening als grafiek op de geopende pagina, op de gekozen schaal
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Een DXF of DWG van een ander vakgebied onder de tekening: gekoppeld aan het bestand, bewaard als ingesloten kopie, geplaatst op basis van de oorsprong
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Een in KiCad ontworpen printplaat als apparaatbox met een aansluitpunt voor elke pen van de connectoren, op basis van de netlijst
 A box that shades the light and reflects it	Een kast die het licht afschermt en weerkaatst
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG-import mislukt: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG geïmporteerd als pagina {}: {} tekenelementen, {} teksten
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF importeren mislukt: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
@@ -1112,6 +1114,7 @@ First of the list	Eerste van de lijst
 First row	Eerste rij
 First value	Eerste waarde
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
+Fit into the drawing area	Passend maken in het tekengebied
 Fit level	Niveau passend maken
 Fit page	Pagina passend maken
 Fits {}	Past op {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Markeringsschema
 Landscape	Liggend
 Large dot	Grote punt
 Larger texts and buttons for a touch screen at the workbench	Grotere teksten en knoppen voor een aanraakscherm aan de werkbank
+Larger than the drawing area of the page ({} x {} mm)	Groter dan het tekengebied van de pagina ({} x {} mm)
 Largest	Grootste
 Largest mesh	Grootste maas
 Last released revision	Laatst vrijgegeven revisie

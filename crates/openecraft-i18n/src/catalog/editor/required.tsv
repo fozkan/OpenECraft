@@ -101,6 +101,7 @@
 8. File › Export and Print: PDF, DXF / DWG, SVG and the production data.	8. Datei › Exportieren und Drucken: PDF, DXF / DWG, SVG und die Fertigungsdaten.	8. Fichier › Exporter et Imprimer : PDF, DXF / DWG, SVG et les données de production.	8. Archivo › Exportar e Imprimir: PDF, DXF / DWG, SVG y los datos de producción.
 =A1+CAB1	=A1+CAB1	=A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = noch nicht im Schaltplan	? = pas encore dans le schéma	? = aún no está en el esquema
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Eine DXF- oder DWG-Zeichnung als Grafik auf der offenen Seite, im gewählten Maßstab	Un dessin DXF ou DWG comme graphiques sur la page ouverte, à l'échelle choisie	Un dibujo DXF o DWG como gráficos en la página abierta, a la escala elegida
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Eine DXF oder DWG eines anderen Gewerks unter der Zeichnung: mit ihrer Datei verknüpft, als eingebettete Kopie gespeichert, an ihrem Ursprung platziert	Un DXF ou DWG d'un autre corps de métier sous le dessin : lié à son fichier, conservé en copie incorporée, placé par son origine	Un DXF o DWG de otro oficio bajo el dibujo: vinculado a su archivo, guardado como copia incrustada, colocado por su origen
 A PLC on its own clock runs in real time.	Eine SPS mit eigener Uhr läuft in Echtzeit.	Un automate sur sa propre horloge tourne en temps réel.	Un PLC con su propio reloj funciona en tiempo real.
 A PLC outside the simulation runs it: the program shown here is not the one running.	Eine SPS außerhalb der Simulation führt sie aus: das hier gezeigte Programm ist nicht das laufende.	Un automate hors de la simulation l'exécute : le programme affiché ici n'est pas celui qui tourne.	Un PLC fuera de la simulación la ejecuta: el programa que se muestra aquí no es el que está en marcha.
@@ -1032,6 +1033,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG-Import fehlgeschlagen: {}	Échec de l'import DWG : {}	Error al importar el DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG als Seite {} importiert: {} Zeichenelemente, {} Texte	DWG importé comme page {} : {} éléments de dessin, {} textes	DWG importado como página {}: {} elementos de dibujo, {} textos
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG als Seite {} importiert: {} Zeichenelemente, {} Texte (nicht importiert: {})	DWG importé comme page {} : {} éléments de dessin, {} textes (non importé : {})	DWG importado como página {}: {} elementos de dibujo, {} textos (no importado: {})
+DXF / DWG…	DXF / DWG…	DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-Import fehlgeschlagen: {}	Échec de l'import DXF : {}	Error al importar el DXF: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF als Seite {} importiert: {} Zeichenelemente, {} Texte	DXF importé comme page {} : {} éléments de dessin, {} textes	DXF importado como página {}: {} elementos de dibujo, {} textos
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF als Seite {} importiert: {} Zeichenelemente, {} Texte (nicht importiert: {})	DXF importé comme page {} : {} éléments de dessin, {} textes (non importé : {})	DXF importado como página {}: {} elementos de dibujo, {} textos (no importado: {})
@@ -1541,6 +1543,7 @@ First row	Erste Zeile	Première ligne	Primera fila
 First rung	Erste Sprosse	Premier barreau	Primer peldaño
 First value	Erster Wert	Première valeur	Primer valor
 Fit all plastic covers	Alle Kunststoffabdeckungen anbringen	Poser tous les capots plastiques	Colocar todas las cubiertas de plástico
+Fit into the drawing area	In den Zeichenbereich einpassen	Ajuster à la zone de dessin	Ajustar al área de dibujo
 Fit level	Etage einpassen	Ajuster le niveau	Ajustar el nivel
 Fit onto the page	Auf die Seite einpassen	Ajuster à la page	Ajustar a la página
 Fit page	Seite einpassen	Ajuster la page	Ajustar página
@@ -2029,6 +2032,7 @@ Landscape	Querformat	Paysage	Horizontal
 Language-neutral	Sprachneutral	Neutre quant à la langue	Neutro en idioma
 Large dot	Großer Punkt	Gros point	Punto grande
 Larger texts and buttons for a touch screen at the workbench	Größere Texte und Schaltflächen für einen Touchscreen an der Werkbank	Textes et boutons plus grands pour un écran tactile à l'établi	Textos y botones más grandes para una pantalla táctil en el banco de trabajo
+Larger than the drawing area of the page ({} x {} mm)	Größer als der Zeichenbereich der Seite ({} x {} mm)	Plus grand que la zone de dessin de la page ({} x {} mm)	Mayor que el área de dibujo de la página ({} x {} mm)
 Largest	Größte	Maximum	Máxima
 Largest mesh	Größte Masche	Plus grande maille	Malla más grande
 Largest rated current of the short-circuit protective device the Icc holds for; 0 = any	Größter Bemessungsstrom der Kurzschlussschutzeinrichtung, für den der Icc gilt; 0 = beliebig	Plus grand courant assigné du dispositif de protection contre les courts-circuits pour lequel l'Icc est valable ; 0 = quelconque	Mayor corriente asignada del dispositivo de protección contra cortocircuitos para la que vale la Icc; 0 = cualquiera

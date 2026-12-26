@@ -9,6 +9,7 @@ use crate::io::Loaded;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{junctions, pin_designation, PinRef};
 use openecraft_core::render;
+use openecraft_dxf::dxf_import::DrawingClip;
 use openecraft_core::engine::Object;
 use openecraft_core::{cabledef, conndef, properties, props, references, structure};
 use egui::RichText;
@@ -252,6 +253,15 @@ fn region_kind_title(kind: &str) -> String {
     REGION_KINDS.iter().find(|(k, _)| *k == kind).map_or_else(|| kind.to_string(), |(_, t)| tr(t).to_string())
 }
 
+/// A drawing file picked to be placed on the page and the scale chosen for it.
+pub(super) struct DrawingInsert {
+    /// The project it was read for, whose missing layers it brings.
+    project: u32,
+    name: String,
+    drawing: DrawingClip,
+    scale: f32,
+}
+
 impl App {
     /// An image file was picked: it is inserted at the next click.
     pub(super) fn load_image(&mut self, ctx: &egui::Context, loaded: &Loaded) {
@@ -275,6 +285,63 @@ impl App {
         self.editor.insert = Some(clip);
         self.editor.insert_macro = None;
         self.notify(ctx, tr("Click into the page to place the image"));
+    }
+
+    /// A DXF or DWG file was picked: its size is asked, then it is placed at the next click.
+    pub(super) fn load_drawing(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        let name = crate::io::short_name(&loaded.name).to_string();
+        let drawing = openecraft_dwg::dwg::drawing_dxf(&loaded.bytes).and_then(|dxf| DrawingClip::read(&self.session.prj, &dxf));
+        match drawing {
+            Ok(drawing) => {
+                if !drawing.skipped.is_empty() {
+                    self.notify(ctx, tr_fmt!("Not imported: {}", drawing.skipped.join(", ")));
+                }
+                self.drawing_insert = Some(DrawingInsert { project: self.current, name, drawing, scale: 1.0 });
+            }
+            Err(e) => self.notify_error(ctx, tr_fmt!("Cannot read {}: {}", name, e)),
+        }
+    }
+
+    /// Asks for the size of the drawing picked.
+    pub(super) fn drawing_insert_ask(&mut self, ctx: &egui::Context) {
+        // With the window of another project in front it waits.
+        let Some(ask) = self.drawing_insert.as_mut().filter(|a| a.project == self.current) else { return };
+        let area = openecraft_core::frame::of_page(&self.session.prj, self.session.page).area();
+        let (mut insert, mut cancel) = (false, false);
+        egui::Modal::new(egui::Id::unique("insert_drawing")).show(ctx, |ui| {
+            ui.set_width(340.0);
+            ui.label(RichText::new(&ask.name).strong());
+            let size = ask.drawing.size;
+            openecraft_panes::app::symbol_editor::drawing_size_rows(ui, size, &mut ask.scale, true);
+            let fit = (area.width() / size.x.max(1e-3)).min(area.height() / size.y.max(1e-3));
+            if ask.scale > fit * 1.0001 {
+                ui.label(tr_fmt!("Larger than the drawing area of the page ({} x {} mm)", format!("{:.0}", area.width()), format!("{:.0}", area.height())));
+                if ui.button(tr("Fit into the drawing area")).clicked() {
+                    ask.scale = fit;
+                }
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                insert = ui.button(tr("Insert")).clicked();
+                cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
+            });
+        });
+        if cancel {
+            self.drawing_insert = None;
+        } else if insert {
+            self.place_drawing(ctx);
+        }
+    }
+
+    /// The drawing hangs at the pointer at the scale chosen until the next click.
+    fn place_drawing(&mut self, ctx: &egui::Context) {
+        let Some(ask) = self.drawing_insert.take() else { return };
+        let layer = |kind| graphics::new_item_layer(&self.session.prj, &self.editor.active_layer, kind);
+        let (shapes, texts) = (layer(graphics::GraphicKind::Shape), layer(graphics::GraphicKind::Text));
+        self.editor.set_tool(Tool::Insert);
+        self.editor.insert = Some(ask.drawing.into_clip(ask.scale, (&shapes, &texts)));
+        self.editor.insert_macro = None;
+        self.notify(ctx, tr_fmt!("Click into the page to place {}", ask.name));
     }
 
     /// Properties of texts, graphics, dimensions, images, definitions and structure

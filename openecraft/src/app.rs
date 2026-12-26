@@ -370,6 +370,8 @@ pub struct App {
     revisions_ui: revisions_ui::RevisionsUi,
     compare_ui: compare_ui::CompareUi,
     import_preview: import_preview_ui::ImportPreviewUi,
+    /// The drawing whose size is asked before it is placed on the page.
+    drawing_insert: Option<drawing_ui::DrawingInsert>,
     /// The conflicts of the replay of the operation journal (plan 3.26).
     replay_ui: replay_ui::ReplayUi,
     library_items: library_items_ui::LibraryItemsUi,
@@ -822,6 +824,7 @@ impl App {
             revisions_ui: Default::default(),
             compare_ui: Default::default(),
             import_preview: Default::default(),
+            drawing_insert: None,
             replay_ui: Default::default(),
             library_items: Default::default(),
             standards_ui: Default::default(),

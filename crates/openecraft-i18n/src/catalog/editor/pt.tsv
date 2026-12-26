@@ -62,6 +62,7 @@
 3D view in new window	Vista 3D em nova janela
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = ainda não está no esquema elétrico
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Um desenho DXF ou DWG como gráficos na página aberta, na escala escolhida
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Um DXF ou DWG de outra disciplina sob o desenho: vinculado ao seu arquivo, mantido como cópia incorporada, posicionado pela sua origem
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Uma placa projetada no KiCad como caixa de dispositivo com um ponto de conexão para cada pino de seus conectores, a partir de sua netlist
 A box that shades the light and reflects it	Uma caixa que faz sombra à luz e a reflete
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	Falha na importação DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importado como página {}: {} elementos de desenho, {} textos
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importado como página {}: {} elementos de desenho, {} textos (não importado: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Falha na importação do DXF: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importado como página {}: {} elementos de desenho, {} textos
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importado como página {}: {} elementos de desenho, {} textos (não importado: {})
@@ -1112,6 +1114,7 @@ First of the list	Primeira da lista
 First row	Primeira linha
 First value	Primeiro valor
 Fit all plastic covers	Montar todas as tampas plásticas
+Fit into the drawing area	Ajustar à área de desenho
 Fit level	Ajustar nível
 Fit page	Ajustar página
 Fits {}	Compatível com {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Esquema de etiquetagem
 Landscape	Paisagem
 Large dot	Ponto grande
 Larger texts and buttons for a touch screen at the workbench	Textos e botões maiores para uma tela sensível ao toque na bancada
+Larger than the drawing area of the page ({} x {} mm)	Maior que a área de desenho da página ({} x {} mm)
 Largest	Maior
 Largest mesh	Maior malha
 Last released revision	Última revisão liberada

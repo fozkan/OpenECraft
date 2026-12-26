@@ -62,6 +62,7 @@
 3D view in new window	3D-вид в новом окне
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = пока нет на схеме
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Чертёж DXF или DWG как графика на открытой странице, в выбранном масштабе
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Файл DXF или DWG другой специальности под чертежом: связан со своим файлом, хранится как встроенная копия, размещается по своему началу координат
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Плата, разработанная в KiCad, как блок устройства с точкой подключения для каждого контакта её разъёмов, по её списку цепей
 A box that shades the light and reflects it	Короб, который затеняет свет и отражает его
@@ -728,6 +729,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	Сбой импорта DWG: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {}
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG импортирован как лист {}: элементов чертежа: {}, текстов: {} (не импортировано: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Ошибка импорта DXF: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {}
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
@@ -1111,6 +1113,7 @@ First of the list	Первый из списка
 First row	Первая строка
 First value	Первое значение
 Fit all plastic covers	Установить все пластиковые крышки
+Fit into the drawing area	Вписать в область чертежа
 Fit level	Вписать по уровню
 Fit page	По размеру листа
 Fits {}	Подходит к {}
@@ -1475,6 +1478,7 @@ Labeling scheme	Схема маркировки
 Landscape	Альбомная
 Large dot	Крупная точка
 Larger texts and buttons for a touch screen at the workbench	Более крупные тексты и кнопки для сенсорного экрана на рабочем месте
+Larger than the drawing area of the page ({} x {} mm)	Больше области чертежа страницы ({} x {} мм)
 Largest	Наибольшее
 Largest mesh	Наибольшая ячейка
 Last released revision	Последняя выпущенная ревизия

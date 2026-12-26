@@ -64,6 +64,12 @@ las capas del proyecto de las que vienen. Los archivos DWG de AutoCAD R12 … 20
 Rust puro, también en el navegador. Los archivos EDZ del EPLAN Data Portal se leen como artículos (véase [gestión de artículos](parts.md)); sus macros de ventana 2D se convierten en símbolos y sus macros 3D en los modelos 3D
 de los artículos.
 
+**Un dibujo en la página abierta** (*Insertar › Gráficos › DXF / DWG…*): un archivo DXF o DWG
+se coloca como una imagen, con el siguiente clic. Un diálogo muestra primero su tamaño y toma
+la escala, la anchura o la altura; nunca se reduce sin pedirlo, un botón ajusta uno grande al
+área de dibujo. Sus elementos son gráficos y textos editables, seleccionados tras el clic, en
+las capas del dibujo; los bloques se convierten en gráficos, no en símbolos.
+
 Un dibujo cuyos bloques llevan una designación de dispositivo como atributo (`TAG`, `NAME`,
 `DEVICE`, `DESIGNATION` o `BMK`) se abre primero en la vista previa de importación. La vista
 previa lista la página, los símbolos y los dispositivos que la importación añadiría, los

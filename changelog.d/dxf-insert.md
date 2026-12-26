@@ -1,0 +1,1 @@
+- **DXF and DWG drawings on the open page:** *Insert › Graphics › DXF / DWG…* places a drawing like a picture: a dialog shows its size and takes the scale, the width or the height, the next click puts it on the page as editable graphics and texts on the layers of the drawing. It is not scaled down unasked.

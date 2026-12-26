@@ -62,6 +62,7 @@
 3D view in new window	새 창에서 3D 보기
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = 아직 회로도에 없음
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	열린 페이지에 선택한 축척의 그래픽으로 배치하는 DXF 또는 DWG 도면
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	도면 아래에 놓는 다른 공종의 DXF 또는 DWG: 파일에 연결하고, 포함된 사본으로 저장하며, 원점 기준으로 배치
 A box that shades the light and reflects it	빛을 가리고 반사하는 상자
 A bug report takes along what the import knows about the file; the file itself is not sent.	버그 신고에는 가져오기에서 확인한 파일 정보가 포함됩니다. 파일 자체는 전송되지 않습니다.
@@ -709,6 +710,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG 가져오기 실패: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG를 {} 페이지로 가져왔습니다: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF 가져오기 실패: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF를 페이지 {}(으)로 가져옴: 도면 요소 {}개, 텍스트 {}개(가져오지 않음: {})
@@ -1081,6 +1083,7 @@ First of the list	목록의 첫 번째
 First row	첫 행
 First value	첫 번째 값
 Fit all plastic covers	모든 플라스틱 커버 장착
+Fit into the drawing area	도면 영역에 맞춤
 Fit level	레벨에 맞춤
 Fit page	페이지 맞춤
 Fits {}	{}에 호환
@@ -1434,6 +1437,7 @@ Labeling scheme	라벨링 스키마
 Landscape	가로
 Large dot	큰 점
 Larger texts and buttons for a touch screen at the workbench	작업대 터치스크린을 위한 더 큰 글자와 버튼
+Larger than the drawing area of the page ({} x {} mm)	페이지의 도면 영역({} x {} mm)보다 큼
 Largest	최대
 Largest mesh	최대 메시
 Last released revision	마지막으로 릴리스된 리비전

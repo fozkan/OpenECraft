@@ -62,6 +62,7 @@
 3D view in new window	Vista 3D in una nuova finestra
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = non ancora nello schema
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	Un disegno DXF o DWG come grafica nella pagina aperta, nella scala scelta
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	Un DXF o DWG di un altro settore sotto il disegno: collegato al suo file, conservato come copia incorporata, posizionato dalla sua origine
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Una scheda progettata in KiCad come box dispositivo con un punto di connessione per ogni pin dei suoi connettori, dalla sua netlist
 A box that shades the light and reflects it	Un parallelepipedo che scherma la luce e la riflette
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	Importazione DWG non riuscita: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importato come pagina {}: {} elementi di disegno, {} testi
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	Importazione DXF non riuscita: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importato come pagina {}: {} elementi di disegno, {} testi
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importato come pagina {}: {} elementi di disegno, {} testi (non importati: {})
@@ -1112,6 +1114,7 @@ First of the list	Prima dell'elenco
 First row	Prima riga
 First value	Primo valore
 Fit all plastic covers	Monta tutte le coperture in plastica
+Fit into the drawing area	Adatta all'area di disegno
 Fit level	Adatta livello
 Fit page	Adatta pagina
 Fits {}	Compatibile con {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Schema di marcatura
 Landscape	Orizzontale
 Large dot	Punto grande
 Larger texts and buttons for a touch screen at the workbench	Testi e pulsanti più grandi per un touch screen al banco di lavoro
+Larger than the drawing area of the page ({} x {} mm)	Più grande dell'area di disegno della pagina ({} x {} mm)
 Largest	Massimo
 Largest mesh	Maglia massima
 Last released revision	Ultima revisione rilasciata

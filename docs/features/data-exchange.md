@@ -57,6 +57,12 @@ with the pure Rust [acadrust](https://crates.io/crates/acadrust) crate, also in 
 browser. EDZ files of the EPLAN Data Portal are read as parts (see [parts management](parts.md)); their 2D window macros become symbols and their 3D macros the 3D
 models of the parts.
 
+**A drawing on the open page** (*Insert › Graphics › DXF / DWG…*): a DXF or DWG file is
+placed like a picture, at the next click. A dialog shows its size first and takes the scale,
+the width or the height; it is never scaled down unasked, a button fits a large one into the
+drawing area. Its elements are editable graphics and texts, selected after the click, on the
+layers of the drawing; blocks become graphics, not symbols.
+
 A drawing whose blocks carry a device tag as an attribute (`TAG`, `NAME`, `DEVICE`,
 `DESIGNATION` or `BMK`) opens in the import preview first. The preview lists the page, the
 symbols and the devices the import would add, the devices the project has already (found

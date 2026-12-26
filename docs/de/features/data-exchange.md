@@ -62,6 +62,13 @@ werden mit dem reinen Rust-Crate [acadrust](https://crates.io/crates/acadrust) g
 (und geschrieben), auch im Browser. EDZ-Dateien des EPLAN Data Portal werden als Artikel gelesen (siehe [Artikelverwaltung](parts.md)); ihre 2D-Fenstermakros werden zu Symbolen und ihre 3D-Makros zu den
 3D-Modellen der Artikel.
 
+**Eine Zeichnung auf der offenen Seite** (*Einfügen › Grafik › DXF / DWG…*): Eine DXF- oder
+DWG-Datei wird wie ein Bild mit dem nächsten Klick platziert. Ein Dialog zeigt zuerst ihre
+Größe und nimmt den Maßstab, die Breite oder die Höhe an; sie wird nie ungefragt verkleinert,
+eine Schaltfläche passt eine große in den Zeichenbereich ein. Ihre Elemente sind bearbeitbare
+Grafik und Texte, nach dem Klick ausgewählt, auf den Layern der Zeichnung; Blöcke werden
+Grafik, keine Symbole.
+
 Eine Zeichnung, deren Blöcke ein Betriebsmittelkennzeichen als Attribut tragen (`TAG`,
 `NAME`, `DEVICE`, `DESIGNATION` oder `BMK`), öffnet sich zuerst in der Importvorschau. Die
 Vorschau listet die Seite, die Symbole und die Betriebsmittel, die der Import hinzufügen

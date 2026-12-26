@@ -65,6 +65,9 @@ pub struct Clip {
     pub conn_defs: Vec<ConnDef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cable_defs: Vec<CableDef>,
+    /// Layers of an inserted drawing: those the project lacks are added when it is placed.
+    #[serde(skip)]
+    pub layers: Vec<super::graphics::Layer>,
     #[serde(skip)]
     pub symbol_cache: crate::symlib::SymbolCache,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -76,6 +79,18 @@ pub struct Clip {
 }
 
 impl Clip {
+    /// Scales the shapes and texts of a drawing around the origin.
+    pub fn scale_drawing(&mut self, scale: f32) {
+        self.anchor = self.anchor.map(|q| q * scale);
+        for s in &mut self.shapes {
+            crate::graphics::map_shape(s, |q| q * scale);
+        }
+        for t in &mut self.texts {
+            t.pos = t.pos * scale;
+            t.size *= scale;
+        }
+    }
+
     /// Turns the content by `rot` quarter turns clockwise around its origin after
     /// mirroring it at the vertical axis through the origin (as [`P::transform`]); the
     /// turns of symbols and connection symbols add to their own.

@@ -62,6 +62,7 @@
 3D view in new window	3D-visning i nyt vindue
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = endnu ikke i diagrammet
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	En DXF- eller DWG-tegning som grafik på den åbne side, i den valgte skala
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	En DXF eller DWG fra et andet fag under tegningen: knyttet til sin fil, gemt som en indlejret kopi, placeret efter sin oprindelse
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Et printkort designet i KiCad som enhedsboks med et tilslutningspunkt for hvert ben på dets stik, ud fra dets netliste
 A box that shades the light and reflects it	En kasse, der skygger for lyset og reflekterer det
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG-import mislykkedes: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importeret som side {}: {} tegneelementer, {} tekster
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importeret som side {}: {} tegneelementer, {} tekster (ikke importeret: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-importen mislykkedes: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importeret som side {}: {} tegneelementer, {} tekster
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importeret som side {}: {} tegneelementer, {} tekster (ikke importeret: {})
@@ -1112,6 +1114,7 @@ First of the list	Første på listen
 First row	Første række
 First value	Første værdi
 Fit all plastic covers	Monter alle plastafdækninger
+Fit into the drawing area	Tilpas til tegneområdet
 Fit level	Tilpas niveau
 Fit page	Tilpas side
 Fits {}	Passer til {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Mærkningsskema
 Landscape	Liggende
 Large dot	Stor prik
 Larger texts and buttons for a touch screen at the workbench	Større tekster og knapper til en berøringsskærm ved arbejdsbordet
+Larger than the drawing area of the page ({} x {} mm)	Større end sidens tegneområde ({} x {} mm)
 Largest	Største
 Largest mesh	Største maske
 Last released revision	Senest frigivne revision

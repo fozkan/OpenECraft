@@ -118,6 +118,7 @@ pub enum Cmd {
     PolylineTool,
     PolygonTool,
     InsertImage,
+    InsertDrawing,
     DimAligned,
     DimHorizontal,
     DimVertical,
@@ -533,6 +534,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
+            | Cmd::InsertDrawing
             | Cmd::DimAligned
             | Cmd::DimHorizontal
             | Cmd::DimVertical
@@ -776,6 +778,7 @@ pub static ALL: &[Def] = &[
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
+    d(C::InsertDrawing, "insert_drawing", tr_const!("DXF / DWG…"), I::Download).tip(tr_const!("A DXF or DWG drawing as graphics on the open page, at the scale you choose")),
     d(C::DimAligned, "dimension_aligned", tr_const!("Aligned"), I::Dimension),
     d(C::DimHorizontal, "dimension_horizontal", tr_const!("Horizontal"), I::Dimension),
     d(C::DimVertical, "dimension_vertical", tr_const!("Vertical"), I::Dimension),

@@ -1198,6 +1198,7 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
         images: if drawn { page.graphics().images().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
         conn_defs: page.conn_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         cable_defs: page.cable_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
+        layers: Vec::new(),
         symbol_cache: Default::default(),
         junctions: page.junctions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         structure_boxes: page.structure_boxes.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
@@ -1658,6 +1659,11 @@ fn link_pasted(prj: &mut Project, page_i: usize, new_ids: &[(u64, u64)], pasted:
 /// Pastes the wires, texts, graphics and connection and cable definitions of the clip,
 /// moved by `d`, with the cable tags they got.
 fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cable_tags: &HashMap<String, String>, new_ids: &mut Vec<(u64, u64)>) {
+    for l in &clip.layers {
+        if !prj.layers.iter().any(|o| o.name == l.name) {
+            prj.layers.push(l.clone());
+        }
+    }
     for w in &clip.wires {
         let mut w = w.clone();
         let old = w.id;

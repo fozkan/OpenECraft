@@ -87,6 +87,11 @@ fn merge_fills(shapes: &mut Vec<Shape>) -> usize {
 
 /// Inserts a DXF drawing as a new schematic page after `after`.
 pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usize, opts: DxfOptions) -> Result<DxfImport, String> {
+    import_with(prj, text, description, after, opts, 1.0)
+}
+
+/// [`import_page`] with texts of at least the height `smallest`.
+fn import_with(prj: &mut Project, text: &str, description: &str, after: usize, opts: DxfOptions, smallest: f32) -> Result<DxfImport, String> {
     let d = parse(text)?;
     let mut geo = Vec::new();
     let mut skipped = BTreeSet::new();
@@ -202,7 +207,7 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
             }
             Geo::Text { pos, text, height, angle, align, color, width } => {
                 // The height of a CAD text is that of its capitals, as a size of ISO 3098.
-                let size = (height * scale).max(1.0);
+                let size = (height * scale).max(smallest);
                 prj.pages[at].texts.push(TextItem { id, pos: to_page(pos), text, size, angle: angle.rem_euclid(360.0), align, color: seen(color), layer, width_factor: width, ..Default::default() });
                 texts += 1;
                 continue;
@@ -217,8 +222,10 @@ pub fn import_page(prj: &mut Project, text: &str, description: &str, after: usiz
         page_origin: p(area.0, area.1), skipped: skipped.into_iter().collect() })
 }
 
+mod insert;
 mod propose;
 mod symbols;
+pub use insert::DrawingClip;
 pub use propose::{propose, tagged_blocks};
 pub use symbols::{AttMap, AttTarget};
 

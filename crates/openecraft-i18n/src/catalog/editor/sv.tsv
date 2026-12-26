@@ -62,6 +62,7 @@
 3D view in new window	3D-vy i nytt fönster
 =A1+CAB1	=A1+CAB1
 ? = not in the schematic yet	? = inte i schemat ännu
+A DXF or DWG drawing as graphics on the open page, at the scale you choose	En DXF- eller DWG-ritning som grafik på den öppna sidan, i vald skala
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	En DXF eller DWG från en annan disciplin under ritningen: länkad till sin fil, sparad som en inbäddad kopia, placerad efter sitt ursprung
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Ett kretskort konstruerat i KiCad som apparatbox med en anslutningspunkt för varje stift i dess kontaktdon, utifrån dess nätlista
 A box that shades the light and reflects it	En låda som skuggar ljuset och reflekterar det
@@ -729,6 +730,7 @@ DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	
 DWG import failed: {}	DWG-importen misslyckades: {}
 DWG imported as page {}: {} drawing elements, {} texts	DWG importerad som sida {}: {} ritelement, {} texter
 DWG imported as page {}: {} drawing elements, {} texts (not imported: {})	DWG importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
+DXF / DWG…	DXF / DWG…
 DXF import failed: {}	DXF-importen misslyckades: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF importerad som sida {}: {} ritelement, {} texter
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF importerad som sida {}: {} ritelement, {} texter (inte importerat: {})
@@ -1112,6 +1114,7 @@ First of the list	Första i listan
 First row	Första raden
 First value	Första värde
 Fit all plastic covers	Montera alla plastkåpor
+Fit into the drawing area	Anpassa till ritområdet
 Fit level	Anpassa nivå
 Fit page	Anpassa sida
 Fits {}	Passar till {}
@@ -1476,6 +1479,7 @@ Labeling scheme	Märkningsschema
 Landscape	Liggande
 Large dot	Stor punkt
 Larger texts and buttons for a touch screen at the workbench	Större texter och knappar för en pekskärm vid arbetsbänken
+Larger than the drawing area of the page ({} x {} mm)	Större än sidans ritområde ({} x {} mm)
 Largest	Störst
 Largest mesh	Största maska
 Last released revision	Senast frisläppta revision
