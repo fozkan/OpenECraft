@@ -901,6 +901,7 @@ Fieldbus	Kenttäväylä
 File name written into the file header	Tiedoston otsakkeeseen kirjoitettava tiedostonimi
 File type of the pictures: png (default), jpg, bmp, gif or tiff	Kuvien tiedostotyyppi: png (oletus), jpg, bmp, gif tai tiff
 Fill level (%)	Täyttöaste (%)
+Filled area	Täytetty alue
 Filling the cable ducts	Täytetään kaapelikouruja
 Fills	Täytöt
 Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
@@ -1201,6 +1202,7 @@ Input voltage	Tulojännite
 Inputs from	Tulot lähteestä
 Inrush current	Kytkentävirtasysäys
 Inside (°C)	Sisällä (°C)
+Inside a square: a QR code with this content	Neliön sisällä: QR-koodi, jossa on tämä sisältö
 Inspected circuit {}	Tarkastettu virtapiiri {}
 Inspection and test report: SELV, PELV and separation	Tarkastus- ja testauspöytäkirja: SELV, PELV ja erotus
 Inspection and test report: data	Tarkastus- ja testauspöytäkirja: tiedot
@@ -2950,6 +2952,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The row lies on a released page	Rivi on vapautetulla sivulla
 The rules ask for a surge arrester in the main supply: one is planned	Säännöt edellyttävät ylijännitesuojaa pääsyöttöön: sellainen on suunniteltu
 The rules of {} have not been compared with their documents: check them there	Kohteen {} sääntöjä ei ole verrattu niiden asiakirjoihin: tarkista ne sieltä
+The scale must be greater than 0	Mittakaavan on oltava suurempi kuin 0
 The scale of the floor plan must be greater than 0	Pohjapiirroksen mittakaavan on oltava suurempi kuin 0
 The scheme needs a name	Skeema tarvitsee nimen
 The separator of join stays its first argument	join-funktion erotin pysyy sen ensimmäisenä argumenttina

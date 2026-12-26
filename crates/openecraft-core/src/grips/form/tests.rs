@@ -58,3 +58,13 @@ fn texts_turn_and_have_no_grips() {
     // Rectangles do not turn: the form has no angle for them.
     assert_eq!(start_turn(&FormItem::rect(p(0.0, 0.0), p(1.0, 1.0), 0.25, false)), None);
 }
+
+#[test]
+fn a_filled_area_is_resized_with_its_holes() {
+    let ring = |x: f32, y: f32, s: f32| vec![p(x, y), p(x + s, y), p(x, y + s)];
+    let mut item = FormItem::Area { pts: ring(10.0, 10.0, 20.0), holes: vec![ring(12.0, 12.0, 4.0)], color: None, show: Default::default() };
+    set_size(&mut item, 40.0, 20.0);
+    let FormItem::Area { pts, holes, .. } = &item else { panic!() };
+    assert_eq!(pts, &[p(10.0, 10.0), p(50.0, 10.0), p(10.0, 30.0)]);
+    assert_eq!(holes[0], [p(14.0, 12.0), p(22.0, 12.0), p(14.0, 16.0)]);
+}

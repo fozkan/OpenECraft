@@ -9,7 +9,7 @@ use crate::properties::DerivedKind;
 use crate::symbols::Anchor;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_const};
 use crate::geom::p;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -330,6 +330,17 @@ pub enum FormItem {
         #[serde(default, skip_serializing_if = "Show::is_always")]
         show: Show,
     },
+    /// A filled outline without the `holes` in it (a drawn logo, a HATCH of a CAD program), in the
+    /// frame colour without a `color`.
+    Area {
+        pts: Vec<P>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        holes: Vec<Vec<P>>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        color: Option<[u8; 3]>,
+        #[serde(default, skip_serializing_if = "Show::is_always")]
+        show: Show,
+    },
 }
 
 /// An embedded bitmap (PNG, JPEG) with its size in pixels.
@@ -396,6 +407,7 @@ impl FormItem {
             FormItem::Image { picture: Some(_), .. } => tr("Image"),
             FormItem::Image { picture: None, .. } => tr("Project logo"),
             FormItem::Qr { .. } => tr("QR code"),
+            FormItem::Area { .. } => tr("Filled area"),
         }
     }
 
@@ -432,13 +444,13 @@ impl FormItem {
     /// Where the element is drawn.
     pub fn show(&self) -> &Show {
         match self {
-            FormItem::Line { show, .. } | FormItem::Rect { show, .. } | FormItem::Text { show, .. } | FormItem::Image { show, .. } | FormItem::Qr { show, .. } => show,
+            FormItem::Line { show, .. } | FormItem::Rect { show, .. } | FormItem::Text { show, .. } | FormItem::Image { show, .. } | FormItem::Qr { show, .. } | FormItem::Area { show, .. } => show,
         }
     }
 
     pub fn show_mut(&mut self) -> &mut Show {
         match self {
-            FormItem::Line { show, .. } | FormItem::Rect { show, .. } | FormItem::Text { show, .. } | FormItem::Image { show, .. } | FormItem::Qr { show, .. } => show,
+            FormItem::Line { show, .. } | FormItem::Rect { show, .. } | FormItem::Text { show, .. } | FormItem::Image { show, .. } | FormItem::Qr { show, .. } | FormItem::Area { show, .. } => show,
         }
     }
 
@@ -458,6 +470,7 @@ impl FormItem {
                 *b = *b + d;
             }
             FormItem::Text { pos, .. } | FormItem::Qr { a: pos, .. } => *pos = *pos + d,
+            FormItem::Area { pts, holes, .. } => pts.iter_mut().chain(holes.iter_mut().flatten()).for_each(|q| *q = *q + d),
         }
     }
 }
@@ -898,6 +911,58 @@ pub struct ViewInput {
     pub label: std::borrow::Cow<'static, str>,
     pub of: Vec<String>,
 }
+
+/// Placeholders offered in the title block editor: (placeholder, meaning).
+pub const PLACEHOLDERS: [(&str, &str); 48] = [
+    ("{project}", tr_const!("Project name")),
+    ("{project.description}", tr_const!("Project description")),
+    ("{project.description.line}", tr_const!("Project description on one line")),
+    ("{company}", tr_const!("Company")),
+    ("{creator}", tr_const!("Created by")),
+    ("{date}", tr_const!("Date")),
+    ("{revision}", tr_const!("Project revision")),
+    ("{software}", tr_const!("OpenECraft")),
+    ("{page}", tr_const!("Full page name (=A1+CAB1&EFS/3)")),
+    ("{page.name}", tr_const!("Page number")),
+    ("{page.description}", tr_const!("Page description")),
+    ("{page.structure}", tr_const!("Page structure (=A1+CAB1)")),
+    ("{page.function}", tr_const!("Function of the page")),
+    ("{page.location}", tr_const!("Location of the page")),
+    ("{page.installation}", tr_const!("Installation site of the page")),
+    ("{page.product}", tr_const!("Higher-level product of the page")),
+    ("{page.function.description}", tr_const!("Description of the page's function (structure management)")),
+    ("{page.location.description}", tr_const!("Description of the page's location (structure management)")),
+    ("{page.document}", tr_const!("Document kind of the page (EFS)")),
+    ("{page.document.description}", tr_const!("Description of the page's document kind (structure management)")),
+    ("{page.designation}", tr_const!("Page designation (=A1+CAB1&EFS)")),
+    ("{page.type}", tr_const!("Page type")),
+    ("{frame}", tr_const!("Plot frame of the page")),
+    ("{frame.paper}", tr_const!("Paper format of the plot frame")),
+    ("{frame.size}", tr_const!("Paper format, orientation and size of the plot frame")),
+    ("{frame.columns}", tr_const!("Number of columns of the plot frame")),
+    ("{frame.rows}", tr_const!("Number of rows of the plot frame")),
+    ("{frame.column.first}", tr_const!("First column of the page (continues over the project or the structure)")),
+    ("{frame.column.last}", tr_const!("Last column of the page")),
+    ("{sheet}", tr_const!("Sheet number")),
+    ("{sheets}", tr_const!("Number of sheets")),
+    ("{page.previous}", tr_const!("Previous page")),
+    ("{page.next}", tr_const!("Next page")),
+    ("{rev.name}", tr_const!("Last revision")),
+    ("{rev.date}", tr_const!("Date of the last revision")),
+    ("{rev.author}", tr_const!("Author of the last revision")),
+    ("{rev.description}", tr_const!("Description of the last revision")),
+    ("{rev.1.name}", tr_const!("Revision table: index of the last revision (2: the one before …)")),
+    ("{rev.1.date}", tr_const!("Revision table: date of the last revision (2: the one before …)")),
+    ("{rev.1.author}", tr_const!("Revision table: author of the last revision (2: the one before …)")),
+    ("{rev.1.description}", tr_const!("Revision table: description of the last revision (2: the one before …)")),
+    ("{rev.approved_by}", tr_const!("Who approved the last revision (review); {rev.2.approved_by}: the one before")),
+    ("{rev.approved_date}", tr_const!("Date of the approval of the last revision")),
+    ("{rev.status}", tr_const!("State of the project: draft, in review, approved, released")),
+    ("{prop:Name}", "Project property \"Name\""),
+    ("{prop:project.customer}", tr_const!("Project property of the property database (by key)")),
+    ("{prop:page.drawing_number}", tr_const!("Page property of the property database (by key)")),
+    ("{{ }}", tr_const!("Literal braces")),
+];
 
 #[cfg(test)]
 mod tests;

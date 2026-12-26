@@ -822,7 +822,6 @@ Name of the scenario	Nome dello scenario
 Name of the scheme	Nome dello schema
 Name of the scheme (empty: the selected one)	Nome dello schema (vuoto: quello selezionato)
 Name of the segment	Nome del segmento
-Name of the title block	Nome del cartiglio
 Name of the title block (with page_type: empty removes the choice)	Nome del cartiglio (con page_type: vuoto rimuove la scelta)
 Name of the view definition	Nome della definizione di vista
 Name of the work area	Nome dell'area di lavoro

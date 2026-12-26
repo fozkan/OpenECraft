@@ -695,6 +695,7 @@ Field segment {} refers to the missing node {}	경로 구간 {}이(가) 누락�
 Fieldbus	필드버스
 File name written into the file header	파일 헤더에 기록되는 파일 이름
 Fill level (%)	충전율(%)
+Filled area	채워진 영역
 Filter fan with outlet filter	배출 필터가 있는 필터 팬
 Filter rating	여과 등급
 Fire barriers and protection against thermal effects	방화 구획 및 열적 영향에 대한 보호
@@ -931,6 +932,7 @@ Input voltage	입력 전압
 Inputs from	입력 출처
 Inrush current	돌입 전류
 Inside (°C)	내부(°C)
+Inside a square: a QR code with this content	정사각형 안: 이 내용의 QR 코드
 Inspected circuit {}	검사 회로 {}
 Inspection and test report: SELV, PELV and separation	검사 및 시험 보고서: SELV, PELV 및 분리
 Inspection and test report: data	검사 및 시험 보고서: 데이터
@@ -2252,6 +2254,7 @@ The revision is not approved	개정이 승인되지 않았습니다
 The revision is not in review	개정이 검토 중이 아닙니다
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	열 배치와 펌프가 있는 방: 외함 지붕의 케이블 글랜드를 통해 전원을 받는 펌프 모터, 바닥에 놓인 펌프와 탱크, 벽의 볼 밸브와 압력계, 벽의 배관 경로를 따라 3D로 배선된 물 회로의 DN25 배관.
 The row lies on a released page	행이 릴리스된 페이지에 있습니다
+The scale must be greater than 0	축척은 0보다 커야 합니다
 The scheme needs a name	스키마에는 이름이 필요합니다
 The separator of join stays its first argument	join의 구분 기호는 첫 번째 인수로 유지됩니다
 The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경사진 벽: 직각 모서리가 되었습니다

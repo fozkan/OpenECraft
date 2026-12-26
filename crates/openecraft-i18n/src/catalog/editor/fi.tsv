@@ -310,6 +310,7 @@ All levels of {}	Kaikki kerrokset: {}
 All objects	Kaikki objektit
 All of the picture	Koko kuva
 All other points of the name	Kaikkiin muihin samannimisiin kohtiin
+All own title blocks as library file	Kaikki omat otsikkotaulut kirjastotiedostona
 All pages	Kaikki sivut
 All pages in the simulated state (PDF)	Kaikki sivut simuloidussa tilassa (PDF)
 All recent projects (File › Open project)	Kaikki viimeisimmät projektit (Tiedosto › Avaa projekti)
@@ -477,6 +478,7 @@ Blinds	Kaihtimet
 Blinds as set	Kaihtimet asetetulla tavalla
 Blinds lowered	Kaihtimet laskettuina
 Blinds over the year	Kaihtimet vuoden aikana
+Block	Lohko
 Block {}	Lohko {}
 Blocked	Jumissa
 Bonding conductor	Potentiaalintasausjohdin
@@ -1638,6 +1640,7 @@ Grid	Ruudukko
 Grid connection	Verkkoliittymä
 Grid north	Karttapohjoinen
 Grid off	Ruudukko pois
+Grid points	Ruudukon pisteet
 Grid size	Ruudukon koko
 Grid size ({} mm)	Ruudukon koko ({} mm)
 Grid {} mm	Ruudukko {} mm
@@ -1647,6 +1650,7 @@ Group in the symbol list, e.g. your company	Ryhmä symboliluettelossa, esim. yri
 Group the devices by their type (%, the type number of their part)	Ryhmittele laitteet tyypin mukaan (%, niiden osan tyyppinumero)
 Groups shown	Näytettävät ryhmät
 Groups shown (none ticked: all)	Näytettävät ryhmät (ei valintoja: kaikki)
+Guides (not imported)	Apuviivat (ei tuoda)
 HEATER=yes	LÄMMITIN=kyllä
 Half down	Puoliksi alas
 Halfway up the front or right slope; move it to its place	Etu- tai oikean lappeen puolivälissä; siirrä se paikalleen
@@ -1778,8 +1782,10 @@ Import selected ({})	Tuo valitut ({})
 Import settings…	Tuo asetukset…
 Import symbol library…	Tuo symbolikirjasto…
 Import symbol table…	Tuo symbolitaulukko…
+Import title block	Tuo otsikkotaulu
 Import workspaces…	Tuo työtiloja…
 Imported	Tuotu
+Imported the title block {}	Otsikkotaulu {} tuotu
 Imported {}	{} tuotu
 Imported {} entries of the property library	Ominaisuuskirjastosta tuotiin {} merkintää
 Imported {} entries of the property library; kept the project's newer revisions of {}	Ominaisuuskirjastosta tuotiin {} merkintää; projektin uudemmat revisiot säilytettiin: {}
@@ -2314,6 +2320,7 @@ New symbols of this kind get the properties of this scheme	Tämän lajin uudet s
 New tag for {}	Uusi tunnus kohteelle {}
 New terminal strip	Uusi riviliitinrima
 New terminal strip…	Uusi riviliitinrima…
+New title block	Uusi otsikkotaulu
 New token	Uusi tokeni
 New zone	Uusi vyöhyke
 New, empty placement scheme	Uusi, tyhjä sijoitteluskeema
@@ -2508,6 +2515,7 @@ Older	Vanhempi
 Older in the source	Vanhempi lähteessä
 Older version: {}	Vanhempi versio: {}
 Ollama (on this computer)	Ollama (tällä tietokoneella)
+On a locked layer that is not plotted and not imported	Lukitulla tasolla, jota ei tulosteta eikä tuoda
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Kosketusnäytöllä ja kosketuslevyllä. Vain panorointi: nipistys ei zoomaa; vain zoomaus: vieritys kahdella sormella kosketuslevyllä zoomaa myös, jos järjestelmä tunnistaa kosketuslevyt. Yksi sormi toimii kuin hiiren vasen painike.
 On a touch screen; trackpads leave three-finger gestures to the system.	Kosketusnäytöllä; kosketuslevyt jättävät kolmen sormen eleet järjestelmälle.
 On a wall: it is moved in the layout space	Seinällä: se siirretään asettelutilassa
@@ -2679,6 +2687,7 @@ PV arrays	Aurinkopaneelikentät
 Page back to main window	Sivu takaisin pääikkunaan
 Page beside the 3D view	Sivu 3D-näkymän vieressä
 Page conditions	Sivuehdot
+Page frame and placeholders	Sivun kehys ja paikkamerkit
 Page graphics	Sivun grafiikka
 Page heading	Sivun otsikko
 Page in new window	Sivu uudessa ikkunassa
@@ -2781,6 +2790,7 @@ Pick a room or a luminaire in the lighting view	Valitse tila tai valaisin valais
 Picks it in the lighting view	Valitsee sen valaistusnäkymässä
 Picture of	Kuva kohteesta
 Pictures of the symbol	Symbolin kuvat
+Pictures of the title block	Otsikkotaulun kuvat
 Pie of a circle: centre, start point and end point	Ympyrän sektori: keskipiste, alkupiste ja loppupiste
 Pin to the top of the list	Kiinnitä luettelon alkuun
 Pin to {}	Kiinnitä: {}
@@ -4155,6 +4165,8 @@ The selected symbol as DXF drawing	Valittu symboli DXF-piirustuksena
 The selected symbols are drawn with {} now, a symbol of the project	Valitut symbolit piirretään nyt projektin symbolilla {}
 The selected symbols changed while this dialog was open. Select them again.	Valitut symbolit muuttuivat tämän valintaikkunan ollessa auki. Valitse ne uudelleen.
 The selected symbols have different numbers of connection points	Valituissa symboleissa on eri määrä liitäntäpisteitä
+The selected title block as DWG drawing	Valittu otsikkotaulu DWG-piirustuksena
+The selected title block as DXF drawing	Valittu otsikkotaulu DXF-piirustuksena
 The selection, or the whole page when nothing is selected	Valinta tai koko sivu, kun mitään ei ole valittu
 The service answered with an error ({}): {}	Palvelu vastasi virheellä ({}): {}
 The service answered with an error: {}	Palvelu vastasi virheellä: {}
@@ -4227,6 +4239,7 @@ Thickness	Paksuus
 Thinner air needs more air flow	Ohuempi ilma vaatii suuremman ilmavirran
 This cannot be undone.	Tätä ei voi kumota.
 This change would edit the released pages {}.	Tämä muutos muokkaisi julkaistuja sivuja {}.
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Tämä piirustus ei ole viety otsikkotaulu. Vie ensin otsikkotaulu DXF- tai DWG-muodossa, sijoita omasi siihen CAD-ohjelmalla ja tuo se tiedosto.
 This format is saved when the property is saved in the property database.	Tämä muoto tallennetaan, kun ominaisuus tallennetaan ominaisuustietokantaan.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Tämä näytönohjaimen ajuri piirtää ikkunan ilman järjestelmän otsikkopalkkia siirrettynä hiiren osoittimeen nähden: OpenECraft pitää sen
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Tämä asennus päivitetään paketinhallinnalla tai käsin: OpenECraft vain ilmoittaa uudesta versiosta.
@@ -4259,6 +4272,7 @@ Title block by page type	Nimiö sivutyypin mukaan
 Title block height (mm)	Nimiön korkeus (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tämän kehyksen sivujen nimiö, kun ne eivät valitse omaa, esim. kapeampi A4-pystylle
 Title blocks	Nimiöt
+Title blocks and report schemes (JSON, DXF, DWG)	Otsikkotaulut ja raporttikaaviot (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Nimiöt, piirustuskehykset ja sivumallit
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Kaikkien projektien jakamat nimiöt, raporttimallit ja piirustuskehykset osapalvelimella (Osat › Osapalvelin)
 Title or standard, e.g. VDE 0100-600	Otsikko tai standardi, esim. VDE 0100-600

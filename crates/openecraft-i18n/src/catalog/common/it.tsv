@@ -444,6 +444,7 @@ Name of the copy	Nome della copia
 Name of the plot, e.g. the cadastral parcel	Nome del lotto, p. es. la particella catastale
 Name of the point, e.g. a survey point	Nome del punto, p. es. un caposaldo
 Name of the template	Nome del modello
+Name of the title block	Nome del cartiglio
 Net	Rete
 Never	Mai
 New group	Nuovo gruppo
@@ -757,6 +758,7 @@ Saved catalog {}	Catalogo {} salvato
 Saved user {}	Utente {} salvato
 Saved {}	{} salvato
 Scale	Scala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scala del disegno: 20 per uno in 1:20, il cui cartiglio è disegnato 20 volte più grande (predefinito: 1)
 Scenarios	Scenari
 Schematic	Schema
 Screw	Vite

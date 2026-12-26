@@ -724,6 +724,7 @@ Field segment {} refers to the missing node {}	Segmentul de traseu {} face refer
 Fieldbus	Magistrală de câmp
 File name written into the file header	Numele fișierului scris în antetul fișierului
 Fill level (%)	Grad de umplere (%)
+Filled area	Zonă umplută
 Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
@@ -967,6 +968,7 @@ Input voltage	Tensiune de intrare
 Inputs from	Intrări de la
 Inrush current	Curent de pornire
 Inside (°C)	Interior (°C)
+Inside a square: a QR code with this content	Într-un pătrat: un cod QR cu acest conținut
 Inspected circuit {}	Circuit verificat {}
 Inspection and test report: SELV, PELV and separation	Raport de verificare: SELV, PELV și separare
 Inspection and test report: data	Raport de verificare: date
@@ -2361,6 +2363,7 @@ The revision is not approved	Revizia nu este avizată
 The revision is not in review	Revizia nu este în examinare
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Încăperea rândului de carcase cu pompele sale: motoare de pompă alimentate prin presetupe în acoperișurile dulapurilor, o pompă și un rezervor pe pardoseală, robinete cu bilă și un manometru pe perete și conductele DN25 ale circuitului de apă pozate 3D de-a lungul unui traseu de conducte pe perete.
 The row lies on a released page	Rândul se află pe o pagină aprobată
+The scale must be greater than 0	Scara trebuie să fie mai mare decât 0
 The scheme needs a name	Schema necesită un nume
 The separator of join stays its first argument	Separatorul lui join rămâne primul său argument
 The slanted walls of {} rooms: they got corners at right angles	Pereții oblici ai {} încăperi: au primit colțuri în unghi drept

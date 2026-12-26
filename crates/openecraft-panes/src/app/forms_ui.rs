@@ -57,6 +57,19 @@ pub struct FormsUi {
     pub typed_seen: bool,
     /// Text mode of the title block being edited (`openecraft_canvas::text_host`); None: off.
     pub texts: Option<openecraft_canvas::text_host::TextMode>,
+    /// The title block shown is to be exported as a drawing (true: DWG) and its pictures are asked for.
+    pub export_ask: Option<bool>,
+    /// A title block read from a drawing: whether it replaces the one shown is asked for.
+    pub import_ask: Option<DrawnTitleBlock>,
+}
+
+/// A title block read from a drawing.
+pub struct DrawnTitleBlock {
+    /// The name of a new one: that of the file.
+    pub name: String,
+    pub items: Vec<FormItem>,
+    /// What was not imported.
+    pub skipped: Vec<String>,
 }
 
 /// The text typed into the name field `field` of the project `project` (its window) over the stored name `old`: the
@@ -228,6 +241,8 @@ impl FormsUi {
 pub enum Action {
     Import,
     Export,
+    /// The title block shown as a drawing: DWG, else DXF.
+    ExportDrawing { dwg: bool },
     /// Load the company's form library of the parts server.
     LoadCompany,
     /// Store the project's own forms as the company's form library.
@@ -628,6 +643,10 @@ pub fn item_list(ui: &mut egui::Ui, id: &str, items: &[FormItem], selected: Opti
             let summary = match it {
                 FormItem::Text { text, .. } | FormItem::Qr { text, .. } => format!("{}: {text}", it.kind_name()),
                 FormItem::Line { a, b, .. } | FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y),
+                FormItem::Area { .. } => {
+                    let (a, b) = forms::items_bounds(std::slice::from_ref(it)).unwrap_or_default();
+                    format!("{}: {:.1},{:.1} – {:.1},{:.1}", it.kind_name(), a.x, a.y, b.x, b.y)
+                }
             };
             if ui.selectable_label(selected == Some(i), summary).clicked() {
                 clicked = Some(i);
@@ -686,6 +705,15 @@ pub fn item_properties(ui: &mut egui::Ui, fu: &mut FormsUi, items: &mut Vec<Form
             ui.label(tr("Dashed"));
             changed |= ui.checkbox(dashed, "").changed();
             ui.end_row();
+        }
+        FormItem::Area { pts, holes, color, .. } => {
+            let first = pts.iter().copied().reduce(|a, b| p(a.x.min(b.x), a.y.min(b.y))).unwrap_or_default();
+            let mut to = first;
+            if pt(ui, tr("Corner"), &mut to) {
+                pts.iter_mut().chain(holes.iter_mut().flatten()).for_each(|q| *q = *q + (to - first));
+                changed = true;
+            }
+            changed |= color_row(ui, color);
         }
         FormItem::Qr { a, size, text, .. } => {
             ui.label(tr("Text"));

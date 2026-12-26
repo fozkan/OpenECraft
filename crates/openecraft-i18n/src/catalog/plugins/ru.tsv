@@ -822,7 +822,6 @@ Name of the scenario	Имя сценария
 Name of the scheme	Имя схемы
 Name of the scheme (empty: the selected one)	Имя схемы (пусто: выбранная)
 Name of the segment	Имя сегмента
-Name of the title block	Имя основной надписи
 Name of the title block (with page_type: empty removes the choice)	Имя основной надписи (с page_type: пусто удаляет выбор)
 Name of the view definition	Имя определения представления
 Name of the work area	Имя рабочей области

@@ -71,7 +71,7 @@ fn near(a: P, b: P) -> bool {
 #[test]
 fn a_block_becomes_a_title_block() {
     let text = drawing(TABLES, BLOCKS, "");
-    let tb = read(&text, Some("strip"), &map(), Some(area("0,0,400,35").unwrap())).unwrap();
+    let tb = read(&text, Some("strip"), &map(), Some(area("0,0,400,35").unwrap()), 1.0).unwrap();
     assert_eq!((tb.width, tb.height), (400.0, 35.0));
     // The separator once (it is drawn twice), the closed rectangle, the bulge as an arc,
     // the logo's circle; the border cut at the edge of the area, the lines not plotted
@@ -121,7 +121,7 @@ fn inserts_bring_their_attributes() {
     let entities = "0 INSERT\n66 1\n2 TB\n10 50\n20 100
         0 ATTRIB\n10 55\n20 105\n40 2\n1 4711\n2 JOBNO\n0 SEQEND";
     let text = drawing("", blocks, entities);
-    let tb = read(&text, None, &mapping("JOBNO={project}"), None).unwrap();
+    let tb = read(&text, None, &mapping("JOBNO={project}"), None, 1.0).unwrap();
     let t = texts(&tb);
     assert_eq!(t.len(), 1);
     assert_eq!(t[0].1, "{project}");
@@ -138,7 +138,7 @@ fn a_drawing_of_a_title_block_brings_its_fields() {
     let entities = "0 LINE\n10 0\n20 0\n11 100\n21 0
         0 ATTDEF\n10 5\n20 5\n40 2\n1 -\n3 Job\n2 JOBNO
         0 ATTDEF\n10 50\n20 5\n40 2\n1 -\n3 Other\n2 OTHER";
-    let tb = read(&drawing("", "", entities), None, &mapping("JOBNO={project}"), None).unwrap();
+    let tb = read(&drawing("", "", entities), None, &mapping("JOBNO={project}"), None, 1.0).unwrap();
     assert_eq!(texts(&tb).iter().map(|t| t.1.as_str()).collect::<Vec<_>>(), ["{project}"]);
     assert_eq!(tb.unmapped, ["OTHER"]);
 }
@@ -152,7 +152,7 @@ fn lines_over_the_area_are_cut_at_its_edges() {
         0 LINE\n10 240\n20 40\n11 420\n21 40
         0 LINE\n10 200\n20 20\n11 420\n21 20
         0 LINE\n10 100\n20 100\n11 200\n21 200";
-    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("240,0,420,40").unwrap())).unwrap();
+    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("240,0,420,40").unwrap()), 1.0).unwrap();
     let l = lines(&tb);
     // 180 mm wide: at the right of the 400 mm title block area.
     let want = [(p(220.0, 40.0), p(400.0, 40.0)), (p(400.0, 40.0), p(400.0, 0.0)), (p(220.0, 40.0), p(220.0, 0.0)), (p(220.0, 0.0), p(400.0, 0.0)), (p(220.0, 20.0), p(400.0, 20.0))];
@@ -168,7 +168,7 @@ fn multiline_texts_stand_on_their_attachment_point() {
         0 MTEXT\n10 10\n20 10\n40 2.5\n71 7\n1 A\\PB
         0 MTEXT\n10 50\n20 10\n40 2.5\n71 4\n1 C\\PD
         0 MTEXT\n10 80\n20 10\n40 2.5\n71 7\n1 E";
-    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("0,0,100,32").unwrap())).unwrap();
+    let tb = read(&drawing("", "", entities), None, &HashMap::new(), Some(area("0,0,100,32").unwrap()), 1.0).unwrap();
     let t = texts(&tb);
     let first = |s: &str| t.iter().find(|x| x.1 == s).unwrap().clone();
     // Forms draw the further lines 1.4 times the size below the first one; y down.
@@ -188,7 +188,7 @@ fn line_weights_by_layer_block_and_polyline_width() {
         0 LINE\n370 -3\n10 0\n20 15\n11 100\n21 15
         0 LWPOLYLINE\n90 2\n70 0\n43 1\n10 0\n20 20\n10 100\n20 20
         0 INSERT\n2 THIN\n370 50\n10 0\n20 25";
-    let tb = read(&drawing(tables, blocks, entities), None, &HashMap::new(), None).unwrap();
+    let tb = read(&drawing(tables, blocks, entities), None, &HashMap::new(), None, 1.0).unwrap();
     // By drawing y: y down, at the bottom of the 32 mm title block area.
     let weight = |y: f32| tb.items.iter().find_map(|i| match i {
         FormItem::Line { a, width, .. } if (a.y - (32.0 - y)).abs() < 0.01 => Some(*width),
@@ -204,6 +204,121 @@ fn mapping_area_and_errors() {
     assert_eq!(area("0, 0, 400, 35"), Ok([0.0, 0.0, 400.0, 35.0]));
     assert!(area("0,0,400").is_err() && area("1,1,1,5").is_err());
     let text = drawing("", BLOCKS, "");
-    assert!(read(&text, Some("NONE"), &map(), None).unwrap_err().contains("NONE"));
-    assert!(read(&text, Some("STRIP"), &map(), Some([1000.0, 1000.0, 1100.0, 1050.0])).unwrap_err().contains("nothing"));
+    assert!(read(&text, Some("NONE"), &map(), None, 1.0).unwrap_err().contains("NONE"));
+    assert!(read(&text, Some("STRIP"), &map(), Some([1000.0, 1000.0, 1100.0, 1050.0]), 1.0).unwrap_err().contains("nothing"));
+}
+
+/// The elements of drawing entities read at 1:`scale`.
+fn read_at(tables: &str, blocks: &str, entities: &str, scale: f32) -> TitleBlock {
+    read(&drawing(tables, blocks, entities), None, &HashMap::new(), None, scale).unwrap()
+}
+
+#[test]
+fn a_drawing_at_a_scale_comes_in_its_size_on_paper() {
+    let entities = "0 LINE\n370 50\n10 0\n20 0\n11 3600\n21 0
+        0 LINE\n10 0\n20 0\n11 0\n21 600
+        0 LWPOLYLINE\n90 2\n70 0\n43 10\n10 0\n20 300\n10 3600\n20 300
+        0 TEXT\n10 100\n20 100\n40 36\n1 Title";
+    let tb = read_at("", "", entities, 1.0);
+    assert_eq!(suggested_scale(&tb), 20.0, "at 1:10 it fits, but its texts are 3.6 mm high");
+    let tb = read_at("", "", entities, 20.0);
+    assert_eq!((tb.width, tb.height, suggested_scale(&tb)), (180.0, 30.0, 1.0));
+    assert!((texts(&tb)[0].2 - 1.8).abs() < 1e-4);
+    // A line weight is one on paper, the width of a polyline is drawn.
+    let widths: Vec<f32> = tb.items.iter().filter_map(|i| if let FormItem::Line { width, .. } = i { Some(*width) } else { None }).collect();
+    assert!(widths.len() == 3 && widths.iter().zip([0.5, 0.25, 0.5]).all(|(w, want)| (w - want).abs() < 1e-4), "{widths:?}");
+    let area = Some([0.0, 0.0, 1800.0, 600.0]);
+    assert_eq!(read(&drawing("", "", entities), None, &HashMap::new(), area, 20.0).unwrap().width, 90.0, "the area is in drawing units");
+    for scale in [0.0, -1.0, f32::NAN] {
+        assert!(read(&drawing("", "", entities), None, &HashMap::new(), None, scale).is_err());
+    }
+}
+
+#[test]
+fn colours_come_from_the_element_its_layer_or_its_block() {
+    let tables = "0 TABLE\n2 LAYER\n0 LAYER\n2 RED\n70 0\n62 1\n0 ENDTAB";
+    let blocks = "0 BLOCK\n2 B\n10 0\n20 0\n0 LINE\n62 0\n10 0\n20 0\n11 100\n21 0\n0 ENDBLK";
+    let entities = "0 LINE\n8 RED\n10 0\n20 5\n11 100\n21 5
+        0 LINE\n8 RED\n62 5\n10 0\n20 10\n11 100\n21 10
+        0 LINE\n8 RED\n62 7\n10 0\n20 15\n11 100\n21 15
+        0 INSERT\n2 B\n62 3\n10 0\n20 20
+        0 TEXT\n420 20680\n10 5\n20 25\n40 2\n1 T";
+    let tb = read_at(tables, blocks, entities, 1.0);
+    let line = |y: f32| tb.items.iter().find_map(|i| match i {
+        FormItem::Line { a, color, .. } if (a.y - (TITLE_H.max(tb.height) - y + 5.0)).abs() < 0.01 => Some(*color),
+        _ => None,
+    });
+    assert_eq!([5.0, 10.0, 15.0, 20.0].map(line), [Some(Some([255, 0, 0])), Some(Some([0, 0, 255])), Some(None), Some(Some([0, 255, 0]))]);
+    assert!(tb.items.iter().any(|i| matches!(i, FormItem::Text { color: Some([0, 80, 200]), .. })));
+}
+
+#[test]
+fn a_level_solid_is_a_filled_rectangle() {
+    let level = "0 SOLID\n62 3\n10 10\n20 10\n11 30\n21 10\n12 10\n22 20\n13 30\n23 20";
+    let turned = "0 SOLID\n10 50\n20 0\n11 60\n21 10\n12 40\n22 10\n13 50\n23 20";
+    let triangle = "0 SOLID\n10 0\n20 0\n11 5\n21 0\n12 0\n22 5";
+    let frame = "0 LINE\n10 0\n20 0\n11 400\n21 0\n0 LINE\n10 0\n20 0\n11 0\n21 32";
+    let tb = read_at("", "", &[frame, level].join("\n"), 1.0);
+    let fills: Vec<_> = tb.items.iter().filter_map(|i| if let FormItem::Rect { a, b, fill: true, color, .. } = i { Some((*a, *b, *color)) } else { None }).collect();
+    assert_eq!(fills, [(p(10.0, 12.0), p(30.0, 22.0), Some([0, 255, 0]))]);
+    assert!(tb.skipped.is_empty());
+    for other in [turned, triangle] {
+        assert_eq!(read_at("", "", &[frame, other].join("\n"), 1.0).skipped, ["SOLID"], "a form has no such fill");
+    }
+}
+
+#[test]
+fn placeholders_written_in_the_drawing_stay() {
+    let entities = "0 TEXT\n10 5\n20 5\n40 2\n1 {sheet}/{sheets}\n0 MTEXT\n10 5\n20 15\n40 2\n71 1\n1 {\\fArial;Plain}";
+    let tb = read_at("", "", entities, 1.0);
+    assert_eq!(texts(&tb).iter().map(|t| t.1.as_str()).collect::<Vec<_>>(), ["{sheet}/{sheets}", "Plain"]);
+}
+
+#[test]
+fn a_line_or_rectangle_of_another_size_keeps_its_condition() {
+    let show = Show { filled: "{rev.2.name}".into(), ..Default::default() };
+    let with = |mut item: FormItem| {
+        *item.show_mut() = show.clone();
+        item
+    };
+    let line = |x1: f32, y1: f32, x2: f32, y2: f32| FormItem::line(p(x1, y1), p(x2, y2), 0.25);
+    let rect = |x: f32, y: f32| FormItem::Rect { a: p(100.0, 0.0), b: p(x, y), width: 0.25, fill: false, color: None, dashed: false, show: show.clone() };
+    let held = vec![with(line(0.0, 5.0, 50.0, 5.0)), rect(120.0, 10.0)];
+    // The line longer, the rectangle larger to both sides, and new lines beside them.
+    let mut found = vec![line(0.0, 5.0, 80.0, 5.0), line(0.0, 5.0, 0.0, 30.0), line(200.0, 0.0, 200.0, 9.0)];
+    found.extend(drawn(&rect(140.0, 25.0)));
+    let items = merged(held, found);
+    let conditional = items.iter().filter(|i| *i.show() == show).count();
+    assert_eq!((items.len(), conditional), (7, 5), "{items:?}");
+    assert!(items.contains(&with(line(0.0, 5.0, 80.0, 5.0))));
+}
+
+#[test]
+fn a_solid_hatch_is_a_filled_area_with_its_holes() {
+    let ring = |flag: u8, pts: &[(f32, f32)]| {
+        let corners: String = pts.iter().map(|(x, y)| format!("10\n{x}\n20\n{y}\n")).collect();
+        format!("92\n{flag}\n72\n0\n73\n1\n93\n{}\n{corners}97\n0\n", pts.len())
+    };
+    let square = |x: f32, y: f32, s: f32| [(x, y), (x + s, y), (x + s, y + s), (x, y + s), (x, y)];
+    let hatch = |pattern: &str, colour: &str, rings: &[String]| format!("0\nHATCH\n8\n0\n{colour}10\n0\n20\n0\n30\n0\n2\n{pattern}\n70\n1\n91\n{}\n{}75\n0\n76\n1\n98\n0\n", rings.len(), rings.concat());
+    // A frame with an island in its hole, a rectangle and a pattern.
+    let nested = hatch("SOLID", "62\n1\n", &[ring(3, &square(0.0, 0.0, 30.0)), ring(2, &square(5.0, 5.0, 20.0)), ring(2, &square(10.0, 10.0, 5.0))]);
+    let drawing = nested + &hatch("SOLID", "62\n1\n", &[ring(3, &square(40.0, 0.0, 10.0))]) + &hatch("ANSI31", "", &[ring(3, &square(60.0, 0.0, 10.0))]);
+    let block = title_block_dxf(&[FormItem::line(p(0.0, 0.0), p(9.0, 0.0), 0.25)], &[], None);
+    let tb = read(&block.replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{drawing}"), 1), None, &HashMap::new(), None, 1.0).unwrap();
+    let areas: Vec<(usize, usize)> = tb.items.iter().filter_map(|i| if let FormItem::Area { pts, holes, .. } = i { Some((pts.len(), holes.len())) } else { None }).collect();
+    assert_eq!(areas, [(4, 1)], "{:?}", tb.items);
+    let filled = tb.items.iter().filter(|i| matches!(i, FormItem::Rect { fill: true, .. })).count();
+    assert_eq!((filled, tb.skipped), (2, vec!["HATCH".to_string()]));
+}
+
+#[test]
+fn the_spikes_of_a_hatch_over_points_are_left_out() {
+    let pts = [(298.0, 179.0), (270.0, 139.0), (270.005, 139.0), (270.0, 139.0), (302.0, 111.0), (302.0, 111.005), (302.0, 111.0), (302.005, 111.0), (302.0, 111.0), (302.0, 110.995), (302.0, 111.0), (246.0, 67.0), (350.0, 87.0), (349.995, 87.0), (350.0, 87.0), (298.0, 179.0), (298.0, 178.995)];
+    let ring: String = pts.iter().map(|(x, y)| format!("10\n{x}\n20\n{y}\n")).collect();
+    let hatch = format!("0\nHATCH\n8\n0\n10\n0\n20\n0\n30\n0\n2\nSOLID\n70\n1\n91\n1\n92\n7\n72\n0\n73\n1\n93\n17\n{ring}97\n0\n75\n0\n76\n1\n98\n0\n");
+    let block = title_block_dxf(&[FormItem::line(p(0.0, 0.0), p(9.0, 0.0), 0.25)], &[], None);
+    let tb = read(&block.replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{hatch}"), 1), None, &HashMap::new(), None, 1.0).unwrap();
+    let corners = tb.items.iter().find_map(|i| if let FormItem::Area { pts, .. } = i { Some(pts.len()) } else { None });
+    assert_eq!(corners, Some(5), "{:?}", tb.items);
 }

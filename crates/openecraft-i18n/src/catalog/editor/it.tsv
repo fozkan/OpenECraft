@@ -216,6 +216,7 @@ All levels	Tutti i piani
 All levels of {}	Tutti i livelli di {}
 All objects	Tutti gli oggetti
 All other points of the name	Tutti gli altri punti con lo stesso nome
+All own title blocks as library file	Tutti i cartigli propri come file di libreria
 All pages	Tutte le pagine
 All pages in the simulated state (PDF)	Tutte le pagine nello stato simulato (PDF)
 All report pages	Tutte le pagine di report
@@ -350,6 +351,7 @@ Blinds	Schermature solari
 Blinds as set	Schermature solari come impostate
 Blinds lowered	Schermature solari abbassate
 Blinds over the year	Schermature solari nell'arco dell'anno
+Block	Blocco
 Block {}	Blocco {}
 Blocked	Bloccato
 Bonding conductor	Conduttore equipotenziale
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Distanza massima dei pali lungo un 
 Greatest distance of the roof hooks along a rail	Distanza massima dei ganci da tetto lungo una guida
 Grid	Griglia
 Grid north	Nord della griglia
+Grid points	Punti della griglia
 Grid size	Dimensione della griglia
 Grid size ({} mm)	Dimensione griglia ({} mm)
 Grid {} mm	Griglia {} mm
@@ -1239,6 +1242,7 @@ Group column	Colonna di raggruppamento
 Group in the symbol list, e.g. your company	Gruppo nell'elenco dei simboli, ad es. la tua azienda
 Group the devices by their type (%, the type number of their part)	Raggruppa i dispositivi per tipo (%, il codice tipo del loro articolo)
 Groups shown	Gruppi mostrati
+Guides (not imported)	Guide (non importate)
 HEATER=yes	RISCALDAMENTO=sì
 Half down	A metà abbassata
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Configurazione hardware e variabili PLC per TIA Portal e altri strumenti PLC
@@ -1341,8 +1345,10 @@ Import project of another program…	Importa progetto di un altro programma…
 Import settings…	Importa impostazioni…
 Import symbol library…	Importa libreria di simboli…
 Import symbol table…	Importa tabella dei simboli…
+Import title block	Importa cartiglio
 Import workspaces…	Importa aree di lavoro…
 Imported	Importato
+Imported the title block {}	Cartiglio {} importato
 Imported {}	{} importato
 Imported {} entries of the property library	Importate {} voci della libreria delle proprietà
 Imported {} entries of the property library; kept the project's newer revisions of {}	Importate {} voci della libreria delle proprietà; mantenute le revisioni più recenti del progetto: {}
@@ -1782,6 +1788,7 @@ New symbol	Nuovo simbolo
 New tag for {}	Nuova sigla per {}
 New terminal strip	Nuova morsettiera
 New terminal strip…	Nuova morsettiera…
+New title block	Nuovo cartiglio
 New token	Nuovo token
 New zone	Nuova zona
 New, empty placement scheme	Nuovo schema di posizionamento vuoto
@@ -1885,6 +1892,7 @@ Not every setting of the settings files of this computer could be read	Non è st
 Not found: {}	Non trovato: {}
 Not imported, as a standard of the project has them: {}	Non importati, perché una norma del progetto li contiene: {}
 Not imported, as the project has newer revisions of them: {}	Non importati, perché il progetto ne ha revisioni più recenti: {}
+Not imported: {}	Non importato: {}
 Not imported: {} objects	Non importati: {} oggetti
 Not in the project parts – synchronize in parts management	Non presente negli articoli del progetto – sincronizza in Gestione articoli
 Not known until the project is checked again	Non noto finché il progetto non viene verificato di nuovo
@@ -1922,6 +1930,7 @@ Offer it again	Proponi di nuovo
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Spostamento da una riga alla successiva: verso il basso per gli elenchi, lateralmente per righe affiancate
 Older version: {}	Versione precedente: {}
 Ollama (on this computer)	Ollama (su questo computer)
+On a locked layer that is not plotted and not imported	Su un layer bloccato che non viene stampato né importato
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Su touch screen e trackpad. Solo spostare: il pizzico non esegue lo zoom; solo zoom: lo scorrimento con due dita sul trackpad esegue anche lo zoom, dove il sistema distingue i trackpad. Un dito funziona come il tasto sinistro del mouse.
 On a touch screen; trackpads leave three-finger gestures to the system.	Sul touch screen; i trackpad lasciano i gesti a tre dita al sistema.
 On a wall: it is moved in the layout space	Su una parete: si sposta nello spazio di layout
@@ -2068,6 +2077,7 @@ PV arrays	Campi fotovoltaici
 Page back to main window	Pagina nella finestra principale
 Page beside the 3D view	Pagina accanto alla vista 3D
 Page conditions	Condizioni di pagina
+Page frame and placeholders	Cornice della pagina e segnaposto
 Page graphics	Grafica della pagina
 Page heading	Intestazione pagina
 Page in new window	Pagina in una nuova finestra
@@ -2146,6 +2156,7 @@ Pick a room or a luminaire in the lighting view	Scegliere un locale o un apparec
 Picks it in the lighting view	Lo sceglie nella vista illuminazione
 Picture of	Immagine di
 Pictures of the symbol	Immagini del simbolo
+Pictures of the title block	Immagini del cartiglio
 Pie of a circle: centre, start point and end point	Settore circolare: centro, punto iniziale e punto finale
 Pin to the top of the list	Fissa in cima all'elenco
 Pin to {}	Fissa a {}
@@ -3199,6 +3210,8 @@ The second fault is checked at the line-to-earth voltage	Il secondo guasto viene
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Il dispositivo selezionato è evidenziato in tutte le pagine: una bobina con tutti i suoi contatti, le altre funzioni del dispositivo
 The selected devices side by side on the selected rail, from its left end	I dispositivi selezionati affiancati sulla guida selezionata, a partire dalla sua estremità sinistra
 The selected symbol as DXF drawing	Il simbolo selezionato come disegno DXF
+The selected title block as DWG drawing	Il cartiglio selezionato come disegno DWG
+The selected title block as DXF drawing	Il cartiglio selezionato come disegno DXF
 The selection, or the whole page when nothing is selected	La selezione, o l'intera pagina se non è selezionato nulla
 The service answered with an error ({}): {}	Il servizio ha risposto con un errore ({}): {}
 The service answered with an error: {}	Il servizio ha risposto con un errore: {}
@@ -3259,6 +3272,7 @@ These settings are edited in their panes:	Queste impostazioni si modificano nei 
 They stay and shine with the field; otherwise the field takes their place	Restano e si accendono insieme al campo; altrimenti il campo prende il loro posto
 Thickness	Spessore
 Thinner air needs more air flow	L'aria più rarefatta richiede una maggiore portata d'aria
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Questo disegno non è un cartiglio esportato. Esportarne prima uno come DXF o DWG, inserirvi il proprio con un programma CAD e importare quel file.
 This format is saved when the property is saved in the property database.	Questo formato viene salvato quando la proprietà viene salvata nel database delle proprietà.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Questo driver grafico disegna una finestra senza la barra del titolo del sistema spostata rispetto al puntatore del mouse: OpenECraft la mantiene
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Questa installazione viene aggiornata dal suo gestore di pacchetti o a mano: OpenECraft segnala solo una nuova versione.
@@ -3285,6 +3299,7 @@ Title	Titolo
 Title block by page type	Cartiglio per tipo di pagina
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Cartiglio delle pagine con questa cornice che non ne scelgono uno, ad es. uno più stretto per A4 verticale
 Title blocks	Cartigli
+Title blocks and report schemes (JSON, DXF, DWG)	Cartigli e schemi di report (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Cartigli, cornici di stampa e modelli di pagina
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Cartigli, schemi di report e cornici condivisi da tutti i progetti sul server articoli (Articoli › Server articoli)
 Title or standard, e.g. VDE 0100-600	Titolo o norma, ad es. VDE 0100-600

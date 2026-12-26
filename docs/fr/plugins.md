@@ -1458,8 +1458,11 @@ choisi le cartouche suivent), `delete_title_block` (ils reçoivent celui par
 défaut), `set_default_title_block`,
 `title_block_from_dxf` (lu dans le `content` d'un dessin DXF) et `set_page`
 (`title_block`) les modifient ; la ligne de commande ajoute `add_title_block_image` et
-`set_project_info` (`logo`) pour les fichiers d'image et `title_block_from_file` pour un
-cartouche lu dans un fichier DXF ou DWG.
+`set_project_info` (`logo`) pour les fichiers d'image, `title_block_from_file` pour un
+cartouche lu dans un fichier DXF ou DWG et `title_block_to_file`, qui en écrit un dans un tel fichier.
+
+Un élément de cartouche `Area` est une zone remplie : `pts` (ses sommets), `holes` (listes de sommets,
+facultatif) et `color`. Les versions antérieures ne peuvent pas lire un projet qui en contient une.
 
 ### Conditions, styles, codes QR et tampons des formulaires
 

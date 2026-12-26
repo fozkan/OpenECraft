@@ -15,6 +15,8 @@ use crate::symbols::Anchor;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+pub use crate::graphics::{fitted_image, picture, picture_id};
+pub use crate::model::forms::PLACEHOLDERS;
 pub use crate::model::forms::{
     Aggregate, FilterOp, Form, FormItem, FormLayout, Forms, LevelKey, Picture, ReportColumn, ReportDef, ReportForm, ReportRoot, ReportScheme, ReportSort, RowFilter, Show, SortKey, Stamp, ViewDef, ViewInput,
     ViewLevel,
@@ -385,6 +387,7 @@ pub fn height(form: &Form) -> f32 {
         FormItem::Line { a, b, .. } | FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => a.y.max(b.y),
         FormItem::Text { pos, .. } => pos.y,
         FormItem::Qr { a, size, .. } => a.y + size,
+        FormItem::Area { pts, .. } => pts.iter().map(|q| q.y).fold(0.0, f32::max),
     }).fold(0.0, f32::max)
 }
 
@@ -552,58 +555,6 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
     }
 }
 
-/// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 48] = [
-    ("{project}", tr_const!("Project name")),
-    ("{project.description}", tr_const!("Project description")),
-    ("{project.description.line}", tr_const!("Project description on one line")),
-    ("{company}", tr_const!("Company")),
-    ("{creator}", tr_const!("Created by")),
-    ("{date}", tr_const!("Date")),
-    ("{revision}", tr_const!("Project revision")),
-    ("{software}", tr_const!("OpenECraft")),
-    ("{page}", tr_const!("Full page name (=A1+CAB1&EFS/3)")),
-    ("{page.name}", tr_const!("Page number")),
-    ("{page.description}", tr_const!("Page description")),
-    ("{page.structure}", tr_const!("Page structure (=A1+CAB1)")),
-    ("{page.function}", tr_const!("Function of the page")),
-    ("{page.location}", tr_const!("Location of the page")),
-    ("{page.installation}", tr_const!("Installation site of the page")),
-    ("{page.product}", tr_const!("Higher-level product of the page")),
-    ("{page.function.description}", tr_const!("Description of the page's function (structure management)")),
-    ("{page.location.description}", tr_const!("Description of the page's location (structure management)")),
-    ("{page.document}", tr_const!("Document kind of the page (EFS)")),
-    ("{page.document.description}", tr_const!("Description of the page's document kind (structure management)")),
-    ("{page.designation}", tr_const!("Page designation (=A1+CAB1&EFS)")),
-    ("{page.type}", tr_const!("Page type")),
-    ("{frame}", tr_const!("Plot frame of the page")),
-    ("{frame.paper}", tr_const!("Paper format of the plot frame")),
-    ("{frame.size}", tr_const!("Paper format, orientation and size of the plot frame")),
-    ("{frame.columns}", tr_const!("Number of columns of the plot frame")),
-    ("{frame.rows}", tr_const!("Number of rows of the plot frame")),
-    ("{frame.column.first}", tr_const!("First column of the page (continues over the project or the structure)")),
-    ("{frame.column.last}", tr_const!("Last column of the page")),
-    ("{sheet}", tr_const!("Sheet number")),
-    ("{sheets}", tr_const!("Number of sheets")),
-    ("{page.previous}", tr_const!("Previous page")),
-    ("{page.next}", tr_const!("Next page")),
-    ("{rev.name}", tr_const!("Last revision")),
-    ("{rev.date}", tr_const!("Date of the last revision")),
-    ("{rev.author}", tr_const!("Author of the last revision")),
-    ("{rev.description}", tr_const!("Description of the last revision")),
-    ("{rev.1.name}", tr_const!("Revision table: index of the last revision (2: the one before …)")),
-    ("{rev.1.date}", tr_const!("Revision table: date of the last revision (2: the one before …)")),
-    ("{rev.1.author}", tr_const!("Revision table: author of the last revision (2: the one before …)")),
-    ("{rev.1.description}", tr_const!("Revision table: description of the last revision (2: the one before …)")),
-    ("{rev.approved_by}", tr_const!("Who approved the last revision (review); {rev.2.approved_by}: the one before")),
-    ("{rev.approved_date}", tr_const!("Date of the approval of the last revision")),
-    ("{rev.status}", tr_const!("State of the project: draft, in review, approved, released")),
-    ("{prop:Name}", "Project property \"Name\""),
-    ("{prop:project.customer}", tr_const!("Project property of the property database (by key)")),
-    ("{prop:page.drawing_number}", tr_const!("Page property of the property database (by key)")),
-    ("{{ }}", tr_const!("Literal braces")),
-];
-
 /// Replaces the placeholders of a text; unknown ones stay as they are.
 pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
     fill_with(text, prj, page_i, &|_| None)
@@ -702,39 +653,6 @@ pub fn draw_qr(d: &mut dyn Draw, a: P, size: f32, text: &str, ink: Ink) {
     }
 }
 
-/// Texture id of a picture: the same for the same file, apart from the ids of the
-/// images placed on pages (counted up from 1).
-pub fn picture_id(pic: &Picture) -> u64 {
-    // FNV-1a over the length and both ends of the data (cheap for large files).
-    let data = pic.file.data.as_bytes();
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    let ends = data.iter().take(512).chain(data.iter().rev().take(512));
-    for b in data.len().to_le_bytes().iter().chain(ends) {
-        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
-    }
-    h | 1 << 63
-}
-
-/// The picture as an image fitted into `a`..`b` (keeping its aspect ratio, centred).
-pub fn fitted_image(pic: &Picture, a: P, b: P) -> crate::model::ImageItem {
-    let r = crate::geom::R::from_points(a, b);
-    let (w, h) = (r.width(), r.height());
-    let size = if pic.px[0] == 0 || pic.px[1] == 0 {
-        p(w, h)
-    } else {
-        let k = (w / pic.px[0] as f32).min(h / pic.px[1] as f32);
-        p(pic.px[0] as f32 * k, pic.px[1] as f32 * k)
-    };
-    let min = r.center() - size * 0.5;
-    crate::model::ImageItem { id: picture_id(pic), a: min, b: min + size, file: pic.file.clone(), px: pic.px, layer: String::new(), angle: 0.0 }
-}
-
-/// A picture from a PNG or JPEG file; `None` for other files.
-pub fn picture(name: &str, bytes: &[u8]) -> Option<Picture> {
-    let px = crate::graphics::image_pixels(bytes)?;
-    Some(Picture { file: crate::model::document::Document::new(name, bytes), px })
-}
-
 /// The pictures drawn on a page by its title block, its drawn report form and the
 /// cover page, for loading them as textures.
 pub fn page_pictures(prj: &Project, page_i: usize) -> Vec<Picture> {
@@ -782,6 +700,11 @@ pub fn draw_items(d: &mut dyn Draw, items: &[FormItem], o: P, k: f32, ctx: &Cont
                 } else if *width > 0.0 {
                     d.rect(at(*a), at(*b), width * k, ink, false);
                 }
+            }
+            FormItem::Area { pts, holes, color, .. } => {
+                let ring = |ring: &[P]| ring.iter().map(|q| at(*q)).collect::<Vec<P>>();
+                let holes: Vec<Vec<P>> = holes.iter().map(|h| ring(h)).collect();
+                d.area(&ring(pts), &holes, color.map(Ink::Color).unwrap_or(Ink::Frame));
             }
             FormItem::Text { pos, text, size, anchor, label, max_width, width_factor, bold, italic, angle, color, .. } => {
                 let ink = color.map(Ink::Color).unwrap_or(if *label { Ink::FrameText } else { Ink::Text });
@@ -872,6 +795,7 @@ pub fn items_bounds(items: &[FormItem]) -> Option<(P, P)> {
         match it {
             FormItem::Line { a, b, .. } | FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => pts.extend([*a, *b]),
             FormItem::Qr { a, size, .. } => pts.extend([*a, *a + p(*size, *size)]),
+            FormItem::Area { pts: outline, .. } => pts.extend(outline),
             FormItem::Text { pos, text, size, anchor, width_factor, bold, .. } => {
                 let w = text_width(text, *size, *bold) * crate::model::width_factor(*width_factor);
                 let x = match anchor {
@@ -1035,6 +959,13 @@ impl FormItemExt for FormItem {
             FormItem::Rect { a, b, .. } => {
                 let c = [*a, p(b.x, a.y), *b, p(a.x, b.y), *a];
                 c.windows(2).map(|s| crate::geom::dist_to_segment(q, s[0], s[1])).fold(f32::INFINITY, f32::min)
+            }
+            FormItem::Area { pts, holes, .. } => {
+                use crate::model::region::contains;
+                let to = |ring: &[P]| (0..ring.len()).map(|i| crate::geom::dist_to_segment(q, ring[i], ring[(i + 1) % ring.len()])).fold(f32::INFINITY, f32::min);
+                let near = holes.iter().map(|h| to(h)).fold(to(pts), f32::min);
+                // What is drawn on the area comes first.
+                if contains(pts, q) && !holes.iter().any(|h| contains(h, q)) { near.min(0.1) } else { near }
             }
             FormItem::Image { .. } | FormItem::Qr { .. } => {
                 let (lo, hi) = self.area().unwrap_or_default();

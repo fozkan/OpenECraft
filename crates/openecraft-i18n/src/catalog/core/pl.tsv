@@ -731,6 +731,7 @@ Field segment {} refers to the missing node {}	Odcinek trasy {} odwołuje się d
 Fieldbus	Magistrala polowa
 File name written into the file header	Nazwa pliku zapisywana w nagłówku pliku
 Fill level (%)	Stopień wypełnienia (%)
+Filled area	Wypełniony obszar
 Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
@@ -977,6 +978,7 @@ Input voltage	Napięcie wejściowe
 Inputs from	Wejścia z
 Inrush current	Prąd załączania
 Inside (°C)	Wewnątrz (°C)
+Inside a square: a QR code with this content	Wewnątrz kwadratu: kod QR z tą treścią
 Inspected circuit {}	Sprawdzany obwód {}
 Inspection and test report: SELV, PELV and separation	Protokół z badań odbiorczych: SELV, PELV i separacja
 Inspection and test report: data	Protokół z badań odbiorczych: dane
@@ -2379,6 +2381,7 @@ The revision is not approved	Rewizja nie jest zatwierdzona
 The revision is not in review	Rewizja nie jest w przeglądzie
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Pomieszczenie szeregu szaf z pompami: silniki pomp zasilane przez dławiki kablowe w dachach szaf, pompa i zbiornik stojące na podłodze, zawory kulowe i manometr na ścianie oraz rury DN25 obiegu wody prowadzone w 3D wzdłuż trasy rurociągu na ścianie.
 The row lies on a released page	Wiersz znajduje się na wydanej stronie
+The scale must be greater than 0	Skala musi być większa od 0
 The scheme needs a name	Schemat wymaga nazwy
 The separator of join stays its first argument	Separator funkcji join pozostaje jej pierwszym argumentem
 The slanted walls of {} rooms: they got corners at right angles	Ukośne ściany pomieszczeń (liczba: {}): otrzymały narożniki pod kątem prostym

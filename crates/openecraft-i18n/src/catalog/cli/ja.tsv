@@ -68,6 +68,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	開いているプロジェクトの未保存の変更を破棄
 Downloads a file of a part from the parts server	部品のファイルを部品サーバーからダウンロードします
 Downloads a file version from the vault	ファイルバージョンを Vault からダウンロードします
+Draw the grid points as guides, which are not read back (default false)	グリッドの点を、読み込まれないガイドとして描く (既定 false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	ページの図枠とプレースホルダーを、読み込まれないガイドとして描く (既定 true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	ファイル (PDF、Office ドキュメント、画像 …) をドキュメントページとして埋め込みます。PDF エクスポートでページに添付されます
 Ends the running simulation	実行中のシミュレーションを終了します
 Error: {}	エラー: {}
@@ -120,6 +122,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	マクロライブラリファイルのマクロを挿入します。ウィンドウマクロはページ上にマクロボックスとして、ページマクロはその後の新しいページとして挿入されます
 Inserts an edited subproject: its pages replace the pages taken out	編集済みのサブプロジェクトを挿入します。そのページで切り出されたページが置き換えられます
 Keep the file checked out after the check-in	チェックイン後もファイルをチェックアウトしたままにする
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	画像を横のファイルに書き込まず、枠で示して図面の中に保持する (既定 false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	サーバーの種類: OpenECraft (部品サーバー) または Eplan (EPLAN Data Portal: 検索と読み取りのみ。トークンは EPLAN アカウントの個人用アクセストークン)
 LDT or IES file	LDT または IES ファイル
 Language of the export (a project language)	エクスポートの言語 (プロジェクト言語のいずれか)
@@ -189,10 +192,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	並び順: Number、Manufacturer、Description、Price または Modified
 Output file	出力ファイル
 Output file (JSON)	出力ファイル (JSON)
+Output file: .dwg for a DWG drawing, else DXF	出力ファイル: DWG 図面は .dwg、それ以外は DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	レポートページを固定ページとして別のプロジェクトファイルに出力します。以前にこのプロジェクトから出力したページは置き換えられます
 PDF file with comments	コメント付き PDF ファイル
 Page after which the copies are inserted (default: at the end)	コピーを挿入する位置の直前のページ（既定: 末尾）
 Page of the export	エクスポートのページ
+Page whose frame, placeholders and grid the guides show (default: the first)	ガイドに図枠、プレースホルダー、グリッドを表示するページ (既定: 最初のページ)
 Page {} has no embedded document	ページ {} に埋め込みドキュメントがありません
 Pages whose structure starts with this, e.g. =A1+CAB1	構造がこれで始まるページ (例: =A1+CAB1)
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	インポーターのパラメーター。名前=値 の形式でコンマ区切り。例: fit=true
@@ -325,6 +330,7 @@ Who creates the project (Created by)	プロジェクトの作成者 (作成者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	プロジェクトを開始せずに、指定したパラメーターでのプロジェクトテンプレートの値 (定格電流、設定範囲、部品) を計算します
 Workspace file (JSON, exported by the editor)	ワークスペースのファイル (JSON、エディターでエクスポート)
 Workspace file to take the workspaces of	ワークスペースを取り込むワークスペースのファイル
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	表題欄を CAD プログラムで変更するための DXF または DWG 図面として書き込みます。title_block_from_file で読み込めます
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	何も書き込みません: 正規の形式でないファイルを一覧表示し、ある場合は失敗します
 Writes the check scheme of the project (checks switched off, message levels) to a file	プロジェクトのチェックスキーム (オフにしたチェック、メッセージレベル) をファイルに書き込みます
 Writes the embedded file of a document page	ドキュメントページの埋め込みファイルを書き出します

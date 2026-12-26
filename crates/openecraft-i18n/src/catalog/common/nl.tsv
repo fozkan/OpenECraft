@@ -444,6 +444,7 @@ Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the template	Naam van de sjabloon
+Name of the title block	Naam van het titelblok
 Net	Net
 Never	Nooit
 New group	Nieuwe groep
@@ -757,6 +758,7 @@ Saved catalog {}	Catalogus {} opgeslagen
 Saved user {}	Gebruiker {} opgeslagen
 Saved {}	{} opgeslagen
 Scale	Schaal
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Schaal van de tekening: 20 bij 1:20, waarvan het titelblok 20 keer zo groot is getekend (standaard: 1)
 Scenarios	Scenario's
 Schematic	Schema
 Screw	Schroef

@@ -452,3 +452,23 @@ fn the_structure_of_a_region_is_not_the_one_of_a_region_nested_at_its_label() {
     let s = structure::region_scope(&pg, &outer);
     assert_eq!((s.function.as_str(), s.location.as_str()), ("F", "A"));
 }
+
+#[test]
+fn an_outline_joined_with_its_holes_fills_what_is_between() {
+    let square = |x: f32, y: f32, s: f32| vec![p(x, y), p(x + s, y), p(x + s, y + s), p(x, y + s)];
+    let filled = |pts: &[P]| triangles(pts).iter().map(|t| area(&t.map(|k| pts[k]))).sum::<f32>();
+    // Two holes side by side, one above them and one in the arm of an L.
+    let l = vec![p(0.0, 0.0), p(60.0, 0.0), p(60.0, 20.0), p(30.0, 20.0), p(30.0, 50.0), p(0.0, 50.0)];
+    let holes = vec![square(5.0, 5.0, 8.0), square(18.0, 5.0, 8.0), square(10.0, 30.0, 10.0), square(45.0, 5.0, 10.0)];
+    for outline in [l.clone(), l.iter().rev().copied().collect()] {
+        assert!((filled(&outline) - 2100.0).abs() < 0.1);
+        let one = joined(&outline, &holes);
+        assert_eq!(one.len(), 6 + 4 * 6);
+        assert!((area(&one) - 1772.0).abs() < 0.1, "{}", area(&one));
+        assert!((filled(&one) - 1772.0).abs() < 0.1, "{}", filled(&one));
+    }
+    // Rings of many corners.
+    let ring = |r: f32| (0..100).map(|i| p(r, 0.0).turned(i as f32 * 3.6)).collect::<Vec<P>>();
+    let one = joined(&ring(20.0), &[ring(10.0)]);
+    assert!((filled(&one) - area(&ring(20.0)) + area(&ring(10.0))).abs() < 0.5);
+}

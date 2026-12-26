@@ -822,7 +822,6 @@ Name of the scenario	A forgatókönyv neve
 Name of the scheme	A séma neve
 Name of the scheme (empty: the selected one)	A séma neve (üres: a kiválasztott)
 Name of the segment	A szegmens neve
-Name of the title block	A szövegmező neve
 Name of the title block (with page_type: empty removes the choice)	A szövegmező neve (page_type esetén: üres törli a választást)
 Name of the view definition	A nézetdefiníció neve
 Name of the work area	A munkaterület neve

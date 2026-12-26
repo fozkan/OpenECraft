@@ -216,6 +216,7 @@ All levels	Wszystkie kondygnacje
 All levels of {}	Wszystkie poziomy budynku {}
 All objects	Wszystkie obiekty
 All other points of the name	Wszystkich innych punktów o tej nazwie
+All own title blocks as library file	Wszystkie własne tabliczki rysunkowe jako plik biblioteki
 All pages	Wszystkie strony
 All pages in the simulated state (PDF)	Wszystkie strony w stanie symulowanym (PDF)
 All report pages	Wszystkie strony raportów
@@ -350,6 +351,7 @@ Blinds	Osłony przeciwsłoneczne
 Blinds as set	Osłony jak ustawiono
 Blinds lowered	Osłony opuszczone
 Blinds over the year	Osłony w ciągu roku
+Block	Blok
 Block {}	Blok {}
 Blocked	Zablokowany
 Bonding conductor	Przewód wyrównawczy
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Największy odstęp słupów wzdłu
 Greatest distance of the roof hooks along a rail	Największy odstęp haków dachowych wzdłuż szyny
 Grid	Siatka
 Grid north	Północ siatki
+Grid points	Punkty siatki
 Grid size	Rozmiar siatki
 Grid size ({} mm)	Rozmiar siatki ({} mm)
 Grid {} mm	Siatka {} mm
@@ -1239,6 +1242,7 @@ Group column	Kolumna grupowania
 Group in the symbol list, e.g. your company	Grupa na liście symboli, np. Twoja firma
 Group the devices by their type (%, the type number of their part)	Grupuj urządzenia według typu (%, numer typu ich artykułu)
 Groups shown	Wyświetlane grupy
+Guides (not imported)	Prowadnice (nieimportowane)
 HEATER=yes	GRZALKA=tak
 Half down	Do połowy opuszczona
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Konfiguracja sprzętowa i zmienne PLC dla TIA Portal i innych narzędzi PLC
@@ -1342,8 +1346,10 @@ Import project of another program…	Importuj projekt innego programu…
 Import settings…	Importuj ustawienia…
 Import symbol library…	Importuj bibliotekę symboli…
 Import symbol table…	Importuj tablicę symboli…
+Import title block	Importuj tabliczkę rysunkową
 Import workspaces…	Importuj obszary robocze…
 Imported	Zaimportowane
+Imported the title block {}	Zaimportowano tabliczkę rysunkową {}
 Imported {}	Zaimportowano {}
 Imported {} entries of the property library	Zaimportowano {} wpisów biblioteki właściwości
 Imported {} entries of the property library; kept the project's newer revisions of {}	Zaimportowano {} wpisów biblioteki właściwości; zachowano nowsze rewizje projektu: {}
@@ -1783,6 +1789,7 @@ New symbol	Nowy symbol
 New tag for {}	Nowe oznaczenie dla {}
 New terminal strip	Nowa listwa zaciskowa
 New terminal strip…	Nowa listwa zaciskowa…
+New title block	Nowa tabliczka rysunkowa
 New token	Nowy token
 New zone	Nowa strefa
 New, empty placement scheme	Nowy, pusty schemat rozmieszczenia
@@ -1886,6 +1893,7 @@ Not every setting of the settings files of this computer could be read	Nie wszys
 Not found: {}	Nie znaleziono: {}
 Not imported, as a standard of the project has them: {}	Nie zaimportowano, ponieważ ma je norma projektu: {}
 Not imported, as the project has newer revisions of them: {}	Nie zaimportowano, ponieważ projekt ma ich nowsze rewizje: {}
+Not imported: {}	Nie zaimportowano: {}
 Not imported: {} objects	Nie zaimportowano: {} obiektów
 Not in the project parts – synchronize in parts management	Brak wśród artykułów projektu – zsynchronizuj w zarządzaniu artykułami
 Not known until the project is checked again	Nieznane, dopóki projekt nie zostanie ponownie sprawdzony
@@ -1923,6 +1931,7 @@ Offer it again	Proponuj ponownie
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Przesunięcie od jednego wiersza do następnego: w dół dla list, w bok dla wierszy obok siebie
 Older version: {}	Starsza wersja: {}
 Ollama (on this computer)	Ollama (na tym komputerze)
+On a locked layer that is not plotted and not imported	Na zablokowanej warstwie, która nie jest drukowana ani importowana
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Na ekranie dotykowym i gładziku. Tylko przesuwanie: szczypanie nie powiększa; tylko powiększanie: przewijanie dwoma palcami na gładziku też powiększa, jeśli system rozróżnia gładziki. Jeden palec działa jak lewy przycisk myszy.
 On a touch screen; trackpads leave three-finger gestures to the system.	Na ekranie dotykowym; gładziki zostawiają gesty trzema palcami systemowi.
 On a wall: it is moved in the layout space	Na ścianie: jest przesuwana w obszarze zabudowy
@@ -2069,6 +2078,7 @@ PV arrays	Instalacje PV
 Page back to main window	Strona z powrotem w oknie głównym
 Page beside the 3D view	Strona obok widoku 3D
 Page conditions	Warunki stron
+Page frame and placeholders	Ramka strony i symbole zastępcze
 Page graphics	Grafika strony
 Page heading	Nagłówek strony
 Page in new window	Strona w nowym oknie
@@ -2147,6 +2157,7 @@ Pick a room or a luminaire in the lighting view	Wybierz pomieszczenie lub opraw�
 Picks it in the lighting view	Wybiera go w widoku oświetlenia
 Picture of	Obraz z
 Pictures of the symbol	Obrazy symbolu
+Pictures of the title block	Obrazy tabliczki rysunkowej
 Pie of a circle: centre, start point and end point	Wycinek koła: środek, punkt początkowy i punkt końcowy
 Pin to the top of the list	Przypnij na górze listy
 Pin to {}	Przypnij do {}
@@ -3200,6 +3211,8 @@ The second fault is checked at the line-to-earth voltage	Podwójne zwarcie jest 
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Wybrane urządzenie jest wyróżnione na wszystkich stronach: cewka ze wszystkimi stykami, pozostałe funkcje urządzenia
 The selected devices side by side on the selected rail, from its left end	Zaznaczone urządzenia obok siebie na zaznaczonej szynie, od jej lewego końca
 The selected symbol as DXF drawing	Wybrany symbol jako rysunek DXF
+The selected title block as DWG drawing	Wybrana tabliczka rysunkowa jako rysunek DWG
+The selected title block as DXF drawing	Wybrana tabliczka rysunkowa jako rysunek DXF
 The selection, or the whole page when nothing is selected	Zaznaczenie lub cała strona, gdy nic nie jest zaznaczone
 The service answered with an error ({}): {}	Usługa odpowiedziała błędem ({}): {}
 The service answered with an error: {}	Usługa odpowiedziała błędem: {}
@@ -3260,6 +3273,7 @@ These settings are edited in their panes:	Te ustawienia edytuje się w ich panel
 They stay and shine with the field; otherwise the field takes their place	Pozostają i świecą razem z polem; w przeciwnym razie pole zajmuje ich miejsce
 Thickness	Grubość
 Thinner air needs more air flow	Rozrzedzone powietrze wymaga większego przepływu powietrza
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ten rysunek nie jest wyeksportowaną tabliczką rysunkową. Najpierw wyeksportuj tabliczkę jako DXF lub DWG, wstaw do niej własną w programie CAD i zaimportuj ten plik.
 This format is saved when the property is saved in the property database.	Ten format jest zapisywany, gdy właściwość zostanie zapisana w bazie danych właściwości.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ten sterownik graficzny rysuje okno bez paska tytułu systemu przesunięte względem wskaźnika myszy: OpenECraft go zachowuje
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ta instalacja jest aktualizowana przez menedżer pakietów lub ręcznie: OpenECraft tylko informuje o nowej wersji.
@@ -3287,6 +3301,7 @@ Title block by page type	Tabliczka według typu strony
 Title block height (mm)	Wysokość tabliczki (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tabliczka stron z tą ramką, które żadnej nie wybierają, np. węższa dla A4 pionowo
 Title blocks	Tabliczki rysunkowe
+Title blocks and report schemes (JSON, DXF, DWG)	Tabliczki rysunkowe i schematy raportów (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Tabliczki rysunkowe, ramki rysunku i szablony stron
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tabliczki, schematy raportów i ramki wspólne dla wszystkich projektów na serwerze części (Części › Serwer części)
 Title or standard, e.g. VDE 0100-600	Tytuł lub norma, np. VDE 0100-600

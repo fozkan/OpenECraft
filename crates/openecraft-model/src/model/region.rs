@@ -204,6 +204,67 @@ fn segments_cross(a: P, b: P, c: P, d: P) -> bool {
     ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
+/// One outline that fills what `pts` encloses without its `holes`: every hole is joined to the outline by a cut
+/// of no width.
+pub fn joined(pts: &[P], holes: &[Vec<P>]) -> Vec<P> {
+    // The outline one way round, the holes the other.
+    let turned = |ring: &[P], left: bool| {
+        let mut ring = ring.to_vec();
+        if (edges(&ring).map(|(a, b)| a.x * b.y - b.x * a.y).sum::<f32>() > 0.0) != left {
+            ring.reverse();
+        }
+        ring
+    };
+    let rightmost = |ring: &[P]| (0..ring.len()).max_by(|a, b| ring[*a].x.total_cmp(&ring[*b].x)).unwrap_or(0);
+    let mut out = turned(pts, true);
+    // From the right: no other hole is then in the way to the outline.
+    let mut holes: Vec<Vec<P>> = holes.iter().filter(|h| h.len() > 2).map(|h| turned(h, false)).collect();
+    holes.sort_by(|a, b| b[rightmost(b)].x.total_cmp(&a[rightmost(a)].x));
+    for hole in holes {
+        let k = rightmost(&hole);
+        let (m, n) = (hole[k], out.len());
+        let within = |i: usize| {
+            let (a, b, c) = (out[(i + n - 1) % n], out[i], out[(i + 1) % n]);
+            let (l1, l2) = (cross(a, b, m) >= 0.0, cross(b, c, m) >= 0.0);
+            if cross(a, b, c) >= 0.0 { l1 && l2 } else { l1 || l2 }
+        };
+        let free = |i: usize| !edges(&out).chain(edges(&hole)).any(|(a, b)| segments_cross(out[i], m, a, b));
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by(|a, b| out[*a].dist(m).total_cmp(&out[*b].dist(m)));
+        let Some(at) = order.into_iter().find(|&i| within(i) && free(i)) else { continue };
+        out = [&out[..=at], &hole[k..], &hole[..=k], &out[at..]].concat();
+    }
+    out
+}
+
+/// The triangles of a simple outline or one of [`joined`], as the indices of their corners (ear clipping).
+pub fn triangles(pts: &[P]) -> Vec<[usize; 3]> {
+    let area: f32 = edges(pts).map(|(a, b)| a.x * b.y - b.x * a.y).sum();
+    let mut idx: Vec<usize> = (0..pts.len()).collect();
+    let mut out = Vec::new();
+    while idx.len() > 3 {
+        let n = idx.len();
+        let corner = |i: usize| [idx[(i + n - 1) % n], idx[i], idx[(i + 1) % n]];
+        let ear = |t: [usize; 3]| {
+            let [a, b, c] = t.map(|k| pts[k]);
+            cross(a, b, c) * area > 0.0 && !idx.iter().map(|&k| pts[k]).filter(|q| ![a, b, c].contains(q)).any(|q| {
+                [cross(a, b, q), cross(b, c, q), cross(c, a, q)].iter().all(|d| d * area >= 0.0)
+            })
+        };
+        // A corner on a straight line has no triangle.
+        let flat = |t: [usize; 3]| cross(pts[t[0]], pts[t[1]], pts[t[2]]) == 0.0;
+        let Some(i) = (0..n).find(|&i| flat(corner(i)) || ear(corner(i))) else { break };
+        if !flat(corner(i)) {
+            out.push(corner(i));
+        }
+        idx.remove(i);
+    }
+    if let [a, b, c] = idx[..] {
+        out.push([a, b, c]);
+    }
+    out
+}
+
 /// Whether the segments cross, touch or overlap on a line.
 fn segments_meet(a: P, b: P, c: P, d: P) -> bool {
     segments_cross(a, b, c, d) || [dist_to_segment(a, c, d), dist_to_segment(b, c, d), dist_to_segment(c, a, b), dist_to_segment(d, a, b)].iter().any(|x| *x < EDGE_TOL)

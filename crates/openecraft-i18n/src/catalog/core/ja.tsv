@@ -698,6 +698,7 @@ Field segment {} refers to the missing node {}	フィールド区間 {} が存�
 Fieldbus	フィールドバス
 File name written into the file header	ファイルヘッダーに書き込むファイル名
 Fill level (%)	充填率 (%)
+Filled area	塗りつぶし領域
 Filter fan with outlet filter	排気フィルター付きフィルターファン
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
@@ -933,6 +934,7 @@ Input voltage	入力電圧
 Inputs from	入力元
 Inrush current	突入電流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	正方形の中: この内容の QR コード
 Inspected circuit {}	点検回路 {}
 Inspection and test report: SELV, PELV and separation	点検・試験報告書：SELV、PELV、分離
 Inspection and test report: data	点検・試験報告書：データ
@@ -2271,6 +2273,7 @@ The revision is not approved	このリビジョンは承認されていません
 The revision is not in review	このリビジョンはレビュー中ではありません
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	列盤とポンプのある部屋: 盤の天板のケーブルグランドから給電されるポンプモーター、床置きのポンプとタンク、壁のボールバルブと圧力計、壁の配管ルートに沿って 3D で配線された水回路の DN25 配管。
 The row lies on a released page	この行はリリース済みのページ上にあります
+The scale must be greater than 0	尺度は 0 より大きくしてください
 The scheme needs a name	スキームには名前が必要です
 The separator of join stays its first argument	join の区切り文字は最初の引数のままです
 The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜めの壁: 直角の角になりました

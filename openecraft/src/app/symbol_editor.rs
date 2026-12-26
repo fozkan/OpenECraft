@@ -11,10 +11,40 @@ use openecraft_core::symlib::{self, SymbolLibrary, UserPin, UserSymbol};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::symbol_editor::*;
 
-/// The DXF drawing of a symbol with the files of its pictures, none when the drawing holds them `inside`.
-fn symbol_dxf_files(u: &UserSymbol, inside: bool, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<io::FileSet, String> {
+/// Asks before a drawing is exported: how it holds its pictures (`inside`: in its own file; for symbols and title blocks
+/// that have some) and with which guides it comes: the page `frame` of a title block and the `grid`; gives true for Export and false for Cancel.
+pub(super) fn drawing_ask(ctx: &egui::Context, title: &str, inside: Option<&mut bool>, frame: Option<&mut bool>, grid: &mut bool) -> Option<bool> {
+    let mut choice = None;
+    egui::Modal::new(egui::Id::unique("drawing_pictures")).show(ctx, |ui| {
+        ui.set_width(380.0);
+        ui.label(RichText::new(title).strong());
+        if let Some(inside) = inside {
+            ui.radio_value(inside, false, tr("As files beside the drawing")).on_hover_text(tr("CAD programs show the pictures and can move them"));
+            ui.radio_value(inside, true, tr("In one file with placeholders")).on_hover_text(tr("CAD programs show a box in place of a picture, OpenECraft reads the picture back"));
+        }
+        ui.add_space(4.0);
+        ui.label(tr("Guides (not imported)"));
+        if let Some(frame) = frame {
+            ui.checkbox(frame, tr("Page frame and placeholders")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
+        }
+        ui.checkbox(grid, tr("Grid points")).on_hover_text(tr("On a locked layer that is not plotted and not imported"));
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if ui.button(tr("Export…")).clicked() {
+                choice = Some(true);
+            }
+            if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                choice = Some(false);
+            }
+        });
+    });
+    choice
+}
+
+/// The DXF drawing of a symbol with the files of its pictures, none when the drawing holds them `inside`, and with the points of the `grid`.
+fn symbol_dxf_files(u: &UserSymbol, inside: bool, grid: bool, stem: &str, taken: &dyn Fn(&str, &[u8]) -> bool) -> Result<io::FileSet, String> {
     let pictures = if inside { Vec::new() } else { openecraft_core::dxf::symbol_pictures(u, stem, taken) };
-    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures)?.into_bytes();
+    let content = openecraft_dwg::dwg::symbol_dxf_2004(u, &pictures, grid)?.into_bytes();
     Ok(io::FileSet { content, beside: pictures.into_iter().map(|f| (f.name, f.bytes)).collect() })
 }
 
@@ -257,14 +287,7 @@ impl App {
                 let json = serde_json::to_string_pretty(&lib).unwrap_or_default();
                 self.export(ctx, "symbols.json".into(), (tr("OpenECraft symbol library"), "json"), json);
             }
-            Some(Action::ExportDxf(key)) => {
-                let has_pictures = |u: &UserSymbol| !openecraft_core::dxf::symbol_pictures(u, "symbol", |_, _| false).is_empty();
-                if self.session.prj.symbols.iter().any(|u| u.key == key && has_pictures(u)) {
-                    self.symed.export_ask = Some(key);
-                } else {
-                    self.export_symbol_dxf(ctx, &key);
-                }
-            }
+            Some(Action::ExportDxf(key)) => self.symed.export_ask = Some(key),
             Some(Action::Place(key)) => {
                 if let Some((key, name)) = self.session.prj.symbol(&key).map(|def| (def.key, def.name)) {
                     self.set_workspace(super::Workspace::Schematic);
@@ -325,24 +348,14 @@ impl App {
         }
     }
 
-    /// Asks how the DXF drawing of a symbol holds its pictures; the choice is kept for the next export.
+    /// Asks how the DXF drawing of a symbol holds its pictures and whether it has the grid; the choice is kept for the next export.
     fn symbol_export_ask(&mut self, ctx: &egui::Context) {
-        let (mut export, mut cancel) = (false, false);
-        egui::Modal::new(egui::Id::unique("symbol_dxf_export")).show(ctx, |ui| {
-            ui.set_width(380.0);
-            ui.label(RichText::new(tr("Pictures of the symbol")).strong());
-            let inside = &mut self.shell.symbol_pictures_inside;
-            ui.radio_value(inside, false, tr("As files beside the drawing")).on_hover_text(tr("CAD programs show the pictures and can move them"));
-            ui.radio_value(inside, true, tr("In one file with placeholders")).on_hover_text(tr("CAD programs show a box in place of a picture, OpenECraft reads the picture back"));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                export = ui.button(tr("Export…")).clicked();
-                cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
-            });
-        });
-        if export || cancel {
-            let key = self.symed.export_ask.take();
-            if let Some(key) = key.filter(|_| export) {
+        let shown = self.symed.export_ask.as_ref().and_then(|key| self.session.prj.symbols.iter().find(|u| &u.key == key));
+        let pictures = shown.is_some_and(|u| !openecraft_core::dxf::symbol_pictures(u, "symbol", |_, _| false).is_empty());
+        let title = if pictures { tr("Pictures of the symbol") } else { tr("Symbol") };
+        let shell = &mut self.shell;
+        if let Some(export) = drawing_ask(ctx, title, pictures.then_some(&mut shell.symbol_pictures_inside), None, &mut shell.drawing_grid) {
+            if let Some(key) = self.symed.export_ask.take().filter(|_| export) {
                 self.export_symbol_dxf(ctx, &key);
             }
         }
@@ -354,8 +367,8 @@ impl App {
         // A name such as "Motor 3/4" is no file name.
         let stem: String = u.name.trim().chars().map(|c| if c.is_control() || "<>:\"/\\|?*".contains(c) { '_' } else { c }).collect();
         let name = format!("{}.dxf", if stem.is_empty() { "symbol" } else { stem.as_str() });
-        let inside = self.shell.symbol_pictures_inside;
-        self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| symbol_dxf_files(&u, inside, stem, taken));
+        let (inside, grid) = (self.shell.symbol_pictures_inside, self.shell.drawing_grid);
+        self.export_with_files(ctx, name, (tr("DXF drawing"), "dxf"), |stem, taken| symbol_dxf_files(&u, inside, grid, stem, taken));
     }
 
     /// Imports the DXF or DWG drawing of the path `file`, told apart by its content, with the pictures beside it ([`Self::import_dxf_symbol`]).

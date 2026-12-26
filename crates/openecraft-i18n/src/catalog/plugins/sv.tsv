@@ -822,7 +822,6 @@ Name of the scenario	Scenariots namn
 Name of the scheme	Schemats namn
 Name of the scheme (empty: the selected one)	Schemats namn (tomt: det valda)
 Name of the segment	Segmentets namn
-Name of the title block	Namnrutans namn
 Name of the title block (with page_type: empty removes the choice)	Namnrutans namn (med page_type: tomt tar bort valet)
 Name of the view definition	Vydefinitionens namn
 Name of the work area	Arbetsområdets namn

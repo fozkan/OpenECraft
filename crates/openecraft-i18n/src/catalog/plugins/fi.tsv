@@ -1336,7 +1336,6 @@ Name of the shield	Suojan nimi
 Name of the symbol	Symbolin nimi
 Name of the table	Taulukon nimi
 Name of the table, e.g. wire_colours; replace(value, \"wire_colours\") reads it	Taulukon nimi, esim. wire_colours; replace(value, \"wire_colours\") lukee sen
-Name of the title block	Nimiön nimi
 Name of the title block (with page_type: empty removes the choice)	Nimiön nimi (page_type-arvon kanssa: tyhjä poistaa valinnan)
 Name of the translator; empty: the first one	Kääntäjän nimi; tyhjä: ensimmäinen
 Name of the view definition	Näkymämäärityksen nimi

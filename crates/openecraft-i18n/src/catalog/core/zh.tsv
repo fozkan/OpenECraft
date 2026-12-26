@@ -693,6 +693,7 @@ Field segment {} refers to the missing node {}	布线段 {} 引用了不存在�
 Fieldbus	现场总线
 File name written into the file header	写入文件头的文件名
 Fill level (%)	填充率 (%)
+Filled area	填充区域
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
@@ -928,6 +929,7 @@ Input voltage	输入电压
 Inputs from	输入来自
 Inrush current	浪涌电流
 Inside (°C)	内部 (°C)
+Inside a square: a QR code with this content	在正方形内：包含此内容的二维码
 Inspected circuit {}	检验回路 {}
 Inspection and test report: SELV, PELV and separation	检验和测试报告：SELV、PELV 和隔离
 Inspection and test report: data	检验和测试报告：数据
@@ -2245,6 +2247,7 @@ The revision is not approved	该修订未获批准
 The revision is not in review	该修订不在审阅中
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	并柜排列所在的房间及其泵：泵电机经柜顶的电缆密封接头供电，泵和储罐落地放置，球阀和压力表装在墙上，水回路的 DN25 管道沿墙面管道走线进行 3D 布线。
 The row lies on a released page	该行位于已发布页上
+The scale must be greater than 0	比例必须大于 0
 The scheme needs a name	方案需要名称
 The separator of join stays its first argument	join 的分隔符仍是其第一个参数
 The slanted walls of {} rooms: they got corners at right angles	{} 个房间的斜墙：已改为直角

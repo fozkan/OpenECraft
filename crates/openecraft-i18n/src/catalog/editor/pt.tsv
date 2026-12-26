@@ -216,6 +216,7 @@ All levels	Todos os pavimentos
 All levels of {}	Todos os níveis de {}
 All objects	Todos os objetos
 All other points of the name	Todos os outros pontos do nome
+All own title blocks as library file	Todas as legendas próprias como arquivo de biblioteca
 All pages	Todas as páginas
 All pages in the simulated state (PDF)	Todas as páginas no estado simulado (PDF)
 All report pages	Todas as páginas de relatório
@@ -350,6 +351,7 @@ Blinds	Persianas
 Blinds as set	Persianas como definido
 Blinds lowered	Persianas abaixadas
 Blinds over the year	Persianas ao longo do ano
+Block	Bloco
 Block {}	Bloco {}
 Blocked	Bloqueado
 Bonding conductor	Condutor de equipotencialização
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Maior distância das estacas ao lon
 Greatest distance of the roof hooks along a rail	Maior distância dos ganchos de telhado ao longo de um trilho
 Grid	Grade
 Grid north	Norte da quadrícula
+Grid points	Pontos da grade
 Grid size	Tamanho da grade
 Grid size ({} mm)	Tamanho da grade ({} mm)
 Grid {} mm	Grade {} mm
@@ -1239,6 +1242,7 @@ Group column	Coluna de agrupamento
 Group in the symbol list, e.g. your company	Grupo na lista de símbolos, por exemplo, sua empresa
 Group the devices by their type (%, the type number of their part)	Agrupar os dispositivos por tipo (%, o número do tipo da sua peça)
 Groups shown	Grupos exibidos
+Guides (not imported)	Guias (não importadas)
 HEATER=yes	AQUECEDOR=sim
 Half down	Meio abaixada
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Configuração de hardware e variáveis de CLP para o TIA Portal e outras ferramentas de CLP
@@ -1341,8 +1345,10 @@ Import project of another program…	Importar projeto de outro programa…
 Import settings…	Importar configurações…
 Import symbol library…	Importar biblioteca de símbolos…
 Import symbol table…	Importar tabela de símbolos…
+Import title block	Importar legenda
 Import workspaces…	Importar espaços de trabalho…
 Imported	Importado
+Imported the title block {}	Legenda {} importada
 Imported {}	{} importado
 Imported {} entries of the property library	{} entradas da biblioteca de propriedades importadas
 Imported {} entries of the property library; kept the project's newer revisions of {}	{} entradas da biblioteca de propriedades importadas; mantidas as revisões mais recentes do projeto: {}
@@ -1782,6 +1788,7 @@ New symbol	Novo símbolo
 New tag for {}	Novo identificador para {}
 New terminal strip	Nova régua de bornes
 New terminal strip…	Nova régua de bornes…
+New title block	Nova legenda
 New token	Novo token
 New zone	Nova zona
 New, empty placement scheme	Novo esquema de posicionamento vazio
@@ -1885,6 +1892,7 @@ Not every setting of the settings files of this computer could be read	Nem todas
 Not found: {}	Não encontrado: {}
 Not imported, as a standard of the project has them: {}	Não importados, pois uma norma do projeto os tem: {}
 Not imported, as the project has newer revisions of them: {}	Não importados, pois o projeto tem revisões mais recentes deles: {}
+Not imported: {}	Não importado: {}
 Not imported: {} objects	Não importados: {} objetos
 Not in the project parts – synchronize in parts management	Não está nas peças do projeto – sincronize no gerenciamento de peças
 Not known until the project is checked again	Desconhecido até o projeto ser verificado novamente
@@ -1922,6 +1930,7 @@ Offer it again	Oferecer de novo
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Deslocamento de uma linha para a próxima: para baixo em listas, para o lado em linhas lado a lado
 Older version: {}	Versão mais antiga: {}
 Ollama (on this computer)	Ollama (neste computador)
+On a locked layer that is not plotted and not imported	Numa camada bloqueada que não é impressa nem importada
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Na tela sensível ao toque e no trackpad. Apenas mover: pinçar não aplica zoom; apenas zoom: rolar com dois dedos no trackpad também aplica zoom, onde o sistema distingue trackpads. Um dedo funciona como o botão esquerdo do mouse.
 On a touch screen; trackpads leave three-finger gestures to the system.	Na tela sensível ao toque; os trackpads deixam gestos de três dedos para o sistema.
 On a wall: it is moved in the layout space	Em uma parede: ela é movida no espaço de layout
@@ -2068,6 +2077,7 @@ PV arrays	Sistemas fotovoltaicos
 Page back to main window	Página de volta à janela principal
 Page beside the 3D view	Página ao lado da vista 3D
 Page conditions	Condições de página
+Page frame and placeholders	Moldura da página e marcadores
 Page graphics	Gráficos da página
 Page heading	Título da página
 Page in new window	Página em nova janela
@@ -2146,6 +2156,7 @@ Pick a room or a luminaire in the lighting view	Escolha uma sala ou uma luminár
 Picks it in the lighting view	Escolhe-o na vista de iluminação
 Picture of	Imagem de
 Pictures of the symbol	Imagens do símbolo
+Pictures of the title block	Imagens da legenda
 Pie of a circle: centre, start point and end point	Setor de círculo: centro, ponto inicial e ponto final
 Pin to the top of the list	Fixar no topo da lista
 Pin to {}	Fixar em {}
@@ -3199,6 +3210,8 @@ The second fault is checked at the line-to-earth voltage	A segunda falta é veri
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	O dispositivo selecionado é destacado em todas as páginas: uma bobina com todos os seus contatos, as demais funções do dispositivo
 The selected devices side by side on the selected rail, from its left end	Os dispositivos selecionados lado a lado no trilho selecionado, a partir de sua extremidade esquerda
 The selected symbol as DXF drawing	O símbolo selecionado como desenho DXF
+The selected title block as DWG drawing	A legenda selecionada como desenho DWG
+The selected title block as DXF drawing	A legenda selecionada como desenho DXF
 The selection, or the whole page when nothing is selected	A seleção, ou a página inteira quando nada está selecionado
 The service answered with an error ({}): {}	O serviço respondeu com um erro ({}): {}
 The service answered with an error: {}	O serviço respondeu com um erro: {}
@@ -3259,6 +3272,7 @@ These settings are edited in their panes:	Essas configurações são editadas em
 They stay and shine with the field; otherwise the field takes their place	Elas permanecem e brilham com o campo; caso contrário, o campo toma o lugar delas
 Thickness	Espessura
 Thinner air needs more air flow	Ar mais rarefeito precisa de mais vazão de ar
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Este desenho não é uma legenda exportada. Exporte primeiro uma como DXF ou DWG, coloque a sua nela num programa CAD e importe esse arquivo.
 This format is saved when the property is saved in the property database.	Este formato é salvo quando a propriedade é salva no banco de dados de propriedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Este driver gráfico desenha uma janela sem a barra de título do sistema deslocada em relação ao ponteiro do mouse: o OpenECraft a mantém
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Esta instalação é atualizada pelo seu gerenciador de pacotes ou manualmente: o OpenECraft apenas avisa de uma nova versão.
@@ -3285,6 +3299,7 @@ Title	Título
 Title block by page type	Selo por tipo de página
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Selo das páginas com esta moldura que não escolhem nenhum, p. ex. um mais estreito para A4 retrato
 Title blocks	Selos
+Title blocks and report schemes (JSON, DXF, DWG)	Legendas e esquemas de relatório (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Selos, molduras de plotagem e modelos de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Selos, esquemas de relatório e molduras compartilhados por todos os projetos no servidor de peças (Peças › Servidor de peças)
 Title or standard, e.g. VDE 0100-600	Título ou norma, p. ex. VDE 0100-600

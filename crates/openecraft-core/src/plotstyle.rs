@@ -222,6 +222,10 @@ impl Draw for PlotDraw<'_> {
         let (ink, width) = self.map(ink, width);
         self.inner.line(a, b, width, ink, dashed);
     }
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        let (ink, _) = self.map(ink, 0.0);
+        self.inner.area(pts, holes, ink);
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let (ink, width) = self.map(ink, width);
         self.inner.poly(pts, closed, width, ink, fill);

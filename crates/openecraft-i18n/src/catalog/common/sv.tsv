@@ -444,6 +444,7 @@ Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the template	Mallens namn
+Name of the title block	Namnrutans namn
 Net	Nät
 Never	Aldrig
 New group	Ny grupp
@@ -757,6 +758,7 @@ Saved catalog {}	Katalog {} sparad
 Saved user {}	Användare {} sparad
 Saved {}	{} sparad
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Ritningens skala: 20 för en i 1:20, vars ritningshuvud är ritat 20 gånger så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Kretsschema
 Screw	Skruv

@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Descartar as alterações não salvas do projeto aberto
 Downloads a file of a part from the parts server	Baixa um arquivo de uma peça do servidor de peças
 Downloads a file version from the vault	Baixa uma versão de arquivo do vault
+Draw the grid points as guides, which are not read back (default false)	Desenhar os pontos da grade como guias, que não são lidas de volta (padrão false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Desenhar a moldura da página e os marcadores como guias, que não são lidas de volta (padrão true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Incorpora um arquivo (PDF, documento do Office, imagem …) como página de documento; a exportação PDF o anexa à página
 Ends the running simulation	Encerra a simulação em andamento
 Error: {}	Erro: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Insere uma macro de um arquivo de biblioteca de macros: uma macro de janela em uma página como caixa de macro, uma macro de página como nova página após ela
 Inserts an edited subproject: its pages replace the pages taken out	Insere um subprojeto editado: suas páginas substituem as páginas retiradas
 Keep the file checked out after the check-in	Manter o arquivo com check-out após o check-in
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Manter as imagens no desenho, com uma caixa no lugar de cada uma, em vez de gravá-las como arquivos ao lado (padrão false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Tipo de servidor: OpenECraft (servidor de peças) ou Eplan (EPLAN Data Portal: somente pesquisa e leitura, o token é o token de acesso pessoal da conta EPLAN)
 LDT or IES file	Arquivo LDT ou IES
 Language of the export (a project language)	Idioma da exportação (um idioma do projeto)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordem: Number, Manufacturer, Description, Price ou Modified
 Output file	Arquivo de saída
 Output file (JSON)	Arquivo de saída (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Arquivo de saída: .dwg para um desenho DWG, senão DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Emite páginas de relatório como páginas fixas para outro arquivo de projeto; as páginas emitidas anteriormente a partir deste projeto são substituídas
 PDF file with comments	Arquivo PDF com comentários
 Page after which the copies are inserted (default: at the end)	Página após a qual as cópias são inseridas (padrão: no final)
 Page of the export	Página da exportação
+Page whose frame, placeholders and grid the guides show (default: the first)	Página cuja moldura, marcadores e grade as guias mostram (padrão: a primeira)
 Page {} has no embedded document	A página {} não tem documento incorporado
 Pages whose structure starts with this, e.g. =A1+CAB1	Páginas cuja estrutura começa com isto, por exemplo, =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parâmetros do importador como nome=valor, separados por vírgulas, p. ex. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Quem cria o projeto (Criado por)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcula os valores de um modelo de projeto para os parâmetros informados (corrente nominal, faixas de ajuste, peças) sem iniciar um projeto
 Workspace file (JSON, exported by the editor)	Arquivo de espaços de trabalho (JSON, exportado pelo editor)
 Workspace file to take the workspaces of	Arquivo de espaços de trabalho cujos espaços de trabalho são usados
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Grava um selo como desenho DXF ou DWG para alterar em um programa CAD; title_block_from_file o lê de volta
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Não grava nada: lista os arquivos que não estão na forma canônica e falha se houver algum
 Writes the check scheme of the project (checks switched off, message levels) to a file	Grava o esquema de verificação do projeto (verificações desativadas, níveis de mensagem) em um arquivo
 Writes the embedded file of a document page	Grava o arquivo incorporado de uma página de documento

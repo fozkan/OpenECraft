@@ -287,6 +287,11 @@ impl Draw for Pick<'_, '_> {
             d.line(a, b, Pick::width(&mark, width), Pick::ink(&mark, ink), dashed || outline);
         }
     }
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        if let Some((d, mark)) = self.take(pts) {
+            d.area(pts, holes, Pick::ink(&mark, ink));
+        }
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let outline = self.how == Deleted::Outline;
         if let Some((d, mark)) = self.take(pts) {
@@ -413,6 +418,10 @@ impl Draw for Restyled<'_> {
             Some(dashes) => patterned(self.inner, &[a, b], false, width, ink, dashes.period, &dashes.marks),
             None => self.inner.line(a, b, width, ink, dashed),
         }
+    }
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        let ink = self.ink(ink);
+        self.inner.area(pts, holes, ink);
     }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         let (ink, width) = (self.ink(ink), self.width(width));

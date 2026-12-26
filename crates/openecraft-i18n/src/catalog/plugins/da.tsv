@@ -822,7 +822,6 @@ Name of the scenario	Scenariets navn
 Name of the scheme	Skemaets navn
 Name of the scheme (empty: the selected one)	Skemaets navn (tomt: det valgte)
 Name of the segment	Segmentets navn
-Name of the title block	Tegningshovedets navn
 Name of the title block (with page_type: empty removes the choice)	Tegningshovedets navn (med page_type: tom fjerner valget)
 Name of the view definition	Visningsdefinitionens navn
 Name of the work area	Arbejdsområdets navn

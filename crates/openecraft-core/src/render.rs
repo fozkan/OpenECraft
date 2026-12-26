@@ -2304,6 +2304,14 @@ pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 
 /// A selected frame with the current page context (also used by the frame editor).
 pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
+    draw_bare_frame(d, prj, page_i, f);
+    if f.visible && f.artwork.is_empty() {
+        draw_title_block(d, prj, page_i, f);
+    }
+}
+
+/// The frame `f` without a title block: its border with the columns and rows, or its artwork.
+pub fn draw_bare_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
     let page = &prj.pages[page_i];
     if !f.visible { return; }
     let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
@@ -2380,7 +2388,11 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
             }
         }
     }
-    draw_title_block(d, prj, page_i, f);
+}
+
+/// One element of a title block at its place, its text as `value` gives it.
+pub fn draw_form_item(d: &mut dyn Draw, item: &crate::model::forms::FormItem, value: &dyn Fn(&str) -> String) {
+    crate::forms::draw_items(d, std::slice::from_ref(item), p(0.0, 0.0), 1.0, &crate::forms::Context { logo: None, page_type: None, value });
 }
 
 /// The title block of a page in the title block area of the given frame (in the

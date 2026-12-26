@@ -436,3 +436,37 @@ fn a_report_scheme_of_a_standard_is_shown_read_only_and_a_new_scheme_changes_it(
     let name = app.forms_ui.scheme.clone();
     assert_eq!(app.session.prj.forms.schemes.iter().find(|s| s.name == name).unwrap().form, form("acme"));
 }
+
+#[test]
+fn an_imported_drawing_replaces_the_title_block_shown_or_is_a_new_one() {
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.forms.title_blocks = vec![openecraft_core::forms::Form { name: "Firm".into(), items: vec![FormItem::line(p(0.0, 5.0), p(50.0, 5.0), 0.25)] }];
+    let (ctx, mut app) = app(prj);
+    let drawing = [FormItem::line(p(0.0, 9.0), p(70.0, 9.0), 0.25)];
+    let dxf = openecraft_core::dxf::title_block_dxf(&drawing, &[], None);
+    let names = |app: &App| app.session.prj.forms.title_blocks.iter().map(|f| f.name.clone()).collect::<Vec<_>>();
+
+    // A built-in one is shown: nothing is asked.
+    app.forms_ui.form = openecraft_core::forms::STANDARD.into();
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    assert!(app.forms_ui.import_ask.is_none());
+    assert_eq!((names(&app), app.forms_ui.form.as_str()), (vec!["Firm".to_string(), "cad".into()], "cad"));
+
+    app.forms_ui.form = "Firm".into();
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    app.add_drawn_title_block(&ctx, drawn, true);
+    assert_eq!(names(&app), ["Firm", "cad"]);
+    assert_eq!(app.session.prj.forms.title_blocks[0].items, drawing);
+    app.session.undo();
+    assert_ne!(app.session.prj.forms.title_blocks[0].items, drawing, "one step");
+
+    app.import_title_block_drawing(&ctx, "cad.dxf", dxf.as_bytes());
+    let drawn = app.forms_ui.import_ask.take().expect("asks");
+    app.add_drawn_title_block(&ctx, drawn, false);
+    assert_eq!(names(&app).len(), 3);
+
+    // Any other drawing is refused.
+    app.import_title_block_drawing(&ctx, "other.dxf", dxf.replace("OEC_TITLE_BLOCK", "OTHER").as_bytes());
+    assert!(app.forms_ui.import_ask.is_none() && names(&app).len() == 3);
+}

@@ -723,6 +723,7 @@ Field segment {} refers to the missing node {}	A(z) {} nyomvonalszakasz a hiány
 Fieldbus	Terepi busz
 File name written into the file header	A fájlfejlécbe írt fájlnév
 Fill level (%)	Töltöttség (%)
+Filled area	Kitöltött terület
 Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
@@ -966,6 +967,7 @@ Input voltage	Bemeneti feszültség
 Inputs from	Bemenetek innen
 Inrush current	Bekapcsolási áram
 Inside (°C)	Belül (°C)
+Inside a square: a QR code with this content	Négyzeten belül: QR-kód ezzel a tartalommal
 Inspected circuit {}	{}. ellenőrzött áramkör
 Inspection and test report: SELV, PELV and separation	Ellenőrzési és vizsgálati jegyzőkönyv: SELV, PELV és elválasztás
 Inspection and test report: data	Ellenőrzési és vizsgálati jegyzőkönyv: adatok
@@ -2359,6 +2361,7 @@ The revision is not approved	A revízió nincs jóváhagyva
 The revision is not in review	A revízió nincs véleményezés alatt
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	A szekrénysor helyisége a szivattyúival: a szivattyúmotorok a szekrénytetők kábeltömszelencéin át kapnak tápot, egy szivattyú és egy tartály a padlón, golyóscsapok és egy nyomásmérő a falon, a vízkör DN25-ös csövei pedig 3D-ben egy fali csővezeték-nyomvonal mentén haladnak.
 The row lies on a released page	A sor kiadott oldalon van
+The scale must be greater than 0	A méretaránynak 0-nál nagyobbnak kell lennie
 The scheme needs a name	A sémához név szükséges
 The separator of join stays its first argument	A join elválasztója az első argumentuma marad
 The slanted walls of {} rooms: they got corners at right angles	{} helyiség ferde falai: derékszögű sarkokat kaptak

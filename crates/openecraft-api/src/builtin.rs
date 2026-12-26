@@ -133,7 +133,7 @@ pub fn right(name: &str) -> Option<FunctionRight> {
         "import_parts" | "import_photometry" => EditParts,
         "generate_pages" | "generate_preplanning_pages" | "generate_from_specification_file" => Generate,
         "export_enclosure_configuration" | "export_grid_profiles" | "share_link" | "cnc_program" | "copper_bar_program" => Export,
-        "export_settings" | "export_check_scheme" | "export_symbol_file" | "export_property_library" | "export_structure_template" | "export_document" | "output_reports" | "integration_export" => Export,
+        "export_settings" | "export_check_scheme" | "export_symbol_file" | "export_property_library" | "export_structure_template" | "export_document" | "title_block_to_file" | "output_reports" | "integration_export" => Export,
         "save_macro" | "copy_project" | "archive_project" | "extract_subproject" | "save_project_template" | "vault_upload" => Export,
         _ => return None,
     })

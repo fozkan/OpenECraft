@@ -444,6 +444,7 @@ Name of the copy	Navn på kopien
 Name of the plot, e.g. the cadastral parcel	Grundens navn, f.eks. matriklen
 Name of the point, e.g. a survey point	Punktets navn, f.eks. et målepunkt
 Name of the template	Skabelonens navn
+Name of the title block	Tegningshovedets navn
 Net	Net
 Never	Aldrig
 New group	Ny gruppe
@@ -757,6 +758,7 @@ Saved catalog {}	Kataloget {} er gemt
 Saved user {}	Brugeren {} er gemt
 Saved {}	{} er gemt
 Scale	Skala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Tegningens målestok: 20 for en i 1:20, hvis tegningshoved er tegnet 20 gange så stort (standard: 1)
 Scenarios	Scenarier
 Schematic	Diagram
 Screw	Skrue

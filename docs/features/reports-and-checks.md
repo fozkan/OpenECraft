@@ -136,7 +136,20 @@ rectangle, lines running over it cut at its edges, attributes as the placeholder
 for their tags (`DRAWINGTITLE1={page.description}`), nested blocks exploded, layers that
 are not plotted left out. A rectangle lower than the title block area sits at its bottom
 right; a higher one needs its height as the title block height of the plot frame
-(`set_frame title_height=…`). An image element keeps
+(`set_frame title_height=…`).
+**Title blocks as drawings:** *Forms and frames › Title blocks › Export…* writes the title block
+shown as a DXF or DWG drawing to change in a CAD program, and *Import…* reads it back, also with a
+title block of your own placed in it (`title_block_to_file` and `title_block_from_file` on the
+command line). A placeholder is a text such as `<page.description>`, a QR code a square with the
+text `QR: <page.document>` and a PNG or JPEG picture a file beside the drawing or, in a drawing of
+one file, a box with `IMAGE: logo.png`. What no object of a drawing holds, such as conditions, is
+kept in hidden fields: elements left as they are or moved keep it, and so do lines, rectangles and
+areas that were resized. A solid hatch becomes a **filled area**, an element with an outline, holes
+and a colour; hatch patterns are left out and named. The export offers guides, which are never read
+back, on locked layers that are not plotted: the page frame with a list of the placeholders
+(`OEC_HELP`) and the grid points (`OEC_GRID`). While a title block of the project is shown, the
+import asks whether to replace it or to add a new one.
+An image element keeps
 its own picture
 (PNG, JPEG, e.g. the company logo, travelling with the title block file) or shows the
 project logo of *Project properties › Logo* (e.g. the customer's, different in every

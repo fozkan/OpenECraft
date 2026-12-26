@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Отменить несохранённые изменения открытого проекта
 Downloads a file of a part from the parts server	Скачивает файл изделия с сервера изделий
 Downloads a file version from the vault	Скачивает версию файла из хранилища
+Draw the grid points as guides, which are not read back (default false)	Рисовать точки сетки как направляющие, которые не читаются обратно (по умолчанию false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Рисовать рамку страницы и заполнители как направляющие, которые не читаются обратно (по умолчанию true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Встраивает файл (PDF, документ Office, изображение …) как лист документа; при экспорте в PDF он прикрепляется к листу
 Ends the running simulation	Завершает запущенную симуляцию
 Error: {}	Ошибка: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Вставляет макрос из файла библиотеки макросов: макрос окна — на лист как рамку макроса, макрос листа — как новый лист после него
 Inserts an edited subproject: its pages replace the pages taken out	Вставляет отредактированный подпроект: его листы заменяют вынесенные
 Keep the file checked out after the check-in	Оставить файл извлечённым после возврата
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Оставить изображения в чертеже, с рамкой на месте каждого, вместо записи файлами рядом (по умолчанию false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Тип сервера: OpenECraft (сервер изделий) или Eplan (EPLAN Data Portal: только поиск и чтение, маркер – персональный маркер доступа учётной записи EPLAN)
 LDT or IES file	Файл LDT или IES
 Language of the export (a project language)	Язык экспорта (язык проекта)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Порядок: Number, Manufacturer, Description, Price или Modified
 Output file	Выходной файл
 Output file (JSON)	Выходной файл (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Выходной файл: .dwg для чертежа DWG, иначе DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Выводит листы отчётов как постоянные листы в другой файл проекта; листы, ранее выведенные из этого проекта, заменяются
 PDF file with comments	Файл PDF с комментариями
 Page after which the copies are inserted (default: at the end)	Лист, после которого вставляются копии (по умолчанию: в конце)
 Page of the export	Лист экспорта
+Page whose frame, placeholders and grid the guides show (default: the first)	Страница, рамку, заполнители и сетку которой показывают направляющие (по умолчанию: первая)
 Page {} has no embedded document	У листа {} нет встроенного документа
 Pages whose structure starts with this, e.g. =A1+CAB1	Листы, структура которых начинается с этого, например =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Параметры импортёра в виде имя=значение через запятую, например fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Кто создаёт проект (Соз�
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект
 Workspace file (JSON, exported by the editor)	Файл рабочих пространств (JSON, экспортированный редактором)
 Workspace file to take the workspaces of	Файл рабочих пространств, из которого берутся рабочие пространства
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Записывает основную надпись как чертёж DXF или DWG для изменения в программе CAD; title_block_from_file читает её обратно
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ничего не записывает: перечисляет файлы не в канонической форме и завершается с ошибкой, если они есть
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записывает схему проверки проекта (отключённые проверки, уровни сообщений) в файл
 Writes the embedded file of a document page	Записывает встроенный файл листа документа

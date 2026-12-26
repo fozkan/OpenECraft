@@ -79,6 +79,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Hylkää avoimen projektin tallentamattomat muutokset
 Downloads a file of a part from the parts server	Lataa osan tiedoston osapalvelimelta
 Downloads a file version from the vault	Lataa tiedostoversion Vaultista
+Draw the grid points as guides, which are not read back (default false)	Piirrä ruudukon pisteet apuviivoina, joita ei lueta takaisin (oletus false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Piirrä sivun kehys ja paikkamerkit apuviivoina, joita ei lueta takaisin (oletus true)
 EPLAN archive, macro, article XML, vendor folder or project export (PXF)	EPLAN-arkisto, makro, osa-XML, valmistajakansio tai projektivienti (PXF)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Upottaa tiedoston (PDF, Office-dokumentti, kuva …) dokumenttisivuksi; PDF-vienti liittää sen sivuun
 Ends the running simulation	Lopettaa käynnissä olevan simulaation
@@ -149,6 +151,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Lisää makron makrokirjastotiedostosta: ikkunamakron sivulle makrolaatikkona, sivumakron uutena sivuna sen jälkeen
 Inserts an edited subproject: its pages replace the pages taken out	Liittää muokatun aliprojektin takaisin: sen sivut korvaavat irrotetut sivut
 Keep the file checked out after the check-in	Pidä tiedosto uloskirjattuna sisäänkirjauksen jälkeen
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Pidä kuvat piirustuksessa, laatikko kunkin paikalla, sen sijaan että ne kirjoitetaan tiedostoina sen viereen (oletus false)
 Keeps the ID instead: opening the folder copied by hand no longer says it is a copy	Säilyttää sen sijaan ID:n: käsin kopioidun kansion avaaminen ei enää ilmoita sen olevan kopio
 Key of the shipped symbol (default: the key without user:, in lowercase)	Toimitetun symbolin avain (oletus: avain ilman etuliitettä user:, pienin kirjaimin)
 Key of the symbol in the project	Symbolin avain projektissa
@@ -241,11 +244,13 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Järjestys: Number, Manufacturer, Description, Price tai Modified
 Output file	Tulostiedosto
 Output file (JSON)	Tulostetiedosto (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Tulostiedosto: .dwg DWG-piirustukselle, muuten DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Tulostaa raporttisivut kiinteinä sivuina toiseen projektitiedostoon; tästä projektista aiemmin tulostetut sivut korvataan
 PDF file with comments	PDF-tiedosto kommentteineen
 Page after which the copies are inserted (default: at the end)	Sivu, jonka jälkeen kopiot lisätään (oletus: loppuun)
 Page of a PDF file, from 1 (default 1)	PDF-tiedoston sivu, alkaen 1:stä (oletus 1)
 Page of the export	Viennin sivu
+Page whose frame, placeholders and grid the guides show (default: the first)	Sivu, jonka kehyksen, paikkamerkit ja ruudukon apuviivat näyttävät (oletus: ensimmäinen)
 Page {} has no embedded document	Sivulla {} ei ole upotettua dokumenttia
 Pages whose structure starts with this, e.g. =A1+CAB1	Sivut, joiden rakenne alkaa tällä, esim. =A1+CAB1
 Parameters of the import as name=value, separated by commas, e.g. system=erp	Tuonnin parametrit muodossa nimi=arvo pilkuilla erotettuina, esim. system=erp
@@ -438,6 +443,7 @@ Workspace file (JSON, exported by the editor)	Työtilatiedosto (JSON, editorin v
 Workspace file to take the workspaces of	Työtilatiedosto, jonka työtilat otetaan
 Write no project: the changes of the steps are dropped and listed for each object	Älä kirjoita projektia: vaiheiden muutokset hylätään ja luetellaan objekteittain
 Writes a JSON Schema (draft 2020-12) for each kind of file of a project folder or split project into a folder, <kind>.schema.json: the frame of the file with the records learnt from the demo and every example project, the property values with the built-in definitions. The agent skill set holds them in skill/schemas/. With project instead of path, the schemas of that project with its own property definitions too, in its .cache/schemas/, and a .vscode/settings.json that gives each file its schema if the folder has none	Kirjoittaa JSON-skeeman (draft 2020-12) jokaiselle projektikansion tai jaetun projektin tiedostotyypille kansioon muodossa <kind>.schema.json: tiedostokehyksen demo- ja esimerkkiprojekteista opituilla tietueilla sekä ominaisuusarvot sisäänrakennetuilla määrityksillä. Agentin taitopaketti säilyttää ne polussa skill/schemas/. Käyttämällä parametria project polun path sijaan kirjoitetaan kyseisen projektin skeemat myös sen omilla ominaisuusmäärityksillä kansioon .cache/schemas/ sekä tiedosto .vscode/settings.json, joka liittää kullekin tiedostolle sen skeeman, jos kansiossa ei vielä ole asetustiedostoa
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Kirjoittaa nimiön DXF- tai DWG-piirustuksena muokattavaksi CAD-ohjelmassa; title_block_from_file lukee sen takaisin
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ei kirjoita mitään: luettelee tiedostot, jotka eivät ole kanonisessa muodossa, ja epäonnistuu, jos niitä on
 Writes the check scheme of the project (checks switched off, message levels) to a file	Kirjoittaa projektin tarkistusskeeman (käytöstä poistetut tarkistukset, ilmoitustasot) tiedostoon
 Writes the embedded file of a document page	Kirjoittaa dokumenttisivun upotetun tiedoston

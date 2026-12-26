@@ -68,6 +68,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	放弃已打开项目中未保存的更改
 Downloads a file of a part from the parts server	从部件服务器下载部件的文件
 Downloads a file version from the vault	从 Vault 下载文件版本
+Draw the grid points as guides, which are not read back (default false)	将网格点绘制为不会读回的参考线（默认 false）
+Draw the page frame and the placeholders as guides, which are not read back (default true)	将页面图框和占位符绘制为不会读回的参考线（默认 true）
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	将文件（PDF、Office 文档、图像 …）作为文档页嵌入；PDF 导出会将其附加到该页
 Ends the running simulation	结束正在运行的仿真
 Error: {}	错误：{}
@@ -120,6 +122,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	插入宏库文件中的宏：窗口宏作为宏边框插入到页上，页宏作为其后的新页插入
 Inserts an edited subproject: its pages replace the pages taken out	插入已编辑的子项目：其页替换已移出的页
 Keep the file checked out after the check-in	签入后保持文件签出
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	将图片保留在图纸中，并在每个图片的位置放一个框，而不是写为旁边的文件（默认 false）
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	服务器类型：OpenECraft（部件服务器）或 Eplan（EPLAN Data Portal：仅搜索和读取，令牌为 EPLAN 帐户的个人访问令牌）
 LDT or IES file	LDT 或 IES 文件
 Language of the export (a project language)	导出的语言（项目语言之一）
@@ -189,10 +192,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	排序：Number, Manufacturer, Description, Price 或 Modified
 Output file	输出文件
 Output file (JSON)	输出文件 (JSON)
+Output file: .dwg for a DWG drawing, else DXF	输出文件：DWG 图纸用 .dwg，否则为 DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	将报表页作为固定页输出到另一个项目文件中；之前从此项目输出的页将被替换
 PDF file with comments	带批注的 PDF 文件
 Page after which the copies are inserted (default: at the end)	副本插入在其后的页（默认：末尾）
 Page of the export	导出的页
+Page whose frame, placeholders and grid the guides show (default: the first)	参考线显示其图框、占位符和网格的页面（默认：第一页）
 Page {} has no embedded document	页 {} 没有嵌入的文档
 Pages whose structure starts with this, e.g. =A1+CAB1	结构以此开头的页，例如 =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	导入器的参数，格式为 名称=值，用逗号分隔，例如 fit=true
@@ -325,6 +330,7 @@ Who creates the project (Created by)	项目的创建者 (创建者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	计算项目模板在给定参数下的值（额定电流、设定范围、部件），无需新建项目
 Workspace file (JSON, exported by the editor)	工作区文件（JSON，由编辑器导出）
 Workspace file to take the workspaces of	要从中获取工作区的工作区文件
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	将标题栏写为 DXF 或 DWG 图纸，以便在 CAD 程序中修改；title_block_from_file 可将其读回
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	不写入任何内容：列出不是规范格式的文件，如有则失败
 Writes the check scheme of the project (checks switched off, message levels) to a file	将项目的检查方案（已关闭的检查、消息级别）写入文件
 Writes the embedded file of a document page	写出文档页的嵌入文件

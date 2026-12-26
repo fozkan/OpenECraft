@@ -444,6 +444,7 @@ Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the template	Numele șablonului
+Name of the title block	Numele cartușului
 Net	Rețea
 Never	Niciodată
 New group	Grup nou
@@ -757,6 +758,7 @@ Saved catalog {}	Catalogul {} a fost salvat
 Saved user {}	Utilizatorul {} a fost salvat
 Saved {}	S-a salvat {}
 Scale	Scară
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Scara desenului: 20 pentru unul la 1:20, al cărui indicator este desenat de 20 de ori mai mare (implicit: 1)
 Scenarios	Scenarii
 Schematic	Schemă
 Screw	Șurub

@@ -724,6 +724,7 @@ Field segment {} refers to the missing node {}	Tracésegment {} verwijst naar he
 Fieldbus	Veldbus
 File name written into the file header	Bestandsnaam die in de bestandskop wordt geschreven
 Fill level (%)	Vullingsgraad (%)
+Filled area	Gevuld vlak
 Filter fan with outlet filter	Filterventilator met uitblaasfilter
 Filter rating	Filterfijnheid
 Fire barriers and protection against thermal effects	Brandscheidingen en bescherming tegen thermische effecten
@@ -967,6 +968,7 @@ Input voltage	Ingangsspanning
 Inputs from	Ingangen van
 Inrush current	Inschakelstroom
 Inside (°C)	Binnen (°C)
+Inside a square: a QR code with this content	In een vierkant: een QR-code met deze inhoud
 Inspected circuit {}	Geïnspecteerde stroomkring {}
 Inspection and test report: SELV, PELV and separation	Inspectie- en testrapport: SELV, PELV en scheiding
 Inspection and test report: data	Inspectie- en testrapport: gegevens
@@ -2363,6 +2365,7 @@ The revision is not approved	De revisie is niet goedgekeurd
 The revision is not in review	De revisie is niet in review
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	De ruimte van de koppeling met de pompen: pompmotoren gevoed via kabelwartels in de daken van de kasten, een pomp en een tank op de vloer, kogelkranen en een manometer aan de wand, en de DN25-leidingen van het watercircuit in 3D gelegd langs een leidingtracé aan de wand.
 The row lies on a released page	De rij ligt op een vrijgegeven pagina
+The scale must be greater than 0	De schaal moet groter zijn dan 0
 The scheme needs a name	Het schema heeft een naam nodig
 The separator of join stays its first argument	Het scheidingsteken van join blijft zijn eerste argument
 The slanted walls of {} rooms: they got corners at right angles	De schuine wanden van {} ruimtes: ze hebben rechte hoeken gekregen

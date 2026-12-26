@@ -318,6 +318,7 @@ All levels of {}	Alle Ebenen von {}	Tous les niveaux de {}	Todos los niveles de 
 All objects	Alle Objekte	Tous les objets	Todos los objetos
 All of the picture	Das ganze Bild	Toute l'image	Toda la imagen
 All other points of the name	Alle anderen Punkte des Namens	Tous les autres points du nom	Todos los demás puntos del nombre
+All own title blocks as library file	Alle eigenen Schriftfelder als Bibliotheksdatei	Tous les cartouches propres en fichier de bibliothèque	Todos los cajetines propios como archivo de biblioteca
 All pages	Alle Seiten	Toutes les pages	Todas las páginas
 All pages in the simulated state (PDF)	Alle Seiten im simulierten Zustand (PDF)	Toutes les pages dans l'état simulé (PDF)	Todas las páginas en el estado simulado (PDF)
 All properties	Alle Eigenschaften	Toutes les propriétés	Todas las propiedades
@@ -498,6 +499,7 @@ Blinds	Sonnenschutz	Stores	Persianas
 Blinds as set	Sonnenschutz wie eingestellt	Stores comme réglés	Persianas como ajustadas
 Blinds lowered	Sonnenschutz unten	Stores descendus	Persianas bajadas
 Blinds over the year	Sonnenschutz über das Jahr	Stores sur l'année	Persianas a lo largo del año
+Block	Block	Bloc	Bloque
 Block {}	Block {}	Bloc {}	Bloque {}
 Blocked	Blockiert	Bloqué	Bloqueado
 Bonding conductor	Potentialausgleichsleiter	Conducteur d'équipotentialité	Conductor equipotencial
@@ -1711,6 +1713,7 @@ Grid	Raster	Grille	Cuadrícula
 Grid connection	Netzanschluss	Raccordement au réseau	Conexión a la red
 Grid north	Gitternord	Nord du quadrillage	Norte de cuadrícula
 Grid off	Raster aus	Grille désactivée	Rejilla desactivada
+Grid points	Rasterpunkte	Points de la grille	Puntos de la cuadrícula
 Grid size	Rastergröße	Taille de la grille	Tamaño de rejilla
 Grid size ({} mm)	Rastergröße ({} mm)	Taille de la grille ({} mm)	Tamaño de rejilla ({} mm)
 Grid {} mm	Raster {} mm	Grille {} mm	Cuadrícula {} mm
@@ -1720,6 +1723,7 @@ Group in the symbol list, e.g. your company	Gruppe in der Symbolliste, z. B. Ihr
 Group the devices by their type (%, the type number of their part)	Betriebsmittel nach ihrem Typ gruppieren (%, die Typnummer ihres Artikels)	Grouper les appareils par type (%, la référence de type de leur article)	Agrupar los dispositivos por su tipo (%, el número de tipo de su pieza)
 Groups shown	Angezeigte Gruppen	Groupes affichés	Grupos mostrados
 Groups shown (none ticked: all)	Angezeigte Gruppen (keine angehakt: alle)	Groupes affichés (aucun coché : tous)	Grupos mostrados (ninguno marcado: todos)
+Guides (not imported)	Hilfslinien (nicht importiert)	Repères (non importés)	Guías (no se importan)
 HEATER=yes	HEIZUNG=ja	CHAUFFAGE=oui	CALEFACCION=si
 Half down	Halb unten	À moitié descendu	Bajada a la mitad
 Halfway up the front or right slope; move it to its place	Auf halber Höhe der vorderen oder rechten Dachfläche; an seinen Platz verschieben	À mi-hauteur du versant avant ou droit ; déplacez-la à sa place	A media altura del faldón delantero o derecho; muévala a su lugar
@@ -1854,8 +1858,10 @@ Import selected ({})	Ausgewählte importieren ({})	Importer la sélection ({})	I
 Import settings…	Einstellungen importieren…	Importer des paramètres…	Importar ajustes…
 Import symbol library…	Symbolbibliothek importieren…	Importer une bibliothèque de symboles…	Importar biblioteca de símbolos…
 Import symbol table…	Symboltabelle importieren…	Importer la table de symboles…	Importar tabla de símbolos…
+Import title block	Schriftfeld importieren	Importer un cartouche	Importar cajetín
 Import workspaces…	Arbeitsbereiche importieren…	Importer des espaces de travail…	Importar espacios de trabajo…
 Imported	Importiert	Importé	Importado
+Imported the title block {}	Schriftfeld {} importiert	Cartouche {} importé	Cajetín {} importado
 Imported {}	{} importiert	{} importé	{} importado
 Imported {} entries of the property library	{} Einträge der Eigenschaftsbibliothek importiert	{} entrées de la bibliothèque de propriétés importées	Se importaron {} entradas de la biblioteca de propiedades
 Imported {} entries of the property library; kept the project's newer revisions of {}	{} Einträge der Eigenschaftsbibliothek importiert; die neueren Revisionen des Projekts behalten für: {}	{} entrées de la bibliothèque de propriétés importées ; les révisions plus récentes du projet conservées pour : {}	Se importaron {} entradas de la biblioteca de propiedades; se conservaron las revisiones más recientes del proyecto de: {}
@@ -2425,6 +2431,7 @@ New symbols of this kind get the properties of this scheme	Neue Symbole dieser A
 New tag for {}	Neues Kennzeichen für {}	Nouveau repère pour {}	Nueva identificación para {}
 New terminal strip	Neue Klemmleiste	Nouveau bornier	Nueva regleta de bornes
 New terminal strip…	Neue Klemmleiste…	Nouveau bornier…	Nueva regleta de bornes…
+New title block	Neues Schriftfeld	Nouveau cartouche	Nuevo cajetín
 New token	Neues Token	Nouveau jeton	Nuevo token
 New zone	Neue Zone	Nouvelle zone	Nueva zona
 New, empty placement scheme	Neues, leeres Platzierungsschema	Nouveau schéma de placement vide	Nuevo esquema de colocación vacío
@@ -2633,6 +2640,7 @@ Older in the source	Älter in der Quelle	Plus ancien dans la source	Más antiguo
 Older version: {}	Ältere Version: {}	Version plus ancienne : {}	Versión anterior: {}
 Older versions of OpenECraft cannot open the folder afterwards.	Ältere Versionen von OpenECraft können den Ordner danach nicht mehr öffnen.	Les anciennes versions d'OpenECraft ne pourront plus ouvrir le dossier ensuite.	Las versiones anteriores de OpenECraft no podrán abrir la carpeta después.
 Ollama (on this computer)	Ollama (auf diesem Computer)	Ollama (sur cet ordinateur)	Ollama (en este equipo)
+On a locked layer that is not plotted and not imported	Auf einem gesperrten Layer, der nicht gedruckt und nicht importiert wird	Sur un calque verrouillé, ni imprimé ni importé	En una capa bloqueada que no se imprime ni se importa
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Auf Touchscreen und Trackpad. Nur verschieben: Spreizen zoomt nicht; nur zoomen: Scrollen mit zwei Fingern auf dem Trackpad zoomt ebenfalls, wo das System Trackpads unterscheidet. Ein Finger wirkt wie die linke Maustaste.	Sur un écran tactile et un pavé tactile. Déplacer seulement : le pincement ne zoome pas ; zoomer seulement : le défilement à deux doigts sur un pavé tactile zoome aussi, là où le système distingue les pavés tactiles. Un doigt agit comme le bouton gauche de la souris.	En una pantalla táctil y un panel táctil. Solo desplazar: pellizcar no hace zoom; solo zoom: desplazar con dos dedos en un panel táctil también hace zoom, donde el sistema distingue los paneles táctiles. Un dedo actúa como el botón izquierdo del ratón.
 On a touch screen; trackpads leave three-finger gestures to the system.	Auf dem Touchscreen; Trackpads überlassen Drei-Finger-Gesten dem System.	Sur un écran tactile ; les pavés tactiles laissent les gestes à trois doigts au système.	En una pantalla táctil; los paneles táctiles dejan los gestos de tres dedos al sistema.
 On a wall: it is moved in the layout space	An einer Wand: Sie wird im Layoutbereich verschoben	Sur un mur : il se déplace dans l'espace de montage	En una pared: se mueve en el espacio de montaje
@@ -2807,6 +2815,7 @@ PV arrays	PV-Anlagen	Champs photovoltaïques	Campos fotovoltaicos
 Page back to main window	Seite zurück ins Hauptfenster	Remettre la page dans la fenêtre principale	Devolver la página a la ventana principal
 Page beside the 3D view	Seite neben der 3D-Ansicht	Page à côté de la vue 3D	Página junto a la vista 3D
 Page conditions	Seitenbedingungen	Conditions de page	Condiciones de página
+Page frame and placeholders	Seitenrahmen und Platzhalter	Cadre de la page et champs	Marco de la página y marcadores
 Page graphics	Seitengrafik	Graphique de page	Gráficos de página
 Page heading	Seitenüberschrift	Titre de la page	Encabezado de la página
 Page in new window	Seite in neuem Programmfenster	Page dans une nouvelle fenêtre	Página en una ventana nueva
@@ -2914,6 +2923,7 @@ Pick a room or a luminaire in the lighting view	Wählen Sie in der Beleuchtungsa
 Picks it in the lighting view	Wählt es in der Beleuchtungsansicht	Le choisit dans la vue d'éclairage	Lo elige en la vista de iluminación
 Picture of	Bild von	Image de	Imagen de
 Pictures of the symbol	Bilder des Symbols	Images du symbole	Imágenes del símbolo
+Pictures of the title block	Bilder des Schriftfelds	Images du cartouche	Imágenes del cajetín
 Pie of a circle: centre, start point and end point	Kreissektor: Mittelpunkt, Startpunkt und Endpunkt	Secteur de cercle : centre, point de départ et point d'arrivée	Sector circular: centro, punto inicial y punto final
 Pin to the top of the list	Oben in der Liste anheften	Épingler en haut de la liste	Fijar al principio de la lista
 Pin to {}	An {} anheften	Épingler à {}	Fijar a {}
@@ -4377,6 +4387,8 @@ The selected symbol as DXF drawing	Das ausgewählte Symbol als DXF-Zeichnung	Le 
 The selected symbols are drawn with {} now, a symbol of the project	Die ausgewählten Symbole sind jetzt mit {} gezeichnet, einem Symbol des Projekts	Les symboles sélectionnés sont maintenant dessinés avec {}, un symbole du projet	Los símbolos seleccionados se dibujan ahora con {}, un símbolo del proyecto
 The selected symbols changed while this dialog was open. Select them again.	Die ausgewählten Symbole haben sich geändert, während dieser Dialog offen war. Wählen Sie sie erneut aus.	Les symboles sélectionnés ont changé pendant que cette boîte de dialogue était ouverte. Sélectionnez-les à nouveau.	Los símbolos seleccionados cambiaron mientras este diálogo estaba abierto. Selecciónelos de nuevo.
 The selected symbols have different numbers of connection points	Die ausgewählten Symbole haben unterschiedlich viele Anschlüsse	Les symboles sélectionnés ont des nombres de points de connexion différents	Los símbolos seleccionados tienen distintos números de puntos de conexión
+The selected title block as DWG drawing	Das ausgewählte Schriftfeld als DWG-Zeichnung	Le cartouche sélectionné en dessin DWG	El cajetín seleccionado como dibujo DWG
+The selected title block as DXF drawing	Das ausgewählte Schriftfeld als DXF-Zeichnung	Le cartouche sélectionné en dessin DXF	El cajetín seleccionado como dibujo DXF
 The selection, or the whole page when nothing is selected	Die Auswahl, oder die ganze Seite, wenn nichts gewählt ist	La sélection, ou toute la page si rien n'est sélectionné	La selección, o toda la página si no hay nada seleccionado
 The service answered with an error ({}): {}	Der Dienst antwortete mit einem Fehler ({}): {}	Le service a répondu par une erreur ({}) : {}	El servicio respondió con un error ({}): {}
 The service answered with an error: {}	Der Dienst antwortete mit einem Fehler: {}	Le service a répondu par une erreur : {}	El servicio respondió con un error: {}
@@ -4453,6 +4465,7 @@ Thickness	Dicke	Épaisseur	Grosor
 Thinner air needs more air flow	Dünnere Luft braucht mehr Luftvolumenstrom	Un air plus rare demande plus de débit d'air	El aire más enrarecido necesita más caudal de aire
 This cannot be undone.	Das kann nicht rückgängig gemacht werden.	Ceci ne peut pas être annulé.	Esto no se puede deshacer.
 This change would edit the released pages {}.	Diese Änderung würde die freigegebenen Seiten {} ändern.	Cette modification changerait les pages libérées {}.	Este cambio modificaría las páginas liberadas {}.
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Diese Zeichnung ist kein exportiertes Schriftfeld. Exportieren Sie zuerst eines als DXF oder DWG, setzen Sie Ihr eigenes in einem CAD-Programm hinein und importieren Sie diese Datei.	Ce dessin n'est pas un cartouche exporté. Exportez d'abord un cartouche en DXF ou DWG, placez-y le vôtre dans un logiciel de CAO et importez ce fichier.	Este dibujo no es un cajetín exportado. Exporte primero uno como DXF o DWG, coloque el suyo en él con un programa CAD e importe ese archivo.
 This format is saved when the property is saved in the property database.	Dieses Format wird gespeichert, wenn die Eigenschaft in der Eigenschaftsdatenbank gespeichert wird.	Ce format est enregistré lorsque la propriété est enregistrée dans la base de propriétés.	Este formato se guarda cuando se guarda la propiedad en la base de propiedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Dieser Grafiktreiber zeichnet ein Fenster ohne die Titelleiste des Systems gegen den Mauszeiger verschoben: OpenECraft behält sie	Ce pilote graphique dessine une fenêtre sans la barre de titre du système décalée par rapport au pointeur de la souris : OpenECraft la garde	Este controlador gráfico dibuja una ventana sin la barra de título del sistema desplazada respecto al puntero del ratón: OpenECraft la mantiene
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Diese Installation wird von ihrer Paketverwaltung oder von Hand aktualisiert: OpenECraft meldet nur eine neue Version.	Cette installation est mise à jour par son gestionnaire de paquets ou à la main : OpenECraft signale seulement une nouvelle version.	Esta instalación se actualiza con su gestor de paquetes o a mano: OpenECraft solo avisa de una nueva versión.
@@ -4489,6 +4502,7 @@ Title block by page type	Schriftfeld nach Seitentyp	Cartouche par type de page	C
 Title block height (mm)	Höhe des Schriftfelds (mm)	Hauteur du cartouche (mm)	Altura del cajetín (mm)
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Schriftfeld der Seiten mit diesem Rahmen, die keines wählen, z. B. ein schmaleres für A4 hoch	Cartouche des pages avec ce cadre qui n'en choisissent pas, p. ex. un plus étroit pour A4 portrait	Cajetín de las páginas con este marco que no eligen ninguno, p. ej. uno más estrecho para A4 vertical
 Title blocks	Schriftfelder	Cartouches	Cajetines
+Title blocks and report schemes (JSON, DXF, DWG)	Schriftfelder und Berichtsschemata (JSON, DXF, DWG)	Cartouches et schémas de rapport (JSON, DXF, DWG)	Cajetines y esquemas de informe (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Schriftfelder, Plotrahmen und Seitenvorlagen	Cartouches, cadres et modèles de page	Cajetines, marcos y plantillas de página
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Schriftfelder, Auswertungsschemata und Zeichnungsrahmen, die alle Projekte auf dem Artikelserver teilen (Artikel › Artikelserver)	Cartouches, schémas d'évaluation et cadres de dessin partagés par tous les projets sur le serveur d'articles (Articles › Serveur d'articles)	Cajetines, esquemas de informe y marcos de dibujo compartidos por todos los proyectos en el servidor de artículos (Artículos › Servidor de artículos)
 Title or standard, e.g. VDE 0100-600	Titel oder Norm, z. B. VDE 0100-600	Titre ou norme, p. ex. VDE 0100-600	Título o norma, p. ej. VDE 0100-600

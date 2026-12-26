@@ -1143,6 +1143,7 @@ impl App {
                 },
                 Err(e) => self.notify_error(ctx, tr_fmt!("Not a symbol library: {}", e)),
             },
+            Purpose::Forms if ["dxf", "dwg"].iter().any(|ext| loaded.name.to_lowercase().ends_with(&format!(".{ext}"))) => self.import_title_block_drawing(ctx, &loaded.name, &loaded.bytes),
             Purpose::Forms => self.import_forms(ctx, &loaded.text()),
             Purpose::ImportProject => self.import_project(ctx, &loaded),
             Purpose::ImportInto => self.import_into_loaded(ctx, &loaded),

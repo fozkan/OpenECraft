@@ -1459,7 +1459,10 @@ Standard), `set_default_title_block`, `title_block_from_dxf` (gelesen aus dem `c
 DXF-Zeichnung) und `set_page` (`title_block`) bearbeiten sie; die Kommandozeile fügt
 `add_title_block_image` und `set_project_info` (`logo`) für Bilddateien und
 `title_block_from_file` für ein aus einer DXF- oder DWG-Datei gelesenes Schriftfeld
-hinzu.
+hinzu, dazu `title_block_to_file`, das eines als solche Datei schreibt.
+
+Ein Schriftfeldelement `Area` ist eine gefüllte Fläche: `pts` (ihre Ecken), `holes` (Listen von Ecken, darf
+fehlen) und `color`. Ältere Versionen können ein Projekt mit einer solchen nicht lesen.
 
 ### Formularbedingungen, Stile, QR-Codes und Stempel
 

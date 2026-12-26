@@ -7,7 +7,7 @@
 //! coordinates of one of its reference drawings ([`page_dxf_in_reference`]), so that the
 //! other trade takes it into its drawing as an external reference.
 
-use crate::geom::{p, P};
+use crate::geom::{p, GRID, P, R};
 use crate::model::symlib::UserSymbol;
 use crate::model::{Project, SymbolInst};
 use crate::render::ref_drawing::Affine;
@@ -29,10 +29,13 @@ const LAYERS: [(&str, u8); 8] = [
     (HIDDEN_LAYER, 8),
 ];
 
+mod title_block;
+pub use title_block::*;
+
 /// The further layers of the drawing of a symbol ([`symbol_dxf`]).
 const SYMBOL_LAYERS: [(&str, u8); 3] = [(LOGIC_LAYER, 3), (VIRTUAL_LAYER, 2), (BRIDGE_LAYER, 6)];
 
-pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
+pub use crate::dxf_header::{header, is_logic_block, BRIDGE_LAYER, GRID_LAYER, HELP_LAYER, HIDDEN_LAYER, LOGIC_LAYER, TEXT_STYLE, VIRTUAL_LAYER};
 use crate::dxf_geometry::{field_token, is_token, row_token};
 use crate::dxf_header::header_with;
 
@@ -255,15 +258,20 @@ fn baseline_at(pos: P, st: &TextStyle) -> P {
 }
 
 impl DxfDraw {
-    /// A filled polygon of a symbol with more than four corners as a solid HATCH with straight edges.
-    fn filled_polygon(&mut self, pts: &[P], ink: Ink) {
+    /// A filled polygon with its holes as a solid HATCH with straight edges.
+    fn filled_polygon(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
         self.entity("HATCH", ink, false);
         self.target().push_str("100\nAcDbEntity\n100\nAcDbHatch\n210\n0.0\n220\n0.0\n230\n1.0\n");
-        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n1\n92\n3\n72\n0\n73\n1\n93\n{}\n", pts.len());
-        for q in pts {
-            self.pt2(10, *q);
+        let _ = write!(self.target(), "2\nSOLID\n70\n1\n71\n0\n91\n{}\n", holes.len() + 1);
+        for (i, ring) in std::iter::once(pts).chain(holes.iter().map(Vec::as_slice)).enumerate() {
+            // A polyline, the first one the outer boundary.
+            let _ = write!(self.target(), "92\n{}\n72\n0\n73\n1\n93\n{}\n", if i == 0 { 3 } else { 2 }, ring.len());
+            for q in ring {
+                self.pt2(10, *q);
+            }
+            self.target().push_str("97\n0\n");
         }
-        self.target().push_str("97\n0\n75\n0\n76\n1\n98\n0\n");
+        self.target().push_str("75\n0\n76\n1\n98\n0\n");
     }
 
     /// The outline of a polygon.
@@ -517,6 +525,16 @@ impl Draw for DxfDraw {
         self.pt(11, b);
     }
 
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        if self.exact_colours {
+            return self.filled_polygon(pts, holes, ink);
+        }
+        // The drawings of pages have no HATCH.
+        let one = crate::model::region::joined(pts, holes);
+        for t in crate::model::region::triangles(&one) {
+            self.poly(&t.map(|k| one[k]), true, 0.0, ink, true);
+        }
+    }
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
         if fill && (pts.len() == 3 || pts.len() == 4) {
             // SOLID corners are given in the order 1, 2, 4, 3.
@@ -611,7 +629,7 @@ pub const PIN_FIELDS: [&str; 7] = ["DESIGNATION", "DESIGNATION_SIDE", "CONTACT_D
 /// outlines, circles and texts as such, what these cannot hold as blocks with fields; then its settings, connection
 /// points and bridges ([`logic_objects`]).
 pub fn symbol_dxf(u: &UserSymbol) -> String {
-    symbol_dxf_with(u, &symbol_pictures(u, "symbol", |_, _| false))
+    symbol_dxf_with(u, &symbol_pictures(u, "symbol", |_, _| false), false)
 }
 
 /// A picture of a symbol as the file beside its DXF drawing that an IMAGE object names.
@@ -626,11 +644,20 @@ pub struct PictureFile {
 /// The PNG and JPEG pictures of a symbol, also those its part pictures show without a part, as files `stem_1.png`, …; a name that is `taken` by another file is left out.
 /// Any other picture stays in its block `OEC_IMAGE`.
 pub fn symbol_pictures(u: &UserSymbol, stem: &str, taken: impl Fn(&str, &[u8]) -> bool) -> Vec<PictureFile> {
+    let pictures = u.prims.iter().enumerate().filter_map(|(i, graphic)| match graphic {
+        Prim::Image { name, data, .. } | Prim::PartPicture { name, data, .. } => Some((i, crate::model::document::Document { name: name.clone(), data: data.clone() })),
+        _ => None,
+    });
+    let pictures: Vec<_> = pictures.collect();
+    picture_files(pictures.iter().map(|(i, file)| (*i, file)), stem, taken)
+}
+
+/// The PNG and JPEG files of `pictures` (their positions among the graphics) as files `stem_1.png`, …
+fn picture_files<'a>(pictures: impl Iterator<Item = (usize, &'a crate::model::document::Document)>, stem: &str, taken: impl Fn(&str, &[u8]) -> bool) -> Vec<PictureFile> {
     let mut number = 0;
     let mut files = Vec::new();
-    for (prim, graphic) in u.prims.iter().enumerate() {
-        let (Prim::Image { name, data, .. } | Prim::PartPicture { name, data, .. }) = graphic else { continue };
-        let Ok(bytes) = (crate::model::document::Document { name: name.clone(), data: data.clone() }).bytes() else { continue };
+    for (prim, file) in pictures {
+        let Ok(bytes) = file.bytes() else { continue };
         let Some(pixels) = crate::graphics::image_pixels(&bytes).filter(|[w, h]| *w > 0 && *h > 0) else { continue };
         let kind = if bytes.starts_with(&[0xFF, 0xD8]) { "jpg" } else { "png" };
         let name = loop {
@@ -645,11 +672,27 @@ pub fn symbol_pictures(u: &UserSymbol, stem: &str, taken: impl Fn(&str, &[u8]) -
     files
 }
 
+/// Draws the points of a grid of `step` mm inside `area` on [`GRID_LAYER`], a point `q` at `to(q)`.
+fn grid_points(d: &mut DxfDraw, area: R, step: f32, to: impl Fn(P) -> P) {
+    // Not for an area without a sensible size.
+    if !(area.width() < 3000.0 && area.height() < 3000.0) {
+        return;
+    }
+    let steps = |from: f32, to: f32| (from / step).ceil() as i32..=(to / step).floor() as i32;
+    for y in steps(area.min.y, area.max.y) {
+        for x in steps(area.min.x, area.max.x) {
+            let _ = write!(d.out, "0\nPOINT\n8\n{GRID_LAYER}\n");
+            d.pt(10, to(p(x as f32, y as f32) * step));
+        }
+    }
+}
+
 /// [`symbol_dxf`] with its pictures as IMAGE objects that name the files `pictures`. These objects cannot hold a picture:
 /// the `IMAGES` field of the symbol does, so that the drawing alone gives the whole symbol back.
-pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
+/// `grid`: with the grid of the connection points around it as points on the locked layer [`GRID_LAYER`], which is not read back.
+pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile], grid: bool) -> String {
     let inst = SymbolInst { sym: u.key.clone(), ..Default::default() };
-    let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).copied().collect();
+    let layers: Vec<(&str, u8)> = LAYERS.iter().chain(&SYMBOL_LAYERS).chain(grid.then_some(&(GRID_LAYER, 8))).copied().collect();
     drawing_on(&layers, 0.0, |d| {
         d.exact_colours = true;
         // The graphics no DXF object holds go to the GRAPHICS field of the symbol, with their position among the
@@ -669,6 +712,11 @@ pub fn symbol_dxf_with(u: &UserSymbol, pictures: &[PictureFile]) -> String {
             at += objects_of(prim);
         }
         logic_objects(d, u, &setting_text(&json), &if images.is_empty() { String::new() } else { setting_text(&images) });
+        if grid {
+            // 64 mm around the symbol, to place further connection points on.
+            let around = crate::symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos)).expand(16.0 * GRID);
+            grid_points(d, around, GRID, |q| q);
+        }
     })
 }
 
@@ -732,7 +780,7 @@ fn symbol_graphic(d: &mut DxfDraw, prim: &Prim, inst: &SymbolInst) {
         Prim::Poly { pts, closed, fill, color, width, dashed, paint } => {
             if *fill {
                 let ink = look(paint.fill_color.or(*color));
-                if pts.len() > 4 { d.filled_polygon(pts, ink) } else { d.poly(pts, true, 0.0, ink, true) }
+                if pts.len() > 4 { d.filled_polygon(pts, &[], ink) } else { d.poly(pts, true, 0.0, ink, true) }
             }
             if !(*fill && paint.no_stroke) {
                 d.polyline(pts, *closed || *fill, *width, look(*color), *dashed);

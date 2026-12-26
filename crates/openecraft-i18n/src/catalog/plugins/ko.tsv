@@ -811,7 +811,6 @@ Name of the scenario	시나리오 이름
 Name of the scheme	스키마 이름
 Name of the scheme (empty: the selected one)	스키마 이름(비우면: 선택된 스키마)
 Name of the segment	세그먼트 이름
-Name of the title block	표제란 이름
 Name of the title block (with page_type: empty removes the choice)	표제란 이름(page_type과 함께: 비어 있으면 선택 제거)
 Name of the view definition	보기 정의의 이름
 Name of the work area	작업 영역 이름

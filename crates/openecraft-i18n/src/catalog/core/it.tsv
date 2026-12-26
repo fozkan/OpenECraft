@@ -724,6 +724,7 @@ Field segment {} refers to the missing node {}	Il tratto {} fa riferimento al no
 Fieldbus	Bus di campo
 File name written into the file header	Nome del file scritto nell'intestazione del file
 Fill level (%)	Livello di riempimento (%)
+Filled area	Area riempita
 Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
@@ -967,6 +968,7 @@ Input voltage	Tensione d'ingresso
 Inputs from	Ingressi da
 Inrush current	Corrente di spunto
 Inside (°C)	Interna (°C)
+Inside a square: a QR code with this content	In un quadrato: un codice QR con questo contenuto
 Inspected circuit {}	Circuito verificato {}
 Inspection and test report: SELV, PELV and separation	Rapporto di verifica: SELV, PELV e separazione
 Inspection and test report: data	Rapporto di verifica: dati
@@ -2362,6 +2364,7 @@ The revision is not approved	La revisione non è approvata
 The revision is not in review	La revisione non è in riesame
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Il locale dell'affiancamento con le sue pompe: motori delle pompe alimentati tramite pressacavi nei tetti degli armadi, una pompa e un serbatoio a pavimento, valvole a sfera e un manometro a parete e le tubazioni DN25 del circuito dell'acqua instradate in 3D lungo un percorso tubazioni a parete.
 The row lies on a released page	La riga si trova su una pagina rilasciata
+The scale must be greater than 0	La scala deve essere maggiore di 0
 The scheme needs a name	Lo schema richiede un nome
 The separator of join stays its first argument	Il separatore di join resta il suo primo argomento
 The slanted walls of {} rooms: they got corners at right angles	Le pareti oblique di {} locali: hanno ricevuto angoli retti

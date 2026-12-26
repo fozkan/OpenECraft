@@ -1247,7 +1247,7 @@ fn a_png_of_a_symbol_is_an_image_object_a_cad_program_can_move() {
     let files = crate::dxf::symbol_pictures(&u, "part", |name, _| name == "part_1.png");
     assert_eq!(files.iter().map(|f| (f.name.as_str(), f.pixels)).collect::<Vec<_>>(), [("part_2.png", [3, 7])]);
     assert_eq!(files[0].bytes, bytes);
-    let dxf = crate::dxf::symbol_dxf_with(&u, &files);
+    let dxf = crate::dxf::symbol_dxf_with(&u, &files, false);
     assert!(!dxf.contains("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_IMAGE\n"));
     let read = |dxf: &str| crate::dxf_geometry::symbol_parts(dxf).expect("a DXF drawing");
     assert_eq!(read(&dxf).prims, prims);
@@ -1349,7 +1349,7 @@ fn the_picture_a_part_picture_shows_without_a_part_is_an_image_object() {
     let u = crate::model::symlib::UserSymbol { key: "dxf_part_png".into(), name: "Png".into(), prims: prims.clone(), pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
     let files = crate::dxf::symbol_pictures(&u, "part", |_, _| false);
     assert_eq!(files.iter().map(|f| (f.prim, f.name.as_str())).collect::<Vec<_>>(), [(0, "part_1.png")]);
-    let dxf = crate::dxf::symbol_dxf_with(&u, &files);
+    let dxf = crate::dxf::symbol_dxf_with(&u, &files, false);
     assert_eq!((dxf.matches("0\nIMAGE\n").count(), dxf.matches("0\nINSERT\n8\nOEC_LOGIC\n2\nOEC_IMAGE\n").count()), (1, 1));
     assert_eq!(crate::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").prims, prims);
 }
@@ -1423,4 +1423,22 @@ fn the_width_factor_of_a_text_comes_back() {
     let u = UserSymbol { key: "dxf_width".into(), name: "Width".into(), prims, pins: vec![pin(0.0, 0.0, "1", "")], ..Default::default() };
     let factors: Vec<f32> = round_trip(&u).prims.iter().map(|x| if let Prim::Text { width_factor, .. } = x { *width_factor } else { panic!("{x:?}") }).collect();
     assert_eq!(factors, [0.8, 1.0, 1.5]);
+}
+
+#[test]
+fn the_grid_of_a_symbol_is_not_read_back() {
+    let line = Prim::Line { a: p(0.0, 0.0), b: p(8.0, 4.0), dashed: false, color: None, width: 0.0 };
+    let pin = crate::model::symlib::UserPin { pos: p(0.0, -4.0), ..Default::default() };
+    let u = UserSymbol { key: "dxf_grid".into(), name: "Grid".into(), prims: vec![line], pins: vec![pin], ..Default::default() };
+    let (plain, with) = (symbol_dxf_with(&u, &[], false), symbol_dxf_with(&u, &[], true));
+    // 64 mm around a symbol of 8 x 8 mm, a point every 4 mm.
+    let points = |dxf: &str| dxf.matches(&format!("0\nPOINT\n8\n{GRID_LAYER}\n")).count();
+    assert_eq!(points(&plain), 0);
+    assert!((1200..1300).contains(&points(&with)), "{}", points(&with));
+    let read = |dxf: &str| {
+        let mut back = UserSymbol::default();
+        crate::dxf_geometry::symbol_parts(dxf).expect("a DXF drawing").apply_to(&mut back);
+        back
+    };
+    assert_eq!(read(&with), read(&plain));
 }

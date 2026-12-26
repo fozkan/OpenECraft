@@ -217,6 +217,7 @@ All levels	Minden szint
 All levels of {}	{} minden szintje
 All objects	Összes objektum
 All other points of the name	A név összes többi pontja
+All own title blocks as library file	Az összes saját szövegmező könyvtárfájlként
 All pages	Összes oldal
 All pages in the simulated state (PDF)	Összes oldal szimulált állapotban (PDF)
 All report pages	Összes kimutatásoldal
@@ -351,6 +352,7 @@ Blinds	Árnyékolók
 Blinds as set	Árnyékolók a beállítás szerint
 Blinds lowered	Leengedett árnyékolók
 Blinds over the year	Árnyékolók az év során
+Block	Blokk
 Block {}	{} blokk
 Blocked	Megszorult
 Bonding conductor	Potenciálkiegyenlítő vezető
@@ -1234,6 +1236,7 @@ Greatest distance of the posts along a table	Az oszlopok legnagyobb távolsága 
 Greatest distance of the roof hooks along a rail	A tetőkampók legnagyobb távolsága egy sín mentén
 Grid	Rács
 Grid north	Hálózati észak
+Grid points	A rács pontjai
 Grid size	Rácsméret
 Grid size ({} mm)	Rácsméret ({} mm)
 Grid {} mm	Rács {} mm
@@ -1242,6 +1245,7 @@ Group column	Csoportosító oszlop
 Group in the symbol list, e.g. your company	Csoport a szimbólumlistában, pl. az Ön cége
 Group the devices by their type (%, the type number of their part)	Készülékek csoportosítása típus szerint (%, az alkatrészük típusszáma)
 Groups shown	Megjelenített csoportok
+Guides (not imported)	Segédvonalak (nem importálódnak)
 HEATER=yes	FUTES=igen
 Half down	Félig lent
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardverkonfiguráció és PLC-változók a TIA Portalhoz és más PLC-eszközökhöz
@@ -1344,8 +1348,10 @@ Import project of another program…	Másik program projektjének importálása�
 Import settings…	Beállítások importálása…
 Import symbol library…	Szimbólumkönyvtár importálása…
 Import symbol table…	Szimbólumtábla importálása…
+Import title block	Szövegmező importálása
 Import workspaces…	Munkaterületek importálása…
 Imported	Importált
+Imported the title block {}	A(z) {} szövegmező importálva
 Imported {}	{} importálva
 Imported {} entries of the property library	A tulajdonságkönyvtár {} bejegyzése importálva
 Imported {} entries of the property library; kept the project's newer revisions of {}	A tulajdonságkönyvtár {} bejegyzése importálva; a projekt újabb revíziói megmaradtak: {}
@@ -1785,6 +1791,7 @@ New symbol	Új szimbólum
 New tag for {}	Új azonosító ehhez: {}
 New terminal strip	Új sorkapocsléc
 New terminal strip…	Új sorkapocsléc…
+New title block	Új szövegmező
 New token	Új token
 New zone	Új zóna
 New, empty placement scheme	Új, üres elhelyezési séma
@@ -1889,6 +1896,7 @@ Not every setting of the settings files of this computer could be read	A számí
 Not found: {}	Nem található: {}
 Not imported, as a standard of the project has them: {}	Nincs importálva, mert a projekt egyik szabványában megvannak: {}
 Not imported, as the project has newer revisions of them: {}	Nincs importálva, mert a projektben újabb revíziójuk van: {}
+Not imported: {}	Nincs importálva: {}
 Not imported: {} objects	Nem importált objektumok: {}
 Not in the EPLAN master data: {}	Nincs az EPLAN-törzsadatokban: {}
 Not in the project parts – synchronize in parts management	Nincs a projekt alkatrészei között – szinkronizálja az alkatrészkezelésben
@@ -1927,6 +1935,7 @@ Offer it again	Újbóli felajánlás
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Eltolás egyik sortól a következőig: lefelé listáknál, oldalra az egymás melletti soroknál
 Older version: {}	Régebbi verzió: {}
 Ollama (on this computer)	Ollama (ezen a számítógépen)
+On a locked layer that is not plotted and not imported	Zárolt rétegen, amely nem kerül nyomtatásra és importálásra
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Érintőképernyőn és érintőpadon. Csak mozgatás: a csippentés nem nagyít; csak nagyítás: a kétujjas görgetés az érintőpadon is nagyít, ahol a rendszer megkülönbözteti az érintőpadokat. Egy ujj a bal egérgombként működik.
 On a touch screen; trackpads leave three-finger gestures to the system.	Érintőképernyőn; az érintőpadok a háromujjas kézmozdulatokat a rendszerre hagyják.
 On a wall: it is moved in the layout space	Falon: az elrendezési térben mozgatható
@@ -2073,6 +2082,7 @@ PV arrays	PV-mezők
 Page back to main window	Oldal vissza a főablakba
 Page beside the 3D view	Oldal a 3D nézet mellett
 Page conditions	Oldalfeltételek
+Page frame and placeholders	Az oldal kerete és a helyőrzők
 Page graphics	Oldalgrafika
 Page heading	Oldalcím
 Page in new window	Oldal új ablakban
@@ -2151,6 +2161,7 @@ Pick a room or a luminaire in the lighting view	Válasszon helyiséget vagy lám
 Picks it in the lighting view	Kiválasztja a világítási nézetben
 Picture of	Kép forrása
 Pictures of the symbol	A szimbólum képei
+Pictures of the title block	A szövegmező képei
 Pie of a circle: centre, start point and end point	Körcikk: középpont, kezdőpont és végpont
 Pin to the top of the list	Rögzítés a lista tetején
 Pin to {}	Rögzítés ehhez: {}
@@ -3204,6 +3215,8 @@ The second fault is checked at the line-to-earth voltage	A második hibát a fá
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	A kijelölt készülék minden oldalon ki van emelve: a tekercs az összes érintkezőjével, a készülék többi funkciója
 The selected devices side by side on the selected rail, from its left end	A kijelölt készülékek egymás mellett a kijelölt sínen, annak bal végétől
 The selected symbol as DXF drawing	A kijelölt szimbólum DXF-rajzként
+The selected title block as DWG drawing	A kijelölt szövegmező DWG-rajzként
+The selected title block as DXF drawing	A kijelölt szövegmező DXF-rajzként
 The selection, or the whole page when nothing is selected	A kijelölés, vagy a teljes oldal, ha semmi sincs kijelölve
 The service answered with an error ({}): {}	A szolgáltatás hibával válaszolt ({}): {}
 The service answered with an error: {}	A szolgáltatás hibával válaszolt: {}
@@ -3264,6 +3277,7 @@ These settings are edited in their panes:	Ezek a beállítások a saját panelj�
 They stay and shine with the field; otherwise the field takes their place	Megmaradnak, és a mezővel együtt világítanak; különben a mező az ő helyükre lép
 Thickness	Vastagság
 Thinner air needs more air flow	A ritkább levegőhöz nagyobb légáram szükséges
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Ez a rajz nem exportált szövegmező. Először exportáljon egyet DXF vagy DWG formátumban, helyezze el benne a sajátját egy CAD-programban, majd importálja azt a fájlt.
 This format is saved when the property is saved in the property database.	Ez a formátum akkor kerül mentésre, amikor a tulajdonságot a tulajdonság-adatbázisban menti.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Ez a grafikus illesztőprogram a rendszer címsora nélküli ablakot az egérmutatóhoz képest eltolva rajzolja: az OpenECraft megtartja
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ezt a telepítést a csomagkezelője vagy kézzel lehet frissíteni: az OpenECraft csak jelzi az új verziót.
@@ -3290,6 +3304,7 @@ Title	Cím
 Title block by page type	Szövegmező oldaltípus szerint
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Az e kerettel rendelkező, saját szövegmezőt nem választó oldalak szövegmezője, pl. keskenyebb A4 állóhoz
 Title blocks	Szövegmezők
+Title blocks and report schemes (JSON, DXF, DWG)	Szövegmezők és jelentéssémák (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Szövegmezők, rajzkeretek és oldalsablonok
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Az összes projekt által megosztott szövegmezők, jelentéssémák és rajzkeretek az alkatrészkiszolgálón (Alkatrészek › Alkatrészkiszolgáló)
 Title or standard, e.g. VDE 0100-600	Cím vagy szabvány, pl. VDE 0100-600

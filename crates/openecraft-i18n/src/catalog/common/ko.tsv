@@ -437,6 +437,7 @@ Name of the copy	사본 이름
 Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the template	템플릿 이름
+Name of the title block	표제란 이름
 Net	네트
 Never	안 함
 New group	새 그룹
@@ -749,6 +750,7 @@ Saved catalog {}	카탈로그 {}을(를) 저장했습니다
 Saved user {}	사용자 {}을(를) 저장했습니다
 Saved {}	{} 저장됨
 Scale	배율
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	도면의 축척: 표제란이 20배 크기로 그려진 1:20 도면은 20(기본값: 1)
 Scenarios	시나리오
 Schematic	회로도
 Screw	나사

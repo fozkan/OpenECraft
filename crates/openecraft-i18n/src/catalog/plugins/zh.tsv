@@ -811,7 +811,6 @@ Name of the scenario	场景名称
 Name of the scheme	方案名称
 Name of the scheme (empty: the selected one)	方案名称（空：所选方案）
 Name of the segment	规划段名称
-Name of the title block	标题栏名称
 Name of the title block (with page_type: empty removes the choice)	标题栏名称（与 page_type 一起使用时：空 = 删除选择）
 Name of the view definition	视图定义的名称
 Name of the work area	工作区名称

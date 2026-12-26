@@ -724,6 +724,7 @@ Field segment {} refers to the missing node {}	Úsek trasy {} odkazuje na chybě
 Fieldbus	Sběrnice fieldbus
 File name written into the file header	Název souboru zapsaný do záhlaví souboru
 Fill level (%)	Zaplnění (%)
+Filled area	Vyplněná plocha
 Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
@@ -967,6 +968,7 @@ Input voltage	Vstupní napětí
 Inputs from	Vstupy z
 Inrush current	Zapínací proud
 Inside (°C)	Uvnitř (°C)
+Inside a square: a QR code with this content	Uvnitř čtverce: QR kód s tímto obsahem
 Inspected circuit {}	Kontrolovaný obvod {}
 Inspection and test report: SELV, PELV and separation	Revizní zpráva: SELV, PELV a oddělení
 Inspection and test report: data	Revizní zpráva: údaje
@@ -2361,6 +2363,7 @@ The revision is not approved	Revize není schválena
 The revision is not in review	Revize není v kontrole
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Místnost s řadou skříní a jejími čerpadly: motory čerpadel napájené kabelovými vývodkami ve střechách skříní, čerpadlo a nádrž stojící na podlaze, kulové kohouty a manometr na stěně a potrubí DN25 vodního okruhu vedené ve 3D podél potrubní trasy na stěně.
 The row lies on a released page	Řádek leží na uvolněné stránce
+The scale must be greater than 0	Měřítko musí být větší než 0
 The scheme needs a name	Schéma potřebuje název
 The separator of join stays its first argument	Oddělovač funkce join zůstává jejím prvním argumentem
 The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny místností (počet: {}): dostaly pravoúhlé rohy

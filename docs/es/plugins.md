@@ -1462,8 +1462,11 @@ que eligieron el cajetín lo siguen), `delete_title_block` (reciben el
 predeterminado), `set_default_title_block`,
 `title_block_from_dxf` (leído del `content` de un dibujo DXF) y `set_page`
 (`title_block`) los editan; la línea de comandos añade `add_title_block_image` y
-`set_project_info` (`logo`) para los archivos de imagen y `title_block_from_file` para
-un cajetín leído de un archivo DXF o DWG.
+`set_project_info` (`logo`) para los archivos de imagen, `title_block_from_file` para
+un cajetín leído de un archivo DXF o DWG y `title_block_to_file`, que escribe uno en un archivo así.
+
+Un elemento de cajetín `Area` es un área rellena: `pts` (sus esquinas), `holes` (listas de esquinas,
+opcional) y `color`. Las versiones anteriores no pueden leer un proyecto que tenga una.
 
 ### Condiciones, estilos, códigos QR y sellos de los formularios
 

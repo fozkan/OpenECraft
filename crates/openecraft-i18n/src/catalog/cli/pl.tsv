@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Odrzuć niezapisane zmiany otwartego projektu
 Downloads a file of a part from the parts server	Pobiera plik artykułu z serwera artykułów
 Downloads a file version from the vault	Pobiera wersję pliku z magazynu Vault
+Draw the grid points as guides, which are not read back (default false)	Rysuj punkty siatki jako prowadnice, które nie są wczytywane z powrotem (domyślnie false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Rysuj ramkę strony i symbole zastępcze jako prowadnice, które nie są wczytywane z powrotem (domyślnie true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Osadza plik (PDF, dokument Office, obraz …) jako stronę dokumentu; eksport PDF dołącza go do strony
 Ends the running simulation	Kończy działającą symulację
 Error: {}	Błąd: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Wstawia makro z pliku biblioteki makr: makro okna na stronie jako ramkę makra, makro strony jako nową stronę po niej
 Inserts an edited subproject: its pages replace the pages taken out	Wstawia edytowany podprojekt: jego strony zastępują wydzielone strony
 Keep the file checked out after the check-in	Pozostaw plik wyewidencjonowany po zaewidencjonowaniu
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Zachowaj obrazy w rysunku, z polem w miejscu każdego, zamiast zapisywać je jako pliki obok (domyślnie false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Rodzaj serwera: OpenECraft (serwer artykułów) lub Eplan (EPLAN Data Portal: tylko wyszukiwanie i odczyt, token to osobisty token dostępu konta EPLAN)
 LDT or IES file	Plik LDT lub IES
 Language of the export (a project language)	Język eksportu (język projektu)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Kolejność: Number, Manufacturer, Description, Price lub Modified
 Output file	Plik wyjściowy
 Output file (JSON)	Plik wyjściowy (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Plik wyjściowy: .dwg dla rysunku DWG, w przeciwnym razie DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Wyprowadza strony raportów jako stałe strony do innego pliku projektu; strony wcześniej wyprowadzone z tego projektu są zastępowane
 PDF file with comments	Plik PDF z komentarzami
 Page after which the copies are inserted (default: at the end)	Strona, po której wstawiane są kopie (domyślnie: na końcu)
 Page of the export	Strona eksportu
+Page whose frame, placeholders and grid the guides show (default: the first)	Strona, której ramkę, symbole zastępcze i siatkę pokazują prowadnice (domyślnie: pierwsza)
 Page {} has no embedded document	Strona {} nie ma osadzonego dokumentu
 Pages whose structure starts with this, e.g. =A1+CAB1	Strony, których struktura zaczyna się od tego, np. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parametry importera jako nazwa=wartość, oddzielone przecinkami, np. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Kto tworzy projekt (Utworzone przez)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Oblicza wartości szablonu projektu dla podanych parametrów (prąd znamionowy, zakresy nastawy, artykuły) bez rozpoczynania projektu
 Workspace file (JSON, exported by the editor)	Plik obszarów roboczych (JSON, wyeksportowany przez edytor)
 Workspace file to take the workspaces of	Plik obszarów roboczych, z którego pobierane są obszary robocze
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Zapisuje tabliczkę rysunkową jako rysunek DXF lub DWG do zmiany w programie CAD; title_block_from_file wczytuje ją z powrotem
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Niczego nie zapisuje: wypisuje pliki, które nie są w postaci kanonicznej, i kończy się błędem, jeśli takie są
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapisuje schemat kontroli projektu (wyłączone kontrole, poziomy komunikatów) do pliku
 Writes the embedded file of a document page	Zapisuje osadzony plik strony dokumentu

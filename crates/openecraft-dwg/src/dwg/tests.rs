@@ -388,7 +388,7 @@ fn a_symbol_as_dxf_2004_reads_back_like_the_dxf_it_is_made_from() {
         u
     };
     let u = full_symbol();
-    let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false)).unwrap();
+    let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false), true).unwrap();
     assert_eq!(header(dxf.as_bytes()).0, VERSION);
     assert!(dxf.is_ascii());
     // The picture is an object of its own, linked with its definition.
@@ -424,7 +424,7 @@ fn texts_of_every_language_come_back_from_a_symbol_as_dxf_2004() {
         let text = Prim::Text { pos: p(0.0, 0.0), text: word.into(), size: 3.0, anchor: Anchor::Left, angle: None, color: None, width_factor: 1.0 };
         let pin = UserPin { pos: p(0.0, 5.0), label: word.into(), ..Default::default() };
         let u = UserSymbol { key: "word".into(), name: word.into(), prims: vec![text], pins: vec![pin], ..Default::default() };
-        let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false)).unwrap();
+        let dxf = symbol_dxf_2004(&u, &openecraft_core::dxf::symbol_pictures(&u, "Şalter 1", |_, _| false), true).unwrap();
         assert!(dxf.is_ascii(), "{word}");
         let mut back = UserSymbol::default();
         openecraft_core::dxf_geometry::symbol_parts(&dxf).expect("a DXF drawing").apply_to(&mut back);
@@ -445,4 +445,205 @@ fn a_text_keeps_its_width_factor_through_a_dwg() {
     let r = import_drawing(&mut back, &dwg, "Back", 0, DxfOptions::default()).unwrap();
     let factor = |text: &str| back.pages[r.page].texts.iter().find(|t| t.text == text).map(|t| t.width_factor);
     assert_eq!((factor("Text 1"), factor("Text 2")), (Some(0.8), Some(1.0)));
+}
+
+/// A title block with every kind of element and setting.
+fn every_form_item() -> Vec<FormItem> {
+    use openecraft_core::forms::picture;
+    use openecraft_core::geom::p;
+    use openecraft_core::model::forms::Show;
+    use openecraft_core::symbols::Anchor;
+    let when = Show { filled: "{rev.2.name}".into(), ..Default::default() };
+    let text = |x: f32, y: f32, text: &str, size: f32| FormItem::text(p(x, y), text, size, Anchor::Left);
+    let mut styled = text(100.0, 6.0, "{page.description} ş", 3.0);
+    if let FormItem::Text { max_width, width_factor, bold, italic, angle, color, show, .. } = &mut styled {
+        (*max_width, *width_factor, *bold, *italic, *angle, *color, *show) = (40.0, 0.8, true, true, 90.0, Some([0, 80, 200]), when.clone());
+    }
+    vec![
+        FormItem::Line { a: p(0.0, 0.0), b: p(400.0, 0.0), width: 0.5, color: None, dashed: false, show: Show::default() },
+        FormItem::Line { a: p(50.0, 0.0), b: p(50.0, 32.0), width: 0.25, color: Some([200, 30, 30]), dashed: true, show: when },
+        FormItem::Rect { a: p(0.0, 0.0), b: p(400.0, 32.0), width: 0.35, fill: false, color: None, dashed: false, show: Show::default() },
+        FormItem::Rect { a: p(60.0, 4.0), b: p(80.0, 12.0), width: 0.5, fill: true, color: Some([0, 160, 60]), dashed: false, show: Show::default() },
+        FormItem::label(p(2.0, 3.0), "Customer", 1.8, 0.0),
+        styled,
+        text(2.0, 12.0, "{prop:project.customer}\nSecond line", 2.5),
+        text(2.0, 24.0, "{{escaped}} a < b > c", 2.5),
+        FormItem::image(p(200.0, 2.0), p(230.0, 22.0), picture("logo.png", &png(32, 16, 0))),
+        FormItem::image(p(240.0, 2.0), p(270.0, 22.0), None),
+        FormItem::Qr { a: p(300.0, 2.0), size: 20.0, text: "{project}".into(), show: Show::default() },
+        FormItem::Area {
+            pts: vec![p(330.0, 2.0), p(360.0, 2.0), p(350.0, 20.0), p(345.0, 12.0), p(332.0, 20.0)],
+            holes: vec![vec![p(336.0, 5.0), p(340.0, 5.0), p(338.0, 9.0)], vec![p(346.0, 5.0), p(350.0, 5.0), p(350.0, 9.0), p(346.0, 9.0)]],
+            color: Some([237, 32, 36]),
+            show: Show::default(),
+        },
+    ]
+}
+
+/// The elements read back from the drawing of `items`: DXF, DXF of 2004 and DWG.
+fn read_back(items: &[FormItem], change: impl Fn(String) -> String) -> [Vec<FormItem>; 3] {
+    use openecraft_core::dxf::{title_block_dxf, title_block_pictures};
+    let files = title_block_pictures(items, "logo", |_, _| false);
+    // The guides are not read back.
+    let prj = openecraft_core::sample::demo_project();
+    let schematic = prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    let page = Some(Guides { prj: &prj, page: schematic, frame: true, grid: true });
+    let drawings = [title_block_dxf(items, &files, page), title_block_dxf_2004(items, &files, page).unwrap(), to_dxf(&title_block_dwg(items, &files, page).unwrap()).unwrap()];
+    drawings.map(|dxf| openecraft_dxf::dxf_import::title_block::read(&change(dxf), None, &Default::default(), None, 1.0).unwrap().items)
+}
+
+#[test]
+fn a_title_block_comes_back_from_dxf_and_dwg_as_it_was() {
+    let builtin = openecraft_core::forms::builtin().into_iter().map(|f| f.items).filter(|items| !items.is_empty());
+    for items in builtin.chain([every_form_item()]) {
+        for (kind, back) in ["DXF", "DXF 2004", "DWG"].into_iter().zip(read_back(&items, |dxf| dxf)) {
+            assert_eq!(back.len(), items.len(), "{kind}");
+            for (back, item) in back.iter().zip(&items) {
+                assert_eq!(back, item, "{kind}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_change_of_the_drawing_of_a_title_block_is_taken_over() {
+    let items = vec![every_form_item().remove(4), every_form_item().remove(5)];
+    let renamed = read_back(&items, |dxf| dxf.replace("\nCustomer\n", "\nClient\n"));
+    for back in renamed {
+        assert_eq!(back.len(), 2);
+        assert!(back.contains(&items[1]), "the other text keeps its settings");
+        assert!(back.iter().any(|i| matches!(i, FormItem::Text { text, .. } if text == "Client")), "{back:?}");
+    }
+}
+
+#[test]
+fn the_guides_of_a_title_block_are_on_a_locked_layer_that_is_not_plotted() {
+    let prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    let doc = title_block_2004(&every_form_item(), &[], Some(Guides { prj: &prj, page, frame: true, grid: true })).unwrap();
+    for name in [openecraft_core::dxf::HELP_LAYER, openecraft_core::dxf::GRID_LAYER] {
+        let layer = doc.layers.iter().find(|l| l.name == name).unwrap();
+        assert!(layer.flags.locked && !layer.is_plottable);
+    }
+    for dxf in [ascii_dxf(&doc).unwrap(), to_dxf(&written_dwg(&doc).unwrap()).unwrap()] {
+        let lines: Vec<&str> = dxf.lines().map(str::trim).collect();
+        let on_help = |kind: &str| lines.split(|l| *l == "0").filter(|e| e.first() == Some(&kind) && e.contains(&openecraft_core::dxf::HELP_LAYER)).count();
+        let frame = openecraft_core::frame::of_page(&prj, page);
+        // The literal braces are not listed, the QR code is.
+        let listed = 2 * openecraft_core::forms::PLACEHOLDERS.len();
+        assert_eq!(on_help("TEXT"), frame.column_count() + frame.row_count() + listed, "the labels of the columns and rows, the placeholders");
+        // A point of the grid every 4 mm inside the frame.
+        let points = lines.split(|l| *l == "0").filter(|e| e.first() == Some(&"POINT") && e.contains(&openecraft_core::dxf::GRID_LAYER)).count();
+        let border = frame.border();
+        let all = (border.width() / 4.0) * (border.height() / 4.0);
+        assert!((points as f32 / all - 1.0).abs() < 0.05, "{points} points, {all} squares");
+        assert!(on_help("LINE") + on_help("LWPOLYLINE") + on_help("POLYLINE") > frame.column_count() + frame.row_count());
+    }
+}
+
+#[test]
+fn a_picture_added_to_the_drawing_of_a_title_block_is_read_from_its_file() {
+    use openecraft_core::dxf::{title_block_dxf, title_block_pictures};
+    use openecraft_core::forms::picture;
+    use openecraft_core::geom::p;
+    use openecraft_dxf::dxf_import::title_block::read_beside;
+    let (logo, new) = (png(320, 94, 400), png(402, 132, 500));
+    let items = [FormItem::image(p(10.0, 5.0), p(42.0, 14.4), picture("logo.png", &logo))];
+    let dxf = title_block_dxf(&items, &title_block_pictures(&items, "a", |_, _| false), None);
+    // As a CAD program adds it: with the path of the file.
+    let image = "0\nIMAGE\n8\n0\n10\n100.0\n20\n-20.0\n11\n0.1\n21\n0.0\n12\n0.0\n22\n0.1\n13\n402.0\n23\n132.0\n340\nC4\n";
+    let def = "0\nIMAGEDEF\n5\nC4\n1\n/home/me/new.png\n10\n402.0\n20\n132.0\n";
+    let dxf = dxf.replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{image}"), 1).replacen("2\nOBJECTS\n", &format!("2\nOBJECTS\n{def}"), 1);
+    assert!(dxf.contains(image) && dxf.contains(def));
+    let read = |beside: &dyn Fn(&str) -> Option<Vec<u8>>| read_beside(&dxf, None, &Default::default(), None, 1.0, beside).unwrap();
+
+    let tb = read(&|name| (name == "new.png").then(|| new.clone()));
+    assert!(tb.skipped.is_empty() && tb.items.len() == 2, "{:?}", tb.skipped);
+    assert_eq!(tb.items[0], items[0], "the logo stays as it was");
+    let FormItem::Image { a, b, picture: Some(added), .. } = &tb.items[1] else { panic!() };
+    assert_eq!(added, &picture("new.png", &new).unwrap());
+    assert!(a.dist(p(100.0, 6.8)) < 0.01 && b.dist(p(140.2, 20.0)) < 0.01, "{a:?} {b:?}");
+
+    // Without its file it is named instead of taken for the logo.
+    let tb = read(&|_| None);
+    assert_eq!((tb.items.as_slice(), tb.skipped), (items.as_slice(), vec!["new.png".to_string()]));
+}
+
+#[test]
+fn a_block_scaled_into_an_exported_title_block_comes_with_its_texts() {
+    let prj = openecraft_core::sample::demo_project();
+    let page = prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    let dxf = openecraft_core::dxf::title_block_dxf(&[], &[], Some(Guides { prj: &prj, page, frame: true, grid: true }));
+    // A title block of a firm drawn 20 times its size, inserted at 1:20.
+    let block = "0\nBLOCK\n8\n0\n2\nFIRM\n70\n2\n10\n0\n20\n0\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n2000\n21\n0\n0\nTEXT\n8\n0\n10\n40\n20\n40\n40\n50\n1\n<page.document>\n0\nENDBLK\n8\n0\n";
+    let attrib = |y: f32, tag: &str, value: &str| format!("0\nATTRIB\n8\n0\n10\n302\n20\n{y}\n40\n2.5\n1\n{value}\n2\n{tag}\n70\n0\n");
+    let insert = format!("0\nINSERT\n8\n0\n66\n1\n2\nFIRM\n10\n300\n20\n-30\n41\n0.05\n42\n0.05\n{}{}0\nSEQEND\n8\n0\n", attrib(-18.0, "TITLE", "<page.description>"), attrib(-10.0, "OWNER", "Firm"));
+    let dxf = dxf.replacen("2\nBLOCKS\n", &format!("2\nBLOCKS\n{block}"), 1).replacen("2\nENTITIES\n", &format!("2\nENTITIES\n{insert}"), 1);
+    assert!(dxf.contains(block) && dxf.contains(&insert));
+    let exported = openecraft_dxf::dxf_import::title_block::exported;
+    assert!(exported(&dxf).unwrap() && !exported(&dxf.replace("OEC_TITLE_BLOCK", "OTHER")).unwrap());
+
+    let tb = openecraft_dxf::dxf_import::title_block::read(&dxf, None, &Default::default(), None, 1.0).unwrap();
+    let mut texts: Vec<(&str, f32)> = tb.items.iter().filter_map(|i| if let FormItem::Text { text, size, .. } = i { Some((text.as_str(), *size)) } else { None }).collect();
+    texts.sort_by(|a, b| a.0.cmp(b.0));
+    assert_eq!(texts.iter().map(|t| t.0).collect::<Vec<_>>(), ["Firm", "{page.description}", "{page.document}"]);
+    assert!(texts.iter().all(|t| (t.1 - 2.5).abs() < 0.01), "{texts:?}");
+    let line = tb.items.iter().find_map(|i| if let FormItem::Line { a, b, .. } = i { Some((*a, *b)) } else { None }).unwrap();
+    assert!(((line.0.x - line.1.x).abs() - 100.0).abs() < 0.01 && (line.0.y - 30.0).abs() < 0.01, "{line:?}");
+}
+
+#[test]
+fn a_qr_code_of_a_title_block_is_a_square_with_its_content() {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::forms::Show;
+    let show = Show { filled: "{project}".into(), ..Default::default() };
+    let code = |a, size, text: &str, show: &Show| FormItem::Qr { a, size, text: text.into(), show: show.clone() };
+    let (old, big) = (code(p(300.0, 2.0), 20.0, "{project}", &show), code(p(300.0, 2.0), 30.0, "{project}", &show));
+    let frame = FormItem::Rect { a: p(300.0, 2.0), b: p(320.0, 22.0), width: 0.5, fill: false, color: None, dashed: false, show: Show::default() };
+
+    // Other content; a frame around the code stays.
+    for back in read_back(&[frame.clone(), old.clone()], |dxf| dxf.replace("QR: <project>", "QR: https://a.b/<page.document>")) {
+        assert_eq!(back, [frame.clone(), code(p(300.0, 2.0), 20.0, "https://a.b/{page.document}", &show)]);
+    }
+    // Resized: the drawing of the larger code with the settings of the smaller one.
+    for back in read_back(std::slice::from_ref(&big), |dxf| dxf.replace("\"size\":30.0", "\"size\":20.0")) {
+        assert_eq!(back, std::slice::from_ref(&big));
+    }
+    // A new one drawn in the CAD program, and a text without a square.
+    let square = "0\nLWPOLYLINE\n8\n0\n90\n4\n70\n1\n10\n100\n20\n-5\n10\n115\n20\n-5\n10\n115\n20\n-20\n10\n100\n20\n-20\n";
+    let text = |x: f32, text: &str| format!("0\nTEXT\n8\n0\n10\n{x}\n20\n-12\n40\n2\n1\n{text}\n");
+    let added = format!("2\nENTITIES\n{square}{}{}", text(101.0, "qr:<page.document>"), text(200.0, "QR: plain"));
+    let dxf = openecraft_core::dxf::title_block_dxf(std::slice::from_ref(&old), &[], None).replacen("2\nENTITIES\n", &added, 1);
+    let back = openecraft_dxf::dxf_import::title_block::read(&dxf, None, &Default::default(), None, 1.0).unwrap().items;
+    assert_eq!(back.len(), 3, "{back:?}");
+    assert_eq!(back[0], old);
+    assert!(back.contains(&code(p(100.0, 5.0), 15.0, "{page.document}", &Show::default())), "{back:?}");
+    assert!(back.iter().any(|i| matches!(i, FormItem::Text { text, .. } if text == "QR: plain")));
+}
+
+#[test]
+fn a_picture_of_a_title_block_can_be_a_box_with_its_name() {
+    use openecraft_core::forms::picture;
+    use openecraft_core::geom::p;
+    use openecraft_dxf::dxf_import::title_block::read_beside;
+    let (logo, new) = (png(320, 160, 400), png(400, 200, 500));
+    assert!(picture("logo.png", &logo).is_some() && picture("mark.png", &new).is_some());
+    let items = [FormItem::image(p(200.0, 2.0), p(230.0, 22.0), picture("logo.png", &logo)), FormItem::image(p(240.0, 2.0), p(260.0, 12.0), picture("mark.png", &new))];
+    let drawings = [title_block_dxf_2004(&items, &[], None).unwrap(), to_dxf(&title_block_dwg(&items, &[], None).unwrap()).unwrap()];
+    for dxf in drawings {
+        // The class of picture files is always listed; an object of it starts with the code 0.
+        let lines: Vec<&str> = dxf.lines().map(str::trim).collect();
+        assert!(dxf.contains("IMAGE: logo.png") && !lines.windows(2).any(|l| l[0] == "0" && l[1].starts_with("IMAGE")));
+        // The picture is in the file: another one of its name beside it is not taken.
+        let tb = read_beside(&dxf, None, &Default::default(), None, 1.0, &|_| Some(new.clone())).unwrap();
+        assert_eq!((tb.items.as_slice(), tb.skipped.len()), (items.as_slice(), 0));
+    }
+    // A box drawn in the CAD program names a file beside the drawing.
+    let added = "2\nENTITIES\n0\nLWPOLYLINE\n8\n0\n90\n4\n70\n1\n10\n100\n20\n-5\n10\n120\n20\n-5\n10\n120\n20\n-15\n10\n100\n20\n-15\n0\nTEXT\n8\n0\n10\n101\n20\n-12\n40\n2\n1\nIMAGE: new.png\n";
+    let dxf = openecraft_core::dxf::title_block_dxf(&items, &[], None).replacen("2\nENTITIES\n", added, 1);
+    let read = |beside: &dyn Fn(&str) -> Option<Vec<u8>>| read_beside(&dxf, None, &Default::default(), None, 1.0, beside).unwrap();
+    let tb = read(&|name| (name == "new.png").then(|| new.clone()));
+    assert_eq!(tb.items[2..], [FormItem::image(p(100.0, 5.0), p(120.0, 15.0), picture("new.png", &new))]);
+    let tb = read(&|_| None);
+    assert_eq!((tb.items.as_slice(), tb.skipped), (items.as_slice(), vec!["new.png".to_string()]));
 }

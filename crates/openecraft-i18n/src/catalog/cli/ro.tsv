@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Renunță la modificările nesalvate ale proiectului deschis
 Downloads a file of a part from the parts server	Descarcă un fișier al unui articol de pe serverul de articole
 Downloads a file version from the vault	Descarcă o versiune de fișier din vault
+Draw the grid points as guides, which are not read back (default false)	Desenează punctele grilei ca ghidaje, care nu sunt citite înapoi (implicit false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Desenează chenarul paginii și substituenții ca ghidaje, care nu sunt citite înapoi (implicit true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Încorporează un fișier (PDF, document Office, imagine …) ca pagină de document; exportul PDF îl atașează paginii
 Ends the running simulation	Încheie simularea în curs
 Error: {}	Eroare: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Inserează un macro dintr-un fișier de bibliotecă de macro-uri: un macro de fereastră pe o pagină ca casetă macro, un macro de pagină ca pagină nouă după aceasta
 Inserts an edited subproject: its pages replace the pages taken out	Inserează un subproiect editat: paginile sale înlocuiesc paginile extrase
 Keep the file checked out after the check-in	Păstrarea fișierului în check-out după check-in
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Păstrează imaginile în desen, cu un cadru în locul fiecăreia, în loc să le scrie ca fișiere alături (implicit false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Tipul serverului: OpenECraft (server de articole) sau Eplan (EPLAN Data Portal: numai căutare și citire, tokenul este tokenul de acces personal al contului EPLAN)
 LDT or IES file	Fișier LDT sau IES
 Language of the export (a project language)	Limba exportului (o limbă a proiectului)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordine: Number, Manufacturer, Description, Price sau Modified
 Output file	Fișier de ieșire
 Output file (JSON)	Fișier de ieșire (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Fișier de ieșire: .dwg pentru un desen DWG, altfel DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Transmite paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
 PDF file with comments	Fișier PDF cu comentarii
 Page after which the copies are inserted (default: at the end)	Pagina după care se inserează copiile (implicit: la sfârșit)
 Page of the export	Pagina exportului
+Page whose frame, placeholders and grid the guides show (default: the first)	Pagina al cărei chenar, substituenți și grilă sunt arătate de ghidaje (implicit: prima)
 Page {} has no embedded document	Pagina {} nu are document încorporat
 Pages whose structure starts with this, e.g. =A1+CAB1	Paginile a căror structură începe cu aceasta, de ex. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parametrii importatorului ca nume=valoare, separați prin virgule, de ex. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Cine creează proiectul (Creat de)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calculează valorile unui șablon de proiect pentru parametrii dați (curent nominal, domenii de reglaj, articole) fără a porni un proiect
 Workspace file (JSON, exported by the editor)	Fișier de spații de lucru (JSON, exportat de editor)
 Workspace file to take the workspaces of	Fișierul de spații de lucru din care se preiau spațiile de lucru
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Scrie un cartuș ca desen DXF sau DWG pentru a fi modificat într-un program CAD; title_block_from_file îl citește înapoi
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nu scrie nimic: listează fișierele care nu sunt în forma canonică și eșuează dacă există
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrie schema de verificare a proiectului (verificări dezactivate, niveluri de mesaj) într-un fișier
 Writes the embedded file of a document page	Scrie fișierul încorporat al unei pagini de document

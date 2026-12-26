@@ -723,6 +723,7 @@ Field segment {} refers to the missing node {}	Güzergâh segmenti {}, mevcut ol
 Fieldbus	Saha veri yolu
 File name written into the file header	Dosya başlığına yazılan dosya adı
 Fill level (%)	Doluluk oranı (%)
+Filled area	Dolu alan
 Filter fan with outlet filter	Çıkış filtreli filtreli fan
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
@@ -966,6 +967,7 @@ Input voltage	Giriş gerilimi
 Inputs from	Girişler şuradan
 Inrush current	Kalkış akımı
 Inside (°C)	İç (°C)
+Inside a square: a QR code with this content	Bir karenin içinde: bu içerikle QR kod
 Inspected circuit {}	Muayene edilen devre {}
 Inspection and test report: SELV, PELV and separation	Muayene ve test raporu: SELV, PELV ve ayırma
 Inspection and test report: data	Muayene ve test raporu: veriler
@@ -2358,6 +2360,7 @@ The revision is not approved	Revizyon onaylanmadı
 The revision is not in review	Revizyon incelemede değil
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Pano dizilimi ve pompalarıyla oda: panoların tavanlarındaki kablo rakorlarından beslenen pompa motorları, zeminde duran bir pompa ve tank, duvarda küresel vanalar ve bir manometre, ve duvardaki boru güzergâhı boyunca 3D olarak döşenen su devresinin DN25 boruları.
 The row lies on a released page	Satır yayımlanmış bir sayfada
+The scale must be greater than 0	Ölçek 0’dan büyük olmalıdır
 The scheme needs a name	Şema için bir ad gerekli
 The separator of join stays its first argument	join ayırıcısı ilk bağımsız değişkeni olarak kalır
 The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik duvarları: dik açılı köşeler aldılar

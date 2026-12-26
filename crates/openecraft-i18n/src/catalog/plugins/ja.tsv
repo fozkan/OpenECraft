@@ -811,7 +811,6 @@ Name of the scenario	シナリオの名前
 Name of the scheme	スキームの名前
 Name of the scheme (empty: the selected one)	スキームの名前 (空: 選択中のもの)
 Name of the segment	セグメントの名前
-Name of the title block	表題欄の名前
 Name of the title block (with page_type: empty removes the choice)	表題欄の名前（page_type と一緒の場合: 空で選択を削除）
 Name of the view definition	ビュー定義の名前
 Name of the work area	作業領域の名前

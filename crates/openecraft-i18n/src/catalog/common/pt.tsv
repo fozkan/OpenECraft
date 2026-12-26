@@ -444,6 +444,7 @@ Name of the copy	Nome da cópia
 Name of the plot, e.g. the cadastral parcel	Nome do terreno, p. ex. o lote cadastral
 Name of the point, e.g. a survey point	Nome do ponto, p. ex. um marco topográfico
 Name of the template	Nome do modelo
+Name of the title block	Nome do selo
 Net	Rede
 Never	Nunca
 New group	Novo grupo
@@ -757,6 +758,7 @@ Saved catalog {}	Catálogo {} salvo
 Saved user {}	Usuário {} salvo
 Saved {}	{} salvo
 Scale	Escala
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Escala do desenho: 20 para um a 1:20, cuja legenda é desenhada 20 vezes maior (padrão: 1)
 Scenarios	Cenários
 Schematic	Esquema elétrico
 Screw	Parafuso

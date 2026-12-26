@@ -1104,5 +1104,38 @@ fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
     [(f(5.0) * 255.0).round() as u8, (f(3.0) * 255.0).round() as u8, (f(1.0) * 255.0).round() as u8]
 }
 
+/// Texture id of a picture: the same for the same file, apart from the ids of the
+/// images placed on pages (counted up from 1).
+pub fn picture_id(pic: &crate::model::forms::Picture) -> u64 {
+    // FNV-1a over the length and both ends of the data (cheap for large files).
+    let data = pic.file.data.as_bytes();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let ends = data.iter().take(512).chain(data.iter().rev().take(512));
+    for b in data.len().to_le_bytes().iter().chain(ends) {
+        h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+    }
+    h | 1 << 63
+}
+
+/// The picture as an image fitted into `a`..`b` (keeping its aspect ratio, centred).
+pub fn fitted_image(pic: &crate::model::forms::Picture, a: crate::geom::P, b: crate::geom::P) -> crate::model::ImageItem {
+    let r = crate::geom::R::from_points(a, b);
+    let (w, h) = (r.width(), r.height());
+    let size = if pic.px[0] == 0 || pic.px[1] == 0 {
+        crate::geom::p(w, h)
+    } else {
+        let k = (w / pic.px[0] as f32).min(h / pic.px[1] as f32);
+        crate::geom::p(pic.px[0] as f32 * k, pic.px[1] as f32 * k)
+    };
+    let min = r.center() - size * 0.5;
+    crate::model::ImageItem { id: picture_id(pic), a: min, b: min + size, file: pic.file.clone(), px: pic.px, layer: String::new(), angle: 0.0 }
+}
+
+/// A picture from a PNG or JPEG file; `None` for other files.
+pub fn picture(name: &str, bytes: &[u8]) -> Option<crate::model::forms::Picture> {
+    let px = image_pixels(bytes)?;
+    Some(crate::model::forms::Picture { file: crate::model::document::Document::new(name, bytes), px })
+}
+
 #[cfg(test)]
 mod tests;

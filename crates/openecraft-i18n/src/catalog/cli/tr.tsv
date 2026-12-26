@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Açık projenin kaydedilmemiş değişikliklerini at
 Downloads a file of a part from the parts server	Bir parçanın dosyasını parça sunucusundan indirir
 Downloads a file version from the vault	Kasadan bir dosya sürümünü indirir
+Draw the grid points as guides, which are not read back (default false)	Izgara noktalarını geri okunmayan kılavuzlar olarak çiz (varsayılan false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Sayfa çerçevesini ve alanları geri okunmayan kılavuzlar olarak çiz (varsayılan true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Bir dosyayı (PDF, Office belgesi, görüntü …) belge sayfası olarak gömer; PDF dışa aktarımı dosyayı sayfaya ekler
 Ends the running simulation	Çalışan simülasyonu sonlandırır
 Error: {}	Hata: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Bir makro kütüphanesi dosyasındaki makroyu ekler: pencere makrosunu bir sayfaya makro kutusu olarak, sayfa makrosunu ondan sonra yeni bir sayfa olarak
 Inserts an edited subproject: its pages replace the pages taken out	Düzenlenmiş bir alt projeyi ekler: sayfaları dışarı alınan sayfaların yerini alır
 Keep the file checked out after the check-in	İadeden sonra dosyayı kullanımda tut
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Resimleri yanına dosya olarak yazmak yerine, her birinin yerinde bir kutuyla çizimin içinde tut (varsayılan false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Sunucu türü: OpenECraft (parça sunucusu) veya Eplan (EPLAN Data Portal: yalnızca arama ve okuma, belirteç EPLAN hesabının kişisel erişim belirtecidir)
 LDT or IES file	LDT veya IES dosyası
 Language of the export (a project language)	Dışa aktarımın dili (bir proje dili)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Sıralama: Number, Manufacturer, Description, Price veya Modified
 Output file	Çıktı dosyası
 Output file (JSON)	Çıktı dosyası (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Çıktı dosyası: DWG çizimi için .dwg, yoksa DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rapor sayfalarını sabit sayfalar olarak başka bir proje dosyasına çıktı olarak verir; bu projeden daha önce çıktısı alınan sayfalar değiştirilir
 PDF file with comments	Yorumlu PDF dosyası
 Page after which the copies are inserted (default: at the end)	Kopyaların arkasına ekleneceği sayfa (varsayılan: sonda)
 Page of the export	Dışa aktarımın sayfası
+Page whose frame, placeholders and grid the guides show (default: the first)	Kılavuzların çerçevesini, alanlarını ve ızgarasını gösterdiği sayfa (varsayılan: ilk sayfa)
 Page {} has no embedded document	Sayfa {} içinde gömülü belge yok
 Pages whose structure starts with this, e.g. =A1+CAB1	Yapısı bununla başlayan sayfalar, ör. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	İçe aktarıcının parametreleri ad=değer olarak, virgülle ayrılmış, örn. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Projeyi kimin oluşturduğu (Oluşturan)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Bir proje başlatmadan, verilen parametreler için bir proje şablonunun değerlerini (anma akımı, ayar aralıkları, parçalar) hesaplar
 Workspace file (JSON, exported by the editor)	Çalışma alanı dosyası (JSON, düzenleyici tarafından dışa aktarılan)
 Workspace file to take the workspaces of	Çalışma alanları alınacak çalışma alanı dosyası
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Bir anteti CAD programında değiştirmek üzere DXF veya DWG çizimi olarak yazar; title_block_from_file geri okur
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Hiçbir şey yazmaz: kanonik biçimde olmayan dosyaları listeler ve varsa başarısız olur
 Writes the check scheme of the project (checks switched off, message levels) to a file	Projenin kontrol şemasını (kapatılan kontroller, mesaj seviyeleri) bir dosyaya yazar
 Writes the embedded file of a document page	Bir belge sayfasının gömülü dosyasını yazar

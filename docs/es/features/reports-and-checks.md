@@ -154,8 +154,21 @@ atributos como los marcadores de posición dados para sus etiquetas
 (`DRAWINGTITLE1={page.description}`), los bloques anidados descompuestos y las capas que
 no se trazan omitidas. Un rectángulo más bajo que el área del cajetín se coloca abajo a
 la derecha de ella; uno más alto necesita su altura como altura del cajetín del marco
-(`set_frame title_height=…`). Un elemento de
-imagen conserva su propia imagen
+(`set_frame title_height=…`).
+**Cajetines como dibujos:** *Formularios y marcos › Cajetines › Exportar…* escribe el cajetín
+mostrado como dibujo DXF o DWG para cambiarlo en un programa CAD, e *Importar…* lo vuelve a leer,
+también con un cajetín propio colocado en él (`title_block_to_file` y `title_block_from_file` en la
+línea de comandos). Un marcador de posición es un texto del tipo `<page.description>`, un código QR
+un cuadrado con el texto `QR: <page.document>` y una imagen PNG o JPEG un archivo junto al dibujo o,
+en un dibujo de un solo archivo, un recuadro con `IMAGE: logo.png`. Lo que ningún objeto de un
+dibujo contiene, como las condiciones, se guarda en campos ocultos: los elementos sin cambios o
+movidos lo conservan, igual que las líneas, los rectángulos y las áreas cuyo tamaño cambió. Un
+sombreado sólido se convierte en un **área rellena**, un elemento con contorno, huecos y color; los
+sombreados con patrón se omiten y se indican. La exportación ofrece guías, que nunca se vuelven a
+leer, en capas bloqueadas que no se trazan: el marco de la página con una lista de los marcadores de
+posición (`OEC_HELP`) y los puntos de la cuadrícula (`OEC_GRID`). Mientras se muestra un cajetín del
+proyecto, la importación pregunta si se reemplaza o se añade uno nuevo.
+Un elemento de imagen conserva su propia imagen
 (PNG, JPEG, p. ej. el logotipo de la empresa, que viaja con el archivo de cajetines) o
 muestra el logotipo del proyecto de *Propiedades del proyecto › Logotipo* (p. ej. el del
 cliente, distinto en cada proyecto), ajustado a su rectángulo con su relación de

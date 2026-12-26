@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Kassér ikke-gemte ændringer i det åbne projekt
 Downloads a file of a part from the parts server	Downloader en fil for en artikel fra artikelserveren
 Downloads a file version from the vault	Downloader en filversion fra vaulten
+Draw the grid points as guides, which are not read back (default false)	Tegn gitterpunkterne som hjælpelinjer, der ikke læses tilbage (standard false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Tegn sidens ramme og pladsholderne som hjælpelinjer, der ikke læses tilbage (standard true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Integrerer en fil (PDF, Office-dokument, billede …) som en dokumentside; PDF-eksporten vedhæfter den til siden
 Ends the running simulation	Afslutter den kørende simulering
 Error: {}	Fejl: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Indsætter en makro fra en makrobiblioteksfil: en vinduesmakro på en side som makroboks, en sidemakro som en ny side efter den
 Inserts an edited subproject: its pages replace the pages taken out	Indsætter et redigeret delprojekt: dets sider erstatter de udtagne sider
 Keep the file checked out after the check-in	Behold filen tjekket ud efter indtjekningen
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Behold billederne i tegningen med en boks i stedet for hvert i stedet for at skrive dem som filer ved siden af (standard false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Servertype: OpenECraft (artikelserver) eller Eplan (EPLAN Data Portal: kun søgning og læsning, tokenet er EPLAN-kontoens personlige adgangstoken)
 LDT or IES file	LDT- eller IES-fil
 Language of the export (a project language)	Eksportens sprog (et projektsprog)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Rækkefølge: Number, Manufacturer, Description, Price eller Modified
 Output file	Outputfil
 Output file (JSON)	Outputfil (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Outputfil: .dwg for en DWG-tegning, ellers DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Udskriver rapportsider som faste sider til en anden projektfil; sider, der tidligere er udskrevet fra dette projekt, erstattes
 PDF file with comments	PDF-fil med kommentarer
 Page after which the copies are inserted (default: at the end)	Side, som kopierne indsættes efter (standard: til sidst)
 Page of the export	Eksportens side
+Page whose frame, placeholders and grid the guides show (default: the first)	Side, hvis ramme, pladsholdere og gitter hjælpelinjerne viser (standard: den første)
 Page {} has no embedded document	Side {} har intet integreret dokument
 Pages whose structure starts with this, e.g. =A1+CAB1	Sider, hvis struktur begynder med dette, f.eks. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Importørens parametre som navn=værdi, adskilt af kommaer, f.eks. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Hvem der opretter projektet (Oprettet af)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beregner værdierne i en projektskabelon for de angivne parametre (mærkestrøm, indstillingsområder, artikler) uden at starte et projekt
 Workspace file (JSON, exported by the editor)	Fil med arbejdsområder (JSON, eksporteret af editoren)
 Workspace file to take the workspaces of	Fil med arbejdsområder, hvis arbejdsområder overtages
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Skriver et tegningshoved som DXF- eller DWG-tegning til ændring i et CAD-program; title_block_from_file læser den tilbage
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver intet: viser de filer, der ikke er i kanonisk form, og fejler, hvis der er nogen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrolskema (kontroller, der er slået fra, meddelelsesniveauer) til en fil
 Writes the embedded file of a document page	Skriver den integrerede fil fra en dokumentside

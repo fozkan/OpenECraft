@@ -216,6 +216,7 @@ All levels	Alle verdiepingen
 All levels of {}	Alle niveaus van {}
 All objects	Alle objecten
 All other points of the name	Alle andere punten met de naam
+All own title blocks as library file	Alle eigen titelblokken als bibliotheekbestand
 All pages	Alle pagina's
 All pages in the simulated state (PDF)	Alle pagina's in de gesimuleerde toestand (PDF)
 All report pages	Alle rapportpagina's
@@ -350,6 +351,7 @@ Blinds	Zonwering
 Blinds as set	Zonwering zoals ingesteld
 Blinds lowered	Zonwering neergelaten
 Blinds over the year	Zonwering over het jaar
+Block	Blok
 Block {}	Blok {}
 Blocked	Geblokkeerd
 Bonding conductor	Vereffeningsleider
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Grootste afstand van de palen langs
 Greatest distance of the roof hooks along a rail	Grootste afstand van de dakhaken langs een rail
 Grid	Raster
 Grid north	Roosternoorden
+Grid points	Rasterpunten
 Grid size	Rastergrootte
 Grid size ({} mm)	Rastergrootte ({} mm)
 Grid {} mm	Raster {} mm
@@ -1239,6 +1242,7 @@ Group column	Groeperingskolom
 Group in the symbol list, e.g. your company	Groep in de symboollijst, bijvoorbeeld je bedrijf
 Group the devices by their type (%, the type number of their part)	De apparaten groeperen op type (%, het typenummer van hun artikel)
 Groups shown	Getoonde groepen
+Guides (not imported)	Hulplijnen (niet geïmporteerd)
 HEATER=yes	VERWARMING=ja
 Half down	Half omlaag
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwareconfiguratie en PLC-variabelen voor TIA Portal en andere PLC-tools
@@ -1341,8 +1345,10 @@ Import project of another program…	Project van een ander programma importeren�
 Import settings…	Instellingen importeren…
 Import symbol library…	Symboolbibliotheek importeren…
 Import symbol table…	Symbooltabel importeren…
+Import title block	Titelblok importeren
 Import workspaces…	Werkruimten importeren…
 Imported	Geïmporteerd
+Imported the title block {}	Titelblok {} geïmporteerd
 Imported {}	{} geïmporteerd
 Imported {} entries of the property library	{} items van de eigenschappenbibliotheek geïmporteerd
 Imported {} entries of the property library; kept the project's newer revisions of {}	{} items van de eigenschappenbibliotheek geïmporteerd; nieuwere revisies van het project behouden: {}
@@ -1782,6 +1788,7 @@ New symbol	Nieuw symbool
 New tag for {}	Nieuwe aanduiding voor {}
 New terminal strip	Nieuwe klemmenstrook
 New terminal strip…	Nieuwe klemmenstrook…
+New title block	Nieuw titelblok
 New token	Nieuw token
 New zone	Nieuwe zone
 New, empty placement scheme	Nieuw, leeg plaatsingsschema
@@ -1885,6 +1892,7 @@ Not every setting of the settings files of this computer could be read	Niet elke
 Not found: {}	Niet gevonden: {}
 Not imported, as a standard of the project has them: {}	Niet geïmporteerd, omdat een norm van het project ze heeft: {}
 Not imported, as the project has newer revisions of them: {}	Niet geïmporteerd, omdat het project er nieuwere revisies van heeft: {}
+Not imported: {}	Niet geïmporteerd: {}
 Not imported: {} objects	Niet geïmporteerd: {} objecten
 Not in the project parts – synchronize in parts management	Niet in de projectartikelen – synchroniseer in het artikelbeheer
 Not known until the project is checked again	Onbekend tot het project opnieuw wordt gecontroleerd
@@ -1922,6 +1930,7 @@ Offer it again	Opnieuw aanbieden
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Verschuiving van de ene rij naar de volgende: omlaag voor lijsten, zijwaarts voor rijen naast elkaar
 Older version: {}	Oudere versie: {}
 Ollama (on this computer)	Ollama (op deze computer)
+On a locked layer that is not plotted and not imported	Op een vergrendelde laag die niet wordt afgedrukt en niet wordt geïmporteerd
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Op een touchscreen en een trackpad. Alleen verschuiven: knijpen zoomt niet; alleen zoomen: scrollen met twee vingers op een trackpad zoomt ook, waar het systeem trackpads herkent. Eén vinger werkt als de linkermuisknop.
 On a touch screen; trackpads leave three-finger gestures to the system.	Op een touchscreen; trackpads laten gebaren met drie vingers aan het systeem.
 On a wall: it is moved in the layout space	Op een wand: het wordt in de lay-outruimte verplaatst
@@ -2068,6 +2077,7 @@ PV arrays	PV-velden
 Page back to main window	Pagina terug naar hoofdvenster
 Page beside the 3D view	Pagina naast de 3D-weergave
 Page conditions	Paginavoorwaarden
+Page frame and placeholders	Paginakader en plaatshouders
 Page graphics	Paginagrafiek
 Page heading	Paginakop
 Page in new window	Pagina in nieuw venster
@@ -2146,6 +2156,7 @@ Pick a room or a luminaire in the lighting view	Kies een ruimte of een armatuur 
 Picks it in the lighting view	Kiest het in de verlichtingsweergave
 Picture of	Afbeelding van
 Pictures of the symbol	Afbeeldingen van het symbool
+Pictures of the title block	Afbeeldingen van het titelblok
 Pie of a circle: centre, start point and end point	Cirkelsector: middelpunt, beginpunt en eindpunt
 Pin to the top of the list	Bovenaan de lijst vastmaken
 Pin to {}	Vastzetten op {}
@@ -3199,6 +3210,8 @@ The second fault is checked at the line-to-earth voltage	De dubbele fout wordt g
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Het geselecteerde apparaat wordt op alle pagina's gemarkeerd: een spoel met al zijn contacten, de andere functies van het apparaat
 The selected devices side by side on the selected rail, from its left end	De geselecteerde apparaten naast elkaar op de geselecteerde rail, vanaf het linkeruiteinde
 The selected symbol as DXF drawing	Het geselecteerde symbool als DXF-tekening
+The selected title block as DWG drawing	Het geselecteerde titelblok als DWG-tekening
+The selected title block as DXF drawing	Het geselecteerde titelblok als DXF-tekening
 The selection, or the whole page when nothing is selected	De selectie, of de hele pagina als niets is geselecteerd
 The service answered with an error ({}): {}	De dienst antwoordde met een fout ({}): {}
 The service answered with an error: {}	De dienst antwoordde met een fout: {}
@@ -3259,6 +3272,7 @@ These settings are edited in their panes:	Deze instellingen worden in hun panele
 They stay and shine with the field; otherwise the field takes their place	Ze blijven en branden met het veld; anders neemt het veld hun plaats in
 Thickness	Dikte
 Thinner air needs more air flow	IJlere lucht vereist een grotere luchtstroom
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Deze tekening is geen geëxporteerd titelblok. Exporteer er eerst een als DXF of DWG, plaats uw eigen titelblok erin met een CAD-programma en importeer dat bestand.
 This format is saved when the property is saved in the property database.	Deze indeling wordt opgeslagen wanneer de eigenschap in de eigenschappendatabase wordt opgeslagen.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Dit grafische stuurprogramma tekent een venster zonder de titelbalk van het systeem verschoven ten opzichte van de muisaanwijzer: OpenECraft houdt die
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Deze installatie wordt bijgewerkt door haar pakketbeheerder of met de hand: OpenECraft meldt alleen een nieuwe versie.
@@ -3285,6 +3299,7 @@ Title	Titel
 Title block by page type	Titelblok per paginatype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Titelblok van de pagina's met dit kader die er geen kiezen, bijv. een smaller voor A4 staand
 Title blocks	Titelblokken
+Title blocks and report schemes (JSON, DXF, DWG)	Titelblokken en rapportschema's (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Titelblokken, plotkaders en paginasjablonen
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Titelblokken, rapportschema's en plotkaders die alle projecten op de onderdelenserver delen (Onderdelen › Onderdelenserver)
 Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600

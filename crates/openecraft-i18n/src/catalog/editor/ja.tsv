@@ -212,6 +212,7 @@ All groups	すべてのグループ
 All levels of {}	{} のすべてのレベル
 All objects	すべてのオブジェクト
 All other points of the name	同じ名前の他のすべてのポイント
+All own title blocks as library file	自分の表題欄すべてをライブラリファイルとして
 All pages	すべてのページ
 All pages in the simulated state (PDF)	シミュレーション状態のすべてのページ (PDF)
 All report pages	すべてのレポートページ
@@ -342,6 +343,7 @@ Blinds	ブラインド
 Blinds as set	設定どおりのブラインド
 Blinds lowered	ブラインドを下ろした状態
 Blinds over the year	年間のブラインド
+Block	ブロック
 Block {}	ブロック {}
 Blocked	ロック
 Bonding conductor	ボンディング導体
@@ -1200,6 +1202,7 @@ Greatest distance of the posts along a table	架台に沿った杭の最大間�
 Greatest distance of the roof hooks along a rail	レールに沿った屋根フックの最大間隔
 Grid	グリッド
 Grid north	座標北
+Grid points	グリッドの点
 Grid size	グリッドサイズ
 Grid size ({} mm)	グリッドサイズ（{} mm）
 Grid {} mm	グリッド {} mm
@@ -1208,6 +1211,7 @@ Group column	グループ列
 Group in the symbol list, e.g. your company	シンボルリストのグループ (例: 自社名)
 Group the devices by their type (%, the type number of their part)	デバイスをタイプでグループ化 (%、部品の型番)
 Groups shown	表示するグループ
+Guides (not imported)	ガイド（インポートされません）
 HEATER=yes	HEATER=yes
 Half down	半分まで下げる
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal やその他の PLC ツール用のハードウェア構成と PLC タグ
@@ -1307,8 +1311,10 @@ Import project of another program…	他のプログラムのプロジェクト�
 Import settings…	設定のインポート…
 Import symbol library…	シンボルライブラリをインポート…
 Import symbol table…	シンボルテーブルをインポート…
+Import title block	表題欄をインポート
 Import workspaces…	ワークスペースのインポート…
 Imported	インポート済み
+Imported the title block {}	表題欄 {} をインポートしました
 Imported {}	{} をインポートしました
 Imported {} entries of the property library	プロパティライブラリのエントリを {} 件インポートしました
 Imported {} entries of the property library; kept the project's newer revisions of {}	プロパティライブラリのエントリを {} 件インポートしました。プロジェクトの新しいリビジョンを保持: {}
@@ -1734,6 +1740,7 @@ New swing frame	スイングフレームを新規作成
 New tag for {}	{} の新しいタグ
 New terminal strip	新しい端子台
 New terminal strip…	新しい端子台…
+New title block	新しい表題欄
 New token	新しいトークン
 New zone	新しいゾーン
 New, empty placement scheme	新しい空の配置スキーム
@@ -1832,6 +1839,7 @@ Not every setting of the settings files of this computer could be read	このコ
 Not found: {}	見つかりません: {}
 Not imported, as a standard of the project has them: {}	プロジェクトの規格にあるため、インポートしませんでした: {}
 Not imported, as the project has newer revisions of them: {}	プロジェクトに新しいリビジョンがあるため、インポートしませんでした: {}
+Not imported: {}	インポートされていません: {}
 Not in the project parts – synchronize in parts management	プロジェクト部品にありません – 部品管理で同期してください
 Not known until the project is checked again	プロジェクトを再度チェックするまで不明
 Not led through its control points: see the messages	経由点を通っていません: メッセージを確認してください
@@ -1867,6 +1875,7 @@ Offer it again	再び提示する
 Offset from one row to the next: downwards for lists, sideways for rows side by side	行から次の行へのオフセット: リストの場合は下方向、横に並ぶ行の場合は横方向
 Older version: {}	古いバージョン：{}
 Ollama (on this computer)	Ollama (このコンピューター上)
+On a locked layer that is not plotted and not imported	印刷もインポートもされないロックされた画層に配置
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	タッチスクリーンとトラックパッドで有効です。パンのみ：ピンチでズームしません。ズームのみ：システムがトラックパッドを区別できる場合、トラックパッドでの 2 本指スクロールもズームします。1 本指はマウスの左ボタンと同じです。
 On a touch screen; trackpads leave three-finger gestures to the system.	タッチスクリーンで有効です。トラックパッドの 3 本指の操作はシステムが使います。
 On a wall: it is moved in the layout space	壁上: レイアウト空間で移動します
@@ -2011,6 +2020,7 @@ PV arrays	PVアレイ
 Page back to main window	ページをメインウィンドウに戻す
 Page beside the 3D view	ページを 3D ビューの横に
 Page conditions	ページ条件
+Page frame and placeholders	ページの図枠とプレースホルダー
 Page graphics	ページのグラフィック
 Page heading	ページ見出し
 Page in new window	新しいウィンドウでページ
@@ -2087,6 +2097,7 @@ Pick a room or a luminaire in the lighting view	照明ビューで部屋また�
 Picks it in the lighting view	照明ビューで選択します
 Picture of	画像の元
 Pictures of the symbol	シンボルの画像
+Pictures of the title block	表題欄の画像
 Pie of a circle: centre, start point and end point	おうぎ形：中心、始点、終点
 Pin to the top of the list	リストの先頭に固定
 Pin to {}	{} に固定
@@ -3098,6 +3109,8 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	二重地絡は対地電圧でチェックされます
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	選択したデバイスをすべてのページで強調表示します: コイルとそのすべての接点、デバイスのその他の機能
 The selected devices side by side on the selected rail, from its left end	選択したデバイスを、選択したレール上に左端から並べて配置します
+The selected title block as DWG drawing	選択した表題欄を DWG 図面として
+The selected title block as DXF drawing	選択した表題欄を DXF 図面として
 The selection, or the whole page when nothing is selected	選択範囲。何も選択されていないときはページ全体
 The service answered with an error ({}): {}	サービスがエラーを返しました ({}): {}
 The service answered with an error: {}	サービスがエラーを返しました: {}
@@ -3158,6 +3171,7 @@ These settings are edited in their panes:	これらの設定は各ペインで�
 They stay and shine with the field; otherwise the field takes their place	それらは残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
 Thickness	厚さ
 Thinner air needs more air flow	空気が薄いほど多くの風量が必要です
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	この図面はエクスポートされた表題欄ではありません。まず表題欄を DXF または DWG でエクスポートし、CAD プログラムで自分の表題欄を配置してから、そのファイルをインポートしてください。
 This format is saved when the property is saved in the property database.	この書式は、プロパティデータベースでプロパティを保存したときに保存されます。
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	このグラフィック ドライバーは、システムのタイトル バーのないウィンドウをマウス ポインターからずらして描画します。OpenECraft はタイトル バーを残します
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	このインストールはパッケージマネージャーまたは手動で更新されます。OpenECraft は新しいリリースを知らせるだけです。
@@ -3184,6 +3198,7 @@ Title	タイトル
 Title block by page type	ページの種類ごとの表題欄
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	この図枠で表題欄を選んでいないページの表題欄（例: A4 縦用の小さいもの）
 Title blocks	表題欄
+Title blocks and report schemes (JSON, DXF, DWG)	表題欄とレポート形式 (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	表題欄、図枠、ページテンプレート
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	部品サーバー上ですべてのプロジェクトが共有する表題欄、レポートスキーム、図枠（部品 › 部品サーバー）
 Title or standard, e.g. VDE 0100-600	タイトルまたは規格 (例: VDE 0100-600)

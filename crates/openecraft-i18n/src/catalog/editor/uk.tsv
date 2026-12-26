@@ -216,6 +216,7 @@ All levels	Усі поверхи
 All levels of {}	Усі рівні будівлі {}
 All objects	Усі об’єкти
 All other points of the name	Усі інші точки з цією назвою
+All own title blocks as library file	Усі власні основні написи як файл бібліотеки
 All pages	Усі сторінки
 All pages in the simulated state (PDF)	Усі сторінки зі станом симуляції (PDF)
 All report pages	Усі сторінки звітів
@@ -350,6 +351,7 @@ Blinds	Сонцезахист
 Blinds as set	Сонцезахист як задано
 Blinds lowered	Сонцезахист опущено
 Blinds over the year	Сонцезахист протягом року
+Block	Блок
 Block {}	Блок {}
 Blocked	Заблоковано
 Bonding conductor	Провідник вирівнювання потенціалів
@@ -1230,6 +1232,7 @@ Greatest distance of the posts along a table	Найбільша відстань
 Greatest distance of the roof hooks along a rail	Найбільша відстань покрівельних гаків уздовж рейки
 Grid	Сітка
 Grid north	Північ сітки
+Grid points	Точки сітки
 Grid size	Крок сітки
 Grid size ({} mm)	Крок сітки ({} mm)
 Grid {} mm	Сітка {} мм
@@ -1238,6 +1241,7 @@ Group column	Стовпець групування
 Group in the symbol list, e.g. your company	Група в списку символів, наприклад ваша компанія
 Group the devices by their type (%, the type number of their part)	Групувати пристрої за типом (%, номер типу їхнього виробу)
 Groups shown	Показані групи
+Guides (not imported)	Напрямні (не імпортуються)
 HEATER=yes	НАГРІВАЧ=так
 Half down	Наполовину опущено
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Апаратна конфігурація та змінні ПЛК для TIA Portal та інших засобів ПЛК
@@ -1340,8 +1344,10 @@ Import project of another program…	Імпортувати проєкт інш�
 Import settings…	Імпортувати параметри…
 Import symbol library…	Імпорт бібліотеки символів…
 Import symbol table…	Імпортувати таблицю символів…
+Import title block	Імпорт основного напису
 Import workspaces…	Імпорт робочих просторів…
 Imported	Імпортовано
+Imported the title block {}	Імпортовано основний напис {}
 Imported {}	Імпортовано: {}
 Imported {} entries of the property library	Імпортовано записів бібліотеки властивостей: {}
 Imported {} entries of the property library; kept the project's newer revisions of {}	Імпортовано записів бібліотеки властивостей: {}; збережено новіші ревізії проєкту: {}
@@ -1781,6 +1787,7 @@ New symbol	Новий символ
 New tag for {}	Нове позначення для {}
 New terminal strip	Нова клемна колодка
 New terminal strip…	Нова клемна колодка…
+New title block	Новий основний напис
 New token	Новий токен
 New zone	Нова зона
 New, empty placement scheme	Нова порожня схема розміщення
@@ -1884,6 +1891,7 @@ Not every setting of the settings files of this computer could be read	Не вс
 Not found: {}	Не знайдено: {}
 Not imported, as a standard of the project has them: {}	Не імпортовано, бо вони є у стандарті проєкту: {}
 Not imported, as the project has newer revisions of them: {}	Не імпортовано, бо проєкт має їх новіші ревізії: {}
+Not imported: {}	Не імпортовано: {}
 Not imported: {} objects	Не імпортовано об'єктів: {}
 Not in the project parts – synchronize in parts management	Немає у виробах проєкту – синхронізуйте в керуванні виробами
 Not known until the project is checked again	Невідомо, доки проєкт не буде перевірено знову
@@ -1921,6 +1929,7 @@ Offer it again	Пропонувати знову
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Зміщення від одного рядка до наступного: донизу для списків, убік для рядків, розташованих поруч
 Older version: {}	Старіша версія: {}
 Ollama (on this computer)	Ollama (на цьому комп'ютері)
+On a locked layer that is not plotted and not imported	На заблокованому шарі, який не друкується й не імпортується
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	На сенсорному екрані й тачпаді. Лише зсув: щипок не масштабує; лише масштабування: прокручування двома пальцями на тачпаді теж масштабує, якщо система розрізняє тачпади. Один палець працює як ліва кнопка миші.
 On a touch screen; trackpads leave three-finger gestures to the system.	На сенсорному екрані; тачпади залишають жести трьома пальцями системі.
 On a wall: it is moved in the layout space	На стіні: переміщується в просторі компонування
@@ -2067,6 +2076,7 @@ PV arrays	Фотоелектричні поля
 Page back to main window	Сторінка назад у головне вікно
 Page beside the 3D view	Сторінка поруч із 3D-виглядом
 Page conditions	Умови сторінок
+Page frame and placeholders	Рамка сторінки та заповнювачі
 Page graphics	Графіка сторінки
 Page heading	Заголовок сторінки
 Page in new window	Сторінка в новому вікні
@@ -2145,6 +2155,7 @@ Pick a room or a luminaire in the lighting view	Виберіть приміще�
 Picks it in the lighting view	Вибирає його у вигляді освітлення
 Picture of	Зображення з
 Pictures of the symbol	Зображення символу
+Pictures of the title block	Зображення основного напису
 Pie of a circle: centre, start point and end point	Сектор кола: центр, початкова точка і кінцева точка
 Pin to the top of the list	Закріпити вгорі списку
 Pin to {}	Закріпити за {}
@@ -3198,6 +3209,8 @@ The second fault is checked at the line-to-earth voltage	Подвійне зам
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Вибраний пристрій виділяється на всіх сторінках: котушка з усіма її контактами, інші функції пристрою
 The selected devices side by side on the selected rail, from its left end	Вибрані пристрої поруч один з одним на вибраній рейці, від її лівого кінця
 The selected symbol as DXF drawing	Вибраний символ як креслення DXF
+The selected title block as DWG drawing	Вибраний основний напис як креслення DWG
+The selected title block as DXF drawing	Вибраний основний напис як креслення DXF
 The selection, or the whole page when nothing is selected	Виділення або вся сторінка, якщо нічого не виділено
 The service answered with an error ({}): {}	Служба відповіла помилкою ({}): {}
 The service answered with an error: {}	Служба відповіла помилкою: {}
@@ -3258,6 +3271,7 @@ These settings are edited in their panes:	Ці параметри змінюют
 They stay and shine with the field; otherwise the field takes their place	Вони залишаються та світять разом із полем; інакше поле займає їхнє місце
 Thickness	Товщина
 Thinner air needs more air flow	Розріджене повітря потребує більшої витрати повітря
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Це креслення не є експортованим основним написом. Спочатку експортуйте його в DXF або DWG, вставте туди свій у програмі САПР та імпортуйте цей файл.
 This format is saved when the property is saved in the property database.	Цей формат зберігається, коли властивість зберігається в базі даних властивостей.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Цей графічний драйвер малює вікно без системного заголовка зі зміщенням відносно вказівника миші: OpenECraft залишає заголовок
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Ця інсталяція оновлюється менеджером пакетів або вручну: OpenECraft лише повідомляє про нову версію.
@@ -3284,6 +3298,7 @@ Title	Заголовок
 Title block by page type	Основний напис за типом сторінки
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основний напис сторінок із цією рамкою, які не вибирають власний, наприклад вужчий для A4 книжкової
 Title blocks	Основні написи
+Title blocks and report schemes (JSON, DXF, DWG)	Основні написи та схеми звітів (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Основні написи, рамки аркушів і шаблони сторінок
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основні написи, схеми звітів і рамки, спільні для всіх проєктів на сервері виробів (Вироби › Сервер виробів)
 Title or standard, e.g. VDE 0100-600	Назва або стандарт, наприклад VDE 0100-600

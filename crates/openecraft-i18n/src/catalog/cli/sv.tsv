@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Ignorera osparade ändringar i det öppna projektet
 Downloads a file of a part from the parts server	Laddar ned en fil för en artikel från artikelservern
 Downloads a file version from the vault	Laddar ned en filversion från valvet
+Draw the grid points as guides, which are not read back (default false)	Rita rutnätets punkter som stödlinjer, som inte läses tillbaka (standard false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Rita sidans ram och platshållarna som stödlinjer, som inte läses tillbaka (standard true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Bäddar in en fil (PDF, Office-dokument, bild …) som en dokumentsida; PDF-exporten bifogar den till sidan
 Ends the running simulation	Avslutar den pågående simuleringen
 Error: {}	Fel: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Infogar ett makro från en makrobiblioteksfil: ett fönstermakro på en sida som makroruta, ett sidmakro som en ny sida efter den
 Inserts an edited subproject: its pages replace the pages taken out	Infogar ett redigerat delprojekt: dess sidor ersätter de utlyfta sidorna
 Keep the file checked out after the check-in	Behåll filen utcheckad efter incheckningen
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Behåll bilderna i ritningen, med en ruta i stället för varje, i stället för att skriva dem som filer bredvid (standard false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Typ av server: OpenECraft (artikelserver) eller Eplan (EPLAN Data Portal: endast sökning och läsning, token är EPLAN-kontots personliga åtkomsttoken)
 LDT or IES file	LDT- eller IES-fil
 Language of the export (a project language)	Språk för exporten (ett projektspråk)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Ordning: Number, Manufacturer, Description, Price eller Modified
 Output file	Utdatafil
 Output file (JSON)	Utdatafil (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Utdatafil: .dwg för en DWG-ritning, annars DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Matar ut rapportsidor som fasta sidor till en annan projektfil; sidor som tidigare matats ut från det här projektet ersätts
 PDF file with comments	PDF-fil med kommentarer
 Page after which the copies are inserted (default: at the end)	Sida som kopiorna infogas efter (standard: i slutet)
 Page of the export	Sida för exporten
+Page whose frame, placeholders and grid the guides show (default: the first)	Sida vars ram, platshållare och rutnät stödlinjerna visar (standard: den första)
 Page {} has no embedded document	Sida {} har inget inbäddat dokument
 Pages whose structure starts with this, e.g. =A1+CAB1	Sidor vars struktur börjar med det här, t.ex. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Importörens parametrar som namn=värde, avgränsade med kommatecken, t.ex. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Vem som skapar projektet (Skapad av)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beräknar värdena i en projektmall för de angivna parametrarna (märkström, inställningsområden, artiklar) utan att starta ett projekt
 Workspace file (JSON, exported by the editor)	Fil med arbetsytor (JSON, exporterad av redigeraren)
 Workspace file to take the workspaces of	Fil med arbetsytor vars arbetsytor tas över
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Skriver en namnruta som DXF- eller DWG-ritning att ändra i ett CAD-program; title_block_from_file läser tillbaka den
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver ingenting: listar filerna som inte är i kanonisk form och misslyckas om det finns några
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
 Writes the embedded file of a document page	Skriver den inbäddade filen för en dokumentsida

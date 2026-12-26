@@ -129,7 +129,9 @@ de línea, un texto dinámico y cada fila de un bloque de atributos como un text
 los puntos de conexión como bloques `OEC_PIN` con campos y los puentes como líneas de la capa
 `OEC_BRIDGE`; lo que ningún objeto de un dibujo contiene, como las condiciones, se guarda en campos
 ocultos. En un símbolo con imágenes PNG o JPEG, un diálogo pregunta si se escriben como archivos
-junto al dibujo o si el dibujo es un solo archivo con marcadores de posición.
+junto al dibujo o si el dibujo es un solo archivo con marcadores de posición. El diálogo ofrece
+también los **puntos de la cuadrícula** alrededor del símbolo, para alinear puntos de conexión en el
+programa CAD: están en la capa bloqueada `OEC_GRID` y nunca se vuelven a leer.
 *Importar…* vuelve a leer un dibujo así, también tras cambiarlo en un programa CAD, y el
 dibujo de cualquier otro programa como gráfico de un símbolo nuevo; si el símbolo abierto
 tiene objetos, el editor pregunta si se añade a él. Un dibujo puede tener hasta 5 MB y

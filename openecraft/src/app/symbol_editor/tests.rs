@@ -559,7 +559,7 @@ fn the_dxf_of_a_symbol_holds_its_pictures_as_chosen() {
     let corners = [p(1.0, 1.0), p(7.0, 1.0), p(7.0, 5.0), p(1.0, 5.0)];
     let u = symlib::UserSymbol { key: "png".into(), name: "Png".into(), prims: vec![symbols::Prim::Image { name: "logo.png".into(), data, corners }], ..Default::default() };
     for (inside, images) in [(false, 1), (true, 0)] {
-        let set = super::symbol_dxf_files(&u, inside, "part", &|_, _| false).unwrap();
+        let set = super::symbol_dxf_files(&u, inside, false, "part", &|_, _| false).unwrap();
         let dxf = String::from_utf8(set.content).unwrap();
         // The objects only: the classes of the drawing name IMAGE too.
         let objects = openecraft_core::dxf_geometry::pairs(&dxf).unwrap().iter().filter(|(code, value)| *code == 0 && value == "IMAGE").count();

@@ -6,8 +6,9 @@
 //! sheets: a paper space layout per page in one DXF or DWG drawing ([`sheets`]). The
 //! symbols are block references with their fields as attributes, unless exploded.
 
+use openecraft_core::model::forms::FormItem;
 use openecraft_dxf::dxf_import::{self, DxfImport, DxfOptions};
-use openecraft_core::dxf::PictureFile;
+use openecraft_core::dxf::{Guides, PictureFile};
 use openecraft_core::interchange::Proposal;
 use openecraft_core::model::symlib::UserSymbol;
 use openecraft_core::model::Project;
@@ -158,10 +159,27 @@ fn drawing_2004(dxf: String) -> Result<CadDocument, String> {
 /// The user symbol `u` as an ASCII DXF drawing of AutoCAD 2004 ([`openecraft_core::dxf::symbol_dxf`]): its hatches, true
 /// colours and line weights are no part of older versions.
 /// `pictures`: the files its IMAGE objects name ([`openecraft_core::dxf::symbol_pictures`]), to be written beside it.
-pub fn symbol_dxf_2004(u: &UserSymbol, pictures: &[PictureFile]) -> Result<String, String> {
-    let mut doc = drawing_2004(openecraft_core::dxf::symbol_dxf_with(u, pictures))?;
+/// `grid`: with the points of the grid ([`openecraft_core::dxf::symbol_dxf_with`]).
+pub fn symbol_dxf_2004(u: &UserSymbol, pictures: &[PictureFile], grid: bool) -> Result<String, String> {
+    let mut doc = drawing_2004(openecraft_core::dxf::symbol_dxf_with(u, pictures, grid))?;
     link_pictures(&mut doc);
     ascii_dxf(&doc)
+}
+
+/// The elements of a title block as a drawing of AutoCAD 2004 ([`openecraft_core::dxf::title_block_dxf`]): DXF text, or
+/// a DWG file.
+fn title_block_2004(items: &[FormItem], pictures: &[PictureFile], guides: Option<Guides>) -> Result<CadDocument, String> {
+    let mut doc = drawing_2004(openecraft_core::dxf::title_block_dxf(items, pictures, guides))?;
+    link_pictures(&mut doc);
+    Ok(doc)
+}
+
+pub fn title_block_dxf_2004(items: &[FormItem], pictures: &[PictureFile], guides: Option<Guides>) -> Result<String, String> {
+    ascii_dxf(&title_block_2004(items, pictures, guides)?)
+}
+
+pub fn title_block_dwg(items: &[FormItem], pictures: &[PictureFile], guides: Option<Guides>) -> Result<Vec<u8>, String> {
+    written_dwg(&title_block_2004(items, pictures, guides)?)
 }
 
 /// Enters the picture definitions into the dictionary of the drawing and links each picture with its definition, as

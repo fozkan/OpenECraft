@@ -19,6 +19,12 @@ pub const VIRTUAL_LAYER: &str = "OEC_VIRTUAL";
 /// The layer of the bridges of a symbol: a LINE between the two connection points it links.
 pub const BRIDGE_LAYER: &str = "OEC_BRIDGE";
 
+/// The layer of guides that help to draw and are not read back: locked and not plotted.
+pub const HELP_LAYER: &str = "OEC_HELP";
+
+/// The layer of the points of the grid, as [`HELP_LAYER`].
+pub const GRID_LAYER: &str = "OEC_GRID";
+
 /// The blocks of the drawing of a symbol that hold a connection point, the settings, a dynamic text, an attribute block
 /// and a picture in their fields: what they show is only a marker.
 pub const MARKER_BLOCKS: [&str; 5] = ["OEC_PIN", "OEC_SYMBOL", "OEC_TEXT", "OEC_BLOCK", "OEC_IMAGE"];
@@ -56,7 +62,8 @@ pub fn header_with(out: &mut String, layers: &[(String, u8)], attrs: &HashMap<St
         let line = attrs.get(name).map_or("6\nCONTINUOUS\n", |a| a.as_str());
         // A negative colour switches the layer off.
         let off = if name == HIDDEN_LAYER { "-" } else { "" };
-        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n0\n62\n{off}{color}\n{line}");
+        let (locked, plot) = if [HELP_LAYER, GRID_LAYER].contains(&name.as_ref()) { (4, "290\n0\n") } else { (0, "") };
+        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n{locked}\n62\n{off}{color}\n{line}{plot}");
     }
     out.push_str("0\nENDTAB\n0\nENDSEC\n");
 }

@@ -216,6 +216,7 @@ All levels	Все уровни
 All levels of {}	Все уровни здания {}
 All objects	Все объекты
 All other points of the name	Все остальные точки с этим именем
+All own title blocks as library file	Все собственные основные надписи как файл библиотеки
 All pages	Все листы
 All pages in the simulated state (PDF)	Все листы с состоянием симуляции (PDF)
 All report pages	Все листы отчётов
@@ -350,6 +351,7 @@ Blinds	Жалюзи
 Blinds as set	Жалюзи как заданы
 Blinds lowered	Жалюзи опущены
 Blinds over the year	Жалюзи в течение года
+Block	Блок
 Block {}	Блок {}
 Blocked	Заблокирован
 Bonding conductor	Проводник уравнивания потенциалов
@@ -1230,6 +1232,7 @@ Greatest distance of the posts along a table	Наибольшее расстоя
 Greatest distance of the roof hooks along a rail	Наибольшее расстояние кровельных крюков вдоль рейки
 Grid	Сетка
 Grid north	Север сетки
+Grid points	Точки сетки
 Grid size	Шаг сетки
 Grid size ({} mm)	Шаг сетки ({} mm)
 Grid {} mm	Сетка {} мм
@@ -1238,6 +1241,7 @@ Group column	Столбец группировки
 Group in the symbol list, e.g. your company	Группа в списке символов, например ваша организация
 Group the devices by their type (%, the type number of their part)	Группировать устройства по типу (%, номер типа их изделия)
 Groups shown	Показанные группы
+Guides (not imported)	Направляющие (не импортируются)
 HEATER=yes	НАГРЕВАТЕЛЬ=да
 Half down	Наполовину вниз
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Аппаратная конфигурация и теги ПЛК для TIA Portal и других средств ПЛК
@@ -1340,8 +1344,10 @@ Import project of another program…	Импортировать проект д�
 Import settings…	Импортировать настройки…
 Import symbol library…	Импорт библиотеки символов…
 Import symbol table…	Импортировать таблицу символов…
+Import title block	Импорт основной надписи
 Import workspaces…	Импорт рабочих пространств…
 Imported	Импортировано
+Imported the title block {}	Импортирована основная надпись {}
 Imported {}	Импортировано: {}
 Imported {} entries of the property library	Импортировано записей библиотеки свойств: {}
 Imported {} entries of the property library; kept the project's newer revisions of {}	Импортировано записей библиотеки свойств: {}; сохранены более новые ревизии проекта: {}
@@ -1781,6 +1787,7 @@ New symbol	Новый символ
 New tag for {}	Новое обозначение для {}
 New terminal strip	Новая клеммная колодка
 New terminal strip…	Новая клеммная колодка…
+New title block	Новая основная надпись
 New token	Новый маркер
 New zone	Новая зона
 New, empty placement scheme	Новая пустая схема размещения
@@ -1884,6 +1891,7 @@ Not every setting of the settings files of this computer could be read	Не вс
 Not found: {}	Не найдено: {}
 Not imported, as a standard of the project has them: {}	Не импортировано, так как они есть в стандарте проекта: {}
 Not imported, as the project has newer revisions of them: {}	Не импортировано, так как в проекте есть их более новые ревизии: {}
+Not imported: {}	Не импортировано: {}
 Not imported: {} objects	Не импортировано объектов: {}
 Not in the project parts – synchronize in parts management	Нет в изделиях проекта – синхронизируйте в управлении изделиями
 Not known until the project is checked again	Неизвестно, пока проект не будет проверен снова
@@ -1921,6 +1929,7 @@ Offer it again	Предлагать снова
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Смещение от одной строки к следующей: вниз для списков, вбок для строк, расположенных рядом
 Older version: {}	Более старая версия: {}
 Ollama (on this computer)	Ollama (на этом компьютере)
+On a locked layer that is not plotted and not imported	На заблокированном слое, который не печатается и не импортируется
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	На сенсорном экране и тачпаде. Только сдвиг: щипок не масштабирует; только масштабирование: прокрутка двумя пальцами на тачпаде тоже масштабирует, если система различает тачпады. Один палец работает как левая кнопка мыши.
 On a touch screen; trackpads leave three-finger gestures to the system.	На сенсорном экране; тачпады оставляют жесты тремя пальцами системе.
 On a wall: it is moved in the layout space	На стене: он перемещается в пространстве компоновки
@@ -2067,6 +2076,7 @@ PV arrays	Фотоэлектрические поля
 Page back to main window	Лист обратно в главное окно
 Page beside the 3D view	Страница рядом с 3D-видом
 Page conditions	Условия листов
+Page frame and placeholders	Рамка страницы и заполнители
 Page graphics	Графика листа
 Page heading	Заголовок листа
 Page in new window	Лист в новом окне
@@ -2145,6 +2155,7 @@ Pick a room or a luminaire in the lighting view	Выберите помещен�
 Picks it in the lighting view	Выбирает его на виде освещения
 Picture of	Изображение из
 Pictures of the symbol	Изображения символа
+Pictures of the title block	Изображения основной надписи
 Pie of a circle: centre, start point and end point	Сектор круга: центр, начальная точка и конечная точка
 Pin to the top of the list	Закрепить вверху списка
 Pin to {}	Закрепить за {}
@@ -3198,6 +3209,8 @@ The second fault is checked at the line-to-earth voltage	Двойное замы
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Выбранное устройство выделяется на всех страницах: катушка со всеми её контактами, остальные функции устройства
 The selected devices side by side on the selected rail, from its left end	Выбранные устройства рядом друг с другом на выбранной рейке, начиная с её левого конца
 The selected symbol as DXF drawing	Выбранный символ как чертёж DXF
+The selected title block as DWG drawing	Выбранная основная надпись как чертёж DWG
+The selected title block as DXF drawing	Выбранная основная надпись как чертёж DXF
 The selection, or the whole page when nothing is selected	Выделение или вся страница, если ничего не выделено
 The service answered with an error ({}): {}	Служба ответила ошибкой ({}): {}
 The service answered with an error: {}	Служба ответила ошибкой: {}
@@ -3258,6 +3271,7 @@ These settings are edited in their panes:	Эти настройки изменя
 They stay and shine with the field; otherwise the field takes their place	Они остаются и светят вместе с полем; иначе поле занимает их место
 Thickness	Толщина
 Thinner air needs more air flow	Разреженный воздух требует большего расхода воздуха
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Этот чертёж не является экспортированной основной надписью. Сначала экспортируйте её в DXF или DWG, вставьте туда свою в программе САПР и импортируйте этот файл.
 This format is saved when the property is saved in the property database.	Этот формат сохраняется, когда свойство сохраняется в базе данных свойств.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Этот графический драйвер рисует окно без системного заголовка со смещением относительно указателя мыши: OpenECraft оставляет заголовок
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Эта установка обновляется менеджером пакетов или вручную: OpenECraft только сообщает о новой версии.
@@ -3284,6 +3298,7 @@ Title	Заголовок
 Title block by page type	Основная надпись по типу листа
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Основная надпись листов с этой рамкой, которые не выбирают свою, например более узкая для A4 книжной
 Title blocks	Основные надписи
+Title blocks and report schemes (JSON, DXF, DWG)	Основные надписи и схемы отчётов (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Основные надписи, рамки листов и шаблоны листов
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Основные надписи, схемы отчётов и рамки, общие для всех проектов на сервере изделий (Изделия › Сервер изделий)
 Title or standard, e.g. VDE 0100-600	Название или стандарт, например VDE 0100-600

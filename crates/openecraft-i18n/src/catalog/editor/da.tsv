@@ -216,6 +216,7 @@ All levels	Alle etager
 All levels of {}	Alle etager i {}
 All objects	Alle objekter
 All other points of the name	Alle andre punkter med navnet
+All own title blocks as library file	Alle egne tegningshoveder som biblioteksfil
 All pages	Alle sider
 All pages in the simulated state (PDF)	Alle sider i simuleret tilstand (PDF)
 All report pages	Alle rapportsider
@@ -350,6 +351,7 @@ Blinds	Solafskærmning
 Blinds as set	Solafskærmning som indstillet
 Blinds lowered	Solafskærmning nede
 Blinds over the year	Solafskærmning over året
+Block	Blok
 Block {}	Blok {}
 Blocked	Blokeret
 Bonding conductor	Udligningsleder
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Største afstand mellem stolperne l
 Greatest distance of the roof hooks along a rail	Største afstand mellem tagkrogene langs en skinne
 Grid	Gitter
 Grid north	Gitternord
+Grid points	Gitterpunkter
 Grid size	Gitterstørrelse
 Grid size ({} mm)	Gitterstørrelse ({} mm)
 Grid {} mm	Gitter {} mm
@@ -1239,6 +1242,7 @@ Group column	Grupperingskolonne
 Group in the symbol list, e.g. your company	Gruppe i symbollisten, f.eks. dit firma
 Group the devices by their type (%, the type number of their part)	Gruppér enhederne efter deres type (%, typenummeret på deres artikel)
 Groups shown	Viste grupper
+Guides (not imported)	Hjælpelinjer (importeres ikke)
 HEATER=yes	VARMER=ja
 Half down	Halvt nede
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarekonfiguration og PLC-variabler til TIA Portal og andre PLC-værktøjer
@@ -1341,8 +1345,10 @@ Import project of another program…	Importér projekt fra et andet program…
 Import settings…	Importér indstillinger…
 Import symbol library…	Importér symbolbibliotek…
 Import symbol table…	Importér symboltabel…
+Import title block	Importer tegningshoved
 Import workspaces…	Importér arbejdsområder…
 Imported	Importeret
+Imported the title block {}	Tegningshovedet {} importeret
 Imported {}	{} importeret
 Imported {} entries of the property library	{} poster i egenskabsbiblioteket er importeret
 Imported {} entries of the property library; kept the project's newer revisions of {}	{} poster i egenskabsbiblioteket er importeret; projektets nyere revisioner er beholdt: {}
@@ -1782,6 +1788,7 @@ New symbol	Nyt symbol
 New tag for {}	Ny mærkning for {}
 New terminal strip	Ny klemrække
 New terminal strip…	Ny klemrække…
+New title block	Nyt tegningshoved
 New token	Nyt token
 New zone	Ny zone
 New, empty placement scheme	Nyt, tomt placeringsskema
@@ -1885,6 +1892,7 @@ Not every setting of the settings files of this computer could be read	Ikke alle
 Not found: {}	Ikke fundet: {}
 Not imported, as a standard of the project has them: {}	Ikke importeret, da en standard i projektet har dem: {}
 Not imported, as the project has newer revisions of them: {}	Ikke importeret, da projektet har nyere revisioner af dem: {}
+Not imported: {}	Ikke importeret: {}
 Not imported: {} objects	Ikke importeret: {} objekter
 Not in the project parts – synchronize in parts management	Ikke i projektets artikler – synkroniser i artikelstyringen
 Not known until the project is checked again	Ikke kendt, før projektet kontrolleres igen
@@ -1922,6 +1930,7 @@ Offer it again	Tilbyd igen
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Forskydning fra én række til den næste: nedad for lister, sidelæns for rækker side om side
 Older version: {}	Ældre version: {}
 Ollama (on this computer)	Ollama (på denne computer)
+On a locked layer that is not plotted and not imported	På et låst lag, der hverken udskrives eller importeres
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	På berøringsskærm og pegefelt. Kun panorering: knib zoomer ikke; kun zoom: rulning med to fingre på pegefeltet zoomer også, hvor systemet skelner pegefelter. En finger virker som venstre museknap.
 On a touch screen; trackpads leave three-finger gestures to the system.	På berøringsskærm; pegefelter overlader bevægelser med tre fingre til systemet.
 On a wall: it is moved in the layout space	På en væg: den flyttes i layoutrummet
@@ -2068,6 +2077,7 @@ PV arrays	Solcelleanlæg
 Page back to main window	Siden tilbage til hovedvinduet
 Page beside the 3D view	Siden ved siden af 3D-visningen
 Page conditions	Sidebetingelser
+Page frame and placeholders	Sidens ramme og pladsholdere
 Page graphics	Sidegrafik
 Page heading	Sideoverskrift
 Page in new window	Side i nyt vindue
@@ -2146,6 +2156,7 @@ Pick a room or a luminaire in the lighting view	Vælg et rum eller en armatur i 
 Picks it in the lighting view	Vælger det i belysningsvisningen
 Picture of	Billede af
 Pictures of the symbol	Symbolets billeder
+Pictures of the title block	Tegningshovedets billeder
 Pie of a circle: centre, start point and end point	Cirkeludsnit: centrum, startpunkt og slutpunkt
 Pin to the top of the list	Fastgør øverst på listen
 Pin to {}	Fastgør til {}
@@ -3199,6 +3210,8 @@ The second fault is checked at the line-to-earth voltage	Dobbeltfejlen kontrolle
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Den valgte enhed fremhæves på alle sider: en spole med alle dens kontakter, enhedens øvrige funktioner
 The selected devices side by side on the selected rail, from its left end	De markerede enheder side om side på den markerede skinne, fra dens venstre ende
 The selected symbol as DXF drawing	Det valgte symbol som DXF-tegning
+The selected title block as DWG drawing	Det valgte tegningshoved som DWG-tegning
+The selected title block as DXF drawing	Det valgte tegningshoved som DXF-tegning
 The selection, or the whole page when nothing is selected	Markeringen, eller hele siden, når intet er markeret
 The service answered with an error ({}): {}	Tjenesten svarede med en fejl ({}): {}
 The service answered with an error: {}	Tjenesten svarede med en fejl: {}
@@ -3259,6 +3272,7 @@ These settings are edited in their panes:	Disse indstillinger redigeres i deres 
 They stay and shine with the field; otherwise the field takes their place	De bliver og lyser sammen med feltet; ellers træder feltet i deres sted
 Thickness	Tykkelse
 Thinner air needs more air flow	Tyndere luft kræver større luftstrøm
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Denne tegning er ikke et eksporteret tegningshoved. Eksportér først et som DXF eller DWG, indsæt dit eget i det med et CAD-program, og importér den fil.
 This format is saved when the property is saved in the property database.	Dette format gemmes, når egenskaben gemmes i egenskabsdatabasen.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Denne grafikdriver tegner et vindue uden systemets titellinje forskudt i forhold til musemarkøren: OpenECraft beholder den
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Denne installation opdateres af dens pakkehåndtering eller manuelt: OpenECraft giver kun besked om en ny version.
@@ -3285,6 +3299,7 @@ Title	Titel
 Title block by page type	Tegningshoved pr. sidetype
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Tegningshoved for sider med denne ramme, der ikke vælger et, f.eks. et smallere til A4 stående
 Title blocks	Tegningshoveder
+Title blocks and report schemes (JSON, DXF, DWG)	Tegningshoveder og rapportskemaer (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Tegningshoveder, plotrammer og sideskabeloner
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Tegningshoveder, rapportskemaer og tegningsrammer, som alle projekter deler på komponentserveren (Komponenter › Komponentserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, f.eks. VDE 0100-600

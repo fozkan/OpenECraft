@@ -7,20 +7,33 @@ use crate::geom::{p, P, R};
 use crate::graphics::turn_about;
 use crate::model::forms::FormItem;
 
-/// The rectangle of a rectangle, image or QR code.
+/// The rectangle of a rectangle, image or QR code and that around a filled area.
 pub fn rect(item: &FormItem) -> Option<R> {
     match item {
         FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => Some(R::from_points(*a, *b)),
         FormItem::Qr { a, size, .. } => Some(R { min: *a, max: *a + p(*size, *size) }),
+        FormItem::Area { pts, .. } if !pts.is_empty() => {
+            let mut r = R::nothing();
+            pts.iter().for_each(|q| r.extend(*q));
+            Some(r)
+        }
         _ => None,
     }
 }
 
 /// Gives a rectangle, image or QR code the rectangle `r` (a QR code its width).
 fn set_rect(item: &mut FormItem, r: R) {
+    let was = rect(item);
     match item {
         FormItem::Rect { a, b, .. } | FormItem::Image { a, b, .. } => (*a, *b) = (r.min, r.max),
         FormItem::Qr { a, size, .. } => (*a, *size) = (r.min, r.width()),
+        FormItem::Area { pts, holes, .. } => {
+            let Some(was) = was.filter(|w| w.width() > 0.0 && w.height() > 0.0) else { return };
+            let k = p(r.width() / was.width(), r.height() / was.height());
+            for q in pts.iter_mut().chain(holes.iter_mut().flatten()) {
+                *q = r.min + p((q.x - was.min.x) * k.x, (q.y - was.min.y) * k.y);
+            }
+        }
         _ => {}
     }
 }
@@ -30,7 +43,7 @@ pub fn grips(item: &FormItem) -> Vec<(Grip, P)> {
     match item {
         FormItem::Line { a, b, .. } => vec![(Grip::Point(0), *a), (Grip::Point(1), *b)],
         FormItem::Qr { .. } => rect(item).map(|r| frame(r, false)).unwrap_or_default(),
-        FormItem::Rect { .. } | FormItem::Image { .. } => rect(item).map(|r| frame(r, true)).unwrap_or_default(),
+        FormItem::Rect { .. } | FormItem::Image { .. } | FormItem::Area { .. } => rect(item).map(|r| frame(r, true)).unwrap_or_default(),
         FormItem::Text { .. } => Vec::new(),
     }
 }
@@ -58,7 +71,7 @@ pub fn drag(item: &mut FormItem, g: &Grab, to: P) {
             let r = reframe_keeping_aspect(r, (x, y), to, MIN_SIZE);
             set_rect(&mut n, r);
         }
-        (FormItem::Rect { .. } | FormItem::Image { .. }, Grip::Frame(x, y), Some(r)) => {
+        (FormItem::Rect { .. } | FormItem::Image { .. } | FormItem::Area { .. }, Grip::Frame(x, y), Some(r)) => {
             let r = reframe(r, (x, y), to, MIN_SIZE / 2.0);
             set_rect(&mut n, r);
         }

@@ -504,6 +504,7 @@ Name of the copy	Name der Kopie	Nom de la copie	Nombre de la copia
 Name of the plot, e.g. the cadastral parcel	Name des Grundstücks, z. B. das Flurstück	Nom du terrain, p. ex. la parcelle cadastrale	Nombre de la parcela, p. ej. la parcela catastral
 Name of the point, e.g. a survey point	Name des Punkts, z. B. ein Vermessungspunkt	Nom du point, p. ex. un point géodésique	Nombre del punto, p. ej. un punto topográfico
 Name of the template	Name der Vorlage	Nom du modèle	Nombre de la plantilla
+Name of the title block	Name des Schriftfelds	Nom du cartouche	Nombre del cajetín
 Name of the title block (one of the project's own is replaced)	Name des Schriftfelds (ein eigenes des Projekts wird ersetzt)	Nom du cartouche (un cartouche propre au projet est remplacé)	Nombre del cajetín (uno propio del proyecto se sustituye)
 Names changed because the target does not accept them: {}	Namen geändert, weil das Ziel sie nicht annimmt: {}	Noms modifiés parce que la cible ne les accepte pas : {}	Nombres cambiados porque el destino no los acepta: {}
 Net	Netz	Réseau	Red
@@ -852,6 +853,7 @@ Saved user {}	Benutzer {} gespeichert	Utilisateur {} enregistré	Usuario {} guar
 Saved {}	{} gespeichert	{} enregistré	{} guardado
 Scale	Maßstab	Échelle	Escala
 Scale of the drawing: 100 for 1:100	Maßstab der Zeichnung: 100 für 1:100	Échelle du dessin : 100 pour 1:100	Escala del dibujo: 100 para 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Maßstab der Zeichnung: 20 bei 1:20, wenn das Schriftfeld 20-mal so groß gezeichnet ist (Vorgabe: 1)	Échelle du dessin : 20 pour un dessin au 1:20, dont le cartouche est dessiné 20 fois plus grand (par défaut : 1)	Escala del dibujo: 20 para uno a 1:20, cuyo cajetín está dibujado 20 veces más grande (por defecto: 1)
 Scenarios	Szenarien	Scénarios	Escenarios
 Schematic	Schaltplan	Schéma	Esquema
 Screw	Schraube	Vis	Tornillo

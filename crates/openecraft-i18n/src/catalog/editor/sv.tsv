@@ -216,6 +216,7 @@ All levels	Alla våningar
 All levels of {}	Alla våningar i {}
 All objects	Alla objekt
 All other points of the name	Alla andra punkter med samma namn
+All own title blocks as library file	Alla egna ritningshuvuden som biblioteksfil
 All pages	Alla sidor
 All pages in the simulated state (PDF)	Alla sidor i simulerat tillstånd (PDF)
 All report pages	Alla rapportsidor
@@ -350,6 +351,7 @@ Blinds	Solskydd
 Blinds as set	Solskydd som inställt
 Blinds lowered	Solskydd nere
 Blinds over the year	Solskydd över året
+Block	Block
 Block {}	Block {}
 Blocked	Blockerad
 Bonding conductor	Potentialutjämningsledare
@@ -1231,6 +1233,7 @@ Greatest distance of the posts along a table	Största avstånd mellan stolparna 
 Greatest distance of the roof hooks along a rail	Största avstånd mellan takkrokarna längs en skena
 Grid	Rutnät
 Grid north	Gridnorr
+Grid points	Rutnätets punkter
 Grid size	Rutnätsstorlek
 Grid size ({} mm)	Rutnätsstorlek ({} mm)
 Grid {} mm	Rutnät {} mm
@@ -1239,6 +1242,7 @@ Group column	Grupperingskolumn
 Group in the symbol list, e.g. your company	Grupp i symbollistan, t.ex. ditt företag
 Group the devices by their type (%, the type number of their part)	Gruppera apparaterna efter typ (%, typnumret för deras artikel)
 Groups shown	Visade grupper
+Guides (not imported)	Stödlinjer (importeras inte)
 HEATER=yes	VÄRMARE=ja
 Half down	Halvt nere
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hårdvarukonfiguration och PLC-variabler för TIA Portal och andra PLC-verktyg
@@ -1341,8 +1345,10 @@ Import project of another program…	Importera projekt från ett annat program�
 Import settings…	Importera inställningar…
 Import symbol library…	Importera symbolbibliotek…
 Import symbol table…	Importera symboltabell…
+Import title block	Importera ritningshuvud
 Import workspaces…	Importera arbetsytor…
 Imported	Importerat
+Imported the title block {}	Ritningshuvudet {} importerat
 Imported {}	{} importerad
 Imported {} entries of the property library	{} poster i egenskapsbiblioteket importerade
 Imported {} entries of the property library; kept the project's newer revisions of {}	{} poster i egenskapsbiblioteket importerade; projektets nyare revisioner behölls: {}
@@ -1782,6 +1788,7 @@ New symbol	Ny symbol
 New tag for {}	Ny beteckning för {}
 New terminal strip	Ny plintrad
 New terminal strip…	Ny plintrad…
+New title block	Nytt ritningshuvud
 New token	Ny token
 New zone	Ny zon
 New, empty placement scheme	Nytt, tomt placeringsschema
@@ -1885,6 +1892,7 @@ Not every setting of the settings files of this computer could be read	Alla inst
 Not found: {}	Hittades inte: {}
 Not imported, as a standard of the project has them: {}	Inte importerade, eftersom en standard i projektet har dem: {}
 Not imported, as the project has newer revisions of them: {}	Inte importerade, eftersom projektet har nyare revisioner av dem: {}
+Not imported: {}	Inte importerat: {}
 Not imported: {} objects	Inte importerat: {} objekt
 Not in the project parts – synchronize in parts management	Inte bland projektets artiklar – synkronisera i artikelhanteringen
 Not known until the project is checked again	Okänt tills projektet kontrolleras igen
@@ -1922,6 +1930,7 @@ Offer it again	Erbjud igen
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Förskjutning från en rad till nästa: nedåt för listor, åt sidan för rader bredvid varandra
 Older version: {}	Äldre version: {}
 Ollama (on this computer)	Ollama (på den här datorn)
+On a locked layer that is not plotted and not imported	På ett låst lager som varken skrivs ut eller importeras
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	På pekskärm och styrplatta. Endast panorera: nypning zoomar inte; endast zooma: rullning med två fingrar på styrplattan zoomar också, där systemet skiljer ut styrplattor. Ett finger fungerar som vänster musknapp.
 On a touch screen; trackpads leave three-finger gestures to the system.	På pekskärm; styrplattor lämnar gester med tre fingrar åt systemet.
 On a wall: it is moved in the layout space	På en vägg: den flyttas i layoutytan
@@ -2068,6 +2077,7 @@ PV arrays	Solcellsfält
 Page back to main window	Sidan tillbaka till huvudfönstret
 Page beside the 3D view	Sidan bredvid 3D-vyn
 Page conditions	Sidvillkor
+Page frame and placeholders	Sidans ram och platshållare
 Page graphics	Sidgrafik
 Page heading	Sidrubrik
 Page in new window	Sida i nytt fönster
@@ -2146,6 +2156,7 @@ Pick a room or a luminaire in the lighting view	Välj ett rum eller en armatur i
 Picks it in the lighting view	Väljer den i belysningsvyn
 Picture of	Bild av
 Pictures of the symbol	Symbolens bilder
+Pictures of the title block	Ritningshuvudets bilder
 Pie of a circle: centre, start point and end point	Cirkelsektor: mittpunkt, startpunkt och slutpunkt
 Pin to the top of the list	Fäst högst upp i listan
 Pin to {}	Fäst vid {}
@@ -3199,6 +3210,8 @@ The second fault is checked at the line-to-earth voltage	Dubbelfelet kontrollera
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Den valda apparaten markeras på alla sidor: en spole med alla dess kontakter, apparatens övriga funktioner
 The selected devices side by side on the selected rail, from its left end	De markerade apparaterna sida vid sida på den markerade skenan, från dess vänstra ände
 The selected symbol as DXF drawing	Den valda symbolen som DXF-ritning
+The selected title block as DWG drawing	Det valda ritningshuvudet som DWG-ritning
+The selected title block as DXF drawing	Det valda ritningshuvudet som DXF-ritning
 The selection, or the whole page when nothing is selected	Markeringen, eller hela sidan när inget är markerat
 The service answered with an error ({}): {}	Tjänsten svarade med ett fel ({}): {}
 The service answered with an error: {}	Tjänsten svarade med ett fel: {}
@@ -3259,6 +3272,7 @@ These settings are edited in their panes:	Dessa inställningar redigeras i sina 
 They stay and shine with the field; otherwise the field takes their place	De finns kvar och lyser med fältet; annars tar fältet deras plats
 Thickness	Tjocklek
 Thinner air needs more air flow	Tunnare luft kräver större luftflöde
+This drawing is no exported title block. Export one as DXF or DWG first, place your own in it with a CAD program and import that file.	Den här ritningen är inget exporterat ritningshuvud. Exportera först ett som DXF eller DWG, placera ditt eget i det med ett CAD-program och importera den filen.
 This format is saved when the property is saved in the property database.	Det här formatet sparas när egenskapen sparas i egenskapsdatabasen.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Den här grafikdrivrutinen ritar ett fönster utan systemets namnlist förskjutet mot muspekaren: OpenECraft behåller den
 This installation is updated by its package manager or by hand: OpenECraft only tells of a new release.	Den här installationen uppdateras av dess pakethanterare eller för hand: OpenECraft meddelar bara en ny version.
@@ -3285,6 +3299,7 @@ Title	Rubrik
 Title block by page type	Namnruta per sidtyp
 Title block of the pages with this frame that choose none, e.g. a narrower one for A4 portrait	Namnruta för sidor med denna ram som inte väljer någon, t.ex. en smalare för A4 stående
 Title blocks	Namnrutor
+Title blocks and report schemes (JSON, DXF, DWG)	Ritningshuvuden och rapportscheman (JSON, DXF, DWG)
 Title blocks, plot frames and page templates	Namnrutor, ritningsramar och sidmallar
 Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)	Namnrutor, rapportscheman och ritningsramar som alla projekt delar på artikelservern (Artiklar › Artikelserver)
 Title or standard, e.g. VDE 0100-600	Titel eller standard, t.ex. VDE 0100-600

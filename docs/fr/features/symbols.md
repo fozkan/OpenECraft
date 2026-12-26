@@ -133,7 +133,9 @@ tel que `<LABEL>`, les points de connexion en blocs `OEC_PIN` avec des champs et
 lignes du calque `OEC_BRIDGE` ; ce qu'aucun objet d'un dessin ne contient, comme les conditions,
 est gardé dans des champs masqués. Pour un symbole avec des images PNG ou JPEG, une boîte de
 dialogue demande si elles sont écrites en fichiers à côté du dessin ou si le dessin est un seul
-fichier avec des emplacements réservés. *Importer…*
+fichier avec des emplacements réservés. La boîte de dialogue propose aussi les **points de la
+grille** autour du symbole, pour aligner des points de connexion dans le programme de CAO : ils sont
+sur le calque verrouillé `OEC_GRID` et ne sont jamais relus. *Importer…*
 relit un tel dessin, même modifié dans un programme de CAO, et le dessin de tout autre
 programme comme graphique d'un nouveau symbole ; si le symbole ouvert contient des objets,
 l'éditeur demande s'il faut y ajouter le dessin. Un dessin peut avoir jusqu'à 5 Mo et

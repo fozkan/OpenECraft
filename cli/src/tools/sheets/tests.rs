@@ -157,3 +157,37 @@ fn the_sheet_tools_are_named_steps() {
     other_block["block"] = json!("NOPE");
     refused(&mut s, "title_block_from_file", other_block);
 }
+
+#[test]
+fn title_blocks_are_written_as_drawings_and_read_back() {
+    let mut s = new_session();
+    let dir = temp_dir("title-block-out");
+    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+    png.extend_from_slice(&120u32.to_be_bytes());
+    png.extend_from_slice(&40u32.to_be_bytes());
+    let logo = dir.join("company.png");
+    std::fs::write(&logo, &png).unwrap();
+    run(&mut s, "set_title_block", json!({ "name": "Company", "based_on": "Standard" })).unwrap();
+    run(&mut s, "add_title_block_image", json!({ "title_block": "Company", "x": 2.0, "y": 2.0, "width": 70.0, "height": 12.0, "path": logo.to_str().unwrap() })).unwrap();
+    let items = |s: &crate::session::Session, name: &str| s.project().unwrap().forms.title_blocks.iter().find(|t| t.name == name).unwrap().items.clone();
+    let before = items(&s, "Company");
+
+    // A file of another content with the name of the picture stays.
+    std::fs::write(dir.join("out_1.png"), b"other").unwrap();
+    for (file, grid) in [("out.dxf", true), ("out.dwg", false)] {
+        let path = dir.join(file);
+        let v = run(&mut s, "title_block_to_file", json!({ "name": "Company", "path": path.to_str().unwrap(), "grid": grid })).unwrap();
+        assert_eq!(v["pictures"], json!(["out_2.png"]), "{file}");
+        run(&mut s, "title_block_from_file", json!({ "name": "Back", "path": path.to_str().unwrap() })).unwrap();
+        assert_eq!(items(&s, "Back"), before, "{file}");
+    }
+    assert_eq!(std::fs::read(dir.join("out_1.png")).unwrap(), b"other");
+    assert_eq!(std::fs::read(dir.join("out_2.png")).unwrap(), png);
+
+    let one = dir.join("one.dxf");
+    let v = run(&mut s, "title_block_to_file", json!({ "name": "Company", "path": one.to_str().unwrap(), "single_file": true, "frame": false })).unwrap();
+    assert_eq!(v["pictures"], json!([]));
+    assert!(!dir.join("one_1.png").exists());
+    let nope = json!({ "name": "Nope", "path": one.to_str().unwrap() });
+    assert!(run(&mut s, "title_block_to_file", nope).unwrap_err().contains("Nope"));
+}

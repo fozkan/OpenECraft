@@ -1357,8 +1357,11 @@ chose the title block follow), `delete_title_block` (they get the default),
 `set_default_title_block`,
 `title_block_from_dxf` (read from the `content` of a DXF drawing) and `set_page`
 (`title_block`) edit them; the command line adds `add_title_block_image` and
-`set_project_info` (`logo`) for image files and `title_block_from_file` for a title
-block read from a DXF or DWG file.
+`set_project_info` (`logo`) for image files, `title_block_from_file` for a title
+block read from a DXF or DWG file and `title_block_to_file`, which writes one as such a file.
+
+A title block element `Area` is a filled area: `pts` (its corners), `holes` (lists of corners, may be left
+out) and `color`. Older versions cannot read a project that has one.
 
 ### Form conditions, styles, QR codes and stamps
 

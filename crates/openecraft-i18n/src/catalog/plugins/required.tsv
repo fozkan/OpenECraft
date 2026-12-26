@@ -1469,7 +1469,6 @@ Name of the shield	Name des Schirms	Nom du blindage	Nombre de la pantalla
 Name of the symbol	Name des Symbols	Nom du symbole	Nombre del símbolo
 Name of the table	Name der Tabelle	Nom de la table	Nombre de la tabla
 Name of the table, e.g. wire_colours; replace(value, \"wire_colours\") reads it	Name der Tabelle, z. B. wire_colours; replace(value, \"wire_colours\") liest sie	Nom de la table, par ex. wire_colours ; replace(value, \"wire_colours\") la lit	Nombre de la tabla, p. ej. wire_colours; replace(value, \"wire_colours\") la lee
-Name of the title block	Name des Schriftfelds	Nom du cartouche	Nombre del cajetín
 Name of the title block (with page_type: empty removes the choice)	Name des Schriftfelds (mit page_type: leer entfernt die Wahl)	Nom du cartouche (avec page_type : vide supprime le choix)	Nombre del cajetín (con page_type: vacío elimina la elección)
 Name of the translator; empty: the first one	Name des Übersetzers; leer: der erste	Nom du traducteur ; vide : le premier	Nombre del traductor; vacío: el primero
 Name of the view definition	Name der Ansichtsdefinition	Nom de la définition de vue	Nombre de la definición de vista

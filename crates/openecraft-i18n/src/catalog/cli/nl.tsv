@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Niet-opgeslagen wijzigingen van het geopende project negeren
 Downloads a file of a part from the parts server	Downloadt een bestand van een artikel van de artikelserver
 Downloads a file version from the vault	Downloadt een bestandsversie uit de vault
+Draw the grid points as guides, which are not read back (default false)	De rasterpunten als hulplijnen tekenen, die niet worden teruggelezen (standaard false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Het paginakader en de plaatshouders als hulplijnen tekenen, die niet worden teruggelezen (standaard true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Sluit een bestand (PDF, Office-document, afbeelding …) in als documentpagina; de PDF-export koppelt het aan de pagina
 Ends the running simulation	Beëindigt de lopende simulatie
 Error: {}	Fout: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Voegt een macro uit een macrobibliotheekbestand in: een venstermacro op een pagina als macrokader, een paginamacro als nieuwe pagina erna
 Inserts an edited subproject: its pages replace the pages taken out	Voegt een bewerkt deelproject in: de pagina's ervan vervangen de afgesplitste pagina's
 Keep the file checked out after the check-in	Het bestand na het inchecken uitgecheckt laten
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	De afbeeldingen in de tekening houden, met een vak op de plaats van elk, in plaats van ze als bestanden ernaast te schrijven (standaard false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Soort server: OpenECraft (artikelserver) of Eplan (EPLAN Data Portal: alleen zoeken en lezen, het token is het persoonlijke toegangstoken van het EPLAN-account)
 LDT or IES file	LDT- of IES-bestand
 Language of the export (a project language)	Taal van de export (een projecttaal)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Volgorde: Number, Manufacturer, Description, Price of Modified
 Output file	Uitvoerbestand
 Output file (JSON)	Uitvoerbestand (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Uitvoerbestand: .dwg voor een DWG-tekening, anders DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Voert rapportpagina's als vaste pagina's uit naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
 PDF file with comments	PDF-bestand met opmerkingen
 Page after which the copies are inserted (default: at the end)	Pagina waarna de kopieën worden ingevoegd (standaard: aan het einde)
 Page of the export	Pagina van de export
+Page whose frame, placeholders and grid the guides show (default: the first)	Pagina waarvan de hulplijnen het kader, de plaatshouders en het raster tonen (standaard: de eerste)
 Page {} has no embedded document	Pagina {} heeft geen ingesloten document
 Pages whose structure starts with this, e.g. =A1+CAB1	Pagina's waarvan de structuur hiermee begint, bijv. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parameters van de importeerder als naam=waarde, gescheiden door komma's, bijv. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Wie het project maakt (Gemaakt door)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Berekent de waarden van een projectsjabloon voor de opgegeven parameters (nominale stroom, instelbereiken, artikelen) zonder een project te starten
 Workspace file (JSON, exported by the editor)	Werkruimtebestand (JSON, geëxporteerd door de editor)
 Workspace file to take the workspaces of	Werkruimtebestand waarvan de werkruimten worden overgenomen
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Schrijft een titelblok als DXF- of DWG-tekening om in een CAD-programma te wijzigen; title_block_from_file leest het terug
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Schrijft niets: somt de bestanden op die niet in de canonieke vorm zijn en mislukt als er zijn
 Writes the check scheme of the project (checks switched off, message levels) to a file	Schrijft het controleschema van het project (uitgeschakelde controles, meldingsniveaus) naar een bestand
 Writes the embedded file of a document page	Schrijft het ingesloten bestand van een documentpagina

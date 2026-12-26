@@ -49,6 +49,10 @@ pub trait Draw {
     fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool);
     fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool);
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool);
+    /// The outline `pts` filled without its `holes`.
+    fn area(&mut self, pts: &[P], holes: &[Vec<P>], ink: Ink) {
+        self.poly(&crate::model::region::joined(pts, holes), true, 0.0, ink, true);
+    }
     fn text(&mut self, pos: P, text: &str, size: f32, h: Anchor, v: VAnchor, ink: Ink);
     /// Text with rotation and style (free texts); back ends that cannot draw them
     /// show the plain text.

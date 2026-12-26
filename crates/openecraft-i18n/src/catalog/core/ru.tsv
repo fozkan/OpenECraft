@@ -723,6 +723,7 @@ Field segment {} refers to the missing node {}	Участок трассы {} с
 Fieldbus	Полевая шина
 File name written into the file header	Имя файла, записываемое в заголовок файла
 Fill level (%)	Степень заполнения (%)
+Filled area	Залитая область
 Filter fan with outlet filter	Фильтрующий вентилятор с выходным фильтром
 Filter rating	Тонкость фильтрации
 Fire barriers and protection against thermal effects	Противопожарные перегородки и защита от тепловых воздействий
@@ -966,6 +967,7 @@ Input voltage	Входное напряжение
 Inputs from	Входы от
 Inrush current	Пусковой ток
 Inside (°C)	Внутри (°C)
+Inside a square: a QR code with this content	Внутри квадрата: QR-код с этим содержимым
 Inspected circuit {}	Проверяемая цепь {}
 Inspection and test report: SELV, PELV and separation	Протокол осмотра и испытаний: БСНН, ЗСНН и разделение
 Inspection and test report: data	Протокол осмотра и испытаний: данные
@@ -2360,6 +2362,7 @@ The revision is not approved	Ревизия не утверждена
 The revision is not in review	Ревизия не находится на рецензировании
 The room of the line-up with its pumps: pump motors fed through cable glands in the roofs of the cabinets, a pump and a vessel standing on the floor, ball valves and a gauge on the wall, and the DN25 pipes of the water circuit routed in 3D along a pipe run on the wall.	Помещение с рядом шкафов и насосами: двигатели насосов, питаемые через кабельные вводы в крышах шкафов, насос и бак на полу, шаровые краны и манометр на стене, а также трубы DN25 водяного контура, проложенные в 3D вдоль трассы трубопровода на стене.
 The row lies on a released page	Строка находится на выпущенном листе
+The scale must be greater than 0	Масштаб должен быть больше 0
 The scheme needs a name	Для схемы требуется имя
 The separator of join stays its first argument	Разделитель join остаётся его первым аргументом
 The slanted walls of {} rooms: they got corners at right angles	Наклонные стены помещений (количество: {}): они получили прямые углы

@@ -493,6 +493,7 @@ Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the template	Mallin nimi
+Name of the title block	Nimiön nimi
 Name of the title block (one of the project's own is replaced)	Nimiön nimi (projektin oma vastaava korvataan)
 Names changed because the target does not accept them: {}	Nimet muutettu, koska kohde ei hyväksy niitä: {}
 Net	Verkko
@@ -834,6 +835,7 @@ Saved user {}	Käyttäjä {} tallennettiin
 Saved {}	Tallennettu {}
 Scale	Mittakaava
 Scale of the drawing: 100 for 1:100	Piirustuksen mittakaava: 100 arvolle 1:100
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Piirustuksen mittakaava: 20, kun se on 1:20 ja otsikkotaulu on piirretty 20 kertaa suurempana (oletus: 1)
 Scenarios	Skenaariot
 Schematic	Piirikaavio
 Screw	Ruuvi

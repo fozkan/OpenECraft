@@ -438,6 +438,7 @@ Name of the copy	コピーの名前
 Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the template	テンプレートの名前
+Name of the title block	表題欄の名前
 Net	ネット
 Never	表示しない
 New group	新しいグループ
@@ -750,6 +751,7 @@ Saved catalog {}	カタログ {} を保存しました
 Saved user {}	ユーザー {} を保存しました
 Saved {}	{} を保存しました
 Scale	尺度
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	図面の尺度：表題欄が 20 倍の大きさで描かれた 1:20 の図面では 20（既定：1）
 Scenarios	シナリオ
 Schematic	回路図
 Screw	ねじ

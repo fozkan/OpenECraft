@@ -444,6 +444,7 @@ Name of the copy	Kopyanın adı
 Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the template	Şablonun adı
+Name of the title block	Antedin adı
 Net	Ağ
 Never	Hiçbir zaman
 New group	Yeni grup
@@ -757,6 +758,7 @@ Saved catalog {}	{} kataloğu kaydedildi
 Saved user {}	{} kullanıcısı kaydedildi
 Saved {}	{} kaydedildi
 Scale	Ölçek
+Scale of the drawing: 20 for one at 1:20, whose title block is drawn 20 times its size (default: 1)	Çizimin ölçeği: anteti 20 kat büyük çizilmiş 1:20 bir çizim için 20 (varsayılan: 1)
 Scenarios	Senaryolar
 Schematic	Şema
 Screw	Vida

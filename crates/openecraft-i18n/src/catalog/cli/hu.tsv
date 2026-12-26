@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	A megnyitott projekt nem mentett változtatásainak elvetése
 Downloads a file of a part from the parts server	Letölti egy alkatrész fájlját az alkatrészszerverről
 Downloads a file version from the vault	Letölt egy fájlverziót a vaultból
+Draw the grid points as guides, which are not read back (default false)	A rács pontjainak rajzolása segédvonalként, amelyet a program nem olvas vissza (alapértelmezés: false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Az oldal keretének és a helyőrzőknek a rajzolása segédvonalként, amelyet a program nem olvas vissza (alapértelmezés: true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Fájlt (PDF, Office-dokumentum, kép …) ágyaz be dokumentumoldalként; a PDF-export csatolja az oldalhoz
 Ends the running simulation	Befejezi a futó szimulációt
 Error: {}	Hiba: {}
@@ -130,6 +132,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Makrót szúr be egy makrókönyvtár-fájlból: ablakmakrót egy oldalra makródobozként, oldalmakrót új oldalként utána
 Inserts an edited subproject: its pages replace the pages taken out	Beilleszt egy szerkesztett alprojektet: oldalai felváltják a kiemelt oldalakat
 Keep the file checked out after the check-in	A fájl a beadás után is kivett állapotban marad
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	A képek a rajzban maradnak, mindegyik helyén egy kerettel, ahelyett hogy fájlként mellé kerülnének (alapértelmezés: false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	A szerver típusa: OpenECraft (alkatrészszerver) vagy Eplan (EPLAN Data Portal: csak keresés és olvasás, a token az EPLAN-fiók személyes hozzáférési tokenje)
 LDT or IES file	LDT vagy IES fájl
 Language of the export (a project language)	Az export nyelve (egy projektnyelv)
@@ -201,10 +204,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Sorrend: Number, Manufacturer, Description, Price vagy Modified
 Output file	Kimeneti fájl
 Output file (JSON)	Kimeneti fájl (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Kimeneti fájl: .dwg DWG-rajzhoz, különben DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rögzített oldalakként egy másik projektfájlba adja ki a kimutatásoldalakat; az ebből a projektből korábban kiadott oldalak lecserélődnek
 PDF file with comments	PDF-fájl megjegyzésekkel
 Page after which the copies are inserted (default: at the end)	Az oldal, amely után a másolatok bekerülnek (alapértelmezés: a végére)
 Page of the export	Az export oldala
+Page whose frame, placeholders and grid the guides show (default: the first)	Az oldal, amelynek keretét, helyőrzőit és rácsát a segédvonalak mutatják (alapértelmezés: az első)
 Page {} has no embedded document	A(z) {} oldalnak nincs beágyazott dokumentuma
 Pages whose structure starts with this, e.g. =A1+CAB1	Oldalak, amelyek struktúrája ezzel kezdődik, pl. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Az importáló paraméterei név=érték formában, vesszővel elválasztva, pl. fit=true
@@ -345,6 +350,7 @@ Who creates the project (Created by)	Ki hozza létre a projektet (Létrehozta)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Kiszámítja egy projektsablon értékeit a megadott paraméterekhez (névleges áram, beállítási tartományok, cikkek) projekt indítása nélkül
 Workspace file (JSON, exported by the editor)	Munkaterület-fájl (JSON, a szerkesztő exportálta)
 Workspace file to take the workspaces of	A munkaterület-fájl, amelynek munkaterületeit átveszi
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Szövegmezőt ír DXF- vagy DWG-rajzként, hogy CAD-programban módosítható legyen; a title_block_from_file olvassa vissza
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nem ír semmit: felsorolja a nem kanonikus formájú fájlokat, és hibával áll le, ha van ilyen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Fájlba írja a projekt ellenőrzési sémáját (kikapcsolt ellenőrzések, üzenetszintek)
 Writes the embedded file of a document page	Kiírja egy dokumentumoldal beágyazott fájlját

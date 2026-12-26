@@ -113,7 +113,8 @@ text and each row of an attribute block as a text such as `<LABEL>`, the connect
 blocks `OEC_PIN` with fields and the bridges as lines of the layer `OEC_BRIDGE`; what no object of
 a drawing holds, such as conditions, is kept in hidden fields. For a symbol with PNG or JPEG pictures a dialog
 asks whether they are written as files beside the drawing or the drawing is one file with
-placeholders. *Import…* reads such a drawing back,
+placeholders. The dialog also offers the **grid points** around the symbol, to align connection points in the CAD
+program: they are on the locked layer `OEC_GRID` and never read back. *Import…* reads such a drawing back,
 also after it was changed in a CAD program, and the drawing of any other program as the
 graphics of a new symbol; when the open symbol has objects, the editor asks whether to
 append the drawing to it. A drawing may have up to 5 MB and 50,000 objects.

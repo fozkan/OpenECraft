@@ -941,6 +941,7 @@ Fieldbus	Feldbus	Bus de terrain	Bus de campo
 File name written into the file header	Dateiname, der in den Dateikopf geschrieben wird	Nom de fichier écrit dans l'en-tête du fichier	Nombre de archivo escrito en la cabecera del archivo
 File type of the pictures: png (default), jpg, bmp, gif or tiff	Dateityp der Bilder: png (Standard), jpg, bmp, gif oder tiff	Type de fichier des images : png (par défaut), jpg, bmp, gif ou tiff	Tipo de archivo de las imágenes: png (por defecto), jpg, bmp, gif o tiff
 Fill level (%)	Füllgrad (%)	Taux de remplissage (%)	Grado de llenado (%)
+Filled area	Gefüllte Fläche	Zone remplie	Área rellena
 Filling the cable ducts	Kabelkanäle werden befüllt	Remplissage des goulottes	Llenando las canaletas
 Fills	Flächen	Remplissages	Rellenos
 Filter fan with outlet filter	Filterlüfter mit Austrittsfilter	Ventilateur à filtre avec filtre de sortie	Ventilador con filtro y filtro de salida
@@ -1245,6 +1246,7 @@ Inputs from	Eingänge von	Entrées de	Entradas de
 Inputs of symbols	Eingaben von Symbolen	Entrées des symboles	Entradas de símbolos
 Inrush current	Einschaltstrom	Courant d'appel	Corriente de arranque
 Inside (°C)	Innen (°C)	Intérieur (°C)	Interior (°C)
+Inside a square: a QR code with this content	In einem Quadrat: ein QR-Code mit diesem Inhalt	Dans un carré : un code QR avec ce contenu	Dentro de un cuadrado: un código QR con este contenido
 Inspected circuit {}	Geprüfter Stromkreis {}	Circuit vérifié {}	Circuito inspeccionado {}
 Inspection and test report: SELV, PELV and separation	Prüfprotokoll: SELV, PELV und Schutztrennung	Rapport de vérification : TBTS, TBTP et séparation	Informe de inspección y ensayo: MBTS, MBTP y separación
 Inspection and test report: data	Prüfprotokoll: Daten	Rapport de vérification : données	Informe de inspección y ensayo: datos
@@ -3070,6 +3072,7 @@ The room of the line-up with its pumps: pump motors fed through cable glands in 
 The row lies on a released page	Die Zeile liegt auf einer freigegebenen Seite	La ligne se trouve sur une page validée	La fila está en una página liberada
 The rules ask for a surge arrester in the main supply: one is planned	Die Regeln verlangen einen Überspannungsableiter in der Hauptstromversorgung: einer ist eingeplant	Les règles exigent un parafoudre dans l'alimentation principale : un est prévu	Las reglas exigen un descargador de sobretensiones en la alimentación principal: se prevé uno
 The rules of {} have not been compared with their documents: check them there	Die Regeln von {} wurden nicht mit ihren Dokumenten abgeglichen: dort prüfen	Les règles de {} n'ont pas été comparées à leurs documents : vérifiez-les dans ceux-ci	Las reglas de {} no se han comparado con sus documentos: compruébelas en ellos
+The scale must be greater than 0	Der Maßstab muss größer als 0 sein	L’échelle doit être supérieure à 0	La escala debe ser mayor que 0
 The scale of the floor plan must be greater than 0	Der Maßstab des Grundrisses muss größer als 0 sein	L'échelle du plan doit être supérieure à 0	La escala del plano debe ser mayor que 0
 The scheme needs a name	Das Schema braucht einen Namen	Le schéma a besoin d'un nom	El esquema necesita un nombre
 The separator of join stays its first argument	Das Trennzeichen von join bleibt sein erstes Argument	Le séparateur de join reste son premier argument	El separador de join sigue siendo su primer argumento

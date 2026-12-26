@@ -73,6 +73,8 @@ Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dic
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
 Downloads a file of a part from the parts server	Stáhne soubor artiklu ze serveru artiklů
 Downloads a file version from the vault	Stáhne verzi souboru z trezoru
+Draw the grid points as guides, which are not read back (default false)	Nakreslit body mřížky jako vodítka, která se nenačítají zpět (výchozí false)
+Draw the page frame and the placeholders as guides, which are not read back (default true)	Nakreslit rámeček stránky a zástupné symboly jako vodítka, která se nenačítají zpět (výchozí true)
 Embeds a file (PDF, Office document, image …) as a document page; the PDF export attaches it to the page	Vloží soubor (PDF, dokument Office, obrázek …) jako stránku dokumentu; export do PDF jej připojí ke stránce
 Ends the running simulation	Ukončí běžící simulaci
 Error: {}	Chyba: {}
@@ -129,6 +131,7 @@ Imports the comments a reviewer made in a PDF export of the project (notes, text
 Inserts a macro of a macro library file: a window macro on a page as a macro box, a page macro as a new page after it	Vloží makro ze souboru knihovny maker: makro okna na stránku jako rámeček makra, makro stránky jako novou stránku za ní
 Inserts an edited subproject: its pages replace the pages taken out	Vloží upravený podprojekt: jeho stránky nahradí vyčleněné stránky
 Keep the file checked out after the check-in	Ponechat soubor po vrácení se změnami rezervovaný
+Keep the pictures in the drawing with a box in place of each instead of writing them as files beside it (default false)	Ponechat obrázky ve výkresu s rámečkem na místě každého místo zápisu do souborů vedle něj (výchozí false)
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Druh serveru: OpenECraft (server artiklů) nebo Eplan (EPLAN Data Portal: pouze vyhledávání a čtení, token je osobní přístupový token účtu EPLAN)
 LDT or IES file	Soubor LDT nebo IES
 Language of the export (a project language)	Jazyk exportu (jazyk projektu)
@@ -200,10 +203,12 @@ Opens the project file of another program, e.g. of Elektroplanung (.epr), as a n
 Order: Number, Manufacturer, Description, Price or Modified	Pořadí: Number, Manufacturer, Description, Price nebo Modified
 Output file	Výstupní soubor
 Output file (JSON)	Výstupní soubor (JSON)
+Output file: .dwg for a DWG drawing, else DXF	Výstupní soubor: .dwg pro výkres DWG, jinak DXF
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Vydá stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
 PDF file with comments	Soubor PDF s komentáři
 Page after which the copies are inserted (default: at the end)	Stránka, za kterou se kopie vloží (výchozí: na konec)
 Page of the export	Stránka exportu
+Page whose frame, placeholders and grid the guides show (default: the first)	Stránka, jejíž rámeček, zástupné symboly a mřížku ukazují vodítka (výchozí: první)
 Page {} has no embedded document	Stránka {} nemá vložený dokument
 Pages whose structure starts with this, e.g. =A1+CAB1	Stránky, jejichž struktura tímto začíná, např. =A1+CAB1
 Parameters of the importer as name=value, separated by commas, e.g. fit=true	Parametry importéru jako název=hodnota, oddělené čárkami, např. fit=true
@@ -344,6 +349,7 @@ Who creates the project (Created by)	Kdo projekt vytváří (Vytvořil)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Vypočítá hodnoty šablony projektu pro zadané parametry (jmenovitý proud, rozsahy nastavení, artikly), aniž by založil projekt
 Workspace file (JSON, exported by the editor)	Soubor pracovních prostorů (JSON, exportovaný editorem)
 Workspace file to take the workspaces of	Soubor pracovních prostorů, jehož pracovní prostory se převezmou
+Writes a title block as a DXF or DWG drawing to change in a CAD program; title_block_from_file reads it back	Zapíše rohové razítko jako výkres DXF nebo DWG k úpravě v programu CAD; title_block_from_file jej načte zpět
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nic nezapisuje: vypíše soubory, které nejsou v kanonickém tvaru, a selže, pokud nějaké jsou
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapíše schéma kontroly projektu (vypnuté kontroly, úrovně hlášení) do souboru
 Writes the embedded file of a document page	Zapíše vložený soubor stránky dokumentu
