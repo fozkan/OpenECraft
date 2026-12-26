@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Tilføjer nye artikler og opdaterer eksisterende i den lokale artikeldatabase
 Adds parts that only exist in the project to the database	Tilføjer artikler, der kun findes i projektet, til databasen
 Adds the identifiers used on pages and in device tags	Tilføjer de betegnelser, der bruges på sider og i enhedsmærkninger
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Tilføjer makroens planlagte enheder til segmentet; en betegnelse, som segmentet allerede har, udelades
 Adds the project files and archives of a folder and its subfolders	Tilføjer projektfilerne og arkiverne i en mappe og dens undermapper
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Tilføjer arbejdsområderne i en fil, der er eksporteret på denne eller en anden computer; et navn i brug får et nummer
 Adds up the prices per currency in the total row below the last row of the report	Lægger priserne sammen pr. valuta i sumrækken under rapportens sidste række
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klik, hvor det ligger i situationsplanen
 Click where the air-termination rods go on the roofs in the site plan	Klik i situationsplanen hvor fangstængerne skal stå på tagene
 Click where the earth rods go in the site plan	Klik i situationsplanen hvor jordspydene skal sidde
+Click where the macro {} goes	Klik, hvor makroen {} skal placeres
 Click where the middle of a freestanding PV array goes in the site plan	Klik i situationsplanen, hvor midten af et jordmonteret solcellefelt skal ligge
 Click where the middle of a freestanding PV array goes · Esc: stop	Klik, hvor midten af et jordmonteret solcellefelt skal ligge · Esc: stop
 Click where the reference point is	Klik, hvor referencepunktet ligger
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Indsæt som rapportside
 Insert center	Indsætningscenter
 Insert edited subproject…	Indsæt redigeret delprojekt…
+Insert macro	Indsæt makro
 Insert mounting layout page	Indsæt monteringslayoutside
 Insert page	Indsæt side
 Insert placeholder…	Indsæt pladsholder…
@@ -1695,6 +1698,7 @@ Moves forward	Kører frem
 Moves to the top level as page {}	Flyttes til øverste niveau som side {}
 Moves to {} as page {}	Flyttes til {} som side {}
 Moving	Flytning
+Multi-line	Flerpolet
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Flerstregede effektsymboler og ledere for de enstregede symboler på den aktuelle side, på en ny side
 Multiple copy	Kopiér flere gange
 Multiple copy…	Kopiér flere gange…
@@ -2447,6 +2451,8 @@ Report forms	Rapportformularer
 Report name (page heading)	Rapportnavn (sideoverskrift)
 Report with all harness wires	Rapport med alle ledninger i ledningsnettet
 Representation	Fremstilling
+Representation {} added to macro {}	Repræsentation {} tilføjet til makro {}
+Representation {} of macro {} replaced	Repræsentation {} af makro {} erstattet
 Requester	Anmoder
 Required in the surroundings	Krævet i omgivelserne
 Reservation	Reservation
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Vælg et projekt på listen
 Select a report block.	Vælg en rapportblok.
 Select a request.	Vælg en anmodning.
+Select a segment in the pre-planning pane	Vælg et segment i panelet Forplanlægning
 Select a segment.	Vælg et segment.
 Select a wire in the list or in the 3D view.	Vælg en ledning i listen eller i 3D-visningen.
 Select all	Markér alt
@@ -2941,6 +2948,7 @@ Table import failed: {}	Tabelimporten mislykkedes: {}
 Tablet mode	Tablettilstand
 Tag field	Mærkningsfelt
 Tag placed by hand	Mærkning placeret manuelt
+Take multi-line from the open page	Tag flerpolet fra den åbne side
 Take off all plastic covers	Tag alle plastafdækninger af
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Tag plastafdækningerne af alle felter i feltrastrene i hvert kabinet: rammerne, skinnerne og ledningsføringen bag dem ses; igen for at sætte dem alle på
 Take out a subproject	Udtag et delprojekt
@@ -2952,8 +2960,11 @@ Take over cut lengths	Overtag afkortningslængder
 Take over selected ({})	Overtag valgte ({})
 Take over {} changes	Overtag {} ændringer
 Take page out of its option	Tag siden ud af dens option
+Take pre-planning from the selected segment	Tag forplanlægning fra det valgte segment
 Take selection out of its option	Tag markeringen ud af dens option
+Take single-line from the open page	Tag enpolet fra den åbne side
 Take the acceptance back	Træk accepten tilbage
+Take the panel layout from the open mounting layout	Tag tavlelayoutet fra den åbne monteringsplan
 Take the room out of the building; it stays where it stands	Tag rummet ud af bygningen; det bliver stående, hvor det står
 Taken into the drawing: drawn faded	Overtaget i tegningen: tegnes nedtonet
 Takes over the layers of a settings scheme, e.g. exported from another project	Overtager lagene fra et indstillingsskema, f.eks. eksporteret fra et andet projekt
@@ -3187,6 +3198,7 @@ The second fault is checked at the line-to-earth voltage	Dobbeltfejlen kontrolle
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Den valgte enhed fremhæves på alle sider: en spole med alle dens kontakter, enhedens øvrige funktioner
 The selected devices side by side on the selected rail, from its left end	De markerede enheder side om side på den markerede skinne, fra dens venstre ende
 The selected symbol as DXF drawing	Det valgte symbol som DXF-tegning
+The selection, or the whole page when nothing is selected	Markeringen, eller hele siden, når intet er markeret
 The service answered with an error ({}): {}	Tjenesten svarede med en fejl ({}): {}
 The service answered with an error: {}	Tjenesten svarede med en fejl: {}
 The service cannot be reached: {}	Tjenesten kan ikke nås: {}

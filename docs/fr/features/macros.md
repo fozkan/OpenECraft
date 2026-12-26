@@ -34,6 +34,23 @@ de cette seule macro ; la commande `update_macro` (JSON de macro ou de biblioth�
 répondent avec les pages modifiées (`pages`). Chaque placement conserve ses repères et
 les valeurs de ses espaces réservés.
 
+**Le volet Macros** (*Affichage › Panneaux › Données de base › Macros*) contient la
+bibliothèque de macros. **Filtre…** trouve les macros par leur nom ; l'arborescence les
+groupe par catégorie, un dossier par niveau (`Motors / Star-delta`), les macros sans
+catégorie sous **(sans catégorie)**. **Enregistrer la sélection comme macro…** et
+**Enregistrer la page comme macro…** enregistrent depuis la page ouverte,
+**Bibliothèque** exporte la bibliothèque en JSON et importe des macros, et **Boîtes de
+macro (n)** liste les boîtes de macro du projet avec leur état (à jour, modifiée dans la
+bibliothèque, absente de la bibliothèque) et des boutons pour en afficher, mettre à jour,
+réenregistrer ou retirer une. La carte de la macro sélectionnée modifie sa
+**Catégorie**, sa description et, pour une macro de page, sa **Description de la
+page** ; **Variante** choisit la variante affichée et insérée (**Supprimer la variante**
+en retire une autre que la première). **Jeux de valeurs** nomme des jeux de valeurs
+d'espaces réservés et **Insérer avec** en applique un. **➕ Insérer (cliquer dans la
+page)** place une macro de fenêtre à la souris, **➕ Insérer comme nouvelle page** insère
+une macro de page après la page ouverte, et **Supprimer la macro** retire la macro de la
+bibliothèque.
+
 **Macros 3D** de l'implantation : un ensemble inséré à partir d'une macro 3D la retient.
 Enregistrer de nouveau une macro 3D sous son nom (*Enregistrer comme macro 3D…*) ou une *Synchroniser la bibliothèque* qui la modifie
 (*Mettre à jour les macros 3D placées*) donne à chacun de ses ensembles les nouveaux
@@ -60,6 +77,10 @@ d'implantation, dans un segment de préplanification elle ajoute ses appareils p
 (`insert_macro --segment`), sur toute autre page ses éléments multifilaires.
 `set_macro_representation` ajoute un type à partir d'éléments d'une page, d'éléments
 d'une implantation ou des appareils planifiés d'un segment.
+Une macro de page contenant un dessin unifilaire devient une page **Vue d'ensemble**
+quand elle est insérée après une page de vue d'ensemble, ou quand l'unifilaire est son
+propre type ; après toute autre page, elle insère une page de schéma avec ses éléments
+multifilaires.
 
 Dans le volet **Macros**, la carte d'une macro indique ses **Types de représentation**.
 **Reprendre le multifilaire de la page ouverte** (sur une page de vue d'ensemble

@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Voegt nieuwe artikelen toe en werkt bestaande bij in de lokale artikeldatabase
 Adds parts that only exist in the project to the database	Voegt artikelen die alleen in het project bestaan toe aan de database
 Adds the identifiers used on pages and in device tags	Voegt de aanduidingen toe die op pagina's en in apparaataanduidingen worden gebruikt
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Voegt de geplande apparaten van de macro toe aan het segment; een code die het segment al heeft wordt weggelaten
 Adds the project files and archives of a folder and its subfolders	Voegt de projectbestanden en archieven van een map en de submappen ervan toe
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Voegt de werkruimten toe van een bestand dat op deze of een andere computer is geëxporteerd; een bezette naam krijgt een nummer
 Adds up the prices per currency in the total row below the last row of the report	Telt de prijzen per valuta op in de totaalregel onder de laatste regel van het rapport
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klik op de plek in de situatietekening
 Click where the air-termination rods go on the roofs in the site plan	Klik in de situatietekening waar de opvangstaven op de daken komen
 Click where the earth rods go in the site plan	Klik in de situatietekening waar de aardpennen komen
+Click where the macro {} goes	Klik waar macro {} moet komen
 Click where the middle of a freestanding PV array goes in the site plan	Klik in de situatietekening waar het midden van een vrijstaand PV-veld komt
 Click where the middle of a freestanding PV array goes · Esc: stop	Klik waar het midden van een vrijstaand PV-veld komt · Esc: stoppen
 Click where the reference point is	Klik waar het referentiepunt ligt
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Als rapportpagina invoegen
 Insert center	Invoegcentrum
 Insert edited subproject…	Bewerkt deelproject invoegen…
+Insert macro	Macro invoegen
 Insert mounting layout page	Montageplanpagina invoegen
 Insert page	Pagina invoegen
 Insert placeholder…	Tijdelijke aanduiding invoegen…
@@ -1695,6 +1698,7 @@ Moves forward	Beweegt vooruit
 Moves to the top level as page {}	Gaat naar het bovenste niveau als pagina {}
 Moves to {} as page {}	Gaat naar {} als pagina {}
 Moving	Verplaatsen
+Multi-line	Meerpolig
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Meerlijnige vermogenssymbolen en geleiders voor de eenlijnige symbolen van de huidige pagina, op een nieuwe pagina
 Multiple copy	Meervoudig kopiëren
 Multiple copy…	Meervoudig kopiëren…
@@ -2447,6 +2451,8 @@ Report forms	Rapportformulieren
 Report name (page heading)	Rapportnaam (paginakop)
 Report with all harness wires	Rapport met alle draden van de kabelboom
 Representation	Weergave
+Representation {} added to macro {}	Weergave {} toegevoegd aan macro {}
+Representation {} of macro {} replaced	Weergave {} van macro {} vervangen
 Requester	Aanvrager
 Required in the surroundings	Vereist in de omgeving
 Reservation	Reservering
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Selecteer een project in de lijst
 Select a report block.	Selecteer een rapportblok.
 Select a request.	Selecteer een verzoek.
+Select a segment in the pre-planning pane	Selecteer een segment in het paneel Voorplanning
 Select a segment.	Selecteer een segment.
 Select a wire in the list or in the 3D view.	Selecteer een draad in de lijst of in de 3D-weergave.
 Select all	Alles selecteren
@@ -2941,6 +2948,7 @@ Table import failed: {}	Tabel importeren mislukt: {}
 Tablet mode	Tabletmodus
 Tag field	Aanduidingsveld
 Tag placed by hand	Aanduiding handmatig geplaatst
+Take multi-line from the open page	Meerpolig overnemen van de open pagina
 Take off all plastic covers	Alle kunststof afdekkingen afnemen
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	De kunststof afdekkingen van alle velden van de veldrasters van elke kast eraf halen: de frames, de rails en de bedrading erachter zijn te zien; opnieuw om ze allemaal terug te plaatsen
 Take out a subproject	Deelproject afsplitsen
@@ -2952,8 +2960,11 @@ Take over cut lengths	Snijlengten overnemen
 Take over selected ({})	Geselecteerde overnemen ({})
 Take over {} changes	{} wijzigingen overnemen
 Take page out of its option	Pagina uit de optie halen
+Take pre-planning from the selected segment	Voorplanning overnemen van het geselecteerde segment
 Take selection out of its option	Selectie uit de optie halen
+Take single-line from the open page	Eenpolig overnemen van de open pagina
 Take the acceptance back	Acceptatie intrekken
+Take the panel layout from the open mounting layout	De kastindeling overnemen van de open montageplaat
 Take the room out of the building; it stays where it stands	De ruimte uit het gebouw halen; ze blijft staan waar ze staat
 Taken into the drawing: drawn faded	Overgenomen in de tekening: vervaagd weergegeven
 Takes over the layers of a settings scheme, e.g. exported from another project	Neemt de lagen van een instellingenschema over, bijv. geëxporteerd uit een ander project
@@ -3187,6 +3198,7 @@ The second fault is checked at the line-to-earth voltage	De dubbele fout wordt g
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Het geselecteerde apparaat wordt op alle pagina's gemarkeerd: een spoel met al zijn contacten, de andere functies van het apparaat
 The selected devices side by side on the selected rail, from its left end	De geselecteerde apparaten naast elkaar op de geselecteerde rail, vanaf het linkeruiteinde
 The selected symbol as DXF drawing	Het geselecteerde symbool als DXF-tekening
+The selection, or the whole page when nothing is selected	De selectie, of de hele pagina als niets is geselecteerd
 The service answered with an error ({}): {}	De dienst antwoordde met een fout ({}): {}
 The service answered with an error: {}	De dienst antwoordde met een fout: {}
 The service cannot be reached: {}	De dienst is niet bereikbaar: {}

@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Aggiunge nuovi articoli e aggiorna quelli esistenti nel database articoli locale
 Adds parts that only exist in the project to the database	Aggiunge al database gli articoli presenti solo nel progetto
 Adds the identifiers used on pages and in device tags	Aggiunge gli identificatori usati nelle pagine e nelle sigle dispositivo
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Aggiunge al segmento i dispositivi pianificati della macro; una sigla già presente nel segmento viene omessa
 Adds the project files and archives of a folder and its subfolders	Aggiunge i file di progetto e gli archivi di una cartella e delle sue sottocartelle
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Aggiunge le aree di lavoro di un file esportato su questo o un altro computer; un nome già in uso riceve un numero
 Adds up the prices per currency in the total row below the last row of the report	Somma i prezzi per valuta nella riga del totale sotto l'ultima riga del report
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Clicca nella sua posizione nella planimetria
 Click where the air-termination rods go on the roofs in the site plan	Fare clic nella planimetria dove vanno le aste di captazione sui tetti
 Click where the earth rods go in the site plan	Fare clic nella planimetria dove vanno i picchetti
+Click where the macro {} goes	Fai clic dove va la macro {}
 Click where the middle of a freestanding PV array goes in the site plan	Fare clic nella planimetria dove va il centro di un campo FV a terra
 Click where the middle of a freestanding PV array goes · Esc: stop	Fare clic dove va il centro di un campo FV a terra · Esc: fine
 Click where the reference point is	Clicca dove si trova il punto di riferimento
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Inserisci come pagina di report
 Insert center	Centro di inserimento
 Insert edited subproject…	Inserisci sottoprogetto modificato…
+Insert macro	Inserisci macro
 Insert mounting layout page	Inserisci pagina layout di montaggio
 Insert page	Inserisci pagina
 Insert placeholder…	Inserisci segnaposto…
@@ -1695,6 +1698,7 @@ Moves forward	Avanza
 Moves to the top level as page {}	Passa al livello superiore come pagina {}
 Moves to {} as page {}	Passa in {} come pagina {}
 Moving	Spostamento
+Multi-line	Multifilare
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Simboli di potenza e conduttori multifilari per i simboli unifilari della pagina corrente, su una nuova pagina
 Multiple copy	Copia multipla
 Multiple copy…	Copia multipla…
@@ -2447,6 +2451,8 @@ Report forms	Moduli di report
 Report name (page heading)	Nome del report (intestazione della pagina)
 Report with all harness wires	Report con tutti i conduttori del cablaggio
 Representation	Rappresentazione
+Representation {} added to macro {}	Rappresentazione {} aggiunta alla macro {}
+Representation {} of macro {} replaced	Rappresentazione {} della macro {} sostituita
 Requester	Richiedente
 Required in the surroundings	Richiesto nell'area circostante
 Reservation	Spazio riservato
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Seleziona un progetto nell'elenco
 Select a report block.	Seleziona un blocco di report.
 Select a request.	Seleziona una richiesta.
+Select a segment in the pre-planning pane	Seleziona un segmento nel riquadro della pre-pianificazione
 Select a segment.	Seleziona un segmento.
 Select a wire in the list or in the 3D view.	Seleziona un conduttore nell'elenco o nella vista 3D.
 Select all	Seleziona tutto
@@ -2941,6 +2948,7 @@ Table import failed: {}	Importazione della tabella non riuscita: {}
 Tablet mode	Modalità tablet
 Tag field	Campo sigla
 Tag placed by hand	Sigla posizionata manualmente
+Take multi-line from the open page	Prendi il multifilare dalla pagina aperta
 Take off all plastic covers	Togli tutte le coperture in plastica
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Togliere le coperture in plastica di tutti i campi delle griglie di campi di ogni armadio: si vedono i telai, le guide e il cablaggio dietro di essi; di nuovo per rimetterle tutte
 Take out a subproject	Estrai un sottoprogetto
@@ -2952,8 +2960,11 @@ Take over cut lengths	Applica lunghezze di taglio
 Take over selected ({})	Acquisisci selezionati ({})
 Take over {} changes	Applica {} modifiche
 Take page out of its option	Togli la pagina dalla sua opzione
+Take pre-planning from the selected segment	Prendi la pre-pianificazione dal segmento selezionato
 Take selection out of its option	Togli la selezione dalla sua opzione
+Take single-line from the open page	Prendi l'unifilare dalla pagina aperta
 Take the acceptance back	Annulla l'accettazione
+Take the panel layout from the open mounting layout	Prendi il layout del quadro dal layout di montaggio aperto
 Take the room out of the building; it stays where it stands	Togli il locale dall'edificio; resta dove si trova
 Taken into the drawing: drawn faded	Acquisito nel disegno: disegnato sbiadito
 Takes over the layers of a settings scheme, e.g. exported from another project	Riprende i livelli di uno schema delle impostazioni, ad es. esportato da un altro progetto
@@ -3187,6 +3198,7 @@ The second fault is checked at the line-to-earth voltage	Il secondo guasto viene
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Il dispositivo selezionato è evidenziato in tutte le pagine: una bobina con tutti i suoi contatti, le altre funzioni del dispositivo
 The selected devices side by side on the selected rail, from its left end	I dispositivi selezionati affiancati sulla guida selezionata, a partire dalla sua estremità sinistra
 The selected symbol as DXF drawing	Il simbolo selezionato come disegno DXF
+The selection, or the whole page when nothing is selected	La selezione, o l'intera pagina se non è selezionato nulla
 The service answered with an error ({}): {}	Il servizio ha risposto con un errore ({}): {}
 The service answered with an error: {}	Il servizio ha risposto con un errore: {}
 The service cannot be reached: {}	Il servizio non è raggiungibile: {}

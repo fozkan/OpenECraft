@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Yerel parça veritabanına yeni parçalar ekler ve mevcut olanları günceller
 Adds parts that only exist in the project to the database	Yalnızca projede bulunan parçaları veritabanına ekler
 Adds the identifiers used on pages and in device tags	Sayfalarda ve cihaz etiketlerinde kullanılan tanımlayıcıları ekler
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Makronun planlanan cihazlarını segmente ekler; segmentte zaten olan bir etiket atlanır
 Adds the project files and archives of a folder and its subfolders	Bir klasörün ve alt klasörlerinin proje dosyalarını ve arşivlerini ekler
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Bu veya başka bir bilgisayarda dışa aktarılan bir dosyanın çalışma alanlarını ekler; kullanılan bir ad numara alır
 Adds up the prices per currency in the total row below the last row of the report	Fiyatları para birimine göre raporun son satırının altındaki toplam satırında toplar
@@ -548,6 +549,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Vaziyet planında yerine tıklayın
 Click where the air-termination rods go on the roofs in the site plan	Vaziyet planında paratoner çubuklarının çatılarda duracağı yere tıklayın
 Click where the earth rods go in the site plan	Vaziyet planında topraklama kazıklarının duracağı yere tıklayın
+Click where the macro {} goes	{} makrosunun yerleşeceği yere tıklayın
 Click where the middle of a freestanding PV array goes in the site plan	Vaziyet planında arazi tipi bir PV dizisinin ortasının geleceği yere tıklayın
 Click where the middle of a freestanding PV array goes · Esc: stop	Arazi tipi bir PV dizisinin ortasının geleceği yere tıklayın · Esc: dur
 Click where the reference point is	Referans noktasının olduğu yere tıklayın
@@ -1392,6 +1394,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Rapor sayfası olarak ekle
 Insert center	Ekleme merkezi
 Insert edited subproject…	Düzenlenmiş alt projeyi ekle…
+Insert macro	Makro ekle
 Insert mounting layout page	Montaj planı sayfası ekle
 Insert page	Sayfa ekle
 Insert placeholder…	Yer tutucu ekle…
@@ -1704,6 +1707,7 @@ Moves forward	İleri gidiyor
 Moves to the top level as page {}	En üst düzeye {} sayfası olarak geçer
 Moves to {} as page {}	{} bölümüne {} sayfası olarak geçer
 Moving	Taşıma
+Multi-line	Çok hatlı
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Geçerli sayfanın tek hatlı sembolleri için yeni bir sayfada çok hatlı güç sembolleri ve iletkenler
 Multiple copy	Çoklu kopyala
 Multiple copy…	Çoklu kopyala…
@@ -2458,6 +2462,8 @@ Report forms	Rapor formları
 Report name (page heading)	Rapor adı (sayfa başlığı)
 Report with all harness wires	Tüm kablo demeti tellerini içeren rapor
 Representation	Gösterim
+Representation {} added to macro {}	{} gösterimi {} makrosuna eklendi
+Representation {} of macro {} replaced	{1} makrosunun {0} gösterimi değiştirildi
 Requester	Talep eden
 Required in the surroundings	Çevrede gerekli
 Reservation	Ayrılmış alan
@@ -2666,6 +2672,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Listeden bir proje seçin
 Select a report block.	Bir rapor bloğu seçin.
 Select a request.	Bir talep seçin.
+Select a segment in the pre-planning pane	Ön planlama bölmesinde bir segment seçin
 Select a segment.	Bir segment seçin.
 Select a wire in the list or in the 3D view.	Listede veya 3D görünümde bir tel seçin.
 Select all	Tümünü seç
@@ -2953,6 +2960,7 @@ Table import failed: {}	Tablo içe aktarma başarısız oldu: {}
 Tablet mode	Tablet modu
 Tag field	Etiket alanı
 Tag placed by hand	Etiket elle yerleştirildi
+Take multi-line from the open page	Çok hatlıyı açık sayfadan al
 Take off all plastic covers	Tüm plastik kapakları çıkar
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Her kabinin alan ızgaralarındaki tüm panellerin plastik kapaklarını çıkarır: çerçeveler, raylar ve arkalarındaki kablolama görünür; hepsini takmak için yeniden
 Take out a subproject	Alt proje dışarı al
@@ -2964,8 +2972,11 @@ Take over cut lengths	Kesim uzunluklarını devral
 Take over selected ({})	Seçilenleri aktar ({})
 Take over {} changes	{} değişikliği devral
 Take page out of its option	Sayfayı seçeneğinden çıkar
+Take pre-planning from the selected segment	Ön planlamayı seçili segmentten al
 Take selection out of its option	Seçimi seçeneğinden çıkar
+Take single-line from the open page	Tek hatlıyı açık sayfadan al
 Take the acceptance back	Kabulü geri al
+Take the panel layout from the open mounting layout	Pano yerleşimini açık montaj planından al
 Take the room out of the building; it stays where it stands	Odayı binadan çıkar; olduğu yerde kalır
 Taken into the drawing: drawn faded	Çizime aktarıldı: soluk çizilir
 Takes over the layers of a settings scheme, e.g. exported from another project	Bir ayar şemasının katmanlarını alır, ör. başka bir projeden dışa aktarılmış
@@ -3199,6 +3210,7 @@ The second fault is checked at the line-to-earth voltage	İkinci arıza faz-topr
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Seçili cihaz tüm sayfalarda vurgulanır: tüm kontaklarıyla bir bobin, cihazın diğer işlevleri
 The selected devices side by side on the selected rail, from its left end	Seçili cihazlar seçili ray üzerinde, sol ucundan başlayarak yan yana
 The selected symbol as DXF drawing	Seçili sembol DXF çizimi olarak
+The selection, or the whole page when nothing is selected	Seçim veya hiçbir şey seçili değilse tüm sayfa
 The service answered with an error ({}): {}	Hizmet bir hatayla yanıt verdi ({}): {}
 The service answered with an error: {}	Hizmet bir hatayla yanıt verdi: {}
 The service cannot be reached: {}	Hizmete ulaşılamıyor: {}

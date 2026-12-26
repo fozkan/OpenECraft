@@ -88,7 +88,7 @@ pub fn generate(prj: &mut Project, lib: &MacroLibrary) -> Result<Generated, Stri
             values.insert(k, fill(&v, &options));
         }
         crate::macros::import_properties(prj, &m, false);
-        let at = crate::macros::insert_page(prj, prj.pages.len() - 1, &m, &values);
+        let at = crate::macros::append_page(prj, &m, &values);
         prj.pages[at].generated = true;
         out.pages.push(prj.pages[at].name.clone());
         let here = place(&prj.pages[at]);

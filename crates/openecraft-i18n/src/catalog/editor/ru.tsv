@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Добавляет новые изделия и обновляет существующие в локальной базе данных изделий
 Adds parts that only exist in the project to the database	Добавляет в базу данных изделия, которые есть только в проекте
 Adds the identifiers used on pages and in device tags	Добавляет идентификаторы, используемые на листах и в обозначениях устройств
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Добавляет запланированные устройства макроса в сегмент; обозначение, которое уже есть в сегменте, пропускается
 Adds the project files and archives of a folder and its subfolders	Добавляет файлы проектов и архивы папки и её вложенных папок
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Добавляет рабочие пространства из файла, экспортированного на этом или другом компьютере; занятое имя получает номер
 Adds up the prices per currency in the total row below the last row of the report	Суммирует цены по валютам в итоговой строке под последней строкой отчёта
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Щёлкните по его месту на генплане
 Click where the air-termination rods go on the roofs in the site plan	Щёлкните на ситуационном плане, где стоят молниеприёмные стержни на крышах
 Click where the earth rods go in the site plan	Щёлкните на ситуационном плане, где находятся вертикальные заземлители
+Click where the macro {} goes	Щёлкните, куда поместить макрос {}
 Click where the middle of a freestanding PV array goes in the site plan	Щёлкните на генплане, где находится середина наземного фотоэлектрического поля
 Click where the middle of a freestanding PV array goes · Esc: stop	Щёлкните, где находится середина наземного фотоэлектрического поля · Esc: стоп
 Click where the reference point is	Щёлкните там, где находится опорная точка
@@ -1383,6 +1385,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Вставить как лист отчёта
 Insert center	Центр вставки
 Insert edited subproject…	Вставить отредактированный подпроект…
+Insert macro	Вставить макрос
 Insert mounting layout page	Вставить лист монтажного плана
 Insert page	Вставить лист
 Insert placeholder…	Вставить заполнитель…
@@ -1694,6 +1697,7 @@ Moves forward	Движется вперёд
 Moves to the top level as page {}	Переходит на верхний уровень как лист {}
 Moves to {} as page {}	Переходит в {} как лист {}
 Moving	Перемещение
+Multi-line	Многолинейная
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Многолинейные силовые символы и проводники для однолинейных символов текущего листа на новом листе
 Multiple copy	Многократное копирование
 Multiple copy…	Многократное копирование…
@@ -2446,6 +2450,8 @@ Report forms	Формы отчётов
 Report name (page heading)	Имя отчёта (заголовок листа)
 Report with all harness wires	Отчёт со всеми проводами жгута
 Representation	Изображение
+Representation {} added to macro {}	Представление {} добавлено в макрос {}
+Representation {} of macro {} replaced	Представление {} макроса {} заменено
 Requester	Инициатор
 Required in the surroundings	Требуется в окружении
 Reservation	Резервирование
@@ -2653,6 +2659,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Выберите проект в списке
 Select a report block.	Выберите блок отчёта.
 Select a request.	Выберите запрос.
+Select a segment in the pre-planning pane	Выберите сегмент на панели предварительного планирования
 Select a segment.	Выберите сегмент.
 Select a wire in the list or in the 3D view.	Выберите провод в списке или в 3D-виде.
 Select all	Выделить все
@@ -2940,6 +2947,7 @@ Table import failed: {}	Ошибка импорта таблицы: {}
 Tablet mode	Режим планшета
 Tag field	Поле обозначения
 Tag placed by hand	Обозначение размещено вручную
+Take multi-line from the open page	Взять многолинейную с открытой страницы
 Take off all plastic covers	Снять все пластиковые крышки
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Снять пластиковые крышки всех полей сеток полей каждого шкафа: видны рамы, рейки и проводка за ними; повторно, чтобы установить все
 Take out a subproject	Вынести подпроект
@@ -2951,8 +2959,11 @@ Take over cut lengths	Принять длины отрезков
 Take over selected ({})	Перенести выбранные ({})
 Take over {} changes	Принять изменения ({})
 Take page out of its option	Исключить лист из опции
+Take pre-planning from the selected segment	Взять предварительное планирование из выбранного сегмента
 Take selection out of its option	Исключить выделенное из опции
+Take single-line from the open page	Взять однолинейную с открытой страницы
 Take the acceptance back	Отменить принятие
+Take the panel layout from the open mounting layout	Взять компоновку шкафа с открытого монтажного плана
 Take the room out of the building; it stays where it stands	Вывести помещение из здания; оно остаётся на своём месте
 Taken into the drawing: drawn faded	Перенесено в чертёж: отображается бледно
 Takes over the layers of a settings scheme, e.g. exported from another project	Принимает слои из схемы настроек, например экспортированной из другого проекта
@@ -3186,6 +3197,7 @@ The second fault is checked at the line-to-earth voltage	Двойное замы
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Выбранное устройство выделяется на всех страницах: катушка со всеми её контактами, остальные функции устройства
 The selected devices side by side on the selected rail, from its left end	Выбранные устройства рядом друг с другом на выбранной рейке, начиная с её левого конца
 The selected symbol as DXF drawing	Выбранный символ как чертёж DXF
+The selection, or the whole page when nothing is selected	Выделение или вся страница, если ничего не выделено
 The service answered with an error ({}): {}	Служба ответила ошибкой ({}): {}
 The service answered with an error: {}	Служба ответила ошибкой: {}
 The service cannot be reached: {}	Служба недоступна: {}

@@ -181,6 +181,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	新しい部品を追加し、ローカル部品データベースの既存の部品を更新します
 Adds parts that only exist in the project to the database	プロジェクトにのみ存在する部品をデータベースに追加します
 Adds the identifiers used on pages and in device tags	ページとデバイスタグで使用されている識別子を追加します
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	マクロの計画デバイスをセグメントに追加します。セグメントに既にある識別子は省略されます
 Adds the project files and archives of a folder and its subfolders	フォルダーとそのサブフォルダーのプロジェクトファイルとアーカイブを追加します
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	このコンピューターまたは別のコンピューターでエクスポートしたファイルのワークスペースを追加します。使用中の名前には番号が付きます
 Adds up the prices per currency in the total row below the last row of the report	レポートの最終行の下の合計行に通貨ごとの価格の合計を表示します
@@ -531,6 +532,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	配置図でその位置をクリックします
 Click where the air-termination rods go on the roofs in the site plan	配置図で屋根の上の突針の位置をクリックします
 Click where the earth rods go in the site plan	配置図で接地棒の位置をクリックします
+Click where the macro {} goes	マクロ {} を配置する場所をクリックします
 Click where the middle of a freestanding PV array goes in the site plan	配置図で野立てPVアレイの中心の位置をクリックします
 Click where the middle of a freestanding PV array goes · Esc: stop	野立てPVアレイの中心の位置をクリック · Esc：終了
 Click where the reference point is	基準点の位置をクリックします
@@ -1350,6 +1352,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	レポートページとして挿入
 Insert center	挿入センター
 Insert edited subproject…	編集済みのサブプロジェクトを挿入…
+Insert macro	マクロを挿入
 Insert mounting layout page	取付図ページを挿入
 Insert page	ページを挿入
 Insert placeholder…	プレースホルダーを挿入…
@@ -1651,6 +1654,7 @@ Moves forward	前進中
 Moves to the top level as page {}	最上位レベルのページ {} になります
 Moves to {} as page {}	{} のページ {} になります
 Moving	移動
+Multi-line	多線
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	現在のページの単線シンボルに対する複線の動力シンボルと導体 (新しいページに作成)
 Multiple copy	複数コピー
 Multiple copy…	複数コピー…
@@ -2372,6 +2376,8 @@ Report forms	レポートフォーム
 Report name (page heading)	レポート名 (ページ見出し)
 Report with all harness wires	すべてのハーネス電線を含むレポート
 Representation	表示
+Representation {} added to macro {}	表現 {} をマクロ {} に追加しました
+Representation {} of macro {} replaced	マクロ {1} の表現 {0} を置き換えました
 Requester	依頼者
 Required in the surroundings	周囲に必要
 Reservation	予約領域
@@ -2575,6 +2581,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	一覧からプロジェクトを選択してください
 Select a report block.	レポートブロックを選択してください。
 Select a request.	依頼を選択してください。
+Select a segment in the pre-planning pane	事前計画ペインでセグメントを選択してください
 Select a segment.	セグメントを選択してください。
 Select a wire in the list or in the 3D view.	リストまたは 3D ビューで電線を選択してください。
 Select all	すべて選択
@@ -2852,6 +2859,7 @@ Table import failed: {}	表のインポートに失敗しました: {}
 Tablet mode	タブレットモード
 Tag field	タグフィールド
 Tag placed by hand	手動で配置したタグ
+Take multi-line from the open page	開いているページから多線を取得
 Take off all plastic covers	すべての樹脂カバーを取り外す
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	すべての筐体のフィールドグリッドの全パネルの樹脂カバーを外します。フレーム、レール、その奥の配線が見えます。もう一度押すとすべて取り付けます
 Take out a subproject	サブプロジェクトを切り出し
@@ -2863,8 +2871,11 @@ Take over cut lengths	切断長を反映
 Take over selected ({})	選択した項目を反映 ({})
 Take over {} changes	{} 件の変更を反映
 Take page out of its option	ページをオプションから外す
+Take pre-planning from the selected segment	選択したセグメントから事前計画を取得
 Take selection out of its option	選択内容をオプションから外す
+Take single-line from the open page	開いているページから単線を取得
 Take the acceptance back	承認を取り消す
+Take the panel layout from the open mounting layout	開いている取付レイアウトから盤レイアウトを取得
 Take the room out of the building; it stays where it stands	部屋を建物から外します。位置はそのままです
 Taken into the drawing: drawn faded	図面に反映済み: 薄く表示
 Takes over the layers of a settings scheme, e.g. exported from another project	設定スキームのレイヤーを取り込みます (例: 別のプロジェクトからエクスポートしたもの)
@@ -3086,6 +3097,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	二重地絡は対地電圧でチェックされます
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	選択したデバイスをすべてのページで強調表示します: コイルとそのすべての接点、デバイスのその他の機能
 The selected devices side by side on the selected rail, from its left end	選択したデバイスを、選択したレール上に左端から並べて配置します
+The selection, or the whole page when nothing is selected	選択範囲。何も選択されていないときはページ全体
 The service answered with an error ({}): {}	サービスがエラーを返しました ({}): {}
 The service answered with an error: {}	サービスがエラーを返しました: {}
 The service cannot be reached: {}	サービスに接続できません: {}

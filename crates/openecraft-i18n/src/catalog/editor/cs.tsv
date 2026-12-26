@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Přidá nové artikly a aktualizuje existující v místní databázi artiklů
 Adds parts that only exist in the project to the database	Přidá do databáze artikly, které existují jen v projektu
 Adds the identifiers used on pages and in device tags	Přidá identifikátory použité na stránkách a v označeních přístrojů
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Přidá do segmentu plánovaná zařízení makra; označení, které segment už má, se vynechá
 Adds the project files and archives of a folder and its subfolders	Přidá projektové soubory a archivy složky a jejích podsložek
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Přidá pracovní prostory ze souboru exportovaného na tomto nebo jiném počítači; použitý název dostane číslo
 Adds up the prices per currency in the total row below the last row of the report	Sečte ceny podle měny v řádku součtu pod posledním řádkem sestavy
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Klikněte na jeho místo v situačním plánu
 Click where the air-termination rods go on the roofs in the site plan	Klikněte v situačním plánu, kde stojí jímací tyče na střechách
 Click where the earth rods go in the site plan	Klikněte v situačním plánu, kde jsou tyčové zemniče
+Click where the macro {} goes	Klikněte, kam patří makro {}
 Click where the middle of a freestanding PV array goes in the site plan	Klikněte v situačním plánu, kde je střed pozemního FV pole
 Click where the middle of a freestanding PV array goes · Esc: stop	Klikněte, kde je střed pozemního FV pole · Esc: konec
 Click where the reference point is	Klikněte tam, kde leží referenční bod
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Vložit jako stránku výkazu
 Insert center	Centrum vkládání
 Insert edited subproject…	Vložit upravený podprojekt…
+Insert macro	Vložit makro
 Insert mounting layout page	Vložit stránku montážního plánu
 Insert page	Vložit stránku
 Insert placeholder…	Vložit zástupný symbol…
@@ -1695,6 +1698,7 @@ Moves forward	Pohybuje se vpřed
 Moves to the top level as page {}	Přejde na nejvyšší úroveň jako stránka {}
 Moves to {} as page {}	Přejde do {} jako stránka {}
 Moving	Přesouvání
+Multi-line	Vícepólové
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Vícepólové silové symboly a vodiče pro jednopólové symboly aktuální stránky na nové stránce
 Multiple copy	Vícenásobná kopie
 Multiple copy…	Vícenásobná kopie…
@@ -2447,6 +2451,8 @@ Report forms	Formuláře výkazů
 Report name (page heading)	Název výkazu (nadpis stránky)
 Report with all harness wires	Výkaz se všemi vodiči kabelového svazku
 Representation	Zobrazení
+Representation {} added to macro {}	Reprezentace {} přidána do makra {}
+Representation {} of macro {} replaced	Reprezentace {} makra {} nahrazena
 Requester	Žadatel
 Required in the surroundings	Požadováno v okolí
 Reservation	Rezervace
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Vyberte projekt v seznamu
 Select a report block.	Vyberte blok výkazů.
 Select a request.	Vyberte požadavek.
+Select a segment in the pre-planning pane	Vyberte segment v panelu předběžného plánování
 Select a segment.	Vyberte segment.
 Select a wire in the list or in the 3D view.	Vyberte vodič v seznamu nebo ve 3D pohledu.
 Select all	Vybrat vše
@@ -2941,6 +2948,7 @@ Table import failed: {}	Import tabulky se nezdařil: {}
 Tablet mode	Režim tabletu
 Tag field	Pole označení
 Tag placed by hand	Označení umístěno ručně
+Take multi-line from the open page	Převzít vícepólové z otevřené stránky
 Take off all plastic covers	Sejmout všechny plastové kryty
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Sejmout plastové kryty všech polí rastrů polí každé skříně: jsou vidět rámy, lišty a zapojení za nimi; znovu pro nasazení všech
 Take out a subproject	Vyčlenit podprojekt
@@ -2952,8 +2960,11 @@ Take over cut lengths	Převzít délky řezu
 Take over selected ({})	Převzít vybrané ({})
 Take over {} changes	Převzít změny ({})
 Take page out of its option	Vyjmout stránku z její volby
+Take pre-planning from the selected segment	Převzít předběžné plánování z vybraného segmentu
 Take selection out of its option	Vyjmout výběr z jeho volby
+Take single-line from the open page	Převzít jednopólové z otevřené stránky
 Take the acceptance back	Vrátit přijetí zpět
+Take the panel layout from the open mounting layout	Převzít rozvržení rozvaděče z otevřeného montážního plánu
 Take the room out of the building; it stays where it stands	Vyjmout místnost z budovy; zůstane, kde stojí
 Taken into the drawing: drawn faded	Převzato do výkresu: zobrazeno vybledle
 Takes over the layers of a settings scheme, e.g. exported from another project	Převezme vrstvy ze schématu nastavení, např. exportovaného z jiného projektu
@@ -3187,6 +3198,7 @@ The second fault is checked at the line-to-earth voltage	Druhá porucha se kontr
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Vybraný přístroj se zvýrazní na všech stránkách: cívka se všemi svými kontakty, ostatní funkce přístroje
 The selected devices side by side on the selected rail, from its left end	Vybrané přístroje vedle sebe na vybrané liště, od jejího levého konce
 The selected symbol as DXF drawing	Vybraný symbol jako výkres DXF
+The selection, or the whole page when nothing is selected	Výběr, nebo celá stránka, když není nic vybráno
 The service answered with an error ({}): {}	Služba odpověděla chybou ({}): {}
 The service answered with an error: {}	Služba odpověděla chybou: {}
 The service cannot be reached: {}	Služba není dostupná: {}

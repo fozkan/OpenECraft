@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Додає нові вироби та оновлює наявні в локальній базі даних виробів
 Adds parts that only exist in the project to the database	Додає до бази даних вироби, які є лише в проєкті
 Adds the identifiers used on pages and in device tags	Додає позначення, використані на сторінках і в позначеннях пристроїв
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Додає заплановані пристрої макросу до сегмента; позначення, яке вже є в сегменті, пропускається
 Adds the project files and archives of a folder and its subfolders	Додає файли й архіви проєктів із папки та її вкладених папок
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Додає робочі простори з файлу, експортованого на цьому чи іншому комп'ютері; зайнята назва отримує номер
 Adds up the prices per currency in the total row below the last row of the report	Підсумовує ціни за валютами в рядку підсумку під останнім рядком звіту
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Клацніть на його місці на генплані
 Click where the air-termination rods go on the roofs in the site plan	Клацніть на ситуаційному плані, де стоять блискавкоприймальні стрижні на дахах
 Click where the earth rods go in the site plan	Клацніть на ситуаційному плані, де розташовано вертикальні заземлювачі
+Click where the macro {} goes	Клацніть, куди помістити макрос {}
 Click where the middle of a freestanding PV array goes in the site plan	Клацніть на генплані, де розташована середина наземного фотоелектричного поля
 Click where the middle of a freestanding PV array goes · Esc: stop	Клацніть, де розташована середина наземного фотоелектричного поля · Esc: стоп
 Click where the reference point is	Клацніть там, де розташована опорна точка
@@ -1383,6 +1385,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Вставити як сторінку звіту
 Insert center	Центр вставлення
 Insert edited subproject…	Вставити відредагований підпроєкт…
+Insert macro	Вставити макрос
 Insert mounting layout page	Вставити сторінку плану монтажу
 Insert page	Вставити сторінку
 Insert placeholder…	Вставити заповнювач…
@@ -1694,6 +1697,7 @@ Moves forward	Рухається вперед
 Moves to the top level as page {}	Переходить на верхній рівень як сторінка {}
 Moves to {} as page {}	Переходить до {} як сторінка {}
 Moving	Переміщення
+Multi-line	Багатолінійна
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Багатолінійні силові символи та провідники для однолінійних символів поточної сторінки на новій сторінці
 Multiple copy	Багаторазове копіювання
 Multiple copy…	Багаторазове копіювання…
@@ -2446,6 +2450,8 @@ Report forms	Форми звітів
 Report name (page heading)	Назва звіту (заголовок сторінки)
 Report with all harness wires	Звіт з усіма проводами джгута
 Representation	Зображення
+Representation {} added to macro {}	Подання {} додано до макросу {}
+Representation {} of macro {} replaced	Подання {} макросу {} замінено
 Requester	Ініціатор
 Required in the surroundings	Потрібно в навколишній зоні
 Reservation	Резервування
@@ -2653,6 +2659,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Виберіть проєкт у списку
 Select a report block.	Виберіть блок звітів.
 Select a request.	Виберіть запит.
+Select a segment in the pre-planning pane	Виберіть сегмент на панелі попереднього планування
 Select a segment.	Виберіть сегмент.
 Select a wire in the list or in the 3D view.	Виберіть провід у списку або в 3D-вигляді.
 Select all	Вибрати все
@@ -2940,6 +2947,7 @@ Table import failed: {}	Помилка імпорту таблиці: {}
 Tablet mode	Режим планшета
 Tag field	Поле позначення
 Tag placed by hand	Позначення розміщено вручну
+Take multi-line from the open page	Взяти багатолінійну з відкритої сторінки
 Take off all plastic covers	Зняти всі пластикові кришки
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Зняти пластикові кришки всіх полів сіток полів кожної шафи: видно рами, рейки та проводку за ними; повторно, щоб встановити всі
 Take out a subproject	Винести підпроєкт
@@ -2951,8 +2959,11 @@ Take over cut lengths	Перенести довжини відрізання
 Take over selected ({})	Перенести вибрані ({})
 Take over {} changes	Перенести зміни ({})
 Take page out of its option	Вилучити сторінку з її опції
+Take pre-planning from the selected segment	Взяти попереднє планування з вибраного сегмента
 Take selection out of its option	Вилучити вибране з його опції
+Take single-line from the open page	Взяти однолінійну з відкритої сторінки
 Take the acceptance back	Скасувати прийняття
+Take the panel layout from the open mounting layout	Взяти компонування шафи з відкритого монтажного плану
 Take the room out of the building; it stays where it stands	Вивести приміщення з будівлі; воно залишається на своєму місці
 Taken into the drawing: drawn faded	Перенесено в креслення: відображається блідо
 Takes over the layers of a settings scheme, e.g. exported from another project	Переймає шари зі схеми параметрів, напр. експортованої з іншого проєкту
@@ -3186,6 +3197,7 @@ The second fault is checked at the line-to-earth voltage	Подвійне зам
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Вибраний пристрій виділяється на всіх сторінках: котушка з усіма її контактами, інші функції пристрою
 The selected devices side by side on the selected rail, from its left end	Вибрані пристрої поруч один з одним на вибраній рейці, від її лівого кінця
 The selected symbol as DXF drawing	Вибраний символ як креслення DXF
+The selection, or the whole page when nothing is selected	Виділення або вся сторінка, якщо нічого не виділено
 The service answered with an error ({}): {}	Служба відповіла помилкою ({}): {}
 The service answered with an error: {}	Служба відповіла помилкою: {}
 The service cannot be reached: {}	Служба недоступна: {}

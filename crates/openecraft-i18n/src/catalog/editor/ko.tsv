@@ -181,6 +181,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	새 부품을 추가하고 로컬 부품 데이터베이스의 기존 부품을 업데이트합니다
 Adds parts that only exist in the project to the database	프로젝트에만 있는 부품을 데이터베이스에 추가합니다
 Adds the identifiers used on pages and in device tags	페이지와 장치 태그에 사용된 식별자를 추가합니다
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	매크로의 계획된 장치를 세그먼트에 추가합니다. 세그먼트에 이미 있는 식별자는 생략됩니다
 Adds the project files and archives of a folder and its subfolders	폴더 및 하위 폴더의 프로젝트 파일과 아카이브를 추가합니다
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	이 컴퓨터나 다른 컴퓨터에서 내보낸 파일의 작업 공간을 추가합니다. 사용 중인 이름에는 번호가 붙습니다
 Adds up the prices per currency in the total row below the last row of the report	보고서 마지막 행 아래의 합계 행에 통화별로 가격을 합산합니다
@@ -529,6 +530,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	배치도에서 해당 위치를 클릭하십시오
 Click where the air-termination rods go on the roofs in the site plan	배치도에서 지붕 위 피뢰침 위치를 클릭합니다
 Click where the earth rods go in the site plan	배치도에서 접지봉 위치를 클릭합니다
+Click where the macro {} goes	매크로 {}을(를) 놓을 위치를 클릭하십시오
 Click where the middle of a freestanding PV array goes in the site plan	배치도에서 지상형 태양광 어레이의 중심이 놓일 위치를 클릭하십시오
 Click where the middle of a freestanding PV array goes · Esc: stop	지상형 태양광 어레이의 중심이 놓일 위치를 클릭 · Esc: 종료
 Click where the reference point is	기준점이 있는 곳을 클릭하십시오
@@ -1348,6 +1350,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	보고서 페이지로 삽입
 Insert center	삽입 센터
 Insert edited subproject…	편집된 하위 프로젝트 삽입…
+Insert macro	매크로 삽입
 Insert mounting layout page	장착 레이아웃 페이지 삽입
 Insert page	페이지 삽입
 Insert placeholder…	자리 표시자 삽입…
@@ -1649,6 +1652,7 @@ Moves forward	전진 중
 Moves to the top level as page {}	최상위 수준의 페이지 {}(으)로 이동합니다
 Moves to {} as page {}	{}의 페이지 {}(으)로 이동합니다
 Moving	이동
+Multi-line	다선
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	현재 페이지의 단선 심볼에 대한 복선 전력 심볼과 도체(새 페이지에 생성)
 Multiple copy	다중 복사
 Multiple copy…	다중 복사…
@@ -2369,6 +2373,8 @@ Report forms	보고서 양식
 Report name (page heading)	보고서 이름(페이지 제목)
 Report with all harness wires	모든 하네스 전선이 포함된 보고서
 Representation	표시
+Representation {} added to macro {}	표현 {}이(가) 매크로 {}에 추가됨
+Representation {} of macro {} replaced	매크로 {1}의 표현 {0}을(를) 교체했습니다
 Requester	요청자
 Required in the surroundings	주변의 필요값
 Reservation	예약
@@ -2572,6 +2578,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	목록에서 프로젝트를 선택하세요
 Select a report block.	보고서 블록을 선택하세요.
 Select a request.	요청을 선택하세요.
+Select a segment in the pre-planning pane	사전 계획 창에서 세그먼트를 선택하십시오
 Select a segment.	세그먼트를 선택하세요.
 Select a wire in the list or in the 3D view.	목록이나 3D 보기에서 전선을 선택하세요.
 Select all	모두 선택
@@ -2849,6 +2856,7 @@ Table import failed: {}	표 가져오기 실패: {}
 Tablet mode	태블릿 모드
 Tag field	태그 필드
 Tag placed by hand	수동으로 배치된 태그
+Take multi-line from the open page	열린 페이지에서 다선 가져오기
 Take off all plastic covers	모든 플라스틱 커버 분리
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	모든 외함의 필드 그리드에 있는 모든 패널의 플라스틱 커버를 분리합니다. 프레임, 레일과 그 뒤의 배선이 보입니다. 다시 누르면 모두 장착합니다
 Take out a subproject	하위 프로젝트 반출
@@ -2860,8 +2868,11 @@ Take over cut lengths	절단 길이 적용
 Take over selected ({})	선택 항목 가져오기({})
 Take over {} changes	변경 내용 {}개 적용
 Take page out of its option	페이지를 옵션에서 제외
+Take pre-planning from the selected segment	선택한 세그먼트에서 사전 계획 가져오기
 Take selection out of its option	선택 항목을 옵션에서 제외
+Take single-line from the open page	열린 페이지에서 단선 가져오기
 Take the acceptance back	승인 취소
+Take the panel layout from the open mounting layout	열린 설치 레이아웃에서 패널 레이아웃 가져오기
 Take the room out of the building; it stays where it stands	방을 건물에서 제외합니다. 위치는 그대로입니다
 Taken into the drawing: drawn faded	도면에 반영됨: 흐리게 표시
 Takes over the layers of a settings scheme, e.g. exported from another project	설정 스키마의 레이어를 가져옵니다(예: 다른 프로젝트에서 내보낸 스키마)
@@ -3083,6 +3094,7 @@ The rooms with the illuminance and uniformity asked for and reached; a click sho
 The second fault is checked at the line-to-earth voltage	이중 고장은 대지 전압으로 검사됩니다
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	선택한 장치를 모든 페이지에서 강조 표시합니다: 코일과 모든 접점, 장치의 다른 기능
 The selected devices side by side on the selected rail, from its left end	선택한 장치를 선택한 레일의 왼쪽 끝부터 나란히 배치
+The selection, or the whole page when nothing is selected	선택 항목, 아무것도 선택하지 않으면 페이지 전체
 The service answered with an error ({}): {}	서비스가 오류로 응답했습니다({}): {}
 The service answered with an error: {}	서비스가 오류로 응답했습니다: {}
 The service cannot be reached: {}	서비스에 연결할 수 없습니다: {}

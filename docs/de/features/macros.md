@@ -36,6 +36,22 @@ Makros; der Befehl `update_macro` (Makro- oder Bibliotheks-JSON, `name`) und
 den geänderten Seiten (`pages`). Jede Platzierung behält ihre Betriebsmittelkennzeichen und
 Platzhalterwerte.
 
+**Das Fenster Makros** (*Ansicht › Fenster › Stammdaten › Makros*) enthält die
+Makrobibliothek. **Filter …** findet Makros nach Namen; der Baum gruppiert sie nach ihrer
+Kategorie, ein Ordner je Ebene (`Motors / Star-delta`), Makros ohne Kategorie unter
+**(keine Kategorie)**. **Auswahl als Makro speichern…** und **Seite als Makro
+speichern…** speichern aus der offenen Seite, **Bibliothek** exportiert die Bibliothek
+als JSON und importiert Makros, und **Makrokästen (n)** listet die Makrokästen des
+Projekts mit ihrem Zustand (aktuell, in der Bibliothek geändert, nicht in der
+Bibliothek) und Schaltflächen, um einen zu zeigen, zu aktualisieren, zurückzuspeichern
+oder zu entfernen. Die Karte des gewählten Makros bearbeitet seine **Kategorie**,
+Beschreibung und, bei einem Seitenmakro, **Seitenbeschreibung**; **Variante** wählt die
+gezeigte und eingefügte Variante (**Variante löschen** entfernt eine andere als die
+erste). **Wertesätze** benennt Sätze von Platzhalterwerten, und **Einfügen mit** setzt
+einen ein. **➕ Einfügen (in die Seite klicken)** platziert ein Fenstermakro mit der Maus,
+**➕ Als neue Seite einfügen** fügt ein Seitenmakro nach der offenen Seite ein, und
+**Makro löschen** entfernt das Makro aus der Bibliothek.
+
 **3D-Makros** des Aufbauplans: eine aus einem 3D-Makro eingefügte Baugruppe merkt sich
 das Makro. Wird ein 3D-Makro unter seinem Namen erneut gespeichert (*Als 3D-Makro
 speichern…*) oder durch *Bibliothek abgleichen*
@@ -64,6 +80,9 @@ Vorplanungssegment fügt es seine geplanten Betriebsmittel hinzu
 (`insert_macro --segment`), auf jeder anderen Seite seine mehrpoligen Elemente.
 `set_macro_representation` fügt eine Art aus Elementen einer Seite, Elementen eines
 Montageplans oder den geplanten Betriebsmitteln eines Segments hinzu.
+Ein Seitenmakro mit einer einpoligen Zeichnung wird eine Seite **Übersicht**, wenn es
+nach einer Übersichtsseite eingefügt wird oder einpolig seine eigene Art ist; nach jeder
+anderen Seite fügt es eine Schaltplanseite mit seinen mehrpoligen Elementen ein.
 
 Im Fenster **Makros** nennt die Karte eines Makros seine **Darstellungsarten**.
 **Mehrpolig aus der offenen Seite übernehmen** (auf einer Übersichtsseite einpolig, auf

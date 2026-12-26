@@ -35,6 +35,22 @@ de esa macro sola; el comando `update_macro` (JSON de macro o de biblioteca, `na
 las páginas modificadas (`pages`). Cada colocación conserva sus identificadores y los
 valores de sus marcadores de posición.
 
+**El panel Macros** (*Ver › Paneles › Datos maestros › Macros*) contiene la biblioteca
+de macros. **Filtro…** busca macros por su nombre; el árbol las agrupa por categoría, una
+carpeta por nivel (`Motors / Star-delta`), las macros sin categoría bajo **(sin
+categoría)**. **Guardar selección como macro…** y **Guardar página como macro…** guardan
+desde la página abierta, **Biblioteca** exporta la biblioteca como JSON e importa macros,
+y **Cajas de macro (n)** lista las cajas de macro del proyecto con su estado (actual,
+modificada en la biblioteca, no está en la biblioteca) y botones para mostrar,
+actualizar, guardar de vuelta o quitar una. La tarjeta de la macro seleccionada edita su
+**Categoría**, su descripción y, en una macro de página, su **Descripción de la
+página**; **Variante** elige la variante mostrada e insertada (**Eliminar variante**
+quita una distinta de la primera). **Conjuntos de valores** nombra conjuntos de valores
+de marcadores de posición e **Insertar con** aplica uno. **➕ Insertar (clic en la
+página)** coloca una macro de ventana con el ratón, **➕ Insertar como página nueva**
+inserta una macro de página después de la página abierta, y **Eliminar macro** quita la
+macro de la biblioteca.
+
 **Macros 3D** de la disposición del armario: un conjunto insertado a partir de una macro
 3D la recuerda. Guardar de nuevo una macro 3D con su nombre (*Guardar como macro 3D…*) o un *Sincronizar biblioteca* que la cambia
 (*Actualizar las macros 3D colocadas*) da a cada uno de sus conjuntos los nuevos
@@ -62,6 +78,10 @@ planificados (`insert_macro --segment`), en cualquier otra página sus elementos
 multifilares. `set_macro_representation` añade un tipo a partir de elementos de una
 página, elementos de una distribución de montaje o los equipos planificados de un
 segmento.
+Una macro de página con un dibujo unifilar se convierte en una página **Vista
+general** cuando se inserta después de una página de vista general, o cuando unifilar es
+su propio tipo; después de cualquier otra página inserta una página de esquema con sus
+elementos multifilares.
 
 En el panel **Macros** la tarjeta de una macro muestra sus **Tipos de representación**.
 **Tomar multifilar de la página abierta** (en una página de vista general unifilar, en

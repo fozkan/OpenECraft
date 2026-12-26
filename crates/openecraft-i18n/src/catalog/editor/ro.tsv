@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Adaugă articole noi și le actualizează pe cele existente în baza de date locală de articole
 Adds parts that only exist in the project to the database	Adaugă în baza de date articolele care există doar în proiect
 Adds the identifiers used on pages and in device tags	Adaugă identificatorii utilizați pe pagini și în identificatorii de dispozitiv
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Adaugă dispozitivele planificate ale macroului în segment; o etichetă pe care segmentul o are deja este omisă
 Adds the project files and archives of a folder and its subfolders	Adaugă fișierele de proiect și arhivele unui folder și ale subfolderelor sale
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adaugă spațiile de lucru dintr-un fișier exportat pe acest calculator sau pe altul; un nume folosit primește un număr
 Adds up the prices per currency in the total row below the last row of the report	Adună prețurile pe monedă în rândul de total de sub ultimul rând al raportului
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Faceți clic pe locul lui în planul de situație
 Click where the air-termination rods go on the roofs in the site plan	Faceți clic în planul de situație unde stau tijele de captare pe acoperișuri
 Click where the earth rods go in the site plan	Faceți clic în planul de situație unde se află electrozii verticali
+Click where the macro {} goes	Faceți clic unde trebuie să fie macroul {}
 Click where the middle of a freestanding PV array goes in the site plan	Faceți clic în planul de situație unde vine mijlocul unui câmp PV la sol
 Click where the middle of a freestanding PV array goes · Esc: stop	Faceți clic unde vine mijlocul unui câmp PV la sol · Esc: oprire
 Click where the reference point is	Faceți clic unde se află punctul de referință
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Inserare ca pagină de raport
 Insert center	Centru de inserare
 Insert edited subproject…	Inserare subproiect editat…
+Insert macro	Inserare macro
 Insert mounting layout page	Inserare pagină de plan de montaj
 Insert page	Inserare pagină
 Insert placeholder…	Inserare substituent…
@@ -1695,6 +1698,7 @@ Moves forward	Se mișcă înainte
 Moves to the top level as page {}	Trece la nivelul superior ca pagina {}
 Moves to {} as page {}	Trece în {} ca pagina {}
 Moving	Mutare
+Multi-line	Multifilar
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Simboluri de putere multifilare și conductoare pentru simbolurile monofilare ale paginii curente, pe o pagină nouă
 Multiple copy	Copiere multiplă
 Multiple copy…	Copiere multiplă…
@@ -2447,6 +2451,8 @@ Report forms	Formulare de raport
 Report name (page heading)	Numele raportului (titlul paginii)
 Report with all harness wires	Raport cu toate conductoarele cablajului
 Representation	Reprezentare
+Representation {} added to macro {}	Reprezentarea {} a fost adăugată la macroul {}
+Representation {} of macro {} replaced	Reprezentarea {} a macroului {} a fost înlocuită
 Requester	Solicitant
 Required in the surroundings	Necesar în zona înconjurătoare
 Reservation	Rezervare
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Selectați un proiect din listă
 Select a report block.	Selectați un bloc de raport.
 Select a request.	Selectați o cerere.
+Select a segment in the pre-planning pane	Selectați un segment în panoul de preplanificare
 Select a segment.	Selectați un segment.
 Select a wire in the list or in the 3D view.	Selectați un conductor din listă sau din vederea 3D.
 Select all	Selectare totală
@@ -2941,6 +2948,7 @@ Table import failed: {}	Importul tabelului nu a reușit: {}
 Tablet mode	Mod tabletă
 Tag field	Câmp de identificator
 Tag placed by hand	Identificator plasat manual
+Take multi-line from the open page	Preia multifilarul din pagina deschisă
 Take off all plastic covers	Scoate toate capacele din plastic
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Scoate capacele din plastic ale tuturor câmpurilor din grilele de câmpuri ale fiecărei carcase: se văd cadrele, șinele și cablajul din spatele lor; din nou pentru a le monta pe toate
 Take out a subproject	Extragere subproiect
@@ -2952,8 +2960,11 @@ Take over cut lengths	Preluare lungimi de tăiere
 Take over selected ({})	Preluare selecție ({})
 Take over {} changes	Preluare {} modificări
 Take page out of its option	Scoaterea paginii din opțiunea sa
+Take pre-planning from the selected segment	Preia preplanificarea din segmentul selectat
 Take selection out of its option	Scoaterea selecției din opțiunea sa
+Take single-line from the open page	Preia monofilarul din pagina deschisă
 Take the acceptance back	Anulare acceptare
+Take the panel layout from the open mounting layout	Preia aranjamentul dulapului din planul de montaj deschis
 Take the room out of the building; it stays where it stands	Scoateți încăperea din clădire; rămâne unde se află
 Taken into the drawing: drawn faded	Preluat în desen: afișat estompat
 Takes over the layers of a settings scheme, e.g. exported from another project	Preia straturile dintr-o schemă de setări, de ex. exportată din alt proiect
@@ -3186,6 +3197,7 @@ The second fault is checked at the line-to-earth voltage	Al doilea defect este v
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Dispozitivul selectat este evidențiat pe toate paginile: o bobină cu toate contactele sale, celelalte funcții ale dispozitivului
 The selected devices side by side on the selected rail, from its left end	Dispozitivele selectate unul lângă altul pe șina selectată, de la capătul ei stâng
 The selected symbol as DXF drawing	Simbolul selectat ca desen DXF
+The selection, or the whole page when nothing is selected	Selecția sau întreaga pagină când nu este selectat nimic
 The service answered with an error ({}): {}	Serviciul a răspuns cu o eroare ({}): {}
 The service answered with an error: {}	Serviciul a răspuns cu o eroare: {}
 The service cannot be reached: {}	Serviciul nu poate fi accesat: {}

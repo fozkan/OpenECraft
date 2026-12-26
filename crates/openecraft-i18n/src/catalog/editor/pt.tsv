@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Adiciona novas peças e atualiza as existentes no banco de dados de peças local
 Adds parts that only exist in the project to the database	Adiciona ao banco de dados as peças que existem apenas no projeto
 Adds the identifiers used on pages and in device tags	Adiciona os identificadores usados nas páginas e nos identificadores de dispositivo
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Adiciona os dispositivos planejados da macro ao segmento; uma identificação que o segmento já tem é omitida
 Adds the project files and archives of a folder and its subfolders	Adiciona os arquivos de projeto e arquivos compactados de uma pasta e de suas subpastas
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adiciona os espaços de trabalho de um arquivo exportado neste ou em outro computador; um nome em uso recebe um número
 Adds up the prices per currency in the total row below the last row of the report	Soma os preços por moeda na linha de total abaixo da última linha do relatório
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Clique na sua posição na planta de situação
 Click where the air-termination rods go on the roofs in the site plan	Clique na planta de situação onde vão os captores tipo haste nos telhados
 Click where the earth rods go in the site plan	Clique na planta de situação onde vão as hastes de aterramento
+Click where the macro {} goes	Clique onde a macro {} deve ficar
 Click where the middle of a freestanding PV array goes in the site plan	Clique na planta de situação onde fica o centro de um arranjo FV no solo
 Click where the middle of a freestanding PV array goes · Esc: stop	Clique onde fica o centro de um arranjo FV no solo · Esc: parar
 Click where the reference point is	Clique onde está o ponto de referência
@@ -1384,6 +1386,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Inserir como página de relatório
 Insert center	Central de inserção
 Insert edited subproject…	Inserir subprojeto editado…
+Insert macro	Inserir macro
 Insert mounting layout page	Inserir página de layout de montagem
 Insert page	Inserir página
 Insert placeholder…	Inserir espaço reservado…
@@ -1695,6 +1698,7 @@ Moves forward	Avança
 Moves to the top level as page {}	Vai para o nível superior como página {}
 Moves to {} as page {}	Vai para {} como página {}
 Moving	Mover
+Multi-line	Multifilar
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Símbolos de potência multifilares e condutores para os símbolos unifilares da página atual, em uma nova página
 Multiple copy	Cópia múltipla
 Multiple copy…	Cópia múltipla…
@@ -2447,6 +2451,8 @@ Report forms	Formulários de relatório
 Report name (page heading)	Nome do relatório (título da página)
 Report with all harness wires	Relatório com todos os fios do chicote
 Representation	Representação
+Representation {} added to macro {}	Representação {} adicionada à macro {}
+Representation {} of macro {} replaced	Representação {} da macro {} substituída
 Requester	Solicitante
 Required in the surroundings	Exigido no entorno
 Reservation	Reserva
@@ -2654,6 +2660,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Selecione um projeto na lista
 Select a report block.	Selecione um bloco de relatório.
 Select a request.	Selecione uma solicitação.
+Select a segment in the pre-planning pane	Selecione um segmento no painel de pré-planejamento
 Select a segment.	Selecione um segmento.
 Select a wire in the list or in the 3D view.	Selecione um fio na lista ou na vista 3D.
 Select all	Selecionar tudo
@@ -2941,6 +2948,7 @@ Table import failed: {}	Falha na importação da tabela: {}
 Tablet mode	Modo tablet
 Tag field	Campo de identificador
 Tag placed by hand	Identificador posicionado manualmente
+Take multi-line from the open page	Usar multifilar da página aberta
 Take off all plastic covers	Retirar todas as tampas plásticas
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Retirar as tampas plásticas de todos os campos das grades de campos de cada invólucro: os quadros, os trilhos e a fiação atrás deles ficam visíveis; de novo para colocar todas
 Take out a subproject	Retirar um subprojeto
@@ -2952,8 +2960,11 @@ Take over cut lengths	Adotar comprimentos de corte
 Take over selected ({})	Aplicar selecionados ({})
 Take over {} changes	Adotar {} alterações
 Take page out of its option	Retirar a página de sua opção
+Take pre-planning from the selected segment	Usar pré-planejamento do segmento selecionado
 Take selection out of its option	Retirar a seleção de sua opção
+Take single-line from the open page	Usar unifilar da página aberta
 Take the acceptance back	Desfazer a aceitação
+Take the panel layout from the open mounting layout	Usar o layout do painel do leiaute de montagem aberto
 Take the room out of the building; it stays where it stands	Retirar a sala do edifício; ela fica onde está
 Taken into the drawing: drawn faded	Aplicado no desenho: exibido esmaecido
 Takes over the layers of a settings scheme, e.g. exported from another project	Adota as camadas de um esquema de configurações, por exemplo, exportado de outro projeto
@@ -3187,6 +3198,7 @@ The second fault is checked at the line-to-earth voltage	A segunda falta é veri
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	O dispositivo selecionado é destacado em todas as páginas: uma bobina com todos os seus contatos, as demais funções do dispositivo
 The selected devices side by side on the selected rail, from its left end	Os dispositivos selecionados lado a lado no trilho selecionado, a partir de sua extremidade esquerda
 The selected symbol as DXF drawing	O símbolo selecionado como desenho DXF
+The selection, or the whole page when nothing is selected	A seleção, ou a página inteira quando nada está selecionado
 The service answered with an error ({}): {}	O serviço respondeu com um erro ({}): {}
 The service answered with an error: {}	O serviço respondeu com um erro: {}
 The service cannot be reached: {}	Não é possível acessar o serviço: {}

@@ -183,6 +183,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Dodaje nowe artykuły i aktualizuje istniejące w lokalnej bazie danych artykułów
 Adds parts that only exist in the project to the database	Dodaje do bazy danych artykuły, które istnieją tylko w projekcie
 Adds the identifiers used on pages and in device tags	Dodaje identyfikatory używane na stronach i w oznaczeniach urządzeń
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Dodaje do segmentu planowane urządzenia makra; oznaczenie, które segment już ma, jest pomijane
 Adds the project files and archives of a folder and its subfolders	Dodaje pliki projektów i archiwa z folderu i jego podfolderów
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Dodaje obszary robocze z pliku wyeksportowanego na tym lub innym komputerze; zajęta nazwa otrzymuje numer
 Adds up the prices per currency in the total row below the last row of the report	Sumuje ceny według waluty w wierszu sumy pod ostatnim wierszem raportu
@@ -543,6 +544,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Kliknij jego miejsce na planie sytuacyjnym
 Click where the air-termination rods go on the roofs in the site plan	Kliknij na planie sytuacyjnym, gdzie stoją iglice odgromowe na dachach
 Click where the earth rods go in the site plan	Kliknij na planie sytuacyjnym, gdzie są uziomy pionowe
+Click where the macro {} goes	Kliknij, gdzie ma się znaleźć makro {}
 Click where the middle of a freestanding PV array goes in the site plan	Kliknij na planie sytuacyjnym, gdzie ma być środek naziemnego pola PV
 Click where the middle of a freestanding PV array goes · Esc: stop	Kliknij, gdzie ma być środek naziemnego pola PV · Esc: zakończ
 Click where the reference point is	Kliknij w miejscu punktu odniesienia
@@ -1385,6 +1387,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Wstaw jako stronę raportu
 Insert center	Centrum wstawiania
 Insert edited subproject…	Wstaw edytowany podprojekt…
+Insert macro	Wstaw makro
 Insert mounting layout page	Wstaw stronę planu montażu
 Insert page	Wstaw stronę
 Insert placeholder…	Wstaw symbol zastępczy…
@@ -1696,6 +1699,7 @@ Moves forward	Porusza się do przodu
 Moves to the top level as page {}	Przechodzi na najwyższy poziom jako strona {}
 Moves to {} as page {}	Przechodzi do {} jako strona {}
 Moving	Przesuwanie
+Multi-line	Wielokreskowy
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Wielokreskowe symbole mocy i przewody dla symboli jednokreskowych bieżącej strony, na nowej stronie
 Multiple copy	Kopiuj wielokrotnie
 Multiple copy…	Kopiuj wielokrotnie…
@@ -2448,6 +2452,8 @@ Report forms	Formularze raportów
 Report name (page heading)	Nazwa raportu (nagłówek strony)
 Report with all harness wires	Raport ze wszystkimi przewodami wiązki
 Representation	Przedstawienie
+Representation {} added to macro {}	Dodano reprezentację {} do makra {}
+Representation {} of macro {} replaced	Zastąpiono reprezentację {} makra {}
 Requester	Wnioskodawca
 Required in the surroundings	Wymagane w otoczeniu
 Reservation	Rezerwacja
@@ -2655,6 +2661,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Wybierz projekt z listy
 Select a report block.	Wybierz blok raportu.
 Select a request.	Wybierz wniosek.
+Select a segment in the pre-planning pane	Wybierz segment w panelu planowania wstępnego
 Select a segment.	Wybierz segment.
 Select a wire in the list or in the 3D view.	Wybierz przewód na liście lub w widoku 3D.
 Select all	Zaznacz wszystko
@@ -2942,6 +2949,7 @@ Table import failed: {}	Import tabeli nie powiódł się: {}
 Tablet mode	Tryb tabletu
 Tag field	Pole oznaczenia
 Tag placed by hand	Oznaczenie umieszczone ręcznie
+Take multi-line from the open page	Pobierz wielokreskowy z otwartej strony
 Take off all plastic covers	Zdejmij wszystkie osłony z tworzywa
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Zdjąć osłony z tworzywa ze wszystkich pól rastrów pól każdej obudowy: widać ramy, szyny i okablowanie za nimi; ponownie, aby założyć wszystkie
 Take out a subproject	Wydziel podprojekt
@@ -2953,8 +2961,11 @@ Take over cut lengths	Przejmij długości cięcia
 Take over selected ({})	Przejmij zaznaczone ({})
 Take over {} changes	Przejmij zmiany ({})
 Take page out of its option	Wyjmij stronę z jej opcji
+Take pre-planning from the selected segment	Pobierz planowanie wstępne z wybranego segmentu
 Take selection out of its option	Wyjmij zaznaczenie z jego opcji
+Take single-line from the open page	Pobierz jednokreskowy z otwartej strony
 Take the acceptance back	Cofnij akceptację
+Take the panel layout from the open mounting layout	Pobierz układ szafy z otwartego planu montażowego
 Take the room out of the building; it stays where it stands	Wyjmij pomieszczenie z budynku; zostaje tam, gdzie stoi
 Taken into the drawing: drawn faded	Przejęte do rysunku: rysowane jaśniej
 Takes over the layers of a settings scheme, e.g. exported from another project	Przejmuje warstwy ze schematu ustawień, np. wyeksportowanego z innego projektu
@@ -3188,6 +3199,7 @@ The second fault is checked at the line-to-earth voltage	Podwójne zwarcie jest 
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Wybrane urządzenie jest wyróżnione na wszystkich stronach: cewka ze wszystkimi stykami, pozostałe funkcje urządzenia
 The selected devices side by side on the selected rail, from its left end	Zaznaczone urządzenia obok siebie na zaznaczonej szynie, od jej lewego końca
 The selected symbol as DXF drawing	Wybrany symbol jako rysunek DXF
+The selection, or the whole page when nothing is selected	Zaznaczenie lub cała strona, gdy nic nie jest zaznaczone
 The service answered with an error ({}): {}	Usługa odpowiedziała błędem ({}): {}
 The service answered with an error: {}	Usługa odpowiedziała błędem: {}
 The service cannot be reached: {}	Usługa jest nieosiągalna: {}

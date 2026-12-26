@@ -1,0 +1,1 @@
+- **Page macros on overview pages:** a page macro holding a single-line drawing becomes an overview page when it is inserted after an overview page, or when single-line is its own type. The documentation of macros describes the Macros pane.

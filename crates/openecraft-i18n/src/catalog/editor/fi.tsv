@@ -266,6 +266,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Lisää uudet osat ja päivittää olemassa olevat paikallisessa osatietokannassa
 Adds parts that only exist in the project to the database	Lisää vain projektissa olevat osat tietokantaan
 Adds the identifiers used on pages and in device tags	Lisää sivuilla ja laitetunnuksissa käytetyt tunnukset
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Lisää makron suunnitellut laitteet segmenttiin; tunnus, joka segmentillä jo on, jätetään pois
 Adds the project files and archives of a folder and its subfolders	Lisää kansion ja sen alikansioiden projektitiedostot ja arkistot
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Lisää tällä tai toisella tietokoneella viedyn tiedoston työtilat; käytössä oleva nimi saa numeron
 Adds up the prices per currency in the total row below the last row of the report	Laskee hinnat yhteen valuutoittain summariville raportin viimeisen rivin alle
@@ -753,6 +754,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Napsauta sen kohtaa asemapiirroksessa
 Click where the air-termination rods go on the roofs in the site plan	Napsauta asemapiirroksessa kohtia, joihin ukkosenjohdatintangot tulevat katoille
 Click where the earth rods go in the site plan	Napsauta asemapiirroksessa kohtia, joihin maadoitussauvat tulevat
+Click where the macro {} goes	Napsauta kohtaa, johon makro {} tulee
 Click where the middle of a freestanding PV array goes in the site plan	Napsauta asemapiirroksessa kohtaa, johon maa-asennetun aurinkopaneelikentän keskikohta tulee
 Click where the middle of a freestanding PV array goes · Esc: stop	Napsauta kohtaa, johon maa-asennetun aurinkopaneelikentän keskikohta tulee · Esc: lopeta
 Click where the reference point is	Napsauta vertailupisteen kohtaa
@@ -1825,6 +1827,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Lisää raporttisivuna
 Insert center	Lisäyskeskus
 Insert edited subproject…	Liitä muokattu aliprojekti…
+Insert macro	Lisää makro
 Insert mounting layout page	Lisää asennuskuvasivu
 Insert page	Lisää sivu
 Insert placeholder…	Lisää paikkamerkki…
@@ -2209,6 +2212,7 @@ Moving	Siirtäminen
 Moving a device leaves its lines where they are; the check "Lines left by a move" lists each one that still ends open.	Laitteen siirtäminen jättää sen viivat paikoilleen; tarkistus "Siirron jättämät viivat" luettelee jokaisen edelleen avoimeksi jäävän.
 Moving a device never changes its tag: Device numbering brings the tags in line with their places again.	Laitteen siirtäminen ei koskaan muuta sen laitetunnusta: Laitteiden numerointi saattaa tunnukset jälleen vastaamaan niiden sijaintia.
 Moving {}…	Siirretään kohdetta {}…
+Multi-line	Moninapainen
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Moninapaiset tehopiirin symbolit ja johtimet nykyisen sivun yksinapaisille symboleille uudelle sivulle
 Multiple copy	Monikopiointi
 Multiple copy…	Monikopiointi…
@@ -3174,6 +3178,8 @@ Report name (page heading)	Raportin nimi (sivun otsikko)
 Report page	Raporttisivu
 Report with all harness wires	Raportti kaikista johtosarjan johdoista
 Representation	Esitystapa
+Representation {} added to macro {}	Esitystapa {} lisätty makroon {}
+Representation {} of macro {} replaced	Makron {1} esitystapa {0} korvattu
 Representations	Esitystavat
 Requester	Pyytäjä
 Required in the surroundings	Vaadittu ympäristössä
@@ -3421,6 +3427,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Valitse projekti luettelosta
 Select a report block.	Valitse raporttilohko.
 Select a request.	Valitse pyyntö.
+Select a segment in the pre-planning pane	Valitse segmentti esisuunnittelun ruudusta
 Select a segment.	Valitse segmentti.
 Select a wire in the list or in the 3D view.	Valitse johto luettelosta tai 3D-näkymästä.
 Select all	Valitse kaikki
@@ -3797,6 +3804,7 @@ Tag placed by hand	Tunnus sijoitettu käsin
 Tags shown as	Laitetunnukset näytetään muodossa
 Take	Ota käyttöön
 Take it	Ota käyttöön
+Take multi-line from the open page	Ota moninapainen avoimelta sivulta
 Take off all plastic covers	Irrota kaikki muovisuojukset
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Irrota jokaisen kotelon kenttäjaon kaikkien kenttien muovisuojat: kehykset, kiskot ja niiden takana oleva johdotus näkyvät; uudelleen kaikkien kiinnittämiseksi
 Take out a subproject	Irrota aliprojekti
@@ -3809,8 +3817,11 @@ Take over cut lengths	Ota katkaisupituudet käyttöön
 Take over selected ({})	Ota valitut käyttöön ({})
 Take over {} changes	Ota käyttöön {} muutosta
 Take page out of its option	Poista sivu vaihtoehdostaan
+Take pre-planning from the selected segment	Ota esisuunnittelu valitusta segmentistä
 Take selection out of its option	Poista valinta vaihtoehdostaan
+Take single-line from the open page	Ota yksinapainen avoimelta sivulta
 Take the acceptance back	Peru hyväksyntä
+Take the panel layout from the open mounting layout	Ota kaappiasettelu avoimesta asennuskuvasta
 Take the room out of the building; it stays where it stands	Poista tila rakennuksesta; se jää paikalleen
 Taken into the drawing: drawn faded	Viety piirustukseen: piirretään haaleana
 Takes over the layers of a settings scheme, e.g. exported from another project	Ottaa käyttöön asetusskeeman tasot, esim. toisesta projektista viedyn
@@ -4143,6 +4154,7 @@ The selected symbol as DXF drawing	Valittu symboli DXF-piirustuksena
 The selected symbols are drawn with {} now, a symbol of the project	Valitut symbolit piirretään nyt projektin symbolilla {}
 The selected symbols changed while this dialog was open. Select them again.	Valitut symbolit muuttuivat tämän valintaikkunan ollessa auki. Valitse ne uudelleen.
 The selected symbols have different numbers of connection points	Valituissa symboleissa on eri määrä liitäntäpisteitä
+The selection, or the whole page when nothing is selected	Valinta tai koko sivu, kun mitään ei ole valittu
 The service answered with an error ({}): {}	Palvelu vastasi virheellä ({}): {}
 The service answered with an error: {}	Palvelu vastasi virheellä: {}
 The service cannot be reached: {}	Palveluun ei saada yhteyttä: {}

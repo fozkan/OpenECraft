@@ -184,6 +184,7 @@ Adds an escape route to the level of the room picked in the lighting view, from 
 Adds new parts and updates existing ones in the local parts database	Új alkatrészeket ad hozzá, és frissíti a meglévőket a helyi alkatrész-adatbázisban
 Adds parts that only exist in the project to the database	A csak a projektben létező alkatrészeket hozzáadja az adatbázishoz
 Adds the identifiers used on pages and in device tags	Hozzáadja az oldalakon és a készülékazonosítókban használt azonosítókat
+Adds the planned devices of the macro to the segment; a tag the segment has is left out	Hozzáadja a makró tervezett eszközeit a szegmenshez; a szegmensben már meglévő jelölés kimarad
 Adds the project files and archives of a folder and its subfolders	Hozzáadja egy mappa és almappái projektfájljait és archívumait
 Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Hozzáadja egy ezen vagy másik számítógépen exportált fájl munkaterületeit; a foglalt név számot kap
 Adds up the prices per currency in the total row below the last row of the report	Pénznemenként összeadja az árakat az összesítő sorban a jelentés utolsó sora alatt
@@ -544,6 +545,7 @@ Click where four wires meet: the bridge leads the connection from one side to th
 Click where it is in the site plan	Kattintson a helyére a helyszínrajzon
 Click where the air-termination rods go on the roofs in the site plan	Kattintson a helyszínrajzon oda, ahol a felfogórudak állnak a tetőkön
 Click where the earth rods go in the site plan	Kattintson a helyszínrajzon oda, ahol a rúdföldelők vannak
+Click where the macro {} goes	Kattintson oda, ahová a(z) {} makró kerül
 Click where the middle of a freestanding PV array goes in the site plan	Kattintson a helyszínrajzon oda, ahová egy szabadföldi PV-mező közepe kerül
 Click where the middle of a freestanding PV array goes · Esc: stop	Kattintson oda, ahová egy szabadföldi PV-mező közepe kerül · Esc: vége
 Click where the reference point is	Kattintson oda, ahol a referenciapont van
@@ -1387,6 +1389,7 @@ Insert a group of items (anchored items go to their place, the others where you 
 Insert as report page	Beszúrás kimutatásoldalként
 Insert center	Beszúrási központ
 Insert edited subproject…	Szerkesztett alprojekt beillesztése…
+Insert macro	Makró beszúrása
 Insert mounting layout page	Szerelésiterv-oldal beszúrása
 Insert page	Oldal beszúrása
 Insert placeholder…	Helyőrző beszúrása…
@@ -1698,6 +1701,7 @@ Moves forward	Előre mozog
 Moves to the top level as page {}	A legfelső szintre kerül {} oldalként
 Moves to {} as page {}	{} szakaszba kerül {} oldalként
 Moving	Áthelyezés
+Multi-line	Többvonalas
 Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page	Többvonalas erősáramú szimbólumok és vezetők az aktuális oldal egyvonalas szimbólumaihoz, új oldalon
 Multiple copy	Többszörös másolás
 Multiple copy…	Többszörös másolás…
@@ -2452,6 +2456,8 @@ Report forms	Kimutatás-űrlapok
 Report name (page heading)	A kimutatás neve (oldalcímsor)
 Report with all harness wires	Kimutatás a kábelköteg összes vezetékével
 Representation	Ábrázolás
+Representation {} added to macro {}	A(z) {} ábrázolás hozzáadva a(z) {} makróhoz
+Representation {} of macro {} replaced	A(z) {1} makró {0} ábrázolása lecserélve
 Requester	Kérelmező
 Required in the surroundings	Előírt a környezetben
 Reservation	Foglalás
@@ -2659,6 +2665,7 @@ Select a placement scheme. A scheme places properties beside symbols; symbols us
 Select a project in the list	Válasszon egy projektet a listából
 Select a report block.	Válasszon egy kimutatásblokkot.
 Select a request.	Válasszon egy kérelmet.
+Select a segment in the pre-planning pane	Válasszon szegmenst az előtervezés ablaktábláján
 Select a segment.	Válasszon ki egy szegmenst.
 Select a wire in the list or in the 3D view.	Jelöljön ki egy vezetéket a listában vagy a 3D nézetben.
 Select all	Az összes kijelölése
@@ -2946,6 +2953,7 @@ Table import failed: {}	Sikertelen táblázatimportálás: {}
 Tablet mode	Táblagép mód
 Tag field	Azonosítómező
 Tag placed by hand	Kézzel elhelyezett azonosító
+Take multi-line from the open page	Többvonalas átvétele a megnyitott oldalról
 Take off all plastic covers	Az összes műanyag burkolat levétele
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Minden szekrény mezőrasztere összes mezőjének műanyag burkolatát leveszi: láthatóvá válnak a keretek, a sínek és a mögöttük lévő huzalozás; újra, hogy mindet visszategye
 Take out a subproject	Alprojekt kiemelése
@@ -2957,8 +2965,11 @@ Take over cut lengths	Vágási hosszak átvétele
 Take over selected ({})	Kijelöltek átvétele ({})
 Take over {} changes	{} változás átvétele
 Take page out of its option	Oldal kivétele az opciójából
+Take pre-planning from the selected segment	Előtervezés átvétele a kijelölt szegmensből
 Take selection out of its option	Kijelölés kivétele az opciójából
+Take single-line from the open page	Egyvonalas átvétele a megnyitott oldalról
 Take the acceptance back	Az elfogadás visszavonása
+Take the panel layout from the open mounting layout	Szekrényelrendezés átvétele a megnyitott szerelési rajzról
 Take the room out of the building; it stays where it stands	A helyiség kivétele az épületből; ott marad, ahol áll
 Taken into the drawing: drawn faded	Átvéve a rajzba: halványan megjelenítve
 Takes over the layers of a settings scheme, e.g. exported from another project	Átveszi egy beállításséma rétegeit, pl. egy másik projektből exportáltét
@@ -3192,6 +3203,7 @@ The second fault is checked at the line-to-earth voltage	A második hibát a fá
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	A kijelölt készülék minden oldalon ki van emelve: a tekercs az összes érintkezőjével, a készülék többi funkciója
 The selected devices side by side on the selected rail, from its left end	A kijelölt készülékek egymás mellett a kijelölt sínen, annak bal végétől
 The selected symbol as DXF drawing	A kijelölt szimbólum DXF-rajzként
+The selection, or the whole page when nothing is selected	A kijelölés, vagy a teljes oldal, ha semmi sincs kijelölve
 The service answered with an error ({}): {}	A szolgáltatás hibával válaszolt ({}): {}
 The service answered with an error: {}	A szolgáltatás hibával válaszolt: {}
 The service cannot be reached: {}	A szolgáltatás nem érhető el: {}

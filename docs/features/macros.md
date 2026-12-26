@@ -28,6 +28,20 @@ changed box updates every placement of that macro alone; the command `update_mac
 undo step and answer with the pages touched (`pages`). Each placement keeps its device
 tags and placeholder values.
 
+**The Macros pane** (*View › Panes › Master data › Macros*) holds the macro library.
+**Filter…** finds macros by name; the tree groups them by their category, a folder per
+level (`Motors / Star-delta`), macros without one under **(no category)**. **Save
+selection as macro…** and **Save page as macro…** save from the open page, **Library**
+exports the library as JSON and imports macros, and **Macro boxes (n)** lists the macro
+boxes of the project with their state (current, changed in the library, not in the
+library) and buttons to show, update, save back or remove one. The card of the selected
+macro edits its **Category**, description and, for a page macro, **Page description**;
+**Variant** chooses the variant shown and inserted (**Delete variant** removes one other
+than the first). **Value sets** names sets of placeholder values and **Insert with**
+fills one in. **➕ Insert (click into the page)** places a window macro with the mouse,
+**➕ Insert as new page** inserts a page macro after the open page, and **Delete macro**
+removes the macro from the library.
+
 **3D macros** of the panel layout: an assembly inserted from a 3D macro remembers it.
 Saving a 3D macro again under its name (*Save as 3D macro…*)
 or a *Synchronize library* that changes it (*Update placed 3D macros*) gives every
@@ -52,6 +66,9 @@ a mounting layout its panel items, in a pre-planning segment it adds its planned
 devices (`insert_macro --segment`), on every other page its multi-line items.
 `set_macro_representation` adds a type from items of a page, panel items of a mounting
 layout or the planned devices of a segment.
+A page macro holding a single-line drawing becomes an **Overview** page when it is
+inserted after an overview page, or when single-line is its own type; after any other
+page it inserts a schematic page with its multi-line items.
 
 In the **Macros** pane the card of a macro lists its **Representation types**. **Take
 multi-line from the open page** (on an overview page single-line, on a mounting layout
