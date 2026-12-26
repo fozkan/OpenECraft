@@ -2,16 +2,18 @@
 //! project properties, verification of many projects), subprojects, options that
 //! show or hide model content, archives and the verification of the open project.
 
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use super::{edit_copy, plugins_ui};
+use crate::io;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::model::Project;
+use openecraft_core::model::{Project, NEWEST_FORMAT};
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::issue::Severity;
-use openecraft_core::{subproject, verify};
+use openecraft_core::{options, subproject, verify};
 use egui::RichText;
+use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::io as fs;
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -80,7 +82,6 @@ pub struct ProjectsUi {
 pub enum Action {
     Open(String),
     Goto(usize, u64),
-    Notify(String),
     Extract,
     Insert,
     OpenArchive,
@@ -90,8 +91,6 @@ pub enum Action {
     Scan(Vec<String>),
     /// Copies the selected projects into a folder.
     Copy(Vec<String>),
-    /// A click that changes the project, run after drawing ([`projects_step`]).
-    Step(Step),
 }
 
 /// The value a batch sets, read as the editor's other value fields read it: a quantity typed as a
@@ -238,6 +237,487 @@ pub fn open_model_options(session: &mut Session, typed: &[OptionFields]) -> Resu
     // Made from the project's own field: the op fits.
     let op = TypedOp::set_field(FieldValue::model_options(now.clone()), FieldValue::model_options(after));
     session.apply_ops(vec![Op::Typed(op)]).map_err(|e| e.to_string())
+}
+
+/// What the pane asks the window to do.
+#[derive(Default)]
+pub struct ProjectsOut {
+    pub notices: Vec<String>,
+    pub action: Option<Action>,
+}
+
+/// The project management; `selection` holds the objects selected on the page, which an option may take or hide.
+pub fn projects_pane(session: &mut Session, plugins: &Plugins, st: &mut ProjectsUi, selection: &mut BTreeSet<u64>, ui: &mut egui::Ui) -> ProjectsOut {
+    let mut out = ProjectsOut::default();
+    let mut step = None;
+    let mut typed = Vec::new();
+    ui.scope(|ui| {
+        openecraft_ui::ui_kit::segmented_tabs(
+            ui,
+            "projects_tabs",
+            &[
+                (Tab::Database, tr("Project database")),
+                (Tab::Subprojects, tr("Subprojects")),
+                (Tab::Options, tr("Options")),
+                (Tab::Archive, tr("Archive and version")),
+                (Tab::Verification, tr("Verification")),
+            ],
+            &mut st.tab,
+        );
+        ui.add_space(6.0);
+        egui::ScrollArea::vertical().id_salt("projects_tab_scroll").auto_shrink([false, false]).show(ui, |ui| match st.tab {
+            Tab::Database => out.action = database_tab(st, session.file_name.as_deref(), ui),
+            Tab::Subprojects => (out.action, step) = subprojects_tab(&session.prj, plugins, st, ui),
+            Tab::Options => step = options_tab(session, plugins, st, selection, ui, &mut typed),
+            Tab::Archive => out.action = archive_tab(st, ui),
+            Tab::Verification => (out.action, step) = verification_tab(&session.prj, plugins, st, ui),
+        });
+    });
+    // The typing first: a click after it commits it as a step of its own.
+    out.notices.extend(open_model_options(session, &typed).err());
+    if let Some(step) = step {
+        out.notices.extend(run_step(session, plugins, st, selection, step));
+    }
+    out
+}
+
+/// Runs the click `step` of the pane; one refused changes nothing and keeps what the pane shows. Gives what to tell.
+pub fn run_step(session: &mut Session, plugins: &Plugins, st: &mut ProjectsUi, selection: &mut BTreeSet<u64>, step: Step) -> Option<String> {
+    let define = matches!(step, Step::Define(_));
+    let told = match projects_step(session, plugins, step) {
+        Ok(Done::Switched(n)) => Some(tr_fmt!("{} options switched", n)),
+        Ok(Done::Note(note)) => Some(note),
+        Ok(Done::Repaired(repaired)) => {
+            st.repaired = repaired;
+            st.result = Some(verify::verify_with(&session.prj, &openecraft_analysis::checked_analysis(&session.prj)));
+            None
+        }
+        Ok(_) => {
+            if define {
+                st.new_option.clear();
+            }
+            None
+        }
+        Err(e) => Some(e),
+    };
+    // Hidden objects can no longer be selected.
+    selection.retain(|id| options::in_pages(&session.prj, *id));
+    told
+}
+
+#[allow(clippy::too_many_lines)]
+fn database_tab(st: &mut ProjectsUi, open_file: Option<&str>, ui: &mut egui::Ui) -> Option<Action> {
+    if !fs::has_file_system() {
+        ui.label(tr("The project database needs the desktop version: the browser cannot search folders."));
+        return None;
+    }
+    let mut action = None;
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            if icons::text_button(ui, Icon::FolderOpen, tr("Add folder…")).on_hover_text(tr("Adds the project files and archives of a folder and its subfolders")).clicked() {
+                if let Some(folder) = fs::pick_folder() {
+                    action = Some(Action::Scan(vec![folder]));
+                }
+            }
+            if icons::text_button(ui, Icon::Rotate, tr("Update all")).clicked() {
+                action = Some(Action::Scan(st.db.folders.clone()));
+            }
+            ui.checkbox(&mut st.verify_scan, tr("Verify while reading"));
+        });
+        let mut remove = None;
+        for f in &st.db.folders {
+            ui.horizontal(|ui| {
+                if icons::button(ui, Icon::Delete, tr("Remove the folder from the database")).clicked() {
+                    remove = Some(f.clone());
+                }
+                ui.label(f);
+            });
+        }
+        if let Some(f) = remove {
+            st.db.remove_folder(&f);
+        }
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tr("Search"));
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.query, 240.0))
+                .on_hover_text(tr("Terms separated by ';': key=value (equal), key~text (contains) or text found anywhere"));
+            if ui.button(tr("Select all")).clicked() {
+                st.selected = st.db.search(&st.query).iter().map(|e| e.path.clone()).collect();
+            }
+            if ui.button(tr("Select none")).clicked() {
+                st.selected.clear();
+            }
+        });
+    });
+    let found: Vec<Entry> = st.db.search(&st.query).into_iter().cloned().collect();
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        egui::ScrollArea::both().id_salt("project_db").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("project_db_grid").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label("");
+                for h in [tr("Name"), tr("Description"), tr("Company"), tr("Date"), tr("Revision"), tr("Pages"), tr("Check"), tr("File")] {
+                    ui.strong(h);
+                }
+                ui.end_row();
+                for e in &found {
+                    let mut on = st.selected.contains(&e.path);
+                    if ui.checkbox(&mut on, "").changed() {
+                        if on {
+                            st.selected.insert(e.path.clone());
+                        } else {
+                            st.selected.remove(&e.path);
+                        }
+                    }
+                    if !e.error.is_empty() {
+                        ui.colored_label(crate::style::error(), &e.error);
+                        for _ in 0..6 {
+                            ui.label("");
+                        }
+                    } else {
+                        let name = if open_file == Some(e.path.as_str()) { RichText::new(&e.name).strong() } else { RichText::new(&e.name) };
+                        if ui.link(name).on_hover_text(tr("Open the project")).clicked() {
+                            action = Some(Action::Open(e.path.clone()));
+                        }
+                        ui.label(&e.description);
+                        ui.label(&e.company);
+                        ui.label(&e.date);
+                        ui.label(&e.revision);
+                        ui.label(e.pages.to_string());
+                        match e.verified {
+                            Some((0, 0)) => ui.label("✔"),
+                            Some((err, warn)) => ui.label(super::errors_warnings(err, warn)),
+                            None => ui.label("–"),
+                        };
+                    }
+                    let mut file = io::short_name(&e.path).to_string();
+                    if e.archive {
+                        file = tr_fmt!("{} (archive)", file);
+                    }
+                    if !e.parent.is_empty() {
+                        file = tr_fmt!("{} (subproject of {})", file, e.parent);
+                    }
+                    ui.label(file).on_hover_text(&e.path);
+                    ui.end_row();
+                }
+            });
+        });
+        if found.is_empty() {
+            ui.weak(tr("No projects. Add a folder with project files."));
+        }
+        let selected: Vec<String> = st.selected.iter().filter(|p| st.db.entries.iter().any(|e| &e.path == *p && e.error.is_empty())).cloned().collect();
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(tr_fmt!("{} projects selected", selected.len()));
+            if ui.add_enabled(!selected.is_empty(), egui::Button::new(tr("Verify selected"))).clicked() {
+                for p in &selected {
+                    if let Ok(bytes) = fs::read_file(p) {
+                        st.db.upsert(Entry::read(p, &bytes, Some(openecraft_analysis::checked_analysis)));
+                    }
+                }
+            }
+            egui::ComboBox::from_id_salt("copy_scope").selected_text(st.copy_scope.title()).show_ui(ui, |ui| {
+                for scope in openecraft_core::project_copy::Scope::ALL {
+                    ui.selectable_value(&mut st.copy_scope, scope, scope.title()).on_hover_text(scope.tip());
+                }
+            });
+            if ui.add_enabled(!selected.is_empty(), egui::Button::new(tr("Copy selected…"))).on_hover_text(tr("Copies the selected projects into a folder, each stored as its original")).clicked() {
+                action = Some(Action::Copy(selected.clone()));
+            }
+        });
+    });
+    let selected: Vec<String> = st.selected.iter().filter(|p| st.db.entries.iter().any(|e| &e.path == *p && e.error.is_empty())).cloned().collect();
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, tr("Change project properties of the selected projects"));
+        ui.horizontal_wrapped(|ui| {
+            egui::ComboBox::from_id_salt("batch_op").selected_text(st.op.title()).show_ui(ui, |ui| {
+                for op in [BatchOp::Set, BatchOp::Remove, BatchOp::Replace, BatchOp::Rename] {
+                    ui.selectable_value(&mut st.op, op, op.title());
+                }
+            });
+            ui.label(tr("Property"));
+            let keys: Vec<String> = projects::FIELDS.iter().map(|f| f.to_string()).chain(st.db.property_keys()).collect();
+            egui::ComboBox::from_id_salt("batch_key").selected_text(st.key.clone()).show_ui(ui, |ui| {
+                if st.op == BatchOp::Replace {
+                    ui.selectable_value(&mut st.key, "*".into(), tr("* (all)"));
+                }
+                for k in keys {
+                    ui.selectable_value(&mut st.key, k.clone(), k);
+                }
+            });
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.key, 140.0)).on_hover_text(tr("Field (name, description, company, creator, date, revision) or project property"));
+            match st.op {
+                BatchOp::Set => {
+                    ui.label(tr("Value"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.value, 160.0));
+                }
+                BatchOp::Remove => {}
+                BatchOp::Replace => {
+                    ui.label(tr("Find"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.value, 110.0));
+                    ui.label(tr("Replace with"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.with, 110.0));
+                }
+                BatchOp::Rename => {
+                    ui.label(tr("New name"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut st.value, 140.0));
+                }
+            }
+            if ui.add_enabled(!selected.is_empty() && !st.key.trim().is_empty(), egui::Button::new(tr_fmt!("Apply to {} projects", selected.len()))).clicked() {
+                action = Some(Action::Batch(selected.clone()));
+            }
+        });
+        if !st.log.is_empty() {
+            egui::ScrollArea::vertical().id_salt("batch_log").max_height(120.0).show(ui, |ui| {
+                for l in &st.log {
+                    ui.label(l);
+                }
+            });
+        }
+    });
+    action
+}
+
+fn subprojects_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &mut egui::Ui) -> (Option<Action>, Option<Step>) {
+    let mut action = None;
+    let page_name = |id: &u64| prj.pages.iter().find(|p| p.id == *id).map(|p| p.name.clone()).unwrap_or_else(|| "?".into());
+    let mut discard = None;
+    let on = commands_on(plugins);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        if let Some(p) = &prj.subprojects.parent {
+            ui.label(tr_fmt!("This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.", p.name, p.project, p.exported));
+            openecraft_ui::ui_kit::hairline(ui);
+        }
+        if prj.subprojects.children.is_empty() {
+            ui.weak(tr("No subprojects were taken out of this project."));
+        } else {
+            egui::ScrollArea::horizontal().id_salt("subprojects_grid_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("subprojects_grid").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for h in [tr("Name"), tr("Pages"), tr("State"), ""] {
+                        ui.strong(h);
+                    }
+                    ui.end_row();
+                    for c in &prj.subprojects.children {
+                        ui.label(&c.name).on_hover_text(&c.description);
+                        ui.label(c.pages.iter().map(page_name).collect::<Vec<_>>().join(", "));
+                        if c.out {
+                            ui.label(tr_fmt!("Out since {} (pages locked)", c.exported));
+                            if ui.add_enabled(on, egui::Button::new(tr("Discard"))).on_hover_text(tr("Gives up a subproject: its pages are unlocked again")).on_disabled_hover_text(plugin_off()).clicked() {
+                                discard = Some(c.name.clone());
+                            }
+                        } else {
+                            ui.label(tr_fmt!("Inserted {}", c.inserted));
+                            ui.label("");
+                        }
+                        ui.end_row();
+                    }
+                });
+            });
+        }
+        if ui.button(tr("Insert edited subproject…")).on_hover_text(tr("Its pages replace the pages taken out")).clicked() {
+            action = Some(Action::Insert);
+        }
+    });
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, tr("Take out a subproject"));
+        egui::Grid::new("new_subproject").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            ui.label(tr("Name"));
+            ui.text_edit_singleline(&mut st.sub_name);
+            ui.end_row();
+            ui.label(tr("Description"));
+            ui.text_edit_singleline(&mut st.sub_description);
+            ui.end_row();
+            ui.label(tr("Structure"));
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut st.sub_structure).hint_text(tr("=A1+CAB1")).desired_width(140.0));
+                if ui.button(tr("Choose pages")).on_hover_text(tr("Chooses the pages whose structure starts with this")).clicked() {
+                    if let Ok(ids) = subproject::select_pages(prj, &[], &st.sub_structure) {
+                        st.sub_pages = ids.into_iter().collect();
+                    }
+                }
+            });
+            ui.end_row();
+        });
+        egui::ScrollArea::vertical().id_salt("sub_pages").max_height(220.0).show(ui, |ui| {
+            for pg in &prj.pages {
+                if pg.kind.enclosure().is_some() {
+                    continue;
+                }
+                let mut on = st.sub_pages.contains(&pg.id);
+                let label = format!("{} {}", openecraft_core::structure::page_full_name(pg), pg.description);
+                if ui.add_enabled(!pg.locked || on, egui::Checkbox::new(&mut on, label)).changed() {
+                    if on {
+                        st.sub_pages.insert(pg.id);
+                    } else {
+                        st.sub_pages.remove(&pg.id);
+                    }
+                }
+            }
+        });
+        let n = st.sub_pages.len();
+        if ui.add_enabled(n > 0 && !st.sub_name.trim().is_empty(), egui::Button::new(tr_fmt!("Take out {} pages…", n))).clicked() {
+            action = Some(Action::Extract);
+        }
+    });
+    (action, discard.map(Step::Discard))
+}
+
+/// Draws the model options; the descriptions and conditions as typed go to `typed`, applied after drawing.
+fn options_tab(session: &Session, plugins: &Plugins, st: &mut ProjectsUi, selected: &mut BTreeSet<u64>, ui: &mut egui::Ui, typed: &mut Vec<OptionFields>) -> Option<Step> {
+    let mut step = None;
+    let prj: &Project = &session.prj;
+    let page_id = prj.pages.get(session.page).map(|p| p.id).unwrap_or(0);
+    let selection: Vec<u64> = selected.iter().copied().collect();
+    let on = commands_on(plugins);
+    let off = plugin_off();
+    // Why a control is greyed out when the plugin is off; otherwise its own reason shows (or none).
+    let why = |r: egui::Response| if on { r } else { r.on_disabled_hover_text(off) };
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.weak(tr("Content of an inactive option is not evaluated, reported or exported. On its page it is drawn faint or hidden (View › Switched-off options)."));
+        if let Some(o) = prj.model_options.option_of(page_id) {
+            ui.label(tr_fmt!("The current page belongs to option {}.", o.name));
+        }
+        let config = &prj.configuration;
+        egui::ScrollArea::horizontal().id_salt("model_options_scroll").auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("model_options").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Active"), tr("Name"), tr("Description"), tr("Condition"), tr("Content"), ""] {
+                    ui.strong(h);
+                }
+                ui.end_row();
+                for (i, o) in prj.model_options.options.iter().enumerate() {
+                    let pages = options::page_count(prj, o);
+                    let mut fields = OptionFields { row: i, name: o.name.clone(), description: o.description.clone(), condition: o.condition.clone() };
+                    let mut active = o.active;
+                    let by_hand = o.condition.trim().is_empty();
+                    let r = ui.add_enabled(by_hand && on, egui::Checkbox::new(&mut active, ""));
+                    if r.on_disabled_hover_text(if on { tr("Follows its condition: use Apply conditions") } else { off }).changed() {
+                        step = Some(Step::SetActive(o.name.clone(), active));
+                    }
+                    ui.label(&o.name);
+                    why(ui.add_enabled(on, openecraft_ui::ui_kit::text_field(ui, &mut fields.description, 180.0)));
+                    ui.horizontal(|ui| {
+                        let r = why(ui.add_enabled(on, egui::TextEdit::singleline(&mut fields.condition).hint_text(tr("HEATER=yes")).desired_width(140.0)));
+                        if !fields.condition.trim().is_empty() {
+                            if let Err(e) = config.holds(&fields.condition) {
+                                r.on_hover_text(&e);
+                                ui.colored_label(crate::style::error(), "⚠").on_hover_text(e);
+                            }
+                        }
+                    });
+                    ui.label(tr_fmt!("{} objects, {} pages", o.members.len(), pages));
+                    ui.horizontal(|ui| {
+                        if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Assign selection")))).clicked() {
+                            step = Some(Step::Assign(o.name.clone(), selection.clone()));
+                        }
+                        if ui.add_enabled(on, egui::Button::new(tr("Assign page"))).on_hover_text(tr("Makes the current page content of the option")).on_disabled_hover_text(off).clicked() {
+                            step = Some(Step::Assign(o.name.clone(), vec![page_id]));
+                        }
+                        if ui.add_enabled_ui(on, |ui| icons::button(ui, Icon::Delete, tr("Removes the option; its content stays in the project"))).inner.on_disabled_hover_text(off).clicked() {
+                            step = Some(Step::Remove(o.name.clone()));
+                        }
+                    });
+                    typed.push(fields);
+                    ui.end_row();
+                }
+            });
+        });
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.horizontal_wrapped(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut st.new_option).hint_text(tr("New option")).desired_width(160.0));
+            if why(ui.add_enabled_ui(on && !st.new_option.trim().is_empty(), |ui| icons::text_button(ui, Icon::Plus, tr("Add"))).inner).clicked() {
+                step = Some(Step::Define(st.new_option.clone()));
+            }
+            if why(ui.add_enabled(on && !selection.is_empty(), egui::Button::new(tr("Take selection out of its option")))).clicked() {
+                step = Some(Step::Unassign(selection.clone()));
+            }
+            if ui.add_enabled(on, egui::Button::new(tr("Take page out of its option"))).on_disabled_hover_text(off).clicked() {
+                step = Some(Step::Unassign(vec![page_id]));
+            }
+            if ui.add_enabled(on, egui::Button::new(tr("Apply conditions"))).on_hover_text(tr("Switches the options with a condition by the configurator options")).on_disabled_hover_text(off).clicked() {
+                step = Some(Step::ApplyConditions);
+            }
+        });
+    });
+    // Hidden objects can no longer be selected.
+    selected.retain(|id| options::in_pages(prj, *id));
+    step
+}
+
+fn archive_tab(st: &mut ProjectsUi, ui: &mut egui::Ui) -> Option<Action> {
+    let mut action = None;
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.label(tr_fmt!("File format version {}. Files of older versions are converted when they are opened.", NEWEST_FORMAT));
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.weak(tr("An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own."));
+        ui.weak(tr("A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project."));
+        egui::Grid::new("archive_opts").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+            ui.label(tr("Comment"));
+            ui.text_edit_singleline(&mut st.comment);
+            ui.end_row();
+        });
+        ui.checkbox(&mut st.pdf, tr("Add a PDF of all pages"));
+        ui.checkbox(&mut st.compact, tr("Leave out checkpoints, release projects and wiring marks"));
+        ui.checkbox(&mut st.no_history, tr("Leave out the history of the project folder (who changed what and when)"));
+        ui.horizontal_wrapped(|ui| {
+            if icons::text_button(ui, Icon::Download, tr("Archive project…")).clicked() {
+                action = Some(Action::Archive);
+            }
+            if icons::text_button(ui, Icon::FolderOpen, tr("Open archive…")).clicked() {
+                action = Some(Action::OpenArchive);
+            }
+        });
+    });
+    action
+}
+
+fn verification_tab(prj: &Project, plugins: &Plugins, st: &mut ProjectsUi, ui: &mut egui::Ui) -> (Option<Action>, Option<Step>) {
+    let (mut action, mut step) = (None, None);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        ui.weak(tr("Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks."));
+        ui.horizontal_wrapped(|ui| {
+            if ui.button(tr("Verify project")).clicked() {
+                st.result = Some(verify::verify_with(prj, &openecraft_analysis::checked_analysis(prj)));
+                st.repaired.clear();
+            }
+            let repairable = st.result.as_ref().map_or(0, |v| v.repairable());
+            let on = commands_on(plugins);
+            let r = ui.add_enabled(on && repairable > 0, egui::Button::new(tr_fmt!("Repair {} findings", repairable)));
+            if (if on { r } else { r.on_disabled_hover_text(plugin_off()) }).clicked() {
+                step = Some(Step::Repair);
+            }
+        });
+        for r in &st.repaired {
+            ui.label(format!("✔ {r}"));
+        }
+        let Some(v) = &st.result else { return };
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.label(tr_fmt!(
+            "{} errors, {} warnings, {} notes in the project data; engineering check: {} errors, {} warnings",
+            v.count(Severity::Error),
+            v.count(Severity::Warning),
+            v.count(Severity::Info),
+            v.check_errors,
+            v.check_warnings
+        ));
+        for f in &v.findings {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(severity_icon(ui, f.severity));
+                let r = ui.add(egui::Label::new(&f.message).sense(egui::Sense::click()));
+                if f.repairable {
+                    ui.weak(tr("(repairable)"));
+                }
+                if let Some((page, id)) = f.target {
+                    if r.on_hover_text(tr("Click to show")).clicked() {
+                        action = Some(Action::Goto(page, id));
+                    }
+                }
+            });
+        }
+        if v.findings.is_empty() {
+            ui.label(tr("✔ The project data is consistent."));
+        }
+    });
+    (action, step)
 }
 
 #[cfg(test)]

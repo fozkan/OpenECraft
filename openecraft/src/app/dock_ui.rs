@@ -721,7 +721,10 @@ impl App {
                     self.save_as_template();
                 }
             }
-            T::Projects => self.projects_pane(ui),
+            T::Projects => {
+                let out = super::projects_ui::projects_pane(&mut self.session, &self.plugins, &mut self.projects_ui, &mut self.editor.selection, ui);
+                self.projects_asked(ui.ctx(), out);
+            }
             T::Structure => {
                 let out = super::structure_ui::structure_pane(&mut self.session, &self.plugins, &mut self.structure_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -759,7 +762,13 @@ impl App {
                     self.goto(page, id);
                 }
             }
-            T::Forms => self.forms_pane(ui),
+            T::Forms => {
+                let reports = self.report_list("");
+                let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
+                let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
+                self.forms_asked(ui.ctx(), out);
+            }
             T::ReportDesigner => {
                 let view_only = self.view_only();
                 if let Some((page, id)) = super::report_designer_ui::report_designer_pane(&mut self.session, &mut self.report_designer_ui, &self.plugins, self.current, view_only, ui) {
@@ -796,7 +805,11 @@ impl App {
             }
             T::Parts => self.parts_pane(ui),
             T::DataPortal => self.portal_pane(ui),
-            T::ProjectServer => self.remote_pane(ui),
+            T::ProjectServer => {
+                let backup = self.remote_backup();
+                let out = super::remote_ui::remote_pane(&mut self.session, &mut self.remote, &mut self.shell.server_autosave, backup.as_ref(), ui);
+                self.remote_asked(ui.ctx(), out);
+            }
             T::Vault => {
                 let ctx = ui.ctx().clone();
                 let offers = if self.vault.signed_in { self.vault_offers() } else { Vec::new() };

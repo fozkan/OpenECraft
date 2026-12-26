@@ -4,8 +4,13 @@
 //! replaced by the server's version are kept (`Remote::kept`) to be compared, exported
 //! or taken over again.
 
+use super::edit_copy;
+use crate::remote::folders::FolderEdit;
+use crate::remote::{Link, Remote};
+use crate::server_save::{Settings, State};
+use crate::session::Session;
 use egui::RichText;
-use openecraft_core::collab::{CopySource, ProjectMeta};
+use openecraft_core::collab::{restore, valid_name, CopySource, Grant, Kept, KeptReason, ProjectMeta, ProjectRight, Right, Subject, Target};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_parts::date_time_from_unix;
 use openecraft_i18n::{tr, tr_fmt};
@@ -78,7 +83,7 @@ pub enum TreeAction {
 /// users, who created and changed them, when. Folders open and close with a click; projects
 /// and folders are dragged onto a folder (or onto *Top level*) to move them there, and a
 /// right click offers the same. Servers without folders show the projects alone.
-pub fn project_tree(ui: &mut egui::Ui, remote: &mut crate::remote::Remote, selected: Option<&str>, has_user: bool) -> Vec<TreeAction> {
+pub fn project_tree(ui: &mut egui::Ui, remote: &mut Remote, selected: Option<&str>, has_user: bool) -> Vec<TreeAction> {
     use crate::remote::folders::{rows, Row};
     use openecraft_core::collab::folders::{folder_name, parent};
     let mut actions = Vec::new();
@@ -225,4 +230,616 @@ pub fn folder_edit_row(ui: &mut egui::Ui, edit: &mut crate::remote::folders::Fol
         }
     });
     answer
+}
+
+/// A click of the Project server pane that changes the project, run after drawing by [`remote_step`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RemoteStep {
+    /// Takes the version of the kept copy `i` over again where it differs from the open project (`restore_kept_edits`).
+    RestoreKept(usize),
+    /// Takes back the unsaved changes of a target this session has locked, then releases its lock (`revert_shared_edit`).
+    RevertShared(Target),
+}
+
+/// The locks taking the kept copy `k` of `targets` over again needs: a page another user
+/// removed comes back into the page list, which is project data.
+fn locks_needed(k: &openecraft_core::collab::Kept, prj: &openecraft_core::model::Project, targets: &[Target]) -> Vec<Target> {
+    let mut out = targets.to_vec();
+    if targets.iter().any(|t| k.removed(prj, *t)) && !out.contains(&Target::Project) {
+        out.push(Target::Project);
+    }
+    out
+}
+
+/// What the pane asks the window to do.
+#[derive(Default)]
+pub struct RemoteOut {
+    /// Another server was typed: the project of the start is no longer waited for.
+    pub server_changed: bool,
+    /// Sign out (`true`: to change the user).
+    pub sign_out: Option<bool>,
+    /// The project of the server to open.
+    pub open: Option<String>,
+    /// Save, and release these locks afterwards.
+    pub save: Option<Vec<Target>>,
+    /// Compare the kept copy with the open project, or export it.
+    pub kept: Option<(KeptAction, Box<Kept>)>,
+    /// Show the properties of the open project.
+    pub show_project: bool,
+    /// End the shared session and go on with a local copy.
+    pub work_locally: bool,
+    /// What was taken over again.
+    pub notice: Option<String>,
+    pub error: Option<String>,
+}
+
+/// The project server: sign-in, its projects, the shared project. `backup`: the history state and the time of the
+/// local recovery copy, told while the changes cannot be saved.
+pub fn remote_pane(session: &mut Session, remote: &mut Remote, autosave: &mut Settings, backup: Option<&(u64, String)>, ui: &mut egui::Ui) -> RemoteOut {
+    let mut out = RemoteOut::default();
+    let step = ui.scope(|ui| {
+        egui::ScrollArea::vertical().id_salt("remote_pane").auto_shrink([false, false]).show(ui, |ui| {
+            let connected = remote.shared.is_some();
+            let editable = !connected && !remote.sign_in.signed_in;
+            let previous = (remote.url.clone(), remote.user.clone(), remote.token.clone());
+            let mut login = false;
+            let mut remember_changed = false;
+            let sign_in = editable || remote.link == Link::SignedOut;
+            let mut retry_token = false;
+            // Signed out of an open project: the sign-in is what is asked for.
+            let signed_out = (connected && sign_in).then_some(true);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                let field_w = (ui.available_width() - 130.0).clamp(150.0, 300.0);
+                egui::CollapsingHeader::new(RichText::new(tr("Sign-in")).strong()).id_salt("remote_login_card").default_open(!connected).open(signed_out).show(ui, |ui| {
+                    egui::Grid::new("remote_login").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                        ui.label(tr("Server"));
+                        ui.add_enabled(editable, egui::TextEdit::singleline(&mut remote.url).desired_width(field_w));
+                        ui.end_row();
+                        ui.label(tr("User name"));
+                        ui.add_enabled(editable, egui::TextEdit::singleline(&mut remote.user).desired_width(field_w));
+                        ui.end_row();
+                        ui.label(tr("Password"));
+                        ui.horizontal_wrapped(|ui| {
+                            let r = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut remote.password).password(true).desired_width((field_w - 80.0).max(120.0)));
+                            let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                            let can = sign_in && !remote.password.is_empty() && !remote.user.trim().is_empty() && !remote.busy();
+                            if (ui.add_enabled(can, egui::Button::new(tr("Sign in"))).on_hover_text(tr("With a user account of the server; replaces the access token")).clicked() || enter) && can {
+                                login = true;
+                            }
+                        });
+                        ui.end_row();
+                        ui.label(tr("Sign-in"));
+                        let can_remember = remote.can_remember();
+                        remember_changed = ui.add_enabled_ui(can_remember && !remote.busy(), |ui| ui.checkbox(&mut remote.sign_in.remember, tr("Keep me signed in"))).inner.changed();
+                        ui.end_row();
+                        ui.label(tr("Access token"));
+                        let token = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut remote.token).password(true).desired_width(field_w));
+                        if connected && token.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                            retry_token = true;
+                        }
+                        ui.end_row();
+                        if let Some(role) = remote.role {
+                            ui.label(tr("Role"));
+                            ui.label(tr(role.title()));
+                            ui.end_row();
+                        }
+                        if connected && !remote.rights.is_empty() {
+                            ui.label(tr("Rights"));
+                            let rights: Vec<&str> = remote.rights.iter().map(|r| tr(r.title())).collect();
+                            ui.add(egui::Label::new(rights.join(", ")).wrap());
+                            ui.end_row();
+                        }
+                    });
+                    if previous.0 != remote.url { out.server_changed = true; }
+                    remote.credentials_edited(&previous.0, &previous.1, &previous.2);
+                    if retry_token { remote.retry(); }
+                    if login { remote.sign_in(); }
+                    if remember_changed { remote.remember_changed(); }
+                    ui.weak(remote.remember_hint());
+                    ui.horizontal_wrapped(|ui| {
+                        let can_sign_out = remote.sign_in.signed_in || !remote.token.is_empty() || remote.busy();
+                        if ui.add_enabled(can_sign_out, egui::Button::new(tr("Sign out"))).clicked() {
+                            out.sign_out = Some(false);
+                        }
+                        if ui.add_enabled(can_sign_out || !remote.user.is_empty(), egui::Button::new(tr("Change user…"))).clicked() {
+                            out.sign_out = Some(true);
+                        }
+                        if !remote.sign_in.signed_in && remote.has_saved_sign_in() && ui.add_enabled(!remote.busy(), egui::Button::new(tr("Use saved sign-in"))).clicked() {
+                            remote.use_saved_sign_in();
+                        }
+                    });
+                    if remote.cloudflare_shown() {
+                        ui.horizontal_wrapped(|ui| {
+                            if remote.cloudflare_signed_in() {
+                                ui.label(tr("Signed in with Cloudflare Access"));
+                                if ui.add_enabled(!remote.busy(), egui::Button::new(tr("Sign out of Cloudflare Access"))).clicked() {
+                                    remote.sign_out_cloudflare();
+                                }
+                            } else if remote.cloudflare.signing_in() {
+                                ui.spinner();
+                                ui.label(tr("Sign in with Cloudflare Access in the web browser…"));
+                                if ui.button(tr("Cancel")).clicked() {
+                                    remote.cancel_cloudflare_sign_in();
+                                }
+                            } else if ui.add_enabled(!remote.busy(), egui::Button::new(tr("Sign in with Cloudflare Access")))
+                                .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it."))
+                                .clicked()
+                            {
+                                remote.sign_in_cloudflare();
+                            }
+                        });
+                    }
+                });
+                // Outside of the header, so that they are seen with the sign-in closed.
+                if !remote.sign_in.notice.is_empty() { ui.label(&remote.sign_in.notice); }
+                if !remote.sign_in.preference_error.is_empty() { ui.colored_label(crate::style::error(), &remote.sign_in.preference_error); }
+                ui.horizontal_wrapped(|ui| {
+                    if ui.add_enabled_ui(!remote.busy(), |ui| icons::text_button(ui, Icon::Rotate, tr("List projects"))).inner.clicked() {
+                        remote.list_again();
+                    }
+                    if remote.busy() {
+                        ui.spinner();
+                    }
+                    ui.label(&remote.status);
+                });
+            });
+            ui.add_space(6.0);
+            if connected {
+                openecraft_ui::ui_kit::card(ui, |ui| shared_section(session, remote, autosave, backup, ui, &mut out))
+            } else {
+                openecraft_ui::ui_kit::card(ui, |ui| projects_section(session, remote, ui, &mut out));
+                None
+            }
+        }).inner
+    })
+    .inner;
+    // After drawing: the clicks that change the project.
+    if let Some(step) = step {
+        match remote_step(session, remote, step) {
+            Ok(what) if what.is_empty() => {}
+            Ok(what) => out.notice = Some(tr_fmt!("Your version taken over: {}. Save to store it on the project server.", what.join(", "))),
+            Err(e) => out.error = Some(e),
+        }
+    }
+    out
+}
+
+fn projects_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, out: &mut RemoteOut) {
+    let has_user = remote.named();
+    if !has_user {
+        ui.colored_label(crate::style::lock(), tr("Enter a user name: other users see it on your locks."));
+    }
+    let mut open = None;
+    let mut select = None;
+    let selected = remote.selected.clone().filter(|s| remote.projects.iter().any(|p| &p.name == s));
+    project_folders_bar(remote, ui);
+    let actions = egui::ScrollArea::both()
+        .id_salt("remote_projects_scroll")
+        .max_height(320.0)
+        .auto_shrink([false, true])
+        .show(ui, |ui| project_tree(ui, remote, selected.as_deref(), has_user))
+        .inner;
+    for action in actions {
+        match action {
+            TreeAction::Select(name, opened) => {
+                if opened {
+                    open = Some(name.clone());
+                }
+                select = Some(name);
+            }
+            TreeAction::Move(name, folder) => remote.move_project(&name, &folder),
+            TreeAction::MoveFolder(path, into) => {
+                let to = openecraft_core::collab::folders::join(&into, openecraft_core::collab::folders::folder_name(&path));
+                remote.rename_folder(&path, &to);
+            }
+            TreeAction::NewFolder(parent) => remote.folder_view.edit = Some(FolderEdit { parent, ..Default::default() }),
+            TreeAction::Rename(path) => {
+                let (parent, name) = (openecraft_core::collab::folders::parent(&path).to_string(), openecraft_core::collab::folders::folder_name(&path).to_string());
+                remote.folder_view.edit = Some(FolderEdit { parent, from: Some(path), name });
+            }
+            TreeAction::Delete(path) => remote.delete_folder(&path),
+        }
+    }
+    // What is done with the selected project.
+    let mut show = None;
+    ui.horizontal_wrapped(|ui| {
+        let none = tr("Select a project in the list");
+        if ui.add_enabled(has_user && selected.is_some(), egui::Button::new(tr("Open project"))).on_disabled_hover_text(none).clicked() {
+            open = selected.clone();
+        }
+        if ui
+            .add_enabled(selected.is_some(), egui::Button::new(tr("Properties…")))
+            .on_hover_text(tr("Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data"))
+            .on_disabled_hover_text(none)
+            .clicked()
+        {
+            show = Some(false);
+        }
+        if ui
+            .add_enabled(has_user && selected.is_some(), egui::Button::new(tr("Copy project…")))
+            .on_hover_text(tr("Creates a new project on the server from the saved state of this one; you set its name and properties first"))
+            .on_disabled_hover_text(none)
+            .clicked()
+        {
+            show = Some(true);
+        }
+    });
+    if select.is_some() {
+        remote.selected = select;
+    }
+    if let (Some(copy), Some(name)) = (show, &selected) {
+        remote.show_properties(name, copy);
+    }
+    out.open = open;
+    ui.separator();
+    ui.label(tr("Upload the current project as a new shared project:"));
+    ui.horizontal(|ui| {
+        ui.add(egui::TextEdit::singleline(&mut remote.new_name).hint_text(tr("Name on the server")));
+        let ok = has_user && valid_name(&remote.new_name);
+        if ui.add_enabled_ui(ok, |ui| icons::text_button(ui, Icon::Upload, tr("Upload"))).inner
+            .on_hover_text(tr("Letters, digits, space, - _ . (up to 64 characters)"))
+            .clicked()
+        {
+            let name = remote.new_name.clone();
+            remote.create(&name, &session.prj);
+        }
+    });
+    // Taking a version over needs the open shared project: nothing to run here.
+    let _ = kept_section(session, remote, ui, false, out);
+}
+
+/// The search across the folders, *New folder…* and the row that names a folder.
+fn project_folders_bar(remote: &mut Remote, ui: &mut egui::Ui) {
+    let organize = remote.folders.is_some();
+    ui.horizontal(|ui| {
+        let filter = &mut remote.folder_view.filter;
+        let hint = if organize { tr("Search all folders…") } else { tr("Filter projects…") };
+        ui.add(openecraft_ui::ui_kit::text_field(ui, filter, 200.0).hint_text(hint));
+        if organize && ui.button(tr("New folder…")).on_hover_text(tr("A folder at the top level, shared with all users of the server")).clicked() {
+            remote.folder_view.edit = Some(FolderEdit::default());
+        }
+    });
+    let taken = remote.folders.clone().unwrap_or_default();
+    let Some(edit) = remote.folder_view.edit.as_mut() else { return };
+    let Some(answer) = folder_edit_row(ui, edit, &taken) else { return };
+    let edit = remote.folder_view.edit.take().unwrap_or_default();
+    match (answer, edit.from) {
+        (Some(to), Some(from)) if to != from => remote.rename_folder(&from, &to),
+        (Some(path), None) => {
+            // The folder above it opens to show it.
+            remote.folder_view.open.extend(openecraft_core::collab::folders::ancestors(&edit.parent).map(String::from));
+            remote.create_folder(&path);
+        }
+        _ => {}
+    }
+}
+
+/// Runs a click of the pane that changes the shared project as one undo step named by its command (an
+/// edit still open is committed first). When it fails nothing changes: the kept copies and the locks stay
+/// for another try. Gives what a restore took over.
+pub fn remote_step(session: &mut Session, remote: &mut Remote, step: RemoteStep) -> Result<Vec<String>, String> {
+    let Some(sh) = &remote.shared else { return Ok(Vec::new()) };
+    match step {
+        RemoteStep::RestoreKept(i) => {
+            let Some(k) = remote.kept.get(i) else { return Ok(Vec::new()) };
+            if remote.viewer() {
+                return Err(tr("You may only view this project.").to_string());
+            }
+            let mut what = Vec::new();
+            edit_copy(session, "restore_kept_edits", |prj| {
+                let targets = k.differing(prj);
+                if targets.is_empty() {
+                    return Err(tr("The open project already has your version").to_string());
+                }
+                let held: Vec<&str> = locks_needed(k, prj, &targets).iter().filter_map(|t| sh.holder(*t).map(|l| l.user.as_str())).collect();
+                if !held.is_empty() {
+                    return Err(tr_fmt!("Locked by {}", held.join(", ")));
+                }
+                *prj = restore(prj, &k.project, &targets);
+                what = targets.iter().map(|t| Remote::describe(&k.project, *t)).collect();
+                Ok(())
+            })?;
+            Ok(what)
+        }
+        RemoteStep::RevertShared(t) => {
+            edit_copy(session, "revert_shared_edit", |prj| {
+                *prj = sh.revert(prj, &[t]);
+                Ok(())
+            })?;
+            remote.release(vec![t]);
+            Ok(Vec::new())
+        }
+    }
+}
+
+/// Your versions of changes the server's version replaced: of the open project
+/// (`here`) to compare and take over again, otherwise of every shared project to
+/// export or discard.
+fn kept_section(session: &mut Session, remote: &mut Remote, ui: &mut egui::Ui, here: bool, out: &mut RemoteOut) -> Option<RemoteStep> {
+    let list: Vec<usize> = if here { remote.kept_here() } else { (0..remote.kept.len()).collect() };
+    if list.is_empty() {
+        return None;
+    }
+    ui.separator();
+    ui.strong(tr("Kept changes"));
+    ui.weak(tr("Your versions of changes that were replaced by the version on the project server. They stay here until you discard them."));
+    let mut action = None;
+    for &i in list.iter().rev() {
+        let k = &remote.kept[i];
+        let what: Vec<String> = k.targets.iter().map(|t| Remote::describe(&k.project, *t)).collect();
+        let reason = match k.reason {
+            KeptReason::NotSaved => tr("Not saved, locked or changed by another user"),
+            KeptReason::Changed => tr("Changed by another user before you got the lock"),
+            KeptReason::Refused => tr("The lock was refused"),
+            KeptReason::NoLock => tr("Replaced while you held no lock"),
+        };
+        ui.group(|ui| {
+            if !here {
+                ui.label(RichText::new(tr_fmt!("{} on {}", k.name, k.server)).strong());
+            }
+            ui.label(what.join(", "));
+            ui.weak(tr_fmt!("{} – revision {}, {}", reason, k.revision, k.time));
+            ui.horizontal_wrapped(|ui| {
+                if let Some(sh) = remote.shared.as_ref().filter(|_| here) {
+                    if ui.button(tr("Compare")).on_hover_text(tr("Shows the differences of your version to the open project; selected ones can be taken over")).clicked() {
+                        action = Some((i, KeptAction::Compare));
+                    }
+                    let differing = k.differing(&session.prj);
+                    let held: Vec<String> = locks_needed(k, &session.prj, &differing).iter().filter_map(|t| sh.holder(*t).map(|l| l.user.clone())).collect();
+                    let hover = if differing.is_empty() {
+                        tr("The open project already has your version").to_string()
+                    } else if !held.is_empty() {
+                        tr_fmt!("Locked by {}", held.join(", "))
+                    } else {
+                        tr("Replaces the current version with yours as a change you can undo; the next save stores it").to_string()
+                    };
+                    let can = !differing.is_empty() && held.is_empty() && !remote.viewer();
+                    if ui.add_enabled(can, egui::Button::new(tr("Take over again"))).on_hover_text(&hover).on_disabled_hover_text(&hover).clicked() {
+                        action = Some((i, KeptAction::TakeOver));
+                    }
+                }
+                if ui.button(tr("Export…")).on_hover_text(tr("Saves your version of the whole project as a project file")).clicked() {
+                    action = Some((i, KeptAction::Export));
+                }
+                if icons::text_button(ui, Icon::Delete, tr("Discard")).on_hover_text(tr("Deletes this copy of your changes for good")).clicked() {
+                    action = Some((i, KeptAction::Discard));
+                }
+            });
+        });
+    }
+    let (i, action) = action?;
+    match action {
+        KeptAction::TakeOver => return Some(RemoteStep::RestoreKept(i)),
+        KeptAction::Discard => remote.discard_kept(i, session),
+        KeptAction::Compare | KeptAction::Export => out.kept = Some((action, Box::new(remote.kept[i].clone()))),
+    }
+    None
+}
+
+fn my_locks(remote: &Remote) -> Vec<Target> {
+    let Some(sh) = &remote.shared else { return Vec::new() };
+    sh.locks.iter().filter(|l| l.session == sh.session.session).map(|l| l.target).collect()
+}
+
+/// Gives the click that changes the project, run after drawing.
+fn shared_section(session: &mut Session, remote: &mut Remote, autosave: &mut Settings, backup: Option<&(u64, String)>, ui: &mut egui::Ui, out: &mut RemoteOut) -> Option<RemoteStep> {
+    let Some(sh) = &remote.shared else { return None };
+    ui.label(RichText::new(tr_fmt!("Shared project {} – revision {}, user {}", sh.name, sh.revision, sh.session.user)).strong());
+    if remote.viewer() && remote.may(ProjectRight::Review) {
+        ui.colored_label(crate::style::lock(), tr("You may review this project: comments, markup and approvals, no other changes."));
+    } else if remote.viewer() {
+        ui.colored_label(crate::style::lock(), tr("You may only view this project."));
+    }
+    let mine = my_locks(remote);
+    let others: Vec<(Target, String)> = sh.locks.iter().filter(|l| l.session != sh.session.session).map(|l| (l.target, l.user.clone())).collect();
+    let page_id = session.prj.pages.get(session.page).map(|p| p.id);
+    connection_state(session, remote, autosave, backup, ui, out);
+    ui.add_space(4.0);
+    ui.horizontal_wrapped(|ui| {
+        if icons::text_button(ui, Icon::Save, tr("Save")).clicked() {
+            out.save = Some(Vec::new());
+        }
+        if ui.add_enabled(!mine.is_empty(), egui::Button::new(tr("Save and release all locks"))).clicked() {
+            out.save = Some(mine.clone());
+        }
+        if let Some(id) = page_id {
+            if !mine.contains(&Target::Page(id)) && ui.button(tr("Lock current page")).clicked() {
+                remote.lock(vec![Target::Page(id)]);
+            }
+        }
+        if !mine.contains(&Target::Project)
+            && ui.button(tr("Lock project data")).on_hover_text(tr("Page list, devices, parts, panel layout and settings")).clicked()
+        {
+            remote.lock(vec![Target::Project]);
+        }
+    });
+    ui.add_space(4.0);
+    ui.strong(tr("My locks"));
+    if mine.is_empty() {
+        ui.weak(tr("None – editing a page or the project data locks it."));
+    }
+    let mut revert = None;
+    for t in &mine {
+        ui.horizontal(|ui| {
+            ui.label(format!("✏ {}", Remote::describe(&session.prj, *t)));
+            if ui.small_button(tr("Save and release")).clicked() {
+                out.save = Some(vec![*t]);
+            }
+            if ui.small_button(tr("Release without saving")).on_hover_text(tr("Your unsaved changes of it are taken back")).clicked() {
+                revert = Some(*t);
+            }
+        });
+    }
+    // The lock is released once its changes are taken back.
+    let mut step = revert.map(RemoteStep::RevertShared);
+    ui.add_space(4.0);
+    ui.strong(tr("Locked by other users"));
+    if others.is_empty() {
+        ui.weak(tr("None"));
+    }
+    for (t, user) in &others {
+        ui.label(format!("🔒 {} – {}", Remote::describe(&session.prj, *t), user));
+    }
+    step = step.or(kept_section(session, remote, ui, true, out));
+    if remote.may(ProjectRight::ManageAccess) && !remote.rights.is_empty() {
+        ui.separator();
+        access_section(remote, ui);
+    }
+    ui.separator();
+    let mut close = false;
+    ui.horizontal_wrapped(|ui| {
+        if ui.button(tr("Properties…")).on_hover_text(tr("The properties of the open project; changing them locks the project data")).clicked() {
+            out.show_project = true;
+        }
+        if ui.button(tr("Copy project…")).on_hover_text(tr("Creates a new project on the server from the saved state of this one; you set its name and properties first")).clicked() {
+            if let Some(name) = remote.shared.as_ref().map(|sh| sh.name.clone()) {
+                remote.show_properties(&name, true);
+            }
+        }
+        close = ui.button(tr("Close shared project")).on_hover_text(tr("Releases all locks; the project stays open as a local copy")).clicked();
+    });
+    if close {
+        out.work_locally = true;
+        return None;
+    }
+    step
+}
+
+/// Whether the changes of the shared project are on the server.
+pub fn save_state(session: &Session, remote: &Remote) -> State {
+    let partial = remote.unconfirmed == Some(session.history.state());
+    State::of(remote.link, remote.saving(), remote.save_error.is_some(), partial, session.dirty())
+}
+
+/// The state of the save as a sentence, with what the automatic save (`auto`) does about it.
+pub fn save_state_text(session: &Session, remote: &Remote, auto: &Settings) -> String {
+    save_state(session, remote).text(remote.save_error.as_deref(), auto.enabled.then_some(auto.secs))
+}
+
+/// The setting of the automatic save to the project server.
+pub fn server_autosave_setting(s: &mut crate::server_save::Settings, ui: &mut egui::Ui) {
+    use crate::server_save::{MAX_SECS, MIN_SECS};
+    ui.checkbox(&mut s.enabled, tr("Save shared projects to the project server automatically"))
+        .on_hover_text(tr("Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once."));
+    ui.horizontal(|ui| {
+        ui.label(tr("Interval"));
+        ui.add_enabled(s.enabled, egui::DragValue::new(&mut s.secs).range(MIN_SECS..=MAX_SECS).clamp_existing_to_range(false).suffix(" s"))
+            .on_hover_text(tr("Seconds from a change to its automatic save (10 to 600)"));
+    });
+}
+
+/// The state of the connection and, apart from it, whether the local changes are
+/// saved on the server; ways on when the session cannot go on by itself.
+fn connection_state(session: &Session, remote: &mut Remote, autosave: &mut Settings, backup: Option<&(u64, String)>, ui: &mut egui::Ui, out: &mut RemoteOut) {
+    let c = crate::style::colors(ui.visuals().dark_mode);
+    let (color, text) = match remote.link {
+        Link::Online => (c.ok, tr("Connected to the project server").to_string()),
+        Link::Offline => (c.error, tr("Connection lost: the server does not answer. It is tried again every 15 s; your changes stay here.").to_string()),
+        Link::Ended => (c.warning, tr("The project session has ended (it expired or the server restarted). The project is opened again with your sign-in; your changes are kept.").to_string()),
+        Link::SignedOut => (c.error, tr("Your sign-in to the project server is no longer valid. Sign in again in the Project server pane; your changes are kept.").to_string()),
+        Link::Refused => (c.error, tr("The project server does not open this project again. Try again, or keep working on a local copy.").to_string()),
+    };
+    ui.colored_label(color, text);
+    let state = save_state(session, remote);
+    let color = match state {
+        State::Saved | State::Saving => ui.visuals().weak_text_color(),
+        State::Pending | State::Partial => c.warning,
+        State::Offline | State::Failed => c.error,
+    };
+    ui.colored_label(color, save_state_text(session, remote, autosave));
+    match &remote.last_saved {
+        Some(time) => ui.weak(tr_fmt!("Last save confirmed by the project server: {}", time)),
+        None => ui.weak(tr("The project server has confirmed no save of this session yet")),
+    };
+    // During an outage: whether the changes are in the local recovery copy. Only
+    // a copy that was written is claimed.
+    if matches!(state, State::Offline | State::Failed) {
+        let now = session.history.state();
+        match backup {
+            Some((written, time)) if *written == now => ui.weak(tr_fmt!("Local recovery copy with these changes written: {}", time)),
+            Some((_, time)) => ui.colored_label(c.warning, tr_fmt!("The local recovery copy is of {}: your latest changes are not in it yet", time)),
+            None => ui.colored_label(c.warning, tr("No local recovery copy of these changes has been written yet")),
+        };
+    }
+    server_autosave_setting(autosave, ui);
+    if remote.online() {
+        return;
+    }
+    let mut local = false;
+    ui.horizontal_wrapped(|ui| {
+        if remote.link != Link::SignedOut && icons::text_button(ui, Icon::Rotate, tr("Try again now")).clicked() {
+            remote.retry();
+        }
+        local = ui.button(tr("Keep working on a local copy")).on_hover_text(tr("Ends the shared session; the project with your changes stays open as a local recovery copy, Save saves it to a file")).clicked();
+    });
+    if local {
+        out.work_locally = true;
+    }
+}
+
+/// Who may use the open project: grants of roles to users and groups (with
+/// wildcards; directory groups as `directory:group`), for project managers.
+fn access_section(remote: &mut Remote, ui: &mut egui::Ui) {
+    ui.strong(tr("Project access"));
+    let busy = remote.busy();
+    let Some(access) = &mut remote.access else {
+        if ui.add_enabled(!busy, egui::Button::new(tr("Show who may use the project"))).clicked() {
+            remote.load_access();
+        }
+        return;
+    };
+    let mut remove = None;
+    egui::Grid::new("project_access").striped(true).num_columns(5).show(ui, |ui| {
+        for h in [tr("User / group"), tr("Name"), tr("Role"), tr("Deny"), ""] {
+            ui.strong(h);
+        }
+        ui.end_row();
+        for (i, g) in access.grants.iter_mut().enumerate() {
+            let group = matches!(g.subject, Subject::Group(_));
+            let mut kind = group;
+            egui::ComboBox::from_id_salt(("grant_kind", i)).selected_text(if group { tr("Group") } else { tr("User") }).show_ui(ui, |ui| {
+                ui.selectable_value(&mut kind, false, tr("User"));
+                ui.selectable_value(&mut kind, true, tr("Group"));
+            });
+            let mut name = g.subject.name().to_string();
+            ui.add(openecraft_ui::ui_kit::text_field(ui, &mut name, 160.0).hint_text(tr("e.g. corp:Engineering")));
+            g.subject = if kind { Subject::Group(name) } else { Subject::User(name) };
+            egui::ComboBox::from_id_salt(("grant_role", i)).selected_text(g.role.as_str()).show_ui(ui, |ui| {
+                for r in &access.roles {
+                    ui.selectable_value(&mut g.role, r.clone(), r.as_str());
+                }
+            });
+            ui.checkbox(&mut g.deny, "").on_hover_text(tr("Takes the rights of the role away, whatever other grants give"));
+            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                remove = Some(i);
+            }
+            ui.end_row();
+        }
+    });
+    if let Some(i) = remove {
+        access.grants.remove(i);
+    }
+    let role = access.roles.first().cloned().unwrap_or_default();
+    let mut save = None;
+    let mut reload = false;
+    ui.horizontal(|ui| {
+        if ui.button(tr("Add user")).clicked() {
+            access.grants.push(Grant::new(Subject::User(String::new()), &role, ""));
+        }
+        if ui.button(tr("Add group")).clicked() {
+            access.grants.push(Grant::new(Subject::Group(String::new()), &role, ""));
+        }
+        let complete = access.grants.iter().all(|g| !g.subject.name().trim().is_empty() && !g.role.is_empty());
+        if ui.add_enabled(complete && !busy, egui::Button::new(tr("Save access"))).clicked() {
+            save = Some(access.grants.clone());
+        }
+        reload = ui.add_enabled_ui(!busy, |ui| icons::text_button(ui, Icon::Rotate, tr("Reload"))).inner.clicked();
+    });
+    if let Some(grants) = save {
+        remote.save_access(&grants);
+    }
+    if reload {
+        remote.access = None;
+        remote.load_access();
+    }
 }

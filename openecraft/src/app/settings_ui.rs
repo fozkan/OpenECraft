@@ -222,7 +222,7 @@ impl App {
     fn server_links(&mut self, ui: &mut egui::Ui) {
         ui_kit::card(ui, |ui| {
             ui_kit::card_header(ui, tr("Project server"));
-            self.server_autosave_setting(ui);
+            super::remote_ui::server_autosave_setting(&mut self.shell.server_autosave, ui);
             ui.weak(tr("The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server."));
         });
         ui_kit::card(ui, |ui| {
