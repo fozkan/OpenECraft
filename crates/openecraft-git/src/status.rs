@@ -226,7 +226,7 @@ pub fn at_revision(dir: &Path, entry: &str, rev: &str) -> Result<Option<Project>
 pub(crate) struct AtHead {
     /// Its manifest or index in `files`.
     name: String,
-    files: Files,
+    pub(crate) files: Files,
     pub(crate) moved_from: Option<String>,
 }
 

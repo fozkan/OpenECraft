@@ -201,6 +201,14 @@ se conservan sin escribirse en los archivos. *Deshacer la fusión* deja los arch
 git, y sus cambios van en el siguiente commit. Una fusión iniciada fuera del panel no retiene nada. El pull de un proyecto dividido se hace igual; cuando otro programa tiene abierta la carpeta del proyecto, haga el pull allí.
 Un pull que cambia archivos de otro proyecto abierto en el editor se rechaza: cierre primero ese proyecto.
 
+*Ramas del repositorio* en el panel (o *Ramas de git* junto a *Git*) lista las ramas de git. *Crear rama* crea una a partir del
+commit actual y se lleva sus cambios. *Cambiar a ella* muestra el proyecto tal como lo tiene la otra rama, con los pasos de
+deshacer de esa rama. Haga primero el commit de sus cambios: con cambios sin commit, el cambio de rama se rechaza y ofrece
+*Primero hacer commit*. Una rama que solo tiene el remoto se crea en este equipo; una activa en otro árbol de trabajo se queda
+allí. Lo que edite mientras git trabaja se vuelve a hacer sobre la nueva rama. El cambio también se rechaza cuando la otra rama no
+tiene el proyecto en el mismo lugar, cuando cambia archivos de otro proyecto abierto en el editor, o mientras otro programa trabaja en el proyecto. *Eliminar* solo quita una rama cuyos commits
+están fusionados y deja la del remoto.
+
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
 los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).

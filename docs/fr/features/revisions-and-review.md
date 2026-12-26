@@ -213,6 +213,16 @@ du volet ne retient rien. Le pull d'un projet divisé se fait de même ; quand u
 le dossier de projet, faites le pull là-bas. Un pull qui modifie des fichiers d'un autre projet ouvert dans l'éditeur est
 refusé : fermez d'abord ce projet.
 
+*Branches du dépôt* dans le volet (ou *Branches git* à côté de *Git*) liste les branches git. *Créer la branche* en crée une à
+partir du commit extrait et emporte vos modifications. *Y passer* montre le projet tel que l'autre branche l'a, avec les étapes
+d'annulation de cette branche. Faites d'abord le commit de vos modifications : avec des modifications sans commit, le changement
+est refusé et propose *D'abord faire le commit*. Une branche que seul le dépôt distant a est créée sur cet ordinateur ; une
+branche extraite dans un autre répertoire de travail y reste. Ce que vous modifiez pendant que git travaille est refait sur la
+nouvelle branche. Le changement est aussi refusé quand l'autre branche n'a pas le projet au même emplacement, quand il modifie
+des fichiers d'un autre projet ouvert dans l'éditeur, ou tant qu'un autre
+programme travaille sur le projet. *Supprimer* n'enlève qu'une branche dont les commits sont fusionnés et laisse celle du dépôt
+distant.
+
 Le volet utilise le git installé sur l'ordinateur et le dit quand il n'y en a pas. Les réglages et les hooks d'un dépôt
 peuvent nommer des programmes, et un dossier venu de quelqu'un d'autre peut les apporter. Le volet n'en lance aucun avant
 que vous ne l'autorisiez : il les liste avant la configuration et avant un commit, et au lieu de l'état là où git en aurait besoin pour lire

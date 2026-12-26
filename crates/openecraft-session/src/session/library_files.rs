@@ -30,8 +30,8 @@ impl Session {
 
     fn look_at_library(&mut self, origin: Origin, all: bool) -> Option<LibraryFiles> {
         let manifest = self.stored_at.clone()?;
-        // A session that follows a host gets the changes of the files from it.
-        if self.stored.is_none() || self.lost || self.follows_host() || self.has_open_ops() {
+        // A session that follows a host gets the changes of the files from it; those of a merge or switch of git are read whole.
+        if self.stored.is_none() || self.lost || self.follows_host() || self.has_open_ops() || self.files_held() {
             return None;
         }
         let fs = self.file_system();

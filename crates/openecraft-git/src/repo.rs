@@ -129,6 +129,12 @@ pub(crate) fn hooks_folder(dir: &Path) -> Result<PathBuf, String> {
     Ok(fsys::resolved_path(&git_path(&PathBuf::from(rev_parse(dir, "--show-toplevel")?), "hooks")?))
 }
 
+/// The setting for one call of git in `dir` that keeps it from the files of hooks: a folder that cannot be there, below a file.
+pub(crate) fn no_hooks(dir: &Path) -> Result<String, String> {
+    let file = git_path(dir, "HEAD")?;
+    Ok(format!("core.hooksPath={}", std::path::absolute(&file).unwrap_or(file).display()))
+}
+
 /// The commit the revision `rev` names; a revision is never read as an option of git.
 pub fn commit_of(dir: &Path, rev: &str) -> Result<String, String> {
     if !rev.starts_with('-') {

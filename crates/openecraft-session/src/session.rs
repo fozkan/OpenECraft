@@ -570,10 +570,12 @@ struct Foreign {
     unread: bool,
 }
 
-/// A merge of git in the folder of the session ([`Session::hold_for_merge`]).
+/// A merge of git in the folder of the session ([`Session::hold_for_merge`]), or a `switch` of its branch
+/// ([`Session::hold_for_switch`]).
 struct Merging {
     /// The project the files held before it.
     base: Arc<Project>,
+    switch: bool,
     signals: Arc<Signals>,
 }
 
@@ -584,6 +586,8 @@ struct Signals {
     until: Mutex<Option<std::path::PathBuf>>,
     /// The session waits for the job to leave its folder.
     leaving: std::sync::atomic::AtomicBool,
+    /// git switched the branch: the files hold another state of the project.
+    switched: std::sync::atomic::AtomicBool,
 }
 
 /// How long a session that leaves its folder waits for a merge before it asks it to stop.
@@ -603,6 +607,11 @@ impl MergeHold {
     /// The merge was left under way: nothing is written into the files as long as `file` of git is there.
     pub fn wait_until_gone(&self, file: std::path::PathBuf) {
         *self.signals.until.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(file);
+    }
+
+    /// git switched the branch: nothing is written into the files until the session shows them ([`Session::take_switched`]).
+    pub fn switched(&self) {
+        self.signals.switched.store(true, std::sync::atomic::Ordering::Release);
     }
 
     /// Whether the session waits to leave the folder: the merge is to be cancelled.
@@ -1865,7 +1874,7 @@ impl Session {
             if self.file_name.is_none() || self.dirty() || self.unfolded_since.is_some() || self.foreign.is_some() {
                 return Err(self.save_error.take().unwrap_or_else(|| openecraft_i18n::tr("Save the open project first").into()));
             }
-            self.merging = Some(Merging { base: Arc::new(self.history.committed().clone()), signals: Arc::default() });
+            self.merging = Some(Merging { base: Arc::new(self.history.committed().clone()), switch: false, signals: Arc::default() });
         }
         let alive = Arc::new(());
         self.held = Arc::downgrade(&alive);
@@ -1873,14 +1882,16 @@ impl Session {
         Ok(MergeHold { signals, _alive: alive })
     }
 
-    /// Whether a job writes the files of the folder ([`Session::hold_files`]), or a merge of git waits in them.
+    /// Whether a job writes the files of the folder ([`Session::hold_files`]), a merge of git waits in them, or they are
+    /// of a branch this session does not show yet.
     pub fn files_held(&self) -> bool {
-        self.held.strong_count() > 0 || self.merging.as_ref().is_some_and(|merging| merging.signals.until.lock().is_ok_and(|until| until.as_ref().is_some_and(|file| openecraft_core::fsys::native().exists(file))))
+        self.held.strong_count() > 0 || self.has_switched() || self.merging.as_ref().is_some_and(|merging| merging.signals.until.lock().is_ok_and(|until| until.as_ref().is_some_and(|file| openecraft_core::fsys::native().exists(file))))
     }
 
     /// Why nothing is written while [`Session::files_held`].
     pub fn held_text(&self) -> &'static str {
-        match self.merging {
+        match &self.merging {
+            Some(merging) if merging.switch => openecraft_i18n::tr("Git switches the branch: your changes are kept and made again on the project of the new branch"),
             Some(_) => openecraft_i18n::tr("Git merges into the files of the project: your changes are kept and written when the merge is finished or taken back"),
             None => openecraft_i18n::tr("The project folder is being reorganised: your changes are kept and written when that is done"),
         }
@@ -3925,6 +3936,7 @@ fn moves_symbols(op: &Op) -> bool {
 
 pub mod branches;
 mod library_files;
+mod switching;
 pub use library_files::{LibraryFiles, LIBRARY_FILES};
 
 #[cfg(any(test, feature = "test-support"))]

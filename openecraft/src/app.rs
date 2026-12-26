@@ -1508,6 +1508,31 @@ impl App {
     /// Shows the branch `name` of the project folder, or the project again (roadmap 3.12): the views of the project
     /// shown before are dropped as on opening.
     pub(super) fn switch_branch(&mut self, ctx: &egui::Context, name: Option<&str>) -> Result<(), String> {
+        self.leave_project_state();
+        self.finish_saves(ctx);
+        match name {
+            Some(name) => self.session.enter_branch(name)?,
+            None => _ = self.session.leave_branch()?,
+        }
+        self.show_project_state();
+        Ok(())
+    }
+
+    /// Shows the project of the branch git switched to (roadmap 3.29) once its job is over: the views of the one before
+    /// are dropped as on opening.
+    pub(super) fn follow_git_switch(&mut self, ctx: &egui::Context) {
+        if self.session.take_switched() {
+            self.leave_project_state();
+            self.show_project_state();
+            ctx.request_repaint();
+        } else if self.session.has_switched() {
+            // Files that cannot be read are tried again.
+            ctx.request_repaint_after(std::time::Duration::from_secs(1));
+        }
+    }
+
+    /// Drops what the views hold of the project shown, before another state of it comes in its place.
+    fn leave_project_state(&mut self) {
         self.rename_cable = None;
         self.replace_symbol = None;
         self.forms_ui.forget_typed(self.current);
@@ -1519,17 +1544,15 @@ impl App {
         self.views_reset();
         self.find_ui.clear_results();
         self.editor.cancel();
-        self.finish_saves(ctx);
-        match name {
-            Some(name) => self.session.enter_branch(name)?,
-            None => _ = self.session.leave_branch()?,
-        }
+    }
+
+    /// The views start on the state of the project that came in its place.
+    fn show_project_state(&mut self) {
         self.bulk_replace = Default::default();
         self.editor.selection.clear();
         self.editor.project_replaced();
         self.simulation_follows_project();
         self.lighting.clear();
-        Ok(())
     }
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {

@@ -2,7 +2,7 @@
 //! the hooks of a remote that is a folder. A folder from someone else can bring them with its `.git`, so the user is asked
 //! before git runs one (the plan of roadmap 3.29, "Security"). Finding them runs none of them.
 
-use crate::repo::{git, git_path, repository_git, rev_parse};
+use crate::repo::{git, git_path, hooks_folder, repository_git, rev_parse};
 use crate::setup::Program;
 use openecraft_core::fsys::{display_path, resolved_path, FileSystem, Native};
 use openecraft_core::storage::sha256;
@@ -77,6 +77,23 @@ pub fn foreign(dir: &Path, program: Option<&Program>) -> Result<Question, String
     items.sort_by(|a, b| a.text.cmp(&b.text));
     items.dedup();
     Ok(Question { repository: display_path(&common), items })
+}
+
+/// Whether git can bring other hooks when it changes the files of the work tree `top`: the folder of the hooks, or a file
+/// a hook links to, is one of them. A folder that is not there yet counts, as git can make it.
+pub(crate) fn hooks_can_change(top: &Path) -> Result<bool, String> {
+    let named = git_path(top, "hooks")?;
+    let common = resolved_path(&top.join(rev_parse(top, "--git-common-dir")?));
+    let (hooks, tree) = (resolved_path(&named), resolved_path(top));
+    let stays = |path: &Path| path.exists() && (path.starts_with(&common) || !path.starts_with(&tree));
+    // A link in the work tree that leads out of it can become a folder.
+    let in_tree = named.strip_prefix(top).is_ok_and(|rest| !rest.starts_with(".git"));
+    Ok(in_tree || !stays(&hooks) || !hook_files(&hooks)?.iter().all(|(_, file)| stays(&resolved_path(file))))
+}
+
+/// Whether the repository of `dir` has a file for the hook `name`.
+pub(crate) fn has_hook(dir: &Path, name: &str) -> Result<bool, String> {
+    Ok(hook_files(&hooks_folder(dir)?)?.iter().any(|(hook, _)| hook == name))
 }
 
 fn cannot(path: &Path, e: &std::io::Error) -> String {

@@ -188,6 +188,14 @@ are kept but not written to the files. *Take the merge back* puts the files and 
 merge with git, and your edits go with the next commit. A merge started outside the window holds nothing back. A split project is pulled the same way; when another program has the project folder open, pull there.
 A pull that changes files of another project open in the editor is refused: close that project first.
 
+*Branches of the repository* in the pane (or *Git branches* next to *Git*) lists the git branches. *Create branch* makes one from
+the commit checked out and takes your changes along. *Switch to it* shows the project as the other branch has it, with the undo
+steps of that branch. Commit your changes first: with changes that are not committed the switch is refused and offers
+*Commit first*. A branch only the remote has is made on this computer; one checked out in another work tree stays there. What you
+edit while git works is made again on the new branch. The switch is refused, too, when the other branch does not have the project
+at the same place, when it changes files of another project open in the editor, or while another program works on the project. *Delete* removes only a branch whose commits are merged, and
+leaves the one at the remote.
+
 The pane uses the git installed on the computer and says so when there is none. The settings and hooks of a repository can
 name programs, and a folder from someone else can bring them along. The pane runs none of them before you allow it: it
 lists them before the set-up and a commit, and instead of the state where git would need one to read the changes (a filter).

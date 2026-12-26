@@ -36,6 +36,45 @@ fn the_commit_command_shows_the_pane() {
     assert!(!app.git_ui.set_up_open);
 }
 
+/// Git branches shows the pane with them.
+#[test]
+fn the_branches_command_shows_the_pane() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(demo_project(), None);
+    app.closed = false;
+    let pane = Pane::Tool(ToolPane::Git);
+    assert!(app.cmd_enabled(Cmd::GitBranches) && !app.floating.contains(&pane));
+    app.run(&ctx, Cmd::GitBranches);
+    assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
+}
+
+/// A switch of the git branch is taken by the frame, whether the Git pane is shown or not, with the views of the project.
+#[test]
+fn a_switched_branch_is_shown_without_the_pane() {
+    use openecraft_core::store::{layout, ProjectFolder};
+    let dir = std::env::temp_dir().join(format!("openecraft-git-switched-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    ProjectFolder::create(&dir, &demo_project()).unwrap();
+    let manifest = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let project = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    app.replace_project(project.clone(), Some(manifest.display().to_string()));
+    let item = app.session.prj.pages[0].symbols.first().map_or(1, |s| s.id);
+    app.editor.selection.insert(item);
+    let hold = app.session.hold_for_switch().unwrap();
+    let mut other = project;
+    other.info.name = "Other branch".into();
+    ProjectFolder::open(&manifest).unwrap().save(&other).unwrap();
+    hold.switched();
+    drop(hold);
+    app.serve_other_programs(&ctx);
+    assert!(app.session.prj.info.name == "Other branch" && !app.session.has_switched() && app.editor.selection.is_empty());
+    app.replace_project(demo_project(), None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Pull and push shows the pane too.
 #[test]
 fn the_sync_command_shows_the_pane() {

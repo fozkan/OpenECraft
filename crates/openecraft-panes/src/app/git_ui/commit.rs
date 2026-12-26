@@ -1,8 +1,7 @@
 //! The commit of the Git pane: a message proposed from the changes, the files ticked beside the project, the questions
 //! before it and what became of it. `openecraft_git::commit` makes it, in a job beside the window.
 
-use super::sync::SyncUi;
-use super::{ask, place, Found, GitOut, GitUi, Line, Session, State};
+use super::{ask, place, Found, GitOut, GitUi, Line, Parts, Session, State};
 use crate::app::compare_ui::record_title;
 use egui::RichText;
 use openecraft_core::compare::changes::ObjectChange;
@@ -267,8 +266,8 @@ impl GitUi {
 }
 
 /// The commits of projects that were open before: each that runs with its cancel, and word of one that failed.
-pub(super) fn elsewhere(left: &mut BTreeMap<PathBuf, (CommitUi, SyncUi)>, ui: &mut egui::Ui, out: &mut GitOut) {
-    for (file, (commit, _)) in left {
+pub(super) fn elsewhere(left: &mut BTreeMap<PathBuf, Parts>, ui: &mut egui::Ui, out: &mut GitOut) {
+    for (file, (commit, ..)) in left {
         if commit.finish() && !matches!(commit.result, Some(Ok(_))) {
             out.error = Some(not_committed(file));
         }

@@ -215,6 +215,15 @@ außerhalb des Fensters gestartet wurde, hält nichts zurück. Bei einem geteilt
 anderes Programm den Projektordner geöffnet, machen Sie den Pull dort. Ein Pull, der Dateien eines anderen im Editor
 geöffneten Projekts ändert, wird abgelehnt: Schließen Sie zuerst dieses Projekt.
 
+*Zweige des Repositorys* im Fenster (oder *Git-Zweige* neben *Git*) listet die git-Zweige. *Zweig erzeugen* legt einen vom
+ausgecheckten Commit an und nimmt Ihre Änderungen mit. *Dorthin wechseln* zeigt das Projekt, wie der andere Zweig es hat, mit den
+Rückgängig-Schritten jenes Zweigs. Committen Sie Ihre Änderungen zuerst: Mit nicht committeten Änderungen wird der Wechsel
+abgelehnt und bietet *Zuerst committen* an. Ein Zweig, den nur das Remote hat, wird auf diesem Computer angelegt; einer, der in
+einem anderen Arbeitsverzeichnis ausgecheckt ist, bleibt dort. Was Sie bearbeiten, während git arbeitet, wird auf dem neuen Zweig
+wiederholt. Der Wechsel wird auch abgelehnt, wenn der andere Zweig das Projekt nicht am selben Ort hat, wenn er Dateien eines
+anderen im Editor geöffneten Projekts ändert oder solange ein anderes
+Programm am Projekt arbeitet. *Löschen* entfernt nur einen Zweig, dessen Commits zusammengeführt sind, und lässt den beim Remote.
+
 Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Die Einstellungen und Hooks
 eines Repositorys können Programme nennen, und ein Ordner von jemand anderem kann sie mitbringen. Das Fenster startet
 keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung und vor einem Commit auf, und statt des Zustands dort, wo git eines
