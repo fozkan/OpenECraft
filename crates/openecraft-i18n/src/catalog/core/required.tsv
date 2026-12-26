@@ -540,6 +540,7 @@ Connection definition point on page {} is not on a wire	Verbindungsdefinitionspu
 Connection list	Verbindungsliste	Liste des liaisons	Lista de conexiones
 Connection plan	Verbindungsplan	Plan de connexion	Plan de conexiones
 Connection point descriptions	Anschlussbeschreibungen	Descriptions des points de connexion	Descripciones de los puntos de conexión
+Connection point {} ({}) lost its line in a move	Anschlusspunkt {} ({}) hat beim Verschieben seine Linie verloren	Le point de connexion {} ({}) a perdu sa ligne lors d'un déplacement	El punto de conexión {} ({}) perdió su línea en un movimiento
 Connection point {} has a wire. Remove the wire first	Am Anschluss {} liegt eine Leitung. Zuerst die Leitung entfernen	Le point de connexion {} a un fil. Supprimez d'abord le fil	El punto de conexión {} tiene un hilo. Elimine primero el hilo
 Connection point {} has a wire: {} – {} (wire {}). Remove the wire first	Am Anschluss {} liegt eine Leitung: {} – {} (Ader {}). Zuerst die Leitung entfernen	Le point de connexion {} a un fil : {} – {} (fil {}). Supprimez d'abord le fil	El punto de conexión {} tiene un hilo: {} – {} (hilo {}). Elimine primero el hilo
 Connection point {} has a wire: {} – {}. Remove the wire first	Am Anschluss {} liegt eine Leitung: {} – {}. Zuerst die Leitung entfernen	Le point de connexion {} a un fil : {} – {}. Supprimez d'abord le fil	El punto de conexión {} tiene un hilo: {} – {}. Elimine primero el hilo

@@ -387,6 +387,9 @@ struct HeldEnd {
     with: Vec<(u64, bool)>,
 }
 
+/// An end left behind by a move: wire id, is end `a`, and the connection point it was at (symbol id, number of the point).
+type LeftEnd = (u64, bool, Option<(u64, u32)>);
+
 /// A selection moving step by step (a drag). Each step squares the wires again from
 /// their stretched state, so the result depends on where the selection is, not on
 /// the way it took.
@@ -398,7 +401,7 @@ pub struct Moving {
     branches: Vec<(u64, bool, u64)>,
     keep: bool,
     /// Ends left behind, to list as warnings ([`WireSettings::warn_moved`]).
-    warn: Vec<(u64, bool)>,
+    warn: Vec<LeftEnd>,
     before: Before,
     stretched: Vec<Wire>,
     /// Where the connection symbols are with the stretched wires.
@@ -426,9 +429,12 @@ impl Moving {
         let mut warned = Vec::new();
         if warn {
             let symbols = prj.symbol_table();
-            warned = ops::attached_wire_ends(&symbols, pg, sel);
+            let end = |id: u64, is_a: bool| pg.wires.iter().find(|w| w.id == id).map(|w| if is_a { w.a } else { w.b });
+            for (id, is_a) in ops::attached_wire_ends(&symbols, pg, sel) {
+                warned.push((id, is_a, end(id, is_a).and_then(|q| point_at(&symbols, pg, q, |s| sel.contains(&s)))));
+            }
             // Moved wires leave what stays: warn for those ends too.
-            warned.extend(held_ends(&symbols, pg, sel).iter().map(|h| (h.wire, h.is_a)));
+            warned.extend(held_ends(&symbols, pg, sel).iter().map(|h| (h.wire, h.is_a, point_at(&symbols, pg, h.at, |s| h.owners.contains(&s)))));
         } else if keep {
             let symbols = prj.symbol_table();
             attached = ops::attached_wire_ends(&symbols, pg, sel);
@@ -452,11 +458,9 @@ impl Moving {
 
     /// Takes over the ends `prev` left behind, when a drag starts over (a rotation).
     pub fn carry_warnings(&mut self, prev: &Moving) {
-        for e in &prev.warn {
-            if !self.warn.contains(e) {
-                self.warn.push(*e);
-            }
-        }
+        // The point an end was at before the drag, not one it lies at on the way.
+        self.warn.retain(|e| !prev.warn.iter().any(|p| (p.0, p.1) == (e.0, e.1)));
+        self.warn.extend(&prev.warn);
     }
 
     /// Whether it keeps the connections ([`Moving::keeping`]).
@@ -482,16 +486,31 @@ impl Moving {
     /// ([`insert_into_wires`]). Returns the number of wires joined.
     pub fn finish(&self, prj: &mut Project, page: usize) -> usize {
         ops::cleanup_wires(&mut prj.pages[page]);
-        let pg = &mut prj.pages[page];
-        for &(id, is_a) in &self.warn {
-            let Some(w) = pg.wires.iter().find(|w| w.id == id) else { continue };
-            let line = MovedLine { wire: id, at: if is_a { w.a } else { w.b } };
-            if !pg.moved_lines.iter().any(|l| l.wire == id) && !pg.moved_lines.contains(&line) {
-                pg.moved_lines.push(line);
+        let mut left = Vec::new();
+        if !self.warn.is_empty() {
+            // One entry per line; one that is done with makes room for the new one.
+            let listed: BTreeSet<u64> = crate::netlist::lines_left(prj, &prj.pages[page]).iter().map(|(l, _)| l.wire).collect();
+            let pg = &mut prj.pages[page];
+            for &(id, is_a, point) in self.warn.iter().filter(|e| !listed.contains(&e.0)) {
+                let Some(at) = pg.wires.iter().find(|w| w.id == id).map(|w| if is_a { w.a } else { w.b }) else { continue };
+                if !left.iter().any(|(l, _): &(MovedLine, _)| l.wire == id) {
+                    left.push((MovedLine { wire: id, at, ..Default::default() }, point));
+                }
             }
+            pg.moved_lines.retain(|l| !left.iter().any(|(n, _)| n.wire == l.wire));
         }
         let joined = join_changed(&prj.symbol_table(), &mut prj.pages[page], &self.shapes).len();
         insert_into_wires(prj, page, &self.symbols);
+        if !left.is_empty() {
+            // A point with another line on it is not open: the end of the line alone tells then.
+            let open = crate::netlist::open_points(prj, &prj.pages[page]);
+            let pg = &mut prj.pages[page];
+            for (mut line, point) in left {
+                let at_open = |(id, point): &(u64, u32)| pg.symbols.iter().find(|s| s.id == *id).and_then(|s| s.pin_of_point(*point)).is_some_and(|pin| open.contains(&(*id, pin)));
+                (line.symbol, line.point) = point.filter(at_open).unwrap_or_default();
+                pg.moved_lines.push(line);
+            }
+        }
         prj.pages[page].bind_points();
         joined
     }
@@ -570,6 +589,15 @@ pub fn move_wire_end(prj: &mut Project, page: usize, wire: u64, is_a: bool, to: 
     m.step(prj, page, &BTreeSet::new(), d);
     m.finish(prj, page);
     true
+}
+
+/// The connection point at `q` of one of the symbols `among`: symbol id and stable number.
+fn point_at(symbols: &Symbols, page: &Page, q: P, among: impl Fn(u64) -> bool) -> Option<(u64, u32)> {
+    page.symbols.iter().filter(|s| among(s.id)).find_map(|s| {
+        let def = symbols.get(&s.sym)?;
+        let pin = (0..def.pins.len()).find(|&i| !def.pins[i].internal && def.pin_world(i, s.pos, s.rot, s.mirror).same(q))?;
+        Some((s.id, s.point_id(pin)))
+    })
 }
 
 /// Ends of the selected wires at what does not move: connection points of symbols

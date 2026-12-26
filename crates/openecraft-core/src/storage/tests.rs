@@ -576,6 +576,24 @@ fn default_objects() -> Project {
     prj
 }
 
+/// A file without the connection points of lines left by a move (roadmap 1.25) stays as it is, as a file and as a folder.
+#[test]
+fn a_line_left_by_a_move_writes_its_connection_point_only_when_it_has_one() {
+    let mut prj = default_objects();
+    let page = prj.pages.len() - 1;
+    let file = |prj: &Project| text(&split(prj).unwrap(), &format!("pages/{}.json", prj.pages[page].id));
+    assert!(!prj.to_json().contains("\"point\"") && !file(&prj).contains("\"point\""));
+    let before = prj.to_json();
+    assert_eq!(Project::from_json(&before).unwrap().to_json(), before);
+    let symbol = prj.pages[page].symbols[0].id;
+    let line = &mut prj.pages[page].moved_lines[0];
+    (line.symbol, line.point) = (symbol, 2);
+    let line = *line;
+    assert!(file(&prj).contains("\"point\": 2"));
+    assert_eq!(Project::from_json(&prj.to_json()).unwrap().pages[page].moved_lines, [line]);
+    assert_eq!(join(&split(&prj).unwrap()).unwrap().0.pages[page].moved_lines, [line]);
+}
+
 #[test]
 fn default_objects_write_only_their_keys() {
     let prj = default_objects();

@@ -994,15 +994,20 @@ fn check_disallowed_values(found: &[(String, openecraft_core::properties::Overri
 }
 
 /// Lines a move of their device left open ([`openecraft_core::model::WireSettings::warn_moved`]),
-/// one warning per line, until it ends at something again.
+/// one warning per line, until its connection point is connected again ([`openecraft_core::netlist::lines_left`]).
 pub fn check_moved_lines(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| !pg.moved_lines.is_empty()) {
-        let open = openecraft_core::netlist::open_wire_ends(prj, pg);
-        for m in &pg.moved_lines {
-            if open.iter().any(|(id, q)| *id == m.wire && q.same(m.at)) {
-                v.push(openecraft_core::issue!(Severity::Warning, Some((pi, m.wire)), "Line left open at {} after its device moved", loc_str(prj, pi, m.at)).discriminated(wire_end(pg, m.wire, m.at)));
-            }
+        for (m, point) in openecraft_core::netlist::lines_left(prj, pg) {
+            v.push(match point {
+                // By the point, so that the finding stays the same (also accepted) wherever the open end goes.
+                Some((si, pin)) => {
+                    let d = pin_designation(prj, PinRef { page: pi, sym: si, pin });
+                    let at = loc_str(prj, pi, pg.symbols[si].pos);
+                    openecraft_core::issue!(Severity::Warning, Some((pi, m.wire)), "Connection point {} ({}) lost its line in a move", d, at).about([m.symbol]).discriminated(m.point.to_string())
+                }
+                None => openecraft_core::issue!(Severity::Warning, Some((pi, m.wire)), "Line left open at {} after its device moved", loc_str(prj, pi, m.at)).discriminated(wire_end(pg, m.wire, m.at)),
+            });
         }
     }
     v

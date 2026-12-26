@@ -581,7 +581,11 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
             b.items = b.items.iter().filter_map(|id| new.get(id)).copied().collect();
         }
         page.macro_boxes.retain(|b| !b.items.is_empty());
-        page.moved_lines.retain_mut(|l| new.get(&l.wire).map(|w| l.wire = *w).is_some());
+        // Those take the new ids with the placements below (`placements::remap`).
+        page.moved_lines.retain(|l| new.contains_key(&l.wire));
+        for l in page.moved_lines.iter_mut().filter(|l| !new.contains_key(&l.symbol)) {
+            (l.symbol, l.point) = (0, 0);
+        }
         page.locked = false;
         page.generated = false;
         // A fixed number the target uses already (a copy within the project) would name two

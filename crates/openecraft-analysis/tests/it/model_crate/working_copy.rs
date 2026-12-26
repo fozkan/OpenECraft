@@ -344,6 +344,30 @@ fn a_clash_on_pull_renumbers_the_local_copy_and_the_merge_succeeds() {
 }
 
 #[test]
+fn a_line_left_by_a_move_names_its_point_after_a_merge_that_renumbered_the_symbol() {
+    use openecraft_core::model::{MovedLine, Wire};
+    let (one, two) = (computer(1), computer(2));
+    let base = split(&demo_project()).unwrap();
+    let mut a = checkout(&base, &one, 100);
+    let mut b = checkout(&base, &two, 100);
+    add(&mut b, "B", 4);
+    let page = add(&mut a, "A", 0)[0];
+    let (symbol, wire) = (a.new_id(), a.new_id());
+    let pg = a.pages.iter_mut().find(|p| p.id == page).unwrap();
+    pg.symbols.push(SymbolInst { id: symbol, sym: "coil".into(), ..Default::default() });
+    pg.wires.push(Wire { id: wire, ..Default::default() });
+    pg.moved_lines.push(MovedLine { wire, symbol, point: 2, ..Default::default() });
+    let theirs = join(&split(&b).unwrap()).unwrap().0;
+    let done = resolve(&mut a, &theirs, Some(&join(&base).unwrap().0), &one).unwrap().unwrap();
+    let (merged, conflicts) = merge_files(&base, &split(&a).unwrap(), &split(&b).unwrap());
+    assert!(conflicts.is_empty(), "{conflicts:?}");
+    let merged = join(&merged).unwrap().0;
+    let pg = merged.pages.iter().find(|p| p.id == done.ids[&page]).unwrap();
+    assert_ne!(pg.symbols[0].id, symbol);
+    assert_eq!(pg.moved_lines, [MovedLine { wire: pg.wires[0].id, symbol: pg.symbols[0].id, point: 2, ..Default::default() }]);
+}
+
+#[test]
 fn objects_that_were_pushed_keep_their_ids_and_no_clash_is_no_change() {
     let one = computer(1);
     let base_prj = checkout(&split(&demo_project()).unwrap(), &one, 100);

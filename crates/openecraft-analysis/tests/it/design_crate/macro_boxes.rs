@@ -140,12 +140,15 @@ fn updates_keep_the_content_in_place() {
     let pi = prj.pages.len() - 1;
     place(&mut prj, pi, &m, &BTreeMap::new(), p(100.0, 100.0));
     let before = prj.pages[pi].symbols[0].pos;
+    let symbol = prj.pages[pi].symbols[0].id;
+    prj.pages[pi].moved_lines.push(openecraft_core::model::MovedLine { symbol, point: 1, ..Default::default() });
     for n in 0..3 {
         let mut changed = lib.get("Unit").unwrap().clone();
         changed.clip.symbols[0].function_text = format!("v{n}");
         lib.upsert(changed);
         assert_eq!(update(&mut prj, &lib).updated, 1);
         assert_eq!(prj.pages[pi].symbols[0].pos, before, "update {n}");
+        assert_eq!(prj.pages[pi].moved_lines[0].symbol, prj.pages[pi].symbols[0].id, "a line left by a move names the new symbol");
     }
 }
 

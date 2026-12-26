@@ -172,7 +172,8 @@ pub const PROP_IDS_FORMAT: FileFormat = FileFormat::dated(2026, 12, 21);
 /// 2026.12.24 writes the points of routes laid by hand as steps of the routing rules (roadmap 2.27): the builds
 /// before would refuse the steps or drop them. Opening an older file converts its points
 /// ([`Project::upgrade_route_points`]). It also names the representation type of a macro box placed from a further
-/// type of its macro ([`macro_box::MacroBox::representation`], roadmap 4.2), which the builds before would drop.
+/// type of its macro ([`macro_box::MacroBox::representation`], roadmap 4.2), which the builds before would drop,
+/// as they would the connection point a line was left from ([`MovedLine::symbol`], roadmap 1.25).
 /// A text of a symbol can have a width factor ([`crate::symbols::Prim::Text`], roadmap 1.22), left out when it is 1.
 ///
 /// The one place that names the format of the unreleased work: the format of the last release
@@ -1191,7 +1192,7 @@ pub struct Page {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub regions: Vec<region::Region>,
     /// Lines left open by a move of their device ([`WireSettings::warn_moved`]): the
-    /// check "Lines left by a move" lists those that still end open.
+    /// check "Lines left by a move" lists those whose connection point is still open.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moved_lines: Vec<MovedLine>,
     /// The items of the page that belong to inactive options (roadmap 2.23): the lists above hold
@@ -1215,6 +1216,13 @@ pub struct MovedLine {
     pub wire: u64,
     #[serde(skip_serializing_if = "stored_default")]
     pub at: P,
+    /// The hidden ID of the symbol whose connection point lost the line; 0 for an end that was at none, and in older
+    /// files: `at` alone finds it then.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub symbol: u64,
+    /// The stable number of that connection point ([`SymbolInst::point_id`]).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub point: u32,
 }
 
 /// Axis of the 3D view of an enclosure: x to the right, y up, z towards the door.
