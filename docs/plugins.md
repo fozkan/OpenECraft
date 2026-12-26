@@ -336,7 +336,8 @@ openecraft-cli plugin uninstall my_plugin
   higher one, without an id for all plugins; `--check true` only asks. A folder or an archive counts as newer when the
   `version` in its `plugin.json` differs.
 - **Safety.** Installing starts nothing of the plugin: its files are copied, without hooks and submodules, and its
-  `plugin.json` is read. Once you trust it ([Trust](#trust)) it runs with the rights of the user.
+  `plugin.json` is read. Once you trust it ([Trust](#trust)) it is loaded: a program runs with the rights of
+  the user, a [WASM plugin](#wasm-plugins) in a sandbox.
   An id that is not snake_case, a path that leaves the source, a symbolic link and an address with a password are
   refused. An AI agent (MCP) can list the installed plugins, not change them.
 - **Files.** An update replaces the whole folder of the plugin: it must not keep data of its own there. The folder is
@@ -349,8 +350,8 @@ The Plugins pane of the editor does the same: type the source and choose Install
 
 ### Trust
 
-An external plugin is a program with all your rights: it can read, change and send all files you have access to. The command
-line therefore starts none before you said that you trust it. Until then a note names the plugin, and everything else works
+An external plugin that is a program has all your rights: it can read, change and send all files you have access to. The
+command line therefore loads no external plugin before you said that you trust it. Until then a note names the plugin, and everything else works
 as usual:
 
 ```bash
@@ -362,7 +363,8 @@ openecraft-cli plugin trust my_plugin --digest <digest> --decline
 The first line shows the plugin without starting it: who it says its author is, where it came from, the command line it
 starts, what it may do, the key that signed it and its digest. The second trusts these files, the third declines them; a
 plugin declined is not asked about again. The answer can be changed the same way. A [WASM plugin](#wasm-plugins) needs an
-answer too, but it starts no program: it runs in a sandbox and may only do what is shown.
+answer too, but it starts no program: it runs in a sandbox without files and network, and the question shows which of its
+`capabilities` it declares: to read the open project, to change it too, or neither.
 
 - **The answer is for the digest**, that is for the names and contents of all files: after an update or any other change the
   command line asks again.
@@ -456,7 +458,7 @@ not installed, as on Windows, `python` is started instead). Every request
 has `"api": 2`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
 code, with the message on stderr) is an error. An error answer may name its kind with an optional `code`, one of the codes of the [command line](command-line.md#error-codes-and-the-log-file) (`{"error": "No pump P9", "code": "not_found"}`); the host passes it on to the command line, the MCP server and the editor, and an unknown or missing code is `failed`. A Rust plugin names it with `openecraft_api::coded(ErrorKind::NotFound, message)`, a front end reads it with `openecraft_api::kind_of`; `API_VERSION` stays the same. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
-fails. Plugins run with the rights of the user: load only plugin folders you trust.
+fails. A program runs with the rights of the user, a [WASM plugin](#wasm-plugins) in a sandbox: load only plugin folders you trust.
 
 Requests also include `project_features`, an array advertising model support in the
 running host (`PROJECT_FEATURES` in `openecraft-api`); each is described with the data

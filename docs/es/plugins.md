@@ -327,7 +327,8 @@ openecraft-cli plugin uninstall my_plugin
   `plugin update` toma la siguiente más alta, sin id para todos los plugins; `--check true` solo pregunta. Una carpeta o
   un archivo es más reciente cuando la `version` de su `plugin.json` es distinta.
 - **Seguridad.** La instalación no inicia nada del plugin: sus archivos se copian, sin hooks ni submódulos, y se lee su
-  `plugin.json`. Cuando usted confía en él ([Confianza](#confianza)), se ejecuta con los derechos del usuario.
+  `plugin.json`. Cuando usted confía en él ([Confianza](#confianza)), se carga: un programa se ejecuta con los derechos
+  del usuario, un [plugin WASM](#plugins-wasm) en un entorno aislado.
   Se rechazan un id que no está en snake_case, una ruta que sale del origen, un enlace simbólico y una dirección con
   contraseña. Un agente de IA (MCP) puede enumerar los plugins instalados, no cambiarlos.
 - **Archivos.** Una actualización sustituye toda la carpeta del plugin: no debe guardar allí datos propios. La carpeta es
@@ -340,8 +341,8 @@ El panel Plugins del editor hace lo mismo: escriba el origen y elija Instalar, B
 
 ### Confianza
 
-Un plugin externo es un programa con todos sus derechos: puede leer, modificar y enviar todos los archivos a los que usted
-tiene acceso. Por eso la línea de comandos no inicia ninguno antes de que usted diga que confía en él. Hasta entonces un
+Un plugin externo que es un programa tiene todos sus derechos: puede leer, modificar y enviar todos los archivos a los que usted
+tiene acceso. Por eso la línea de comandos no carga ningún plugin externo antes de que usted diga que confía en él. Hasta entonces un
 aviso nombra el plugin, y todo lo demás funciona como siempre:
 
 ```bash
@@ -354,7 +355,8 @@ La primera línea muestra el plugin sin iniciarlo: a quién nombra como autor, d
 lo que puede hacer, la clave que lo firmó y su resumen. La segunda confía en estos archivos, la tercera los rechaza; por un
 plugin rechazado no se pregunta de nuevo. La respuesta se cambia de la misma manera. Un
 [plugin WASM](#plugins-wasm) también necesita una respuesta, pero no inicia ningún programa: se ejecuta en un entorno aislado
-y solo puede hacer lo que se muestra.
+sin archivos ni red, y la pregunta muestra qué `capabilities` declara: leer el proyecto abierto, también modificarlo, o ninguna
+de las dos cosas.
 
 - **La respuesta vale para el resumen**, es decir, para los nombres y contenidos de todos los archivos: tras una actualización
   o cualquier otro cambio la línea de comandos pregunta de nuevo.
@@ -450,7 +452,7 @@ instalado, como en Windows, se inicia `python` en su lugar). Cada petición
 tiene `"api": 2`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
 distinto de cero, con el mensaje en stderr) es un error. Una respuesta de error puede nombrar el tipo del error con un `code` opcional, uno de los códigos de la [línea de comandos](command-line.md#códigos-de-error-y-archivo-de-registro) (`{"error": "No pump P9", "code": "not_found"}`); el host lo pasa a la línea de comandos, al servidor MCP y al editor, y un código desconocido o ausente es `failed`. Un plugin en Rust lo nombra con `openecraft_api::coded(ErrorKind::NotFound, message)`, una interfaz lo lee con `openecraft_api::kind_of`; `API_VERSION` no cambia. `project` es el proyecto como en
 un archivo `.oec`. Un programa que no ha respondido al cabo de 5 minutos se detiene y la
-petición falla. Los plugins se ejecutan con los derechos del usuario: cargue solo carpetas
+petición falla. Un programa se ejecuta con los derechos del usuario, un [plugin WASM](#plugins-wasm) en un entorno aislado: cargue solo carpetas
 de plugins en las que confíe.
 
 Las peticiones incluyen además `project_features`, una matriz que anuncia lo que admite el

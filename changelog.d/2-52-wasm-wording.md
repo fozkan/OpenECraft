@@ -1,0 +1,1 @@
+- **What a WASM plugin may do:** the Plugins pane, the help of `plugin_install` and the documentation now tell the two kinds of external plugins apart: a program runs with your rights, a WASM plugin in a sandbox without files and network. The question before one is loaded shows whether it may read or change the open project.

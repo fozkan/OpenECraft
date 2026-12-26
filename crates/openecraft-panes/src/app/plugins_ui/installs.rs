@@ -250,7 +250,7 @@ pub fn installed_plugins(ui: &mut egui::Ui, st: &mut Installs, plugins: &Plugins
     let (busy, mut step) = (st.busy(), None);
     card(ui, |ui| {
         card_header(ui, tr("Installed plugins"));
-        ui.weak(tr("From a Git repository (a folder of it may follow: <repository>/folder), a folder or a ZIP archive. A plugin runs with your rights: install only plugins you trust."));
+        ui.weak(tr("From a Git repository (a folder of it may follow: <repository>/folder), a folder or a ZIP archive. A plugin that is a program runs with your rights, a WASM plugin in a sandbox: install only plugins you trust."));
         row_from_right(ui, |ui| {
             if ui.add_enabled(!busy && !st.source.trim().is_empty(), egui::Button::new(tr("Install"))).clicked() {
                 step = Some(Step::Install);

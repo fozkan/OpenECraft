@@ -28,8 +28,8 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **No loading without a gate.** `load_dir` takes a gate as an argument, so a front end that forgets it does not compile.
   The gate gets the folder, id, author and what the plugin may do, and answers *load*, *ask* or *refuse*. Only *load* starts
   the program. A plugin held back is kept in a list for the front end to show.
-- **What it may do** is a type of its own (`Abilities`), today only *everything the user may* for a process plugin. The
-  capabilities of a WASM plugin (#1604) become its second case in the last pull request.
+- **What it may do** is a type of its own (`Abilities`), *everything the user may* for a program and
+  *a sandbox*, with the declared rights to read and to change the open project, for a WASM plugin (#1604).
 - **Order.** The first rule that fits decides:
   1. The signature does not match the files: refuse.
   2. The id is in the company set: load when it is what the entry names, otherwise refuse. An entry with `digest` needs

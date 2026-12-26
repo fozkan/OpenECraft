@@ -32,7 +32,7 @@ pub static TOOLS: &[Tool] = &[Tool {
     run: plugin_pane,
 }, Tool {
     name: "plugin_install",
-    help: tr_const!("Installs an external plugin on this computer from a Git repository (its newest version tag), a folder or a ZIP archive; the command line loads it once the user trusts it (plugin_trust), and it runs with the rights of the user"),
+    help: tr_const!("Installs an external plugin on this computer from a Git repository (its newest version tag), a folder or a ZIP archive; the command line loads it once the user trusts it (plugin_trust); a program runs with the rights of the user, a WASM plugin in a sandbox"),
     params: &[
         param("source", Kind::Str, tr_const!("Address or path of the Git repository (a folder of it may follow: <repository>/folder), folder or ZIP archive")),
         optional("folder", Kind::Str, tr_const!("Folder of the plugin in the source")).no_file(),
