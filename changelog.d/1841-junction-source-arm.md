@@ -1,0 +1,1 @@
+- **T-junctions without a source device:** a T-junction whose source is a wire end keeps the connections between its other arms. They were missing from the connection list and from every report made from it.

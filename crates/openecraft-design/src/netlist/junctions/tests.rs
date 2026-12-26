@@ -317,6 +317,43 @@ fn sources_facing_each_other_wire_a_loop_that_is_reported() {
 }
 
 #[test]
+fn a_junction_whose_source_is_a_wire_end_joins_its_targets() {
+    for (gone, variant, left) in [("-K3", 3, ["-K1:A1", "-K2:A1"]), ("-K3", 4, ["-K1:A1", "-K2:A1"]), ("-K1", 1, ["-K2:A1", "-K3:A1"]), ("-K2", 2, ["-K1:A1", "-K3:A1"])] {
+        let mut prj = three_devices();
+        prj.pages[0].symbols.retain(|s| s.tag != gone);
+        tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, variant);
+        let got: BTreeSet<String> = pairs(&prj).into_iter().flat_map(|(a, b)| [a, b]).collect();
+        assert_eq!(pairs(&prj).len(), 1, "variant {variant} without {gone}");
+        assert_eq!(got, left.map(String::from).into(), "variant {variant} without {gone}");
+        assert!(problems(&prj, &Netlist::build(&prj, false)).is_empty());
+    }
+}
+
+#[test]
+fn a_junction_whose_source_is_a_potential_joins_its_targets() {
+    let mut prj = three_devices();
+    prj.pages[0].symbols.retain(|s| s.tag != "-K3");
+    let pin = crate::symbols::builtin("pot_l1").unwrap().pins[0].pos;
+    sym(&mut prj, 0, "pot_l1", p(100.0 - pin.x, 86.0 - pin.y), "", "L1");
+    tee(&mut prj, 0, p(100.0, 60.0), TeeDir::Down, 3);
+    let open = Netlist::build(&prj, false);
+    assert!(open.nets.iter().any(|n| n.pins.len() == 3), "the potential is on the net of both devices");
+    let got = pairs(&prj);
+    assert_eq!(got.len(), 1);
+    assert_eq!(BTreeSet::from([got[0].0.as_str(), got[0].1.as_str()]), BTreeSet::from(["-K1:A1", "-K2:A1"]));
+}
+
+#[test]
+fn a_junction_without_a_source_hands_its_other_target_on() {
+    // -K3 starts the first junction, which reaches the second one at a target: its
+    // source is a wire end, so the wire from -K3 goes on to -K5.
+    let mut prj = two_junctions(3, 1);
+    prj.pages[0].symbols.retain(|s| s.tag != "-K4");
+    let got: BTreeSet<(String, String)> = pairs(&prj).into_iter().collect();
+    assert_eq!(got, BTreeSet::from([pair("-K3:A1", "-K1:A1"), pair("-K3:A1", "-K5:A1")]));
+}
+
+#[test]
 fn the_connections_of_a_junction_are_those_of_its_net() {
     let mut prj = two_junctions(3, 3);
     // An unrelated connection elsewhere.
