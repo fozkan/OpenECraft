@@ -119,12 +119,19 @@ fn reload_reference_drawings(s: &mut Session, a: &Args) -> Result<Value, String>
         Some(key) => Some(openecraft_api::builtin::sheets::ref_arg(prj, key)?),
         None => None,
     };
-    let todo: Vec<(u64, String, Option<std::path::PathBuf>, bool)> = ref_drawing::all(prj)
+    // The kind of an error is taken where it happens: the commands that follow forget it.
+    let coded = |e: String| (openecraft_api::kind_of(&e), e);
+    let todo: Vec<_> = ref_drawing::all(prj)
         .into_iter()
         .filter(|(_, r)| only.is_none_or(|id| id == r.id))
         .map(|(_, r)| {
             let file = ref_drawing::file_path(r, folder.as_deref());
+            // A refused file is not looked at: whether it changed stays unknown and its error is always listed.
+            if let Some(Err(e)) = file.as_deref().map(|f| s.may_use(f)) {
+                return (r.id, r.name.clone(), Err(coded(e)), true);
+            }
             let (modified, size) = file.as_deref().map_or((0, 0), dwg::file_stamp);
+            let file = file.ok_or_else(|| tr_fmt!("The reference drawing {} has no linked file", r.name)).map_err(coded);
             (r.id, r.name.clone(), file, ref_drawing::changed(r, modified, size))
         })
         .collect();
@@ -133,10 +140,10 @@ fn reload_reference_drawings(s: &mut Session, a: &Args) -> Result<Value, String>
         if a.flag("changed") && !changed {
             continue;
         }
-        let read = file.ok_or_else(|| tr_fmt!("The reference drawing {} has no linked file", name)).and_then(|f| dwg::read_linked(&f));
-        match read.and_then(|(dxf, modified, size)| run_sheets(s, "update_reference_drawing", json!({ "reference": id.to_string(), "dxf": dxf, "modified": modified, "size": size }))) {
+        let read = file.and_then(|f| dwg::read_linked(&f).map_err(coded));
+        match read.and_then(|(dxf, modified, size)| run_sheets(s, "update_reference_drawing", json!({ "reference": id.to_string(), "dxf": dxf, "modified": modified, "size": size })).map_err(coded)) {
             Ok(v) => out.push(v),
-            Err(e) => out.push(json!({ "id": id, "name": name, "error": e })),
+            Err((kind, e)) => out.push(json!({ "id": id, "name": name, "code": kind.code(), "error": e })),
         }
     }
     Ok(json!(out))

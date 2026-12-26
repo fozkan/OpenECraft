@@ -23,6 +23,14 @@ impl openecraft_api::output::Files for Disk {
     }
 }
 
+/// The company library is read for a profile the project lacks: refused outside the folder of the MCP server.
+pub(super) fn may_read_profile(s: &Session, a: &Args) -> Result<(), String> {
+    match a.str("profile") {
+        Some(p) if openecraft_core::interchange::profile(s.project()?, p).is_err() => s.may_use_master(),
+        _ => Ok(()),
+    }
+}
+
 /// Runs the exporter `format` of `a` on the open project; `file` is the name of the
 /// file it goes to.
 pub(super) fn export_content(s: &Session, a: &Args, file: Option<&str>) -> Result<openecraft_api::Exported, String> {

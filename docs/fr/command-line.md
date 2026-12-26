@@ -746,7 +746,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   lire ou écraser des fichiers ailleurs, tels que d'autres projets ou des dossiers de
   plugins. Les chemins relatifs se situent dans `OPENECRAFT_MCP_ROOT`, même lorsque le
   client démarre le serveur dans un dossier à lui (Claude Desktop) ; les instructions du
-  serveur nomment le dossier à l'agent.
+  serveur nomment le dossier à l'agent. Cela vaut aussi pour les chemins qu'un outil prend
+  dans le projet : `reload_reference_drawings` refuse un par un les fichiers liés situés
+  ailleurs (`code` `refused`) et lit les autres, `sync_library`, `import_into` et `export`
+  ne lisent aucune bibliothèque maître (`set_library_master`) située ailleurs,
+  ni aucune contenant un lien qui mène ailleurs. Les dossiers réglés sur cet ordinateur
+  (`OPENECRAFT_TEMPLATES`, les plugins) peuvent se trouver ailleurs.
 - `OPENECRAFT_SCRIPT_TRIGGERS` nomme les scripts enregistrés d'un projet qui peuvent s'exécuter
   d'eux-mêmes après les modifications de leur `on`, séparés par des virgules, `*` pour tous ;
   sans elle, aucun ne le fait ([Scripts enregistrés](plugins.md#scripts-enregistrés)).

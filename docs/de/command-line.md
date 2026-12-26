@@ -755,7 +755,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   anderswo keine Dateien lesen oder überschreiben, etwa andere Projekte oder
   Plugin-Ordner. Relative Pfade liegen in `OPENECRAFT_MCP_ROOT`, auch wenn der Client
   den Server in einem eigenen Ordner startet (Claude Desktop); die Anweisungen des
-  Servers nennen dem Agenten den Ordner.
+  Servers nennen dem Agenten den Ordner. Das gilt auch für die Pfade, die ein Werkzeug
+  aus dem Projekt nimmt: `reload_reference_drawings` lehnt die verknüpften Dateien
+  außerhalb davon einzeln ab (`code` `refused`) und liest die anderen, `sync_library`,
+  `import_into` und `export` lesen keine Stammbibliothek (`set_library_master`) außerhalb
+  davon und keine mit einem Link, der nach außen führt. Auf diesem Computer eingestellte
+  Ordner (`OPENECRAFT_TEMPLATES`, die Plugins) dürfen anderswo liegen.
 - `OPENECRAFT_SCRIPT_TRIGGERS` nennt die gespeicherten Skripte eines Projekts, die nach den
   Änderungen in ihrem `on` von selbst laufen dürfen, durch Kommas getrennt, `*` für alle; ohne
   sie läuft keines von selbst ([Gespeicherte Skripte](plugins.md#gespeicherte-skripte)).

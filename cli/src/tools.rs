@@ -223,6 +223,11 @@ fn run_entry(session: &mut Session, entry: Entry, values: &Map<String, Value>) -
     let result = match &entry {
         // What a tool changes is checked with its step ([`Session::edit_typed`]), its right per function here.
         Entry::Tool(t) => openecraft_api::builtin::right(t.name).map_or(Ok(()), |r| session.plugins.may(r)).and_then(|()| (t.run)(session, &Args(values))),
+        Entry::Output(t) if t.name == "export" => {
+            let a = Args(values);
+            output::may_read_profile(session, &a)?;
+            session.run_output(t, &a, &mut output::Disk)
+        }
         Entry::Output(t) => session.run_output(t, &Args(values), &mut output::Disk),
         // A transaction of the history: undone together with the fixups after it.
         Entry::Plugin(c) => session.run_command(c, values),

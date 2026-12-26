@@ -270,6 +270,23 @@ impl Session {
         }
     }
 
+    /// Refuses a path a tool takes from the project (a linked file, the master library) that no agent may use
+    /// ([`crate::mcp::Limits::allows`]); the parameters of a call are checked before it runs.
+    pub fn may_use(&self, path: &Path) -> Result<(), String> {
+        self.mcp_limits().map_or(Ok(()), |limits| limits.allows(path))
+    }
+
+    /// [`Session::may_use`] for the company library, whose folder the project names, and the links in it.
+    pub fn may_use_master(&self) -> Result<(), String> {
+        let master = self.project()?.standards.master(openecraft_core::model::standards::GENERAL);
+        master.map_or(Ok(()), |m| self.may_use_library(Path::new(m)))
+    }
+
+    /// [`Session::may_use`] for the library folder `path` and the links in it.
+    pub fn may_use_library(&self, path: &Path) -> Result<(), String> {
+        self.mcp_limits().map_or(Ok(()), |limits| crate::mcp::library_within(&limits, path))
+    }
+
     /// Which files the calls of an agent may name; `None` for the command line.
     pub fn mcp_limits(&self) -> Option<crate::mcp::Limits> {
         let limits = crate::mcp::Limits { root: self.mcp_root.clone(), ..self.mcp_kept.clone() };

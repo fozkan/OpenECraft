@@ -424,6 +424,10 @@ fn reorganize_project_keeps_a_backup_and_the_same_project() {
     let again = run(&mut s, "reorganize_project", json!({})).unwrap();
     assert_ne!(again["backup"], r["backup"]);
     assert!(run(&mut s, "reorganize_project", json!({ "path": dir.join("x.oec").display().to_string() })).is_err());
+    // The copy goes beside the folder: refused for a server confined to the folder itself.
+    s.mcp_root = manifest.parent().map(Path::to_path_buf);
+    let e = run(&mut s, "reorganize_project", json!({})).unwrap_err();
+    assert!(e.contains("OPENECRAFT_MCP_ROOT") && openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Refused, "{e}");
 }
 
 #[test]

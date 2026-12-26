@@ -338,6 +338,10 @@ fn import_into(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut proposal = match &merger.run {
         Merge::Records(read) => {
             let incoming = read(&bytes, &options)?;
+            // One the project lacks is read from its company library.
+            if scheme.is_some_and(|n| interchange::scheme(prj, n).is_err()) {
+                s.may_use_master()?;
+            }
             let scheme = scheme.map(|n| openecraft_api::builtin::integration::import_scheme(&openecraft_core::fsys::Native, prj, n)).transpose()?;
             interchange::propose_with(prj, &incoming, scheme.as_ref())?
         }
