@@ -388,6 +388,21 @@ impl Writer {
         std::mem::take(&mut self.notes)
     }
 
+    /// Gives this writer away for a fold beside the window and leaves one without lines of the
+    /// same author in its place, until [`Writer::take_back`].
+    pub fn lend(&mut self) -> Writer {
+        let mut rest = Writer::new(self.host, self.name.clone());
+        (rest.record, rest.author, rest.client) = (self.record.clone(), self.author.clone(), self.client);
+        (rest.wait, rest.now_ms) = (self.wait, self.now_ms);
+        std::mem::replace(self, rest)
+    }
+
+    /// Puts the writer `lent` back ([`Writer::lend`]); the author set meanwhile stays.
+    pub fn take_back(&mut self, mut lent: Writer) {
+        lent.author.clone_from(&self.author);
+        *self = lent;
+    }
+
     /// Puts `next` in place of this writer (another project opened): the lines still pending
     /// are written first, and what is still to be told goes on with `next`.
     pub fn replace(&mut self, next: Writer) {

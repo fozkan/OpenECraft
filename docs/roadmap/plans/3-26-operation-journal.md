@@ -89,8 +89,8 @@ fields an op set whole (`{"fields": ["pages"]}`); the folded number is in `journ
   writer folds: the transactions since the last fold
   name the objects they touched, the store maps objects to files (plan [3.25](3-25-readable-files.md)), and only
   those files are written, through the save journal. `Changeset::between` is no longer needed for saves.
-  Amended with PR 2: the session folds on its own thread, as the commits before it wrote (a writer thread for the
-  fold stays for when a fold is seen to stop the window); the objects touched are the history's change sets of
+  Amended with PR 2: the session folds on its own thread, as the commits before it wrote (since 3.14 the editor folds as
+  a job beside the window, [storage.md](../../architecture/storage.md#the-fold-beside-the-window-roadmap-314)); the objects touched are the history's change sets of
   the transactions (`ChangeSet`, the same ops the lines hold, with the pages a rename of a structure level
   reaches), which name the pages: only those pages are compared and split (`Changeset::touched_in`), the fields
   beside the pages are still compared, and a change of the structure rows compares every page. The first fold

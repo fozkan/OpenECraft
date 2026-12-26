@@ -17,7 +17,7 @@ use std::collections::HashMap;
 use std::hash::Hash;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 
 /// A piece of work to run somewhere.
 pub type Work = Box<dyn FnOnce() + Send + 'static>;
@@ -48,7 +48,7 @@ impl Runner {
         P: Send + 'static,
     {
         let shared = Arc::new(Shared { state: Mutex::new(State { progress: Progress::default(), partials: Vec::new() }), cancel: AtomicBool::new(false) });
-        let outcome = Arc::new(Mutex::new(None));
+        let outcome = Arc::new(End::default());
         let ctx = Ctx { shared: shared.clone(), notify: self.notify.clone() };
         let (notify, end, out) = (self.notify.clone(), shared.clone(), outcome.clone());
         let handle = Handle { label: label.into(), shared, outcome };
@@ -59,9 +59,10 @@ impl Runner {
                 Ok(_) if end.cancel.load(Ordering::Acquire) => Outcome::Cancelled,
                 Ok(v) => Outcome::Done(v),
             };
-            if let Ok(mut o) = out.lock() {
-                *o = Some(result);
+            if let Ok(mut o) = out.outcome.lock() {
+                *o = (true, Some(result));
             }
+            out.over.notify_all();
             notify();
         }));
         handle
@@ -85,6 +86,18 @@ pub enum Outcome<T> {
     Cancelled,
     /// It panicked, with the message.
     Failed(String),
+}
+
+/// The end of a job: whether it is over, and its outcome until it is taken.
+struct End<T> {
+    outcome: Mutex<(bool, Option<Outcome<T>>)>,
+    over: Condvar,
+}
+
+impl<T> Default for End<T> {
+    fn default() -> Self {
+        End { outcome: Mutex::new((false, None)), over: Condvar::new() }
+    }
 }
 
 struct State<P> {
@@ -144,7 +157,7 @@ pub struct Handle<T, P = ()> {
     /// What is being done, for the status bar.
     pub label: String,
     shared: Arc<Shared<P>>,
-    outcome: Arc<Mutex<Option<Outcome<T>>>>,
+    outcome: Arc<End<T>>,
 }
 
 impl<T, P> Handle<T, P> {
@@ -169,7 +182,23 @@ impl<T, P> Handle<T, P> {
 
     /// The outcome once the job is over; once.
     pub fn take(&self) -> Option<Outcome<T>> {
-        self.outcome.lock().ok()?.take()
+        self.outcome.outcome.lock().ok()?.1.take()
+    }
+
+    /// Whether the job is over, its outcome taken or not.
+    pub fn is_over(&self) -> bool {
+        self.outcome.outcome.lock().map_or(true, |end| end.0)
+    }
+
+    /// Waits until the job is over; its outcome stays for [`Handle::take`]. Only for what must
+    /// not go on beside the job (the close of a project): a window does not wait for its jobs.
+    /// The browser never waits here: its jobs are over once started.
+    pub fn wait(&self) {
+        let Ok(mut end) = self.outcome.outcome.lock() else { return };
+        while !end.0 {
+            let Ok(next) = self.outcome.over.wait(end) else { return };
+            end = next;
+        }
     }
 }
 

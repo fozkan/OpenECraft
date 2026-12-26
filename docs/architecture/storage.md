@@ -1035,6 +1035,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   windows of their own included. The
   pre-commit hook calls `fold_journal` (`local::fold_before_commit`), which refuses the commit while journal lines
   wait unfolded. The session flushes and folds when the window loses the focus (`Session::window_focused`).
+  Built (3.14): the editor writes these folds beside the window ("The fold beside the window" below).
   Built (3.26 PR 5b): a second editor that opens the folder follows the first as a guest
   (`local::guest::Guest`, two threads, so its window never waits): it sends its transactions and takes those the
   host publishes (`Host::publish`, on the disk before a guest sees them; `Request::Since`, answered by the
@@ -1237,7 +1238,7 @@ A new run fills the *gc* column and corrects these numbers:
 | Decision | Why |
 | --- | --- |
 | Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
-| Batched folds | The changed files are written after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
+| Batched folds | The changed files are written beside the window after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else. Reached for the files: a fold names only those of the pages, fields and device rows changed (see "A fold by the touched rows" below). To find them it still compares, in memory, every page, field and device row after an operation beyond what pages hold |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
 | Open cache | Planned: the cache holds the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed. Built so far (3.27 PR 1): the stamps, one table for the split project's tracking (`Tracked`) and the project folder (`storage::stamps`): size, change time (on Unix also the inode's change time and number), BLAKE3 hash and the time of the file system at which the stamp was taken: the change time of the file a save wrote or of the file `.oecclock.tmp` a save writes into the folder and removes before it lists it, never the clock; reading a project writes nothing, so the stamps of a read have no time and the next check hashes their files. The racily clean rule is per stamp: a file whose change time is not older than its stamp's time minus the resolution (2 s when every listed time is a whole second, otherwise the coarsest of 100, 10 and 1 ms the times show) is hashed at every check until a later stamp of it is older, so a table written later cannot make it look clean. A link is stat'ed through to its target and hashed at every check (its target may lie on another file system, with another clock and resolution); one whose target is gone gets the hash `gone`, so a save counts it as changed by another program and keeps it; saves write into the target of a link. A `Tracked` keeps its stamps under `stamps`: those of a version before (SHA-256, under `files`) are compared once by SHA-256 at the next save, and a version before finds no `files` in the new form, so to it every file is unknown, never falsely its own. The project folder records its stamps in the same table. Built in 3.27 PR 2 (see "The open cache" below): JSON sections of the store form in `.cache/open-<key>.bin`; an open with every file at its stamp decodes them and still reads the graphics files and the embedded files; since 3.27 PR 3 the files changed since are read alone and replace their sections (a changed file other than a page's reads all of those files, never the pages), and since PR 4 the cache is written beside the window, also after the editor's commits (see "The open cache" below). Left open: Windows lists no inode, so a file restored with the size and time of its stamp is missed until its next change |
@@ -1406,6 +1407,52 @@ fold by the touched rows and the smaller fixed cost (PR 7). Whole fold, with the
 
 A macro at 5,000 pages folds in about a third of the time and names the 23 files it writes. The fold still **grows with the
 project**: at 5,000 pages the changeset takes 398 of the 557 ms of one symbol, the write 152 ms. Done-when 3 stays open.
+
+### The fold beside the window (roadmap 3.14)
+
+The session (`openecraft-session`, `session/folding.rs`) writes a fold as a job of the runner the editor gives it
+(`Session::set_runner`, `openecraft-jobs`). Without a runner (the web editor, whose files a worker writes, and the tests)
+it runs at once on the calling thread; the command line and the servers do not use this session.
+
+- **Start,** on the window's thread: a new segment of the journal, the flush asked for but not waited for
+  (`Journal::flush_beside`), and what the fold is of: a copy of the committed project, the project the folder holds
+  (shared), the change sets since the last fold and the last number of the journal. The copy becomes the project the
+  folder holds; it is the only one a fold makes. The window also reads `project.json` here, for the check that a write
+  raises the file format only with consent.
+- **The job** waits for the flush, keeps the record of the counter, makes the changeset, writes the step (`store::fold`)
+  and moves the folded lines to the history. The order of the writes is the one of before.
+- **End:** the window takes what came of it in the next frame (`Session::take_folded`); the runner wakes it.
+- **One at a time.** None starts while another is written. Edits made meanwhile have lines above the folded number in the
+  next segment: the next fold has them, and so has a replay after a crash. A segment without a whole line yet is not
+  dropped with the folded ones, and none is dropped when the flush failed.
+- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save, Save as, the
+  switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
+  the library sync, the assistant's reads of the folder, a fold another program asks for
+  and the merge with files another program changed. The watch of the library files looks again once the fold is over.
+- **Drawings.** The fold loads the drawings whose files it writes over; until it is over the window drops no drawing and
+  puts none on disk (`FolderGraphics::set_folding`).
+- **Failures.** An error, or a panic of the job, is told and tried again as before; the journal keeps the lines.
+
+What still runs on the window's thread:
+
+- the copy of the project at the start of a fold (numbers below);
+- the fold of Save and the whole save after it, and Save as;
+- the wait for a fold when the state of the app is stored (eframe, every 30 seconds) and edits are not folded yet;
+- the operations file of a branch, written whole after every step on the branch;
+- the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
+  a transaction only once it is on the disk (3 to 7 ms on a local disk).
+
+Measured on 2026-12-23 (Windows 11 on NTFS with Defender, 32 threads, release build, the machine loaded with other builds,
+so the order of magnitude only). The parts of a fold are those of `cargo bench -p openecraft-core --bench storage -- journal
+500 2000`; all of them are written by the job. The copy of the project was timed apart, five times:
+
+| Pages | Journal line | Flush | Fold, one symbol (changes + write + history) | Fold, macro | Fold of 10 macros | Left on the window: the copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| 500 | 0.25 ms | 6.5 ms | 395 ms (151 + 203 + 42) | 651 ms | 3.6 s | 10 to 11 ms |
+| 2,000 | 0.25 ms | 7.4 ms | 1,024 ms (624 + 374 + 27) | 1.6 s | 3.8 s | 40 to 45 ms |
+| 5,000 | | | | | | 207 to 219 ms |
+
+At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small.
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

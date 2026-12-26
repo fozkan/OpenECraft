@@ -329,6 +329,51 @@ fn drawing_with_the_plugin_switched_off_writes_nothing() {
     assert_eq!((project(&app.session), app.session.history.rev), (before, rev));
 }
 
+/// Files read by the window may be those of a project open here, in front or in another window,
+/// whose fold is still being written.
+#[test]
+fn reading_the_folder_of_an_open_project_waits_for_its_fold() {
+    let dir = std::env::temp_dir().join(format!("openecraft-read-during-fold-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join("from").join("plant").join("plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+    let prj = openecraft_core::projects::read_path(&file).unwrap().0;
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(prj, Some(file.display().to_string()));
+    app.session.set_runner(Some(openecraft_jobs::Runner::new(
+        |work| drop(std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            work();
+        })),
+        || {},
+    )));
+    app.session.set_fold_times(openecraft_session::session::FoldTimes { idle: std::time::Duration::ZERO, longest: std::time::Duration::ZERO });
+    let rename = |s: &mut Session, name: &str| {
+        s.edit(openecraft_core::engine::Origin::Editor, "rename", |p| p.info.name = name.into());
+        s.fold_when_due();
+        assert!(s.is_folding());
+    };
+    let (path, from) = (file.display().to_string(), dir.join("from").display().to_string());
+    rename(&mut app.session, "Scanned");
+    app.scan_folders(&[from]);
+    assert_eq!(app.projects_ui.db.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Scanned"]);
+    rename(&mut app.session, "Compared");
+    app.file_loaded(&ctx, io::Loaded { name: path.clone(), purpose: Purpose::Compare, bytes: Vec::new(), folder: None, handle: None });
+    assert!(!app.session.is_folding());
+    // Its window is not the one in front.
+    app.open_project_window(Project::new_default(), None);
+    app.activate(*app.projects.ids().last().unwrap());
+    let parked = app.parked.iter_mut().find(|p| p.session.file_name.as_ref() == Some(&path)).unwrap();
+    rename(&mut parked.session, "Copied");
+    std::fs::create_dir_all(dir.join("to")).unwrap();
+    app.copy_projects(&[path], &dir.join("to").display().to_string());
+    let copy = openecraft_ui::io::files_in(&dir.join("to").display().to_string(), projects::is_project_file);
+    assert_eq!(copy.iter().map(|p| openecraft_core::projects::Entry::load(p, None).name).collect::<Vec<_>>(), ["Copied"], "{:?}", app.projects_ui.log);
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn the_selected_projects_are_copied_into_a_folder_with_the_scope_chosen() {
     let dir = std::env::temp_dir().join(format!("openecraft-copy-selected-{}", std::process::id()));

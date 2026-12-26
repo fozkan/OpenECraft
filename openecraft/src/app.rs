@@ -1412,6 +1412,8 @@ impl App {
                 self.updater.restart = restart;
                 self.keep_reopen_folder();
                 if self.shutdown.is_none() {
+                    // The last fold is over before the caches of its folder are written.
+                    self.finish_folds();
                     // Unsaved changes here were discarded in the dialog.
                     self.shell.discarded = self.session.dirty();
                     // The open caches of the projects of the other windows are written too.
@@ -1618,6 +1620,13 @@ impl App {
             parked.session.fold_committed();
         }
         self.send_to_browser();
+    }
+
+    /// Waits for the folds being written of all open projects: before files are read that may be
+    /// those of an open project folder.
+    pub(super) fn finish_folds(&mut self) {
+        self.session.finish_fold();
+        self.parked.iter_mut().for_each(|p| p.session.finish_fold());
     }
 
     /// Hands what was folded into a folder kept in the browser to its worker at once: the next

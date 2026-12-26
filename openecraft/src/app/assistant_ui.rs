@@ -70,6 +70,7 @@ impl Workspace for Tools<'_> {
     }
 
     fn folder(&self) -> Option<(openecraft_core::fsys::Fs, std::path::PathBuf)> {
+        self.0.wait_folded();
         let manifest = self.0.file_name.as_deref().map(std::path::Path::new).filter(|f| openecraft_core::store::layout::is_manifest(f) && f.is_file())?;
         Some((openecraft_core::fsys::native(), manifest.parent()?.to_path_buf()))
     }
@@ -83,7 +84,7 @@ impl Workspace for Tools<'_> {
     }
 
     fn note_sync(&mut self, notes: Vec<openecraft_core::store::history::Synced>) {
-        self.0.writer.note_sync(notes);
+        self.0.note_sync(notes);
     }
 
     fn library_files(&mut self) -> Result<openecraft_core::store::library_watch::LibraryFiles, String> {

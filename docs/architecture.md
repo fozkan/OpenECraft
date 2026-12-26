@@ -317,7 +317,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    journal whose files cannot all be read is not opened), and keeps the lines it cannot
    write in memory; one writer per folder; the session of a project folder feeds it and
    folds it into the files of the pages the transactions touched, `Changeset::touched_in`,
-   writing `journal/seq.json` with them, roadmap 3.26 PR 2; `store/replay` replays the lines
+   writing `journal/seq.json` with them, roadmap 3.26 PR 2, as a job beside the window
+   (`openecraft-session` `session/folding`, roadmap 3.14); `store/replay` replays the lines
    the files lack on opening, through `engine::replay`, roadmap 3.26 PR 3; `store/journal_history` keeps
    the folded lines in `history/<client>/<date>-<session>.jsonl` before their segments go, each
    segment headed by the hashes of the segments it follows, roadmap 3.26 PR 4; `store/local`

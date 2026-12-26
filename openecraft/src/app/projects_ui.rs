@@ -57,6 +57,7 @@ impl App {
                 let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact, no_history: st.no_history };
                 self.start_archive(ctx, opts);
             }
+            Some(Action::Scan(folders)) => self.scan_folders(&folders),
             Some(Action::Batch(paths)) => self.run_batch(ctx, paths),
             Some(Action::Copy(paths)) => {
                 if let Some(folder) = fs::pick_folder() {
@@ -101,15 +102,11 @@ impl App {
             ui.horizontal_wrapped(|ui| {
                 if icons::text_button(ui, Icon::FolderOpen, tr("Add folder…")).on_hover_text(tr("Adds the project files and archives of a folder and its subfolders")).clicked() {
                     if let Some(folder) = fs::pick_folder() {
-                        let found = scan(&folder, st.verify_scan);
-                        st.db.update_folder(&folder, found);
+                        action = Some(Action::Scan(vec![folder]));
                     }
                 }
                 if icons::text_button(ui, Icon::Rotate, tr("Update all")).clicked() {
-                    for folder in st.db.folders.clone() {
-                        let found = scan(&folder, st.verify_scan);
-                        st.db.update_folder(&folder, found);
-                    }
+                    action = Some(Action::Scan(st.db.folders.clone()));
                 }
                 ui.checkbox(&mut st.verify_scan, tr("Verify while reading"));
             });
@@ -267,9 +264,20 @@ impl App {
         action
     }
 
+    /// Reads the projects of `folders` into the database.
+    pub(super) fn scan_folders(&mut self, folders: &[String]) {
+        self.finish_folds();
+        let st = &mut self.projects_ui;
+        for folder in folders {
+            let found = scan(folder, st.verify_scan);
+            st.db.update_folder(folder, found);
+        }
+    }
+
     /// Copies the projects of `paths` with the scope chosen into `folder`; the log says
     /// where each went or why it was not copied.
     pub(super) fn copy_projects(&mut self, paths: &[String], folder: &str) {
+        self.finish_folds();
         let scope = self.projects_ui.copy_scope;
         // The copy of an archive with a PDF gets a PDF again.
         let opts = ArchiveOptions { date: fs::today(), pdf: Some(openecraft_pdf::pdf::document_with), ..Default::default() };
@@ -629,6 +637,7 @@ impl App {
     fn start_archive(&mut self, ctx: &egui::Context, opts: ArchiveOptions) {
         // Those of the project too (its report definitions); asked for by the job, as an export does.
         let reports = self.plugins.report_list();
+        self.session.finish_fold();
         let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
         let folder = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok());
         // The files beside the project are read now: the window's saves go on while the job runs.

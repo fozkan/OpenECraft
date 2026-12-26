@@ -86,6 +86,8 @@ pub enum Action {
     OpenArchive,
     Archive,
     Batch(Vec<String>),
+    /// Reads the projects of the folders into the database.
+    Scan(Vec<String>),
     /// Copies the selected projects into a folder.
     Copy(Vec<String>),
     /// A click that changes the project, run after drawing ([`projects_step`]).

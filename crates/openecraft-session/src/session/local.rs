@@ -652,6 +652,7 @@ impl Session {
     /// it does not host after all: a new host on a share that cannot read the lines of the old one,
     /// or record how far it did.
     fn take_over_files(&mut self, manifest: &Path, dir: &Path, mut left: Left) -> bool {
+        self.finish_fold();
         let fs = openecraft_core::fsys::Native;
         // Read as the host: nobody writes them now. The load finishes a fold the old host was
         // ended in. The files as they are: the base of the next fold, which compares the whole project.
@@ -680,7 +681,7 @@ impl Session {
         self.confirm_folded(dir, &mut left.unconfirmed, left.after);
         let mut project = disk.clone().unwrap_or_else(|| self.prj.project.clone());
         if disk.is_some() {
-            self.stored = disk;
+            self.stored = disk.map(Arc::new);
         }
         // The lines the files lack by number: what this session heard, and the journal's own over it.
         let folded = journal::folded_seq(&fs, dir).unwrap_or(0);
@@ -912,6 +913,8 @@ impl Session {
     /// times for a new host that has not said where it is.
     fn leave_lost_host(&mut self, tries: usize) {
         self.requests.clear();
+        // Written or refused by the fence of the lease: what the files lack is known then.
+        self.finish_fold();
         let Some(host) = self.host.take() else { return };
         self.keep_approvals(&host);
         drop(host);
@@ -1018,7 +1021,7 @@ impl Session {
     /// Whether the files another program changed are to be read now ([`Session::settle_foreign`]):
     /// at once, or after the wait once they could not be read.
     fn foreign_due(&self) -> bool {
-        self.foreign.is_some() && self.fold_retry.is_none_or(|_| self.fold_due((self.clock)()))
+        self.folding.is_none() && self.foreign.is_some() && self.fold_retry.is_none_or(|_| self.fold_due((self.clock)()))
     }
 
     /// After a fold that kept files another program changed meanwhile ([`super::Foreign`]): reads the
@@ -1026,6 +1029,7 @@ impl Session {
     /// and folds them. Not while an edit is open. Call it only where the project may change under
     /// the front end. Returns whether the project changed.
     pub(super) fn settle_foreign(&mut self) -> bool {
+        self.finish_fold();
         let rev = self.history.rev;
         if self.foreign.is_some() && !self.has_open_ops() {
             // An undo since the last commit has no line yet.
@@ -1072,7 +1076,7 @@ impl Session {
         let listed = waiting.len();
         let list = crate::conflicts::join(waiting, report.conflicts, &self.prj.project, &project);
         self.foreign = None;
-        self.stored = Some(files);
+        self.stored = Some(Arc::new(files));
         (self.folded_rev, self.stored_checked, self.fold_retry) = (None, false, None);
         self.rebase_onto(project);
         // No step of this session: the files and the lines in the journal hold it.
@@ -1198,12 +1202,20 @@ impl Session {
         self.focused = focused;
     }
 
-    /// Flushes the journal to the disk and folds what the folder lacks (the app goes to the background).
+    /// Flushes the journal to the disk and folds what the folder lacks (the app goes to the
+    /// background), both beside the window where there is a runner.
     pub fn suspend(&mut self) {
         if let Some(journal) = &mut self.journal {
-            _ = journal.flush();
+            // Asked for: nothing waits for it.
+            drop(journal.flush_beside());
         }
-        self.fold_rest();
+        if self.stored.is_none() {
+            return;
+        }
+        self.feed_journal();
+        if self.unfolded() {
+            self.fold_beside();
+        }
     }
 }
 

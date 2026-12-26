@@ -366,14 +366,15 @@ pub fn seq_json(seq: u64) -> Vec<u8> {
 /// are `seq` or lower), once the fold that holds them is on the disk with its number
 /// ([`SEQ_FILE`]); their lines go to the history first ([`super::journal_history::keep`]). The
 /// segments of other sessions stay. Returns how many went; a segment that cannot be read or
-/// removed stays, and all stay when the history cannot be written.
+/// removed stays, and all stay when the history cannot be written. So does one without a whole
+/// line: the writer may be making it for a transaction of this moment.
 pub fn drop_folded(fs: &dyn FileSystem, project_dir: &Path, client: u16, session: &str, seq: u64) -> usize {
     let Ok(files) = segment_files(fs, project_dir) else { return 0 };
     let ours = |name: &str| {
         let (other, number, _, named, _, _) = segment_key(name);
         !other && number == client && named == session
     };
-    let folded: Vec<(String, Vec<u8>)> = files.into_iter().filter(|(name, _)| ours(name)).filter_map(|(name, bytes)| Some((name, bytes.ok()?))).filter(|(_, b)| lines::max_seq(b) <= seq).collect();
+    let folded: Vec<(String, Vec<u8>)> = files.into_iter().filter(|(name, _)| ours(name)).filter_map(|(name, bytes)| Some((name, bytes.ok()?))).filter(|(_, b)| (1..=seq).contains(&lines::max_seq(b))).collect();
     remove_kept(fs, project_dir, &folded)
 }
 
@@ -971,6 +972,24 @@ impl Journal {
         self.error().map_or(Ok(()), Err)
     }
 
+    /// Asks for [`Journal::flush`] of the lines recorded so far without waiting for it: what is
+    /// given waits, on any thread ([`Flushing::wait`]). An inline journal has flushed them already.
+    pub fn flush_beside(&mut self) -> Flushing {
+        let (ack, done) = mpsc::channel();
+        match &mut self.mode {
+            Mode::Thread { tx, .. } => {
+                if tx.send(Msg::Flush(ack)).is_err() {
+                    self.stopped();
+                }
+            }
+            Mode::Inline(w) => {
+                w.settle();
+                _ = ack.send(());
+            }
+        }
+        Flushing { done, status: Arc::clone(&self.status) }
+    }
+
     /// Asks the writer to write the waiting lines and flush again now, without waiting for it.
     pub fn retry(&mut self) {
         match &mut self.mode {
@@ -1040,6 +1059,19 @@ impl Journal {
 
     pub fn client(&self) -> u16 {
         self.client
+    }
+}
+
+/// A flush asked for by [`Journal::flush_beside`].
+pub struct Flushing {
+    done: Receiver<()>,
+    status: Arc<Mutex<Status>>,
+}
+
+impl Flushing {
+    /// Waits for the flush; whether the lines recorded before it are all on the disk.
+    pub fn wait(self) -> bool {
+        self.done.recv().is_ok() && self.status.lock().is_ok_and(|s| s.error.is_none())
     }
 }
 

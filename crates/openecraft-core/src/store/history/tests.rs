@@ -1116,3 +1116,16 @@ fn a_long_history_of_one_item_is_ordered_in_no_time() {
     assert!(order(mixed) == revisions);
     assert!(start.elapsed() < openecraft_base::timing::limit(std::time::Duration::from_secs(10)), "{:?}", start.elapsed());
 }
+
+#[test]
+fn a_writer_given_away_keeps_its_lines_and_the_author_set_meanwhile() {
+    let rec = record();
+    let mut writer = editor(&rec, "s");
+    let fs: Fs = MemoryFs::shared();
+    writer.hold(&fs, Path::new("/plant"), "id", entry(1));
+    let lent = writer.lend();
+    assert_eq!((writer.pending(), lent.pending(), writer.author.clone()), (0, 1, lent.author.clone()));
+    writer.author = "Ann".into();
+    writer.take_back(lent);
+    assert_eq!((writer.pending(), writer.author.as_str()), (1, "Ann"));
+}

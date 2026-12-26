@@ -342,6 +342,8 @@ impl App {
     /// saved as another file, a project of its own with a new ID; a project without one gets
     /// one with its first file. A failed write keeps the ID of before.
     fn write_with_id(&mut self, path: &str) -> Result<usize, String> {
+        // Changes made while the place was picked may be written to the folder of before.
+        self.session.finish_fold();
         let before = self.session.id_for_save(path);
         let written = io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer));
         if written.is_err() {
@@ -498,6 +500,8 @@ impl App {
             Ok(copy) => copy,
             Err(e) => return self.notify_error(ctx, e),
         };
+        // The files beside the project are copied from its folder.
+        self.session.finish_fold();
         let result = match path {
             Some(path) => {
                 // As the command line and the project database write a copy: an archive with
@@ -1095,6 +1099,9 @@ impl App {
 
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
+        if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject) {
+            self.finish_folds();
+        }
         match loaded.purpose {
             Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => {
                 let mut loaded = loaded;

@@ -718,7 +718,7 @@ fn lines_written_again_after_a_failed_flush_are_flushed_by_the_thread() {
 /// that loads the disk reads the same journal.
 #[test]
 fn the_journal_tests_pass_on_the_mirror_of_the_browser() {
-    let tests: [(&str, fn()); 31] = [
+    let tests: [(&str, fn()); 33] = [
         ("lines_go_to_the_segment_of_client_day_and_session", lines_go_to_the_segment_of_client_day_and_session),
         ("the_sequence_goes_on_after_a_reopen", the_sequence_goes_on_after_a_reopen),
         ("the_session_is_named_by_a_random_number", the_session_is_named_by_a_random_number),
@@ -750,6 +750,8 @@ fn the_journal_tests_pass_on_the_mirror_of_the_browser() {
         ("times_too_long_for_the_clock_mean_never", times_too_long_for_the_clock_mean_never),
         ("lines_written_again_after_a_failed_flush_count_as_flushed_only_once_they_are", lines_written_again_after_a_failed_flush_count_as_flushed_only_once_they_are),
         ("lines_written_again_after_a_failed_flush_are_flushed_by_the_thread", lines_written_again_after_a_failed_flush_are_flushed_by_the_thread),
+        ("a_flush_beside_the_caller_covers_the_lines_recorded_before_it", a_flush_beside_the_caller_covers_the_lines_recorded_before_it),
+        ("a_segment_without_a_whole_line_yet_is_not_dropped_with_the_folded_ones", a_segment_without_a_whole_line_yet_is_not_dropped_with_the_folded_ones),
     ];
     // Every test of this file is above or named here with the reason, so that a new one
     // is not left out of the run on mirrors unnoticed.
@@ -885,4 +887,32 @@ fn an_inline_journal_of_a_folder_goes_on_after_its_numbers() {
     assert_eq!(again.record(&txn("six")).unwrap(), 6);
     assert_eq!(again.status().synced, 6, "written and flushed before it returned");
     assert_eq!(commands(&*mirror, &dir).last().map(|(seq, _)| *seq), Some(6));
+}
+
+#[test]
+fn a_flush_beside_the_caller_covers_the_lines_recorded_before_it() {
+    let (fs, dir) = folder();
+    let mut journal = Journal::open(fs.clone(), &dir, 1).unwrap();
+    journal.record(&txn("a")).unwrap();
+    let flush = journal.flush_beside();
+    assert!(std::thread::spawn(move || flush.wait()).join().unwrap());
+    assert_eq!(journal.status().synced, 1);
+    // One nobody waits for is made all the same.
+    journal.record(&txn("b")).unwrap();
+    drop(journal.flush_beside());
+    journal.flush().unwrap();
+    assert_eq!(journal.status().synced, 2);
+}
+
+#[test]
+fn a_segment_without_a_whole_line_yet_is_not_dropped_with_the_folded_ones() {
+    let (fs, dir) = folder();
+    let mut journal = Journal::open(fs.clone(), &dir, 1).unwrap();
+    journal.record(&txn("a")).unwrap();
+    journal.flush().unwrap();
+    // The writer is making the next segment: its line is not there yet.
+    let next = dir.join(DIR).join(segment_name(1, "2026-12-23", journal.session(), 9));
+    fs.write(&next, b"").unwrap();
+    assert_eq!(drop_folded(&*fs, &dir, 1, journal.session(), 1), 1);
+    assert!(fs.exists(&next));
 }

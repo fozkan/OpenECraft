@@ -44,6 +44,8 @@ pub struct FolderGraphics {
     /// A step of a fold stopped after its journal (`fold::Stopped::journaled`): the files seen
     /// are those it leaves, not those on the disk yet.
     stopped: AtomicBool,
+    /// A fold writes the files beside the window ([`FolderGraphics::set_folding`]).
+    folding: AtomicBool,
     /// The embedded files the graphics file of a page names, by page, with the hash of the
     /// file: kept from the open for the open cache ([`FolderGraphics::drawings`]).
     embedded: Mutex<BTreeMap<u64, (String, BTreeSet<String>)>>,
@@ -91,7 +93,7 @@ impl ProjectFolder {
     /// A source of the folder that no other open shares.
     pub(super) fn new_graphics(&self) -> Arc<FolderGraphics> {
         let (fs, dir, key) = (self.fs.clone(), self.dir().to_path_buf(), self.key());
-        Arc::new(FolderGraphics { fs, dir, key, loads: AtomicUsize::new(0), compared: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default(), embedded: Mutex::default(), ids: DrawnIds::default(), joined: Mutex::default(), deferred: AtomicBool::new(false), stopped: AtomicBool::new(false) })
+        Arc::new(FolderGraphics { fs, dir, key, loads: AtomicUsize::new(0), compared: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default(), embedded: Mutex::default(), ids: DrawnIds::default(), joined: Mutex::default(), deferred: AtomicBool::new(false), stopped: AtomicBool::new(false), folding: AtomicBool::new(false) })
     }
 
     /// Puts the pages of `prj` whose graphics file is in `drawn` (by page: what the file
@@ -273,6 +275,10 @@ impl FolderGraphics {
     pub fn binder<'a>(self: &'a Arc<Self>, keep: &'a dyn Fn(u64) -> bool) -> impl Fn(&Page) -> Option<(Arc<dyn GraphicsSource>, String, bool)> + 'a {
         let stamps = self.stamps();
         move |pg: &Page| {
+            // The files seen are not those on the disk until the fold is over.
+            if self.folding.load(Ordering::SeqCst) {
+                return None;
+            }
             let stamp = stamps.get(&pg.id)?;
             let graphics = pg.graphics_if_loaded()?;
             self.compared.fetch_add(1, Ordering::SeqCst);
@@ -293,6 +299,13 @@ impl FolderGraphics {
     /// loaded drawing is dropped ([`GraphicsSource::holds`]).
     pub(super) fn set_stopped(&self, stopped: bool) {
         self.stopped.store(stopped, Ordering::SeqCst);
+    }
+
+    /// A fold beside the window begins (`true`) or is over, told by the thread that drops
+    /// drawings: meanwhile none is dropped nor put on disk, since the fold loads those whose files
+    /// it writes over ([`FolderGraphics::keep`]) and writes the files after that.
+    pub fn set_folding(&self, folding: bool) {
+        self.folding.store(folding, Ordering::SeqCst);
     }
 
     /// Whether the folder has the page of the graphics file `rel`: that file alone is gone.
@@ -365,7 +378,7 @@ impl GraphicsSource for FolderGraphics {
     // The folder's record of the file: what it last read or wrote of it. The host of the folder in
     // another program may have removed the file since (a deleted page brought back by an undo here).
     fn holds(&self, page: u64, hash: &str) -> bool {
-        if self.stopped.load(Ordering::SeqCst) {
+        if self.stopped.load(Ordering::SeqCst) || self.folding.load(Ordering::SeqCst) {
             return false;
         }
         let rel = graphics::path(page);

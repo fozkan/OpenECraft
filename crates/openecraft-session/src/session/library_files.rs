@@ -14,12 +14,17 @@ impl Session {
     /// change wins: a file changed after an edit of its item in the editor replaces it, and an
     /// undo brings the edit back.
     pub fn poll_library(&mut self) -> Option<LibraryFiles> {
+        // The files of a fold are not another program's: looked at once it is over.
+        if self.is_folding() {
+            return None;
+        }
         self.look_at_library(Origin::Editor, false)
     }
 
     /// [`Session::poll_library`] on request (roadmap 3.5 PR 3): every library file is read and
     /// hashed, also one whose size and times did not change; the step is made with `origin`.
     pub fn check_library(&mut self, origin: Origin) -> Option<LibraryFiles> {
+        self.finish_fold();
         self.look_at_library(origin, true)
     }
 

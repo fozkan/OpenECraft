@@ -230,3 +230,21 @@ fn the_progress_is_kept_between_zero_and_one() {
     let h = runner.start("clamped", |ctx: &Ctx| ctx.progress(7.0, "over"));
     assert_eq!(h.progress(), Progress { fraction: 1.0, label: "over".into() });
 }
+
+#[test]
+fn a_wait_ends_with_the_job_and_leaves_its_outcome() {
+    let (go, wait) = channel::<()>();
+    let h: Handle<u32> = threads().start("waited for", move |_| {
+        wait.recv().unwrap();
+        7
+    });
+    assert!(!h.is_over());
+    go.send(()).unwrap();
+    h.wait();
+    assert!(h.is_over());
+    assert_eq!(h.take(), Some(Outcome::Done(7)));
+    h.wait();
+    let failed: Handle<()> = threads().start("fails", |_| panic!("no"));
+    failed.wait();
+    assert_eq!(failed.take(), Some(Outcome::Failed("no".into())));
+}

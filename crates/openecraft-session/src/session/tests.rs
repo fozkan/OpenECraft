@@ -4046,7 +4046,7 @@ fn the_copy_of_the_folder_lets_go_of_the_drawings_too() {
     let stored = s.stored.as_ref().expect("a folder");
     assert!(stored.pages[0].graphics_if_loaded().is_none(), "the cell it shared with the project is not kept loaded");
     assert!(stored.pages[1].graphics_if_loaded().is_some(), "a page shown last stays");
-    assert!(stored == &*s.prj, "still the project as the folder holds it");
+    assert!(**stored == *s.prj, "still the project as the folder holds it");
 }
 
 #[test]
@@ -5843,6 +5843,31 @@ fn edits_made_while_a_job_holds_the_files_reach_them_after_it() {
     s.undo();
     s.commit(true);
     assert_eq!(stored_name(&manifest), before);
+    drop(s);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// #1677 with folds beside the window (roadmap 3.14): never two that write the files at once.
+#[test]
+fn no_fold_beside_the_window_runs_while_a_job_holds_the_files() {
+    let (dir, manifest) = project_folder("held-beside");
+    let mut s = open_folder(&manifest);
+    s.set_runner(Some(Runner::new(|work| drop(std::thread::spawn(work)), || {})));
+    s.prj.test_edit().info.name = "First".into();
+    s.commit(true);
+    let hold = s.hold_files().unwrap();
+    assert!(!s.is_folding(), "the hold waits for the fold");
+    assert_eq!(stored_name(&manifest), "First");
+    s.prj.test_edit().info.name = "Second".into();
+    s.commit(true);
+    s.fold_now();
+    assert!(s.dirty() && !s.is_folding() && s.take_save_error().is_none());
+    assert_eq!(stored_name(&manifest), "First", "the files are the job's");
+    hold.reorganize().unwrap();
+    s.commit(true);
+    s.finish_fold();
+    assert!(!s.dirty() && s.foreign.is_none());
+    assert_eq!(stored_name(&manifest), "Second");
     drop(s);
     let _ = std::fs::remove_dir_all(&dir);
 }
