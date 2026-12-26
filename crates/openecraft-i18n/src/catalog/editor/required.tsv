@@ -361,6 +361,7 @@ Ambiguous	Nicht eindeutig	Ambigu	Ambiguo
 An AI agent asks to change the project: see the AI assistant.	Ein KI-Agent möchte das Projekt ändern: siehe KI-Assistent.	Un agent IA demande à modifier le projet : voir l'assistant IA.	Un agente de IA pide cambiar el proyecto: vea el asistente de IA.
 An AI agent connected over MCP wants to change the project: {}	Ein über MCP verbundener KI-Agent möchte das Projekt ändern: {}	Un agent IA connecté par MCP veut modifier le projet : {}	Un agente de IA conectado por MCP quiere cambiar el proyecto: {}
 An AI agent runs a program on a copy of the project; you can go on working. What it changes joins your edits as one undo step when it ends.	Ein KI-Agent führt ein Programm auf einer Kopie des Projekts aus; Sie können weiterarbeiten. Was es ändert, kommt am Ende als ein Rückgängig-Schritt zu Ihren Änderungen hinzu.	Un agent IA exécute un programme sur une copie du projet ; vous pouvez continuer à travailler. Ce qu'il modifie rejoint vos modifications en une seule étape d'annulation à la fin.	Un agente de IA ejecuta un programa en una copia del proyecto; usted puede seguir trabajando. Lo que cambia se une al final a sus ediciones como un solo paso de deshacer.
+An agent works on a branch in a folder of its own, and the project open here stays as it is. Give its MCP server that folder as OPENECRAFT_MCP_ROOT	Ein Agent arbeitet auf einem Zweig in einem eigenen Ordner, und das hier geöffnete Projekt bleibt, wie es ist. Geben Sie seinem MCP-Server diesen Ordner als OPENECRAFT_MCP_ROOT	Un agent travaille sur une branche dans un dossier à lui, et le projet ouvert ici reste tel quel. Donnez ce dossier à son serveur MCP comme OPENECRAFT_MCP_ROOT	Un agente trabaja en una rama en una carpeta propia, y el proyecto abierto aquí queda como está. Dé esa carpeta a su servidor MCP como OPENECRAFT_MCP_ROOT
 An archive (.oecz) is a ZIP file with the project, a manifest and the embedded documents and images as files of their own.	Ein Archiv (.oecz) ist eine ZIP-Datei mit dem Projekt, einem Manifest und den eingebetteten Dokumenten und Bildern als eigene Dateien.	Une archive (.oecz) est un fichier ZIP contenant le projet, un manifeste ainsi que les documents et images incorporés sous forme de fichiers distincts.	Un archivo comprimido (.oecz) es un archivo ZIP con el proyecto, un manifiesto y los documentos e imágenes incrustados como archivos propios.
 An estimate for sizing fans and coolers (linear heat balance), not the temperature-rise verification of IEC 61439-1, 10.10	Eine Abschätzung zur Auslegung von Lüftern und Kühlgeräten (lineare Wärmebilanz), nicht der Nachweis der Erwärmung nach IEC 61439-1, 10.10	Une estimation pour dimensionner ventilateurs et climatiseurs (bilan thermique linéaire), pas la vérification de l'échauffement selon la CEI 61439-1, 10.10	Una estimación para dimensionar ventiladores y equipos de refrigeración (balance térmico lineal), no la verificación del calentamiento según IEC 61439-1, 10.10
 An expression of the format language over value, the text of the column, e.g. \"-\" & upper(value); empty: the text as it is	Ein Ausdruck der Formatsprache über value, den Text der Spalte, z. B. \"-\" & upper(value); leer: der Text, wie er ist	Une expression du langage de format sur value, le texte de la colonne, par ex. \"-\" & upper(value) ; vide : le texte tel quel	Una expresión del lenguaje de formato sobre value, el texto de la columna, p. ej. \"-\" & upper(value); vacío: el texto tal cual
@@ -973,6 +974,7 @@ Copies function texts between both representations where one is empty	Kopiert Fu
 Copies in rows and columns	Kopien in Zeilen und Spalten	Copies en lignes et colonnes	Copias en filas y columnas
 Copies the built-in symbol into the symbols of the project and draws all its placements with the copy, so that a change of the copy shows on them	Kopiert das integrierte Symbol in die Symbole des Projekts und zeichnet alle seine Platzierungen mit der Kopie, sodass eine Änderung der Kopie dort sichtbar wird	Copie le symbole intégré dans les symboles du projet et dessine tous ses placements avec la copie, de sorte qu'une modification de la copie s'y voie	Copia el símbolo integrado en los símbolos del proyecto y dibuja todas sus colocaciones con la copia, de modo que un cambio de la copia se vea en ellas
 Copies the built-in symbol of the selection into the symbols of the project, draws the selected symbols with the copy and opens it in the symbol editor	Kopiert das eingebaute Symbol der Auswahl in die Symbole des Projekts, zeichnet die ausgewählten Symbole mit der Kopie und öffnet sie im Symboleditor	Copie le symbole intégré de la sélection dans les symboles du projet, dessine les symboles sélectionnés avec la copie et l’ouvre dans l’éditeur de symboles	Copia el símbolo integrado de la selección en los símbolos del proyecto, dibuja los símbolos seleccionados con la copia y la abre en el editor de símbolos
+Copies the folder of the project in this work tree, for OPENECRAFT_MCP_ROOT	Kopiert den Ordner des Projekts in diesem Arbeitsverzeichnis, für OPENECRAFT_MCP_ROOT	Copie le dossier du projet dans ce répertoire de travail, pour OPENECRAFT_MCP_ROOT	Copia la carpeta del proyecto en este árbol de trabajo, para OPENECRAFT_MCP_ROOT
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopiert die Auswertungsseiten als feste Seiten in eine andere Projektdatei; früher aus diesem Projekt ausgegebene Seiten werden ersetzt	Copie les pages de rapport comme pages fixes dans un autre fichier de projet ; les pages sorties auparavant de ce projet sont remplacées	Copia las páginas de informe como páginas fijas en otro archivo de proyecto; las páginas emitidas antes desde este proyecto se reemplazan
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopiert die gespeicherten Arbeitsbereiche, beschreibt sie, exportiert sie einzeln oder setzt einen eingebauten Arbeitsbereich an ihre Stelle	Copie les espaces de travail enregistrés, les décrit, les exporte un par un ou met un espace de travail intégré à leur place	Copia los espacios de trabajo guardados, los describe, los exporta uno a uno o pone un espacio de trabajo integrado en su lugar
 Copies the selected pages of the page list (Ctrl+C there)	Kopiert die ausgewählten Seiten der Seitenliste (dort Strg+C)	Copie les pages sélectionnées de la liste des pages (Ctrl+C dans celle-ci)	Copia las páginas seleccionadas de la lista de páginas (Ctrl+C en ella)
@@ -988,6 +990,7 @@ Copy	Kopieren	Copier	Copiar
 Copy / cut / paste (devices get new tags)	Kopieren / Ausschneiden / Einfügen (Betriebsmittel erhalten neue Kennzeichen)	Copier / couper / coller (les appareils reçoivent de nouveaux repères)	Copiar / cortar / pegar (los dispositivos reciben nuevas designaciones)
 Copy as new	Als neu kopieren	Copier comme nouveau	Copiar como nuevo
 Copy built-in…	Eingebautes kopieren…	Copier un élément intégré…	Copiar incorporado…
+Copy folder	Ordner kopieren	Copier le dossier	Copiar la carpeta
 Copy into project and edit all {} placements	In das Projekt kopieren und alle {} Platzierungen bearbeiten	Copier dans le projet et modifier les {} placements	Copiar en el proyecto y editar las {} colocaciones
 Copy of	Kopie von	Copie de	Copia de
 Copy of {} named	Kopie von {} mit dem Namen	Copie de {} nommée	Copia de {} con el nombre
@@ -1029,15 +1032,19 @@ Create checkpoint	Zwischenstand anlegen	Créer un point de contrôle	Crear punto
 Create draft	Entwurf anlegen	Créer un brouillon	Crear borrador
 Create project	Projekt anlegen	Créer le projet	Crear proyecto
 Create revision	Revision anlegen	Créer une révision	Crear revisión
+Create work tree	Arbeitsverzeichnis erstellen	Créer un répertoire de travail	Crear árbol de trabajo
 Created	Erstellt	Créé	Creado
 Created on the server	Auf dem Server angelegt	Créé sur le serveur	Creado en el servidor
 Created the branch {} and switched to it	Zweig {} erzeugt und dorthin gewechselt	Branche {} créée et activée	Rama {} creada y activada
+Created the work tree with the project in {}	Arbeitsverzeichnis mit dem Projekt in {} erstellt	Répertoire de travail créé avec le projet dans {}	Árbol de trabajo creado con el proyecto en {}
 Created {}	Erstellt {}	Créé {}	Creado {}
 Created {} as a copy of {} and opened it	{} als Kopie von {} angelegt und geöffnet	{} créé comme copie de {} et ouvert	{} creado como copia de {} y abierto
 Creates a branch from the commit checked out and switches to it. Changes that are not committed go along	Erzeugt einen Zweig vom ausgecheckten Commit und wechselt dorthin. Nicht committete Änderungen gehen mit	Crée une branche à partir du commit extrait et y passe. Les modifications sans commit suivent	Crea una rama a partir del commit actual y cambia a ella. Los cambios sin commit la acompañan
+Creates a branch from the commit checked out in a new folder beside the repository. Changes that are not committed stay here	Erstellt aus dem ausgecheckten Commit einen Zweig in einem neuen Ordner neben dem Repository. Nicht committete Änderungen bleiben hier	Crée une branche à partir du commit extrait dans un nouveau dossier à côté du dépôt. Les modifications non validées restent ici	Crea una rama a partir del commit extraído en una carpeta nueva junto al repositorio. Los cambios sin commit se quedan aquí
 Creates a new project on the server from the saved state of this one; you set its name and properties first	Legt auf dem Server ein neues Projekt aus dem gespeicherten Stand dieses Projekts an; Name und Eigenschaften legen Sie vorher fest	Crée sur le serveur un nouveau projet à partir de l'état enregistré de celui-ci ; vous définissez d'abord son nom et ses propriétés	Crea en el servidor un proyecto nuevo a partir del estado guardado de este; primero se definen su nombre y sus propiedades
 Creating the branch	Der Zweig wird erzeugt	Création de la branche	Creando la rama
 Creating the folder {}…	Ordner {} wird angelegt…	Création du dossier {}…	Creando la carpeta {}…
+Creating the work tree	Arbeitsverzeichnis wird erstellt	Création du répertoire de travail	Creando el árbol de trabajo
 Creating {} as a copy of {}…	{} wird als Kopie von {} angelegt…	Création de {} comme copie de {}…	Creando {} como copia de {}…
 Cross references…	Querverweise…	Renvois…	Referencias cruzadas…
 Cross with cross references	Kreuz mit Querverweisen	Croix avec renvois	Cruz con referencias cruzadas
@@ -3367,13 +3374,16 @@ Remove {} from the browser? The copy kept there is deleted with the changes made
 Remove {} old marks	{} alte Markierungen entfernen	Supprimer {} anciennes marques	Eliminar {} marcas antiguas
 Removed in the project	Im Projekt entfernt	Supprimé dans le projet	Eliminado en el proyecto
 Removed in the source	In der Quelle entfernt	Supprimé dans la source	Eliminado en el origen
+Removed the work tree. Its branch stays	Arbeitsverzeichnis entfernt. Der Zweig bleibt	Répertoire de travail supprimé. Sa branche reste	Árbol de trabajo eliminado. Su rama se conserva
 Removes the definitions no page or device uses	Entfernt die Definitionen, die keine Seite und kein Betriebsmittel verwendet	Supprime les définitions qu'aucune page ni aucun appareil n'utilise	Elimina las definiciones que ninguna página ni dispositivo usa
+Removes the folder and keeps the branch. A work tree with changes that are not committed, or with edits not written to the files, is not removed	Entfernt den Ordner und behält den Zweig. Ein Arbeitsverzeichnis mit nicht committeten Änderungen oder mit Bearbeitungen, die nicht in den Dateien sind, wird nicht entfernt	Supprime le dossier et garde la branche. Un répertoire de travail avec des modifications non validées, ou non écrites dans les fichiers, n'est pas supprimé	Elimina la carpeta y conserva la rama. Un árbol de trabajo con cambios sin commit, o con ediciones no escritas en los archivos, no se elimina
 Removes the list of this kind: its items are looked up in the project's list again	Entfernt die Liste dieser Art: Ihre Elemente werden wieder in der Liste des Projekts gesucht	Supprime la liste de ce type : ses éléments sont de nouveau cherchés dans la liste du projet	Quita la lista de este tipo: sus elementos se buscan de nuevo en la lista del proyecto
 Removes the mounting plane with everything mounted on it	Entfernt die Montageebene mit allem, was darauf montiert ist	Retire le plan de montage avec tout ce qui y est monté	Quita el plano de montaje con todo lo montado sobre él
 Removes the option; its content stays in the project	Entfernt die Option; ihr Inhalt bleibt im Projekt	Supprime l'option ; son contenu reste dans le projet	Quita la opción; su contenido permanece en el proyecto
 Removes the point	Entfernt den Punkt	Supprime le point	Elimina el punto
 Removes what the project no longer uses and the accepted check messages no finding matches any more	Entfernt, was das Projekt nicht mehr verwendet, und die akzeptierten Prüfmeldungen, zu denen es keinen Befund mehr gibt	Supprime ce que le projet n'utilise plus et les messages de contrôle acceptés auxquels plus aucun résultat ne correspond	Elimina lo que el proyecto ya no usa y los mensajes de comprobación aceptados a los que ya no corresponde ningún hallazgo
 Removing the saved sign-in…	Gespeicherte Anmeldung wird entfernt…	Suppression de la connexion enregistrée…	Eliminando la sesión guardada…
+Removing the work tree	Arbeitsverzeichnis wird entfernt	Suppression du répertoire de travail	Eliminando el árbol de trabajo
 Rename	Umbenennen	Renommer	Renombrar
 Rename cable	Kabel umbenennen	Renommer le câble	Renombrar cable
 Rename cable…	Kabel umbenennen…	Renommer le câble…	Renombrar cable…
@@ -4585,6 +4595,7 @@ The wires get the free cores of the cable in order (left to right)	Die Leitungen
 The wires lie on the floor of the cable ducts, row on row; otherwise as high as they come through the walls	Die Leitungen liegen auf dem Boden der Kabelkanäle, Reihe auf Reihe; sonst so hoch, wie sie durch die Wände kommen	Les fils reposent au fond des goulottes, rangée sur rangée ; sinon à la hauteur où ils traversent les parois	Los hilos se apoyan en el fondo de las canaletas, fila sobre fila; si no, a la altura a la que atraviesan las paredes
 The wires of the connection take these values again	Die Verbindungsstücke übernehmen diese Werte erneut	Les fils de la liaison reprennent ces valeurs	Los cables de la conexión vuelven a tomar estos valores
 The wires of the drawing name this core: change it there	Die Leitungen der Zeichnung nennen diese Ader: dort ändern	Les fils du schéma nomment ce conducteur : modifiez-le là	Los hilos del dibujo nombran este conductor: cámbielo allí
+The work tree of the repository itself is not removed	Das Arbeitsverzeichnis des Repositorys selbst wird nicht entfernt	Le répertoire de travail du dépôt lui-même n'est pas supprimé	El árbol de trabajo del propio repositorio no se elimina
 The workflow there differs from the one of this version and was kept: {}	Der vorhandene Workflow weicht von dem dieser Version ab und wurde behalten: {}	Le workflow présent diffère de celui de cette version et a été conservé : {}	El workflow existente difiere del de esta versión y se conservó: {}
 The workflow was written: {}	Der Workflow wurde geschrieben: {}	Le workflow a été écrit : {}	El workflow se escribió: {}
 The workspace file holds no workspace	Die Arbeitsbereichsdatei enthält keinen Arbeitsbereich	Le fichier d'espaces de travail ne contient aucun espace de travail	El archivo de espacios de trabajo no contiene ningún espacio de trabajo
@@ -4951,6 +4962,7 @@ Work area	Arbeitsbereich	Zone de travail	Área de trabajo
 Work area {}	Arbeitsbereich {}	Zone de travail {}	Área de trabajo {}
 Work areas	Arbeitsbereiche	Zones de travail	Áreas de trabajo
 Work out the loop at the door hinge	Schleife am Türscharnier berechnen	Calculer la boucle à la charnière de la porte	Calcular el bucle en la bisagra de la puerta
+Work trees for agents	Arbeitsverzeichnisse für Agenten	Répertoires de travail pour les agents	Árboles de trabajo para agentes
 Workbench	Werkbank	Établi	Banco de trabajo
 Working	In Betrieb	En service	En funcionamiento
 Working plane with it in half of the hours	Nutzebene, die sie in der Hälfte der Stunden hat	Plan utile qui l'a pendant la moitié des heures	Plano de trabajo que la tiene en la mitad de las horas
@@ -5086,6 +5098,7 @@ moved	verschoben	déplacé	movido
 name	Name	nom	nombre
 no	nein	non	no
 no answer	keine Antwort	pas de réponse	sin respuesta
+no branch	kein Zweig	aucune branche	sin rama
 no electrical data of the module	keine elektrischen Daten des Moduls	pas de données électriques du module	sin datos eléctricos del módulo
 no rooms	keine Räume	aucune pièce	ninguna sala
 no valid levels	keine gültigen Ebenen	pas de niveaux valides	sin niveles válidos

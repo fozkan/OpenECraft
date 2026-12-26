@@ -444,3 +444,160 @@ fn a_remote_that_cannot_be_reached_changes_nothing() {
     assert!(with(&dir, entry, |order| push(order, None, &|| false)).is_err());
     assert_eq!((shared.git("mine", &["rev-parse", "HEAD"]), shared.state()), (ours, Some((1, 0))));
 }
+
+/// Commits an executable hook in the folder `.githooks` of the work tree.
+fn commit_hook(repo: &Repo, name: &str, text: &str) -> String {
+    std::fs::create_dir_all(repo.0.join(".githooks")).unwrap();
+    let hook = repo.0.join(".githooks").join(name);
+    std::fs::write(&hook, text).unwrap();
+    // git on Unix runs only executable hooks, and the index alone does not change the file.
+    #[cfg(unix)]
+    std::fs::set_permissions(&hook, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    repo.git(&["add", "-A"]);
+    repo.git(&["add", "--chmod=+x", ".githooks"]);
+    repo.commit(name)
+}
+
+/// Hooks among the files of the repository, of which `other` brings `hooks`; each of them notes that it ran.
+fn repo_with_hooks(name: &str, hooks: &[&str]) -> Option<(Repo, String)> {
+    let (repo, entry) = repo(name)?;
+    std::fs::write(repo.0.join(".git/info/exclude"), "ran").unwrap();
+    repo.git(&["config", "core.hooksPath", ".githooks"]);
+    repo.git(&["checkout", "-q", "other"]);
+    describe(&repo.folder(), &entry, 1, "Theirs");
+    repo.commit("theirs");
+    for hook in hooks {
+        commit_hook(&repo, hook, &format!("#!/bin/sh\necho {hook} >> ran\n"));
+    }
+    repo.git(&["checkout", "-q", "start"]);
+    let _ = std::fs::remove_file(repo.0.join("ran"));
+    Some((repo, entry))
+}
+
+fn ran(repo: &Repo) -> Vec<String> {
+    std::fs::read_to_string(repo.0.join("ran")).unwrap_or_default().lines().map(str::to_string).collect()
+}
+
+/// Pulls with `answers`, and with a yes after the question; before it nothing ran and nothing changed.
+fn asked_then_merged(repo: &Repo, entry: &str, hooks: &[&str]) -> Merged {
+    let (dir, program, mut answers) = (repo.folder(), driver(), yes(&repo.folder()));
+    let ready = prepared(&dir, entry);
+    repo.write("mine.txt", "1");
+    let before = (repo.git(&["rev-parse", "HEAD"]), repo.files());
+    let Ok(Asked::Asks(question)) = merge(&Order { dir: &dir, entry, program: Some(&program), answers: &answers }, &ready, &|| false) else { panic!("asks") };
+    for hook in hooks {
+        assert!(question.items.iter().any(|item| item.text.contains(&format!("{hook} (as the pull brings it")) && item.text.contains(&ready.theirs[..8])), "{hook}: {:?}", question.items);
+    }
+    assert_eq!((ran(repo), repo.status().under_way), (Vec::new(), None));
+    assert_eq!((repo.git(&["rev-parse", "HEAD"]), repo.files()), before);
+    assert!(!repo.0.join(".githooks").join(hooks[0]).exists());
+    question.allow(&mut answers);
+    match merge(&Order { dir: &dir, entry, program: Some(&program), answers: &answers }, &ready, &|| false).unwrap() {
+        Asked::Done(done) => done,
+        Asked::Asks(question) => panic!("asks again {:?}", question.items),
+    }
+}
+
+/// A branch that only moves on: `post-merge` comes with the files.
+#[test]
+fn a_hook_a_pull_brings_is_asked_about_before_it_runs() {
+    let hooks = ["post-merge"];
+    let Some((repo, entry)) = repo_with_hooks("sync-tree-hook", &hooks) else { return };
+    let theirs = repo.git(&["rev-parse", "other"]);
+    assert_eq!(asked_then_merged(&repo, &entry, &hooks), Merged::Done { commit: theirs[..8].into(), note: None });
+    assert_eq!((ran(&repo), repo.git(&["rev-parse", "HEAD"])), (vec!["post-merge".to_string()], theirs));
+}
+
+/// The hook is a link in the folder of git to a file only the other side has.
+#[test]
+fn a_hook_that_links_to_a_file_a_pull_brings_is_asked_about() {
+    let hooks = ["post-merge"];
+    let Some((repo, entry)) = repo_with_hooks("sync-link-hook", &hooks) else { return };
+    let own = repo.own_hooks();
+    std::fs::create_dir_all(&own).unwrap();
+    let (target, link) = (Path::new("../../.githooks/post-merge"), own.join("post-merge"));
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+    #[cfg(windows)]
+    if std::os::windows::fs::symlink_file(target, link).is_err() {
+        eprintln!("skipped: no right to make links on this computer");
+        return;
+    }
+    assert!(matches!(asked_then_merged(&repo, &entry, &hooks), Merged::Done { note: None, .. }));
+    assert_eq!(ran(&repo), hooks);
+}
+
+/// A merge with a commit: all of its hooks run, once, after the yes.
+#[test]
+fn the_hooks_of_a_merge_are_asked_about_and_none_is_left_out() {
+    let hooks = ["pre-merge-commit", "prepare-commit-msg", "commit-msg", "post-merge"];
+    let Some((repo, entry)) = repo_with_hooks("sync-tree-hooks", &hooks) else { return };
+    let ours = commit_on(&repo, &entry, "start", 2, "Ours");
+    let done = asked_then_merged(&repo, &entry, &hooks);
+    assert!(matches!(done, Merged::Done { note: None, .. }), "{done:?}");
+    assert_eq!(ran(&repo), hooks);
+    assert_eq!(repo.git(&["rev-parse", "HEAD^1", "HEAD^2"]), format!("{ours}\n{}", repo.git(&["rev-parse", "other"])));
+}
+
+/// The check of a hook that was allowed still refuses the merge.
+#[test]
+fn an_allowed_hook_of_the_work_tree_still_checks_the_merge() {
+    let Some((repo, entry)) = repo_with_hooks("sync-tree-check", &[]) else { return };
+    commit_hook(&repo, "commit-msg", "#!/bin/sh\n[ ! -f .git/MERGE_HEAD ] || { echo refused >&2; exit 1; }\n");
+    let dir = repo.folder();
+    let ready = prepared(&dir, &entry);
+    let Merged::Stopped { files, said, .. } = merged(&dir, &entry, &ready, &|| false).unwrap() else { panic!("refused") };
+    assert!(files.is_empty() && said.contains("refused"), "{said}");
+}
+
+/// With conflicts git runs no hook, and to take the merge back none has to be allowed that it brought.
+#[test]
+fn a_merge_with_conflicts_runs_no_hook_it_brings() {
+    let Some((repo, entry)) = repo_with_hooks("sync-tree-conflict", &["post-merge", "post-index-change", "reference-transaction"]) else { return };
+    let ours = commit_on(&repo, &entry, "start", 1, "Ours");
+    let (dir, program, answers) = (repo.folder(), driver(), yes(&repo.folder()));
+    let ready = prepared(&dir, &entry);
+    let order = Order { dir: &dir, entry: &entry, program: Some(&program), answers: &answers };
+    assert!(matches!(merge(&order, &ready, &|| false), Ok(Asked::Done(Merged::Stopped { .. }))));
+    assert!(matches!(take_back(&order), Ok(Asked::Done(()))));
+    assert_eq!((ran(&repo), repo.git(&["rev-parse", "HEAD"]), repo.files()), (Vec::new(), ours, Vec::new()));
+}
+
+/// A settings file of the work tree can name any program: a pull does not change it.
+#[test]
+fn a_pull_brings_no_settings() {
+    let Some((repo, entry)) = repo("sync-settings") else { return };
+    let dir = repo.folder();
+    repo.git(&["config", "include.path", "../team.cfg"]);
+    repo.git(&["checkout", "-q", "other"]);
+    std::fs::write(repo.0.join("team.cfg"), "[filter \"x\"]\n\tsmudge = touch ran\n").unwrap();
+    repo.commit("settings");
+    repo.git(&["checkout", "-q", "start"]);
+    let ready = prepared(&dir, &entry);
+    assert!(merged(&dir, &entry, &ready, &|| false).unwrap_err().contains("team.cfg"));
+    assert_eq!(repo.git(&["rev-parse", "HEAD"]), ready.head);
+    // One of this side stays, and holds nothing up.
+    repo.git(&["merge", "-q", "--ff-only", "other"]);
+    std::fs::write(repo.0.join("team.cfg"), "").unwrap();
+    commit_on(&repo, &entry, "start", 2, "Ours");
+    commit_on(&repo, &entry, "other", 1, "Theirs");
+    let ready = prepared(&dir, &entry);
+    assert!(matches!(merged(&dir, &entry, &ready, &|| false).unwrap(), Merged::Done { .. }));
+}
+
+/// A merge would write over a file git ignores.
+#[test]
+fn an_ignored_file_is_kept_from_a_merge_too() {
+    let Some((repo, entry)) = repo("sync-ignored") else { return };
+    let dir = repo.folder();
+    repo.git(&["checkout", "-q", "other"]);
+    repo.write("Notes.txt", "theirs");
+    repo.commit("notes");
+    repo.git(&["checkout", "-q", "start"]);
+    commit_on(&repo, &entry, "start", 2, "Ours");
+    std::fs::write(repo.0.join(".git/info/exclude"), "Notes.txt").unwrap();
+    repo.write("Notes.txt", "mine");
+    let ready = prepared(&dir, &entry);
+    assert!(merged(&dir, &entry, &ready, &|| false).unwrap_err().contains("Notes.txt"));
+    assert_eq!(std::fs::read_to_string(dir.join("Notes.txt")).unwrap(), "mine");
+}

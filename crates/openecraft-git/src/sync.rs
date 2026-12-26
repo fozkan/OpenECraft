@@ -3,14 +3,14 @@
 //! is read as an option, only the transports of [`TRANSPORTS`] are used, and nothing waits for an answer in a terminal.
 
 use crate::commit::has_author;
-use crate::foreign::{foreign, Answers, Question};
+use crate::foreign::{foreign, hooks_can_change, keeps_settings, Answers, Question};
 use crate::merge_check;
-use crate::repo::{commit_of, git, git_command, git_path, git_status, no_hooks, offline, repository_git, rev_parse};
-use crate::run::{Ended, Scratch};
+use crate::repo::{commit_of, git, git_command, git_path, git_status, merge_bases, no_hooks, offline, repository_git, rev_parse};
+use crate::run::{cannot_write, Ended, Scratch};
 use crate::setup::{has_driver, Program};
 use crate::status::{of_project, save_under_way, status, FileChange, Status, UnderWay};
 use openecraft_core::fsys::{display_path, resolved_path};
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{io_error, tr, tr_fmt};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -195,11 +195,13 @@ pub(crate) fn succeed(dir: &Path, args: &[&str], cancelled: &dyn Fn() -> bool) -
     }
 }
 
-/// Has git take the merge under way back. No Cancel reaches it: stopped halfway it leaves files of both states. The limit
-/// is for a program that never ends.
+/// Has git take the merge under way back, without hooks that the merge can have brought. No Cancel reaches it: stopped
+/// halfway it leaves files of both states. The limit is for a program that never ends.
 fn abort(dir: &Path) -> Result<(), String> {
     let start = Instant::now();
-    let args = ["merge", "--abort"];
+    let off = no_hooks(dir)?;
+    let mut args = if hooks_can_change(&PathBuf::from(rev_parse(dir, "--show-toplevel")?))? { vec!["-c", &off] } else { Vec::new() };
+    args.extend(["merge", "--abort"]);
     match run(dir, &args, &|| start.elapsed() > Duration::from_secs(600))? {
         Some(ended) if ended.ok => Ok(()),
         Some(ended) => Err(ended.failed(&args)),
@@ -309,9 +311,16 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
         return Err(tr_fmt!("Another git command works in this repository, or one that was stopped left the file {}", display_path(&lock)));
     }
     let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
-    let listed = git(&top, &["diff-tree", "-r", "-z", "--name-only", "--no-renames", &ready.head, &ready.theirs], None)?;
-    let names: BTreeSet<String> = String::from_utf8_lossy(&listed).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect();
+    let names = listed(&top, &["diff-tree", "-r", "-z", "--name-only", "--no-renames", &ready.head, &ready.theirs])?;
+    let brought = brought(&top, ready)?.unwrap_or_else(|| names.clone());
+    keeps_settings(&top, &brought)?;
     let others = status(&top)?.files;
+    not_in_the_way(&top, ready, &brought)?;
+    if hooks_can_change(&top)? {
+        if let Some(ended) = rehearse(order, &top, ready, (&names, &others), cancelled)? {
+            return Ok(ended);
+        }
+    }
     let message = format!("Merge remote-tracking branch '{}'", ready.upstream);
     // Whatever the settings say: no stash of files of the user, and a commit. An ignored file is one of the user too.
     let mut args = vec!["-c", "merge.autoStash=false", "merge", "-q", "--no-edit", "--commit", "--no-squash", "--no-overwrite-ignore"];
@@ -335,10 +344,14 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
         }
         return Ok(Asked::Done(Merged::Done { commit: commit.get(..8).unwrap_or(&commit).to_string(), note: said }));
     }
-    let said = said.unwrap_or_default();
-    if ended.is_none() {
-        let _ = std::fs::remove_file(&lock);
-        restore(&top, &names, &others).map_err(|e| tr_fmt!("The pull was cancelled, but not every file could be put back: {}", e))?;
+    not_merged(dir, &top, (&names, &others), ended.is_none(), said.unwrap_or_default())
+}
+
+/// What became of a merge that made no commit: cancelled it is taken back, else git refused it or it is under way.
+fn not_merged(dir: &Path, top: &Path, (names, others): (&BTreeSet<String>, &BTreeMap<String, FileChange>), cancelled: bool, said: String) -> Result<Asked<Merged>, String> {
+    if cancelled {
+        let _ = std::fs::remove_file(git_path(dir, "index.lock")?);
+        restore(top, names, others).map_err(|e| tr_fmt!("The pull was cancelled, but not every file could be put back: {}", e))?;
         return Err(said);
     }
     let now = status(dir)?;
@@ -348,6 +361,63 @@ pub fn merge(order: &Order, ready: &Ready, cancelled: &dyn Fn() -> bool) -> Resu
     let until = git_path(dir, "MERGE_HEAD").map(|file| std::path::absolute(&file).unwrap_or(file))?;
     let files = now.files.into_iter().filter(|(_, change)| *change == FileChange::Conflict).map(|(path, _)| path).collect();
     Ok(Asked::Done(Merged::Stopped { files, said, until }))
+}
+
+/// Merges without a commit and without hooks, looks at the hooks the merged files hold, and takes it back: git runs the
+/// hooks of the merge from those files, which the user may not have been asked about. None: they are allowed, and the merge
+/// can run with all of its hooks. A merge with conflicts stays, as git runs none for it.
+fn rehearse(order: &Order, top: &Path, ready: &Ready, files: (&BTreeSet<String>, &BTreeMap<String, FileChange>), cancelled: &dyn Fn() -> bool) -> Result<Option<Asked<Merged>>, String> {
+    let off = no_hooks(top)?;
+    let mut args = vec!["-c", &off, "-c", "merge.autoStash=false"];
+    if ready.check.is_none() {
+        // git wants an author also where no commit is made; moving on needs none.
+        args.extend(["-c", "user.name=OpenECraft", "-c", "user.email=none@localhost"]);
+    }
+    // `--no-ff`: the branch does not move, also where it is only behind.
+    args.extend(["merge", "-q", "--no-commit", "--no-ff", "--no-squash", &ready.theirs]);
+    match run(top, &args, cancelled)? {
+        None => return not_merged(order.dir, top, files, true, cancelled_text()).map(Some),
+        Some(ended) if !ended.ok => return not_merged(order.dir, top, files, false, ended.failed(&args)).map(Some),
+        Some(_) => {}
+    }
+    let question = foreign(order.dir, order.program);
+    abort(top).map_err(|e| tr_fmt!("Nothing was pulled, but not every file could be put back: {}", e))?;
+    let question = question?;
+    Ok((!question.allowed(order.answers)).then(|| Asked::Asks(question.brought(order.answers, &ready.theirs))))
+}
+
+/// The files git lists in `dir` with a zero after each.
+fn listed(dir: &Path, args: &[&str]) -> Result<BTreeSet<String>, String> {
+    Ok(String::from_utf8_lossy(&git(dir, args, None)?).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect())
+}
+
+/// The files the other side changed since the two parted, which are all a merge can change here; none: they never met.
+fn brought(top: &Path, ready: &Ready) -> Result<Option<BTreeSet<String>>, String> {
+    let bases = merge_bases(top, &ready.head, &ready.theirs)?;
+    let mut names = BTreeSet::new();
+    for base in &bases {
+        names.extend(listed(top, &["diff-tree", "-r", "-z", "--name-only", "--no-renames", base, &ready.theirs])?);
+    }
+    Ok((!bases.is_empty()).then_some(names))
+}
+
+/// Refuses to write over a file of the user that git does not know: a merge keeps none that git ignores.
+fn not_in_the_way(top: &Path, ready: &Ready, brought: &BTreeSet<String>) -> Result<(), String> {
+    let added = listed(top, &["diff-tree", "-r", "-z", "--name-only", "--no-renames", "--diff-filter=A", &ready.head, &ready.theirs])?;
+    if added.is_empty() {
+        return Ok(());
+    }
+    // In small letters: the case of file names does not count everywhere.
+    let mine: BTreeSet<String> = listed(top, &["ls-files", "-z", "--others"])?.iter().map(|name| name.trim_end_matches('/').to_lowercase()).collect();
+    for name in added.intersection(brought) {
+        let low = name.to_lowercase();
+        let below = format!("{low}/");
+        let above = low.match_indices('/').any(|(at, _)| mine.contains(&low[..at]));
+        if above || mine.contains(&low) || mine.range(below.clone()..).next().is_some_and(|file| file.starts_with(&below)) {
+            return Err(tr_fmt!("The pull brings {}, and a file of yours that is in no commit is in its place: move that away, then pull again", name));
+        }
+    }
+    Ok(())
 }
 
 /// Takes back what a merge or switch that was stopped left in the work tree `top`: `names` are the files it changes, `before` those
@@ -382,9 +452,18 @@ pub fn can_take_back(dir: &Path) -> Result<bool, String> {
         if git_status(dir, &["rev-parse", "-q", "--verify", "AUTO_MERGE^{tree}"])?.0 != 0 {
             return Ok(false);
         }
+        // git writes the index after such a comparison, whatever it is told, and runs a hook for it that the merge can have
+        // brought: it gets a copy that is locked.
+        let scratch = Scratch::new(dir)?;
+        let index = scratch.file("");
+        std::fs::copy(git_path(dir, "index")?, &index).and_then(|_| std::fs::write(scratch.file(".lock"), "")).map_err(|e| cannot_write(&index, &e))?;
         let names = |of: &[&str]| -> Result<BTreeSet<Vec<u8>>, String> {
             let args = [&["--no-optional-locks", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "--no-ext-diff", "--no-textconv"][..], of, &["--"]].concat();
-            Ok(git(dir, &args, None)?.split(|b| *b == 0).filter(|name| !name.is_empty()).map(<[u8]>::to_vec).collect())
+            let said = git_command(dir, &args).env("GIT_INDEX_FILE", &index).output().map_err(|e| tr_fmt!("Cannot run git: {}", io_error(&e)))?;
+            if !said.status.success() {
+                return Err(tr_fmt!("git {} failed: {}", "diff", String::from_utf8_lossy(&said.stderr).trim()));
+            }
+            Ok(said.stdout.split(|b| *b == 0).filter(|name| !name.is_empty()).map(<[u8]>::to_vec).collect())
         };
         Ok(names(&["AUTO_MERGE"])?.is_disjoint(&names(&["--cached", "HEAD"])?))
     })
@@ -392,7 +471,12 @@ pub fn can_take_back(dir: &Path) -> Result<bool, String> {
 
 /// Takes the merge under way back: the files and the branch are as before it.
 pub fn take_back(order: &Order) -> Result<Asked<()>, String> {
-    if let Some(question) = asks(order)? {
+    let mut question = foreign(order.dir, order.program)?;
+    if hooks_can_change(&PathBuf::from(rev_parse(order.dir, "--show-toplevel")?))? {
+        // [`abort`] runs none of them: no reason to allow what the merge brought.
+        question.items.retain(|item| !item.hook);
+    }
+    if !question.allowed(order.answers) {
         return Ok(Asked::Asks(question));
     }
     if status(order.dir)?.under_way != Some(UnderWay::Merge) {

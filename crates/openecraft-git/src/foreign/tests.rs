@@ -139,6 +139,26 @@ fn hooks_behind_a_link_are_named() {
     assert_eq!(named(), 1);
 }
 
+/// A link among the hooks can lead to a file a pull brings, also where that is not there yet, and so can the folder of the
+/// hooks through a link of the work tree that leads out of it.
+#[test]
+fn a_link_to_the_hooks_can_change_them() {
+    let Some(repo) = Repo::new("hook-links") else { return };
+    let hooks = repo.own_hooks();
+    std::fs::create_dir_all(&hooks).unwrap();
+    std::fs::write(hooks.join("pre-commit"), "echo").unwrap();
+    let can_change = || hooks_can_change(&repo.0).unwrap();
+    assert!(!can_change());
+    link_folder(&repo.0.join("not-there"), &hooks.join("post-merge"));
+    assert!(!hooks.join("post-merge").exists() && can_change());
+    std::fs::remove_dir_all(&hooks).unwrap();
+    let (outside, through) = (repo.0.join(".git").join("outside"), repo.0.join("through"));
+    std::fs::create_dir_all(&outside).unwrap();
+    link_folder(&outside, &through);
+    link_folder(&through, &hooks);
+    assert!(hooks.exists() && can_change());
+}
+
 #[test]
 fn linked_worktrees_and_branches_keep_their_answers() {
     let Some(repo) = Repo::new("worktrees") else { return };

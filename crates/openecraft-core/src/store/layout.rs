@@ -260,6 +260,35 @@ pub fn project_key_in(fs: &Fs, path: &Path) -> Option<String> {
     id.or_else(|| (is_manifest(path) || super::split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
 }
 
+/// What the computer's record counts the ids of the project at `path` under: its [`project_key`], and in a linked work tree
+/// of git one of its own ([`working_copy::Installed::tree_key`]).
+pub fn working_key(path: &Path) -> Option<String> {
+    working_key_in(&fsys::native(), path)
+}
+
+/// [`working_key`] of a folder on the file system `fs`.
+pub fn working_key_in(fs: &Fs, path: &Path) -> Option<String> {
+    let key = project_key_in(fs, path)?;
+    let Some(tree) = linked_tree(fs, path) else { return Some(key) };
+    let gone = |tree: &str| matches!(fs.stat(Path::new(tree)), Err(e) if e.kind() == std::io::ErrorKind::NotFound) && volume_there(Path::new(tree));
+    Some(working_copy::with_installed(|record| record.tree_key(&key, &tree, gone)).unwrap_or(key))
+}
+
+/// The git folder of the linked work tree the project at `path` lies in; none in a main work tree, a submodule or
+/// outside git. git is not run: the servers and the browser read projects too.
+fn linked_tree(fs: &Fs, path: &Path) -> Option<String> {
+    let at = fs.canonicalize(path).ok()?;
+    let link = folder_of(&at).ancestors().map(|dir| dir.join(".git")).find(|git| fs.exists(git))?;
+    if fs.is_dir(&link) {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&fs.read(&link).ok()?).into_owned();
+    let named = link.parent()?.join(text.strip_prefix("gitdir:")?.trim());
+    // Only the git folder of a linked work tree names the one it shares.
+    let git = fs.canonicalize(&named).ok()?;
+    fs.exists(&git.join("commondir")).then(|| git.display().to_string())
+}
+
 /// What this computer knows of the place of the project folder of `manifest`
 /// ([`working_copy::Place`]): a copy made by hand when another folder with its ID is
 /// still where it was opened before (the folder opened first counts as the original).

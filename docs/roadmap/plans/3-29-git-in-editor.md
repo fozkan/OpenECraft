@@ -5,8 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 5, the branches of PR 6 and the pictures of PR 9 are built. The work tree of an agent (PR 6), PR 7, PR 8
-and the rest of PR 9 are open.
+**State:** PR 1 to PR 6 and the pictures of PR 9 are built. PR 7, PR 8 and the rest of PR 9 are open.
 
 ## Goal and done-when
 
@@ -194,6 +193,14 @@ As built:
 - While git merges, the session writes nothing (`Session::hold_for_merge`); edits go to the journal. Afterwards it reads the
   files again and makes the edits since on them (`replay::redo`), before anything is folded. A split project does the same
   and keeps the edits for the next Save. A window that follows another program does not pull; it fetches and pushes.
+- **A pull runs no hook it brings before the user allowed it.** Where the hooks lie in the work tree, or one of them or their
+  folder is a link (it can lead to a file that only the pull brings), the pull is made once without
+  hooks and without a commit, the hooks of the merged files are compared with the answers, and it is taken back. Allowed as they
+  are then, the pull is made again as always, and git runs all of its hooks; else the question comes, with the commit to read them
+  in, and nothing was pulled. Taking a merge back runs no hook of the work tree.
+- A pull or switch that would change a file the settings of the repository include (`include.path`) is refused: new settings
+  would hold for the next git command, before any question.
+- A file of the user that git ignores is kept: the pull is refused where the remote has a file of that name.
 - A merge with conflicts, or one whose commit a hook refuses, stays under way. The session holds its writes until
   `MERGE_HEAD` is gone, also when git is used in a terminal. *Take the merge back* is `git merge --abort`, offered only while
   every file it would put back is as git left it (compared with `AUTO_MERGE`); a file the user had changed before stays. It has no *Cancel*
@@ -210,7 +217,7 @@ As built:
 **PR 6 (M). Branches.** Create, switch and delete merged ones; a switch with changes not committed is refused with the
 choice to commit first. A task of an agent gets a branch in a linked work tree of its own, so that the open project stays.
 Tests: a switch shows the other project; two work trees take different client numbers.
-As built, without the work tree of an agent:
+As built, the branches:
 
 - `branches` lists, creates, switches and deletes, each after the question of `foreign`, which covers the hook
   `post-checkout`. Where the files of the hooks lie in the work tree (`core.hooksPath=.githooks`), the other branch can bring
@@ -239,17 +246,23 @@ As built, without the work tree of an agent:
 - git writes over no file of the user, also none it ignores. A switch that fails or is cancelled halfway is put back; one that
   is done and whose hook failed or was cancelled stays, with a note.
 
-Left of PR 6, **the work tree of an agent**:
+As built, the work tree of an agent:
 
-- **A client number per work tree comes first.** The number of a working copy is found by the ID of the computer and the project,
-  so two linked work trees on one computer take the same number and count on alone: both would give the same object ids. Needed
-  in `model::working_copy`: an identity per linked work tree (its git folder), with its own record of the counter, in the
-  choice of a number, in `renumber_working_copy` and in `resolve_client_clash`; and the number of a removed work tree taken up
-  again, as there are only 63.
-- Then in the pane: create a branch in a new linked work tree beside the repository (`git worktree add -b`), show its folder
-  for `OPENECRAFT_MCP_ROOT`, list the work trees and remove one (`git worktree remove`, never forced).
-- The test *two work trees take different client numbers*.
-- Until then an agent has its own branch of 3.12 (`OPENECRAFT_MCP_BRANCH`), which leaves the open project alone too.
+- **A client number per linked work tree.** The computer's record (`model::working_copy::trees`) gives each linked work tree, known
+  by its git folder, a slot of the project. The project with the slot is its key in the record (`layout::working_key`), so it has a
+  counter, numbers given up and an ID in the client table of its own, and `renumber_working_copy`, `resolve_client_clash` and the
+  check before a merge see it as another working copy. git is not run to find it, as programs without git open projects too.
+- The number is chosen apart from those of the other work trees and is noted in the record at once, before an object is made.
+- The main work tree and clones keep the number of the computer. A linked work tree from before takes one of its own when it is
+  opened next; the objects it made keep their ids. The record stays readable by older versions, which drop the slots: a work tree
+  then takes another number, and none is given twice.
+- The slot of a work tree whose git folder is gone goes to the next new one, with its number and counter.
+- `worktrees` creates, lists and removes, each after the question of `foreign`. A new one lies beside the repository, named by the
+  repository and the branch, and starts at the commit checked out. A `post-checkout` that differs in that commit is not run.
+- Removing is never forced. It is refused for changes not committed, edits in the journal only, a program that has the project
+  open, something under way, a commit on no branch, a lock, and files git ignores but for the caches of OpenECraft: git would
+  delete those without a word. The branch stays.
+- The part of the pane is *Work trees for agents* in `app/git_ui/trees.rs`; the folder for `OPENECRAFT_MCP_ROOT` is shown and copied.
 
 **PR 7 (L). Conflicts per object and property.** The three sides come from git's index and MERGE_HEAD, the records from
 `merge::analysis`, and the user takes a side per property. This needs choices per value in `merge_files`, which 3.12
@@ -296,10 +309,10 @@ Left of PR 9:
   reads a repository that names some itself.
 - The question covers what git starts. A script of the work tree that an allowed setting or hook calls can change with a
   pull and is not asked about again. The hooks of a remote in a folder can change too: its address is what was allowed.
-- **A pull still runs hooks it brings** when `core.hooksPath` names a folder of the work tree: git starts `post-merge`, and for a
-  merge the hooks of its commit, from the files just merged, before the user is asked about them. A switch does not (PR 6). A
-  merge needs an answer of its own, as leaving out `pre-merge-commit` or `commit-msg` would skip a check.
-- With hooks in the work tree a switch runs `post-checkout` only, not `post-index-change` or `reference-transaction`, and needs
+- With hooks in the work tree, or a link among the hooks, a pull changes the files, puts them back and changes them again, and one that only moves the branch
+  on is refused, too, while other files are staged.
+- A merge started with git in a terminal runs its hooks as git does.
+- With hooks in the work tree, or a link among the hooks, a switch runs `post-checkout` only, not `post-index-change` or `reference-transaction`, and needs
   git 2.36 for it; an older one says so in a note.
 - The hook `pre-commit` writes waiting changes into the files but not into the commit under way: a commit from a terminal
   has what was staged before, and the rest shows as not committed. The editor writes them before it stages (PR 4).
@@ -311,13 +324,17 @@ Left of PR 9:
 - The check before a pull covers the project of the pane. Other projects in the same repository are merged without one, and an
   open one takes their files as changed by another program.
 - git before 2.33 does not note what a merge left (`AUTO_MERGE`): *Take the merge back* is not offered there.
-- A file git ignores is kept from a pull that only moves the branch on. A pull that merges writes over it when the remote has a
-  file of that name, as git does.
 - Branches without a common commit are not merged: git's message is shown.
 - A switch looks after the project of the pane. Other open projects of the same repository take their files as changed by another
   program, and a switch made in a terminal is taken that way too.
 - The project branches of 3.12 (`branches/`) are not in git and stay beside the files on every git branch.
 - In a partial clone a branch whose files were never fetched is not switched to: nothing is fetched to look at it first.
+- The pane starts no agent: the folder is given to its MCP server by hand. An agent has no command for work trees.
+- The new work tree of a submodule lies beside the submodule, so the repository around it shows it as a file not committed.
+- Where the git folder was put elsewhere (`git init --separate-git-dir`), git does not tell a linked work tree where the main one
+  is: it is not listed there, and a new one lies beside the linked one.
+- A work tree whose folder was deleted by hand keeps its number until `git worktree prune`.
+- Two clones on one computer still share a client number.
 - Until PR 7 a conflict is resolved with git or the merge is taken back. A project closed and opened again during such a merge is
   written as usual.
 - The page pictures compare committed states only, not the changes in the folder: `changed_pages` does that.

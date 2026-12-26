@@ -694,9 +694,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     de 1 entre 63 para dos copias) colisionan en una fusión: el controlador de fusión falla
     en `data/clients/<n>.json` y nombra `resolve_client_clash`, que renumera la copia local
     antes de la fusión (vea el controlador de fusión más arriba).
-  - Dos copias de un proyecto editadas a la vez en un mismo ordenador (dos clones o
-    worktrees abiertos en dos editores, o el editor y una sesión MCP) comparten su número y
-    pueden dar los mismos identificadores. Ejecute
+  - Dos copias de un proyecto editadas a la vez en un mismo ordenador (dos clones
+    abiertos en dos editores, o el editor y una sesión MCP) comparten su número y
+    pueden dar los mismos identificadores. Un worktree enlazado de git tiene un número propio,
+    que el siguiente nuevo retoma cuando se elimina. Ejecute
     `openecraft-cli -p plant/plant.oecp check_project_data` después de fusionarlas: informa
     de los identificadores usados más de una vez y `--repair` los renumera.
   - Solo la sesión que edita un proyecto toma un número; leerlo (la comparación, una

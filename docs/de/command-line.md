@@ -723,8 +723,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     scheitert an `data/clients/<n>.json` und nennt `resolve_client_clash`, das die lokale
     Kopie vor dem Merge umnummeriert (siehe den Merge-Treiber oben).
   - Zwei Kopien eines Projekts, die auf einem Computer gleichzeitig bearbeitet werden
-    (zwei Klone oder Worktrees in zwei Editoren, oder der Editor und eine MCP-Sitzung),
-    teilen sich seine Nummer und können dieselben IDs vergeben. Führen Sie nach ihrem
+    (zwei Klone in zwei Editoren, oder der Editor und eine MCP-Sitzung),
+    teilen sich seine Nummer und können dieselben IDs vergeben. Ein verknüpfter Worktree von
+    git hat eine eigene Nummer, die der nächste neue übernimmt, wenn er entfernt ist. Führen Sie nach ihrem
     Merge `openecraft-cli -p plant/plant.oecp check_project_data` aus: Es meldet mehrfach
     verwendete IDs, und `--repair` nummeriert sie neu.
   - Nur die Sitzung, die ein Projekt bearbeitet, nimmt eine Nummer; das Lesen (der

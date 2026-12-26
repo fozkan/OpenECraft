@@ -209,10 +209,21 @@ allí. Lo que edite mientras git trabaja se vuelve a hacer sobre la nueva rama. 
 tiene el proyecto en el mismo lugar, cuando cambia archivos de otro proyecto abierto en el editor, o mientras otro programa trabaja en el proyecto. *Eliminar* solo quita una rama cuyos commits
 están fusionados y deja la del remoto.
 
+*Árboles de trabajo para agentes* en el panel da a un agente de IA una rama en una carpeta propia, mientras su proyecto sigue
+abierto como está. *Crear árbol de trabajo* crea la rama a partir del commit actual en una carpeta nueva junto al repositorio; los
+cambios sin commit se quedan con usted. *Copiar la carpeta* copia la carpeta del proyecto que está allí: désela al servidor MCP del
+agente como `OPENECRAFT_MCP_ROOT` ([línea de comandos](../command-line.md)). Cada árbol de trabajo crea sus objetos con un número de
+cliente propio, así que nada se numera dos veces cuando se fusiona la rama. *Quitar* borra la carpeta y conserva la rama, y se
+rechaza mientras la carpeta tenga cambios sin commit, ediciones no escritas en sus archivos, archivos que git ignora o un programa
+que tenga abierto el proyecto. Un proyecto dividido no tiene bloqueo: no se puede saber si otro programa tiene uno abierto
+allí; ciérrelo allí primero.
+
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
 los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
 También se lista un remoto en una carpeta, aunque sea compartida: git ejecuta sus hooks en su equipo.
 *Permitir estos programas* se recuerda en este equipo para este repositorio, y se le pregunta de nuevo cuando cambian.
+Cuando los hooks están entre los archivos del repositorio y un pull trae otros, el panel pregunta antes de que se ejecute
+alguno, y no trae nada hasta que usted los permita.
 El mismo estado para scripts y agentes de IA: `git_status`
 ([línea de comandos](../command-line.md)).

@@ -25,6 +25,7 @@ pub struct Question {
 pub struct Item {
     /// The setting with its value, or the file of a hook, on one line.
     pub text: String,
+    pub(crate) hook: bool,
     /// The hash of all of it: a setting with its value, a hook by its name and content.
     id: String,
 }
@@ -40,6 +41,15 @@ impl Question {
     pub fn allow(&self, answers: &mut Answers) {
         answers.entry(self.repository.clone()).or_default().extend(self.items.iter().map(|item| item.id.clone()));
     }
+
+    /// The question of a pull of `commit` that was not made: what is not in the folder says where to read it.
+    pub(crate) fn brought(mut self, answers: &Answers, commit: &str) -> Question {
+        let known = answers.get(&self.repository);
+        for item in self.items.iter_mut().filter(|item| !known.is_some_and(|known| known.contains(&item.id))) {
+            item.text = tr_fmt!("{} (as the pull brings it: read it in the commit {})", item.text, commit.get(..8).unwrap_or(commit));
+        }
+        self
+    }
 }
 
 /// The hooks of the repository around `dir` and its own settings that name programs, but for those [`crate::setup`]
@@ -51,10 +61,11 @@ pub fn foreign(dir: &Path, program: Option<&Program>) -> Result<Question, String
     let mut items: Vec<Item> = settings
         .iter()
         .filter(|(key, value)| names_program(key, value) && !program.is_some_and(|p| p.settings().iter().any(|(own, set)| own == key && set == value)))
-        .map(|(key, value)| Item { text: one_line(&format!("{key} = {value}")), id: sha256(format!("setting\0{key}\0{value}").as_bytes()) })
+        .map(|(key, value)| Item { text: one_line(&format!("{key} = {value}")), hook: false, id: sha256(format!("setting\0{key}\0{value}").as_bytes()) })
         .collect();
     items.extend(settings.iter().filter(|(key, value)| leads_here(key, value, &has_address)).map(|(key, value)| Item {
         text: tr_fmt!("{} (a repository in a folder: git runs its hooks on this computer)", one_line(&format!("{key} = {value}"))),
+        hook: false,
         id: sha256(format!("setting\0{key}\0{value}").as_bytes()),
     }));
     let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
@@ -71,7 +82,7 @@ pub fn foreign(dir: &Path, program: Option<&Program>) -> Result<Question, String
                 continue;
             }
             // Not by its path, which linked worktrees do not share.
-            items.push(Item { id: sha256(format!("hook\0{name}\0{}", sha256(&content)).as_bytes()), text: one_line(&display_path(&file)) });
+            items.push(Item { id: sha256(format!("hook\0{name}\0{}", sha256(&content)).as_bytes()), text: one_line(&display_path(&file)), hook: true });
         }
     }
     items.sort_by(|a, b| a.text.cmp(&b.text));
@@ -79,16 +90,52 @@ pub fn foreign(dir: &Path, program: Option<&Program>) -> Result<Question, String
     Ok(Question { repository: display_path(&common), items })
 }
 
-/// Whether git can bring other hooks when it changes the files of the work tree `top`: the folder of the hooks, or a file
-/// a hook links to, is one of them. A folder that is not there yet counts, as git can make it.
+/// Whether git can bring other hooks when it changes the files of the work tree `top`: the folder of the hooks is one of
+/// them, or it or one in it is a link, which can lead through the work tree also where it leads to nothing yet or out of
+/// it again. A folder that is not there yet counts, as git can make it.
 pub(crate) fn hooks_can_change(top: &Path) -> Result<bool, String> {
-    let named = git_path(top, "hooks")?;
+    // Without a slash at the end, which would follow a link.
+    let named: PathBuf = git_path(top, "hooks")?.components().collect();
     let common = resolved_path(&top.join(rev_parse(top, "--git-common-dir")?));
     let (hooks, tree) = (resolved_path(&named), resolved_path(top));
-    let stays = |path: &Path| path.exists() && (path.starts_with(&common) || !path.starts_with(&tree));
+    let stays = hooks.exists() && (hooks.starts_with(&common) || !hooks.starts_with(&tree));
     // A link in the work tree that leads out of it can become a folder.
     let in_tree = named.strip_prefix(top).is_ok_and(|rest| !rest.starts_with(".git"));
-    Ok(in_tree || !stays(&hooks) || !hook_files(&hooks)?.iter().all(|(_, file)| stays(&resolved_path(file))))
+    if in_tree || !stays || named.is_symlink() {
+        return Ok(true);
+    }
+    Ok(hooks.is_dir() && Native.list(&hooks).map_err(|e| cannot(&hooks, &e))?.iter().any(|entry| entry.stat.is_link))
+}
+
+/// Refuses to bring the files `names` into the work tree `top` where the settings of the repository include one of them:
+/// with it come settings that name programs, which git would run before the user is asked.
+pub(crate) fn keeps_settings(top: &Path, names: &BTreeSet<String>) -> Result<(), String> {
+    let out = git(top, &["config", "--includes", "--show-origin", "-z", "--list"], None)?;
+    let out = String::from_utf8_lossy(&out);
+    let fields: Vec<&str> = out.split('\0').collect();
+    let mut files: BTreeSet<PathBuf> = BTreeSet::new();
+    for field in fields.chunks_exact(2) {
+        let Some(file) = field[0].strip_prefix("file:").map(|file| top.join(file)) else { continue };
+        let (key, value) = field[1].split_once('\n').unwrap_or((field[1], ""));
+        // One that is not there yet, or is empty, has no setting of its own.
+        if key == "include.path" || (key.starts_with("includeif.") && key.ends_with(".path")) {
+            files.extend(file.parent().map(|folder| folder.join(value)));
+        }
+        files.insert(file);
+    }
+    let tree = resolved_path(top);
+    for file in files {
+        // The file, and the link that leads to it.
+        let link = file.parent().zip(file.file_name()).map(|(folder, name)| resolved_path(folder).join(name));
+        for path in [Some(resolved_path(&file)), link].into_iter().flatten() {
+            let Ok(path) = path.strip_prefix(&tree) else { continue };
+            let path = path.to_string_lossy().replace('\\', "/").to_lowercase();
+            if let Some(name) = names.iter().find(|name| name.to_lowercase() == path) {
+                return Err(tr_fmt!("The other side has another {}, a file the settings of this repository include: it can name programs for git to run. Read it, and bring it here with git in a terminal", name));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Whether the repository of `dir` has a file for the hook `name`.

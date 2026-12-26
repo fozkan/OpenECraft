@@ -253,7 +253,7 @@ pub fn this_computer() -> Result<Computer, String> {
 /// The arguments of the command `renumber_working_copy`, which gives the working copy of `computer` with the manifest or
 /// index `entry` a new client number before a merge of the revision `rev` (`resolve_client_clash` of the command line).
 pub fn renumber_args(entry: &Path, rev: &str, computer: &Computer) -> Result<Value, String> {
-    let key = Some(entry).filter(|p| layout::is_manifest(p) || is_split_index(p)).and_then(layout::project_key).ok_or_else(|| tr("The project is not a project folder or split project"))?;
+    let key = Some(entry).filter(|p| layout::is_manifest(p) || is_split_index(p)).and_then(layout::working_key).ok_or_else(|| tr("The project is not a project folder or split project"))?;
     let dir = entry.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
     let name = entry.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     // The files of the work tree would hold what a merge under way already brought in.

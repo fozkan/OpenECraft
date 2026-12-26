@@ -711,9 +711,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     1 sur 63 pour deux copies) entrent en collision lors d'une fusion : le pilote de
     fusion échoue sur `data/clients/<n>.json` et nomme `resolve_client_clash`, qui
     renumérote la copie locale avant la fusion (voir le pilote de fusion plus haut).
-  - Deux copies d'un projet modifiées en même temps sur un même ordinateur (deux clones ou
-    worktrees ouverts dans deux éditeurs, ou l'éditeur et une session MCP) partagent son
-    numéro et peuvent donner les mêmes identifiants. Lancez
+  - Deux copies d'un projet modifiées en même temps sur un même ordinateur (deux clones
+    ouverts dans deux éditeurs, ou l'éditeur et une session MCP) partagent son
+    numéro et peuvent donner les mêmes identifiants. Un worktree lié de git a un numéro à lui,
+    que le prochain nouveau reprend quand il est supprimé. Lancez
     `openecraft-cli -p plant/plant.oecp check_project_data` après les avoir fusionnées : il
     signale les identifiants utilisés plus d'une fois et `--repair` les renumérote.
   - Seule la session qui modifie un projet prend un numéro ; le lire (la comparaison, un

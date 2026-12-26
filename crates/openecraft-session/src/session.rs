@@ -754,8 +754,8 @@ fn track(file_name: Option<&str>) -> Option<Tracked> {
 fn work(prj: &mut Project, file_name: Option<&str>, fs: Option<&Fs>) -> Option<(String, bool)> {
     let path = std::path::Path::new(file_name?);
     let key = match fs {
-        Some(fs) => layout::project_key_in(fs, path),
-        None => layout::project_key(path),
+        Some(fs) => layout::working_key_in(fs, path),
+        None => layout::working_key(path),
     }?;
     let registered = prj.work_here(&key);
     Some((key, registered))

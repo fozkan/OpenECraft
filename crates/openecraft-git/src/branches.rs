@@ -2,7 +2,7 @@
 //! it needs the project committed, looks first whether the other branch has the project where it is and can be read there,
 //! and puts the files back when git stops halfway. Nothing is forced, and no name is read as an option.
 
-use crate::foreign::{foreign, has_hook, hooks_can_change};
+use crate::foreign::{foreign, has_hook, hooks_can_change, keeps_settings};
 use crate::repo::{commit_of, git, git_path, git_status, no_hooks, offline, repository_git, rev_parse};
 use crate::status::{at_head, of_project, read, save_under_way, status, FileChange, Status};
 use crate::sync::{asks, cancelled_text, free_of, restore, run, succeed, Asked, Order};
@@ -73,7 +73,7 @@ pub fn branches(dir: &Path, remotes: &[String]) -> Result<Vec<Branch>, String> {
 }
 
 /// Refuses a name git does not take for a branch, and one it reads as something else (`-f`, `@`, `@{-1}`).
-fn check_name(dir: &Path, name: &str) -> Result<(), String> {
+pub(crate) fn check_name(dir: &Path, name: &str) -> Result<(), String> {
     let refused = || tr_fmt!("{} cannot be the name of a branch: no spaces, no ~ ^ : ? * [ \\, no .. and no - at the start", name);
     if name.is_empty() || name.starts_with('-') || ["HEAD", "@"].contains(&name) {
         return Err(refused());
@@ -93,7 +93,7 @@ fn under_way(status: &Status) -> Result<(), String> {
 
 /// Refuses the name of a new branch that another one of this computer has, also in another case: where the case of file
 /// names does not count, git would mix both up.
-fn check_free(dir: &Path, name: &str) -> Result<(), String> {
+pub(crate) fn check_free(dir: &Path, name: &str) -> Result<(), String> {
     match branches(dir, &[])?.into_iter().find(|branch| branch.name.to_lowercase() == name.to_lowercase()) {
         Some(there) => Err(tr_fmt!("There is a branch {} already", there.name)),
         None => Ok(()),
@@ -154,6 +154,7 @@ pub fn switch(order: &Order, branch: &Branch, cancelled: &dyn Fn() -> bool) -> R
     let top = PathBuf::from(rev_parse(dir, "--show-toplevel")?);
     let listed = git(&top, &["diff-tree", "-r", "-z", "--name-only", "--no-renames", head, &target], None)?;
     let names: BTreeSet<String> = String::from_utf8_lossy(&listed).split('\0').filter(|name| !name.is_empty()).map(str::to_string).collect();
+    keeps_settings(&top, &names)?;
     let others = status(&top)?.files;
     if cancelled() {
         return Err(cancelled_text());
@@ -187,9 +188,9 @@ pub fn switch(order: &Order, branch: &Branch, cancelled: &dyn Fn() -> bool) -> R
     Err(said)
 }
 
-/// Runs the hook `post-checkout` that a switch from `head` to `target` left out, as its file can be one of the other branch:
+/// Runs the hook `post-checkout` that a switch or a new work tree from `head` to `target` left out, as its file can be one of the other branch:
 /// only when the user allowed the hooks as they are now.
-fn late_hook(order: &Order, top: &Path, head: &str, target: &str, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
+pub(crate) fn late_hook(order: &Order, top: &Path, head: &str, target: &str, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
     const HOOK: &str = "post-checkout";
     if !has_hook(top, HOOK)? {
         return Ok(());

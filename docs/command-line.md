@@ -638,9 +638,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
     two copies) clash in a merge: the merge driver fails on `data/clients/<n>.json` and
     names `resolve_client_clash`, which renumbers the local copy before the merge (see
     the merge driver above).
-  - Two copies of one project edited at the same time on one computer (two clones or
-    worktrees open in two editors, or the editor and an MCP session) share its number
-    and can give the same ids. Run `openecraft-cli -p plant/plant.oecp check_project_data`
+  - Two copies of one project edited at the same time on one computer (two clones
+    open in two editors, or the editor and an MCP session) share its number
+    and can give the same ids. A linked worktree of git has a number of its own, which the
+    next new one takes over when it is removed. Run `openecraft-cli -p plant/plant.oecp check_project_data`
     after merging them: it reports ids used more than once and `--repair` renumbers
     them.
   - Only the session that edits a project takes a number; reading one (the comparison,
