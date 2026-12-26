@@ -244,14 +244,82 @@ pub fn has_field(def: &SymbolDef, symbol: &SymbolInst) -> bool {
         Prim::PropertyBlock(block) if block.rows.iter().any(|row| matches!(row, BlockRow::Property(key) if key == PROPERTY))))
 }
 
-/// The cross references in the tag block of a symbol ([`shown`]): the contacts of a coil are in its contact image and
-/// an interruption point writes its own beside it.
+/// The I/O points of the device of a symbol by address, those without one last: what the properties of
+/// [`crate::properties::io_point`] number. None for a function that is not the main one or an overview, and for a complete module ([`channel_text`]).
+pub fn io_points<'a>(prj: &Project, idx: &'a Index, symbol: &SymbolInst) -> Vec<&'a Loc> {
+    let mut points: Vec<(&str, &Loc)> = idx.devices.get(&symbol.tag).filter(|_| shows_io_points(prj, symbol)).into_iter()
+        .flat_map(|d| &d.plc_points).map(|loc| (point_symbol(prj, loc).map_or("", |s| s.label.trim()), loc)).collect();
+    points.sort_by(|a, b| a.0.is_empty().cmp(&b.0.is_empty()).then_with(|| crate::model::natural_cmp(a.0, b.0)));
+    points.into_iter().map(|(_, loc)| loc).collect()
+}
+
+fn shows_io_points(prj: &Project, symbol: &SymbolInst) -> bool {
+    !symbol.tag.is_empty() && prj.symbol(&symbol.sym).is_some_and(|def| def.plc_channels.is_empty() && matches!(symbol.func(&def), Func::Main { .. } | Func::Overview))
+}
+
+fn point_symbol<'a>(prj: &'a Project, loc: &Loc) -> Option<&'a SymbolInst> {
+    prj.pages.get(loc.page)?.symbols.iter().find(|s| s.id == loc.sym_id)
+}
+
+/// The address or the comment of the n-th channel of a complete module, whose symbol has the channels itself: the
+/// numbers follow the channels, so that one without an address keeps its place. `None` for another symbol.
+fn channel_text(prj: &Project, symbol: &SymbolInst, base: &str, n: usize) -> Option<String> {
+    use crate::properties::{IO_ADDRESS, IO_DESCRIPTION};
+    let channels = prj.symbol(&symbol.sym)?.plc_channels.len();
+    let field = match base {
+        IO_ADDRESS => "address",
+        IO_DESCRIPTION => "comment",
+        _ => "",
+    };
+    (channels > 0).then(|| if n > channels || field.is_empty() { String::new() } else { crate::model::plc_hw::bindings::value(prj, symbol.id, n - 1, field).unwrap_or_default() })
+}
+
+/// What a property that shows an I/O point of the device ([`crate::properties::io_point`]) shows on page `page_i`: only
+/// a location leads to a page. `None` for another key, an empty text without such a point.
+pub fn io_reference(prj: &Project, idx: &Index, page_i: usize, symbol: &SymbolInst, key: &str) -> Option<Reference> {
+    crate::properties::io_point(key)?;
+    io_reference_of(prj, &io_points(prj, idx, symbol), page_i, symbol, key)
+}
+
+/// [`io_reference`] with the [`io_points`] of the symbol at hand: a card shows three texts for each of them.
+pub fn io_reference_of(prj: &Project, points: &[&Loc], page_i: usize, symbol: &SymbolInst, key: &str) -> Option<Reference> {
+    use crate::properties::{io_point, IO_ADDRESS, IO_LOCATION};
+    let (base, n) = io_point(key)?;
+    let plain = |text: String| Reference { text, page: None, sym_id: 0 };
+    if let Some(text) = channel_text(prj, symbol, base, n) {
+        return Some(plain(text));
+    }
+    let Some((loc, s)) = points.get(n - 1).and_then(|loc| Some((*loc, point_symbol(prj, loc)?))) else { return Some(plain(String::new())) };
+    Some(match base {
+        IO_ADDRESS => plain(s.label.clone()),
+        IO_LOCATION => Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id },
+        _ => plain(crate::properties::shown_function_text(prj, loc.page, s).to_owned()),
+    })
+}
+
+/// The I/O points whose location the graphics of the symbol show (`function.io_location[n]`).
+fn located_points(prj: &Project, idx: &Index, def: &SymbolDef, symbol: &SymbolInst) -> Vec<u64> {
+    let shown: Vec<usize> = def.prims.iter().filter_map(|prim| if let Prim::PropertyBlock(block) = prim.plain() { Some(&block.rows) } else { None }).flatten()
+        .filter_map(|row| if let BlockRow::Property(key) = row { crate::properties::io_point(key) } else { None })
+        .filter(|(base, _)| *base == crate::properties::IO_LOCATION).map(|(_, n)| n - 1).collect();
+    if shown.is_empty() {
+        return Vec::new();
+    }
+    let points = io_points(prj, idx, symbol);
+    shown.into_iter().filter_map(|i| points.get(i).map(|loc| loc.sym_id)).collect()
+}
+
+/// The cross references in the tag block of a symbol ([`shown`]): the contacts of a coil are in its contact image,
+/// an interruption point writes its own beside it and the graphics of a card can show the locations of its points.
 pub fn in_tag_block(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst) -> Vec<Reference> {
     if has_field(def, symbol) || symbol.func(def) == Func::Interruption || display(prj, symbol) == Display::Never {
         return Vec::new();
     }
     let contacts = !matches!(symbol.func(def), Func::Main { mirror: true });
-    references(prj, idx, page_i, def, symbol, contacts)
+    let located = located_points(prj, idx, def, symbol);
+    let mut refs = references(prj, idx, page_i, def, symbol, contacts);
+    refs.retain(|r| !located.contains(&r.sym_id));
+    refs
 }
 
 /// References follow the current device index, section names and reference settings.
@@ -456,8 +524,22 @@ pub fn fill(pattern: &str, mut value: impl FnMut(&str) -> Option<String>) -> Str
     out.trim().to_string()
 }
 
+/// Lets the model read the cross references and the I/O points of a function, which it needs the device index for.
+pub fn install() {
+    crate::properties::set_reference_text(property);
+}
+
 /// Individual property queries; batch drawing/query callers reuse their index instead.
-pub fn property(prj: &Project, page_i: usize, symbol: &SymbolInst) -> String {
+pub fn property(prj: &Project, page_i: usize, symbol: &SymbolInst, key: &str) -> String {
+    if let Some((base, n)) = crate::properties::io_point(key) {
+        if let Some(text) = channel_text(prj, symbol, base, n) {
+            return text;
+        }
+        if !shows_io_points(prj, symbol) {
+            return String::new();
+        }
+        return io_reference(prj, &Index::of_device(prj, &symbol.tag), page_i, symbol, key).map(|r| r.text).unwrap_or_default();
+    }
     prj.symbol(&symbol.sym).map(|def| text(&of_symbol(prj, &Index::build(prj), page_i, &def, symbol))).unwrap_or_default()
 }
 

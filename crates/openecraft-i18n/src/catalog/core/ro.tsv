@@ -933,6 +933,9 @@ Hydraulic pump	Pompă hidraulică
 Hysteresis	Histerezis
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc max. (A)
+I/O point address	Adresa punctului I/O
+I/O point description	Descrierea punctului I/O
+I/O point location	Locația punctului I/O
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (mașini: faze BK, comandă DC BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (faze BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

@@ -1527,6 +1527,12 @@ natifs et les noms de page.
 La propriété est aussi disponible par `get_properties` et les sélecteurs de propriétés ;
 `set_properties` rejette les tentatives de figer sa valeur calculée.
 
+Les hôtes qui annoncent `function_io_points` résolvent aussi `function.io_address[n]`, `function.io_description[n]` et
+`function.io_location[n]` (`n` de 1 à 128) à la fonction principale et aux vues d'ensemble d'un appareil : l'adresse,
+le texte de fonction et le renvoi de son n-ième point d'E/S par adresse. Elles sont en lecture seule et vides sans un
+tel point ; `function.io_location[n]` garde son lien vers le point. Un symbole qui porte toutes les voies d'une carte
+montre à la place l'adresse et le commentaire de sa n-ième voie, sans emplacement.
+
 
 ### Chemins de propriétés et requêtes
 

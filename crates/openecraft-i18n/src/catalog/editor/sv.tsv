@@ -141,6 +141,7 @@ Accepted messages ({})	Godkända meddelanden ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Godkända meddelanden som inte längre hittas försvinner; de andra meddelandena förblir som de är
 Active	Aktiv
 Actuators on the door	Manöverdon i dörren
+Add I/O point texts	Lägg till texter för en I/O-punkt
 Add a command	Lägg till ett kommando
 Add a level	Lägg till nivå
 Add a spare terminal	Lägg till en reservplint
@@ -656,6 +657,7 @@ Copies in rows and columns	Kopior i rader och kolumner
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopierar rapportsidorna som fasta sidor till en annan projektfil; sidor som tidigare matats ut från det här projektet ersätts
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopierar de sparade arbetsytorna, beskriver dem, exporterar dem en och en eller sätter en inbyggd arbetsyta i deras ställe
 Copies the selected projects into a folder, each stored as its original	Kopierar de markerade projekten till en mapp, vart och ett lagrat som sitt original
+Copies the selection for the following I/O points of the card	Kopierar markeringen för kortets följande I/O-punkter
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopierar sidans markering, eller utan markering den aktuella sidan, till ett annat öppet projekt med nya id:n, ritat enligt det projektets standard; markeringen hamnar på sidan som visas i det andra projektets fönster (en kretsschema-, översikts- eller grafiksida), på samma ställe som på sin egen sida; en sida kan också dras från sidlistan till det andra projektets fönster. Kräver ett andra projekt i ett eget fönster (Visa › Fönster › Öppna projekt i nytt fönster…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopierar markeringen flera gånger; apparater får nya beteckningar, plintar nya nummer.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopierar pluginernas symboler till projektbiblioteket, där Infogningscenter erbjuder dem; projektet ritar dem sedan utan pluginerna
@@ -802,6 +804,7 @@ Depth in the floor	Djup i golvet
 Depth of its top below the ground	Djup för övre änden under mark
 Derive project definition	Härled projektdefinition
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Beskriv ett problem med en skärmbild och de tekniska uppgifterna och öppna det som ett nytt ärende på GitHub
+Description {}	Beskrivning {}
 Descriptions	Beskrivningar
 Deselect	Avmarkera
 Designation side	Beteckningens sida
@@ -1313,6 +1316,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hur ledaren avslutas i denna ände; som standard som valt för anslutningspunkten eller dess enhet, annars enligt layoutens inställning för ändhylsor
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hur tjocka rummets ytterväggar är: fönstrens öppningar är lika djupa och skymmer en del av himlen
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hur ledningar hoppar över ledningarna de korsar, hur T-förbindelser markeras, vilken ände av en förbindelse som är dess källa och om flyttade objekt får sina förbindelser dragna på nytt
+I/O points	I/O-punkter
 IP / bus address	IP- / bussadress
 ISO 639-1 language code	Språkkod enligt ISO 639-1
 Identifiers	Beteckningar
@@ -1919,6 +1923,7 @@ Nothing to show.	Inget att visa.
 Number contacts automatically (13/14, 21/22 …)	Numrera kontakter automatiskt (13/14, 21/22 …)
 Number cores	Numrera ledare
 Number devices	Numrera apparater
+Number of points	Antal punkter
 Number prefix	Nummerprefix
 Number wires	Numrera ledningar
 Number within the section if the target is in the same section	Nummer inom avsnittet om målet ligger i samma avsnitt
@@ -2434,6 +2439,7 @@ Renumber pages	Numrera om sidor
 Renumber pages…	Numrera om sidor…
 Reopen last project	Öppna senaste projektet igen
 Repair {} findings	Reparera {} avvikelser
+Repeat	Upprepa
 Replace	Ersätt
 Replace all	Ersätt alla
 Replace part…	Ersätt artikel…

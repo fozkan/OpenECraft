@@ -338,6 +338,8 @@ pub fn env_dirs() -> Vec<PathBuf> {
 impl Plugins {
     /// The built-in plugins.
     pub fn new(reserved: impl IntoIterator<Item = impl Into<String>>) -> Plugins {
+        // A format can read them before anything builds an index.
+        openecraft_core::references::install();
         let mut p = Plugins { reserved: reserved.into_iter().map(Into::into).collect(), ..Default::default() };
         for plugin in crate::builtin::plugins_with(p.models.clone(), p.reports.clone(), p.translators.clone(), p.known.clone(), p.record_kinds.clone()) {
             if let Err(e) = p.add(plugin.as_ref(), Origin::BuiltIn) {

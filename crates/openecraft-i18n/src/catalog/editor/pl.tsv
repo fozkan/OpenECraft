@@ -141,6 +141,7 @@ Accepted messages ({})	Zaakceptowane komunikaty ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Zaakceptowane komunikaty, których już nie znaleziono, znikają; pozostałe komunikaty zostają bez zmian
 Active	Aktywna
 Actuators on the door	Elementy sterownicze na drzwiach
+Add I/O point texts	Dodaj teksty punktu we/wy
 Add a command	Dodaj polecenie
 Add a level	Dodaj poziom
 Add a spare terminal	Dodaj zacisk rezerwowy
@@ -656,6 +657,7 @@ Copies in rows and columns	Kopie w wierszach i kolumnach
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopiuje strony raportów jako stałe strony do innego pliku projektu; strony wcześniej wyprowadzone z tego projektu są zastępowane
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopiuje zapisane obszary robocze, opisuje je, eksportuje je pojedynczo lub zastępuje je wbudowanym obszarem roboczym
 Copies the selected projects into a folder, each stored as its original	Kopiuje zaznaczone projekty do folderu, każdy zapisany tak jak jego oryginał
+Copies the selection for the following I/O points of the card	Kopiuje zaznaczenie dla kolejnych punktów we/wy karty
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopiuje zaznaczenie strony, a bez zaznaczenia bieżącą stronę, do innego otwartego projektu z nowymi identyfikatorami, rysowane według normy tego projektu; zaznaczenie trafia na stronę wyświetlaną w oknie drugiego projektu (stronę schematu, przeglądu lub grafiki), w to samo miejsce co na swojej stronie; stronę można też przeciągnąć z listy stron na okno drugiego projektu. Wymaga drugiego projektu we własnym oknie (Widok › Okna › Otwórz projekt w nowym oknie…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopiuje zaznaczenie kilka razy; urządzenia otrzymują nowe oznaczenia, zaciski nowe numery.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopiuje symbole wtyczek do biblioteki projektu, gdzie oferuje je Centrum wstawiania; projekt rysuje je potem bez wtyczek
@@ -802,6 +804,7 @@ Depth in the floor	Głębokość w podłodze
 Depth of its top below the ground	Głębokość górnego końca pod terenem
 Derive project definition	Wyprowadź definicję projektu
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Opisz problem ze zrzutem ekranu i danymi technicznymi i otwórz go jako nowe zgłoszenie na GitHubie
+Description {}	Opis {}
 Descriptions	Opisy
 Deselect	Usuń zaznaczenie
 Designation side	Strona oznaczenia
@@ -1314,6 +1317,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Jak przewód jest zakończony na tym końcu; domyślnie jak wybrano dla punktu przyłączenia lub jego urządzenia, w przeciwnym razie według ustawienia tulejek w układzie
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak grube są ściany zewnętrzne pomieszczenia: tak głębokie są otwory jego okien i zasłaniają część nieba
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Jak przewody przeskakują nad krzyżowanymi przewodami, jak oznaczane są połączenia T, który koniec połączenia jest jego źródłem i czy przesunięte elementy prowadzą swoje połączenia na nowo
+I/O points	Punkty we/wy
 IP / bus address	Adres IP / magistrali
 ISO 639-1 language code	Kod języka wg ISO 639-1
 Identifiers	Identyfikatory
@@ -1920,6 +1924,7 @@ Nothing to show.	Brak danych do wyświetlenia.
 Number contacts automatically (13/14, 21/22 …)	Numeruj styki automatycznie (13/14, 21/22 …)
 Number cores	Numeruj żyły
 Number devices	Numeruj urządzenia
+Number of points	Liczba punktów
 Number prefix	Prefiks numeru
 Number wires	Numeruj przewody
 Number within the section if the target is in the same section	Numer w sekcji, jeśli cel jest w tej samej sekcji
@@ -2435,6 +2440,7 @@ Renumber pages	Przenumeruj strony
 Renumber pages…	Przenumeruj strony…
 Reopen last project	Otwórz ponownie ostatni projekt
 Repair {} findings	Napraw usterki ({})
+Repeat	Powtórz
 Replace	Zastąp
 Replace all	Zamień wszystko
 Replace part…	Zastąp artykuł…

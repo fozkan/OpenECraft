@@ -141,6 +141,7 @@ Accepted messages ({})	Принятые сообщения ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Принятые сообщения, которые больше не найдены, исчезают; остальные сообщения остаются как есть
 Active	Активна
 Actuators on the door	Органы управления на двери
+Add I/O point texts	Добавить тексты точки ввода-вывода
 Add a command	Добавить команду
 Add a level	Добавить уровень
 Add a spare terminal	Добавить резервную клемму
@@ -655,6 +656,7 @@ Copies in rows and columns	Копии в строках и столбцах
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Копирует листы отчётов как постоянные листы в другой файл проекта; листы, ранее выведенные из этого проекта, заменяются
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Копирует сохранённые рабочие пространства, описывает их, экспортирует по одному или заменяет встроенным рабочим пространством
 Copies the selected projects into a folder, each stored as its original	Копирует выбранные проекты в папку, каждый в том виде, в каком хранится оригинал
+Copies the selection for the following I/O points of the card	Копирует выделение для следующих точек ввода-вывода платы
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Копирует выделение листа, а без выделения — текущий лист, в другой открытый проект с новыми идентификаторами, отрисовывая его по стандарту этого проекта; выделение помещается на лист, показанный в окне другого проекта (лист схемы, обзора или графики), на то же место, что и на своём листе; лист также можно перетащить из списка листов в окно другого проекта. Требуется второй проект в отдельном окне (Вид › Окна › Открыть проект в новом окне…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Копирует выделенное несколько раз; устройства получают новые обозначения, клеммы – новые номера.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Копирует символы плагинов в библиотеку проекта, где их предлагает Центр вставки; затем проект рисует их без плагинов
@@ -801,6 +803,7 @@ Depth in the floor	Глубина в полу
 Depth of its top below the ground	Глубина верхнего конца под землёй
 Derive project definition	Создать производное определение проекта
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Описать проблему со снимком экрана и техническими данными и открыть её как новый issue на GitHub
+Description {}	Описание {}
 Descriptions	Описания
 Deselect	Снять выбор
 Designation side	Сторона обозначения
@@ -1312,6 +1315,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Как провод оконцован на этом конце; по умолчанию как выбрано для точки подключения или её устройства, иначе по настройке наконечников компоновки
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Какой толщины наружные стены помещения: проёмы его окон так же глубоки и скрывают часть неба
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Как провода перескакивают через пересекаемые провода, как обозначаются T-соединения, какой конец соединения является его источником и прокладываются ли соединения перемещённых элементов заново
+I/O points	Точки ввода-вывода
 IP / bus address	IP-адрес / адрес на шине
 ISO 639-1 language code	Код языка по ISO 639-1
 Identifiers	Идентификаторы
@@ -1918,6 +1922,7 @@ Nothing to show.	Нечего показать.
 Number contacts automatically (13/14, 21/22 …)	Нумеровать контакты автоматически (13/14, 21/22 …)
 Number cores	Нумеровать жилы
 Number devices	Пронумеровать устройства
+Number of points	Количество точек
 Number prefix	Префикс номера
 Number wires	Нумеровать провода
 Number within the section if the target is in the same section	Номер в разделе, если цель в том же разделе
@@ -2433,6 +2438,7 @@ Renumber pages	Перенумеровать листы
 Renumber pages…	Перенумеровать листы…
 Reopen last project	Открыть последний проект снова
 Repair {} findings	Исправить замечания ({})
+Repeat	Повторить
 Replace	Заменить
 Replace all	Заменить все
 Replace part…	Заменить изделие…

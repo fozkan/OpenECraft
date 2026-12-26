@@ -141,6 +141,7 @@ Accepted messages ({})	Mesaje acceptate ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Mesajele acceptate care nu mai sunt găsite dispar; celelalte mesaje rămân cum sunt
 Active	Activă
 Actuators on the door	Elemente de acționare pe ușă
+Add I/O point texts	Adaugă textele unui punct I/O
 Add a command	Adăugare comandă
 Add a level	Adăugați un nivel
 Add a spare terminal	Adăugați o bornă de rezervă
@@ -656,6 +657,7 @@ Copies in rows and columns	Copii în rânduri și coloane
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Copiază paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Copiază spațiile de lucru salvate, le descrie, le exportă pe rând sau pune în locul lor un spațiu de lucru integrat
 Copies the selected projects into a folder, each stored as its original	Copiază proiectele selectate într-un dosar, fiecare stocat ca originalul său
+Copies the selection for the following I/O points of the card	Copiază selecția pentru următoarele puncte I/O ale cardului
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Copiază selecția paginii sau, fără selecție, pagina curentă într-un alt proiect deschis, cu ID-uri noi, desenată după standardul acelui proiect; selecția ajunge pe pagina afișată în fereastra celuilalt proiect (o pagină de schemă, de prezentare generală sau grafică), în același loc ca pe pagina sa; o pagină poate fi trasă și din lista de pagini pe fereastra celuilalt proiect. Necesită un al doilea proiect într-o fereastră proprie (Vizualizare › Ferestre › Deschide proiectul într-o fereastră nouă…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Copiază selecția de mai multe ori; dispozitivele primesc identificatori noi, bornele numere noi.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Copiază simbolurile pluginurilor în biblioteca proiectului, unde Centrul de inserare le oferă; proiectul le desenează apoi fără pluginuri
@@ -802,6 +804,7 @@ Depth in the floor	Adâncime în pardoseală
 Depth of its top below the ground	Adâncimea capătului superior sub teren
 Derive project definition	Derivare definiție de proiect
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Descrie o problemă cu o captură de ecran și detaliile tehnice și deschide-o ca issue nou pe GitHub
+Description {}	Descriere {}
 Descriptions	Descrieri
 Deselect	Deselectare
 Designation side	Latura denumirii
@@ -1313,6 +1316,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Cum este terminat conductorul la acest capăt; implicit cum s-a ales pentru punctul de conectare sau echipamentul său, altfel după setarea manșoanelor din amplasare
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Cât de groși sunt pereții exteriori ai încăperii: golurile ferestrelor ei au aceeași adâncime și ascund o parte din cer
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Cum sar firele peste firele pe care le încrucișează, cum sunt marcate joncțiunile în T, care capăt al unei conexiuni este sursa ei și dacă elementele mutate își retrasează conexiunile
+I/O points	Puncte I/O
 IP / bus address	Adresă IP / de magistrală
 ISO 639-1 language code	Cod de limbă ISO 639-1
 Identifiers	Identificatori
@@ -1919,6 +1923,7 @@ Nothing to show.	Nimic de afișat.
 Number contacts automatically (13/14, 21/22 …)	Numerotare automată a contactelor (13/14, 21/22 …)
 Number cores	Numerotare fire
 Number devices	Numerotare dispozitive
+Number of points	Numărul de puncte
 Number prefix	Prefix număr
 Number wires	Numerotare conductoare
 Number within the section if the target is in the same section	Număr în secțiune dacă ținta este în aceeași secțiune
@@ -2434,6 +2439,7 @@ Renumber pages	Renumerotare pagini
 Renumber pages…	Renumerotare pagini…
 Reopen last project	Redeschide ultimul proiect
 Repair {} findings	Reparare {} constatări
+Repeat	Repetă
 Replace	Înlocuire
 Replace all	Înlocuire totală
 Replace part…	Înlocuire articol…

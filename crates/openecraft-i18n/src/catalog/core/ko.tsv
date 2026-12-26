@@ -894,6 +894,9 @@ Hydraulic pump	유압 펌프
 Hysteresis	히스테리시스
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc 최대 (A)
+I/O point address	I/O 포인트 주소
+I/O point description	I/O 포인트 설명
+I/O point location	I/O 포인트 위치
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1(기계: 선도체 BK, DC 제어 BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445(선도체 BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

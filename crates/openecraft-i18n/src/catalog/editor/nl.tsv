@@ -141,6 +141,7 @@ Accepted messages ({})	Geaccepteerde meldingen ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	Geaccepteerde meldingen die niet meer gevonden worden verdwijnen; de andere meldingen blijven zoals ze zijn
 Active	Actief
 Actuators on the door	Bedieningselementen in de deur
+Add I/O point texts	Teksten van een I/O-punt toevoegen
 Add a command	Een opdracht toevoegen
 Add a level	Niveau toevoegen
 Add a spare terminal	Reserveklem toevoegen
@@ -656,6 +657,7 @@ Copies in rows and columns	Kopieën in rijen en kolommen
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopieert de rapportpagina's als vaste pagina's naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopieert de opgeslagen werkruimten, beschrijft ze, exporteert ze een voor een of zet er een ingebouwde werkruimte voor in de plaats
 Copies the selected projects into a folder, each stored as its original	Kopieert de geselecteerde projecten naar een map, elk opgeslagen zoals het origineel
+Copies the selection for the following I/O points of the card	Kopieert de selectie voor de volgende I/O-punten van de kaart
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopieert de selectie van de pagina, of zonder selectie de huidige pagina, met nieuwe ID's naar een ander geopend project, getekend volgens de norm van dat project; de selectie komt op de pagina die in het venster van het andere project wordt getoond (een schema-, overzichts- of grafiekpagina), op dezelfde plaats als op haar eigen pagina; een pagina kan ook vanuit de paginalijst naar het venster van het andere project worden gesleept. Vereist een tweede project in een eigen venster (Beeld › Vensters › Project openen in nieuw venster…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopieert de selectie meerdere keren; apparaten krijgen nieuwe aanduidingen, klemmen nieuwe nummers.
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	Kopieert de symbolen van de plug-ins naar de projectbibliotheek, waar het Invoegcentrum ze aanbiedt; het project tekent ze daarna zonder de plug-ins
@@ -802,6 +804,7 @@ Depth in the floor	Diepte in de vloer
 Depth of its top below the ground	Diepte van de bovenkant onder maaiveld
 Derive project definition	Projectdefinitie afleiden
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Een probleem met een schermafbeelding en de technische gegevens beschrijven en als nieuwe issue op GitHub openen
+Description {}	Beschrijving {}
 Descriptions	Beschrijvingen
 Deselect	Selectie opheffen
 Designation side	Zijde van de benaming
@@ -1313,6 +1316,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hoe de draad aan dit uiteinde wordt afgewerkt; standaard zoals gekozen voor het aansluitpunt of zijn apparaat, anders zoals de layout adereindhulzen instelt
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hoe dik de buitenwanden van de ruimte zijn: de openingen van de ramen zijn even diep en verbergen een deel van de hemel
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden, welk einde van een verbinding de bron is en of verplaatste elementen hun verbindingen opnieuw leggen
+I/O points	I/O-punten
 IP / bus address	IP- / busadres
 ISO 639-1 language code	Taalcode volgens ISO 639-1
 Identifiers	Aanduidingen
@@ -1919,6 +1923,7 @@ Nothing to show.	Niets om weer te geven.
 Number contacts automatically (13/14, 21/22 …)	Contacten automatisch nummeren (13/14, 21/22 …)
 Number cores	Aders nummeren
 Number devices	Apparaten nummeren
+Number of points	Aantal punten
 Number prefix	Nummervoorvoegsel
 Number wires	Draden nummeren
 Number within the section if the target is in the same section	Nummer binnen de sectie als het doel in dezelfde sectie ligt
@@ -2434,6 +2439,7 @@ Renumber pages	Pagina's opnieuw nummeren
 Renumber pages…	Pagina's opnieuw nummeren…
 Reopen last project	Laatste project opnieuw openen
 Repair {} findings	{} bevindingen herstellen
+Repeat	Herhalen
 Replace	Vervangen
 Replace all	Alles vervangen
 Replace part…	Artikel vervangen…

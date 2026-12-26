@@ -943,6 +943,9 @@ Hydraulic pump	Pompa hydrauliczna
 Hysteresis	Histereza
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc maks. (A)
+I/O point address	Adres punktu we/wy
+I/O point description	Opis punktu we/wy
+I/O point location	Położenie punktu we/wy
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (maszyny: przewody fazowe BK, sterowanie DC BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (przewody fazowe BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

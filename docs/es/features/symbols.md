@@ -207,6 +207,15 @@ añade una propiedad como parte nueva, y **Añadir** ofrece textos, funciones,
 condiciones, un **Texto separador** (en un join) y variables. Los errores y los pasos
 estimados se muestran con cada cambio; un guardado es un solo paso de deshacer.
 
+El símbolo de una tarjeta de PLC o su vista general puede mostrar los puntos de E/S del dispositivo: **Dirección del
+punto de E/S [n]**, **Descripción del punto de E/S [n]** y **Ubicación del punto de E/S [n]** son la dirección, el
+texto de función y la referencia cruzada del punto n, ordenados por dirección. Siguen a los puntos, donde se cambian
+los valores; un número para el que la tarjeta no tiene punto no muestra nada. Un símbolo con todos los canales de una
+tarjeta muestra en su lugar la dirección y el comentario de su canal n, sin ubicación. La ubicación es un enlace al
+punto: Ctrl + clic en el editor, un clic en el PDF. **Añadir los textos de un punto de E/S** (menú contextual del
+editor de símbolos) coloca los tres textos del punto siguiente. Con ellos seleccionados, **Repetir** en **Puntos de
+E/S** copia la selección, también marcos y líneas, para el número de puntos y a la distancia indicados.
+
 ## Contribuir un símbolo
 
 Los símbolos incluidos son archivos de biblioteca del código fuente, un archivo JSON por símbolo en la carpeta de su

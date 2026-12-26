@@ -140,6 +140,7 @@ Accepted messages ({})	已接受的消息 ({})
 Accepted messages that are no longer found disappear; the other messages stay as they are	不再找到的已接受消息会消失；其他消息保持不变
 Active	激活
 Actuators on the door	柜门上的操作元件
+Add I/O point texts	添加 I/O 点文本
 Add a command	添加命令
 Add a level	添加层级
 Add a spare terminal	添加备用端子
@@ -637,6 +638,7 @@ Copies in rows and columns	按行和列复制
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	将报表页作为固定页复制到另一个项目文件中；之前从此项目输出的页将被替换
 Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	复制已保存的工作区、为其添加说明、逐个导出，或用内置工作区替换
 Copies the selected projects into a folder, each stored as its original	将所选项目复制到一个文件夹，每个项目按其原始形式存储
+Copies the selection for the following I/O points of the card	为卡的后续 I/O 点复制所选内容
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	将页的选择（无选择时为当前页）以新 ID 复制到另一个已打开的项目，并按该项目的标准绘制；选择内容放到另一个项目窗口中显示的页（原理图页、概览页或图形页）上，位置与原页相同；也可以将页从页列表拖到另一个项目的窗口上。需要在单独的窗口中打开第二个项目（视图 › 窗口 › 在新窗口中打开项目…）
 Copies the selection several times; devices get new tags, terminals new numbers.	多次复制所选内容；设备获得新标识符，端子获得新编号。
 Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins	将插件的符号复制到项目库中，由插入中心提供；之后项目无需插件即可绘制它们
@@ -778,6 +780,7 @@ Depth in the floor	地面内深度
 Depth of its top below the ground	顶端在地面以下的深度
 Derive project definition	派生项目定义
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	用屏幕截图和技术信息描述问题，并在 GitHub 上作为新问题打开
+Description {}	说明 {}
 Descriptions	描述
 Deselect	取消选择
 Designation side	标识侧
@@ -1279,6 +1282,7 @@ How the leaf opens: hinged at its left or right edge (seen from inside the room)
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	导线在此端的端接方式；默认按连接点或其设备的选择，否则按布局的管型端子设置
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	房间外墙的厚度：其窗的洞口同样深，并遮挡一部分天空
 How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	导线如何跳过所交叉的导线、T 形连接如何标记、连接的哪一端为来源，以及移动的项目是否重新布线其连接
+I/O points	I/O 点
 IP / bus address	IP / 总线地址
 ISO 639-1 language code	ISO 639-1 语言代码
 Identifiers	标识符
@@ -1861,6 +1865,7 @@ Nothing to show.	没有可显示的内容。
 Number contacts automatically (13/14, 21/22 …)	自动为触点编号（13/14、21/22 …）
 Number cores	为芯线编号
 Number devices	为设备编号
+Number of points	点数
 Number prefix	编号前缀
 Number wires	为导线编号
 Numbering	编号
@@ -2356,6 +2361,7 @@ Renumber pages	页重新编号
 Renumber pages…	页重新编号…
 Reopen last project	重新打开上一个项目
 Repair {} findings	修复 {} 个问题
+Repeat	重复
 Replace	替换
 Replace all	全部替换
 Replace part…	替换部件…

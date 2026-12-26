@@ -1421,6 +1421,12 @@ representation type (one of each with `first_only`); a placement refers to its f
 The property is also available through `get_properties` and property pickers;
 `set_properties` rejects attempts to freeze its computed value.
 
+Hosts advertising `function_io_points` also resolve `function.io_address[n]`, `function.io_description[n]` and
+`function.io_location[n]` (`n` from 1 to 128) at the main function and the overviews of a device: the address, the
+function text and the cross reference of its n-th I/O point by address. They are read-only and empty without such a
+point; `function.io_location[n]` keeps its link to the point. A symbol with all channels of a card on it shows the
+address and the comment of its n-th channel instead, without a location.
+
 ### Property paths and queries
 
 A property path names a property of an object: `device.rated_power` (full name), `rated_power` (short name within the object's kind), `device.supplementary[2]` (index) or `device.part.manufacturer` (`.part.` and `.device.` hops to the related part or device). A missing relation has no value; a name no property has is an error.

@@ -932,6 +932,9 @@ Hydraulic pump	Гідронасос
 Hysteresis	Гістерезис
 I mpp (A)	I mpp (А)
 I sc max (A)	I кз макс. (А)
+I/O point address	Адреса точки вводу-виводу
+I/O point description	Опис точки вводу-виводу
+I/O point location	Розташування точки вводу-виводу
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (машини: фази BK, керування DC BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (фази BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)

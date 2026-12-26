@@ -1027,3 +1027,17 @@ fn a_function_definition_that_does_not_fit_the_symbol_is_refused() {
     run(&mut s, "assign_function_definition", json!({ "id": 900, "function": "user.unit" })).unwrap();
     assert_eq!(s.project().unwrap().pages[0].symbols[0].function_def, "user.unit");
 }
+
+#[test]
+fn a_format_reads_the_io_points_of_a_card_before_an_index_is_built() {
+    use openecraft_core::{geom::p, model::SymbolInst, symbols::Func, symlib::UserSymbol};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    prj.symbols.push(UserSymbol { key: "user:card".into(), name: "Card".into(), func: Func::Main { mirror: false }, ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 9010, sym: "user:card".into(), tag: "-A1".into(), pos: p(60.0, 80.0), ..Default::default() });
+    for (id, label) in [(9011, "I0.10"), (9012, "I0.2")] {
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), pos: p(id as f32 - 8900.0, 180.0), ..Default::default() });
+    }
+    let e = run(&mut s, "eval_format", json!({"object":"function:9010","text":"function.io_address[1] & \" - \" & function.io_address[2]"})).unwrap();
+    assert_eq!((e["text"].as_str(), e["errors"].as_array().unwrap().len()), (Some("I0.2 - I0.10"), 0), "{e}");
+}

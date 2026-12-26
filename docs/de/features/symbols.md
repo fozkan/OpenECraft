@@ -204,6 +204,15 @@ eine Eigenschaftsauswahl für eine Eigenschaft und Knöpfe zum Verschieben und L
 Texte, Funktionen, Bedingungen, einen **Trenntext** (in einem Join) und Variablen. Fehler und
 die geschätzten Schritte erscheinen bei jeder Änderung; ein Speichern ist ein Rückgängig-Schritt.
 
+Das Symbol einer SPS-Karte oder ihre Übersicht kann die E/A-Punkte des Betriebsmittels zeigen: **E/A-Punkt: Adresse
+[n]**, **E/A-Punkt: Beschreibung [n]** und **E/A-Punkt: Position [n]** sind die Adresse, der Funktionstext und der
+Querverweis des n-ten Punkts, nach Adresse sortiert. Sie folgen den Punkten, an denen die Werte geändert werden; eine
+Nummer, zu der die Karte keinen Punkt hat, zeigt nichts. Ein Symbol mit allen Kanälen einer Karte zeigt stattdessen
+die Adresse und den Kommentar seines n-ten Kanals, ohne Position. Die Position ist ein Link zum Punkt: Strg + Klick im
+Editor, ein Klick im PDF. **Texte eines E/A-Punkts hinzufügen** (Kontextmenü des Symboleditors) setzt die drei Texte
+des nächsten Punkts. Sind sie ausgewählt, kopiert **Wiederholen** unter **E/A-Punkte** die Auswahl, auch Rahmen und
+Linien, für die angegebene Anzahl der Punkte und im angegebenen Abstand.
+
 ## Ein Symbol beitragen
 
 Die mitgelieferten Symbole sind Bibliotheksdateien im Quellcode, eine JSON-Datei pro Symbol im Ordner seiner Norm:

@@ -22,15 +22,15 @@ fn circuit() -> Project {
 fn fields_follow_page_edits_and_missing_main_functions_after_reopen() {
     let mut prj = circuit();
     let expected = Index::build(&prj).devices["-K1"].mains[0].reference_from(&prj, 1);
-    assert_eq!(property(&prj, 1, &prj.pages[1].symbols[0]), expected);
+    assert_eq!(property(&prj, 1, &prj.pages[1].symbols[0], PROPERTY), expected);
     let def = prj.symbol("user:aux").unwrap();
     assert!(has_field(&def, &prj.pages[1].symbols[0]));
     prj.pages[0].name = "37a".into();
     prj = Project::from_json(&prj.to_json()).unwrap();
-    let current = property(&prj, 1, &prj.pages[1].symbols[0]);
+    let current = property(&prj, 1, &prj.pages[1].symbols[0], PROPERTY);
     assert!(current.contains("37a"));assert!(!current.contains("/11."));
     prj.pages[0].symbols.clear();
-    assert_eq!(property(&prj, 1, &prj.pages[1].symbols[0]), "?");
+    assert_eq!(property(&prj, 1, &prj.pages[1].symbols[0], PROPERTY), "?");
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn computed_property_cannot_be_frozen_by_stored_values_or_written() {
     let mut prj = circuit();
     prj.pages[1].symbols[0].values.insert(PROPERTY.into(), "old cached sheet".into());
     let object = crate::properties::Object::Function(2);
-    assert_eq!(crate::properties::get(&prj, &object, PROPERTY), property(&prj, 1, &prj.pages[1].symbols[0]));
+    assert_eq!(crate::properties::get(&prj, &object, PROPERTY), property(&prj, 1, &prj.pages[1].symbols[0], PROPERTY));
     assert!(crate::properties::set(&mut prj, &object, PROPERTY, "stale").is_err());
 }
 
@@ -440,5 +440,50 @@ fn each_function_of_a_strip_finds_its_placements_among_many() {
         let mut want = vec![2000 + n, 3000 + n];
         want.extend((n == 5).then_some(4000));
         assert_eq!(found, want, "{n}");
+    }
+}
+
+#[test]
+fn the_io_points_of_a_card_are_numbered_by_address_and_located() {
+    use crate::properties::{self, Object, IO_ADDRESS, IO_DESCRIPTION, IO_LOCATION};
+    let mut prj = plc_card();
+    for (id, x, label, text) in [(13, 100., "I0.10", ""), (14, 140., "I0.2", "Stop"), (15, 180., "", "Spare")] {
+        prj.pages[1].symbols.push(SymbolInst { id, sym: "plc_in".into(), tag: "-A1".into(), label: label.into(), function_text: text.into(), pos: p(x, 180.), ..Default::default() });
+    }
+    let idx = Index::build(&prj);
+    let card = &prj.pages[0].symbols[0];
+    assert_eq!(io_points(&prj, &idx, card).iter().map(|l| l.sym_id).collect::<Vec<_>>(), [12, 14, 13, 11, 15]);
+    let show = |key: &str, n: usize| io_reference(&prj, &idx, 0, card, &format!("{key}[{n}]")).unwrap();
+    assert_eq!((show(IO_ADDRESS, 2).text.as_str(), show(IO_DESCRIPTION, 2).text.as_str()), ("I0.2", "Stop"));
+    let at = idx.devices["-A1"].plc_points.iter().find(|l| l.sym_id == 14).unwrap().reference_from(&prj, 0);
+    assert_eq!(show(IO_LOCATION, 2), Reference { text: at.clone(), page: Some(1), sym_id: 14 });
+    // Fewer points than the symbol has texts.
+    assert_eq!(show(IO_LOCATION, 6), Reference { text: String::new(), page: None, sym_id: 0 });
+    assert_eq!(io_reference(&prj, &idx, 0, card, PROPERTY), None);
+    // The properties read the same, at the card alone, and are not written.
+    let get = |id: u64, key: &str| properties::get(&prj, &Object::Function(id), key);
+    assert_eq!((get(10, "function.io_address[2]"), get(10, "function.io_location[2]")), ("I0.2".into(), at));
+    assert_eq!(get(12, "function.io_address[2]"), "");
+    assert!(properties::set(&mut prj.clone(), &Object::Function(10), "function.io_address[2]", "I9.9").is_err());
+}
+
+#[test]
+fn a_complete_module_shows_the_values_of_its_own_channels() {
+    use crate::{properties::{self, Object}, symbols::PlcChannelDef, symlib::UserSymbol};
+    for func in [Func::Main { mirror: false }, Func::Plc] {
+        let mut prj = Project::default();
+        prj.symbols.push(UserSymbol { key: "user:di".into(), func, plc_channels: (0..3).map(|i| PlcChannelDef { key: format!("c{i}"), index: i, input: Some(true), ..Default::default() }).collect(), ..Default::default() });
+        prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "user:di".into(), tag: "-A1".into(), pos: p(60., 80.), ..Default::default() });
+        let card = Object::Function(10);
+        for (key, value) in [("function.plc_address[1]", "I0.7"), ("function.plc_comment[1]", "Start"), ("function.plc_address[3]", "I0.0")] {
+            properties::set(&mut prj, &card, key, value).unwrap();
+        }
+        let idx = Index::build(&prj);
+        let symbol = &prj.pages[0].symbols[0];
+        for (key, text) in [("function.io_address[1]", "I0.7"), ("function.io_description[1]", "Start"), ("function.io_location[1]", ""), ("function.io_address[2]", ""),
+            ("function.io_address[3]", "I0.0"), ("function.io_address[4]", "")] {
+            assert_eq!(io_reference(&prj, &idx, 0, symbol, key), Some(Reference { text: text.into(), page: None, sym_id: 0 }), "{func:?} {key}");
+            assert_eq!(properties::get(&prj, &card, key), text, "{func:?} {key}");
+        }
     }
 }

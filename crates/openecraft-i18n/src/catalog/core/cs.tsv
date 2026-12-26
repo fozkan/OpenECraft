@@ -933,6 +933,9 @@ Hydraulic pump	Hydraulické čerpadlo
 Hysteresis	Hystereze
 I mpp (A)	I mpp (A)
 I sc max (A)	I sc max (A)
+I/O point address	Adresa bodu V/V
+I/O point description	Popis bodu V/V
+I/O point location	Umístění bodu V/V
 IEC 60204-1 (machinery: phases BK, DC control BU)	IEC 60204-1 (stroje: fázové vodiče BK, řízení DC BU)
 IEC 60445 (phases BN, BK, GY)	IEC 60445 (fázové vodiče BN, BK, GY)
 IEC 61131-3 (%IX0.0 / %QX0.0)	IEC 61131-3 (%IX0.0 / %QX0.0)
