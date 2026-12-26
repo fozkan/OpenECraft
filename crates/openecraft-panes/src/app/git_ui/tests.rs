@@ -22,7 +22,7 @@ impl Drop for Pane {
 }
 
 /// The middles of the texts `text` drawn in `shape`.
-fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
+pub(super) fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
     match shape {
         egui::Shape::Text(t) if t.galley.text() == text => at.push(t.pos + t.galley.rect.center().to_vec2()),
         egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, at)),

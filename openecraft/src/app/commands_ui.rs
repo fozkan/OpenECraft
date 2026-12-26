@@ -106,7 +106,7 @@ impl App {
             Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some_and(|id| !self.cable_outside(id)) && self.page_unlocked() && !self.view_only() && self.can_rename_cable(),
             Cmd::NewTerminalStrip => !self.view_only(),
-            Cmd::Git | Cmd::GitSetUp | Cmd::GitCommit | Cmd::GitSync | Cmd::GitBranches => openecraft_ui::io::has_file_system(),
+            Cmd::Git | Cmd::GitSetUp | Cmd::GitCommit | Cmd::GitSync | Cmd::GitBranches | Cmd::GitPullRequest | Cmd::GitClone => openecraft_ui::io::has_file_system(),
             Cmd::SyncLibrary => openecraft_ui::io::has_file_system() && !self.view_only(),
             Cmd::CheckLibraryFiles => !self.view_only() && self.session.saves_per_operation() && !self.session.on_own_file_system(),
             Cmd::EditFormat => !self.view_only() && format_ui::formattable(&self.session.prj).next().is_some(),
@@ -586,6 +586,11 @@ impl App {
                 self.git_ui.show_branches();
                 self.show_pane(Pane::Tool(ToolPane::Git));
             }
+            Cmd::GitPullRequest => {
+                self.git_ui.show_pull_request();
+                self.show_pane(Pane::Tool(ToolPane::Git));
+            }
+            Cmd::GitClone => self.git_clone.show(io::projects_folder()),
             Cmd::GitCommit => {
                 self.git_ui.show_commit();
                 self.show_pane(Pane::Tool(ToolPane::Git));

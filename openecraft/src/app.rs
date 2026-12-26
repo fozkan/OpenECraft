@@ -389,6 +389,7 @@ pub struct App {
     branches_ui: branches_ui::BranchesUi,
     /// The state of the git repository of the project (roadmap 3.29).
     git_ui: git_ui::GitUi,
+    git_clone: git_ui::CloneUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
     assistant: crate::assistant::Assistant,
@@ -841,6 +842,7 @@ impl App {
             requests_ui: Default::default(),
             branches_ui: Default::default(),
             git_ui: git_ui::GitUi::with_answers(git_answers),
+            git_clone: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders).with_trusted(script_triggers).with_store(stored::app_store(), &cc.egui_ctx, disabled_plugins).with_asks(asks),

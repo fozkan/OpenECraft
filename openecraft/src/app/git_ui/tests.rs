@@ -105,3 +105,39 @@ fn the_compare_pane_shows_the_object_asked_for() {
     ctx.run_ui(egui::RawInput::default(), |ui| _ = super::super::compare_ui::compare_pane(&mut session, &mut st, "tester", ui)).drop_without_applying_deltas();
     assert!(st.show.is_none());
 }
+
+/// Pull request shows the pane too.
+#[test]
+fn the_pull_request_command_shows_the_pane() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(demo_project(), None);
+    app.closed = false;
+    let pane = Pane::Tool(ToolPane::Git);
+    assert!(app.cmd_enabled(Cmd::GitPullRequest) && !app.floating.contains(&pane));
+    app.run(&ctx, Cmd::GitPullRequest);
+    assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
+}
+
+/// Clone git repository is a dialog that needs no project; once the project of the clone is open the Git pane is shown.
+#[test]
+fn a_repository_is_cloned_without_a_project() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.closed = true;
+    assert!(app.closed && app.cmd_enabled(Cmd::GitClone) && !app.git_clone.open);
+    app.run(&ctx, Cmd::GitClone);
+    assert!(app.git_clone.open);
+    ctx.run_ui(egui::RawInput::default(), |ui| app.git_clone_window(ui.ctx())).drop_without_applying_deltas();
+    assert!(app.git_clone.open && app.git_clone.runner.is_some());
+    app.git_clone.open = false;
+    app.git_clone.opening = Some("cloned.oecproj".into());
+    app.git_clone_window(&ctx);
+    let pane = Pane::Tool(ToolPane::Git);
+    assert!(app.git_clone.opening.is_some() && !app.floating.contains(&pane), "not open yet");
+    app.replace_project(demo_project(), Some("cloned.oecproj".into()));
+    app.closed = false;
+    app.git_clone_window(&ctx);
+    assert!(app.git_clone.opening.is_none());
+    assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
+}

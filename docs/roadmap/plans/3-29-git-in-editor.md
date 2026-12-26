@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 7 and the pictures of PR 9 are built. PR 8 and the rest of PR 9 are open.
+**State:** PR 1 to PR 8 and the pictures of PR 9 are built. The rest of PR 9 is open.
 
 ## Goal and done-when
 
@@ -298,9 +298,46 @@ As built:
 - A rebase, cherry-pick or revert and a merge of more than two commits are not offered.
 - The part of the pane is in `app/git_ui/sync/conflicts.rs`.
 
-**PR 8 (M). Clone and pull requests.** Clone from an address into a new folder and open its project; a pull request with
+**PR 8 (M). Clone and pull requests (built).** Clone from an address into a new folder and open its project; a pull request with
 title, text and base branch, its checks and the page pictures of the workflow. Tests with a stand-in for `gh` that
 records its arguments, and with none installed.
+As built, the clone:
+
+- `clone` takes an address, a folder and the name of the new folder in it. The dialog is `app/git_ui/clone.rs`, shown by *Clone git
+  repository…* in File › Open project, which needs no open project. git runs in a job with a *Cancel*.
+- An address is `https://`, `ssh://` or `user@host:path`. A name before the `@` is refused for `https://`, not only a password: a
+  token can stand there. The dialog takes it out of its field, and no message has it. git may use the transports `https` and `ssh`
+  only, also where a setting of the user rewrites the address.
+- The new folder is made before git starts, and refused when it is there, also when it is empty. So all in it is of the clone and is
+  removed when that fails or is cancelled.
+- git runs no hook while it clones: a setting of the user (`core.hooksPath=.githooks`) can lead to the files of the repository. Filters
+  of the user's own settings run, as elsewhere. Submodules are not fetched, and a note says so.
+- The projects are the manifests and indexes git lists, no links and none in a folder that git would take for a repository of its own.
+  One is opened, in a subfolder too, after the question about unsaved changes; several are listed; without one the folder stays.
+- The Git pane is shown with the project and offers the set-up (PR 3), which registers the merge driver.
+- The project of a clone takes its client number when it is opened: the one of this computer, a new one where the project does not
+  know the computer. A second clone goes on after the ids the first one gave.
+
+As built, the pull request:
+
+- `pull_requests` calls the interface of GitHub with `gh api`, not `gh pr create`: all texts are JSON on standard input, the answers
+  are JSON, and `gh` runs beside the repository, whose settings it so never reads. The part of the pane is
+  `app/git_ui/pull_request.rs`, the command is *Pull request*.
+- GitHub is asked when the part is opened, when the branch, its commit or its upstream branch changed, after a fetch or push of the
+  pane, and by *Ask GitHub again*. A push to `pushRemote` or `remote.pushDefault` sets no upstream branch, so that alone tells nothing.
+- The repository is the one the branch is pushed to. Of a fork the pull request goes to the repository it was made of, which the pane
+  names before.
+- A new one needs the branch at GitHub at the commit checked out; else the pane offers the push, which is the one of PR 5 with its
+  questions. Where GitHub has commits that this copy lacks, the pane offers the pull, as the push would be refused; when git pulls the
+  branch from another place than it pushes it to, that is left to git. On the branch to merge into it offers the branches instead.
+- An open pull request of the branch is shown, and looked for again right before one is made and after an answer that was no success:
+  it can have been made all the same.
+- The checks are those of programs and the states others set. The page pictures are the comment of the workflow, by its first line and
+  its author `github-actions[bot]`, as plain text with the link to the pictures.
+- Only pages below `https://github.com/` become links.
+- Without `gh` or its sign-in the pane says what to do, pushes the branch and links to GitHub's page for a new pull request. The link is
+  always there, as git does not note every push. A remote elsewhere has all but the pull request.
+- The tests use `stand_in` (feature `test-support`), a script in the place of `gh`, and a script in the place of ssh for the push.
 
 **PR 9 (M). Pictures and history.** `changed_pages` moves its comparison into the crate, and the pane shows the pages of
 two commits or branches side by side; the history of a page or device joins the lines of `history/` with the commits
@@ -328,7 +365,7 @@ Left of PR 9:
   `git log` or `git blame` on `history/<client>/<segment>`, read offline, without textconv and signatures), the state *in no
   commit yet*, and the list in the pane for the page or device chosen, with a click that opens *Page pictures* on that commit
   and the one before it.
-- **The test of the done-when**, which needs PR 4 to PR 8.
+- **The test of the done-when**, which has all it needs since PR 8.
 
 ## Known limits
 
@@ -384,7 +421,13 @@ Left of PR 9:
 - A project renamed since HEAD is compared with its old place when its manifest has a project ID; a split project has
   none and is found in its own folder only.
 - `git am` under way is named as a rebase: git keeps both in one folder.
-- Other hosts than GitHub get everything but the pull request.
+- Other hosts than GitHub get everything but the pull request. A GitHub server of a company and a name for github.com in the settings
+  of ssh count as other hosts.
+- A pull request of a fork goes to the repository it was made of, not into the fork itself.
+- The first 100 checks, states and comments of a pull request are read. The workflow writes no comment for a fork, so its pictures are
+  found at GitHub only.
+- The user's own hook `post-checkout` is not run for a clone. git LFS as a filter is.
+- A clone shows no progress, and one that runs when the editor closes can go on or leave its folder.
 - The browser, phones and tablets start no programs: there a git project is worked on through the project server.
 
 ## Order

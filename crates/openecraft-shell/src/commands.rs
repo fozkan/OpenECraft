@@ -267,6 +267,8 @@ pub enum Cmd {
     GitCommit,
     GitSync,
     GitBranches,
+    GitPullRequest,
+    GitClone,
     Preplanning,
     SingleLine,
     Process,
@@ -447,6 +449,7 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::OpenExample,
     Cmd::Open,
     Cmd::ImportProject,
+    Cmd::GitClone,
     Cmd::Settings,
     Cmd::Quit,
     Cmd::CommandSearch,
@@ -1015,6 +1018,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Shows in the Git pane how far the branch is ahead of its upstream branch and behind it, to fetch, pull and push (desktop only)")),
     d(C::GitBranches, "git_branches", tr_const!("Git branches"), I::Tree)
         .tip(tr_const!("Shows the branches of the project folder's git repository in the Git pane, to create one, switch to it or delete it (desktop only)")),
+    d(C::GitPullRequest, "git_pull_request", tr_const!("Pull request"), I::Tree)
+        .tip(tr_const!("Shows the pull request of the branch at GitHub in the Git pane, with its checks and page pictures, or makes one (desktop only)")),
+    d(C::GitClone, "git_clone", tr_const!("Clone git repository…"), I::Tree)
+        .tip(tr_const!("Clones a git repository into a new folder and opens the project in it (desktop only)")),
     d(C::Preplanning, "preplanning", tr_const!("Pre-planning"), I::Preplanning)
         .tool(ToolPane::Preplanning)
         .tip(tr_const!("Plant segments with planned devices before the schematic")),

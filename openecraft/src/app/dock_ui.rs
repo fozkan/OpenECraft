@@ -636,6 +636,7 @@ impl App {
                 if self.git_ui.runner.is_none() {
                     self.git_ui.runner = Some(crate::jobs::runner(ui.ctx()));
                     self.git_ui.program = crate::io::command_line().map(|exe| super::git_ui::Program::installed(&exe));
+                    self.git_ui.gh = Some(super::git_ui::Gh::on_path());
                 }
                 self.git_ui.beside = self.parked.iter().filter_map(|p| p.session.file_name.as_ref()).map(std::path::PathBuf::from).collect();
                 let out = super::git_ui::git_pane(&mut self.session, &self.plugins, &mut self.git_ui, ui);

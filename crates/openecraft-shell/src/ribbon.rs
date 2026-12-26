@@ -225,7 +225,7 @@ pub static TABS: &[Tab] = &[
         groups: &[
             g("check", tr_const!("Check"), &[L(C::MessagesPane), S(C::CheckSettings), S(C::CheckAgain)]),
             g("reports", tr_const!("Reports"), &[L(C::ReportsPane), S(C::ReportBlocks), S(C::UpdateReportBlocks), S(C::ReportDesigner), S(C::WorkingSections)]),
-            g("revisions", tr_const!("Revisions"), &[L(C::Revisions), S(C::Compare), S(C::ChangeRequests), S(C::Branches), S(C::Git), S(C::GitSetUp), S(C::GitCommit), S(C::GitSync), S(C::GitBranches)]),
+            g("revisions", tr_const!("Revisions"), &[L(C::Revisions), S(C::Compare), S(C::ChangeRequests), S(C::Branches), S(C::Git), S(C::GitSetUp), S(C::GitCommit), S(C::GitSync), S(C::GitBranches), S(C::GitPullRequest)]),
             g("review", tr_const!("Review"), &[L(C::ReviewPane)]),
             g("languages", tr_const!("Languages"), &[L(C::ProjectLanguages), S(C::PdfInLanguage)]),
             g("options", tr_const!("Options"), &[L(C::Configurator)]),
@@ -470,7 +470,7 @@ impl Page {
     pub fn commands(self) -> &'static [Cmd] {
         match self {
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
-            Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
+            Page::Open => &[C::Open, C::OpenInNewWindow, C::GitClone, C::ProjectServer, C::Vault, C::ProjectManagement],
             Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates, C::ImportWorkspaces],
             Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault, C::ExportWorkspaces],
             Page::Print => &[C::PrintAll, C::PrintPage],

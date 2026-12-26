@@ -242,6 +242,24 @@ geschriebene Bearbeitungen oder von git ignorierte Dateien hat oder ein Programm
 Ein geteiltes Projekt hat keine Sperre: Ob ein anderes Programm dort eines geöffnet hat, lässt sich nicht feststellen; schließen
 Sie es dort zuerst.
 
+*Git-Repository klonen…* unter *Datei › Projekt öffnen* (nur Desktop) holt das Projekt eines Repositorys auf diesen Computer: Geben
+Sie seine Adresse an, den Ordner, in den es kommt, und, wenn Sie möchten, einen anderen Namen für den neuen Ordner. Die Adresse
+beginnt mit `https://` oder `ssh://` oder lautet `user@server:path`; eine mit Passwort wird abgelehnt, denn git meldet sich an wie
+sonst auch. In einen schon vorhandenen Ordner wird nie geschrieben, und ein Klon, der fehlschlägt oder den Sie mit *Abbrechen*
+beenden, hinterlässt nichts. Das Projekt im Klon wird geöffnet, auch eines in einem Unterordner; bei mehreren wählen Sie, und ohne
+Projekt bleibt der Ordner, wie er ist. Nichts, was das Repository mitbringt, wird ausgeführt, und Submodule werden nicht geholt.
+Das Fenster Git bietet danach *Repository einrichten* an, denn Merge-Treiber und Hooks gehören zu jedem Computer.
+
+*Pull Request bei GitHub* im Fenster (oder *Pull Request* neben *Git*) zeigt den offenen Pull Request des Zweigs mit seinen
+Prüfungen und der Liste der geänderten Seiten, die der GitHub-Workflow des Projekts schreibt, mit Links zu GitHub. Gibt es keinen,
+geben Sie einen Titel, einen Text und den Zweig an, in den zusammengeführt wird, und *Pull Request erstellen* erstellt ihn. Ein
+Zweig, der noch nicht bei GitHub ist oder dem dort Commits fehlen, braucht zuerst *Zweig pushen*: Von selbst wird nichts gesendet.
+Commits, die nur GitHub hat, brauchen zuerst einen Pull.
+Auf dem Standardzweig verlangt das Fenster einen eigenen Zweig, und aus einem Fork geht der Pull Request an das Repository, aus dem
+der Fork entstand. Dafür dient `gh`, das Kommandozeilenprogramm von GitHub, mit seiner eigenen Anmeldung (`gh auth login`). Ohne es
+pusht das Fenster den Zweig und öffnet die Seite von GitHub für den Pull Request. Bei einem anderen Server als github.com geht alles
+außer dem Pull Request.
+
 Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Die Einstellungen und Hooks
 eines Repositorys können Programme nennen, und ein Ordner von jemand anderem kann sie mitbringen. Das Fenster startet
 keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung und vor einem Commit auf, und statt des Zustands dort, wo git eines

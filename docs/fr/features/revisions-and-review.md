@@ -242,6 +242,23 @@ modifications non écrites dans ses fichiers, des fichiers que git ignore, ou un
 Un projet divisé n'a pas de verrou : on ne peut pas savoir si un autre programme en a ouvert un dans ce dossier ; fermez-le
 d'abord là-bas.
 
+*Cloner un dépôt git…* sous *Fichier › Ouvrir le projet* (bureau uniquement) apporte le projet d'un dépôt sur cet ordinateur : indiquez
+son adresse, le dossier où il va et, si vous le souhaitez, un autre nom pour le nouveau dossier. L'adresse commence par `https://`
+ou `ssh://`, ou est de la forme `user@server:path` ; une adresse avec un mot de passe est refusée, car git se connecte comme
+ailleurs. Rien n'est jamais écrit dans un dossier déjà présent, et un clonage qui échoue ou que vous arrêtez avec *Annuler* ne
+laisse rien. Le projet du clone est ouvert, même dans un sous-dossier ; s'il y en a plusieurs, vous choisissez, et sans projet le
+dossier reste tel quel. Rien de ce que le dépôt apporte n'est exécuté, et les sous-modules ne sont pas récupérés. Le volet Git
+propose ensuite *Configurer le dépôt*, car le pilote de fusion et les hooks sont propres à chaque ordinateur.
+
+*Pull request chez GitHub* dans le volet (ou *Pull request* à côté de *Git*) montre la pull request ouverte de la branche avec ses
+vérifications et la liste des pages modifiées, que le workflow GitHub du projet écrit, avec des liens vers GitHub. S'il n'y en a pas,
+vous indiquez un titre, un texte et la branche dans laquelle fusionner, et *Créer la pull request* la crée. Une branche qui n'est pas
+encore chez GitHub, ou à laquelle il y manque des commits, demande d'abord *Faire un push de la branche* : rien n'est envoyé tout
+seul. Des commits que seul GitHub possède demandent d'abord un pull. Sur la branche par défaut, le volet demande une branche à part, et depuis un fork la pull request va au dépôt d'origine du
+fork. Cela passe par `gh`, le programme en ligne de commande de GitHub, avec sa propre connexion (`gh auth login`). Sans lui, le
+volet fait le push de la branche et ouvre la page de GitHub pour la pull request. Avec un autre serveur que github.com, tout
+fonctionne sauf la pull request.
+
 Le volet utilise le git installé sur l'ordinateur et le dit quand il n'y en a pas. Les réglages et les hooks d'un dépôt
 peuvent nommer des programmes, et un dossier venu de quelqu'un d'autre peut les apporter. Le volet n'en lance aucun avant
 que vous ne l'autorisiez : il les liste avant la configuration et avant un commit, et au lieu de l'état là où git en aurait besoin pour lire

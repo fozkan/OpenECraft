@@ -5,6 +5,7 @@ use openecraft_core::model::Project;
 use openecraft_core::sample::demo_project;
 use openecraft_core::store::{layout, ProjectFolder};
 use openecraft_core::working_copy::{self, FILE};
+use openecraft_git::clone::{clone, Address};
 use openecraft_git::foreign::{foreign, Answers};
 use openecraft_git::sync::{Asked, Order};
 use openecraft_git::worktrees::{create, remove, trees, Made};
@@ -65,12 +66,23 @@ fn two_work_trees_take_different_client_numbers() {
     assert_ne!(ids[0], ids[1]);
     working_copy::keep_here(&a, &one_key).unwrap();
     // A clone is no linked work tree: it goes on as the number of the computer.
-    git(&top.0, &["clone", "-q", "repo", "clone"], None).unwrap();
-    assert_eq!(open(&top.0.join("clone/plant"), &entry).1.client, main.client);
+    let (main_key, mut main) = open(&dir, &entry);
+    let last = main.new_id();
+    working_copy::keep_here(&main, &main_key).unwrap();
+    let copy = |name: &str| clone(&Address::of_folder(&repo), &top.0, name, &|| false).unwrap().folder.join("plant");
+    let (_, mut here) = open(&copy("clone"), &entry);
+    assert_eq!(here.client, main.client);
+    assert!(here.new_id() > last, "no id is given twice on this computer");
     // The number of a removed work tree is taken up by the next one, after the ids it gave.
     let tree = trees(&dir).unwrap().into_iter().find(|tree| tree.branch.as_deref() == Some("agent/one")).unwrap();
     assert!(matches!(remove(&order, &tree.top, &|| false), Ok(Asked::Done(()))));
     let (three_key, mut c) = open(&make("agent/three"), &entry);
     assert_eq!((three_key, c.client), (one_key, a.client));
     assert_eq!(c.new_id(), ids[0] + 1);
+    // On another computer a clone takes a number the project does not know yet.
+    ProjectFolder::open(&dir.join(&entry)).unwrap().save(&main).unwrap();
+    git(&repo, &["commit", "-q", "-a", "-m", "the number of this computer"], None).unwrap();
+    working_copy::install_file(Some(top.0.join("other computer").join(FILE))).unwrap();
+    let there = open(&copy("there"), &entry).1.client;
+    assert!(there != 0 && there != main.client, "{there}");
 }

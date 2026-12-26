@@ -272,6 +272,7 @@ Added to each cable end in the enclosure	Wird jedem Kabelende im Schrank hinzuge
 Added {} symbols. {} variants have unresolved graphics or functions.	{} Symbole hinzugefügt. {} Varianten enthalten ungeklärte Grafiken oder Funktionen.	{} symboles ajoutés. {} variantes contiennent des graphiques ou fonctions non résolus.	{} símbolos añadidos. {} variantes contienen gráficos o funciones sin resolver.
 Added {} to Vault	{} zu Vault hinzugefügt	{} ajouté à Vault	{} añadido a Vault
 Additional power loss	Zusätzliche Verlustleistung	Puissance dissipée supplémentaire	Potencia disipada adicional
+Address of the repository	Adresse des Repositorys	Adresse du dépôt	Dirección del repositorio
 Address or path of the plugin	Adresse oder Pfad des Plugins	Adresse ou chemin du plugin	Dirección o ruta del plugin
 Address scheme	Adressschema	Schéma d'adressage	Esquema de direcciones
 Addresses and sign-in of the servers are set in their panes:	Adressen und Anmeldung der Server werden in ihren Fenstern eingestellt:	Les adresses et la connexion des serveurs se règlent dans leurs panneaux :	Las direcciones y el inicio de sesión de los servidores se ajustan en sus paneles:
@@ -430,10 +431,12 @@ As the grid operator prefers	Wie der Netzbetreiber bevorzugt	Comme le gestionnai
 As the report form says	Wie im Berichtsformular	Comme le dit le formulaire du rapport	Como indica el formulario del informe
 As the rules say ({})	Wie die Regeln sagen ({})	Selon les règles ({})	Según las reglas ({})
 Ask	Fragen	Demander	Preguntar
+Ask GitHub again	GitHub erneut fragen	Interroger GitHub à nouveau	Preguntar otra vez a GitHub
 Ask again before this change	Vor dieser Änderung wieder fragen	Redemander avant cette modification	Volver a preguntar antes de este cambio
 Ask or tell the assistant… # names a page or device, / a prompt	Fragen Sie den Assistenten oder geben Sie ihm einen Auftrag… # nennt eine Seite oder ein Gerät, / einen Prompt	Posez une question ou donnez une tâche à l'assistant… # désigne une page ou un appareil, / une invite	Pregunte o encargue algo al asistente… # nombra una página o un equipo, / una instrucción
 Ask the AI assistant	KI-Assistenten fragen	Demander à l'assistant IA	Preguntar al asistente de IA
 Ask the AI assistant about the selection	KI-Assistenten zur Auswahl fragen	Demander à l'assistant IA à propos de la sélection	Preguntar al asistente de IA sobre la selección
+Asking GitHub for the pull request	GitHub wird nach dem Pull Request gefragt	Interrogation de GitHub sur la pull request	Preguntando a GitHub por el pull request
 Asks before the two devices are joined	Fragt nach, bevor die beiden Betriebsmittel zusammengeführt werden	Demande confirmation avant de fusionner les deux appareils	Pregunta antes de unir los dos equipos
 Aspects of the pages	Aspekte der Seiten	Aspects des pages	Aspectos de las páginas
 Aspects, identifiers and work areas as a file for other projects	Aspekte, Kennzeichen und Arbeitsbereiche als Datei für andere Projekte	Aspects, identificateurs et zones de travail dans un fichier pour d'autres projets	Aspectos, identificadores y áreas de trabajo como archivo para otros proyectos
@@ -643,6 +646,7 @@ Changes of the operation journal that conflict with changes made to the files me
 Changes of the operation journal that were not in the files yet conflict with changes made to the files meanwhile, such as a git pull. The project keeps the files' values; choose the journal's where it is to win.	Änderungen des Operationsjournals, die noch nicht in den Dateien waren, stehen im Konflikt mit Änderungen, die inzwischen an den Dateien gemacht wurden, etwa durch einen git pull. Das Projekt behält die Werte der Dateien; wählen Sie den des Journals, wo er gelten soll.	Des modifications du journal des transactions qui n'étaient pas encore dans les fichiers sont en conflit avec des modifications faites entre-temps aux fichiers, par exemple par un git pull. Le projet garde les valeurs des fichiers ; choisissez celle du journal là où elle doit l'emporter.	Cambios del diario de operaciones que aún no estaban en los archivos están en conflicto con cambios hechos entretanto en los archivos, como un git pull. El proyecto conserva los valores de los archivos; elija el del diario donde deba prevalecer.
 Changes since revision {}	Änderungen seit Revision {}	Modifications depuis la révision {}	Cambios desde la revisión {}
 Changes since the last Save are not listed	Änderungen seit dem letzten Speichern sind nicht aufgelistet	Les modifications depuis le dernier enregistrement ne sont pas listées	Los cambios desde el último guardado no se listan
+Changes that are not committed are not in the pull request	Nicht committete Änderungen sind nicht im Pull Request	Les modifications sans commit ne sont pas dans la pull request	Los cambios sin commit no están en el pull request
 Changes that are not written to the project folder yet are not listed	Änderungen, die noch nicht in den Projektordner geschrieben sind, sind nicht aufgelistet	Les modifications qui ne sont pas encore écrites dans le dossier du projet ne sont pas listées	Los cambios que aún no se han escrito en la carpeta del proyecto no se listan
 Changes that conflict with the files wait for your answer: decide them first, then switch the branch	Änderungen, die den Dateien widersprechen, warten auf Ihre Antwort: Entscheiden Sie zuerst darüber, dann wechseln Sie den Zweig	Des modifications en conflit avec les fichiers attendent votre réponse : décidez-en d'abord, puis changez de branche	Hay cambios en conflicto con los archivos que esperan su respuesta: decida primero sobre ellos y después cambie de rama
 Changes the cable tag and its references	Ändert das Kabelkennzeichen und seine Verweise	Modifie le repère du câble et ses références	Cambia la designación del cable y sus referencias
@@ -714,6 +718,7 @@ Choose the symbol to draw instead. A double click replaces at once.	Wählen Sie 
 Choose the symbol to replace	Wählen Sie das Symbol, das ersetzt wird	Choisissez le symbole à remplacer	Elija el símbolo que se reemplazará
 Choose view	Ansicht wählen	Choisir la vue	Elegir vista
 Chooses the pages whose structure starts with this	Wählt die Seiten, deren Struktur damit beginnt	Choisit les pages dont la structure commence par ceci	Elige las páginas cuya estructura empieza por esto
+Choose…	Auswählen…	Choisir…	Elegir…
 Chosen: the item is removed from the project, as in the source	Gewählt: das Element wird wie in der Quelle aus dem Projekt entfernt	Choisi : l'élément est supprimé du projet, comme dans la source	Elegido: el elemento se elimina del proyecto, como en el origen
 Chosen: the source's item replaces the project's (or is added)	Gewählt: das Element der Quelle ersetzt das des Projekts (oder wird hinzugefügt)	Choisi : l'élément de la source remplace celui du projet (ou est ajouté)	Elegido: el elemento del origen reemplaza al del proyecto (o se añade)
 Chosen: the source's item replaces the project's; another item of the project has its key ({}) and must be taken or removed too	Gewählt: das Element der Quelle ersetzt das des Projekts; ein anderes Element des Projekts hat seinen Schlüssel ({}) und muss ebenfalls übernommen oder entfernt werden	Choisi : l'élément de la source remplace celui du projet ; un autre élément du projet a sa clé ({}) et doit aussi être repris ou supprimé	Elegido: el elemento del origen reemplaza al del proyecto; otro elemento del proyecto tiene su clave ({}) y también debe tomarse o eliminarse
@@ -836,6 +841,12 @@ Click, or drag it into the page	Anklicken oder in die Seite ziehen	Cliquez, ou f
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Geklickt bei x {} mm, z {} mm im Grundriss des Gebäudes: ein neues Dachfenster oder eine neue PV-Anlage kommt dorthin.	Clic à x {} mm, z {} mm dans le plan du bâtiment : une nouvelle fenêtre de toit ou un nouveau champ photovoltaïque y est placé.	Clic en x {} mm, z {} mm en la planta del edificio: una nueva ventana de tejado o un nuevo campo fotovoltaico va allí.
 Clipboard	Zwischenablage	Presse-papiers	Portapapeles
 Clockwise on the plan: 0 looks along x	Im Plan im Uhrzeigersinn: 0 blickt entlang x	Dans le sens horaire sur le plan : 0 regarde le long de x	En sentido horario en el plano: 0 mira a lo largo de x
+Clone	Klonen	Cloner	Clonar
+Clone git repository	Git-Repository klonen	Cloner un dépôt git	Clonar repositorio git
+Clone git repository…	Git-Repository klonen…	Cloner un dépôt git…	Clonar repositorio git…
+Cloned into {}	Geklont in {}	Cloné dans {}	Clonado en {}
+Clones a git repository into a new folder and opens the project in it (desktop only)	Klont ein git-Repository in einen neuen Ordner und öffnet das Projekt darin (nur Desktop)	Clone un dépôt git dans un nouveau dossier et ouvre le projet qu'il contient (bureau uniquement)	Clona un repositorio git en una carpeta nueva y abre el proyecto que contiene (solo escritorio)
+Cloning the repository	Das Repository wird geklont	Clonage du dépôt	Clonando el repositorio
 Close door	Tür schließen	Fermer la porte	Cerrar la puerta
 Close page tab	Seitenregisterkarte schließen	Fermer l'onglet de page	Cerrar la pestaña de página
 Close project	Projekt schließen	Fermer le projet	Cerrar el proyecto
@@ -1310,6 +1321,7 @@ Double-click	Doppelklick	Double-clic	Doble clic
 Double-click on a device, a cable or a wire	Doppelklick auf ein Betriebsmittel, ein Kabel oder eine Leitung	Double-clic sur un appareil, un câble ou un fil	Doble clic en un dispositivo, un cable o un hilo
 Down	Unten	Bas	Abajo
 Down conductors	Ableitungen	Conducteurs de descente	Bajantes
+Download gh	gh herunterladen	Télécharger gh	Descargar gh
 Download git	Git herunterladen	Télécharger git	Descargar git
 Download into database	In Datenbank laden	Télécharger dans la base	Descargar a la base de datos
 Download project	Projekt herunterladen	Télécharger le projet	Descargar proyecto
@@ -1499,6 +1511,7 @@ Every start begins without a project: recent projects, the demo and example proj
 Every symbol of the project is placed	Jedes Symbol des Projekts ist platziert	Chaque symbole du projet est placé	Todos los símbolos del proyecto están colocados
 Every tool is a pane: drag its tab beside the page, into the navigators or out as a window.	Jedes Werkzeug ist ein Fenster: seine Registerkarte neben die Seite, zu den Navigatoren oder als eigenes Fenster ziehen.	Chaque outil est un panneau : faites glisser son onglet à côté de la page, dans les navigateurs ou hors de la fenêtre.	Cada herramienta es un panel: arrastre su pestaña junto a la página, a los navegadores o fuera como ventana.
 Every wire between two connection points gets its own number, e.g. for pre-cut wires: a connection looped from A over B to C gets two.	Jede Leitung zwischen zwei Anschlüssen erhält eine eigene Nummer, z. B. für vorkonfektionierte Leitungen: Eine Verbindung von A über B nach C erhält zwei.	Chaque fil entre deux points de raccordement reçoit son propre numéro, p. ex. pour des fils précoupés : une liaison bouclée de A par B vers C en reçoit deux.	Cada hilo entre dos puntos de conexión recibe su propio número, p. ej. para hilos precortados: una conexión puenteada de A por B a C recibe dos.
+Everyone who can see the repository sees it at once	Alle, die das Repository sehen können, sehen ihn sofort	Tous ceux qui peuvent voir le dépôt la voient aussitôt	Todos los que pueden ver el repositorio lo ven al momento
 Everything	Alles	Tout	Todo
 Example projects	Beispielprojekte	Projets d'exemple	Proyectos de ejemplo
 Example: {}	Beispiel: {}	Exemple : {}	Ejemplo: {}
@@ -1763,11 +1776,13 @@ Git does not know who you are. Every commit names its author, also to others who
 Git is not installed on this computer, or it does not start	Git ist auf diesem Computer nicht installiert oder startet nicht	Git n'est pas installé sur cet ordinateur ou ne démarre pas	Git no está instalado en este equipo o no se inicia
 Git merges into the files of the project: your changes are kept and written when the merge is finished or taken back	Git führt in den Dateien des Projekts zusammen: Ihre Änderungen werden aufbewahrt und geschrieben, sobald der Merge abgeschlossen oder zurückgenommen ist	Git fusionne dans les fichiers du projet : vos modifications sont gardées et écrites quand la fusion est terminée ou annulée	Git fusiona en los archivos del proyecto: sus cambios se conservan y se escriben cuando la fusión termine o se deshaga
 Git needs a project saved as a project folder or split project	Git braucht ein Projekt, das als Projektordner oder aufgeteiltes Projekt gespeichert ist	Git nécessite un projet enregistré comme dossier de projet ou projet divisé	Git necesita un proyecto guardado como carpeta de proyecto o proyecto dividido
+Git signs in as it does in a terminal. Nothing the repository brings is run, and its submodules are not fetched	Git meldet sich an wie in einem Terminal. Nichts, was das Repository mitbringt, wird ausgeführt, und seine Submodule werden nicht geholt	Git se connecte comme dans un terminal. Rien de ce que le dépôt apporte n'est exécuté, et ses sous-modules ne sont pas récupérés	Git inicia sesión como en un terminal. No se ejecuta nada de lo que trae el repositorio, y sus submódulos no se obtienen
 Git switches the branch: your changes are kept and made again on the project of the new branch	Git wechselt den Zweig: Ihre Änderungen werden aufbewahrt und auf dem Projekt des neuen Zweigs wiederholt	Git change de branche : vos modifications sont gardées et refaites sur le projet de la nouvelle branche	Git cambia de rama: sus cambios se conservan y se vuelven a hacer sobre el proyecto de la nueva rama
 Git takes the hooks from a folder outside the repository (core.hooksPath), where nothing is written. Add this line to the hook {} there:	Git nimmt die Hooks aus einem Ordner außerhalb des Repositorys (core.hooksPath), in den nichts geschrieben wird. Fügen Sie dort dem Hook {} diese Zeile hinzu:	Git prend les hooks dans un dossier hors du dépôt (core.hooksPath), où rien n'est écrit. Ajoutez-y cette ligne au hook {} :	Git toma los hooks de una carpeta fuera del repositorio (core.hooksPath), donde no se escribe nada. Añada allí esta línea al hook {}:
 Git takes the hooks from another folder than its own (core.hooksPath), where nothing is written. Add this line to the hook {} there:	Git nimmt die Hooks aus einem anderen Ordner als seinem eigenen (core.hooksPath), in den nichts geschrieben wird. Fügen Sie dort dem Hook {} diese Zeile hinzu:	Git prend les hooks dans un autre dossier que le sien (core.hooksPath), où rien n'est écrit. Ajoutez-y cette ligne au hook {} :	Git toma los hooks de una carpeta distinta de la suya (core.hooksPath), donde no se escribe nada. Añada allí esta línea al hook {}:
 Git works in the desktop editor only	Git funktioniert nur im Editor für den Desktop	Git ne fonctionne que dans l'éditeur de bureau	Git solo funciona en el editor de escritorio
 Git would run programs that this repository names itself when it reads the changes. The state is shown once you allow them:	Git würde beim Lesen der Änderungen Programme starten, die dieses Repository selbst nennt. Der Zustand wird angezeigt, sobald Sie sie erlauben:	Git lancerait, en lisant les modifications, des programmes que ce dépôt nomme lui-même. L'état s'affiche dès que vous les autorisez :	Git ejecutaría, al leer los cambios, programas que este repositorio nombra él mismo. El estado se muestra en cuanto los permita:
+GitHub's command line program gh is not installed on this computer. With it the pull request is made here, with its checks and page pictures	Das Kommandozeilenprogramm gh von GitHub ist auf diesem Computer nicht installiert. Mit ihm wird der Pull Request hier erstellt, mit seinen Prüfungen und Seitenbildern	Le programme en ligne de commande gh de GitHub n'est pas installé sur cet ordinateur. Avec lui, la pull request se crée ici, avec ses vérifications et ses images des pages	El programa de línea de comandos gh de GitHub no está instalado en este equipo. Con él, el pull request se crea aquí, con sus comprobaciones e imágenes de páginas
 Give new ID	Neue ID vergeben	Donner un nouvel ID	Dar nuevo ID
 Give the distance of the two points above	Den Abstand der beiden Punkte oben angeben	Indiquez la distance des deux points ci-dessus	Indique la distancia entre los dos puntos de arriba
 Give this working copy a new number	Dieser Arbeitskopie eine neue Nummer geben	Donner un nouveau numéro à cette copie de travail	Dar un número nuevo a esta copia de trabajo
@@ -2020,6 +2035,7 @@ Internal bridge attachment	Interner Brückenanschluss	Point de pont interne	Punt
 Interruption	Unterbrechung	Coupure	Interrupción
 Interruption points refer to	Unterbrechungspunkte verweisen auf	Les points d'interruption renvoient à	Los puntos de interrupción remiten a
 Interval	Intervall	Intervalle	Intervalo
+Into the folder	In den Ordner	Dans le dossier	En la carpeta
 Introduction	Einführung	Introduction	Introducción
 Invalid value	Ungültiger Wert	Valeur invalide	Valor no válido
 Invert horizontally	Horizontal umkehren	Inverser horizontalement	Invertir horizontalmente
@@ -2274,11 +2290,13 @@ Macro {} saved	Makro {} gespeichert	Macro {} enregistrée	Macro {} guardada
 Macros	Makros	Macros	Macros
 Macros ({})	Makros ({})	Macros ({})	Macros ({})
 Macro…	Makro…	Macro…	Macro…
+Made the pull request #{}	Pull Request #{} erstellt	Pull request n° {} créée	Pull request n.º {} creado
 Main earthing busbar	Haupterdungsschiene	Borne principale de terre	Barra principal de tierra
 Main part of the device	Hauptartikel des Betriebsmittels	Article principal du matériel	Artículo principal del equipo
 Main working window	Hauptarbeitsfenster	Fenêtre de travail principale	Ventana de trabajo principal
 Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Eigene Auswertungen aus Formaten erstellen: Objekte, Filter, Gruppen, Sortierungen und Spalten, mit Vorschau	Créer vos propres rapports à partir de formats : objets, filtre, groupes, tris et colonnes, avec un aperçu	Crear informes propios a partir de formatos: objetos, filtro, grupos, ordenaciones y columnas, con vista previa
 Make rooms	Räume anlegen	Créer les pièces	Crear salas
+Make the pull request	Pull Request erstellen	Créer la pull request	Crear el pull request
 Make the selected elements of this project equal to the compared ones	Die ausgewählten Elemente dieses Projekts den verglichenen angleichen	Rendre les éléments sélectionnés de ce projet identiques à ceux comparés	Igualar los elementos seleccionados de este proyecto a los comparados
 Maker	Hersteller	Fabricant	Fabricante
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Stellt für den Ort des Grundstücks ein Jahr aus klaren, teilweise bewölkten und bedeckten Tagen zusammen: genug, um Räume zu vergleichen, nicht das Wetter des Ortes	Compose pour le lieu du terrain une année de jours dégagés, partiellement nuageux et couverts : assez pour comparer des salles, pas la météo du lieu	Compone para el lugar de la parcela un año de días despejados, parcialmente nublados y cubiertos: suficiente para comparar salas, no el tiempo del lugar
@@ -2286,6 +2304,7 @@ Makes rooms on the level of the rooms found, with their doors and windows	Legt d
 Makes the current page content of the option	Macht die aktuelle Seite zum Inhalt der Option	Fait de la page actuelle un contenu de l'option	Convierte la página actual en contenido de la opción
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Macht die Schrift der Oberfläche im dunklen Farbschema heller und im hellen dunkler	Rend le texte de l'interface plus clair dans le thème sombre et plus foncé dans le thème clair	Hace el texto de la interfaz más claro en el tema oscuro y más oscuro en el tema claro
 Making the file	Die Datei wird erstellt	Création du fichier	Creando el archivo
+Making the pull request	Der Pull Request wird erstellt	Création de la pull request	Creando el pull request
 Manage plugins	Plugins verwalten	Gérer les plugins	Gestionar plugins
 Manage workspaces	Arbeitsbereiche verwalten	Gérer les espaces de travail	Gestionar espacios de trabajo
 Manage workspaces…	Arbeitsbereiche verwalten…	Gérer les espaces de travail…	Gestionar espacios de trabajo…
@@ -2324,6 +2343,7 @@ Merge a symbol library file	Eine Symbolbibliotheksdatei zusammenführen	Fusionne
 Merge again	Erneut zusammenführen	Fusionner de nouveau	Fusionar de nuevo
 Merge all the same	Trotzdem zusammenführen	Fusionner quand même	Fusionar de todos modos
 Merge devices	Betriebsmittel zusammenführen	Fusionner les appareils	Unir equipos
+Merge into	Zusammenführen in	Fusionner dans	Fusionar en
 Merged with the parts already known: {}	Mit bereits bekannten Artikeln zusammengeführt: {}	Fusionnés avec les articles déjà connus : {}	Combinados con los artículos ya conocidos: {}
 Merging	Merge läuft	Fusion en cours	Fusionando
 Messages ({})	Meldungen ({})	Messages ({})	Mensajes ({})
@@ -2428,6 +2448,7 @@ Nailboard (SVG)…	Nagelbrett (SVG)…	Plan de clouage (SVG)…	Plano de clavos 
 Name and cross reference	Name und Querverweis	Nom et renvoi	Nombre y referencia cruzada
 Name of the folder	Name des Ordners	Nom du dossier	Nombre de la carpeta
 Name of the new branch	Name des neuen Zweigs	Nom de la nouvelle branche	Nombre de la nueva rama
+Name of the new folder	Name des neuen Ordners	Nom du nouveau dossier	Nombre de la carpeta nueva
 Name of the plot style of the layer	Name des Plotstils der Ebene	Nom du style de tracé du calque	Nombre del estilo de trazado de la capa
 Name on the server	Name auf dem Server	Nom sur le serveur	Nombre en el servidor
 Name the inspector in the report data first.	Zuerst den Prüfer in den Berichtsdaten angeben.	Indiquez d'abord le contrôleur dans les données du rapport.	Indique primero el inspector en los datos del informe.
@@ -2559,6 +2580,7 @@ No change requests yet.	Noch keine Änderungsanträge.	Pas encore de demandes de
 No changes since revision {}.	Keine Änderungen seit Revision {}.	Aucune modification depuis la révision {}.	No hay cambios desde la revisión {}.
 No changes since the last revision.	Keine Änderungen seit der letzten Revision.	Aucune modification depuis la dernière révision.	No hay cambios desde la última revisión.
 No check scheme	Kein Prüfschema	Aucun schéma de vérification	Ningún esquema de comprobación
+No checks yet	Noch keine Prüfungen	Pas encore de vérifications	Aún no hay comprobaciones
 No clear placement found. Change the side or clearance, or move the labels individually.	Keine freie Platzierung gefunden. Seite oder Abstand ändern oder die Texte einzeln verschieben.	Aucun emplacement libre trouvé. Changez le côté ou le dégagement, ou déplacez les textes individuellement.	No se encontró una posición libre. Cambie el lado o la separación, o mueva los textos individualmente.
 No computer was met yet.	Noch kein Computer bekannt.	Aucun ordinateur rencontré pour l'instant.	Aún no se conoce ningún equipo.
 No conflicts of the operation journal are waiting.	Es warten keine Konflikte des Operationsjournals.	Aucun conflit du journal des transactions n'est en attente.	No hay conflictos del diario de operaciones pendientes.
@@ -2602,6 +2624,7 @@ No numbers for	Keine Nummern für	Pas de numéros pour	Sin números para
 No other symbol fits the selected symbols	Kein anderes Symbol passt zu den ausgewählten Symbolen	Aucun autre symbole ne convient aux symboles sélectionnés	Ningún otro símbolo se ajusta a los símbolos seleccionados
 No other symbol fits these placements	Kein anderes Symbol passt zu diesen Platzierungen	Aucun autre symbole ne convient à ces placements	Ningún otro símbolo se ajusta a estas colocaciones
 No page looks different	Keine Seite sieht anders aus	Aucune page n'a un aspect différent	Ninguna página se ve distinta
+No page pictures yet: the GitHub workflow of the project makes them, which Set up git writes	Noch keine Seitenbilder: Der GitHub-Workflow des Projekts erstellt sie, den Git einrichten schreibt	Pas encore d'images des pages : le workflow GitHub du projet les crée, que Configurer git écrit	Aún no hay imágenes de páginas: las crea el workflow de GitHub del proyecto, que escribe Configurar git
 No panel items: place the devices in the panel layout.	Keine Teile: Geräte im Schaltschrankaufbau platzieren.	Aucun élément : placez les appareils dans l'implantation d'armoire.	No hay elementos: coloque los equipos en la disposición del armario.
 No part matches.	Kein Artikel passt.	Aucun article ne correspond.	Ningún artículo coincide.
 No part yet: placed with this one, which becomes its part	Noch kein Artikel: wird mit diesem platziert, der dann sein Artikel ist	Pas encore d'article : placé avec celui-ci, qui devient son article	Aún sin artículo: se coloca con este, que pasa a ser su artículo
@@ -2776,6 +2799,7 @@ Open and save shared projects, lock pages	Gemeinsame Projekte öffnen und speich
 Open archive…	Archiv öffnen…	Ouvrir une archive…	Abrir archivo comprimido…
 Open arrow	Offener Pfeil	Flèche ouverte	Flecha abierta
 Open as project	Als Projekt öffnen	Ouvrir comme projet	Abrir como proyecto
+Open at GitHub	Bei GitHub öffnen	Ouvrir chez GitHub	Abrir en GitHub
 Open cable ducts	Kabelkanäle öffnen	Ouvrir les goulottes	Abrir las canaletas
 Open demo project	Demoprojekt öffnen	Ouvrir le projet de démonstration	Abrir proyecto de demostración
 Open door	Tür öffnen	Ouvrir la porte	Abrir la puerta
@@ -2790,6 +2814,7 @@ Open project in new window…	Projekt in neuem Fenster öffnen…	Ouvrir un proj
 Open project server	Projektserver öffnen	Ouvrir le serveur de projets	Abrir el servidor de proyectos
 Open projects and files from Autodesk Vault, put the project, exports and 3D models into the vault	Projekte und Dateien aus Autodesk Vault öffnen, das Projekt, Exporte und 3D-Modelle im Vault ablegen	Ouvrir des projets et fichiers depuis Autodesk Vault, placer le projet, les exports et les modèles 3D dans le Vault	Abrir proyectos y archivos de Autodesk Vault, colocar el proyecto, las exportaciones y los modelos 3D en el Vault
 Open the disk image	Disk-Image öffnen	Ouvrir l'image disque	Abrir la imagen de disco
+Open the page of GitHub for the pull request	Seite von GitHub für den Pull Request öffnen	Ouvrir la page de GitHub pour la pull request	Abrir la página de GitHub para el pull request
 Open the project	Projekt öffnen	Ouvrir le projet	Abrir el proyecto
 Open the selection: its properties, in the floor plan its face	Auswahl öffnen: ihre Eigenschaften, im Grundriss ihre Ansicht	Ouvrir la sélection : ses propriétés, dans le plan sa face	Abrir la selección: sus propiedades, en el plano su cara
 Open to {}: wires cross beside the mounting plates	Offen zu {}: Drähte laufen neben den Montageplatten hinüber	Ouverte vers {} : les fils passent à côté des plaques de montage	Abierto hacia {}: los cables pasan junto a las placas de montaje
@@ -3026,6 +3051,7 @@ Pick a room in the lighting view first	Wählen Sie zuerst einen Raum in der Bele
 Pick a room or a luminaire in the lighting view	Wählen Sie in der Beleuchtungsansicht einen Raum oder eine Leuchte	Choisissez une salle ou un luminaire dans la vue d'éclairage	Elija una sala o una luminaria en la vista de iluminación
 Picks it in the lighting view	Wählt es in der Beleuchtungsansicht	Le choisit dans la vue d'éclairage	Lo elige en la vista de iluminación
 Picture of	Bild von	Image de	Imagen de
+Pictures of the changed pages	Bilder der geänderten Seiten	Images des pages modifiées	Imágenes de las páginas cambiadas
 Pictures of the symbol	Bilder des Symbols	Images du symbole	Imágenes del símbolo
 Pie of a circle: centre, start point and end point	Kreissektor: Mittelpunkt, Startpunkt und Endpunkt	Secteur de cercle : centre, point de départ et point d'arrivée	Sector circular: centro, punto inicial y punto final
 Pin to the top of the list	Oben in der Liste anheften	Épingler en haut de la liste	Fijar al principio de la lista
@@ -3235,8 +3261,12 @@ Protective device up to	Schutzeinrichtung bis	Dispositif de protection jusqu'à	
 Publish	Veröffentlichen	Publier	Publicar
 Pull	Pull	Pull	Pull
 Pull and push	Pull und Push	Pull et push	Pull y push
+Pull request	Pull Request	Pull request	Pull request
+Pull request at GitHub	Pull Request bei GitHub	Pull request chez GitHub	Pull request en GitHub
 Pulled: the branch is at {}	Pull ausgeführt: Der Zweig steht auf {}	Pull fait : la branche est à {}	Pull hecho: la rama está en {}
 Push	Push	Push	Push
+Push the branch	Zweig pushen	Faire un push de la branche	Hacer push de la rama
+Push the branch, then make the pull request on the page of GitHub	Pushen Sie den Zweig, dann erstellen Sie den Pull Request auf der Seite von GitHub	Faites un push de la branche, puis créez la pull request sur la page de GitHub	Haga push de la rama y cree después el pull request en la página de GitHub
 Pushed to {}	Push nach {} ausgeführt	Push fait vers {}	Push hecho a {}
 Pushing	Push läuft	Push en cours	Haciendo push
 Put a room here	Raum hierher stellen	Placer une pièce ici	Colocar una sala aquí
@@ -3831,6 +3861,7 @@ Show on the page; the right mouse button puts a fault into the device	Auf der Se
 Show on the pages	Auf den Seiten zeigen	Afficher sur les pages	Mostrar en las páginas
 Show only the first cross reference to each representation type	Nur den ersten Querverweis je Darstellungsart anzeigen	N'afficher que le premier renvoi par type de représentation	Mostrar solo la primera referencia cruzada de cada tipo de representación
 Show or hide panes; drag a tab to dock it elsewhere	Fenster ein- oder ausblenden; eine Registerkarte ziehen, um sie woanders anzudocken	Afficher ou masquer des panneaux ; faire glisser un onglet pour l'ancrer ailleurs	Mostrar u ocultar paneles; arrastre una pestaña para acoplarla en otro lugar
+Show the branches	Zweige anzeigen	Afficher les branches	Mostrar las ramas
 Show the button of the Discord server	Schaltfläche des Discord-Servers anzeigen	Afficher le bouton du serveur Discord	Mostrar el botón del servidor de Discord
 Show the cable ducts and routing paths as a network: junctions, load and closed paths	Kabelkanäle und Verlegewege als Netz zeigen: Knoten, Füllung und gesperrte Wege	Montrer les goulottes et chemins de routage comme un réseau : jonctions, remplissage et chemins bloqués	Mostrar las canaletas y rutas de tendido como una red: uniones, llenado y rutas bloqueadas
 Show the details, the buttons and the note	Die Einzelheiten, die Schaltflächen und die Notiz zeigen	Afficher les détails, les boutons et la note	Mostrar los detalles, los botones y la nota
@@ -3894,6 +3925,7 @@ Shows the pages that look different between two commits or branches, before and 
 Shows the pane clicked last (properties, a navigator, a tool, …) in a window of its own, to move to another monitor; dragging its tab out of the window does the same	Zeigt das zuletzt angeklickte Fenster (Eigenschaften, ein Navigator, ein Werkzeug, …) in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben werden kann; seine Registerkarte aus dem Programmfenster zu ziehen bewirkt dasselbe	Affiche le dernier panneau cliqué (propriétés, un navigateur, un outil, …) dans sa propre fenêtre, à déplacer sur un autre écran ; faire glisser son onglet hors de la fenêtre a le même effet	Muestra el último panel en que se hizo clic (propiedades, un navegador, una herramienta, …) en una ventana propia, para moverla a otro monitor; arrastrar su pestaña fuera de la ventana hace lo mismo
 Shows the project as this branch has it. The changes have to be committed, and the undo steps are those of that branch	Zeigt das Projekt, wie dieser Zweig es hat. Die Änderungen müssen committet sein, und die Rückgängig-Schritte sind die jenes Zweigs	Montre le projet tel que cette branche l'a. Les modifications doivent être dans un commit, et les étapes d'annulation sont celles de cette branche	Muestra el proyecto tal como lo tiene esta rama. Los cambios deben estar en un commit, y los pasos de deshacer son los de esa rama
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Zeigt die auf dem Projektserver gespeicherten Eigenschaften; Sie ändern sie hier, wenn Sie dürfen und niemand die Projektdaten gesperrt hat	Affiche les propriétés enregistrées sur le serveur de projets ; vous les modifiez ici si vous en avez le droit et si personne n'a verrouillé les données du projet	Muestra las propiedades guardadas en el servidor de proyectos; se cambian aquí si tiene permiso y nadie ha bloqueado los datos del proyecto
+Shows the pull request of the branch at GitHub in the Git pane, with its checks and page pictures, or makes one (desktop only)	Zeigt den Pull Request des Zweigs bei GitHub im Fenster Git, mit seinen Prüfungen und Seitenbildern, oder erstellt einen (nur Desktop)	Montre la pull request de la branche chez GitHub dans le volet Git, avec ses vérifications et ses images des pages, ou en crée une (bureau uniquement)	Muestra el pull request de la rama en GitHub en el panel Git, con sus comprobaciones e imágenes de páginas, o crea uno (solo escritorio)
 Shows the room in the lighting view	Zeigt den Raum in der Beleuchtungsansicht	Affiche la salle dans la vue d'éclairage	Muestra la sala en la vista de iluminación
 Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Zeigt die Räume bei Tag zum Zeitpunkt des Grundstücks, die Leuchten aus: die Beleuchtungsstärke auf ihren Nutzebenen unter der Sonne, wo sie dann steht, und dem Himmel dieser Stunde, mit den Sonnenflecken auf Böden und Wänden	Montre les salles de jour au moment du terrain, les luminaires éteints : l'éclairement sur leurs plans utiles sous le soleil là où il se trouve alors et le ciel de cette heure, avec les taches de soleil sur les sols et les murs	Muestra las salas de día en el momento de la parcela, las luminarias apagadas: la iluminancia en sus planos de trabajo bajo el sol donde está entonces y el cielo de esa hora, con las manchas de sol en suelos y paredes
 Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Zeigt die Räume bei Tag, die Leuchten aus: den Tageslichtquotienten auf ihren Nutzebenen, den Anteil in Prozent des Lichts unter bedecktem Himmel, der durch die Fenster hereinkommt	Affiche les salles de jour, les luminaires éteints : le facteur de lumière du jour sur leurs plans utiles, la part en pourcentage de la lumière sous un ciel couvert qui entre par les fenêtres	Muestra las salas de día, con las luminarias apagadas: el factor de luz diurna en sus planos de trabajo, la parte en porcentaje de la luz bajo un cielo cubierto que entra por las ventanas
@@ -4226,11 +4258,15 @@ The assistant uses the AI service you connect, with your own key. Keys are kept 
 The assistant wants to change the project: {}	Der Assistent möchte das Projekt ändern: {}	L'assistant veut modifier le projet : {}	El asistente quiere cambiar el proyecto: {}
 The band of 500 mm around the task area, as far as it lies in the room	Der Streifen von 500 mm um den Bereich der Sehaufgabe, soweit er im Raum liegt	La bande de 500 mm autour de la zone de travail, pour autant qu'elle se trouve dans la salle	La franja de 500 mm alrededor del área de tarea, en la medida en que queda en la sala
 The block is not generated again and its pages keep the content they show now	Der Block wird nicht neu erzeugt, und seine Seiten behalten den Inhalt, den sie jetzt zeigen	Le bloc n'est plus généré et ses pages gardent le contenu qu'elles montrent maintenant	El bloque no se vuelve a generar y sus páginas conservan el contenido que muestran ahora
+The branch at GitHub that gets the changes	Der Zweig bei GitHub, der die Änderungen bekommt	La branche chez GitHub qui reçoit les modifications	La rama en GitHub que recibe los cambios
+The branch has the pull request #{} already, and no other one was made	Der Zweig hat schon den Pull Request #{}, und es wurde kein weiterer erstellt	La branche a déjà la pull request n° {}, et aucune autre n'a été créée	La rama ya tiene el pull request n.º {}, y no se creó otro
 The branch {} and the project changed the same values	Der Zweig {} und das Projekt haben dieselben Werte geändert	La branche {} et le projet ont modifié les mêmes valeurs	La rama {} y el proyecto cambiaron los mismos valores
+The branch {} has no pull request yet. A new one goes to {}	Der Zweig {} hat noch keinen Pull Request. Ein neuer geht an {}	La branche {} n'a pas encore de pull request. Une nouvelle va à {}	La rama {} aún no tiene pull request. Uno nuevo va a {}
 The branch {} holds the working section {}	Der Zweig {} hält den Arbeitsabschnitt {}	La branche {} retient la section de travail {}	La rama {} retiene la sección de trabajo {}
 The branch {} is shown: its changes stay apart from the project	Der Zweig {} wird angezeigt: Seine Änderungen bleiben vom Projekt getrennt	La branche {} est affichée : ses modifications restent à part du projet	Se muestra la rama {}: sus cambios quedan aparte del proyecto
 The branch {} is shown; go back to the project first	Der Zweig {} wird angezeigt; kehren Sie zuerst zum Projekt zurück	La branche {} est affichée ; revenez d'abord au projet	Se muestra la rama {}; vuelva primero al proyecto
 The branch {} is written as you edit; go back to the project to save it	Der Zweig {} wird beim Bearbeiten geschrieben; kehren Sie zum Projekt zurück, um es zu speichern	La branche {} est écrite pendant que vous la modifiez ; revenez au projet pour l'enregistrer	La rama {} se escribe mientras la edita; vuelva al proyecto para guardarlo
+The branch {} of the fork {} has no pull request yet. A new one goes to {}, the repository the fork was made of	Der Zweig {} des Forks {} hat noch keinen Pull Request. Ein neuer geht an {}, das Repository, aus dem der Fork entstand	La branche {} du fork {} n'a pas encore de pull request. Une nouvelle va à {}, le dépôt d'origine du fork	La rama {} del fork {} aún no tiene pull request. Uno nuevo va a {}, el repositorio del que se hizo el fork
 The branch {} was discarded	Der Zweig {} wurde verworfen	La branche {} a été abandonnée	Se descartó la rama {}
 The branch {} was merged into the project	Der Zweig {} wurde ins Projekt zusammengeführt	La branche {} a été fusionnée dans le projet	La rama {} se fusionó en el proyecto
 The browser keeps no settings file: the environment keeps the program default.	Der Browser hat keine Einstellungsdatei: Die Umgebung behält die Programmvorgabe.	Le navigateur ne conserve aucun fichier de paramètres : l'environnement garde la valeur par défaut du programme.	El navegador no guarda ningún archivo de configuración: el entorno conserva el valor predeterminado del programa.
@@ -4249,12 +4285,14 @@ The changes could not be saved: {}	Die Änderungen konnten nicht gespeichert wer
 The check scheme the project uses: which checks run, the level and the category of their messages	Das Prüfschema, das das Projekt verwendet: welche Prüfungen laufen, Stufe und Kategorie ihrer Meldungen	Le schéma de vérification que le projet utilise : quelles vérifications s'exécutent, le niveau et la catégorie de leurs messages	El esquema de comprobación que usa el proyecto: qué comprobaciones se ejecutan, el nivel y la categoría de sus mensajes
 The check warns about cable ducts filled above this level	Die Prüfung warnt vor Kabelkanälen, die stärker gefüllt sind	La vérification avertit des goulottes plus remplies que ce taux	La comprobación avisa de canaletas más llenas que este nivel
 The checkpoints changed meanwhile	Die Zwischenstände wurden inzwischen geändert	Les points de contrôle ont changé entre-temps	Los puntos de control cambiaron entretanto
+The checks cannot be read: {}	Die Prüfungen sind nicht lesbar: {}	Les vérifications sont illisibles : {}	Las comprobaciones no se pueden leer: {}
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Die Prüfungen halten die Abstände zwischen Klassen ein und lassen Klassen überlappen, wie in Aufbauprüfungen eingestellt	Les contrôles respectent les distances entre classes et laissent les classes se chevaucher comme réglé dans Contrôles d'implantation	Las comprobaciones mantienen las distancias entre clases y permiten solapes según lo ajustado en Comprobaciones de disposición
 The circuit breaker is the residual current device of its own circuit	Der Leitungsschutzschalter ist die Fehlerstrom-Schutzeinrichtung seines eigenen Stromkreises	Le disjoncteur est le dispositif différentiel de son propre circuit	El interruptor automático es el dispositivo diferencial de su propio circuito
 The column holds device tags	Die Spalte enthält Betriebsmittelkennzeichen	La colonne contient des repères d'appareil	La columna contiene identificadores de dispositivo
 The command line openecraft-cli is missing beside this program: git runs it as the merge driver and in the hooks	Die Kommandozeile openecraft-cli fehlt neben diesem Programm: git startet sie als Merge-Treiber und in den Hooks	La ligne de commande openecraft-cli manque à côté de ce programme : git la lance comme pilote de fusion et dans les hooks	Falta la línea de comandos openecraft-cli junto a este programa: git la ejecuta como controlador de fusión y en los hooks
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Die Befehle aller Plugins nach Plugin, mit Suche; der Stern heftet einen Befehl an die Registerkarte Plugins	Les commandes de tous les plugins par plugin, avec une recherche ; l'étoile épingle une commande dans l'onglet Plugins	Los comandos de todos los plugins por plugin, con búsqueda; la estrella fija un comando en la pestaña Plugins
 The comment or markup is no longer in the project	Der Kommentar oder die Markierung ist nicht mehr im Projekt	Le commentaire ou l'annotation n'est plus dans le projet	El comentario o la marca ya no está en el proyecto
+The commit checked out here is not in the pull request yet	Der hier ausgecheckte Commit ist noch nicht im Pull Request	Le commit extrait ici n'est pas encore dans la pull request	El commit actual de aquí aún no está en el pull request
 The commit of {} is still running	Der Commit von {} läuft noch	Le commit de {} est encore en cours	El commit de {} todavía está en curso
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
@@ -4418,6 +4456,8 @@ The page is not there	Die Seite ist nicht vorhanden	La page n'existe pas	La pág
 The page is read only	Die Seite ist schreibgeschützt	La page est en lecture seule	La página es de solo lectura
 The page keeps this grid size; the other pages use yours	Die Seite behält diese Rastergröße; die anderen Seiten verwenden Ihre	La page conserve cette taille de grille ; les autres pages utilisent la vôtre	La página conserva este tamaño de rejilla; las demás páginas usan su tamaño de rejilla general
 The page name gets the section number	Der Seitenname erhält die Abschnittsnummer	Le nom de la page reçoit le numéro de la section	El nombre de la página recibe el número de la sección
+The page pictures are of an earlier commit	Die Seitenbilder sind von einem früheren Commit	Les images des pages sont d'un commit antérieur	Las imágenes de páginas son de un commit anterior
+The page pictures cannot be read: {}	Die Seitenbilder sind nicht lesbar: {}	Les images des pages sont illisibles : {}	Las imágenes de páginas no se pueden leer: {}
 The page shown goes along with the request	Die angezeigte Seite geht mit der Anfrage mit	La page affichée accompagne la requête	La página mostrada acompaña a la solicitud
 The page type, plot frame, title block, structure, description and the whole content are saved.	Seitentyp, Plotrahmen, Schriftfeld, Struktur, Beschreibung und der ganze Inhalt werden gespeichert.	Le type de page, le cadre, le cartouche, la structure, la description et tout le contenu sont enregistrés.	Se guardan el tipo de página, el marco, el cajetín, la estructura, la descripción y todo el contenido.
 The pages are already in the order of their designation	Die Seiten stehen bereits in der Reihenfolge ihrer Kennzeichnung	Les pages sont déjà dans l'ordre de leur désignation	Las páginas ya están en el orden de su designación
@@ -4533,6 +4573,7 @@ The report has changed since its pages were generated	Die Auswertung hat sich ge
 The report of this page is frozen	Die Auswertung dieser Seite ist eingefroren	Le rapport de cette page est figé	El informe de esta página está congelado
 The repository is set up	Das Repository ist eingerichtet	Le dépôt est configuré	El repositorio está configurado
 The repository is set up. The set-up can be run again, for example to add the workflow:	Das Repository ist eingerichtet. Die Einrichtung kann erneut ausgeführt werden, etwa um den Workflow hinzuzufügen:	Le dépôt est configuré. La configuration peut être relancée, par exemple pour ajouter le workflow :	El repositorio está configurado. La configuración se puede ejecutar de nuevo, por ejemplo para añadir el workflow:
+The repository names submodules, which were not fetched: git submodule update --init gets them	Das Repository nennt Submodule, die nicht geholt wurden: git submodule update --init holt sie	Le dépôt nomme des sous-modules, qui n'ont pas été récupérés : git submodule update --init les récupère	El repositorio nombra submódulos, que no se obtuvieron: git submodule update --init los obtiene
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Das Menüband mit der Registerkarte Datei ersetzt die Menüs; Strg+Umschalt+P findet jeden Befehl.	Le ruban avec l'onglet Fichier remplace les menus ; Ctrl+Maj+P trouve n'importe quelle commande.	La cinta de opciones con la pestaña Archivo sustituye a los menús; Ctrl+Mayús+P encuentra cualquier comando.
 The ribbon: File opens, saves, imports, exports and prints; the tabs hold the commands by topic. Alt shows the key tips, Ctrl+Shift+P finds any command, F6 moves between the panes, F1 opens the help of the pane in use.	Das Menüband: Datei öffnet, speichert, importiert, exportiert und druckt; die Registerkarten enthalten die Befehle nach Thema. Alt zeigt die Tastentipps, Strg+Umschalt+P findet jeden Befehl, F6 wechselt zwischen den Bereichen, F1 öffnet die Hilfe des verwendeten Bereichs.	Le ruban : Fichier ouvre, enregistre, importe, exporte et imprime ; les onglets regroupent les commandes par thème. Alt affiche les infobulles de touches, Ctrl+Maj+P trouve n'importe quelle commande, F6 passe d'un volet à l'autre, F1 ouvre l'aide du volet utilisé.	La cinta: Archivo abre, guarda, importa, exporta e imprime; las pestañas agrupan los comandos por tema. Alt muestra las sugerencias de teclas, Ctrl+Mayús+P encuentra cualquier comando, F6 cambia entre paneles, F1 abre la ayuda del panel en uso.
 The roofs of the building with their windows and PV arrays	Die Dächer des Gebäudes mit ihren Fenstern und PV-Anlagen	Les toits du bâtiment avec leurs fenêtres et champs photovoltaïques	Las cubiertas del edificio con sus ventanas y campos fotovoltaicos
@@ -4564,6 +4605,7 @@ The service cannot be reached: {}	Der Dienst ist nicht erreichbar: {}	Le service
 The service is busy or the limit of the account is reached ({}): {}	Der Dienst ist ausgelastet oder das Limit des Kontos ist erreicht ({}): {}	Le service est occupé ou la limite du compte est atteinte ({}) : {}	El servicio está ocupado o se alcanzó el límite de la cuenta ({}): {}
 The service refused the key ({}): {}	Der Dienst hat den Schlüssel abgelehnt ({}): {}	Le service a refusé la clé ({}) : {}	El servicio rechazó la clave ({}): {}
 The setting {} was {} before	Die Einstellung {} war vorher {}	Le réglage {} valait {} auparavant	El ajuste {} era {} antes
+The settings of git pull this branch from another place than they push it to: get the commits with git in a terminal	Nach den Einstellungen von git kommt der Pull dieses Zweigs von einem anderen Ort, als der Push hingeht: Holen Sie die Commits mit git in einem Terminal	Selon les réglages de git, le pull de cette branche vient d'un autre endroit que celui où va son push : récupérez les commits avec git dans un terminal	Según los ajustes de git, el pull de esta rama viene de otro lugar que aquel al que va el push: obtenga los commits con git en un terminal
 The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Der Anteil des Tageslichts, den Schmutz auf dem Glas der Fenster übrig lässt: 0,9 für Fenster, die geputzt werden, 1 für sauberes Glas	La part de la lumière du jour que la salissure laisse sur le vitrage des fenêtres : 0,9 pour des fenêtres nettoyées, 1 pour un vitrage propre	La parte de la luz diurna que la suciedad deja en el vidrio de las ventanas: 0,9 para ventanas que se limpian, 1 para vidrio limpio
 The share of the fabric that is openings: there the light goes straight on, and the sun with it	Der Anteil des Stoffs, der Öffnungen sind: dort geht das Licht geradeaus weiter, und die Sonne mit ihm	La part de la toile faite d'ouvertures : la lumière y continue tout droit, et le soleil avec elle	La parte del tejido que son aberturas: por ellas la luz sigue recta, y el sol con ella
 The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Der Anteil der Nutzungsstunden, in denen das Tageslicht allein die geforderte Beleuchtungsstärke erreicht, im Mittel über die Nutzebene	La part des heures d'utilisation où la lumière du jour seule atteint l'éclairement requis, en moyenne sur le plan utile	La parte de las horas de uso en que la luz diurna sola alcanza la iluminancia requerida, de media sobre el plano de trabajo
@@ -4627,8 +4669,10 @@ The year of weather of the plot: read from a weather file (EPW), made up of typi
 Their places, sizes and busbars are set in the Buildings pane.	Ihre Orte, Maße und Schienen werden im Bereich Gebäude eingestellt.	Leurs emplacements, dimensions et barrettes se règlent dans le volet Bâtiments.	Sus lugares, medidas y barras se ajustan en el panel Edificios.
 Theme	Farbschema	Thème	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Es gibt mehrere geplante Geräte {} im Segment: ändern Sie das Kennzeichen eines davon	Il y a plusieurs appareils planifiés {} dans le segment : modifiez le repère de l'un d'eux	Hay varios equipos planificados {} en el segmento: cambie la identificación de uno de ellos
+There are several projects in it. Open one:	Darin sind mehrere Projekte. Öffnen Sie eines:	Il contient plusieurs projets. Ouvrez-en un :	Contiene varios proyectos. Abra uno:
 There are several segments {}: rename one of them	Es gibt mehrere Segmente {}: benennen Sie eines davon um	Il y a plusieurs segments {} : renommez l'un d'eux	Hay varios segmentos {}: cambie el nombre de uno de ellos
 There is already a working section named {}	Es gibt bereits einen Arbeitsabschnitt namens {}	Il existe déjà une section de travail nommée {}	Ya hay una sección de trabajo llamada {}
+There is no project folder and no split project in it. The folder stays as it is	Darin ist kein Projektordner und kein aufgeteiltes Projekt. Der Ordner bleibt, wie er ist	Il ne contient ni dossier de projet ni projet divisé. Le dossier reste tel quel	No contiene ninguna carpeta de proyecto ni proyecto dividido. La carpeta se queda como está
 There is nothing to import	Es gibt nichts zu importieren	Il n'y a rien à importer	No hay nada que importar
 There is nothing to save	Es gibt nichts zu speichern	Il n'y a rien à enregistrer	No hay nada que guardar
 These files are not merged here. Resolve them with git (git add), then refresh the pane:	Diese Dateien werden hier nicht zusammengeführt. Lösen Sie sie mit git (git add), und aktualisieren Sie dann das Fenster:	Ces fichiers ne sont pas fusionnés ici. Résolvez-les avec git (git add), puis actualisez le volet :	Estos archivos no se fusionan aquí. Resuélvalos con git (git add) y después actualice el panel:
@@ -4641,6 +4685,7 @@ Thickness	Dicke	Épaisseur	Grosor
 Thinner air needs more air flow	Dünnere Luft braucht mehr Luftvolumenstrom	Un air plus rare demande plus de débit d'air	El aire más enrarecido necesita más caudal de aire
 This branch	Dieser Zweig	Cette branche	Esta rama
 This branch deleted it, the other one changed it	Dieser Zweig hat es gelöscht, der andere hat es geändert	Cette branche l'a supprimé, l'autre l'a modifié	Esta rama lo eliminó, la otra lo cambió
+This branch does not follow the one at GitHub yet. Push it: nothing is sent then, and the pull is offered	Dieser Zweig folgt dem bei GitHub noch nicht. Pushen Sie ihn: Dabei wird nichts gesendet, und der Pull wird angeboten	Cette branche ne suit pas encore celle de GitHub. Faites un push : rien n'est alors envoyé, et le pull est proposé	Esta rama aún no sigue a la de GitHub. Haga push: no se envía nada y se ofrece el pull
 This branch: {}	Dieser Zweig: {}	Cette branche : {}	Esta rama: {}
 This cannot be undone.	Das kann nicht rückgängig gemacht werden.	Ceci ne peut pas être annulé.	Esto no se puede deshacer.
 This change would edit the released pages {}.	Diese Änderung würde die freigegebenen Seiten {} ändern.	Cette modification changerait les pages libérées {}.	Este cambio modificaría las páginas liberadas {}.
@@ -5091,6 +5136,7 @@ e.g. round(POWER_KW * 2, 1)	z. B. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW *
 e.g. wire too short, terminal missing	z. B. Draht zu kurz, Klemme fehlt	p. ex. fil trop court, borne manquante	p. ej. cable demasiado corto, falta un borne
 e.g. {}	z. B. {}	p. ex. {}	p. ej. {}
 empty	leer	vide	vacía
+failed	fehlgeschlagen	échoué	fallida
 female	Buchse	femelle	hembra
 for	für	pendant	durante
 found on the search path	im Suchpfad gefunden	trouvé dans le chemin de recherche	encontrado en la ruta de búsqueda
@@ -5098,6 +5144,7 @@ from the cross-section	aus dem Querschnitt	selon la section	según la sección
 from the definition point on page {}	vom Definitionspunkt auf Seite {}	du point de définition de la page {}	del punto de definición de la página {}
 from the parts	aus den Artikeln	d'après les articles	de los artículos
 from the wire	von der Leitung	du fil	del hilo
+gh is not signed in to GitHub. Sign in once in a terminal, then ask again:	gh ist nicht bei GitHub angemeldet. Melden Sie sich einmal in einem Terminal an, dann fragen Sie erneut:	gh n'est pas connecté à GitHub. Connectez-vous une fois dans un terminal, puis interrogez à nouveau :	gh no ha iniciado sesión en GitHub. Iníciela una vez en un terminal y pregunte otra vez:
 given	vorgegeben	imposée	fijada
 gone	fehlt	disparu	ya no existe
 horizontal	waagerecht	horizontale	horizontal
@@ -5108,6 +5155,7 @@ inherited from structure box {}	vom Strukturkasten {} geerbt	hérité du cadre d
 inherited from the page	von der Seite geerbt	hérité de la page	heredado de la página
 inherited from the symbol	vom Symbol geerbt	hérité du symbole	heredado del símbolo
 inherited: {}	geerbt: {}	hérité : {}	heredado: {}
+into {}	in {}	dans {}	en {}
 kW	kW	kW	kW
 kWp	kWp	kWc	kWp
 known	bekannt	connue	conocida
@@ -5152,6 +5200,7 @@ own class	eigene Klasse	classe propre	clase propia
 pad_digits(page, 2) writes page 9 as 09, pad(n, 3) the counter with three digits.	pad_digits(page, 2) schreibt Seite 9 als 09, pad(n, 3) den Zähler mit drei Ziffern.	pad_digits(page, 2) écrit la page 9 comme 09, pad(n, 3) le compteur sur trois chiffres.	pad_digits(page, 2) escribe la página 9 como 09, pad(n, 3) el contador con tres cifras.
 part number	Artikelnummer	numéro d'article	número de artículo
 part {} not found	Artikel {} nicht gefunden	article {} introuvable	artículo {} no encontrado
+passed	bestanden	réussi	superada
 per designation (&EFS/1 and &EMA/1)	je Kennzeichnung (&EFS/1 und &EMA/1)	par désignation (&EFS/1 et &EMA/1)	por designación (&EFS/1 y &EMA/1)
 per section	je Abschnitt	par section	por sección
 pin and socket	Stift und Buchse	broche et douille	macho y hembra
@@ -5159,8 +5208,10 @@ placed / provided by the parts	platziert / von den Artikeln bereitgestellt	plac�
 reached: PL {}	erreicht: PL {}	atteint : PL {}	alcanzado: PL {}
 review round {}	Prüfrunde {}	tour de vérification {}	ronda de revisión {}
 ridge {} m	First {} m	faîtage {} m	cumbrera {} m
+running	läuft	en cours	en curso
 set in the program	im Programm eingestellt	défini dans le programme	definido en el programa
 set on the device	am Betriebsmittel gesetzt	défini sur l'appareil	definido en el dispositivo
+skipped	übersprungen	ignoré	omitida
 sloped ceiling from {} m	Dachschräge ab {} m	plafond rampant dès {} m	techo inclinado desde {} m
 some	einige	certaines	algunas
 sqrt, abs, round(x, digits), ceil, floor, min, max, if(condition, then, else), step(x, limit, value, …, otherwise); & joins texts	sqrt, abs, round(x, Stellen), ceil, floor, min, max, if(Bedingung, dann, sonst), step(x, Grenze, Wert, …, sonst); & verbindet Texte	sqrt, abs, round(x, chiffres), ceil, floor, min, max, if(condition, alors, sinon), step(x, limite, valeur, …, sinon) ; & joint des textes	sqrt, abs, round(x, cifras), ceil, floor, min, max, if(condición, entonces, si no), step(x, límite, valor, …, si no); & une textos

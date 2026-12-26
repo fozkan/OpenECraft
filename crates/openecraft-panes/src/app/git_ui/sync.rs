@@ -87,6 +87,11 @@ impl SyncUi {
         self.running.is_some()
     }
 
+    /// The remote chosen for a branch without an upstream branch.
+    pub(super) fn chosen(&self) -> Option<&str> {
+        self.remote.as_deref()
+    }
+
     fn cancel(&mut self) {
         (self.question, self.ready, self.refused, self.conflicts.numbers) = (None, None, None, None);
         if let Some(running) = &self.running {
@@ -189,6 +194,9 @@ impl GitUi {
             }
             Outcome::Cancelled => return,
         };
+        if matches!(step, Step::Fetched | Step::Pushed(_)) {
+            self.pull.ask_again();
+        }
         let done = |text: &str| Some(Ok((text.to_string(), None)));
         match step {
             Step::Asks(question) => {

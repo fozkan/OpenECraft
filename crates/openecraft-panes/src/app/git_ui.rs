@@ -2,12 +2,14 @@
 //! changes not committed by page and object, read in a job beside the window: when the pane is shown, after the folder
 //! was written, when a window of the editor gets the focus, and on request. It sets the repository up too
 //! (`openecraft_git::setup`), commits the project ([`commit`]), fetches, pulls and pushes ([`sync`]), changes the
-//! branch ([`branches`]), makes work trees for agents ([`trees`]) and shows the pages of two commits or branches side by side ([`pictures`]). No program the
+//! branch ([`branches`]), makes work trees for agents ([`trees`]), makes and shows the pull request at GitHub ([`pull_request`]) and shows the pages of two commits or branches side by side ([`pictures`]). No program the
 //! repository itself names is run before the user allowed it (`openecraft_git::foreign`).
 
 mod branches;
+mod clone;
 mod commit;
 mod pictures;
+mod pull_request;
 mod sync;
 mod trees;
 
@@ -33,8 +35,10 @@ use openecraft_jobs::{Handle, Outcome, Runner};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
+pub use clone::CloneUi;
 pub use openecraft_git::foreign::Answers;
 pub use openecraft_git::setup::Program;
+pub use pull_request::Gh;
 
 /// The key of the app settings with the programs this user allowed ([`GitUi::answers`]).
 pub const ANSWERS_KEY: &str = "git_allowed_programs";
@@ -46,7 +50,7 @@ const HOST_ASKED: f64 = 1.0;
 type Object = (&'static str, Option<u64>, String);
 
 /// The parts of a project whose git commands can go on when another one is opened.
-type Parts = (commit::CommitUi, sync::SyncUi, branches::BranchesUi, trees::TreesUi);
+type Parts = (commit::CommitUi, sync::SyncUi, branches::BranchesUi, trees::TreesUi, pull_request::PullUi);
 
 #[derive(Default)]
 pub struct GitUi {
@@ -54,6 +58,8 @@ pub struct GitUi {
     pub runner: Option<Runner>,
     /// The command line git is to run as the merge driver and in the hooks (given by the editor); none: not installed.
     pub program: Option<Program>,
+    /// The command line program of GitHub (given by the editor); none: not used.
+    pub gh: Option<Gh>,
     /// The programs of repositories this user allowed git to run, kept in the app settings and never in a repository.
     pub answers: Answers,
     /// The set-up is shown although it was done.
@@ -83,6 +89,7 @@ pub struct GitUi {
     sync: sync::SyncUi,
     branches: branches::BranchesUi,
     trees: trees::TreesUi,
+    pull: pull_request::PullUi,
     /// The same of the projects that were open before, by their manifest or index: one can run on.
     elsewhere: BTreeMap<PathBuf, Parts>,
     /// Whether a window of the editor had the focus, and the pass the pane was last drawn in.
@@ -288,18 +295,19 @@ impl GitUi {
             return;
         }
         let mut elsewhere = std::mem::take(&mut self.elsewhere);
-        let (focus, show) = (self.commit.focus, self.branches.show);
+        let (focus, show, show_pull) = (self.commit.focus, self.branches.show, self.pull.show);
         if let Some(old) = self.of.take() {
             let (mut commit, mut sync, branches, trees) = (std::mem::take(&mut self.commit), std::mem::take(&mut self.sync), std::mem::take(&mut self.branches), std::mem::take(&mut self.trees));
             commit.leave(&old, out);
             sync.leave();
-            elsewhere.insert(old, (commit, sync, branches, trees));
+            elsewhere.insert(old, (commit, sync, branches, trees, std::mem::take(&mut self.pull)));
         }
-        let (mut commit, sync, mut branches, trees) = file.and_then(|file| elsewhere.remove(file)).unwrap_or_default();
-        (commit.focus, branches.show) = (focus, show);
+        let (mut commit, sync, mut branches, trees, mut pull) = file.and_then(|file| elsewhere.remove(file)).unwrap_or_default();
+        (commit.focus, branches.show, pull.show) = (focus, show, show_pull);
         *self = GitUi {
             runner: self.runner.take(),
             program: self.program.take(),
+            gh: self.gh.take(),
             answers: std::mem::take(&mut self.answers),
             set_up_open: self.set_up_open,
             beside: std::mem::take(&mut self.beside),
@@ -308,6 +316,7 @@ impl GitUi {
             sync,
             branches,
             trees,
+            pull,
             elsewhere,
             ..Default::default()
         };
@@ -444,6 +453,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     st.follow_sync(session, plugins, ui);
     st.follow_branch(ui);
     st.follow_tree(ui);
+    st.follow_pull(ui);
     st.compared(&mut out);
     let mut compare = None;
     ui.horizontal(|ui| {
@@ -457,7 +467,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
         if matches!(&st.state, Some(State::Found(f)) if f.status.commit.is_some()) {
             st.pictures.toggle(ui);
         }
-        if st.job.is_some() || st.comparing.is_some() || st.setting_up.is_some() || st.commit.busy() || st.sync.busy() || st.branches.busy() || st.trees.busy() {
+        if st.job.is_some() || st.comparing.is_some() || st.setting_up.is_some() || st.commit.busy() || st.sync.busy() || st.branches.busy() || st.trees.busy() || st.pull.busy() {
             ui.spinner();
         }
     });
@@ -466,7 +476,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     }
     ui.separator();
     set_up_part(st, &file, ui);
-    let (mut allowed, mut act, mut sync_act, mut branch_act, mut tree_act, runner) = (None, None, None, None, None, st.runner());
+    let (mut allowed, mut act, mut sync_act, mut branch_act, mut tree_act, mut pull_act, runner) = (None, None, None, None, None, None, st.runner());
     let idle = !st.commit.busy() && st.setting_up.is_none();
     match &st.state {
         None => {}
@@ -490,6 +500,7 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
             branch_act = branches::part(found, &mut st.branches, idle && !st.sync.busy() && !st.trees.busy(), ui);
             tree_act = trees::part(found, &mut st.trees, idle && !st.sync.busy() && !st.branches.busy(), ui);
             sync_act = sync::part(found, &mut st.sync, session.files_held(), idle && !st.branches.busy() && !st.trees.busy(), ui);
+            pull_act = pull_request::part(found, &mut st.pull, st.sync.chosen(), st.at.is_some() && st.job.is_none(), idle && !st.sync.busy() && !st.branches.busy() && !st.trees.busy(), ui);
             ui.separator();
             act = commit::part(found, &mut st.commit, ui);
             ui.separator();
@@ -518,6 +529,10 @@ pub fn git_pane(session: &mut Session, plugins: &Plugins, st: &mut GitUi, ui: &m
     }
     if let Some(act) = tree_act {
         st.tree_act(act);
+        ui.ctx().request_repaint();
+    }
+    if let Some(act) = pull_act {
+        st.pull_act(act, session);
         ui.ctx().request_repaint();
     }
     out

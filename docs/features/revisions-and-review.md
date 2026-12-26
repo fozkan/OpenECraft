@@ -211,6 +211,22 @@ numbered twice when the branch is merged. *Remove* deletes the folder and keeps 
 changes not committed, edits not written to its files, files git ignores, or a program that has the project open. A split project has no
 lock: whether another program has one open there cannot be told, so close it there first.
 
+*Clone git repository…* under *File › Open project* (desktop only) gets the project of a repository onto this computer: give its
+address, the folder it goes into and, if you like, another name for the new folder. The address starts with `https://` or
+`ssh://`, or reads `user@server:path`; one with a password is refused, as git signs in as it does elsewhere. A folder that is
+there already is never written into, and a clone that fails or that you end with *Cancel* leaves nothing behind. The project in
+the clone is opened, also one in a subfolder; with several you choose, and without one the folder stays as it is. Nothing the
+repository brings is run, and submodules are not fetched. The Git pane then offers *Set up the repository*, as the merge driver
+and the hooks belong to each computer.
+
+*Pull request at GitHub* in the pane (or *Pull request* beside *Git*) shows the open pull request of the branch with its checks
+and the list of the changed pages, which the GitHub workflow of the project writes, with links to GitHub. Without one you give a
+title, a text and the branch to merge into, and *Make the pull request* makes it. A branch that is not at GitHub yet, or lacks
+commits there, needs *Push the branch* first: nothing is pushed by itself. Commits that only GitHub has need a pull first. On the default branch the pane asks for a branch of its
+own, and from a fork the pull request goes to the repository the fork was made of. This uses `gh`, GitHub's command line program,
+with its own sign-in (`gh auth login`). Without it the pane pushes the branch and opens the page of GitHub for the pull request.
+With another server than github.com all but the pull request works.
+
 The pane uses the git installed on the computer and says so when there is none. The settings and hooks of a repository can
 name programs, and a folder from someone else can bring them along. The pane runs none of them before you allow it: it
 lists them before the set-up and a commit, and instead of the state where git would need one to read the changes (a filter).

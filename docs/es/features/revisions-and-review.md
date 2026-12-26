@@ -226,6 +226,23 @@ rechaza mientras la carpeta tenga cambios sin commit, ediciones no escritas en s
 que tenga abierto el proyecto. Un proyecto dividido no tiene bloqueo: no se puede saber si otro programa tiene uno abierto
 allí; ciérrelo allí primero.
 
+*Clonar repositorio git…* en *Archivo › Abrir proyecto* (solo escritorio) trae el proyecto de un repositorio a este equipo: indique su
+dirección, la carpeta a la que va y, si quiere, otro nombre para la carpeta nueva. La dirección empieza por `https://` o `ssh://`, o
+es de la forma `user@server:path`; una con contraseña se rechaza, pues git inicia sesión como en el resto del equipo. Nunca se
+escribe en una carpeta que ya existe, y un clon que falla o que usted termina con *Cancelar* no deja nada. El proyecto del clon se
+abre, también uno en una subcarpeta; con varios, usted elige, y sin ninguno la carpeta se queda como está. No se ejecuta nada de lo
+que trae el repositorio, y los submódulos no se obtienen. Después el panel Git ofrece *Configurar el repositorio*, porque el
+controlador de fusión y los hooks son propios de cada equipo.
+
+*Pull request en GitHub* en el panel (o *Pull request* junto a *Git*) muestra el pull request abierto de la rama con sus
+comprobaciones y la lista de las páginas cambiadas, que escribe el workflow de GitHub del proyecto, con enlaces a GitHub. Si no hay
+ninguno, indique un título, un texto y la rama en la que fusionar, y *Crear el pull request* lo crea. Una rama que aún no está en
+GitHub, o a la que le faltan commits allí, necesita primero *Hacer push de la rama*: nada se envía por sí solo. Los
+commits que solo tiene GitHub necesitan primero un pull. En la rama
+predeterminada el panel pide una rama propia, y desde un fork el pull request va al repositorio del que se hizo el fork. Para ello se
+usa `gh`, el programa de línea de comandos de GitHub, con su propio inicio de sesión (`gh auth login`). Sin él, el panel hace push de
+la rama y abre la página de GitHub para el pull request. Con otro servidor que no sea github.com funciona todo menos el pull request.
+
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
 los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).

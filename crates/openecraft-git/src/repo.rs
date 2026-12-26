@@ -39,15 +39,21 @@ pub(crate) fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
         // The second is for git before 2.45.
         git.env("GIT_NO_LAZY_FETCH", "1").env("GIT_ALLOW_PROTOCOL", "");
     }
+    without_window(&mut git);
+    git.arg("-C").arg(dir).args(["-c", "core.fsmonitor=false"]).args(args);
+    git
+}
+
+/// No console window beside the editor.
+pub(crate) fn without_window(program: &mut std::process::Command) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        // No console window beside the editor.
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        git.creation_flags(CREATE_NO_WINDOW);
+        program.creation_flags(CREATE_NO_WINDOW);
     }
-    git.arg("-C").arg(dir).args(["-c", "core.fsmonitor=false"]).args(args);
-    git
+    #[cfg(not(windows))]
+    let _ = program;
 }
 
 /// Whether git is on this computer.
