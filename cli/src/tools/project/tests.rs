@@ -821,3 +821,35 @@ fn a_file_of_a_plm_system_is_imported_into_the_open_project_as_one_step() {
     assert!(refused(&mut s, "import_into", json!({ "path": path, "merger": "plm" })).contains("plm"));
     std::fs::remove_dir_all(dir).ok();
 }
+
+#[test]
+fn undo_with_rest_takes_back_what_another_user_did_not_change_since() {
+    let index = temp_dir("project-undo-rest").join("demo.oecp");
+    let path = index.to_str().unwrap();
+    let mut s = session();
+    s.replace(openecraft_core::sample::demo_project(), None);
+    s.save(Some(path)).unwrap();
+    let before = s.project().unwrap().pages[2].description.clone();
+    s.edit("describe", |p| {
+        p.pages[1].description = "Mine 1".into();
+        p.pages[2].description = "Mine 2".into();
+    })
+    .unwrap();
+    s.commit();
+    s.save(None).unwrap();
+    // A colleague's change arrives while the project is open (git pull); the next save takes it over.
+    let mut theirs = session();
+    theirs.open(path).unwrap();
+    theirs.edit("describe", |p| p.pages[1].description = "Theirs".into()).unwrap();
+    theirs.save(None).unwrap();
+    s.edit("name", |p| p.info.name = "Mine".into()).unwrap();
+    s.commit();
+    s.save(None).unwrap();
+    assert_eq!(run(&mut s, "undo", json!({})).unwrap()["undone"], true);
+    let refused = run(&mut s, "undo", json!({})).unwrap_err();
+    assert!(refused.contains("another program or user") && refused.contains("Undo the rest"), "{refused}");
+    assert_eq!(s.project().unwrap().pages[2].description, "Mine 2");
+    assert_eq!(run(&mut s, "undo", json!({ "rest": true })).unwrap()["undone"], true);
+    let pages = &s.project().unwrap().pages;
+    assert_eq!((pages[1].description.as_str(), &pages[2].description), ("Theirs", &before));
+}

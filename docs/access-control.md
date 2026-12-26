@@ -344,6 +344,48 @@ they follow from the rights on the project (who manages its access has all, who 
 editor, everybody else *Export*). Nor can it prevent what somebody makes of a project they may view: an export, a print
 or a copy comes from the copy on their computer.
 
+## Rights on a working section
+
+On the project server the scope `project/section` limits a grant to a working section of the project
+(`define_working_section`): the project takes wildcards, the name of the section does not. Such a grant gives the edit
+rights of its role, `edit_pages` and `edit_project`, on the objects of the section; every other right needs a grant on
+the project, `view` too. Users without a grant on a section keep the rights they had.
+
+```json
+"grants": [
+  { "subject": { "group": "corp:Contractors" }, "role": "viewer", "scope": "Plant 1" },
+  { "subject": { "group": "corp:Contractors" }, "role": "editor", "scope": "Plant 1/cabinet_a" }
+]
+```
+
+The name of the section is the one of `define_working_section` (`cabinet_a`), not the title the editor shows.
+
+The server compares every save with the stored project and judges each change by the objects it touches. All of them
+have to be in a section of the user's grants before and after the change; otherwise the whole save is refused with the
+reason, and nothing of it is stored.
+
+- **Pages:** a page belongs to the section with all it holds. Adding and deleting a page needs `edit_project`.
+- **Devices and cables:** a section of pages holds the devices whose main function is on them and the cables first drawn
+  on them. Their data needs `edit_project`. A device on no page is in no section.
+- **Across the border:** what is drawn on a page of the section may be moved and connected there, also the contact of a
+  device outside, but not added, deleted or renamed. On a page outside only the texts of the section's own devices and
+  cables may change, so that renaming a device reaches all its symbols.
+- **New objects** have to be in the section once they are there.
+- **Moves:** nothing that exists may come into the sections or leave them, whatever change does it.
+- **Data of the whole project** (parts, settings, forms, panel layout, the order of the pages) is refused. Only the
+  tag of a device of the section follows there when a user with both edit rights renames it, and the cable glands the
+  editor adds by itself for the cables of the section are taken. Taking such a gland away again is refused.
+- **The working sections themselves** cannot be changed by a user with a grant on one, not even with the right to edit
+  the whole project data: a wider filter would widen the grant.
+- A section that does not exist holds nothing, and one whose filter fails refuses the save.
+
+Administrators set these grants in the settings file or in *Administration › Access rights*. A grant on a section cannot
+deny, and its role needs one of the two edit rights: the page refuses other settings, and
+the server warns of them in its log when it starts with a file that has them. The editor marks the pages
+outside the section with 🔒 and shows them read only with the reason, before a save is refused
+([Project branches](features/revisions-and-review.md#project-branches)). Grants changed while the project is open show there
+once it is opened again.
+
 ## The settings file
 
 `access.json` in the project server's data directory, `<data>.access.json` next to the

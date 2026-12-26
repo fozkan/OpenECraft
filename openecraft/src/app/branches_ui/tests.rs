@@ -37,11 +37,11 @@ fn stored(manifest: &std::path::Path) -> Project {
 
 #[test]
 fn a_branch_is_shown_and_left_and_the_window_names_it() {
-    let (mut app, _, manifest) = app("switch");
+    let (mut app, ctx, manifest) = app("switch");
     let main = app.session.prj.pages[0].description.clone();
     let file = app.session.file_name.clone();
     app.session.create_branch("agent").unwrap();
-    app.switch_branch(Some("agent")).unwrap();
+    app.switch_branch(&ctx, Some("agent")).unwrap();
     assert_eq!(app.session.branch_name(), Some("agent"));
     assert_eq!(app.project_label(MAIN), "Plant (branch agent)");
     assert_eq!(app.origin(), crate::startup::Origin::Branch("agent"));
@@ -49,7 +49,7 @@ fn a_branch_is_shown_and_left_and_the_window_names_it() {
     assert!(app.cmd_tip(Cmd::Save).contains("agent"));
     describe(&mut app, "On the branch");
     assert_eq!(stored(&manifest).pages[0].description, main, "the project waits unchanged");
-    app.switch_branch(None).unwrap();
+    app.switch_branch(&ctx, None).unwrap();
     assert_eq!((app.session.prj.pages[0].description.clone(), app.session.file_name.clone()), (main, file));
     assert_eq!(app.project_label(MAIN), "Plant");
     assert!(matches!(app.origin(), crate::startup::Origin::File(_)));
@@ -59,7 +59,7 @@ fn a_branch_is_shown_and_left_and_the_window_names_it() {
 fn save_on_a_branch_warns_and_writes_no_file() {
     let (mut app, ctx, manifest) = app("save");
     app.session.create_branch("b").unwrap();
-    app.switch_branch(Some("b")).unwrap();
+    app.switch_branch(&ctx, Some("b")).unwrap();
     describe(&mut app, "Branch");
     let before = stored(&manifest);
     app.save(&ctx, false);
@@ -91,16 +91,16 @@ impl eframe::Storage for Memory {
 
 #[test]
 fn the_copy_for_the_next_start_is_the_projects_while_a_branch_is_shown() {
-    let (mut app, _, manifest) = app("autosave");
+    let (mut app, ctx, manifest) = app("autosave");
     app.session.create_branch("b").unwrap();
-    app.switch_branch(Some("b")).unwrap();
+    app.switch_branch(&ctx, Some("b")).unwrap();
     describe(&mut app, "Branch");
     let mut storage = Memory::default();
     let kept = ["project_packed", "project", "file_name"];
     kept.iter().for_each(|k| eframe::Storage::set_string(&mut storage, k, "kept".into()));
     eframe::App::save(&mut app, &mut storage);
     assert!(kept.iter().all(|k| storage.0[*k] == "kept"), "the copy of the project stays");
-    app.switch_branch(None).unwrap();
+    app.switch_branch(&ctx, None).unwrap();
     eframe::App::save(&mut app, &mut storage);
     assert_eq!(storage.0["file_name"], serde_json::to_string(&Some(manifest.display().to_string())).unwrap());
 }
@@ -109,7 +109,7 @@ fn the_copy_for_the_next_start_is_the_projects_while_a_branch_is_shown() {
 fn closing_goes_back_to_the_project() {
     let (mut app, ctx, manifest) = app("close");
     app.session.create_branch("b").unwrap();
-    app.switch_branch(Some("b")).unwrap();
+    app.switch_branch(&ctx, Some("b")).unwrap();
     describe(&mut app, "Branch");
     app.perform(&ctx, Replace::Close { restart: false });
     assert_eq!((app.session.branch_name(), app.session.file_name.as_deref()), (None, Some(manifest.display().to_string().as_str())));
@@ -118,16 +118,16 @@ fn closing_goes_back_to_the_project() {
 
 #[test]
 fn a_branch_is_not_checked_in_as_the_project() {
-    let (mut app, _, _) = app("vault");
+    let (mut app, ctx, _) = app("vault");
     app.vault.origin = Some(crate::vault::Origin { folder: "1".into(), name: "Plant.oec".into() });
     app.vault.signed_in = true;
     assert!(app.cmd_enabled(Cmd::CheckInVault));
     app.session.create_branch("b").unwrap();
-    app.switch_branch(Some("b")).unwrap();
+    app.switch_branch(&ctx, Some("b")).unwrap();
     assert!(!app.cmd_enabled(Cmd::CheckInVault));
     assert!(app.check_in_project().unwrap_err().contains("go back to the project"));
     assert!(!app.vault.busy(), "nothing was sent");
     assert!(!app.cmd_tip(Cmd::Save).contains("Vault"), "Save does not check in");
-    app.switch_branch(None).unwrap();
+    app.switch_branch(&ctx, None).unwrap();
     assert!(app.cmd_enabled(Cmd::CheckInVault));
 }

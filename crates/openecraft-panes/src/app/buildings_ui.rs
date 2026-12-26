@@ -13,7 +13,7 @@
 use openecraft_core::panel::solar::PvMountingExt;
 use openecraft_core::panel::EnclosureExt;
 use super::{edit_copy, plugins_ui};
-use crate::panel_ui::SiteTool;
+use crate::panel_ui::{PanelUi, SiteTool};
 use crate::session::Session;
 use egui::RichText;
 use openecraft_api::Plugins;
@@ -2049,4 +2049,66 @@ pub fn material_rows(ui: &mut egui::Ui, id_source: impl std::hash::Hash + std::f
             ui.end_row();
         }
     });
+}
+
+/// Runs the clicks of a properties window, each one undo step; an error is shown in
+/// the layout's status. Gives what the steps that went through did.
+pub fn properties_steps(session: &mut Session, plugins: &Plugins, panel_ui: &mut PanelUi, steps: Vec<Step>) -> Vec<(&'static str, Done)> {
+    let mut done = Vec::new();
+    for step in steps {
+        let command = step.command();
+        match buildings_step(session, plugins, step) {
+            Ok(d) => done.push((command, d)),
+            Err(e) => panel_ui.status = e,
+        }
+    }
+    done
+}
+
+/// The roof picked in the 3D view in the layout properties: its settings, its roof
+/// windows and PV arrays; a new roof window or PV array goes where it was clicked
+/// and the new array is selected. False when no roof is picked.
+pub fn roof_properties(session: &mut Session, plugins: &Plugins, panel_ui: &mut PanelUi, ui: &mut egui::Ui) -> bool {
+    let Some(t) = panel_ui.selected_roof else { return false };
+    let prj = &session.prj;
+    let Some(k) = prj.layout.buildings.get(t.building).and_then(|b| b.roofs.iter().position(|r| r.id == t.roof)) else {
+        panel_ui.selected_roof = None;
+        return false;
+    };
+    let bi = t.building;
+    let view = PvView::of(prj);
+    let b = &prj.layout.buildings[bi];
+    let roof_title = tr_fmt!("Roof {} of building {}", b.roofs[k].name, b.name);
+    let clicked_info = tr_fmt!("Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.", format!("{:.0}", t.at[0]), format!("{:.0}", t.at[1]));
+    let roof = RoofAt { building: At::new(bi, b.id), roof: At::new(k, b.roofs[k].id) };
+    let was = b.roofs[k].clone();
+    let mut r = was.clone();
+    let on = buildings_on(plugins);
+    let asks = ui_kit::card(ui, |ui| {
+        ui_kit::card_header(ui, &roof_title);
+        ui.weak(&clicked_info);
+        if !on {
+            ui.weak(plugin_off());
+        }
+        ui.add_enabled_ui(on, |ui| ui.push_id("roofprops", |ui| roof_editor(ui, &mut r, k, &view, true)).inner).inner
+    });
+    checked_if_changed(&mut r, &was, roofs::checked_roof);
+    // Without input nothing was typed or dragged.
+    if ui.input(|i| !i.events.is_empty()) {
+        if let Err(e) = open_edit(session, |l| {
+            if let Some(x) = l.buildings.get_mut(bi).and_then(|b| b.roofs.get_mut(k)) {
+                *x = r;
+            }
+        }) {
+            panel_ui.status = e;
+        }
+    }
+    for (command, done) in properties_steps(session, plugins, panel_ui, asks.steps(roof, Some(t.at))) {
+        match command {
+            "add_pv_array" => panel_ui.selected_array = done.added,
+            "remove_roof" => panel_ui.selected_roof = None,
+            _ => {}
+        }
+    }
+    true
 }

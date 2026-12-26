@@ -183,7 +183,7 @@ fn tools_float_until_the_user_docks_them() {
 
 #[test]
 fn every_floating_tool_has_a_window_size() {
-    for t in ToolPane::ALL.into_iter().filter(|t| t.floats()) {
+    for t in ToolPane::ALL.iter().copied().filter(|t| t.floats()) {
         let [w, h] = t.window_size();
         assert!(w >= 400.0 && h >= 300.0, "{t:?}");
     }

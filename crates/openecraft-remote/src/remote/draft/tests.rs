@@ -151,7 +151,7 @@ fn a_failed_load_or_save_stays_in_the_dialog() {
 fn opened(name: &str) -> Box<Opened> {
     let mut snapshot = Snapshot { revision: 1, ..Default::default() };
     snapshot.project.info.name = name.into();
-    Box::new(Opened { session: Session { user: "ben".into(), session: "s1".into() }, first_id: 100, snapshot, rights: vec![ProjectRight::View, ProjectRight::ManageAccess] })
+    Box::new(Opened { session: Session { user: "ben".into(), session: "s1".into() }, first_id: 100, snapshot, rights: vec![ProjectRight::View, ProjectRight::ManageAccess], ..Default::default() })
 }
 
 #[test]

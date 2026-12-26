@@ -12,6 +12,7 @@ crates/openecraft-api/src/builtin/plc.rs 1
 crates/openecraft-api/src/builtin/plugs.rs 2
 crates/openecraft-api/src/builtin/properties.rs 1
 crates/openecraft-api/src/builtin/terminals.rs 1
+crates/openecraft-core/src/collab/section_rights.rs 1
 crates/openecraft-core/src/cross_select.rs 1
 crates/openecraft-core/src/inspection.rs 1
 crates/openecraft-core/src/pinout.rs 2
@@ -48,10 +49,10 @@ crates/openecraft-model/src/symlib.rs 1
 crates/openecraft-model/src/symlib/ema.rs 3
 crates/openecraft-model/src/text.rs 2
 crates/openecraft-model/src/translation.rs 2
+crates/openecraft-panes/src/app/engineering.rs 3
 crates/openecraft-panes/src/app/plugs_ui.rs 2
 crates/openecraft-panes/src/app/properties_panel/steps.rs 9
 crates/openecraft-panes/src/app/symbol_editor.rs 1
 crates/openecraft-view/src/places.rs 4
-openecraft/src/app/engineering.rs 3
 openecraft/src/app/properties_panel.rs 4
 openecraft/src/app/templates_ui.rs 3

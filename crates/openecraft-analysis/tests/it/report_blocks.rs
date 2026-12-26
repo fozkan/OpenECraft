@@ -476,3 +476,50 @@ fn the_pages_of_a_block_stay_together_in_one_section() {
     let back = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(back.report_blocks, prj.report_blocks);
 }
+
+/// After an edit of the layout the editor holds an analysis whose cables are not routed yet: what is kept of a report
+/// is that of the complete routing.
+#[test]
+fn a_report_is_not_kept_from_an_interim_routing() {
+    let mut prj = demo_project();
+    prj.forms.schemes.push(ReportScheme { name: "Short".into(), kind: ReportKind::RoutingList.into(), form: ReportForm { rows: 3, ..Default::default() } });
+    prj.report_blocks.push(ReportBlock { per_group: false, scheme: "Short".into(), ..block("Routes", ReportKind::RoutingList) });
+    generate_all(&mut prj).unwrap();
+    let mut cache = openecraft_core::analysis::QueryDb::default();
+    let full = cache.analyse(&prj);
+    prj.layout.enclosures[0].items.iter_mut().find(|i| i.tag == "-K1").unwrap().x += 25.0;
+    let mut interim = cache.analyse_kept(&prj, &full.routing);
+    interim.set_reports(builtin_reports(&prj));
+    let done = openecraft_analysis::checked_analysis(&prj);
+    let rows = |prj: &Project, an: &openecraft_core::analysis::Analysis| block_pages_of(prj, "Routes").into_iter().map(|i| page_table(prj, an, i).unwrap().rows).collect::<Vec<_>>();
+    let wanted = rows(&prj, &done);
+    assert!(interim.routes_pending && wanted.len() > 1 && rows(&prj, &interim) != wanted);
+
+    // Generated, alone or by its level: all its pages stay and it is up to date once the routing is there.
+    for level in [false, true] {
+        let mut made = prj.clone();
+        if level {
+            generate_at(&mut made, &interim, &BlockLevel::default()).unwrap();
+        } else {
+            generate(&mut made, &interim, 0).unwrap();
+        }
+        assert_eq!(rows(&made, &done), wanted);
+        assert_eq!(out_of_date_blocks(&made, || openecraft_analysis::checked_analysis(&made)), [Some(false)]);
+    }
+    let mut frozen = prj.clone();
+    set_frozen(&mut frozen, &interim, 0, true).unwrap();
+    assert_eq!(rows(&frozen, &interim), wanted);
+    // A block that follows the project lost pages to the interim routing: it is frozen with all of them.
+    prj.report_blocks[0].auto = true;
+    assert_eq!(follow(&mut prj, &interim), 1);
+    assert!(block_pages_of(&prj, "Routes").len() < wanted.len());
+    set_frozen(&mut prj, &interim, 0, true).unwrap();
+    assert_eq!(rows(&prj, &interim), wanted);
+    // Output into another project.
+    let mut target = Project::default();
+    let mut live = frozen.clone();
+    set_frozen(&mut live, &done, 0, false).unwrap();
+    output_to_project(&live, &interim, &block_pages_of(&live, "Routes"), &mut target).unwrap();
+    let output: Vec<_> = target.pages.iter().filter_map(|p| p.report.as_ref()?.frozen.as_ref()).map(|f| f.rows.clone()).collect();
+    assert_eq!(output, wanted);
+}

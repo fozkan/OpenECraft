@@ -206,12 +206,22 @@ pub struct Original<'a> {
     pub archive: Option<&'a [u8]>,
 }
 
+/// A copy written.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Written {
+    /// Where the copy went.
+    pub path: PathBuf,
+    /// The links beside the project of a folder that did not come along
+    /// ([`crate::store::layout::left_out_text`]).
+    pub left_out: Vec<String>,
+}
+
 /// Copies the project of the file, folder or archive `src` with `scope` into the folder
 /// `to`, stored as the original is ([`write_copy`]). The project is only read: a session
 /// of the process that has it open keeps the files it read ([`projects::peek_path`]). An
 /// archive is read once. `reports` gives the reports of the project read (its own
 /// report definitions among them).
-pub fn copy_into(src: &Path, to: &Path, scope: Scope, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &dyn Fn(&Project) -> Vec<archive::Report>) -> Result<PathBuf, String> {
+pub fn copy_into(src: &Path, to: &Path, scope: Scope, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &dyn Fn(&Project) -> Vec<archive::Report>) -> Result<Written, String> {
     if is_archive_file(src) {
         let bytes = std::fs::read(src).map_err(|e| tr_fmt!("Cannot read {}: {}", src.display(), openecraft_i18n::io_error(&e)))?;
         let (prj, _) = archive::read_project(&bytes)?;
@@ -249,8 +259,8 @@ pub fn archive_of(bytes: &[u8], scope: Scope, archive: &archive::ArchiveOptions)
 /// stored as the original is ([`target`]). `name` renames the copy and its file (a
 /// project extension it ends in is left out; checked with [`projects::check_name`]);
 /// without one it keeps the name of the project and the file name of the original.
-/// Nothing is written over ([`write_at`]). Returns where the copy went.
-pub fn write_copy(mut copy: Project, original: &Original, scope: Scope, to: &Path, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &[archive::Report]) -> Result<PathBuf, String> {
+/// Nothing is written over ([`write_at`]).
+pub fn write_copy(mut copy: Project, original: &Original, scope: Scope, to: &Path, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &[archive::Report]) -> Result<Written, String> {
     let base = match name {
         Some(name) => {
             let name = projects::without_ext(name.trim()).trim_end();
@@ -271,8 +281,8 @@ pub fn write_copy(mut copy: Project, original: &Original, scope: Scope, to: &Pat
 /// gets a folder of its own. The copy of a project folder keeps the files beside the
 /// project (`models/`, `library/`; `history/` for the entire project), that of a folder
 /// archive too, and the copy of an archive says so ([`archive_of`]). Nothing is written
-/// over ([`projects::check_free`]). Returns where the copy went.
-pub fn write_at(copy: &Project, original: Option<&Original>, scope: Scope, path: &Path, archive: &archive::ArchiveOptions, reports: &[archive::Report]) -> Result<PathBuf, String> {
+/// over ([`projects::check_free`]).
+pub fn write_at(copy: &Project, original: Option<&Original>, scope: Scope, path: &Path, archive: &archive::ArchiveOptions, reports: &[archive::Report]) -> Result<Written, String> {
     use crate::store::layout;
     let path = layout::place_new(path);
     projects::check_free(&path)?;
@@ -288,15 +298,16 @@ pub fn write_at(copy: &Project, original: Option<&Original>, scope: Scope, path:
     if let Some(bytes) = folder_archive {
         let bytes = bytes?;
         std::fs::write(&path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
-        return Ok(path);
+        return Ok(Written { path, left_out: Vec::new() });
     }
     projects::write_new(&path, copy, &opts, &reports)?;
     // A project never saved has no folder yet.
     let from_folder = original.map(|o| o.path).filter(|p| layout::is_manifest(p) && p.is_file());
-    if let (Some(from), true) = (from_folder, layout::is_manifest(&path)) {
-        layout::copy_beside_project(from, &path, history)?;
-    }
-    Ok(path)
+    let left_out = match from_folder {
+        Some(from) if layout::is_manifest(&path) => layout::copy_beside_project(from, &path, history)?,
+        _ => Vec::new(),
+    };
+    Ok(Written { path, left_out })
 }
 
 #[cfg(test)]

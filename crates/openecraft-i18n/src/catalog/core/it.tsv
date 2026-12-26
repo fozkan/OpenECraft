@@ -55,6 +55,7 @@ A region has at most {} corners	Una regione ha al massimo {} vertici
 A region needs at least 3 corners	Una regione richiede almeno 3 vertici
 A room goes before or after another room	Un locale va prima o dopo un altro locale
 A room needs at least four walls	Un locale richiede almeno quattro pareti
+A save of the project was stopped: open the project once, which finishes it	Un salvataggio del progetto è stato interrotto: aprire il progetto una volta per completarlo
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Un salvataggio di questo progetto è stato interrotto prima di essere completato. Apri il progetto una volta nel programma desktop, che completa il salvataggio, poi riaprilo qui.
 A section number consists of letters and digits and does not start with 0	Un numero di sezione è composto da lettere e cifre e non inizia con 0
 A section number must not be empty or contain a dot	Un numero di sezione non può essere vuoto né contenere un punto
@@ -669,7 +670,6 @@ Energy meter 3-phase, transformer-operated	Contatore di energia trifase, inserzi
 Energy meter, transformer-operated	Contatore di energia, inserzione indiretta
 Engineered	Progettato
 Engineering unit	Unità fisica
-Entire project	Progetto intero
 Entire project without reports	Progetto intero senza report
 Entries in the list of recent projects	Voci nell'elenco dei progetti recenti
 Environment	Ambiente
@@ -1069,6 +1069,7 @@ Leakage line	Linea di drenaggio
 Least height of the texts on the pages	Altezza più piccola dei testi sulle pagine
 Left door leaf	Anta sinistra della porta
 Left door leaf (front view)	Anta sinistra della porta (vista frontale)
+Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Tralasciati, perché sono collegamenti a una cartella, a nulla o a un file che non appartiene al progetto: {}
 Left side panel	Parete laterale sinistra
 Legend plate text	Testo della targhetta
 Length (m)	Lunghezza (m)
@@ -1360,6 +1361,7 @@ Not a PDF file	Non è un file PDF
 Not a SolidCraft design (.sc)	Non è un progetto SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Non è un file di richieste di modifica: manca la colonna \"Number\"
 Not a change request file: {}	Non è un file di richieste di modifica: {}
+Not a git revision: {}	Non è una revisione git: {}
 Not a number: {}	Non è un numero: {}
 Not a packed project	Non è un progetto compresso
 Not a project database: {}	Non è un database di progetti: {}
@@ -1378,7 +1380,9 @@ Not connected	Non collegato
 Not in the single-line diagram	Non nello schema unifilare
 Not of the form the reader takes: {}	Non ha la forma che il lettore accetta: {}
 Not reached	Non raggiunto
+Not redone: another program or user changed {} since the undo	Non ripristinato: un altro programma o utente ha modificato {} dopo l'annullamento
 Not redone: {} changed {} since the undo	Non ripristinato: {} ha modificato {} dopo l'annullamento
+Not undone: another program or user changed {} since this step	Non annullato: un altro programma o utente ha modificato {} dopo questo passo
 Not undone: the project no longer holds what this step left	Non annullato: il progetto non contiene più ciò che questo passo ha lasciato
 Not undone: {} changed {} since this step	Non annullato: {} ha modificato {} dopo questo passo
 Nothing required	Nulla di richiesto
@@ -2790,6 +2794,7 @@ yellow	giallo
 {} is a further placement with data of its own that is not shown	{} è un ulteriore posizionamento con dati propri che non vengono mostrati
 {} is a further placement: its data is changed at its function	{} è un ulteriore posizionamento: i suoi dati si modificano nella sua funzione
 {} is a further placement: its device tag is changed at its function	{} è un ulteriore posizionamento: la sua sigla dispositivo si modifica nella sua funzione
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} è un collegamento che porta fuori dalla cartella del progetto, a {}. Non viene seguito: ciò che si trova lì finirebbe negli archivi, nelle copie e nelle esportazioni del progetto. Mettere il file o la cartella stessa al posto del collegamento; per tenere il progetto su un'altra unità, spostarvi l'intera cartella del progetto e creare un collegamento ad essa.
 {} is a name the file system keeps for a device	{} è un nome che il file system riserva a un dispositivo
 {} is a setting of the user: only the settings file of the user holds it	{} è un'impostazione dell'utente: solo il file di impostazioni dell'utente la contiene
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} è un'impostazione di questo computer: impostala nella finestra delle impostazioni o con set_setting_level

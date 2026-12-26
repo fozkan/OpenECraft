@@ -180,7 +180,6 @@ No project server chosen: name it with --project-server or OPENECRAFT_PROJECT_SE
 No role {} defined	{} rolü tanımlanmamış
 No simulation is running: simulation_step starts one	Çalışan simülasyon yok: simulation_step bir tane başlatır
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Şablon klasörü yok: --templates <klasör> verin veya OPENECRAFT_TEMPLATES ayarlayın
-Not a git revision: {}	Bir git revizyonu değil: {}
 Not a valid catalog: {}	Geçerli bir katalog değil: {}
 Not a valid part: {}	Geçerli bir parça değil: {}
 Not connected to a vault: use vault_connect first	Bir kasaya bağlı değil: önce vault_connect kullanın

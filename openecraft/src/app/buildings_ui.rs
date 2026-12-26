@@ -1,40 +1,9 @@
 use super::App;
 use egui::RichText;
-use openecraft_core::panel::{self, earthing, roofs, solar};
-use openecraft_ui::ui_kit;
+use openecraft_core::panel::{self, earthing, solar};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 pub(crate) use openecraft_panes::app::buildings_ui::*;
-
-impl App {
-    pub(super) fn buildings_pane(&mut self, ui: &mut egui::Ui) {
-        let folder = self.ref_folder();
-        let out = buildings_pane(&mut self.session, &self.plugins, &mut self.buildings_ui, ui, folder.as_deref());
-        if let Some(a) = out.ref_action {
-            self.ref_drawing_action(ui.ctx(), a);
-        }
-        if let Some(tool) = out.site_tool {
-            self.panel_ui.choose_site_tool(tool);
-        }
-        if let Some(level) = out.open_plan {
-            self.io.open(ui.ctx(), crate::io::Purpose::FloorPlan(level));
-        }
-    }
-
-    /// Runs the clicks of a properties window, each one undo step; an error is shown in
-    /// the layout's status. Gives what the steps that went through did.
-    fn properties_steps(&mut self, steps: Vec<Step>) -> Vec<(&'static str, Done)> {
-        let mut done = Vec::new();
-        for step in steps {
-            let command = step.command();
-            match buildings_step(&mut self.session, &self.plugins, step) {
-                Ok(d) => done.push((command, d)),
-                Err(e) => self.panel_ui.status = e,
-            }
-        }
-        done
-    }
-}
 
 impl App {
     /// The properties of the PV array selected in the 3D view or the site plan in a
@@ -83,57 +52,9 @@ impl App {
             }
         }
         asks.add_string |= add_listed;
-        if self.properties_steps(asks.steps(array_at)).iter().any(|(c, _)| *c == "remove_pv_array") || !open {
+        if properties_steps(&mut self.session, &self.plugins, &mut self.panel_ui, asks.steps(array_at)).iter().any(|(c, _)| *c == "remove_pv_array") || !open {
             self.panel_ui.selected_array = None;
         }
-    }
-
-    /// The roof picked in the 3D view in the layout properties: its settings, its roof
-    /// windows and PV arrays; a new roof window or PV array goes where it was clicked
-    /// and the new array is selected. False when no roof is picked.
-    pub(super) fn roof_properties(&mut self, ui: &mut egui::Ui) -> bool {
-        let Some(t) = self.panel_ui.selected_roof else { return false };
-        let prj = &self.session.prj;
-        let Some(k) = prj.layout.buildings.get(t.building).and_then(|b| b.roofs.iter().position(|r| r.id == t.roof)) else {
-            self.panel_ui.selected_roof = None;
-            return false;
-        };
-        let bi = t.building;
-        let view = PvView::of(prj);
-        let b = &prj.layout.buildings[bi];
-        let roof_title = tr_fmt!("Roof {} of building {}", b.roofs[k].name, b.name);
-        let clicked_info = tr_fmt!("Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.", format!("{:.0}", t.at[0]), format!("{:.0}", t.at[1]));
-        let roof = RoofAt { building: At::new(bi, b.id), roof: At::new(k, b.roofs[k].id) };
-        let was = b.roofs[k].clone();
-        let mut r = was.clone();
-        let on = buildings_on(&self.plugins);
-        let asks = ui_kit::card(ui, |ui| {
-            ui_kit::card_header(ui, &roof_title);
-            ui.weak(&clicked_info);
-            if !on {
-                ui.weak(plugin_off());
-            }
-            ui.add_enabled_ui(on, |ui| ui.push_id("roofprops", |ui| roof_editor(ui, &mut r, k, &view, true)).inner).inner
-        });
-        checked_if_changed(&mut r, &was, roofs::checked_roof);
-        // Without input nothing was typed or dragged.
-        if ui.input(|i| !i.events.is_empty()) {
-            if let Err(e) = open_edit(&mut self.session, |l| {
-                if let Some(x) = l.buildings.get_mut(bi).and_then(|b| b.roofs.get_mut(k)) {
-                    *x = r;
-                }
-            }) {
-                self.panel_ui.status = e;
-            }
-        }
-        for (command, done) in self.properties_steps(asks.steps(roof, Some(t.at))) {
-            match command {
-                "add_pv_array" => self.panel_ui.selected_array = done.added,
-                "remove_roof" => self.panel_ui.selected_roof = None,
-                _ => {}
-            }
-        }
-        true
     }
 }
 
@@ -394,7 +315,7 @@ impl App {
                 self.panel_ui.status = e;
             }
         }
-        if !self.properties_steps(remove.into_iter().collect()).is_empty() || !open {
+        if !properties_steps(&mut self.session, &self.plugins, &mut self.panel_ui, remove.into_iter().collect()).is_empty() || !open {
             self.panel_ui.selected_earthing = None;
         }
     }

@@ -119,6 +119,17 @@ pages); a locked or protected page refuses it. Each is one undo step. The *Repor
 blocks* pane shows the same tree, a block with the number of its pages and of its frozen
 ones, and each level has buttons to generate its blocks again and to delete them.
 
+**Out of date and frozen**: a report block keeps a hash of the report its pages were
+generated from. When the report has changed since, the block is shown as *Out of date* in
+the pane and `out_of_date` in `list_report_blocks` and `list_report_tree`, until it is
+generated again (`null`: its report is not available). Generating is one undo step: pages
+that still fit keep their identity, name and place, others are added or removed, and a
+report that has not changed gives no step. The pages draw the rows as they are now also
+while the block is out of date; the page breaks are the old ones. *Frozen*
+(`set_report_block name= frozen=true`) keeps the pages of a block as they are now: they no
+longer change with the project and no command generates them again, until the block is
+unfrozen. A block that follows the project is only out of date when its pages cannot follow.
+
 ## Forms
 
 Title blocks are lists of lines, rectangles, texts with placeholders
@@ -221,6 +232,23 @@ one undo step, to change it with `define_view`. The choice is kept for the user,
 does not exist, the pane shows its built-in one. A pane takes the filter, the order, the groups and the first input
 (its filter box) from the view; `leaf` titles the lines of the Devices and Pages panes, the lines of the others and
 the columns of the Messages pane stay as they are.
+**Working sections**: a named part of the project as a saved filter. `define_working_section` stores one with a
+`name` (snake_case), a `title`, what it selects (`objects`: `page`, `device` or `cable`) and a `filter` in the format
+language (`page.location = "+CAB1"`; empty: all of them), and changes the values given of one that exists;
+`delete_working_section` deletes one. It holds no list of members: the filter is evaluated whenever the section is
+used. `list_working_sections` lists them with the number of their objects, their pages and the sections they overlap.
+In the editor *Project data › Reports › Working sections* shows them with the number of their objects and their overlaps, and makes, changes and
+deletes one, each as one undo step: *Preview* lists the objects the filter selects, or says why it fails.
+The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio) take one as `working_section`, on the command line, over MCP, in an export
+profile and in the window of *File › Export*: they write the pages of the section, or those its devices or cables are
+drawn on. A section chosen in that window empties the page of a DXF or DWG drawing; a page entered after it is written only if
+the section holds it. The `report` tool takes one too, and the *Reports* window for its CSV and Excel files: the report keeps the
+rows about a page, device or cable of the section, without its total rows; the connection list keeps the connections
+with either end in it, those of its cables for a section of cables. The bill of materials and the cable
+totals add up the devices and cables of the section alone, without the material of the panel layout, the field, the
+harnesses and the marking. A report whose rows are not each about one such object (the potential overview, the hose list)
+is refused. Working sections are not
+the numbered sections of the pages.
 **Graphical forms**: a report form of the terminal, cable or plug diagram or the PLC
 assignment can switch to its graphical form – the strip drawn with a box per terminal (levels marked), end
 brackets and end plates, jumper bridges and the external and internal targets with

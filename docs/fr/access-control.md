@@ -379,6 +379,53 @@ tous, qui modifie les pages ou les données a ceux d'un éditeur, tous les autre
 empêcher ce que quelqu'un fait d'un projet qu'il peut voir : un export, une impression ou une copie vient de la copie
 sur son ordinateur.
 
+## Droits sur une section de travail
+
+Sur le serveur de projets, la portée `project/section` limite une attribution à une section de travail du projet
+(`define_working_section`) : le projet accepte les caractères génériques, le nom de la section non. Une telle attribution
+donne les droits de modification de son rôle, `edit_pages` et `edit_project`, sur les objets de la section ; tout autre
+droit demande une attribution sur le projet, `view` aussi. Les utilisateurs sans attribution sur une section gardent les
+droits qu'ils avaient.
+
+```json
+"grants": [
+  { "subject": { "group": "corp:Contractors" }, "role": "viewer", "scope": "Plant 1" },
+  { "subject": { "group": "corp:Contractors" }, "role": "editor", "scope": "Plant 1/cabinet_a" }
+]
+```
+
+Le nom de la section est celui de `define_working_section` (`cabinet_a`), pas le titre que montre l'éditeur.
+
+Le serveur compare chaque enregistrement au projet stocké et juge chaque modification d'après les objets qu'elle touche.
+Tous doivent être dans une section des attributions de l'utilisateur avant et après la modification ; sinon
+l'enregistrement entier est refusé avec la raison, et rien n'en est stocké.
+
+- **Pages :** une page appartient à la section avec tout ce qu'elle contient. Ajouter ou supprimer une page demande
+  `edit_project`.
+- **Appareils et câbles :** une section de pages contient les appareils dont la fonction principale s'y trouve et les câbles
+  qui y sont dessinés en premier. Leurs données demandent `edit_project`. Un appareil qui n'est sur aucune page n'est dans
+  aucune section.
+- **À travers la limite :** ce qui est dessiné sur une page de la section peut y être déplacé et raccordé, même le contact
+  d'un appareil extérieur, mais ni ajouté, ni supprimé, ni renommé. Sur une page extérieure, seuls les textes des
+  appareils et câbles de la section peuvent changer, pour que renommer un appareil atteigne tous ses symboles.
+- **Les nouveaux objets** doivent être dans la section dès qu'ils existent.
+- **Déplacements :** rien d'existant ne peut entrer dans les sections ni en sortir, quelle que soit la modification.
+- **Les données du projet entier** (articles, paramètres, formulaires, implantation de l'armoire, ordre des pages) sont
+  refusées. Seul le repère d'un appareil de la section y suit quand un utilisateur qui a les deux droits de modification le
+  renomme, et les presse-étoupes que l'éditeur ajoute lui-même pour les câbles de la section sont acceptés. Retirer un tel
+  presse-étoupe est refusé.
+- **Les sections de travail elles-mêmes** ne peuvent pas être modifiées par un utilisateur qui a une attribution sur l'une
+  d'elles, même avec le droit de modifier les données du projet entier : un filtre plus large élargirait l'attribution.
+- Une section qui n'existe pas ne contient rien, et une section dont le filtre échoue refuse l'enregistrement.
+
+Les administrateurs définissent ces attributions dans le fichier de paramètres ou dans *Administration › Droits
+d'accès*. Une attribution sur une section ne peut pas refuser, et son rôle doit avoir l'un des deux droits de
+modification : la page refuse les autres réglages, et le serveur les signale dans son journal lorsqu'il démarre avec un
+fichier qui en contient. L'éditeur marque par 🔒 les pages hors de la section et les affiche en lecture seule
+avec la raison, avant qu'un enregistrement ne soit refusé
+([Branches du projet](features/revisions-and-review.md#branches-du-projet)). Les attributions modifiées pendant que le projet
+est ouvert s'y voient une fois le projet rouvert.
+
 ## Le fichier de paramètres
 
 `access.json` dans le répertoire de données du serveur de projets, `<data>.access.json` à

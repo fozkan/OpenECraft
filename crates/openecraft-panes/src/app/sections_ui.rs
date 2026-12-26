@@ -1,8 +1,11 @@
 //! Page sections in the editor: the section tree of the Pages navigator (pages and
 //! sections are dragged within it, `page_dnd`) and the section properties window.
 
+use super::navigator::{PageAction, PageTree, PageView};
+use super::page_dnd::{Dragged, Probe};
 use super::*;
 use openecraft_core::{engine, ops, sections};
+use openecraft_view::TreeNode;
 
 /// What the section tree or the section properties ask for.
 #[derive(Clone, Debug, PartialEq)]
@@ -120,4 +123,48 @@ pub fn open_section_description(session: &mut Session, id: u64, text: String) ->
     // Made from the project's own field: the op fits.
     let op = engine::TypedOp::set_field(engine::FieldValue::sections(session.prj.sections.clone()), engine::FieldValue::sections(after));
     session.apply_ops(vec![engine::Op::Typed(op)]).map_err(|e| e.to_string())
+}
+
+impl PageTree<'_> {
+    /// A section of the view of the pages with its pages and subsections; it is dragged to move it.
+    pub(super) fn section_node(&self, ui: &mut egui::Ui, view: &PageView, g: &TreeNode, probe: &mut Probe) -> PageAction {
+        let prj = self.prj;
+        let id: u64 = g.id().parse().unwrap_or_default();
+        let title = RichText::new(&g.title);
+        let title = if probe.dragged == Some(Dragged::Section(id)) { title.weak() } else { title.strong() };
+        let header = egui::CollapsingHeader::new(title).id_salt(("section", id)).default_open(true).show(ui, |ui| self.page_node(ui, view, g, probe));
+        let mut action = header.body_returned.unwrap_or(PageAction::None);
+        let mut r = header.header_response.clone();
+        if probe.enabled {
+            r = r.interact(egui::Sense::drag());
+            r.dnd_set_drag_payload(Dragged::Section(id));
+        }
+        let bottom = header.body_response.as_ref().map_or(r.rect.bottom(), |b| b.rect.bottom());
+        probe.section(prj, &header.header_response, bottom, id);
+        let siblings = sections::get(prj, id).map(|s| sections::children(prj, s.parent)).unwrap_or_default();
+        let (first, last) = (siblings.first() == Some(&id), siblings.last() == Some(&id));
+        r.context_menu(|ui| {
+            let mut pick = |ui: &mut egui::Ui, enabled: bool, text: &str, a: SectionAction| {
+                if ui.add_enabled(enabled, egui::Button::new(text)).clicked() {
+                    action = std::mem::replace(&mut action, PageAction::None).or(PageAction::Section(a));
+                    ui.close();
+                }
+            };
+            pick(ui, true, tr("New page in this section"), SectionAction::NewPage(id));
+            pick(ui, true, tr("New subsection"), SectionAction::NewSubsection(id));
+            pick(ui, true, tr("Section properties…"), SectionAction::Properties(id));
+            ui.separator();
+            pick(ui, !first, tr("Move up"), SectionAction::Move(id, true));
+            pick(ui, !last, tr("Move down"), SectionAction::Move(id, false));
+            pick(ui, true, tr("Delete section"), SectionAction::Delete(id));
+        });
+        action
+    }
+}
+
+/// The sections a page can move to: (id, indented title); 0 is the top level.
+pub fn section_choices(prj: &Project) -> Vec<(u64, String)> {
+    let mut out = vec![(0, tr("(top level)").to_string())];
+    out.extend(sections::tree(prj).into_iter().map(|(id, depth)| (id, format!("{}{}", "    ".repeat(depth), sections::title(prj, id)))));
+    out
 }

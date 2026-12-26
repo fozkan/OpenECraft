@@ -48,6 +48,7 @@ pub mod project_windows_ui;
 pub mod files;
 pub mod find_ui;
 pub mod help_pane;
+pub mod layout_panes;
 pub mod insert_center_ui;
 pub mod navigator;
 pub mod plc_pane;
@@ -96,6 +97,7 @@ pub mod tables_ui;
 pub mod pages_ui;
 pub mod page_dnd;
 pub mod sections_ui;
+pub mod working_sections_ui;
 pub mod potentials_ui;
 pub mod connection_classes_ui;
 pub mod projects_ui;
@@ -108,7 +110,10 @@ pub mod typed_text;
 pub mod simulation_ui;
 pub mod singleline_ui;
 pub mod remote_ui;
+#[cfg(test)]
+mod testkit;
 pub mod branches_ui;
+pub mod git_ui;
 pub mod requests_ui;
 pub mod review_ui;
 pub mod revisions_ui;
@@ -195,12 +200,8 @@ pub struct ShellState {
     pub hide_switched_off: bool,
     /// The dark theme draws the sheets white, as on paper (`openecraft_canvas::env::dark_sheets`).
     pub white_sheets: bool,
-    /// The DXF drawing of a symbol keeps its pictures to itself, without files beside it.
-    pub symbol_pictures_inside: bool,
-    /// The exported drawing of a title block has the page frame and the list of placeholders on a locked layer.
-    pub title_block_guides: bool,
-    /// The exported drawing of a symbol or title block has the points of the grid on a locked layer.
-    pub drawing_grid: bool,
+    /// The choices of the last export of a symbol or title block as a drawing.
+    pub drawing_export: symbol_editor::DrawingExport,
     /// Cross-select mode: the schematic and the panel layout select the same.
     pub cross_select: bool,
     /// The functions of the selected device are drawn highlighted on every page (View ›
@@ -281,9 +282,7 @@ impl Default for ShellState {
             dynamic_input: true,
             hide_switched_off: false,
             white_sheets: true,
-            symbol_pictures_inside: false,
-            title_block_guides: true,
-            drawing_grid: false,
+            drawing_export: Default::default(),
             cross_select: false,
             highlight_device: true,
             double_click_other: false,

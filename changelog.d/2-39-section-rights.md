@@ -1,0 +1,1 @@
+- **Rights per working section:** a grant of the project server on `project/section` gives the edit rights of its role on the objects of that working section only. A save that touches an object outside it, moves one in or out, or changes data of the whole project or the sections themselves is refused with the reason (#1588).

@@ -16,6 +16,8 @@ pub struct BranchesUi {
     pub open: bool,
     /// The name of a new branch as typed.
     pub new_name: String,
+    /// The working section a new branch is limited to; none: the whole project.
+    pub new_section: Option<String>,
     /// The branch whose merge stopped on conflicts, with them and the sides chosen.
     pub conflicts: Option<(String, Vec<Conflict>, BTreeMap<String, Side>)>,
     /// The branch asked about before it is discarded.
@@ -83,11 +85,16 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
         None => {
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(&mut st.new_name).hint_text(tr("Name of the new branch")).desired_width(180.0));
+                section_box(session, st, ui);
                 let valid = openecraft_core::branch::valid_name(st.new_name.trim());
                 if ui.add_enabled(valid, egui::Button::new(tr("New branch"))).on_disabled_hover_text(tr("Letters, digits, - and _")).clicked() {
                     st.listed = None;
-                    match session.create_branch(st.new_name.trim()) {
-                        Ok(()) => st.new_name.clear(),
+                    let made = match &st.new_section {
+                        Some(section) => session.create_subproject(st.new_name.trim(), section),
+                        None => session.create_branch(st.new_name.trim()),
+                    };
+                    match made {
+                        Ok(()) => (st.new_name, st.new_section) = Default::default(),
                         Err(e) => out.errors.push(e),
                     }
                 }
@@ -124,10 +131,45 @@ pub fn branches_pane(session: &mut Session, st: &mut BranchesUi, ui: &mut egui::
             ui.end_row();
         }
     });
+    held(session, shown.is_none(), ui, &mut out);
     discard(session, st, ui, &mut out);
     again(session, st, ui, &mut out);
     conflicts(session, st, ui, &mut out);
     out
+}
+
+/// The working section a new branch is limited to, for a project that has some.
+fn section_box(session: &Session, st: &mut BranchesUi, ui: &mut egui::Ui) {
+    let sections = || openecraft_core::working_sections::all(&session.prj);
+    st.new_section = st.new_section.take().filter(|name| sections().any(|d| d.name == *name));
+    if sections().next().is_none() {
+        return;
+    }
+    let title = |d: &openecraft_core::forms::ViewDef| if d.title.is_empty() { d.name.clone() } else { d.title.to_string() };
+    let shown = sections().find(|d| Some(&d.name) == st.new_section.as_ref()).map_or_else(|| tr("Whole project").to_string(), title);
+    let list = egui::ComboBox::from_id_salt("branch_section").selected_text(shown).show_ui(ui, |ui| {
+        ui.selectable_value(&mut st.new_section, None, tr("Whole project"));
+        for d in sections() {
+            ui.selectable_value(&mut st.new_section, Some(d.name.clone()), title(d));
+        }
+    });
+    list.response.on_hover_text(tr("Working section the branch is limited to: it changes nothing else, and the project leaves the section as it is until the branch is merged or the section released"));
+}
+
+/// The working sections that branches hold, each with a button to give it back.
+fn held(session: &mut Session, on_project: bool, ui: &mut egui::Ui, out: &mut BranchesOut) {
+    let held: Vec<(String, String)> = session.prj.held_sections().map(|h| (h.section.clone(), h.branch.clone())).collect();
+    for (section, branch) in held {
+        ui.horizontal(|ui| {
+            ui.label(tr_fmt!("The branch {} holds the working section {}", branch, section));
+            let release = ui.add_enabled(on_project, egui::Button::new(tr("Release section")));
+            if release.on_hover_text(tr("Gives back a working section that a branch holds, without merging it: the project may change it again, the branch stays")).clicked() {
+                if let Err(e) = session.release_section(&branch) {
+                    out.errors.push(e);
+                }
+            }
+        });
+    }
 }
 
 /// Merges the branch, after a question when it was merged before.

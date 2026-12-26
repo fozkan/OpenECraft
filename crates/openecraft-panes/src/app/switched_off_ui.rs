@@ -2,13 +2,15 @@
 //! switched-off pages in the page list and the window that shows one of them. A switched-off page has no place
 //! among the pages of the project, so the page worked in never is one: a command cannot reach it.
 
+use super::navigator::{page_icon, PageAction};
 use crate::editor::Editor;
+use egui::RichText;
 use openecraft_core::analysis::{Analysis, QueryDb};
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::model::{Page, PageKind, Project};
 use openecraft_core::routing3d::Routing;
 use openecraft_core::structure;
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use std::collections::HashMap;
 
 #[derive(Default)]
@@ -76,6 +78,23 @@ impl PageRows {
     pub fn after(&self, i: usize) -> &[PageRow] {
         self.after.get(&i).map_or(&[], Vec::as_slice)
     }
+}
+
+/// The switched-off pages beside a page of the page list, faint (none to `hide` them); a click opens one.
+pub fn switched_off_rows(prj: &Project, hide: bool, rows: &[PageRow], ui: &mut egui::Ui) -> PageAction {
+    let mut action = PageAction::None;
+    for row in rows.iter().filter(|_| !hide) {
+        let text = RichText::new(format!("{}   {}", row.name, row.description)).weak().italics();
+        let r = ui.push_id(("switched_off", row.id), |ui| ui.add(egui::Button::selectable(false, (page_icon(row.kind), text)))).inner;
+        let r = match prj.switched_off_by(row.id) {
+            Some(o) => r.on_hover_text(tr_fmt!("Page {} belongs to option {}, which is switched off.", row.name, o.name)),
+            None => r,
+        };
+        if r.clicked() {
+            action = PageAction::SwitchedOff(row.id);
+        }
+    }
+    action
 }
 
 /// The analysis of the page `alone`, without searching the 3D routing: the page shows no routes, and the search would

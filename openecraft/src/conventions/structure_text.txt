@@ -12,6 +12,6 @@ crates/openecraft-model/src/identity.rs 1
 crates/openecraft-model/src/model.rs 1
 crates/openecraft-model/src/model/panel.rs 1
 crates/openecraft-model/src/structure/tag_fields.rs 6
+crates/openecraft-panes/src/app/field_ui.rs 3
 crates/openecraft-panes/src/app/harness_ui.rs 1
 crates/openecraft-panes/src/app/preplanning_ui.rs 1
-openecraft/src/app/field_ui.rs 3

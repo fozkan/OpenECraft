@@ -587,6 +587,53 @@ fn file_schemas_of_a_project_has_its_own_properties_and_editor_settings() {
     assert!(run(&mut s, "file_schemas", json!({})).is_err());
 }
 
+/// Roadmap 3.17b: `repair_project` shows what it would do, and with `apply` takes a damaged page from the daily backup.
+#[test]
+fn repair_project_takes_a_damaged_page_from_the_backup() {
+    let dir = demo_folder("files-repair");
+    let (path, page) = (dir.to_str().unwrap(), dir.join("pages").join("3.json"));
+    let mut s = session();
+    assert!(run(&mut s, "repair_project", json!({ "path": path })).unwrap_err().contains("nothing to repair"));
+    // The next save takes the backup.
+    run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
+    run(&mut s, "set_page", json!({ "page": "2", "function": "OTHER" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let good = std::fs::read(&page).unwrap();
+    std::fs::write(&page, &good[..good.len() / 2]).unwrap();
+
+    let mut s = session();
+    let out = run(&mut s, "repair_project", json!({ "path": path })).unwrap();
+    assert_eq!((&out["files"][0]["file"], &out["applied"]), (&json!("pages/3.json"), &json!(false)), "{out}");
+    assert_ne!(std::fs::read(&page).unwrap(), good, "only shown");
+    let out = run(&mut s, "repair_project", json!({ "path": path, "apply": true })).unwrap();
+    assert_eq!(std::fs::read(&page).unwrap(), good, "{out}");
+    let kept = PathBuf::from(out["kept"].as_str().unwrap());
+    assert_eq!(std::fs::read(kept.join("pages").join("3.json")).unwrap(), good[..good.len() / 2]);
+}
+
+/// A repair of the project the session has open reads it again: the next change keeps what another program wrote.
+#[test]
+fn repair_project_of_the_open_project_reads_it_again() {
+    let dir = demo_folder("files-repair-open");
+    let (page, other) = (dir.join("pages").join("3.json"), dir.join("pages").join("2.json"));
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": dir.join("demo.oecproj").to_str().unwrap() })).unwrap();
+    // The first save takes the backup.
+    run(&mut s, "set_page", json!({ "page": "2", "function": "OTHER" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let mut outside: Value = serde_json::from_slice(&std::fs::read(&other).unwrap()).unwrap();
+    outside["description"] = json!("Changed outside");
+    std::fs::write(&other, serde_json::to_vec(&outside).unwrap()).unwrap();
+    std::fs::write(&page, b"{").unwrap();
+
+    run(&mut s, "repair_project", json!({ "path": dir.to_str().unwrap(), "apply": true })).unwrap();
+    let name = outside["name"].as_str().unwrap();
+    run(&mut s, "set_page", json!({ "page": name, "name": "77" })).unwrap();
+    run(&mut s, "save_project", json!({})).unwrap();
+    let kept: Value = serde_json::from_slice(&std::fs::read(&other).unwrap()).unwrap();
+    assert_eq!((&kept["description"], &kept["name"]), (&json!("Changed outside"), &json!("77")), "{kept}");
+}
+
 #[test]
 fn every_file_of_the_demo_and_the_examples_matches_the_schema_of_its_kind() {
     let kinds = schema::values(sample_files().unwrap().iter().map(|(name, content)| (name.as_str(), content.as_slice())), &Project::default()).unwrap();

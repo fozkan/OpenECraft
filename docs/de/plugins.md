@@ -253,7 +253,10 @@ löscht; das Umbenennen einer Eigenschaft schreibt ihre Formate um, die sie lese
 `list_views` listet sie auf, und `run_view` zeigt eine Gruppe einer Ansicht: die Gruppen
 darunter, jede mit ihrem `path` und der Anzahl ihrer Objekte, und die Objekte direkt darin
 (ab `offset`, höchstens `limit`). Ein `path`, als `group` angegeben, zeigt diese Gruppe. Ein
-externes Plugin deklariert sie mit `views` in seiner Antwort auf `describe`.
+externes Plugin deklariert sie mit `views` in seiner Antwort auf `describe`. Eine Ansicht mit
+`working_section` ist ein Arbeitsabschnitt des Projekts (`openecraft_core::working_sections`):
+ein Exporter, der den Parameter `exporters::WORKING_SECTION` nimmt und seine Seiten von
+`exporters::selected_pages` holt, lässt sich auf einen beschränken.
 
 Ein **Gerätemodell** sagt der Simulation, was ein platziertes Symbol in der Schaltung
 ist: die Pfade zwischen seinen Anschlüssen (Kontakte, Verbraucher, Quellen) und was sein
@@ -304,8 +307,8 @@ my_plugin/
 
 Die Ordner, die Plugin-Ordner enthalten, werden in der Umgebungsvariable
 `OPENECRAFT_PLUGINS` (getrennt wie `PATH`) für den Editor und die Kommandozeile
-angegeben, oder mit `openecraft-cli --plugins <folder>`. Externe Plugins brauchen
-Prozesse und sind im Browser nicht verfügbar.
+angegeben, oder mit `openecraft-cli --plugins <folder>`. Plugins, die Programme sind, gibt es im Browser
+nicht, [WASM-Plugins](#wasm-plugins) schon.
 
 ### Installieren, aktualisieren und deinstallieren
 
@@ -861,7 +864,7 @@ Ein Plugin, das einen Eintrag ohne die nötige Fähigkeit beschreibt, wird nicht
 - **`reads` ist Pflicht** für jede Prüfung, jede Auswertung und jeden Auswertungsschritt (`layout`, `parts`, `pages`, `rest`): Das Plugin bekommt nur diese Teile des Projekts, und sein Ergebnis bleibt erhalten, bis sich einer davon, die Sprache oder das Plugin ändert.
 - **Grenzen:** ein Modul von 16 MB, 3 GB Speicher und 250 Milliarden Schritte je Anfrage (gezählt, nicht gestoppt: Das Ergebnis ist auf jedem Computer gleich), 30 Milliarden für ein Ereignis und 20 Milliarden für `before_removal`. Das Beispiel liest ein Projekt mit 5.000 Seiten und allen Zeichnungen in 110 Milliarden Schritten und 2 GB, ohne sie in 24 Milliarden und 0,4 GB. Eine Anfrage, die eine Grenze erreicht, schlägt mit einer Meldung fehl, die sie nennt, und läuft nicht noch einmal, solange sie gleich bleibt. Prüfungen enden, wenn ihr Lauf abgebrochen wird, `before_removal` nach 2 Sekunden.
 - **Nicht verfügbar:** `plc_gateways` und das `interval` von Ereignissen.
-- Der Web-Editor lädt WASM-Plugins noch nicht.
+- Der Web-Editor lädt nur WASM-Plugins, und zwar aus einer Datei (Plugins verwalten › WASM-Plugin laden…): ein ZIP-Archiv mit `plugin.json` und dem Modul. Er behält sie im Browser, und ihre Prüfungen laufen in einem Worker der Seite. Der Desktop-Editor lädt eine solche Datei auch. Bevor er ein Plugin lädt, das nicht oder mit einem unbestätigten Schlüssel signiert ist, nennt der Editor den Autor, die Signatur und was es darf, und fragt, ob Sie ihm vertrauen; seine Karte nennt sie auch. Ein Plugin, dem Sie vertraut haben, wird behalten, und der Editor fragt nicht noch einmal danach, wohl aber nach einer anderen Version. Ein Archiv, dessen Signatur nicht zu seinen Dateien passt, wird abgelehnt. Ein behaltenes Plugin, das sich nicht mehr laden lässt, bleibt erhalten, bis Sie es entfernen.
 
 Ein vollständiges Beispiel mit seinem Quelltext in Rust liegt in [`examples/plugins/wasm_sample`](../../examples/plugins/wasm_sample).
 

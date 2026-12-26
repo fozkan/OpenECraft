@@ -134,3 +134,47 @@ entfernt hat, deshalb wird vorher gefragt; für weitere Arbeit erzeugen Sie eine
 nennen den angezeigten Zweig. Zweige liegen in `branches/`
 des Ordners, nicht in git; die Kommandozeile und MCP haben dieselben Funktionen (`branch_create` und die anderen), und
 ein KI-Agent kann auf einem eigenen Zweig gehalten werden (`OPENECRAFT_MCP_BRANCH`).
+
+**Ein Zweig eines Arbeitsabschnitts** gibt einen Teil des Projekts an eine Person: Wählen Sie den Abschnitt neben dem Namen des
+neuen Zweigs (*Ganzes Projekt* beschränkt nichts). Der Zweig darf nur diesen Abschnitt ändern, und das Projekt lässt den
+Abschnitt, wie er ist, bis der Zweig zusammengeführt ist; beide lehnen jede andere Änderung mit dem Grund ab.
+
+- **Die Objekte stehen fest**, sobald der Zweig erzeugt ist: die Seiten, Betriebsmittel und Kabel, die der Abschnitt dann
+  enthält, ohne die Auswertungsseiten. Den Abschnitt im Projekt zu ändern oder zu löschen ändert für den Zweig nichts. Neue
+  Seiten, Betriebsmittel und Kabel muss der Filter, wie er war, auswählen, oder sie liegen auf einer Seite des Zweigs.
+- **Über die Grenze:** Auf einer Seite des Abschnitts darf alles Gezeichnete verschoben und verbunden werden, auch der Kontakt
+  eines Betriebsmittels außerhalb; ein solches wird dort aber nicht hinzugefügt, gelöscht oder umbenannt. Das Umbenennen
+  eines Betriebsmittels des Abschnitts erreicht seine Symbole auf den Seiten außerhalb.
+- **Was nicht geändert werden darf, ist gezeigt,** bevor eine Änderung abgelehnt wird: Eine Seite außerhalb des Abschnitts auf dem
+  Zweig oder eine Seite des gehaltenen Abschnitts im Projekt hat 🔒 auf ihrer Registerkarte und in der Seitenliste und ist
+  schreibgeschützt, und die Seite und ihre *Eigenschaften* nennen den Abschnitt, im Projekt auch den Zweig, der ihn hält. Auf
+  einer solchen Seite bleiben die Texte eines Betriebsmittels, das sich noch ändern darf, in *Eigenschaften* bearbeitbar; auf
+  einer Seite ohne Markierung nennen *Eigenschaften* das Betriebsmittel, das bleiben muss.
+- **Kennzeichen und Nummern:** Automatische Kennzeichen zählen vom Projekt weiter, wie es beim Erzeugen des Zweigs war. Hat das
+  Projekt inzwischen einem eigenen Betriebsmittel dasselbe Kennzeichen gegeben, nennt es das Zusammenführen: Benennen Sie eines
+  der beiden um.
+- **Daten des ganzen Projekts** (Artikel, Formulare, Einstellungen, Schaltschrankaufbau, Kommentare) werden auf dem Zweig
+  abgelehnt: Nehmen Sie einen neuen Artikel ins Projekt auf, bevor Sie den Zweig erzeugen. Auswertungsseiten folgen nach dem
+  Zusammenführen wieder.
+- **Zwei Zweige** können keine Abschnitte halten, die ein Objekt gemeinsam haben. Ein Zweig des ganzen Projekts darf einen
+  gehaltenen Abschnitt ändern, führt eine solche Änderung aber erst zusammen, wenn der Abschnitt zurückgegeben ist.
+- *Abschnitt freigeben* gibt den Abschnitt ohne Zusammenführen zurück. Der Zweig bleibt und lässt sich weiter zusammenführen, mit
+  Konflikten, wo beide Seiten einen Wert geändert haben, solange kein anderer Zweig den Abschnitt hält. Auch das Verwerfen des
+  Zweigs gibt ihn frei.
+- Das Zusammenführen und die Rückgabe des Abschnitts sind ein Rückgängig-Schritt.
+
+## Git
+
+*Git* (neben *Projektzweige*, nur Desktop) zeigt den Zustand des git-Repositorys, in dem ein Projektordner oder
+aufgeteiltes Projekt liegt: seinen Zweig, wie viele Commits er vor und hinter seinem Upstream-Branch liegt (Stand des
+letzten Fetch), einen laufenden Merge oder Rebase und die Änderungen seit dem letzten Commit nach Seite und Objekt statt
+nach Dateien. Ein Klick auf ein Objekt führt zu ihm, ein Klick auf seine geänderten Eigenschaften zeigt die alten und die
+neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort alle. Das Fenster liest den Zustand nach
+jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Es liest nur: Commit, Pull
+und Push machen Sie mit git selbst.
+
+Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Für ein Projekt in keinem
+Repository nennt es die beiden Befehle, die eines einrichten. Programme, die die Einstellungen des Repositorys selbst
+nennen, werden nie gestartet, denn ein Ordner von jemand anderem kann sie mitbringen: Wo git eines bräuchte, um die
+Änderungen zu lesen (einen Filter), listet das Fenster statt des Zustands diese Einstellungen auf. Derselbe Zustand für
+Skripte und KI-Agenten: `git_status` ([Kommandozeile](../command-line.md)).

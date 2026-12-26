@@ -89,7 +89,7 @@ pub fn store(report: &mut Option<ReportPart>, edited: ReportPart) {
 pub fn options(ui: &mut egui::Ui, part: &mut ReportPart, info: &ReportInfo) -> Option<ReportAction> {
     let mut action = None;
     if part.frozen.is_some() {
-        ui.weak(tr("Fixed page output from another project"));
+        ui.weak(if part.held { tr("The report of this page is frozen") } else { tr("Fixed page output from another project") });
         return None;
     }
     ui.separator();

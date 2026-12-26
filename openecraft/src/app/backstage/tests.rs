@@ -6,7 +6,9 @@ fn start_draws_and_opening_the_chosen_example_replaces_the_project() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.recent = vec![crate::recent::Recent { path: "C:/projects/plant.oecp".into(), date: "2026-12-08".into(), pinned: true }];
-    ctx.run_ui(egui::RawInput::default(), |ui| app.start_page(ui)).textures_delta.clear();
+    ctx.run_ui(egui::RawInput::default(), |ui| {
+        super::super::start_page::start_page(None, &mut app.shell.welcome, &app.recent, ui);
+    }).textures_delta.clear();
     // The example links of the welcome page set the chosen example, then run the command.
     let key = sample::EXAMPLES[0].key;
     app.pending_example = Some(key);
@@ -150,4 +152,32 @@ fn a_wire_machine_profile_gives_the_same_file_in_the_editor_and_on_the_command_l
         assert!(cli.lines().count() > 2, "{cli}");
         assert_eq!(String::from_utf8(editor).unwrap(), cli, "{exporter}");
     }
+}
+
+#[test]
+fn an_export_and_a_report_of_the_editor_are_limited_to_a_working_section() {
+    use openecraft_core::forms::{ReportRoot, ViewDef};
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = sample::demo_project();
+    prj.forms.view_defs.push(ViewDef { name: "contactor".into(), root: ReportRoot::Device, filter: "device.tag = \"-K1\"".into(), working_section: true, ..Default::default() });
+    let drawn = prj.pages.iter().filter(|p| p.symbols.iter().any(|s| s.tag == "-K1")).count();
+    app.replace_project(prj, None);
+    app.session.refresh(&app.plugins, false);
+    while app.session.opening().is_some() {
+        app.session.opening_shown();
+        app.session.refresh(&app.plugins, false);
+    }
+    let e = app.plugins.exporter("svg_zip").cloned().unwrap();
+    let source = app.session.prj.languages.source.clone();
+    for lang in [None, Some(source.as_str())] {
+        let args = serde_json::json!({ "working_section": "contactor" }).as_object().unwrap().clone();
+        let (_, zip) = app.exporter_output(&e, lang, args).unwrap();
+        assert_eq!(openecraft_core::zip::read_zip(&zip).unwrap().len(), drawn);
+    }
+    let kind = openecraft_core::model::ReportKind::DeviceList.into();
+    let mut export = |section: &str| openecraft_panes::app::windows::report_to_export(&mut app.session, &app.plugins, kind, section).unwrap().unwrap();
+    let all = export("").rows.len();
+    let own = export("contactor");
+    assert!(!own.rows.is_empty() && own.rows.len() < all && own.rows.iter().all(|r| r[0] == "-K1"));
 }

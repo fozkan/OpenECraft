@@ -55,6 +55,9 @@ fn define_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         return Err(tr_fmt!("{} is the name of a built-in view", def.name));
     }
     let prj = ctx.project();
+    if def.working_section || openecraft_core::working_sections::find(prj, &def.name).is_ok() {
+        return Err(tr_fmt!("{} is a working section: define_working_section changes it", def.name));
+    }
     let an = openecraft_view::needs_analysis(&def).then(|| openecraft_core::analysis::Analysis::build(prj));
     let error = openecraft_view::rows_in(prj, &Index::build(prj), an.as_ref(), &def)?.error;
     ctx.edit(|prj| {
@@ -70,7 +73,7 @@ fn define_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.forms.view_defs.iter().position(|d| d.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No view definition named {}", name)))?;
+        let i = prj.forms.view_defs.iter().position(|d| d.name == name && !d.working_section).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No view definition named {}", name)))?;
         prj.forms.view_defs.remove(i);
         Ok(json!({ "removed": name }))
     })

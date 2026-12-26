@@ -316,6 +316,19 @@ pub fn written_path(fs: &dyn FileSystem, path: &Path) -> PathBuf {
     at
 }
 
+/// Whether the link `path` leads to a file or folder that is not in the folder `dir`, which may lie
+/// behind a link itself. A link to nothing does not.
+pub fn leads_out(fs: &dyn FileSystem, dir: &Path, path: &Path) -> bool {
+    // The folder of a file given by its name alone.
+    let dir = if dir.as_os_str().is_empty() { Path::new(".") } else { dir };
+    // The disk resolves every link of the path; in memory only `written_path` follows links.
+    match fs.canonicalize(path).and_then(|at| fs.canonicalize(&written_path(fs, &at))) {
+        Ok(target) => !fs.canonicalize(dir).is_ok_and(|root| target.starts_with(root)),
+        // A target that is there but whose path the system cannot resolve (some drives of Windows).
+        Err(_) => fs.exists(path),
+    }
+}
+
 /// Holds the lock file `path` until dropped: [`Lock::take`] fails with `AlreadyExists`
 /// while another holder has it. A lock left by a program that was killed stays until
 /// it is removed.

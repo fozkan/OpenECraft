@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::{options, verify};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use serde_json::json;
@@ -40,6 +41,12 @@ fn step(session: &mut Session, step: Step) -> Result<Done, String> {
     projects_step(session, &plugins(), step)
 }
 
+/// Draws the pane as the dock does.
+fn pane(app: &mut App, ui: &mut egui::Ui) {
+    let out = projects_pane(&mut app.session, &app.plugins, &mut app.projects_ui, &mut app.editor.selection, ui);
+    app.projects_asked(ui.ctx(), out);
+}
+
 /// Checks that `f` is refused and leaves the project and its history as they were.
 fn refused<R: std::fmt::Debug>(session: &mut Session, f: impl FnOnce(&mut Session) -> Result<R, String>) -> String {
     let (before, rev) = (project(session), session.history.rev);
@@ -75,7 +82,7 @@ fn drawing_every_tab_twice_writes_nothing() {
         app.projects_ui.tab = tab;
         for _ in 0..2 {
             ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
-                app.projects_pane(ui);
+                pane(&mut app, ui);
             })
             .drop_without_applying_deltas();
             assert!(!app.session.has_open_ops(), "{tab:?}: no open edit");
@@ -284,13 +291,13 @@ fn the_commands_with_the_project_management_plugin_switched_off_are_refused_and_
 fn type_into_every_field(app: &mut App, ctx: &egui::Context) {
     let input = |events: Vec<egui::Event>| egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), events, ..Default::default() };
     app.projects_ui.tab = Tab::Options;
-    ctx.run_ui(input(Vec::new()), |ui| app.projects_pane(ui)).drop_without_applying_deltas();
+    ctx.run_ui(input(Vec::new()), |ui| pane(app, ui)).drop_without_applying_deltas();
     let ids: Vec<egui::Id> = ctx.viewport(|v| v.prev_pass.widgets.layers().flat_map(|(_, ws)| ws.iter().map(|w| w.id)).collect());
     assert!(!ids.is_empty());
     for id in ids {
         ctx.memory_mut(|m| m.request_focus(id));
-        ctx.run_ui(input(Vec::new()), |ui| app.projects_pane(ui)).drop_without_applying_deltas();
-        ctx.run_ui(input(vec![egui::Event::Text("X".into())]), |ui| app.projects_pane(ui)).drop_without_applying_deltas();
+        ctx.run_ui(input(Vec::new()), |ui| pane(app, ui)).drop_without_applying_deltas();
+        ctx.run_ui(input(vec![egui::Event::Text("X".into())]), |ui| pane(app, ui)).drop_without_applying_deltas();
         app.session.commit(true);
     }
 }
@@ -321,12 +328,57 @@ fn drawing_with_the_plugin_switched_off_writes_nothing() {
     for tab in [Tab::Subprojects, Tab::Options] {
         app.projects_ui.tab = tab;
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
-            app.projects_pane(ui);
+            pane(&mut app, ui);
         })
         .drop_without_applying_deltas();
         app.session.commit(true);
     }
     assert_eq!((project(&app.session), app.session.history.rev), (before, rev));
+}
+
+/// Files read by the window may be those of a project open here, in front or in another window,
+/// whose fold is still being written.
+#[test]
+fn reading_the_folder_of_an_open_project_waits_for_its_fold() {
+    let dir = std::env::temp_dir().join(format!("openecraft-read-during-fold-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join("from").join("plant").join("plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&file, &openecraft_core::sample::demo_project()).unwrap();
+    let prj = openecraft_core::projects::read_path(&file).unwrap().0;
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(prj, Some(file.display().to_string()));
+    app.session.set_runner(Some(openecraft_jobs::Runner::new(
+        |work| drop(std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            work();
+        })),
+        || {},
+    )));
+    app.session.set_fold_times(openecraft_session::session::FoldTimes { idle: std::time::Duration::ZERO, longest: std::time::Duration::ZERO });
+    let rename = |s: &mut Session, name: &str| {
+        s.edit(openecraft_core::engine::Origin::Editor, "rename", |p| p.info.name = name.into());
+        s.fold_when_due();
+        assert!(s.is_folding());
+    };
+    let (path, from) = (file.display().to_string(), dir.join("from").display().to_string());
+    rename(&mut app.session, "Scanned");
+    app.scan_folders(&[from]);
+    assert_eq!(app.projects_ui.db.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Scanned"]);
+    rename(&mut app.session, "Compared");
+    app.file_loaded(&ctx, io::Loaded { name: path.clone(), purpose: Purpose::Compare, bytes: Vec::new(), folder: None, handle: None });
+    assert!(!app.session.is_folding());
+    // Its window is not the one in front.
+    app.open_project_window(Project::new_default(), None);
+    app.activate(*app.projects.ids().last().unwrap());
+    let parked = app.parked.iter_mut().find(|p| p.session.file_name.as_ref() == Some(&path)).unwrap();
+    rename(&mut parked.session, "Copied");
+    std::fs::create_dir_all(dir.join("to")).unwrap();
+    app.copy_projects(&[path], &dir.join("to").display().to_string());
+    let copy = openecraft_ui::io::files_in(&dir.join("to").display().to_string(), projects::is_project_file);
+    assert_eq!(copy.iter().map(|p| openecraft_core::projects::Entry::load(p, None).name).collect::<Vec<_>>(), ["Copied"], "{:?}", app.projects_ui.log);
+    drop(app);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
@@ -354,4 +406,29 @@ fn the_selected_projects_are_copied_into_a_folder_with_the_scope_chosen() {
     app.copy_projects(&paths[..1], &to);
     assert!(app.projects_ui.log[0].starts_with(&format!("{}: ", paths[0])) && app.projects_ui.log[0].contains("exists already"), "{:?}", app.projects_ui.log);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
+    use super::super::test_steps::click;
+    let ctx = egui::Context::default();
+    let (mut session, plugins) = (session(), plugins());
+    let page = page_ids(&session)[1];
+    let mut selection = std::collections::BTreeSet::from([page]);
+    step(&mut session, Step::Define("PLC".into())).unwrap();
+    let mut st = ProjectsUi { tab: Tab::Options, ..Default::default() };
+    let out = one_step(&mut session, "assign_model_option", |s| click(&ctx, tr("Assign selection"), |ui| projects_pane(s, &plugins, &mut st, &mut selection, ui)));
+    assert!(out.notices.is_empty() && out.action.is_none());
+    // What a step hides is no longer selected; a refused one is told and changes nothing.
+    assert_eq!(run_step(&mut session, &plugins, &mut st, &mut selection, Step::SetActive("PLC".into(), false)), None);
+    assert!(selection.is_empty());
+    let (before, rev) = (project(&session), session.history.rev);
+    assert!(run_step(&mut session, &plugins, &mut st, &mut selection, Step::SetActive("missing".into(), false)).is_some());
+    st.tab = Tab::Subprojects;
+    let out = click(&ctx, tr("Insert edited subproject…"), |ui| projects_pane(&mut session, &plugins, &mut st, &mut selection, ui));
+    assert!(matches!(out.action, Some(Action::Insert)));
+    st.tab = Tab::Verification;
+    click(&ctx, tr("Verify project"), |ui| projects_pane(&mut session, &plugins, &mut st, &mut selection, ui));
+    assert!(st.result.is_some());
+    assert_eq!((project(&session), session.history.rev), (before, rev));
 }

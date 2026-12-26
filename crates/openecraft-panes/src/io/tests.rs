@@ -485,3 +485,11 @@ fn a_save_in_the_editor_names_the_editor_whatever_the_last_step_was() {
     }
     assert_eq!(found, [("editor".to_string(), "save".to_string())]);
 }
+
+/// What the two do against a prepared repository is tested in `cli/tests/git_merge.rs`.
+#[test]
+fn opening_a_project_lets_git_fetch_nothing() {
+    let command = last_merge_command(std::path::Path::new("openecraft-cli"), "P.oecproj", "en");
+    let set: Vec<_> = command.get_envs().map(|(name, value)| (name.to_str().unwrap(), value.and_then(|v| v.to_str()))).collect();
+    assert_eq!(set, [("GIT_ALLOW_PROTOCOL", Some("")), ("GIT_NO_LAZY_FETCH", Some("1"))]);
+}

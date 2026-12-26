@@ -181,7 +181,6 @@ No project server chosen: name it with --project-server or OPENECRAFT_PROJECT_SE
 No role {} defined	Nincs definiálva {} szerepkör
 No simulation is running: simulation_step starts one	Nem fut szimuláció: a simulation_step indít egyet
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Nincs sablonmappa: adja meg a --templates <mappa> kapcsolót, vagy állítsa be az OPENECRAFT_TEMPLATES változót
-Not a git revision: {}	Nem git-revízió: {}
 Not a valid catalog: {}	Nem érvényes katalógus: {}
 Not a valid part: {}	Nem érvényes alkatrész: {}
 Not connected to a vault: use vault_connect first	Nincs kapcsolat vaulttal: előbb használja a vault_connect parancsot

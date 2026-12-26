@@ -649,7 +649,7 @@ fn a_reorder_of_others_is_not_taken_back_by_the_undo_of_the_sessions_reorder() {
     s.edit_ops(Origin::Editor, "reorder", vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 0 })]).unwrap();
     // Another program puts it second.
     let txn = Txn::new(ClientId(9), Origin::Cli, "reorder", 0, vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 0, to: 1 })]);
-    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)], &|_| true);
     assert_eq!(ids(&s), [a, c, b]);
     s.undo();
     assert_eq!(ids(&s), [a, c, b], "the undo does not take the other program's place back");
@@ -690,7 +690,7 @@ fn a_page_another_program_created_past_the_end_of_an_undo_state_is_not_taken_bac
     let n = s.prj.pages.len();
     let page = named_page(9_000_001, "Theirs");
     let txn = Txn::new(ClientId(9), Origin::Cli, "add page", 0, vec![Op::Typed(TypedOp::Create { at: openecraft_core::engine::object::Place { parent: PROJECT, index: n }, object: openecraft_core::engine::object::Object::Page(Box::new(page)) })]);
-    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)], &|_| true);
     assert!(s.prj.pages.iter().any(|p| p.name == "Theirs"));
     s.undo();
     assert!(!s.prj.pages.iter().any(|p| p.name == "Mine"), "the undo takes back the session's page");
@@ -708,7 +708,7 @@ fn a_change_of_others_that_meets_another_place_puts_it_before_the_next_op_of_its
     // Another program made c, b, a of a, b, c.
     let ops = vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 0 }), Op::Typed(TypedOp::Reorder { object: b, parent: page, from: 2, to: 1 })];
     let txn = Txn::new(ClientId(9), Origin::Cli, "reorder", 0, ops);
-    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)], &|_| true);
     assert_eq!(ids(&s), [c, b, a]);
 }
 
@@ -1373,6 +1373,28 @@ fn a_request_that_waits_for_the_end_of_an_edit_is_not_done_in_the_project_opened
     assert!(asking.join().unwrap().is_err(), "the other program hears that it is not done");
 }
 
+/// The lines the host had to fold when the guest opened the folder are the host's to fold.
+#[test]
+fn a_guest_asked_to_fold_writes_no_file_and_sees_the_fold_of_the_host() {
+    let (_dir, manifest) = project_folder("guest-folds");
+    let mut first = open_folder(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Not folded yet".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    let mut second = open_folder(&manifest);
+    assert!(second.follows_host() && second.unfolded_since.is_some());
+    assert!(!second.fold_committed());
+    assert_ne!(stored_page_name(&manifest), "Not folded yet");
+    follow_first(&mut first, &mut second);
+
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Of the guest".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Of the guest" && !s[1].dirty());
+    let (before, lacks) = second.written();
+    assert!(lacks, "the host has the edit, the files do not");
+    first.fold_now();
+    let (after, lacks) = second.written();
+    assert!(after != before && !lacks);
+}
+
 #[test]
 fn a_step_the_host_took_without_an_answer_is_known_when_it_is_sent_again_and_those_behind_it_stay() {
     let (_dir, manifest) = project_folder("sent-again");
@@ -1540,4 +1562,109 @@ fn the_user_is_told_which_segment_keeps_the_project_on_the_share_from_being_host
     drop(held);
     s.unhosted.as_mut().unwrap().at = 0;
     assert!(s.retry_hosting() && s.is_host());
+}
+
+/// The first two pages renamed by the guest `second` in one step, the first then by the host's user Ann.
+fn renamed_over_the_guest(tag: &str) -> (PathBuf, Session, Session, (String, String)) {
+    let (_dir, manifest) = project_folder(tag);
+    let mut first = open_folder(&manifest);
+    first.writer.author = "Ann".into();
+    first.journal.as_mut().unwrap().set_author("Ann");
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let names = (second.prj.pages[0].name.clone(), second.prj.pages[1].name.clone());
+    second.edit(Origin::Editor, "rename", |p| {
+        p.pages[0].name = "Mine 1".into();
+        p.pages[1].name = "Mine 2".into();
+    });
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == "Mine 2" && !s[1].dirty());
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Theirs".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "Theirs");
+    (manifest, first, second, names)
+}
+
+#[test]
+fn the_undo_of_a_guest_over_a_change_of_the_host_is_refused_naming_its_user() {
+    let (_, mut first, mut second, names) = renamed_over_the_guest("undo-named");
+    second.undo();
+    let refused = std::mem::take(&mut second.refused).join("\n");
+    assert!(refused.contains("Not undone: Ann (") && refused.contains("Undo the rest"), "{refused}");
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("Theirs", "Mine 2"));
+    second.undo_rest();
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == names.1 && !s[1].dirty());
+    assert_eq!((first.prj.pages[0].name.as_str(), second.prj.pages[0].name.as_str()), ("Theirs", "Theirs"));
+    assert!(second.refused.is_empty(), "{:?}", second.refused);
+}
+
+#[test]
+fn the_undo_of_a_guest_stays_refused_when_it_takes_the_folder_over() {
+    let (_, first, mut second, _) = renamed_over_the_guest("undo-takeover");
+    kill(first);
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    second.undo();
+    let refused = std::mem::take(&mut second.refused).join("\n");
+    assert!(refused.contains("Ann"), "{refused}");
+    assert!(second.can_undo_rest());
+}
+
+#[test]
+fn an_undo_over_the_step_of_another_computer_is_refused_after_a_restart_and_a_sync() {
+    use openecraft_core::store::journal_history;
+    let (_dir, manifest) = project_folder("undo-restart");
+    let mut s = open_folder(&manifest);
+    s.edit(Origin::Editor, "rename", |p| {
+        p.pages[0].name = "Mine 1".into();
+        p.pages[1].name = "Mine 2".into();
+    });
+    s.fold();
+    let seq = s.journal.as_ref().unwrap().seq();
+    let own = s.prj.client;
+    drop(s);
+    // Another computer opened the folder, changed the first page and closed it.
+    let stored = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    let line = Line::at(seq + 1, own + 1, "c3d4", &rename_page(&stored, "Mine 1", "Theirs"), 1_796_256_300_000).by("Bob");
+    let mut theirs = stored.clone();
+    theirs.pages.iter_mut().take(1).for_each(|p| p.name = "Theirs".into());
+    let folder = ProjectFolder::open(&manifest).unwrap();
+    folder.load().unwrap();
+    folder.save(&theirs).unwrap();
+    journal_history::keep(&openecraft_core::fsys::Native, manifest.parent().unwrap(), &[line]).unwrap();
+    let mut s = open_folder(&manifest);
+    assert_eq!(s.prj.pages[0].name, "Theirs");
+    // A sync clears the writes the opening read: the refusal stays.
+    s.sync(|p| Project { client: p.client, ..p.clone() });
+    s.undo();
+    let refused = std::mem::take(&mut s.refused).join("\n");
+    assert!(refused.contains("Bob (2026-12-03 00:05 UTC)"), "{refused}");
+    s.undo_rest();
+    assert_eq!(s.prj.pages[0].name, "Theirs");
+    assert_ne!(s.prj.pages[1].name, "Mine 2");
+}
+
+#[test]
+fn the_undo_of_a_guests_page_in_a_new_location_goes_on_after_the_host_added_another_location() {
+    let (_dir, manifest) = project_folder("undo-location");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let add = |s: &mut Session, name: &str, location: &str| {
+        s.edit(Origin::Editor, "add_page", |p| {
+            let id = p.new_id();
+            let mut page = named_page(id, name);
+            page.location = location.into();
+            p.pages.push(page);
+            p.sync_structure_ids();
+        });
+    };
+    let has = |s: &Session, location: &str| s.prj.structures.segments.iter().any(|x| x.identifier == location);
+    add(&mut second, "Mine", "NEW1");
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages.iter().any(|p| p.name == "Mine") && !s[1].dirty());
+    assert!(has(&first, "NEW1"));
+    add(&mut first, "Theirs", "NEW2");
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages.iter().any(|p| p.name == "Theirs"));
+    second.undo();
+    assert!(second.refused.is_empty(), "{:?}", second.refused);
+    assert!(!second.prj.pages.iter().any(|p| p.name == "Mine") && second.prj.pages.iter().any(|p| p.name == "Theirs"));
+    assert!(!has(&second, "NEW1") && has(&second, "NEW2"));
 }

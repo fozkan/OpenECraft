@@ -79,7 +79,7 @@ fn the_branch_worked_on_is_not_discarded_in_another_letter_case() {
     run(&mut s, "branch_switch", json!({ "name": "agent" })).unwrap();
     assert!(run(&mut s, "branch_discard", json!({ "name": "AGENT" })).is_err());
     assert!(run(&mut s, "branch_switch", json!({ "name": "AGENT" })).is_err());
-    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap(), json!({ "branches": ["agent"], "current": "agent" }));
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap(), json!({ "branches": ["agent"], "current": "agent", "held": [] }));
 }
 
 #[test]
@@ -243,4 +243,58 @@ fn a_branch_merged_before_is_merged_again_only_when_asked() {
     assert_eq!(description(&s), main, "the project keeps what it took back");
     run(&mut s, "branch_merge", json!({ "name": "b", "again": true })).unwrap();
     assert_eq!(description(&s), "Branch");
+}
+
+#[test]
+fn a_branch_of_a_working_section_changes_nothing_else() {
+    let (mut s, page) = folder("branch-section");
+    let other = s.project().unwrap().pages[1].name.clone();
+    run(&mut s, "define_working_section", json!({ "name": "front", "filter": format!("page.name = \"{page}\"") })).unwrap();
+    assert!(run(&mut s, "branch_create", json!({ "name": "sub", "section": "back" })).is_err());
+    run(&mut s, "branch_create", json!({ "name": "sub", "section": "front" })).unwrap();
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["held"], json!([{ "branch": "sub", "section": "front" }]));
+    assert_eq!(run(&mut s, "list_working_sections", json!({})).unwrap()[0]["held_by"], "sub");
+    let e = run(&mut s, "set_page", json!({ "page": page, "description": "Main" })).unwrap_err();
+    assert!(e.contains("front (sub)"), "{e}");
+    run(&mut s, "set_page", json!({ "page": other, "description": "Main" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "sub" })).unwrap();
+    let e = run(&mut s, "set_page", json!({ "page": other, "description": "Branch" })).unwrap_err();
+    assert!(e.contains("front"), "{e}");
+    run(&mut s, "set_page", json!({ "page": page, "description": "Branch" })).unwrap();
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    crate::testing::one_step(&mut s, "branch_merge", json!({ "name": "sub" }), "branch_merge");
+    let pages = &s.project().unwrap().pages;
+    assert_eq!((pages[0].description.as_str(), pages[1].description.as_str()), ("Branch", "Main"));
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["held"], json!([]));
+    // Given back without a merge, by the command and by discarding the branch.
+    run(&mut s, "branch_create", json!({ "name": "next", "section": "front" })).unwrap();
+    run(&mut s, "release_working_section", json!({ "name": "front" })).unwrap();
+    assert!(run(&mut s, "release_working_section", json!({ "name": "front" })).is_err());
+    run(&mut s, "branch_create", json!({ "name": "last", "section": "front" })).unwrap();
+    run(&mut s, "branch_discard", json!({ "name": "last" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Main" })).unwrap();
+}
+
+/// What the project holds is asked of the project also while another branch is worked on.
+#[test]
+fn a_held_section_is_kept_from_the_other_branches() {
+    let (mut s, page) = folder("branch-held");
+    run(&mut s, "define_working_section", json!({ "name": "front", "filter": format!("page.name = \"{page}\"") })).unwrap();
+    run(&mut s, "branch_create", json!({ "name": "sub", "section": "front" })).unwrap();
+    run(&mut s, "branch_create", json!({ "name": "w" })).unwrap();
+    run(&mut s, "branch_switch", json!({ "name": "w" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": page, "description": "Whole" })).unwrap();
+    let e = run(&mut s, "release_working_section", json!({ "name": "front" })).unwrap_err();
+    assert!(e.contains("switch back to the project"), "{e}");
+    assert!(run(&mut s, "branch_discard", json!({ "name": "sub" })).is_err());
+    assert_eq!(run(&mut s, "branch_list", json!({})).unwrap()["branches"], json!(["sub", "w"]));
+    run(&mut s, "branch_switch", json!({})).unwrap();
+    // The preview refuses what the merge refuses.
+    for dry_run in [true, false] {
+        let e = run(&mut s, "branch_merge", json!({ "name": "w", "dry_run": dry_run })).unwrap_err();
+        assert!(e.contains("front (sub)"), "{e}");
+    }
+    run(&mut s, "release_working_section", json!({ "name": "front" })).unwrap();
+    run(&mut s, "branch_merge", json!({ "name": "w" })).unwrap();
+    assert_eq!(description(&s), "Whole");
 }

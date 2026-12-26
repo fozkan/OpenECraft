@@ -14,9 +14,9 @@ use axum::{Json, Router};
 use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::{AccessFile, ClientIp, Directory, SignInError, Throttle};
 use openecraft_core::collab::{
-    changes, copy_of, merge, save_plan, valid_name, with_tied, Access, CopyRequest, CopySource, CreateRequest, CurrentAccount, FolderList, FolderRename, FolderRequest, Grant, Lock, LockRequest,
+    changes, check_section_grants, copy_of, merge, save_plan, section_scope, valid_name, with_tied, Access, CopyRequest, CopySource, CreateRequest, CurrentAccount, FolderList, FolderRename, FolderRequest, Grant, Lock, LockRequest,
     LoginRequest, LoginResponse, ProjectMove,
-    InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
+    InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, SectionRights, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
     Target, UserUpdate, API_PREFIX, SERVER,
 };
 use openecraft_core::inspection;
@@ -98,6 +98,30 @@ impl Caller {
         self.access.allows(project, right)
     }
 
+    /// The edit rights limited to working sections; none without a grant on one of the project.
+    fn sections(&self, project: &str) -> Option<SectionRights> {
+        SectionRights::of(&self.access, project)
+    }
+
+    /// The right on the whole project or on a working section of it. What it is used for on a section is
+    /// judged with [`Caller::admit`] and [`SectionRights::may_lock`].
+    fn reaches(&self, project: &str, right: ProjectRight) -> bool {
+        self.may(project, right) || self.sections(project).is_some_and(|s| s.reaches(right))
+    }
+
+    /// The rights as told to who opens the project: with those on its working sections, so that clients let
+    /// the user edit.
+    fn offered(&self, project: &str) -> BTreeSet<ProjectRight> {
+        ProjectRight::ALL.iter().copied().filter(|r| self.reaches(project, *r)).collect()
+    }
+
+    /// Judges a change of the stored project `before` by the grants on working sections.
+    fn admit(&self, project: &str, before: &Project, after: &mut Project) -> Result<()> {
+        self.sections(project)
+            .map_or(Ok(()), |s| s.admit(before, after))
+            .map_err(|reason| AppError::new(StatusCode::FORBIDDEN, format!("not saved: {reason}")))
+    }
+
     /// The user name of a request: a signed-in user's own name, otherwise the one sent;
     /// anonymous callers cannot take the name of an account.
     fn name(&self, sent: &str, users: &Users) -> Result<String> {
@@ -132,11 +156,13 @@ impl Caller {
 
     fn need(&self, project: &str, right: ProjectRight) -> Result<()> {
         self.see(project)?;
-        if self.may(project, right) {
-            Ok(())
-        } else {
-            Err(AppError::new(StatusCode::FORBIDDEN, format!("you lack the right '{}' on project '{project}'", right.name())))
-        }
+        if self.may(project, right) { Ok(()) } else { Err(lacks(project, right)) }
+    }
+
+    /// The right on the project or a working section of it.
+    fn need_reach(&self, project: &str, right: ProjectRight) -> Result<()> {
+        self.see(project)?;
+        if self.reaches(project, right) { Ok(()) } else { Err(lacks(project, right)) }
     }
 
     /// The folders are shared by all users: who may create projects anywhere sorts them.
@@ -161,6 +187,15 @@ impl Caller {
             Err(AppError::new(StatusCode::FORBIDDEN, "only administrators manage users and access".into()))
         }
     }
+}
+
+fn lacks(project: &str, right: ProjectRight) -> AppError {
+    AppError::new(StatusCode::FORBIDDEN, format!("you lack the right '{}' on project '{project}'", right.name()))
+}
+
+/// The right a target needs.
+fn right_of(target: Target) -> ProjectRight {
+    if target == Target::Project { ProjectRight::EditProject } else { ProjectRight::EditPages }
 }
 
 #[derive(Clone)]
@@ -419,7 +454,7 @@ impl Server {
 
     fn snapshot(&self, name: &str, own: Option<&str>) -> Result<Snapshot> {
         let entry = self.store.get(name).ok_or_else(|| not_found(name))?;
-        Ok(Snapshot { revision: entry.revision, project: entry.project.clone(), locks: redact(self.sessions.locks(name), own), ignored: Vec::new() })
+        Ok(Snapshot { revision: entry.revision, project: entry.project.clone(), locks: redact(self.sessions.locks(name), own), ignored: Vec::new(), saves: entry.saves.clone() })
     }
 
     fn status(&self, name: &str, own: Option<&str>) -> Result<Status> {
@@ -431,7 +466,7 @@ impl Server {
         self.store.get(name).map(|_| ()).ok_or_else(|| not_found(name))
     }
 
-    fn open(&mut self, name: &str, user: &str, rights: BTreeSet<ProjectRight>, owner: Option<String>) -> Result<Opened> {
+    fn open(&mut self, name: &str, user: &str, caller: &Caller, owner: Option<String>) -> Result<Opened> {
         if self.store.get(name).is_none() {
             return Err(not_found(name));
         }
@@ -442,7 +477,7 @@ impl Server {
         }
         log::info!("{user} opened {name}");
         let snapshot = self.snapshot(name, Some(&session.session))?;
-        Ok(Opened { session, first_id, snapshot, rights: rights.into_iter().collect() })
+        Ok(Opened { session, first_id, snapshot, rights: caller.offered(name).into_iter().collect(), sections: caller.sections(name) })
     }
 
     /// The grants on a project and the roles `caller` may give.
@@ -601,9 +636,8 @@ impl Server {
             caller.access = std::mem::take(&mut caller.access).with(Policy::default().access(&Default::default(), &[owner_grant]));
         }
         log::info!("{user} created {name}");
-        let rights = caller.rights(name);
         let owner = owner(headers, caller);
-        self.open(name, user, rights, owner)
+        self.open(name, user, caller, owner)
     }
 
     /// The project info of `name` as saved, for `caller`.
@@ -649,6 +683,7 @@ async fn save_properties(State(state): State<AppState>, headers: HeaderMap, Path
     }
     let mut project = entry.project.clone();
     project.info = req.info;
+    caller.admit(&name, &entry.project, &mut project)?;
     server.may_raise_format(&name, "", &project)?;
     let revision = server.store.save(&name, project, &user, openecraft_auth::unix_now())?;
     log::info!("{user} changed the properties of {name} (revision {revision})");
@@ -702,8 +737,10 @@ async fn delete_project(State(state): State<AppState>, headers: HeaderMap, Path(
     server.store.delete(&name)?;
     server.views.remove(&name);
     let mut policy = server.access.config.policy.clone();
-    if !policy.grants_on(&name).is_empty() {
-        policy.set_grants_on(&name, Vec::new());
+    policy.set_grants_on(&name, Vec::new());
+    // The grants on its working sections too: a later project of the name has others.
+    policy.grants.retain(|g| section_scope(g.scope()).is_none_or(|(project, _)| !project.eq_ignore_ascii_case(&name)));
+    if policy != server.access.config.policy {
         server.access.set_policy(policy).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     }
     log::info!("{} deleted {name}", caller.user.as_deref().unwrap_or("token"));
@@ -723,7 +760,7 @@ async fn open(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
     caller.see(&name)?;
     let user = caller.name(&req.user, &server.users)?;
     let owner = owner(&headers, &caller);
-    Ok(Json(server.open(&name, &user, caller.rights(&name), owner)?))
+    Ok(Json(server.open(&name, &user, &caller, owner)?))
 }
 
 /// Merges what the session has locked (and the review records) into the stored project.
@@ -734,8 +771,7 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
     let name = canonical(&server, name);
     caller.see(&name)?;
     caller.owns(&req.session)?;
-    let rights = caller.rights(&name);
-    if ![ProjectRight::Review, ProjectRight::EditPages, ProjectRight::EditProject].iter().any(|r| rights.contains(r)) {
+    if ![ProjectRight::Review, ProjectRight::EditPages, ProjectRight::EditProject].iter().any(|r| caller.reaches(&name, *r)) {
         return Err(AppError::new(StatusCode::FORBIDDEN, format!("you may only view project '{name}'")));
     }
     if let Some(refusal) = crate::store::newer_refusal(req.project.format) {
@@ -749,11 +785,11 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
     if let Some(user) = &caller.user {
         openecraft_core::review::sign(&stored.review, &mut req.project.review, user);
     }
-    let mut ignored = Vec::new();
+    let (mut ignored, mut locked) = (Vec::new(), Vec::new());
     match server.store.at(&name, req.base_revision).filter(|_| req.base_revision > 0).cloned() {
         Some(base) => {
             let (mine, theirs) = (changes(&base, &req.project), changes(&base, &stored));
-            let may = |t: Target| caller.may(&name, if t == Target::Project { ProjectRight::EditProject } else { ProjectRight::EditPages });
+            let may = |t: Target| caller.reaches(&name, right_of(t));
             let mut plan = save_plan(&mine, &theirs, &server.sessions.locks(&name), &req.session.session, may);
             // What cannot be separated from a change left out is left out too.
             plan.ignored = with_tied(&base, &req.project, &plan.ignored).into_iter().filter(|t| mine.contains(t)).collect();
@@ -765,7 +801,7 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
             if !plan.lock.is_empty() {
                 server.sessions.lock(&name, &req.session, &plan.lock, Instant::now()).map_err(|e| lock_error(e, Some(&stored)))?;
             }
-            ignored = plan.ignored;
+            (ignored, locked) = (plan.ignored, plan.lock);
         }
         None if req.strict && req.base_revision > 0 => {
             return Err(AppError::new(StatusCode::CONFLICT, format!("revision {} is no longer kept: load the project again", req.base_revision)));
@@ -778,7 +814,7 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         owned.remove(*t);
     }
     if owned.project {
-        caller.need(&name, ProjectRight::EditProject)?;
+        caller.need_reach(&name, ProjectRight::EditProject)?;
         let removed = locks.iter().find(|l| match l.target {
             Target::Page(id) => l.session != req.session.session && !req.project.pages.iter().any(|p| p.id == id),
             Target::Project => false,
@@ -788,9 +824,14 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         }
     }
     if !owned.pages.is_empty() {
-        caller.need(&name, ProjectRight::EditPages)?;
+        caller.need_reach(&name, ProjectRight::EditPages)?;
     }
-    let merged = merge(&stored, &req.project, &owned);
+    let mut merged = merge(&stored, &req.project, &owned);
+    if let Err(e) = caller.admit(&name, &stored, &mut merged) {
+        // What was locked for this save alone is free again.
+        server.sessions.release(&name, &req.session, &locked, Instant::now())?;
+        return Err(e);
+    }
     server.may_raise_format(&name, &req.session.session, &merged)?;
     // The signed-in user, otherwise the user the session was opened as (not the one sent).
     let user = caller.user.clone().or_else(|| server.sessions.user(&req.session.session).map(String::from)).unwrap_or_default();
@@ -832,7 +873,7 @@ async fn lock(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
     caller.see(&name)?;
     caller.owns(&req.session)?;
     for t in &req.targets {
-        caller.need(&name, if *t == Target::Project { ProjectRight::EditProject } else { ProjectRight::EditPages })?;
+        caller.need_reach(&name, right_of(*t))?;
     }
     let entry = server.store.get(&name).ok_or_else(|| not_found(&name))?;
     if let Some(missing) = req.targets.iter().find(|t| match t {
@@ -842,6 +883,9 @@ async fn lock(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         return Err(AppError::new(StatusCode::NOT_FOUND, format!("{} does not exist on the server", describe(*missing, None))));
     }
     let project = entry.project.clone();
+    if let Some(sections) = caller.sections(&name) {
+        req.targets.iter().try_for_each(|t| sections.may_lock(&project, *t)).map_err(|reason| AppError::new(StatusCode::FORBIDDEN, reason))?;
+    }
     server.sessions.lock(&name, &req.session, &req.targets, Instant::now()).map_err(|e| lock_error(e, Some(&project)))?;
     Ok(Json(server.status(&name, Some(&req.session.session))?))
 }
@@ -1030,6 +1074,7 @@ async fn save_inspection(
             }
         }
         if project.inspection != entry.project.inspection {
+            caller.admit(&name, &entry.project, &mut project)?;
             server.may_raise_format(&name, "", &project)?;
             let revision = server.store.save(&name, project, &user, openecraft_auth::unix_now())?;
             log::info!("{user} entered {what} of the inspection in {name} (revision {revision})");
@@ -1266,12 +1311,23 @@ async fn access(State(state): State<AppState>, ClientIp(client): ClientIp, heade
     Ok(Json(server.access.settings()))
 }
 
+/// The access settings of the file `path`. A grant on a working section that would not do what it says is a warning: such
+/// a scope had no meaning before there were sections, and the file worked.
+pub fn open_access(path: &std::path::Path) -> std::io::Result<AccessFile<ProjectRight>> {
+    let access = AccessFile::open(path, Default::default())?;
+    if let Err(e) = check_section_grants(&access.config.policy) {
+        log::warn!("access settings: {e}");
+    }
+    Ok(access)
+}
+
 async fn save_access(State(state): State<AppState>, ClientIp(client): ClientIp, headers: HeaderMap, Json(policy): Json<Policy<ProjectRight>>) -> Result<Json<Settings<ProjectRight>>> {
     let (mut server, caller) = server(&state, &headers)?;
     caller.admin(client)?;
     if server.loses_admin(&state.token, &policy, &server.user_list()) {
         return Err(AppError::new(StatusCode::CONFLICT, "the access settings would leave nobody who manages users".into()));
     }
+    check_section_grants(&policy).map_err(bad)?;
     server.access.set_policy(policy).map_err(bad)?;
     log::info!("access settings changed by {}", caller.user.as_deref().unwrap_or("token"));
     Ok(Json(server.access.settings()))

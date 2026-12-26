@@ -1,28 +1,6 @@
+use super::super::LeftTab;
 use super::*;
-use openecraft_core::graphics::Layer;
-
-/// Runs the commands of one frame of the Layers pane on a project with layers B and A.
-fn after_frame(rename: Option<(&str, &str)>, remove: Option<&str>, moved: Option<(usize, bool)>) -> Vec<String> {
-    let mut prj = openecraft_core::sample::demo_project();
-    prj.layers = ["B", "A"].map(Layer::new).to_vec();
-    let names: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
-    let mut s = crate::session::Session::new(prj, None);
-    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
-    for (name, args) in layer_commands(&names, rename.map(|(a, b)| (a.into(), b.into())), remove.map(Into::into), moved) {
-        super::super::plugins_ui::run_named(&mut s, &plugins, name, args).unwrap_or_else(|e| panic!("{name}: {e}"));
-    }
-    s.prj.layers.iter().map(|l| l.name.clone()).collect()
-}
-
-/// #577 review: a click on a row's button also ends the editing of its name, so a rename
-/// and a move or a delete come in one frame; the move and the delete took the old name.
-#[test]
-fn a_rename_and_a_move_or_delete_in_one_frame_both_happen() {
-    assert_eq!(after_frame(Some(("A", "Walls")), None, Some((1, true))), ["Walls", "B"]);
-    assert_eq!(after_frame(Some(("B", "Walls")), None, Some((1, true))), ["A", "Walls"]);
-    assert_eq!(after_frame(Some(("A", "Walls")), Some("A"), None), ["B"]);
-    assert_eq!(after_frame(None, None, Some((0, false))), ["A", "B"]);
-}
+use openecraft_core::index::Index;
 
 // App level: what drawing the panes does to the project.
 
@@ -79,10 +57,10 @@ fn drawing_the_properties_twice_writes_nothing() {
     let before = Project::clone(&app.session.prj);
     let (rev, writes) = (app.session.history.rev, app.session.prj.writes());
     for _ in 0..2 {
-        frame(&ctx, &mut app, |app, ui| app.layers_tab(ui));
+        frame(&ctx, &mut app, |app, ui| _ = layers_pane(&mut app.session, &app.plugins, &mut app.editor, ui));
         unchanged(&app, &before, rev, writes);
-        frame(&ctx, &mut app, |app, ui| app.connections_tab(ui));
-        frame(&ctx, &mut app, |app, ui| app.cables_tab(ui));
+        frame(&ctx, &mut app, |app, ui| app.navigator(ui, &Index::default(), LeftTab::Connections));
+        frame(&ctx, &mut app, |app, ui| app.navigator(ui, &Index::default(), LeftTab::Cables));
         frame(&ctx, &mut app, |app, ui| app.placement_properties(ui, pi, si));
         frame(&ctx, &mut app, |app, ui| app.interruption_texts(ui, pi, &[0]));
         for id in [text, point, line] {
@@ -289,4 +267,41 @@ fn a_planned_point_names_the_two_ends_of_its_connection() {
     let ends = planned_ends(&prj, &cd).unwrap();
     assert!(ends.contains("-H1") && ends.ends_with("– 77:1"), "{ends}");
     assert_eq!(planned_ends(&prj, &ConnDef { line: 5, ..cd }), None);
+}
+
+#[test]
+fn a_drawing_is_asked_for_its_size_and_placed_at_the_next_click_as_one_step() {
+    let dxf = "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n0\nLAYER\n2\nPLAN\n70\n0\n62\n1\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nPLAN\n10\n0\n20\n0\n11\n1000\n21\n500\n0\nENDSEC\n0\nEOF\n";
+    let dwg = openecraft_dwg::dwg::from_dxf(dxf).unwrap();
+    let loaded = |name: &str, bytes: &[u8]| Loaded { purpose: crate::io::Purpose::InsertDrawing, name: name.into(), bytes: bytes.to_vec(), folder: None, handle: None };
+    for (name, bytes) in [("plan.dxf", dxf.as_bytes()), ("plan.dwg", &dwg)] {
+        let (ctx, mut app) = app();
+        app.session.page = 1;
+        let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
+        app.file_loaded(&ctx, loaded(name, bytes));
+        assert_eq!(app.drawing_insert.as_ref().expect("asks for the size").scale, 1.0, "never scaled unasked");
+        // The dialog draws and changes nothing.
+        ctx.run_ui(egui::RawInput::default(), |ui| app.drawing_insert_ask(ui.ctx())).drop_without_applying_deltas();
+        app.drawing_insert.as_mut().expect("still asked").scale = 0.1;
+        app.place_drawing(&ctx);
+        assert!(app.drawing_insert.is_none() && app.editor.tool == Tool::Insert);
+        assert_eq!((&*app.session.prj, app.session.history.rev), (&before, rev), "nothing before the click");
+        let clip = app.editor.insert.take().unwrap();
+        let mut prj = openecraft_core::engine::CopyOnWrite::new(&app.session.prj);
+        ops::paste(prj.write(), 1, &clip, openecraft_core::geom::p(40.0, 40.0));
+        let ops = prj.ops();
+        app.session.apply_typed(ops).unwrap();
+        app.session.commit(true);
+        let page = &app.session.prj.pages[1];
+        let line = page.graphics().shapes().last().unwrap().clone();
+        assert!((line.b.x - line.a.x - 100.0).abs() < 0.01 && line.layer == "PLAN", "{name}: {line:?}");
+        assert_eq!(app.session.prj.pages.len(), before.pages.len());
+        assert!(app.session.prj.layers.iter().any(|l| l.name == "PLAN"));
+        app.session.undo();
+        assert_eq!(app.session.prj.layers, before.layers, "{name}: undo takes the layer back too");
+        assert_eq!(app.session.prj.pages[1].graphics().shapes(), before.pages[1].graphics().shapes());
+    }
+    let (ctx, mut app) = app();
+    app.file_loaded(&ctx, loaded("plan.dxf", b"no drawing"));
+    assert!(app.drawing_insert.is_none());
 }

@@ -230,6 +230,7 @@ Enclosure	Szekrény
 Enclosures	Szekrények
 Engineering	Mérnöki tervezés
 Enterprise integration	Vállalati integráció
+Entire project	Teljes projekt
 Equipotential bonding	Potenciálkiegyenlítés
 Error	Hiba
 Errors	Hibák
@@ -868,6 +869,7 @@ Text to find	Keresendő szöveg
 Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
 The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
+The changes are listed as files only: {}	A módosítások csak fájlokként szerepelnek: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
 The first {} of {} rows	Az első {} sor a(z) {} sorból
 The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföldi PV-mező a telekhatáron kívül áll
@@ -883,7 +885,9 @@ The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
 The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
+The project is in no commit yet	A projekt még egyetlen commitban sincs
 The project name is empty	A projekt neve üres
+The project was renamed or moved since the last commit, which has it as {}	A projektet az utolsó commit óta átnevezték vagy áthelyezték, ott így szerepel: {}
 The reference drawing {} has no linked file	A(z) {} referenciarajznak nincs kapcsolt fájlja
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: a nap nem helyezhető el
 The required values are not reached	Az előírt értékek nincsenek elérve

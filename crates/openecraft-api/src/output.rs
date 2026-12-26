@@ -14,7 +14,7 @@ use openecraft_core::fsys::FileSystem;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::{Page, PageKind, Project, ReportKind};
 use openecraft_core::netlist::Netlist;
-use openecraft_core::{frame, interchange, ops, page_templates, sections, structure, tables};
+use openecraft_core::{frame, interchange, ops, page_templates, sections, structure, tables, working_sections};
 use openecraft_core::translation;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -133,6 +133,7 @@ pub static TOOLS: &[Tool] = &[
             optional("format", Kind::Str, tr_const!("json (default), csv or xlsx (Excel, needs path)")),
             optional("scheme", Kind::Str, tr_const!("Report scheme: its filter, sort order and columns")),
             optional("path", Kind::Str, tr_const!("File to write (xlsx)")),
+            optional("working_section", Kind::Str, tr_const!("Only the rows whose page, device or cable is in this working section (list_working_sections), without the total rows")),
         ],
         needs_project: true,
         effect: Effect::Change,
@@ -155,6 +156,7 @@ pub static TOOLS: &[Tool] = &[
             optional("language", Kind::Str, tr_const!("Language of the project texts and reports (a project language, default the source language)")),
             optional("path", Kind::Str, tr_const!("Output file; without it the content is returned")),
             optional("page", Kind::Str, tr_const!("Page (svg: required, dxf, dwg: default all pages)")),
+            openecraft_core::exporters::WORKING_SECTION,
             optional("options", Kind::Str, tr_const!("Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1")),
         ],
         needs_project: true,
@@ -678,13 +680,17 @@ fn list_views(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dy
     let prj = need(prj)?;
     let titled = |title: &crate::Text, name: &str| if title.is_empty() { name.to_string() } else { text(title).to_string() };
     let view = |v: &ViewDef| {
-        json!({
+        let mut out = json!({
             "name": v.name,
             "title": titled(&v.title, &v.name),
             "root": v.root,
             "project": !plugins.views().any(|r| r.name == v.name),
             "inputs": v.inputs.iter().map(|i| json!({ "name": i.name, "label": titled(&i.label, &i.name) })).collect::<Vec<_>>(),
-        })
+        });
+        if v.working_section {
+            out["working_section"] = json!(true);
+        }
+        out
     };
     Ok(Value::Array(plugins.views_of(prj).iter().map(view).collect()))
 }
@@ -757,8 +763,11 @@ fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dy
     let r = report_named(&reports, a.req("kind"))?;
     let (id, title) = (openecraft_core::model::ReportId::new(&r.name), text(&r.title).to_string());
     let mut an = Analysis::build(prj);
-    an.set_reports(reports);
-    let mut table = an.report(prj, id).map(|t| (*t).clone()).unwrap_or_default();
+    an.set_reports(reports.iter().cloned());
+    let mut table = match a.str("working_section").map(str::trim).filter(|s| !s.is_empty()) {
+        Some(name) => working_sections::limited_report(prj, &an, &reports, id, working_sections::find(prj, name)?)?,
+        None => an.report(prj, id).map(|t| (*t).clone()).unwrap_or_default(),
+    };
     if table.failed {
         return Err(table.rows.into_iter().flatten().collect::<Vec<_>>().join(" "));
     }
@@ -939,6 +948,12 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
     if let Some(page) = a.str("page").filter(|_| takes("page")) {
         args.insert("page".into(), page.into());
     }
+    if let Some(section) = a.str("working_section").filter(|s| !s.trim().is_empty()) {
+        if !takes("working_section") {
+            return Err(tr_fmt!("The export {} cannot be limited to a working section", name));
+        }
+        args.insert("working_section".into(), section.into());
+    }
     if let Some(path) = file.filter(|_| takes("file")) {
         args.insert("file".into(), path.rsplit(['/', '\\']).next().unwrap_or(path).into());
     }
@@ -948,6 +963,7 @@ pub fn export_content(plugins: &Plugins, fs: Option<&dyn FileSystem>, prj: &Proj
         args.insert(k, value);
     }
     params::check(&e.params, &args)?;
+    openecraft_core::exporters::fix_section(prj, &mut args)?;
     // Only an exporter that writes names in the characters of its target reads them.
     if let Some(c) = charset.filter(|_| e.accepts.is_some()) {
         args.insert(interchange::CHARSET.into(), c);

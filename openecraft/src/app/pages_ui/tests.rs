@@ -49,7 +49,7 @@ fn with_frames(frames: Vec<PlotFrame>) -> Session {
 fn draw_frame_tab(app: &mut App, ctx: &Context) {
     for n in 0..3 {
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, egui::vec2(1280.0, 900.0))), time: Some(f64::from(n) * 0.1), ..Default::default() };
-        ctx.run_ui(input, |ui| app.frame_tab(ui)).drop_without_applying_deltas();
+        ctx.run_ui(input, |ui| assert!(frame_tab(&mut app.session, &mut app.pages_ui, ui).is_empty())).drop_without_applying_deltas();
     }
 }
 
@@ -183,14 +183,13 @@ fn renaming_a_frame_takes_its_pages_templates_and_the_default_along_in_old_files
 
 #[test]
 fn the_tab_follows_the_frame_a_step_made_or_deleted() {
-    let ctx = Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.frame_step(&ctx, Some(Step::CopyFrame { from: "A3 landscape".into(), name: "Mine".into() }));
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(Context::default()));
+    assert_eq!(frame_step(&mut app.session, &mut app.pages_ui, Some(Step::CopyFrame { from: "A3 landscape".into(), name: "Mine".into() })), None);
     assert_eq!((app.pages_ui.frame.as_str(), app.pages_ui.rename.as_str()), ("Mine", "Mine"));
     let i = app.session.prj.forms.frames.iter().position(|f| f.name == "Mine").unwrap();
-    app.frame_step(&ctx, Some(Step::RenameFrame { index: i, old: "Mine".into(), new: "Ours".into() }));
+    assert_eq!(frame_step(&mut app.session, &mut app.pages_ui, Some(Step::RenameFrame { index: i, old: "Mine".into(), new: "Ours".into() })), None);
     assert_eq!(app.pages_ui.frame, "Ours");
-    app.frame_step(&ctx, Some(Step::DeleteFrame(i, "Ours".into())));
+    assert_eq!(frame_step(&mut app.session, &mut app.pages_ui, Some(Step::DeleteFrame(i, "Ours".into()))), None);
     assert!(app.pages_ui.frame.is_empty());
     assert!(app.session.prj.forms.frames.iter().all(|f| f.name != "Ours"));
 }

@@ -38,6 +38,8 @@ pub struct Loaded {
     pub origin: Origin,
     pub enabled: bool,
     pub registry: Registry,
+    /// The archive the plugin was loaded from ([`Plugins::load_archive`]), to keep it and to hand it to a worker.
+    pub archive: Option<std::sync::Arc<trust::Archive>>,
 }
 
 /// Looks at a command of a stored script and its arguments before it runs ([`Plugins::step_guard`]).
@@ -234,6 +236,7 @@ impl<'a> DynamicBatch<'a> {
         };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), self.prj, name)
             .or_else(|| openecraft_core::placements::refused(self.history.committed(), self.prj))
+            .or_else(|| openecraft_core::collab::held::refused(self.history.committed(), self.prj, name))
             .or_else(|| plugins.rights.refused(self.history.committed(), self.prj))
             .or_else(|| crate::removal::ask(plugins.removal_checks(), self.history.committed(), self.prj).refused)
         {
@@ -424,7 +427,7 @@ impl Plugins {
         if let Ok(mut known) = self.known.write() {
             known.extend(registry.commands.iter().map(|c| (c.name.clone(), c.params.clone())));
         }
-        self.loaded.push(Loaded { info, origin, enabled: true, registry });
+        self.loaded.push(Loaded { info, origin, enabled: true, registry, archive: None });
         self.share();
         Ok(())
     }
@@ -460,6 +463,37 @@ impl Plugins {
         if let Err(e) = self.try_plugin_dir(dir, gate) {
             self.errors.push(e);
         }
+    }
+
+    /// Loads the WASM plugin of a ZIP archive named `name`, in place of one of the same id loaded from an archive
+    /// before, which stays when the new one is refused. `judge` checks its signature. Answers its id.
+    pub fn load_archive(&mut self, name: &str, bytes: Vec<u8>, judge: trust::Judge) -> Result<String, String> {
+        let (plugin, archive) = external::External::from_archive(name, bytes, judge)?;
+        let id = plugin.id().to_string();
+        let at = self.loaded.iter().position(|l| l.info.id == id && l.archive.is_some());
+        let before = at.map(|at| self.loaded.remove(at));
+        let added = self.add(&plugin, Origin::External(name.into()));
+        match (&added, before) {
+            (Ok(()), before) => {
+                let mut new = self.loaded.pop().expect("the plugin just added");
+                new.archive = Some(std::sync::Arc::new(archive));
+                new.enabled = before.is_none_or(|b| b.enabled);
+                let at = at.unwrap_or(self.loaded.len());
+                self.loaded.insert(at, new);
+            }
+            (Err(_), Some(before)) => self.loaded.insert(at.unwrap_or_default(), before),
+            (Err(_), None) => {}
+        }
+        self.refresh();
+        added.map(|()| id)
+    }
+
+    /// Takes out the plugin `id` that was loaded from an archive; false when there is none.
+    pub fn remove_archive(&mut self, id: &str) -> bool {
+        let count = self.loaded.len();
+        self.loaded.retain(|l| l.info.id != id || l.archive.is_none());
+        self.refresh();
+        self.loaded.len() != count
     }
 
     fn try_plugin_dir(&mut self, dir: &Path, gate: &dyn Gate) -> Result<(), String> {
@@ -508,6 +542,7 @@ impl Plugins {
         Some(gone.enabled)
     }
 
+    /// Hands what the enabled plugins offer to the built-in ones that use it.
     fn refresh(&self) {
         if let Ok(mut known) = self.known.write() {
             *known = self.commands().map(|c| (c.name.clone(), c.params.clone())).collect();
@@ -1057,7 +1092,7 @@ impl Plugins {
             asked.refused
         };
         let mut removal = |r: Option<String>| r.or_else(|| command.ctx.as_ref().and_then(|_| ask(prj, history)));
-        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
+        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(prevented))).map(|(v, r)| (v, removal(r))) {
             Ok((_, Some(reason))) => {
                 if before.is_none() {
                     let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
@@ -1108,7 +1143,7 @@ impl Plugins {
             }
         }
         // Asked only for a plain command: one with a context was asked above (the guard of prevent errors runs checks).
-        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
+        let refused = || openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)).or_else(|| openecraft_core::collab::held::refused(history.committed(), prj, &command.name)).or_else(|| self.rights.refused(history.committed(), prj)).or_else(|| crate::prevent::prevented(self.checks(), history.committed(), prj));
         if let Some(reason) = command.ctx.is_none().then(|| refused().or_else(|| ask(prj, history))).flatten() {
             if let Some(before) = before {
                 *prj = before;
@@ -1393,10 +1428,11 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
     if cancelled() {
         return None;
     }
-    let queries = queries.map(|q| {
+    let mut queries = queries;
+    if let Some(q) = &mut queries {
         q.prepare(checks.iter().copied(), prj, an);
-        &*q
-    });
+    }
+    let asked = queries.as_deref();
     // Once a check saw the cancel, the others do not ask again.
     let stopped = std::sync::atomic::AtomicBool::new(false);
     let found = openecraft_core::frame::with_column_offsets(prj, || openecraft_core::analysis::par_map(&checks, |c| {
@@ -1405,7 +1441,7 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             return None;
         }
         let (found, ended) = cancel::until(cancelled, || {
-            let kept = queries.and_then(|q| q.ask(c, prj, an));
+            let kept = asked.and_then(|q| q.ask(c, prj, an));
             // A check that was ended is not run again.
             if cancel::seen() {
                 return Vec::new();
@@ -1422,6 +1458,10 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
         Some(found)
     }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
+    if let Some(q) = queries {
+        // One that failed is asked again at the next open.
+        q.note(checks.iter().copied().zip(&found).filter(|(_, found)| !found.iter().any(is_failure)));
+    }
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
         issues.into_iter().map(|mut i| {
             i.check = c.name.clone();

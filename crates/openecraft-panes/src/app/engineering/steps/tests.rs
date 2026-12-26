@@ -97,7 +97,7 @@ fn the_strip_clicks_run_the_commands_of_the_terminal_strips() {
     one_step(&mut session, "set_strip", |s| step(s, Step::Sort("-X1".into()))).unwrap();
     // Renumbering after a designation changed.
     let t = terminal(&session, "-X1", &order[0]);
-    one_step(&mut session, "set_terminal_number", |s| step(s, Step::Number { id: t.id, text: "77".into() })).unwrap();
+    one_step(&mut session, "set_terminal_number", |s| number_terminal(s, t.id, "77")).unwrap();
     let message = one_step(&mut session, "renumber_strip", |s| step(s, Step::Renumber("-X1".into()))).unwrap();
     assert!(message.unwrap().starts_with("-X1: "));
     assert!(strips::terminals(&session.prj, "-X1").iter().all(|t| t.label != "77"));
@@ -336,7 +336,7 @@ fn a_strip_whose_tag_has_blanks_around_it_takes_the_clicks() {
     one_step(&mut session, "move_terminal", |s| step(s, Step::Move { strip: strip(), terminal: first.clone(), before: None })).unwrap();
     one_step(&mut session, "set_strip", |s| step(s, Step::Sort(strip()))).unwrap();
     let t = strips::terminals(&session.prj, "-X1 ").into_iter().next().unwrap();
-    step(&mut session, Step::Number { id: t.id, text: "77".into() }).unwrap();
+    number_terminal(&mut session, t.id, "77").unwrap();
     one_step(&mut session, "renumber_strip", |s| step(s, Step::Renumber(strip()))).unwrap();
     assert!(!session.prj.strips.contains_key("-X1"), "no second strip without the blank");
 }
@@ -388,7 +388,7 @@ fn renumbering_and_readdressing_work_in_an_old_project_whose_page_ids_repeat() {
     assert!(prj.pages.len() >= 2);
     let mut session = Session::new(prj, None);
     let t = terminal(&session, "-X1", "1");
-    step(&mut session, Step::Number { id: t.id, text: "77".into() }).unwrap();
+    number_terminal(&mut session, t.id, "77").unwrap();
     let message = one_step(&mut session, "renumber_terminals", |s| step(s, Step::Renumber("-X1".into()))).unwrap().unwrap();
     assert!(message.starts_with("-X1: "), "{message}");
     assert!(strips::terminals(&session.prj, "-X1").iter().all(|t| t.label != "77"));

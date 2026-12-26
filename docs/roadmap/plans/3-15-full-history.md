@@ -24,7 +24,7 @@ history queries answer on CLI and MCP, and an export carries no history.
 - **Lines** (`engine::journal::Line`): sequence number, client, session, time (UTC), front end, author (PR 2), command
   and the ops. Before PR 2 they had **no author**; the revision lines of the library items (`store::history`, 3.13) carry one.
 - **Undo** is the session log (`engine::Log`); the refusal over another client's later write is `engine::writes::Writers`,
-  in memory and cleared on `rebase` (#1131).
+  in memory and cleared on `rebase` (#1131; since then a rebase moves its writes into the steps first, PR 3d).
 - **Archives** (`ProjectFolder::archive_with`, `backup_archive`) always take `history/`; `archive_copy` and
   `copy_beside_project` take a `history` flag for copies, `ArchiveOptions` has none.
 - **Clean-up**: `compress_project` (plugin `management`) removes unused data; nothing prunes `history/`.
@@ -63,6 +63,11 @@ history queries answer on CLI and MCP, and an export carries no history.
    - **3b**: "undo the rest" in the editor and as `rest` of the tool `undo`.
    - **3c**: the merge barrier. Built: the working copy notes in `journal/arrivals.json` which lines of other clients
      came with a merge or pull and after which own line; `past` places them behind the own steps before them.
+   - **3d** (#1131): the refusal survives a sync. A rebase over changes of others notes in the undo and redo steps what
+     they overwrote and who did it (`Engine::rebase_over`, `Txn::overwritten`); `Writers` is a cache only, seeded from the
+     history on opening. A guest of a shared folder gets author and client number with each transaction, a client of the
+     project server the last saves of the server (`collab::Saved`), and its steps on released pages stay
+     ([operations.md](../../architecture/operations.md#undo-over-a-sync), with what is left for 5.17).
    - Not built: the steps of earlier runs are not resumed on the command line and the MCP server. The command line
      refuses `undo`, and an agent of the MCP server would take back what the user did in the editor before, which the
      editor's own agents may not either. `Writers` is seeded from the history on opening and serves the session from there.

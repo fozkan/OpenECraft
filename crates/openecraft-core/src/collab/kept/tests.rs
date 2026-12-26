@@ -18,7 +18,7 @@ fn open(session: &str, project: &Project, first_id: u64) -> (Shared, Project) {
         session: Session { user: format!("user {session}"), session: session.into() },
         first_id,
         snapshot: Snapshot { revision: 3, project: project.clone(), ..Default::default() },
-        rights: Vec::new(),
+        ..Default::default()
     };
     Shared::open("plant", opened)
 }
@@ -54,7 +54,7 @@ fn a_partial_save_keeps_the_left_out_change() {
     assert_eq!(stored.pages[1].description, "Ben 2");
 
     // Ben takes the answer: page 1 is Anna's now, his version is kept.
-    let (lost, apply) = sh_b.update(Snapshot { revision: 5, project: stored.clone(), locks: locks.clone(), ignored: ignored.clone() });
+    let (lost, apply) = sh_b.update(Snapshot { revision: 5, project: stored.clone(), locks: locks.clone(), ignored: ignored.clone(), ..Snapshot::default() });
     assert!(lost.is_empty());
     let after = apply(&ben);
     assert_eq!(after.pages[0].description, "Anna");

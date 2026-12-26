@@ -228,6 +228,7 @@ Enclosure	Carcasă
 Enclosures	Carcase
 Engineering	Inginerie
 Enterprise integration	Integrare în întreprindere
+Entire project	Întregul proiect
 Equipotential bonding	Legătură echipotențială
 Error	Eroare
 Errors	Erori
@@ -865,6 +866,7 @@ Text to find	Text de căutat
 Texts	Texte
 The PLC plugin is switched off	Pluginul PLC este dezactivat
 The change could not be made an undo step and was not made	Modificarea nu a putut deveni un pas de anulare și nu a fost făcută
+The changes are listed as files only: {}	Modificările sunt listate doar ca fișiere: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Ușile afișate închise (altfel sunt omise și se vede interiorul)
 The first {} of {} rows	Primele {} din {} rânduri
 The freestanding PV array {} stands outside the plot boundary	Câmpul PV la sol {} se află în afara limitei terenului
@@ -880,7 +882,9 @@ The plugin Sheets is switched off	Pluginul Foi este dezactivat
 The plugin of the lighting calculation is switched off	Pluginul calculului iluminatului este dezactivat
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
+The project is in no commit yet	Proiectul nu este încă în niciun commit
 The project name is empty	Numele proiectului este gol
+The project was renamed or moved since the last commit, which has it as {}	Proiectul a fost redenumit sau mutat de la ultimul commit, unde apare ca {}
 The reference drawing {} has no linked file	Desenul de referință {} nu are fișier legat
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Punctul de referință al terenului nu are latitudine și longitudine: soarele nu poate fi poziționat
 The required values are not reached	Valorile necesare nu sunt atinse

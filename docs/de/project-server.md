@@ -70,7 +70,7 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   (`<name>/<name>.oecp` mit einer kleinen Datei je Seite, Betriebsmittel und Artikel; es
   lässt sich im Desktop-Editor öffnen und unter Versionsverwaltung halten) neben
   `<name>.state.json` (Revision, ID-Zähler, wer das Projekt angelegt und zuletzt
-  geändert hat) im Datenverzeichnis. Eine Speicherung schreibt nur die Dateien, die sich
+  geändert hat, die letzten 50 Speicherungen: wer, wann und was sie geändert haben) im Datenverzeichnis. Eine Speicherung schreibt nur die Dateien, die sich
   geändert haben. Projektdateien früherer Versionen (`<name>.oec`) werden beim ersten
   Start umgewandelt und als `<name>.oec.bak` aufbewahrt.
 - **Projekte eines älteren Dateiformats:** Der Server liest ein solches Projekt, wie es ist,
@@ -196,6 +196,13 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   Mit `strict` wird in diesem Fall nichts gespeichert (`409`). Der Server hält die
   letzten 16 Revisionen je Projekt im Speicher; eine Speicherung von einer älteren
   Revision aus (oder ohne `base_revision`) speichert nur, was gesperrt ist.
+- **Rückgängig** nimmt nur Ihre eigenen Schritte zurück, auch auf Seiten, die Sie seitdem freigegeben haben (dabei
+  wird die Sperre wie bei jeder Änderung angefordert). Hat ein anderer Benutzer seitdem eine Änderung derselben
+  Eigenschaft gespeichert, werden Rückgängig und Wiederholen abgelehnt und nennen den Benutzer und die Zeit;
+  *Start › Bearbeiten › Rest rückgängig machen* nimmt zurück, was von dem Schritt sonst niemand geändert hat. Der
+  Server sendet die letzten Speicherungen mit dem Projekt (`saves`); ohne sie (ein älterer Server oder mehr als 50
+  Speicherungen seitdem) nennt der Hinweis keinen Benutzer. Ein erneut vom Server geöffnetes Projekt beginnt ohne
+  Schritte zum Rückgängigmachen.
 - Jede Sitzung erhält ihren eigenen Bereich von Objekt-IDs, sodass Benutzer nie dieselbe
   ID erzeugen.
 - **Sitzungsverlauf**: Jede beendete Sitzung (Benutzer, Projekt, Beginn, letzte

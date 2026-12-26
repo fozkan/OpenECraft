@@ -19,7 +19,7 @@ einem ZIP-Archiv (`dxf_zip`, `dwg_zip`), nach der Seite benannt, auf Wunsch in e
 je Strukturkennzeichen des Seitenbaums (`folders`); jedes Symbol
 ist eine Blockreferenz mit Betriebsmittelkennzeichen, Funktionstext und
 Anschlussbezeichnungen als Attributen (Exportoption *Explode*, `explode`: einzelne
-Linien und Texte stattdessen), SVG je Seite, Seiten als Bilder (**PNG**, **JPG**, **BMP**, **GIF** oder **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` eine Seite, `png_zip` eine Datei je Seite mit ihrem Namen, vom Dateityp `type`; 100 bis 10000
+Linien und Texte stattdessen), SVG je Seite (`svg_zip`: die gewählten Seiten als je eine Datei in einem ZIP-Archiv), Seiten als Bilder (**PNG**, **JPG**, **BMP**, **GIF** oder **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` eine Seite, `png_zip` eine Datei je Seite mit ihrem Namen, vom Dateityp `type`; 100 bis 10000
 Pixel breit, in Farbe, Grau oder Schwarzweiß; `depth`: 24 Bit Farbe, 8 Bit Grau oder 1 Bit, `quality` eines JPG), die Seiten als **Visio**-Zeichnung (`vsdx`, ein Zeichenblatt je Seite, jedes Symbol eine Gruppe mit dem Namen seines Geräts, wiederholte aus einem gemeinsamen Master; `explode`: einzelne Formen; *Datei › Import* liest `.vsdx`- und `.vdx`-Zeichnungen mit ihren Mastern (Schablonen) als Stromlaufplanseiten, `visio`), druckbares HTML, Fertigungs-Leitungsliste (CSV mit Drahtnummern,
 Enden, Farbe, Querschnitt, verlegter Länge, Abisolierlänge und Anschlussart beider
 Enden (Aderendhülse nach DIN 46228-4, Zwillingsaderendhülse, Ring-, Gabel-,
@@ -61,6 +61,13 @@ Zeichnung bringt ihre Elemente auf die Layer des Projekts zurück, von denen sie
 werden mit dem reinen Rust-Crate [acadrust](https://crates.io/crates/acadrust) gelesen
 (und geschrieben), auch im Browser. EDZ-Dateien des EPLAN Data Portal werden als Artikel gelesen (siehe [Artikelverwaltung](parts.md)); ihre 2D-Fenstermakros werden zu Symbolen und ihre 3D-Makros zu den
 3D-Modellen der Artikel.
+
+**Eine Zeichnung auf der offenen Seite** (*Einfügen › Grafik › DXF / DWG…*): Eine DXF- oder
+DWG-Datei wird wie ein Bild mit dem nächsten Klick platziert. Ein Dialog zeigt zuerst ihre
+Größe und nimmt den Maßstab, die Breite oder die Höhe an; sie wird nie ungefragt verkleinert,
+eine Schaltfläche passt eine große in den Zeichenbereich ein. Ihre Elemente sind bearbeitbare
+Grafik und Texte, nach dem Klick ausgewählt, auf den Layern der Zeichnung; Blöcke werden
+Grafik, keine Symbole.
 
 Eine Zeichnung, deren Blöcke ein Betriebsmittelkennzeichen als Attribut tragen (`TAG`,
 `NAME`, `DEVICE`, `DESIGNATION` oder `BMK`), öffnet sich zuerst in der Importvorschau. Die

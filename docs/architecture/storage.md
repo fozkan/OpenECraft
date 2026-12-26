@@ -911,10 +911,19 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   `save_project` that read changed files in and a command run with `--project` with them and the data check of
   `check_project_data` (`management::data_check`, read only), the editor runs the same check and warns when it
   finds errors. A folder that fails to open at the start is detached from the project the editor restored.
+- **Links:** a file or folder an open reads as the project (the manifest, `project.json`, `pages/`, `data/`, the
+  library files, the segments of the journal) that is a link out of the project folder is refused, not read with a
+  notice: what lies there would get into every archive, copy and export (#1736). The listing of the open tells the
+  links, so a file that is none costs no call. A save and the daily backup look at the manifest and their
+  listing, a commit at the manifest and the files it writes or removes, a page loaded later at its graphics file when
+  that is not the one the open read. The library watch names such a link once and takes no item behind it for removed.
+  A link to a file in the folder is followed, and the folder itself may lie behind one.
 - **One daily backup:** once a day while the project is edited, `backup.oecz` is replaced by a fresh archive of the
   project, written from memory while people keep working. Only this one backup is kept in the project folder;
   keeping older copies is left to git or to the storage the project sits on. Built (3.17a): taken before the first
-  save or commit of the day from the project files on disk (those `archive_with` takes), on the calling thread; a
+  save or commit of the day from the project files on disk (those `archive_with` takes; links that lead elsewhere are
+  left out and named in its comment, except those an open reads as the project; behind a link a file of `documents/`
+  or `revisions/` counts only with the content its name is the hash of, for the open of `documents/` too), on the calling thread; a
   folder with a damaged file keeps the backup it has, a failed backup is tried again ten minutes later, and a
   folder larger than an archive can be read back with (1 GB) gets none. Reading the date of a backup unpacks its
   `manifest.json` alone.
@@ -925,7 +934,26 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   new backup is taken before the new version writes anything and its `manifest.json` names the date it is kept
   until (`keep_until`).
 - **Repair:** a damaged file is restored from the backup and the operations made since are replayed from the
-  operation journal and `history/`, so at most the last moment of work is lost.
+  operation journal and `history/`, so at most the last moment of work is lost. Built (3.17b, first half,
+  `store::repair`, the command line tool `repair_project`): a plan that writes nothing, then a step that applies it. The
+  plan unpacks the backup in memory, replays over the whole project of the backup the lines of `history/` the backup
+  lacks (those the operation journal has folded but not handed over included), and takes from the result only the files
+  that do not parse, hold conflict markers or are missing though the index or a repaired file names them; the other files of the folder
+  are never replaced. Only the index is written without the pages neither the backup nor the history holds, and the sound drawings of those
+  pages go to the copies beside the folder, as the next save would delete them. Each repaired
+  file is compared with its hash in `journal/folded.json`, which tells whether changes are missing. Applying copies the
+  files it changes to `<folder>.damaged-<date>.bak` beside the folder, then writes the repaired ones and the record as one
+  step of the save journal `store::fold`, and opens the project. Refused: no backup, a damaged one, one of another project
+  ID or of another file layout that cannot be converted, a folder a running program has open. Limits: a folder still in an
+  older file layout gets the state of the backup without the later changes; the editor does not offer the repair yet.
+- **Pull requests of a project repository:** built (3.17b, second half; not yet tried in a run on GitHub):
+  `setup_git --workflow` writes the template
+  `cli/templates/project-check.yml` as a GitHub workflow, which runs `check_files`, `check` and `changed_pages` on the
+  merge of a pull request. `changed_pages` compares each page as drawn (SVG), and the file
+  embedded in a document page, with the project at a git revision. The job
+  that reads the files of the pull request has a token that only reads; a second one, which runs nothing of it, writes the
+  comment. Limits: the comment links to the pictures, since GitHub shows none in a comment that are not published
+  somewhere; one project per workflow file.
 - **Copying safely:** copying or archiving a project from the app first folds the journal; the `.lock` file warns
   when a project is copied while it is open.
 - **Write errors:** when the journal cannot be written (disk full, a lost share or USB drive), the editor keeps the
@@ -1016,6 +1044,7 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   windows of their own included. The
   pre-commit hook calls `fold_journal` (`local::fold_before_commit`), which refuses the commit while journal lines
   wait unfolded. The session flushes and folds when the window loses the focus (`Session::window_focused`).
+  Built (3.14): the editor writes these folds beside the window ("The fold beside the window" below).
   Built (3.26 PR 5b): a second editor that opens the folder follows the first as a guest
   (`local::guest::Guest`, two threads, so its window never waits): it sends its transactions and takes those the
   host publishes (`Host::publish`, on the disk before a guest sees them; `Request::Since`, answered by the
@@ -1218,11 +1247,11 @@ A new run fills the *gc* column and corrects these numbers:
 | Decision | Why |
 | --- | --- |
 | Operation journal | An operation is applied in memory first, so the screen shows it at once; a writer thread appends it to the journal within milliseconds. The UI never waits for the disk |
-| Batched folds | The changed files are written after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
+| Batched folds | The changed files are written beside the window after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else. Reached for the files: a fold names only those of the pages, fields and device rows changed (see "A fold by the touched rows" below). To find them it still compares, in memory, every page, field and device row after an operation beyond what pages hold |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
 | Open cache | Planned: the cache holds the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed. Built so far (3.27 PR 1): the stamps, one table for the split project's tracking (`Tracked`) and the project folder (`storage::stamps`): size, change time (on Unix also the inode's change time and number), BLAKE3 hash and the time of the file system at which the stamp was taken: the change time of the file a save wrote or of the file `.oecclock.tmp` a save writes into the folder and removes before it lists it, never the clock; reading a project writes nothing, so the stamps of a read have no time and the next check hashes their files. The racily clean rule is per stamp: a file whose change time is not older than its stamp's time minus the resolution (2 s when every listed time is a whole second, otherwise the coarsest of 100, 10 and 1 ms the times show) is hashed at every check until a later stamp of it is older, so a table written later cannot make it look clean. A link is stat'ed through to its target and hashed at every check (its target may lie on another file system, with another clock and resolution); one whose target is gone gets the hash `gone`, so a save counts it as changed by another program and keeps it; saves write into the target of a link. A `Tracked` keeps its stamps under `stamps`: those of a version before (SHA-256, under `files`) are compared once by SHA-256 at the next save, and a version before finds no `files` in the new form, so to it every file is unknown, never falsely its own. The project folder records its stamps in the same table. Built in 3.27 PR 2 (see "The open cache" below): JSON sections of the store form in `.cache/open-<key>.bin`; an open with every file at its stamp decodes them and still reads the graphics files and the embedded files; since 3.27 PR 3 the files changed since are read alone and replace their sections (a changed file other than a page's reads all of those files, never the pages), and since PR 4 the cache is written beside the window, also after the editor's commits (see "The open cache" below). Left open: Windows lists no inode, so a file restored with the size and time of its stamp is missed until its next change |
-| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
+| Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones. Built so far (2.11): the page scans per page and the findings of the built-in checks for the project as a whole ([below](#the-results-cache-roadmap-211)) |
 | Indexes at open | The in-memory indexes the engine needs are named and kept in the open cache with the model, so an open does not scan every record: links back to their source, objects made by a generator, finding states by key, library keys, and the last change of each object and page (revision, author, time), derived from `history/` and the journal rather than stored in the files |
 | Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported. On tablets and phones this is required, not only faster: memory, not time, is the limit there |
 | Shared pages | Pages and record groups are shared, not copied (`Arc` with copy on write), between the project, the undo history, the inputs of the queries, snapshots and the writer, so a page is held once in memory and a snapshot costs no copy |
@@ -1387,6 +1416,108 @@ fold by the touched rows and the smaller fixed cost (PR 7). Whole fold, with the
 
 A macro at 5,000 pages folds in about a third of the time and names the 23 files it writes. The fold still **grows with the
 project**: at 5,000 pages the changeset takes 398 of the 557 ms of one symbol, the write 152 ms. Done-when 3 stays open.
+
+### The fold beside the window (roadmap 3.14)
+
+The session (`openecraft-session`, `session/folding.rs`) writes a fold as a job of the runner the editor gives it
+(`Session::set_runner`, `openecraft-jobs`). Without a runner (the web editor, whose files a worker writes, and the tests)
+it runs at once on the calling thread; the command line and the servers do not use this session.
+
+- **Start,** on the window's thread: a new segment of the journal, the flush asked for but not waited for
+  (`Journal::flush_beside`), and what the fold is of: a copy of the committed project, the project the folder holds
+  (shared), the change sets since the last fold and the last number of the journal. The copy becomes the project the
+  folder holds; it is the only one a fold makes. The window also reads `project.json` here, for the check that a write
+  raises the file format only with consent.
+- **The job** waits for the flush, keeps the record of the counter, makes the changeset, writes the step (`store::fold`)
+  and moves the folded lines to the history. The order of the writes is the one of before.
+- **End:** the window takes what came of it in the next frame (`Session::take_folded`); the runner wakes it.
+- **One at a time.** None starts while another is written. Edits made meanwhile have lines above the folded number in the
+  next segment: the next fold has them, and so has a replay after a crash. A segment without a whole line yet is not
+  dropped with the folded ones, and none is dropped when the flush failed.
+- **Save** (`Session::save_beside`) is a job of the same kind: the fold, then the save of the whole project it was of,
+  which compares every file. It starts once a fold being written is over. The status bar shows "Saving…"; the window
+  tells the result when the job is over (`App::tell_saves`). Edits made meanwhile have lines above the folded number, so
+  the project counts as changed again. The question about unsaved changes, a close, an open of another project and
+  `save_project` of an agent wait for it. The host of the folder and its journal stay: such a Save no longer attaches the
+  folder anew. A job that fails or finds files another program changed is never told as saved: the window
+  saves again on its own thread as before, which takes such files in or tells the error. With an edit in progress that
+  waits for its end (`Session::save_unmade`), still shown as "Saving…". A Save that meets such files with an edit still
+  open (`Session::fold_now`) ends the edit first: they are only read in with nothing open.
+- **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
+  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
+  so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
+  journal refused), folds that fail or wait for the user's answer about the file format, and a session without a runner
+  are folded first, as before.
+- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save as, the
+  switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
+  the library sync, the assistant's reads of the folder, a fold another program asks for
+  and the merge with files another program changed. The watch of the library files looks again once the fold is over.
+- **Drawings.** The fold loads the drawings whose files it writes over; until it is over the window drops no drawing and
+  puts none on disk (`FolderGraphics::set_folding`).
+- **Failures.** An error, or a panic of the job, is told and tried again as before; the journal keeps the lines. The tests
+  of `folding/tests.rs` end the program at every change a fold and a Save make, with an edit made meanwhile: the next
+  open has both.
+
+What still runs on the window's thread:
+
+- the copy of the project at the start of a fold (numbers below). It stays for now: the pages are a plain `Vec<Page>` that
+  code all over the workspace reads and writes, so sharing them between copies is a refactoring of its own, and one shared
+  copy of the committed project would only move the copy to the next edit;
+- Save as, and a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session
+  follows a host as its guest, and after a job that failed or found files another program changed;
+- the copy of the project the autosave takes when the state of the app is stored;
+- the operations file of a branch, written whole after every step on the branch;
+- the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
+  a transaction only once it is on the disk (3 to 7 ms on a local disk).
+
+Measured on 2026-12-23 (Windows 11 on NTFS with Defender, 32 threads, release build, the machine loaded with other builds,
+so the order of magnitude only). The parts of a fold are those of `cargo bench -p openecraft-core --bench storage -- journal
+500 2000`; all of them are written by the job. The copy of the project was timed apart, five times:
+
+| Pages | Journal line | Flush | Fold, one symbol (changes + write + history) | Fold, macro | Fold of 10 macros | Left on the window: the copy |
+| --- | --- | --- | --- | --- | --- | --- |
+| 500 | 0.25 ms | 6.5 ms | 395 ms (151 + 203 + 42) | 651 ms | 3.6 s | 10 to 11 ms |
+| 2,000 | 0.25 ms | 7.4 ms | 1,024 ms (624 + 374 + 27) | 1.6 s | 3.8 s | 40 to 45 ms |
+| 5,000 | | | | | | 207 to 219 ms |
+
+At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small. A Save
+takes the same one copy; its fold and its comparison of every file are written by the job (not measured apart).
+
+### The results cache (roadmap 2.11)
+
+A project folder keeps results of its analysis in `.cache/results/results-<key>.bin` (`store/results`), so the next
+open does not compute them again:
+
+- The file is one of the open cache: the same header (build ID, layouts, canonical path of the folder), the hash keyed
+  by a secret of the user, one file per user, written by the same writer beside the window. A build without a build ID
+  has none, nor has a folder read without editing it, or one in the browser. A cache that is damaged, or of another
+  build, user or folder, is a miss, never an error, and is written anew.
+- Every result is named by the BLAKE3 hash of what it was made of (`results::Keys`), so there is nothing to
+  invalidate: a changed input asks for another name. The content is hashed, not the files: the project analysed may
+  hold edits of the journal that no file has yet. The language, the settings of the computer and its system
+  dictionary are part of every name.
+- **Page scans** (what the netlists read of a page), by the page and the symbols of the project. The bottom terminals
+  of terminal blocks, the one input that may be on another page, are kept with the scan and compared. A reopen scans
+  the changed pages only; the netlists are joined from the scans.
+- **Findings of the built-in checks** (`Check::stored`), before the settings of the checks apply, by the whole project
+  with its drawings and revisions. Checks follow nets, parts and texts across pages, so no part of the project is
+  known to be all a check read; any change runs the checks again. Stored are the list of `openecraft_analysis::checks`,
+  the panel layout check and the lighting checks. The checks of the simulation are not (they read the models plugins
+  register), and that of an external plugin never is: its code may read anything.
+- The session takes results when it opens a project (`openecraft_session`, module `results`). They become results of
+  the query databases as if they had been computed, so an edit afterwards recomputes what it would have.
+- The session writes results after the open, and after edits when the project is closed or another replaces it
+  (`results_write`), so the first open after an edited session takes them too. Written is only what is known to be of
+  the project in the folder: the checks of the last commit are done, on its own 3D routing and without an open edit,
+  and the commit is folded into the files. Otherwise, and after a crash, the results before stay and the next open runs
+  the checks again. A session keeps nothing more until its next open once the settings, the system dictionary or the
+  language changed, or another program changed a drawing: its queries may hold findings from before.
+
+Measured with the generated 2,000-page project (release build, a shared machine), from the project read to its
+analysis and findings: 84 s without the results, 4.8 s with them, and 87 s with one page changed, whose scan is then the
+only one made but every check runs. The cache file has 9 MB. Most of the checks is the readability check; the page
+scans are 0.6 to 0.8 s of the analysis, hashing the project takes 0.1 to 0.2 s. Building the page index takes 0.15 s, about what hashing the pages costs, so it is not stored. Not stored
+yet: the connections, the wiring and the 3D routing.
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

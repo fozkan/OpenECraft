@@ -1,7 +1,8 @@
 //! Data of `crate::subproject` that the project file holds (see `docs/architecture.md`).
 
-
+use super::Project;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -10,6 +11,25 @@ pub struct Subprojects {
     pub parent: Option<Parent>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<Child>,
+    /// The working sections that branches hold ([`Project::held_sections`]).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub held: Vec<HeldSection>,
+    /// In the project of a branch: the working section it is limited to ([`Project::branch_limit`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<HeldSection>,
+}
+
+/// A working section handed to a branch (roadmap 2.39): the project keeps its objects as they are until the branch is
+/// merged or the section released.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct HeldSection {
+    pub branch: String,
+    pub section: String,
+    /// The ID of the project it was handed out from: a copy, which has another, neither holds nor is limited.
+    pub project: String,
+    /// The ids of the pages, devices and cables the section held when the branch was made.
+    pub objects: BTreeSet<u64>,
 }
 
 /// The project a subproject was taken from.
@@ -64,10 +84,22 @@ fn is_zero(v: &u64) -> bool {
 
 impl Subprojects {
     pub fn is_empty(&self) -> bool {
-        self.parent.is_none() && self.children.is_empty()
+        self.parent.is_none() && self.children.is_empty() && self.held.is_empty() && self.limit.is_none()
     }
 
     pub fn child(&self, name: &str) -> Option<&Child> {
         self.children.iter().find(|c| c.name == name)
+    }
+}
+
+impl Project {
+    /// The working sections that branches of this project hold.
+    pub fn held_sections(&self) -> impl Iterator<Item = &HeldSection> {
+        self.subprojects.held.iter().filter(|h| h.project == self.info.id)
+    }
+
+    /// The working section this project, that of a branch, is limited to.
+    pub fn branch_limit(&self) -> Option<&HeldSection> {
+        self.subprojects.limit.as_ref().filter(|h| h.project == self.info.id)
     }
 }

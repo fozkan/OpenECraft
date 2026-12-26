@@ -7,14 +7,14 @@ use super::{decode, project_areas, Description, EventDesc, Transport, REMOVAL_TI
 use crate::{coded, Check, Effect, ErrorKind, Reads, Registry, Report};
 use openecraft_core::ext::cancel;
 use openecraft_core::report_queries::Reader;
+use openecraft_core::uuid::now_ms;
 use openecraft_i18n::tr_fmt;
 use openecraft_wasm::{Error, Limits, Sandbox};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
-use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// What a module may do, by its name in `plugin.json`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -38,6 +38,9 @@ impl Capability {
 
 /// Requests that ended at a limit, kept to answer them at once when they come again.
 const MAX_FAILED: usize = 64;
+
+/// A file of the plugin by its name.
+pub(super) type ReadFile<'a> = &'a dyn Fn(&str) -> Result<Vec<u8>, String>;
 
 /// What the requests of a plugin may use. An event comes with every change and a check before a deletion keeps the user
 /// waiting: they get less fuel, for about the time a program has for them. Reading a project takes about 9 billion a
@@ -93,11 +96,10 @@ pub(super) fn rules(file: &str, run: &[String], capabilities: &[String]) -> Resu
     capabilities.iter().map(known).collect()
 }
 
-/// The transport to the module `file` in the plugin folder `dir`.
-pub(super) fn transport(dir: &Path, file: &str, run: &[String], capabilities: &[String]) -> Result<Transport, String> {
+/// The transport to the module `file` of the plugin whose files `read` gives.
+pub(super) fn transport(read: ReadFile, file: &str, run: &[String], capabilities: &[String]) -> Result<Transport, String> {
     let capabilities = rules(file, run, capabilities)?;
-    let wasm = std::fs::read(dir.join(file)).map_err(|e| tr_fmt!("Cannot read {}: {}", file, openecraft_i18n::io_error(&e)))?;
-    guest(&wasm, Budget::default(), capabilities)
+    guest(&read(file)?, Budget::default(), capabilities)
 }
 
 fn guest(wasm: &[u8], budget: Budget, capabilities: Vec<Capability>) -> Result<Transport, String> {
@@ -134,9 +136,9 @@ impl Guest {
         request.hash(&mut hash);
         let hash = hash.finish();
         // The user waits for a deletion: the time of a program, the wait for a running check in it. Its answer is not
-        // kept, so the clock may end it.
-        let start = Instant::now();
-        let late = || removal && start.elapsed() > REMOVAL_TIMEOUT;
+        // kept, so the clock may end it: not the one of std, which panics in the browser.
+        let start = now_ms();
+        let late = || removal && now_ms().saturating_sub(start) > REMOVAL_TIMEOUT.as_millis() as u64;
         let too_late = || coded(ErrorKind::Cancelled, tr_fmt!("The plugin did not answer within {} s and was stopped", REMOVAL_TIMEOUT.as_secs()));
         let mut failed = if removal { self.free_until(&late).ok_or_else(too_late)? } else { self.failed.lock().unwrap_or_else(|e| e.into_inner()) };
         if let Some(e) = failed.get(&hash) {

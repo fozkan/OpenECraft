@@ -1131,6 +1131,8 @@ struct StoreQueue {
     last_ok: Option<bool>,
     /// Keys whose last write succeeded.
     stored: Vec<String>,
+    /// Keys whose value could not be read.
+    unread: Vec<String>,
 }
 
 impl Store {
@@ -1154,7 +1156,16 @@ impl Store {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let _ = ctx;
-            let value = std::fs::read(self.path(key)).ok();
+            let value = match std::fs::read(self.path(key)) {
+                Ok(v) => Some(v),
+                Err(e) => {
+                    if e.kind() != std::io::ErrorKind::NotFound {
+                        log::warn!("Could not read {key} from the store: {e}");
+                        self.not_read(key);
+                    }
+                    None
+                }
+            };
             if let Ok(mut inbox) = self.inbox.lock() {
                 inbox.push((key.to_string(), value));
             }
@@ -1167,6 +1178,7 @@ impl Store {
                     Ok(v) => v,
                     Err(e) => {
                         log::warn!("Could not read {key} from IndexedDB: {e:?}");
+                        store.not_read(&key);
                         None
                     }
                 };
@@ -1176,6 +1188,17 @@ impl Store {
                 ctx.request_repaint();
             });
         }
+    }
+
+    fn not_read(&self, key: &str) {
+        if let Ok(mut q) = self.queue.lock() {
+            q.unread.push(key.to_string());
+        }
+    }
+
+    /// Whether reading `key` failed: [`Store::poll`] gave `None`, but there may be a value, which a write would replace.
+    pub fn unread(&self, key: &str) -> bool {
+        self.queue.lock().is_ok_and(|q| q.unread.iter().any(|k| k == key))
     }
 
     /// A value that finished loading: (key, value).

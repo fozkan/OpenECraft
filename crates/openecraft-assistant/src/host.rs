@@ -374,7 +374,7 @@ const CONFIRM: &str = "the editor's user confirms a host of a share the keys met
 pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("new_project", PROJECT_FILES), ("open_project", PROJECT_FILES), ("open_shared_project", PROJECT_FILES), ("import_project", PROJECT_FILES),
     ("new_project_id", PROJECT_FILES), ("convert_project", PROJECT_FILES), ("copy_project", PROJECT_FILES), ("archive_project", PROJECT_FILES),
-    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES), ("fold_journal", PROJECT_FILES), ("clean_history", PROJECT_FILES), ("setup_git", PROJECT_FILES),
+    ("reorganize_project", PROJECT_FILES), ("repair_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES), ("merge_renumber", PROJECT_FILES), ("fold_journal", PROJECT_FILES), ("clean_history", PROJECT_FILES), ("setup_git", PROJECT_FILES), ("changed_pages", PROJECT_FILES),
     ("replay_conflicts", PROJECT_FILES), ("take_replayed", PROJECT_FILES),
     ("branch_*", PROJECT_FILES),
     ("share_requests", JOIN), ("share_approve", JOIN), ("share_deny", JOIN), ("share_confirm_host", CONFIRM),
@@ -382,7 +382,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("list_examples", MACHINE), ("import_into", MACHINE), ("generate_pages", MACHINE), ("export_settings", MACHINE), ("import_settings", MACHINE),
     ("set_setting_level", MACHINE), ("import_plot_styles", MACHINE), ("export_check_scheme", MACHINE), ("import_check_scheme", MACHINE),
     ("update_macro_boxes", MACHINE), ("save_macro", MACHINE), ("list_macros", MACHINE), ("delete_macro", MACHINE), ("insert_library_macro", MACHINE),
-    ("import_preplanning", MACHINE), ("generate_preplanning_pages", MACHINE), ("fmt", MACHINE), ("check_files", MACHINE), ("file_schemas", MACHINE), ("check_parts", MACHINE), ("show_file", MACHINE),
+    ("import_preplanning", MACHINE), ("generate_preplanning_pages", MACHINE), ("fmt", MACHINE), ("check_files", MACHINE), ("merge_check", MACHINE), ("check_merged", MACHINE), ("git_status", MACHINE), ("file_schemas", MACHINE), ("check_parts", MACHINE), ("show_file", MACHINE),
     ("find_device", MACHINE), ("integration_connectors", MACHINE), ("integration_export", MACHINE), ("integration_import", MACHINE),
     ("import_kicad", MACHINE), ("import_dictionary", MACHINE), ("index_projects", MACHINE), ("search_projects", MACHINE),
     ("batch_project_properties", MACHINE), ("run_script", MACHINE), ("archive_info", MACHINE), ("extract_subproject", MACHINE), ("insert_subproject", MACHINE),

@@ -132,7 +132,12 @@ impl Context {
     /// The cache file of this context in a project folder, `.cache/open-<key>.bin`, named by
     /// a hash of its key.
     pub fn file(&self) -> String {
-        format!("{DIR}/open-{}.bin", &blake3::hash(&self.key).to_hex()[..8])
+        format!("{DIR}/open-{}.bin", self.name())
+    }
+
+    /// The part of the names of the cache files of this context that is its own.
+    pub(super) fn name(&self) -> String {
+        blake3::hash(&self.key).to_hex()[..8].to_string()
     }
 }
 
@@ -220,12 +225,32 @@ fn folder_name(fs: &dyn FileSystem, dir: &Path) -> String {
 /// Reads the cache of the folder `dir` of the folder layout `folder_layout`; the error says
 /// why it does not fit (a miss, never shown).
 pub fn read(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32) -> Result<Cached, String> {
-    let bytes = fs.read(&dir.join(ctx.file())).map_err(|e| e.to_string())?;
-    let start = MAGIC.len() + HASH_LEN;
-    if bytes.len() < start + 4 || !bytes.starts_with(MAGIC) {
-        return Err("no open cache".into());
+    let Container { codec, bytes, parts } = read_container(fs, dir, ctx, folder_layout, &ctx.file(), MAGIC)?;
+    let mut parts = parts.into_iter();
+    let files = match parts.next() {
+        Some((name, range)) if name == FILES_PART => codec.decode::<Files>(&bytes[range])?,
+        _ => return Err("no files".into()),
+    };
+    let (indexes, sections) = parts.partition(|(name, _)| name.starts_with(indexes::PREFIX));
+    Ok(Cached { files, codec, bytes, sections, indexes })
+}
+
+/// A cache file read and checked ([`read_container`]): the name and the place of its parts in `bytes`.
+pub(super) struct Container {
+    codec: Codec,
+    pub bytes: Vec<u8>,
+    pub parts: Vec<(String, std::ops::Range<usize>)>,
+}
+
+/// Reads the cache file `file` of the folder `dir` that starts with `magic`: its hash is that of
+/// the user and its header the one this build writes for this folder.
+pub(super) fn read_container(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, file: &str, magic: &[u8; 8]) -> Result<Container, String> {
+    let bytes = fs.read(&dir.join(file)).map_err(|e| e.to_string())?;
+    let start = magic.len() + HASH_LEN;
+    if bytes.len() < start + 4 || !bytes.starts_with(magic) {
+        return Err("no cache of its kind".into());
     }
-    if blake3::keyed_hash(&ctx.key, &bytes[start..]).as_bytes() != &bytes[MAGIC.len()..start] {
+    if blake3::keyed_hash(&ctx.key, &bytes[start..]).as_bytes() != &bytes[magic.len()..start] {
         return Err("the hash does not match".into());
     }
     let len = u32::from_le_bytes(bytes[start..start + 4].try_into().unwrap_or_default()) as usize;
@@ -245,13 +270,7 @@ pub fn read(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32) 
     if from != bytes.len() {
         return Err("longer than its parts".into());
     }
-    let mut parts = parts.into_iter();
-    let files = match parts.next() {
-        Some((name, range)) if name == FILES_PART => header.codec.decode::<Files>(&bytes[range])?,
-        _ => return Err("no files".into()),
-    };
-    let (indexes, sections) = parts.partition(|(name, _)| name.starts_with(indexes::PREFIX));
-    Ok(Cached { files, codec: header.codec, bytes, sections, indexes })
+    Ok(Container { codec: header.codec, bytes, parts })
 }
 
 /// The header of a cache of the folder `dir` written now, without its parts.
@@ -356,7 +375,7 @@ impl Cached {
             // the drawings are joined.
             let gone = apart.values().flat_map(|drawn| &drawn.embedded).find(|path| {
                 let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
-                !storage::is_embedded_name(name) || !fs.is_file(&dir.join(super::layout::DOCUMENTS).join(name))
+                !storage::is_embedded_name(name) || !storage::has_embedded(fs, &dir.join(super::layout::DOCUMENTS).join(name))
             });
             if let Some(path) = gone {
                 return Err(format!("{path} gone or named otherwise"));
@@ -370,7 +389,7 @@ impl Cached {
         let mut documents = BTreeMap::new();
         for path in &named {
             let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
-            if let Ok(content) = fs.read(&dir.join(super::layout::DOCUMENTS).join(name)) {
+            if let Ok(content) = storage::read_embedded(fs, &dir.join(super::layout::DOCUMENTS).join(name)) {
                 documents.insert(path.clone(), content);
             }
         }
@@ -427,6 +446,13 @@ fn write_parts(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u3
     let files = codec.encode(files)?;
     let mut parts: Vec<(&str, &[u8])> = vec![(FILES_PART, &files)];
     parts.extend_from_slice(sections);
+    write_container(fs, dir, ctx, folder_layout, &ctx.file(), MAGIC, codec, &parts, stop)
+}
+
+/// Writes the cache file `file` of the folder `dir`, in `.cache/` or a folder in it, that starts
+/// with `magic` and holds `parts`. `stop` as for [`write`].
+#[allow(clippy::too_many_arguments)]
+pub(super) fn write_container(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, file: &str, magic: &[u8; 8], codec: Codec, parts: &[(&str, &[u8])], stop: &dyn Fn() -> bool) -> Result<(), String> {
     let header = Header { codec, parts: parts.iter().map(|(name, bytes)| (name.to_string(), bytes.len() as u64)).collect(), ..header_of(fs, dir, ctx, folder_layout) };
     let header = serde_json::to_vec(&header).map_err(|e| e.to_string())?;
     let len = u32::try_from(header.len()).map_err(|e| e.to_string())?.to_le_bytes();
@@ -434,11 +460,11 @@ fn write_parts(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u3
     let mut hash = blake3::Hasher::new_keyed(&ctx.key);
     hash.update(&len);
     hash.update(&header);
-    for (_, bytes) in &parts {
+    for (_, bytes) in parts {
         hash.update(bytes);
     }
-    let mut head = Vec::with_capacity(MAGIC.len() + HASH_LEN + len.len() + header.len());
-    head.extend_from_slice(MAGIC);
+    let mut head = Vec::with_capacity(magic.len() + HASH_LEN + len.len() + header.len());
+    head.extend_from_slice(magic);
     head.extend_from_slice(hash.finalize().as_bytes());
     head.extend_from_slice(&len);
     head.extend_from_slice(&header);
@@ -452,8 +478,11 @@ fn write_parts(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u3
     }
     let mut chunks = vec![head.as_slice()];
     chunks.extend(parts.iter().map(|(_, bytes)| *bytes));
-    put(fs, dir, Path::new(&ctx.file()), &chunks, stop)?;
-    prune(fs, dir, &ctx.file());
+    if let Some(folder) = Path::new(file).parent() {
+        make(fs, &dir.join(folder))?;
+    }
+    put(fs, dir, Path::new(file), &chunks, stop)?;
+    prune(fs, dir, file);
     Ok(())
 }
 
@@ -501,7 +530,17 @@ impl Write {
         Write { key, generation, work: Box::new(work) }
     }
 
-    /// The folder whose cache this writes.
+    /// This write, then `other`: two caches of one folder as one write (the close).
+    pub fn and(self, other: Write) -> Write {
+        let Write { key, generation, work } = self;
+        let both = move |stop: &dyn Fn() -> bool| {
+            let (first, second) = (work(stop), other.run(stop));
+            Ok(first? | second?)
+        };
+        Write { key, generation, work: Box::new(both) }
+    }
+
+    /// The folder whose cache this writes (its `.cache/results/` for a write of the results alone).
     pub fn folder(&self) -> &Path {
         &self.key.1
     }
@@ -669,15 +708,19 @@ pub fn submit_to(writer: Option<&Writer>, write: Write) -> Option<Result<bool, S
     }
 }
 
-/// Removes the files of `.cache/` in the folder `dir` beside `own`, the cache just written,
-/// that were not written for [`PRUNE_AFTER`]: the caches of other keys and the temporary
+/// Removes the files beside `own` in the folder `dir`, the cache just written, that were not
+/// written for [`PRUNE_AFTER`]: the caches of its kind of other keys and the temporary
 /// files of writes that failed. The age is measured by the time of `own`, a time of the
 /// file system, never the clock.
 fn prune(fs: &dyn FileSystem, dir: &Path, own: &str) {
     let Some(edge) = fs.stat(&dir.join(own)).ok().and_then(|s| s.modified).and_then(|now| now.checked_sub(PRUNE_AFTER)) else { return };
-    let own = Path::new(own).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    for entry in fs.list(&dir.join(DIR)).unwrap_or_default() {
-        let kept = (entry.name.starts_with("open-") && entry.name.ends_with(".bin")) || entry.name.ends_with(".tmp");
+    let own = dir.join(own);
+    let Some(folder) = own.parent() else { return };
+    let own = own.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    // `open-` or `results-`: the caches of its kind.
+    let kind = own.split_inclusive('-').next().unwrap_or_default();
+    for entry in fs.list(folder).unwrap_or_default() {
+        let kept = (entry.name.starts_with(kind) && entry.name.ends_with(".bin")) || entry.name.ends_with(".tmp");
         if kept && entry.name != own && !entry.stat.is_dir && entry.stat.modified.is_some_and(|time| time < edge) {
             let _ = fs.remove_file(&entry.path);
         }
@@ -687,14 +730,18 @@ fn prune(fs: &dyn FileSystem, dir: &Path, own: &str) {
 /// Makes `.cache/` in the folder `dir` unless it is there; whether it was made. A `.cache`
 /// that is a link is refused: the cache never writes through a link the folder holds.
 fn make_dir(fs: &dyn FileSystem, dir: &Path) -> Result<bool, String> {
-    let cache = dir.join(DIR);
-    if fs.link_target(&cache).is_some() {
+    make(fs, &dir.join(DIR))
+}
+
+/// [`make_dir`] for the folder `cache`: `.cache/` or one in it.
+fn make(fs: &dyn FileSystem, cache: &Path) -> Result<bool, String> {
+    if fs.link_target(cache).is_some() {
         return Err(format!("{} is a link", cache.display()));
     }
-    if fs.is_dir(&cache) {
+    if fs.is_dir(cache) {
         return Ok(false);
     }
-    fs.create_dir_all(&cache).map_err(|e| e.to_string())?;
+    fs.create_dir_all(cache).map_err(|e| e.to_string())?;
     Ok(true)
 }
 

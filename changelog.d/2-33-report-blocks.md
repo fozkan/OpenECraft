@@ -1,0 +1,4 @@
+- **Out-of-date report blocks:** a report block whose report has changed since its pages were generated is marked *Out of date* in the *Report blocks* pane and by `list_report_blocks` and `list_report_tree`, until it is generated again; generating a report that has not changed makes no undo step.
+- **Frozen report blocks:** a report block can be frozen (*Frozen* in the pane, `set_report_block frozen=true`): its pages keep what they show now and are not generated again until it is unfrozen.
+- **Pages of a removed report block:** they are pages of their own now; a new block of the same name no longer takes them over. A block changed to another report shows it on the pages it keeps.
+- **Report pages output or copied into another project:** the output of a project without a name adds its pages instead of replacing pages of unknown origin, and the rows of a frozen page copied into another project no longer lead to unrelated pages there.

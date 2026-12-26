@@ -20,7 +20,7 @@ use openecraft_core::fsys::{self, Native};
 use openecraft_core::model::Project;
 use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::share::{self, peer::{JoinRequest, Role}};
-use openecraft_core::store::{fold, layout, local, replay, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{fold, layout, local, replay, FolderStore, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -169,9 +169,9 @@ impl Session {
 
     /// Whether the files of the folder of `path` hold the project as it was last written here and,
     /// when no program hosts it (`alone`), no journal lines wait for a replay but those this run
-    /// replayed on opening. What a working copy only counts for itself is no difference.
-    fn files_as_left(&self, path: &Path, alone: bool) -> Result<bool, String> {
-        let mut disk = ProjectFolderStore::open(path)?.load()?.project;
+    /// replayed on opening. What a working copy only counts for itself is no difference. `path` may be a split project too.
+    pub fn files_as_left(&self, path: &Path, alone: bool) -> Result<bool, String> {
+        let mut disk = if layout::is_manifest(path) { ProjectFolderStore::open(path)?.load()? } else { FolderStore::open(path)?.load()? }.project;
         if alone && super::replay_journal(path, &mut disk).is_some_and(|(_, r)| self.replayed.as_ref().is_none_or(|(segments, _)| *segments != r.segments)) {
             return Ok(false);
         }
@@ -217,7 +217,7 @@ impl Session {
             // A line of whole fields holds their names only: the files take their values at once.
             refused |= txn.ops.iter().any(|op| !matches!(op, Op::Typed(t) if !t.is_whole_objects()));
             match hosting.journal.record(&txn) {
-                Ok(seq) => recorded.push((seq, txn)),
+                Ok(seq) => recorded.push((seq, hosting.journal.told(txn))),
                 // Kept by a fold at once.
                 Err(_) => refused = true,
             }
@@ -525,7 +525,7 @@ impl Session {
         if let Err(e) = next.apply_step(&txn.ops) {
             return local::Answer::Refused(e.to_string());
         }
-        if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command) {
+        if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::collab::held::refused(h.committed(), &next, command)) {
             return local::Answer::Refused(reason);
         }
         // The handlers of the program that made it answer it.

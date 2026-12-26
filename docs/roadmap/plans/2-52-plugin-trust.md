@@ -80,6 +80,9 @@ what it may do; a signature that does not match is refused; covered by tests.
 - **The author is a claim.** The question says "names as its author", and only a company key counts as proof.
 - **Asked once:** yes and no are both kept, in `trusted-plugins.json` in the data folder of this computer, beside the
   plugins folder and not in it. The Plugins pane lists plugins held back and lets the user change the answer.
+- **ZIP archives of WASM plugins** (2.13 PR 3, decided by the maintainer 2026-12-26): the same question before the first
+  load. The archive kept for the next sessions is the answer: only a trusted one is kept, another content asks again, and
+  removing the plugin forgets it. The company set is not asked for archives yet.
 - **Command line:** it never waits for an answer. A plugin held back gives a note on stderr and is not loaded;
   `plugin trust <id>` shows author, source, what it may do and the digest, and trusts it with `--digest <digest>`, so the answer names
   the content that was shown.

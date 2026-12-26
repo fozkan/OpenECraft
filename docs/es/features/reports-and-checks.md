@@ -135,6 +135,18 @@ Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo
 un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
 para generar de nuevo sus bloques y para eliminarlos.
 
+**Desactualizado y congelado**: un bloque de informes guarda un hash del informe del que se
+generaron sus páginas. Si el informe ha cambiado desde entonces, el panel muestra el bloque
+como *Desactualizado*, y `list_report_blocks` y `list_report_tree` como `out_of_date`, hasta
+que se genere de nuevo (`null`: su informe no está disponible). Generar es un paso de
+deshacer: las páginas que aún encajan conservan su identidad, nombre y lugar, otras se añaden
+o se quitan, y un informe sin cambios no da ningún paso. Las páginas dibujan las filas en su
+estado actual también cuando el bloque está desactualizado; solo los saltos de página son los
+antiguos. *Congelado* (`set_report_block name= frozen=true`) mantiene las páginas de un bloque
+como están ahora: ya no cambian con el proyecto y ningún comando las genera de nuevo hasta que
+el bloque se descongele. Un bloque que sigue el proyecto solo está desactualizado cuando sus
+páginas no pueden seguirlo.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición
@@ -247,6 +259,23 @@ proyecto, en un paso de deshacer, para cambiarla con `define_view`. La elección
 proyecto; donde la vista no existe, el panel muestra la integrada. Un panel toma de la vista el filtro, el orden, los
 grupos y la primera entrada (su campo de filtro); `leaf` da el título de las líneas de los paneles Dispositivos y
 Páginas, las líneas de los demás y las columnas del panel Mensajes quedan como están.
+**Secciones de trabajo**: una parte del proyecto con nombre, como filtro guardado. `define_working_section` guarda una
+con un nombre (`name`, snake_case), un título (`title`), lo que selecciona (`objects`: `page`, `device` o `cable`) y un filtro en el
+lenguaje de formatos (`filter`, `page.location = "+CAB1"`; vacío: todos), y cambia los valores indicados de una existente;
+`delete_working_section` elimina una. No guarda ninguna lista de objetos: el filtro se evalúa en cada uso.
+`list_working_sections` las lista con el número de sus objetos, sus páginas y las secciones con las que se solapan. En el
+editor, *Datos de proyecto › Informes › Secciones de trabajo* las muestra con el número de sus objetos y sus solapamientos, y crea,
+cambia o elimina una, cada vez en un solo paso de deshacer: *Vista previa* lista los objetos que selecciona el filtro, o dice por qué falla. Las
+exportaciones de páginas (PDF, HTML, SVG, imágenes, DXF, DWG, Visio) aceptan una como `working_section`, en la línea de comandos, por
+MCP, en un perfil de exportación y en la ventana de *Archivo › Exportar*: escriben las páginas de la sección, o
+aquellas en las que están dibujados sus dispositivos o cables. Una sección elegida en esa ventana vacía la
+página de un dibujo DXF o DWG; una página escrita después solo se exporta si la sección la contiene. La herramienta `report` también acepta una, igual que la
+ventana *Informes* para sus archivos CSV y Excel: el informe conserva las filas sobre una página, un dispositivo
+o un cable de la sección, sin sus filas de totales; la lista de conexiones conserva las que tienen un extremo en ella, o
+las de sus cables si es una sección de cables. La lista de materiales y los totales de cables suman solo los
+dispositivos y cables de la sección, sin el material del armario, del campo, de los mazos y del marcado. Un informe
+cuyas filas no tratan cada una de un solo objeto así (el resumen de potenciales, la lista de mangueras) se rechaza. Las secciones de trabajo no son las secciones numeradas de las
+páginas.
 **Formularios gráficos**: un formulario de informe del diagrama de bornes, de cables o
 de conectores o de la asignación PLC puede cambiar a su forma gráfica – la regleta
 dibujada con una caja por borne (los niveles marcados), soportes finales y tapas

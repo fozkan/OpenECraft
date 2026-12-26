@@ -55,6 +55,7 @@ A region has at most {} corners	Oblast má nejvýše {} rohů
 A region needs at least 3 corners	Oblast potřebuje alespoň 3 rohy
 A room goes before or after another room	Místnost se přesouvá před jinou místnost nebo za ni
 A room needs at least four walls	Místnost potřebuje alespoň čtyři stěny
+A save of the project was stopped: open the project once, which finishes it	Ukládání projektu bylo přerušeno: otevřete projekt jednou, tím se dokončí
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Ukládání tohoto projektu bylo přerušeno před dokončením. Otevřete projekt jednou v desktopovém programu, který ukládání dokončí, a pak jej otevřete znovu zde.
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
 A section number must not be empty or contain a dot	Číslo oddílu nesmí být prázdné ani obsahovat tečku
@@ -669,7 +670,6 @@ Energy meter 3-phase, transformer-operated	Elektroměr 3fázový, nepřímé mě
 Energy meter, transformer-operated	Elektroměr, nepřímé měření
 Engineered	Projektováno
 Engineering unit	Fyzikální jednotka
-Entire project	Celý projekt
 Entire project without reports	Celý projekt bez výkazů
 Entries in the list of recent projects	Položky v seznamu posledních projektů
 Environment	Prostředí
@@ -1360,6 +1360,7 @@ Not a PDF file	Není soubor PDF
 Not a SolidCraft design (.sc)	Není návrh SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nejde o soubor požadavků na změnu: chybí sloupec \"Number\"
 Not a change request file: {}	Nejde o soubor požadavků na změnu: {}
+Not a git revision: {}	Není revize gitu: {}
 Not a number: {}	Není číslo: {}
 Not a packed project	Není zabalený projekt
 Not a project database: {}	Není databáze projektů: {}
@@ -1378,7 +1379,9 @@ Not connected	Nepřipojeno
 Not in the single-line diagram	Není v jednopólovém schématu
 Not of the form the reader takes: {}	Nemá tvar, který čtečka přijímá: {}
 Not reached	Nedosaženo
+Not redone: another program or user changed {} since the undo	Neopakováno: jiný program nebo uživatel od vrácení změnil {}
 Not redone: {} changed {} since the undo	Neopakováno: {} od vrácení změnil {}
+Not undone: another program or user changed {} since this step	Nevráceno: jiný program nebo uživatel od tohoto kroku změnil {}
 Not undone: {} changed {} since this step	Nevráceno: {} od tohoto kroku změnil {}
 Nothing required	Nic nepožadováno
 Number of NC contacts	Počet rozpínacích kontaktů

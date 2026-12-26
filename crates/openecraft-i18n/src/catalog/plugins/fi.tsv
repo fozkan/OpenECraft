@@ -709,7 +709,6 @@ Generates a report as table	Luo raportin taulukkona
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Luo yksinapaisen kaavion niistä piirikaavion tehopiirin laitteista, joilla sitä ei vielä ole, uudelle yleiskuvasivulle annetun sivun jälkeen
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Luo pinnan CNC-ohjelman sen koneelle (ISO G-koodi, Heidenhain, lävistyskoodi tai CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Luo moninapaisen piirikaavion (tehopiirin symbolit, johtimet, kontaktorien kelat) sivun yksinapaisille symboleille uudelle sivulle sen jälkeen
-Generates the pages of the report blocks again (replacing the pages they generated before)	Luo raporttilohkojen sivut uudelleen (korvaa niiden aiemmin luomat sivut)
 Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Luo rakennetason ja sen alapuolisten raporttilohkojen sivut uudelleen; muut lohkot ja kiinteät sivut pysyvät ennallaan
 Generates the program of the busbar machine: cuts, punched holes and bends	Luo kiskontyöstökoneen ohjelman: leikkaukset, lävistetyt reiät ja taivutukset
 Give a device tag or a part number	Anna laitetunnus tai osanumero
@@ -1109,8 +1108,6 @@ Lists the property definitions (built-in and user defined) with object class, gr
 Lists the protective devices of the mains for final circuits (up to 32 A): rated current, characteristic, phases, residual current protection and whether spare	Luettelee pääverkon suojalaitteet ryhmäjohdoille (enintään 32 A): nimellisvirta, laukaisukäyrä, vaiheet, vikavirtasuojaus ja tieto siitä, onko se varalla
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Luettelee sivujen ja kerrosten viitepiirustukset (muiden alojen DXF / DWG) sijoituksineen ja tasoineen
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Luettelee sivun (tai kaikkien sivujen) alueet ääriviivoineen, mitä ne antavat ja laitteet, jotka sen saavat
-Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Luettelee raporttilohkot puuna rakennetason mukaan (toiminto, sitten sijainti) sivuineen; toisesta projektista tulleet kiinteät sivut on merkitty jäädytetyiksi
-Lists the report blocks with their report, scheme, groups and generated pages	Luettelee raporttilohkot raportteineen, malleineen, ryhmineen ja luotuine sivuineen
 Lists the report definitions stored in the project	Luettelee projektiin tallennetut raporttimääritykset
 Lists the report schemes (named report forms) with their settings	Luettelee raporttimallit (nimetyt raporttilomakkeet) asetuksineen
 Lists the reports (built-in and of plugins): name for report and title	Luettelee raportit (sisäiset ja laajennusten): nimi komennolle report ja otsikko

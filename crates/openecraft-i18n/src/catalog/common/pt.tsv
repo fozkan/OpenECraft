@@ -228,6 +228,7 @@ Enclosure	Gabinete
 Enclosures	Gabinetes
 Engineering	Engenharia
 Enterprise integration	Integração empresarial
+Entire project	Projeto inteiro
 Equipotential bonding	Equipotencialização
 Error	Erro
 Errors	Erros
@@ -865,6 +866,7 @@ Text to find	Texto a localizar
 Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
+The changes are listed as files only: {}	As alterações são listadas apenas como arquivos: {}
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
 The first {} of {} rows	As primeiras {} de {} linhas
 The freestanding PV array {} stands outside the plot boundary	O arranjo FV no solo {} fica fora do limite do terreno
@@ -880,7 +882,9 @@ The plugin Sheets is switched off	O plugin Folhas está desativado
 The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
 The project changed: the simulation starts at rest again	O projeto foi alterado: a simulação recomeça em repouso
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
+The project is in no commit yet	O projeto ainda não está em nenhum commit
 The project name is empty	O nome do projeto está vazio
+The project was renamed or moved since the last commit, which has it as {}	O projeto foi renomeado ou movido desde o último commit, no qual consta como {}
 The reference drawing {} has no linked file	O desenho de referência {} não tem arquivo vinculado
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	O ponto de referência do terreno não tem latitude nem longitude: o sol não pode ser posicionado
 The required values are not reached	Os valores exigidos não são atingidos

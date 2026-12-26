@@ -298,8 +298,13 @@ impl App {
                 self.leave_page_view(back);
             }
             Pane::Project(_) => self.page_pane(ui, idx),
-            Pane::LayoutView => self.layout_view_pane(ui),
-            Pane::WiringWorkbench => self.wiring_workbench_pane(ui),
+            Pane::LayoutView => super::layout_panes::layout_view_pane(&mut self.session, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+            Pane::WiringWorkbench => {
+                let hidden = &mut self.shell.workbench_details_hidden;
+                for e in super::layout_panes::wiring_workbench_pane(&mut self.session, &self.plugins, &mut self.mounting_ui, &mut self.wiring_ui, &mut self.panel_ui, hidden, ui) {
+                    self.notify_error(ui.ctx(), e);
+                }
+            }
             Pane::LightingView => {
                 if let Some(e) = super::lighting_ui::lighting_view_pane(&mut self.session, &self.plugins, &mut self.lighting, ui) {
                     self.notify_error(ui.ctx(), e);
@@ -310,13 +315,25 @@ impl App {
                     ui.set_min_size(ui.available_size());
                     match pane {
                         Pane::Navigator(tab) => self.navigator(ui, idx, tab),
-                        Pane::Library => self.insert_center_pane(ui),
+                        Pane::Library => {
+                            let placing = match &self.editor.tool {
+                                Tool::Place(k) => Some(k.to_string()),
+                                _ => None,
+                            };
+                            let mut st = super::insert_center_ui::InsertState { center: &mut self.insert_center, catalog: &mut self.insert_catalog, unplaced: &mut self.unplaced_pane };
+                            let out = super::insert_center_ui::insert_center_pane(&self.session, &self.macro_lib, &self.parts_db, &mut st, placing.as_deref(), ui);
+                            self.insert_center_asked(ui.ctx(), out);
+                        }
                         Pane::Properties => {
                             egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, idx));
                         }
-                        Pane::LayoutSpaces => self.layout_spaces_pane(ui),
-                        Pane::LayoutProperties => self.layout_properties_pane(ui),
-                        Pane::WiringChecklist => self.wiring_checklist_pane(ui),
+                        Pane::LayoutSpaces => super::layout_panes::layout_spaces_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+                        Pane::LayoutProperties => super::layout_panes::layout_properties_pane(&mut self.session, &self.plugins, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, ui),
+                        Pane::WiringChecklist => {
+                            for e in super::layout_panes::wiring_checklist_pane(&mut self.session, &self.plugins, &mut self.mounting_ui, &mut self.wiring_ui, &mut self.panel_ui, ui) {
+                                self.notify_error(ui.ctx(), e);
+                            }
+                        }
                         Pane::Tool(t) => self.tool_pane(ui, t),
                         Pane::Page | Pane::PageView(_) | Pane::Project(_) | Pane::LayoutView | Pane::WiringWorkbench | Pane::LightingView => {}
                     }
@@ -331,9 +348,25 @@ impl App {
         match t {
             // Only the main window's stand-in while the page is in a window of its own
             // (`PaneWindows::keep_document`); dropped from stored arrangements.
-            T::Start => self.start_page(ui),
-            T::Help => self.help_pane(ui),
-            T::Reports => self.reports_pane(ui),
+            T::Start => {
+                let project = (!self.closed).then_some(self.session.prj.info.name.as_str());
+                if let Some(ask) = super::start_page::start_page(project, &mut self.shell.welcome, &self.recent, ui) {
+                    self.start_asked(ui.ctx(), ask);
+                }
+            }
+            T::Help => {
+                let out = super::help_pane::help_pane(&self.editor, &mut self.help, ui);
+                if out.show {
+                    self.show_pane(Pane::Tool(T::Help));
+                }
+                if out.shortcuts {
+                    self.settings.open_at(settings_ui::Node::Shortcuts);
+                }
+            }
+            T::Reports => {
+                let out = super::windows::reports_pane(&mut self.session, &self.plugins, &mut self.report_filter, &mut self.report_kind, &mut self.report_section, ui);
+                self.reports_asked(ui.ctx(), out);
+            }
             T::Tables => {
                 let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -365,7 +398,12 @@ impl App {
                     self.show_pane(pane);
                 }
             }
-            T::PageProperties => self.page_properties_pane(ui),
+            T::PageProperties => {
+                let (folder, editable) = (self.ref_folder(), self.page_editable());
+                let read_only = self.page_read_only(self.session.page);
+                let out = super::windows::page_properties_pane(&mut self.session, folder.as_deref(), editable, read_only.as_deref(), ui);
+                self.page_properties_asked(ui.ctx(), out);
+            }
             T::Cables => {
                 let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
                 let ctx = ui.ctx().clone();
@@ -390,7 +428,23 @@ impl App {
                     self.ask_next_revision("edit_connection_classes", asked.refusal, move |prj| classes::apply_step(prj, &step));
                 }
             }
-            T::TerminalStrips => self.strips_pane(ui),
+            T::TerminalStrips => {
+                let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
+                let out = super::engineering::strips_pane(&mut self.session, &self.plugins, &mut self.eng, can_add, ui);
+                let ctx = ui.ctx().clone();
+                for e in out.errors {
+                    self.notify_error(&ctx, e);
+                }
+                for step in out.steps {
+                    self.engineering_step(&ctx, step);
+                }
+                if out.new_strip {
+                    self.run(&ctx, Cmd::NewTerminalStrip);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Plugs => {
                 let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, ui);
                 if out.diagram {
@@ -404,9 +458,41 @@ impl App {
                     self.notify_error(ui.ctx(), e);
                 }
             }
-            T::PlcOverview => self.plc_overview_pane(ui),
-            T::PlcHardware => self.plc_hw_pane(ui),
-            T::Macros => self.macros_pane(ui),
+            T::PlcOverview => {
+                let out = super::engineering::plc_overview_pane(&mut self.session, &self.plugins, &mut self.eng, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                for n in out.notes {
+                    self.notify(&ctx, n);
+                }
+                if let Some(step) = out.step {
+                    self.engineering_step(&ctx, step);
+                }
+                if let Some(csv) = out.csv {
+                    self.export(&ctx, "plc_symbols.csv".into(), ("CSV", "csv"), csv);
+                }
+                if out.import {
+                    self.io.open(&ctx, Purpose::PlcTable);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+                if let Some(p) = out.probe {
+                    self.probe_plc_point(&p);
+                }
+            }
+            T::PlcHardware => {
+                let out = super::plc_ui::plc_hw_pane(&mut self.session, &self.plugins, &mut self.plc_ui, ui);
+                self.plc_asked(ui.ctx(), out);
+            }
+            T::Macros => {
+                let selection = !self.editor.selection.is_empty();
+                let source = self.representation_source();
+                let out = super::engineering::macros_pane(&self.session, &mut self.macro_lib, &mut self.eng, selection, &source, ui);
+                self.macros_asked(ui.ctx(), out);
+            }
             T::Harnesses => {
                 let mut out = super::harness_ui::harness_pane(&mut self.session, &self.plugins, &mut self.harness_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -428,8 +514,33 @@ impl App {
                     }
                 }
             }
-            T::FieldWiring => self.field_pane(ui),
-            T::Buildings => self.buildings_pane(ui),
+            T::FieldWiring => {
+                let out = super::field_ui::field_pane(&mut self.session, &self.plugins, &mut self.field_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(svg) = out.svg {
+                    self.export(&ctx, self.suggested_name("svg"), (tr("SVG drawing"), "svg"), svg);
+                }
+                if let Some(k) = out.report {
+                    self.report_kind = k;
+                    self.show_reports = true;
+                }
+                for n in out.notices {
+                    self.notify(&ctx, n);
+                }
+            }
+            T::Buildings => {
+                let folder = self.ref_folder();
+                let out = super::buildings_ui::buildings_pane(&mut self.session, &self.plugins, &mut self.buildings_ui, ui, folder.as_deref());
+                if let Some(a) = out.ref_action {
+                    self.ref_drawing_action(ui.ctx(), a);
+                }
+                if let Some(tool) = out.site_tool {
+                    self.panel_ui.choose_site_tool(tool);
+                }
+                if let Some(level) = out.open_plan {
+                    self.io.open(ui.ctx(), Purpose::FloorPlan(level));
+                }
+            }
             T::Revisions => {
                 let user = self.user_name();
                 let out = super::revisions_ui::revisions_pane(&mut self.session, &mut self.revisions_ui, &user, &mut self.editor.show_revision_marks, ui);
@@ -505,13 +616,13 @@ impl App {
                     self.notify_ok(&ctx, n);
                 }
                 if let Some(target) = out.switch {
-                    if let Err(e) = self.switch_branch(target.as_deref()) {
+                    if let Err(e) = self.switch_branch(&ctx, target.as_deref()) {
                         self.notify_error(&ctx, e);
                     }
                 }
                 // The review compares the branch shown with its start.
                 if let Some(name) = out.review {
-                    let shown = if self.session.branch_name() == Some(name.as_str()) { Ok(()) } else { self.switch_branch(Some(&name)) };
+                    let shown = if self.session.branch_name() == Some(name.as_str()) { Ok(()) } else { self.switch_branch(&ctx, Some(&name)) };
                     match shown.and_then(|()| self.session.read_branch(&name)) {
                         Ok(b) => {
                             self.compare_ui.set_kept(openecraft_i18n::tr_fmt!("Start of the branch {}", name), b.base);
@@ -519,6 +630,27 @@ impl App {
                         }
                         Err(e) => self.notify_error(&ctx, e),
                     }
+                }
+            }
+            T::Git => {
+                if self.git_ui.runner.is_none() {
+                    self.git_ui.runner = Some(crate::jobs::runner(ui.ctx()));
+                }
+                let out = super::git_ui::git_pane(&mut self.session, &mut self.git_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(n) = out.note {
+                    self.notify(&ctx, n);
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+                if let Some(c) = out.compare {
+                    self.compare_ui.set_kept(c.name, c.project);
+                    self.compare_ui.show = c.object;
+                    self.show_pane(Pane::Tool(T::Compare));
                 }
             }
             T::ChangeRequests => {
@@ -567,7 +699,23 @@ impl App {
                     self.goto(page, id);
                 }
             }
-            T::Electrical => self.electrical_pane(ui),
+            T::Electrical => {
+                let out = super::electrical_ui::electrical_pane(&mut self.session, &mut self.electrical_ui, ui);
+                let ctx = ui.ctx().clone();
+                if out.import {
+                    self.io.open(&ctx, Purpose::RuleSets);
+                }
+                if let Some(json) = out.export {
+                    self.export(&ctx, "rule_sets.json".into(), (tr("OpenECraft rule sets"), "json"), json);
+                }
+                if let Some(k) = out.report {
+                    self.report_kind = k;
+                    self.show_reports = true;
+                }
+                if let Some((page, id)) = out.jump {
+                    self.goto(page, id);
+                }
+            }
             T::Inspection => {
                 let user = self.user_name();
                 let out = super::inspection_ui::inspection_pane(&mut self.session, &mut self.inspection_ui, &user, ui);
@@ -612,16 +760,47 @@ impl App {
                     self.notify_error(&ctx, e);
                 }
             }
-            T::Configurator => self.config_pane(ui),
+            T::Configurator => {
+                let out = super::config_ui::config_pane(&mut self.session, &self.plugins, &self.macro_lib, ui);
+                self.tell(ui.ctx(), out.told);
+                if out.generated {
+                    self.editor.selection.clear();
+                }
+            }
             T::ProjectTemplate => {
                 if super::templates_ui::template_pane(&mut self.session, ui) {
                     self.save_as_template();
                 }
             }
-            T::Projects => self.projects_pane(ui),
-            T::Structure => self.structure_pane(ui),
-            T::PropertyDatabase => self.property_db_pane(ui),
-            T::SymbolEditor => self.symbol_editor_pane(ui),
+            T::Projects => {
+                let out = super::projects_ui::projects_pane(&mut self.session, &self.plugins, &mut self.projects_ui, &mut self.editor.selection, ui);
+                self.projects_asked(ui.ctx(), out);
+            }
+            T::Structure => {
+                let out = super::structure_ui::structure_pane(&mut self.session, &self.plugins, &mut self.structure_ui, ui);
+                let ctx = ui.ctx().clone();
+                if let Some(e) = out.error {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(a) = out.action {
+                    self.structure_action(&ctx, a);
+                }
+            }
+            T::PropertyDatabase => {
+                self.properties_ui.project = self.current;
+                let out = super::properties_ui::property_db_pane(&mut self.session, &self.plugins, &mut self.properties_ui, ui);
+                let ctx = ui.ctx().clone();
+                for n in out.notices {
+                    self.notify(&ctx, n);
+                }
+                if let Some(a) = out.action {
+                    self.property_db_action(&ctx, a);
+                }
+            }
+            T::SymbolEditor => {
+                let out = super::symbol_editor::symbol_editor_pane(&mut self.session, &mut self.symed, &mut self.shell.drawing_export, ui);
+                self.symbols_asked(ui.ctx(), out);
+            }
             T::BulkReplace => {
                 let can_replace = !self.view_only() && self.plugins.command("update_symbol").is_some();
                 let held = self.pages_held_by_others();
@@ -637,22 +816,39 @@ impl App {
                     self.goto(page, id);
                 }
             }
-            T::Forms => self.forms_pane(ui),
+            T::Forms => {
+                let reports = super::windows::report_list(&self.session, "");
+                let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
+                let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
+                let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, &mut self.shell.drawing_export, ui);
+                self.forms_asked(ui.ctx(), out);
+            }
             T::ReportDesigner => {
                 let view_only = self.view_only();
                 if let Some((page, id)) = super::report_designer_ui::report_designer_pane(&mut self.session, &mut self.report_designer_ui, &self.plugins, self.current, view_only, ui) {
                     self.goto(page, id);
                 }
             }
+            T::WorkingSections => {
+                let view_only = self.view_only();
+                super::working_sections_ui::working_sections_pane(&mut self.session, &mut self.working_sections_ui, &self.plugins, self.current, view_only, ui);
+            }
             T::ReportBlocks => {
-                let reports = self.report_list("");
-                let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
+                let reports = super::windows::report_list(&self.session, "");
+                let stale = self.session.outdated_blocks(&self.plugins);
+                let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
                 let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
                 match notice {
                     Some(Ok(msg)) => self.notify(&ctx, msg),
                     Some(Err(e)) => self.notify_error(&ctx, e),
                     None => {}
+                }
+                if let Some(Err(e)) = out.freeze.map(|(i, frozen)| self.freeze_report_block(i, frozen)) {
+                    self.notify_error(&ctx, e);
+                }
+                if let Some(Err(e)) = out.follow.map(|(i, auto)| self.follow_report_block(i, auto)) {
+                    self.notify_error(&ctx, e);
                 }
                 if out.generate_all {
                     self.generate_report_blocks(&ctx);
@@ -661,9 +857,22 @@ impl App {
                     self.io.open(&ctx, Purpose::OutputTarget);
                 }
             }
-            T::Parts => self.parts_pane(ui),
-            T::DataPortal => self.portal_pane(ui),
-            T::ProjectServer => self.remote_pane(ui),
+            T::Parts => {
+                let (actions, refused) = super::windows::parts_pane(&mut self.session, &mut self.view_copy, &mut self.parts_ui, &mut self.parts_db, self.closed, ui);
+                if let Some(e) = refused {
+                    self.notify_error(ui.ctx(), e);
+                }
+                self.parts_actions(ui.ctx(), actions);
+            }
+            T::DataPortal => {
+                let actions = super::windows::portal_pane(&mut self.parts_ui, &mut self.parts_db, self.shell.catalog_logos, ui);
+                self.parts_actions(ui.ctx(), actions);
+            }
+            T::ProjectServer => {
+                let backup = self.remote_backup();
+                let out = super::remote_ui::remote_pane(&mut self.session, &mut self.remote, &mut self.shell.server_autosave, backup.as_ref(), ui);
+                self.remote_asked(ui.ctx(), out);
+            }
             T::Vault => {
                 let ctx = ui.ctx().clone();
                 let offers = if self.vault.signed_in { self.vault_offers() } else { Vec::new() };
@@ -671,8 +880,17 @@ impl App {
                     self.vault_action(&ctx, a);
                 }
             }
-            T::Plugins => self.plugins_pane(ui),
-            T::PluginCommands => self.plugin_commands_pane(ui),
+            T::Plugins => {
+                if super::plugins_ui::plugins_pane(&mut self.session, &mut self.plugins, &mut self.plugins_ui, ui) {
+                    self.io.open(ui.ctx(), crate::io::Purpose::Plugin);
+                }
+                self.tell_trust_error(ui.ctx());
+            }
+            T::PluginCommands => {
+                if let Some(c) = super::plugins_ui::plugin_commands_pane(&self.session.prj, &self.plugins, &mut self.plugin_cmds, self.closed, ui) {
+                    self.start_plugin_command(c);
+                }
+            }
             T::PluginPanes => {
                 use super::plugins_ui::{plugin_panes, run_named, PaneAnswer};
                 match plugin_panes(ui, &mut self.plugins_ui, &self.plugins, self.current, &self.session.prj, self.session.prj.generation()) {
@@ -685,8 +903,15 @@ impl App {
                     None => {}
                 }
             }
-            T::Assistant => self.assistant_pane(ui),
-            T::Simulation => self.simulation_pane(ui),
+            T::Assistant => {
+                let out = super::assistant_ui::assistant_pane(&mut self.session, &self.plugins, &mut self.assistant, &self.editor.selection, ui);
+                self.assistant_asked(ui.ctx(), out);
+            }
+            T::Simulation => {
+                self.simulation_toolbar(ui);
+                let out = super::simulation_ui::simulation_pane(&mut self.session, &self.plugins, &mut self.simulation, ui);
+                self.simulation_asked(ui.ctx(), out);
+            }
             T::Timing => super::simulation_ui::simulation_timing_pane(&mut self.simulation, ui),
             T::PlcProgram => {
                 if super::simulation_ui::simulation_plc_pane(&self.session, &self.plugins, &mut self.simulation, ui) {
@@ -755,15 +980,18 @@ impl App {
     /// The page being edited, with the page tabs above it.
     pub(super) fn page_pane(&mut self, ui: &mut egui::Ui, idx: &Index) {
         let ctx = ui.ctx().clone();
-        self.page_tabs_bar(ui);
+        let env = TabsEnv { tabs: &self.ordered_page_tabs(), project: self.current, frozen: self.page_frozen(), own_windows: self.own_windows, closable: self.page_tabs.len() > 1, limits: self.page_limits() };
+        let tabs = page_tabs(&self.session, &env, ui);
+        self.page_tabs_asked(&ctx, tabs);
         let page = self.session.page;
         let locked_by = self.page_locked_by();
-        self.editor.read_only = locked_by.is_some() || self.view_only();
+        let outside = self.page_outside(page);
+        self.editor.read_only = locked_by.is_some() || self.view_only() || outside.is_some();
         self.editor.read_only_reason = match locked_by {
             Some(user) => tr_fmt!("Locked by {} on the project server – read only", user),
             None if self.remote.viewer() => tr("You may only view this project.").to_string(),
             None if self.edited_in_another_tab() => tr("Another tab of the browser edits this project – read only").to_string(),
-            None => String::new(),
+            None => outside.unwrap_or_default(),
         };
         self.editor.review_selected = self.review_ui.selected;
         self.editor.full_crosshair = self.shell.full_crosshair;
@@ -771,17 +999,9 @@ impl App {
         self.editor.show_switched_off = !self.shell.hide_switched_off;
         self.simulation_on_page(page);
         self.drag_objects_to_project(&ctx);
-        // The page is read where it lies; a frame that writes it gives its change as ops, an edit
-        // that stays open until the gesture ends (the commit after it makes it one undo step).
-        // A drag keeps the copy between its frames, so that a frame of it copies nothing.
-        let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&self.session.prj, self.page_copy.take(&self.session.prj));
-        self.editor.shown_state = Some(self.session.shown_state());
-        let out = self.editor.ui(ui, &mut prj, page, idx, &self.session.analysis);
-        let ops = prj.ops();
-        let copy = prj.into_copy().filter(|_| self.editor.busy());
-        match self.session.apply_typed(ops) {
-            Ok(()) => self.page_copy.keep(&self.session.prj, copy),
-            Err(e) => self.notify_failure(&ctx, tr("The change could not be made an undo step and was not made"), e.to_string()),
+        let (out, failure) = page_pane(&mut self.session, &mut self.editor, &mut self.page_copy, idx, ui);
+        if let Some(e) = failure {
+            self.notify_failure(&ctx, tr("The change could not be made an undo step and was not made"), e);
         }
         self.end_texts_left(&ctx);
         if out.open_properties && matches!(self.editor.tool, Tool::Junction(_)) {
@@ -855,8 +1075,8 @@ impl App {
             ctx.request_repaint();
             return;
         }
-        // Not on a page another user has locked meanwhile.
-        let locked: BTreeSet<u64> = (0..self.session.prj.pages.len()).filter(|i| self.page_holder(*i).is_some()).flat_map(|i| self.session.prj.pages[i].symbols.iter().map(|s| s.id)).collect();
+        // Not on a page that is read only meanwhile.
+        let locked: BTreeSet<u64> = (0..self.session.prj.pages.len()).filter(|i| self.page_read_only(*i).is_some()).flat_map(|i| self.session.prj.pages[i].symbols.iter().map(|s| s.id)).collect();
         let owners = self.editor.texts_left() - &locked;
         if drop_given_texts(&mut self.session, &owners) {
             self.editor.end_texts_left();
@@ -877,116 +1097,29 @@ impl App {
         }
     }
 
-    /// Tabs of the pages opened lately, in the order of the pages; a click shows the page,
-    /// the cross closes the tab.
-    fn page_tabs_bar(&mut self, ui: &mut egui::Ui) {
-        let current = self.session.prj.pages.get(self.session.page).map(|p| p.id);
-        let mut goto = None;
-        let mut close = None;
-        let mut second = None;
-        let mut dragged = None;
-        let mut freeze = false;
-        let (frozen, own_windows) = (self.page_frozen(), self.own_windows);
-        // Dragged out a page opens as a second page, which the main project alone has.
-        let sense = if own_windows && self.current == crate::projects::MAIN { egui::Sense::click_and_drag() } else { egui::Sense::click() };
-        // A finger scrolls the tabs.
-        let touch = ui.input(|i| i.any_touches() || i.events.iter().any(|e| matches!(e, egui::Event::Touch { .. })));
-        // The tab of the page shown is scrolled into view when the page changes.
-        let seen = ui.scope_id().with(("page_tab_seen", self.current));
-        let turned = ui.data(|d| d.get_temp::<Option<u64>>(seen)) != Some(current);
-        ui.data_mut(|d| d.insert_temp(seen, current));
-        openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
-                self.add_page(PageKind::Schematic);
-            }
-            if self.current == crate::projects::MAIN {
-                let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
-                if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
-                    freeze = true;
-                }
-            }
-            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                egui::ScrollArea::horizontal()
-                    .id_salt(("page_tabs_bar", self.current))
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 2.0;
-                            for id in self.ordered_page_tabs() {
-                                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
-                                let name = structure::page_full_name(pg);
-                                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
-                                let label = dock::truncate_label(&full, 28);
-                                let mut r = ui.add(egui::Button::selectable(Some(id) == current, RichText::new(&label).small()).sense(sense));
-                                if label != full {
-                                    r = r.on_hover_text(&full);
-                                }
-                                if turned && Some(id) == current {
-                                    r.scroll_to_me(None);
-                                }
-                                if r.clicked() {
-                                    goto = Some(i);
-                                }
-                                if r.middle_clicked() {
-                                    close = Some(id);
-                                }
-                                if touch && r.dragged() {
-                                    ui.scroll_with_delta_animation(egui::vec2(r.drag_delta().x, 0.0), egui::style::ScrollAnimation::none());
-                                } else if !touch && (r.dragged_by(egui::PointerButton::Primary) || r.drag_stopped_by(egui::PointerButton::Primary)) {
-                                    dragged = Some((id, r.drag_stopped()));
-                                }
-                                r.context_menu(|ui| {
-                                    if ui.button(tr("Page properties…")).clicked() {
-                                        self.page_props = Some(i);
-                                        ui.close();
-                                    }
-                                    ui.separator();
-                                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
-                                        second = Some((Place::Right, id));
-                                        ui.close();
-                                    }
-                                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
-                                        second = Some((Place::Below, id));
-                                        ui.close();
-                                    }
-                                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
-                                        second = Some((Place::Window, id));
-                                        ui.close();
-                                    }
-                                    let mut on = frozen;
-                                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
-                                        freeze = true;
-                                        ui.close();
-                                    }
-                                    ui.separator();
-                                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
-                                        close = Some(id);
-                                        ui.close();
-                                    }
-                                });
-                                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
-                                    close = Some(id);
-                                }
-                            }
-                        });
-                    });
-            });
-        });
-        if freeze {
+    /// Does what the page tabs asked.
+    fn page_tabs_asked(&mut self, ctx: &egui::Context, out: TabsOut) {
+        if out.new_page {
+            self.add_page(PageKind::Schematic);
+        }
+        if let Some(i) = out.properties {
+            self.page_props = Some(i);
+        }
+        if out.freeze {
             self.toggle_freeze();
         }
-        if let Some((id, released)) = dragged {
-            second = self.page_tab_drag(ui.ctx(), released).map(|place| (place, id));
-        }
+        let second = match out.dragged {
+            Some((id, released)) => self.page_tab_drag(ctx, released).map(|place| (place, id)),
+            None => out.second,
+        };
         if let Some((place, id)) = second {
             self.open_second_page(place, id);
         }
         // Turning to another page tab leaves the page where it is.
-        if let Some(i) = goto {
+        if let Some(i) = out.goto {
             self.turn_page(i, 0);
         }
-        if let Some(id) = close {
+        if let Some(id) = out.close {
             self.close_page_tab(id);
         }
     }

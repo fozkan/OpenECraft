@@ -174,6 +174,7 @@ pub(crate) fn program_number(fs: &dyn FileSystem) -> u32 {
 /// What a client asks the host.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)] // One at a time, written out at once.
 pub enum Request {
     /// Fold the journal into the files now (before a client reads them, before a commit of git).
     Fold,
@@ -1669,17 +1670,13 @@ pub fn fold_before_commit(fs: &dyn FileSystem, project_dir: &Path) -> Result<u64
         Err(e) => Err(e),
     };
     let pending = replay::pending(fs, project_dir).map_err(|e| tr_fmt!("The operation journal cannot be read: {}", io_error(&e)))?;
-    if pending.is_empty() && !pending.has_live() {
+    let Some(waiting) = pending.waiting() else {
         return match asked {
             Ok(Some(seq)) => Ok(seq),
             _ => journal::folded_seq(fs, project_dir).map_err(|e| io_error(&e)),
         };
-    }
-    let why = match asked {
-        Err(e) => e,
-        Ok(_) if pending.has_live() => tr("Another program that has the project open has changes that are not in the files yet").to_string(),
-        Ok(_) => tr("The operation journal holds changes of a program that ended before they reached the files").to_string(),
     };
+    let why = asked.err().unwrap_or_else(|| waiting.to_string());
     Err(tr_fmt!("The commit is refused: {}. Close the program or open the project once in the editor or the command line, then commit again", why))
 }
 

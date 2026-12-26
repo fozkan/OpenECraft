@@ -379,6 +379,54 @@ Funktion kennt er nicht: Sie folgen aus den Rechten am Projekt (wer den Zugriff 
 Daten bearbeitet, die eines Bearbeiters, alle anderen *Export*). Er kann auch nicht verhindern, was jemand aus einem
 Projekt macht, das er ansehen darf: Ein Export, ein Ausdruck oder eine Kopie entsteht aus der Kopie auf seinem Rechner.
 
+## Rechte an einem Arbeitsabschnitt
+
+Auf dem Projektserver beschränkt der Geltungsbereich `project/section` eine Zuweisung auf einen Arbeitsabschnitt des
+Projekts (`define_working_section`): Das Projekt nimmt Platzhalter an, der Name des Abschnitts nicht. Eine solche
+Zuweisung gibt die Bearbeitungsrechte ihrer Rolle, `edit_pages` und `edit_project`, an den Objekten des Abschnitts; jedes
+andere Recht braucht eine Zuweisung auf das Projekt, auch `view`. Benutzer ohne Zuweisung auf einen Abschnitt behalten
+die Rechte, die sie hatten.
+
+```json
+"grants": [
+  { "subject": { "group": "corp:Contractors" }, "role": "viewer", "scope": "Plant 1" },
+  { "subject": { "group": "corp:Contractors" }, "role": "editor", "scope": "Plant 1/cabinet_a" }
+]
+```
+
+Der Name des Abschnitts ist der von `define_working_section` (`cabinet_a`), nicht der Titel, den der Editor zeigt.
+
+Der Server vergleicht jedes Speichern mit dem abgelegten Projekt und beurteilt jede Änderung nach den Objekten, die sie
+berührt. Alle müssen vor und nach der Änderung in einem Abschnitt der Zuweisungen des Benutzers liegen; sonst wird das
+ganze Speichern mit dem Grund abgelehnt, und nichts davon wird abgelegt.
+
+- **Seiten:** Eine Seite gehört mit allem, was darauf ist, zum Abschnitt. Eine Seite hinzuzufügen oder zu löschen braucht
+  `edit_project`.
+- **Betriebsmittel und Kabel:** Ein Abschnitt von Seiten enthält die Betriebsmittel, deren Hauptfunktion darauf liegt, und
+  die Kabel, die zuerst darauf gezeichnet sind. Ihre Daten brauchen `edit_project`. Ein Betriebsmittel auf keiner Seite
+  liegt in keinem Abschnitt.
+- **Über die Grenze:** Was auf einer Seite des Abschnitts gezeichnet ist, darf dort verschoben und verbunden werden, auch
+  der Kontakt eines Betriebsmittels außerhalb, aber nicht hinzugefügt, gelöscht oder umbenannt. Auf einer Seite außerhalb
+  dürfen sich nur die Texte der eigenen Betriebsmittel und Kabel des Abschnitts ändern, damit das Umbenennen eines
+  Betriebsmittels alle seine Symbole erreicht.
+- **Neue Objekte** müssen im Abschnitt liegen, sobald es sie gibt.
+- **Verschieben:** Nichts Vorhandenes darf in die Abschnitte kommen oder sie verlassen, gleich durch welche Änderung.
+- **Daten des ganzen Projekts** (Artikel, Einstellungen, Formulare, Schaltschrankaufbau, die Reihenfolge der Seiten)
+  werden abgelehnt. Nur das Kennzeichen eines Betriebsmittels des Abschnitts zieht dort mit, wenn ein Benutzer mit beiden
+  Bearbeitungsrechten es umbenennt, und die Kabelverschraubungen, die der Editor für die Kabel des Abschnitts selbst
+  hinzufügt, werden angenommen. Eine solche Verschraubung wieder zu entfernen wird abgelehnt.
+- **Die Arbeitsabschnitte selbst** kann ein Benutzer mit einer Zuweisung auf einen davon nicht ändern, auch nicht mit dem
+  Recht, die Daten des ganzen Projekts zu bearbeiten: Ein weiterer Filter würde die Zuweisung erweitern.
+- Ein Abschnitt, den es nicht gibt, enthält nichts, und einer, dessen Filter fehlschlägt, lehnt das Speichern ab.
+
+Administratoren setzen diese Zuweisungen in der Einstellungsdatei oder unter *Verwaltung › Zugriffsrechte*. Eine Zuweisung
+auf einen Abschnitt kann nichts verweigern, und ihre Rolle braucht eines der beiden Bearbeitungsrechte: Andere
+Einstellungen lehnt die Seite ab, und der Server warnt im Protokoll vor ihnen, wenn er mit einer Datei startet, die sie
+enthält. Der Editor markiert die Seiten außerhalb des Abschnitts mit 🔒 und zeigt sie mit dem Grund
+schreibgeschützt, bevor ein Speichern abgelehnt wird
+([Projektzweige](features/revisions-and-review.md#projektzweige)). Zuweisungen, die geändert werden, während das Projekt
+geöffnet ist, zeigen sich dort, sobald es erneut geöffnet wird.
+
 ## Die Einstellungsdatei
 
 `access.json` im Datenverzeichnis des Projektservers, `<data>.access.json` neben der

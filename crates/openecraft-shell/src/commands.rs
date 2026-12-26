@@ -118,6 +118,7 @@ pub enum Cmd {
     PolylineTool,
     PolygonTool,
     InsertImage,
+    InsertDrawing,
     DimAligned,
     DimHorizontal,
     DimVertical,
@@ -261,6 +262,7 @@ pub enum Cmd {
     Compare,
     ChangeRequests,
     Branches,
+    Git,
     Preplanning,
     SingleLine,
     Process,
@@ -287,6 +289,7 @@ pub enum Cmd {
     CheckLibraryFiles,
     ReportBlocks,
     ReportDesigner,
+    WorkingSections,
     PartsManagement,
     PartsFolders,
     DataPortal,
@@ -533,6 +536,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
+            | Cmd::InsertDrawing
             | Cmd::DimAligned
             | Cmd::DimHorizontal
             | Cmd::DimVertical
@@ -776,6 +780,7 @@ pub static ALL: &[Def] = &[
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
+    d(C::InsertDrawing, "insert_drawing", tr_const!("DXF / DWG…"), I::Download).tip(tr_const!("A DXF or DWG drawing as graphics on the open page, at the scale you choose")),
     d(C::DimAligned, "dimension_aligned", tr_const!("Aligned"), I::Dimension),
     d(C::DimHorizontal, "dimension_horizontal", tr_const!("Horizontal"), I::Dimension),
     d(C::DimVertical, "dimension_vertical", tr_const!("Vertical"), I::Dimension),
@@ -995,6 +1000,9 @@ pub static ALL: &[Def] = &[
     d(C::Branches, "branches", tr_const!("Project branches"), I::Compare)
         .tool(ToolPane::Branches)
         .tip(tr_const!("Branches of the project folder: changes kept apart, reviewed and merged")),
+    d(C::Git, "git", tr_const!("Git"), I::Tree)
+        .tool(ToolPane::Git)
+        .tip(tr_const!("The git repository of the project folder: its branch and the changes not committed, by page and object (desktop only)")),
     d(C::Preplanning, "preplanning", tr_const!("Pre-planning"), I::Preplanning)
         .tool(ToolPane::Preplanning)
         .tip(tr_const!("Plant segments with planned devices before the schematic")),
@@ -1050,6 +1058,9 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Reads every library file of the project folder and applies those another program changed, added or removed as one undo step; the editor also looks every 2 seconds, this check finds every change (desktop only)")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
     d(C::ReportDesigner, "report_designer", tr_const!("Report designer"), I::Table).tool(ToolPane::ReportDesigner).tip(tr_const!("Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview")),
+    d(C::WorkingSections, "working_sections", tr_const!("Working sections"), I::Structure)
+        .tool(ToolPane::WorkingSections)
+        .tip(tr_const!("Parts of the project as saved filters, which exports and reports can be limited to")),
     d(C::PartsManagement, "parts_management", tr_const!("Parts management"), I::Parts).tool(ToolPane::Parts),
     d(C::PartsFolders, "parts_folders", tr_const!("Parts folders…"), I::Database)
         .tip(tr_const!("The parts folders the parts database is kept in: switch, add a folder, start a new database")),

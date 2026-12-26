@@ -2,7 +2,7 @@
 //! Plugins pane and the answers, which the command line reads too (`openecraft_plugin_trust::answers`). Only the user
 //! answers: no command and no tool of an agent leads here.
 
-use super::wait_to_answer;
+use super::{archive_facts, wait_to_answer, AskedFile};
 use openecraft_api::trust::{brief, one_line, HeldBack};
 use openecraft_api::{Origin, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
@@ -178,6 +178,38 @@ pub fn plugin_ask_window(held: &HeldBack, source: Option<&str>, ctx: &egui::Cont
         ui.add_space(4.0);
         ui.strong(p.abilities.text());
         ui.label(tr("Trust it only if you know who made it. This computer remembers the answer for exactly these files: after an update it asks again."));
+        ui.horizontal(|ui| {
+            for (text, trusted) in [(tr("Trust and start"), true), (tr("Do not trust"), false)] {
+                if ui.add_enabled(ready, egui::Button::new(text)).clicked() {
+                    answer = Some(trusted);
+                }
+            }
+        });
+    });
+    answer
+}
+
+/// The window that asks whether the WASM plugin of the file `asked` may load, as [`plugin_ask_window`] does for a folder.
+pub fn file_ask_window(asked: &AskedFile, ctx: &egui::Context) -> Option<bool> {
+    let ready = wait_to_answer(ctx, ("plugin_file_ask", ctx.viewport_id(), asked.nr));
+    let info = &asked.info;
+    let mut answer = None;
+    egui::Window::new(tr("Trust this plugin?")).id(egui::Id::unique("plugin_file_ask")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
+        ui.set_max_width(520.0);
+        ui.label(tr("This plugin is not started before you allow it. What it says about itself is not proven."));
+        ui.add_space(4.0);
+        egui::ScrollArea::vertical().id_salt("plugin_file_facts").max_height(300.0).show(ui, |ui| {
+            let plugin = format!("{} ({}) {}", brief(openecraft_api::params::text(&info.name)), brief(&info.id), brief(&info.version));
+            let first = [(tr("Plugin"), plugin), (tr("File"), one_line(&asked.file))];
+            for (name, value) in first.into_iter().chain(archive_facts(&asked.archive)) {
+                ui.horizontal_wrapped(|ui| {
+                    ui.weak(name);
+                    ui.label(value);
+                });
+            }
+        });
+        ui.add_space(4.0);
+        ui.label(tr("Trust it only if you know who made it. It is then kept for the next sessions; another version of it asks again."));
         ui.horizontal(|ui| {
             for (text, trusted) in [(tr("Trust and start"), true), (tr("Do not trust"), false)] {
                 if ui.add_enabled(ready, egui::Button::new(text)).clicked() {

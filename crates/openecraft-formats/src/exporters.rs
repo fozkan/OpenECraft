@@ -4,7 +4,7 @@
 
 use crate::page_files;
 use crate::page_image::{self, Format, Style, DEFAULT_WIDTH, QUALITIES, WIDTHS};
-use openecraft_core::exporters::{marked, output, page_index, pages, text, with_harnesses, with_layout, HARNESSES, OUTPUT, PAGE, PAGES, PAGE_OPT, REVISION_SINCE, REVISION_STYLE, ROOM};
+use openecraft_core::exporters::{marked, output, page_index, pages, selected_pages, text, with_harnesses, with_layout, HARNESSES, OUTPUT, PAGE, PAGES, PAGE_OPT, REVISION_SINCE, REVISION_STYLE, ROOM, WORKING_SECTION};
 use openecraft_core::charset::{Changed, Charset};
 use openecraft_core::frame::Paper;
 use openecraft_core::ext::{Export, Exported, Exporter, Registry};
@@ -113,6 +113,7 @@ const PLACES: &[(&str, &str)] = &[
     ("gif", "bmp"),
     ("tiff", "gif"),
     ("png_zip", "tiff"),
+    ("svg_zip", "png_zip"),
     ("pdf", "html"),
     ("dxf", "pdf"),
     ("dxf_zip", "dxf"),
@@ -164,19 +165,23 @@ fn entries() -> Vec<Exporter> {
     .exporter_with("bmp", tr_const!("BMP picture (one page)"), "bmp", true, vec![PAGE, WIDTH, DEPTH, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Bmp))
     .exporter_with("gif", tr_const!("GIF picture (one page)"), "gif", true, vec![PAGE, WIDTH, DEPTH, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Gif))
     .exporter_with("tiff", tr_const!("TIFF picture (one page)"), "tiff", true, vec![PAGE, WIDTH, DEPTH, OUTPUT, REVISION_STYLE, REVISION_SINCE], picture(Format::Tiff))
-    .exporter_with("png_zip", tr_const!("Pages as pictures (ZIP)"), "zip", true, vec![PAGES, TYPE, WIDTH, DEPTH, QUALITY, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
-        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+    .exporter_with("png_zip", tr_const!("Pages as pictures (ZIP)"), "zip", true, vec![PAGES, WORKING_SECTION, TYPE, WIDTH, DEPTH, QUALITY, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+        let pages = selected_pages(prj, a)?;
         let key = a.str("type").filter(|t| !t.trim().is_empty()).unwrap_or(Format::Png.key());
         let format = Format::from_key(key).ok_or_else(|| tr_fmt!("Unknown picture type {}, use {}", key, Format::KEYS.join(", ")))?;
         let style = picture_style(a, format)?;
         marked(prj, an, a, |prj, an| page_image::pictures_zip(prj, an, &pages, style).map(Export::Binary))
     })
-    .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES, PDFA, LAYERS, PAPER, MARGIN, OUTPUT, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
+    .exporter_with("svg_zip", tr_const!("Pages as SVG images (ZIP)"), "zip", true, vec![PAGES, WORKING_SECTION, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+        let (pages, mode) = (selected_pages(prj, a)?, output(a)?);
+        marked(prj, an, a, |prj, an| page_files::zip(prj, &pages, "svg", false, |page| Ok(openecraft_core::svg::page_svg_mode(prj, an, page, mode).into_bytes())).map(Export::Binary))
+    })
+    .exporter_with("pdf", tr_const!("PDF document (bookmarks, linked cross references)"), "pdf", false, vec![PAGES, WORKING_SECTION, PDFA, LAYERS, PAPER, MARGIN, OUTPUT, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
         let options = crate::pdf::Options { pdfa: a.flag("pdfa"), layers: a.flag("layers"), output: output(a)?, paper: on_paper(a)? };
-        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+        let pages = selected_pages(prj, a)?;
         marked(prj, an, a, |prj, an| Ok(crate::pdf::document_pages_with(prj, an, &pages, options)))
     }))
-    .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT, SHEETS, EXPLODE, REFERENCE, WITH_REFERENCE, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
+    .exporter_with("dxf", tr_const!("DXF drawing"), "dxf", false, vec![PAGE_OPT, WORKING_SECTION, SHEETS, EXPLODE, REFERENCE, WITH_REFERENCE, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
         let (pages, blocks) = (pages(prj, a)?, !a.flag("explode"));
         let reference = in_reference(prj, a)?;
         marked(prj, an, a, |prj, an| {
@@ -186,11 +191,11 @@ fn entries() -> Vec<Exporter> {
             dxf(prj, an, &pages, a)
         })
     }))
-    .exporter_with("dxf_zip", tr_const!("Pages as DXF drawings (ZIP)"), "zip", true, vec![PAGES, FOLDERS, SHEETS, EXPLODE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
-        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+    .exporter_with("dxf_zip", tr_const!("Pages as DXF drawings (ZIP)"), "zip", true, vec![PAGES, WORKING_SECTION, FOLDERS, SHEETS, EXPLODE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+        let pages = selected_pages(prj, a)?;
         marked(prj, an, a, |prj, an| page_files::zip(prj, &pages, "dxf", a.flag("folders"), |page| dxf(prj, an, &[page], a).map(String::into_bytes)).map(Export::Binary))
     })
-    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT, SHEETS, EXPLODE, REFERENCE, WITH_REFERENCE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+    .exporter_with("dwg", tr_const!("DWG drawing"), "dwg", true, vec![PAGE_OPT, WORKING_SECTION, SHEETS, EXPLODE, REFERENCE, WITH_REFERENCE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
         let (pages, blocks) = (pages(prj, a)?, !a.flag("explode"));
         let reference = in_reference(prj, a)?;
         marked(prj, an, a, |prj, an| {
@@ -200,14 +205,14 @@ fn entries() -> Vec<Exporter> {
             dwg(prj, an, &pages, a).map(Export::Binary)
         })
     })
-    .exporter_with("dwg_zip", tr_const!("Pages as DWG drawings (ZIP)"), "zip", true, vec![PAGES, FOLDERS, SHEETS, EXPLODE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
-        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+    .exporter_with("dwg_zip", tr_const!("Pages as DWG drawings (ZIP)"), "zip", true, vec![PAGES, WORKING_SECTION, FOLDERS, SHEETS, EXPLODE, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+        let pages = selected_pages(prj, a)?;
         marked(prj, an, a, |prj, an| page_files::zip(prj, &pages, "dwg", a.flag("folders"), |page| dwg(prj, an, &[page], a)).map(Export::Binary))
     })
-    .exporter_with("vsdx", tr_const!("Visio drawing (.vsdx)"), "vsdx", true, vec![PAGES, EXPLODE, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
+    .exporter_with("vsdx", tr_const!("Visio drawing (.vsdx)"), "vsdx", true, vec![PAGES, WORKING_SECTION, EXPLODE, OUTPUT, REVISION_STYLE, REVISION_SINCE], |prj, an, a| {
         let mode = output(a)?;
         let grouped = !a.flag("explode");
-        let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+        let pages = selected_pages(prj, a)?;
         marked(prj, an, a, |prj, an| Ok(Export::Binary(crate::visio::export_pages_with(prj, an, &pages, mode, grouped))))
     })
     .exporter_with("lighting_report_pdf", tr_const!("Lighting report: a page per room with the map of its illuminance (PDF)"), "pdf", false, vec![ROOM], text(|prj, _, a| {

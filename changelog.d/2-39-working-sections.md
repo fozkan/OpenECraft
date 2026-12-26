@@ -1,0 +1,2 @@
+- **Working sections:** a named part of the project as a saved filter over its pages, devices or cables (`define_working_section`, `list_working_sections` with the overlaps, `delete_working_section`). The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio), the `report` tool and the CSV and Excel files of the *Reports* window can be limited to one (#1588).
+- **Pages as SVG images:** *File › Export* and the command line write the chosen pages as a ZIP archive with an SVG file per page (`svg_zip`).

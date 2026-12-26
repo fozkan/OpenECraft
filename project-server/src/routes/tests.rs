@@ -1600,6 +1600,102 @@ async fn a_client_that_skips_the_checks_is_still_refused() {
     }
 }
 
+/// Roadmap 2.39: a grant on a working section edits the pages of the section, by lock and save, and nothing else.
+#[tokio::test]
+async fn a_grant_on_a_working_section_edits_only_its_objects() {
+    let app = app(Some(TOKEN));
+    let t = sign_in(&app, &[("sue", None, &["crew"]), ("ed", None, &["crew"])]).await;
+    let (sue, ed) = (&t[0], &t[1]);
+    let mut project = two_pages();
+    project.pages[0].location = "A1".into();
+    project.pages[1].location = "B1".into();
+    let filter = "page.location = \"A1\"".to_string();
+    project.forms.view_defs.push(openecraft_core::forms::ViewDef { name: "Cabinet A".into(), filter, working_section: true, ..Default::default() });
+    let (a, b) = (Target::Page(project.pages[0].id), Target::Page(project.pages[1].id));
+    let req = CreateRequest { name: "Plant 1".into(), user: "admin".into(), project };
+    let created: Opened = serde_json::from_str(&with(&app, "POST", "/api/v1/projects", TOKEN, &req).await.1).unwrap();
+    let grant = |user: &str, role: &str, scope: &str| Grant::new(Subject::User(user.into()), role, scope);
+    let mut policy = Policy::<ProjectRight> { grants: vec![grant("sue", "viewer", "Plant 1"), grant("sue", "editor", "Plant 1/Cabinet A"), grant("ed", "editor", "Plant 1")], ..Default::default() };
+    let (s, text) = with(&app, "PUT", "/api/v1/access", TOKEN, &policy).await;
+    assert!(s.is_success(), "{text}");
+    // A grant that would not do what it says is refused.
+    policy.grants.push(Grant { deny: true, ..grant("ed", "editor", "Plant 1/Cabinet A") });
+    assert_eq!(with(&app, "PUT", "/api/v1/access", TOKEN, &policy).await.0, StatusCode::BAD_REQUEST);
+
+    let path = "/api/v1/projects/Plant%201";
+    let (_, text) = with(&app, "POST", &format!("{path}/open"), sue, &OpenRequest::default()).await;
+    let opened: Opened = serde_json::from_str(&text).unwrap();
+    assert!(opened.rights.contains(&ProjectRight::EditPages) && !opened.rights.contains(&ProjectRight::Review), "{:?}", opened.rights);
+    // The editor is told what the server will refuse.
+    let outside = opened.sections.as_ref().expect("the limits to sections").read_only(&opened.snapshot.project);
+    let page = |target| if let Target::Page(id) = target { outside.page(id).is_some() } else { true };
+    assert!(!page(a) && page(b) && created.sections.is_none());
+    let lock = |target| LockRequest { session: opened.session.clone(), targets: vec![target] };
+    let (s, text) = with(&app, "POST", &format!("{path}/lock"), sue, &lock(b)).await;
+    assert!(s == StatusCode::FORBIDDEN && text.contains("Cabinet A"), "{text}");
+    let save = |edit: &dyn Fn(&mut Project)| {
+        let mut project = opened.snapshot.project.clone();
+        edit(&mut project);
+        SaveRequest { session: opened.session.clone(), project, base_revision: opened.snapshot.revision, ..Default::default() }
+    };
+    // With the check of the lock skipped the save is refused, and locks nothing for others.
+    type Attempt<'a> = (&'a str, &'a dyn Fn(&mut Project));
+    let attempts: [Attempt; 5] = [
+        ("+B1/2", &|p| p.pages[1].description = "mine".into()),
+        ("+B1/2", &|p| p.pages[1].location = "A1".into()),
+        ("+A1/1", &|p| p.pages[0].location = "B1".into()),
+        ("Working sections", &|p| p.forms.view_defs[0].filter.clear()),
+        ("info", &|p| p.info.description = "mine".into()),
+    ];
+    for (what, edit) in attempts {
+        let (s, text) = with(&app, "PUT", path, sue, &save(edit)).await;
+        assert!(s == StatusCode::FORBIDDEN && text.contains("not saved") && text.contains(what), "{what}: {text}");
+    }
+    let (_, text) = with(&app, "POST", &format!("{path}/open"), ed, &OpenRequest::default()).await;
+    let other: Opened = serde_json::from_str(&text).unwrap();
+    assert!(other.snapshot.locks.is_empty() && other.snapshot.revision == opened.snapshot.revision, "{:?}", other.snapshot.locks);
+    // Beside the save: the properties of the project.
+    let (_, text) = with(&app, "GET", &format!("{path}/properties"), sue, &()).await;
+    let properties: ProjectProperties = serde_json::from_str(&text).unwrap();
+    let mut info = properties.info.clone();
+    info.description = "mine".into();
+    let update = PropertiesUpdate { info, revision: properties.revision, ..Default::default() };
+    assert_eq!(with(&app, "PUT", &format!("{path}/properties"), sue, &update).await.0, StatusCode::FORBIDDEN);
+    // What is in the section is saved, with its lock and without.
+    assert_eq!(with(&app, "POST", &format!("{path}/lock"), sue, &lock(a)).await.0, StatusCode::OK);
+    let (s, text) = with(&app, "PUT", path, sue, &save(&|p| p.pages[0].description = "mine".into())).await;
+    assert_eq!(s, StatusCode::OK, "{text}");
+    let saved: Snapshot = serde_json::from_str(&text).unwrap();
+    assert_eq!((saved.project.pages[0].description.as_str(), saved.ignored.len()), ("mine", 0));
+
+    for (who, session) in [(TOKEN, &created.session), (sue, &opened.session), (ed, &other.session)] {
+        assert_eq!(with(&app, "POST", &format!("{path}/close"), who, session).await.0, StatusCode::OK);
+    }
+    // Managers change the grants on the project, those on its sections stay; both go with the project.
+    let (s, text) = with(&app, "PUT", &format!("{path}/access"), TOKEN, &vec![grant("sue", "viewer", "")]).await;
+    assert!(s.is_success(), "{text}");
+    let settings = |text: &str| serde_json::from_str::<Settings<ProjectRight>>(text).unwrap().policy.grants;
+    let scopes = |grants: Vec<Grant>| grants.iter().map(|g| g.scope.clone()).collect::<Vec<_>>();
+    assert_eq!(scopes(settings(&with(&app, "GET", "/api/v1/access", TOKEN, &()).await.1)), ["Plant 1/Cabinet A", "Plant 1"]);
+    let (s, text) = with(&app, "DELETE", path, TOKEN, &()).await;
+    assert!(s.is_success(), "{text}");
+    assert!(settings(&with(&app, "GET", "/api/v1/access", TOKEN, &()).await.1).is_empty());
+}
+
+/// Settings from before there were grants on sections: a scope with a `/` meant nothing.
+#[test]
+fn access_settings_with_a_useless_section_grant_are_read_with_a_warning() {
+    let path = std::env::temp_dir().join(format!("oec-section-grants-{}.json", std::process::id()));
+    let lines = logged("Customer/Plant 1");
+    for grant in [r#"{"subject":{"user":"sue"},"role":"viewer","scope":"Customer/Plant 1"}"#, r#"{"subject":{"user":"sue"},"role":"editor","scope":"Customer/Plant 1","deny":true}"#] {
+        std::fs::write(&path, format!(r#"{{"grants":[{grant}]}}"#)).unwrap();
+        let access = open_access(&path).unwrap_or_else(|e| panic!("{grant}: {e}"));
+        assert_eq!(access.config.policy.grants.len(), 1);
+    }
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(lines().len(), 2, "{:?}", lines());
+}
+
 /// The messages logged by all tests of the program.
 struct LoggedLines(Mutex<Vec<String>>);
 

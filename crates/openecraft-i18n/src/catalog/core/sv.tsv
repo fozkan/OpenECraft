@@ -55,6 +55,7 @@ A region has at most {} corners	Ett område har högst {} hörn
 A region needs at least 3 corners	Ett område behöver minst 3 hörn
 A room goes before or after another room	Ett rum flyttas före eller efter ett annat rum
 A room needs at least four walls	Ett rum behöver minst fyra väggar
+A save of the project was stopped: open the project once, which finishes it	En lagring av projektet avbröts: öppna projektet en gång, det slutför den
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	En sparning av projektet avbröts innan den var klar. Öppna projektet en gång i skrivbordsprogrammet, som slutför sparningen, och öppna det sedan här igen.
 A section number consists of letters and digits and does not start with 0	Ett avsnittsnummer består av bokstäver och siffror och börjar inte med 0
 A section number must not be empty or contain a dot	Ett avsnittsnummer får inte vara tomt eller innehålla en punkt
@@ -669,7 +670,6 @@ Energy meter 3-phase, transformer-operated	Elmätare 3-fas, transformatormätnin
 Energy meter, transformer-operated	Elmätare, transformatormätning
 Engineered	Projekterad
 Engineering unit	Teknisk enhet
-Entire project	Hela projektet
 Entire project without reports	Hela projektet utan rapporter
 Entries in the list of recent projects	Poster i listan över senaste projekt
 Environment	Miljö
@@ -1069,6 +1069,7 @@ Leakage line	Läckledning
 Least height of the texts on the pages	Lägsta höjd på texterna på sidorna
 Left door leaf	Vänster dörrblad
 Left door leaf (front view)	Vänster dörrblad (frontvy)
+Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Utelämnade, eftersom de är länkar till en mapp, till ingenting eller till en fil som inte hör till projektet: {}
 Left side panel	Vänster sidovägg
 Legend plate text	Skylttext
 Length (m)	Längd (m)
@@ -1360,6 +1361,7 @@ Not a PDF file	Inte en PDF-fil
 Not a SolidCraft design (.sc)	Inte en SolidCraft-design (.sc)
 Not a change request file: the column \"Number\" is missing	Inte en fil med ändringsbegäranden: kolumnen \"Number\" saknas
 Not a change request file: {}	Inte en fil med ändringsbegäranden: {}
+Not a git revision: {}	Inte en git-revision: {}
 Not a number: {}	Inte ett tal: {}
 Not a packed project	Inte ett packat projekt
 Not a project database: {}	Ingen projektdatabas: {}
@@ -1378,7 +1380,9 @@ Not connected	Inte ansluten
 Not in the single-line diagram	Inte i enlinjeschemat
 Not of the form the reader takes: {}	Inte i den form som läsaren tar emot: {}
 Not reached	Ej uppnådd
+Not redone: another program or user changed {} since the undo	Inte gjort om: ett annat program eller en annan användare har ändrat {} sedan ångringen
 Not redone: {} changed {} since the undo	Inte gjort om: {} har ändrat {} sedan ångringen
+Not undone: another program or user changed {} since this step	Inte ångrat: ett annat program eller en annan användare har ändrat {} sedan detta steg
 Not undone: {} changed {} since this step	Inte ångrat: {} har ändrat {} sedan detta steg
 Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter
@@ -2789,6 +2793,7 @@ yellow	gul
 {} is a further placement with data of its own that is not shown	{} är en ytterligare placering med egna data som inte visas
 {} is a further placement: its data is changed at its function	{} är en ytterligare placering: dess data ändras vid dess funktion
 {} is a further placement: its device tag is changed at its function	{} är en ytterligare placering: dess apparatbeteckning ändras vid dess funktion
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} är en länk som leder ut ur projektmappen, till {}. Den följs inte: det som ligger där skulle komma med i projektets arkiv, kopior och exporter. Lägg själva filen eller mappen på länkens plats; för att ha projektet på en annan enhet, flytta hela projektmappen dit och skapa en länk till den.
 {} is a name the file system keeps for a device	{} är ett namn som filsystemet reserverar för en enhet
 {} is a setting of the user: only the settings file of the user holds it	{} är en inställning för användaren: endast användarens inställningsfil innehåller den
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} är en inställning för den här datorn: ange den i inställningsdialogen eller med set_setting_level

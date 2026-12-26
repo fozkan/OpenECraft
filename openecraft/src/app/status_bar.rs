@@ -146,8 +146,8 @@ impl App {
                     let pg = &self.session.prj.pages[self.session.page];
                     if pg.locked {
                         icons::show(ui, Icon::Lock, 14.0).on_hover_text(tr("Released page – read only"));
-                    } else if let Some(user) = self.page_locked_by() {
-                        icons::show(ui, Icon::Lock, 14.0).on_hover_text(tr_fmt!("Locked by {} – read only", user));
+                    } else if let Some(why) = self.page_read_only(self.session.page) {
+                        icons::show(ui, Icon::Lock, 14.0).on_hover_text(why);
                     }
                 }
                 self.update_status(ui);
@@ -307,8 +307,8 @@ impl App {
         let mut text = format!("{}{}", origin.label(), if self.session.dirty() { " *" } else { "" });
         if let Some(state) = state {
             text = format!("{text} – {}", state.label());
-        } else if self.session.awaiting_disk() {
-            // Written, not yet confirmed by the browser's file system.
+        } else if self.session.awaiting_disk() || self.session.is_saving() {
+            // Written, not yet confirmed by the browser's file system; or a Save beside the window.
             text = format!("{text} – {}", tr("Saving…"));
         }
         let journal = self.session.journal_error();

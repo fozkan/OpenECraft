@@ -10,7 +10,7 @@ and computed off the UI thread.
 | Incremental queries | Compute nets, cross references, checks, reports, routing and computed properties, in the style of `salsa`. Each query depends on individual properties. Libraries are marked durable, so page edits skip them |
 | Immutable snapshots | Let workers, plugins and servers read the project without copying or locking it: pages and record groups are shared (`Arc`, copied on write), so a snapshot costs one pointer per page and group, not a copy |
 | Jobs | Run heavy work locally or on a server through one API. They can be cancelled and report progress and partial results |
-| Results cache | `.cache/` in the project folder, one cache layer with the open cache ([storage.md](storage.md#storage)): the results of a page (its scan, index entries, local findings) are keyed by the hash of its engineering file, the engine version and the language, so a reopen recomputes only changed pages; global results are rebuilt from the cached page results. Filled in the background; can always be rebuilt. The visible page is always computed locally first |
+| Results cache | `.cache/` in the project folder, one cache layer with the open cache ([storage.md](storage.md#storage)): the results of a page (its scan, index entries, local findings) are keyed by the hash of its engineering file, the engine version and the language, so a reopen recomputes only changed pages; global results are rebuilt from the cached page results. Built so far: page scans and, for the project as a whole, the findings of the built-in checks ([storage.md](storage.md#the-results-cache-roadmap-211)). Filled in the background; can always be rebuilt. The visible page is always computed locally first |
 | Determinism | Shared results are identical on native, WASM and server |
 | Analyses and plugins | Incremental queries in Rust or sandboxed WASM. Units are part of the schema. New properties appear in tables, reports, filters and MCP without code |
 
@@ -309,6 +309,13 @@ the scope (an object set, such as a structure level), options and a state.
   on the revision records ([operations.md](operations.md#revisions)).
 - **Labels and files** are report definitions with a file output and an export profile
   ([E-14-066](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/14-reports-forms.md)).
+
+**Built** (roadmap 2.33): the result hash (`ReportBlock::result`, with the language its rows are texts of), the derived
+out-of-date flag (`report_blocks::out_of_date_blocks`; `Session::outdated_blocks` derives it once per analysis),
+regeneration as one operation, and live or frozen (`ReportBlock::frozen`). The pages of a live block draw the current rows;
+only their number and page breaks wait for a regeneration. A frozen block keeps the tables in its pages
+(`ReportPart::held`). Not built: the options (a page for an empty result, several groups on one page), regeneration of
+stale blocks at the end of a batch, detaching the pages of a frozen block, and pages linked to their block by ID instead of by its name.
 
 ## Future capabilities
 

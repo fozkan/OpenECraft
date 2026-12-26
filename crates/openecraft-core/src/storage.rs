@@ -45,6 +45,7 @@ pub use canonical::canonical;
 
 use crate::archive::{self, Conversion};
 use crate::document::{base64_encode, Document};
+use crate::fsys::{self, FileSystem};
 use crate::model::document::{with_reader, with_writer};
 use crate::model::structure_refs::{self, Rows};
 use crate::model::{FileFormat, Page, Project};
@@ -58,6 +59,7 @@ use serde_json::value::RawValue;
 use sha2::{Digest, Sha256};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
 use std::rc::Rc;
 
 /// Files of a project by their path (`/` separated, relative to the project folder).
@@ -275,6 +277,34 @@ pub(crate) fn index_unmarked(content: &[u8], library: u32) -> Result<Vec<u8>, St
     let mut index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
     index.library = library;
     canonical(&index)
+}
+
+/// The fields of the project that the index `content` holds, read without writing it again.
+pub(crate) fn index_fields(content: &[u8]) -> Result<BTreeMap<String, Raw>, String> {
+    serde_json::from_slice::<Index>(content).map(|index| index.project).map_err(|e| e.to_string())
+}
+
+/// The page files the index `content` names, in its order.
+pub(crate) fn index_pages(content: &[u8]) -> Result<Vec<String>, String> {
+    let index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    Ok(index.pages.iter().map(|stem| list_path(PAGES, stem, false)).collect())
+}
+
+/// The index `content` without the page files `gone`; none when it names none of them.
+pub(crate) fn index_without(content: &[u8], gone: &BTreeSet<String>) -> Result<Option<Vec<u8>>, String> {
+    let mut index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    let named = index.pages.len();
+    index.pages.retain(|stem| !gone.contains(&list_path(PAGES, stem, false)));
+    if index.pages.len() == named {
+        return Ok(None);
+    }
+    canonical(&index).map(Some)
+}
+
+/// The group file of the record that `name` holds alone ([`alone_path`]); none for another file.
+pub(crate) fn group_of_alone(name: &str) -> Option<String> {
+    let (folder, file) = name.rsplit_once('/')?;
+    Some(group_path(folder, parse_id_key(file.strip_suffix(".json")?)?))
 }
 
 /// The files [`split_since`] left out: they are as the project before has them.
@@ -1573,7 +1603,8 @@ pub(crate) fn record_path(folder: &str, stem: &str, spread: bool) -> String {
     format!("{folder}/{digit}/{stem}.json")
 }
 
-pub(crate) fn sha256(bytes: &[u8]) -> String {
+/// The SHA-256 of `bytes` in lowercase hex, as [`embedded_path`] names a file by it.
+pub fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -2187,6 +2218,60 @@ pub fn embedded_path(ext: &str, bytes: &[u8]) -> (String, String) {
     let hash = sha256(bytes);
     let path = format!("{EMBEDDED}{hash}.{}", if ext.is_empty() { "bin" } else { &ext });
     (hash, path)
+}
+
+/// Reads the embedded file `path` of a folder. A folder from somebody else may hold a link to any
+/// file of the user in its place, which archives and copies would take along: behind a link (the
+/// file or its folder) only the content the name is the hash of counts, any other as missing.
+pub(crate) fn read_embedded(fs: &dyn FileSystem, path: &Path) -> std::io::Result<Vec<u8>> {
+    let content = fs.read(path)?;
+    let named = || path.file_stem().is_some_and(|hash| hash.eq_ignore_ascii_case(sha256(&content)));
+    if embedded_linked(fs, path) && !named() {
+        return Err(std::io::ErrorKind::NotFound.into());
+    }
+    Ok(content)
+}
+
+/// Whether [`read_embedded`] finds the file `path`; it is read only behind a link.
+pub(crate) fn has_embedded(fs: &dyn FileSystem, path: &Path) -> bool {
+    fs.is_file(path) && (!embedded_linked(fs, path) || read_embedded(fs, path).is_ok())
+}
+
+fn embedded_linked(fs: &dyn FileSystem, path: &Path) -> bool {
+    fs.link_target(path).is_some() || path.parent().is_some_and(|dir| fs.link_target(dir).is_some())
+}
+
+/// Refuses the link `path` in the project folder `dir` that leads out of it ([`fsys::leads_out`]).
+/// A folder from somebody else may hold a link to any file of the user: what reads as project data
+/// there would get into the project, and from there into archives, copies and exports.
+pub(crate) fn refuse_link(fs: &dyn FileSystem, dir: &Path, path: &Path) -> Result<(), String> {
+    if !fsys::leads_out(fs, dir, path) {
+        return Ok(());
+    }
+    Err(link_refused(fs, path))
+}
+
+/// Why the link `path` out of the project folder is refused ([`refuse_link`]).
+pub(crate) fn link_refused(fs: &dyn FileSystem, path: &Path) -> String {
+    // With the separators of the platform.
+    let shown = |path: &Path| fsys::display_path(&path.components().collect::<std::path::PathBuf>());
+    let (link, target) = (shown(path), shown(&fsys::written_path(fs, path)));
+    tr_fmt!("{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.", link, target)
+}
+
+/// [`refuse_link`] for every link on the way from the project folder `dir` to its files or folders
+/// `names` (paths in it), each looked at once.
+pub(crate) fn refuse_links<'a>(fs: &dyn FileSystem, dir: &Path, names: impl IntoIterator<Item = &'a str>) -> Result<(), String> {
+    let mut looked = BTreeSet::new();
+    for name in names {
+        for end in name.match_indices('/').map(|(at, _)| at).chain([name.len()]) {
+            let path = dir.join(&name[..end]);
+            if looked.insert(&name[..end]) && fs.link_target(&path).is_some() {
+                refuse_link(fs, dir, &path)?;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Moves the content of an embedded file into `files`; returns what the JSON holds

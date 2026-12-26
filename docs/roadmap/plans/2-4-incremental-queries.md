@@ -241,6 +241,14 @@ open cache and the records, parts, library items and standards it looked up; cor
 misses a changed part), the engine version and the language; a reopen recomputes only changed pages and rebuilds global results
 from the cached page results. Tests: reopening an unchanged 2,000-page project computes no page; changing a part's rated voltage and reopening recomputes the pages that use the part.
 
+**State of E6 (#1494).** Built: `store::results` (the file, with the header, keyed hash and writer of the open cache),
+`Db::seed`, the page scans by page and the findings of the built-in checks by the whole project, taken by the open
+of a session and written by it and, after edits, by the close ([storage.md](../../architecture/storage.md#the-results-cache-roadmap-211)). Different from the plan:
+the findings are not kept per page, since even the local checks read across pages (the readability check places the
+wire numbers of nets that span pages), and a changed part therefore runs every check again; the index entries
+are not kept, since hashing a page costs what building its entries does. Open: findings by the areas a check declares (a
+stable hash of each area), the connections, wiring and routing, and the command line, which does not use the cache.
+
 **PR E7 (S to M). Memory and eviction.** Size accounting per query name; results of pages not shown are dropped after
 a number of revisions (they are recomputable) and inputs of removed pages are evicted (done in #763:
 `Db::remove_inputs` drops an input and every result read from it; the netlist, index and routing databases call it

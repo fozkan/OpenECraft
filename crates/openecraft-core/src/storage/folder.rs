@@ -268,12 +268,14 @@ pub(crate) fn open_tracked_in(fs: &dyn FileSystem, index: &Path) -> Result<(Proj
     recover(fs, index)?;
     // A read writes nothing: the stamps have no time and are hashed at the first save.
     let (listed, _) = list(fs, index)?;
-    let read = par_map(&listed, |file| read_file(fs, &file.path).map(|content| (file.stamp(fs, hash(&file.name, &content), None), content)));
+    let read = par_map(&listed, |file| read_own(fs, file).map(|content| (file.stamp(fs, hash(&file.name, content.as_deref().unwrap_or_default()), None), content)));
     let (mut files, mut stamps) = (Files::new(), Table::new());
     for (file, read) in listed.into_iter().zip(read) {
         let (stamp, content) = read?;
         stamps.insert(file.name.clone(), stamp);
-        files.insert(file.name, content);
+        if let Some(content) = content {
+            files.insert(file.name, content);
+        }
     }
     if !files.contains_key(INDEX) {
         // Missing or unreadable: say why.
@@ -336,10 +338,12 @@ pub fn stopped_save(index: &Path) -> bool {
 /// The files [`list`] names, read in parallel.
 fn read_listed(fs: &dyn FileSystem, index: &Path) -> Result<Files, String> {
     let (listed, _) = list(fs, index)?;
-    let read = par_map(&listed, |file| read_file(fs, &file.path));
+    let read = par_map(&listed, |file| read_own(fs, file));
     let mut files = Files::new();
     for (file, content) in listed.into_iter().zip(read) {
-        files.insert(file.name, content?);
+        if let Some(content) = content? {
+            files.insert(file.name, content);
+        }
     }
     if !files.contains_key(INDEX) {
         read_file(fs, index)?;
@@ -661,6 +665,18 @@ fn read_file(fs: &dyn FileSystem, path: &Path) -> Result<Vec<u8>, String> {
     fs.read(path).map_err(|e| cannot_read(path, &e))
 }
 
+/// The content of a listed file; none for an embedded file that is not the project's
+/// ([`super::read_embedded`]): the reader reports it missing when the project names it.
+fn read_own(fs: &dyn FileSystem, file: &Listed) -> Result<Option<Vec<u8>>, String> {
+    if !embedded(&file.name) {
+        return read_file(fs, &file.path).map(Some);
+    }
+    match super::read_embedded(fs, &file.path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        content => content.map(Some).map_err(|e| cannot_read(&file.path, &e)),
+    }
+}
+
 fn embedded(name: &str) -> bool {
     name.starts_with(EMBEDDED)
 }
@@ -686,10 +702,12 @@ fn owned(name: &str) -> bool {
 
 /// The files of the project: the index and the files of the format in its folders,
 /// with the size and time of the folder listing (no access to the files), and the
-/// temporary files a crash left.
+/// temporary files a crash left. A link that leads out of the folder is refused
+/// ([`super::refuse_link`]), except for embedded files, which [`read_own`] checks.
 fn list(fs: &dyn FileSystem, index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>), String> {
     let dir = folder(index);
     let (mut files, mut left) = (Vec::new(), Vec::new());
+    super::refuse_links(fs, dir, [index.file_name().and_then(|name| name.to_str()).unwrap_or_default(), "pages", "data"])?;
     if let Ok(stat) = fs.stat(index) {
         if !stat.is_dir {
             files.push(Listed { name: INDEX.into(), path: index.to_path_buf(), stat });
@@ -699,6 +717,10 @@ fn list(fs: &dyn FileSystem, index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>)
     while let Some((folder, path)) = dirs.pop() {
         for entry in fs.list(&path).map_err(|e| cannot_read(&path, &e))? {
             let name = format!("{folder}/{}", entry.name);
+            // The listing goes into no linked folder: its files would be missing without a word.
+            if entry.stat.is_link && !embedded(&name) && (owned(&name) || fs.is_dir(&entry.path)) {
+                super::refuse_link(fs, dir, &entry.path)?;
+            }
             if entry.stat.is_dir {
                 dirs.push((name, entry.path));
             } else if owned(&name) {
@@ -826,6 +848,9 @@ fn recover(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
                 return Ok(());
             }
         } else if index_name && journal.write.iter().chain(&journal.remove).all(|name| confined(name)) {
+            // Nor through a link that leads out of it.
+            let names = journal.write.iter().chain(&journal.remove).filter(|name| !embedded(name));
+            super::refuse_links(fs, dir, names.map(|name| if name == INDEX { journal.index.as_str() } else { name }))?;
             apply(fs, dir, &named, &journal.write.iter().map(String::as_str).collect::<Vec<_>>(), &journal.remove)?;
         }
     }

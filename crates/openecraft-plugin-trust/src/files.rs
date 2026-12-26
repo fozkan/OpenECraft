@@ -61,6 +61,30 @@ impl Files {
     }
 }
 
+/// The digest of the files of an archive: that of [`Files`] for the same files in a folder.
+pub(crate) fn digest_in_archive(files: &[(String, Vec<u8>)]) -> Result<String, String> {
+    let mut sorted = BTreeMap::new();
+    let mut seen = BTreeSet::new();
+    for (name, data) in files {
+        if name.contains('\\') {
+            return Err(tr_fmt!("The plugin has a file whose name is not the same on every system: {}", name));
+        }
+        // What [`walk`] leaves out.
+        if name == SIGNATURE || name.split('/').any(|part| part.eq_ignore_ascii_case(".git")) {
+            continue;
+        }
+        if !seen.insert(name.to_lowercase()) {
+            return Err(tr_fmt!("The plugin has two files whose names differ only in upper and lower case: {}", name));
+        }
+        sorted.insert(name, data);
+    }
+    let mut all = Digests::new();
+    for (name, data) in sorted {
+        all.add(name, data.as_slice()).map_err(|e| openecraft_i18n::io_error(&e))?;
+    }
+    Ok(all.end())
+}
+
 fn unread(path: &Path) -> impl Fn(std::io::Error) -> String + '_ {
     move |e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e))
 }
@@ -103,30 +127,48 @@ fn walk(dir: &Path, below: &str, out: &mut Stamps) -> Result<(), String> {
     Ok(())
 }
 
-/// The digest of the files `names` of `dir`, which are sorted: of each its path, its size and the digest of its content.
-/// The lengths come first, so that no two folders give the same bytes.
+/// The digest of the files `names` of `dir`, which are sorted.
 fn digest<'a>(dir: &Path, names: impl Iterator<Item = &'a String>) -> Result<String, String> {
-    let mut all = Sha256::new();
-    all.update(FORMAT);
-    let mut buf = vec![0; 64 * 1024];
+    let mut all = Digests::new();
     for name in names {
         let path = dir.join(name);
-        let mut file = std::fs::File::open(&path).map_err(unread(&path))?;
+        std::fs::File::open(&path).and_then(|file| all.add(name, file)).map_err(unread(&path))?;
+    }
+    Ok(all.end())
+}
+
+/// Makes the digest of files, which come sorted by their names: of each its path, its size and the digest of its content.
+/// The lengths come first, so that no two folders give the same bytes.
+struct Digests {
+    all: Sha256,
+    buf: Vec<u8>,
+}
+
+impl Digests {
+    fn new() -> Digests {
+        Digests { all: Sha256::new_with_prefix(FORMAT), buf: vec![0; 64 * 1024] }
+    }
+
+    fn add(&mut self, name: &str, mut file: impl Read) -> std::io::Result<()> {
         let (mut content, mut size) = (Sha256::new(), 0u64);
         loop {
-            let n = file.read(&mut buf).map_err(unread(&path))?;
+            let n = file.read(&mut self.buf)?;
             if n == 0 {
                 break;
             }
-            content.update(&buf[..n]);
+            content.update(&self.buf[..n]);
             size += n as u64;
         }
-        all.update((name.len() as u64).to_be_bytes());
-        all.update(name.as_bytes());
-        all.update(size.to_be_bytes());
-        all.update(content.finalize());
+        self.all.update((name.len() as u64).to_be_bytes());
+        self.all.update(name.as_bytes());
+        self.all.update(size.to_be_bytes());
+        self.all.update(content.finalize());
+        Ok(())
     }
-    Ok(all.finalize().iter().map(|b| format!("{b:02x}")).collect())
+
+    fn end(self) -> String {
+        self.all.finalize().iter().map(|b| format!("{b:02x}")).collect()
+    }
 }
 
 #[cfg(test)]

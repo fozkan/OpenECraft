@@ -146,7 +146,7 @@ fn shared(locks: Vec<Lock>) -> (Shared, Project) {
         session: Session { user: "me".into(), session: "s1".into() },
         first_id: 2_000_000,
         snapshot: Snapshot { revision: 3, project: project(), locks, ..Default::default() },
-        rights: Vec::new(),
+        ..Default::default()
     };
     Shared::open("plant", opened)
 }
@@ -404,7 +404,7 @@ fn reopening_keeps_local_changes_nobody_else_made() {
         session: Session { user: "me".into(), session: "s2".into() },
         first_id: 5_000_000,
         snapshot: Snapshot { revision: 7, project: theirs, locks: vec![lock(Target::Page(a), "s9")], ..Default::default() },
-        rights: Vec::new(),
+        ..Default::default()
     };
     let (new, apply) = sh.reopen(opened, &prj);
     assert_eq!((new.name.as_str(), new.session.session.as_str(), new.revision, new.id_end), ("plant", "s2", 7, 5_000_000 + ID_BLOCK));

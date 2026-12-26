@@ -55,6 +55,7 @@ A region has at most {} corners	Et område har højst {} hjørner
 A region needs at least 3 corners	Et område skal have mindst 3 hjørner
 A room goes before or after another room	Et rum flyttes før eller efter et andet rum
 A room needs at least four walls	Et rum skal have mindst fire vægge
+A save of the project was stopped: open the project once, which finishes it	En lagring af projektet blev afbrudt: åbn projektet én gang, det fuldfører den
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	En gemning af projektet blev afbrudt, før den var færdig. Åbn projektet én gang i skrivebordsprogrammet, som fuldfører gemningen, og åbn det derefter her igen.
 A section number consists of letters and digits and does not start with 0	Et afsnitsnummer består af bogstaver og cifre og begynder ikke med 0
 A section number must not be empty or contain a dot	Et afsnitsnummer må ikke være tomt eller indeholde et punktum
@@ -669,7 +670,6 @@ Energy meter 3-phase, transformer-operated	Elmåler 3-faset, transformermåling
 Energy meter, transformer-operated	Elmåler, transformermåling
 Engineered	Projekteret
 Engineering unit	Fysisk enhed
-Entire project	Hele projektet
 Entire project without reports	Hele projektet uden rapporter
 Entries in the list of recent projects	Poster i listen over seneste projekter
 Environment	Miljø
@@ -1069,6 +1069,7 @@ Leakage line	Lækolieledning
 Least height of the texts on the pages	Laveste højde af teksterne på siderne
 Left door leaf	Venstre dørfløj
 Left door leaf (front view)	Venstre dørfløj (frontvisning)
+Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Udeladt, da de er links til en mappe, til intet eller til en fil, der ikke hører til projektet: {}
 Left side panel	Venstre sideplade
 Legend plate text	Skilttekst
 Length (m)	Længde (m)
@@ -1360,6 +1361,7 @@ Not a PDF file	Ikke en PDF-fil
 Not a SolidCraft design (.sc)	Ikke et SolidCraft-design (.sc)
 Not a change request file: the column \"Number\" is missing	Ikke en fil med ændringsanmodninger: Kolonnen \"Number\" mangler
 Not a change request file: {}	Ikke en fil med ændringsanmodninger: {}
+Not a git revision: {}	Ikke en git-revision: {}
 Not a number: {}	Ikke et tal: {}
 Not a packed project	Ikke et pakket projekt
 Not a project database: {}	Ikke en projektdatabase: {}
@@ -1378,7 +1380,9 @@ Not connected	Ikke tilsluttet
 Not in the single-line diagram	Ikke i enstregsdiagrammet
 Not of the form the reader takes: {}	Ikke i den form, som læseren tager imod: {}
 Not reached	Ikke nået
+Not redone: another program or user changed {} since the undo	Ikke gentaget: et andet program eller en anden bruger har ændret {} siden fortrydelsen
 Not redone: {} changed {} since the undo	Ikke gentaget: {} har ændret {} siden fortrydelsen
+Not undone: another program or user changed {} since this step	Ikke fortrudt: et andet program eller en anden bruger har ændret {} siden dette trin
 Not undone: {} changed {} since this step	Ikke fortrudt: {} har ændret {} siden dette trin
 Nothing required	Intet krævet
 Number of NC contacts	Antal brydekontakter
@@ -2788,6 +2792,7 @@ yellow	gul
 {} is a further placement with data of its own that is not shown	{} er en yderligere placering med egne data, som ikke vises
 {} is a further placement: its data is changed at its function	{} er en yderligere placering: dens data ændres ved dens funktion
 {} is a further placement: its device tag is changed at its function	{} er en yderligere placering: dens enhedsmærkning ændres ved dens funktion
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} er et link, der fører ud af projektmappen, til {}. Det følges ikke: det, der ligger der, ville komme med i projektets arkiver, kopier og eksporter. Læg selve filen eller mappen i stedet for linket; for at have projektet på et andet drev skal du flytte hele projektmappen dertil og oprette et link til den.
 {} is a name the file system keeps for a device	{} er et navn, som filsystemet reserverer til en enhed
 {} is a setting of the user: only the settings file of the user holds it	{} er en indstilling for brugeren: kun brugerens indstillingsfil indeholder den
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} er en indstilling for denne computer: angiv den i indstillingsdialogen eller med set_setting_level

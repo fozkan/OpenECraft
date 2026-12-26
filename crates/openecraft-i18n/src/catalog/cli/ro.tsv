@@ -180,7 +180,6 @@ No project server chosen: name it with --project-server or OPENECRAFT_PROJECT_SE
 No role {} defined	Nu este definit niciun rol {}
 No simulation is running: simulation_step starts one	Nu rulează nicio simulare: simulation_step pornește una
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Niciun folder de șabloane: indicați --templates <folder> sau setați OPENECRAFT_TEMPLATES
-Not a git revision: {}	Nu este o revizie git: {}
 Not a valid catalog: {}	Nu este un catalog valid: {}
 Not a valid part: {}	Nu este un articol valid: {}
 Not connected to a vault: use vault_connect first	Nu există conexiune la un vault: folosiți mai întâi vault_connect

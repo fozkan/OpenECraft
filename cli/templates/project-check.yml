@@ -1,0 +1,103 @@
+# Checks the OpenECraft project of this repository on every pull request and shows the pages
+# that look different: https://github.com/nilres/OpenECraft/blob/master/docs/command-line.md
+# Written by `openecraft-cli setup_git --workflow`, which never replaces a file you changed.
+name: OpenECraft
+
+# pull_request, never pull_request_target: the files of a pull request are not to be trusted, so
+# they are read with a token that cannot write.
+on: pull_request
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # The project, from the top folder of the repository.
+  PROJECT: '@PROJECT@'
+  # The release of OpenECraft that checks it: not older than the one you edit the project with.
+  VERSION: '@VERSION@'
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      pictures: ${{ steps.pictures.outputs.artifact-url }}
+    steps:
+      # The pull request merged into its base; the base is the first parent (HEAD^1).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: OpenECraft command line
+        run: |
+          mkdir "$RUNNER_TEMP/openecraft"
+          cd "$RUNNER_TEMP/openecraft"
+          release="https://github.com/nilres/OpenECraft/releases/download/v$VERSION"
+          package="OpenECraft-$VERSION-linux-x86_64.tar.gz"
+          curl -fsSL --retry 3 --remote-name-all "$release/$package" "$release/SHA256SUMS"
+          sha256sum --check --ignore-missing SHA256SUMS
+          tar -xzf "$package" --strip-components=2 "openecraft-$VERSION-linux-x86_64/bin/openecraft-cli"
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Files (damaged or half merged)
+        id: files
+        run: openecraft-cli check_files --path "$PROJECT"
+      - name: Project check
+        run: openecraft-cli --project "$PROJECT" check --fail_on error
+      # The pictures are drawn also when the check found errors.
+      - name: Changed pages
+        id: draw
+        if: ${{ !cancelled() && steps.files.outcome == 'success' }}
+        run: openecraft-cli --project "$PROJECT" changed_pages --since HEAD^1 --output "$RUNNER_TEMP/changes"
+      - uses: actions/upload-artifact@v7
+        id: pictures
+        if: ${{ !cancelled() && steps.draw.outcome == 'success' }}
+        with:
+          path: ${{ runner.temp }}/changes/pages.html
+          archive: false
+      - name: Summary
+        if: ${{ !cancelled() && steps.pictures.outcome == 'success' }}
+        env:
+          PICTURES: ${{ steps.pictures.outputs.artifact-url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '\n[Pictures of the pages](%s) at commit %s\n' "$PICTURES" "$COMMIT" >> "$RUNNER_TEMP/changes/changes.md"
+          cat "$RUNNER_TEMP/changes/changes.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.pictures.outcome == 'success' }}
+        with:
+          name: openecraft-changes
+          path: ${{ runner.temp }}/changes/changes.md
+
+  # The only job that may write: it runs nothing of the pull request. The token of a pull request
+  # from a fork or of Dependabot only reads: there the summary of the run has the list.
+  comment:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.pictures != '' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: openecraft-changes
+      # One comment per pull request, written again by every run that drew the pages: it names
+      # their commit, as a run that fails before that leaves it as it is.
+      - name: Comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKER: '<!-- ${{ github.workflow }}: changed pages -->'
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          { printf '%s\n' "$MARKER"; cat changes.md; } > comment.md
+          # Not piped: a failed request would look like no comment, and a second one would follow.
+          ids="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARKER))) | .id')"
+          id="$(printf '%s\n' "$ids" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" --field body=@comment.md
+          else
+            gh api --silent "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" --field body=@comment.md
+          fi

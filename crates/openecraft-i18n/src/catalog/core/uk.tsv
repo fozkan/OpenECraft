@@ -55,6 +55,7 @@ A region has at most {} corners	Область має щонайбільше {} 
 A region needs at least 3 corners	Області потрібно щонайменше 3 кути
 A room goes before or after another room	Приміщення переміщується лише перед іншим приміщенням або після нього
 A room needs at least four walls	Приміщенню потрібні щонайменше чотири стіни
+A save of the project was stopped: open the project once, which finishes it	Збереження проєкту було перервано: відкрийте проєкт один раз, це його завершить
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Збереження цього проєкту було перервано до завершення. Відкрийте проєкт один раз у настільній програмі, яка завершить збереження, а потім знову відкрийте його тут.
 A section number consists of letters and digits and does not start with 0	Номер розділу складається з літер і цифр і не починається з 0
 A section number must not be empty or contain a dot	Номер розділу не може бути порожнім або містити крапку
@@ -668,7 +669,6 @@ Energy meter 3-phase, transformer-operated	Лічильник електроен
 Energy meter, transformer-operated	Лічильник електроенергії, трансформаторного ввімкнення
 Engineered	Спроєктовано
 Engineering unit	Фізична одиниця
-Entire project	Увесь проєкт
 Entire project without reports	Увесь проєкт без звітів
 Entries in the list of recent projects	Записи в списку нещодавніх проєктів
 Environment	Навколишнє середовище
@@ -1359,6 +1359,7 @@ Not a PDF file	Не є файлом PDF
 Not a SolidCraft design (.sc)	Не проєкт SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Не файл запитів на зміни: відсутній стовпець «Number»
 Not a change request file: {}	Не файл запитів на зміни: {}
+Not a git revision: {}	Не ревізія git: {}
 Not a number: {}	Не число: {}
 Not a packed project	Не є запакованим проєктом
 Not a project database: {}	Не є базою даних проєктів: {}
@@ -1377,7 +1378,9 @@ Not connected	Не підключено
 Not in the single-line diagram	Немає в однолінійній схемі
 Not of the form the reader takes: {}	Не тієї форми, яку приймає читання: {}
 Not reached	Не досягнуто
+Not redone: another program or user changed {} since the undo	Не повторено: інша програма або інший користувач змінили {} після скасування
 Not redone: {} changed {} since the undo	Не повторено: {} змінив {} після скасування
+Not undone: another program or user changed {} since this step	Не скасовано: інша програма або інший користувач змінили {} після цього кроку
 Not undone: {} changed {} since this step	Не скасовано: {} змінив {} після цього кроку
 Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів

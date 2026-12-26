@@ -17,7 +17,7 @@ use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
 use egui::RichText;
-use openecraft_ui::ui_kit::{card, card_header, row_from_right, toolbar};
+use openecraft_ui::ui_kit::{card, card_header, row_from_right, segmented_tabs, toolbar};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -1457,6 +1457,56 @@ fn through_label(ui: &mut egui::Ui, d: &FunctionDef) {
             ui.weak(tr("inherited from the symbol"));
         }
     });
+}
+
+/// What the pane asks of the editor after drawing.
+pub struct PropertyDbOut {
+    /// The texts for the user, refusals too.
+    pub notices: Vec<String>,
+    pub action: Option<Action>,
+}
+
+/// Draws the pane, then makes what was typed an open edit and runs the clicks, one undo step each. The project shown
+/// is set by the editor before (`PropertiesUi::project`).
+pub fn property_db_pane(session: &mut Session, plugins: &Plugins, st: &mut PropertiesUi, ui: &mut egui::Ui) -> PropertyDbOut {
+    let mut action = None;
+    let mut out = Out::default();
+    let commands = plugins.command("apply_property_scheme").is_some();
+    ui.scope(|ui| {
+        segmented_tabs(
+            ui,
+            "property_db_tabs",
+            &[
+                (Tab::Definitions, tr("Property definitions")),
+                (Tab::Functions, tr("Function definitions")),
+                (Tab::Schemes, tr("Placement schemes")),
+                (Tab::Values, tr("Values")),
+            ],
+            &mut st.tab,
+        );
+        ui.add_space(4.0);
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Import library…")).on_hover_text(tr("Adds user defined properties, function definitions and schemes of a property library file")).clicked() {
+                    action = Some(Action::Import);
+                }
+                if ui.button(tr("Export library…")).on_hover_text(tr("Saves the project's own properties, function definitions and schemes for other projects")).clicked() {
+                    action = Some(Action::Export);
+                }
+            });
+        });
+        ui.add_space(6.0);
+        let prj = &session.prj;
+        match st.tab {
+            Tab::Definitions => definitions_tab(ui, prj, st, &mut out, commands),
+            Tab::Functions => functions_tab(ui, prj, st, &mut out, commands),
+            Tab::Schemes => schemes_tab(ui, prj, st, &mut out, commands),
+            Tab::Values => values_tab(ui, session.values(), st, &mut out),
+        }
+    });
+    action = action.or(out.action.take());
+    let notices = run_steps(session, plugins, st, out);
+    PropertyDbOut { notices, action }
 }
 
 #[cfg(test)]

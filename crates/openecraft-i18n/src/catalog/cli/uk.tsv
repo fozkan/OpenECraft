@@ -180,7 +180,6 @@ No project server chosen: name it with --project-server or OPENECRAFT_PROJECT_SE
 No role {} defined	Роль {} не визначено
 No simulation is running: simulation_step starts one	Симуляцію не запущено: simulation_step запускає її
 No templates folder: pass --templates <folder> or set OPENECRAFT_TEMPLATES	Немає папки шаблонів: вкажіть --templates <папка> або задайте OPENECRAFT_TEMPLATES
-Not a git revision: {}	Не ревізія git: {}
 Not a valid catalog: {}	Недійсний каталог: {}
 Not a valid part: {}	Недійсний виріб: {}
 Not connected to a vault: use vault_connect first	Немає підключення до сховища Vault: спочатку скористайтеся vault_connect

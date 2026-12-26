@@ -137,7 +137,7 @@ fn the_page_list_shows_switched_off_pages_until_they_are_hidden() {
     assert_eq!(row.id, other);
     let list = |app: &App| {
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-            app.switched_off_rows(ui, app.switched_off_ui.rows.after(page));
+            switched_off_rows(&app.session.prj, app.shell.hide_switched_off, app.switched_off_ui.rows.after(page), ui);
         });
         out.textures_delta.clear();
         texts(&out.shapes).len()

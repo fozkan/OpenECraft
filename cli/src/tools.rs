@@ -11,11 +11,12 @@ pub mod branches;
 mod config;
 mod devices;
 mod files;
+mod git;
 mod integration;
 mod languages;
 mod library;
 mod lighting;
-mod management;
+pub(crate) mod management;
 pub(crate) use management::today;
 mod output;
 mod pages;
@@ -25,6 +26,7 @@ mod plc;
 pub(crate) mod plugins;
 mod reports;
 pub(crate) mod project;
+mod pull_request;
 mod properties;
 mod sheets;
 mod simulation;
@@ -56,7 +58,7 @@ pub struct Tool {
 }
 
 pub fn all() -> impl Iterator<Item = &'static Tool> {
-    [project::TOOLS, branches::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
+    [project::TOOLS, branches::TOOLS, management::TOOLS, pull_request::TOOLS, git::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
 }
 
 /// Names of the tools of the command line, which plugins must not take.
@@ -67,7 +69,7 @@ pub fn names() -> impl Iterator<Item = &'static str> {
 /// Tools of this crate that only read (the project, files, the parts server, the
 /// vault) and whose name does not start with `list_` or `get_`. A tool that can write
 /// a file (`report`, `table_get`) is not one of them.
-const READ: &[&str] = &["plugin_pane", "plugin_list", "branch_list", "branch_changes", "project_info", "check_files", "check_parts", "show_file", "find_device", "template_values", "archive_info", "library_history", "project_history", "replay_conflicts", "enclosure_systems", "integration_connectors", "parts_search", "parts_history", "parts_catalogs", "parts_users", "parts_get", "vault_browse", "vault_items", "simulation_step", "stop_simulation"];
+const READ: &[&str] = &["plugin_pane", "plugin_list", "branch_list", "branch_changes", "project_info", "check_files", "merge_check", "check_merged", "git_status", "check_parts", "show_file", "find_device", "template_values", "archive_info", "library_history", "project_history", "replay_conflicts", "enclosure_systems", "integration_connectors", "parts_search", "parts_history", "parts_catalogs", "parts_users", "parts_get", "vault_browse", "vault_items", "simulation_step", "stop_simulation"];
 
 /// Tools outside the areas `parts_…` and `vault_…` that ask the parts server or the project server, or the sources of
 /// installed plugins.
@@ -222,6 +224,11 @@ fn run_entry(session: &mut Session, entry: Entry, values: &Map<String, Value>) -
     let result = match &entry {
         // What a tool changes is checked with its step ([`Session::edit_typed`]), its right per function here.
         Entry::Tool(t) => openecraft_api::builtin::right(t.name).map_or(Ok(()), |r| session.plugins.may(r)).and_then(|()| (t.run)(session, &Args(values))),
+        Entry::Output(t) if t.name == "export" => {
+            let a = Args(values);
+            output::may_read_profile(session, &a)?;
+            session.run_output(t, &a, &mut output::Disk)
+        }
         Entry::Output(t) => session.run_output(t, &Args(values), &mut output::Disk),
         // A transaction of the history: undone together with the fixups after it.
         Entry::Plugin(c) => session.run_command(c, values),

@@ -64,12 +64,51 @@ impl App {
         if save_as && !self.may_export(ctx) {
             return;
         }
+        if save_as {
+            // The file changes: a Save of the one before is told first.
+            self.finish_saves(ctx);
+        }
         // A name being typed is saved too.
         self.forms_rename_typed(ctx);
         // A branch is written as it is edited; the project waits beside it (Save as writes the branch as a project).
         if let Some(name) = self.session.branch_name().filter(|_| !save_as) {
             return self.notify_warning(ctx, tr_fmt!("The branch {} is written as you edit; go back to the project to save it", name));
         }
+        let shared = self.current == crate::projects::MAIN && self.remote.shared.is_some();
+        // A project folder is written beside the window where that can be ([`App::tell_saves`]).
+        if save_as || shared || self.web_target.is_some() || !self.session.save_beside() {
+            self.save_here(ctx, save_as);
+        }
+    }
+
+    /// Tells what came of the saves beside the window ([`App::save`]) of all open projects. One that
+    /// failed or kept files another program changed is made again here, which tells why; without
+    /// `again` (an edit may be in progress) it waits for a later call.
+    pub(super) fn tell_saves(&mut self, ctx: &egui::Context, again: bool) {
+        let take = |s: &mut crate::session::Session| if again || !s.save_unmade() { s.take_saved() } else { None };
+        let mut done: Vec<(u32, bool)> = take(&mut self.session).map(|saved| (self.current, saved)).into_iter().collect();
+        done.extend(self.parked.iter_mut().filter_map(|p| take(&mut p.session).map(|saved| (p.project, saved))));
+        for (project, saved) in done {
+            self.with_project(project, |app| {
+                let path = app.session.file_name.clone().filter(|_| saved);
+                let Some(path) = path else { return app.save_here(ctx, false) };
+                app.remember_recent(&path);
+                if project == crate::projects::MAIN {
+                    app.recovery = None;
+                }
+                app.notify_ok(ctx, tr_fmt!("Saved {}", io::short_name(&path)));
+            });
+        }
+    }
+
+    /// Waits for the saves beside the window and tells them: before the project or its file is replaced.
+    pub(super) fn finish_saves(&mut self, ctx: &egui::Context) {
+        self.finish_folds();
+        self.tell_saves(ctx, true);
+    }
+
+    /// [`App::save`] on the window's thread: done when it returns, but for a server and the browser.
+    fn save_here(&mut self, ctx: &egui::Context, save_as: bool) {
         // A job rewrites the files of the folder: the journal keeps the changes, they follow after it.
         if !save_as && self.session.files_held() {
             return self.notify(ctx, tr("The project folder is being reorganised: your changes are kept and written when that is done"));
@@ -342,6 +381,8 @@ impl App {
     /// saved as another file, a project of its own with a new ID; a project without one gets
     /// one with its first file. A failed write keeps the ID of before.
     fn write_with_id(&mut self, path: &str) -> Result<usize, String> {
+        // Changes made while the place was picked may be written to the folder of before.
+        self.session.finish_fold();
         let before = self.session.id_for_save(path);
         let written = io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer));
         if written.is_err() {
@@ -498,6 +539,9 @@ impl App {
             Ok(copy) => copy,
             Err(e) => return self.notify_error(ctx, e),
         };
+        let mut left_out = Vec::new();
+        // The files beside the project are copied from its folder.
+        self.session.finish_fold();
         let result = match path {
             Some(path) => {
                 // As the command line and the project database write a copy: an archive with
@@ -506,7 +550,10 @@ impl App {
                 let reports = self.plugins.reports_of(&self.session.prj);
                 let file = self.session.file_name.clone();
                 let original = file.as_deref().map(|f| openecraft_core::project_copy::Original { path: std::path::Path::new(f), archive: None });
-                openecraft_core::project_copy::write_at(&copy, original.as_ref(), c.scope, std::path::Path::new(&path), &opts, &reports).map(|p| Some(p.display().to_string()))
+                openecraft_core::project_copy::write_at(&copy, original.as_ref(), c.scope, std::path::Path::new(&path), &opts, &reports).map(|written| {
+                    left_out = written.left_out;
+                    Some(written.path.display().to_string())
+                })
             }
             None => copy.checked_json().and_then(|json| self.io.save_as(&c.file_name(io::PROJECT_EXT), (tr("OpenECraft project"), io::PROJECT_EXT), &json)),
         };
@@ -515,6 +562,7 @@ impl App {
             Ok(None) => {}
             Err(e) => self.notify_error(ctx, tr_fmt!("Copying failed: {}", e)),
         }
+        self.notify_left_out(ctx, &left_out);
     }
 
     /// Asks, without stopping the work, whether a project folder copied by hand gets a
@@ -646,12 +694,21 @@ impl App {
         let mut open = !esc;
         let mut run = false;
         let mut cancel = false;
+        let mut section_chosen = false;
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             egui::Grid::new("export_params").num_columns(2).show(ui, |ui| {
                 for (p, t) in e.params.iter().zip(texts.iter_mut()).filter(|(p, _)| p.name != "file") {
                     if let Some((label, choices)) = marking_param(&e, &p.name, &marking) {
                         ui.label(label).on_hover_text(text(&p.help));
                         marking_combo(ui, &p.name, choices, t);
+                        ui.end_row();
+                        continue;
+                    }
+                    if p.name == "working_section" {
+                        ui.label(tr("Working section")).on_hover_text(text(&p.help));
+                        let before = t.clone();
+                        section_combo(ui, &self.session.prj, t);
+                        section_chosen |= *t != before && !t.is_empty();
                         ui.end_row();
                         continue;
                     }
@@ -674,6 +731,9 @@ impl App {
                 cancel = ui.button(tr("Cancel")).clicked();
             });
         });
+        if section_chosen {
+            clear_page(&e, &mut texts);
+        }
         if run {
             match self.export_form_args(&e, lang.as_deref(), &texts) {
                 Ok((name, args)) => {
@@ -725,20 +785,20 @@ impl App {
             let out = match lang.as_deref() {
                 Some(l) => {
                     if job.cancelled() {
-                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                        return Done::Export { name, title, extension, out: Err(String::new()), left_out: Vec::new() };
                     }
                     export_in(&snapshot.prj, snapshot.reports.of(&snapshot.prj), &e, l, &args)
                 }
                 None => {
                     let an = snapshot.analyse();
                     if job.cancelled() {
-                        return Done::Export { name, title, extension, out: Err(String::new()) };
+                        return Done::Export { name, title, extension, out: Err(String::new()), left_out: Vec::new() };
                     }
                     job.progress(0.5, writing);
                     (e.run)(&snapshot.prj, &an, &Args(&args))
                 }
             };
-            Done::Export { name, title, extension, out: out.map(|o| (o.content.into_bytes(), o.changed)) }
+            Done::Export { name, title, extension, out: out.map(|o| (o.content.into_bytes(), o.changed)), left_out: Vec::new() }
         }));
     }
 
@@ -751,6 +811,15 @@ impl App {
         let detail = changed.iter().map(|c| format!("{} -> {}", c.from, c.to)).collect::<Vec<_>>().join("\n");
         let text = tr_fmt!("Names changed because the target does not accept them: {}", changed.len());
         self.post(ctx, Message { text, detail, level: crate::style::Level::Warning });
+    }
+
+    /// Says which links of the project folder an archive or a copy lacks, after the message of
+    /// the saved file; all of them are listed on hover.
+    fn notify_left_out(&mut self, ctx: &egui::Context, left_out: &[String]) {
+        if !left_out.is_empty() {
+            let text = openecraft_core::store::layout::left_out_text(left_out);
+            self.post(ctx, Message { text, detail: left_out.join("\n"), level: crate::style::Level::Warning });
+        }
     }
 
     /// File name and content of an export, made at once; exporters that take a page get
@@ -786,9 +855,10 @@ impl App {
                 Outcome::Failed(err) => Err(err),
             };
             match done {
-                Ok(Done::Export { name, title, extension, out: Ok((out, changed)) }) => {
+                Ok(Done::Export { name, title, extension, out: Ok((out, changed)), left_out }) => {
                     self.export_bytes(ctx, name, (&title, &extension), &out);
                     self.notify_changed_names(ctx, &changed);
+                    self.notify_left_out(ctx, &left_out);
                 }
                 Ok(Done::Export { out: Err(err), .. }) => self.notify_error(ctx, tr_fmt!("Export failed: {}", err)),
                 Ok(Done::Model { name, model }) => self.model_read(ctx, &name, model),
@@ -805,10 +875,25 @@ impl App {
                 }
                 Ok(Done::FloorPlan { sheets: Err(e), .. }) => self.notify_error(ctx, tr_fmt!("Floor plan import failed: {}", e)),
                 Ok(Done::RefDrawings(read)) => self.ref_drawings_read(ctx, read),
+                Ok(Done::Merged(found)) => {
+                    if let Some((text, detail)) = found.split_once('\n') {
+                        self.post(ctx, Message { text: text.into(), detail: detail.into(), level: crate::style::Level::Warning });
+                    } else if !found.is_empty() {
+                        self.notify_warning(ctx, found);
+                    }
+                }
                 Ok(Done::Reorganized(done)) => self.reorganized(ctx, done),
                 Err(err) => self.notify_error(ctx, tr_fmt!("{} stopped with an error: {}", job.label, err)),
             }
         }
+    }
+
+    /// Looks beside the window at the last git merge of the project folder or split project `path`, which was opened:
+    /// what both sides touched is told in a message ([`Done::Merged`]) as long as the merge is the last commit.
+    pub(super) fn check_last_merge(&mut self, ctx: &egui::Context, path: &str) {
+        let Some(program) = io::command_line().filter(|_| io::is_split(path) || openecraft_core::store::layout::is_manifest(std::path::Path::new(path))) else { return };
+        let (path, lang) = (path.to_string(), openecraft_i18n::lang().code());
+        self.jobs.push(Job::start(tr("Checking the last merge").to_string(), ctx, move || Done::Merged(io::last_merge(&program, &path, lang))));
     }
 
     /// A model read for the part the parts pane asked it for: put into a part of the project as one undo step.
@@ -831,7 +916,8 @@ impl App {
     fn export_args(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>, current_page: bool) -> (String, Map<String, serde_json::Value>) {
         let takes = |n: &str| e.params.iter().any(|p| p.name == n);
         let mut args = extra;
-        if current_page && takes("page") && !args.contains_key("page") {
+        let section = args.get("working_section").and_then(|v| v.as_str()).is_some_and(|s| !s.trim().is_empty());
+        if current_page && takes("page") && !args.contains_key("page") && !section {
             args.insert("page".into(), self.session.prj.pages[self.session.page].name.clone().into());
         }
         let base = openecraft_core::projects::file_stem(&self.session.prj.info.name);
@@ -1095,6 +1181,9 @@ impl App {
 
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
+        if matches!(loaded.purpose, Purpose::ProjectTemplate | Purpose::Compare | Purpose::Subproject) {
+            self.finish_folds();
+        }
         match loaded.purpose {
             Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => {
                 let mut loaded = loaded;
@@ -1176,6 +1265,7 @@ impl App {
             },
             Purpose::Document => self.load_document(ctx, &loaded),
             Purpose::Image => self.load_image(ctx, &loaded),
+            Purpose::InsertDrawing => self.load_drawing(ctx, &loaded),
             Purpose::FormImage | Purpose::Logo | Purpose::SymbolPicture => self.picture_loaded(ctx, &loaded),
             Purpose::SymbolImage => self.symbol_image_loaded(ctx, io::short_name(&loaded.name), &loaded.bytes),
             Purpose::PageTemplates => match openecraft_core::page_templates::Library::from_json(&loaded.text()) {
@@ -1231,6 +1321,7 @@ impl App {
             Purpose::Integration => self.integration_file_loaded(ctx, &loaded.name, &loaded.bytes),
             Purpose::Ribbon => self.import_ribbon(ctx, &loaded.text()),
             Purpose::Workspaces => self.import_layouts(ctx, &loaded.text()),
+            Purpose::Plugin => self.load_plugin_file(ctx, &loaded.name, loaded.bytes),
             Purpose::Favorites => match self.insert_center.import_favorites(&loaded.text()) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} favorites added", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
@@ -1611,9 +1702,14 @@ impl App {
                         app.bring_to_front(p);
                     }
                     app.opened = tracked;
+                    if let Some(file) = &file {
+                        app.check_last_merge(ctx, file);
+                    }
                     if new_window {
                         app.open_project_window(prj, file);
                     } else {
+                        // One asked for while the file was read.
+                        app.finish_saves(ctx);
                         app.replace_project(prj, file);
                         if let Some(handle) = handle {
                             app.session.file_name = Some(name);
@@ -1874,6 +1970,13 @@ fn marking_param<'a>(e: &openecraft_api::Exporter, name: &str, choices: &'a [Vec
         "style" if marks_revisions(e) => Some((tr("Revision style"), (tr("Built-in style"), &choices[0]))),
         "since" if marks_revisions(e) => Some((tr("Marks since"), (tr("Last released revision"), &choices[1]))),
         _ => None,
+    }
+}
+
+/// Empties the page the export form starts with: a working section chosen there gives the pages.
+fn clear_page(e: &openecraft_api::Exporter, texts: &mut [String]) {
+    for (_, t) in e.params.iter().zip(texts).filter(|(p, _)| p.name == "page") {
+        t.clear();
     }
 }
 

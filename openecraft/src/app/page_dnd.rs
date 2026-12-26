@@ -53,8 +53,8 @@ impl App {
 
     /// Shows the drop of the page list (marker, label at the pointer, cursor), opens a
     /// section held over and carries out the drop when the button is released.
-    pub(super) fn page_drop(&mut self, ui: &mut egui::Ui, probe: &Probe) -> Option<sections_ui::SectionAction> {
-        let ctx = ui.ctx().clone();
+    pub(super) fn page_drop(&mut self, painter: &egui::Painter, probe: &Probe) -> Option<sections_ui::SectionAction> {
+        let ctx = painter.ctx().clone();
         let Some(dragged) = probe.dragged else {
             self.page_drag = DragState::default();
             return None;
@@ -105,17 +105,17 @@ impl App {
         };
         let here = elsewhere == PageDrop::Here;
         let valid = here && drop.is_some() && matches!(text, Ok(Some(_)));
-        let color = ui.visuals().selection.stroke.color;
+        let selection = ctx.global_style().visuals.selection;
+        let color = selection.stroke.color;
         if let (true, Some((_, mark))) = (valid, probe.target) {
-            let painter = ui.painter();
             match mark {
                 Mark::Line { y, left } => {
-                    let right = ui.clip_rect().right() - 2.0;
+                    let right = painter.clip_rect().right() - 2.0;
                     painter.hline(left..=right, y, egui::Stroke::new(2.0, color));
                     painter.circle_stroke(egui::pos2(left, y), 3.0, egui::Stroke::new(1.5, color));
                 }
                 Mark::Into(rect) => {
-                    painter.rect_filled(rect, 2.0, ui.visuals().selection.bg_fill.gamma_multiply(0.4));
+                    painter.rect_filled(rect, 2.0, selection.bg_fill.gamma_multiply(0.4));
                     painter.rect_stroke(rect, 2.0, egui::Stroke::new(1.5, color), egui::StrokeKind::Inside);
                 }
             }

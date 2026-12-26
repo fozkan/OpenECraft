@@ -4,17 +4,19 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use super::App;
 use crate::editor::Tool;
-use openecraft_core::graphics::{self, DefaultLayers};
+use openecraft_core::graphics::{self};
 use crate::io::Loaded;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{junctions, pin_designation, PinRef};
 use openecraft_core::render;
+use openecraft_dxf::dxf_import::DrawingClip;
 use openecraft_core::engine::Object;
 use openecraft_core::{cabledef, conndef, properties, props, references, structure};
 use egui::RichText;
+use openecraft_panes::app::cables_pane::CablesOut;
+use openecraft_panes::app::connections_pane::ConnectionsOut;
 pub(crate) use openecraft_panes::app::drawing_ui::*;
-mod steps;
-use steps::{drawing_step, same, Done, Step};
+use openecraft_panes::app::drawing_ui::steps::{drawing_step, same, Done, Step};
 
 impl App {
     /// Runs the steps a frame of a drawing property collected, in order; the first one that fails is shown and ends the run
@@ -252,6 +254,15 @@ fn region_kind_title(kind: &str) -> String {
     REGION_KINDS.iter().find(|(k, _)| *k == kind).map_or_else(|| kind.to_string(), |(_, t)| tr(t).to_string())
 }
 
+/// A drawing file picked to be placed on the page and the scale chosen for it.
+pub(super) struct DrawingInsert {
+    /// The project it was read for, whose missing layers it brings.
+    project: u32,
+    name: String,
+    drawing: DrawingClip,
+    scale: f32,
+}
+
 impl App {
     /// An image file was picked: it is inserted at the next click.
     pub(super) fn load_image(&mut self, ctx: &egui::Context, loaded: &Loaded) {
@@ -275,6 +286,63 @@ impl App {
         self.editor.insert = Some(clip);
         self.editor.insert_macro = None;
         self.notify(ctx, tr("Click into the page to place the image"));
+    }
+
+    /// A DXF or DWG file was picked: its size is asked, then it is placed at the next click.
+    pub(super) fn load_drawing(&mut self, ctx: &egui::Context, loaded: &Loaded) {
+        let name = crate::io::short_name(&loaded.name).to_string();
+        let drawing = openecraft_dwg::dwg::drawing_dxf(&loaded.bytes).and_then(|dxf| DrawingClip::read(&self.session.prj, &dxf));
+        match drawing {
+            Ok(drawing) => {
+                if !drawing.skipped.is_empty() {
+                    self.notify(ctx, tr_fmt!("Not imported: {}", drawing.skipped.join(", ")));
+                }
+                self.drawing_insert = Some(DrawingInsert { project: self.current, name, drawing, scale: 1.0 });
+            }
+            Err(e) => self.notify_error(ctx, tr_fmt!("Cannot read {}: {}", name, e)),
+        }
+    }
+
+    /// Asks for the size of the drawing picked.
+    pub(super) fn drawing_insert_ask(&mut self, ctx: &egui::Context) {
+        // With the window of another project in front it waits.
+        let Some(ask) = self.drawing_insert.as_mut().filter(|a| a.project == self.current) else { return };
+        let area = openecraft_core::frame::of_page(&self.session.prj, self.session.page).area();
+        let (mut insert, mut cancel) = (false, false);
+        egui::Modal::new(egui::Id::unique("insert_drawing")).show(ctx, |ui| {
+            ui.set_width(340.0);
+            ui.label(RichText::new(&ask.name).strong());
+            let size = ask.drawing.size;
+            openecraft_panes::app::symbol_editor::drawing_size_rows(ui, size, &mut ask.scale, true);
+            let fit = (area.width() / size.x.max(1e-3)).min(area.height() / size.y.max(1e-3));
+            if ask.scale > fit * 1.0001 {
+                ui.label(tr_fmt!("Larger than the drawing area of the page ({} x {} mm)", format!("{:.0}", area.width()), format!("{:.0}", area.height())));
+                if ui.button(tr("Fit into the drawing area")).clicked() {
+                    ask.scale = fit;
+                }
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                insert = ui.button(tr("Insert")).clicked();
+                cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape));
+            });
+        });
+        if cancel {
+            self.drawing_insert = None;
+        } else if insert {
+            self.place_drawing(ctx);
+        }
+    }
+
+    /// The drawing hangs at the pointer at the scale chosen until the next click.
+    fn place_drawing(&mut self, ctx: &egui::Context) {
+        let Some(ask) = self.drawing_insert.take() else { return };
+        let layer = |kind| graphics::new_item_layer(&self.session.prj, &self.editor.active_layer, kind);
+        let (shapes, texts) = (layer(graphics::GraphicKind::Shape), layer(graphics::GraphicKind::Text));
+        self.editor.set_tool(Tool::Insert);
+        self.editor.insert = Some(ask.drawing.into_clip(ask.scale, (&shapes, &texts)));
+        self.editor.insert_macro = None;
+        self.notify(ctx, tr_fmt!("Click into the page to place {}", ask.name));
     }
 
     /// Properties of texts, graphics, dimensions, images, definitions and structure
@@ -954,167 +1022,21 @@ impl App {
 
     // ------------------------------------------------------------------ navigators
 
-    pub(super) fn layers_tab(&mut self, ui: &mut egui::Ui) {
-        let mut clicks = Vec::new();
-        openecraft_ui::ui_kit::toolbar(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                if icons::text_button(ui, Icon::Plus, tr("Layer")).clicked() {
-                    clicks.push(Step::AddLayer);
-                }
-                if icons::text_button(ui, Icon::FolderOpen, tr("Import…")).on_hover_text(tr("Takes over the layers of a settings scheme, e.g. exported from another project")).clicked() {
-                    self.io.open(ui.ctx(), crate::io::Purpose::SettingsScheme);
-                }
-                if ui.add_enabled_ui(!graphics::layer_rows(&self.session.prj).is_empty(), |ui| icons::text_button(ui, Icon::Save, tr("Export…"))).inner.on_hover_text(tr("Saves the layers with their settings as a settings scheme for other projects")).clicked() {
-                    let mut shown = (*self.session.prj).clone();
-                    shown.layers = graphics::layer_rows(&shown);
-                    let json = openecraft_core::settings_scheme::export_layers(&shown);
-                    self.export(&ui.ctx().clone(), "layers.json".into(), (tr("Settings scheme (JSON)"), "json"), json);
-                }
-            });
-        });
-        ui.add(egui::Label::new(RichText::new(tr("Layers of graphics, texts, dimensions and images")).weak()).wrap());
-        // Layers only used by items are shown with a definition so they can be switched; it is kept when one is edited.
-        let mut rows = graphics::layer_rows(&self.session.prj);
-        let shown = rows.clone();
-        let counts: Vec<usize> = rows.iter().map(|l| graphics::layer_count(&self.session.prj, &l.name)).collect();
-        let default_count = graphics::layer_count(&self.session.prj, "");
-        let names: Vec<String> = rows.iter().map(|l| l.name.clone()).collect();
-        let error = crate::style::colors(self.dark).error;
-        let mut rename: Option<(String, String)> = None;
-        let mut refused: Option<&'static str> = None;
-        let mut remove: Option<String> = None;
-        let mut moved: Option<(usize, bool)> = None;
-        let table = self.session.prj.line_types.clone();
-        let type_names = graphics::line_type_names(&table);
-        let mut type_edit = (None, Vec::new());
-        let mut defaults = None;
-        egui::ScrollArea::vertical().id_salt("layers_list").auto_shrink([false, false]).show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 6.0;
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                ui.horizontal(|ui| {
-                    ui.radio_value(&mut self.editor.active_layer, String::new(), "").on_hover_text(tr("New items go onto this layer"));
-                    ui.label(RichText::new(tr("(default)")).strong());
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.weak(default_count.to_string()).on_hover_text(tr("Items on the layer"));
-                    });
-                });
-            });
-            for (i, l) in rows.iter_mut().enumerate() {
-                // Hidden or locked layers cannot take new items.
-                let usable = l.visible && !l.locked;
-                openecraft_ui::ui_kit::card(ui, |ui| {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.add_enabled_ui(usable, |ui| ui.radio_value(&mut self.editor.active_layer, l.name.clone(), ""))
-                            .inner
-                            .on_hover_text(tr("New items go onto this layer"))
-                            .on_disabled_hover_text(tr("A hidden or locked layer cannot take new items"));
-                        if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
-                            moved = Some((i, true));
-                        }
-                        if ui.add_enabled_ui(i + 1 < names.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
-                            moved = Some((i, false));
-                        }
-                        // The name is edited in a scratch copy and renamed once on Enter or
-                        // when the field is left.
-                        let buffer = ui.make_persistent_id(("layer_name", &l.name));
-                        let mut name = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| l.name.clone());
-                        let problem = graphics::layer_rename_problem(&names, &l.name, &name);
-                        let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut name, 110.0);
-                        if problem.is_some() {
-                            edit = edit.text_color(error);
-                        }
-                        let r = ui.add(edit);
-                        let r = match problem {
-                            Some(p) => r.on_hover_text(tr(p)),
-                            None => r,
-                        };
-                        if r.lost_focus() {
-                            ui.data_mut(|d| d.remove::<String>(buffer));
-                            match problem {
-                                None if name != l.name => rename = Some((l.name.clone(), name)),
-                                None => {}
-                                Some(p) => refused = Some(p),
-                            }
-                        } else if r.has_focus() {
-                            ui.data_mut(|d| d.insert_temp(buffer, name));
-                        }
-                        ui.checkbox(&mut l.visible, tr("Visible"));
-                        ui.checkbox(&mut l.locked, tr("Locked"));
-                        ui.checkbox(&mut l.print, tr("Print"));
-                        let mut c = l.color.is_some();
-                        if ui.checkbox(&mut c, "").on_hover_text(tr("Colour of the items without their own")).changed() {
-                            l.color = c.then_some([0, 120, 200]);
-                        }
-                        if let Some(col) = &mut l.color {
-                            ui.color_edit_button_srgb(col);
-                        }
-                        ui.weak(counts[i].to_string()).on_hover_text(tr("Items on the layer"));
-                        if icons::button(ui, Icon::Delete, tr("Delete the layer; its items move to the default layer")).clicked() {
-                            remove = Some(l.name.clone());
-                        }
-                    });
-                    openecraft_ui::ui_kit::hairline(ui);
-                    ui.horizontal_wrapped(|ui| {
-                        let key = l.line_type_key().to_string();
-                        let mut chosen = key.clone();
-                        egui::ComboBox::from_id_salt(("layer_line_type", i)).selected_text(line_type_title(&key)).width(80.0).show_ui(ui, |ui| {
-                            for name in &type_names {
-                                ui.selectable_value(&mut chosen, name.clone(), line_type_title(name));
-                            }
-                        }).response.on_hover_text(tr("Line type of the shapes and dimensions that are not dashed themselves"));
-                        if chosen != key {
-                            l.set_line_type(&chosen, &table);
-                        }
-                        ui.add(egui::DragValue::new(&mut l.weight).range(0.0..=2.0).clamp_existing_to_range(false).speed(0.05).suffix(" mm")).on_hover_text(tr("Line weight of the shapes without their own; 0 = the normal one"));
-                        ui.add(egui::DragValue::new(&mut l.text_size).range(0.0..=50.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm")).on_hover_text(tr("Height of the texts of the layer; 0 = the height of the text"));
-                        ui.toggle_value(&mut l.text_bold, tr("Bold"));
-                        ui.toggle_value(&mut l.text_italic, tr("Italic"));
-                        ui.add(egui::DragValue::new(&mut l.transparency).range(0..=graphics::MAX_TRANSPARENCY).clamp_existing_to_range(false).suffix(" %")).on_hover_text(tr("Transparency: how much of the paper shows through"));
-                        ui.add(egui::TextEdit::singleline(&mut l.plot_style).desired_width(70.0).hint_text(tr("Plot style"))).on_hover_text(tr("Name of the plot style of the layer"));
-                    });
-                });
-            }
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                defaults = default_layers(ui, &self.session.prj.default_layers, &names);
-            });
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                type_edit = line_type_table(ui, &table);
-            });
-        });
-        let ctx = ui.ctx().clone();
-        // The edits of the frame first, then the clicks.
-        let mut steps = Vec::new();
-        if !same(&rows, &shown) {
-            steps.push(Step::OpenLayers(rows));
+    /// Does what the Layers pane asked.
+    pub(super) fn layers_asked(&mut self, ctx: &egui::Context, out: LayersOut) {
+        if out.import {
+            self.io.open(ctx, crate::io::Purpose::SettingsScheme);
         }
-        steps.extend(type_edit.0);
-        steps.extend(defaults);
-        steps.extend(clicks);
-        self.drawing_steps(&ctx, steps);
-        if let Some(p) = refused {
-            self.notify_error(&ctx, tr(p));
+        if let Some(json) = out.export {
+            self.export(ctx, "layers.json".into(), (tr("Settings scheme (JSON)"), "json"), json);
         }
-        for (name, args) in layer_commands(&names, rename, remove, moved) {
-            if self.named_step(&ctx, name, args.clone()).is_none() {
-                break;
-            }
-            let active = args["layer"] == self.editor.active_layer.as_str();
-            match name {
-                "rename_layer" if active => self.editor.active_layer = args["name"].as_str().unwrap_or_default().into(),
-                "remove_layer" if active => self.editor.active_layer.clear(),
-                _ => {}
-            }
+        for e in out.errors {
+            self.notify_error(ctx, e);
         }
-        let _ = type_edit.1.into_iter().try_for_each(|(name, args)| self.named_step(&ctx, name, args).map(|_| ()));
-        // Selected items on hidden or locked layers are deselected.
-        let page = &self.session.prj.pages[self.session.page];
-        let prj = &self.session.prj;
-        self.editor.selection.retain(|id| graphics::item_layer(page, *id).is_none_or(|l| graphics::shown(prj, l, false) && !graphics::locked(prj, l)));
     }
 
-    pub(super) fn connections_tab(&mut self, ui: &mut egui::Ui) {
-        let can = self.plugins.command("add_connection_definition").is_some();
-        let out = self.connections_pane.ui(ui, &self.session, can);
+    /// Does what the Connections pane asked.
+    pub(super) fn connections_asked(&mut self, ctx: &egui::Context, out: ConnectionsOut) {
         if let Some((pg, id)) = out.jump {
             self.goto(pg, id);
         }
@@ -1122,24 +1044,20 @@ impl App {
             self.editor.selection = wires.iter().filter(|w| w.0 == self.session.page).map(|w| w.1).collect();
         }
         if let Some((pg, wid)) = out.define {
-            let ctx = ui.ctx().clone();
-            if let Some(Done::Id(id)) = self.drawing_steps(&ctx, vec![Step::NewConnDef(pg, wid)]).pop() {
+            if let Some(Done::Id(id)) = self.drawing_steps(ctx, vec![Step::NewConnDef(pg, wid)]).pop() {
                 self.goto(pg, id);
             }
         }
     }
 
-    pub(super) fn cables_tab(&mut self, ui: &mut egui::Ui) {
-        let structure = structure::page_structure(&self.session.prj.pages[self.session.page]);
-        let target = self.editor.cable_target.clone();
-        let can = openecraft_panes::app::cables_pane::CablesCan { add: self.plugins.command("add_cable").is_some(), rename: self.can_rename_cable(), cores: self.plugins.command("assign_core").is_some(), target: &target };
-        let out = self.cables_pane.ui(ui, &self.session, &can);
+    /// Does what the Cables pane asked.
+    pub(super) fn cables_asked(&mut self, ctx: &egui::Context, out: CablesOut) {
         if out.show_cables {
             self.show_cables = true;
         }
         if out.new_cable {
-            let ctx = ui.ctx().clone();
-            if let Some(Done::Tag(tag)) = self.drawing_steps(&ctx, vec![Step::NewCable(structure)]).pop() {
+            let structure = structure::page_structure(&self.session.prj.pages[self.session.page]);
+            if let Some(Done::Tag(tag)) = self.drawing_steps(ctx, vec![Step::NewCable(structure)]).pop() {
                 self.editor.cable_target = tag;
             }
         }
@@ -1150,10 +1068,10 @@ impl App {
         if let Some(id) = out.rename { self.open_cable_rename(id); }
         let step = out.moved.and_then(|(tag, i, up)| Some((ops::core_step(&self.session.prj.cable(&tag)?.core_list(), i, up)?, tag)));
         if let Some(((core, before), cable)) = step {
-            self.named_step(&ui.ctx().clone(), "move_cable_core", super::plugins_ui::move_args(serde_json::json!({ "cable": cable, "core": core }), before));
+            self.named_step(ctx, "move_cable_core", super::plugins_ui::move_args(serde_json::json!({ "cable": cable, "core": core }), before));
         }
         if let Some((name, args)) = out.command {
-            self.named_step(&ui.ctx().clone(), name, args);
+            self.named_step(ctx, name, args);
         }
         if let Some((pg, id)) = out.jump {
             self.goto(pg, id);
@@ -1295,40 +1213,6 @@ fn default_button(ui: &mut egui::Ui, plugins: &openecraft_api::Plugins, s: &Symb
     .inner
 }
 
-/// The layers new items go onto, as drawn: the edit when one was made.
-fn default_layers(ui: &mut egui::Ui, current: &DefaultLayers, names: &[String]) -> Option<Step> {
-    ui.label(RichText::new(tr("New items go onto these layers")).strong());
-    let mut defaults = current.clone();
-    egui::Grid::new("default_layers").num_columns(2).show(ui, |ui| {
-        let d = &mut defaults;
-        for (label, layer) in [(tr("Shapes"), &mut d.shape), (tr("Texts"), &mut d.text), (tr("Dimensions"), &mut d.dimension), (tr("Images"), &mut d.image)] {
-            ui.label(label);
-            layer_combo(ui, &format!("default_layer_{label}"), layer, names);
-            ui.end_row();
-        }
-    });
-    (!same(&defaults, current)).then_some(Step::OpenDefaultLayers(defaults))
-}
-
-/// The commands the Layers pane runs after a frame (`names` the layers as drawn), in order:
-/// the rename first, then the move and the delete with the names after it, as the click on
-/// a row's button also ends the editing of a name in the same frame.
-fn layer_commands(names: &[String], rename: Option<(String, String)>, remove: Option<String>, moved: Option<(usize, bool)>) -> Vec<(&'static str, serde_json::Value)> {
-    let (mut names, mut remove, mut out) = (names.to_vec(), remove, Vec::new());
-    if let Some((old, new)) = rename {
-        names.iter_mut().filter(|n| **n == old).for_each(|n| n.clone_from(&new));
-        remove = remove.map(|r| if r == old { new.clone() } else { r });
-        out.push(("rename_layer", serde_json::json!({ "layer": old, "name": new })));
-    }
-    if let Some((layer, before)) = moved.and_then(|(i, up)| list_step(&names, i, up)) {
-        out.push(("move_layer", super::plugins_ui::move_args(serde_json::json!({ "layer": layer }), before)));
-    }
-    if let Some(name) = remove {
-        out.push(("remove_layer", serde_json::json!({ "layer": name })));
-    }
-    out
-}
-
 /// The row that closes a spline (a polygon) or opens it (a polyline); a closed curve
 /// needs three points.
 fn spline_closed_row(ui: &mut egui::Ui, s: &mut Shape) {
@@ -1341,78 +1225,6 @@ fn spline_closed_row(ui: &mut egui::Ui, s: &mut Shape) {
         s.kind = if closed { ShapeKind::Polygon } else { ShapeKind::Polyline };
     }
     ui.end_row();
-}
-
-/// The line-type table of the project: the edit of its rows as a step, and the commands of
-/// its buttons (a new line type, one removed).
-fn line_type_table(ui: &mut egui::Ui, table: &[graphics::LineTypeDef]) -> (Option<Step>, Vec<(&'static str, serde_json::Value)>) {
-    let mut out = Vec::new();
-    let mut rows = table.to_vec();
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(tr("Line types")).strong());
-        if icons::text_button(ui, Icon::Plus, tr("Line type")).on_hover_text(tr("Adds a line type to the line-type table of the project")).clicked() {
-            let names = graphics::line_type_names(table);
-            let name = (1..).map(|n| tr_fmt!("Line type {}", n)).find(|n| !names.contains(n)).unwrap_or_default();
-            out.push(("set_line_type", serde_json::json!({ "name": name, "pattern": "3 -1.5" })));
-        }
-    });
-    if rows.is_empty() {
-        ui.weak(tr("Solid, dashed, dash-dot, dotted and dash-dot-dot are built in"));
-        return (None, out);
-    }
-    egui::Grid::new("line_types").num_columns(6).striped(true).show(ui, |ui| {
-        for h in [tr("Name"), tr("Pattern"), tr("Pattern length"), tr("Colour index"), tr("Projection"), ""] {
-            ui.label(RichText::new(h).strong());
-        }
-        ui.end_row();
-        for (i, t) in rows.iter_mut().enumerate() {
-            ui.label(&t.name);
-            // The pattern is edited as text and taken while it reads as numbers.
-            let buffer = ui.make_persistent_id(("line_type_pattern", i));
-            let mut text = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| graphics::pattern_text(&t.pattern));
-            let parsed = graphics::parse_pattern(&text);
-            let mut edit = openecraft_ui::ui_kit::text_field(ui, &mut text, 110.0);
-            if parsed.is_none() {
-                edit = edit.text_color(ui.visuals().error_fg_color);
-            }
-            let r = ui.add(edit).on_hover_text(tr("One pattern in mm: above 0 a stroke, below 0 a gap, 0 a dot"));
-            if r.changed() {
-                if let Some(p) = graphics::parse_pattern(&text) {
-                    t.pattern = p;
-                }
-            }
-            if r.has_focus() {
-                ui.data_mut(|d| d.insert_temp(buffer, text));
-            } else {
-                ui.data_mut(|d| d.remove::<String>(buffer));
-            }
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut t.length).range(0.0..=graphics::MAX_PATTERN).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
-                if t.length == 0.0 {
-                    ui.weak(tr_fmt!("{} mm", t.own_length()));
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut t.color_index).range(0..=255).clamp_existing_to_range(false)).on_hover_text(tr("AutoCAD colour index of the lines without a colour of their own; 0 = none"));
-                if t.color_index > 0 {
-                    let [r, g, b] = graphics::aci_rgb(t.color_index);
-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-                    ui.painter().rect_filled(rect, 2.0, egui::Color32::from_rgb(r, g, b));
-                }
-            });
-            egui::ComboBox::from_id_salt(("line_type_projection", i)).selected_text(projection_title(t.projection)).show_ui(ui, |ui| {
-                for p in graphics::Projection::ALL {
-                    ui.selectable_value(&mut t.projection, p, projection_title(p));
-                }
-            });
-            if icons::button(ui, Icon::Delete, tr("Delete the line type; its shapes and layers keep the look older versions draw")).clicked() {
-                out.push(("remove_line_type", serde_json::json!({ "name": t.name })));
-            }
-            ui.end_row();
-        }
-    });
-    let edited = !same(&rows.as_slice(), &table);
-    (edited.then_some(Step::OpenLineTypes(rows)), out)
 }
 
 /// The line type of a shape (or the one of its layer) and the length of its pattern.

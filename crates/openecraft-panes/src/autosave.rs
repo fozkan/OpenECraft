@@ -72,9 +72,9 @@ pub fn packed(prj: &openecraft_core::model::Project, folder: bool) -> String {
     if folder && openecraft_core::archive::not_packed(&text) { String::new() } else { text }
 }
 
-/// Whether the project folder has every change of the project.
+/// Whether the project folder has every change of the project, in its files or its journal.
 pub fn in_folder(session: &Session) -> bool {
-    session.saves_per_operation() && !session.dirty()
+    session.saves_per_operation() && !session.needs_copy()
 }
 
 pub struct Autosave {

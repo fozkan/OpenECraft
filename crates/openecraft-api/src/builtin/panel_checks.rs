@@ -42,7 +42,8 @@ impl Plugin for PanelChecks {
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
         reg.check("panel_layout", tr_const!("Panel layout checks"), |prj, _| Ok(layout_issues(prj)))
             .check_reads(LAYOUT_READS, |rd| Ok(layout_issues(&rd.view(LAYOUT_READS))))
-            .check_trade("mechanical");
+            .check_trade("mechanical")
+            .check_stored();
         reg.check("layout_constraints", tr_const!("Constraints of the panel layout"), |prj, _| Ok(panel::constraints::problems(prj)))
             .check_reads(CONSTRAINT_READS, |rd| Ok(panel::constraints::problems(&rd.view(CONSTRAINT_READS))))
             .check_trade("mechanical")

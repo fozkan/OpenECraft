@@ -3,17 +3,22 @@
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::editor::{EguiDraw, Palette};
-use openecraft_core::macros::Macro;
+use crate::session::Session;
+use openecraft_api::Plugins;
+use crate::insert_center::{CatalogNode, Entry};
+use openecraft_core::macros::{self, Macro, MacroKind, MacroLibrary};
 use openecraft_core::properties::PropDef;
 use openecraft_core::model::*;
 use openecraft_core::ops::Clip;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::marking::{self, Category, Column, Scheme};
-use openecraft_core::{strips, symbols};
-use egui::vec2;
+use openecraft_core::{macro_boxes, plc, strips, symbols};
+use egui::{vec2, RichText};
 use std::collections::BTreeMap;
 
+pub mod representations;
 pub mod steps;
+use steps::{Open, Step};
 
 #[derive(Default)]
 pub struct EngineeringUi {
@@ -45,8 +50,6 @@ pub struct EngineeringUi {
 
 pub enum MacroAction {
     Insert(usize),
-    Delete(usize),
-    DeleteVariant(usize, String),
     Export,
     Import,
     /// The outdated boxes of the macro given, of every macro without one.
@@ -54,6 +57,278 @@ pub enum MacroAction {
     GotoBox(usize, u64),
     SaveBox(steps::BoxAt),
     RemoveBox(steps::BoxAt),
+}
+
+/// What the window does after the Macros pane.
+#[derive(Default)]
+pub struct MacrosOut {
+    /// Asks for the name of a new macro: the whole page (`true`) or the selection.
+    pub save: Option<bool>,
+    pub action: Option<MacroAction>,
+    /// The macro of the library to take a further representation type into, and the type.
+    pub take: Option<(usize, &'static str)>,
+}
+
+/// A category of the macro list and the levels below it.
+fn macro_node(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, node: &CatalogNode, searching: bool, pick: &mut Option<String>) {
+    openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(&node.title).strong()).default_open(true).open(searching.then_some(true)), ("mcat", &node.prefix), |ui| {
+        for child in &node.children {
+            macro_node(ui, lib, selected, child, searching, pick);
+        }
+        for (_, e) in &node.items {
+            if let Entry::Macro(name) = e {
+                macro_row(ui, lib, selected, name, pick);
+            }
+        }
+    });
+}
+
+/// A macro of the macro list; a click selects it.
+fn macro_row(ui: &mut egui::Ui, lib: &MacroLibrary, selected: Option<&str>, name: &str, pick: &mut Option<String>) {
+    let Some(m) = lib.get(name) else { return };
+    let icon = if m.kind == MacroKind::Page { "🗋" } else { "☐" };
+    let sel = selected == Some(name);
+    if ui.selectable_label(sel, format!("{icon} {}", m.name)).on_hover_text(&m.description).clicked() {
+        *pick = Some(m.name.clone());
+    }
+}
+
+/// The Macros pane: the library with the macro selected in it, changed in place. `selection`: something is selected
+/// on the page. `source`: where a further representation type comes from.
+#[allow(clippy::too_many_lines)]
+pub fn macros_pane(session: &Session, lib: &mut MacroLibrary, st: &mut EngineeringUi, selection: bool, source: &representations::Source, ui: &mut egui::Ui) -> MacrosOut {
+    use openecraft_ui::ui_kit::{card, card_header, toolbar};
+    let mut out = MacrosOut::default();
+    let (mut delete, mut delete_variant) = (None, None);
+    let can_save_selection = selection && session.prj.pages[session.page].kind == PageKind::Schematic;
+    ui.scope(|ui| {
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut st.macro_filter).hint_text(tr("Filter…")).desired_width(160.0));
+                if ui.add_enabled_ui(can_save_selection, |ui| icons::text_button(ui, Icon::Save, tr("Save selection as macro…"))).inner.clicked() {
+                    out.save = Some(false);
+                }
+                if ui.button(tr("Save page as macro…")).clicked() {
+                    out.save = Some(true);
+                }
+                ui.menu_button(tr("Library"), |ui| {
+                    if ui.button(tr("Export macros (JSON)…")).clicked() {
+                        out.action = Some(MacroAction::Export);
+                    }
+                    if ui.button(tr("Import macros…")).clicked() {
+                        out.action = Some(MacroAction::Import);
+                    }
+                });
+                let boxes: Vec<(usize, u64, String, macro_boxes::State)> = macro_boxes::all(&session.prj)
+                    .into_iter()
+                    .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(lib, b)))
+                    .collect();
+                let at = |pi: usize, id: u64| steps::BoxAt { page: pi, page_id: session.prj.pages[pi].id, id };
+                let outdated = boxes.iter().filter(|b| b.3 == macro_boxes::State::Outdated).count();
+                ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
+                    if ui.add_enabled(outdated > 0, egui::Button::new(tr_fmt!("Update {} changed macros", outdated))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library")).clicked() {
+                        out.action = Some(MacroAction::UpdateBoxes(None));
+                        ui.close();
+                    }
+                    ui.separator();
+                    if boxes.is_empty() {
+                        ui.weak(tr("Window macros inserted from now on are recorded as macro boxes."));
+                    }
+                    egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
+                        for (pi, id, name, st) in &boxes {
+                            let page = &session.prj.pages[*pi].name;
+                            let (state, color) = match st {
+                                macro_boxes::State::Current => (tr("current"), ui.visuals().weak_text_color()),
+                                macro_boxes::State::Outdated => (tr("changed in the library"), crate::style::warning()),
+                                macro_boxes::State::Missing => (tr("not in the library"), crate::style::error()),
+                            };
+                            ui.horizontal(|ui| {
+                                if icons::button(ui, Icon::Next, tr("Show")).clicked() {
+                                    out.action = Some(MacroAction::GotoBox(*pi, *id));
+                                }
+                                ui.label(tr_fmt!("Page {}: {}", page, name));
+                                ui.colored_label(color, state);
+                                if *st == macro_boxes::State::Outdated && icons::button(ui, Icon::Download, tr("Update every placement of this macro")).clicked() {
+                                    out.action = Some(MacroAction::UpdateBoxes(Some(name.clone())));
+                                }
+                                if icons::button(ui, Icon::Save, tr("Save the box content as the macro in the library")).clicked() {
+                                    out.action = Some(MacroAction::SaveBox(at(*pi, *id)));
+                                }
+                                if icons::button(ui, Icon::Close, tr("Remove the macro box (its items stay)")).clicked() {
+                                    out.action = Some(MacroAction::RemoveBox(at(*pi, *id)));
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+        });
+        ui.add_space(6.0);
+        egui::Panel::left("macros_list_panel").resizable(true).default_size(240.0).size_range(160.0..=420.0).show(ui, |ui| {
+            card(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("macrolist").auto_shrink([false, false]).show(ui, |ui| {
+                    // The tree of the Insert center: category levels split at " / ", the same search.
+                    let search = crate::insert_center::InsertCenter { query: st.macro_filter.clone(), ..Default::default() };
+                    let tree = st.macro_tree.macros(lib, &search);
+                    let searching = !search.query.trim().is_empty();
+                    let mut pick = None;
+                    for node in &tree.children {
+                        macro_node(ui, lib, st.macro_sel.as_deref(), node, searching, &mut pick);
+                    }
+                    let loose: Vec<&str> = tree.items.iter().filter_map(|(_, e)| match e { Entry::Macro(n) => Some(n.as_str()), _ => None }).collect();
+                    if !loose.is_empty() {
+                        openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(tr("(no category)")).strong()).default_open(true), "mcat_none", |ui| {
+                            for name in loose {
+                                macro_row(ui, lib, st.macro_sel.as_deref(), name, &mut pick);
+                            }
+                        });
+                    }
+                    if lib.macros.is_empty() {
+                        ui.weak(tr("No macros yet. Select items in a schematic and save them as a macro."));
+                    }
+                    if let Some(name) = pick {
+                        st.macro_sel = Some(name);
+                        st.macro_values.clear();
+                        st.macro_variant.clear();
+                    }
+                });
+            });
+        });
+        egui::CentralPanel::default().show(ui, |ui| {
+            let Some(i) = st.macro_sel.as_ref().and_then(|n| lib.macros.iter().position(|m| &m.name == n)) else {
+                card(ui, |ui| {
+                    ui.weak(tr("Select a macro."));
+                });
+                return;
+            };
+            let values = &mut st.macro_values;
+            let variant = &mut st.macro_variant;
+            let m = &mut lib.macros[i];
+            if m.with_variant(variant).is_none() {
+                variant.clear();
+            }
+            let shown = m.with_variant(variant).unwrap_or_else(|| m.clone());
+            egui::ScrollArea::vertical().id_salt("macrodetail").auto_shrink([false, false]).show(ui, |ui| {
+                card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.heading(&m.name);
+                        ui.weak(if m.kind == MacroKind::Page { "page macro" } else { "window macro" });
+                    });
+                    egui::Grid::new("macroprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        ui.label(tr("Category"));
+                        ui.add(egui::TextEdit::singleline(&mut m.category).hint_text(tr("e.g. Motors / Star-delta")));
+                        ui.end_row();
+                        ui.label(tr("Description"));
+                        ui.text_edit_multiline(&mut m.description);
+                        ui.end_row();
+                        if m.kind == MacroKind::Page {
+                            ui.label(tr("Page description"));
+                            ui.text_edit_singleline(&mut m.page_description);
+                            ui.end_row();
+                        }
+                    });
+                    let names = m.variant_names();
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Variant"));
+                        egui::ComboBox::from_id_salt("mvariant").selected_text(shown.main_variant().to_string()).show_ui(ui, |ui| {
+                            for n in &names {
+                                if ui.selectable_label(shown.main_variant() == n, n).clicked() {
+                                    *variant = n.clone();
+                                }
+                            }
+                        });
+                        let own = shown.main_variant() == m.main_variant();
+                        if !own && icons::text_button(ui, Icon::Delete, tr("Delete variant")).clicked() {
+                            delete_variant = Some(shown.main_variant().to_string());
+                        }
+                        if names.len() == 1 {
+                            ui.weak(tr("Save a selection under this name with another variant to add one."));
+                        }
+                    });
+                    ui.weak(shown.summary());
+                    out.take = representations::card(ui, m, source).map(|key| (i, key));
+                });
+                ui.add_space(6.0);
+                card(ui, |ui| {
+                    clip_preview(ui, &session.prj, &shown.clip, vec2(ui.available_width().clamp(180.0, 420.0), 200.0));
+                });
+                let placeholders = shown.placeholders();
+                if !placeholders.is_empty() {
+                    ui.add_space(6.0);
+                    card(ui, |ui| {
+                        card_header(ui, tr("Value sets"));
+                        let mut remove = None;
+                        egui::ScrollArea::horizontal().id_salt("valuesets_h").auto_shrink([false, true]).show(ui, |ui| {
+                            egui::Grid::new("valuesets").striped(true).num_columns(placeholders.len() + 2).show(ui, |ui| {
+                                ui.label(RichText::new(tr("Name")).strong());
+                                for ph in &placeholders {
+                                    ui.label(RichText::new(format!("{{{ph}}}")).strong());
+                                }
+                                ui.label("");
+                                ui.end_row();
+                                for (vi, vs) in m.value_sets.iter_mut().enumerate() {
+                                    ui.add_sized([110.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut vs.name));
+                                    for ph in &placeholders {
+                                        ui.add_sized([100.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(vs.values.entry(ph.clone()).or_default()));
+                                    }
+                                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                        remove = Some(vi);
+                                    }
+                                    ui.end_row();
+                                }
+                            });
+                        });
+                        if let Some(vi) = remove {
+                            m.value_sets.remove(vi);
+                        }
+                        if icons::text_button(ui, Icon::Plus, tr("Value set")).clicked() {
+                            let name = format!("Set {}", m.value_sets.len() + 1);
+                            m.value_sets.push(macros::ValueSet { name, values: values.clone() });
+                        }
+                    });
+                    ui.add_space(6.0);
+                    card(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            card_header(ui, tr("Insert with"));
+                            egui::ComboBox::from_id_salt("useset").selected_text(tr("value set…")).show_ui(ui, |ui| {
+                                for vs in &m.value_sets {
+                                    if ui.button(&vs.name).clicked() {
+                                        *values = vs.values.clone();
+                                    }
+                                }
+                            });
+                        });
+                        egui::Grid::new("insertvalues").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                            for ph in &placeholders {
+                                ui.label(format!("{{{ph}}}"));
+                                ui.text_edit_singleline(values.entry(ph.clone()).or_default());
+                                ui.end_row();
+                            }
+                        });
+                    });
+                }
+                ui.add_space(6.0);
+                ui.horizontal_wrapped(|ui| {
+                    let label = if m.kind == MacroKind::Page { tr("➕ Insert as new page") } else { tr("➕ Insert (click into the page)") };
+                    if ui.button(label).clicked() {
+                        out.action = Some(MacroAction::Insert(i));
+                    }
+                    if icons::text_button(ui, Icon::Delete, tr("Delete macro")).clicked() {
+                        delete = Some(i);
+                    }
+                });
+            });
+        });
+    });
+    if let (Some(name), Some(m)) = (delete_variant, st.macro_sel.as_ref().and_then(|n| lib.macros.iter_mut().find(|m| &m.name == n))) {
+        m.remove_variant(&name);
+        st.macro_variant.clear();
+    }
+    if let Some(i) = delete {
+        lib.macros.remove(i);
+        st.macro_sel = None;
+    }
+    out
 }
 
 /// Scaled drawing of a macro's items.
@@ -325,4 +600,372 @@ pub fn commit_number(prj: &mut Project, id: u64, text: &str) -> Result<(), Strin
     } else {
         openecraft_core::panel::relabel_terminal(prj, &tag, page, sym, text)
     }
+}
+
+/// What the Terminal strips pane asks of the editor after drawing.
+#[derive(Default)]
+pub struct StripsOut {
+    /// Why what was typed was refused.
+    pub errors: Vec<String>,
+    /// The clicks, one undo step each.
+    pub steps: Vec<Step>,
+    /// The dialog of a new terminal strip is to be opened.
+    pub new_strip: bool,
+    /// The page and the terminal to show.
+    pub jump: Option<(usize, u64)>,
+}
+
+/// The Terminal strips pane: what was typed or dragged becomes an open edit, the clicks are given back.
+/// `can_add`: a new terminal strip may be made now.
+#[allow(clippy::too_many_lines)]
+pub fn strips_pane(session: &mut Session, plugins: &Plugins, st: &mut EngineeringUi, can_add: bool, ui: &mut egui::Ui) -> StripsOut {
+    let mut out = StripsOut::default();
+    let tags = strips::strip_tags(&session.prj);
+    if !tags.contains(&st.strip) {
+        st.strip = tags.first().cloned().unwrap_or_default();
+    }
+    let strip = st.strip.clone();
+    // A number left typed in a strip shown before goes to its terminal first.
+    if let Some((id, text)) = pending_number(ui, egui::Id::unique("strip_number"), |id| strips::terminals(&session.prj, &strip).iter().any(|t| t.id == id)) {
+        out.errors.extend(steps::number_terminal(session, id, &text).err());
+    }
+    let rows = strips::rows(&session.prj, &strip, &session.analysis.netlist, &session.analysis.open);
+    let layout = strips::strip_layout(&session.prj, &strip);
+    let jumpers = strips::strip_jumpers(&session.prj, &strip);
+    let level_problems = strips::level_problems(&session.prj, &strip);
+    let data = session.prj.strips.get(&strip).cloned().unwrap_or_default();
+    let commands = steps::terminals_on(plugins);
+    let off = steps::terminals_off();
+    let mut spares = data.spares;
+    // Typing and dragging stay open; the clicks are steps.
+    let mut opens: Vec<Open> = Vec::new();
+    ui.scope(|ui| {
+        if tags.is_empty() {
+            ui.weak(tr("No terminal strips: place terminals in a schematic first."));
+            out.new_strip = ui.add_enabled(can_add, egui::Button::new(tr("New terminal strip…"))).clicked();
+            return;
+        }
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Strip"));
+                egui::ComboBox::from_id_salt("strip").selected_text(&strip).show_ui(ui, |ui| {
+                    for t in &tags {
+                        ui.selectable_value(&mut st.strip, t.clone(), t);
+                    }
+                    ui.separator();
+                    out.new_strip = ui.add_enabled(can_add, egui::Button::new(tr("New terminal strip…"))).clicked();
+                });
+                ui.separator();
+                ui.label(tr("Spare terminals"));
+                ui.add(egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
+                ui.separator();
+                if ui.add_enabled(commands, egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(&off).clicked() {
+                    out.steps.push(Step::Renumber(strip.clone()));
+                }
+                if ui.add_enabled(commands, egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(&off).clicked() {
+                    out.steps.push(Step::Sort(strip.clone()));
+                }
+                ui.separator();
+                let mut auto = !data.manual_accessories;
+                if ui
+                    .add_enabled(commands, egui::Checkbox::new(&mut auto, tr("Automatic accessories")))
+                    .on_hover_text(tr("End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)"))
+                    .on_disabled_hover_text(&off)
+                    .changed()
+                {
+                    out.steps.push(Step::Accessories { strip: strip.clone(), automatic: auto });
+                }
+                let mut rail = data.pe_rail;
+                if ui
+                    .add_enabled(commands, egui::Checkbox::new(&mut rail, tr("PE over the mounting rail")))
+                    .on_hover_text(tr("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board"))
+                    .on_disabled_hover_text(&off)
+                    .changed()
+                {
+                    out.steps.push(Step::PeRail { strip: strip.clone(), on: rail });
+                }
+                let mut same = data.same_number;
+                if ui
+                    .add_enabled(commands, egui::Checkbox::new(&mut same, tr("Same wire number on both sides")))
+                    .on_hover_text(tr("Feed-through terminals: the wires on both sides of a terminal get the same wire number when the connections are numbered"))
+                    .on_disabled_hover_text(&off)
+                    .changed()
+                {
+                    out.steps.push(Step::SameNumber { strip: strip.clone(), on: same });
+                }
+            });
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            egui::CollapsingHeader::new(RichText::new(tr("Strip on the rail")).strong()).id_salt("strip_layout").default_open(true).show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for e in &layout {
+                        let text = RichText::new(e.kind.title()).monospace();
+                        let accessory = matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate);
+                        let label = if accessory { ui.label(text.weak()) } else { ui.label(text) };
+                        if !e.part.is_empty() {
+                            label.on_hover_text(format!("{} – {:.1} mm", e.part, e.width));
+                        }
+                    }
+                    ui.separator();
+                    ui.label(tr_fmt!("{} mm", format!("{:.1}", layout.iter().map(|e| e.width).sum::<f32>())));
+                });
+                let accessories = layout.iter().any(|e| matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate));
+                if !data.manual_accessories && !accessories && !layout.is_empty() {
+                    ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
+                }
+                for j in &jumpers {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr_fmt!("Jumper {}", j.number));
+                        let mut kind = j.kind;
+                        let combo = ui
+                            .add_enabled_ui(commands, |ui| {
+                                egui::ComboBox::from_id_salt(("jkind", j.number)).selected_text(strips::jumper_kind_title(kind)).show_ui(ui, |ui| {
+                                    for k in JumperKind::ALL {
+                                        ui.selectable_value(&mut kind, k, strips::jumper_kind_title(k));
+                                    }
+                                })
+                            })
+                            .inner
+                            .response;
+                        combo.on_disabled_hover_text(&off);
+                        if kind != j.kind {
+                            out.steps.push(Step::JumperKind { strip: strip.clone(), jumper: j.number, kind });
+                        }
+                        ui.label(RichText::new(if j.part.is_empty() { "–" } else { &j.part }).monospace());
+                        ui.label(j.length_text());
+                        ui.label(j.span_text());
+                        if !j.broken.is_empty() {
+                            ui.label(j.broken_text());
+                        }
+                        if let Some(problem) = j.problem_text(&strip) {
+                            ui.colored_label(crate::style::lock(), problem);
+                        }
+                    });
+                }
+            });
+            for problem in &level_problems {
+                ui.colored_label(crate::style::lock(), problem);
+            }
+            ui.weak(tr("Terminals with the same jumper number are bridged (same potential). Spare terminals are counted in the bill of materials."));
+        });
+        ui.add_space(4.0);
+        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+            egui::Grid::new("strip").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in ["", tr("Terminal"), tr("Level"), tr("Jumper"), tr("External (top)"), tr("Internal (bottom)"), tr("Potential"), tr("Function text"), tr("Location")] {
+                    ui.label(RichText::new(h).strong());
+                }
+                ui.end_row();
+                let placed = rows.iter().filter(|r| r.terminal.is_some()).count();
+                for (i, r) in rows.iter().enumerate() {
+                    let Some(t) = &r.terminal else {
+                        ui.label("");
+                        ui.weak(&r.label);
+                        ui.label("");
+                        ui.label("");
+                        ui.weak(tr("spare"));
+                        ui.end_row();
+                        continue;
+                    };
+                    let mut moved = None;
+                    ui.horizontal(|ui| {
+                        if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.on_disabled_hover_text(&off).clicked() {
+                            moved = Some(true);
+                        }
+                        if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
+                            moved = Some(false);
+                        }
+                    });
+                    // Moving through the command, so the step is typed; the designations as they are.
+                    if let Some((terminal, before)) = moved.and_then(|up| strips::step(&session.prj, &strip, i, up)) {
+                        out.steps.push(Step::Move { strip: strip.clone(), terminal, before });
+                    }
+                    // A new designation as the window always gave it, at every key; a typed key with a
+                    // level (`3@2`) with Enter, through the checked step.
+                    if let Some(label) = number_field(ui, egui::Id::unique("strip_number"), t.id, &r.label, 50.0) {
+                        if strips::parse_key(&label).1.is_some() {
+                            out.steps.push(Step::Key { strip: strip.clone(), id: t.id, key: label });
+                        } else {
+                            opens.push(Open::Relabel { strip: strip.clone(), page: t.page, sym: t.sym, id: t.id, label });
+                        }
+                    }
+                    let (field, level) = level_field(ui, ui.make_persistent_id(("strip_level", t.id)), r.level);
+                    field.on_hover_text(tr("Level of a multi-level terminal: upper levels sit on the block of the terminal before, or on the block of their designation where a terminal of it has its level on the symbol"));
+                    if let Some(level) = level {
+                        out.steps.push(Step::Level { strip: strip.clone(), terminal: t.clone(), level });
+                    }
+                    // Jumpers know the terminal by its key (`designation@level` on a level of its symbol).
+                    let mut j = r.jumper;
+                    if ui.add(egui::DragValue::new(&mut j).range(0..=99).clamp_existing_to_range(false)).on_hover_text(tr("0 = no jumper")).changed() {
+                        opens.push(Open::Jumper { strip: strip.clone(), key: t.key.clone(), jumper: j });
+                    }
+                    ui.label(&r.external);
+                    ui.label(&r.internal);
+                    ui.label(&r.potential);
+                    ui.label(&r.function_text);
+                    if ui.link(&r.location).clicked() {
+                        out.jump = Some((t.page, t.id));
+                    }
+                    ui.end_row();
+                }
+            });
+        });
+    });
+    if spares != data.spares {
+        opens.insert(0, Open::Spares { strip: strip.clone(), spares });
+    }
+    for open in opens {
+        out.errors.extend(steps::open_edit(session, open).err());
+    }
+    out
+}
+
+/// What the PLC overview pane asks of the editor after drawing.
+#[derive(Default)]
+pub struct PlcOverviewOut {
+    /// Why the data typed for the card was refused.
+    pub error: Option<String>,
+    /// Why what was typed for the points was refused (a released page): notes, not errors.
+    pub notes: Vec<String>,
+    /// The click that changes the project, one undo step.
+    pub step: Option<Step>,
+    /// The symbol table to save (CSV).
+    pub csv: Option<String>,
+    /// A symbol table is to be opened.
+    pub import: bool,
+    /// The page and the object to show.
+    pub jump: Option<(usize, u64)>,
+    /// The point to show in every view.
+    pub probe: Option<plc::Point>,
+}
+
+/// The PLC overview pane: what was typed becomes an open edit, the clicks are given back.
+pub fn plc_overview_pane(session: &mut Session, plugins: &Plugins, st: &mut EngineeringUi, ui: &mut egui::Ui) -> PlcOverviewOut {
+    let mut out = PlcOverviewOut::default();
+    let cards = plc::cards(&session.prj);
+    if !st.card.is_empty() && !cards.contains(&st.card) {
+        st.card.clear();
+    }
+    let card = st.card.clone();
+    let points: Vec<plc::Point> =
+        plc::points(&session.prj, &session.analysis.netlist).into_iter().filter(|p| card.is_empty() || p.card == card).collect();
+    // Addresses used more than once, with the message of the check.
+    let mut duplicates = std::collections::HashMap::new();
+    for (addr, list) in plc::duplicate_addresses(&session.prj, &session.analysis.netlist) {
+        let mut used: Vec<&str> = list.iter().map(|p| p.card.as_str()).collect();
+        used.dedup();
+        let message = if used.len() > 1 { tr_fmt!("PLC address {} used on several cards: {}", addr, used.join(", ")) } else { tr_fmt!("PLC address {} used {} times on card {}", addr, list.len(), used[0]) };
+        for p in &list {
+            duplicates.insert((p.id, p.channel_index), message.clone());
+        }
+    }
+    let mut data = session.prj.plc_cards.get(&card).cloned().unwrap_or_default();
+    let before = data.clone();
+    let station = session.prj.plc.station_by_id(data.station).cloned();
+    let (mut readdress, mut export) = (false, false);
+    let mut edits: Vec<(plc::Point, String, String, String)> = Vec::new();
+    ui.scope(|ui| {
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Card"));
+                egui::ComboBox::from_id_salt("plccard").selected_text(if card.is_empty() { tr("all cards") } else { &card }).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut st.card, String::new(), tr("all cards"));
+                    for c in &cards {
+                        ui.selectable_value(&mut st.card, c.clone(), c);
+                    }
+                });
+                ui.separator();
+                export = icons::text_button(ui, Icon::Download, tr("Export symbol table (CSV)…")).on_hover_text(tr("Name; Data Type; Logical Address; Comment – for PLC programming tools")).clicked();
+                out.import = icons::text_button(ui, Icon::Upload, tr("Import symbol table…")).on_hover_text(tr("Takes the comments as function texts (matched by address)")).clicked();
+            });
+        });
+        if !card.is_empty() {
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Start byte"));
+                    ui.add(egui::DragValue::new(&mut data.start_byte).range(0..=65535).clamp_existing_to_range(false));
+                    ui.label(tr("Rack"));
+                    // A card on a station picks one of its racks, one without station keeps a number.
+                    match &station {
+                        Some(station) => {
+                            super::plc_ui::rack_combo(ui, "plccardrack", &mut data.rack, station);
+                            if data.rack != before.rack {
+                                data.rack_number.clear();
+                            }
+                        }
+                        None => _ = ui.add(egui::TextEdit::singleline(&mut data.rack_number).desired_width(40.0)),
+                    }
+                    ui.label(tr("Slot"));
+                    ui.add(egui::TextEdit::singleline(&mut data.slot).desired_width(40.0));
+                    ui.label(tr("Description"));
+                    ui.add(openecraft_ui::ui_kit::text_field(ui, &mut data.description, 180.0));
+                    readdress = ui
+                        .add_enabled(steps::plc_on(plugins), egui::Button::new(tr("Readdress card")))
+                        .on_hover_text(tr("Consecutive addresses from the start byte, in schematic order"))
+                        .on_disabled_hover_text(steps::plc_off())
+                        .clicked();
+                });
+            });
+            ui.add_space(4.0);
+        }
+        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+            egui::Grid::new("plcpoints").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Card"), tr("Channel"), tr("Terminal"), tr("Address"), tr("Type"), tr("Symbolic address"), tr("Function text"), tr("Connected to"), tr("Location")] {
+                    ui.label(RichText::new(h).strong());
+                }
+                ui.end_row();
+                // One cell per widget: a scope (push_id) would put the whole row into
+                // one cell. The ids follow the point, so a row keeps the focus when
+                // its new address sorts it elsewhere.
+                let shown = session.probe.shown(&session.prj, &session.analysis, session.page, &[], &points);
+                for p in &points {
+                    let key = (p.id, p.channel_index);
+                    let probed = shown.plc.contains(&(p.page, p.id, p.channel_index));
+                    if ui.selectable_label(probed, &p.card).clicked() {
+                        out.probe = Some(p.clone());
+                    }
+                    ui.label(&p.channel);
+                    ui.label(&p.terminal);
+                    let mut addr = p.address.clone();
+                    let mut edit = egui::TextEdit::singleline(&mut addr).id_salt(("plcaddr", key));
+                    if duplicates.contains_key(&key) {
+                        edit = edit.text_color(ui.visuals().error_fg_color);
+                    }
+                    let r = ui.add_sized([70.0, ui.spacing().interact_size.y], edit);
+                    if let Some(message) = duplicates.get(&key) {
+                        r.on_hover_text(message);
+                    }
+                    ui.label(p.io_kind());
+                    let mut symbolic = p.symbolic.clone();
+                    ui.add_sized([160.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut symbolic).id_salt(("plcsym", key)));
+                    let mut text = p.function_text.clone();
+                    ui.add_sized([200.0, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut text).id_salt(("plctext", key)));
+                    if addr != p.address || text != p.function_text || symbolic != p.symbolic {
+                        edits.push((p.clone(), addr, symbolic, text));
+                    }
+                    ui.label(&p.connected);
+                    if ui.link(&p.location).clicked() {
+                        out.jump = Some((p.page, p.id));
+                    }
+                    ui.end_row();
+                }
+            });
+            if points.is_empty() {
+                ui.weak(tr("No PLC inputs / outputs placed."));
+            }
+        });
+    });
+    if data != before {
+        out.error = super::plc_ui::open_card(session, &card, data).err();
+    }
+    for (point, address, symbolic, comment) in edits {
+        out.notes.extend(steps::open_edit(session, Open::PlcPoint { point, address, symbolic, comment }).err());
+    }
+    if readdress {
+        out.step = Some(Step::Readdress(card));
+    }
+    if export {
+        session.analysis_now(plugins);
+        out.csv = Some(plc::symbol_table(&session.prj, &session.analysis.netlist));
+    }
+    out
 }

@@ -113,7 +113,7 @@ fn the_page_is_drawn_live_and_the_pane_lists_devices_and_scenarios() {
     assert!(app.editor.read_only && app.editor.live.as_ref().is_some_and(|l| !l.wires.is_empty() && !l.paths.is_empty()));
     let mut texts = Vec::new();
     let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(500.0, 900.0))), ..Default::default() }, |ui| {
-        app.simulation_pane(ui);
+        simulation_pane(&mut app.session, &app.plugins, &mut app.simulation, ui);
     });
     out.textures_delta.clear();
     for s in &out.shapes {
@@ -298,7 +298,9 @@ fn a_fault_is_shown_in_the_pane_and_its_short_circuit_and_the_tripped_breaker_ar
     app.run(&ctx, Cmd::SimulationRun);
     let p2 = app.simulation.sim.devices().into_iter().find(|d| d.tag.ends_with("-K1")).expect("device");
     app.simulation.sim.set_fault(p2.device, Some(Fault::Short));
-    let texts = drawn(&ctx, |ui| app.simulation_pane(ui));
+    let texts = drawn(&ctx, |ui| {
+        simulation_pane(&mut app.session, &app.plugins, &mut app.simulation, ui);
+    });
     for expected in ["Short circuit", "Fault"] {
         assert!(texts.iter().any(|t| t == expected), "{expected}: {texts:?}");
     }
@@ -325,7 +327,9 @@ fn a_running_motor_shows_the_direction_it_turns_in() {
     let start = app.simulation.sim.devices().into_iter().find(|d| d.tag.ends_with("-S3")).expect("device").device;
     app.simulation.sim.operate(start, true);
     app.simulation.sim.tick(0.5);
-    let texts = drawn(&ctx, |ui| app.simulation_pane(ui));
+    let texts = drawn(&ctx, |ui| {
+        simulation_pane(&mut app.session, &app.plugins, &mut app.simulation, ui);
+    });
     assert!(texts.iter().any(|t| t == "Forward"), "{texts:?}");
 }
 
@@ -333,29 +337,33 @@ fn a_running_motor_shows_the_direction_it_turns_in() {
 fn the_pane_lists_the_motions_and_its_form_stores_one_in_the_project() {
     let (mut app, ctx) = opened(openecraft_core::sample::example("pneumatic_press").expect("example"));
     app.run(&ctx, Cmd::SimulationRun);
-    let texts = drawn_in(&ctx, 4000.0, |ui| app.simulation_pane(ui));
+    let texts = drawn_in(&ctx, 4000.0, |ui| {
+        simulation_pane(&mut app.session, &app.plugins, &mut app.simulation, ui);
+    });
     assert!(texts.iter().any(|t| t == "Motions") && texts.iter().any(|t| t == "New motion"), "{texts:?}");
     let rows = app.simulation.sim.motions();
     assert!(rows.iter().all(|r| texts.contains(&r.name)), "{texts:?}");
     // The motion made for the press cylinder, slower, becomes one of the project.
     let model = app.simulation.sim.motion_model(&app.session.prj, 1).expect("model");
     app.simulation.motion = Some(MotionEdit::of(&model, None));
-    let texts = drawn_in(&ctx, 4000.0, |ui| app.simulation_pane(ui));
+    let texts = drawn_in(&ctx, 4000.0, |ui| {
+        simulation_pane(&mut app.session, &app.plugins, &mut app.simulation, ui);
+    });
     for expected in ["Moved forward by", "Moved back by", "Time for the way", "Position switches", "Save"] {
         assert!(texts.iter().any(|t| t == expected), "{expected}: {texts:?}");
     }
     app.simulation.motion.as_mut().expect("form").time = 3.0;
-    app.simulation_motion_save();
+    simulation_motion_save(&mut app.session, &app.plugins, &mut app.simulation);
     assert!(app.simulation.motion.is_none());
     let stored = app.session.prj.simulation.motion(&rows[1].name).expect("stored");
     assert!(stored.time == 3.0 && stored.returns && stored.switches.len() == 2 && stored.forward == model.forward, "{stored:?}");
     // A second one of that name is refused; what is wrong stays in the form.
     app.simulation.motion = Some(MotionEdit::of(&model, None));
-    app.simulation_motion_save();
+    simulation_motion_save(&mut app.session, &app.plugins, &mut app.simulation);
     assert!(app.simulation.motion.as_ref().is_some_and(|m| m.error.contains("already exists")));
     let form = app.simulation.motion.as_mut().expect("form");
     (form.original, form.switches) = (Some(model.name.clone()), "-BG2".into());
-    app.simulation_motion_save();
+    simulation_motion_save(&mut app.session, &app.plugins, &mut app.simulation);
     assert!(app.simulation.motion.as_ref().is_some_and(|m| m.error.contains("Cannot read the position switch")));
     assert_eq!(app.session.prj.simulation.motions.len(), 1);
 }
@@ -395,6 +403,39 @@ fn the_timing_and_plc_panes_draw_without_the_app_and_write_nothing() {
     assert_eq!((Project::clone(&session.prj), session.history.rev), (before, rev));
     session.commit(true);
     assert_eq!(session.history.rev, rev);
+}
+
+#[test]
+fn the_simulation_pane_gives_back_its_clicks_and_writes_through_the_commands() {
+    use super::super::test_steps::{click, project};
+    let ctx = egui::Context::default();
+    let mut plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let mut session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    session.refresh(&plugins, false);
+    while session.opening().is_some() {
+        session.opening_shown();
+        session.refresh(&plugins, false);
+    }
+    let mut st = SimulationUi::default();
+    let (before, rev) = (project(&session), session.history.rev);
+    let bounce = tr("Contacts bounce when they close");
+    // With the plugin switched off the change is refused and says why.
+    plugins.set_enabled("simulation", false);
+    let out = click(&ctx, bounce, |ui| simulation_pane(&mut session, &plugins, &mut st, ui));
+    assert_eq!(out.errors, [tr("The plugin of the simulation is switched off")]);
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+    plugins.set_enabled("simulation", true);
+    let out = click(&ctx, bounce, |ui| simulation_pane(&mut session, &plugins, &mut st, ui));
+    assert!(out.errors.is_empty());
+    assert_eq!((session.prj.simulation.bounce, session.history.rev), (true, rev + 1));
+    // The devices are listed while it runs: operating one and showing it is the editor's.
+    st.sim.start(&session.prj, &session.analysis, &plugins);
+    let rows = st.sim.devices();
+    let first = rows.iter().find(|r| r.operable).expect("a device to operate").device;
+    let out = click(&ctx, tr("Operate"), |ui| simulation_pane(&mut session, &plugins, &mut st, ui));
+    assert_eq!((out.operate, out.jump, out.play, out.start), (Some(first), None, None, false));
+    let out = click(&ctx, &rows[0].tag, |ui| simulation_pane(&mut session, &plugins, &mut st, ui));
+    assert!(out.jump.is_some() && out.jump == rows[0].place && out.operate.is_none());
 }
 
 mod outside {

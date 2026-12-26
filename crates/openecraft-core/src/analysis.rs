@@ -128,6 +128,12 @@ impl QueryDb {
         &mut self.checks
     }
 
+    /// The queries of the netlists: their page scans are kept in the project folder
+    /// (`store::results`).
+    pub fn net_queries_mut(&mut self) -> &mut NetQueries {
+        &mut self.queries
+    }
+
     /// How often the query of this name ran its function since the first build (the
     /// queries of the index, the netlists and the panels; names are unique), for tests
     /// and the profile of the session.

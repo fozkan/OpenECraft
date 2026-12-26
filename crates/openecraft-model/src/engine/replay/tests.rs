@@ -677,3 +677,37 @@ fn new_merge_rules_of_a_record_are_replayed() {
     assert!(matches!(replay_op(&mut prj, &op), Outcome::Applied(_)));
     assert_eq!((&prj.records[&500].merge, &prj.records[&500].fields["b"]), (&after.merge, &3.into()));
 }
+
+#[test]
+fn replayed_as_theirs_only_the_rows_of_a_list_the_line_changed_are_put() {
+    use crate::model::structure::{Aspect, StructureSegment};
+    let segment = |id, identifier: &str| StructureSegment { id, aspect: Aspect::Location, identifier: identifier.into(), description: String::new(), defined: false, sort_key: String::new() };
+    let with = |segments: &[(u64, &str)]| {
+        let mut p = project();
+        p.structures.segments = segments.iter().map(|(id, text)| segment(*id, text)).collect();
+        p
+    };
+    let replayed = |now: &[(u64, &str)], before: &[(u64, &str)], after: &[(u64, &str)]| {
+        let mut p = with(now);
+        replay_theirs(&mut p, &line_between(1, &with(before), &with(after)), &mut Report::default());
+        p.structures.segments.iter().map(|s| (s.id, s.identifier.clone())).collect::<Vec<_>>()
+    };
+    let owned = |rows: &[(u64, &str)]| rows.iter().map(|(id, text)| (*id, text.to_string())).collect::<Vec<_>>();
+    assert_eq!(replayed(&[], &[(1, "A1")], &[(1, "A1"), (2, "A2")]), owned(&[(2, "A2")]));
+    assert_eq!(replayed(&[(3, "A0")], &[(1, "A1"), (3, "A0")], &[(1, "A1")]), owned(&[]));
+    // A level comes with the one above it.
+    assert_eq!(replayed(&[], &[(1, "A1")], &[(1, "A1"), (2, "A1.B")]), owned(&[(1, "A1"), (2, "A1.B")]));
+}
+
+#[test]
+fn rows_are_merged_in_the_order_of_the_side_that_moved_them() {
+    let merged = |b: &str, a: &str, n: &str| {
+        let list = |ids: &str| Json::Array(ids.bytes().map(|id| serde_json::json!({ "id": id })).collect());
+        let (b, a, n) = (list(b), list(a), list(n));
+        let rows = merge_rows(&rows_of(Some(&b)).unwrap(), &rows_of(Some(&a)).unwrap(), &rows_of(Some(&n)).unwrap());
+        String::from_utf8(rows.iter().map(|r| r["id"].as_u64().unwrap() as u8).collect()).unwrap()
+    };
+    assert_eq!(merged("abc", "axbc", "cab"), "caxb");
+    assert_eq!(merged("abc", "cba", "abcy"), "cyba");
+    assert_eq!(merged("abc", "ab", "xabc"), "xab");
+}

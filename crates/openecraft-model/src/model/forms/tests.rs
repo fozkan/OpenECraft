@@ -26,6 +26,8 @@ fn forms_without_views_are_written_as_before() {
     assert_eq!(serde_json::from_value::<Forms>(written).unwrap(), forms);
     let def: ViewDef = serde_json::from_value(json!({"name": "by_place", "title": "By place", "root": "device", "levels": [{"by": {"format": "device.location"}}]})).unwrap();
     assert_eq!((def.title.as_ref(), &def.root), ("By place", &ReportRoot::Device));
+    assert!(serde_json::to_value(&def).unwrap().get("working_section").is_none(), "a view is written as before");
+    forms.view_defs.push(ViewDef { name: "part".into(), working_section: true, ..def.clone() });
     forms.view_defs.push(def);
     assert_eq!(serde_json::from_value::<Forms>(serde_json::to_value(&forms).unwrap()).unwrap(), forms);
 }

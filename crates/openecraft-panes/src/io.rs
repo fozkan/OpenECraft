@@ -68,6 +68,8 @@ pub enum Purpose {
     Document,
     /// A bitmap to place on a page.
     Image,
+    /// A DXF or DWG drawing to place on a page.
+    InsertDrawing,
     /// A bitmap for the selected image element of a title block or report form.
     FormImage,
     /// The fallback image of the part picture selected in the symbol editor.
@@ -106,6 +108,8 @@ pub enum Purpose {
     Favorites,
     /// Saved workspaces (JSON) exported before, here or on another computer.
     Workspaces,
+    /// A WASM plugin (ZIP) to load and keep.
+    Plugin,
 }
 
 /// What a drawing file is read for as a reference drawing.
@@ -156,7 +160,7 @@ impl FileKind for Purpose {
             // The importers of plugins read further files.
             Purpose::ImportProject => (tr("Project of another program"), &["epr", "epj", "*"]),
             Purpose::ImportInto => (tr("File of another system (device list)"), &["csv", "json", "net", "FCStd", "fcstd", "*"]),
-            Purpose::Drawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
+            Purpose::Drawing | Purpose::InsertDrawing | Purpose::RefDrawing(_) => (tr("Drawing (DXF, DWG)"), &["dxf", "dwg"]),
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
             Purpose::Aml => ("AutomationML", &["aml", "xml"]),
@@ -166,6 +170,7 @@ impl FileKind for Purpose {
             Purpose::Ribbon => (tr("Ribbon (JSON)"), &["json"]),
             Purpose::Favorites => (tr("Favorites (JSON)"), &["json"]),
             Purpose::Workspaces => (tr("Workspaces (JSON)"), &["json"]),
+            Purpose::Plugin => (tr("WASM plugin (ZIP)"), &["zip"]),
         }
     }
 }
@@ -340,6 +345,45 @@ pub fn changed_note(prj: &Project, changed: &[String]) -> Option<String> {
     }
     let found = verify::verify_data(prj).count(openecraft_core::issue::Severity::Error);
     (found > 0).then(|| tr_fmt!("{} files of the project changed since it was last saved here (a merge?) and the project data check found {} errors: verify the project to see and repair them", changed.len(), found))
+}
+
+/// The command line that is installed beside this program, which reads git for the editor; none in the browser.
+pub fn command_line() -> Option<std::path::PathBuf> {
+    let program = std::env::current_exe().ok()?.with_file_name(format!("openecraft-cli{}", std::env::consts::EXE_SUFFIX));
+    program.is_file().then_some(program)
+}
+
+/// What both sides of the last git merge touched in the project of the manifest or index `path`, as
+/// `check_merged` of the command line `program` lists it in the language `lang`; empty when there is nothing to tell, also for a
+/// folder outside git.
+pub fn last_merge(program: &std::path::Path, path: &str, lang: &str) -> String {
+    match last_merge_command(program, path, lang).output() {
+        Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).trim().to_string(),
+        Ok(out) => {
+            log::info!("the last merge of {path} was not checked: {}", String::from_utf8_lossy(&out.stderr).trim());
+            String::new()
+        }
+        Err(e) => {
+            log::info!("{} could not be run: {e}", program.display());
+            String::new()
+        }
+    }
+}
+
+fn last_merge_command(program: &std::path::Path, path: &str, lang: &str) -> std::process::Command {
+    let mut command = std::process::Command::new(program);
+    command.args(["--lang", lang, "check_merged", "--path", path]).stdin(std::process::Stdio::null());
+    // The folder may come from anyone, and git fetches a missing object of a partial clone with the program its
+    // configuration names: opening a project fetches nothing. The second is for git before 2.45.
+    command.env("GIT_NO_LAZY_FETCH", "1").env("GIT_ALLOW_PROTOCOL", "");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // No console window for the program.
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
 }
 
 /// The project of a folder picked in the browser: the split project of the index

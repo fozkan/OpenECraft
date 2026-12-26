@@ -169,17 +169,17 @@ impl App {
         // The pane's tab and the window are titled Properties already.
         let sel: Vec<u64> = self.editor.selection.iter().copied().collect();
         let pi = self.session.page;
+        // On a page working sections keep, some of the selection may still change: then the reason stands there alone.
         let read_only = if self.session.prj.pages[pi].locked {
-            Some(tr("Released page – read only").to_string())
+            Some((tr("Released page – read only").to_string(), true))
         } else {
-            self.page_locked_by().map(|user| tr_fmt!("Locked by {} – read only", user))
+            self.page_locked_by().map(|user| (tr_fmt!("Locked by {} – read only", user), true)).or_else(|| self.selection_outside())
         };
-        if let Some(text) = read_only {
-            ui.horizontal(|ui| {
-                icons::show(ui, Icon::Lock, 14.0);
-                ui.label(RichText::new(text).color(crate::style::lock()));
-            });
-            ui.disable();
+        if let Some((text, nothing)) = read_only {
+            lock_note(ui, &text);
+            if nothing {
+                ui.disable();
+            }
         }
         if sel.is_empty() {
             let pg = &self.session.prj.pages[pi];
@@ -655,17 +655,18 @@ impl App {
         edited.pin_label = label;
     }
 
-    /// Why the label and the text of a further placement cannot be edited here: its function is
-    /// not found, or its page is released or locked by another user.
+    /// Why the label and the text of a symbol cannot be edited here: working sections keep them, or
+    /// those of a further placement are of a function that is not found or whose page is released or
+    /// locked by another user.
     pub(super) fn function_held(&self, s: &SymbolInst) -> Option<String> {
         if !s.is_placement() {
-            return None;
+            return self.texts_outside(self.session.page, s);
         }
         if let Err(refusal) = self.session.prj.editable_function(s.id) {
             return Some(refusal);
         }
-        let (page, _) = self.session.prj.function_place(s)?;
-        self.page_holder(page).map(|user| tr_fmt!("Locked by {} – read only", user))
+        let (page, function) = self.session.prj.function_place(s)?;
+        self.page_holder(page).map(|user| tr_fmt!("Locked by {} – read only", user)).or_else(|| self.texts_outside(page, function))
     }
 
     /// Of a further placement: where its function is drawn, as a link to it.

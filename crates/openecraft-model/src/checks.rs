@@ -153,7 +153,8 @@ pub fn follow_former_keys(prj: &mut Project, issues: &[Issue]) -> usize {
 /// Whether [`follow_former_keys`] would change the accepted messages of `prj`.
 pub fn former_keys_to_follow(prj: &Project, issues: &[Issue]) -> bool {
     let accepted = &prj.check_settings.accepted;
-    if accepted.is_empty() {
+    // Data of the whole project: a branch limited to a working section leaves it to the project.
+    if accepted.is_empty() || prj.branch_limit().is_some() {
         return false;
     }
     let ids: std::collections::HashSet<&str> = accepted.iter().map(|a| a.id.as_str()).collect();

@@ -117,6 +117,15 @@ impl Pending {
         self.live.is_some()
     }
 
+    /// Why the files do not hold the whole project; none when nothing waits for a fold.
+    pub fn waiting(&self) -> Option<&'static str> {
+        if self.has_live() {
+            Some(tr("Another program that has the project open has changes that are not in the files yet"))
+        } else {
+            (!self.is_empty()).then(|| tr("The operation journal holds changes of a program that ended before they reached the files"))
+        }
+    }
+
     /// The highest number of the lines of `session` of `client`, a host taken over, that were
     /// read ([`pending_taken_over`]); 0 without one.
     pub fn taken_over_seq(&self, client: u16, session: &str) -> u64 {

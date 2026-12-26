@@ -145,17 +145,16 @@ impl Plugin for Simulation {
 impl Simulation {
     /// The exports show the circuit after a scenario or steps, at rest without.
     fn exporters(&self, reg: &mut Registry) {
-        let with = |first: Param| [&[first][..], SIMULATE].concat();
         let m = self.models.clone();
-        reg.exporter_with("simulation_svg", tr_const!("Simulation: page in the simulated state (SVG)"), "svg", false, with(PAGE), move |prj, an, a| {
+        reg.exporter_with("simulation_svg", tr_const!("Simulation: page in the simulated state (SVG)"), "svg", false, [&[PAGE][..], SIMULATE].concat(), move |prj, an, a| {
             let name = a.req("page");
             let page = openecraft_core::page_select::find_page(prj, name)?.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page named {}", name)))?;
             let (run, _) = recorded(prj, an, a, &current(&m))?;
             Ok(Export::Text(snapshot::page_svg(&run, prj, an, page)))
         });
         let m = self.models.clone();
-        reg.exporter_with("simulation_pdf", tr_const!("Simulation: pages in the simulated state (PDF)"), "pdf", false, with(PAGES), move |prj, an, a| {
-            let pages = openecraft_core::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+        reg.exporter_with("simulation_pdf", tr_const!("Simulation: pages in the simulated state (PDF)"), "pdf", false, [&[PAGES, openecraft_core::exporters::WORKING_SECTION][..], SIMULATE].concat(), move |prj, an, a| {
+            let pages = openecraft_core::exporters::selected_pages(prj, a)?;
             let (run, _) = recorded(prj, an, a, &current(&m))?;
             Ok(Export::Text(openecraft_formats::simulation::pages_pdf(&run, prj, an, &pages)))
         });

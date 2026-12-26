@@ -632,7 +632,7 @@ fn taking_a_kept_version_over_again_is_one_step() {
     let (mut app, _, _) = shared_app();
     let kept = kept_name(&app, "Kept version");
     app.remote.kept.push(kept);
-    let what = one_step(&mut app, "restore_kept_edits", |app| app.remote_step(RemoteStep::RestoreKept(0)).unwrap());
+    let what = one_step(&mut app, "restore_kept_edits", |app| remote_step(&mut app.session, &mut app.remote, RemoteStep::RestoreKept(0)).unwrap());
     assert_eq!(what.len(), 1);
     assert_eq!(app.session.prj.info.name, "Kept version");
     // The copy stays until it is discarded.
@@ -646,7 +646,7 @@ fn a_kept_version_that_cannot_be_taken_over_changes_nothing_and_stays() {
     app.remote.kept.push(kept);
     hold(&mut app, Target::Project, "synthetic-Bob", Some("synthetic-other-session"));
     let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
-    let e = app.remote_step(RemoteStep::RestoreKept(0)).unwrap_err();
+    let e = remote_step(&mut app.session, &mut app.remote, RemoteStep::RestoreKept(0)).unwrap_err();
     assert_eq!(e, tr_fmt!("Locked by {}", "synthetic-Bob"));
     assert_eq!(*app.session.prj, before);
     assert_eq!(app.session.history.rev, rev);
@@ -655,7 +655,7 @@ fn a_kept_version_that_cannot_be_taken_over_changes_nothing_and_stays() {
     app.remote.shared.as_mut().unwrap().locks.clear();
     let same = kept_name(&app, &app.session.prj.info.name.clone());
     app.remote.kept = vec![same];
-    assert_eq!(app.remote_step(RemoteStep::RestoreKept(0)).unwrap_err(), tr("The open project already has your version"));
+    assert_eq!(remote_step(&mut app.session, &mut app.remote, RemoteStep::RestoreKept(0)).unwrap_err(), tr("The open project already has your version"));
     assert_eq!(app.session.history.rev, rev);
     assert_eq!(app.remote.kept.len(), 1);
 }
@@ -665,7 +665,7 @@ fn releasing_without_saving_takes_the_changes_back_in_one_step() {
     let (mut app, baseline, _) = shared_app();
     hold(&mut app, Target::Project, "synthetic-Alice", None);
     let pending = app.remote.busy();
-    one_step(&mut app, "revert_shared_edit", |app| app.remote_step(RemoteStep::RevertShared(Target::Project)).unwrap());
+    one_step(&mut app, "revert_shared_edit", |app| remote_step(&mut app.session, &mut app.remote, RemoteStep::RevertShared(Target::Project)).unwrap());
     assert_eq!(app.session.prj.info.name, baseline.info.name);
     assert!(!pending && app.remote.busy(), "the lock is released after the revert");
 }
@@ -727,7 +727,11 @@ fn drawing_the_pane_writes_nothing() {
     let ctx = egui::Context::default();
     for n in 0..3 {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 900.0))), time: Some(f64::from(n) * 0.1), ..Default::default() };
-        ctx.run_ui(input, |ui| app.remote_pane(ui)).drop_without_applying_deltas();
+        ctx.run_ui(input, |ui| {
+            let backup = app.remote_backup();
+            let out = remote_pane(&mut app.session, &mut app.remote, &mut app.shell.server_autosave, backup.as_ref(), ui);
+            app.remote_asked(ui.ctx(), out);
+        }).drop_without_applying_deltas();
     }
     assert_eq!(*app.session.prj, before);
     assert_eq!(app.session.history.rev, rev);
@@ -745,7 +749,7 @@ fn a_page_another_user_removed_is_taken_over_again_as_one_step() {
     // A new page in the page list: the commit's fixups compare the project (no `one_step`, which counts that as a
     // write that names nothing).
     let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
-    let what = app.remote_step(RemoteStep::RestoreKept(0)).unwrap();
+    let what = remote_step(&mut app.session, &mut app.remote, RemoteStep::RestoreKept(0)).unwrap();
     assert_eq!(what.len(), 1);
     assert!(app.session.prj.pages.iter().any(|p| p.id == id && p.description == "Mine"));
     assert_eq!(app.session.history.rev, rev + 1, "one undo step");
@@ -759,7 +763,39 @@ fn a_page_another_user_removed_is_taken_over_again_as_one_step() {
     app.session.undo();
     hold(&mut app, Target::Project, "synthetic-Bob", Some("synthetic-other-session"));
     let rev = app.session.history.rev;
-    assert_eq!(app.remote_step(RemoteStep::RestoreKept(0)).unwrap_err(), tr_fmt!("Locked by {}", "synthetic-Bob"));
+    assert_eq!(remote_step(&mut app.session, &mut app.remote, RemoteStep::RestoreKept(0)).unwrap_err(), tr_fmt!("Locked by {}", "synthetic-Bob"));
     assert_eq!(app.session.history.rev, rev);
     assert!(app.session.prj.pages.iter().all(|p| p.id != id));
+}
+
+#[test]
+fn the_pane_runs_its_clicks_without_the_app_and_gives_back_the_rest() {
+    use super::super::test_steps::{click, one_step};
+    let ctx = egui::Context::default();
+    let mut session = crate::session::Session::new(Project::default(), None);
+    // A query in the address: no saved sign-in is looked up.
+    let mut remote = Remote::default();
+    (remote.url, remote.user) = ("http://127.0.0.1:9/?synthetic-pane-test".into(), "synthetic-Alice".into());
+    remote.projects = vec![ProjectSummary { name: "synthetic-project".into(), ..Default::default() }];
+    remote.selected = Some("synthetic-project".into());
+    let mut autosave = crate::server_save::Settings::default();
+    let out = click(&ctx, tr("Open project"), |ui| remote_pane(&mut session, &mut remote, &mut autosave, None, ui));
+    assert_eq!(out.open.as_deref(), Some("synthetic-project"));
+    let opened = Opened {
+        session: openecraft_core::collab::Session { user: remote.user.clone(), session: "synthetic-page-session".into() },
+        snapshot: Snapshot { project: Project::clone(&session.prj), ..Default::default() },
+        ..Default::default()
+    };
+    let mut shared = Shared::open("synthetic-project", opened).0;
+    shared.locks.push(openecraft_core::collab::Lock { target: Target::Project, user: remote.user.clone(), session: shared.session.session.clone() });
+    remote.shared = Some(shared);
+    session.prj.test_edit().info.name = "Synthetic local work".into();
+    assert!(session.commit(true));
+    let out = click(&ctx, tr("Save and release"), |ui| remote_pane(&mut session, &mut remote, &mut autosave, None, ui));
+    assert_eq!(out.save, Some(vec![Target::Project]));
+    let out = click(&ctx, tr("Close shared project"), |ui| remote_pane(&mut session, &mut remote, &mut autosave, None, ui));
+    assert!(out.work_locally && remote.shared.is_some(), "the window keeps the recovery copy first");
+    let out = one_step(&mut session, "revert_shared_edit", |s| click(&ctx, tr("Release without saving"), |ui| remote_pane(s, &mut remote, &mut autosave, None, ui)));
+    assert!(out.notice.is_none() && out.error.is_none());
+    assert_ne!(session.prj.info.name, "Synthetic local work");
 }

@@ -55,6 +55,7 @@ A region has at most {} corners	Een gebied heeft hoogstens {} hoeken
 A region needs at least 3 corners	Een gebied heeft minstens 3 hoeken nodig
 A room goes before or after another room	Een ruimte gaat voor of na een andere ruimte
 A room needs at least four walls	Een ruimte heeft minstens vier wanden nodig
+A save of the project was stopped: open the project once, which finishes it	Het opslaan van het project is afgebroken: open het project één keer, dat voltooit het
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Het opslaan van dit project is afgebroken voordat het klaar was. Open het project eenmaal in het desktopprogramma, dat het opslaan voltooit, en open het daarna hier opnieuw.
 A section number consists of letters and digits and does not start with 0	Een sectienummer bestaat uit letters en cijfers en begint niet met 0
 A section number must not be empty or contain a dot	Een sectienummer mag niet leeg zijn of een punt bevatten
@@ -669,7 +670,6 @@ Energy meter 3-phase, transformer-operated	Energiemeter 3-fase, met stroomtransf
 Energy meter, transformer-operated	Energiemeter, met stroomtransformatoren
 Engineered	Ge-engineerd
 Engineering unit	Fysische eenheid
-Entire project	Volledig project
 Entire project without reports	Volledig project zonder rapporten
 Entries in the list of recent projects	Items in de lijst van recente projecten
 Environment	Omgeving
@@ -1069,6 +1069,7 @@ Leakage line	Lekolieleiding
 Least height of the texts on the pages	Kleinste hoogte van de teksten op de pagina's
 Left door leaf	Linkerdeurvleugel
 Left door leaf (front view)	Linkerdeurvleugel (vooraanzicht)
+Left out, as they are links to a folder, to nothing or to a file that is not the project's: {}	Weggelaten, omdat het koppelingen zijn naar een map, naar niets of naar een bestand dat niet bij het project hoort: {}
 Left side panel	Linkerzijwand
 Legend plate text	Tekst naamplaatje
 Length (m)	Lengte (m)
@@ -1360,6 +1361,7 @@ Not a SolidCraft design (.sc)	Geen SolidCraft-ontwerp (.sc)
 Not a change request file: the column \"Number\" is missing	Geen bestand met wijzigingsverzoeken: de kolom \"Number\" ontbreekt
 Not a change request file: {}	Geen bestand met wijzigingsverzoeken: {}
 Not a current in A: {}	Geen stroom in A: {}
+Not a git revision: {}	Geen git-revisie: {}
 Not a number: {}	Geen getal: {}
 Not a packed project	Geen verpakt project
 Not a project database: {}	Geen projectdatabase: {}
@@ -1379,7 +1381,9 @@ Not connected	Niet aangesloten
 Not in the single-line diagram	Niet in het eenlijnschema
 Not of the form the reader takes: {}	Niet in de vorm die de lezer aanneemt: {}
 Not reached	Niet gehaald
+Not redone: another program or user changed {} since the undo	Niet opnieuw uitgevoerd: een ander programma of een andere gebruiker heeft {} sinds het ongedaan maken gewijzigd
 Not redone: {} changed {} since the undo	Niet opnieuw uitgevoerd: {} heeft {} sinds het ongedaan maken gewijzigd
+Not undone: another program or user changed {} since this step	Niet ongedaan gemaakt: een ander programma of een andere gebruiker heeft {} sinds deze stap gewijzigd
 Not undone: the project no longer holds what this step left	Niet ongedaan gemaakt: het project bevat niet meer wat deze stap achterliet
 Not undone: {} changed {} since this step	Niet ongedaan gemaakt: {} heeft {} sinds deze stap gewijzigd
 Nothing required	Niets vereist
@@ -2791,6 +2795,7 @@ yellow	geel
 {} is a further placement with data of its own that is not shown	{} is een extra plaatsing met eigen gegevens die niet worden getoond
 {} is a further placement: its data is changed at its function	{} is een extra plaatsing: de gegevens worden bij de functie gewijzigd
 {} is a further placement: its device tag is changed at its function	{} is een extra plaatsing: de apparaataanduiding wordt bij de functie gewijzigd
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} is een koppeling die uit de projectmap leidt, naar {}. Ze wordt niet gevolgd: wat daar staat, zou in de archieven, kopieën en exports van het project komen. Zet het bestand of de map zelf op de plaats van de koppeling; om het project op een ander station te bewaren, verplaatst u de hele projectmap daarheen en maakt u er een koppeling naar.
 {} is a name the file system keeps for a device	{} is een naam die het bestandssysteem voor een apparaat reserveert
 {} is a setting of the user: only the settings file of the user holds it	{} is een instelling van de gebruiker: alleen het instellingenbestand van de gebruiker bevat haar
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} is een instelling van deze computer: stel deze in het instellingenvenster of met set_setting_level in

@@ -128,8 +128,8 @@ fn the_ids_of_the_project_and_of_its_branches_never_meet() {
         }
         // Another program that has the project open, with the counter as it was.
         let mut other = main.clone();
-        branches.create("a", &mut main).unwrap();
-        branches.create("c", &mut other).unwrap();
+        branches.create("a", &mut main, None).unwrap();
+        branches.create("c", &mut other, None).unwrap();
         let lost = add(&mut other, 0, "-K902");
         let mut ids = BTreeSet::from([add(&mut main, 0, "-K901"), lost]);
         for (n, name) in ["a", "c"].into_iter().enumerate() {
@@ -238,7 +238,7 @@ fn a_branch_that_would_not_read_back_is_not_written() {
     let fs: Arc<MemoryFs> = MemoryFs::shared();
     let branches = Branches::new(fs.clone(), Path::new("/plant"));
     let mut main = demo_project();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     let mut stored = branches.open("b").unwrap();
     let mut head = stored.branch.head(&main).unwrap();
     head.pages[0].description = "Kept".into();
@@ -252,7 +252,7 @@ fn a_branch_that_would_not_read_back_is_not_written() {
 fn the_steps_another_program_wrote_to_a_branch_are_not_overwritten() {
     let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
     let mut main = demo_project();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     let (mut here, mut there) = (branches.open("b").unwrap(), branches.open("b").unwrap());
     let mut head = here.branch.head(&main).unwrap();
     here.write(&head).unwrap();
@@ -270,12 +270,12 @@ fn branches_are_made_once_listed_and_discarded() {
     let mut main = demo_project();
     assert!(branches.names().is_empty());
     for bad in ["", "../x", "a b", "a/b", "con", "NUL", "com1", "x".repeat(65).as_str()] {
-        assert!(branches.create(bad, &mut main).is_err(), "{bad}");
+        assert!(branches.create(bad, &mut main, None).is_err(), "{bad}");
     }
-    branches.create("b", &mut main).unwrap();
-    branches.create("a", &mut main).unwrap();
-    assert!(branches.create("a", &mut main).is_err());
-    assert!(branches.create("A", &mut main).is_err(), "one folder on Windows and macOS");
+    branches.create("b", &mut main, None).unwrap();
+    branches.create("a", &mut main, None).unwrap();
+    assert!(branches.create("a", &mut main, None).is_err());
+    assert!(branches.create("A", &mut main, None).is_err(), "one folder on Windows and macOS");
     assert!(!branches.exists("A") && branches.open("A").is_err());
     assert_eq!(branches.names(), ["a", "b"]);
     branches.discard("a").unwrap();
@@ -365,7 +365,7 @@ fn a_branch_stored_without_an_id_of_its_own_opens_and_is_written() {
     let fs = MemoryFs::shared();
     let branches = Branches::new(fs.clone(), Path::new("/plant"));
     let mut main = demo_project();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     let first = branches.open("b").unwrap().branch.first_id;
     fs.write(Path::new("/plant/branches/b/ids.json"), format!("{{\"first\":{first}}}").as_bytes()).unwrap();
     let mut stored = branches.open("b").unwrap();
@@ -384,12 +384,12 @@ fn a_branch_discarded_and_made_again_is_another_one() {
     let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
     // Two programs with the same project: both make the branch with the same counter of ids.
     let (mut main, mut other) = (demo_project(), demo_project());
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     let mut stored = branches.open("b").unwrap();
     let mut head = stored.branch.head(&main).unwrap();
     branches.discard("b").unwrap();
     other.pages[1].symbols[0].pos.x += 30.0;
-    branches.create("b", &mut other).unwrap();
+    branches.create("b", &mut other, None).unwrap();
     head.pages[1].symbols[0].pos.x += 10.0;
     assert!(stored.write(&head).is_err(), "its operations belong to the start of the branch discarded");
     assert_eq!(branches.open("b").unwrap().branch.project().unwrap().pages, other.pages);
@@ -448,7 +448,7 @@ fn the_files_of_a_branch_are_flushed_before_they_take_their_place() {
     let fs = Arc::new(Order::default());
     let branches = Branches::new(fs.clone(), Path::new("/plant"));
     let mut main = demo_project();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     let mut stored = branches.open("b").unwrap();
     let mut head = stored.branch.head(&main).unwrap();
     head.pages[0].description = "Branch".into();
@@ -463,7 +463,7 @@ fn the_files_of_a_branch_are_flushed_before_they_take_their_place() {
 fn a_branch_remembers_that_it_was_merged() {
     let branches = Branches::new(MemoryFs::shared(), Path::new("/plant"));
     let mut main = demo_project();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     // Open in another program too, whose steps are written after the merge.
     let mut stored = branches.open("b").unwrap();
     let b = branches.open("b").unwrap().branch;
@@ -478,7 +478,7 @@ fn a_branch_remembers_that_it_was_merged() {
     branches.mark_merged(&again, false).unwrap();
     assert!(branches.open("b").unwrap().branch.first_merge().is_ok(), "a merge that failed takes the mark back");
     branches.discard("b").unwrap();
-    branches.create("b", &mut main).unwrap();
+    branches.create("b", &mut main, None).unwrap();
     assert!(branches.mark_merged(&again, true).is_err(), "another branch of the name");
     assert!(!branches.open("b").unwrap().branch.merged);
 }

@@ -377,6 +377,52 @@ conoce los derechos por función: se deducen de los derechos sobre el proyecto (
 quien edita sus páginas o datos los de un editor, todos los demás *Exportación*). Tampoco puede impedir lo que alguien
 haga con un proyecto que puede ver: una exportación, una impresión o una copia sale de la copia de su ordenador.
 
+## Derechos sobre una sección de trabajo
+
+En el servidor de proyectos, el ámbito `project/section` limita una asignación a una sección de trabajo del proyecto
+(`define_working_section`): el proyecto admite comodines, el nombre de la sección no. Una asignación así da los derechos
+de edición de su rol, `edit_pages` y `edit_project`, sobre los objetos de la sección; cualquier otro derecho necesita una
+asignación sobre el proyecto, también `view`. Los usuarios sin asignación sobre una sección conservan los derechos que
+tenían.
+
+```json
+"grants": [
+  { "subject": { "group": "corp:Contractors" }, "role": "viewer", "scope": "Plant 1" },
+  { "subject": { "group": "corp:Contractors" }, "role": "editor", "scope": "Plant 1/cabinet_a" }
+]
+```
+
+El nombre de la sección es el de `define_working_section` (`cabinet_a`), no el título que muestra el editor.
+
+El servidor compara cada guardado con el proyecto almacenado y juzga cada cambio por los objetos que toca. Todos tienen
+que estar en una sección de las asignaciones del usuario antes y después del cambio; si no, se rechaza el guardado entero
+con el motivo y no se almacena nada de él.
+
+- **Páginas:** una página pertenece a la sección con todo lo que contiene. Añadir o eliminar una página necesita
+  `edit_project`.
+- **Dispositivos y cables:** una sección de páginas contiene los dispositivos cuya función principal está en ellas y los
+  cables dibujados primero en ellas. Sus datos necesitan `edit_project`. Un dispositivo que no está en ninguna página no
+  está en ninguna sección.
+- **A través del límite:** lo dibujado en una página de la sección se puede mover y conectar allí, también el contacto de un
+  dispositivo de fuera, pero no añadir, eliminar ni renombrar. En una página de fuera solo pueden cambiar los textos de
+  los dispositivos y cables propios de la sección, para que renombrar un dispositivo llegue a todos sus símbolos.
+- **Los objetos nuevos** tienen que estar en la sección en cuanto existen.
+- **Movimientos:** nada de lo existente puede entrar en las secciones ni salir de ellas, sea cual sea el cambio.
+- **Los datos de todo el proyecto** (artículos, ajustes, formularios, disposición del armario, el orden de las páginas) se
+  rechazan. Solo la designación de un dispositivo de la sección cambia también allí cuando lo renombra un usuario con los
+  dos derechos de edición, y se aceptan los
+  prensaestopas que el propio editor añade para los cables de la sección. Volver a quitar uno de ellos se rechaza.
+- **Las propias secciones de trabajo** no las puede cambiar un usuario con una asignación sobre una de ellas, ni siquiera
+  con el derecho a editar los datos de todo el proyecto: un filtro más amplio ampliaría la asignación.
+- Una sección que no existe no contiene nada, y una cuyo filtro falla rechaza el guardado.
+
+Los administradores establecen estas asignaciones en el archivo de ajustes o en *Administración › Derechos de acceso*. Una
+asignación sobre una sección no puede denegar, y su rol necesita uno de los dos derechos de edición: la página rechaza
+otros ajustes, y el servidor avisa de ellos en su registro cuando arranca con un archivo que los contiene. El editor
+marca con 🔒 las páginas de fuera de la sección y las muestra de solo lectura con el motivo, antes de que se rechace un
+guardado ([Ramas del proyecto](features/revisions-and-review.md#ramas-del-proyecto)). Las asignaciones que cambian mientras el
+proyecto está abierto se ven allí cuando se vuelve a abrir.
+
 ## El archivo de ajustes
 
 `access.json` en el directorio de datos del servidor de proyectos, `<data>.access.json`

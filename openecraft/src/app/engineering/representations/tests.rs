@@ -1,6 +1,8 @@
 use super::*;
 use crate::app::preplanning_ui::{preplanning_action, Action};
+use openecraft_core::model::Page;
 use openecraft_core::preplanning::PlannedDevice;
+use openecraft_panes::app::engineering::representations::takes;
 
 /// The demo project with an overview page holding the single-line breaker -Q9, the segments Plant (planned device
 /// {TAG}) and Hall, and the macro Motor of -M1 in the library; the app shows the schematic page of -M1.
@@ -61,7 +63,11 @@ fn the_macros_pane_takes_three_further_types_and_places_the_macro_on_four() {
     // Shown in the pane without writing.
     app.eng.macro_sel = Some("Motor".into());
     let before = openecraft_core::model::Project::clone(&app.session.prj);
-    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| app.macros_pane(ui)).drop_without_applying_deltas();
+    let source = app.representation_source();
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
+        let out = macros_pane(&app.session, &mut app.macro_lib, &mut app.eng, true, &source, ui);
+        assert!(out.take.is_none());
+    }).drop_without_applying_deltas();
     assert_eq!(openecraft_core::model::Project::clone(&app.session.prj), before);
 
     // The schematic and the overview page draw their own items.

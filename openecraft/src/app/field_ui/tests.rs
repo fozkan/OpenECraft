@@ -1,9 +1,11 @@
 use super::*;
+use super::super::{App, test_steps::click};
 // uses of the module
-use openecraft_core::field::{Accessory, Bond, Node, Outline, Place, Segment};
+use openecraft_core::field::{Accessory, AccessoryKind, Bond, BondKind, Node, Outline, Place, Segment, SegmentKind};
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::model::Project;
+use openecraft_core::model::{Project, ReportKind};
+use openecraft_i18n::tr;
 
 /// An app with the demo and a plant layout: +CAB1 – tray T1 – motor -M1, an outline, a bond and an accessory of -W1;
 /// the node of the cabinet and the cable -W1 are selected.
@@ -27,7 +29,9 @@ fn app_with_plant() -> (App, egui::Context, [u64; 2]) {
 }
 
 fn frame(app: &mut App, ctx: &egui::Context) {
-    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| app.field_pane(ui)).drop_without_applying_deltas();
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
+        field_pane(&mut app.session, &app.plugins, &mut app.field_ui, ui);
+    }).drop_without_applying_deltas();
     app.session.commit(true);
 }
 
@@ -67,7 +71,7 @@ fn the_drawing_tool_goes_back_to_select_when_the_plugin_is_off() {
 
 #[test]
 fn a_step_that_fails_leaves_the_pane_as_it_was() {
-    let (mut app, ctx, [cab, _]) = app_with_plant();
+    let (mut app, _, [cab, _]) = app_with_plant();
     let missing = 999_999;
     let outline = vec![[0.0, 0.0], [1.0, 0.0]];
     app.field_ui.outline = outline.clone();
@@ -76,27 +80,30 @@ fn a_step_that_fails_leaves_the_pane_as_it_was() {
     app.field_ui.start = Some(cab);
     let (before, rev) = (app_project(&app), app.session.history.rev);
     let field = app.session.prj.field.clone();
-    app.write_field(&ctx, field, vec![Step::AddOutline(outline.clone()), Step::Place(missing, "+X".into()), Step::AddSegment(cab, missing, SegmentKind::Tray), Step::RemoveNode(missing)]);
+    let notices = write_field(&mut app.session, &app.plugins, &mut app.field_ui, field, vec![Step::AddOutline(outline.clone()), Step::Place(missing, "+X".into()), Step::AddSegment(cab, missing, SegmentKind::Tray), Step::RemoveNode(missing)]);
+    assert_eq!(notices.len(), 4, "every step says why: {notices:?}");
     assert_eq!((app.field_ui.outline.clone(), app.field_ui.tag.as_str(), app.field_ui.node, app.field_ui.start), (outline, "+X", Some(missing), Some(cab)));
     assert_eq!((app_project(&app), app.session.history.rev), (before, rev));
 }
 
 #[test]
 fn a_step_that_is_done_updates_the_pane() {
-    let (mut app, ctx, [cab, m]) = app_with_plant();
+    let (mut app, _, [cab, m]) = app_with_plant();
     app.field_ui.outline = vec![[0.0, 0.0], [1.0, 0.0], [1.0, 1.0]];
     app.field_ui.tag = "+X".into();
     app.field_ui.start = Some(cab);
     let field = app.session.prj.field.clone();
-    app.write_field(&ctx, field, vec![Step::AddOutline(app.field_ui.outline.clone()), Step::Place(cab, "+X".into()), Step::AddSegment(cab, m, SegmentKind::Ladder), Step::AddNode(2.0, 3.0)]);
+    let outline = app.field_ui.outline.clone();
+    let notices = write_field(&mut app.session, &app.plugins, &mut app.field_ui, field, vec![Step::AddOutline(outline), Step::Place(cab, "+X".into()), Step::AddSegment(cab, m, SegmentKind::Ladder), Step::AddNode(2.0, 3.0)]);
+    assert!(notices.is_empty(), "{notices:?}");
     assert!(app.field_ui.outline.is_empty() && app.field_ui.tag.is_empty());
     assert_eq!(app.field_ui.start, Some(m));
-    let node = app.session.prj.field.nodes.last().unwrap();
+    let node = app.session.prj.field.nodes.last().unwrap().clone();
     assert_eq!((node.x, node.y), (2.0, 3.0));
     assert_eq!(app.field_ui.node, Some(node.id));
     let rev = app.session.history.rev;
     let field = app.session.prj.field.clone();
-    app.write_field(&ctx, field, vec![Step::RemoveNode(node.id)]);
+    write_field(&mut app.session, &app.plugins, &mut app.field_ui, field, vec![Step::RemoveNode(node.id)]);
     assert_eq!((app.field_ui.node, app.session.history.rev), (None, rev + 1));
 }
 
@@ -424,4 +431,25 @@ fn what_is_typed_before_a_click_is_a_step_of_its_own() {
     session.undo();
     assert_eq!(session.prj.field.rules.reserve, 0.5);
     assert!(session.prj.field.node(cab).is_some());
+}
+
+#[test]
+fn the_pane_draws_without_the_app_writes_its_clicks_and_gives_back_the_rest() {
+    let ctx = egui::Context::default();
+    let (mut session, _) = plant();
+    let plugins = plugins();
+    session.refresh(&plugins, false);
+    let (before, rev) = (project(&session), session.history.rev);
+    let mut fu = FieldUi::default();
+    let out = click(&ctx, tr("Export SVG…"), |ui| field_pane(&mut session, &plugins, &mut fu, ui));
+    assert!(out.svg.is_some_and(|svg| svg.contains("<svg")) && out.report.is_none() && out.notices.is_empty());
+    for (tab, kind) in [(Tab::Cables, ReportKind::FieldRouting), (Tab::Bonding, ReportKind::Bonding)] {
+        fu.tab = tab;
+        let out = click(&ctx, tr("Report"), |ui| field_pane(&mut session, &plugins, &mut fu, ui));
+        assert!(out.report == Some(kind.into()) && out.svg.is_none() && out.notices.is_empty());
+    }
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+    let out = click(&ctx, tr("Bonding conductor"), |ui| field_pane(&mut session, &plugins, &mut fu, ui));
+    assert!(out.notices.is_empty());
+    assert_eq!((session.prj.field.bonds.len(), session.history.rev), (2, rev + 1));
 }

@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use openecraft_core::store::ProjectStore;
 use crate::testing::*;
 use openecraft_core::model::Project;
+use openecraft_git::git_files;
 
 fn demo_session() -> Session {
     let mut s = session();
@@ -179,22 +180,6 @@ fn the_merge_driver_refuses_a_client_file_of_two_computers() {
     let err = run(&mut s, "merge_project_file", json!({ "base": base, "ours": ours, "theirs": theirs, "name": "data/clients/12.json" })).unwrap_err();
     assert!(err.contains("resolve_client_clash") && err.contains("12") && err.contains("aaaa") && err.contains("bbbb"), "{err}");
     assert_eq!(std::fs::read_to_string(&ours).unwrap(), client("aaaa"), "ours stays as it was");
-}
-
-#[test]
-fn only_the_files_the_project_reader_needs_are_read_from_git() {
-    assert_eq!(project_paths("P.oecproj"), ["P.oecproj", "project.json", "pages", "data", "library", "documents", "models"]);
-    assert_eq!(project_paths("plant.oecp"), ["plant.oecp", "pages", "data", "files"]);
-    assert!(reads_content("P.oecproj", "p.OECPROJ") && reads_content("P.oecproj", "pages/1.json"));
-    assert!(!reads_content("P.oecproj", "documents/sheet.pdf") && !reads_content("plant.oecp", "files/ab12.step"));
-}
-
-#[test]
-fn the_manifest_is_found_in_a_revision_whatever_its_case() {
-    let names = ["Plant.oecproj".to_string(), "pages".to_string()];
-    assert_eq!(entry_in(&names, "plant.oecproj"), "Plant.oecproj");
-    assert_eq!(entry_in(&names, "Plant.oecproj"), "Plant.oecproj");
-    assert_eq!(entry_in(&names, "other.oecproj"), "other.oecproj", "missing: named as asked");
 }
 
 #[test]
@@ -424,6 +409,10 @@ fn reorganize_project_keeps_a_backup_and_the_same_project() {
     let again = run(&mut s, "reorganize_project", json!({})).unwrap();
     assert_ne!(again["backup"], r["backup"]);
     assert!(run(&mut s, "reorganize_project", json!({ "path": dir.join("x.oec").display().to_string() })).is_err());
+    // The copy goes beside the folder: refused for a server confined to the folder itself.
+    s.mcp_root = manifest.parent().map(Path::to_path_buf);
+    let e = run(&mut s, "reorganize_project", json!({})).unwrap_err();
+    assert!(e.contains("OPENECRAFT_MCP_ROOT") && openecraft_api::kind_of(&e) == openecraft_api::ErrorKind::Refused, "{e}");
 }
 
 #[test]
@@ -871,4 +860,36 @@ fn a_project_folder_is_archived_with_or_without_its_history() {
     let path = dir.join("plant.oecz").display().to_string();
     assert!(kept(json!({ "path": path })));
     assert!(!kept(json!({ "path": path, "no_history": true })));
+}
+
+/// Links the folder `link` to `target` on the disk, as anybody may: a junction on Windows.
+fn link_folder(target: &std::path::Path, link: &std::path::Path) {
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(link).arg(target).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(target, link).unwrap();
+}
+
+/// #1714: the answers name the links that did not come along.
+#[test]
+fn archiving_copying_and_converting_a_project_folder_name_the_links_left_out() {
+    let dir = temp_dir("mgmt-links");
+    let mut s = demo_session();
+    let made = run(&mut s, "new_project", json!({ "name": "Plant", "path": dir.join("plant").display().to_string(), "discard": true })).unwrap();
+    let file = made["file"].as_str().unwrap().to_string();
+    let models = std::path::Path::new(&file).parent().unwrap().join("models");
+    let to = |name: &str| dir.join(name).display().to_string();
+    let archive = run(&mut s, "archive_project", json!({ "path": to("before.oecz") })).unwrap();
+    assert!(archive.get("left_out").is_none(), "nothing to tell");
+    std::fs::create_dir_all(dir.join("outside")).unwrap();
+    std::fs::write(dir.join("outside").join("key.txt"), "secret").unwrap();
+    std::fs::create_dir_all(&models).unwrap();
+    link_folder(&dir.join("outside"), &models.join("shared"));
+
+    let left_out = json!(["models/shared"]);
+    let archive = run(&mut s, "archive_project", json!({ "path": to("plant.oecz") })).unwrap();
+    assert_eq!(archive["left_out"], left_out);
+    assert_eq!(run(&mut s, "copy_project", json!({ "folder": to("open") })).unwrap()[0]["left_out"], left_out);
+    assert_eq!(run(&mut s, "copy_project", json!({ "folder": to("files"), "files": file })).unwrap()[0]["left_out"], left_out);
+    assert_eq!(run(&mut s, "convert_project", json!({ "path": file, "format": "oecz", "output": to("converted.oecz") })).unwrap()["left_out"], left_out);
 }

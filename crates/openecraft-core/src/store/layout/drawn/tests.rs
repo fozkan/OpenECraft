@@ -675,6 +675,22 @@ fn no_drawing_goes_while_a_step_of_a_fold_is_stopped() {
     assert!(shown.pages[0].unload_graphics(&of));
 }
 
+#[test]
+fn no_drawing_goes_or_is_put_on_disk_while_a_fold_is_written() {
+    let (_, _, store, loaded) = opened(&drawn_project());
+    let source = graphics_of(&store);
+    let of: Arc<dyn GraphicsSource> = source.clone();
+    let mut shown = loaded.clone();
+    shown.pages[0].graphics();
+    let mut held = drawn_project();
+    held.pages[0] = Page::clone(&shown.pages[0]);
+    source.set_folding(true);
+    assert!(!shown.pages[0].unload_graphics(&of), "its file may be written over");
+    assert_eq!(held.bind_graphics(&source.binder(&|_| false)), 0);
+    source.set_folding(false);
+    assert!(shown.pages[0].unload_graphics(&of));
+}
+
 /// The page's clock of [`a_folder_in_the_browser_reopens_from_the_cache_and_loads_a_page_shown_between_frames`].
 static BROWSER_CLOCK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_765_000_000_000);
 

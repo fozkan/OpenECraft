@@ -70,7 +70,14 @@ impl Endpoint {
                 match listener.accept() {
                     Ok((stream, _)) => {
                         let (tx, token, wake, stopped) = (tx.clone(), token.clone(), wake.clone(), stopped.clone());
-                        std::thread::spawn(move || serve(stream, port, &token, &tx, &wake, &stopped));
+                        std::thread::spawn(move || {
+                            let connection = stream.try_clone();
+                            serve(stream, port, &token, &tx, &wake, &stopped);
+                            // On Windows a program started meanwhile holds the connection too: closing it here does not end it.
+                            if let Ok(connection) = connection {
+                                let _ = connection.shutdown(std::net::Shutdown::Write);
+                            }
+                        });
                     }
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(40)),
                     Err(_) => std::thread::sleep(Duration::from_millis(200)),
@@ -339,6 +346,10 @@ fn headers_match(req: &Request, message: &Value) -> Result<(), (i64, String)> {
 }
 
 fn serve(stream: TcpStream, port: u16, token: &str, tx: &Sender<Incoming>, wake: &Wake, stopped: &AtomicBool) {
+    // Windows hands the non-blocking mode of the listener on to its connections.
+    if stream.set_nonblocking(false).is_err() {
+        return;
+    }
     let _ = stream.set_read_timeout(Some(Duration::from_secs(300)));
     let Ok(mut out) = stream.try_clone() else {
         return;

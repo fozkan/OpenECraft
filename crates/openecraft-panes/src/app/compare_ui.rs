@@ -42,6 +42,8 @@ pub struct CompareUi {
     layout: Option<Vec<(At, Vec<Item>)>>,
     /// The differences ticked, by the element: a tick follows its difference when the differences are found again.
     pub checked: BTreeSet<Item>,
+    /// The object (its kind, id and name) whose row is opened and scrolled to once it is found.
+    pub show: Option<(&'static str, Option<u64>, String)>,
     pub checkpoint_name: String,
     pub checkpoint_description: String,
 }
@@ -62,6 +64,7 @@ impl CompareUi {
     pub fn set_source(&mut self, name: String, prj: Project) {
         self.source = Some((name, Arc::new(prj)));
         self.diff_rev = 0;
+        self.show = None;
         self.checked.clear();
         self.diffs.clear();
         self.changes.clear();
@@ -219,7 +222,7 @@ pub enum Row<'a> {
 
 /// The records of one row: those of one object, of a moved one also its changed properties that follow
 /// the move (their tick has to take the page it left over too, or the object would be gone).
-fn same_object(a: &ObjectChange, b: &ObjectChange) -> bool {
+pub(crate) fn same_object(a: &ObjectChange, b: &ObjectChange) -> bool {
     (a.kind == b.kind || (a.kind, b.kind) == (Kind::Moved, Kind::Changed)) && (a.object, a.id, &a.name, a.page) == (b.object, b.id, &b.name, b.page)
 }
 
@@ -457,7 +460,8 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                         }
                         Row::Difference(d) => (d.kind, d.item.kind_title(), d.name.as_str(), None, d.kind.title()),
                     };
-                    ui.horizontal(|ui| {
+                    let found = matches!((row, &st.show), (Row::Object(records), Some((object, id, name))) if (records[0].object, records[0].id, &records[0].name) == (object, *id, name));
+                    let line = ui.horizontal(|ui| {
                         let mut on = !items.is_empty() && items.iter().all(|i| st.checked.contains(i));
                         let enabled = current && !items.is_empty();
                         if ui.add_enabled(enabled, egui::Checkbox::without_text(&mut on)).on_hover_text(take_text(kind)).changed() {
@@ -480,8 +484,12 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
                         Row::Object(records) => records.iter().filter(|c| !c.property.is_empty()).map(|c| format!("{}: {} -> {}", openecraft_i18n::translation(&c.property, openecraft_i18n::lang()).unwrap_or(&c.property), c.old, c.new)).collect(),
                         Row::Difference(d) => d.details.clone(),
                     };
+                    if found {
+                        line.response.scroll_to_me(Some(egui::Align::Center));
+                        st.show = None;
+                    }
                     if !lines.is_empty() {
-                        egui::CollapsingHeader::new(tr_fmt!("{} details", lines.len())).id_salt(("diff", i)).show(ui, |ui| {
+                        egui::CollapsingHeader::new(tr_fmt!("{} details", lines.len())).id_salt(("diff", i)).open(found.then_some(true)).show(ui, |ui| {
                             for t in &lines {
                                 ui.label(t);
                             }

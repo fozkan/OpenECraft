@@ -75,6 +75,8 @@ impl App {
         }
         let from_master = master.is_some();
         let Some(folder) = master.or_else(openecraft_ui::io::pick_folder) else { return };
+        // The folder may be that of a project open in another window.
+        self.finish_folds();
         let read = if from_master { self.read_library_master(ctx, &folder) } else { SyncDialog::read(openecraft_core::fsys::native(), &mut self.session, std::path::Path::new(&folder)) };
         match read {
             Ok(dialog) => {
@@ -88,6 +90,7 @@ impl App {
     /// The plan of a sync from the master library `master`; when the project follows it
     /// (`set_library_follow`, roadmap 3.8) its newer items are taken first, as one undo step.
     fn read_library_master(&mut self, ctx: &egui::Context, master: &str) -> Result<SyncDialog, String> {
+        self.finish_folds();
         let fs = openecraft_core::fsys::native();
         if !self.session.prj.standards.follows(openecraft_core::model::standards::GENERAL) {
             return SyncDialog::read(fs, &mut self.session, std::path::Path::new(master));

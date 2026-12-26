@@ -228,6 +228,7 @@ Enclosure	Armadio
 Enclosures	Armadi
 Engineering	Progettazione
 Enterprise integration	Integrazione aziendale
+Entire project	Progetto intero
 Equipotential bonding	Collegamento equipotenziale
 Error	Errore
 Errors	Errori
@@ -865,6 +866,7 @@ Text to find	Testo da trovare
 Texts	Testi
 The PLC plugin is switched off	Il plugin PLC è disattivato
 The change could not be made an undo step and was not made	La modifica non ha potuto diventare un passo di annullamento e non è stata fatta
+The changes are listed as files only: {}	Le modifiche sono elencate solo come file: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Le porte mostrate chiuse (altrimenti sono omesse e si vede l'interno)
 The first {} of {} rows	Le prime {} di {} righe
 The freestanding PV array {} stands outside the plot boundary	Il campo FV a terra {} è fuori dal confine del lotto
@@ -880,7 +882,9 @@ The plugin Sheets is switched off	Il plugin Fogli è disattivato
 The plugin of the lighting calculation is switched off	Il plugin del calcolo dell'illuminazione è disattivato
 The project changed: the simulation starts at rest again	Il progetto è cambiato: la simulazione riparte a riposo
 The project has no circuits fed from the mains	Il progetto non ha circuiti alimentati dalla rete
+The project is in no commit yet	Il progetto non è ancora in nessun commit
 The project name is empty	Il nome del progetto è vuoto
+The project was renamed or moved since the last commit, which has it as {}	Il progetto è stato rinominato o spostato dopo l'ultimo commit, dove si trova come {}
 The reference drawing {} has no linked file	Il disegno di riferimento {} non ha un file collegato
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Il punto di riferimento del lotto non ha latitudine e longitudine: il sole non può essere collocato
 The required values are not reached	I valori richiesti non sono raggiunti

@@ -595,6 +595,39 @@ impl Project {
         );
     }
 
+    /// Whether a tag names another cable in `after` while the cable it named is there with another tag.
+    pub(crate) fn cable_made_two(&self, after: &Project) -> bool {
+        let (was, now) = (Cables::of(&self.cables), Cables::of(&after.cables));
+        self.cables.iter().any(|c| {
+            let (old, new) = (was.id_of(&c.tag), now.id_of(&c.tag));
+            old != new && new != 0 && now.tag_of(old).is_some()
+        })
+    }
+
+    /// The pages of `after` whose switched-off content is the same and bound to other ids, each as it is with that
+    /// content bound as here, and as it is.
+    pub(crate) fn rebound_off_pages(&self, after: &Project) -> Vec<(crate::model::Page, crate::model::Page)> {
+        let was: std::collections::HashMap<u64, &crate::model::Page> = self.pages.iter().filter(|pg| !pg.switched_off.is_empty()).map(|pg| (pg.id, pg)).collect();
+        let pair = |pg: &crate::model::Page| {
+            let off = &was.get(&pg.id)?.switched_off;
+            let mut old = pg.clone();
+            old.switched_off.clone_from(off);
+            (*off == pg.switched_off && old.switched_off_ids() != pg.switched_off_ids()).then(|| (old, pg.clone()))
+        };
+        after.pages.iter().filter_map(pair).collect()
+    }
+
+    /// The fields beside the pages whose references hold other ids in `after`.
+    pub(crate) fn rebound_fields(&self, after: &Project) -> Vec<&'static str> {
+        let ids = |prj: &Project, field: &str| {
+            let ids = std::cell::RefCell::new(Vec::new());
+            let mut prj = Project { pages: Default::default(), ..prj.clone() };
+            prj.each_ref_mut(Some(field), false, |_, _, s| ids.borrow_mut().extend([s.device.0, s.cable_ref.0]), |_, _, r| ids.borrow_mut().push(r.0), |_, _, r| ids.borrow_mut().push(r.0));
+            ids.into_inner()
+        };
+        REF_FIELDS.into_iter().filter(|field| *field != "pages" && ids(self, field) != ids(after, field)).collect()
+    }
+
     /// After a set of ops, patches or fields came back (undo, redo, a change set): the row of a
     /// device or cable decides the text of the holders bound to it, then every holder is bound by
     /// its text.
@@ -1051,6 +1084,19 @@ fn page_refs(
     }
     for c in pg.cable_defs.iter_mut().filter(|c| !c.cable.is_empty() || c.cable_ref.id().is_some()) {
         cable(cables, &mut c.cable, &mut c.cable_ref);
+    }
+}
+
+impl crate::model::Page {
+    /// The ids what is switched off on the page is bound to, in the order of the walk of [`Project::bind_devices`].
+    fn switched_off_ids(&self) -> Vec<u64> {
+        let ids = std::cell::RefCell::new(Vec::new());
+        for off in &self.switched_off {
+            let mut sym = |_: &crate::model::name_table::NameTable, _: &Cables, s: &mut crate::model::SymbolInst| ids.borrow_mut().extend([s.device.0, s.cable_ref.0]);
+            let mut cable = |_: &Cables, _: &mut String, r: &mut crate::model::device_ref::CableRef| ids.borrow_mut().push(r.0);
+            item_refs(&mut off.item.clone(), &Default::default(), &Cables::of(&[]), &mut sym, &mut cable);
+        }
+        ids.into_inner()
     }
 }
 

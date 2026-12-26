@@ -21,7 +21,7 @@ use openecraft_core::model::{Page, PageKind};
 
 fn opened() -> Remote {
     let mut r = Remote { user: "anna".into(), ..Default::default() };
-    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), rights: Vec::new() };
+    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, first_id: 100, snapshot: Snapshot::default(), ..Default::default() };
     r.shared = Some(Shared::open("plant", opened).0);
     r
 }
@@ -90,6 +90,40 @@ fn rights_decide_what_may_be_changed() {
     r.poll(&ctx);
     assert_eq!(r.rights, [ProjectRight::View, ProjectRight::ManageAccess]);
     assert_eq!(r.access, Some(access));
+}
+
+/// The limits to working sections come with the opened project; what they keep is made once per state of the server.
+#[test]
+fn what_the_rights_keep_follows_the_state_of_the_server() {
+    use openecraft_core::collab::{Policy, SectionRights, Subject};
+    use openecraft_core::forms::ViewDef;
+    let rights = [ProjectRight::EditPages, ProjectRight::EditProject];
+    let access = Policy::<ProjectRight>::default().access(&Default::default(), &[Grant::new(Subject::User("anna".into()), "editor", "plant/A")]);
+    let mut project = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)].into(), ..Default::default() };
+    project.forms.view_defs.push(ViewDef { name: "A".into(), filter: "page.name = \"1\"".into(), working_section: true, ..Default::default() });
+    let mut r = opened();
+    assert!(r.read_only().is_none());
+    let opened = |session: &str, sections| Opened {
+        session: Session { user: "anna".into(), session: session.into() },
+        snapshot: Snapshot { revision: 1, project: project.clone(), ..Default::default() },
+        rights: rights.into(),
+        sections,
+        ..Default::default()
+    };
+    let sections = SectionRights::of(&access, "plant");
+    let mut session = crate::session::Session::new(project.clone(), None);
+    r.take_reopened(&mut session, opened("s2", sections), String::new());
+    let shut = |r: &Remote| [1, 2].map(|id| r.read_only().unwrap().page(id).is_some());
+    assert_eq!(shut(&r), [false, true]);
+    assert!(Arc::ptr_eq(&r.read_only().unwrap(), &r.read_only().unwrap()));
+    // The section moved on the server.
+    let mut moved = project.clone();
+    moved.forms.view_defs[0].filter = "page.name = \"2\"".into();
+    r.take_snapshot(&mut session, Snapshot { revision: 2, project: moved, ..Default::default() }, None, String::new());
+    assert_eq!(shut(&r), [true, false]);
+    // An older server, or no limit any more.
+    r.take_reopened(&mut session, opened("s3", None), String::new());
+    assert!(r.read_only().is_none());
 }
 
 #[test]
@@ -189,6 +223,7 @@ struct Server {
     stored: Vec<Project>,
     locks: Vec<openecraft_core::collab::Lock>,
     next_session: u64,
+    saves: Vec<openecraft_core::collab::Saved>,
 }
 
 impl Server {
@@ -200,7 +235,7 @@ impl Server {
         prj.pages.push(Page::new(2, "2", "Motors", PageKind::Schematic));
         prj.next_id = 10;
         prj.normalize();
-        Server { revision: 1, stored: vec![prj], locks: Vec::new(), next_session: 0 }
+        Server { revision: 1, stored: vec![prj], locks: Vec::new(), next_session: 0, saves: Vec::new() }
     }
 
     fn project(&self) -> &Project {
@@ -208,7 +243,7 @@ impl Server {
     }
 
     fn snapshot(&self) -> Snapshot {
-        Snapshot { revision: self.revision, project: self.project().clone(), locks: self.locks.clone(), ignored: Vec::new() }
+        Snapshot { revision: self.revision, project: self.project().clone(), locks: self.locks.clone(), ignored: Vec::new(), saves: self.saves.clone() }
     }
 
     fn open(&mut self, user: &str) -> (Remote, crate::session::Session) {
@@ -217,7 +252,7 @@ impl Server {
             session: Session { user: user.into(), session: format!("s{}", self.next_session) },
             first_id: self.next_session * openecraft_core::collab::ID_BLOCK,
             snapshot: self.snapshot(),
-            rights: Vec::new(),
+            ..Default::default()
         };
         let mut r = Remote { url: "http://srv:8091".into(), user: user.into(), ..Remote::default() };
         let (shared, prj) = Shared::open("plant", opened);
@@ -261,8 +296,10 @@ impl Server {
             self.locks.push(openecraft_core::collab::Lock { target: *t, user: sh.session.user.clone(), session: sh.session.session.clone() });
         }
         let merged = merge(self.project(), prj, &Owned::of(&self.locks, &sh.session.session));
-        self.stored.push(merged);
         self.revision += 1;
+        let targets = changes(self.project(), &merged).into_iter().collect();
+        self.saves.push(openecraft_core::collab::Saved { revision: self.revision, user: sh.session.user.clone(), at: 1_796_256_000, targets });
+        self.stored.push(merged);
         self.locks.retain(|l| !(l.session == sh.session.session && release.contains(&l.target)));
         Ok(Snapshot { ignored: plan.ignored, ..self.snapshot() })
     }
@@ -779,6 +816,7 @@ impl Server {
             first_id: self.next_session * openecraft_core::collab::ID_BLOCK,
             snapshot: self.snapshot(),
             rights,
+            ..Default::default()
         }
     }
 }
@@ -1339,4 +1377,225 @@ fn the_rights_of_a_shared_project_limit_the_editor() {
     r.rights = vec![ProjectRight::View, ProjectRight::EditPages];
     let rights = r.project_rights();
     assert!(rights.may(ProjectRight::EditPages) && !rights.may(ProjectRight::EditProject), "the server's rights win over the role");
+}
+
+/// Ben changes the description and the name of page 1 in one step and saves it, releasing the page.
+fn saved_step() -> (Server, Remote, crate::session::Session) {
+    let mut server = Server::new();
+    let (mut ben, mut b) = server.open("ben");
+    {
+        let mut prj = b.prj.test_edit();
+        let page = prj.pages.iter_mut().find(|p| p.id == 1).unwrap();
+        page.description = "Ben".into();
+        page.name = "B".into();
+    }
+    assert!(b.commit(true));
+    save(&mut server, &mut ben, &mut b, &[Target::Page(1)]);
+    assert!(!b.dirty() && b.can_undo(), "the step on the released page stays");
+    (server, ben, b)
+}
+
+#[test]
+fn an_undo_over_a_save_of_another_user_is_refused_after_the_sync_and_names_them() {
+    let (mut server, mut ben, mut b) = saved_step();
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 0, "Anna");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    assert_eq!(b.prj.pages[0].description, "Anna");
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("anna (2026-12-03 00:00 UTC)") && refused.contains("Undo the rest"), "{refused}");
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[0].name.as_str()), ("Anna", "B"), "nothing is taken back");
+    // A later sync that brings nothing of it leaves the refusal.
+    edit(&mut a, 1, "Anna 2");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(2)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.undo();
+    assert_eq!(std::mem::take(&mut b.refused).len(), 1);
+    assert!(b.can_undo_rest());
+    b.undo_rest();
+    assert!(b.refused.is_empty());
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[0].name.as_str()), ("Anna", "1"));
+    assert_eq!(b.prj.pages[1].description, "Anna 2");
+    b.redo();
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[0].name.as_str()), ("Anna", "B"));
+}
+
+#[test]
+fn an_undo_beside_the_save_of_another_user_and_over_own_later_steps_goes_on() {
+    let (mut server, mut ben, mut b) = saved_step();
+    // An own later step on the same property, then Anna's on another page.
+    edit(&mut b, 0, "Ben again");
+    save(&mut server, &mut ben, &mut b, &[Target::Page(1)]);
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 1, "Anna 2");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(2)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.undo();
+    b.undo();
+    assert!(b.refused.is_empty(), "{:?}", b.refused);
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[0].name.as_str(), b.prj.pages[1].description.as_str()), ("Supply", "1", "Anna 2"));
+}
+
+#[test]
+fn a_step_another_user_overwrote_whole_is_told_once_and_the_steps_before_it_can_be_undone() {
+    let mut server = Server::new();
+    let (mut ben, mut b) = server.open("ben");
+    edit(&mut b, 1, "Ben 2");
+    edit(&mut b, 0, "Ben");
+    save(&mut server, &mut ben, &mut b, &[Target::Page(1), Target::Page(2)]);
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 0, "Anna");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.undo();
+    let refused = std::mem::take(&mut b.refused);
+    assert!(refused.len() == 1 && refused[0].contains("anna") && !refused[0].contains("Undo the rest"), "{refused:?}");
+    b.undo();
+    assert!(b.refused.is_empty());
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[1].description.as_str()), ("Anna", "Motors"));
+}
+
+#[test]
+fn a_redo_over_a_save_of_another_user_is_refused_after_the_sync() {
+    let (mut server, mut ben, mut b) = saved_step();
+    b.undo();
+    save(&mut server, &mut ben, &mut b, &[Target::Page(1)]);
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 0, "Anna");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.redo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("Not redone: anna"), "{refused}");
+    assert_eq!(b.prj.pages[0].description, "Anna");
+}
+
+#[test]
+fn a_page_another_user_deleted_does_not_come_back_by_an_undo() {
+    let (mut server, mut ben, mut b) = saved_step();
+    let (mut anna, mut a) = server.open("anna");
+    a.prj.test_edit().pages.remove(0);
+    assert!(a.commit(true));
+    save(&mut server, &mut anna, &mut a, &[Target::Project]);
+    assert_eq!(server.project().pages.len(), 1);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("anna"), "{refused}");
+    assert_eq!(b.prj.pages.len(), 1);
+}
+
+#[test]
+fn an_edit_the_server_refused_is_no_change_of_others() {
+    let (_, mut ben, mut b) = partial_save();
+    // Page 1 went back to Anna's version: told at its undo. Page 2 stays Ben's.
+    b.undo();
+    assert!(b.refused.is_empty(), "{:?}", b.refused);
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("anna"), "{refused}");
+    // An edit set back because its lock is refused is told nowhere.
+    edit(&mut b, 1, "Ben 3");
+    ben.revert(&mut b, &[Target::Page(2)], KeptReason::NoLock, "now".into());
+    assert!(!b.can_undo());
+}
+
+#[test]
+fn a_session_opened_again_after_a_server_restart_names_who_changed_a_step_meanwhile() {
+    let (mut server, mut ben, mut b) = saved_step();
+    server.restart();
+    ben.link = Link::Ended;
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 0, "Anna");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1)]);
+    let opened = server.reopen(&ben, Vec::new());
+    ben.take_reopened(&mut b, opened, "now".into());
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("anna"), "{refused}");
+    b.undo_rest();
+    assert_eq!((b.prj.pages[0].description.as_str(), b.prj.pages[0].name.as_str()), ("Anna", "1"));
+}
+
+#[test]
+fn an_older_server_that_tells_no_saves_leaves_the_other_user_unnamed() {
+    let (mut server, mut ben, mut b) = saved_step();
+    let (mut anna, mut a) = server.open("anna");
+    edit(&mut a, 0, "Anna");
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1)]);
+    server.saves.clear();
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("another program or user"), "{refused}");
+}
+
+/// Ben's session with a custom property set on the symbol of page 1, his lock held, after Anna set it on the symbol
+/// `theirs` and saved.
+fn property_of_others(theirs: u64, delete: bool) -> (Remote, crate::session::Session) {
+    use openecraft_core::properties::{self, DataType, Object, ObjectClass, PropDef};
+    let mut server = Server::new();
+    let prj = &mut server.stored[0];
+    for (i, page) in prj.pages.iter_mut().enumerate() {
+        page.symbols.push(openecraft_core::model::SymbolInst { id: 5 + i as u64, sym: "coil".into(), tag: format!("-K{i}"), ..Default::default() });
+    }
+    prj.normalize();
+    properties::define(prj, PropDef { key: "user.note".into(), name: "Note".into(), class: ObjectClass::Function, ty: DataType::Text, ..Default::default() }).unwrap();
+    if delete {
+        properties::set(prj, &Object::Function(5), "user.note", "old").unwrap();
+    }
+    let (mut ben, mut b) = server.open("ben");
+    let status = server.lock(&ben, &[Target::Page(1)]).unwrap();
+    ben.take_status(status, &[Target::Page(1)]);
+    if delete {
+        let mut prj = b.prj.test_edit();
+        prj.pages[0].symbols.clear();
+        prj.property_rows.remove_where(|o| o == 5);
+    } else {
+        properties::set(&mut b.prj.test_edit(), &Object::Function(5), "user.note", "Ben").unwrap();
+    }
+    assert!(b.commit(true));
+    if theirs == 5 {
+        save(&mut server, &mut ben, &mut b, &[Target::Page(1)]);
+    }
+    let (mut anna, mut a) = server.open("anna");
+    properties::set(&mut a.prj.test_edit(), &Object::Function(theirs), "user.note", "Anna").unwrap();
+    assert!(a.commit(true));
+    save(&mut server, &mut anna, &mut a, &[Target::Page(1), Target::Page(2)]);
+    // Another page saved since by somebody else.
+    let (mut tom, mut t) = server.open("tom");
+    edit(&mut t, 1, "Tom");
+    save(&mut server, &mut tom, &mut t, &[Target::Page(2)]);
+    ben.take_snapshot(&mut b, server.snapshot(), None, "now".into());
+    (ben, b)
+}
+
+/// The value of the custom property of a symbol.
+fn note_of(s: &crate::session::Session, symbol: u64) -> Option<String> {
+    s.prj.property_rows.of_object(symbol).next().map(|(_, _, v)| v.to_text())
+}
+
+#[test]
+fn a_property_another_user_set_on_an_object_of_another_page_refuses_no_undo() {
+    let (_ben, mut b) = property_of_others(6, false);
+    assert_eq!((note_of(&b, 5).as_deref(), note_of(&b, 6).as_deref()), (Some("Ben"), Some("Anna")));
+    b.undo();
+    assert!(b.refused.is_empty(), "{:?}", b.refused);
+    assert_eq!((note_of(&b, 5), note_of(&b, 6).as_deref()), (None, Some("Anna")));
+    // The undo of a deleted symbol brings its values back.
+    let (_ben, mut b) = property_of_others(6, true);
+    b.undo();
+    assert!(b.refused.is_empty(), "{:?}", b.refused);
+    assert_eq!((b.prj.pages[0].symbols.len(), note_of(&b, 5).as_deref(), note_of(&b, 6).as_deref()), (1, Some("old"), Some("Anna")));
+}
+
+#[test]
+fn a_property_another_user_set_on_the_same_object_refuses_the_undo_and_names_only_them() {
+    let (_ben, mut b) = property_of_others(5, false);
+    b.undo();
+    let refused = std::mem::take(&mut b.refused).join("\n");
+    assert!(refused.contains("anna") && !refused.contains("tom"), "{refused}");
+    assert_eq!(note_of(&b, 5).as_deref(), Some("Anna"));
 }

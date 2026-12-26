@@ -537,3 +537,36 @@ fn a_named_pipe_on_the_disk_is_told_from_a_file() {
     assert_eq!(read_short(&Native, &file, 64).unwrap(), b"{}");
     _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_link_leads_out_only_to_something_there_outside_the_folder() {
+    let fs = MemoryFs::new();
+    let dir = Path::new("/mem/out/plant");
+    fs.create_dir_all(&dir.join("pages")).unwrap();
+    for file in ["/mem/out/plant/a.json", "/mem/out/other.json", "/mem/out/plant.json"] {
+        fs.write(Path::new(file), b"{}").unwrap();
+    }
+    let cases = [("/mem/out/plant/a.json", false), ("/mem/out/other.json", true), ("/mem/out/plant.json", true), ("/mem/gone.json", false), ("/mem/out/plant/pages/link.json", false)];
+    let link = dir.join("pages/link.json");
+    for (target, out) in cases {
+        fs.link(&link, Path::new(target)).unwrap();
+        assert_eq!(leads_out(&fs, dir, &link), out, "{target}");
+        fs.remove_file(&link).unwrap();
+    }
+
+    // On the disk, where the folder may lie behind a link.
+    let base = disk_folder("leads-out");
+    let plant = base.join("plant");
+    Native.create_dir_all(&plant).unwrap();
+    for file in [plant.join("a.json"), base.join("b.json")] {
+        Native.write(&file, b"{}").unwrap();
+    }
+    // The current folder (of the crate) as the parent of a relative name.
+    assert!(!leads_out(&Native, Path::new(""), Path::new("Cargo.toml")) && leads_out(&Native, Path::new(""), Path::new("../../Cargo.toml")));
+    if disk_link(Path::new("a.json"), &plant.join("in.json")) && disk_link(Path::new("../b.json"), &plant.join("out.json")) {
+        assert!(!leads_out(&Native, &plant, &plant.join("in.json")) && leads_out(&Native, &plant, &plant.join("out.json")));
+    } else {
+        eprintln!("no right to make links here: the links on the disk are skipped");
+    }
+    let _ = std::fs::remove_dir_all(&base);
+}

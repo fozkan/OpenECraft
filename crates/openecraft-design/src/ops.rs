@@ -22,11 +22,29 @@ pub struct PlaceCtx {
     pub plc_article: Option<String>,
     pub last_plug: Option<String>,
     /// The tag was given (a tag typed for the insert, the command's `tag`): it wins over the
-    /// search direction.
+    /// search direction, and [`new_symbol`] marks no tag as given automatically.
     pub tag_given: bool,
 }
 
 impl PlaceCtx {
+    /// The context of a function of `def` placed with the tag `tag` given: it decides the device the function
+    /// belongs to, like the last placed main function in the editor.
+    pub fn of_tag(def: &SymbolDef, tag: &str) -> PlaceCtx {
+        let mut ctx = PlaceCtx { tag_given: true, ..Default::default() };
+        match def.func {
+            Func::Aux(_) | Func::Overview | Func::Connection => {
+                ctx.last_main.insert(def.letter.into(), tag.into());
+            }
+            Func::Terminal => ctx.last_strip = Some(tag.into()),
+            Func::Plug(_) => ctx.last_plug = Some(tag.into()),
+            Func::Plc => {
+                ctx.last_plc.insert(def.key.into(), tag.into());
+            }
+            _ => {}
+        }
+        ctx
+    }
+
     pub fn remember(&mut self, prj: &Project, s: &SymbolInst) {
         let Some(def) = prj.symbol(&s.sym) else { return };
         if s.tag.is_empty() {
@@ -303,8 +321,10 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
 /// Creates a symbol instance for a page with sensible defaults (tag in the structure
 /// in effect at `pos`, numbering, ...). A new device gets its tag from the counters
 /// (`Project::allocate_device_tag`): by the project's tag format, which may name the
-/// page, column and row of `pos`.
+/// page, column and row of `pos`. With [`PlaceCtx::tag_given`] the caller sets the tag, and
+/// the one from the counters keeps no mark of an automatic tag: it can be the one typed.
 pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> SymbolInst {
+    let marks = prj.numbering.given.len();
     let structure = crate::structure::scope(&prj.pages[page], pos).structure();
     let letter = crate::letter_codes::letter(prj, def);
     let letter = letter.as_str();
@@ -371,6 +391,9 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             }
         }
         Func::Potential | Func::Interruption | Func::Junction | Func::Graphic => {}
+    }
+    if ctx.tag_given {
+        prj.numbering.given.truncate(marks);
     }
     crate::properties::apply_default_scheme(prj, &mut s);
     s
@@ -1198,6 +1221,7 @@ pub fn copy(page: &Page, sel: &BTreeSet<u64>) -> Clip {
         images: if drawn { page.graphics().images().iter().filter(|s| sel.contains(&s.id)).cloned().collect() } else { Vec::new() },
         conn_defs: page.conn_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         cable_defs: page.cable_defs.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
+        layers: Vec::new(),
         symbol_cache: Default::default(),
         junctions: page.junctions.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
         structure_boxes: page.structure_boxes.iter().filter(|s| sel.contains(&s.id)).cloned().collect(),
@@ -1658,6 +1682,11 @@ fn link_pasted(prj: &mut Project, page_i: usize, new_ids: &[(u64, u64)], pasted:
 /// Pastes the wires, texts, graphics and connection and cable definitions of the clip,
 /// moved by `d`, with the cable tags they got.
 fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cable_tags: &HashMap<String, String>, new_ids: &mut Vec<(u64, u64)>) {
+    for l in &clip.layers {
+        if !prj.layers.iter().any(|o| o.name == l.name) {
+            prj.layers.push(l.clone());
+        }
+    }
     for w in &clip.wires {
         let mut w = w.clone();
         let old = w.id;
@@ -2045,7 +2074,8 @@ fn ordinary_device_identity(prj:&Project,tag:&str)->bool {
     prj.switched_off().flat_map(|item|item.symbols()).any(ordinary)
 }
 
-fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
+/// The cable whose tag `tag` is, when no device has it too: the row of the names with that tag is the cable's then.
+pub fn sole_cable_id(prj:&Project,tag:&str)->Option<u64> {
     prj.cable(tag).filter(|_|!ordinary_device_identity(prj,tag)).map(|cable|cable.id)
 }
 

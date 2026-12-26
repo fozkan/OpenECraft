@@ -40,8 +40,9 @@
 //! The lines of a segment that goes are kept in the history first ([`crate::store::journal_history`]).
 
 use crate::engine::journal::{self as lines, Line, LineError};
-use crate::engine::Txn;
+use crate::engine::{ClientId, Txn};
 use crate::fsys::{self, FileSystem, Fs};
+use crate::storage;
 use crate::uuid;
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -313,15 +314,23 @@ fn is_segment(fs: &dyn FileSystem, entry: &fsys::Entry) -> bool {
     !entry.stat.is_dir && !special && Path::new(&entry.name).extension().is_some_and(|x| x == SEGMENT_EXT)
 }
 
-/// The segment files of the journal by name, each with its bytes or the error of reading it.
+/// The segment files of the journal by name, each with its bytes or the error of reading it. A link
+/// that leads out of the project folder is such an error: the lines go into the project.
 fn segment_files(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Vec<(String, io::Result<Vec<u8>>)>> {
+    storage::refuse_links(fs, project_dir, [DIR]).map_err(io::Error::other)?;
     let entries = match fs.list(&project_dir.join(DIR)) {
         Ok(entries) => entries,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(e),
     };
     let segments = entries.into_iter().filter(|e| is_segment(fs, e));
-    Ok(segments.map(|e| (e.name, fs.read(&e.path))).collect())
+    let read = |e: &fsys::Entry| {
+        if e.stat.is_link {
+            storage::refuse_link(fs, project_dir, &e.path).map_err(io::Error::other)?;
+        }
+        fs.read(&e.path)
+    };
+    Ok(segments.map(|e| (read(&e), e.name)).map(|(bytes, name)| (name, bytes)).collect())
 }
 
 /// The order of segment names: client, day, session and part, client and part as numbers;
@@ -366,14 +375,15 @@ pub fn seq_json(seq: u64) -> Vec<u8> {
 /// are `seq` or lower), once the fold that holds them is on the disk with its number
 /// ([`SEQ_FILE`]); their lines go to the history first ([`super::journal_history::keep`]). The
 /// segments of other sessions stay. Returns how many went; a segment that cannot be read or
-/// removed stays, and all stay when the history cannot be written.
+/// removed stays, and all stay when the history cannot be written. So does one without a whole
+/// line: the writer may be making it for a transaction of this moment.
 pub fn drop_folded(fs: &dyn FileSystem, project_dir: &Path, client: u16, session: &str, seq: u64) -> usize {
     let Ok(files) = segment_files(fs, project_dir) else { return 0 };
     let ours = |name: &str| {
         let (other, number, _, named, _, _) = segment_key(name);
         !other && number == client && named == session
     };
-    let folded: Vec<(String, Vec<u8>)> = files.into_iter().filter(|(name, _)| ours(name)).filter_map(|(name, bytes)| Some((name, bytes.ok()?))).filter(|(_, b)| lines::max_seq(b) <= seq).collect();
+    let folded: Vec<(String, Vec<u8>)> = files.into_iter().filter(|(name, _)| ours(name)).filter_map(|(name, bytes)| Some((name, bytes.ok()?))).filter(|(_, b)| (1..=seq).contains(&lines::max_seq(b))).collect();
     remove_kept(fs, project_dir, &folded)
 }
 
@@ -895,6 +905,12 @@ impl Journal {
         self.author = author.to_string();
     }
 
+    /// `txn`, just recorded, as the guests are told of it: with who made it and when, as its line names them.
+    pub fn told(&self, txn: Txn) -> Txn {
+        let time_ms = if txn.time_ms == 0 { (self.clock)() } else { txn.time_ms };
+        Txn { client: ClientId(u64::from(self.client)), author: self.author.clone(), time_ms, ..txn }
+    }
+
     /// Hands `txn` to the writer as the next line and returns its sequence number. With a
     /// thread ([`Journal::open`], [`Journal::start`]) it never waits for the disk; an inline
     /// journal writes and flushes the line before it returns. A transaction without a time
@@ -971,6 +987,24 @@ impl Journal {
         self.error().map_or(Ok(()), Err)
     }
 
+    /// Asks for [`Journal::flush`] of the lines recorded so far without waiting for it: what is
+    /// given waits, on any thread ([`Flushing::wait`]). An inline journal has flushed them already.
+    pub fn flush_beside(&mut self) -> Flushing {
+        let (ack, done) = mpsc::channel();
+        match &mut self.mode {
+            Mode::Thread { tx, .. } => {
+                if tx.send(Msg::Flush(ack)).is_err() {
+                    self.stopped();
+                }
+            }
+            Mode::Inline(w) => {
+                w.settle();
+                _ = ack.send(());
+            }
+        }
+        Flushing { done, status: Arc::clone(&self.status) }
+    }
+
     /// Asks the writer to write the waiting lines and flush again now, without waiting for it.
     pub fn retry(&mut self) {
         match &mut self.mode {
@@ -1040,6 +1074,19 @@ impl Journal {
 
     pub fn client(&self) -> u16 {
         self.client
+    }
+}
+
+/// A flush asked for by [`Journal::flush_beside`].
+pub struct Flushing {
+    done: Receiver<()>,
+    status: Arc<Mutex<Status>>,
+}
+
+impl Flushing {
+    /// Waits for the flush; whether the lines recorded before it are all on the disk.
+    pub fn wait(self) -> bool {
+        self.done.recv().is_ok() && self.status.lock().is_ok_and(|s| s.error.is_none())
     }
 }
 

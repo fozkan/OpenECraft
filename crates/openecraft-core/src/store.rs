@@ -31,7 +31,9 @@ pub mod library_watch;
 pub mod parts_folder;
 pub mod parts_index;
 pub mod parts_zip;
+pub mod repair;
 pub mod replay;
+pub mod results;
 pub mod share;
 
 pub use crate::storage::folder::{Saved, Tracked};

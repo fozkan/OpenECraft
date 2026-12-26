@@ -161,7 +161,8 @@ impl LibraryItemsUi {
             self.job = None;
             self.listing = Some(done.unwrap_or_else(|e| Listing { error: Some(e), ..Listing::default() }));
         }
-        if self.job.is_some() || self.made.as_ref() == Some(&state) {
+        // The history of a fold being written is read once it is over.
+        if self.job.is_some() || self.made.as_ref() == Some(&state) || session.is_folding() {
             return;
         }
         let wait = self.begun + EVERY - now;

@@ -104,7 +104,10 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `library/` files, and an entire copy its `history/` too. The copy of an archive is
   dated today and keeps the original's PDF; its comment says that it is a copy (of which
   scope, of the archive of which day) followed by the original comment. Nothing is
-  written over.
+  written over. A link (a symbolic link, a junction on Windows) in `models/`, `library/`
+  or `history/` is taken only when it leads to a file the copy takes from these folders
+  anyway: a link to a folder, out of the project folder or to nothing is left out, and
+  the answer names it in `left_out`. The same holds for an archive.
 - **Names of files made from a project name**: the name of a project (`new_project`,
   `set_project_info`) may hold any character. A file or folder named after a project
   (Save as, exports, the vault, new project folders and copies) gets `_` in place of the
@@ -295,7 +298,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   branch of an earlier version left in two places with different content: a labeling
   scheme in `project.json`, a rule set in `data/electrical.json`, a report form or a report definition in
   `data/forms.json`, beside its file in `library/general/<kind>/`. The message names both
-  files; remove the copy in the record or make it match the file, then commit. When files changed since this
+  files; remove the copy in the record or make it match the file, then commit. Nor is a project
+  opened or saved when one of its files (the `.oecproj` file, `project.json`, a file in
+  `pages`, `data` or `library`) or one of these folders is a link (a symbolic link, a
+  junction on Windows) that leads out of the project folder: what lies there would get
+  into the archives, copies and exports. The message names the link; put the file or
+  folder itself in its place. To keep a project on another drive, move its whole folder
+  there and link that. A link to a file in the project folder is followed. The same holds
+  for a split project (`.oecp`) and for the source of `sync_library`. When files changed since this
   app last wrote the folder (a merge, a pull), the answer of `open_project`, of
   `save_project` that read them in and of a command run with `--project` lists them
   (`changed_files`) and holds the data check of `check_project_data` (`data_check`: ids,
@@ -306,6 +316,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   another version (an upgrade or a step back) or the first version with backups changes
   the project is kept for seven days. A folder larger than 1 GB gets no backup. It opens
   like any archive (`open_project`). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. The editor keeps it beside its window, so that neither the open nor a change waits for it: after the changes written to the folder at most once a minute and when it closes, always the project as the files hold it, never a change not written yet; it also reads a folder beside its window. The first open after a git checkout or pull, or after changes the editor did not keep, reads only the files changed since (all files but the pages when one of the other files changed) and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup.
+- **Repair a project folder:** `repair_project --path plant` shows how a folder that does not
+  open can be repaired: each file that is damaged, missing or holds both sides of a merge
+  conflict of git is taken from `backup.oecz`, with the changes `history/` holds from after
+  the backup made again (`source`: `backup`, `history` or `lost`). `as_saved` tells whether
+  the repaired file is the one OpenECraft wrote last (`false`: later changes are missing;
+  `null`: not known), and `notes` names what could not be recovered. `--apply` copies the
+  damaged files beside the folder (`<folder>.damaged-<date>.bak`) and writes the repaired
+  ones; every other file stays as it is, also when it is newer than the backup. Only the
+  drawing of a lost page moves to the copies, and the index no longer names that page. Without a
+  backup, with a damaged one or with one of another project the command refuses.
 - **History of a project folder:** `project_history` lists the operations kept in
   `history/` in the order they were made, each change with its time (UTC), client,
   session, front end, author, command and operations (a small operation whole, a
@@ -318,7 +338,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   names the segments that are missing, were changed after another followed them or
   cannot be read, and `check` warns of them. The editor's MCP endpoint offers it too.
   An archive (`archive_project`) carries `history/`; `--no_history` leaves it out, for
-  example for a customer. `clean_history --before 2026-12-03` lists the operations of the days
+  example for a customer. Links left out of it are named in `left_out`, as for a copy. `clean_history --before 2026-12-03` lists the operations of the days
   before that one, and `--dry_run false` removes them: they can no longer be queried or
   undone, `check` still accepts the history, and `project_history` names the day in
   `cleaned_before`. The revisions of the library items stay. A history that `check` warns of
@@ -372,6 +392,26 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ```
 
   `openecraft-cli setup_git` (in the project folder, or `--path <folder>`) sets both, and `core.longpaths`, for you.
+  It also registers a git hook, `post-merge`, which lists after every merge what both sides touched (`check_merged`, see
+  below). A hook `post-merge` that is there already is kept, and with `core.hooksPath` set to a folder outside `.git`
+  nothing is written there: `hook` in the answer then has the line to add to that hook.
+
+  **Pull requests on GitHub:** `openecraft-cli setup_git --workflow` in the project folder also writes
+  `.github/workflows/openecraft.yml` into the repository; commit it. On every pull request it
+  checks the merged files (`check_files`: a damaged or half-merged file fails it) and the
+  project (`check --fail_on error`), and draws the pages that look different. The summary of the
+  run and one comment on the pull request list these pages and link to their pictures, one page
+  for the browser kept with the run as long as its artifacts are. The comment names the commit it shows: a run
+  that fails before the pages are drawn (a damaged file) leaves the comment of the run before. A pull request from a fork or of Dependabot, whose token only
+  reads, gets the summary without the comment. GitHub starts no run while the pull request conflicts
+  with its base. The workflow downloads the release of OpenECraft that wrote it (`VERSION` in
+  the file; raise it when you edit the project with a newer one, and set one that exists when a program built from the source wrote the file). It checks one project
+  (`PROJECT`): for a second one in the repository copy the file under another file name and `name`. A
+  workflow already there is never replaced.
+  The pages come from `openecraft-cli --project P.oecproj changed_pages --since origin/main`, which
+  compares every page as drawn, so a changed device or title block counts too, and
+  the file embedded in a document page. A page that cannot be drawn is listed with the reason in place of its picture;
+  `--output <folder>` writes `pages.html` with the pictures and `changes.md` with the list.
 
   Where both sides changed the same value, the file keeps the value of the current
   branch, the command names the places and git marks the file as conflicted: open the
@@ -410,6 +450,46 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   names the two computers instead of resolving; other clones of the project on this
   computer take a number of their own when they are opened next (one number per open
   session is left to a later pull request of 3.28).
+- **Check before a merge**: `openecraft-cli merge_check --path plant --theirs origin/main` (also over MCP; default:
+  the upstream branch) lists what the files in the folder, or the revision of `--ours`, and the other revision both
+  touched since their merge base: properties and objects edited on both sides, objects one side deleted and the other
+  changed, clashes of client numbers and different file formats, and tags, wire numbers and page numbers that the merge
+  brings onto different objects, which the merge driver does not see. Each finding has its file, its place, the name of the object and
+  a text; `conflict` says that the merge driver fails there. A tag counts as given automatically when the history of the
+  project folder (`history/`) says so since the merge base, otherwise as typed. The command only reads: the folder, the
+  index of git and the branches stay as they are. While a merge is under way in the folder, or after a save of the
+  project that was stopped, it needs `--ours`. A file that cannot be read on one side is listed as `refused`, and no
+  numbers are compared then (`numbers_compared`).
+- **Check after a merge**: `openecraft-cli check_merged` (`--path`: a project folder or a folder with several; also over
+  MCP) lists the same as text for the merge that is the last commit, between its parents, or for a squash merge not
+  committed yet; it prints nothing when the last commit is no merge. The hook of `setup_git` runs it, also after a
+  fast-forward (`git pull`) to a merge made elsewhere, and the editor runs it when it opens a project folder or split
+  project and shows the list as a message in the status bar until the next commit (it needs `openecraft-cli`
+  beside it, as the installers put it). git runs no hook for the commit that ends a merge with conflicts, nor after a
+  rebase: run the command yourself after the first, or open the project. For the editor git fetches nothing: in a
+  partial clone it says that the project could not be checked when objects are missing, and the command fetches them.
+  When both sides of a merge commit gave a tag or wire number automatically, the last line names `merge_renumber` (below).
+- **Give automatic values again after a merge**: `openecraft-cli merge_renumber --project plant/plant.oecproj` (also over
+  MCP) finds the tags and wire numbers that both sides of the last git merge gave to different objects, and gives those of
+  the incoming side that were given automatically the next free value: `-K5` of both branches becomes `-K5` and `-K6`.
+  `--dry_run true` lists the new values first; the change is one undo step. `changed` holds the new values, `left` what
+  stays, with the `reason`: values typed on the incoming side, page numbers (nothing says whether one was given
+  automatically), and what is released or protected. `--merge` names another merge commit than the last one of the branch that changed the project.
+  What names such an object by its text goes with it where the incoming side wrote it: the symbols of a cable, the source
+  and target of a cable, the owner and the drive of a device. After merges in both directions `note` says that the sides
+  have several merge bases and which one was used.
+  Run it before other changes are saved to the merged project: two devices with one tag are read as one, and after a
+  save nothing tells them apart any more. An MCP server that has the project open opens it again after the merge first.
+- **State of the repository**: `openecraft-cli git_status --path plant` (also over MCP) shows the branch, how many commits
+  it is `ahead` of and `behind` its upstream branch (as of the last `git fetch`), what is `under_way` (`merge`,
+  `squash_merge`, `rebase`, `cherry_pick` or `revert`) and the `changes` not committed: pages, devices and other objects
+  by name with their changed properties, as `compare_projects` lists them. Above 1,000 changes only their counts are
+  given (`changes_limited`). `other_data` names the data of the project that differ and have no such list, by their names
+  in the files (`review`, `revisions`, `clients`, `check_settings`, ...). `files` lists what nothing else names: other
+  files in the folder, files git left unmerged and, when the project cannot be read or differs only in the form of its
+  files, every changed file. `notes` says when the comparison lacks something: changes that wait in the operation
+  journal, a project in no commit yet, or one renamed or moved since the last commit. The command only reads. Over
+  MCP it is refused for a repository whose own settings name filters (`filter.<name>.clean`), which git would run.
 - **File tools** for files edited by hand or by an agent, on the command line and over
   MCP: `fmt` writes every file of a project folder or split project (`--path`: the index,
   `pages/`, `data/` and `library/`), or the files of `--files` (separated by `;`), in the
@@ -625,7 +705,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   project, a part, a web page) cannot read or overwrite files elsewhere, such as other
   projects or plugin folders. Relative paths are in `OPENECRAFT_MCP_ROOT`, also when the
   client starts the server in a folder of its own (Claude Desktop); the instructions of
-  the server name the folder to the agent.
+  the server name the folder to the agent. It also holds for the paths a tool takes from
+  the project: `reload_reference_drawings` refuses the linked files outside it one by one
+  (`code` `refused`) and reads the others, `sync_library`, `import_into` and `export` read
+  no master library (`set_library_master`) outside it and none with a link that leads
+  outside. Folders set on this computer (`OPENECRAFT_TEMPLATES`, the plugins) may lie
+  elsewhere.
 - `OPENECRAFT_SCRIPT_TRIGGERS` names the stored scripts of a project that may run by themselves
   after the changes their `on` names, separated by commas, `*` for all; without it none does
   ([Stored scripts](plugins.md#stored-scripts)).
@@ -717,7 +802,8 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   the blocks at `=A1` and below it (`=A1.P2`, not `=A10`) again, `--location CAB1`
   narrows the level, and the other blocks and fixed pages stay as they are;
   `delete_report_level` deletes the blocks of a level with the pages they generated.
-  Each is one undo step.
+  Each is one undo step. `list_report_blocks` and `list_report_tree` say which blocks are
+  `out_of_date`; `set_report_block --frozen true` keeps the pages of a block as they are.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in
@@ -802,6 +888,12 @@ Tools that write project files on disk or set up git (`run_script`, `convert_pro
 `save_project`, `extract_subproject` and `archive_project` replace no file that exists. The files of exports and reports are limited by
 `OPENECRAFT_MCP_ROOT` and `OPENECRAFT_MCP_TOOLS` only, not by the branch. Making and
 discarding a branch needs the right to edit the project, and a branch another program changed is not written over.
+
+`branch_create --name <name> --section <section>` limits the branch to a [working section](features/reports-and-checks.md):
+it may change the objects the section holds at that moment and new ones its filter selects, and everything else is there to
+read only. The project holds the section meanwhile (`branch_list` and `list_working_sections` name the branch): an edit of
+its objects there is refused until the branch is merged or `release_working_section --name <section>` gives it back. The rules
+of both sides are in [Project branches](features/revisions-and-review.md#project-branches).
 
 ## Error codes and the log file
 

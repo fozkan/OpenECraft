@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::model::checks::Level;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::issue::{Issue, Severity};
@@ -58,7 +59,7 @@ fn drawing_the_pane_and_the_settings_writes_nothing() {
     let (before, rev) = (project(&app.session), app.session.history.rev);
     for _ in 0..2 {
         ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
-            app.check_tab(ui);
+            check_pane(&mut app.session, &app.plugins, &mut app.check_ui, &app.editor.selection, "nils", ui);
             app.check_settings_body(ui);
         })
         .drop_without_applying_deltas();

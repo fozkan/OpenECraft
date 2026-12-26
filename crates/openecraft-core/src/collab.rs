@@ -54,7 +54,8 @@
 //! token of a user signed in with a local account or a directory (Active Directory,
 //! LDAP). Their rights ([`ProjectRight`]) come from their built-in role
 //! ([`ProjectRole`]) and the grants of the server's policy to them and their groups
-//! (`openecraft_parts::access`); the scope of a grant is a project name. Errors are
+//! (`openecraft_parts::access`); the scope of a grant is a project name, or `project/section` for edit
+//! rights on the objects of a working section ([`SectionRights`]). Errors are
 //! returned as `openecraft_parts::api::ApiError` JSON.
 
 use crate::model::{Page, PageList, Project, ProjectInfo, SymbolInst};
@@ -67,8 +68,10 @@ use std::sync::Arc;
 
 pub mod folders;
 mod kept;
+mod section_rights;
 pub use folders::{folder_path, folders_path, valid_folder, valid_folder_name, FolderList, FolderRename, FolderRequest, ProjectMove};
 pub use kept::{keep, kept_from_json, kept_to_json, restore, Kept, KeptReason, MAX_KEPT};
+pub use section_rights::{held, check_section_grants, section_scope, ReadOnly, SectionRights};
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const DEFAULT_PORT: u16 = 8091;
@@ -336,6 +339,22 @@ pub struct Snapshot {
     /// may not change them.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ignored: Vec<Target>,
+    /// The last saves up to `revision`, oldest first; nothing from older servers.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub saves: Vec<Saved>,
+}
+
+/// A save that changed a shared project, as the server saw it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Saved {
+    /// The revision it made.
+    pub revision: u64,
+    pub user: String,
+    /// Seconds since 1970 (UTC).
+    pub at: u64,
+    /// What it changed ([`changes`]).
+    pub targets: Vec<Target>,
 }
 
 /// Answer to opening a project: a new session with its id range.
@@ -348,6 +367,9 @@ pub struct Opened {
     pub snapshot: Snapshot,
     /// What the user may do with the project; empty from older servers.
     pub rights: Vec<ProjectRight>,
+    /// The edit rights limited to working sections: the server refuses what is outside, the editor shows it as read only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sections: Option<SectionRights>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

@@ -228,6 +228,7 @@ Enclosure	Pano
 Enclosures	Panolar
 Engineering	Mühendislik
 Enterprise integration	Kurumsal entegrasyon
+Entire project	Projenin tamamı
 Equipotential bonding	Eş potansiyel kuşaklama
 Error	Hata
 Errors	Hatalar
@@ -865,6 +866,7 @@ Text to find	Aranacak metin
 Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
+The changes are listed as files only: {}	Değişiklikler yalnızca dosya olarak listelenir: {}
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
@@ -880,7 +882,9 @@ The plugin Sheets is switched off	Paftalar eklentisi kapalı
 The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
+The project is in no commit yet	Proje henüz hiçbir commit içinde değil
 The project name is empty	Proje adı boş
+The project was renamed or moved since the last commit, which has it as {}	Proje son commit'ten sonra yeniden adlandırıldı veya taşındı, orada {} olarak yer alıyor
 The reference drawing {} has no linked file	{} referans çiziminin ilişkilendirilmiş dosyası yok
 The reference point of the plot has no latitude and longitude: the sun cannot be placed	Arsanın referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The required values are not reached	Gerekli değerlere ulaşılmadı

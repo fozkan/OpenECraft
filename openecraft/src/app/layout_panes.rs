@@ -1,5 +1,6 @@
 use openecraft_core::production::SheetExt;
 use super::*;
+pub(crate) use openecraft_panes::app::layout_panes::*;
 
 impl App {
     /// Before the panes are drawn: the assistants mark what is done in the 3D view.
@@ -20,98 +21,23 @@ impl App {
         }
     }
 
-    /// Draws a view of the panel layout, shown in `rect` (none: a window of its own), on the copy of the project
+    /// Draws a view of the panel layout in a window of its own, on the copy of the project
     /// (`ViewCopy`): what it changed in a frame it may edit in is an edit that stays open, one undo step when the
     /// gesture ends; otherwise nothing is compared.
-    pub(super) fn layout_view(&mut self, ctx: &egui::Context, rect: Option<egui::Rect>, view: impl FnOnce(&mut PanelUi, &mut Project, &openecraft_core::analysis::Analysis, &PartsDb)) {
-        let may_edit = match rect {
-            Some(rect) => super::view_may_edit(ctx, rect),
-            None => super::frame_may_edit(ctx),
-        };
-        self.layout_view_as(may_edit, view);
+    pub(super) fn layout_view(&mut self, ctx: &egui::Context, view: impl FnOnce(&mut PanelUi, &mut Project, &openecraft_core::analysis::Analysis, &PartsDb)) {
+        self.layout_view_as(super::frame_may_edit(ctx), view);
     }
 
     /// [`App::layout_view`] in a frame that `may_edit` or not.
     pub(super) fn layout_view_as(&mut self, may_edit: bool, view: impl FnOnce(&mut PanelUi, &mut Project, &openecraft_core::analysis::Analysis, &PartsDb)) {
-        let prj = self.view_copy.get(&self.session);
-        view(&mut self.panel_ui, prj, &self.session.analysis, &self.parts_db);
-        if let Err(e) = self.view_copy.finish(&mut self.session, may_edit) {
-            self.panel_ui.status = e;
-        }
-    }
-
-    pub(super) fn layout_spaces_pane(&mut self, ui: &mut egui::Ui) {
-        use super::buildings_ui::{buildings_on, buildings_step, Step};
-        self.panel_ui.buildings_off = !buildings_on(&self.plugins);
-        let (ctx, rect) = (ui.ctx().clone(), ui.max_rect());
-        self.layout_view(&ctx, Some(rect), |v, prj, _, db| v.navigator(ui, prj, db));
-        // New building runs the command of the buildings plugin, as in the Buildings pane.
-        if std::mem::take(&mut self.panel_ui.new_building) {
-            match buildings_step(&mut self.session, &self.plugins, Step::AddBuilding) {
-                Ok(done) => {
-                    if let Some(bi) = done.added.and_then(|id| self.session.prj.layout.buildings.iter().position(|b| b.id == id)) {
-                        self.panel_ui.building_added(&self.session.prj, bi);
-                    }
-                }
-                Err(e) => self.panel_ui.status = e,
-            }
-        }
-    }
-
-    pub(super) fn layout_properties_pane(&mut self, ui: &mut egui::Ui) {
-        // The pane as shown, not the content the scroll area holds.
-        let rect = ui.max_rect();
-        egui::ScrollArea::vertical().id_salt("panel_props").auto_shrink([false, false]).show(ui, |ui| {
-            if !self.roof_properties(ui) {
-                let ctx = ui.ctx().clone();
-                self.layout_view(&ctx, Some(rect), |v, prj, an, db| v.properties(ui, prj, an, db));
-            }
-        });
-    }
-
-    pub(super) fn layout_view_pane(&mut self, ui: &mut egui::Ui) {
-        let (ctx, rect) = (ui.ctx().clone(), ui.max_rect());
-        // The active view takes its keys (Delete, Rotate) wherever the pointer is.
-        let keys = self.panel_ui.keys_active && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { .. })));
-        // What the ribbon asked for is done as the view is drawn, with the pointer over the ribbon.
-        let may_edit = keys || self.panel_ui.hand_asks() || super::view_may_edit(&ctx, rect);
-        self.layout_view_as(may_edit, |v, prj, an, db| v.canvas(ui, prj, an, db));
-    }
-
-    pub(super) fn wiring_checklist_pane(&mut self, ui: &mut egui::Ui) {
-        self.mounting_ui.mode_switch(ui);
-        if self.mounting_ui.active {
-            let actions = self.mounting_ui.checklist(ui, &self.session.prj, &mut self.panel_ui);
-            self.mounting_actions(ui.ctx(), actions);
-        } else {
-            let actions = self.wiring_ui.checklist(ui, &self.session.prj, &self.session.analysis, &mut self.panel_ui);
-            self.wiring_actions(ui.ctx(), actions);
-        }
-    }
-
-    pub(super) fn wiring_workbench_pane(&mut self, ui: &mut egui::Ui) {
-        // Hidden details stay hidden in both assistants and in the next session.
-        self.wiring_ui.details_hidden = self.shell.workbench_details_hidden;
-        self.mounting_ui.details_hidden = self.shell.workbench_details_hidden;
-        self.workbench(ui);
-        self.shell.workbench_details_hidden = if self.mounting_ui.active { self.mounting_ui.details_hidden } else { self.wiring_ui.details_hidden };
-    }
-
-    fn workbench(&mut self, ui: &mut egui::Ui) {
-        if self.mounting_ui.active {
-            let actions = self.mounting_ui.workbench(ui, &self.session.prj, &self.session.analysis, &mut self.panel_ui);
-            self.mounting_actions(ui.ctx(), actions);
-        } else {
-            let actions = self.wiring_ui.workbench(ui, &self.session.prj, &self.session.analysis, &mut self.panel_ui);
-            self.wiring_actions(ui.ctx(), actions);
-        }
+        layout_view(&mut self.session, &mut self.view_copy, &mut self.panel_ui, &self.parts_db, may_edit, view);
     }
 
     /// After the panes: the requests of the panel layout and the assistants.
     pub(super) fn layout_requests(&mut self, ctx: &egui::Context, idx: &Index) {
         // Closed, the dialogs change nothing: no copy of the project (a drag on the page keeps its copy).
         if self.panel_ui.dialog_open() {
-            self.layout_view(ctx, None, |v, prj, _, db| v.dialogs(ctx, prj, db));
+            self.layout_view(ctx, |v, prj, _, db| v.dialogs(ctx, prj, db));
         }
         if let Some(drop) = self.panel_ui.fetch_part.take() {
             self.fetch_enclosure(ctx, drop);
@@ -169,24 +95,6 @@ impl App {
         if let Some(id) = self.panel_ui.add_page.take() {
             self.add_page(PageKind::Mounting(id));
             self.set_workspace(Workspace::Schematic);
-        }
-    }
-
-    /// Runs the clicks of the mounting assistant, one undo step each; a refused one is told.
-    fn mounting_actions(&mut self, ctx: &egui::Context, actions: Vec<openecraft_panes::mounting_ui::Action>) {
-        for action in actions {
-            if let Err(e) = self.mounting_ui.apply(&mut self.session, &self.plugins, &mut self.panel_ui, action) {
-                self.notify_error(ctx, e);
-            }
-        }
-    }
-
-    /// Runs the clicks of the wiring assistant, one undo step each; a refused one is told.
-    fn wiring_actions(&mut self, ctx: &egui::Context, actions: Vec<openecraft_panes::wiring_ui::Action>) {
-        for action in actions {
-            if let Err(e) = self.wiring_ui.apply(&mut self.session, &mut self.panel_ui, action) {
-                self.notify_error(ctx, e);
-            }
         }
     }
 }

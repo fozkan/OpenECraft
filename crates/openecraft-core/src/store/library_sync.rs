@@ -23,7 +23,7 @@
 use crate::fsys::FileSystem;
 use crate::model::Project;
 use crate::storage::library::{self, Item};
-use crate::storage::Files;
+use crate::storage::{self, Files};
 use crate::store::history::{self, Entry, LibraryHistory, Line, Synced, VERSION};
 use openecraft_i18n::tr_fmt;
 use serde::Serialize;
@@ -400,6 +400,7 @@ pub fn item_diff(ours: &Side, theirs: &Side, row: &Row) -> Option<Vec<Field>> {
 pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
     let mut files = Files::new();
     let mut times = BTreeMap::new();
+    storage::refuse_links(fs, dir, [library::DIR])?;
     let mut stack = vec![dir.join(library::DIR)];
     while let Some(at) = stack.pop() {
         for entry in fs.list(&at).unwrap_or_default() {
@@ -408,6 +409,9 @@ pub fn side_of(fs: &dyn FileSystem, dir: &Path) -> Result<Side, String> {
                 continue;
             }
             let rel = entry.path.strip_prefix(dir).map(|p| p.to_string_lossy().replace('\\', "/")).unwrap_or_default();
+            if entry.stat.is_link {
+                super::layout::refuse_library_link(fs, dir, &rel)?;
+            }
             if !library::is_file(&rel) {
                 continue;
             }
@@ -544,9 +548,13 @@ pub fn company_items(fs: &dyn FileSystem, prj: &Project, kinds: &[&str]) -> Resu
     let mut files = Files::new();
     for kind in kinds {
         let at = format!("{}/{}", library::DIR, library::STANDARD);
+        storage::refuse_links(fs, &dir, [format!("{at}/{kind}").as_str(), &format!("{at}/{kind}.order.json")])?;
         for entry in fs.list(&base.join(kind)).unwrap_or_default().into_iter().filter(|e| !e.stat.is_dir) {
             let rel = format!("{at}/{kind}/{}", entry.path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default());
             if library::is_file(&rel) {
+                if entry.stat.is_link {
+                    storage::refuse_link(fs, &dir, &entry.path)?;
+                }
                 files.insert(rel, fs.read(&entry.path).map_err(|e| tr_fmt!("Cannot read {}: {}", entry.path.display(), openecraft_i18n::io_error(&e)))?);
             }
         }

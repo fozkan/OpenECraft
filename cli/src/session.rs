@@ -270,6 +270,23 @@ impl Session {
         }
     }
 
+    /// Refuses a path a tool takes from the project (a linked file, the master library) that no agent may use
+    /// ([`crate::mcp::Limits::allows`]); the parameters of a call are checked before it runs.
+    pub fn may_use(&self, path: &Path) -> Result<(), String> {
+        self.mcp_limits().map_or(Ok(()), |limits| limits.allows(path))
+    }
+
+    /// [`Session::may_use`] for the company library, whose folder the project names, and the links in it.
+    pub fn may_use_master(&self) -> Result<(), String> {
+        let master = self.project()?.standards.master(openecraft_core::model::standards::GENERAL);
+        master.map_or(Ok(()), |m| self.may_use_library(Path::new(m)))
+    }
+
+    /// [`Session::may_use`] for the library folder `path` and the links in it.
+    pub fn may_use_library(&self, path: &Path) -> Result<(), String> {
+        self.mcp_limits().map_or(Ok(()), |limits| crate::mcp::library_within(&limits, path))
+    }
+
     /// Which files the calls of an agent may name; `None` for the command line.
     pub fn mcp_limits(&self) -> Option<crate::mcp::Limits> {
         let limits = crate::mcp::Limits { root: self.mcp_root.clone(), ..self.mcp_kept.clone() };
@@ -389,7 +406,7 @@ impl Session {
             return Err(reason);
         }
         if let Some(h) = &mut self.history {
-            if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::placements::refused(h.committed(), &next)) {
+            if let Some(reason) = openecraft_core::model::protection::refused(h.committed(), &next, command).or_else(|| openecraft_core::placements::refused(h.committed(), &next)).or_else(|| openecraft_core::collab::held::refused(h.committed(), &next, command)) {
                 return Err(reason);
             }
             if let Some(reason) = openecraft_api::removal::ask(self.plugins.removal_checks(), h.committed(), &next).refused {
@@ -711,11 +728,19 @@ impl Session {
     }
 
     /// Makes the branch `name` of the open project, which gives its ids after those of the branch from then on.
-    pub fn make_branch(&mut self, branches: &openecraft_core::branch::Branches, name: &str) -> Result<(), String> {
+    /// With `limit` it is a subproject: limited to that section, which the project holds for it in a step of its own.
+    pub fn make_branch(&mut self, branches: &openecraft_core::branch::Branches, name: &str, limit: Option<openecraft_core::collab::held::HeldSection>) -> Result<(), String> {
         self.folder_written()?;
-        branches.create(name, self.project.as_mut().ok_or_else(no_project)?)?;
+        branches.create(name, self.project.as_mut().ok_or_else(no_project)?, limit.clone())?;
         // Without the record of the counter the next run would give the ids of the branch again.
-        self.keep_counter().inspect_err(|_| _ = branches.discard(name))
+        let made = self.keep_counter().and_then(|()| match limit {
+            Some(limit) => crate::tools::edit_copy(self, "branch_create", |prj| {
+                openecraft_core::collab::held::hold(&mut prj.subprojects, limit);
+                Ok(())
+            }),
+            None => Ok(()),
+        });
+        made.inspect_err(|_| _ = branches.discard(name))
     }
 
     /// Works on `branch` from now on: its project replaces the open one, which waits with its files. A failure changes
@@ -970,7 +995,9 @@ impl Session {
         self.take_drawings(None);
         if let Some((names, disk, tracked)) = foreign {
             if let (Some(history), Some(prj)) = (&mut self.history, &mut self.project) {
-                history.rebase(prj, |p| openecraft_core::storage::take_over(p, &disk, &names));
+                let after = |p: &Project| openecraft_core::storage::take_over(p, &disk, &names);
+                // The files do not tell who changed them.
+                history.rebase_over(prj, &after, &after, Some(&|_| Some((engine::UNKNOWN, Default::default()))));
             }
             self.tracked = tracked;
             self.saved = self.project.clone();
