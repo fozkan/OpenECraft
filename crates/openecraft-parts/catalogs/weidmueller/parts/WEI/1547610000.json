@@ -1,0 +1,49 @@
+{
+  "id": "09a1b2779fbe666daa85e722ced8d87d",
+  "name": "WEI.1547610000",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "WEI.1547610000",
+  "item": {
+    "number": "WEI.1547610000",
+    "type_number": "A2T 2.5",
+    "order_number": "1547610000",
+    "manufacturer": "Weidmüller",
+    "supplier": "",
+    "description": "Double-tier feed-through terminal A2T 2.5, push-in, 2.5 mm², 800 V, 24 A, dark beige",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Terminals",
+    "subgroup": "Feed-through terminal",
+    "identifier": "X",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 50,
+    "quantity_unit": "pcs",
+    "voltage": "800 V",
+    "current": "24 A",
+    "power": "",
+    "tech_data": "Terminal type: Feed-through\nCross-section: 2.5 mm²\nLevels: 2\nClamping points per level: 2\nJumper: WEI.1527690000\nEnd bracket: WEI.1061200000",
+    "certificates": "",
+    "datasheet": "https://eshop.weidmueller.com/en/p/1547610000",
+    "width": 5.1,
+    "height": 90,
+    "depth": 50.5,
+    "weight": 0.014,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 0.77
+    },
+    "functions": [
+      {
+        "kind": "Terminal",
+        "pins": "",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Weidmüller (eShop product pages)"
+  }
+}

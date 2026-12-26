@@ -1,0 +1,51 @@
+{
+  "id": "a8b132d03e29e1616c66f7577feb4e10",
+  "name": "WEI.1521690000",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "WEI.1521690000",
+  "item": {
+    "number": "WEI.1521690000",
+    "type_number": "A4C 2.5",
+    "order_number": "1521690000",
+    "manufacturer": "Weidmüller",
+    "supplier": "",
+    "description": "Feed-through terminal A4C 2.5, push-in, 2.5 mm², 4 clamping points, 800 V, 24 A, dark beige",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Terminals",
+    "subgroup": "Feed-through terminal",
+    "identifier": "X",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 100,
+    "quantity_unit": "pcs",
+    "voltage": "800 V",
+    "current": "24 A",
+    "power": "",
+    "tech_data": "Terminal type: Feed-through\nCross-section: 2.5 mm²\nClamping points: 4\nEnd plate: WEI.1521530000\nEnd bracket: WEI.1061200000",
+    "certificates": "",
+    "datasheet": "https://eshop.weidmueller.com/en/p/1521690000",
+    "width": 5.1,
+    "height": 77.5,
+    "depth": 36.5,
+    "weight": 0.0098,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 0.77
+    },
+    "functions": [
+      {
+        "kind": "Terminal",
+        "pins": "",
+        "description": ""
+      }
+    ],
+    "accessories": [
+      "WEI.1521530000"
+    ],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Weidmüller (eShop product pages)"
+  }
+}

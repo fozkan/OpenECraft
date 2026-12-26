@@ -1,0 +1,49 @@
+{
+  "id": "0de900e10cb7df1cbc07cc06f249cb68",
+  "name": "WEI.1992110000",
+  "format": 1,
+  "kind": "part",
+  "standard": "general",
+  "key": "WEI.1992110000",
+  "item": {
+    "number": "WEI.1992110000",
+    "type_number": "A2C 6",
+    "order_number": "1992110000",
+    "manufacturer": "Weidmüller",
+    "supplier": "",
+    "description": "Feed-through terminal A2C 6, push-in, 6 mm², 800 V, 41 A, dark beige",
+    "note": "",
+    "top_group": "Electrical",
+    "group": "Terminals",
+    "subgroup": "Feed-through terminal",
+    "identifier": "X",
+    "price": 0,
+    "currency": "EUR",
+    "price_unit": 1,
+    "pack_quantity": 50,
+    "quantity_unit": "pcs",
+    "voltage": "800 V",
+    "current": "41 A",
+    "power": "",
+    "tech_data": "Terminal type: Feed-through\nCross-section: 6 mm²\nClamping points: 2\nEnd bracket: WEI.1061200000",
+    "certificates": "",
+    "datasheet": "https://eshop.weidmueller.com/en/p/1992110000",
+    "width": 8.1,
+    "height": 66.5,
+    "depth": 45.5,
+    "weight": 0.016,
+    "mounting": "Mounting rail 35 mm",
+    "mounting_data": {
+      "power_loss": 1.31
+    },
+    "functions": [
+      {
+        "kind": "Terminal",
+        "pins": "",
+        "description": ""
+      }
+    ],
+    "accessories": [],
+    "licence": "Apache-2.0; compiled by elconfa (OpenWiring) from the public technical data of Weidmüller (eShop product pages)"
+  }
+}

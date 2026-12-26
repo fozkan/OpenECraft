@@ -3,9 +3,9 @@
     "id": "weidmueller",
     "name": "Weidmüller",
     "manufacturer": "Weidmüller",
-    "version": "2026.2",
+    "version": "2026.3",
     "licence": "Compiled by the OpenECraft contributors from public data of Weidmüller",
-    "description": "Terminal blocks W-Series (screw) and A-Series (push-in), end plate and bracket, relay module TERMSERIES, power supplies PRO ECO and slotted wiring ducts CD. Curated from public data sheets; check against the manufacturer data before ordering.",
+    "description": "Terminal blocks W-Series (screw) and A-Series (push-in: feed-through, PE, double-tier, supply and 4-connection terminals), fuse terminal WSI, end plates, cross-connector ZQV and end bracket, relay module TERMSERIES, power supplies PRO ECO and slotted wiring ducts CD. Curated from public data sheets; check against the manufacturer data before ordering.",
     "links": [
       {
         "kind": "Downloads",
