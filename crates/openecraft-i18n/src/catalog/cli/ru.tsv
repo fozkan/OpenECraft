@@ -216,7 +216,6 @@ Password of the Vault user	Пароль пользователя Vault
 Password of the user	Пароль пользователя
 Path of the file in the project (%P of git): its name says how it is merged	Путь к файлу в проекте (%P в git): его имя определяет способ слияния
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Выполняет шаги в симуляции открытого проекта и возвращает их результаты и состояние после них. Первый вызов запускает симуляцию из состояния покоя, каждый следующий продолжает с того места, где закончился предыдущий; изменения проекта учитываются при новом запуске
-Problems in the files of the project ({}):\n{}	Проблемы в файлах проекта ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Основная группа продуктов: Electrical, Fluid, Mechanics или Process
 Profile whose column mapping is used	Профиль, сопоставление столбцов которого используется
 Project database file (JSON)	Файл базы данных проектов (JSON)

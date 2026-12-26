@@ -264,7 +264,6 @@ Path of the file in the project (%P of git): its name says how it is merged	Tied
 Picture or PDF file	Kuva- tai PDF-tiedosto
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Toistaa askelia avoimen projektin simulaatiossa ja palauttaa niiden tulokset ja tilan niiden jälkeen. Ensimmäinen kutsu käynnistää simulaation lepotilasta, jokainen seuraava jatkaa siitä, mihin edellinen päättyi; projektin muutokset näkyvät, kun simulaatio käynnistyy uudelleen
 Plot style table file (CTB or STB)	Piirtotyylitaulukkotiedosto (CTB tai STB)
-Problems in the files of the project ({}):\n{}	Ongelmia projektin tiedostoissa ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Tuotteen pääryhmä: Electrical, Fluid, Mechanics tai Process
 Profile whose column mapping is used	Profiili, jonka sarakemääritystä käytetään
 Project database file (JSON)	Projektitietokantatiedosto (JSON)

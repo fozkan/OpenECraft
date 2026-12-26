@@ -216,7 +216,6 @@ Password of the Vault user	Vault kullanıcısının parolası
 Password of the user	Kullanıcının parolası
 Path of the file in the project (%P of git): its name says how it is merged	Dosyanın projedeki yolu (git %P): adı nasıl birleştirileceğini belirler
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Açık projenin simülasyonunda adımları oynatır ve bunların sonuçlarını ve sonraki durumu döndürür. İlk çağrı simülasyonu durağan durumda başlatır, sonraki her çağrı bir öncekinin bittiği yerden devam eder; projedeki değişiklikler simülasyon yeniden başladığında görünür
-Problems in the files of the project ({}):\n{}	Projenin dosyalarındaki sorunlar ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Ürün ana grubu: Electrical, Fluid, Mechanics veya Process
 Profile whose column mapping is used	Sütun eşlemesi kullanılan profil
 Project database file (JSON)	Proje veritabanı dosyası (JSON)

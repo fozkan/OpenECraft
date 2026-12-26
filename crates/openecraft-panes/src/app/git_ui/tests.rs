@@ -8,11 +8,11 @@ use openecraft_jobs::Work;
 use std::sync::{Arc, Mutex};
 
 /// The pane on a demo project folder in a folder of its own, removed at the end.
-struct Pane {
+pub(super) struct Pane {
     top: PathBuf,
     ctx: egui::Context,
-    s: Session,
-    st: GitUi,
+    pub(super) s: Session,
+    pub(super) st: GitUi,
 }
 
 impl Drop for Pane {
@@ -31,7 +31,11 @@ fn find(shape: &egui::Shape, text: &str, at: &mut Vec<egui::Pos2>) {
 }
 
 impl Pane {
-    fn new(tag: &str) -> Pane {
+    pub(super) fn folder(&self) -> PathBuf {
+        self.top.join("plant")
+    }
+
+    pub(super) fn new(tag: &str) -> Pane {
         let top = std::env::temp_dir().join(format!("openecraft-git-pane-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&top);
         let mut plant = demo_project();
@@ -48,7 +52,7 @@ impl Pane {
     }
 
     /// Makes the folder a repository with the project in its first commit; false on a computer without git.
-    fn commit(&self) -> bool {
+    pub(super) fn commit(&self) -> bool {
         if !openecraft_git::installed() {
             // CI always has git: there the test must run.
             assert!(std::env::var_os("CI").is_none(), "git is needed");
@@ -71,11 +75,11 @@ impl Pane {
         true
     }
 
-    fn git(&self, args: &[&str]) {
+    pub(super) fn git(&self, args: &[&str]) {
         git(&self.top.join("plant"), args, None).unwrap();
     }
 
-    fn edit(&mut self, change: impl Fn(&mut Project)) {
+    pub(super) fn edit(&mut self, change: impl Fn(&mut Project)) {
         self.s
             .edit_typed(openecraft_core::engine::Origin::Editor, "test", |prj| {
                 let mut next = prj.clone();
@@ -98,7 +102,11 @@ impl Pane {
         (out, at)
     }
 
-    fn shows(&mut self, text: &str) -> bool {
+    pub(super) fn draw(&mut self) -> GitOut {
+        self.frame(Vec::new(), true, "").0
+    }
+
+    pub(super) fn shows(&mut self, text: &str) -> bool {
         for _ in 0..3 {
             self.frame(Vec::new(), true, text);
         }
@@ -106,7 +114,7 @@ impl Pane {
     }
 
     /// Clicks the first text `text` of the pane; what the pane asks for then or in the next frame.
-    fn click(&mut self, text: &str) -> GitOut {
+    pub(super) fn click(&mut self, text: &str) -> GitOut {
         assert!(self.shows(text), "{text} is in the pane");
         let pos = self.frame(Vec::new(), true, text).1[0];
         let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
@@ -118,7 +126,7 @@ impl Pane {
         self.frame(Vec::new(), true, text).0
     }
 
-    fn lines(&self) -> &[Line] {
+    pub(super) fn lines(&self) -> &[Line] {
         match &self.st.state {
             Some(State::Found(found)) => &found.lines,
             _ => panic!("no state"),

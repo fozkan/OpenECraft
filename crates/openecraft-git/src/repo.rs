@@ -30,7 +30,7 @@ pub(crate) fn offline<T>(read: impl FnOnce() -> T) -> T {
 
 /// git for the repository `dir` lies in, also when the environment names another one or its index (a call from a git
 /// hook). The file system monitor stays off: the settings of a repository can name any program for it.
-fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
+pub(crate) fn git_command(dir: &Path, args: &[&str]) -> std::process::Command {
     let mut git = std::process::Command::new("git");
     for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_CONFIG"] {
         git.env_remove(name);

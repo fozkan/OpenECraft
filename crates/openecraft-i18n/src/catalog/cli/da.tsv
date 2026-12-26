@@ -216,7 +216,6 @@ Password of the Vault user	Vault-brugerens adgangskode
 Password of the user	Brugerens adgangskode
 Path of the file in the project (%P of git): its name says how it is merged	Filens sti i projektet (%P i git): navnet afgør, hvordan den flettes
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Afspiller trin i simuleringen af det åbne projekt og returnerer, hvad de fandt, og tilstanden bagefter. Det første kald starter simuleringen i hvile, hvert følgende fortsætter, hvor det forrige sluttede; ændringer i projektet viser sig, når den starter forfra
-Problems in the files of the project ({}):\n{}	Problemer i projektets filer ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Produkthovedgruppe: Electrical, Fluid, Mechanics eller Process
 Profile whose column mapping is used	Profil, hvis kolonnetilknytning bruges
 Project database file (JSON)	Projektdatabasefil (JSON)

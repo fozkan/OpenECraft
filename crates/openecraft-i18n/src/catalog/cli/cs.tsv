@@ -216,7 +216,6 @@ Password of the Vault user	Heslo uživatele Vault
 Password of the user	Heslo uživatele
 Path of the file in the project (%P of git): its name says how it is merged	Cesta k souboru v projektu (%P v gitu): jeho název určuje, jak se slučuje
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Přehraje kroky v simulaci otevřeného projektu a vrátí, co zjistily, a stav po nich. První volání spustí simulaci v klidu, každé další pokračuje tam, kde předchozí skončilo; změny projektu se projeví, až se simulace spustí znovu
-Problems in the files of the project ({}):\n{}	Problémy v souborech projektu ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Hlavní skupina produktů: Electrical, Fluid, Mechanics nebo Process
 Profile whose column mapping is used	Profil, jehož mapování sloupců se použije
 Project database file (JSON)	Soubor databáze projektů (JSON)

@@ -613,6 +613,7 @@ Not tested	Nicht geprüft	Non vérifié	No verificado
 Not valid answers of the wizard: {}	Keine gültigen Antworten des Assistenten: {}	Réponses de l'assistant non valides : {}	Respuestas del asistente no válidas: {}
 Note	Hinweis	Remarque	Nota
 Notes	Notizen	Notes	Notas
+Nothing changed since the last commit	Seit dem letzten Commit wurde nichts geändert	Rien n'a changé depuis le dernier commit	Nada cambió desde el último commit
 Number	Nummer	Numéro	Número
 Number of cables	Anzahl Kabel	Nombre de câbles	Número de cables
 Number of down conductors (0: as many as the class needs for the walls)	Zahl der Ableitungen (0: so viele, wie die Klasse für die Wände braucht)	Nombre de conducteurs de descente (0 : autant que la classe en exige pour les murs)	Número de bajantes (0: tantas como la clase necesita para los muros)
@@ -736,6 +737,7 @@ Printing failed: {}	Drucken fehlgeschlagen: {}	Échec de l'impression : {}	Error
 Privacy	Datenschutz	Confidentialité	Privacidad
 Problem	Problem	Problème	Problema
 Problems	Probleme	Problèmes	Problemas
+Problems in the files of the project ({}):\n{}	Probleme in den Dateien des Projekts ({}):\n{}	Problèmes dans les fichiers du projet ({}) :\n{}	Problemas en los archivos del proyecto ({}):\n{}
 Process engineering	Verfahrenstechnik	Génie des procédés	Ingeniería de procesos
 Product	Produkt	Produit	Producto
 Product designation levels	Produktkennzeichnungsebenen	Niveaux de désignation de produit	Niveles de designación de producto

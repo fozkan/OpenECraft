@@ -649,6 +649,7 @@ Printing failed: {}	A nyomtatás sikertelen: {}
 Privacy	Adatvédelem
 Problem	Probléma
 Problems	Problémák
+Problems in the files of the project ({}):\n{}	Hibák a projekt fájljaiban ({}):\n{}
 Process engineering	Folyamattechnika
 Product	Termék
 Product group	Termékcsoport

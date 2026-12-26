@@ -717,6 +717,7 @@ Printing failed: {}	Tulostus epäonnistui: {}
 Privacy	Tietosuoja
 Problem	Ongelma
 Problems	Ongelmat
+Problems in the files of the project ({}):\n{}	Ongelmia projektin tiedostoissa ({}):\n{}
 Process engineering	Prosessitekniikka
 Product	Tuote
 Product designation levels	Tuotetunnuksen tasot

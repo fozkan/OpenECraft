@@ -647,6 +647,7 @@ Printing failed: {}	Yazdırma başarısız oldu: {}
 Privacy	Gizlilik
 Problem	Sorun
 Problems	Sorunlar
+Problems in the files of the project ({}):\n{}	Projenin dosyalarındaki sorunlar ({}):\n{}
 Process engineering	Proses mühendisliği
 Product	Ürün
 Product group	Ürün grubu

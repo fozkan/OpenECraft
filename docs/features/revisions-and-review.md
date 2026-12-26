@@ -149,7 +149,7 @@ in: its branch, how many commits it is ahead of and behind its upstream branch (
 under way, and the changes since the last commit by page and object instead of files. A click on an object goes to it,
 a click on its changed properties shows the old and the new values in the Compare pane, and *Compare with the last commit*
 shows all of them there. The pane reads the state again after every write of the folder, when the editor gets the
-focus and with *Refresh*. Reading changes nothing: commit, pull and push with git itself.
+focus and with *Refresh*. Reading changes nothing. Pull and push with git itself.
 
 *Set up the repository* in the pane (or *Set up git* beside *Git*, which shows it) makes a repository in the folder of the
 project where there is none, and registers in it what OpenECraft needs: the merge driver, long paths on Windows, a hook
@@ -158,9 +158,18 @@ that checks every merge (`post-merge`) and one that writes the last changes of t
 GitHub workflow it also writes `.github/workflows/openecraft.yml`, which checks the project on every pull request. Nothing
 is committed, and running it again changes nothing.
 
+*Commit* in the pane (or *Commit to git* beside *Git*) commits the changes of the project under a message proposed from them,
+which you can change. Files that are not of the project have a tick in the list and go into the commit with it only;
+`.gitattributes`, `.gitignore` and the workflow are ticked from the start. What was staged with git and is not ticked stays
+staged. The last changes of the editor are written into the files first, and the files are checked as `check_files` does: a
+broken one refuses the commit. When a hook refuses it, its message is shown and nothing is lost. You can work on meanwhile;
+what you change then is left for the next commit. *Cancel* stops a hook that does not end. When git knows no name and email
+yet, the pane asks for them and keeps them in the settings of this repository. During a merge or rebase, and without a
+branch, the pane commits nothing and says why. Nothing is sent.
+
 The pane uses the git installed on the computer and says so when there is none. The settings and hooks of a repository can
 name programs, and a folder from someone else can bring them along. The pane runs none of them before you allow it: it
-lists them before the set-up, and instead of the state where git would need one to read the changes (a filter).
+lists them before the set-up and a commit, and instead of the state where git would need one to read the changes (a filter).
 *Allow these programs* is remembered on this computer for this repository, and you are asked again when they change.
 The same state for scripts and AI agents: `git_status`
 ([command line](../command-line.md)).

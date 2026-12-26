@@ -171,7 +171,7 @@ letzten Fetch), einen laufenden Merge oder Rebase und die Änderungen seit dem l
 nach Dateien. Ein Klick auf ein Objekt führt zu ihm, ein Klick auf seine geänderten Eigenschaften zeigt die alten und die
 neuen Werte im Vergleich, und *Mit dem letzten Commit vergleichen* zeigt dort alle. Das Fenster liest den Zustand nach
 jedem Schreiben des Ordners neu, wenn der Editor den Fokus erhält und mit *Aktualisieren*. Das Lesen
-ändert nichts: Commit, Pull und Push machen Sie mit git selbst.
+ändert nichts. Pull und Push machen Sie mit git selbst.
 
 *Repository einrichten* im Fenster (oder *Git einrichten* neben *Git*, das es anzeigt) legt im Ordner des Projekts ein
 Repository an, wo keines ist, und registriert darin, was OpenECraft braucht: den Merge-Treiber, lange Pfade unter Windows,
@@ -180,9 +180,19 @@ Dateien schreibt (`pre-commit`). Ein schon vorhandener Hook bleibt erhalten, und
 gehört. Mit dem Haken für den GitHub-Workflow schreibt es auch `.github/workflows/openecraft.yml`, der das Projekt bei
 jedem Pull Request prüft. Es wird nichts committet, und ein erneuter Lauf ändert nichts.
 
+*Committen* im Fenster (oder *In git committen* neben *Git*) committet die Änderungen des Projekts mit einer Nachricht, die
+aus ihnen vorgeschlagen wird und die Sie ändern können. Dateien, die nicht zum Projekt gehören, haben in der Liste einen
+Haken und kommen nur mit ihm in den Commit; `.gitattributes`, `.gitignore` und der Workflow sind von Anfang an angehakt. Was
+mit git vorgemerkt wurde und nicht angehakt ist, bleibt vorgemerkt. Zuerst werden die letzten Änderungen des Editors in die
+Dateien geschrieben und die Dateien geprüft wie mit `check_files`: Eine fehlerhafte verhindert den Commit. Lehnt ein Hook ihn
+ab, wird seine Meldung angezeigt, und nichts geht verloren. Sie können währenddessen weiterarbeiten; was Sie dann ändern,
+bleibt für den nächsten Commit. *Abbrechen* beendet einen Hook, der nicht endet. Kennt git noch keinen Namen und keine
+E-Mail-Adresse, fragt das Fenster danach und speichert sie in den Einstellungen dieses Repositorys. Während eines Merges oder
+Rebase und ohne Zweig committet das Fenster nichts und sagt, warum. Es wird nichts gesendet.
+
 Das Fenster verwendet das auf dem Computer installierte git und sagt es, wenn keines da ist. Die Einstellungen und Hooks
 eines Repositorys können Programme nennen, und ein Ordner von jemand anderem kann sie mitbringen. Das Fenster startet
-keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung auf, und statt des Zustands dort, wo git eines
+keines davon, bevor Sie es erlauben: Es listet sie vor der Einrichtung und vor einem Commit auf, und statt des Zustands dort, wo git eines
 bräuchte, um die Änderungen zu lesen (einen Filter). *Diese Programme erlauben* wird auf diesem Computer für dieses
 Repository gespeichert, und Sie werden erneut gefragt, wenn sie sich ändern. Derselbe Zustand für
 Skripte und KI-Agenten: `git_status` ([Kommandozeile](../command-line.md)).

@@ -216,7 +216,6 @@ Password of the Vault user	Wachtwoord van de Vault-gebruiker
 Password of the user	Wachtwoord van de gebruiker
 Path of the file in the project (%P of git): its name says how it is merged	Pad van het bestand in het project (%P van git): de naam bepaalt hoe het wordt samengevoegd
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Speelt stappen af op de simulatie van het geopende project en retourneert wat ze opleverden en de toestand daarna. De eerste aanroep start de simulatie in rust, elke volgende gaat verder waar de vorige eindigde; wijzigingen van het project worden zichtbaar wanneer de simulatie opnieuw start
-Problems in the files of the project ({}):\n{}	Problemen in de bestanden van het project ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Producthoofdgroep: Electrical, Fluid, Mechanics of Process
 Profile whose column mapping is used	Profiel waarvan de kolomtoewijzing wordt gebruikt
 Project database file (JSON)	Projectdatabasebestand (JSON)

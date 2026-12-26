@@ -204,7 +204,6 @@ Password (needed for new users; empty keeps the current one)	パスワード (�
 Password of the Vault user	Vault ユーザーのパスワード
 Password of the user	ユーザーのパスワード
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	開いているプロジェクトのシミュレーションでステップを実行し、その結果と実行後の状態を返します。最初の呼び出しでシミュレーションを初期状態から開始し、以降の呼び出しは前回の終了時点から続行します。プロジェクトの変更は、シミュレーションを新たに開始したときに反映されます
-Problems in the files of the project ({}):\n{}	プロジェクトのファイルの問題 ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	製品トップグループ: Electrical、Fluid、Mechanics または Process
 Profile whose column mapping is used	列マッピングを使用するプロファイル
 Project database file (JSON)	プロジェクトデータベースファイル (JSON)

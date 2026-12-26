@@ -216,7 +216,6 @@ Password of the Vault user	Hasło użytkownika Vault
 Password of the user	Hasło użytkownika
 Path of the file in the project (%P of git): its name says how it is merged	Ścieżka pliku w projekcie (%P w git): jego nazwa określa sposób scalania
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Odtwarza kroki w symulacji otwartego projektu i zwraca ich wyniki oraz stan po nich. Pierwsze wywołanie uruchamia symulację w stanie spoczynku, każde kolejne kontynuuje od miejsca, w którym zakończyło się poprzednie; zmiany w projekcie są widoczne, gdy symulacja zostanie uruchomiona od nowa
-Problems in the files of the project ({}):\n{}	Problemy w plikach projektu ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Główna grupa produktów: Electrical, Fluid, Mechanics lub Process
 Profile whose column mapping is used	Profil, którego mapowanie kolumn jest używane
 Project database file (JSON)	Plik bazy danych projektów (JSON)

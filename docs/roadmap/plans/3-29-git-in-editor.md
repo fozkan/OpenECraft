@@ -5,7 +5,7 @@ Roadmap item [3.29](../phase-3-project-file.md#3-29) (desktop only). Needs 3.12 
 [plan 3.12](3-12-branches.md) (`setup_git`, the merge driver) and [plan 3.31](3-31-merge-analysis.md) (`merge_check`).
 Issue #1590.
 
-**State:** PR 1 to PR 3 are built. PR 4 to PR 9 are open.
+**State:** PR 1 to PR 4 are built. PR 5 to PR 9 are open.
 
 ## Goal and done-when
 
@@ -53,7 +53,7 @@ property and sent as a pull request from the editor against a test repository, i
   numbers comes back (`resolve_client_clash`).
 - **The journal is folded before git reads or changes the folder** in the editor. `git_status` of another program folds
   nothing, and says so when changes wait in the journal. The editor writes no file while a git command that
-  changes the folder runs. What git changed is then read as a change from outside, which is no undo step: the way
+  changes the files of the folder runs (a commit does not). What git changed is then read as a change from outside, which is no undo step: the way
   back is git's.
 - **Long commands are jobs** (`openecraft-jobs`) beside the window, with a cancel that ends the git process.
 - **Pull requests go through GitHub's own command line program `gh`** when it is installed and signed in. Without it the
@@ -137,9 +137,33 @@ As built:
 - Hooks are left out of the question only when the user's own `core.hooksPath` names a folder outside the repository. A
   folder of hooks that a link leads out of the repository is asked about.
 
-**PR 4 (M). Commit.** The project's files, with a tick for each other file, and a message proposed from the changes. The
+**PR 4 (M). Commit (built).** The project's files, with a tick for each other file, and a message proposed from the changes. The
 files are checked first (`check_files`), and a broken one refuses the commit. Files the user staged elsewhere and did not
 tick stay out. Tests: one commit of an edit; a refused hook shows its message and loses nothing.
+As built:
+
+- `commit` stages in an index of its own beside the one of the repository and checks the project as that index has it
+  (`file_check::check_project`, shared with `check_files`), so what is committed is what was checked. After the commit the
+  paths of it are brought up to date in the index of the repository; all else stays staged there.
+- Edits made while the commit runs are folded as always and left for the next one: the hook `pre-commit` needs the fold. Half
+  of a save is never staged: staging starts again while a save is under way or a file differs from what was staged.
+- `.gitattributes`, `.gitignore` and the workflow are ticked from the start, other files are not. What is left of a renamed
+  or moved project at its old place goes with it. Paths go to git as they are (`update-index --stdin`, literal pathspecs).
+- A file taken out of git that is in the folder still (`git rm --cached`, then ignored) is removed by the commit as listed.
+- The workflow lies at the top of the repository. The pane lists and commits it also when the project is in a folder below
+  (`status_with_workflow`); no other file outside the folder is listed.
+- Refused with the reason: a merge, squash merge, rebase, cherry-pick or revert under way, files left unmerged, and a
+  detached HEAD, where a commit would belong to no branch. The first commit of a repository is one like the others.
+- Without a name or email in the settings of git the pane asks for them and writes them into the settings of the repository,
+  not of the user. A name git makes up from the computer does not count.
+- A hook or signature has no time limit but a *Cancel*, which ends git with all it started. git writes into files and not
+  into pipes, so that a program a hook leaves behind holds nothing up, and it has no input and no console window.
+- An error after the commit was made (a stopped `post-commit`) is told as a note beside the commit.
+- A commit goes on when another project is opened in the window. The pane names it there with its *Cancel* and tells when it
+  failed; its message and the reason are back with its project. One that still waits for the host of the folder ends.
+- A split project with changes since the last Save is not committed before the Save. A window that follows another program
+  sends its edits first, then has that program fold, and commits nothing when it does not.
+- The command *Commit to git* shows the pane with the message in focus; only the button there commits.
 
 **PR 5 (M). Fetch, pull and push.** `merge_check` moves its analysis into the crate and runs before a pull that merges;
 its findings are shown and a clash of client numbers offers `resolve_client_clash`. A push that is refused offers the pull.
@@ -172,6 +196,9 @@ that brought them. Last, the test of the done-when: the whole way against a repo
   pull and is not asked about again.
 - The hook `pre-commit` writes waiting changes into the files but not into the commit under way: a commit from a terminal
   has what was staged before, and the rest shows as not committed. The editor writes them before it stages (PR 4).
+- When the editor ends in the moment between a commit and the update of the index, git lists the files of that commit as
+  staged with their old content. The next commit of the pane puts it right, as does `git reset`.
+- A file a hook adds to the commit by itself is staged with its old content afterwards, as after `git commit --only`.
 - Files in the store of git LFS are found in the git folder only, not at a place `lfs.storage` names, and not when an
   extension of git LFS changed them.
 - In a partial clone where an object of HEAD was never fetched, the changes are listed as files only.

@@ -381,47 +381,16 @@ fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     // The files the reader of the project reads, links and hidden files included.
     let manifest = if layout::is_manifest(&on.opener) { Some(read(&on.opener)?) } else { None };
     let files = if manifest.is_some() { layout::files_of(&on.opener)? } else { split_files(&on.opener)? };
-    // The manifest and the index first: one that does not parse is named with its line, before
-    // the check of the version reads them.
-    let manifest_read = manifest.clone();
-    let mut found: Vec<file_check::Finding> = manifest.and_then(|bytes| file_check::parse_problem(&on.name_of(&on.opener), &bytes)).into_iter().collect();
-    let heads = found.is_empty() && files.get(storage::INDEX).is_none_or(|index| file_check::parse_problem(storage::INDEX, index).is_none());
-    // Of a layout not known or older (its files are named and grouped otherwise): only the files
-    // that do not parse.
-    let parse_only = |files: &storage::Files| file_check::check(files, || None).into_iter().filter(|f| f.problem == file_check::Problem::Parse);
-    if heads && on.is_current()? {
-        // Opened from the files read, never through the store: opening a split project finishes a
-        // save that was stopped, which writes into the folder.
-        let opened = if manifest_read.is_none() { storage::join(&files).map(|(prj, _)| prj) } else { on.open() };
-        // Every file against the frame of its kind and the property values against their
-        // definitions, the project's own too.
-        let none = Project::default();
-        let defs = opened.as_ref().unwrap_or(&none);
-        found.extend(file_check::schema_findings(&files, &schema::values([], defs)?));
-        // The records only when the project does not open: their schemas are learnt from samples,
-        // which do not show every form the reader takes. Nor a file that reads as its model type.
-        if opened.is_err() {
-            let kinds = schema::values(sample_files()?.iter().map(|(name, content)| (name.as_str(), content.as_slice())), defs)?;
-            let named: BTreeSet<String> = found.iter().map(|f| f.file.clone()).collect();
-            let mut read: HashMap<String, bool> = HashMap::new();
-            for finding in file_check::schema_findings(&files, &kinds) {
-                let taken = named.contains(&finding.file) || *read.entry(finding.file.clone()).or_insert_with(|| files.get(&finding.file).is_some_and(|content| merge::reads(&finding.file, content)));
-                if !taken {
-                    found.push(finding);
-                }
-            }
-        }
-        found.extend(file_check::check(&files, || Some(opened)));
-        found.sort();
-    } else {
-        found.extend(parse_only(&files));
-        found.sort();
-        if heads && found.is_empty() {
-            return Err(tr_fmt!("{} was written by an older version: open it with the editor or the command line and save it once, then check its files", fsys::display_path(&on.opener)));
-        }
+    let manifest_name = on.name_of(&on.opener);
+    // Opened from the files read, never through the store: opening a split project finishes a
+    // save that was stopped, which writes into the folder.
+    let open = || if manifest.is_none() { storage::join(&files).map(|(prj, _)| prj) } else { on.open() };
+    let (mut found, older) = file_check::check_project(&files, manifest.as_deref().map(|bytes| (manifest_name.as_str(), bytes)), || on.is_current(), open, sample_files)?;
+    if older && found.is_empty() {
+        return Err(tr_fmt!("{} was written by an older version: open it with the editor or the command line and save it once, then check its files", fsys::display_path(&on.opener)));
     }
     // A save that was stopped: the files are checked as they are, before the next open finishes it.
-    if let Some(journal) = split_stopped_save(&on.opener).filter(|_| manifest_read.is_none()) {
+    if let Some(journal) = split_stopped_save(&on.opener).filter(|_| manifest.is_none()) {
         found.insert(0, file_check::Finding { file: journal.to_string(), line: 1, problem: file_check::Problem::Parse, message: tr("A save of the project was stopped: the next open finishes it, check the files after that").to_string() });
     }
     // The JSON files the check reads (the embedded files are read only to open the project).

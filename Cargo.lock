@@ -4389,6 +4389,7 @@ dependencies = [
 name = "openecraft-git"
 version = "0.1.7"
 dependencies = [
+ "openecraft-base",
  "openecraft-core",
  "openecraft-i18n",
 ]

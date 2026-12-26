@@ -3,9 +3,9 @@
 //! line. It reads the files themselves, so it also names what keeps a project from opening;
 //! only the IDs used twice come from the project read from them (`Project::object_ids`).
 //! [`schema_findings`] matches the files against the schemas of their kinds (roadmap 3.21), a
-//! pre-commit hook is 3.29.
+//! pre-commit hook is 3.29. [`check_project`] is both.
 
-use super::{alone_path, conflict_line, BY_DEVICE, file_stem, graphics, group_kind, group_path, id_key, keyed, library, list_path, old_part_file, parse_id_key, part_file, record_path, ungrouped_file, Fields, Files, Index, Raw, Rule, INDEX, ORDER, PAGES, PARTS, PART_KEY, RULES};
+use super::{alone_path, conflict_line, BY_DEVICE, file_stem, graphics, group_kind, group_path, id_key, keyed, library, list_path, merge, old_part_file, parse_id_key, part_file, record_path, schema, ungrouped_file, Fields, Files, Index, Raw, Rule, INDEX, ORDER, PAGES, PARTS, PART_KEY, RULES};
 use crate::model::Project;
 use crate::objectid;
 use openecraft_i18n::{tr, tr_args, tr_const, tr_fmt};
@@ -348,6 +348,51 @@ pub fn check(files: &Files, open: impl FnOnce() -> Option<Result<Project, String
     out.sort();
     out.dedup();
     out
+}
+
+/// All findings of the files of a project, those of [`check`] and of [`schema_findings`]: what the command `check_files`
+/// lists and what refuses a commit of the Git pane. `manifest`: that of a project folder, by its name; `current`: whether the
+/// files are in the form of this version; `open`: the project read from them; `samples`: the files the schemas of the records
+/// are learnt from, for a project that does not open. True beside them for the files of an older version, which are named
+/// and grouped otherwise: only looked through for those that do not parse.
+pub fn check_project(
+    files: &Files,
+    manifest: Option<(&str, &[u8])>,
+    current: impl FnOnce() -> Result<bool, String>,
+    open: impl FnOnce() -> Result<Project, String>,
+    samples: impl FnOnce() -> Result<&'static [(String, Vec<u8>)], String>,
+) -> Result<(Vec<Finding>, bool), String> {
+    // The manifest and the index first: one that does not parse is named with its line, before
+    // the check of the version reads them.
+    let mut found: Vec<Finding> = manifest.and_then(|(name, content)| parse_problem(name, content)).into_iter().collect();
+    let heads = found.is_empty() && files.get(INDEX).is_none_or(|index| parse_problem(INDEX, index).is_none());
+    if !heads || !current()? {
+        found.extend(check(files, || None).into_iter().filter(|f| f.problem == Problem::Parse));
+        found.sort();
+        return Ok((found, heads));
+    }
+    let opened = open();
+    // Every file against the frame of its kind and the property values against their
+    // definitions, the project's own too.
+    let none = Project::default();
+    let defs = opened.as_ref().unwrap_or(&none);
+    found.extend(schema_findings(files, &schema::values([], defs)?));
+    // The records only when the project does not open: their schemas are learnt from samples,
+    // which do not show every form the reader takes. Nor a file that reads as its model type.
+    if opened.is_err() {
+        let kinds = schema::values(samples()?.iter().map(|(name, content)| (name.as_str(), content.as_slice())), defs)?;
+        let named: BTreeSet<String> = found.iter().map(|f| f.file.clone()).collect();
+        let mut read: BTreeMap<String, bool> = BTreeMap::new();
+        for finding in schema_findings(files, &kinds) {
+            let taken = named.contains(&finding.file) || *read.entry(finding.file.clone()).or_insert_with(|| files.get(&finding.file).is_some_and(|content| merge::reads(&finding.file, content)));
+            if !taken {
+                found.push(finding);
+            }
+        }
+    }
+    found.extend(check(files, || Some(opened)));
+    found.sort();
+    Ok((found, false))
 }
 
 struct Check<'a> {

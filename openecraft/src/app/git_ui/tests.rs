@@ -22,6 +22,20 @@ fn the_command_shows_the_pane() {
     assert!(app.git_ui.set_up_open);
 }
 
+/// Commit to git shows the pane and changes nothing itself.
+#[test]
+fn the_commit_command_shows_the_pane() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(demo_project(), None);
+    app.closed = false;
+    let pane = Pane::Tool(ToolPane::Git);
+    assert!(app.cmd_enabled(Cmd::GitCommit) && !app.floating.contains(&pane));
+    app.run(&ctx, Cmd::GitCommit);
+    assert!(app.floating.contains(&pane) || crate::dock::find(&app.dock, pane).is_some());
+    assert!(!app.git_ui.set_up_open);
+}
+
 /// The object whose property was clicked in the Git pane is opened once it is found, and only once.
 #[test]
 fn the_compare_pane_shows_the_object_asked_for() {

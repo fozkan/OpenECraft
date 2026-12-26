@@ -204,7 +204,6 @@ Password (needed for new users; empty keeps the current one)	密码（新用户�
 Password of the Vault user	Vault 用户的密码
 Password of the user	用户的密码
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	在已打开项目的仿真上运行步骤，并返回其结果和之后的状态。第一次调用从初始状态启动仿真，之后每次调用都从上次结束处继续；项目的更改在仿真重新启动时生效
-Problems in the files of the project ({}):\n{}	项目文件中的问题（{}）：\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	产品主组：Electrical, Fluid, Mechanics 或 Process
 Profile whose column mapping is used	使用其列映射的配置文件
 Project database file (JSON)	项目数据库文件 (JSON)

@@ -138,6 +138,7 @@ A frame behind the door that swings out on its hinges: click the cabinet in the 
 A further view of the model beside the others, at the same scale	Eine weitere Ansicht des Modells neben den anderen, im gleichen Maßstab	Une vue supplémentaire du modèle à côté des autres, à la même échelle	Otra vista del modelo junto a las demás, a la misma escala
 A grid size the page keeps as its own; (your grid size): the page uses yours	Eine Rastergröße, die die Seite als eigene behält; (Ihre Rastergröße): die Seite verwendet Ihre	Une taille de grille que la page conserve comme la sienne ; (votre taille de grille) : la page utilise la vôtre	Un tamaño de rejilla que la página conserva como propio; (su tamaño de rejilla): la página usa su tamaño de rejilla general
 A hidden or locked layer cannot take new items	Eine ausgeblendete oder gesperrte Ebene nimmt keine neuen Elemente auf	Un calque masqué ou verrouillé ne peut pas recevoir de nouveaux éléments	Una capa oculta o bloqueada no puede recibir elementos nuevos
+A hook of the repository or a signature can take its time or wait for you in a window of its own	Ein Hook des Repositorys oder eine Signatur kann dauern oder in einem eigenen Fenster auf Sie warten	Un hook du dépôt ou une signature peut prendre du temps ou vous attendre dans sa propre fenêtre	Un hook del repositorio o una firma puede tardar o esperarle en una ventana propia
 A ladder diagram after NFPA 79: one ladder per column, its rows numbered down the first column, then down the next; cross references and device numbers name the rung	Ein Kontaktplan nach NFPA 79: eine Leiter je Spalte, ihre Zeilen die erste Spalte hinab nummeriert, dann die nächste; Querverweise und Gerätenummern nennen die Sprosse	Un schéma à contacts selon NFPA 79 : une échelle par colonne, ses lignes numérotées vers le bas de la première colonne, puis de la suivante ; les renvois et les numéros d'appareils indiquent le barreau	Un diagrama de escalera según NFPA 79: una escalera por columna, sus filas numeradas hacia abajo en la primera columna, luego en la siguiente; las referencias cruzadas y los números de dispositivos indican el peldaño
 A large text across every page, e.g. DRAFT while a revision is being prepared; texts take placeholders, empty: no stamp.	Ein großer Text quer über jede Seite, z. B. ENTWURF, während eine Revision vorbereitet wird; Texte nehmen Platzhalter, leer: kein Stempel.	Un grand texte en travers de chaque page, p. ex. BROUILLON pendant la préparation d'une révision ; les textes acceptent des variables, vide : pas de tampon.	Un texto grande a través de cada página, p. ej. BORRADOR mientras se prepara una revisión; los textos admiten marcadores, vacío: sin sello.
 A level below the lowest one	Eine Ebene unter der untersten	Un niveau sous le plus bas	Un nivel bajo el más bajo
@@ -256,6 +257,7 @@ Add sort key	Sortierung hinzufügen	Ajouter un critère de tri	Añadir criterio 
 Add task area	Bereich der Sehaufgabe hinzufügen	Ajouter une zone de travail	Añadir área de tarea
 Add the facing cutout in {}	Gegenüberliegenden Ausschnitt in {} hinzufügen	Ajouter la découpe en face dans {}	Añadir el recorte enfrentado en {}
 Add the missing ones	Fehlende hinzufügen	Ajouter ceux qui manquent	Añadir los que faltan
+Add the project {}	Projekt {} hinzufügen	Ajouter le projet {}	Añadir el proyecto {}
 Add to device	Zum Betriebsmittel hinzufügen	Ajouter à l'appareil	Añadir al dispositivo
 Add to the device's parts	Zu den Artikeln des Betriebsmittels hinzufügen	Ajouter aux articles de l'appareil	Añadir a los artículos del dispositivo
 Add to the pre-planning	In die Vorplanung übernehmen	Ajouter à la pré-étude	Añadir a la preplanificación
@@ -601,6 +603,7 @@ Change project properties of the selected projects	Projekteigenschaften der ausg
 Change request	Änderungsantrag	Demande de modification	Solicitud de cambio
 Change requests	Änderungsanträge	Demandes de modification	Solicitudes de cambio
 Change requests (CSV, JSON)	Änderungsanträge (CSV, JSON)	Demandes de modification (CSV, JSON)	Solicitudes de cambio (CSV, JSON)
+Change the project	Projekt ändern	Modifier le projet	Cambiar el proyecto
 Change user…	Benutzer wechseln…	Changer d'utilisateur…	Cambiar de usuario…
 Changed	Geändert	Modifié	Modificado
 Changed against the frozen routes:	Geändert gegenüber den eingefrorenen Verlegungen:	Modifié par rapport aux tracés figés :	Cambiado respecto a los recorridos congelados:
@@ -869,7 +872,12 @@ Comments ({})	Kommentare ({})	Commentaires ({})	Comentarios ({})
 Comments a reviewer made in a PDF export of the project (Acrobat or another PDF viewer)	Kommentare, die ein Prüfer in einem PDF-Export des Projekts gemacht hat (Acrobat oder ein anderer PDF-Betrachter)	Commentaires qu'un réviseur a faits dans un export PDF du projet (Acrobat ou une autre visionneuse PDF)	Comentarios que un revisor hizo en una exportación PDF del proyecto (Acrobat u otro visor de PDF)
 Comments and markup	Kommentare und Markierungen	Commentaires et annotations	Comentarios y marcados
 Commercial units	Gewerbeeinheiten	Locaux commerciaux	Locales comerciales
+Commit	Committen	Faire un commit	Hacer commit
+Commit to git	In git committen	Commit dans git	Commit en git
 Commit {}	Commit {}	Commit {}	Commit {}
+Commits the changes of the project and the ticked files on this computer. The files are checked first, and nothing is sent	Committet die Änderungen des Projekts und die angehakten Dateien auf diesem Computer. Die Dateien werden vorher geprüft, und es wird nichts gesendet	Fait un commit des modifications du projet et des fichiers cochés sur cet ordinateur. Les fichiers sont vérifiés d'abord, et rien n'est envoyé	Hace un commit de los cambios del proyecto y los archivos marcados en este equipo. Los archivos se comprueban antes, y no se envía nada
+Committed as {}	Committet als {}	Commit fait : {}	Commit hecho: {}
+Committing	Commit läuft	Commit en cours	Haciendo el commit
 Company library	Firmenbibliothek	Bibliothèque de l'entreprise	Biblioteca de la empresa
 Compare	Vergleichen	Comparer	Comparar
 Compare again	Erneut vergleichen	Comparer à nouveau	Comparar de nuevo
@@ -1702,6 +1710,7 @@ Generic parts: {}	Generische Artikel: {}	Articles génériques : {}	Artículos g
 German zones (DIN 18015-3)	Deutsche Zonen (DIN 18015-3)	Zones allemandes (DIN 18015-3)	Zonas alemanas (DIN 18015-3)
 Getting started	Erste Schritte	Premiers pas	Primeros pasos
 Git	Git	Git	Git
+Git does not know who you are. Every commit names its author, also to others who get it. This is kept in the settings of this repository:	Git weiß nicht, wer Sie sind. Jeder Commit nennt seinen Autor, auch anderen, die ihn bekommen. Das wird in den Einstellungen dieses Repositorys gespeichert:	Git ne sait pas qui vous êtes. Chaque commit nomme son auteur, aussi pour les autres qui le reçoivent. Ceci est conservé dans les réglages de ce dépôt :	Git no sabe quién es usted. Cada commit nombra a su autor, también para otros que lo reciban. Esto se guarda en los ajustes de este repositorio:
 Git is not installed on this computer, or it does not start	Git ist auf diesem Computer nicht installiert oder startet nicht	Git n'est pas installé sur cet ordinateur ou ne démarre pas	Git no está instalado en este equipo o no se inicia
 Git needs a project saved as a project folder or split project	Git braucht ein Projekt, das als Projektordner oder aufgeteiltes Projekt gespeichert ist	Git nécessite un projet enregistré comme dossier de projet ou projet divisé	Git necesita un proyecto guardado como carpeta de proyecto o proyecto dividido
 Git takes the hooks from another folder than its own (core.hooksPath), where nothing is written. Add this line to the hook {} there:	Git nimmt die Hooks aus einem anderen Ordner als seinem eigenen (core.hooksPath), in den nichts geschrieben wird. Fügen Sie dort dem Hook {} diese Zeile hinzu:	Git prend les hooks dans un autre dossier que le sien (core.hooksPath), où rien n'est écrit. Ajoutez-y cette ligne au hook {} :	Git toma los hooks de una carpeta distinta de la suya (core.hooksPath), donde no se escribe nada. Añada allí esta línea al hook {}:
@@ -2592,6 +2601,7 @@ None: no daylight comes into the room	Keine: es kommt kein Tageslicht in den Rau
 None: not into the schematic	Keins: nicht in den Schaltplan	Aucun : pas dans le schéma	Ninguno: no al esquema
 None: the room is calculated empty	Keine: der Raum wird leer berechnet	Aucun : la salle est calculée vide	Ninguno: la sala se calcula vacía
 Normal	Normal	Normale	Normal
+Not a file of the project: it goes into the commit with a tick only	Keine Datei des Projekts: Sie kommt nur mit einem Haken in den Commit	Pas un fichier du projet : il n'entre dans le commit que s'il est coché	No es un archivo del proyecto: solo entra en el commit si está marcado
 Not a length or a point: type 50, 50<30, <30, x y, @dx dy or !x y	Keine Länge und kein Punkt: 50, 50<30, <30, x y, @dx dy oder !x y eingeben	Ni une longueur ni un point : tapez 50, 50<30, <30, x y, @dx dy ou !x y	No es una longitud ni un punto: escriba 50, 50<30, <30, x y, @dx dy o !x y
 Not a page template file: {}	Keine Seitenvorlagen-Datei: {}	Pas un fichier de modèles de page : {}	No es un archivo de plantillas de página: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Kein Punkt: x y, @dx dy, @Länge<Winkel oder !x y eingeben	Pas un point : saisissez x y, @dx dy, @longueur<angle ou !x y	No es un punto: escriba x y, @dx dy, @longitud<ángulo o !x y
@@ -2627,7 +2637,6 @@ Not the shared project: changes are saved locally until it is opened on the proj
 Not this time	Diesmal nicht	Pas cette fois	Esta vez no
 Not verified	Nicht nachgewiesen	Non vérifié	No verificado
 Not working	Nicht in Betrieb	Hors service	Sin funcionar
-Nothing changed since the last commit	Seit dem letzten Commit wurde nichts geändert	Rien n'a changé depuis le dernier commit	Nada cambió desde el último commit
 Nothing exchanged yet.	Noch nichts ausgetauscht.	Rien n'a encore été échangé.	Todavía no se ha intercambiado nada.
 Nothing has changed yet. Operate a device, or Alt+click a wire or a symbol on the page to follow its voltage or current.	Noch hat sich nichts geändert. Ein Betriebsmittel betätigen oder mit Alt+Klick auf einen Draht oder ein Symbol der Seite dessen Spannung oder Strom verfolgen.	Rien n'a encore changé. Actionnez un appareil, ou faites Alt+clic sur un fil ou un symbole de la page pour suivre sa tension ou son courant.	Todavía no ha cambiado nada. Accione un dispositivo, o haga Alt+clic en un cable o un símbolo de la página para seguir su tensión o su corriente.
 Nothing is measured here	Hier wird nichts gemessen	Rien n'est mesuré ici	Aquí no se mide nada
@@ -2635,6 +2644,8 @@ Nothing left in this list.	Nichts mehr in dieser Liste.	Plus rien dans cette lis
 Nothing to show	Nichts anzuzeigen	Rien à afficher	Nada que mostrar
 Nothing to show.	Nichts anzuzeigen.	Rien à afficher.	Nada que mostrar.
 Nothing to synchronize: the library of the project is up to date.	Nichts abzugleichen: die Bibliothek des Projekts ist aktuell.	Rien à synchroniser : la bibliothèque du projet est à jour.	Nada que sincronizar: la biblioteca del proyecto está al día.
+Nothing was committed	Es wurde nichts committet	Aucun commit n'a été fait	No se hizo ningún commit
+Nothing was committed in {}: open the project to see why	In {} wurde nichts committet: Öffnen Sie das Projekt, um den Grund zu sehen	Aucun commit n'a été fait dans {} : ouvrez le projet pour voir pourquoi	No se hizo ningún commit en {}: abra el proyecto para ver por qué
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
@@ -2787,6 +2798,7 @@ Origin x	Ursprung x	Origine x	Origen x
 Origin y	Ursprung y	Origine y	Origen y
 Origin z	Ursprung z	Origine z	Origen z
 Other data of the project changed: {}	Andere Daten des Projekts wurden geändert: {}	D'autres données du projet ont été modifiées : {}	Cambiaron otros datos del proyecto: {}
+Other files: {} of {} ticked	Andere Dateien: {} von {} angehakt	Autres fichiers : {} sur {} cochés	Otros archivos: {} de {} marcados
 Other folder…	Anderer Ordner…	Autre dossier…	Otra carpeta…
 Other grid operator	Anderer Netzbetreiber	Autre gestionnaire de réseau	Otro operador de red
 Other service (OpenAI compatible)	Anderer Dienst (OpenAI-kompatibel)	Autre service (compatible OpenAI)	Otro servicio (compatible con OpenAI)
@@ -3782,6 +3794,7 @@ Shows all rooms of the level in the lighting view	Zeigt alle Räume der Etage in
 Shows it in the other view: the panel layout or the schematic	Zeigt es in der anderen Ansicht: im Schaltschrankaufbau oder im Schaltplan	Le montre dans l'autre vue : l'implantation d'armoire ou le schéma	Lo muestra en la otra vista: el diseño del armario o el esquema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Zeigt die 3D-Ansicht des Schaltschrankaufbaus in einem eigenen Programmfenster, das auf einen anderen Monitor verschoben und maximiert werden kann	Affiche la vue 3D de l'implantation d'armoire dans sa propre fenêtre, à déplacer sur un autre écran et à agrandir	Muestra la vista 3D del montaje del armario en una ventana propia, para moverla a otro monitor y maximizarla
 Shows the branch and compares it with its start; to merge it, go back to the project	Zeigt den Zweig und vergleicht ihn mit seinem Beginn; zum Zusammenführen kehren Sie zum Projekt zurück	Affiche la branche et la compare à son début ; pour la fusionner, revenez au projet	Muestra la rama y la compara con su inicio; para fusionarla, vuelva al proyecto
+Shows the changes of the project in the Git pane, to commit them with a message (desktop only)	Zeigt die Änderungen des Projekts im Git-Fenster, um sie mit einer Nachricht zu committen (nur Desktop)	Montre les modifications du projet dans le volet Git, pour en faire un commit avec un message (bureau uniquement)	Muestra los cambios del proyecto en el panel Git, para hacer un commit con un mensaje (solo escritorio)
 Shows the differences of your version to the open project; selected ones can be taken over	Zeigt die Unterschiede Ihrer Fassung zum geöffneten Projekt; ausgewählte können übernommen werden	Affiche les différences entre votre version et le projet ouvert ; celles sélectionnées peuvent être reprises	Muestra las diferencias de su versión con el proyecto abierto; las seleccionadas se pueden adoptar
 Shows the escape route in the lighting view	Zeigt den Rettungsweg in der Beleuchtungsansicht	Affiche le chemin d'évacuation dans la vue d'éclairage	Muestra la ruta de evacuación en la vista de iluminación
 Shows the fields the source changes in the item	Zeigt die Felder, die die Quelle im Element ändert	Affiche les champs que la source modifie dans l'élément	Muestra los campos que la fuente cambia en el elemento
@@ -4154,6 +4167,7 @@ The column holds device tags	Die Spalte enthält Betriebsmittelkennzeichen	La co
 The command line openecraft-cli is missing beside this program: git runs it as the merge driver and in the hooks	Die Kommandozeile openecraft-cli fehlt neben diesem Programm: git startet sie als Merge-Treiber und in den Hooks	La ligne de commande openecraft-cli manque à côté de ce programme : git la lance comme pilote de fusion et dans les hooks	Falta la línea de comandos openecraft-cli junto a este programa: git la ejecuta como controlador de fusión y en los hooks
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Die Befehle aller Plugins nach Plugin, mit Suche; der Stern heftet einen Befehl an die Registerkarte Plugins	Les commandes de tous les plugins par plugin, avec une recherche ; l'étoile épingle une commande dans l'onglet Plugins	Los comandos de todos los plugins por plugin, con búsqueda; la estrella fija un comando en la pestaña Plugins
 The comment or markup is no longer in the project	Der Kommentar oder die Markierung ist nicht mehr im Projekt	Le commentaire ou l'annotation n'est plus dans le projet	El comentario o la marca ya no está en el proyecto
+The commit of {} is still running	Der Commit von {} läuft noch	Le commit de {} est encore en cours	El commit de {} todavía está en curso
 The comparison failed: {}	Der Vergleich ist fehlgeschlagen: {}	La comparaison a échoué : {}	La comparación falló: {}
 The comparison was stopped.	Der Vergleich wurde abgebrochen.	La comparaison a été interrompue.	La comparación se detuvo.
 The connection runs from {} to {} now	Die Verbindung läuft jetzt von {} nach {}	La liaison va maintenant de {} à {}	La conexión va ahora de {} a {}
@@ -4240,6 +4254,7 @@ The journal's value of conflict {} cannot be put there: the object is gone or no
 The key of this computer, for others to compare:	Der Schlüssel dieses Computers, zum Vergleichen für andere:	La clé de cet ordinateur, à comparer par les autres :	La clave de este equipo, para que otros la comparen:
 The key {} cannot be written in a format.	Der Schlüssel {} kann in einem Format nicht geschrieben werden.	La clé {} ne peut pas être écrite dans un format.	La clave {} no puede escribirse en un formato.
 The labeling scheme comes from the standard {}: copy it to change it	Das Beschriftungsschema kommt aus der Norm {}: zum Ändern kopieren	Le schéma de repérage vient de la norme {} : copiez-le pour le modifier	El esquema de marcado viene de la norma {}: cópielo para cambiarlo
+The last changes are not in the files of the project: save it, then commit	Die letzten Änderungen sind nicht in den Dateien des Projekts: Speichern Sie es, dann committen Sie	Les dernières modifications ne sont pas dans les fichiers du projet : enregistrez-le, puis faites le commit	Los últimos cambios no están en los archivos del proyecto: guárdelo y después haga el commit
 The last save failed: the changes are not saved on the project server	Das letzte Speichern ist fehlgeschlagen: Die Änderungen sind nicht auf dem Projektserver gespeichert	Le dernier enregistrement a échoué : les modifications ne sont pas enregistrées sur le serveur de projets	El último guardado falló: los cambios no están guardados en el servidor de proyectos
 The last save failed: {}. Your changes are not saved on the project server.	Das letzte Speichern ist fehlgeschlagen: {}. Ihre Änderungen sind nicht auf dem Projektserver gespeichert.	Le dernier enregistrement a échoué : {}. Vos modifications ne sont pas enregistrées sur le serveur de projets.	El último guardado falló: {}. Sus cambios no están guardados en el servidor de proyectos.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Die letzte Speicherung ist fehlgeschlagen: {}. Ihre Änderungen sind nicht auf dem Projektserver gespeichert; die automatische Speicherung versucht es erneut.	Le dernier enregistrement a échoué : {}. Vos modifications ne sont pas enregistrées sur le serveur de projets ; l'enregistrement automatique réessaie.	El último guardado ha fallado: {}. Sus cambios no están guardados en el servidor de proyectos; el guardado automático lo intenta de nuevo.
@@ -4536,6 +4551,7 @@ This project folder looks like a copy of {}. Give it a new project ID?	Dieser Pr
 This project has a stored script that is to run by itself after changes of the project:	Dieses Projekt hat ein gespeichertes Skript, das nach Änderungen des Projekts von selbst laufen soll:	Ce projet contient un script enregistré qui doit s'exécuter de lui-même après des modifications du projet :	Este proyecto tiene un script guardado que debe ejecutarse solo tras los cambios del proyecto:
 This project is subproject {} of {} (taken out {}). Save it and insert it into the main project when the work is done.	Dieses Projekt ist Teilprojekt {} von {} (ausgelagert {}). Speichern Sie es und fügen Sie es nach getaner Arbeit in das Hauptprojekt ein.	Ce projet est le sous-projet {} de {} (extrait le {}). Enregistrez-le et insérez-le dans le projet principal une fois le travail terminé.	Este proyecto es el subproyecto {} de {} (extraído el {}). Guárdelo e insértelo en el proyecto principal cuando termine el trabajo.
 This project was made before text sizes were heights of the capitals (ISO 3098): its texts now print about 11 % larger. What becomes of its text sizes?	Dieses Projekt wurde angelegt, bevor Textgrößen Höhen der Großbuchstaben waren (ISO 3098): seine Texte werden jetzt etwa 11 % größer gedruckt. Was soll mit seinen Textgrößen geschehen?	Ce projet a été créé avant que les tailles des textes soient des hauteurs des majuscules (ISO 3098) : ses textes s’impriment maintenant environ 11 % plus grands. Que deviennent ses tailles de texte ?	Este proyecto se creó antes de que los tamaños de los textos fueran alturas de las mayúsculas (ISO 3098): sus textos se imprimen ahora un 11 % más grandes. ¿Qué pasa con sus tamaños de texto?
+This repository names programs itself that git can run for a commit. Nothing was committed yet:	Dieses Repository nennt selbst Programme, die git für einen Commit starten kann. Es wurde noch nichts committet:	Ce dépôt nomme lui-même des programmes que git peut lancer pour un commit. Aucun commit n'a encore été fait :	Este repositorio nombra él mismo programas que git puede ejecutar para un commit. Todavía no se hizo ningún commit:
 This repository names programs itself that git runs for later steps, such as a commit. Nothing was set up yet:	Dieses Repository nennt selbst Programme, die git bei späteren Schritten startet, etwa bei einem Commit. Es wurde noch nichts eingerichtet:	Ce dépôt nomme lui-même des programmes que git lance lors d'étapes suivantes, comme un commit. Rien n'a encore été configuré :	Este repositorio nombra él mismo programas que git ejecuta en pasos posteriores, como un commit. Aún no se ha configurado nada:
 This server cannot validate a saved sign-in. Sign in with your password.	Dieser Server kann eine gespeicherte Anmeldung nicht prüfen. Melden Sie sich mit Ihrem Passwort an.	Ce serveur ne peut pas vérifier une connexion enregistrée. Connectez-vous avec votre mot de passe.	Este servidor no puede validar una sesión guardada. Inicie sesión con su contraseña.
 This stretch runs straight at any angle instead of in right angles	Dieses Teilstück läuft gerade in beliebigem Winkel statt rechtwinklig	Ce tronçon va droit sous un angle quelconque au lieu d'être à angle droit	Este tramo va recto en cualquier ángulo en vez de en ángulos rectos
@@ -4767,6 +4783,7 @@ What it may do	Was es darf	Ce qu'il peut faire	Lo que puede hacer
 What its devices are for (IEC 81346-2): gives them the letters of the project's scheme and lets the check compare their tags	Wozu seine Betriebsmittel dienen (IEC 81346-2): gibt ihnen die Kennbuchstaben des Schemas des Projekts und lässt die Prüfung ihre Kennzeichen vergleichen	À quoi servent ses appareils (IEC 81346-2) : leur donne les lettres du schéma du projet et permet à la vérification de comparer leurs repères	Para qué sirven sus dispositivos (IEC 81346-2): les da las letras del esquema del proyecto y permite que la comprobación compare sus identificadores
 What should be checked or changed?	Was soll geprüft oder geändert werden?	Que faut-il vérifier ou modifier ?	¿Qué hay que comprobar o cambiar?
 What the copy holds	Was die Kopie enthält	Ce que contient la copie	Lo que contiene la copia
+What was changed, and why	Was geändert wurde und warum	Ce qui a été modifié, et pourquoi	Qué se cambió y por qué
 What's new in OpenECraft {}	Neu in OpenECraft {}	Nouveautés d'OpenECraft {}	Novedades de OpenECraft {}
 Wheel and touch	Mausrad und Touch	Molette et tactile	Rueda y táctil
 Wheel source	Quelle de la molette	Source de défilement	Origen del desplazamiento
@@ -4917,6 +4934,7 @@ all, or e.g. K, Q	alle, oder z. B. K, Q	toutes, ou p. ex. K, Q	todas, o p. ej. K
 along z	entlang z	le long de z	a lo largo de z
 always	immer	toujours	siempre
 always last	immer zuletzt	toujours en dernier	siempre la última
+and {} more objects	und {} weitere Objekte	et {} autres objets	y {} objetos más
 any	beliebig	quelconque	cualquiera
 both ends	beide Enden	les deux extrémités	ambos extremos
 built-in	eingebaut	intégrée	integrada
@@ -5266,6 +5284,8 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} new texts in the dictionary	{} neue Texte im Wörterbuch	{} nouveaux textes dans le dictionnaire	{} textos nuevos en el diccionario
 {} nodes, {} segments, {} m bundle	{} Knoten, {} Segmente, {} m Bündel	{} nœuds, {} segments, {} m de faisceau	{} nodos, {} segmentos, {} m de mazo
 {} notes	{} Hinweise	{} remarques	{} notas
+{} objects changed	{} Objekte geändert	{} objets modifiés	{} objetos cambiados
+{} objects changed: {}	{} Objekte geändert: {}	{} objets modifiés : {}	{} objetos cambiados: {}
 {} objects copied to {}	{} Objekte nach {} kopiert	{} objets copiés dans {}	{} objetos copiados a {}
 {} objects copied to {}, with 1 definition it lacked	{} Objekte nach {} kopiert, mit 1 dort fehlenden Definition	{} objets copiés dans {}, avec 1 définition qui lui manquait	{} objetos copiados a {}, con 1 definición que le faltaba
 {} objects copied to {}, with {} definitions it lacked	{} Objekte nach {} kopiert, mit {} dort fehlenden Definitionen	{} objets copiés dans {}, avec {} définitions qui lui manquaient	{} objetos copiados a {}, con {} definiciones que le faltaban
@@ -5427,6 +5447,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {}: {} holes, {} cutouts	{}: {} Bohrungen, {} Ausschnitte	{} : {} perçages, {} découpes	{}: {} taladros, {} recortes
 {}: {} is on	{}: {} ist an	{} : {} est actif	{}: {} está activo
 {}: {} jumpers renumbered	{}: {} Brücken neu nummeriert	{} : {} ponts renumérotés	{}: {} puentes renumerados
+{}: {} objects changed	{}: {} Objekte geändert	{} : {} objets modifiés	{}: {} objetos cambiados
 {}: {} slots, ports {}	{}: {} Steckplätze, Ports {}	{} : {} emplacements, ports {}	{}: {} slots, puertos {}
 {}: {} stays, the file has {} (changed on both sides since the last export)	{}: {} bleibt, die Datei hat {} (seit dem letzten Export auf beiden Seiten geändert)	{} : {} reste, le fichier contient {} (modifié des deux côtés depuis le dernier export)	{}: {} se mantiene, el archivo tiene {} (cambiado en ambos lados desde la última exportación)
 {}: {} terminals renumbered	{}: {} Klemmen neu nummeriert	{} : {} bornes renumérotées	{}: {} bornes renumerados

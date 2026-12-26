@@ -160,7 +160,7 @@ proyecto o un proyecto dividido: su rama, cuántos commits va por delante y por 
 último fetch), una fusión o un rebase en curso, y los cambios desde el último commit por página y objeto en lugar de
 archivos. Un clic en un objeto lleva a él, un clic en sus propiedades cambiadas muestra los valores anteriores y nuevos en
 la comparación, y *Comparar con el último commit* los muestra todos allí. El panel vuelve a leer el estado tras cada
-escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada: haga commit, pull y push
+escritura de la carpeta, cuando el editor recibe el foco y con *Actualizar*. Leer no cambia nada. Haga pull y push
 con git mismo.
 
 *Configurar el repositorio* en el panel (o *Configurar git* junto a *Git*, que lo muestra) crea un repositorio en la carpeta
@@ -170,9 +170,19 @@ antes de un commit (`pre-commit`). Un hook ya presente se conserva, y el panel m
 casilla del workflow de GitHub escribe también `.github/workflows/openecraft.yml`, que comprueba el proyecto en cada pull
 request. No se hace ningún commit, y ejecutarlo de nuevo no cambia nada.
 
+*Hacer commit* en el panel (o *Commit en git* junto a *Git*) hace un commit de los cambios del proyecto con un mensaje
+propuesto a partir de ellos, que puede cambiar. Los archivos que no son del proyecto tienen una casilla en la lista y solo
+entran en el commit si está marcada; `.gitattributes`, `.gitignore` y el workflow lo están desde el principio. Lo que se
+preparó con git y no está marcado sigue preparado. Primero se escriben en los archivos los últimos cambios del editor, y los
+archivos se comprueban como con `check_files`: uno dañado impide el commit. Cuando un hook lo rechaza, se muestra su mensaje y
+no se pierde nada. Mientras tanto puede seguir trabajando; lo que cambie entonces queda para el siguiente commit. *Cancelar*
+detiene un hook que no termina. Cuando git todavía no conoce un nombre y un correo electrónico, el panel los pide y los guarda
+en los ajustes de este repositorio. Durante una fusión o un rebase, y sin rama, el panel no hace ningún commit y dice por
+qué. No se envía nada.
+
 El panel usa el git instalado en el equipo y lo dice cuando no hay ninguno. Los ajustes y hooks de un repositorio pueden
 nombrar programas, y una carpeta de otra persona puede traerlos. El panel no ejecuta ninguno antes de que usted lo permita:
-los lista antes de la configuración, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
+los lista antes de la configuración y de un commit, y en lugar del estado donde git necesitaría uno para leer los cambios (un filtro).
 *Permitir estos programas* se recuerda en este equipo para este repositorio, y se le pregunta de nuevo cuando cambian.
 El mismo estado para scripts y agentes de IA: `git_status`
 ([línea de comandos](../command-line.md)).

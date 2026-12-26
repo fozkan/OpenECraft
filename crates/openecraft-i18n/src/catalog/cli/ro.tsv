@@ -216,7 +216,6 @@ Password of the Vault user	Parola utilizatorului Vault
 Password of the user	Parola utilizatorului
 Path of the file in the project (%P of git): its name says how it is merged	Calea fișierului în proiect (%P din git): numele lui arată cum este îmbinat
 Plays steps on the simulation of the open project and returns what they found and the state after them. The first call starts the simulation at rest, every further one goes on where the last one ended; changes of the project show when it starts anew	Redă pași pe simularea proiectului deschis și returnează rezultatul lor și starea de după ei. Primul apel pornește simularea din repaus, fiecare apel următor continuă de unde s-a încheiat ultimul; modificările proiectului apar când simularea pornește din nou
-Problems in the files of the project ({}):\n{}	Probleme în fișierele proiectului ({}):\n{}
 Product top group: Electrical, Fluid, Mechanics or Process	Grupă principală de produse: Electrical, Fluid, Mechanics sau Process
 Profile whose column mapping is used	Profilul a cărui mapare a coloanelor este folosită
 Project database file (JSON)	Fișierul bazei de date de proiecte (JSON)

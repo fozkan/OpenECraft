@@ -647,6 +647,7 @@ Printing failed: {}	Udskrivningen mislykkedes: {}
 Privacy	Privatliv
 Problem	Problem
 Problems	Problemer
+Problems in the files of the project ({}):\n{}	Problemer i projektets filer ({}):\n{}
 Process engineering	Procesteknik
 Product	Produkt
 Product group	Produktgruppe

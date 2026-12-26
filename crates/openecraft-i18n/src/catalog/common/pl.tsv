@@ -651,6 +651,7 @@ Printing failed: {}	Drukowanie nie powiodło się: {}
 Privacy	Prywatność
 Problem	Problem
 Problems	Problemy
+Problems in the files of the project ({}):\n{}	Problemy w plikach projektu ({}):\n{}
 Process engineering	Inżynieria procesowa
 Product	Produkt
 Product group	Grupa produktów

@@ -647,6 +647,7 @@ Printing failed: {}	Помилка друку: {}
 Privacy	Конфіденційність
 Problem	Проблема
 Problems	Проблеми
+Problems in the files of the project ({}):\n{}	Проблеми у файлах проєкту ({}):\n{}
 Process engineering	Технологія процесів
 Product	Виріб
 Product group	Група продуктів
