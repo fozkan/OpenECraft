@@ -128,7 +128,7 @@ fn opened(app: &mut App) {
 
 /// Draws the pane as the dock does.
 fn pane(app: &mut App, ui: &mut egui::Ui) {
-    let reports = app.report_list("");
+    let reports = super::super::windows::report_list(&app.session, "");
     let env = FormsEnv { project: app.current, reports: &reports, server_ok: false };
     let out = forms_pane(&mut app.session, &app.plugins, &mut app.forms_ui, &mut app.pages_ui, &env, ui);
     app.forms_asked(ui.ctx(), out);

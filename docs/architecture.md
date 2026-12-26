@@ -368,7 +368,9 @@ refer to each other (the registry kinds take an `&Analysis`).
   `app::<pane>` (beside the editor's `app/<pane>.rs`, which imports them), the file io
   (`io`) and the windows and tools that need no `App`; `openecraft-remote` keeps the
   link to a project server. A new pane is written in `openecraft-panes` against the
-  session and its own state (roadmap 2.46); only the joint to the window is `impl App`.
+  session and its own state and returns what it asks of the window (roadmap 2.46; the
+  conventions test `no_pane_takes_the_app`): `App` calls it in `pane_content`, `tool_pane`
+  or `page_pane` of `app/dock_ui.rs` or in `navigator` of `app/navigator.rs` and does what it asks.
 - `crates/openecraft-session/src/session.rs` holds the document state: the open project, its undo
   history, the analysis (rebuilt after committed changes and language changes, with the
   reports and checks of the registry), the device index, the saved revision and the
@@ -513,9 +515,8 @@ refer to each other (the registry kinds take an `&Analysis`).
   loop and the handful of helpers every pane needs (`notify`, `goto`, `show_pane`,
   `set_workspace`, `replace_project`, `add_page`). The ribbon and quick access row
   (`app/ribbon_ui.rs`), the backstage (`app/backstage.rs`), the status bar, the command
-  search, the settings dialog, the welcome page, the help pane, the Insert center and
-  the running of commands (`app/commands_ui.rs`) are `impl App` blocks in modules of
-  their own; `app/dock_ui.rs` draws the panes, the page tabs and the panes floating
+  search, the settings dialog and the running of commands (`app/commands_ui.rs`) are `impl App` blocks in modules of
+  their own; `app/dock_ui.rs` hands every pane its state and keeps the dock and the panes floating
   as windows (tools open floating unless the user docked them: `dock::Placement`);
   `app/pane_windows_ui.rs` draws the windows of their own with panes, for another
   monitor, as egui viewports (`openecraft_shell::pane_windows`: a tile tree per window,
@@ -525,8 +526,8 @@ refer to each other (the registry kinds take an `&Analysis`).
   are swapped in while drawn, and `goto` sends reference jumps of a frozen page to
   another one (`goto_page` moves the page worked in); `app/window_frame_ui.rs` makes
   the quick access row the title bar of the main window, which has no frame of the
-  system on Windows and Linux. Each tool is a pane function (`fn …_pane(&mut self, ui)`) in its module
-  under `app/` with a state struct; its `open` flag asks for the pane to be shown.
+  system on Windows and Linux. Each tool is a pane function (`fn …_pane(session, …, ui)`) in its module
+  of `openecraft-panes` with a state struct; its `open` flag asks for the pane to be shown.
   Small one-shot dialogs (rename, move by, save as macro, part selection, export
   parameters) stay windows (`app/windows.rs`).
 - Rules that change the project (page order, deleting pages, renaming devices) live

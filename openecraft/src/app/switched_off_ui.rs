@@ -1,28 +1,9 @@
-use super::navigator::{page_icon, PageAction};
 use super::projects_ui::{commands_on, plugin_off, Step};
 use super::App;
-use egui::RichText;
 use openecraft_i18n::{tr, tr_fmt};
 pub(crate) use openecraft_panes::app::switched_off_ui::*;
 
 impl App {
-    /// The switched-off pages beside page `i` of the page list, faint; a click opens one.
-    pub(super) fn switched_off_rows(&self, ui: &mut egui::Ui, rows: &[PageRow]) -> PageAction {
-        let mut action = PageAction::None;
-        for row in rows.iter().filter(|_| !self.shell.hide_switched_off) {
-            let text = RichText::new(format!("{}   {}", row.name, row.description)).weak().italics();
-            let r = ui.push_id(("switched_off", row.id), |ui| ui.add(egui::Button::selectable(false, (page_icon(row.kind), text)))).inner;
-            let r = match self.session.prj.switched_off_by(row.id) {
-                Some(o) => r.on_hover_text(tr_fmt!("Page {} belongs to option {}, which is switched off.", row.name, o.name)),
-                None => r,
-            };
-            if r.clicked() {
-                action = PageAction::SwitchedOff(row.id);
-            }
-        }
-        action
-    }
-
     /// Shows the switched-off page `id` in a window; the page worked in stays.
     pub(super) fn open_switched_off_page(&mut self, id: u64) {
         let prj = &self.session.prj;

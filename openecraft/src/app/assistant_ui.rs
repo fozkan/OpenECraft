@@ -3,10 +3,9 @@ use crate::assistant::programs::{Asker, Program, Ran};
 use crate::assistant::{refuse, External, DEFAULT_PORT};
 use egui::RichText;
 use openecraft_assistant::agent::{self, Allow, Mode};
-use openecraft_assistant::chat::{Block, Role};
-use openecraft_assistant::host::{approval_names, editor_effect, editor_offer, EditorHost, Host, Workspace};
+use openecraft_assistant::host::{editor_effect, editor_offer, EditorHost, Host, Workspace};
 use openecraft_assistant::provider::Kind;
-use openecraft_assistant::{context, mcp, program};
+use openecraft_assistant::{mcp, program};
 use openecraft_api::output::RUN_CODE;
 use openecraft_api::{Command, Effect, Plugins};
 use openecraft_i18n::{tr, tr_fmt};
@@ -198,16 +197,6 @@ fn program_of(args: &Map<String, Value>) -> Option<(String, bool)> {
     Some((args.get("code")?.as_str()?.to_string(), args.get("dry_run").and_then(Value::as_bool).unwrap_or_default()))
 }
 
-/// The button that allows `tool` for longer than this call; none for a program, which the user allows each time.
-fn remembered<'a>(tool: &str, label: &'a str) -> Option<&'a str> {
-    (tool != RUN_CODE.name).then_some(label)
-}
-
-/// The chat field of the assistant: typing there is no edit of the project (`viewport_busy`).
-pub(super) fn chat_input() -> egui::Id {
-    egui::Id::unique("assistant_input")
-}
-
 /// What the tools of a host did: changed the project, moved in its undo history.
 #[derive(Clone, Copy)]
 struct Changed {
@@ -328,7 +317,7 @@ impl App {
                 let effect = self.tool_effect(&tool, &args);
                 let a = &self.assistant;
                 let approvals = &a.settings.approvals;
-                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || approvals.everything || self.approval_names(&tool, &args).iter().all(|n| approvals.always.contains(n) || a.external_allowed.contains(n));
+                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || approvals.everything || approval_names(&self.session.prj, &self.plugins, &tool, &args).iter().all(|n| approvals.always.contains(n) || a.external_allowed.contains(n));
                 (!allowed).then_some((tool, args))
             });
             match asks {
@@ -339,21 +328,6 @@ impl App {
                 }
                 None => self.run_external(ctx, inc, view, Asker::Agent),
             }
-        }
-    }
-
-    /// What an approval of a call covers: the tool, or the commands of a batch that change the project.
-    fn approval_names(&self, tool: &str, args: &Map<String, Value>) -> Vec<String> {
-        let prj = &self.session.prj;
-        approval_names(tool, args, |n, a| editor_effect(&self.plugins, prj, n, a), |n| self.plugins.script_changes(prj, n))
-    }
-
-    /// The title of a change waiting for the user: the tool, with the commands of a batch that change the project.
-    fn change_title(&self, tool: &str, args: &Map<String, Value>) -> String {
-        let title = openecraft_api::title(tool);
-        match self.approval_names(tool, args) {
-            names if names.len() == 1 && names[0] == tool => title,
-            names => format!("{title} ({})", names.iter().map(|n| openecraft_api::title(n)).collect::<Vec<_>>().join(", ")),
         }
     }
 
@@ -375,7 +349,7 @@ impl App {
                 Some(_) if a.agent.mode == Mode::Ask => {
                     refuse(inc, openecraft_api::ErrorKind::Refused, "This tool changes the project, which the assistant may not do in Ask mode; the user can switch to Agent mode.");
                 }
-                Some((tool, args)) if !(a.settings.approvals.everything || self.approval_names(&tool, &args).iter().all(|n| a.settings.approvals.always.contains(n) || a.agent.allowed(n))) => {
+                Some((tool, args)) if !(a.settings.approvals.everything || approval_names(&self.session.prj, &self.plugins, &tool, &args).iter().all(|n| a.settings.approvals.always.contains(n) || a.agent.allowed(n))) => {
                     self.assistant.program_waiting.push_back(External { incoming: inc, tool, args });
                 }
                 _ => self.run_external(ctx, inc, view, Asker::ChatProgram),
@@ -536,66 +510,6 @@ impl App {
         (page, selection.iter().copied().filter(|id| on.contains(id)).collect())
     }
 
-    /// Sends the request typed (or `text`); `/name` runs a prompt of the plugins.
-    pub(super) fn send_to_assistant(&mut self, text: String) {
-        let text = text.trim().to_string();
-        if text.is_empty() || self.assistant.agent.busy() {
-            return;
-        }
-        let text = match self.expand_prompt(&text) {
-            Ok(t) => t,
-            Err(e) => {
-                self.assistant.agent.notice = Some(e);
-                return;
-            }
-        };
-        let along = self.assistant.settings.along;
-        let selection: Vec<u64> = if along.selection { self.editor.selection.iter().copied().collect() } else { Vec::new() };
-        let issues = along.issues.then_some((self.session.analysis.issues.as_slice(), !self.session.issues_outdated()));
-        let mut ctx_text = context::context(&self.session.prj, along.page.then_some(self.session.page), &selection, issues);
-        let mentioned = self.mentions(&text);
-        if !mentioned.is_empty() {
-            ctx_text = format!("{ctx_text}\nMentioned: {}.", mentioned.join(", ")).trim().to_string();
-        }
-        // Edits before the request are an undo step of their own; each change of a tool is one too.
-        self.session.commit(true);
-        self.assistant.running = true;
-        let at = self.assistant.agent.messages.len();
-        self.assistant.checkpoints.push((at, self.session.prj.clone()));
-        self.assistant.agent.mode = self.assistant.settings.mode;
-        self.assistant.agent.ask(Some(ctx_text), text);
-        self.assistant.input.clear();
-    }
-
-    /// `/name words`: the text of the prompt `name`, the words its first parameter.
-    fn expand_prompt(&self, text: &str) -> Result<String, String> {
-        let Some(rest) = text.strip_prefix('/') else { return Ok(text.to_string()) };
-        let (name, words) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
-        let Some(prompt) = self.plugins.prompt(name) else { return Ok(text.to_string()) };
-        let mut args = Map::new();
-        if let (Some(p), false) = (prompt.params.first(), words.trim().is_empty()) {
-            args.insert(p.name.to_string(), Value::String(words.trim().to_string()));
-        }
-        openecraft_api::output::prompt_text(&self.plugins, &self.session.prj, name, &args)
-    }
-
-    /// The pages and devices named with `#` in `text`.
-    fn mentions(&self, text: &str) -> Vec<String> {
-        let prj = &self.session.prj;
-        text.split_whitespace()
-            .filter_map(|w| w.strip_prefix('#'))
-            .map(|w| w.trim_end_matches([',', '.', ';', ':', '?', '!']))
-            .filter(|w| !w.is_empty())
-            .filter_map(|w| {
-                if let Ok(Some(p)) = openecraft_core::structure::find_page(prj, w) {
-                    Some(format!("page {} (index {p})", openecraft_core::structure::page_full_name(&prj.pages[p])))
-                } else {
-                    self.assistant.tags.1.iter().any(|t| t == w).then(|| format!("device {w}"))
-                }
-            })
-            .collect()
-    }
-
     /// Opens the assistant with a request about a message of the project check.
     pub(super) fn ask_about_issue(&mut self, issue: &openecraft_core::issue::Issue) {
         let place = issue.target.and_then(|(p, _)| self.session.prj.pages.get(p)).map(openecraft_core::structure::page_full_name);
@@ -611,7 +525,7 @@ impl App {
         self.show_pane(Pane::Tool(ToolPane::Assistant));
         let ready = self.assistant.settings.consent && self.assistant.settings.provider().is_some_and(|p| p.problem().is_none());
         if ready && !self.assistant.agent.busy() {
-            self.send_to_assistant(text);
+            send_to_assistant(&mut self.session, &self.plugins, &mut self.assistant, &self.editor.selection, text);
         } else {
             self.assistant.input = text;
         }
@@ -640,55 +554,17 @@ impl App {
         self.assistant.keep_chat();
     }
 
-    pub(super) fn assistant_pane(&mut self, ui: &mut egui::Ui) {
-        openecraft_ui::ui_kit::toolbar(ui, |ui| self.assistant_header(ui));
-        if self.assistant.settings.providers.is_empty() {
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                ui.label(tr("Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface."));
-                if openecraft_ui::io::has_file_system() {
-                    ui.label(tr("With a Claude, ChatGPT or Gemini subscription, use its agent program on this computer instead: Claude Code, Codex or Gemini CLI."));
-                }
-                if icons::text_button(ui, Icon::Settings, tr("Connect an AI service…")).clicked() {
-                    self.settings.open_at(super::settings_ui::Node::Assistant);
-                }
-            });
-            return;
+    /// Does what the user chose in the pane.
+    pub(super) fn assistant_asked(&mut self, ctx: &egui::Context, out: AssistantOut) {
+        if out.settings {
+            self.settings.open_at(super::settings_ui::Node::Assistant);
         }
-        if !self.assistant.settings.consent {
-            openecraft_ui::ui_kit::card(ui, |ui| {
-                ui.label(tr("The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them."));
-                if ui.button(tr("Understood")).clicked() {
-                    self.assistant.settings.consent = true;
-                }
-            });
-            return;
-        }
-        let mut restore = None;
-        let mut decision = None;
-        let mut external = None;
-        let mut asked = None;
-        egui::Panel::bottom("assistant_input_panel").frame(egui::Frame::NONE).show(ui, |ui| {
-            ui.add_space(4.0);
-            openecraft_ui::ui_kit::card(ui, |ui| self.assistant_input(ui));
-        });
-        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
-            egui::ScrollArea::vertical().id_salt("assistant_chat").auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
-                restore = self.chat_messages(ui);
-                decision = self.approval_card(ui);
-                asked = self.program_card(ui);
-                external = self.external_card(ui);
-                if let Some(n) = &self.assistant.agent.notice {
-                    ui.label(RichText::new(n).color(crate::style::error()));
-                }
-            });
-        });
-        // What was chosen runs once the pane is drawn.
-        if let Some(at) = restore {
+        if let Some(at) = out.restore {
             self.restore_checkpoint(at);
         }
-        if let Some(allow) = decision {
+        if let Some(allow) = out.decision {
             let (page, selection) = self.agent_view();
-            let busy = self.input_busy(ui.ctx());
+            let busy = self.input_busy(ctx);
             let tabs = self.ordered_page_tabs();
             let a = &mut self.assistant;
             let (changed, wanted) = {
@@ -697,187 +573,16 @@ impl App {
                 a.agent.decide(allow, &mut host, &editor_offer(), &mut a.settings.approvals);
                 outcome(&mut host)
             };
-            self.assistant_changed(&ui.ctx().clone(), changed, wanted);
+            self.assistant_changed(ctx, changed, wanted);
             // A program allowed starts in the next frame.
-            ui.ctx().request_repaint();
+            ctx.request_repaint();
         }
-        if let Some(allow) = external {
-            self.decide_external(&ui.ctx().clone(), allow);
+        if let Some(allow) = out.external {
+            self.decide_external(ctx, allow);
         }
-        if let Some(allow) = asked {
-            self.decide_program(&ui.ctx().clone(), allow);
+        if let Some(allow) = out.program {
+            self.decide_program(ctx, allow);
         }
-    }
-
-    fn assistant_header(&mut self, ui: &mut egui::Ui) {
-        // The pane is narrow beside the page: the row wraps.
-        ui.horizontal_wrapped(|ui| {
-            let s = &mut self.assistant.settings;
-            let shown = s.provider().map(|p| if p.model.is_empty() { p.name.clone() } else { p.model.clone() }).unwrap_or_default();
-            let tip = s.provider().map(|p| p.name.clone()).unwrap_or_default();
-            egui::ComboBox::from_id_salt("assistant_model").selected_text(shown).width(140.0).show_ui(ui, |ui| {
-                for p in s.providers.clone() {
-                    let mut models = if p.models.is_empty() { vec![p.model.clone()] } else { p.models.clone() };
-                    // A program without a model uses the one it is set to.
-                    let program = p.kind.program().is_some();
-                    if program {
-                        models.retain(|m| !m.is_empty());
-                        models.insert(0, String::new());
-                    }
-                    for m in models.into_iter().filter(|m| program || !m.is_empty()) {
-                        let on = s.current == p.id && m == p.model;
-                        let label = if m.is_empty() { p.name.clone() } else { format!("{} · {m}", p.name) };
-                        if ui.selectable_label(on, label).clicked() {
-                            s.current = p.id.clone();
-                            if let Some(q) = s.providers.iter_mut().find(|q| q.id == p.id) {
-                                q.model = m;
-                            }
-                        }
-                    }
-                }
-            })
-            .response
-            .on_hover_text(tip);
-            let busy = self.assistant.agent.busy();
-            ui.add_enabled_ui(!busy, |ui| {
-                let mode = &mut self.assistant.settings.mode;
-                ui.selectable_value(mode, Mode::Ask, tr("Ask")).on_hover_text(tr("The assistant reads the project and answers; it changes nothing"));
-                ui.selectable_value(mode, Mode::Agent, tr("Agent")).on_hover_text(tr("The assistant may change the project; you allow each change"));
-            });
-            if icons::button(ui, Icon::Plus, tr("New chat")).clicked() {
-                self.assistant.stop();
-                self.assistant.new_chat();
-            }
-            let mut open = None;
-            let mut delete = None;
-            ui.menu_button(tr("Chats"), |ui| {
-                if self.assistant.chats.is_empty() {
-                    ui.weak(tr("(no entries)"));
-                }
-                for c in &self.assistant.chats {
-                    ui.horizontal(|ui| {
-                        if ui.selectable_label(self.assistant.chat == Some(c.id), &c.title).on_hover_text(&c.when).clicked() {
-                            open = Some(c.id);
-                            ui.close();
-                        }
-                        if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                            delete = Some(c.id);
-                        }
-                    });
-                }
-            });
-            if let Some(id) = open {
-                self.assistant.stop();
-                self.assistant.open_chat(id);
-            }
-            if let Some(id) = delete {
-                self.assistant.delete_chat(id);
-            }
-            if icons::button(ui, Icon::Settings, tr("Settings")).clicked() {
-                self.settings.open_at(super::settings_ui::Node::Assistant);
-            }
-        });
-    }
-
-    /// The messages of the chat; returns the request to restore.
-    fn chat_messages(&self, ui: &mut egui::Ui) -> Option<usize> {
-        let mut restore = None;
-        let busy = self.assistant.agent.busy();
-        for (i, m) in self.assistant.agent.messages.iter().enumerate() {
-            match m.role {
-                Role::User if m.is_request() => {
-                    ui.add_space(6.0);
-                    openecraft_ui::ui_kit::card(ui, |ui| {
-                        ui.label(RichText::new(m.text()).strong());
-                        if let Some(Block::Context { text }) = m.blocks.iter().find(|b| matches!(b, Block::Context { .. })) {
-                            egui::CollapsingHeader::new(RichText::new(tr("Context")).weak()).id_salt(("assistant_context", i)).show(ui, |ui| {
-                                ui.weak(text);
-                            });
-                        }
-                        if !busy && self.assistant.checkpoints.iter().any(|(at, _)| *at == i) {
-                            let r = icons::text_button(ui, Icon::Undo, tr("Restore")).on_hover_text(tr("Go back to before this request: the project and the chat"));
-                            if r.clicked() {
-                                restore = Some(i);
-                            }
-                        }
-                    });
-                }
-                Role::User => {}
-                Role::Assistant => {
-                    for b in &m.blocks {
-                        match b {
-                            Block::Text { text } => {
-                                let lines: Vec<&str> = text.lines().collect();
-                                super::help_pane::markdown(ui, &lines);
-                            }
-                            Block::ToolUse { id, name, input } | Block::Ran { id, name, input, .. } => self.tool_row(ui, id, name, input),
-                            _ => {}
-                        }
-                    }
-                }
-            }
-        }
-        if let Some((text, calling)) = self.assistant.agent.partial() {
-            let lines: Vec<&str> = text.lines().collect();
-            super::help_pane::markdown(ui, &lines);
-            ui.horizontal(|ui| {
-                ui.spinner();
-                match calling.last() {
-                    Some(tool) => ui.weak(tr_fmt!("Calling {}…", openecraft_api::title(tool))),
-                    None => ui.weak(tr("Writing…")),
-                };
-            });
-        } else if busy && self.assistant.agent.waiting().is_none() {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                ui.weak(tr("Waiting for the model…"));
-            });
-        }
-        restore
-    }
-
-    /// A tool call with its arguments and result.
-    fn tool_row(&self, ui: &mut egui::Ui, id: &str, name: &str, input: &Value) {
-        let (shown, args) = match openecraft_assistant::host::target(name, input.as_object().unwrap_or(&Map::new())) {
-            Ok((tool, args)) => (tool, Value::Object(args)),
-            Err(_) => (name.to_string(), input.clone()),
-        };
-        let result = self.assistant.agent.result(id);
-        let (icon, color) = match result {
-            Some((_, true)) => (Icon::Error, crate::style::error()),
-            Some(_) => (Icon::Check, crate::style::ok()),
-            None => (Icon::Clock, ui.visuals().weak_text_color()),
-        };
-        ui.horizontal(|ui| {
-            let (rect, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
-            icons::paint(ui.painter(), rect, icon, color);
-            egui::CollapsingHeader::new(openecraft_api::title(&shown)).id_salt(("assistant_tool", id)).show(ui, |ui| {
-                ui.monospace(serde_json::to_string_pretty(&args).unwrap_or_default());
-                if let Some((text, _)) = result {
-                    ui.separator();
-                    let short: String = text.chars().take(2000).collect();
-                    ui.monospace(short);
-                }
-            });
-        });
-    }
-
-    /// The change waiting for the user's approval.
-    fn approval_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
-        let call = self.assistant.agent.waiting()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&call.tool, &call.args)), &call.args, remembered(&call.tool, tr("Allow in this chat")))
-    }
-
-    /// The first change of the agent program of a subscription waiting for the user.
-    fn program_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
-        let e = self.assistant.program_waiting.front()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, remembered(&e.tool, tr("Allow in this chat")))
-    }
-
-    /// The first change of an agent through the endpoint waiting for the user.
-    fn external_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
-        let e = self.assistant.external.front()?;
-        change_card(ui, &tr_fmt!("An AI agent connected over MCP wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, remembered(&e.tool, tr("Allow until the editor closes")))
     }
 
     fn decide_program(&mut self, ctx: &egui::Context, allow: Allow) {
@@ -887,9 +592,9 @@ impl App {
                 refuse(e.incoming, openecraft_api::ErrorKind::Refused, "The user did not allow this call.");
                 return;
             }
-            Allow::Chat => self.approval_names(&e.tool, &e.args).iter().for_each(|n| self.assistant.agent.allow(n)),
+            Allow::Chat => approval_names(&self.session.prj, &self.plugins, &e.tool, &e.args).iter().for_each(|n| self.assistant.agent.allow(n)),
             Allow::Always => {
-                let names = self.approval_names(&e.tool, &e.args);
+                let names = approval_names(&self.session.prj, &self.plugins, &e.tool, &e.args);
                 self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
@@ -906,109 +611,17 @@ impl App {
                 return;
             }
             Allow::Chat => {
-                let names = self.approval_names(&e.tool, &e.args);
+                let names = approval_names(&self.session.prj, &self.plugins, &e.tool, &e.args);
                 self.assistant.external_allowed.extend(names);
             }
             Allow::Always => {
-                let names = self.approval_names(&e.tool, &e.args);
+                let names = approval_names(&self.session.prj, &self.plugins, &e.tool, &e.args);
                 self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
         }
         let mut view = self.agent_view();
         self.run_external(ctx, e.incoming, &mut view, Asker::Agent);
-    }
-
-    fn assistant_input(&mut self, ui: &mut egui::Ui) {
-        self.context_chips(ui);
-        let busy = self.assistant.agent.busy();
-        let id = chat_input();
-        let enter = ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
-        let r = ui.add(
-            egui::TextEdit::multiline(&mut self.assistant.input)
-                .id(id)
-                .desired_rows(3)
-                .desired_width(f32::INFINITY)
-                .hint_text(tr("Ask or tell the assistant… # names a page or device, / a prompt")),
-        );
-        let mut send = r.has_focus() && enter && !busy;
-        if send {
-            // The Enter that sends is no new line.
-            let t = self.assistant.input.trim_end_matches(['\n', '\r']).to_string();
-            self.assistant.input = t;
-        }
-        self.suggestions(ui, id);
-        ui.horizontal(|ui| {
-            if busy {
-                if icons::text_button(ui, Icon::Close, tr("Stop request")).clicked() {
-                    self.assistant.stop();
-                }
-            } else {
-                send |= ui.add_enabled_ui(!self.assistant.input.trim().is_empty(), |ui| icons::text_button(ui, Icon::Next, tr("Send"))).inner.clicked();
-            }
-            let undo = self.session.history.undo_steps();
-            ui.weak(tr_fmt!("{} undo steps", undo)).on_hover_text(tr("Every change of the assistant is an undo step of its own"));
-        });
-        if send {
-            let text = std::mem::take(&mut self.assistant.input);
-            self.send_to_assistant(text);
-        }
-    }
-
-    /// What goes along with the next request.
-    fn context_chips(&mut self, ui: &mut egui::Ui) {
-        let page = self.session.prj.pages.get(self.session.page).map(openecraft_core::structure::page_full_name).unwrap_or_default();
-        let selected = self.editor.selection.len();
-        let errors = self.session.analysis.issues.iter().filter(|i| !i.accepted && i.severity == openecraft_core::issue::Severity::Error).count();
-        let current = !self.session.issues_outdated();
-        let along = &mut self.assistant.settings.along;
-        ui.horizontal_wrapped(|ui| {
-            ui.weak(tr("Along:"));
-            ui.toggle_value(&mut along.page, tr_fmt!("Page {}", page)).on_hover_text(tr("The page shown goes along with the request"));
-            ui.toggle_value(&mut along.selection, tr_fmt!("Selection ({})", selected)).on_hover_text(tr("The items selected on the page go along with the request"));
-            // Of an earlier state after a cancel: the label is marked like the status bar's count.
-            let check = if current { tr_fmt!("Check ({} errors)", errors) } else { format!("{} ?", tr_fmt!("Check ({} errors)", errors)) };
-            ui.toggle_value(&mut along.issues, check).on_hover_text(tr("The messages of the project check go along with the request"));
-        });
-    }
-
-    /// Pages and devices for a `#` being typed, prompts for a `/` at the start.
-    fn suggestions(&mut self, ui: &mut egui::Ui, input: egui::Id) {
-        let text = self.assistant.input.clone();
-        let word = text.rsplit(char::is_whitespace).next().unwrap_or_default();
-        let mut pick = None;
-        if let Some(typed) = word.strip_prefix('#') {
-            let rev = self.session.history.rev;
-            if self.assistant.tags.0 != rev {
-                let idx = openecraft_core::index::Index::build(&self.session.prj);
-                self.assistant.tags = (rev, idx.sorted_tags().into_iter().cloned().collect());
-            }
-            let typed = typed.to_lowercase();
-            let pages = self.session.prj.pages.iter().map(openecraft_core::structure::page_full_name);
-            let found: Vec<String> = pages.chain(self.assistant.tags.1.iter().cloned()).filter(|n| n.to_lowercase().contains(&typed)).take(SUGGESTIONS).collect();
-            ui.horizontal_wrapped(|ui| {
-                for n in found {
-                    if ui.small_button(format!("#{n}")).clicked() {
-                        pick = Some(format!("{}#{n} ", &text[..text.len() - word.len()]));
-                    }
-                }
-            });
-        } else if let Some(typed) = text.strip_prefix('/').filter(|t| !t.contains(char::is_whitespace)) {
-            ui.horizontal_wrapped(|ui| {
-                for p in self.plugins.prompts().filter(|p| p.name.starts_with(typed)).take(SUGGESTIONS) {
-                    let r = ui.small_button(format!("/{}", p.name));
-                    let tip = format!("{}
-{}", openecraft_api::params::text(&p.title), openecraft_api::params::text(&p.help));
-                    if r.on_hover_text(tip).clicked() {
-                        pick = Some(format!("/{} ", p.name));
-                    }
-                }
-            });
-        }
-        if let Some(t) = pick {
-            self.assistant.input = t;
-            ui.memory_mut(|m| m.request_focus(input));
-        }
     }
 
     /// The settings of the assistant: services, approvals and the MCP endpoint.

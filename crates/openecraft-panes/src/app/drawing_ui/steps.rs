@@ -16,7 +16,7 @@ use serde_json::json;
 
 /// A rule of a frame of a drawing property: what to change, as drawn. Rows come with their ids: a row whose id changed
 /// since the frame is refused.
-pub(in crate::app) enum Step {
+pub enum Step {
     /// An object replaced by `after`, as an edit that stays open (`before` as drawn).
     OpenObject { page: usize, before: Object, after: Object },
     /// A connection definition point replaced; the wires of its connection take its values in the same edit.
@@ -77,7 +77,7 @@ pub(in crate::app) enum Step {
 
 /// What a step gives back.
 #[derive(Debug, PartialEq)]
-pub(in crate::app) enum Done {
+pub enum Done {
     Nothing,
     /// The id of what it made.
     Id(u64),
@@ -89,7 +89,7 @@ pub(in crate::app) enum Done {
 
 /// Whether two drawn values are the same: a number that is no number is never `==` to itself, so such a value is compared
 /// by its text (it holds every digit of a float). Values that differ are told apart by `==` alone.
-pub(in crate::app) fn same<T: PartialEq + std::fmt::Debug>(a: &T, b: &T) -> bool {
+pub fn same<T: PartialEq + std::fmt::Debug>(a: &T, b: &T) -> bool {
     fn equal<T: PartialEq>(a: &T, b: &T) -> bool {
         a == b
     }
@@ -184,7 +184,7 @@ fn set_interruption_direction(session: &mut Session, page: usize, rows: &[(usize
 /// Runs the step of a frame. Open edits change nothing when what they ask is what the project holds already; a step
 /// that fails changes nothing and gives the reason.
 #[allow(clippy::too_many_lines)]
-pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Done, String> {
+pub fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Done, String> {
     match step {
         Step::OpenObject { page, before, after } => {
             if !same(&before, &after) {
@@ -200,7 +200,7 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
             Ok(Done::Nothing)
         }
         Step::OpenCables(after) => {
-            openecraft_panes::app::cables_ui::open_cables(session, after)?;
+            crate::app::cables_ui::open_cables(session, after)?;
             Ok(Done::Nothing)
         }
         Step::OpenLayers(after) => {

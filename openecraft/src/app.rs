@@ -1,6 +1,6 @@
 use openecraft_i18n::{tr, tr_fmt};
 use crate::commands::Cmd;
-use crate::editor::{symbol_icon, Editor, Tool};
+use crate::editor::{Editor, Tool};
 use crate::session::Session;
 use crate::stored;
 use crate::workspaces::Workspace;
@@ -175,7 +175,6 @@ pub struct App {
     page_tabs: Vec<u64>,
     /// The second pages and the page panes that wait (`page_views_ui`).
     views: page_views_ui::Views,
-    lib_filter: String,
     /// The Devices pane (roadmap 2.41 PR 3).
     devices_pane: openecraft_panes::app::devices_pane::DevicesPane,
     /// The Connections pane (roadmap 2.41 PR 5).
@@ -344,8 +343,6 @@ pub struct App {
     page_props: Option<usize>,
     /// The pages marked in the page list with the current one.
     page_marks: navigator::PageMarks,
-    /// The pages of the page list in the order of its rows, as last drawn (Shift+click).
-    page_rows_shown: std::cell::RefCell<Vec<usize>>,
     /// The pages copied in the page list (Ctrl+C there).
     page_clip: Option<transfer_ui::PageClip>,
     /// Section whose properties are shown.
@@ -707,7 +704,6 @@ impl App {
             active_pane: None,
             page_tabs: Vec::new(),
             views: Default::default(),
-            lib_filter: String::new(),
             devices_pane: Default::default(),
             connections_pane: Default::default(),
             cables_pane: Default::default(),
@@ -813,7 +809,6 @@ impl App {
             numbering_overwrite: false,
             page_props: None,
             page_marks: Default::default(),
-            page_rows_shown: Default::default(),
             page_clip: None,
             section_props: None,
             message: None,
@@ -1238,18 +1233,6 @@ impl App {
         } else {
             Origin::New
         }
-    }
-
-    /// The reports of the registry (built-in and of plugins) and of the project: id and title.
-    /// The reports a search finds (all for an empty one), with their titles. They are those of
-    /// the analysis, which took them from `Plugins::reports_of` once: this is called every frame.
-    fn report_list(&self, query: &str) -> Vec<(ReportId, String)> {
-        self.session.analysis.reports().iter().map(|r| (r, text(&r.title).to_string())).filter(|(r, t)| r.matches(t, query)).map(|(r, t)| (ReportId::new(&r.name), t)).collect()
-    }
-
-    /// Title of a report: from the registry, otherwise of the built-in kind or the name.
-    pub(super) fn report_title(&self, id: ReportId) -> String {
-        self.session.analysis.reports().iter().find(|r| r.name == id.as_str()).or_else(|| self.plugins.report(id.as_str())).map(|r| text(&r.title).to_string()).unwrap_or_else(|| id.title())
     }
 
     /// The project folder of the last run read again at the start; `unsaved`: the project

@@ -5,12 +5,12 @@
 use super::App;
 use openecraft_core::collab::ReadOnly;
 use openecraft_core::model::SymbolInst;
-use openecraft_i18n::tr_fmt;
+use openecraft_panes::app::remote_ui::PageLimits;
 use std::sync::Arc;
 
 impl App {
     /// The limits of the project in front; those of the project server are about the shared project alone.
-    fn limits(&self) -> impl Iterator<Item = Arc<ReadOnly>> {
+    pub(super) fn limits(&self) -> impl Iterator<Item = Arc<ReadOnly>> {
         [Some(self.session.read_only()), self.front_shared().and_then(|_| self.remote.read_only())].into_iter().flatten()
     }
 
@@ -27,13 +27,18 @@ impl App {
 
     /// Why page `page` is read only here: another user has locked it, or working sections keep it.
     pub(super) fn page_read_only(&self, page: usize) -> Option<String> {
-        self.page_holder(page).map(|user| tr_fmt!("Locked by {} – read only", user)).or_else(|| self.page_outside(page))
+        self.page_limits().read_only(self.session.prj.pages.get(page)?.id)
+    }
+
+    /// What of the pages may not be edited, for the panes that show it.
+    pub(super) fn page_limits(&self) -> PageLimits<'_> {
+        PageLimits { shared: self.front_shared(), sections: self.limits().collect() }
     }
 
     /// Page `page` may not be deleted: another user has locked it, or working sections keep something on it.
     pub(super) fn page_kept(&self, page: usize) -> bool {
         let Some(id) = self.session.prj.pages.get(page).map(|p| p.id) else { return false };
-        self.page_held_by_other(page) || self.limits().any(|l| l.keeps(id))
+        self.page_limits().keeps(id)
     }
 
     /// Why nothing of the item `id` of the current page may change because of working sections. The label and the text of a

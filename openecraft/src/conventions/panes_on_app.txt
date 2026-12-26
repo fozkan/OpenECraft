@@ -1,8 +1,0 @@
-# Pane functions that take `&mut App` (`fn <name>_pane`, `navigator`, `start_page` with `(&mut self, ui: &mut egui::Ui` in openecraft/src/app), per file.
-# Checked by openecraft/src/conventions/tests.rs; the counts may only fall (roadmap 2.46): a pane takes the session
-# and its own state instead (`app/plugs_ui.rs`, `app/singleline_ui.rs`). One line per file, sorted.
-openecraft/src/app/assistant_ui.rs 1
-openecraft/src/app/dock_ui.rs 2
-openecraft/src/app/insert_center_ui.rs 1
-openecraft/src/app/navigator.rs 1
-openecraft/src/app/windows.rs 2

@@ -1762,68 +1762,125 @@ fn core_code_does_not_call_the_builtin_checks_and_reports() {
 "));
 }
 
-/// The ratchet of panes on `App` (`panes_on_app.txt`, roadmap 2.46): a pane takes the session and its own
-/// state, not `&mut App`. A pane function on `App` that is not on the list fails the test, so does a count
-/// that rose or fell (lower the number).
-const PANES_ON_APP: &str = include_str!("panes_on_app.txt");
+/// The functions of `App` that hand the panes what they read and do what they ask (roadmap 2.46). They need the whole
+/// `App`: the answers of the panes are the work of the window. Everything else a pane draws is a function that takes
+/// the `Session` and the pane's own state, in `openecraft-panes`.
+const PANE_DISPATCHERS: [(&str, &str); 4] = [
+    ("openecraft/src/app/dock_ui.rs", "page_pane"),
+    ("openecraft/src/app/dock_ui.rs", "pane_content"),
+    ("openecraft/src/app/dock_ui.rs", "tool_pane"),
+    ("openecraft/src/app/navigator.rs", "navigator"),
+];
 
-/// Pane functions of a source text that are methods of the app: `fn <name>_pane(&mut self, ui: &mut egui::Ui`.
-/// Pane functions on `App`: `fn <name>_pane`, plus the two `pane_content` arms with other names
-/// (`navigator`, `start_page`), whatever the line breaks and the spelling of `egui::Ui`.
-fn app_panes(text: &str) -> usize {
-    let code: String = text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join(" ");
-    let code = code.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(");
-    code.split("fn ")
-        .skip(1)
-        .filter(|rest| {
-            let name = rest.split('(').next().unwrap_or("");
-            (name.ends_with("_pane") || name == "navigator" || name == "start_page")
-                && (rest[name.len()..].starts_with("(&mut self, ui: &mut egui::Ui") || rest[name.len()..].starts_with("(&mut self, ui: &mut Ui"))
-        })
-        .count()
+/// Rows of buttons that run commands of the window, drawn by a dispatcher beside its pane.
+const COMMAND_ROWS: [&str; 3] = ["page_context_menu", "pages_toolbar", "simulation_toolbar"];
+
+/// The panes that still take `&mut App`: only the Properties pane. Take a pane off when it no longer does, add none.
+const PANES_ON_APP: [&str; 1] = ["properties"];
+
+/// The words of a piece of source text.
+fn code_words(code: &str) -> impl Iterator<Item = &str> {
+    code.split(|c: char| !c.is_alphanumeric() && c != '_').filter(|w| !w.is_empty())
 }
 
-fn pane_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
-    let mut problems = Vec::new();
-    for (path, &n) in found {
-        match listed.get(path) {
-            None => problems.push(format!("{path}: {n} pane function(s) taking `&mut App`, not on the list: take the `Session` and the pane's own state instead")),
-            Some(&l) if n > l => problems.push(format!("{path}: {n} pane functions on App, {l} listed: do not add panes that take `&mut App`")),
-            Some(&l) if n < l => problems.push(format!("{path}: only {n} pane functions on App, {l} listed: lower the count in panes_on_app.txt to {n}")),
-            _ => {}
+/// The panes on `App` in the source files `(path, text)`, each with its file: a function with the `App` and a `Ui`
+/// among its parameters under any name, a method with a `Ui` named like a pane that is no dispatcher, and in a
+/// dispatcher a method that takes a `Ui` and is neither a dispatcher nor a row of commands, the whole `App` handed on
+/// and what it draws itself (`pane_content` alone draws the frame of a pane). Whatever the order of the parameters, the
+/// line breaks and the spelling of `egui::Ui`.
+fn panes_on_app(files: &[(String, String)]) -> Vec<(String, String)> {
+    // Every function: its file, name, parameters (with what stands before the body) and body.
+    let mut functions: Vec<(&str, String, String, String)> = Vec::new();
+    for (path, text) in files {
+        let code: String = text.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join(" ");
+        let code = code.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(").replace(" .", ".");
+        for rest in code.split("fn ").skip(1) {
+            let (head, body) = rest.split_once('{').unwrap_or((rest, ""));
+            let name = code_words(head).next().unwrap_or("");
+            functions.push((path, name.to_string(), head[head.find(name).unwrap_or(0) + name.len()..].to_string(), body.to_string()));
         }
     }
-    problems.extend(listed.iter().filter(|(p, _)| !found.contains_key(*p)).map(|(p, l)| format!("{p}: no pane function on App left, {l} listed: remove the line from panes_on_app.txt")));
-    problems
+    let has = |params: &str, word: &str| code_words(params).any(|w| w == word);
+    let drawing: Vec<&str> = functions.iter().filter(|(_, _, params, _)| has(params, "self") && has(params, "Ui")).map(|(_, name, ..)| name.as_str()).collect();
+    let mut found = Vec::new();
+    for (path, name, params, body) in &functions {
+        let mut add = |what: String| found.push((path.to_string(), what));
+        let name = name.as_str();
+        if !PANE_DISPATCHERS.contains(&(*path, name)) || !has(params, "self") {
+            let pane = name.ends_with("_pane") || name == "navigator" || name == "start_page";
+            if has(params, "Ui") && (has(params, "App") || has(params, "self") && pane) {
+                add(name.to_string());
+            }
+            continue;
+        }
+        let word_at = |at: usize| !body[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_');
+        for (at, _) in body.match_indices("self").filter(|(at, _)| word_at(*at)) {
+            let after = &body[at + "self".len()..];
+            if let Some(member) = after.strip_prefix('.') {
+                let method = code_words(member).next().unwrap_or("");
+                let known = COMMAND_ROWS.contains(&method) || PANE_DISPATCHERS.iter().any(|(_, d)| *d == method);
+                if member[method.len()..].starts_with('(') && drawing.contains(&method) && !known {
+                    add(method.to_string());
+                }
+            } else if !after.starts_with(|c: char| c.is_alphanumeric() || c == '_') {
+                add(format!("{name}, which hands on the whole App"));
+            }
+        }
+        if name != "pane_content" && body.match_indices("ui.").any(|(at, _)| word_at(at) && !body[at..].starts_with("ui.ctx()")) {
+            add(format!("{name}, which draws by itself"));
+        }
+    }
+    found
 }
 
 #[test]
-fn panes_taking_the_app_are_on_the_list() {
-    let found: BTreeMap<String, usize> = all_rust_files()
-        .into_iter()
-        .filter(|p| !is_test_file(p) && display(p).starts_with("openecraft/src/app"))
-        .map(|p| (display(&p), app_panes(&std::fs::read_to_string(&p).unwrap())))
-        .filter(|(_, n)| *n > 0)
-        .collect();
-    let problems = pane_problems(&found, &listed_writes(PANES_ON_APP, "panes_on_app.txt"));
-    assert!(problems.is_empty(), "panes on App (openecraft/src/conventions/panes_on_app.txt):\n{}", problems.join("\n"));
+fn no_pane_takes_the_app() {
+    let files: Vec<(String, String)> = all_rust_files().into_iter().filter(|p| !is_test_file(p) && display(p).starts_with("openecraft/src/")).map(|p| (display(&p), std::fs::read_to_string(&p).unwrap())).collect();
+    for (path, name) in PANE_DISPATCHERS {
+        assert!(files.iter().any(|(p, text)| p == path && text.contains(&format!("fn {name}(&mut self"))), "{path}: {name} is gone: take it off PANE_DISPATCHERS");
+    }
+    let found = panes_on_app(&files);
+    let new: Vec<String> = found.iter().filter(|(_, name)| !PANES_ON_APP.contains(&name.as_str())).map(|(path, name)| format!("{path}: {name}")).collect();
+    assert!(new.is_empty(), "a pane takes the `Session` and its own state, not `&mut App`; what it needs done by the window it returns:\n{}", new.join("\n"));
+    for name in PANES_ON_APP {
+        assert!(found.iter().any(|(_, n)| n == name), "{name} takes the `App` no more: take it off PANES_ON_APP");
+    }
 }
 
 #[test]
-fn the_pane_ratchet_fails_a_new_pane_and_a_stale_count() {
-    let text = "impl App {\n    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}\n    // fn b_pane(&mut self, ui: &mut egui::Ui)\n}\npub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}
-fn navigator(
-    &mut self,
-    ui: &mut Ui,
-    idx: &Index) {}
-fn start_page(&mut self, ui: &mut egui::Ui) {}
-fn navigator_header(&mut self, ui: &mut egui::Ui) {}";
-    assert_eq!(app_panes(text), 3);
-    let listed = listed_writes("a.rs 2\nb.rs 1\n", "panes_on_app.txt");
-    let found = BTreeMap::from([("a.rs".to_string(), 3), ("new.rs".to_string(), 1)]);
-    assert_eq!(pane_problems(&found, &listed).len(), 3);
-    assert!(pane_problems(&BTreeMap::from([("a.rs".to_string(), 1), ("b.rs".to_string(), 1)]), &listed)[0].contains("lower the count"));
-    assert!(pane_problems(&listed, &listed).is_empty());
+fn a_pane_on_the_app_is_found() {
+    let names = |files: &[(&str, &str)]| -> Vec<String> {
+        let files: Vec<(String, String)> = files.iter().map(|(p, t)| (p.to_string(), t.to_string())).collect();
+        panes_on_app(&files).into_iter().map(|(_, name)| name).collect()
+    };
+    let text = "impl App {
+    pub(super) fn a_pane(&mut self, ui: &mut egui::Ui) {}
+    // fn b_pane(&mut self, ui: &mut egui::Ui)
+    fn navigator(
+        &mut self,
+        ui: &mut Ui,
+        idx: &Index) {}
+    fn navigator_header(&mut self, ui: &mut egui::Ui) {}
+    fn d_pane(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {}
+}
+pub(super) fn c_pane(session: &mut Session, ui: &mut egui::Ui) {}
+pub(super) fn notes(app: &mut App, ui: &mut egui::Ui) {}
+fn page_pane<'a>(ui: &mut Ui, app: &'a mut super::App) {}
+fn asked(app: &mut App, ctx: &egui::Context) {}";
+    assert_eq!(names(&[("openecraft/src/app/a.rs", text)]), ["a_pane", "navigator", "d_pane", "notes", "page_pane"]);
+    let methods = "impl App {
+    fn reports(&mut self, ui: &mut egui::Ui) {}
+    fn notes(&mut self, ctx: &egui::Context, ui: &mut egui::Ui) {}
+    fn asked(&mut self, ctx: &egui::Context, out: Out) {}
+    fn simulation_toolbar(&mut self, ui: &mut egui::Ui) {}
+}";
+    let dock = |body: &str| names(&[("openecraft/src/app/a.rs", methods), ("openecraft/src/app/dock_ui.rs", &format!("fn tool_pane(&mut self, ui: &mut egui::Ui, t: ToolPane) {{ {body} }}"))]);
+    assert!(dock("self.simulation_toolbar(ui); let out = help_pane(&self.parts_ui.server, ui); self.asked(ui.ctx(), out);").is_empty());
+    assert_eq!(dock("self.reports(ui);"), ["reports"]);
+    assert_eq!(dock("self.notes(&ctx, ui);"), ["notes"]);
+    assert_eq!(dock("frame.show(ui, |inner| self.reports(inner));"), ["reports"]);
+    assert_eq!(dock("super::notes_ui::notes_pane(self, ui);"), ["tool_pane, which hands on the whole App"]);
+    assert_eq!(dock("ui.label(tr(\"Reports\"));"), ["tool_pane, which draws by itself"]);
 }
 
 /// The servers a web editor starts with are set like the legal notice: in config.js

@@ -3,7 +3,11 @@
 //! the panes floating as windows.
 
 use super::*;
-use crate::dock::Pane;
+use crate::dock::{self, Pane};
+use crate::editor::CanvasOutput;
+use crate::page_views::Place;
+use crate::session::HeldCopy;
+use openecraft_core::structure;
 
 /// What the pane menu of a tab bar asked for.
 pub enum PaneRequest {
@@ -84,3 +88,158 @@ pub fn link_placed_channel(session: &mut Session, db: &openecraft_core::parts::P
     let Some(tag) = session.prj.pages.get(page).and_then(|p| p.symbols.iter().find(|s| s.id == id && s.sym.starts_with("user:ema:"))).map(|s| s.tag.clone()) else { return Ok(()) };
     follow_placing(session, |prj| openecraft_core::parts::link_unassigned_plc_parts(prj, db, Some(&tag)))
 }
+
+/// What the page tabs read of the window.
+pub struct TabsEnv<'a> {
+    /// The ids of the pages with a tab, in their order.
+    pub tabs: &'a [u64],
+    /// The project of the window.
+    pub project: u32,
+    /// The page shown is frozen.
+    pub frozen: bool,
+    /// Panes can go into windows of their own.
+    pub own_windows: bool,
+    /// The tabs can be closed: there are several.
+    pub closable: bool,
+    /// What of the pages may not be edited.
+    pub limits: remote_ui::PageLimits<'a>,
+}
+
+/// What the page tabs ask of the window: pages by their index (`goto`, `properties`) or id.
+#[derive(Default)]
+pub struct TabsOut {
+    pub new_page: bool,
+    pub freeze: bool,
+    pub goto: Option<usize>,
+    pub properties: Option<usize>,
+    pub close: Option<u64>,
+    /// A page as a second page beside this one.
+    pub second: Option<(Place, u64)>,
+    /// The tab being dragged, and whether it was released.
+    pub dragged: Option<(u64, bool)>,
+}
+
+/// Tabs of the pages opened lately, in the order of the pages; a click shows the page,
+/// the cross closes the tab.
+pub fn page_tabs(session: &Session, env: &TabsEnv<'_>, ui: &mut egui::Ui) -> TabsOut {
+    let mut out = TabsOut::default();
+    let current = session.prj.pages.get(session.page).map(|p| p.id);
+    let main = env.project == crate::projects::MAIN;
+    // Dragged out a page opens as a second page, which the main project alone has.
+    let sense = if env.own_windows && main { egui::Sense::click_and_drag() } else { egui::Sense::click() };
+    // A finger scrolls the tabs.
+    let touch = ui.input(|i| i.any_touches() || i.events.iter().any(|e| matches!(e, egui::Event::Touch { .. })));
+    // The tab of the page shown is scrolled into view when the page changes.
+    let seen = ui.scope_id().with(("page_tab_seen", env.project));
+    let turned = ui.data(|d| d.get_temp::<Option<u64>>(seen)) != Some(current);
+    ui.data_mut(|d| d.insert_temp(seen, current));
+    openecraft_ui::ui_kit::row_from_right(ui, |ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
+            out.new_page = true;
+        }
+        if main {
+            let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
+            if icons::toggle_button(ui, Icon::Pin, tip, env.frozen).clicked() {
+                out.freeze = true;
+            }
+        }
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            egui::ScrollArea::horizontal()
+                .id_salt(("page_tabs_bar", env.project))
+                .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 2.0;
+                        for &id in env.tabs {
+                            let Some((i, pg)) = session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
+                            let name = structure::page_full_name(pg);
+                            let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
+                            let label = dock::truncate_label(&full, 28);
+                            let read_only = env.limits.read_only(id);
+                            let shown = if read_only.is_some() { format!("{label} 🔒") } else { label.clone() };
+                            let mut r = ui.add(egui::Button::selectable(Some(id) == current, RichText::new(shown).small()).sense(sense));
+                            if label != full {
+                                r = r.on_hover_text(&full);
+                            }
+                            if let Some(why) = read_only {
+                                r = r.on_hover_text(why);
+                            }
+                            if turned && Some(id) == current {
+                                r.scroll_to_me(None);
+                            }
+                            if r.clicked() {
+                                out.goto = Some(i);
+                            }
+                            if r.middle_clicked() {
+                                out.close = Some(id);
+                            }
+                            if touch && r.dragged() {
+                                ui.scroll_with_delta_animation(egui::vec2(r.drag_delta().x, 0.0), egui::style::ScrollAnimation::none());
+                            } else if !touch && (r.dragged_by(egui::PointerButton::Primary) || r.drag_stopped_by(egui::PointerButton::Primary)) {
+                                out.dragged = Some((id, r.drag_stopped()));
+                            }
+                            r.context_menu(|ui| {
+                                if ui.button(tr("Page properties…")).clicked() {
+                                    out.properties = Some(i);
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
+                                    out.second = Some((Place::Right, id));
+                                    ui.close();
+                                }
+                                if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
+                                    out.second = Some((Place::Below, id));
+                                    ui.close();
+                                }
+                                if env.own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
+                                    out.second = Some((Place::Window, id));
+                                    ui.close();
+                                }
+                                let mut on = env.frozen;
+                                if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
+                                    out.freeze = true;
+                                    ui.close();
+                                }
+                                ui.separator();
+                                if env.closable && ui.button(tr("Close page tab")).clicked() {
+                                    out.close = Some(id);
+                                    ui.close();
+                                }
+                            });
+                            if env.closable && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
+                                out.close = Some(id);
+                            }
+                        }
+                    });
+                });
+        });
+    });
+    out
+}
+
+/// The page being edited. Its change of this frame becomes ops of the session; when they do not fit nothing changes and
+/// the error comes with what the page editor asks.
+///
+/// The page is read where it lies; a frame that writes it gives its change as ops, an edit that stays open until the
+/// gesture ends (the commit after it makes it one undo step). A drag keeps the copy in `held` between its frames, so
+/// that a frame of it copies nothing.
+pub fn page_pane(session: &mut Session, editor: &mut Editor, held: &mut HeldCopy, idx: &Index, ui: &mut egui::Ui) -> (CanvasOutput, Option<String>) {
+    let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
+    editor.shown_state = Some(session.shown_state());
+    let out = editor.ui(ui, &mut prj, session.page, idx, &session.analysis);
+    let ops = prj.ops();
+    let copy = prj.into_copy().filter(|_| editor.busy());
+    let failure = match session.apply_typed(ops) {
+        Ok(()) => {
+            held.keep(&session.prj, copy);
+            None
+        }
+        Err(e) => Some(e.to_string()),
+    };
+    (out, failure)
+}
+
+#[cfg(test)]
+mod tests;

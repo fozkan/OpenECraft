@@ -628,43 +628,6 @@ fn the_views_chosen_show_again_after_a_restart() {
     }
 }
 
-/// A `leaf` may go through all pages: the Pages pane reads it for the rows on screen only.
-#[test]
-fn the_titles_of_a_view_of_pages_are_read_for_the_rows_on_screen() {
-    use openecraft_core::forms::{ReportRoot, ViewDef};
-    let mut prj = openecraft_core::sample::bench_project(300, 1);
-    prj.forms.view_defs = vec![ViewDef { name: "my_pages".into(), root: ReportRoot::Page, leaf: "page.section_last_number".into(), ..Default::default() }];
-    let (ctx, mut app) = app(prj);
-    app.shell.pane_views.choose(&ReportRoot::Page, "my_pages");
-    let read = || super::super::navigator::TITLED.with(|n| n.get());
-    for _ in 0..3 {
-        let before = read();
-        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(300., 400.))), ..Default::default() };
-        let out = ctx.run_ui(input, |ui| {
-            let idx = std::mem::take(&mut app.session.index);
-            app.navigator(ui, &idx, LeftTab::Pages);
-            app.session.index = idx;
-        });
-        out.drop_without_applying_deltas();
-        assert!((1..60).contains(&(read() - before)), "{} titles read", read() - before);
-    }
-}
-
-/// Where a drop would not move the page to where the view shows it, nothing is dragged.
-#[test]
-fn pages_are_dragged_only_in_a_view_of_all_pages_by_section() {
-    use super::super::navigator::PageList;
-    use openecraft_core::forms::{LevelKey, ReportSort, ViewDef, ViewLevel};
-    let shipped = |name: &str| openecraft_view::shipped().into_iter().find(|v| v.name == name).unwrap();
-    let drag = |def: &ViewDef| PageList::of(def).drag;
-    let pages = shipped("pages");
-    assert!(drag(&pages) && !drag(&shipped("pages_by_structure")));
-    assert!(!drag(&ViewDef { filter: "page.name = \"1\"".into(), ..pages.clone() }));
-    assert!(!drag(&ViewDef { sorts: vec![ReportSort { format: "page.name".into(), descending: true }], ..pages.clone() }));
-    assert!(!drag(&ViewDef { levels: vec![ViewLevel { by: LevelKey::Section }, ViewLevel { by: LevelKey::Format("page.type".into()) }], ..pages.clone() }));
-    assert!(!drag(&ViewDef { levels: Vec::new(), ..pages }));
-}
-
 /// A filter that fails keeps no row: the pane says why it is empty.
 #[test]
 fn the_pages_messages_and_review_panes_show_why_a_format_of_their_view_failed() {

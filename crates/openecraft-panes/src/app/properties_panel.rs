@@ -6,6 +6,14 @@ use super::*;
 
 pub mod steps;
 
+/// Why what is shown is read only, with the lock.
+pub fn lock_note(ui: &mut egui::Ui, why: &str) {
+    ui.horizontal_wrapped(|ui| {
+        icons::show(ui, Icon::Lock, 14.0);
+        ui.label(RichText::new(why).color(crate::style::lock()));
+    });
+}
+
 pub fn wire_labels_ui(ui: &mut egui::Ui, labels: &mut Vec<openecraft_core::model::wiring::WireLabel>) {
     use openecraft_core::model::wiring::{WireLabel, WireLabelKind};
     ui.collapsing(tr("Placed wire labels"), |ui| {

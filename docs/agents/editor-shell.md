@@ -10,5 +10,6 @@
   `openecraft_ui::ui_kit`.
 - The editor's panes, dialogs and tools keep their state, drawing and helpers in
   `openecraft-panes` (`app::<pane>`); the editor's `app/<pane>.rs` holds only the
-  `impl App` items that join them to the window (roadmap 2.46 turns these into
-  functions of the panes).
+  `impl App` items that join them to the window. A pane is a function that takes the
+  session and its own state and returns what the window is to do; the conventions test
+  `no_pane_takes_the_app` fails one that takes `App` (the Properties pane is the last, roadmap 2.46).

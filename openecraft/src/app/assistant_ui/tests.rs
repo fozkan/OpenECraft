@@ -592,7 +592,7 @@ fn app_asked(code: &str) -> (App, egui::Context, std::sync::mpsc::Receiver<Optio
     let call = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": "run_code", "arguments": { "code": code } } });
     let (inc, answer) = openecraft_assistant::endpoint::Incoming::new(call);
     let args = args(json!({ "code": code }));
-    assert_eq!(app.approval_names("run_code", &args), ["run_code"], "the user is asked");
+    assert_eq!(approval_names(&app.session.prj, &app.plugins, "run_code", &args), ["run_code"], "the user is asked");
     app.assistant.external.push_back(External { incoming: inc, tool: "run_code".into(), args });
     (app, ctx, answer)
 }
@@ -618,7 +618,7 @@ fn a_program_the_user_does_not_allow_never_runs() {
     let mut view = app.agent_view();
     app.programs_frame(&ctx, &mut view);
     assert!(!app.assistant.programs.is_running() && !app.session.prj.strips.contains_key("-X9"));
-    assert_eq!((super::remembered("run_code", "Chat"), super::remembered("set_page", "Chat")), (None, Some("Chat")), "each program is asked for");
+    assert_eq!((remembered("run_code", "Chat"), remembered("set_page", "Chat")), (None, Some("Chat")), "each program is asked for");
 }
 
 fn finish(app: &mut App, ctx: &egui::Context, answer: &std::sync::mpsc::Receiver<Option<Value>>) -> Value {

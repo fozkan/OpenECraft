@@ -315,7 +315,15 @@ impl App {
                     ui.set_min_size(ui.available_size());
                     match pane {
                         Pane::Navigator(tab) => self.navigator(ui, idx, tab),
-                        Pane::Library => self.insert_center_pane(ui),
+                        Pane::Library => {
+                            let placing = match &self.editor.tool {
+                                Tool::Place(k) => Some(k.to_string()),
+                                _ => None,
+                            };
+                            let mut st = super::insert_center_ui::InsertState { center: &mut self.insert_center, catalog: &mut self.insert_catalog, unplaced: &mut self.unplaced_pane };
+                            let out = super::insert_center_ui::insert_center_pane(&self.session, &self.macro_lib, &self.parts_db, &mut st, placing.as_deref(), ui);
+                            self.insert_center_asked(ui.ctx(), out);
+                        }
                         Pane::Properties => {
                             egui::ScrollArea::vertical().id_salt("props").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, idx));
                         }
@@ -355,7 +363,10 @@ impl App {
                     self.settings.open_at(settings_ui::Node::Shortcuts);
                 }
             }
-            T::Reports => self.reports_pane(ui),
+            T::Reports => {
+                let out = super::windows::reports_pane(&mut self.session, &self.plugins, &mut self.report_filter, &mut self.report_kind, &mut self.report_section, ui);
+                self.reports_asked(ui.ctx(), out);
+            }
             T::Tables => {
                 let out = super::tables_ui::tables_pane(&mut self.session, &mut self.tables_ui, ui);
                 let ctx = ui.ctx().clone();
@@ -387,7 +398,12 @@ impl App {
                     self.show_pane(pane);
                 }
             }
-            T::PageProperties => self.page_properties_pane(ui),
+            T::PageProperties => {
+                let (folder, editable) = (self.ref_folder(), self.page_editable());
+                let read_only = self.page_read_only(self.session.page);
+                let out = super::windows::page_properties_pane(&mut self.session, folder.as_deref(), editable, read_only.as_deref(), ui);
+                self.page_properties_asked(ui.ctx(), out);
+            }
             T::Cables => {
                 let out = super::cables_ui::cables_pane(&mut self.session, &self.parts_db, ui);
                 let ctx = ui.ctx().clone();
@@ -780,7 +796,7 @@ impl App {
                 }
             }
             T::Forms => {
-                let reports = self.report_list("");
+                let reports = super::windows::report_list(&self.session, "");
                 let server_ok = !self.parts_ui.server.read_only() && !self.parts_ui.server.busy();
                 let env = super::forms_ui::FormsEnv { project: self.current, reports: &reports, server_ok };
                 let out = super::forms_ui::forms_pane(&mut self.session, &self.plugins, &mut self.forms_ui, &mut self.pages_ui, &env, ui);
@@ -797,7 +813,7 @@ impl App {
                 super::working_sections_ui::working_sections_pane(&mut self.session, &mut self.working_sections_ui, &self.plugins, self.current, view_only, ui);
             }
             T::ReportBlocks => {
-                let reports = self.report_list("");
+                let reports = super::windows::report_list(&self.session, "");
                 let stale = self.session.outdated_blocks(&self.plugins);
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, &stale, ui);
                 let ctx = ui.ctx().clone();
@@ -866,7 +882,10 @@ impl App {
                     None => {}
                 }
             }
-            T::Assistant => self.assistant_pane(ui),
+            T::Assistant => {
+                let out = super::assistant_ui::assistant_pane(&mut self.session, &self.plugins, &mut self.assistant, &self.editor.selection, ui);
+                self.assistant_asked(ui.ctx(), out);
+            }
             T::Simulation => {
                 self.simulation_toolbar(ui);
                 let out = super::simulation_ui::simulation_pane(&mut self.session, &self.plugins, &mut self.simulation, ui);
@@ -940,7 +959,9 @@ impl App {
     /// The page being edited, with the page tabs above it.
     pub(super) fn page_pane(&mut self, ui: &mut egui::Ui, idx: &Index) {
         let ctx = ui.ctx().clone();
-        self.page_tabs_bar(ui);
+        let env = TabsEnv { tabs: &self.ordered_page_tabs(), project: self.current, frozen: self.page_frozen(), own_windows: self.own_windows, closable: self.page_tabs.len() > 1, limits: self.page_limits() };
+        let tabs = page_tabs(&self.session, &env, ui);
+        self.page_tabs_asked(&ctx, tabs);
         let page = self.session.page;
         let locked_by = self.page_locked_by();
         let outside = self.page_outside(page);
@@ -957,17 +978,9 @@ impl App {
         self.editor.show_switched_off = !self.shell.hide_switched_off;
         self.simulation_on_page(page);
         self.drag_objects_to_project(&ctx);
-        // The page is read where it lies; a frame that writes it gives its change as ops, an edit
-        // that stays open until the gesture ends (the commit after it makes it one undo step).
-        // A drag keeps the copy between its frames, so that a frame of it copies nothing.
-        let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&self.session.prj, self.page_copy.take(&self.session.prj));
-        self.editor.shown_state = Some(self.session.shown_state());
-        let out = self.editor.ui(ui, &mut prj, page, idx, &self.session.analysis);
-        let ops = prj.ops();
-        let copy = prj.into_copy().filter(|_| self.editor.busy());
-        match self.session.apply_typed(ops) {
-            Ok(()) => self.page_copy.keep(&self.session.prj, copy),
-            Err(e) => self.notify_failure(&ctx, tr("The change could not be made an undo step and was not made"), e.to_string()),
+        let (out, failure) = page_pane(&mut self.session, &mut self.editor, &mut self.page_copy, idx, ui);
+        if let Some(e) = failure {
+            self.notify_failure(&ctx, tr("The change could not be made an undo step and was not made"), e);
         }
         self.end_texts_left(&ctx);
         if out.open_properties && matches!(self.editor.tool, Tool::Junction(_)) {
@@ -1063,121 +1076,29 @@ impl App {
         }
     }
 
-    /// Tabs of the pages opened lately, in the order of the pages; a click shows the page,
-    /// the cross closes the tab.
-    fn page_tabs_bar(&mut self, ui: &mut egui::Ui) {
-        let current = self.session.prj.pages.get(self.session.page).map(|p| p.id);
-        let mut goto = None;
-        let mut close = None;
-        let mut second = None;
-        let mut dragged = None;
-        let mut freeze = false;
-        let (frozen, own_windows) = (self.page_frozen(), self.own_windows);
-        // Dragged out a page opens as a second page, which the main project alone has.
-        let sense = if own_windows && self.current == crate::projects::MAIN { egui::Sense::click_and_drag() } else { egui::Sense::click() };
-        // A finger scrolls the tabs.
-        let touch = ui.input(|i| i.any_touches() || i.events.iter().any(|e| matches!(e, egui::Event::Touch { .. })));
-        // The tab of the page shown is scrolled into view when the page changes.
-        let seen = ui.scope_id().with(("page_tab_seen", self.current));
-        let turned = ui.data(|d| d.get_temp::<Option<u64>>(seen)) != Some(current);
-        ui.data_mut(|d| d.insert_temp(seen, current));
-        openecraft_ui::ui_kit::row_from_right(ui, |ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
-                self.add_page(PageKind::Schematic);
-            }
-            if self.current == crate::projects::MAIN {
-                let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
-                if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
-                    freeze = true;
-                }
-            }
-            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                egui::ScrollArea::horizontal()
-                    .id_salt(("page_tabs_bar", self.current))
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                    .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 2.0;
-                            for id in self.ordered_page_tabs() {
-                                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
-                                let name = structure::page_full_name(pg);
-                                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
-                                let label = dock::truncate_label(&full, 28);
-                                let read_only = self.page_read_only(i);
-                                let shown = if read_only.is_some() { format!("{label} 🔒") } else { label.clone() };
-                                let mut r = ui.add(egui::Button::selectable(Some(id) == current, RichText::new(shown).small()).sense(sense));
-                                if label != full {
-                                    r = r.on_hover_text(&full);
-                                }
-                                if let Some(why) = read_only {
-                                    r = r.on_hover_text(why);
-                                }
-                                if turned && Some(id) == current {
-                                    r.scroll_to_me(None);
-                                }
-                                if r.clicked() {
-                                    goto = Some(i);
-                                }
-                                if r.middle_clicked() {
-                                    close = Some(id);
-                                }
-                                if touch && r.dragged() {
-                                    ui.scroll_with_delta_animation(egui::vec2(r.drag_delta().x, 0.0), egui::style::ScrollAnimation::none());
-                                } else if !touch && (r.dragged_by(egui::PointerButton::Primary) || r.drag_stopped_by(egui::PointerButton::Primary)) {
-                                    dragged = Some((id, r.drag_stopped()));
-                                }
-                                r.context_menu(|ui| {
-                                    if ui.button(tr("Page properties…")).clicked() {
-                                        self.page_props = Some(i);
-                                        ui.close();
-                                    }
-                                    ui.separator();
-                                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
-                                        second = Some((Place::Right, id));
-                                        ui.close();
-                                    }
-                                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
-                                        second = Some((Place::Below, id));
-                                        ui.close();
-                                    }
-                                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
-                                        second = Some((Place::Window, id));
-                                        ui.close();
-                                    }
-                                    let mut on = frozen;
-                                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
-                                        freeze = true;
-                                        ui.close();
-                                    }
-                                    ui.separator();
-                                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
-                                        close = Some(id);
-                                        ui.close();
-                                    }
-                                });
-                                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
-                                    close = Some(id);
-                                }
-                            }
-                        });
-                    });
-            });
-        });
-        if freeze {
+    /// Does what the page tabs asked.
+    fn page_tabs_asked(&mut self, ctx: &egui::Context, out: TabsOut) {
+        if out.new_page {
+            self.add_page(PageKind::Schematic);
+        }
+        if let Some(i) = out.properties {
+            self.page_props = Some(i);
+        }
+        if out.freeze {
             self.toggle_freeze();
         }
-        if let Some((id, released)) = dragged {
-            second = self.page_tab_drag(ui.ctx(), released).map(|place| (place, id));
-        }
+        let second = match out.dragged {
+            Some((id, released)) => self.page_tab_drag(ctx, released).map(|place| (place, id)),
+            None => out.second,
+        };
         if let Some((place, id)) = second {
             self.open_second_page(place, id);
         }
         // Turning to another page tab leaves the page where it is.
-        if let Some(i) = goto {
+        if let Some(i) = out.goto {
             self.turn_page(i, 0);
         }
-        if let Some(id) = close {
+        if let Some(id) = out.close {
             self.close_page_tab(id);
         }
     }

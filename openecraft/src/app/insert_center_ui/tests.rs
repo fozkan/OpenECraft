@@ -142,7 +142,7 @@ fn drawing_the_pane_writes_nothing() {
     app.insert_center.variant_part = Some("Card".into());
     let (before, rev) = (project(&app.session), app.session.history.rev);
     for _ in 0..2 {
-        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600., 900.))), ..Default::default() }, |ui| app.insert_center_pane(ui)).drop_without_applying_deltas();
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600., 900.))), ..Default::default() }, |ui| app.pane_content(ui, Pane::Library, &Index::default())).drop_without_applying_deltas();
         app.session.commit(true);
     }
     assert_eq!(app.session.history.rev, rev);

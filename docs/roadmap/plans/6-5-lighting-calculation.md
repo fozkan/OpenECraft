@@ -115,7 +115,7 @@ own in View › Panes ("Tools" holds 10 of its 12).
   can be used from a second view; commit 7 finds out first).
 - **Not a page:** the installation-plan pages stay as they are; the map on a printed plan is the lighting report.
 
-The panes and the view take the `Session` and their own state, not `App` (`panes_on_app.txt`); writes go through
+The panes and the view take the `Session` and their own state, not `App` (conventions test `no_pane_takes_the_app`); writes go through
 typed ops.
 
 ### Scenes and what the map shows
@@ -1077,7 +1077,7 @@ Order and dependencies: 1 to 4 need no view; 13 needs only 4 and 5; 12 and 14 ne
 ## Risks
 
 - **One large pull request:** it lives for months beside `master`. The shell tables, the catalogs and the
-  conventions lists (`legacy_writes.txt`, `panes_on_app.txt`, counts of `ALL`) are where it will meet other work;
+  conventions lists (`legacy_writes.txt`, counts of `ALL`) are where it will meet other work;
   weekly merges keep the conflicts small. With the full tests only at the end ([decided 18](#decided-2026-12-06))
   the last stage carries the repairs of all three, and a cut at a stage border needs the full run first. The review is by commit; the description says what each one tested.
 - **Browser:** without worker threads the calculation blocks the page; commit 6 measures and limits it, commit 11

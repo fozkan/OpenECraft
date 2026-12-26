@@ -94,7 +94,7 @@ fn draw(app: &mut App, ctx: &egui::Context) {
     ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 900.))), events, ..Default::default() }, |ui| {
         app.dialogs.begin(false, &[]);
         app.project_properties_window(ui.ctx());
-        egui::ScrollArea::vertical().show(ui, |ui| app.page_properties_pane(ui));
+        egui::ScrollArea::vertical().show(ui, |ui| _ = page_properties_pane(&mut app.session, None, true, None, ui));
     })
     .drop_without_applying_deltas();
 }

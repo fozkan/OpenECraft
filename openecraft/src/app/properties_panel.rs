@@ -7,14 +7,6 @@ use openecraft_ui::ui_kit;
 pub(crate) use openecraft_panes::app::properties_panel::*;
 use openecraft_panes::app::properties_panel::steps::{self, BoxEdit, Edits, Open, PageRef, Step, SymbolFields, WireFields};
 
-/// Why what is shown is read only, with the lock.
-pub(super) fn lock_note(ui: &mut egui::Ui, why: &str) {
-    ui.horizontal_wrapped(|ui| {
-        icons::show(ui, Icon::Lock, 14.0);
-        ui.label(RichText::new(why).color(crate::style::lock()));
-    });
-}
-
 impl App {
     /// F2 and a double click: the Properties pane when it is shown in the workspace
     /// (with a frame until the next click), otherwise a window beside the pointer.

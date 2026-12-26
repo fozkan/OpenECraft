@@ -2,7 +2,7 @@ use openecraft_ui::icons::{self, Icon};
 use super::App;
 use crate::server_save::{Facts, State};
 use crate::remote::{Blocked, Link, NameError, Remote, Reply, Sent};
-use egui::{Color32, RichText};
+use egui::RichText;
 use openecraft_core::collab::{Failure, KeptReason, Opened, ProjectRight, Shared, Snapshot, Target};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::startup::ReconnectState;
@@ -354,17 +354,6 @@ impl App {
         self.remote.shared.as_ref().filter(|_| self.current == crate::projects::MAIN)
     }
 
-    /// Text and colour of a page's lock in the page list; a page working sections keep is marked as a locked one.
-    pub(super) fn page_lock_mark(&self, id: u64) -> Option<(String, Color32)> {
-        if let Some(l) = self.front_shared().and_then(|sh| sh.holder(Target::Page(id))) {
-            return Some((format!("🔒 {}", l.user), crate::style::lock()));
-        }
-        if self.is_page_outside(id) {
-            return Some(("🔒".to_string(), crate::style::lock()));
-        }
-        self.front_shared()?.owns(Target::Page(id)).then(|| ("✏".to_string(), crate::style::ok()))
-    }
-
     /// Page `page` is locked by another user of the shared project.
     pub(super) fn page_held_by_other(&self, page: usize) -> bool {
         let Some(id) = self.session.prj.pages.get(page).map(|p| p.id) else { return false };
@@ -386,20 +375,6 @@ impl App {
     pub(super) fn page_holder(&self, page: usize) -> Option<String> {
         let id = self.session.prj.pages.get(page)?.id;
         Some(self.front_shared()?.holder(Target::Page(id))?.user.clone())
-    }
-
-    /// Context menu entries of a page in the page list: the target to lock, or to
-    /// save and release (true).
-    pub(super) fn page_lock_menu(&self, ui: &mut egui::Ui, id: u64) -> Option<(Target, bool)> {
-        let sh = self.front_shared()?;
-        let target = Target::Page(id);
-        if sh.owns(target) {
-            ui.button(tr("Save and release page")).clicked().then_some((target, true))
-        } else if sh.holder(target).is_none() {
-            ui.button(tr("Lock page")).clicked().then_some((target, false))
-        } else {
-            None
-        }
     }
 
     /// Does what the Project server pane asked.
