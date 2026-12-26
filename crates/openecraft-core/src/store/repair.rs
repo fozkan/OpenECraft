@@ -231,22 +231,29 @@ pub(crate) fn plan_in(fs: &Fs, manifest: &Path) -> Result<Plan, String> {
         notes.push(tr("The backup holds changes that the history of this folder does not have, for example of another git branch: check the repaired files for them").to_string());
     }
     if done.iter().any(|d| d.as_saved != Some(true)) {
-        let broken = journal_history::check(&**fs, dir).len();
-        if broken > 0 {
-            notes.push(tr_fmt!("Parts of the history are missing or damaged ({}): changes only they hold are not recovered", broken));
-        }
-        notes.extend(cleaned_since(&**fs, dir, &date));
-        if lines.is_empty() {
-            notes.push(tr_fmt!("The history holds no change after the backup of {}: later changes of the damaged files are not recovered", date));
-        } else if !current {
-            notes.push(tr_fmt!("The project folder has the file layout of an older version: {} changes of the history after the backup of {} are not recovered", lines.len(), date));
-        }
-        let missed = report.lost + report.conflicts.len();
-        if missed > 0 {
-            notes.push(tr_fmt!("{} changes of the history do not fit the backup of {} and are not recovered in the damaged files", missed, date));
-        }
+        notes.extend(not_recovered(&**fs, dir, &date, lines.len(), current, &report));
     }
     Ok(Plan { backup: date, files: done, notes, fs: fs.clone(), manifest: manifest.to_path_buf(), writes, removes, before })
+}
+
+/// What to know of the changes after the backup of `date` that the repair could not bring back: `changes` of the history came after it.
+fn not_recovered(fs: &dyn FileSystem, dir: &Path, date: &str, changes: usize, current: bool, report: &Report) -> Vec<String> {
+    let mut notes = Vec::new();
+    let broken = journal_history::check(fs, dir).len();
+    if broken > 0 {
+        notes.push(tr_fmt!("Parts of the history are missing or damaged ({}): changes only they hold are not recovered", broken));
+    }
+    notes.extend(cleaned_since(fs, dir, date));
+    if changes == 0 {
+        notes.push(tr_fmt!("The history holds no change after the backup of {}: later changes of the damaged files are not recovered", date));
+    } else if !current {
+        notes.push(tr_fmt!("The project folder has the file layout of an older version: {} changes of the history after the backup of {} are not recovered", changes, date));
+    }
+    let missed = report.lost + report.conflicts.len();
+    if missed > 0 {
+        notes.push(tr_fmt!("{} changes of the history do not fit the backup of {} and are not recovered in the damaged files", missed, date));
+    }
+    notes
 }
 
 impl Plan {

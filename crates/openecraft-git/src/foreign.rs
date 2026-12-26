@@ -114,7 +114,7 @@ pub(crate) fn keeps_settings(top: &Path, names: &BTreeSet<String>) -> Result<(),
     let out = String::from_utf8_lossy(&out);
     let fields: Vec<&str> = out.split('\0').collect();
     let mut files: BTreeSet<PathBuf> = BTreeSet::new();
-    for field in fields.chunks_exact(2) {
+    for field in fields.as_chunks::<2>().0 {
         let Some(file) = field[0].strip_prefix("file:").map(|file| top.join(file)) else { continue };
         let (key, value) = field[1].split_once('\n').unwrap_or((field[1], ""));
         // One that is not there yet, or is empty, has no setting of its own.
@@ -169,7 +169,7 @@ pub(crate) fn own_settings(dir: &Path) -> Result<Vec<(String, String)>, String> 
     let out = git(dir, &["config", "--includes", "--show-scope", "-z", "--list"], None)?;
     let out = String::from_utf8_lossy(&out);
     let fields: Vec<&str> = out.split('\0').collect();
-    let own = fields.chunks_exact(2).filter(|f| !matches!(f[0], "system" | "global" | "command"));
+    let own = fields.as_chunks::<2>().0.iter().filter(|f| !matches!(f[0], "system" | "global" | "command"));
     Ok(own.map(|f| f[1].split_once('\n').unwrap_or((f[1], ""))).map(|(key, value)| (key.to_string(), value.to_string())).collect())
 }
 

@@ -1958,7 +1958,7 @@ fn the_strip_order_guard_finds_reads_and_rows_only() {
 /// netlist, checks, reports and exports cannot take it for part of the project.
 #[test]
 fn switched_off_content_is_read_by_the_listed_files_alone() {
-    const READERS: [(&str, &str); 52] = [
+    const READERS: [(&str, &str); 53] = [
         ("crates/openecraft-api/src/builtin/management.rs", "the commands of the options"),
         ("crates/openecraft-api/src/builtin/pages.rs", "pages of a removed page type"),
         ("crates/openecraft-api/src/builtin/tables.rs", "the command find, when it is asked for"),
@@ -1968,6 +1968,7 @@ fn switched_off_content_is_read_by_the_listed_files_alone() {
         ("crates/openecraft-core/src/compare.rs", "a page taken over keeps its switched-off content"),
         ("crates/openecraft-core/src/cross_select.rs", "the data of a device with a switched-off function stays"),
         ("crates/openecraft-core/src/forms.rs", "a form in use on a switched-off page is in use"),
+        ("crates/openecraft-core/src/merge_check/values.rs", "the tags and numbers a merge brought onto switched-off content"),
         ("crates/openecraft-core/src/project_copy.rs", "a copy without pages has no switched-off ones"),
         ("crates/openecraft-core/src/render/switched_off.rs", "the faint drawing, for the editor alone"),
         ("crates/openecraft-core/src/report_blocks.rs", "the pages of a renamed report block"),

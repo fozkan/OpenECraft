@@ -3,6 +3,7 @@
 # are the setters themselves, the walk over every tag field (`tag_fields`), the own tags of cables and harnesses, which
 # stay texts of their rows in the store form too (plan 2.2b PR 5), and the editors' own state.
 crates/openecraft-api/src/builtin/routing.rs 1
+crates/openecraft-core/src/merge_check/values.rs 1
 crates/openecraft-design/src/cabledef.rs 1
 crates/openecraft-design/src/macros.rs 1
 crates/openecraft-design/src/ops.rs 5

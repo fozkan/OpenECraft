@@ -15,6 +15,7 @@ crates/openecraft-api/src/builtin/terminals.rs 1
 crates/openecraft-core/src/collab/section_rights.rs 1
 crates/openecraft-core/src/cross_select.rs 1
 crates/openecraft-core/src/inspection.rs 1
+crates/openecraft-core/src/merge_check/values.rs 4
 crates/openecraft-core/src/pinout.rs 2
 crates/openecraft-core/src/render.rs 5
 crates/openecraft-core/src/revision.rs 4
