@@ -142,6 +142,7 @@ A whole building in two rooms: the supply cable and the water main come in throu
 A whole number expected instead of {}	Statt {} wird eine ganze Zahl erwartet	Un nombre entier est attendu à la place de {}	Se espera un número entero en lugar de {}
 A wire ends inside the drawing area without reaching a connection point, another wire or an interruption point, so that end connects nothing. Ends near the left and right border are not reported. Fix: extend the wire to the connection point it is meant for, or delete the loose end.	Eine Verbindung endet im Zeichenbereich, ohne einen Anschluss, eine andere Verbindung oder einen Unterbrechungspunkt zu erreichen, dieses Ende verbindet also nichts. Enden nahe dem linken und rechten Rand werden nicht gemeldet. Behebung: Die Verbindung bis zum vorgesehenen Anschluss verlängern oder das lose Ende löschen.	Une connexion se termine dans la zone de dessin sans atteindre un point de connexion, une autre connexion ou un point d'interruption : cette extrémité ne relie rien. Les extrémités proches des bords gauche et droit ne sont pas signalées. Correction : prolonger la connexion jusqu'au point de connexion prévu, ou supprimer l'extrémité libre.	Una conexión termina dentro del área de dibujo sin llegar a un punto de conexión, a otra conexión o a un punto de interrupción, así que ese extremo no conecta nada. Los extremos cerca de los bordes izquierdo y derecho no se notifican. Corrección: prolongar la conexión hasta el punto de conexión previsto o borrar el extremo suelto.
 A wire, cable symbol, connection definition, cable definition, bus connection or field cable shows a tag other than the name of its cable	Ein Draht, ein Kabelsymbol, eine Verbindungsdefinition, eine Kabeldefinition, eine Busverbindung oder ein Feldkabel zeigt ein anderes Kennzeichen als den Namen seines Kabels	Un fil, un symbole de câble, une définition de connexion, une définition de câble, une liaison de bus ou un câble de terrain affiche un repère autre que le nom de son câble	Un hilo, un símbolo de cable, una definición de conexión, una definición de cable, una conexión de bus o un cable de campo muestra una designación distinta del nombre de su cable
+A working section selects pages, devices or cables	Ein Arbeitsabschnitt wählt Seiten, Betriebsmittel oder Kabel aus	Une section de travail sélectionne des pages, des appareils ou des câbles	Una sección de trabajo selecciona páginas, dispositivos o cables
 A {} picture has at most {} pixels a side, not {}: choose a smaller width or another file type	Ein {}-Bild hat höchstens {} Pixel je Seite, nicht {}: eine kleinere Breite oder einen anderen Dateityp wählen	Une image {} a au plus {} pixels par côté, pas {} : choisir une largeur plus petite ou un autre type de fichier	Una imagen {} tiene como máximo {} píxeles por lado, no {}: elegir un ancho menor u otro tipo de archivo
 A {} picture has no colour depth of {} bit	Ein {}-Bild hat keine Farbtiefe von {} Bit	Une image {} n'a pas de profondeur de couleur de {} bits	Una imagen {} no tiene una profundidad de color de {} bits
 A {} picture has no quality: only JPG has one	Ein {}-Bild hat keine Qualität: nur JPG hat eine	Une image {} n'a pas de qualité : seul JPG en a une	Una imagen {} no tiene calidad: solo JPG la tiene
@@ -879,7 +880,6 @@ Energy meter 3-phase, transformer-operated	Energiezähler 3-phasig, Wandlermessu
 Energy meter, transformer-operated	Energiezähler, Wandlermessung	Compteur d'énergie sur transformateurs	Contador de energía con transformadores
 Engineered	Projektiert	Étudiée	Diseñado
 Engineering unit	Physikalische Einheit	Unité physique	Unidad física
-Entire project	Gesamtes Projekt	Projet entier	Proyecto completo
 Entire project without reports	Gesamtes Projekt ohne Auswertungen	Projet entier sans rapports	Proyecto completo sin informes
 Entries in the list of recent projects	Einträge in der Liste der zuletzt verwendeten Projekte	Entrées de la liste des projets récents	Entradas de la lista de proyectos recientes
 Environment	Umgebung	Environnement	Entorno
@@ -1722,9 +1722,11 @@ No wall near the point	Keine Wand in der Nähe des Punkts	Aucun mur près du poi
 No wall {}	Keine Wand {}	Pas de mur {}	No hay pared {}
 No window {}	Kein Fenster {}	Aucune fenêtre {}	Ninguna ventana {}
 No wires at the pins of {}	Keine Verbindungen an den Pins von {}	Aucun fil aux broches de {}	No hay cables en los pines de {}
+No working section named {}	Kein Arbeitsabschnitt namens {}	Aucune section de travail nommée {}	No hay ninguna sección de trabajo llamada {}
 No {} replacement table {}	Keine Ersetzungstabelle {1} auf Ebene {0}	Aucune table de remplacement {1} au niveau {0}	Ninguna tabla de sustitución {1} en el nivel {0}
 Nominal discharge current	Nennableitstoßstrom	Courant nominal de décharge	Corriente nominal de descarga
 Non-return valve	Rückschlagventil	Clapet anti-retour	Válvula de retención
+None of the pages to export is in the working section	Keine der zu exportierenden Seiten liegt im Arbeitsabschnitt	Aucune des pages à exporter n'est dans la section de travail	Ninguna de las páginas que se van a exportar está en la sección de trabajo
 None of the schematic pages of the export could be read	Keine der Stromlaufplanseiten des Exports konnte gelesen werden	Aucune des pages de schéma de l'export n'a pu être lue	No se pudo leer ninguna de las páginas de esquema de la exportación
 Not a DWG file	Keine DWG-Datei	Pas un fichier DWG	No es un archivo DWG
 Not a DXF file	Keine DXF-Datei	Pas un fichier DXF	No es un archivo DXF
@@ -1823,6 +1825,7 @@ Only revisions that are not released can be submitted	Nur nicht freigegebene Rev
 Only symbols of the symbol library can be scaled	Nur Symbole der Symbolbibliothek können skaliert werden	Seuls les symboles de la bibliothèque de symboles peuvent être mis à l'échelle	Solo se pueden escalar los símbolos de la biblioteca de símbolos
 Only the command {} changes what is protected	Nur der Befehl {} ändert, was geschützt ist	Seule la commande {} modifie ce qui est protégé	Solo el comando {} cambia lo que está protegido
 Only the last name of {} may have an index	Nur der letzte Name von {} darf einen Index haben	Seul le dernier nom de {} peut avoir un indice	Solo el último nombre de {} puede tener un índice
+Only the pages of this working section (list_working_sections): its pages, or those its devices or cables are drawn on	Nur die Seiten dieses Arbeitsabschnitts (list_working_sections): seine Seiten oder die, auf denen seine Betriebsmittel oder Kabel gezeichnet sind	Seulement les pages de cette section de travail (list_working_sections) : ses pages, ou celles où ses appareils ou câbles sont dessinés	Solo las páginas de esta sección de trabajo (list_working_sections): sus páginas, o aquellas en las que están dibujados sus dispositivos o cables
 Only {}	Nur {}	Seulement {}	Solo {}
 Open	Offen	Ouvert	Pendiente
 Open area	Antipanikbereich	Zone antipanique	Zona antipánico
@@ -1982,6 +1985,7 @@ Page {}: pages of the panel layout and of buildings stay in their project	Seite 
 Page {}: unknown symbol {}	Seite {}: unbekanntes Symbol {}	Page {} : symbole inconnu {}	Página {}: símbolo desconocido {}
 Pages as DWG drawings (ZIP)	Seiten als DWG-Zeichnungen (ZIP)	Pages en dessins DWG (ZIP)	Páginas como dibujos DWG (ZIP)
 Pages as DXF drawings (ZIP)	Seiten als DXF-Zeichnungen (ZIP)	Pages en dessins DXF (ZIP)	Páginas como dibujos DXF (ZIP)
+Pages as SVG images (ZIP)	Seiten als SVG-Bilder (ZIP)	Pages en images SVG (ZIP)	Páginas como imágenes SVG (ZIP)
 Pages as pictures (ZIP)	Seiten als Bilder (ZIP)	Pages en images (ZIP)	Páginas como imágenes (ZIP)
 Pages by section	Seiten nach Abschnitt	Pages par section	Páginas por sección
 Pages by structure	Seiten nach Struktur	Pages par structure	Páginas por estructura
@@ -2907,6 +2911,7 @@ The files that name the project are damaged or hold no project ID: whether the b
 The fill {} must be one character	Das Füllzeichen {} muss ein einzelnes Zeichen sein	Le remplissage {} doit être un seul caractère	El relleno {} debe ser un solo carácter
 The filler cannot be a character the counter counts with	Das Füllzeichen kann kein Zeichen sein, mit dem der Zähler zählt	Le caractère de remplissage ne peut pas être un caractère avec lequel le compteur compte	El carácter de relleno no puede ser un carácter con el que cuenta el contador
 The filler of a counter is one character	Das Füllzeichen eines Zählers ist ein Zeichen	Le caractère de remplissage d'un compteur est un seul caractère	El carácter de relleno de un contador es un solo carácter
+The filter of the working section {} fails at {}: {}	Der Filter des Arbeitsabschnitts {} schlägt bei {} fehl: {}	Le filtre de la section de travail {} échoue pour {} : {}	El filtro de la sección de trabajo {} falla en {}: {}
 The first column must be Key	Die erste Spalte muss Key sein	La première colonne doit être Key	La primera columna debe ser Key
 The first value of a variable has to be a constant	Der Anfangswert einer Variablen muss eine Konstante sein	La valeur initiale d'une variable doit être une constante	El valor inicial de una variable tiene que ser una constante
 The folder holds no split project (.oecp file).	Der Ordner enthält kein geteiltes Projekt (.oecp-Datei).	Le dossier ne contient aucun projet fractionné (fichier .oecp).	La carpeta no contiene ningún proyecto dividido (archivo .oecp).
@@ -3166,6 +3171,7 @@ This host was met before as {} and shows another name now.	Dieser Host war zuvor
 This is not the computer you connected with before as {}. Double-check the code before approving.	Das ist nicht der Computer, mit dem Sie vorher als {} verbunden waren. Prüfen Sie den Code genau, bevor Sie zustimmen.	Ce n'est pas l'ordinateur auquel vous étiez connecté auparavant sous le nom {}. Vérifiez bien le code avant d'approuver.	Este no es el equipo con el que se conectó antes como {}. Compruebe bien el código antes de aprobar.
 This is subproject {} of {}	Dies ist Teilprojekt {} von {}	Ceci est le sous-projet {} de {}	Este es el subproyecto {} de {}
 This project is not a subproject	Dieses Projekt ist kein Teilprojekt	Ce projet n'est pas un sous-projet	Este proyecto no es un subproyecto
+This report cannot be limited to the working section {}: its rows are not each about one object of the kind it selects	Dieser Bericht lässt sich nicht auf den Arbeitsabschnitt {} beschränken: seine Zeilen stehen nicht jeweils für ein Objekt der Art, die er auswählt	Ce rapport ne peut pas être limité à la section de travail {} : ses lignes ne portent pas chacune sur un seul objet du type qu'elle sélectionne	Este informe no se puede limitar a la sección de trabajo {}: sus filas no tratan cada una de un solo objeto del tipo que selecciona
 Thread	Gewinde	Filetage	Rosca
 Through hole	Durchgangsbohrung	Trou de passage	Agujero pasante
 Through hole with nut	Durchgangsbohrung mit Mutter	Trou de passage avec écrou	Agujero pasante con tuerca

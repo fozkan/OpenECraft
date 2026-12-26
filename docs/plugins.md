@@ -260,7 +260,10 @@ then those of the project (`Plugins::view_of` finds one by name); a name already
 left out. `list_views` lists them and `run_view` shows one group of a view: the groups below
 it, each with its `path` and its number of objects, and the objects directly in it (from
 `offset`, at most `limit`). A `path` given as `group` shows that group. An external plugin
-declares them with `views` in its answer to `describe`.
+declares them with `views` in its answer to `describe`. A view marked `working_section` is a
+working section of the project (`openecraft_core::working_sections`): an exporter that takes the
+parameter `exporters::WORKING_SECTION` and gets its pages from `exporters::selected_pages` can be
+limited to one.
 
 A **device model** tells the simulation what a placed symbol is in the circuit: the
 paths between its connection points (contacts, loads, sources) and what moves its

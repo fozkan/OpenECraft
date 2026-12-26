@@ -248,7 +248,9 @@ Layers, bottom up (a module may use its own layer and the layers below):
    (the registry kinds), `cross_select` (what a selection on a page is in the panel layout
    and back: cross-select mode, Show in schematic; `cross_select::probe`: the function
    selected in any view, found in the others by its hidden ID and its placements;
-   `cross_select::placements`: the placements of a device, roadmap 2.19).
+   `cross_select::placements`: the placements of a device, roadmap 2.19),
+   `working_sections` (parts of the project as saved filters, which exports and reports are
+   limited to, roadmap 2.39).
 7. Output and exchange formats: `render`, `svg`, `dxf`, `dxf_import`,
    `ref_drawing` (reference drawings: a DXF of another trade under a page or a level,
    its embedded copy, its decoded geometry cached per copy, its placement; drawn by

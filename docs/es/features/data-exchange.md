@@ -21,7 +21,7 @@ nombre de la página, a petición en una carpeta por identificador de estructura
 páginas (`folders`);
 cada símbolo es una referencia de bloque con su designación de dispositivo, su texto de
 función y sus designaciones de conexión como atributos (opción de exportación *Explode*,
-`explode`: líneas y textos sueltos en su lugar), SVG por página, páginas como imágenes (**PNG**, **JPG**, **BMP**, **GIF** o **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` una página, `png_zip` un archivo por página con su nombre, del tipo de archivo `type`; de 100 a
+`explode`: líneas y textos sueltos en su lugar), SVG por página (`svg_zip`: las páginas elegidas como un archivo cada una en un archivo ZIP), páginas como imágenes (**PNG**, **JPG**, **BMP**, **GIF** o **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` una página, `png_zip` un archivo por página con su nombre, del tipo de archivo `type`; de 100 a
 10000 píxeles de ancho, en color, gris o blanco y negro; `depth`: 24 bits color, 8 bits gris o 1 bit, `quality` de un JPG), las páginas como dibujo de **Visio** (`vsdx`, una página del dibujo por página, cada símbolo un grupo con el nombre de su equipo, los repetidos colocados desde un patrón común; `explode`: formas sueltas; *Archivo › Importación* lee dibujos `.vsdx` y `.vdx` con sus patrones (plantillas) como páginas de esquema, `visio`), HTML imprimible, lista de hilos para producción (CSV con números de hilo,
 extremos, color, sección, longitud tendida, longitud de pelado y terminación de
 ambos extremos (puntera según DIN 46228-4, puntera doble, terminal de anillo, de

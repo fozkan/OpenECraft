@@ -14,10 +14,12 @@ use crate::params::{optional, param, Args, Kind, Param};
 use crate::render::lighting_report;
 use crate::analysis::Analysis;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
+use std::collections::HashSet;
 
 pub const PAGE: Param = param("page", Kind::Str, tr_const!("Page name as shown by list_pages"));
 pub const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as shown by list_pages (default: all pages)"));
 pub const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
+pub const WORKING_SECTION: Param = optional("working_section", Kind::Str, tr_const!("Only the pages of this working section (list_working_sections): its pages, or those its devices or cables are drawn on"));
 pub const OUTPUT: Param = optional("output", Kind::Str, tr_const!("Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
 const SYSTEM: Param = optional("system", Kind::Str, tr_const!("System whose IDs the file gets, e.g. erp (default: openecraft, the IDs of this project, to import the file again after it was edited elsewhere)"));
@@ -39,12 +41,48 @@ pub fn page_index(prj: &Project, a: &Args) -> Result<Option<usize>, String> {
     crate::page_select::find_page(prj, name)?.map(Some).ok_or_else(|| tr_fmt!("No page named {}", name))
 }
 
-/// The page given, otherwise all pages.
+/// The page given, otherwise all pages; of them those of the working section given ([`WORKING_SECTION`]).
 pub fn pages(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
-    Ok(match page_index(prj, a)? {
+    let pages = match page_index(prj, a)? {
         Some(i) => vec![i],
         None => (0..prj.pages.len()).collect(),
-    })
+    };
+    in_section(prj, a, pages)
+}
+
+/// The pages chosen by [`PAGES`], of them those of the working section given ([`WORKING_SECTION`]).
+pub fn selected_pages(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
+    in_section(prj, a, crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?)
+}
+
+fn in_section(prj: &Project, a: &Args, mut pages: Vec<usize>) -> Result<Vec<usize>, String> {
+    let ids: HashSet<u64> = match (a.str("working_section").map(str::trim), a.value("working_section")) {
+        (Some(""), _) | (None, None) => return Ok(pages),
+        (Some(name), _) => section_pages(prj, name)?.into_iter().collect(),
+        (None, Some(fixed)) => fixed.as_array().into_iter().flatten().filter_map(serde_json::Value::as_u64).collect(),
+    };
+    pages.retain(|&i| ids.contains(&prj.pages[i].id));
+    if pages.is_empty() {
+        return Err(tr("None of the pages to export is in the working section").into());
+    }
+    Ok(pages)
+}
+
+/// The ids of the pages of a working section.
+fn section_pages(prj: &Project, name: &str) -> Result<Vec<u64>, String> {
+    let members = crate::working_sections::members(prj, crate::working_sections::find(prj, name)?)?;
+    Ok(members.pages(prj).into_iter().map(|i| prj.pages[i].id).collect())
+}
+
+/// Puts the ids of its pages in place of the name of the working section in the arguments of an export: its
+/// filter reads the project as it is stored, so a host that translates the project calls this before.
+pub fn fix_section(prj: &Project, args: &mut serde_json::Map<String, serde_json::Value>) -> Result<(), String> {
+    let name = args.get("working_section").and_then(|v| v.as_str()).map(str::trim).unwrap_or_default();
+    if !name.is_empty() {
+        let ids = section_pages(prj, name)?;
+        args.insert("working_section".into(), ids.into());
+    }
+    Ok(())
 }
 
 /// Runs the drawing export `f` with the revision marking of its arguments `style` and `since` ([`REVISION_STYLE`],
@@ -102,8 +140,8 @@ pub fn builtin() -> Vec<Exporter> {
         let i = page_index(prj, a)?.ok_or_else(|| tr("This format needs a page").to_string())?;
         marked(prj, an, a, |prj, an| Ok(crate::svg::page_svg_mode(prj, an, i, output(a)?)))
     }))
-    .exporter_with("html", tr_const!("HTML document for printing"), "html", false, vec![PAGES, OUTPUT, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
-        let pages = crate::page_select::parse(prj, a.str("pages").unwrap_or_default())?;
+    .exporter_with("html", tr_const!("HTML document for printing"), "html", false, vec![PAGES, WORKING_SECTION, OUTPUT, REVISION_STYLE, REVISION_SINCE], text(|prj, an, a| {
+        let pages = selected_pages(prj, a)?;
         marked(prj, an, a, |prj, an| Ok(crate::svg::print_document_pages(prj, an, &pages, output(a)?)))
     }))
     .exporter_with("wire_list", tr_const!("Production wire list (CSV)"), "csv", false, vec![], text(|prj, an, _| Ok(wire_list::production_wire_list(prj, an).to_csv_bom())))

@@ -18,7 +18,7 @@ paper size, in a DXF or DWG of AutoCAD 2004, or the chosen pages as a file each 
 (`dxf_zip`, `dwg_zip`), named after the page, on request in a folder per structure
 identifier of the page tree (`folders`); every symbol is a block reference with its device
 tag, function text and connection point designations as attributes (export option
-*Explode*, `explode`: single lines and texts instead), SVG per page, pages as pictures (**PNG**, **JPG**, **BMP**, **GIF** or **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` one page, `png_zip` a file per page named after it, of the file type `type`; 100 to 10000
+*Explode*, `explode`: single lines and texts instead), SVG per page (`svg_zip`: the chosen pages as a file each in a ZIP archive), pages as pictures (**PNG**, **JPG**, **BMP**, **GIF** or **TIFF**: `png`, `jpg`, `bmp`, `gif`, `tiff` one page, `png_zip` a file per page named after it, of the file type `type`; 100 to 10000
 pixels wide, in colour, grey or black and white; `depth`: 24 bit colour, 8 bit grey or 1 bit, `quality` of a JPG), the pages as a **Visio** drawing (`vsdx`, a page of the drawing per page, every symbol a group named after its device, repeated ones placed from a shared master; `explode`: single shapes; *File › Import* reads `.vsdx` and `.vdx` drawings with their masters (stencils) as schematic pages, `visio`), printable HTML, production wire list (CSV with wire numbers,
 ends, colour, cross-section, routed length, stripping length and termination of
 both ends (ferrule per DIN 46228-4, twin ferrule, ring, fork, pin, flat plug or

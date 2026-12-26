@@ -51,6 +51,38 @@ fn sheets_of_all_pages_from_the_export_form() {
 }
 
 #[test]
+fn a_working_section_chosen_for_a_drawing_gives_its_pages_and_not_the_open_one() {
+    use openecraft_core::forms::{ReportRoot, ViewDef};
+    let (mut app, _ctx) = app();
+    // The section holds the third page, the second one is open.
+    let filter = format!("page.name = \"{}\"", app.session.prj.pages[2].name);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.forms.view_defs.push(ViewDef { name: "third".into(), root: ReportRoot::Page, filter, working_section: true, ..Default::default() });
+    app.session = crate::session::Session::new(prj, None);
+    app.session.analysis = openecraft_analysis::builtin_analysis(&app.session.prj);
+    app.session.page = 1;
+    let e = app.plugins.exporter("dxf").cloned().unwrap();
+    let write = |args: Map<String, serde_json::Value>| match (e.run)(&app.session.prj, &app.session.analysis, &Args(&args)).unwrap().content {
+        openecraft_api::Export::Text(t) => t,
+        openecraft_api::Export::Binary(_) => panic!("DXF is text"),
+    };
+    let third = write([("page".to_string(), app.session.prj.pages[2].name.clone().into())].into_iter().collect());
+    // An export profile and the export form.
+    let section: Map<String, serde_json::Value> = [("working_section".to_string(), "third".into())].into_iter().collect();
+    let (name, args) = app.export_args(&e, None, section, true);
+    assert!(!name.contains("_page_"), "{name}");
+    assert_eq!(write(args), third);
+    let mut texts: Vec<String> = e.params.iter().map(|p| match p.name.as_ref() {
+        "page" => app.session.prj.pages[1].name.clone(),
+        "working_section" => "third".into(),
+        _ => String::new(),
+    }).collect();
+    clear_page(&e, &mut texts);
+    let (_, args) = app.export_form_args(&e, None, &texts).unwrap();
+    assert_eq!(write(args), third);
+}
+
+#[test]
 fn opening_a_newer_project_keeps_the_open_one() {
     use openecraft_core::model::NEWEST_FORMAT;
     let (mut app, ctx) = app();

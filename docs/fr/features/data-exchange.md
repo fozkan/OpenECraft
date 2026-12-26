@@ -22,7 +22,7 @@ archive ZIP (`dxf_zip`, `dwg_zip`), nommé d'après la page, sur demande dans un
 identifiant de structure de l'arborescence des pages (`folders`) ; chaque symbole est une référence de bloc
 avec son repère d'appareil, son texte de fonction et ses désignations de connexion en
 attributs (option d'export *Explode*, `explode` : des lignes et des textes isolés à la
-place), SVG par page, pages en images (**PNG**, **JPG**, **BMP**, **GIF** ou **TIFF** : `png`, `jpg`, `bmp`, `gif`, `tiff` une page, `png_zip` un fichier par page à son nom, du type de fichier `type` ; de 100 à 10000
+place), SVG par page (`svg_zip` : les pages choisies, un fichier chacune, dans une archive ZIP), pages en images (**PNG**, **JPG**, **BMP**, **GIF** ou **TIFF** : `png`, `jpg`, `bmp`, `gif`, `tiff` une page, `png_zip` un fichier par page à son nom, du type de fichier `type` ; de 100 à 10000
 pixels de large, en couleur, en gris ou en noir et blanc ; `depth` : 24 bits couleur, 8 bits gris ou 1 bit, `quality` d'un JPG), les pages en dessin **Visio** (`vsdx`, une page du dessin par page, chaque symbole un groupe au nom de son appareil, les symboles répétés placés depuis un modèle commun ; `explode` : formes isolées ; *Fichier › Import* lit les dessins `.vsdx` et `.vdx` avec leurs modèles (gabarits) comme pages de schéma, `visio`), HTML imprimable, liste de fils pour la
 production (CSV avec numéros de fil, extrémités, couleur, section, longueur routée,
 longueur de dénudage et terminaison des deux extrémités (embout selon DIN 46228-4,

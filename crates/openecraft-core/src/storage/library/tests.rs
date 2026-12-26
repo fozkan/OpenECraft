@@ -156,7 +156,7 @@ fn with_view_definitions(prj: &mut Project) {
         inputs: vec![ViewInput { name: "text".into(), label: "Filter".into(), of: vec!["device.tag".into()] }],
         ..Default::default()
     });
-    prj.forms.view_defs.push(ViewDef { name: "all_devices".into(), root: ReportRoot::Device, ..Default::default() });
+    prj.forms.view_defs.push(ViewDef { name: "all_devices".into(), root: ReportRoot::Device, working_section: true, ..Default::default() });
 }
 
 /// Gives `prj` two revision styles, the kind of folder layout 17 (roadmap 3.19). The project names

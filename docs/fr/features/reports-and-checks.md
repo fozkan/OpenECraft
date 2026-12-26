@@ -244,6 +244,23 @@ celle qui est affichée, en une étape d'annulation, pour la modifier avec `defi
 l'utilisateur, pas dans le projet ; là où la vue n'existe pas, le volet affiche sa vue intégrée. Un volet prend de la
 vue le filtre, l'ordre, les groupes et la première entrée (son champ de filtre) ; `leaf` donne le titre des lignes
 des volets Appareils et Pages, les lignes des autres et les colonnes du volet Messages restent telles quelles.
+**Sections de travail** : une partie nommée du projet sous forme de filtre enregistré. `define_working_section` en
+enregistre une avec un nom (`name`, snake_case), un titre (`title`), ce qu'elle sélectionne (`objects` : `page`, `device` ou `cable`) et
+un filtre dans le langage des formats (`filter`, `page.location = "+CAB1"` ; vide : tous), et modifie les valeurs indiquées
+d'une section existante ; `delete_working_section` en supprime une. Elle ne garde aucune liste d'objets : le filtre est
+évalué à chaque utilisation. `list_working_sections` les liste avec le nombre de leurs objets, leurs pages et les
+sections qu'elles recoupent. Les exports de pages (PDF, HTML, SVG, images, DXF, DWG, Visio) en acceptent une comme
+`working_section`, en ligne de commande, par MCP, dans un profil d'export et dans la fenêtre de *Fichier › Export* :
+ils écrivent les pages de la section, ou celles où ses appareils ou câbles sont dessinés. Une section choisie
+dans cette fenêtre vide la page d'un dessin DXF ou DWG ; une page saisie ensuite n'est écrite que si la section la
+contient. L'outil `report` en accepte
+une aussi, de même que la fenêtre *Rapports* pour ses fichiers CSV et Excel : le rapport garde les lignes qui portent sur
+une page, un appareil ou un câble de la section, sans ses lignes de total ; la liste des liaisons garde celles dont
+une extrémité est dans la section, ou celles de ses câbles pour une section de câbles. La nomenclature et les totaux de câbles
+n'additionnent que les appareils et câbles de la section, sans le matériel de l'implantation d'armoire, du terrain,
+des faisceaux et du marquage. Un rapport dont les lignes ne portent pas chacune sur un seul objet de ce type
+(la vue d'ensemble des potentiels, la liste des flexibles) est refusé. Les sections
+de travail ne sont pas les sections numérotées des pages.
 **Formulaires graphiques** : un formulaire de rapport du plan de bornes, de câbles ou de
 connecteurs ou de l'affectation API peut passer à sa forme graphique – le bornier dessiné
 avec une case par borne (étages marqués), les butées d'arrêt et les flasques d'extrémité,

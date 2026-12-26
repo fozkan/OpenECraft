@@ -254,7 +254,10 @@ supprime ; renommer une propriété réécrit leurs formats qui la lisent. `Plug
 les liste et `run_view` affiche un groupe d'une vue : les groupes qu'il contient, chacun
 avec son `path` et son nombre d'objets, et les objets directement dedans (à partir de
 `offset`, au plus `limit`). Un `path` donné comme `group` affiche ce groupe. Un plugin
-externe les déclare avec `views` dans sa réponse à `describe`.
+externe les déclare avec `views` dans sa réponse à `describe`. Une vue marquée
+`working_section` est une section de travail du projet (`openecraft_core::working_sections`) :
+un exporteur qui prend le paramètre `exporters::WORKING_SECTION` et demande ses pages à
+`exporters::selected_pages` peut être limité à une section.
 
 Un **modèle d'appareil** dit à la simulation ce qu'est un symbole placé dans le circuit :
 les chemins entre ses points de connexion (contacts, charges, sources) et ce qui actionne

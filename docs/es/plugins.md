@@ -250,7 +250,10 @@ renombrar una propiedad reescribe sus formatos que la leen.
 `list_views` las lista y `run_view` muestra un grupo de una vista: los grupos que contiene,
 cada uno con su `path` y su número de objetos, y los objetos directamente en él (desde
 `offset`, como máximo `limit`). Un `path` indicado como `group` muestra ese grupo. Un plugin
-externo las declara con `views` en su respuesta a `describe`.
+externo las declara con `views` en su respuesta a `describe`. Una vista marcada con
+`working_section` es una sección de trabajo del proyecto (`openecraft_core::working_sections`):
+un exportador que toma el parámetro `exporters::WORKING_SECTION` y obtiene sus páginas de
+`exporters::selected_pages` se puede limitar a una.
 
 Un **modelo de dispositivo** dice a la simulación qué es un símbolo colocado en el
 circuito: las rutas entre sus puntos de conexión (contactos, cargas, fuentes) y qué mueve

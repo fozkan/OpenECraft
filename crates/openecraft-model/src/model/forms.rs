@@ -838,6 +838,10 @@ pub struct ViewDef {
     /// Only the header, the format and the width are read.
     pub columns: Vec<ReportColumn>,
     pub inputs: Vec<ViewInput>,
+    /// A working section (roadmap 2.39): the objects listed are a part of the project that exports and
+    /// reports can be limited to.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub working_section: bool,
 }
 
 impl ViewDef {

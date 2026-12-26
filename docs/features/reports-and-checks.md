@@ -219,6 +219,21 @@ one undo step, to change it with `define_view`. The choice is kept for the user,
 does not exist, the pane shows its built-in one. A pane takes the filter, the order, the groups and the first input
 (its filter box) from the view; `leaf` titles the lines of the Devices and Pages panes, the lines of the others and
 the columns of the Messages pane stay as they are.
+**Working sections**: a named part of the project as a saved filter. `define_working_section` stores one with a
+`name` (snake_case), a `title`, what it selects (`objects`: `page`, `device` or `cable`) and a `filter` in the format
+language (`page.location = "+CAB1"`; empty: all of them), and changes the values given of one that exists;
+`delete_working_section` deletes one. It holds no list of members: the filter is evaluated whenever the section is
+used. `list_working_sections` lists them with the number of their objects, their pages and the sections they overlap.
+The page exports (PDF, HTML, SVG, pictures, DXF, DWG, Visio) take one as `working_section`, on the command line, over MCP, in an export
+profile and in the window of *File › Export*: they write the pages of the section, or those its devices or cables are
+drawn on. A section chosen in that window empties the page of a DXF or DWG drawing; a page entered after it is written only if
+the section holds it. The `report` tool takes one too, and the *Reports* window for its CSV and Excel files: the report keeps the
+rows about a page, device or cable of the section, without its total rows; the connection list keeps the connections
+with either end in it, those of its cables for a section of cables. The bill of materials and the cable
+totals add up the devices and cables of the section alone, without the material of the panel layout, the field, the
+harnesses and the marking. A report whose rows are not each about one such object (the potential overview, the hose list)
+is refused. Working sections are not
+the numbered sections of the pages.
 **Graphical forms**: a report form of the terminal, cable or plug diagram or the PLC
 assignment can switch to its graphical form – the strip drawn with a box per terminal (levels marked), end
 brackets and end plates, jumper bridges and the external and internal targets with

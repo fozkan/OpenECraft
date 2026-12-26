@@ -253,7 +253,10 @@ löscht; das Umbenennen einer Eigenschaft schreibt ihre Formate um, die sie lese
 `list_views` listet sie auf, und `run_view` zeigt eine Gruppe einer Ansicht: die Gruppen
 darunter, jede mit ihrem `path` und der Anzahl ihrer Objekte, und die Objekte direkt darin
 (ab `offset`, höchstens `limit`). Ein `path`, als `group` angegeben, zeigt diese Gruppe. Ein
-externes Plugin deklariert sie mit `views` in seiner Antwort auf `describe`.
+externes Plugin deklariert sie mit `views` in seiner Antwort auf `describe`. Eine Ansicht mit
+`working_section` ist ein Arbeitsabschnitt des Projekts (`openecraft_core::working_sections`):
+ein Exporter, der den Parameter `exporters::WORKING_SECTION` nimmt und seine Seiten von
+`exporters::selected_pages` holt, lässt sich auf einen beschränken.
 
 Ein **Gerätemodell** sagt der Simulation, was ein platziertes Symbol in der Schaltung
 ist: die Pfade zwischen seinen Anschlüssen (Kontakte, Verbraucher, Quellen) und was sein

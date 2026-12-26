@@ -95,7 +95,7 @@ pub fn export_icon(e: &openecraft_api::Exporter) -> Icon {
         _ if name.starts_with("harness") || name.starts_with("kbl") || name == "nailboard" => Icon::Harness,
         _ if name.starts_with("marking") => Icon::Marking,
         _ if name.starts_with("preplanning") => Icon::Preplanning,
-        _ if name == "png_zip" => Icon::Image,
+        _ if name == "png_zip" || name == "svg_zip" => Icon::Image,
         _ if name == "dxf_zip" || name == "dwg_zip" => Icon::Line,
         _ if name == "dictionary" => Icon::Languages,
         _ if name == "device_tags" => Icon::Device,

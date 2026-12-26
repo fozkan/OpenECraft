@@ -4062,6 +4062,7 @@ Text offset	Textversatz	Décalage du texte	Desplazamiento del texto
 Text size	Textgröße	Taille du texte	Tamaño del texto
 Texts that are not translated ({})	Texte, die nicht übersetzt werden ({})	Textes qui ne sont pas traduits ({})	Textos que no se traducen ({})
 That of the symbol	Die des Symbols	Celle du symbole	La del símbolo
+The CSV and Excel files hold only the rows of this working section	Die CSV- und Excel-Dateien enthalten nur die Zeilen dieses Arbeitsabschnitts	Les fichiers CSV et Excel ne contiennent que les lignes de cette section de travail	Los archivos CSV y Excel contienen solo las filas de esta sección de trabajo
 The EPLAN Data Portal only offers searching and reading parts: open the data portal window to add its parts.	Das EPLAN Data Portal bietet nur das Suchen und Lesen von Artikeln: Öffnen Sie das Datenportal-Fenster, um seine Artikel zu übernehmen.	L'EPLAN Data Portal permet seulement de rechercher et de lire des articles : ouvrez la fenêtre du portail de données pour ajouter ses articles.	El EPLAN Data Portal solo permite buscar y leer artículos: abra la ventana del portal de datos para añadir sus artículos.
 The EPLAN master data could not be read: {}	Die EPLAN-Stammdaten konnten nicht gelesen werden: {}	Les données de base EPLAN n'ont pas pu être lues : {}	No se pudieron leer los datos maestros de EPLAN: {}
 The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first.	Das Einfügezentrum findet Symbole, Makros, Betriebsmittel und nicht platzierte Funktionen; Favoriten und zuletzt verwendete stehen vorn.	Le centre d'insertion trouve symboles, macros, appareils et fonctions non placées ; les favoris et les éléments récents viennent en premier.	El centro de inserción encuentra símbolos, macros, dispositivos y funciones no colocadas; los favoritos y los usados recientemente aparecen primero.
@@ -4810,6 +4811,7 @@ Work out the loop at the door hinge	Schleife am Türscharnier berechnen	Calculer
 Workbench	Werkbank	Établi	Banco de trabajo
 Working	In Betrieb	En service	En funcionamiento
 Working plane with it in half of the hours	Nutzebene, die sie in der Hälfte der Stunden hat	Plan utile qui l'a pendant la moitié des heures	Plano de trabajo que la tiene en la mitad de las horas
+Working section	Arbeitsabschnitt	Section de travail	Sección de trabajo
 Workspaces	Arbeitsbereiche	Espaces de travail	Espacios de trabajo
 Workspaces (JSON)	Arbeitsbereiche (JSON)	Espaces de travail (JSON)	Espacios de trabajo (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbeitsbereiche für den Schaltplan, den Schaltschrankaufbau, die Verdrahtungs- und Montageassistenten, die Kommentierung und die Vorplanung.	Espaces de travail pour le schéma, l'implantation d'armoire, les assistants de câblage et de montage, la révision et la préplanification.	Espacios de trabajo para el esquema, el diseño del armario, los asistentes de cableado y montaje, la revisión y la preplanificación.

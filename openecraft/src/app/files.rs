@@ -694,12 +694,21 @@ impl App {
         let mut open = !esc;
         let mut run = false;
         let mut cancel = false;
+        let mut section_chosen = false;
         window.open(&mut open).resizable(false).show(ctx, |ui| {
             egui::Grid::new("export_params").num_columns(2).show(ui, |ui| {
                 for (p, t) in e.params.iter().zip(texts.iter_mut()).filter(|(p, _)| p.name != "file") {
                     if let Some((label, choices)) = marking_param(&e, &p.name, &marking) {
                         ui.label(label).on_hover_text(text(&p.help));
                         marking_combo(ui, &p.name, choices, t);
+                        ui.end_row();
+                        continue;
+                    }
+                    if p.name == "working_section" {
+                        ui.label(tr("Working section")).on_hover_text(text(&p.help));
+                        let before = t.clone();
+                        section_combo(ui, &self.session.prj, t);
+                        section_chosen |= *t != before && !t.is_empty();
                         ui.end_row();
                         continue;
                     }
@@ -722,6 +731,9 @@ impl App {
                 cancel = ui.button(tr("Cancel")).clicked();
             });
         });
+        if section_chosen {
+            clear_page(&e, &mut texts);
+        }
         if run {
             match self.export_form_args(&e, lang.as_deref(), &texts) {
                 Ok((name, args)) => {
@@ -889,7 +901,8 @@ impl App {
     fn export_args(&self, e: &openecraft_api::Exporter, lang: Option<&str>, extra: Map<String, serde_json::Value>, current_page: bool) -> (String, Map<String, serde_json::Value>) {
         let takes = |n: &str| e.params.iter().any(|p| p.name == n);
         let mut args = extra;
-        if current_page && takes("page") && !args.contains_key("page") {
+        let section = args.get("working_section").and_then(|v| v.as_str()).is_some_and(|s| !s.trim().is_empty());
+        if current_page && takes("page") && !args.contains_key("page") && !section {
             args.insert("page".into(), self.session.prj.pages[self.session.page].name.clone().into());
         }
         let base = openecraft_core::projects::file_stem(&self.session.prj.info.name);
@@ -1939,6 +1952,25 @@ fn marking_param<'a>(e: &openecraft_api::Exporter, name: &str, choices: &'a [Vec
         "since" if marks_revisions(e) => Some((tr("Marks since"), (tr("Last released revision"), &choices[1]))),
         _ => None,
     }
+}
+
+/// Empties the page the export form starts with: a working section chosen there gives the pages.
+fn clear_page(e: &openecraft_api::Exporter, texts: &mut [String]) {
+    for (_, t) in e.params.iter().zip(texts).filter(|(p, _)| p.name == "page") {
+        t.clear();
+    }
+}
+
+/// The choice of a working section by its name: empty for the whole project.
+pub(super) fn section_combo(ui: &mut egui::Ui, prj: &openecraft_core::model::Project, name: &mut String) {
+    let title = |d: &openecraft_core::forms::ViewDef| if d.title.is_empty() { d.name.clone() } else { d.title.to_string() };
+    let shown = openecraft_core::working_sections::find(prj, name).map_or_else(|_| tr("Entire project").to_string(), title);
+    egui::ComboBox::from_id_salt("working_section").selected_text(shown).show_ui(ui, |ui| {
+        ui.selectable_value(name, String::new(), tr("Entire project"));
+        for d in openecraft_core::working_sections::all(prj) {
+            ui.selectable_value(name, d.name.clone(), title(d));
+        }
+    });
 }
 
 /// Whether the export `e` takes a revision marking of its own (`style` and `since`).

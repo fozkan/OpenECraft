@@ -220,6 +220,8 @@ pub struct App {
     pages_ui: pages_ui::PagesUi,
     show_reports: bool,
     report_kind: ReportId,
+    /// The working section the exported reports are limited to; empty: the entire project.
+    report_section: String,
     show_project: bool,
     parts_db: PartsDb,
     parts_ui: PartsUi,
@@ -730,6 +732,7 @@ impl App {
             pages_ui: Default::default(),
             show_reports: false,
             report_kind: ReportKind::DeviceList.into(),
+            report_section: String::new(),
             show_project: false,
             parts_db,
             parts_ui,

@@ -36,10 +36,12 @@ pub struct Reorganized {
 /// Runs the exporter `e` on the project with its texts in `lang` (and an analysis in
 /// that language).
 pub fn export_in(prj: &Project, reports: Vec<openecraft_api::Report>, e: &openecraft_api::Exporter, lang: &str, args: &Map<String, serde_json::Value>) -> Result<openecraft_api::Exported, String> {
+    let mut args = args.clone();
+    openecraft_core::exporters::fix_section(prj, &mut args)?;
     translation::with_language(prj, lang, |prj| {
         let mut an = Analysis::build(prj);
         an.set_reports(reports);
-        (e.run)(prj, &an, &Args(args))
+        (e.run)(prj, &an, &Args(&args))
     })
 }
 
