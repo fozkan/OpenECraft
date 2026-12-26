@@ -51,7 +51,7 @@ crates/openecraft-model/src/translation.rs 2
 crates/openecraft-panes/src/app/plugs_ui.rs 2
 crates/openecraft-panes/src/app/properties_panel/steps.rs 9
 crates/openecraft-panes/src/app/symbol_editor.rs 1
-crates/openecraft-view/src/places.rs 3
+crates/openecraft-view/src/places.rs 4
 openecraft/src/app/engineering.rs 3
 openecraft/src/app/properties_panel.rs 4
 openecraft/src/app/templates_ui.rs 3

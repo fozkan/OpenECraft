@@ -288,8 +288,8 @@ fn a_save_of_a_session_keeps_the_changes_of_other_programs() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// An embedded file the project no longer uses stays while another program changed files: a page of
-/// theirs may use it.
+/// An embedded file a commit is to remove stays while another program changed files: a page of theirs may use
+/// it. (`Changeset::between` names none, so the test does.)
 #[test]
 fn a_folder_commit_keeps_embedded_files_beside_changes_of_other_programs() {
     let dir = temp_dir("embedded-kept");
@@ -301,6 +301,11 @@ fn a_folder_commit_keeps_embedded_files_beside_changes_of_other_programs() {
     with.pages.push(page);
     let mut without = with.clone();
     without.pages.pop();
+    let mut set = Changeset::between(Some(&with), &without).unwrap();
+    let used = storage::split(&without).unwrap();
+    let unused: Vec<String> = storage::split(&with).unwrap().into_keys().filter(|name| name.starts_with(storage::EMBEDDED) && !used.contains_key(name)).collect();
+    assert_eq!(unused.len(), 1);
+    set.removed.extend(unused.iter().cloned());
     for foreign in [false, true] {
         let folder = dir.join(foreign.to_string());
         std::fs::create_dir_all(&folder).unwrap();
@@ -311,8 +316,8 @@ fn a_folder_commit_keeps_embedded_files_beside_changes_of_other_programs() {
             let name = format!("pages/{}.json", with.pages[0].id);
             std::fs::write(folder.join(&name), &storage::split(&other).unwrap()[&name]).unwrap();
         }
-        store.commit(&Changeset::between(Some(&with), &without).unwrap()).unwrap();
-        assert_eq!(folder.join("files").exists(), foreign);
+        store.commit(&set).unwrap();
+        assert_eq!(folder.join(&unused[0]).exists(), foreign);
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
