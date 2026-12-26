@@ -1025,3 +1025,35 @@ fn a_folder_around_the_plugins_does_not_open_them_to_an_agent() {
     assert_eq!(std::fs::read(&kept).unwrap(), before);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// #1736: a linked folder of a project folder brings nothing from outside into a session, with a root
+/// folder and without one, also when the project is only read for an archive or a copy.
+#[test]
+fn a_project_folder_with_pages_behind_a_link_is_not_opened() {
+    let root = crate::testing::temp_dir("mcp-json-links");
+    let mut s = session();
+    let made = crate::testing::run(&mut s, "new_project", json!({ "demo": true, "path": root.join("in").join("plant").display().to_string() })).unwrap();
+    let file = std::path::PathBuf::from(made["file"].as_str().unwrap());
+    let (pages, outside) = (file.parent().unwrap().join("pages"), root.join("outside"));
+    let mut s = session();
+    std::fs::rename(&pages, &outside).unwrap();
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(&pages).arg(&outside).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&outside, &pages).unwrap();
+    let path = file.display().to_string();
+    for root in [Some(root.join("in")), None] {
+        s.mcp_root = root.clone();
+        let output = file.with_file_name("out.oecz").display().to_string();
+        let copies = file.with_file_name("copies").display().to_string();
+        for (tool, args) in [("open_project", json!({ "path": path })), ("convert_project", json!({ "path": path, "format": "oecz", "output": output })), ("copy_project", json!({ "folder": copies, "files": path }))] {
+            let r = call_tool(&mut s, tool, args);
+            assert!(r["content"][0]["text"].as_str().unwrap().contains("leads out of the project folder"), "{tool}: {r}");
+            // A copy of several projects names the error of each.
+            assert_eq!(r["isError"], tool != "copy_project", "{tool}: {r}");
+        }
+        let copied = std::fs::read_dir(&copies).map_or(0, |entries| entries.count());
+        assert!(s.project().is_err() && !std::path::Path::new(&output).exists() && copied == 0);
+    }
+    let _ = std::fs::remove_dir_all(&root);
+}

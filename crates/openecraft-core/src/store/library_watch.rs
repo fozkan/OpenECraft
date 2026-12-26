@@ -15,7 +15,7 @@
 
 use crate::fsys::{Fs, Stat};
 use crate::model::Project;
-use crate::storage::library;
+use crate::storage::{self, library};
 use crate::storage::stamps::{self, Stamp};
 use crate::storage::Files;
 use openecraft_i18n::tr_fmt;
@@ -28,11 +28,13 @@ use std::time::Duration;
 pub struct Changes {
     pub changed: Files,
     pub removed: BTreeSet<String>,
+    /// A message for every link that leads out of the project folder: its file was not read.
+    pub refused: Vec<String>,
 }
 
 impl Changes {
     pub fn is_empty(&self) -> bool {
-        self.changed.is_empty() && self.removed.is_empty()
+        self.changed.is_empty() && self.removed.is_empty() && self.refused.is_empty()
     }
 }
 
@@ -68,18 +70,46 @@ impl Watch {
         let mut changes = Changes::default();
         let Some(seen) = super::layout::seen_library(fs, manifest) else { return changes };
         let dir = manifest.parent().unwrap_or(Path::new(""));
-        let listed: Vec<(String, PathBuf, Stat)> = super::layout::walk_listed(&**fs, &dir.join(library::DIR))
-            .into_iter()
-            .map(|(path, stat)| (super::layout::rel_path(dir, &path), path, stat))
-            .filter(|(rel, _, _)| library::is_file(rel))
-            .collect();
+        // The links that lead out in the place of `library/` or a folder of it, which a listing does not go into.
+        let mut refused: Vec<(String, Stat, String)> = Vec::new();
+        let mut listed: Vec<(String, PathBuf, Stat)> = Vec::new();
+        match storage::refuse_links(&**fs, dir, [library::DIR]) {
+            Err(e) => refused.push((library::DIR.into(), Stat::default(), e)),
+            Ok(()) => {
+                for (path, stat) in super::layout::walk_listed(&**fs, &dir.join(library::DIR)) {
+                    let rel = super::layout::rel_path(dir, &path);
+                    if library::is_file(&rel) {
+                        listed.push((rel, path, stat));
+                    } else if stat.is_link {
+                        if let Err(e) = super::layout::refuse_library_link(&**fs, dir, &rel) {
+                            refused.push((rel, stat, e));
+                        }
+                    }
+                }
+            }
+        }
         let resolution = stamps::resolution(listed.iter().map(|(_, _, stat)| stat));
         let mut stats = BTreeMap::new();
+        for (folder, stat, message) in refused {
+            // Told once, as a changed file is; the files below it stay known and are not taken for removed.
+            if all || self.stats.get(&folder) != Some(&stat) {
+                changes.refused.push(message);
+            }
+            let below = format!("{folder}/");
+            stats.extend(seen.keys().filter(|rel| rel.starts_with(&below)).map(|rel| (rel.clone(), self.stats.get(rel).copied().unwrap_or_default())));
+            stats.insert(folder, stat);
+        }
         for (rel, path, stat) in listed {
             let same = !all && unchanged(self.stats.get(&rel), seen.get(&rel), &stat, resolution);
             stats.insert(rel.clone(), stat);
             if same {
                 continue;
+            }
+            if stat.is_link {
+                if let Err(refused) = storage::refuse_link(&**fs, dir, &path) {
+                    changes.refused.push(refused);
+                    continue;
+                }
             }
             // shortcut: a change that keeps size and times within their step (one write in the same tick) waits for the next one, a hash of every file each look would see it.
             let Ok(content) = fs.read(&path) else { continue };
@@ -156,7 +186,7 @@ pub struct Applied {
 /// that is no library item of its kind folder, or that the project cannot read, is reported and
 /// left out.
 pub fn apply(prj: &Project, changes: &Changes) -> Applied {
-    let mut out = Applied::default();
+    let mut out = Applied { invalid: changes.refused.clone(), ..Applied::default() };
     let mut valid = Changes { removed: changes.removed.clone(), ..Changes::default() };
     for (rel, content) in &changes.changed {
         match check(rel, content) {

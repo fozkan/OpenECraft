@@ -2787,6 +2787,7 @@ yellow	gul
 {} is a further placement with data of its own that is not shown	{} är en ytterligare placering med egna data som inte visas
 {} is a further placement: its data is changed at its function	{} är en ytterligare placering: dess data ändras vid dess funktion
 {} is a further placement: its device tag is changed at its function	{} är en ytterligare placering: dess apparatbeteckning ändras vid dess funktion
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} är en länk som leder ut ur projektmappen, till {}. Den följs inte: det som ligger där skulle komma med i projektets arkiv, kopior och exporter. Lägg själva filen eller mappen på länkens plats; för att ha projektet på en annan enhet, flytta hela projektmappen dit och skapa en länk till den.
 {} is a name the file system keeps for a device	{} är ett namn som filsystemet reserverar för en enhet
 {} is a setting of the user: only the settings file of the user holds it	{} är en inställning för användaren: endast användarens inställningsfil innehåller den
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} är en inställning för den här datorn: ange den i inställningsdialogen eller med set_setting_level

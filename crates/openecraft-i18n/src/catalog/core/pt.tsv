@@ -2788,6 +2788,7 @@ yellow	amarelo
 {} is a further placement with data of its own that is not shown	{} é um posicionamento adicional com dados próprios que não são mostrados
 {} is a further placement: its data is changed at its function	{} é um posicionamento adicional: seus dados são alterados na sua função
 {} is a further placement: its device tag is changed at its function	{} é um posicionamento adicional: seu identificador de dispositivo é alterado na sua função
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} é um link que leva para fora da pasta do projeto, para {}. Ele não é seguido: o que está lá entraria nos arquivos compactados, nas cópias e nas exportações do projeto. Coloque o próprio arquivo ou a própria pasta no lugar do link; para manter o projeto em outra unidade, mova toda a pasta do projeto para lá e crie um link para ela.
 {} is a name the file system keeps for a device	{} é um nome que o sistema de arquivos reserva para um dispositivo
 {} is a setting of the user: only the settings file of the user holds it	{} é uma configuração do usuário: só o arquivo de configurações do usuário a contém
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} é uma configuração deste computador: defina-a na caixa de configurações ou com set_setting_level

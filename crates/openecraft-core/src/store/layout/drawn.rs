@@ -340,6 +340,10 @@ impl GraphicsSource for FolderGraphics {
             Err(e) => return Err(cannot_read(&path, &e)),
         };
         let now = content.as_deref().map(stamps::hash).unwrap_or_default();
+        // What the open read is what it holds still; another content may lie behind a link made since.
+        if now != hash {
+            storage::refuse_links(&*self.fs, &self.dir, [rel.as_str()])?;
+        }
         let drawing = match &content {
             None => Drawing::default(),
             Some(content) => {

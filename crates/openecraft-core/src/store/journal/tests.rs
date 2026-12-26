@@ -757,6 +757,7 @@ fn the_journal_tests_pass_on_the_mirror_of_the_browser() {
     // is not left out of the run on mirrors unnoticed.
     let not_on_a_mirror = [
         // A file system of its own: a fault, a link or the folders it flushed.
+        "a_segment_behind_a_link_that_leads_out_of_the_folder_is_not_read",
         "an_unreadable_segment_refuses_the_journal",
         "a_journal_folder_removed_meanwhile_is_made_again_and_flushed",
         "a_new_segment_flushes_its_folder",
@@ -887,6 +888,23 @@ fn an_inline_journal_of_a_folder_goes_on_after_its_numbers() {
     assert_eq!(again.record(&txn("six")).unwrap(), 6);
     assert_eq!(again.status().synced, 6, "written and flushed before it returned");
     assert_eq!(commands(&*mirror, &dir).last().map(|(seq, _)| *seq), Some(6));
+}
+
+/// #1736: the lines of the journal go into the project.
+#[test]
+fn a_segment_behind_a_link_that_leads_out_of_the_folder_is_not_read() {
+    let dir = PathBuf::from("/Plant A");
+    let memory = MemoryFs::shared();
+    memory.create_dir_all(&dir.join(DIR)).unwrap();
+    let name = "1-2026-12-03-a.jsonl";
+    for (at, unreadable) in [(PathBuf::from("/other.jsonl"), true), (dir.join("kept.jsonl"), false)] {
+        memory.write(&at, line(300, "a", "x").to_json().as_bytes()).unwrap();
+        memory.link(&dir.join(DIR).join(name), &at).unwrap();
+        let found = segments(&*memory, &dir).unwrap();
+        assert_eq!((found.segments.len(), found.unreadable.len()), if unreadable { (0, 1) } else { (1, 0) });
+        assert!(found.unreadable.iter().all(|(_, e)| e.to_string().contains("leads out")));
+        memory.remove_file(&dir.join(DIR).join(name)).unwrap();
+    }
 }
 
 #[test]

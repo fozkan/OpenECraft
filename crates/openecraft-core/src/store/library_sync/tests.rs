@@ -596,3 +596,17 @@ fn a_dictionary_that_names_a_placeholder_its_line_lacks_is_not_taken() {
     assert_eq!(taken.languages.lookup("Motor 3", "de").as_deref(), Some("Antrieb 3"));
     assert_eq!(taken.languages.lookup("Motor 4", "de").as_deref(), Some("Motor 4"), "the project's own list of texts that are not translated stays");
 }
+
+/// #1736: the items of another folder are not read through links that lead out of it.
+#[test]
+fn a_source_with_an_item_behind_a_link_that_leads_out_of_it_is_refused() {
+    let (p, mut prj) = pair("sync-links");
+    let (ours, source) = (p.original.parent().unwrap(), p.copy.parent().unwrap());
+    let item = library::files(&prj).unwrap().into_keys().find(|rel| rel.contains("/symbol/") && library::is_file(rel)).unwrap();
+    let outside = Path::new("/mem/sync-links/outside.json");
+    p.fs.rename(&source.join(&item), outside).unwrap();
+    p.memory.link(&source.join(&item), outside).unwrap();
+    assert!(sync(&*p.fs, &prj, Some(ours), source, true, &[]).is_err_and(|e| e.contains("leads out")));
+    prj.standards.masters.insert(crate::model::standards::GENERAL.into(), source.display().to_string());
+    assert!(company_items(&*p.fs, &prj, &["symbol"]).is_err_and(|e| e.contains("leads out")));
+}

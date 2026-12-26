@@ -298,7 +298,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   branch of an earlier version left in two places with different content: a labeling
   scheme in `project.json`, a rule set in `data/electrical.json`, a report form or a report definition in
   `data/forms.json`, beside its file in `library/general/<kind>/`. The message names both
-  files; remove the copy in the record or make it match the file, then commit. When files changed since this
+  files; remove the copy in the record or make it match the file, then commit. Nor is a project
+  opened or saved when one of its files (the `.oecproj` file, `project.json`, a file in
+  `pages`, `data` or `library`) or one of these folders is a link (a symbolic link, a
+  junction on Windows) that leads out of the project folder: what lies there would get
+  into the archives, copies and exports. The message names the link; put the file or
+  folder itself in its place. To keep a project on another drive, move its whole folder
+  there and link that. A link to a file in the project folder is followed. The same holds
+  for a split project (`.oecp`) and for the source of `sync_library`. When files changed since this
   app last wrote the folder (a merge, a pull), the answer of `open_project`, of
   `save_project` that read them in and of a command run with `--project` lists them
   (`changed_files`) and holds the data check of `check_project_data` (`data_check`: ids,

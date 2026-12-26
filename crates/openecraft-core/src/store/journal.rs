@@ -42,6 +42,7 @@
 use crate::engine::journal::{self as lines, Line, LineError};
 use crate::engine::Txn;
 use crate::fsys::{self, FileSystem, Fs};
+use crate::storage;
 use crate::uuid;
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -313,15 +314,23 @@ fn is_segment(fs: &dyn FileSystem, entry: &fsys::Entry) -> bool {
     !entry.stat.is_dir && !special && Path::new(&entry.name).extension().is_some_and(|x| x == SEGMENT_EXT)
 }
 
-/// The segment files of the journal by name, each with its bytes or the error of reading it.
+/// The segment files of the journal by name, each with its bytes or the error of reading it. A link
+/// that leads out of the project folder is such an error: the lines go into the project.
 fn segment_files(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Vec<(String, io::Result<Vec<u8>>)>> {
+    storage::refuse_links(fs, project_dir, [DIR]).map_err(io::Error::other)?;
     let entries = match fs.list(&project_dir.join(DIR)) {
         Ok(entries) => entries,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(e),
     };
     let segments = entries.into_iter().filter(|e| is_segment(fs, e));
-    Ok(segments.map(|e| (e.name, fs.read(&e.path))).collect())
+    let read = |e: &fsys::Entry| {
+        if e.stat.is_link {
+            storage::refuse_link(fs, project_dir, &e.path).map_err(io::Error::other)?;
+        }
+        fs.read(&e.path)
+    };
+    Ok(segments.map(|e| (read(&e), e.name)).map(|(bytes, name)| (name, bytes)).collect())
 }
 
 /// The order of segment names: client, day, session and part, client and part as numbers;

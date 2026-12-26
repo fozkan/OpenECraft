@@ -1189,7 +1189,7 @@ fn a_save_writes_a_linked_page_into_its_target() {
     let mut tracked = None;
     save_tracked_in(&memory, &index, &prj, &mut tracked).unwrap();
     let name = format!("pages/{}.json", prj.pages[0].id);
-    let (path, target) = (index.parent().unwrap().join(&name), PathBuf::from("/mem/shared/page.json"));
+    let (path, target) = (index.parent().unwrap().join(&name), PathBuf::from("/mem/linked/shared/page.json"));
     memory.create_dir_all(target.parent().unwrap()).unwrap();
     memory.write(&target, &memory.read(&path).unwrap()).unwrap();
     memory.remove_file(&path).unwrap();
@@ -1364,4 +1364,52 @@ fn an_embedded_file_behind_a_link_is_read_only_when_it_is_the_one_its_name_says(
     memory.write(target, b"secret outside").unwrap();
     assert!(open_in(&memory, &index).unwrap_err().contains(".pdf"));
     assert!(!read_in(&memory, &index).unwrap().values().any(|content| content == b"secret outside"));
+}
+
+/// #1736: a link to a file outside the folder brings nothing into the project, and neither a save nor
+/// the journal of a stopped one goes through it.
+#[test]
+fn a_link_that_leads_out_of_a_split_project_is_refused() {
+    let memory = fsys::MemoryFs::new();
+    let index = PathBuf::from("/mem/split-links/p/p.oecp");
+    let dir = index.parent().unwrap();
+    let prj = demo_project();
+    let mut tracked = None;
+    save_tracked_in(&memory, &index, &prj, &mut tracked).unwrap();
+    let outside = Path::new("/mem/split-links/outside.json");
+    for rel in ["p.oecp".to_string(), format!("pages/{}.json", prj.pages[0].id)] {
+        let path = dir.join(&rel);
+        let own = memory.read(&path).unwrap();
+        memory.rename(&path, outside).unwrap();
+        memory.link(&path, outside).unwrap();
+        assert!(open_in(&memory, &index).is_err_and(|e| e.contains("leads out")), "{rel}");
+        assert!(read_in(&memory, &index).is_err_and(|e| e.contains("leads out")), "{rel}");
+        assert!(save_tracked_in(&memory, &index, &Project::new_default(), &mut tracked).is_err_and(|e| e.contains("leads out")), "{rel}");
+        assert_eq!(memory.read(outside).unwrap(), own, "{rel}");
+        memory.remove_file(&path).unwrap();
+        memory.rename(outside, &path).unwrap();
+    }
+    assert!(open_in(&memory, &index).unwrap().0 == prj);
+}
+
+/// #1736, with links on the disk.
+#[test]
+fn a_linked_folder_of_a_split_project_is_refused() {
+    let base = temp_dir("split-links");
+    let (dir, moved) = (base.join("p"), base.join("moved"));
+    let index = dir.join("p.oecp");
+    save(&index, &demo_project()).unwrap();
+    std::fs::rename(dir.join("pages"), &moved).unwrap();
+    #[cfg(windows)]
+    assert!(std::process::Command::new("cmd").args(["/C", "mklink", "/J"]).arg(dir.join("pages")).arg(&moved).output().unwrap().status.success());
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&moved, dir.join("pages")).unwrap();
+    // The journal of a stopped save names files to remove, there behind the link.
+    let page = format!("pages/{}.json", demo_project().pages[0].id);
+    std::fs::write(dir.join(JOURNAL), format!(r#"{{"index":"p.oecp","remove":["{page}"]}}"#)).unwrap();
+    assert!(open(&index).is_err_and(|e| e.contains("leads out")));
+    assert!(dir.join(&page).is_file(), "nothing is removed");
+    std::fs::remove_file(dir.join(JOURNAL)).unwrap();
+    assert!(open(&index).is_err_and(|e| e.contains("leads out")));
+    let _ = std::fs::remove_dir_all(&base);
 }

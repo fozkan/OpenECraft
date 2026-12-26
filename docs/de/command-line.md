@@ -328,7 +328,16 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Inhalt hinterlassen hat: ein Beschriftungsschema in `project.json`, ein Regelwerk in
   `data/electrical.json` oder ein Berichtsformular oder eine Auswertungsdefinition in `data/forms.json` neben seiner
   Datei in `library/general/<kind>/`. Die Meldung nennt beide Dateien; entfernen Sie die
-  Kopie im Datensatz oder gleichen Sie sie an die Datei an und committen Sie. Haben sich Dateien
+  Kopie im Datensatz oder gleichen Sie sie an die Datei an und committen Sie. Ein Projekt wird auch
+  nicht geöffnet oder gespeichert, wenn eine seiner Dateien (die `.oecproj`-Datei,
+  `project.json`, eine Datei in `pages`, `data` oder `library`) oder einer dieser Ordner
+  eine Verknüpfung ist (ein symbolischer Link, unter Windows eine Junction), die aus dem
+  Projektordner hinausführt: Was dort liegt, käme in die Archive, Kopien und Exporte. Die
+  Meldung nennt die Verknüpfung; legen Sie die Datei oder den Ordner selbst an ihre
+  Stelle. Um ein Projekt auf einem anderen Laufwerk zu halten, verschieben Sie seinen
+  ganzen Ordner dorthin und verknüpfen Sie diesen. Einer Verknüpfung zu einer Datei im
+  Projektordner wird gefolgt. Dasselbe gilt für ein geteiltes Projekt (`.oecp`) und für
+  die Quelle von `sync_library`. Haben sich Dateien
   geändert, seit diese App den Ordner zuletzt geschrieben hat (ein Merge, ein Pull), nennt
   die Antwort von `open_project`, von `save_project`, das sie eingelesen hat, und eines mit
   `--project` ausgeführten Befehls sie (`changed_files`) und enthält die Datenprüfung von

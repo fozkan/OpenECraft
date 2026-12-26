@@ -2073,8 +2073,8 @@ fn a_linked_library_file_whose_target_changes_is_found() {
     let store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
     let item = walk(&*fs, &dir.join(LIBRARY)).into_iter().find(|path| library::is_file(&rel_path(&dir, path))).unwrap();
     let rel = rel_path(&dir, &item);
-    // The item is a link to a file of a shared library.
-    let target = PathBuf::from("/mem/linked/shared/item.json");
+    // The item is a link to a file elsewhere in the folder.
+    let target = PathBuf::from("/mem/linked/plant/shared/item.json");
     fs.create_dir_all(target.parent().unwrap()).unwrap();
     fs.write(&target, &fs.read(&item).unwrap()).unwrap();
     fs.remove_file(&item).unwrap();
@@ -2136,7 +2136,7 @@ fn a_commit_writes_a_linked_page_into_its_target() {
     let prj = demo_project();
     let mut store = ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
     let path = dir.join(format!("pages/{}.json", prj.pages[0].id));
-    let target = PathBuf::from("/mem/linked-page/shared/page.json");
+    let target = PathBuf::from("/mem/linked-page/plant/shared/page.json");
     fs.create_dir_all(target.parent().unwrap()).unwrap();
     fs.write(&target, &fs.read(&path).unwrap()).unwrap();
     fs.remove_file(&path).unwrap();
@@ -3753,7 +3753,8 @@ fn the_backup_keeps_a_linked_page() {
     let prj = demo_project();
     let folder = ProjectFolder::create_in(&fs, &dir, &prj).unwrap();
     let rel = format!("pages/{}.json", prj.pages[0].id);
-    let target = Path::new("/mem/linked-backup/page.json");
+    let target = Path::new("/mem/linked-backup/plant/shared/page.json");
+    fs.create_dir_all(target.parent().unwrap()).unwrap();
     fs.rename(&dir.join(&rel), target).unwrap();
     memory.link(&dir.join(&rel), target).unwrap();
     let backup = || archive::manifest(&folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).unwrap()).unwrap();
@@ -3842,5 +3843,174 @@ fn folders_of_files_named_by_their_hash_are_read_behind_a_link() {
             assert!(folder.load().is_err_and(|e| e.contains(".pdf")));
         }
     }
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+/// A folder of the demo with a graphics file on `fs`, its project and, by their paths in it, a file of
+/// each sort an open reads as the project.
+fn folder_to_link(fs: &Fs, dir: &Path) -> (ProjectFolder, Project, Vec<String>) {
+    let folder = ProjectFolder::create_in(fs, dir, &with_document()).unwrap();
+    let project = folder.load().unwrap().project;
+    let files: Vec<String> = listed_project_files(&**fs, dir).unwrap().into_iter().map(|file| file.name).collect();
+    let one = |wanted: &dyn Fn(&str) -> bool| files.iter().find(|name| wanted(name)).unwrap().clone();
+    let page = format!("pages/{}.json", project.pages[0].id);
+    let mut sorts = vec![INDEX_FILE.to_string(), page, one(&|n| n.ends_with(storage::graphics::EXT)), one(&|n| n.starts_with("data/")), one(&|n| n.starts_with("library/"))];
+    sorts.push(folder.manifest_path.file_name().unwrap().to_string_lossy().into_owned());
+    (folder, project, sorts)
+}
+
+/// #1736: a file outside the folder that reads as project data gets into no project, whichever file
+/// of the folder is a link to it, from the files and from the open cache.
+#[test]
+fn a_link_to_a_file_outside_the_folder_is_refused_on_open() {
+    let memory = fsys::MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let dir = PathBuf::from("/mem/json-links/plant");
+    let (mut folder, project, sorts) = folder_to_link(&fs, &dir);
+    folder.cache = CacheFor::Given(Context::new(b"secret", "build"));
+    let manifest = folder.manifest_path.clone();
+    let outside = Path::new("/mem/json-links/outside.json");
+    let mut edited = project.clone();
+    edited.pages[0].name.push_str(" (edited)");
+    let edit = Changeset::between(Some(&project), &edited).unwrap();
+    for rel in &sorts {
+        let path = dir.join(rel);
+        assert!(folder.load().unwrap().project == project);
+        assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache, "{rel}");
+        fs.rename(&path, outside).unwrap();
+        memory.link(&path, outside).unwrap();
+        let refused = |what: &str, result: Result<(), String>| {
+            let error = result.expect_err(what);
+            assert!(error.contains(rel.rsplit('/').next().unwrap()) && error.contains("outside.json") && error.contains("leads out"), "{what}: {error}");
+        };
+        refused("open", ProjectFolder::open_in(&fs, &manifest).and_then(|f| f.load()).map(drop));
+        refused("peek", ProjectFolder::open_in(&fs, &manifest).and_then(|f| f.peek()).map(drop));
+        refused("backup", folder.backup_archive("2026-12-24", String::new(), zip::MAX_UNPACKED).map(drop));
+        refused("save", folder.save(&project).map(drop));
+        if *rel == sorts[5] {
+            // The manifest is read when the folder is opened, not with the project; a commit does not name it.
+            refused("commit", folder.commit(&edit).map(drop));
+        } else {
+            refused("cache", folder.open_project(true).map(drop));
+        }
+        fs.remove_file(&path).unwrap();
+        // In the folder it is read as before.
+        let inside = dir.join("kept.json");
+        fs.rename(outside, &inside).unwrap();
+        memory.link(&path, &inside).unwrap();
+        assert!(ProjectFolder::open_in(&fs, &manifest).unwrap().load().unwrap().project == project, "{rel}");
+        fs.remove_file(&path).unwrap();
+        fs.rename(&inside, &path).unwrap();
+    }
+}
+
+/// #1736: a link that appears after the open is neither written through nor read.
+#[test]
+fn a_link_made_after_the_open_is_refused_by_the_commit_and_the_drawing() {
+    let memory = fsys::MemoryFs::shared();
+    let fs: Fs = memory.clone();
+    let dir = PathBuf::from("/mem/late-links/plant");
+    let (folder, _, sorts) = folder_to_link(&fs, &dir);
+    let mut store = ProjectFolderStore::open_in(&fs, &folder.manifest_path).unwrap();
+    let outside = Path::new("/mem/late-links/outside.json");
+    let link = |rel: &str, content: &[u8]| {
+        fs.write(outside, content).unwrap();
+        fs.remove_file(&dir.join(rel)).unwrap();
+        memory.link(&dir.join(rel), outside).unwrap();
+    };
+    let page = sorts[1].clone();
+    let own = fs.read(&dir.join(&page)).unwrap();
+    let loaded = store.load().unwrap().project;
+    // The content the project read: a commit that takes it for its own file would write or remove it.
+    link(&page, &own);
+    let (mut edited, mut without) = (loaded.clone(), loaded.clone());
+    edited.pages[0].name.push_str(" (edited)");
+    without.pages.remove(0);
+    let before = fs.read(&dir.join(INDEX_FILE)).unwrap();
+    for next in [&edited, &without] {
+        let error = store.commit(&Changeset::between(Some(&loaded), next).unwrap()).unwrap_err();
+        assert!(error.contains("leads out"), "{error}");
+    }
+    assert!(fs.read(outside).unwrap() == own && fs.read(&dir.join(INDEX_FILE)).unwrap() == before, "nothing is written");
+    fs.remove_file(&dir.join(&page)).unwrap();
+    fs.write(&dir.join(&page), &own).unwrap();
+    store.commit(&Changeset::between(Some(&loaded), &edited).unwrap()).unwrap();
+
+    // A drawing still on disk: only what the open read is taken.
+    let loaded = store.load().unwrap().project;
+    let drawing = &sorts[2];
+    let mut other: serde_json::Value = serde_json::from_slice(&fs.read(&dir.join(drawing)).unwrap()).unwrap();
+    other["shapes"] = serde_json::json!([]);
+    link(drawing, serde_json::to_string(&other).unwrap().as_bytes());
+    let pg = loaded.pages.iter().find(|pg| storage::graphics::path(pg.id) == *drawing).unwrap();
+    pg.graphics();
+    assert!(pg.graphics_on_disk().unwrap().failed().is_some_and(|e| e.contains("leads out")));
+}
+
+/// #1736, with links on the disk: folders of the project, and the project folder itself.
+#[test]
+fn linked_folders_of_the_project_are_refused_and_a_linked_project_folder_opens() {
+    let base = temp_dir("json-links");
+    let native = |path: &Path| path.components().collect::<PathBuf>();
+    let dir = base.join("plant");
+    let (folder, project, _) = folder_to_link(&fsys::native(), &dir);
+    let name = folder.manifest_path.file_name().unwrap().to_owned();
+    link_folder(&dir, &base.join("linked"));
+    let opens = || {
+        for at in [&dir, &base.join("linked")] {
+            assert!(ProjectFolder::open(&at.join(&name)).unwrap().load().unwrap().project == project, "{}", at.display());
+        }
+    };
+    opens();
+    let data = std::fs::read_dir(dir.join("data")).unwrap().map(|e| e.unwrap()).find(|e| e.path().is_dir()).map(|e| format!("data/{}", e.file_name().to_string_lossy()));
+    for rel in ["pages".to_string(), "data".into(), "library".into(), "library/general".into(), "library/general/part".into()].into_iter().chain(data) {
+        let (path, moved) = (native(&dir.join(&rel)), base.join("moved"));
+        std::fs::rename(&path, &moved).unwrap();
+        link_folder(&moved, &path);
+        let before = disk(&moved);
+        for at in [&dir, &base.join("linked")] {
+            let folder = ProjectFolder::open(&at.join(&name)).unwrap();
+            let error = folder.load().map(drop).unwrap_err();
+            assert!(error.contains(&native(&at.join(&rel)).display().to_string()) && error.contains("leads out"), "{rel}: {error}");
+            assert!(folder.save(&demo_project()).is_err_and(|e| e.contains("leads out")), "{rel}");
+        }
+        assert!(disk(&moved) == before, "{rel}: nothing is written behind the link");
+        // Removes the link alone.
+        std::fs::remove_dir(&path).or_else(|_| std::fs::remove_file(&path)).unwrap();
+        std::fs::rename(&moved, &path).unwrap();
+        opens();
+    }
+    let _ = std::fs::remove_dir(base.join("linked")).or_else(|_| std::fs::remove_file(base.join("linked")));
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+/// #1736, with a link on the disk: a folder of library items linked away while the project is open. The
+/// watch takes none of them for removed, and a commit that removes one does not remove it behind the link.
+#[test]
+fn a_library_folder_linked_away_after_the_open_loses_no_items() {
+    let base = temp_dir("late-library-link");
+    let fs = fsys::native();
+    let mut prj = demo_project();
+    prj.symbols.push(crate::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    let folder = ProjectFolder::create_in(&fs, &base.join("plant"), &prj).unwrap();
+    let mut store = ProjectFolderStore::open_in(&fs, &folder.manifest_path).unwrap();
+    let loaded = store.load().unwrap().project;
+    let mut watch = crate::store::library_watch::Watch::default();
+    assert!(watch.scan(&fs, &folder.manifest_path).is_empty());
+
+    let (path, moved) = (base.join("plant/library/general/symbol").components().collect::<PathBuf>(), base.join("moved"));
+    std::fs::rename(&path, &moved).unwrap();
+    link_folder(&moved, &path);
+    let before = disk(&moved);
+    let changes = watch.scan(&fs, &folder.manifest_path);
+    assert!(changes.changed.is_empty() && changes.removed.is_empty(), "{:?}", changes.removed);
+    assert!(changes.refused.len() == 1 && changes.refused[0].contains("leads out"), "{:?}", changes.refused);
+
+    let mut without = loaded.clone();
+    without.symbols.retain(|symbol| symbol.key != "user:x");
+    let error = store.commit(&Changeset::between(Some(&loaded), &without).unwrap()).unwrap_err();
+    assert!(error.contains("leads out"), "{error}");
+    assert!(disk(&moved) == before, "nothing is removed behind the link");
+    std::fs::remove_dir(&path).or_else(|_| std::fs::remove_file(&path)).unwrap();
     let _ = std::fs::remove_dir_all(&base);
 }

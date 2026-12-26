@@ -326,7 +326,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   règles dans `data/electrical.json` ou un formulaire de rapport ou une définition de rapport dans `data/forms.json`, à
   côté de son fichier dans `library/general/<kind>/`. Le message nomme les deux fichiers ;
   supprimez la copie de l'enregistrement ou rendez-la identique au fichier, puis faites un
-  commit. Si des
+  commit. Un projet n'est pas non plus ouvert ni enregistré quand un de ses fichiers (le
+  fichier `.oecproj`, `project.json`, un fichier de `pages`, `data` ou `library`) ou un de
+  ces dossiers est un lien (un lien symbolique, une jonction sous Windows) qui mène hors du
+  dossier de projet : ce qui s'y trouve entrerait dans les archives, les copies et les
+  exports. Le message nomme le lien ; mettez le fichier ou le dossier lui-même à sa place.
+  Pour garder un projet sur un autre lecteur, déplacez-y son dossier entier et créez un
+  lien vers celui-ci. Un lien vers un fichier du dossier de projet est suivi. Il en va de
+  même pour un projet divisé (`.oecp`) et pour la source de `sync_library`. Si des
   fichiers ont changé depuis que cette application a écrit le dossier pour la dernière fois
   (une fusion, un pull), la réponse de `open_project`, de `save_project` qui les a relus et
   d'une commande lancée avec `--project` les liste (`changed_files`) et contient la

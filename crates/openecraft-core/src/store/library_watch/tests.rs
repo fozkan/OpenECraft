@@ -152,3 +152,51 @@ fn the_check_on_request_reads_every_file_and_a_refused_step_forgets_them() {
     assert_eq!(name(&made.unwrap(), "user:x").as_deref(), Some("Edited"));
     assert!(Watch::default().scan_all(&fs, &manifest).is_empty(), "seen once applied");
 }
+
+/// #1736: a library file replaced by a link that leads out of the folder is named, not read.
+#[test]
+fn a_link_that_leads_out_of_the_folder_is_told_once_and_not_read() {
+    let memory = Arc::new(MemoryFs::new());
+    let fs: Fs = memory.clone();
+    let manifest = PathBuf::from("/watched-link/plant/plant.oecproj");
+    ProjectFolderStore::create_in(&fs, &manifest, &with_symbol()).unwrap();
+    let prj = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    let mut watch = Watch::default();
+    assert!(watch.scan(&fs, &manifest).is_empty());
+    let path = rename_in_file(&fs, &manifest, "user:x", "Outside");
+    let outside = Path::new("/watched-link/outside.json");
+    fs.rename(&path, outside).unwrap();
+    memory.link(&path, outside).unwrap();
+    let changes = watch.scan(&fs, &manifest);
+    assert!(changes.changed.is_empty() && changes.removed.is_empty());
+    let applied = apply(&prj, &changes);
+    assert!(applied.project.is_none() && applied.invalid.len() == 1 && applied.invalid[0].contains("leads out"), "{:?}", applied.invalid);
+    assert!(watch.scan(&fs, &manifest).is_empty(), "told once");
+    assert_eq!(watch.scan_all(&fs, &manifest).refused.len(), 1, "on request again");
+}
+
+/// #1736: nor are the items below a folder of the library that is such a link taken for removed, until it goes.
+#[test]
+fn items_below_a_linked_folder_are_removed_only_when_the_link_is_gone() {
+    for (i, folder) in ["library", "library/general", "library/general/symbol"].into_iter().enumerate() {
+        for looked in [true, false] {
+            let memory = Arc::new(MemoryFs::new());
+            let fs: Fs = memory.clone();
+            let manifest = PathBuf::from(format!("/watched-folder-{i}/plant/plant.oecproj"));
+            ProjectFolderStore::create_in(&fs, &manifest, &with_symbol()).unwrap();
+            ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+            let mut watch = Watch::default();
+            assert!(!looked || watch.scan(&fs, &manifest).is_empty());
+            let (path, outside) = (manifest.with_file_name(folder), PathBuf::from("/watched-folder-outside"));
+            fs.rename(&path, &outside).unwrap();
+            memory.link(&path, &outside).unwrap();
+            let changes = watch.scan(&fs, &manifest);
+            assert!(changes.changed.is_empty() && changes.removed.is_empty(), "{folder}: {:?}", changes.removed);
+            assert!(changes.refused.len() == 1 && changes.refused[0].contains("leads out"), "{folder}: {:?}", changes.refused);
+            assert!(watch.scan(&fs, &manifest).is_empty(), "{folder}: told once");
+            assert_eq!(watch.scan_all(&fs, &manifest).refused.len(), 1, "{folder}: on request again");
+            fs.remove_file(&path).unwrap();
+            assert!(watch.scan(&fs, &manifest).removed.iter().any(|rel| rel.contains("/symbol/")), "{folder}: gone with the link");
+        }
+    }
+}

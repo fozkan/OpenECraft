@@ -321,7 +321,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   lugares con contenido distinto: un esquema de marcado en `project.json`, un conjunto de
   reglas en `data/electrical.json` o un formulario de informe o una definición de informe en `data/forms.json`, junto
   a su archivo en `library/general/<kind>/`. El mensaje nombra ambos archivos; elimine la
-  copia del registro o hágala igual al archivo y haga un commit. Si hay
+  copia del registro o hágala igual al archivo y haga un commit. Un proyecto tampoco
+  se abre ni se guarda cuando uno de sus archivos (el archivo `.oecproj`, `project.json`,
+  un archivo de `pages`, `data` o `library`) o una de estas carpetas es un enlace (un
+  enlace simbólico, una unión en Windows) que lleva fuera de la carpeta del proyecto: lo
+  que hay allí entraría en los archivos comprimidos, las copias y las exportaciones. El
+  mensaje nombra el enlace; ponga en su lugar el archivo o la carpeta. Para tener un
+  proyecto en otra unidad, mueva allí toda su carpeta y cree un enlace a ella. Un enlace a
+  un archivo de la carpeta del proyecto se sigue. Lo mismo vale para un proyecto dividido
+  (`.oecp`) y para el origen de `sync_library`. Si hay
   archivos cambiados desde que esta aplicación escribió la carpeta por última vez (una
   fusión, un pull), la respuesta de `open_project`, de `save_project` que los ha leído y de
   un comando ejecutado con `--project` los enumera (`changed_files`) y contiene la

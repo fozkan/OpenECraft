@@ -2789,6 +2789,7 @@ yellow	geel
 {} is a further placement with data of its own that is not shown	{} is een extra plaatsing met eigen gegevens die niet worden getoond
 {} is a further placement: its data is changed at its function	{} is een extra plaatsing: de gegevens worden bij de functie gewijzigd
 {} is a further placement: its device tag is changed at its function	{} is een extra plaatsing: de apparaataanduiding wordt bij de functie gewijzigd
+{} is a link that leads out of the project folder, to {}. It is not followed: what lies there would get into the archives, copies and exports of the project. Put the file or folder itself in the place of the link; to keep the project on another drive, move the whole project folder there and make a link to it.	{} is een koppeling die uit de projectmap leidt, naar {}. Ze wordt niet gevolgd: wat daar staat, zou in de archieven, kopieën en exports van het project komen. Zet het bestand of de map zelf op de plaats van de koppeling; om het project op een ander station te bewaren, verplaatst u de hele projectmap daarheen en maakt u er een koppeling naar.
 {} is a name the file system keeps for a device	{} is een naam die het bestandssysteem voor een apparaat reserveert
 {} is a setting of the user: only the settings file of the user holds it	{} is een instelling van de gebruiker: alleen het instellingenbestand van de gebruiker bevat haar
 {} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} is een instelling van deze computer: stel deze in het instellingenvenster of met set_setting_level in

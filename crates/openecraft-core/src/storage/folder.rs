@@ -702,10 +702,12 @@ fn owned(name: &str) -> bool {
 
 /// The files of the project: the index and the files of the format in its folders,
 /// with the size and time of the folder listing (no access to the files), and the
-/// temporary files a crash left.
+/// temporary files a crash left. A link that leads out of the folder is refused
+/// ([`super::refuse_link`]), except for embedded files, which [`read_own`] checks.
 fn list(fs: &dyn FileSystem, index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>), String> {
     let dir = folder(index);
     let (mut files, mut left) = (Vec::new(), Vec::new());
+    super::refuse_links(fs, dir, [index.file_name().and_then(|name| name.to_str()).unwrap_or_default(), "pages", "data"])?;
     if let Ok(stat) = fs.stat(index) {
         if !stat.is_dir {
             files.push(Listed { name: INDEX.into(), path: index.to_path_buf(), stat });
@@ -715,6 +717,10 @@ fn list(fs: &dyn FileSystem, index: &Path) -> Result<(Vec<Listed>, Vec<PathBuf>)
     while let Some((folder, path)) = dirs.pop() {
         for entry in fs.list(&path).map_err(|e| cannot_read(&path, &e))? {
             let name = format!("{folder}/{}", entry.name);
+            // The listing goes into no linked folder: its files would be missing without a word.
+            if entry.stat.is_link && !embedded(&name) && (owned(&name) || fs.is_dir(&entry.path)) {
+                super::refuse_link(fs, dir, &entry.path)?;
+            }
             if entry.stat.is_dir {
                 dirs.push((name, entry.path));
             } else if owned(&name) {
@@ -842,6 +848,9 @@ fn recover(fs: &dyn FileSystem, index: &Path) -> Result<(), String> {
                 return Ok(());
             }
         } else if index_name && journal.write.iter().chain(&journal.remove).all(|name| confined(name)) {
+            // Nor through a link that leads out of it.
+            let names = journal.write.iter().chain(&journal.remove).filter(|name| !embedded(name));
+            super::refuse_links(fs, dir, names.map(|name| if name == INDEX { journal.index.as_str() } else { name }))?;
             apply(fs, dir, &named, &journal.write.iter().map(String::as_str).collect::<Vec<_>>(), &journal.remove)?;
         }
     }

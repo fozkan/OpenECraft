@@ -455,3 +455,15 @@ fn a_backup_with_changes_the_history_of_the_folder_lacks_is_told() {
     }
     assert!(told(&plant.plan().unwrap()));
 }
+
+/// The repair neither reads nor writes what a link out of the folder leads to.
+#[test]
+fn a_damaged_file_behind_a_link_out_of_the_folder_is_not_repaired() {
+    let plant = edited();
+    let (page, outside) = (plant.dir().join(plant.page_file(0)), Path::new("/theirs.json"));
+    plant.fs.write(outside, DAMAGED).unwrap();
+    plant.fs.remove_file(&page).unwrap();
+    plant.fs.link(&page, outside).unwrap();
+    assert!(plant.plan().unwrap_err().contains("leads out"));
+    assert_eq!(plant.fs.read(outside).unwrap(), DAMAGED);
+}
