@@ -14,6 +14,8 @@
 //!   [`Session::wait_folded`]).
 //! - No drawing is dropped meanwhile (`FolderGraphics::set_folding`).
 //! - A fold that fails, or whose job panics, leaves the journal as it was and is tried again.
+//! - An explicit Save is such a job too ([`Session::save_beside`]): the fold, then a save of the whole
+//!   project it was of.
 
 use super::*;
 use openecraft_core::changes::ChangeSet;
@@ -42,6 +44,10 @@ struct Fold {
     replayed: Vec<String>,
     lease: Option<(openecraft_core::store::lease::Held, u64)>,
     writer: Writer,
+    /// The folder lacks something; else only the save is written.
+    due: bool,
+    /// An explicit Save: every file is compared with the project after the fold.
+    save: bool,
 }
 
 /// The lines of the journal a fold holds.
@@ -61,6 +67,8 @@ struct Folded {
     /// The folded number, if it was to be written.
     seq: Option<u64>,
     writer: Writer,
+    /// The save of the whole project after it wrote everything and kept no file of another program.
+    saved: bool,
 }
 
 /// A fold being written, with the state of the session it is of.
@@ -73,9 +81,22 @@ pub(super) struct Folding {
     line: u64,
     /// `Session::unfolded_since` of the transactions it holds.
     since: Option<u64>,
+    /// [`Fold::due`] and [`Fold::save`].
+    due: bool,
+    save: bool,
 }
 
 impl Folding {
+    /// It writes changes the journal does not have.
+    pub(super) fn without_lines(&self) -> bool {
+        self.since == Some(0)
+    }
+
+    /// It is an explicit Save.
+    pub(super) fn is_save(&self) -> bool {
+        self.save
+    }
+
     /// `Project::retry_graphics` of the project the folder holds once the fold is over.
     pub(super) fn retry_graphics(&mut self, page: u64) {
         Arc::make_mut(&mut self.committed).retry_graphics(page);
@@ -94,7 +115,7 @@ impl Fold {
             let floor = journal::live_floor(&*self.fs, &dir, Some((*client, session.as_str())));
             floor.map_or(*seq, |first| (*seq).min(first - 1))
         });
-        let result = self.commit(seq).map(|(store, saved)| {
+        let mut result = self.commit(seq).map(|(store, saved)| {
             let mark = self.fs.barrier();
             if let (Some((client, session, _, flushed)), Some(seq), 0) = (&lines, seq, saved.foreign) {
                 // Lines not flushed may still be written into a segment: a later fold drops it.
@@ -105,7 +126,18 @@ impl Fold {
             }
             (store, saved, mark)
         });
-        Folded { result, seq, writer: self.writer }
+        let saved = match &mut result {
+            Ok((store, folded, mark)) if self.save && folded.foreign == 0 => {
+                // The user's, whatever the last step was.
+                self.writer.set_origin(openecraft_core::engine::Origin::Editor);
+                self.writer.command = "save".into();
+                let saved = store.save_with(&self.committed, Some(&mut self.writer));
+                *mark = self.fs.barrier();
+                saved.is_ok_and(|saved| saved.foreign == 0)
+            }
+            _ => false,
+        };
+        Folded { result, seq, writer: self.writer, saved }
     }
 
     fn commit(&mut self, seq: Option<u64>) -> Result<(ProjectFolderStore, Saved), fold::Stopped> {
@@ -118,6 +150,9 @@ impl Fold {
             // Before a save, and when it is due: the renewal checks the lease too.
             lease.renew_if_due(folded).map_err(|e| e.to_string())?;
             store.stage_under(lease);
+        }
+        if !self.due {
+            return Ok((store, Saved::default()));
         }
         // No wait in the browser, see `replace_in`.
         let retry = if self.own_fs { fold::Retry { tries: 1, ..Default::default() } } else { fold::Retry::default() };
@@ -141,7 +176,7 @@ impl Session {
     /// Folds what the folder lacks and waits for it.
     pub(super) fn fold(&mut self) {
         self.finish_fold();
-        self.start_fold(&Runner::inline());
+        self.start_fold(&Runner::inline(), false);
         self.finish_fold();
     }
 
@@ -149,12 +184,64 @@ impl Session {
     pub(super) fn fold_beside(&mut self) {
         if self.folding.is_none() {
             let runner = self.runner.clone().unwrap_or_else(Runner::inline);
-            self.start_fold(&runner);
+            self.start_fold(&runner, false);
             self.take_folded();
         }
     }
 
-    fn start_fold(&mut self, runner: &Runner) {
+    /// Saves the project folder beside the window (Save): what the folder lacks is folded, then every
+    /// file is compared with the project, as [`Session::fold_now`] and a whole save do. It starts once
+    /// the fold being written is over; [`Session::take_saved`] tells what came of it. False, with
+    /// nothing done, where the caller has to save itself: without a runner or a folder this session
+    /// writes, with an edit still open, and where the project or the user's answer is needed first
+    /// (files another program changed, a newer file format), and while a job reorganises the folder.
+    pub fn save_beside(&mut self) -> bool {
+        let here = self.runner.is_some() && self.stored.is_some() && self.on_branch.is_none() && self.guest.is_none();
+        let own = self.stored_at.as_deref() == self.file_name.as_deref().map(std::path::Path::new);
+        if !here || !own || self.files_held() || self.lost || self.foreign.is_some() || self.has_open_ops() || self.raised_from().is_some() {
+            return false;
+        }
+        (self.raise.held, self.raise.told, self.discarded) = (false, false, false);
+        self.save_due = true;
+        self.start_save();
+        true
+    }
+
+    /// Starts the save asked for ([`Session::save_beside`]) unless a fold is written already.
+    pub(super) fn start_save(&mut self) {
+        if !self.save_due || self.folding.is_some() {
+            return;
+        }
+        self.save_due = false;
+        self.feed_journal();
+        if self.foreign.is_none() && !self.lost {
+            let runner = self.runner.clone().unwrap_or_else(Runner::inline);
+            self.start_fold(&runner, true);
+        }
+        if self.folding.is_none() {
+            self.saved_beside = Some(false);
+        }
+        self.take_folded();
+    }
+
+    /// A save asked for with [`Session::save_beside`] is not over, or the caller has yet to make it again.
+    pub fn is_saving(&self) -> bool {
+        self.save_due || self.save_unmade() || self.folding.as_ref().is_some_and(Folding::is_save)
+    }
+
+    /// [`Session::take_saved`] has a false to give: the caller saves again itself, best with no edit open.
+    pub fn save_unmade(&self) -> bool {
+        self.saved_beside == Some(false)
+    }
+
+    /// What came of [`Session::save_beside`], once: true when the files have the project as it was
+    /// then; false when it failed or kept files another program changed: the caller saves again
+    /// itself, which settles such files and tells the error.
+    pub fn take_saved(&mut self) -> Option<bool> {
+        self.saved_beside.take()
+    }
+
+    fn start_fold(&mut self, runner: &Runner, save: bool) {
         // A job rewrites the files of the folder: the next fold after it has the changes.
         if self.files_held() || self.hold_raise() {
             return;
@@ -164,7 +251,8 @@ impl Session {
         if let Some(why) = self.unhosted.as_ref().map(local::Unhosted::why) {
             return self.retry_fold(why);
         }
-        let journal = self.journal.as_mut().map(|j| {
+        let due = !save || self.unfolded();
+        let journal = self.journal.as_mut().filter(|_| due).map(|j| {
             j.new_segment();
             Lines { client: j.client(), session: j.session().to_string(), seq: j.seq(), flush: j.flush_beside() }
         });
@@ -191,6 +279,8 @@ impl Session {
             replayed: self.replayed.clone(),
             lease: self.lease.clone().map(|lease| (lease, self.lease_folded)),
             writer: self.writer.lend(),
+            due,
+            save,
         };
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(true);
@@ -199,12 +289,12 @@ impl Session {
         let since = self.unfolded_since.take();
         let lang = openecraft_i18n::lang();
         let job = runner.start("", move |_| openecraft_i18n::with_lang(lang, || fold.write()));
-        self.folding = Some(Folding { job, committed, rev, state, line, since });
+        self.folding = Some(Folding { job, committed, rev, state, line, since, due, save });
     }
 
-    /// A fold is being written beside the window.
+    /// A fold or a save is being written beside the window, or waits for its turn.
     pub fn is_folding(&self) -> bool {
-        self.folding.is_some()
+        self.save_due || self.folding.is_some()
     }
 
     /// Waits until the files of the folder are those of the last fold: before they are read
@@ -215,11 +305,17 @@ impl Session {
         }
     }
 
-    /// Waits for the fold being written, if any, and takes what came of it: before the folder is
-    /// read, written by something else or left.
+    /// Waits for the fold being written, if any, and for a save asked for, and takes what came of
+    /// them: before the folder is read, written by something else or left.
     pub fn finish_fold(&mut self) {
-        self.wait_folded();
-        self.take_folded();
+        loop {
+            self.wait_folded();
+            self.take_folded();
+            if !self.save_due {
+                return;
+            }
+            self.start_save();
+        }
     }
 
     /// Leaves what a library sync takes for the fold that writes it (`Writer::note_sync`), not for
@@ -232,20 +328,28 @@ impl Session {
     /// Takes what came of the fold beside the window once it is over.
     pub(super) fn take_folded(&mut self) {
         let Some(outcome) = self.folding.as_ref().and_then(|f| f.job.take()) else { return };
-        let Some(Folding { committed, rev, state, line, since, .. }) = self.folding.take() else { return };
+        let Some(Folding { committed, rev, state, line, since, due, save, .. }) = self.folding.take() else { return };
         if let Some(drawings) = &self.drawings {
             drawings.set_folding(false);
         }
-        let Folded { result, seq, writer } = match outcome {
+        let Folded { result, seq, writer, saved: written } = match outcome {
             Outcome::Done(folded) => folded,
-            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend() },
+            Outcome::Cancelled => Folded { result: Err(String::new().into()), seq: None, writer: self.writer.lend(), saved: false },
             Outcome::Failed(why) => {
                 // How far it came is not known: the next one compares the whole project.
                 (self.folded_rev, self.stored_checked) = (None, false);
-                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend() }
+                Folded { result: Err(why.into()), seq: None, writer: self.writer.lend(), saved: false }
             }
         };
         self.writer.take_back(writer);
+        if save {
+            self.saved_beside = Some(written);
+            if !due && !written {
+                // Nothing was to fold: the folder is no more compared with the project than before.
+                self.unfolded_since = since.or(self.unfolded_since);
+                return;
+            }
+        }
         let (store, saved, mark) = match result {
             Ok(written) => written,
             Err(fold::Stopped { error, journaled }) => {

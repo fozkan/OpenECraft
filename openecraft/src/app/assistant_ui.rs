@@ -313,6 +313,9 @@ impl App {
         }
         if wanted.save {
             self.save(ctx, false);
+            // The agent may read the files next.
+            self.session.finish_fold();
+            self.tell_saves(ctx, true);
         }
     }
 

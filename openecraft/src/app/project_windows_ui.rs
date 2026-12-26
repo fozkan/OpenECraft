@@ -103,6 +103,7 @@ impl App {
         let orphans = self.projects.orphans(&self.shell.windows);
         if !orphans.is_empty() {
             self.fold_projects();
+            self.tell_saves(ctx, true);
         }
         for n in orphans {
             self.activate(MAIN);

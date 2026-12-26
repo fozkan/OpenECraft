@@ -1363,6 +1363,7 @@ impl App {
             self.activate(crate::projects::MAIN);
         }
         self.fold_projects();
+        self.tell_saves(ctx, true);
         let close = matches!(r, Replace::Close { .. });
         let dirty = self.session.dirty() || (close && self.parked.iter().any(|p| p.session.dirty()));
         if let Some(r) = self.discard.request(dirty, r) {
@@ -1407,7 +1408,7 @@ impl App {
                 self.activate(crate::projects::MAIN);
                 // The project, not a branch of it, is reopened at the next start.
                 if self.session.branch_name().is_some() {
-                    let _ = self.switch_branch(None);
+                    let _ = self.switch_branch(ctx, None);
                 }
                 self.updater.restart = restart;
                 self.keep_reopen_folder();
@@ -1487,16 +1488,17 @@ impl App {
         }
     }
 
-    /// A save of the main project is under way: the unsaved-changes question waits for it
+    /// A save is under way (on a server, of the main project; into a folder, of any): the unsaved-changes question waits for it
     /// ([`crate::session::Guard::after_save`]).
     pub(super) fn saves_under_way(&self) -> bool {
         // A folder kept in the browser is saved once its worker confirmed the last write.
         !self.raised.is_empty() || self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+            || self.session.is_folding() || self.parked.iter().any(|p| p.session.is_folding())
     }
 
     /// Shows the branch `name` of the project folder, or the project again (roadmap 3.12): the views of the project
     /// shown before are dropped as on opening.
-    pub(super) fn switch_branch(&mut self, name: Option<&str>) -> Result<(), String> {
+    pub(super) fn switch_branch(&mut self, ctx: &egui::Context, name: Option<&str>) -> Result<(), String> {
         self.rename_cable = None;
         self.replace_symbol = None;
         self.forms_ui.forget_typed(self.current);
@@ -1507,6 +1509,7 @@ impl App {
         self.views_reset();
         self.find_ui.clear_results();
         self.editor.cancel();
+        self.finish_saves(ctx);
         match name {
             Some(name) => self.session.enter_branch(name)?,
             None => _ = self.session.leave_branch()?,
@@ -1612,13 +1615,21 @@ impl App {
     }
 
     /// Folds the edits the project folders of all open projects lack into their files now:
-    /// before a question about unsaved changes, before a folder is read and before the state of
-    /// the app is stored, so that an edit of the last seconds does not count as unsaved.
+    /// before a question about unsaved changes and before a folder is read, so that an edit of the
+    /// last seconds does not count as unsaved.
     pub(super) fn fold_projects(&mut self) {
         self.session.fold_committed();
         for parked in &mut self.parked {
             parked.session.fold_committed();
         }
+        self.send_to_browser();
+    }
+
+    /// Before the state of the app is stored: the project folders of all open projects have every
+    /// edit, in their files or their journals ([`crate::session::Session::keep_committed`]).
+    fn keep_projects(&mut self) {
+        self.session.keep_committed();
+        self.parked.iter_mut().for_each(|p| p.session.keep_committed());
         self.send_to_browser();
     }
 
@@ -1674,6 +1685,8 @@ impl App {
         for project in raised {
             self.with_project(project, |app| app.ask_raised(ctx));
         }
+        // Nothing is edited behind the question that waits for a save.
+        self.tell_saves(ctx, can_commit || self.discard.saving());
         self.tell_session_notes(ctx);
         can_commit
     }
@@ -2371,7 +2384,7 @@ impl eframe::App for App {
         self.activate(crate::projects::MAIN);
         // Changes stored as unsaved are written over the folder at the next start.
         if self.shutdown.is_none() {
-            self.fold_projects();
+            self.keep_projects();
         }
         self.main_window.keep(storage);
         // Large values go to the app's store, with eframe storage as a fallback.
@@ -2440,7 +2453,7 @@ impl eframe::App for App {
         stored::set(storage, crate::recent::TEMPLATES_KEY, &self.templates_ui.recent);
         let mut shell = self.shell.clone();
         shell.update_check = shell.updates.looks_at_start();
-        shell.dirty = self.session.dirty();
+        shell.dirty = self.session.needs_copy();
         shell.closed = self.closed;
         shell.view_3d = self.panel_ui.prefs_3d;
         shell.workspace = self.workspace.key().to_string();

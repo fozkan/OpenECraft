@@ -5861,6 +5861,7 @@ fn no_fold_beside_the_window_runs_while_a_job_holds_the_files() {
     s.prj.test_edit().info.name = "Second".into();
     s.commit(true);
     s.fold_now();
+    assert!(!s.save_beside(), "the caller tells why");
     assert!(s.dirty() && !s.is_folding() && s.take_save_error().is_none());
     assert_eq!(stored_name(&manifest), "First", "the files are the job's");
     hold.reorganize().unwrap();

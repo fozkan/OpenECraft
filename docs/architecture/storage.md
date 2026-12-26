@@ -1425,19 +1425,38 @@ it runs at once on the calling thread; the command line and the servers do not u
 - **One at a time.** None starts while another is written. Edits made meanwhile have lines above the folded number in the
   next segment: the next fold has them, and so has a replay after a crash. A segment without a whole line yet is not
   dropped with the folded ones, and none is dropped when the flush failed.
-- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save, Save as, the
+- **Save** (`Session::save_beside`) is a job of the same kind: the fold, then the save of the whole project it was of,
+  which compares every file. It starts once a fold being written is over. The status bar shows "Saving…"; the window
+  tells the result when the job is over (`App::tell_saves`). Edits made meanwhile have lines above the folded number, so
+  the project counts as changed again. The question about unsaved changes, a close, an open of another project and
+  `save_project` of an agent wait for it. The host of the folder and its journal stay: such a Save no longer attaches the
+  folder anew. A job that fails or finds files another program changed is never told as saved: the window
+  saves again on its own thread as before, which takes such files in or tells the error. With an edit in progress that
+  waits for its end (`Session::save_unmade`), still shown as "Saving…". A Save that meets such files with an edit still
+  open (`Session::fold_now`) ends the edit first: they are only read in with nothing open.
+- **The state of the app** (eframe, every 30 seconds) waits for no fold where the journal has every change the files lack
+  (`Session::keep_committed`): it asks for the flush of the journal and stores the project as one without unsaved changes,
+  so that the next start reads the folder and replays the journal. Changes without a line (a restored project, a line the
+  journal refused), folds that fail or wait for the user's answer about the file format, and a session without a runner
+  are folded first, as before.
+- **Who waits** (`Session::finish_fold`, `Session::wait_folded`): closing or replacing the project, Save as, the
   switch to a branch, an archive, a copy, a new project ID, the project database, a project read to compare or insert,
   the library sync, the assistant's reads of the folder, a fold another program asks for
   and the merge with files another program changed. The watch of the library files looks again once the fold is over.
 - **Drawings.** The fold loads the drawings whose files it writes over; until it is over the window drops no drawing and
   puts none on disk (`FolderGraphics::set_folding`).
-- **Failures.** An error, or a panic of the job, is told and tried again as before; the journal keeps the lines.
+- **Failures.** An error, or a panic of the job, is told and tried again as before; the journal keeps the lines. The tests
+  of `folding/tests.rs` end the program at every change a fold and a Save make, with an edit made meanwhile: the next
+  open has both.
 
 What still runs on the window's thread:
 
-- the copy of the project at the start of a fold (numbers below);
-- the fold of Save and the whole save after it, and Save as;
-- the wait for a fold when the state of the app is stored (eframe, every 30 seconds) and edits are not folded yet;
+- the copy of the project at the start of a fold (numbers below). It stays for now: the pages are a plain `Vec<Page>` that
+  code all over the workspace reads and writes, so sharing them between copies is a refactoring of its own, and one shared
+  copy of the committed project would only move the copy to the next edit;
+- Save as, and a Save the job cannot do: with an edit still open (a value being typed, a drag), while the session
+  follows a host as its guest, and after a job that failed or found files another program changed;
+- the copy of the project the autosave takes when the state of the app is stored;
 - the operations file of a branch, written whole after every step on the branch;
 - the flush of the journal for every transaction while other programs follow this window as its guests, who are told of
   a transaction only once it is on the disk (3 to 7 ms on a local disk).
@@ -1452,7 +1471,8 @@ so the order of magnitude only). The parts of a fold are those of `cargo bench -
 | 2,000 | 0.25 ms | 7.4 ms | 1,024 ms (624 + 374 + 27) | 1.6 s | 3.8 s | 40 to 45 ms |
 | 5,000 | | | | | | 207 to 219 ms |
 
-At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small.
+At 5,000 pages the copy alone is longer than a frame by far: pages shared between copies would make it small. A Save
+takes the same one copy; its fold and its comparison of every file are written by the job (not measured apart).
 
 ### The open cache (plan 3.27 PR 2 to 4)
 

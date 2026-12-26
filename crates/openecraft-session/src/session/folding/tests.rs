@@ -353,3 +353,200 @@ fn edits_that_keep_coming_beside_the_folds_all_reach_the_files() {
     assert_eq!(kept.iter().map(|k| k.lines.len()).sum::<usize>(), 60, "every line is in the history: {seqs:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// Folds only when asked: a save writes what waits.
+fn rarely(s: &mut Session) {
+    s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
+}
+
+#[test]
+fn a_save_beside_the_window_leaves_the_edits_made_meanwhile_unsaved() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    rename_page(&mut s, 0, "First");
+    gated.set(|g| g.pass = Some(0));
+    assert!(s.save_beside());
+    assert!(gated.stopped(&s) && s.is_saving() && s.dirty());
+    assert_eq!(s.take_saved(), None, "not told before it is over");
+    rename_page(&mut s, 1, "Second");
+    gated.open();
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.take_saved(), s.is_saving()), (Some(true), None, false));
+    let files: Fs = gated.fs.clone();
+    assert_eq!((read(&files).pages[0].name.as_str(), lines(&*gated.fs)), ("First", 1), "the line of the later edit stays");
+    assert!(s.dirty() && s.fold_due_in().is_some(), "changed again");
+    assert!(s.save_beside());
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.dirty()), (Some(true), false));
+    assert_eq!((names(&read(&files)), lines(&*gated.fs)), (["First", "Second"], 0));
+    // Nothing to fold: every file is compared all the same.
+    let seq = journal::folded_seq(&*files, manifest().parent().unwrap()).unwrap();
+    assert!(s.save_beside());
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.dirty()), (Some(true), false));
+    assert_eq!(journal::folded_seq(&*files, manifest().parent().unwrap()).unwrap(), seq);
+}
+
+#[test]
+fn a_save_waits_for_the_fold_being_written() {
+    let (gated, mut s) = gated();
+    gated.set(|g| g.pass = Some(1));
+    rename_page(&mut s, 0, "First");
+    assert!(gated.stopped(&s) && !s.is_saving());
+    rename_page(&mut s, 1, "Second");
+    assert!(s.save_beside());
+    assert!(s.is_saving() && !s.folding.as_ref().unwrap().is_save(), "one at a time");
+    gated.open();
+    s.wait_folded();
+    // The next frame starts it.
+    s.commit(true);
+    assert!(s.is_saving() || s.saved_beside.is_some());
+    s.finish_fold();
+    assert_eq!((s.take_saved(), s.dirty(), s.store_writes()), (Some(true), false, 2));
+    let files: Fs = gated.fs.clone();
+    assert_eq!((names(&read(&files)), lines(&*gated.fs)), (["First", "Second"], 0));
+}
+
+#[test]
+fn a_save_that_fails_beside_the_window_is_never_told_as_saved() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let before = s.prj.pages[0].name.clone();
+    rename_page(&mut s, 0, "First");
+    gated.set(|g| g.full = true);
+    assert!(s.save_beside());
+    s.finish_fold();
+    assert_eq!(s.take_saved(), Some(false));
+    assert!(s.dirty() && s.folder_failed() && s.take_save_error().is_some());
+    let files: Fs = gated.fs.clone();
+    assert_eq!((read(&files).pages[0].name.as_str(), lines(&*gated.fs)), (before.as_str(), 1), "the journal has it");
+    gated.set(|g| g.full = false);
+    s.fold_now();
+    assert_eq!((read(&files).pages[0].name.as_str(), s.dirty()), ("First", false));
+}
+
+/// Files another program changed: one the fold writes over, and one only the save of the whole project looks at.
+#[test]
+fn a_save_beside_the_window_finds_the_files_another_program_changed() {
+    for page in [0, 1] {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        let files: Fs = gated.fs.clone();
+        let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[page].id));
+        let old = String::from_utf8(files.read(&theirs).unwrap()).unwrap();
+        files.write(&theirs, old.replace(&format!("\"{}\"", s.prj.pages[page].name), "\"Theirs\"").as_bytes()).unwrap();
+        s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+        assert!(s.save_beside());
+        s.finish_fold();
+        assert_eq!((s.take_saved(), s.foreign.is_some()), (Some(false), page == 0), "{page}");
+        assert_eq!(read(&files).pages[page].name, "Theirs", "kept");
+        if page == 0 {
+            assert!(s.dirty() && !s.save_beside(), "they are read first, where the project may change");
+        }
+        s.fold_now();
+        let read = read(&files);
+        assert_eq!((read.pages[page].name.as_str(), read.pages[0].description.as_str(), s.dirty()), ("Theirs", "Ours", false), "{page}");
+    }
+}
+
+/// The files of another program are read in with nothing open: a Save over them ends the open edit
+/// first, so that none of the changes made here counts as written without being so.
+#[test]
+fn a_save_over_changed_files_ends_the_open_edit() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    let files: Fs = gated.fs.clone();
+    let theirs = manifest().parent().unwrap().join(format!("pages/{}.json", s.prj.pages[0].id));
+    let old = String::from_utf8(files.read(&theirs).unwrap()).unwrap();
+    files.write(&theirs, old.replace(&format!("\"{}\"", s.prj.pages[0].name), "\"Theirs\"").as_bytes()).unwrap();
+    s.edit(Origin::Editor, "describe_page", |p| p.pages[0].description = "Ours".into());
+    let op = TypedOp::set(&s.prj, s.prj.pages[1].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    s.fold_now();
+    assert!(!s.has_open_ops() && s.foreign.is_none() && !s.dirty());
+    let read = read(&files);
+    assert_eq!((names(&read), read.pages[0].description.as_str()), (["Theirs", "Typed"], "Ours"));
+}
+
+/// The program ends at every change a save makes, with an edit made while it was written.
+#[test]
+fn a_kill_at_any_change_of_a_save_beside_the_window_loses_nothing() {
+    for changes in 0.. {
+        let (gated, mut s) = gated();
+        rarely(&mut s);
+        rename_page(&mut s, 0, "First");
+        gated.set(|g| g.pass = Some(changes));
+        assert!(s.save_beside());
+        let stopped = gated.stopped(&s);
+        rename_page(&mut s, 1, "Second");
+        gated.set(|g| (g.killed, g.pass) = (true, None));
+        s.wait_folded();
+        std::mem::forget(s);
+        let s = open(gated.fs.clone());
+        assert_eq!(names(&s.prj), ["First", "Second"], "killed after {changes} changes");
+        assert!(s.replay_conflicts().is_empty(), "{changes}");
+        if !stopped {
+            assert!(changes > 4, "the save made changes");
+            return;
+        }
+    }
+}
+
+#[test]
+fn a_save_is_left_to_the_caller_where_it_cannot_run_beside_the_window() {
+    let (_, mut s) = gated();
+    rarely(&mut s);
+    s.set_runner(None);
+    assert!(!s.save_beside(), "no runner");
+    s.set_runner(Some(threads()));
+    let op = TypedOp::set(&s.prj, s.prj.pages[0].id, PropRef::PageName, Value::Text("Typed".into())).unwrap();
+    s.apply_typed(vec![op]).unwrap();
+    assert!(!s.save_beside(), "an edit is open");
+    s.commit(true);
+    assert!(s.save_beside());
+    let file = s.file_name.take();
+    s.finish_fold();
+    assert!(!s.save_beside(), "no folder of its own");
+    s.file_name = file;
+}
+
+/// The state of the app is stored without waiting for a fold: the journal has the edits, and the next
+/// open replays them.
+#[test]
+fn keeping_the_edits_for_the_next_start_waits_for_no_fold() {
+    let (gated, mut s) = gated();
+    gated.set(|g| g.pass = Some(1));
+    rename_page(&mut s, 0, "First");
+    assert!(gated.stopped(&s));
+    rename_page(&mut s, 1, "Second");
+    s.keep_committed();
+    assert!(s.is_folding() && s.dirty() && !s.needs_copy());
+    gated.set(|g| (g.killed, g.pass) = (true, None));
+    s.wait_folded();
+    std::mem::forget(s);
+    assert_eq!(names(&open(gated.fs.clone()).prj), ["First", "Second"]);
+}
+
+#[test]
+fn edits_the_journal_does_not_have_are_folded_before_the_next_start() {
+    let (gated, mut s) = gated();
+    rarely(&mut s);
+    // Without a runner the edits are folded, as before.
+    s.set_runner(None);
+    rename_page(&mut s, 0, "First");
+    s.keep_committed();
+    assert!(!s.dirty());
+    s.set_runner(Some(threads()));
+    rename_page(&mut s, 0, "Second");
+    s.unfolded_since = Some(0);
+    s.keep_committed();
+    assert!(!s.dirty(), "a change without a line");
+    gated.set(|g| g.full = true);
+    rename_page(&mut s, 0, "Third");
+    s.fold_beside();
+    s.finish_fold();
+    assert!(s.folder_failed() && s.needs_copy(), "the folds fail");
+    gated.set(|g| g.full = false);
+    s.mark_unsaved();
+    assert!(s.needs_copy(), "restored with unsaved changes");
+}
