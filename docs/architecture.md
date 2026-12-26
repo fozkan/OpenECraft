@@ -766,8 +766,8 @@ layout holds millions of faces: a face (`SceneFace`) is kept to 96 bytes and a f
 graphics card draws, to 56 (`TubeFace`); a round wire or tube is kept as its way (`RoundTube`) and meshed only for the
 graphics card, the vertex buffers are made at their size, and the old scene is dropped before a new one is built. The
 bench counts the memory the scene holds, the most taken while it is built and while clicking. The targets are 16 ms per frame and picking under 1 ms; the
-limits, about twice the first measurements on a desktop, hold for the 500 pages (other sizes are only reported). It
-is not yet a step of the `bench` jobs of CI.
+limits, about twice the first measurements on a desktop, for picking 1 ms as the target, hold for the 500 pages (other
+sizes are only reported). The `bench` job of CI (`.github/workflows/ci.yml`) runs them after the frame benchmark.
 
 `cargo bench -p openecraft-core --bench storage -- 500 2000 5000` (`crates/openecraft-core/benches/storage.rs`)
 measures the files of the same project on disk: today's split format, a prototype of the line format and kind blocks

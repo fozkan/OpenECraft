@@ -84,7 +84,7 @@ const SCREEN: Vec2 = vec2(1920.0, 1080.0);
 
 /// `target`: the budget of roadmap 1.18 (60 fps: 16 ms a frame; picking under 1 ms), only
 /// reported. `limit`: what the run enforces on the project of [`LAYOUT_BENCH_PAGES`] pages, about
-/// twice the first measurement on a desktop.
+/// twice the first measurement on a desktop; for picking that is the target itself.
 struct Budget {
     name: &'static str,
     unit: &'static str,
@@ -98,7 +98,7 @@ const ZOOM: Budget = Budget { name: "zoom at the pointer, frame median", unit: "
 const SELECT: Budget = Budget { name: "select an item, 2 frames median", unit: "ms", target: Some(33.0), limit: 50.0 };
 const SWITCH: Budget = Budget { name: "switch enclosure, 2 frames median", unit: "ms", target: Some(33.0), limit: 50.0 };
 const WIRE: Budget = Budget { name: "select a wire, 2 frames median", unit: "ms", target: Some(33.0), limit: 50.0 };
-const PICK: Budget = Budget { name: "pick p95", unit: "ms", target: Some(1.0), limit: 2.0 };
+const PICK: Budget = Budget { name: "pick p95", unit: "ms", target: Some(1.0), limit: 1.0 };
 
 fn percentile(v: &[f64], p: f64) -> f64 {
     let mut t = v.to_vec();
